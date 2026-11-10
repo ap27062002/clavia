@@ -34,5 +34,23 @@
   "found_by": "dev-loop LB-563",
   "hint": "",
   "keep_near": ""
+ },
+ {
+  "id": "rule-differs:canvas.open-request.r.building-the-request-shows-the-working-card",
+  "kind": "rule-differs",
+  "book_id": "canvas.open-request.r.building-the-request-shows-the-working-card",
+  "part": "part-1-chat",
+  "target_says": "while Clavia reads the first message and the draft has no type, the canvas shows Building your request",
+  "code_does": "the canvas showed Your request takes shape here throughout the first answer",
+  "source": "fe:clavia/artifact/viewers/ChatRequestArtifact.tsx \"if ((!view || view.state === 'empty') && building) return <BuildCard />\"",
+  "severity": "normal",
+  "slice": "slice.legal-request-working-card-every-wait",
+  "feature": "feat.intake-work.scope.tabs",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-559, LB-520: Apoorva Ankit answered the four working-card questions on Atlas LB-559 (2026-11-10, comment e_6af36f6f2a78505607d4db65, \"1> all\"); the book had no row for these waits until this PR, so the book missed them, and the code drew the old wait",
+  "found_by": "dev-loop LB-559",
+  "hint": "",
+  "keep_near": ""
  }
 ]

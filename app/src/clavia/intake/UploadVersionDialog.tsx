@@ -5,11 +5,17 @@
 // changed. A comment, optional, is kept on the version in Activity.
 //
 // LB-342: the dialog stays open while the upload runs and closes only once the version is in.
-// A failed upload or a refused Add leaves it open with the typed name and comment.
-import { useRef, useState } from 'react'
+// LB-559: while it runs, the working card stands in the dialog's place: Uploading v<n> ticks
+// when the upload answers, then the Add's steps are paced. A failed upload or a refused Add
+// turns its step red, with Try again (the same version again, with what was typed) and Close
+// (back to the form, the typed name and comment still there).
+import { useEffect, useRef, useState } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile } from '@/clavia/shared/cells'
+import { RunCard } from '@/clavia/shared/WorkingCard'
+import { WAIT, uploadVersionWork } from '@/clavia/shared/waitCards'
+import { FINISH_HOLD_MS, runWork, type WorkRun } from '@/clavia/shared/workingSteps'
 import { sideOf } from '@/clavia/intake/reviewRound'
 
 const X = (
@@ -26,23 +32,23 @@ export function guessTheirs(fileName: string, counterparty: string | null): bool
   return new RegExp(`\\b${word}\\b|comments|markup|redline`, 'i').test(fileName)
 }
 
-/**
- * Run the upload with the dialog marked busy, and close it only when the version went in
- * (LB-342). A false answer or a throw leaves it open, so what was typed is still there.
- */
-export async function uploadThenClose(upload: () => Promise<boolean>, close: () => void, setBusy: (busy: boolean) => void): Promise<boolean> {
-  setBusy(true)
-  let done = false
-  try {
-    done = await upload()
-  } catch {
-    done = false
-  } finally {
-    setBusy(false)
-  }
-  if (done) close()
-  return done
-}
+/** The version's steps, run (LB-559): the run answered is done or failed, never left turning.
+ *  `upload` throws the reason on a failure and calls `reached(1)` once the file is up. */
+export const runVersionUpload = (
+  upload: (reached: (step: number) => void) => Promise<unknown>,
+  show: (run: WorkRun) => void,
+  after?: WorkRun,
+  now?: () => number,
+) =>
+  runWork(upload, show, {
+    count: 3,
+    beatMs: WAIT.upload.beatMs,
+    after,
+    // the app is told when the file is up, so Uploading stays until it is
+    hold: true,
+    now,
+    why: (e) => (e instanceof Error && e.message ? e.message : 'The version could not be added.'),
+  })
 
 export default function UploadVersionDialog({
   file,
@@ -57,8 +63,9 @@ export default function UploadVersionDialog({
   /** the document's name as the screens say it */
   title: string
   counterparty: string | null
-  /** resolves true once the version is in; false keeps the dialog open with what was typed */
-  onUpload: (v: { whose: 'ours' | 'theirs'; name: string; comment: string }) => Promise<boolean>
+  /** resolves once the version is in, calling `reached(1)` when the file is up; throws the
+   *  reason on a failure, which keeps the dialog open with what was typed */
+  onUpload: (v: { whose: 'ours' | 'theirs'; name: string; comment: string }, reached: (step: number) => void) => Promise<unknown>
   onClose: () => void
 }) {
   const side = sideOf(counterparty, '')
@@ -66,26 +73,53 @@ export default function UploadVersionDialog({
   const nextV = d.versions.length + 1
   const [name, setName] = useState(theirs ? `${side}’s markup` : 'Our revision')
   const [comment, setComment] = useState('')
-  const [busy, setBusy] = useState(false)
-  // set the moment Upload is pressed, before `busy` re-renders, so a double click uploads once
+  // the working card's run while the version goes in, or after it failed
+  const [run, setRun] = useState<WorkRun | null>(null)
+  const busy = run != null && run.failed == null
+  // set the moment Upload is pressed, before `run` re-renders, so a double click uploads once
   const running = useRef(false)
+  const hold = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(hold.current), [])
   const kb = file.size > 1e6 ? `${(file.size / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1e3))} KB`
   const ext = file.name.split('.').pop()?.toLowerCase()
+  const versionName = name.trim()
 
   return (
     <ClaviaDialog label="Upload a new version" className="mx-rqf mx-upn" onClose={onClose} busy={busy}>
       {(close) => {
-        const go = async () => {
+        const go = async (after?: WorkRun) => {
           if (running.current) return
           running.current = true
-          // once the version is in, the dialog is fading out: it stays spent, so a click in the
-          // fade cannot add the version twice
-          running.current = await uploadThenClose(
-            () => onUpload({ whose: theirs ? 'theirs' : 'ours', name: name.trim(), comment: comment.trim() }),
-            close,
-            setBusy,
-          )
+          const v = { whose: theirs ? ('theirs' as const) : ('ours' as const), name: versionName, comment: comment.trim() }
+          const end = await runVersionUpload((reached) => onUpload(v, reached), setRun, after)
+          // once the version is in, every step is ticked a moment and the dialog fades out: it
+          // stays spent, so a click in the fade cannot add the version twice
+          if (end.done) hold.current = setTimeout(close, FINISH_HOLD_MS)
+          else running.current = false
         }
+        if (run)
+          return (
+            <>
+              <header className="mx-rqf-head">
+                <h2 className="pb-dlg-t">Upload v{nextV}</h2>
+                {!busy && (
+                  <button className="pbv-icon mx-rqf-x" type="button" aria-label="Close" onClick={close}>
+                    {X}
+                  </button>
+                )}
+              </header>
+              <div className="mx-rqf-body">
+                <RunCard
+                  work={uploadVersionWork(file, nextV, title, counterparty, versionName)}
+                  run={run}
+                  beatMs={WAIT.upload.beatMs}
+                  slow={WAIT.upload.slow}
+                  onRetry={() => void go(run)}
+                  onClose={() => setRun(null)}
+                />
+              </div>
+            </>
+          )
         return (
           <>
             <header className="mx-rqf-head">
@@ -139,11 +173,11 @@ export default function UploadVersionDialog({
               </label>
             </div>
             <footer className="mx-rqf-foot">
-              <button className="pb-btn" type="button" disabled={busy} onClick={close}>
+              <button className="pb-btn" type="button" onClick={close}>
                 Cancel
               </button>
-              <button className="pb-btn pb-btn--primary" type="button" disabled={busy} onClick={() => void go()}>
-                {busy ? 'Uploading…' : 'Upload'}
+              <button className="pb-btn pb-btn--primary" type="button" onClick={() => void go()}>
+                Upload
               </button>
             </footer>
           </>

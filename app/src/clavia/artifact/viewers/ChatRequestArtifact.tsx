@@ -20,12 +20,21 @@
 // the document's blanks); only the files rows stay text. Only for the person who started the
 // request, and only while it is a draft; every row for anybody else stays text. A change saves
 // through Update Draft with `byForm`, then the row is read again, as after Submit.
-import { useState, type ReactNode } from 'react'
+//
+// LB-559: the working card stands in the card's place on two waits, as the prototype's rqWork
+// draws it. Building your request, while the agent answers and the draft has no type yet; and
+// Sending <title> to legal, from Submit until the row is read again. A failed Submit turns its
+// step red, with Try again (the same Create Request) and Close (back to the card).
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/icons'
+import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
 import { useChatDraft, useChatDraftReread } from '@/clavia/assistant/useChatDraft'
+import { RunCard } from '@/clavia/shared/WorkingCard'
+import { WAIT, buildWork, submitWork, templateOf, type Work } from '@/clavia/shared/waitCards'
+import { FINISH_HOLD_MS, runWork, startRun, type WorkRun } from '@/clavia/shared/workingSteps'
 import salesforce from '@/clavia/icons/brand/salesforce.svg'
 import { CellPick, FieldPicker, FieldText, useDatePicker } from '@/clavia/intake/common'
 import {
@@ -68,12 +77,43 @@ function Source({ s }: { s: CardRow['source'] }) {
 /** the request's icon, for the chat header's way back to this panel */
 export const CHAT_REQUEST_D = '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/><path d="M10 12h5M10 15.5h5"/>'
 
-function SubmitButton({ view }: { view: IntakeCardView | undefined }) {
-  const navigate = useNavigate()
+/** Submit with AI's Submit, while it runs: the card's words and its run (LB-559). */
+type Submitting = { requestId: string; work: Work; run: WorkRun }
+
+/** Submit, and what it waits on: Create Request with the view's own requestId, then the row
+ *  read again, which brings "Open RQ-…". `show` gets the card's state; the run it answers is
+ *  done or failed, never left turning. */
+function useSubmit(view: IntakeCardView | undefined, from: string | undefined, show: (s: Submitting | null) => void) {
   const reread = useChatDraftReread()
-  const { createRequest, isPending } = useCreateRequest()
-  // set on click and kept until the re-read brings the new button, so a second click sends nothing
-  const [sent, setSent] = useState(false)
+  const { createRequest } = useCreateRequest()
+  const hold = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(hold.current), [])
+  return async (after?: Submitting) => {
+    // Try again submits the request the card names, whatever the panel shows by then
+    const requestId = after?.requestId ?? (typeof view?.submit?.params?.requestId === 'string' ? view.submit.params.requestId : undefined)
+    if (!requestId) return void toast.error('The request was not submitted. Try again.')
+    const startsFrom = view?.sections?.flatMap((x) => x.rows ?? []).find((row) => /^starts from$/i.test(row.label ?? ''))?.text
+    let work = after?.work ?? submitWork({ title: view?.title ?? null, number: null, from: from ?? null, template: templateOf(startsFrom) })
+    const count = work.steps.length
+    const end = await runWork(
+      async (reached) => {
+        const made = await createRequest({ requestId })
+        // the number it was given is the first step's result
+        work = { ...work, steps: work.steps.map((x, i) => (i === 0 ? { ...x, meta: made.number ?? x.meta } : x)) }
+        reached(count - 1)
+        await reread()
+      },
+      (run) => show({ requestId, work, run }),
+      // Create Request says when it is done, so Creating the request stays until it does
+      { count, beatMs: WAIT.submit.beatMs, after: after?.run, hold: true, why: (e) => failureMessage(e, 'The request was not submitted. Try again.') },
+    )
+    if (end.done) hold.current = setTimeout(() => show(null), FINISH_HOLD_MS)
+    else void reread()
+  }
+}
+
+function SubmitButton({ view, busy, onSubmit }: { view: IntakeCardView | undefined; busy: boolean; onSubmit: () => void }) {
+  const navigate = useNavigate()
   const submit = view?.submit
   const open = submit?.open?.number
   // before the first draft: the button as the empty card shows it, waiting
@@ -87,23 +127,9 @@ function SubmitButton({ view }: { view: IntakeCardView | undefined }) {
     <button
       className={`xp-btn rqa-submit${open ? ' is-done' : ''}`}
       type="button"
-      disabled={!open && (!submit.enabled || !submit.params || isPending || sent)}
-      onClick={async () => {
-        if (open) return navigate(`/intake/${open}`)
-        // the card submits its draft: the draft row already holds every field Show Request showed
-        const requestId = typeof submit.params?.requestId === 'string' ? submit.params.requestId : undefined
-        if (!requestId) return toast.error('The request was not submitted. Try again.')
-        setSent(true)
-        try {
-          await createRequest({ requestId })
-          await reread()
-        } catch (e) {
-          toast.error(failureMessage(e, 'The request was not submitted. Try again.'))
-          void reread()
-        } finally {
-          setSent(false)
-        }
-      }}
+      // busy from the click until the card goes, so a second click sends nothing
+      disabled={!open && (!submit.enabled || !submit.params || busy)}
+      onClick={() => (open ? navigate(`/intake/${open}`) : onSubmit())}
     >
       {open && (
         <span className="rqa-submit-ic">
@@ -112,6 +138,17 @@ function SubmitButton({ view }: { view: IntakeCardView | undefined }) {
       )}
       {submit.label}
     </button>
+  )
+}
+
+/** Building your request, while the agent reads the first message (LB-559): paced from when
+ *  the card first showed; it goes when the reply ends or the draft has a type. */
+function BuildCard() {
+  const [run] = useState(() => startRun(Date.now()))
+  return (
+    <div className="rqart rqart-wc">
+      <RunCard work={buildWork(null)} run={run} beatMs={WAIT.build.beatMs} slow={WAIT.build.slow} />
+    </div>
   )
 }
 
@@ -174,7 +211,7 @@ function EditValue({ row, edit, busy, onSave }: { row: CardRow; edit: CardEdit; 
   )
 }
 
-function Card({ view, editable }: { view: IntakeCardView | undefined; editable: boolean }) {
+function Card({ view, editable, building }: { view: IntakeCardView | undefined; editable: boolean; building: boolean }) {
   const { save, isPending } = useUpdateDraftCard()
   const reread = useChatDraftReread()
   // the row being saved, so it reads as busy while every input waits
@@ -194,7 +231,9 @@ function Card({ view, editable }: { view: IntakeCardView | undefined; editable: 
   }
   const busy = isPending || saving !== null
 
-  // no draft yet, or a draft with no type: the empty card, in the view's words once there is one
+  // no draft yet, or a draft with no type: Building your request while the agent answers
+  // (LB-559), else the empty card, in the view's words once there is one
+  if ((!view || view.state === 'empty') && building) return <BuildCard />
   if (!view || view.state === 'empty')
     return (
       <div className="rqart">
@@ -270,6 +309,9 @@ export default function ChatRequestArtifact() {
   const draft = useChatDraft()
   const view = draft?.view
   const me = useSignedInUser()
+  const agentBusy = useAssistantBridge((s) => s.busy)
+  const [submitting, setSubmitting] = useState<Submitting | null>(null)
+  const submit = useSubmit(view, me.name, setSubmitting)
   return (
     <div className="deck-view" data-kind="request" data-banner="false">
       <header className="deck-top">
@@ -279,7 +321,7 @@ export default function ChatRequestArtifact() {
           </div>
         </div>
         <div className="deck-top-actions">
-          <SubmitButton view={view} />
+          <SubmitButton view={view} busy={!!submitting} onSubmit={() => void submit()} />
           <button className="icon-btn icon-btn-canvas" type="button" aria-label={expanded ? 'Exit full screen' : 'Full screen'} title={expanded ? 'Exit full screen' : 'Full screen'} onClick={() => setExpanded(!expanded)}>
             <Ic d={expanded ? CONTRACT_D : EXPAND_D} />
           </button>
@@ -289,7 +331,20 @@ export default function ChatRequestArtifact() {
         </div>
       </header>
       <div className="artifact-shell" data-readonly="false">
-        <Card view={view} editable={mayEditCard(view, me, draft)} />
+        {submitting ? (
+          <div className="rqart rqart-wc">
+            <RunCard
+              work={submitting.work}
+              run={submitting.run}
+              beatMs={WAIT.submit.beatMs}
+              slow={WAIT.submit.slow}
+              onRetry={() => void submit(submitting)}
+              onClose={() => setSubmitting(null)}
+            />
+          </div>
+        ) : (
+          <Card view={view} editable={mayEditCard(view, me, draft)} building={agentBusy} />
+        )}
       </div>
     </div>
   )

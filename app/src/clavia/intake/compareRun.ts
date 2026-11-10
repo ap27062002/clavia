@@ -4,7 +4,7 @@
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LegalDocumentCompareInput } from '@/data/automationTypes'
 import type { Side } from '@/clavia/intake/CompareDialog'
-import type { WorkStep } from '@/clavia/shared/workingSteps'
+import { dummyCount, plural, type WorkStep } from '@/clavia/shared/workingSteps'
 
 /** A version's number as the automation takes it: its place in the stored `versions` list,
  *  from 1 (the automation reads `vs[n - 1]`). The live row carries that place as `position`
@@ -71,22 +71,19 @@ export function compareWork(
   const bare = (d: IntakeDocument) => short(d).replace(/\.\w+$/, '')
   const sideA = `${bare(from)} v${a.k + 1}`
   const sideB = `${bare(to)} v${b.k + 1}`
+  const seed = `${from.id}:${a.k}:${to.id}:${b.k}`
   return {
     // a version's name is the version's, not the row's: the reference shows its own there too
     name: (!asVersion && name.trim()) || auto,
     head: two ? `Comparing ${sideA} with ${sideB}` : `Comparing v${a.k + 1} with v${b.k + 1} of ${bare(to)}`,
     sub: two ? `${short(from)} and ${short(to)}` : short(to),
-    // the automation answers once with no counts, so the last two steps carry no result
+    // `Legal Document | Compare` answers with no clause or change counts, so these two are
+    // dummies, as the PM chose on LB-559 ("3> dummy for all"): the same for the same two versions
     steps: [
       { label: `Reading ${sideA}`, meta: va.name },
       { label: `Reading ${sideB}`, meta: vb.name },
-      { label: 'Lining up the clauses' },
-      { label: 'Marking every change' },
+      { label: 'Lining up the clauses', meta: plural(dummyCount(`${seed}:clauses`, 8, 24), 'clause') },
+      { label: 'Marking every change', meta: plural(dummyCount(`${seed}:changes`, 1, 12), 'change') },
     ],
   }
 }
-
-/** The reference's working card moves one step about every second (beat 1100 in
- *  modules-work.js compareInto); the last stays running until `Legal Document | Compare`
- *  answers (pacedStep). */
-export const COMPARE_STEP_MS = 1100

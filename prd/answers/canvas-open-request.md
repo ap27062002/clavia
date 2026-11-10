@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "the carded thing's name, with a line under it" on One reply (at most one per reply, under the words); "Open <the thing's name> (the aria-label)" on One conversation (the header, and only while this conversation has carded something); "no words: nobody presses it" on One conversation (`event: auto`. It runs when a conversation whose handle begins rq-ses- is opened); the Request kind on Canvas kinds; the a request being put together, opened beside the conversation kind on What a card under a reply leads to.
 - **Where the code starts it:** `screen.thread-screen.request-canvas`, `screen.bot-turn.artifact-card`.
-- **Its own rules:** 3 (3 today).
+- **Its own rules:** 4 (1 decided, 3 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.request-draft → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -49,6 +49,11 @@ dispatch are untouched and a caller is expected back; what is gone is the door i
 **While** the draft in the canvas has no request type worked out yet, **the system shall** show, in the canvas, that the request takes shape there and that the details fill in as the person talks, rather than an empty form or a blank column.
 - Status: today.
 - Example canvas.open-request.x.an-empty-draft-says-the-request-takes-shape-here: Given draft D1 has just been made and nothing about it is known yet. When its conversation opens and Ana reads the canvas before typing. Then the canvas says the request takes shape there, and that the details fill in as she talks; no field, no form and no Submit of any use is shown, because there is nothing in the draft to show; read back: leaving the conversation and coming back to it before typing shows the same words in the canvas.
+
+#### canvas.open-request.r.building-the-request-shows-the-working-card · While Clavia reads the first message, the canvas shows the working card instead of the empty draft
+**While** the draft beside a Submit with AI chat has no request type yet and Clavia is answering, **the system shall** show the working card in the canvas in place of the empty draft: Building your request, with From your message to legal under it, then Reading what you need, Working out the request type, ticked with read, and Checking what legal needs; **when** the answer ends, it **shall** show the draft the answer made, or the empty draft again when it made none.
+- Status: decided; open: q.working-card-which-waits.
+- Example canvas.open-request.x.the-first-message-builds-the-request: Given Grace opens Submit with AI, and the canvas beside it says Your request takes shape here. When Grace sends I need an NDA with Acme, and Clavia answers. Then while Clavia answers, the canvas shows the working card, Building your request, with From your message to legal under it; Reading what you need ticks, then Working out the request type ticks with read, and Checking what legal needs turns until the answer ends; when the answer ends the canvas shows the draft it made, or Your request takes shape here again if it made none; read back: the chat beside it holds Clavia's answer, and the canvas shows no working card once it is in.
 
 ## 3. What happens to linked things
 
@@ -100,7 +105,6 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 10. Open questions on the way
 
-None.
-
+- [q.working-card-which-waits](../part-4-requests/legal-request/00-about.md) (two-way door, answered): The prototype also draws the working card on these waits — the upload of their paper, a document or a new version; send for signature; ask for an approval; the AI summary's first read; email into a request; and Submit with AI (build, counterparty lookup, standard NDA, submit). Which should the app get? (LB-559) If no answer: all of them.
 
 See also: [the canvas page](../part-1-chat/canvas/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -115,7 +115,51 @@ there is nothing in the draft to draw, and what the person sees of the canvas is
 else. Everything after it — which fields appear, in what order, and what Submit does — is
 part-4-requests'.
 
+#### canvas.open-request.r.building-the-request-shows-the-working-card · While Clavia reads the first message, the canvas shows the working card instead of the empty draft
+**While** the draft beside a Submit with AI chat has no request type yet and Clavia is answering, **the system shall** show the working card in the canvas in place of the empty draft: Building your request, with From your message to legal under it, then Reading what you need, Working out the request type, ticked with read, and Checking what legal needs; **when** the answer ends, it **shall** show the draft the answer made, or the empty draft again when it made none.
+
+```rule
+id: canvas.open-request.r.building-the-request-shows-the-working-card
+ears: state
+uses: [canvas.f.kind, canvas.f.id]
+cases: []
+states: [canvas.s.beside]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.working-card-which-waits]
+examples: [canvas.open-request.x.the-first-message-builds-the-request]
+proofs: []
+sources:
+  - pm:answers.md "1> all"
+  - proto:src/intake-ai.js "title: 'Building your request', sub: 'From your message to legal',"
+  - fe:clavia/shared/waitCards.ts "title: 'Building your request',"
+  - fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "if ((!view || view.state === 'empty') && building) return <BuildCard />"
+```
+
+**Built 2026-11-11 (LB-559).** Nothing tells the app how far the agent has got, so the card paces
+itself at the prototype's 0.9 s and holds Checking what legal needs until the reply is over; after
+8 s it adds Still working. This usually takes a few seconds. The card has no red step: a reply that fails is the
+chat's own error, in the chat, and the canvas goes back to the empty draft when it ends. The
+prototype's counterparty lookup card, Looking up <company>, has no card here: the agent looks the company up inside its own answer, so the app sees no wait of
+its own for it. Not built (ours: no-code-yet), under legal-request.r.every-wait-shows-the-working-card.
+
 ## 3. Examples
+
+```example
+id: canvas.open-request.x.the-first-message-builds-the-request
+rules: [canvas.open-request.r.building-the-request-shows-the-working-card]
+case: n/a: a state the canvas is in, not a case
+states: [canvas.s.beside]
+given:
+  - Grace opens Submit with AI, and the canvas beside it says Your request takes shape here
+when: Grace sends I need an NDA with Acme, and Clavia answers
+then:
+  - while Clavia answers, the canvas shows the working card, Building your request, with From your message to legal under it
+  - Reading what you need ticks, then Working out the request type ticks with read, and Checking what legal needs turns until the answer ends
+  - when the answer ends the canvas shows the draft it made, or Your request takes shape here again if it made none
+  - read back: the chat beside it holds Clavia's answer, and the canvas shows no working card once it is in
+proof: none
+```
 
 ```example
 id: canvas.open-request.x.a-request-conversation-opens-its-own-draft

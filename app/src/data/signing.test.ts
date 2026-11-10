@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { envelopeParameters, sendParameters, type SendForSignatureInput } from './signing'
+import { EnvelopeAlreadyOut, envelopeParameters, sendFailure, sendParameters, type SendForSignatureInput } from './signing'
 
 const send = (over: Partial<SendForSignatureInput> = {}): SendForSignatureInput => ({
   requestId: 'e_r',
@@ -35,5 +35,19 @@ describe('what an envelope action sends (S-21, S-26)', () => {
   it('Void carries its reason; Remind nothing more', () => {
     expect(envelopeParameters({ op: 'void', requestId: 'e_r', envelopeId: 'env_1', reason: 'terms changed' }).reason).toBe('terms changed')
     expect(envelopeParameters({ op: 'remind', requestId: 'e_r', envelopeId: 'env_1' })).toEqual({ requestId: 'e_r', op: 'remind', envelopeId: 'env_1' })
+  })
+})
+
+// LB-559: DocuSign can send the envelope and Signing then refuse it. Try again would send a second.
+describe('sendFailure', () => {
+  it('marks a send whose envelope already went out', () => {
+    const e = sendFailure({ ok: false, error: 'DocuSign sent envelope E1, but Signing refused it.', docusignEnvelopeId: 'E1' })
+    expect(e).toBeInstanceOf(EnvelopeAlreadyOut)
+    expect(e.message).toContain('E1')
+  })
+  it('leaves any other failure a plain error, with the default words when it says none', () => {
+    const e = sendFailure({ ok: false })
+    expect(e).not.toBeInstanceOf(EnvelopeAlreadyOut)
+    expect(e.message).toBe('It could not be sent for signature.')
   })
 })

@@ -1,7 +1,8 @@
 // Upload a New Version guesses whose version a file is from its name, as the prototype does.
 // A wrong guess names the version wrongly ("Our revision" on their markup) without an error.
-import { describe, expect, it, vi } from 'vitest'
-import { guessTheirs, uploadThenClose } from './UploadVersionDialog'
+import { describe, expect, it } from 'vitest'
+import type { WorkRun } from '@/clavia/shared/workingSteps'
+import { guessTheirs, runVersionUpload } from './UploadVersionDialog'
 
 describe('guessTheirs', () => {
   it("reads the counterparty's first name, markup, comments or redline as theirs", () => {
@@ -23,28 +24,45 @@ describe('guessTheirs', () => {
   })
 })
 
-// LB-342: a failed upload of a new version keeps the dialog open with the typed name and comment
-describe('uploadThenClose', () => {
-  it('closes once the version is in', async () => {
-    const close = vi.fn()
-    const busy: boolean[] = []
-    expect(await uploadThenClose(async () => true, close, (b) => busy.push(b))).toBe(true)
-    expect(close).toHaveBeenCalledOnce()
-    expect(busy).toEqual([true, false])
+// LB-342: a failed upload of a new version keeps the dialog open with the typed name and comment.
+// LB-559: the dialog shows the working card meanwhile; a failure turns its step red.
+describe('runVersionUpload', () => {
+  const clock = () => {
+    let t = 1000
+    return { now: () => t, tick: (ms: number) => (t += ms) }
+  }
+  it('ends done once the version is in, Uploading ticked when the file was up', async () => {
+    const c = clock()
+    const seen: WorkRun[] = []
+    const end = await runVersionUpload(async (reached) => {
+      c.tick(500)
+      reached(1)
+    }, (r) => seen.push(r), undefined, c.now)
+    expect(end.done).toBe(true)
+    expect(seen.map((r) => r.from)).toEqual([0, 1, 1])
   })
-  it('stays open when the upload or the Add fails', async () => {
-    const close = vi.fn()
-    expect(await uploadThenClose(async () => false, close, () => {})).toBe(false)
-    expect(close).not.toHaveBeenCalled()
+  it('turns the upload red with its reason when the upload fails, and is never left turning', async () => {
+    const end = await runVersionUpload(async () => {
+      throw new Error('That file could not be uploaded.')
+    }, () => {})
+    expect(end).toMatchObject({ from: 0, failed: 'That file could not be uploaded.' })
+    expect(end.done).toBeFalsy()
   })
-  it('stays open, and is no longer busy, when the upload throws', async () => {
-    const close = vi.fn()
-    const busy: boolean[] = []
-    const failing = async (): Promise<boolean> => {
-      throw new Error('network')
-    }
-    expect(await uploadThenClose(failing, close, (b) => busy.push(b))).toBe(false)
-    expect(close).not.toHaveBeenCalled()
-    expect(busy).toEqual([true, false])
+  it('turns the Add red when the Add is refused, and Try again starts from it', async () => {
+    const c = clock()
+    const end = await runVersionUpload(async (reached) => {
+      reached(1)
+      c.tick(5000)
+      throw new Error('that document was deleted')
+    }, () => {}, undefined, c.now)
+    expect(end).toMatchObject({ from: 2, failed: 'that document was deleted' })
+    const again = await runVersionUpload(async () => {}, () => {}, end, c.now)
+    expect(again).toMatchObject({ from: 2, done: true })
+  })
+  it('says a reason even when the failure has none', async () => {
+    const end = await runVersionUpload(async () => {
+      throw new Error('')
+    }, () => {})
+    expect(end.failed).toBe('The version could not be added.')
   })
 })

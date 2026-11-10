@@ -2,9 +2,19 @@
 // it: the quill, what Clavia is doing, the inputs under it, and the steps, each pending, then
 // turning, then ticked with its result. It opens where the result will appear; the caller
 // decides which step runs and takes the card away when the work answers.
-import { useEffect, useState, type ReactElement } from 'react'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { ClaviaQuill } from '@/clavia/Quill'
-import { pacedStep, stepMeta, stepStates, type StepState, type WorkStep } from '@/clavia/shared/workingSteps'
+import type { Work } from '@/clavia/shared/waitCards'
+import {
+  SLOW_AFTER_MS,
+  runAt,
+  stepMeta,
+  stepNote,
+  stepStates,
+  type StepState,
+  type WorkRun,
+  type WorkStep,
+} from '@/clavia/shared/workingSteps'
 
 // the four step marks, drawn small: green tick, turning ring, dashed circle, red cross
 const MARK: Record<StepState, ReactElement> = {
@@ -40,19 +50,40 @@ const MARK: Record<StepState, ReactElement> = {
   ),
 }
 
-/** The step running for work that answers once: one step a beat from `startedAt`, then the
- *  last until the caller takes the card away. Paced from the start, so a card drawn again
- *  picks up where it was. */
-export function usePacedStep(startedAt: number, count: number, beatMs: number) {
+/** The step running for one WorkRun: the known step, then one a beat, holding on the last; it
+ *  stops on a failure and once done. Read from the run's own times, so a card drawn again (a
+ *  pane closed and opened) picks up where it was. */
+export function useRunAt(run: WorkRun, count: number, beatMs: number) {
   const [now, setNow] = useState(() => Date.now())
-  const at = pacedStep(now - startedAt, count, beatMs)
-  const last = at >= count - 1
+  const at = runAt(run, Math.max(now, run.startedAt), count, beatMs)
+  const still = run.done || run.failed != null || at >= count - 1
   useEffect(() => {
-    if (last) return
-    const t = setTimeout(() => setNow(Date.now()), beatMs - ((now - startedAt) % beatMs))
+    if (still) return
+    const gone = Math.max(0, Date.now() - run.startedAt)
+    const t = setTimeout(() => setNow(Date.now()), beatMs - (gone % beatMs) + 5)
     return () => clearTimeout(t)
-  }, [now, startedAt, beatMs, last])
+  }, [now, run.startedAt, beatMs, still])
   return at
+}
+
+/** The working card for one WorkRun: its steps paced, red with Try again on a failure. */
+export function RunCard({
+  work,
+  run,
+  beatMs,
+  slow,
+  onRetry,
+  onClose,
+}: {
+  work: Work
+  run: WorkRun
+  beatMs: number
+  slow?: string
+  onRetry?: () => void
+  onClose?: () => void
+}) {
+  const at = useRunAt(run, work.steps.length, beatMs)
+  return <WorkingCard title={work.title} sub={work.sub} steps={work.steps} at={at} slow={slow} failed={run.failed} onRetry={onRetry} onClose={onClose} />
 }
 
 export function WorkingCard({
@@ -61,7 +92,7 @@ export function WorkingCard({
   steps,
   at,
   slow,
-  slowAfterMs = 8000,
+  slowAfterMs = SLOW_AFTER_MS,
   failed,
   onRetry,
   onClose,
@@ -84,16 +115,18 @@ export function WorkingCard({
   onClose?: () => void
 }) {
   const states = stepStates(steps.length, at, failed != null)
-  // the slow line belongs to the step running now: it starts over when the next one starts
-  const [slowAt, setSlowAt] = useState(-1)
+  // the slow line belongs to the step running now: its clock starts over when the next one
+  // starts, and on Try again
+  const key = `${at}:${failed ?? ''}`
+  const since = useRef({ key, t: Date.now() })
+  if (since.current.key !== key) since.current = { key, t: Date.now() }
+  const [, wake] = useState(0)
   useEffect(() => {
     if (!slow || failed != null) return
-    const t = setTimeout(() => setSlowAt(at), slowAfterMs)
-    return () => {
-      clearTimeout(t)
-      setSlowAt(-1)
-    }
-  }, [at, slow, slowAfterMs, failed])
+    const t = setTimeout(() => wake((n) => n + 1), Math.max(0, slowAfterMs - (Date.now() - since.current.t)) + 5)
+    return () => clearTimeout(t)
+  }, [key, slow, slowAfterMs, failed])
+  const onStep = Date.now() - since.current.t
 
   return (
     <div className="wc-card" role="status" aria-live="polite">
@@ -105,6 +138,7 @@ export function WorkingCard({
       <ol className="wc-steps">
         {steps.map((s, i) => {
           const meta = stepMeta(s, states[i])
+          const note = stepNote(states[i], onStep, slow, failed, slowAfterMs)
           return (
             <li key={i} className={`wc-step is-${states[i]}`}>
               <span className="wc-ic-slot">{MARK[states[i]]}</span>
@@ -112,8 +146,7 @@ export function WorkingCard({
                 {s.label}
                 {meta && <span className="wc-m"> · {meta}</span>}
               </span>
-              {states[i] === 'active' && slow && slowAt === i && <span className="wc-note">Still working. {slow}</span>}
-              {states[i] === 'failed' && <span className="wc-note is-bad">{failed || 'Something went wrong.'}</span>}
+              {note && <span className={`wc-note${states[i] === 'failed' ? ' is-bad' : ''}`}>{note}</span>}
             </li>
           )
         })}

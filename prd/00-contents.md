@@ -48,7 +48,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Canvas](part-1-chat/canvas/00-about.md) | canvas | thing | draft | 11 | 1 | 3 |
 | [Close the canvas](part-1-chat/canvas/close.md) | canvas.close | action | draft | 5 | 0 | 0 |
 | [Open a playbook in the canvas](part-1-chat/canvas/open-playbook.md) | canvas.open-playbook | action | draft | 4 | 0 | 0 |
-| [Open a request draft in the canvas](part-1-chat/canvas/open-request.md) | canvas.open-request | action | draft | 3 | 0 | 0 |
+| [Open a request draft in the canvas](part-1-chat/canvas/open-request.md) | canvas.open-request | action | draft | 4 | 0 | 0 |
 | [Put the canvas full screen, or beside the conversation again](part-1-chat/canvas/set-expanded.md) | canvas.set-expanded | action | draft | 5 | 0 | 1 |
 | [Read an older version in the canvas](part-1-chat/canvas/set-version.md) | canvas.set-version | action | draft | 7 | 0 | 0 |
 | [Resize the canvas](part-1-chat/canvas/set-width.md) | canvas.set-width | action | draft | 6 | 0 | 1 |
@@ -144,7 +144,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 11 | 1 | 7 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 10 | 0 | 12 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 5 | 0 | 3 |
-| [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 9 | 1 | 8 |
+| [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 10 | 1 | 8 |
 | [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 9 | 0 | 8 |
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 6 | 0 | 5 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 9 | 0 | 8 |
@@ -164,7 +164,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 9 | 0 | 3 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 48 | 0 | 54 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 51 | 0 | 58 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 4 | 0 | 1 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 8 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
@@ -174,7 +174,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Follow a request](part-4-requests/obj-lb-request/follow.md) | obj-lb-request.follow | action | removed | 3 | 0 | 3 |
 | [Move a request's status or stage](part-4-requests/obj-lb-request/lb-intake-change-status.md) | obj-lb-request.lb-intake-change-status | action | removed | 18 | 0 | 4 |
 | [Check what a request is still missing](part-4-requests/obj-lb-request/lb-intake-check-details.md) | obj-lb-request.lb-intake-check-details | action | removed | 7 | 0 | 3 |
-| [Submit a request](part-4-requests/obj-lb-request/lb-intake-create-request.md) | obj-lb-request.lb-intake-create-request | action | removed | 11 | 0 | 4 |
+| [Submit a request](part-4-requests/obj-lb-request/lb-intake-create-request.md) | obj-lb-request.lb-intake-create-request | action | removed | 12 | 0 | 4 |
 | [Run the routing rules over a request](part-4-requests/obj-lb-request/lb-intake-route-request.md) | obj-lb-request.lb-intake-route-request | action | removed | 11 | 0 | 6 |
 | [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | removed | 8 | 0 | 6 |
 | [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | removed | 21 | 0 | 6 |

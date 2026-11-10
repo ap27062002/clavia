@@ -53,17 +53,22 @@ describe('compareInput', () => {
 describe('compareWork', () => {
   const short = (d: IntakeDocument) => d.title
   it('names a comparison within one document as the reference does', () => {
-    expect(compareWork(docs, { di: 0, k: 0 }, { di: 0, k: 2 }, true, 'Redline of v1 and v3', short)).toEqual({
+    expect(compareWork(docs, { di: 0, k: 0 }, { di: 0, k: 2 }, true, 'Redline of v1 and v3', short)).toMatchObject({
       name: 'MSA — v1 vs v3',
       head: 'Comparing v1 with v3 of MSA',
       sub: 'MSA',
-      steps: [
-        { label: 'Reading MSA v1', meta: 'Draft' },
-        { label: 'Reading MSA v3', meta: 'Our revision' },
-        { label: 'Lining up the clauses' },
-        { label: 'Marking every change' },
-      ],
     })
+    const steps = compareWork(docs, { di: 0, k: 0 }, { di: 0, k: 2 }, true, '', short)!.steps
+    expect(steps.map((s) => s.label)).toEqual(['Reading MSA v1', 'Reading MSA v3', 'Lining up the clauses', 'Marking every change'])
+    expect(steps.slice(0, 2).map((s) => s.meta)).toEqual(['Draft', 'Our revision'])
+  })
+
+  it('ticks the clause and change steps with dummy counts, the same for the same two versions (LB-559)', () => {
+    const one = compareWork(docs, { di: 0, k: 0 }, { di: 0, k: 2 }, false, '', short)!.steps
+    const again = compareWork(docs, { di: 0, k: 0 }, { di: 0, k: 2 }, false, '', short)!.steps
+    expect(one[2]!.meta).toMatch(/^\d+ clauses$/)
+    expect(one[3]!.meta).toMatch(/^\d+ changes?$/)
+    expect(again.map((s) => s.meta)).toEqual(one.map((s) => s.meta))
   })
 
   it('names each side with its document, so two v1s never read as v1 with v1', () => {

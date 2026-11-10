@@ -22,7 +22,11 @@ import { LoaderCircle } from 'lucide-react'
 import UploadVersionDialog from '@/clavia/intake/UploadVersionDialog'
 import CompareDialog, { comparableVersions, isComparisonDoc, isRedlineVersion, type Side } from '@/clavia/intake/CompareDialog'
 import { compareInput, compareWork, type CompareWork } from '@/clavia/intake/compareRun'
-import { ComparePendingRow, CompareWorkCard } from '@/clavia/intake/CompareWork'
+import { ComparePendingRow, CompareWorkCard, PaneWorkCard } from '@/clavia/intake/CompareWork'
+import { ReadingCard } from '@/clavia/intake/ReadingCard'
+import { WAIT, pickedFor, readWork, uploadDocWork, uploadWhy, type Work } from '@/clavia/shared/waitCards'
+import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
+import { FINISH_HOLD_MS, failRun, finishRun, retryRun, startRun, type WorkRun } from '@/clavia/shared/workingSteps'
 import LiveDocEditor, { type LiveDocHandle } from '@/clavia/intake/LiveDocEditor'
 import { useBlankMarks } from '@/clavia/intake/docBlanks'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
@@ -846,6 +850,8 @@ export default function RequestPage() {
   // DOCUMENT MENU (LB-134): rename, a new version, and a delete that asks first and is permanent (LB-329).
   const { changeDocument, isPending: changingDoc } = useChangeDocument()
   const docGate = useOneAtATime()
+  // Try again on a wait's red step: one press, one call (dec.2026-10-29.one-call-at-a-time-per-control)
+  const addGate = useOneAtATime()
   // the Word sessions this page learned are behind, besides `editorFile.behind`: Open in Word
   // answered `behind`, or a save landed on the page while the session was live (LB-514)
   const [wordBehindKnown, setWordBehindKnown] = useState<ReadonlySet<string>>(() => new Set())
@@ -875,7 +881,31 @@ export default function RequestPage() {
   // THE COMPARE BEING MADE (LB-481), from the press to the answer: a pending row in the lists,
   // and the steps card in the pane when the pane showed a version as it began (`pane`, as
   // docId:place). Kept with its request, as this page is not drawn again for another request.
-  const [comparing, setComparing] = useState<{ requestId: string; work: CompareWork; pane: string | null; startedAt: number } | null>(null)
+  // LB-559: `run` is the card's steps; a failure keeps the card, red, with Try again (`retry`)
+  // when it is on show, and the hold after the answer ticks every step before it goes.
+  const [comparing, setComparing] = useState<{ requestId: string; work: CompareWork; pane: string | null; run: WorkRun; retry: () => void } | null>(null)
+  // whether a wait's card is on screen as its call ends: a failure the person cannot see is a
+  // toast, as before; one on show turns the card's step red (LB-559, PM question 2)
+  const compareShown = useRef(false)
+  const comparingRun = useRef<WorkRun | null>(null)
+  // A FILE PUT ON THE REQUEST AS A NEW DOCUMENT (LB-559): its working card stands in the pane
+  // while the pane is open, as the prototype's takeFile does; with the pane shut the Upload
+  // control's own words say it, and a failure is a toast.
+  const [adding, setAdding] = useState<{ requestId: string; work: Work; run: WorkRun; retry?: () => void; drop?: () => void } | null>(null)
+  const addingShown = useRef(false)
+  // the hold after an answer, cleared if the page goes first, so no card outlives the page
+  const holds = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
+  useEffect(() => {
+    const live = holds.current
+    return () => live.forEach(clearTimeout)
+  }, [])
+  const later = useCallback((fn: () => void, ms: number) => {
+    const t = setTimeout(() => {
+      holds.current.delete(t)
+      fn()
+    }, ms)
+    holds.current.add(t)
+  }, [])
   const newVersionInput = useRef<HTMLInputElement>(null)
   // Review as their changes: the rounds made on this page, by document, the one open, and the
   // decisions on its points (by `docId:v`). On the page only — where a round is stored is a
@@ -903,7 +933,7 @@ export default function RequestPage() {
    * instance when only the param moves. Storing the id the line came from means a reply that
    * arrives after the reader has moved on cannot show up under a different request.
    */
-  const { summary, fetching: summaryFetching, refetch: refetchSummary } = useRequestSummary(r?.id)
+  const { summary, fetching: summaryFetching, failed: summaryFailed, refused: summaryRefused, refetch: refetchSummary } = useRequestSummary(r?.id)
   const { refreshSummary } = useRefreshSummary()
   const [gist, setGist] = useState<{ id: string; text: string; at?: number } | null>(null)
   // which request has been DECIDED: on the first FRESH summary that comes for it (never a cached
@@ -1061,52 +1091,58 @@ export default function RequestPage() {
     setVersionUp({ d: target.d, file: docx[0]! })
   }
 
-  /** Upload the files and add each as the next version of `d` (Legal Document | Add); a
-   *  comment from the Upload a New Version dialog goes on that version in Activity. */
-  const uploadVersion = async (d: IntakeDocument, docx: File[], v: { whose: 'ours' | 'theirs'; name?: string; comment?: string }): Promise<boolean> => {
-    if (!r) return false
+  /** Upload the file and add it as the next version of `d` (Legal Document | Add); a comment
+   *  from the Upload a New Version dialog goes on that version in Activity. LB-342: a failed
+   *  upload or a refused Add throws its reason, which keeps the dialog open with the typed name
+   *  and comment. LB-559: `reached(1)` once the file is up, and a Try again after a refused Add
+   *  adds the file already uploaded, not a second upload. */
+  const versionUploaded = useRef<{ file: File; up: UploadedFile } | null>(null)
+  const uploadVersion = async (
+    d: IntakeDocument,
+    file: File,
+    v: { whose: 'ours' | 'theirs'; name?: string; comment?: string },
+    reached: (step: number) => void,
+  ): Promise<void> => {
+    if (!r) throw new Error('This request is no longer open.')
     const { whose } = v
-    // LB-342: whether every file went in. A failed upload or a refused Add keeps the Upload a
-    // New Version dialog open with the typed name and comment, so it can be tried again.
-    let done = true
-    let results
-    try {
-      results = await upload.addFiles(docx)
-    } catch (failure) {
-      toast.error(failureMessage(failure, 'That file could not be uploaded.'))
-      return false
-    }
-    for (const f of results) {
-      if (f.status !== 'success' || !f.url) {
-        toast.error(`${f.name} could not be uploaded`, { description: f.error })
-        upload.removeFile(f.id)
-        done = false
-        continue
-      }
+    let f = versionUploaded.current?.file === file ? versionUploaded.current.up : null
+    if (!f) {
+      let results
       try {
-        const added = await addDocument({ documentId: d.id, file: toLegalFile(f), whose, name: v.name || undefined })
-        toast.success(`${f.name} is now the latest version of ${d.title ?? 'this document'}`)
-        // the comment goes on the version the automation wrote, as it numbered it
-        if (v.comment && added.versionN != null) {
-          try {
-            await addNote({ id: r.id, kind: 'note', text: v.comment, ref: { docId: d.id, v: added.versionN } })
-          } catch (failure) {
-            toast.error(failureMessage(failure, 'The version is in, but its comment could not be posted.'))
-          }
-        }
+        results = await upload.addFiles([file])
       } catch (failure) {
-        toast.error(`${f.name} could not be added`, {
-          description: failureMessage(failure, 'Legal Document | Add did not finish.'),
-          duration: 12000,
-        })
-        done = false
+        throw new Error(failureMessage(failure, 'That file could not be uploaded.'))
       }
-      upload.removeFile(f.id)
+      const up = results[0]
+      if (!up || up.status !== 'success' || !up.url) {
+        if (up) upload.removeFile(up.id)
+        throw new Error(uploadWhy(up?.error))
+      }
+      f = up
+      versionUploaded.current = { file, up }
     }
-    // An uploaded .docx's own comments are stored before Add Document answers, so they are
-    // read again too — or the pane says "No comments yet" until a reload.
-    refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest, ENTITY.legalComment)
-    return done
+    reached(1)
+    let added
+    try {
+      added = await addDocument({ documentId: d.id, file: toLegalFile(f), whose, name: v.name || undefined })
+    } catch (failure) {
+      throw new Error(failureMessage(failure, 'Legal Document | Add did not finish.'))
+    } finally {
+      // An uploaded .docx's own comments are stored before Add Document answers, so they are
+      // read again too — or the pane says "No comments yet" until a reload.
+      refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest, ENTITY.legalComment)
+    }
+    versionUploaded.current = null
+    upload.removeFile(f.id)
+    toast.success(`${f.name} is now the latest version of ${d.title ?? 'this document'}`)
+    // the comment goes on the version the automation wrote, as it numbered it
+    if (v.comment && added.versionN != null) {
+      try {
+        await addNote({ id: r.id, kind: 'note', text: v.comment, ref: { docId: d.id, v: added.versionN } })
+      } catch (failure) {
+        toast.error(failureMessage(failure, 'The version is in, but its comment could not be posted.'))
+      }
+    }
   }
 
   /** Compare from a document's menu: with fewer than two versions to pick from, the
@@ -1120,12 +1156,20 @@ export default function RequestPage() {
   }
 
   /** One Compare (LB-194): the redline lands as a new document or the next version, and the
-   *  documents and Activity are read again so it shows without a reload. */
-  const runCompare = async (a: Side, b: Side, asVersion: boolean, name: string) => {
+   *  documents and Activity are read again so it shows without a reload. Try again on the red
+   *  step runs the same compare again, from the step that failed (LB-559). */
+  const runCompare = async (a: Side, b: Side, asVersion: boolean, name: string, after?: WorkRun) => {
     const input = compareInput(docs, a, b, asVersion, name)
-    if ('refused' in input) return void toast.error(input.refused)
+    if ('refused' in input) {
+      setComparing(null)
+      return void toast.error(input.refused)
+    }
     const work = compareWork(docs, a, b, asVersion, name, (d) => shortTitle(d, cpName))
-    if (r && work) setComparing({ requestId: r.id, work, pane: doc && !docHidden ? `${doc.id}:${at}` : null, startedAt: Date.now() })
+    const retry = () => void compareGate.run(() => runCompare(a, b, asVersion, name, comparingRun.current ?? undefined))
+    const run = after ? retryRun(after, Date.now()) : startRun(Date.now())
+    comparingRun.current = run
+    if (r && work)
+      setComparing((was) => ({ requestId: r.id, work, pane: after && was ? was.pane : doc && !docHidden ? `${doc.id}:${at}` : null, run, retry }))
     try {
       const made = await compareDocuments(input)
       // the redline is read before the pending row goes, so the list does not lose a row and
@@ -1139,19 +1183,25 @@ export default function RequestPage() {
             : `The redline is the latest version of ${title}`
           : `${made.title ?? 'The redline'} is now beside the other documents`,
       )
+      // every step ticked, with its counts, a moment before the card goes
+      setComparing((c) => (c && c.run === run ? { ...c, run: finishRun(run) } : c))
+      later(() => setComparing((c) => (c && c.run.done ? null : c)), FINISH_HOLD_MS)
     } catch (failure) {
       const why = failureMessage(failure, 'Legal Document | Compare did not finish.')
-      toast.error('These versions could not be compared', {
-        // a version added before editing was ready has no editable text to compare
-        description: /no text|editable|no doc|artifact/i.test(why)
-          ? 'One of these versions was added before editing was ready, so it has no text to compare. Upload it again as a new version to compare it.'
-          : why,
-        duration: 12000,
-      })
+      // a version added before editing was ready has no editable text to compare
+      const said = /no text|editable|no doc|artifact/i.test(why)
+        ? 'One of these versions was added before editing was ready, so it has no text to compare. Upload it again as a new version to compare it.'
+        : why
       void refresh(ENTITY.legalDocument, ENTITY.legalActivity)
-    } finally {
-      // done or failed: the pending row and the card never outlive the call
-      setComparing(null)
+      if (compareShown.current && work) {
+        // the card is on show: its running step turns red and says why, with Try again
+        const failed = failRun(run, Date.now(), work.steps.length, WAIT.compare.beatMs, said)
+        comparingRun.current = failed
+        setComparing((c) => (c ? { ...c, run: failed } : c))
+      } else {
+        toast.error('These versions could not be compared', { description: said, duration: 12000 })
+        setComparing(null)
+      }
     }
   }
 
@@ -2048,39 +2098,102 @@ export default function RequestPage() {
   /**
    * Upload their paper and add it to this request through Legal Document | Add. The
    * automation's own reason is shown when it says no — never a success it did not give.
+   *
+   * LB-559: while the pane is open the working card stands in it, file by file: Uploading
+   * ticks when the upload answers, then the Add's two steps are paced until it answers. A
+   * failure the card is on show for turns its step red, with Try again: the same upload, or
+   * the same Add of the file already uploaded, from that file on. Close ends the run there,
+   * and the files after it are not added. With the pane shut, a failure is a toast, as before.
    */
   const addTheirPaper = async (picked: File[]) => {
-    if (!picked.length) return
+    if (!picked.length || !r) return
     // LB-192: only Word .docx files are added; the rest are named and never uploaded
     const { ok: docx, message: refusedDocx } = splitDocx(picked)
     if (refusedDocx) toast.error(refusedDocx)
     if (!docx.length) return
-    let results
-    try {
-      results = await upload.addFiles(docx)
-    } catch (failure) {
-      toast.error(failureMessage(failure, 'These files could not be uploaded.'))
-      return
-    }
-    for (const f of results) {
-      if (f.status !== 'success' || !f.url) {
-        toast.error(`${f.name} could not be uploaded`, { description: f.error })
-        continue
+    const side = sideOf(cpName, '')
+    const workOf = (f: { name: string; size: number }) => uploadDocWork(f, side || null, cpName)
+    const count = 3
+    const show = (work: Work, run: WorkRun, retry?: () => void, drop?: () => void) => setAdding({ requestId: r.id, work, run, retry, drop })
+    // a failure: red on the card when it is on show (and the run stops there), else a toast
+    const fail = (work: Work, run: WorkRun, title: string, why: string, retry: (red: WorkRun) => void, drop?: () => void) => {
+      if (addingShown.current) {
+        const red = failRun(run, Date.now(), count, WAIT.upload.beatMs, why)
+        show(work, red, () => retry(red), drop)
+        return true
       }
+      toast.error(title, { description: why, duration: 12000 })
+      return false
+    }
+    // Close on a red step: the files not added leave the uploader, so they can be picked again,
+    // and the person is told about any the run never reached
+    const dropLeft = (left: UploadedFile[], failedOne = 1) => {
+      left.forEach((x) => upload.removeFile(x.id))
+      if (left.length > failedOne) toast.error(`${plural(left.length - failedOne, 'more file')} not added.`)
+    }
+    const addEach = async (results: UploadedFile[], picks: (File | undefined)[], from = 0, after?: WorkRun): Promise<void> => {
+      for (let i = from; i < results.length; i++) {
+        const f = results[i]!
+        const work = workOf(picks[i] ?? f)
+        if (f.status !== 'success' || !f.url) {
+          const run = startRun(Date.now(), 0, true)
+          const left = results.slice(i)
+          const rest = picks.slice(i).filter((x): x is File => !!x)
+          upload.removeFile(f.id)
+          // Try again uploads these afresh, and the uploader takes no file it still holds
+          const retry = (red: WorkRun) => {
+            left.slice(1).forEach((x) => upload.removeFile(x.id))
+            void addGate.run(() => uploadAll(rest, red))
+          }
+          if (fail(work, run, `${f.name} could not be uploaded`, uploadWhy(f.error), retry, () => dropLeft(left.slice(1), 0))) {
+            refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest, ENTITY.legalComment)
+            return
+          }
+          continue
+        }
+        // the upload answered: Uploading is ticked, and the Add's steps run from here
+        const run = i === from && after ? retryRun(after, Date.now()) : startRun(Date.now(), 1)
+        show(work, run)
+        try {
+          const added = await addDocument({ requestId: r.id, file: toLegalFile(f), whose: 'theirs' })
+          toast.success(`${added.title ?? f.name} is on ${r.request_key}`)
+        } catch (failure) {
+          const why = failureMessage(failure, 'Legal Document | Add did not finish.')
+          if (fail(work, run, `${f.name} could not be added to ${r.request_key}`, why, (red) => void addGate.run(() => addEach(results, picks, i, red)), () => dropLeft(results.slice(i)))) {
+            refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest, ENTITY.legalComment)
+            return
+          }
+        }
+        upload.removeFile(f.id)
+      }
+      // every file in: each step ticked a moment, then the card goes
+      setAdding((a) => (a ? { ...a, run: finishRun(a.run) } : a))
+      later(() => setAdding((a) => (a?.run.done ? null : a)), FINISH_HOLD_MS)
+      // An uploaded .docx's own comments are stored before Add Document answers, so they are
+      // read again too — or the pane says "No comments yet" until a reload.
+      refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest, ENTITY.legalComment)
+    }
+    const uploadAll = async (files: File[], after?: WorkRun) => {
+      const work = workOf(files[0]!)
+      const run = after ? retryRun(after, Date.now()) : startRun(Date.now(), 0, true)
+      show(work, run)
+      let results: UploadedFile[]
       try {
-        const added = await addDocument({ requestId: r.id, file: toLegalFile(f), whose: 'theirs' })
-        toast.success(`${added.title ?? f.name} is on ${r.request_key}`)
+        results = await upload.addFiles(files)
       } catch (failure) {
-        toast.error(`${f.name} could not be added to ${r.request_key}`, {
-          description: failureMessage(failure, 'Legal Document | Add did not finish.'),
-          duration: 12000,
-        })
+        if (!fail(work, run, 'These files could not be uploaded.', failureMessage(failure, 'The upload did not finish.'), (red) => void addGate.run(() => uploadAll(files, red))))
+          setAdding(null)
+        return
       }
-      upload.removeFile(f.id)
+      // the uploader answers nothing for a file it already holds: never tick an empty run
+      if (!results.length) {
+        setAdding(null)
+        toast.error('That file is already being added.')
+        return
+      }
+      await addEach(results, pickedFor(files, results))
     }
-    // An uploaded .docx's own comments are stored before Add Document answers, so they are
-    // read again too — or the pane says "No comments yet" until a reload.
-    refresh(ENTITY.legalDocument, ENTITY.legalActivity, ENTITY.legalRequest, ENTITY.legalComment)
+    await uploadAll(docx)
   }
 
   /**
@@ -2484,10 +2597,15 @@ export default function RequestPage() {
   // the compare being made, on this request only
   const pendingCompare = comparing && comparing.requestId === r.id ? comparing : null
   // its card stands in the pane only on the version that was on show as it began
-  const workHere = pendingCompare && doc && pendingCompare.pane === `${doc.id}:${at}` ? pendingCompare : null
+  const workHere = pendingCompare && doc && !docHidden && pendingCompare.pane === `${doc.id}:${at}` ? pendingCompare : null
+  compareShown.current = !!workHere
+  // a new document's card, in the pane while it is open (LB-559)
+  const addingHere = adding && adding.requestId === r.id && doc && !docHidden && !workHere ? adding : null
+  addingShown.current = !!addingHere
   const docList = (list: IntakeDocument[]) => (
     <div className="rqp-docs rqp-docs--flat">
-      {pendingCompare && <ComparePendingRow work={pendingCompare.work} />}
+      {/* the row goes with a failure, and in the moment the redline is already in the list */}
+      {pendingCompare && !pendingCompare.run.failed && !pendingCompare.run.done && <ComparePendingRow work={pendingCompare.work} />}
       {list.map((d) => {
         const shown = doc?.id === d.id ? at : d.versions.length - 1
         return (
@@ -2754,6 +2872,31 @@ export default function RequestPage() {
     summary: (
       <>
         {readyBanner}
+        {/* LB-559: the first read, as the working card in the summary's place, until it answers */}
+        {!summary && !summaryRefused && (summaryFetching || summaryFailed) && (
+          <section className="rqp-ai">
+            <div className="rqp-ai-h">
+              <span className="rqp-ai-star">{SPARK_ONE}</span>
+              <span>AI Summary</span>
+            </div>
+            <div className="rqp-ai-body">
+          <ReadingCard
+            key={r.id}
+            work={readWork({
+              key: r.request_key,
+              first,
+              channel: channel?.name ?? null,
+              type: r.type ? (REQUEST_TYPE_LABEL[r.type as keyof typeof REQUEST_TYPE_LABEL] ?? null) : null,
+              doc: docs[0] ? { name: shortTitle(docs[0], cpName), versions: docs[0].versions.length } : null,
+              docCount: docs.length,
+            })}
+            fetching={summaryFetching}
+            failed={summaryFailed}
+            onRetry={() => void refetchSummary()}
+          />
+            </div>
+          </section>
+        )}
         {summary?.intro && (
           <section className={`rqp-ai${aiFold ? ' is-folded' : ''}`}>
             <button className="rqp-ai-h" type="button" aria-expanded={!aiFold} onClick={() => setAiFold((f) => !f)}>
@@ -3203,10 +3346,23 @@ export default function RequestPage() {
               </div>
             </header>
             <div className="rqp-docbody">
-              <div className={`rqp-scroll${workHere ? ' is-working' : ''}`} ref={docScrollRef}>
+              <div className={`rqp-scroll${workHere || addingHere ? ' is-working' : ''}`} ref={docScrollRef}>
                 {workHere ? (
                   // the version on show as the compare began: its steps in its place (LB-481)
-                  <CompareWorkCard work={workHere.work} startedAt={workHere.startedAt} />
+                  <CompareWorkCard work={workHere.work} run={workHere.run} onRetry={workHere.retry} onClose={() => setComparing(null)} />
+                ) : addingHere ? (
+                  // a file being put on the request: its steps where it will open (LB-559)
+                  <PaneWorkCard
+                    work={addingHere.work}
+                    run={addingHere.run}
+                    beatMs={WAIT.upload.beatMs}
+                    slow={WAIT.upload.slow}
+                    onRetry={addingHere.retry}
+                    onClose={() => {
+                      addingHere.drop?.()
+                      setAdding(null)
+                    }}
+                  />
                 ) : (
                 <>
                 {at !== latestI && (
@@ -3639,10 +3795,15 @@ export default function RequestPage() {
           d={versionUp.d}
           title={shortTitle(versionUp.d, cpName)}
           counterparty={cpName}
-          onClose={() => setVersionUp(null)}
+          onClose={() => {
+            // a file uploaded for a version that was never added is let go with the dialog
+            if (versionUploaded.current) upload.removeFile(versionUploaded.current.up.id)
+            versionUploaded.current = null
+            setVersionUp(null)
+          }}
           // LB-342: the dialog closes only once the version is in; a failure keeps it open
           // with the typed version name and comment
-          onUpload={(v) => uploadVersion(versionUp.d, [versionUp.file], v)}
+          onUpload={(v, reached) => uploadVersion(versionUp.d, versionUp.file, v, reached)}
         />
       )}
       {compareFrom && (

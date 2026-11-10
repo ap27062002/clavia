@@ -9,9 +9,18 @@
 // (legal-request.r.no-signing-order-and-all-signers-must-sign).
 //
 // The rules it keeps are in ./sendSignature.ts; the send itself is `useSendForSignature`.
-import { useMemo, useRef, useState } from 'react'
+//
+// LB-559: while the send runs, the working card stands in the dialog's place, as the
+// prototype's send draws it; a failure turns its step red, with Try again (the same send) and
+// Close (back to the dialog, with every pick and signer as they were).
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
+import { RunCard } from '@/clavia/shared/WorkingCard'
+import { WAIT, samePicks, signWork, type Work } from '@/clavia/shared/waitCards'
+import { toast } from 'sonner'
+import { EnvelopeAlreadyOut } from '@/data/signing'
+import { FINISH_HOLD_MS, runWork, type WorkRun } from '@/clavia/shared/workingSteps'
 import { Face } from '@/clavia/shared/Face'
 import { ListFrom } from '@/clavia/shared/Menus'
 import { Tile, extOf } from '@/clavia/shared/cells'
@@ -106,8 +115,18 @@ export default function SendForSignatureDialog({
   const [editing, setEditing] = useState<DraftSigner | null>(blank ? { ...blank } : null)
   const [tried, setTried] = useState(false)
   const [menu, setMenu] = useState<Menu>(null)
-  const [sending, setSending] = useState(false)
-  const [failed, setFailed] = useState<string | null>(null)
+  // the working card's run while the send goes, or after it failed (LB-559)
+  const [run, setRun] = useState<WorkRun | null>(null)
+  const sending = run != null && run.failed == null
+  // the card's words, fixed as the send begins: the documents read again after it are no
+  // longer sendable, and the card must still name what went
+  const [work, setWork] = useState<Work | null>(null)
+  // what the card says went, so Try again can tell if the documents have moved on since
+  const sentPicks = useRef<SignatureDoc[]>([])
+  // the provider sent the envelope before the send failed: no Try again, it would send a second
+  const [alreadyOut, setAlreadyOut] = useState(false)
+  const hold = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(hold.current), [])
   const newKey = useRef(0)
 
   const byId = useMemo(() => new Map(docs.map((d) => [d.id, d])), [docs])
@@ -141,18 +160,40 @@ export default function SendForSignatureDialog({
     setEditing({ key: `new${++newKey.current}`, name: '', title: '', email: '' })
   }
 
-  const send = async (close: () => void) => {
+  const send = async (close: () => void, after?: WorkRun) => {
     if (block || sending) return
-    setSending(true)
-    setFailed(null)
-    try {
-      await onSend(picked, them, us)
-      setSending(false)
-      close()
-    } catch (e) {
-      setSending(false)
-      setFailed(e instanceof Error ? e.message : 'It could not be sent for signature.')
+    if (!after) {
+      sentPicks.current = picked
+      setAlreadyOut(false)
+      setWork(
+        signWork(
+          picked.map((p) => ({ name: byId.get(p.docId) ? short(byId.get(p.docId)!) : '', v: p.v })),
+          [...them, ...us].map((x) => x.name || x.email),
+        ),
+      )
     }
+    const end = await runWork(() => onSend(picked, them, us), setRun, {
+      count: 3,
+      beatMs: WAIT.sign.beatMs,
+      after,
+      why: (e) => {
+        if (e instanceof EnvelopeAlreadyOut) setAlreadyOut(true)
+        return e instanceof Error && e.message ? e.message : 'It could not be sent for signature.'
+      },
+    })
+    // sent: every step ticked a moment, then the dialog goes
+    if (end.done) hold.current = setTimeout(close, FINISH_HOLD_MS)
+  }
+
+  // Try again is the send the card names: if the documents moved on since, or it can no longer
+  // go, the form comes back to show why, and nothing is sent
+  const tryAgain = (close: () => void, failed: WorkRun) => {
+    if (block || !samePicks(sentPicks.current, picked)) {
+      toast.error('The documents changed since this send. Check them and send again.')
+      setRun(null)
+      return
+    }
+    void send(close, failed)
   }
 
   const docRow = (p: SignatureDoc, i: number) => {
@@ -257,7 +298,29 @@ export default function SendForSignatureDialog({
 
   return (
     <ClaviaDialog label="Send for signature" className="mx-rqf sig-dlg" onClose={onClose} busy={sending}>
-      {(close) => (
+      {(close) =>
+        run && work ? (
+          <>
+            <header className="mx-rqf-head">
+              <h2 className="pb-dlg-t sig-t">Send for signature</h2>
+              {!sending && (
+                <button className="pbv-icon mx-rqf-x" type="button" aria-label="Close" onClick={close}>
+                  {X}
+                </button>
+              )}
+            </header>
+            <div className="mx-rqf-body sig-body">
+              <RunCard
+                work={work}
+                run={run}
+                beatMs={WAIT.sign.beatMs}
+                slow={WAIT.sign.slow}
+                onRetry={alreadyOut ? undefined : () => tryAgain(close, run)}
+                onClose={alreadyOut ? close : () => setRun(null)}
+              />
+            </div>
+          </>
+        ) : (
         <>
           <header className="mx-rqf-head">
             <h2 className="pb-dlg-t sig-t">Send for signature</h2>
@@ -339,9 +402,7 @@ export default function SendForSignatureDialog({
             </section>
           </div>
           <footer className="mx-rqf-foot sig-foot">
-            <span className="sig-why" role={failed ? 'alert' : undefined}>
-              {failed ?? (block && !(block === 'Finish editing the signer first') ? block : '')}
-            </span>
+            <span className="sig-why">{block && !(block === 'Finish editing the signer first') ? block : ''}</span>
             <button className="pb-btn" type="button" onClick={close} disabled={sending}>
               Cancel
             </button>
@@ -352,7 +413,7 @@ export default function SendForSignatureDialog({
               title={block ?? undefined}
               onClick={() => void send(close)}
             >
-              {sending ? 'Sending…' : sendLabel(picked.length)}
+              {sendLabel(picked.length)}
             </button>
           </footer>
 
@@ -418,7 +479,8 @@ export default function SendForSignatureDialog({
               )
             })()}
         </>
-      )}
+        )
+      }
     </ClaviaDialog>
   )
 }

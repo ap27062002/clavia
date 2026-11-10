@@ -797,6 +797,172 @@ then:
 proof: none
 ```
 
+#### legal-request.r.every-wait-shows-the-working-card · Every wait shows one working card where its result will appear, red with Try again when it fails
+**While** Clavia does something on a request that takes more than a moment, **the system shall** show the one working card in the space where the result will appear: the quill, what Clavia is doing with real names, the inputs under it, and the wait's steps in order, each pending, then turning, then ticked with its result after a middle dot; **when** one step has run 8 s, **the system shall** add "Still working." and the wait's own line under it; **if** the call fails, **then the system shall** turn the step that was running red with the reason under it, and offer Try again, which runs the same call again from that step with the ticks before it kept, and Close; and **when** the answer comes it **shall** tick every step for a moment and then take the card away. No card outlives its call or the screen it stands on.
+
+```rule
+id: legal-request.r.every-wait-shows-the-working-card
+ears: complex
+uses: [legal-request.f.summary, legal-request.f.envelopes, legal-document.f.versions]
+cases: [call-fails, time]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.working-card-which-waits, q.working-card-on-a-failure, q.working-card-still-working-line]
+examples: [legal-request.x.a-send-fails-and-is-tried-again]
+proofs: []
+sources:
+  - pm:answers.md "1> all"
+  - pm:answers.md "2> a red step with Try again"
+  - pm:answers.md "4> yes"
+  - proto:src/working-card.js "'Still working. ' + opts.slow"
+  - fe:clavia/shared/workingSteps.ts "export const SLOW_AFTER_MS = 8000"
+  - fe:clavia/shared/workingSteps.ts "return `Still working. ${slow}`"
+  - fe:clavia/shared/workingSteps.ts "export const retryRun = (run: WorkRun, now: number): WorkRun => startRun(now, run.from, run.hold)"
+  - fe:clavia/shared/workingSteps.ts "export const FINISH_HOLD_MS = 400"
+  - fe:clavia/shared/WorkingCard.tsx "export function RunCard({"
+```
+
+**Built 2026-11-11 (LB-559, LB-520)** on every wait the app has, one card for all of them
+(`clavia/shared/WorkingCard.tsx`, its words per wait in `clavia/shared/waitCards.ts`), each wait's
+rule saying where it stands and what its steps say: Compare (screen.request-page.compare-pending),
+an upload (legal-document.add.r.an-upload-shows-the-working-card), a send for signature
+(legal-request.r.a-send-shows-the-working-card), the AI summary's first read, an email into a
+request included (legal-request.r.the-first-read-shows-the-working-card), and Submit with AI's
+build and Submit (canvas.open-request.r.building-the-request-shows-the-working-card,
+obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card). Where a wait's own rule says so, it has no Close, final hold or red step: the first read has no
+Close or hold, and the build has none of the three. A step the app
+knows has finished (an upload answered, the request numbered) stays turning until it has, and ticks when it does; the steps of a
+call that answers once with no word on how far it got move on one a beat, the prototype's beat for
+that wait, and the last one keeps turning until the answer, so nothing is ticked that may not be
+done. A failure the card is not on screen for (the pane shut, another tab) is the toast the wait
+had before, so no failure goes unseen and no red card waits off screen.
+
+**Three of the prototype's waits are not in the app, so they have no card (ours: no-code-yet).**
+The PM's "all" names them, and each gets its card the day its wait is built: asking for an
+approval (the app has no Ask for approval; it only restarts one, LB-460, in its own dialog), the
+counterparty lookup of Submit with AI (the agent looks the company up inside its own reply, so the
+app sees no wait of its own), and Submit with AI's standard NDA that goes straight out for
+signature (the agent has no such path). The prototype draws their cards in its request page's
+approval card and in Submit with AI's lookup and standard-NDA turns.
+
+```example
+id: legal-request.x.a-send-fails-and-is-tried-again
+rules: [legal-request.r.every-wait-shows-the-working-card, legal-request.r.a-send-shows-the-working-card]
+case: call-fails
+states: []
+given:
+  - Grace holds RQ-1056, with the MSA at v2 ready to go to Jo Park and Sam Lee
+when: Grace presses Send for signature, and the send fails on its second step
+then:
+  - the dialog shows the working card, Sending MSA for signature, with v2 · 2 signers under it
+  - Preparing the document ticks with v2 · PDF; Placing signature fields turns red, with the reason under it, and Sending to every signer stays pending
+  - Try again runs the same send from Placing signature fields, with Preparing the document still ticked; Close takes Grace back to the dialog with both signers as they were
+  - had the send run 8 s on one step, the card would have said Still working. The e-sign provider is taking longer than usual.
+proof: none
+```
+
+```question
+id: q.working-card-which-waits
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: The prototype also draws the working card on these waits — the upload of their paper, a document or a new version; send for signature; ask for an approval; the AI summary's first read; email into a request; and Submit with AI (build, counterparty lookup, standard NDA, submit). Which should the app get? (LB-559)
+options: [all of them (recommended); only Compare, as built in #455; a chosen few]
+recommended: all of them
+default_if_no_answer: all of them
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: all of them — pm:answers.md "1> all". Apoorva Ankit on Atlas LB-559, 2026-11-10 (comment e_6af36f6f2a78505607d4db65). Carried by legal-request.r.every-wait-shows-the-working-card and each wait's own rule; the three waits the app does not have yet are listed there as not built
+```
+
+```question
+id: q.working-card-on-a-failure
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: What happens on the working card when the call fails: a red step with Try again, as the prototype draws it, or the card goes and a toast says why? (LB-559)
+options: [a red step with Try again, which runs the same call again (recommended); the card goes and a toast says why]
+recommended: a red step with Try again, which runs the same call again
+default_if_no_answer: a red step with Try again, which runs the same call again
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: a red step with Try again — pm:answers.md "2> a red step with Try again". Apoorva Ankit on Atlas LB-559, 2026-11-10 (comment e_6af36f6f2a78505607d4db65)
+```
+
+```question
+id: q.working-card-still-working-line
+blocks: [legal-request.r.every-wait-shows-the-working-card]
+ask: The prototype adds "Still working. Long contracts can take up to a minute." under a step that has run 8 s. Should the app? (LB-559)
+options: [yes, after 8 s on one step (recommended); no line]
+recommended: yes, after 8 s on one step
+default_if_no_answer: yes, after 8 s on one step
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: yes — pm:answers.md "4> yes". Apoorva Ankit on Atlas LB-559, 2026-11-10 (comment e_6af36f6f2a78505607d4db65). Each wait says its own line after "Still working.", as the prototype has it; Compare's is the one asked about
+```
+
+```question
+id: q.working-card-compare-counts
+blocks: [screen.request-page.compare-pending]
+ask: The Compare card's Lining up the clauses and Marking every change should tick with the clause and change counts, but `Legal Document | Compare` sends none back. Show dummy counts, as the prototype shows counts, or no counts? (LB-559)
+options: [dummy counts, as the prototype shows, with no backend change; no counts until Compare sends them; Compare sends real counts (a backend change)]
+recommended: no counts until Compare sends them
+default_if_no_answer: no counts until Compare sends them
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: dummy counts — pm:answers.md "3> dummy for all". Apoorva Ankit on Atlas LB-559, 2026-11-10 (comment e_6af36f6f2a78505607d4db65). Not the recommended option. Carried by screen.request-page.compare-pending; the counts the card shows are not real
+```
+
+#### legal-request.r.the-first-read-shows-the-working-card · Clavia's first read of a request, an email into it included, shows the working card in the AI summary's place
+**While** `Legal Intake | Request Summary` gives its first answer for a request, **the system shall** show the working card in the AI Summary block on the Overview tab: Reading the request, with the request's number and who asked under it, or, for a request that came in by a channel, Reading <first name>’s email (Gmail) or Reading <first name>’s <channel> message, with the channel and how many attachments under it; then Reading what was asked (Reading the message, for a channel) ticked with the request type, Reading <first document> ticked with its version, or Checking documents and signatures ticked with none yet when there is no document, and Writing the summary. **If** the read fails, **then the system shall** turn the running step red with the reason and offer Try again, which reads the summary again; a refusal shows no card and no box, as before.
+
+```rule
+id: legal-request.r.the-first-read-shows-the-working-card
+ears: complex
+uses: [legal-request.f.summary, legal-request.f.source, legal-document.f.versions]
+cases: [call-fails]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.working-card-which-waits, q.working-card-on-a-failure]
+examples: [legal-request.x.an-email-request-is-read-for-the-first-time]
+proofs: []
+sources:
+  - pm:answers.md "1> all"
+  - pm:answers.md "2> a red step with Try again"
+  - proto:src/modules-work.js "title: ch ? `Reading ${first}’s ${/mail/i.test(ch) ? 'email' : ch + ' message'}` : 'Reading the request',"
+  - proto:src/modules-work.js "['Writing the summary', '']],"
+  - proto:src/modules-work.js "slow: 'Attachments take longer to read.',"
+  - fe:clavia/shared/waitCards.ts "{ label: 'Writing the summary' },"
+  - fe:clavia/intake/RequestPage.tsx "{!summary && !summaryRefused && (summaryFetching || summaryFailed) && ("
+  - fe:clavia/intake/ReadingCard.tsx "export function ReadingCard({"
+```
+
+**Built 2026-11-11 (LB-559).** The read answers once, so its three steps move on one every 0.9 s
+and Writing the summary keeps turning until the answer; Still working. Attachments take longer to
+read. shows after 8 s. The card shows while no answer is on hand, which is each fresh open of the
+page; an answer the page already holds shows the box at once, and a person refused the summary sees
+the card only until the refusal answers, and a stale line being rewritten still has no card, as before. An
+email into a request is this same first read, in the email's words: the app has no wait of its own
+when a request arrives by email, so the card is the one it shows. Gmail reads email and Outlook
+reads Outlook message, as the prototype words it.
+
+```example
+id: legal-request.x.an-email-request-is-read-for-the-first-time
+rules: [legal-request.r.the-first-read-shows-the-working-card]
+case: call-fails
+states: []
+given:
+  - RQ-1041 came in by Gmail from Sofia, an NDA, with two attachments, the first Vantage SLA at v1, and no summary read yet
+when: Priya opens RQ-1041 and the summary read fails once
+then:
+  - the AI Summary block shows the working card, Reading Sofia’s email, with Gmail · 2 attachments under it
+  - Reading the message ticks with NDA, Reading Vantage SLA ticks with v1, and Writing the summary turns
+  - the failure turns Writing the summary red with the reason; Try again reads the summary again, and when it answers the box shows the summary in the card's place
+proof: none
+```
+
 #### legal-request.r.the-app-carries-the-prototypes-signing-surface · The app owes the whole signing surface: the artifact's send flow, and the envelope management only her prototype holds
 **The system shall** give legal, in the app, the whole signing surface of section 10 of the 2026-10-30 Intake spec (`prd-work/spec/requests-prd-2026-10-30.md`, §10.1 to §10.7), which this rule points at rather than restates — and where the two prototypes differ, **the senior lead's artifact is the reference for the signing flow** (the PM's word of 2026-11-02): its Send dialog shows the document at a chosen version, the counterparty as signer level one with an editable signer, and our side as the next level named by the default with no rule matching in Part 1, sending with DocuSign. The envelope management of §10.4–10.5 — the card with a row per signer and the one next thing to do (Approve, Remind or Sign now) on each row, reminders that can be undone, a recorded decline with its reason, the void — exists today only in the PM's prototype, from `proto:src/modules-work.js "(Approve, Remind, Sign) sits on the row"` onward, and stays owed with the rest.
 
@@ -1686,6 +1852,44 @@ who: the PM, Apoorva Ankit
 status: answered
 answer: the recommended option — pm:answers.md "the header's Select docs for signature shows only while the request is Out for signature"
 ```
+
+#### legal-request.r.a-send-shows-the-working-card · A send for signature shows the working card in the dialog until it answers
+**While** a send for signature runs, **the system shall** show the working card in the Send for signature dialog in place of its form: Sending <document> for signature (Sending <a> and <b> for two documents, Sending <n> documents for three or more), with the version and how many signers under it; then Preparing the document ticked with v<n> · PDF, Placing signature fields ticked with two fields a signer, and Sending to every signer ticked with their names. **If** the send fails, **then the system shall** turn the running step red with the service's own reason and offer Try again, the same send again, and Close, which brings back the dialog with every document and signer as they were; **when** it answers, every step ticks a moment and the dialog closes, with the toast it gave before.
+
+```rule
+id: legal-request.r.a-send-shows-the-working-card
+ears: complex
+uses: [legal-request.f.envelopes, legal-document.f.versions]
+cases: [call-fails, input-while-busy]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.working-card-which-waits, q.working-card-on-a-failure]
+examples: [legal-request.x.a-send-fails-and-is-tried-again]
+proofs: []
+sources:
+  - pm:answers.md "1> all"
+  - pm:answers.md "2> a red step with Try again"
+  - proto:src/modules-work.js "['Placing signature fields', mxPlural(sg.signers.length * 2, 'field')],"
+  - proto:src/modules-work.js "slow: 'The e-sign provider is taking longer than usual.',"
+  - fe:clavia/shared/waitCards.ts "title: `Sending ${title} for signature`,"
+  - fe:clavia/shared/waitCards.ts "{ label: 'Sending to every signer', meta: signers.join(', ') || undefined },"
+  - fe:clavia/intake/SendForSignatureDialog.tsx "onRetry={alreadyOut ? undefined : () => tryAgain(close, run)}"
+```
+
+**Built 2026-11-11 (LB-559).** The send answers once, so the steps move on one a second and the
+last keeps turning until the answer; Still working. The e-sign provider is taking longer than
+usual. shows after 8 s. The prototype's third step says Sending to <first signer> first for a send
+in order; no signing order is set here (legal-request.r.no-signing-order-and-all-signers-must-sign),
+so it always says Sending to every signer. The dialog cannot be closed while the send runs, and a
+second press sends nothing; on a failure the × closes it. The card's words are fixed as the send
+begins, so a document read again as out for signature still names what went.
+
+Try again is the send the card names. If the documents have moved on since it failed (a new
+version, one sent or removed), it sends nothing and the form comes back to show them. When DocuSign
+has sent the envelope and Signing then refuses it, real people already have it, so the card shows
+the red step with the reason and no Try again, and Close closes the dialog
+(f.working-card-send-already-with-the-provider).
 
 #### legal-request.r.the-assignee-and-legal-admins-send-and-manage · One circle presses Send, Remind, Change signer and Void: the assignee and legal admins
 **The system shall** let the request's assignee and the legal admins — and nobody else — press Send, and the same circle Remind a signer, Change a signer and Void an envelope, so the people who may put an envelope out are exactly the people who may manage it while it is out.
