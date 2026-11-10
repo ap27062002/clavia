@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** Clavia (agent).
 - **Where the code starts it:** `screen.request-page.ask-clavia`, `screen.home-screen.send`.
-- **Its own rules:** 4 (3 decided, 1 unknown).
+- **Its own rules:** 5 (4 decided, 1 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-document.l.artifact → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -44,6 +44,15 @@ editor with Show changes on, and with the request page's Download, Email with Ou
 RQ-… goes to the request with that document on show. A refusal posts no canvas, so nothing opens, and Clavia
 says why in its reply. A chat reopened from History opens the document of its newest proposal.
 
+A document Clavia adds to the request from a chat opens the same way (LB-513). Drafting, template filling
+and a comparison of versions end in `Legal Document | Add`, through Clavia's add_document and compare_versions
+tools, and Clavia asks first (Add it / Not now) before it adds a comparison or a new document. When Add was
+called from a chat, it posts the same `legal_document` canvas with `action: "added"` and the document's
+`kind` (`comparison` for a redline). Apoorva Ankit asked on LB-513 that these flows open the request's own
+editing engine beside the chat, as an edit does (q.legal-document-chat-adds-open-the-editor). The app reads the
+request's documents again before it opens one, since the document is new. The .docx a chat makes with Clavia's
+own download tool is not a request document and keeps its own card, which she said was fine.
+
 (from [part-4-requests/legal-document/propose-edits-by-chat.md](../part-4-requests/legal-document/propose-edits-by-chat.md))
 
 ## 2. Rules it follows
@@ -64,6 +73,11 @@ says why in its reply. A chat reopened from History opens the document of its ne
 - Status: decided; open: q.legal-document-chat-edits-the-panel-is-the-request-editor.
 - Example legal-document.propose-edits-by-chat.x.the-panel-opens-the-nda: Given Ana has the Legal app role and is the assignee of RQ-1750, whose Northwind NDA says "two years". When Ana asks Clavia in New Chat "change the Northwind NDA's term on RQ-1750 to three years", and the reply ends. Then beside the chat, the Northwind NDA opens in the request page's editor, v<n> of RQ-1750, with Show changes on and Clavia's change listed with Accept and Reject; the panel's toolbar has Download, Email with Outlook, Open in Word and Open RQ-1750; read back: Open RQ-1750 opens the request with the Northwind NDA on show.
 - Example legal-document.propose-edits-by-chat.x.a-refusal-opens-nothing: Given the Northwind NDA is signed. When Ana asks Clavia in the Ask chat of RQ-1750 to change its term, and the reply ends. Then no panel opens, and Clavia says in the chat that the document is out for signature or signed, so it is read only.
+
+#### legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat · A document or comparison Clavia adds from a chat opens beside it
+**When** Clavia, asked in New Chat or the request page's Ask chat to draft, fill a template or compare versions, adds a document or a comparison to a request, **the system shall** open that document's newest version beside the chat in the same request editor and toolbar as legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat, read after the add so the new document is there; **if** nothing was added (the person said Not now, or the add was refused), **then** the system **shall** open nothing.
+- Status: decided; open: q.legal-document-chat-adds-open-the-editor.
+- Example legal-document.propose-edits-by-chat.x.a-comparison-opens-beside-the-chat: Given Ana has the Legal app role and is the assignee of RQ-1750, whose Northwind NDA has v1 and v2. When Ana asks Clavia in RQ-1750's Ask chat to compare v1 with v2, answers Add it, and the reply ends. Then beside the chat, the new comparison opens in the request page's editor with Download, Email with Outlook, Open in Word and Open RQ-1750; read back: the request page's Documents list has the comparison too; had Ana answered Not now, no panel would open.
 
 #### legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel · What the panel shows once the document is gone
 **When** the panel opens for a proposal whose document is no longer on the request (a chat reopened after the document was deleted), **the system shall** do what q.legal-document-chat-edits-panel-document-gone decides.
@@ -114,6 +128,7 @@ None: no row on its page says the screen and the system disagree.
 
 - [q.legal-document-chat-edits-which-chats](../part-4-requests/legal-document/propose-edits-by-chat.md) (one-way door, answered): From which chat may Clavia propose edits to a request's document? If no answer: wait.
 - [q.legal-document-chat-edits-who-may-ask](../part-4-requests/legal-document/propose-edits-by-chat.md) (one-way door, answered): Who may ask Clavia to propose an edit to a request's document? Its words are only tracked changes until legal accepts them. If no answer: wait.
+- [q.legal-document-chat-adds-open-the-editor](../part-4-requests/legal-document/propose-edits-by-chat.md) (two-way door, answered): When Clavia drafts, fills a template or compares versions from a chat and adds the result to the request, what opens beside the chat? If no answer: that document in the request's own editor.
 - [q.legal-document-chat-edits-panel-document-gone](../part-4-requests/legal-document/propose-edits-by-chat.md) (two-way door, open): A chat where Clavia proposed edits is reopened after that document was deleted from the request. What does the panel beside the chat show? If no answer: it says This document is no longer on the request, with Open RQ-n, as built.
 - [q.legal-document-chat-edits-the-panel-is-the-request-editor](../part-4-requests/legal-document/propose-edits-by-chat.md) (two-way door, answered): When Clavia edits a request's document from a chat, what opens in the panel beside the chat? If no answer: the request's own document in the request page's editor.
 

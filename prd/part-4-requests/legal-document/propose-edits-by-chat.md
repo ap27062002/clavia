@@ -47,6 +47,15 @@ editor with Show changes on, and with the request page's Download, Email with Ou
 RQ-… goes to the request with that document on show. A refusal posts no canvas, so nothing opens, and Clavia
 says why in its reply. A chat reopened from History opens the document of its newest proposal.
 
+A document Clavia adds to the request from a chat opens the same way (LB-513). Drafting, template filling
+and a comparison of versions end in `Legal Document | Add`, through Clavia's add_document and compare_versions
+tools, and Clavia asks first (Add it / Not now) before it adds a comparison or a new document. When Add was
+called from a chat, it posts the same `legal_document` canvas with `action: "added"` and the document's
+`kind` (`comparison` for a redline). Apoorva Ankit asked on LB-513 that these flows open the request's own
+editing engine beside the chat, as an edit does (q.legal-document-chat-adds-open-the-editor). The app reads the
+request's documents again before it opens one, since the document is new. The .docx a chat makes with Clavia's
+own download tool is not a request document and keeps its own card, which she said was fine.
+
 ## 2. Rules
 
 #### legal-document.propose-edits-by-chat.r.clavia-proposes-from-both-chats · Clavia's edits from either chat arrive as tracked changes in its name
@@ -106,9 +115,30 @@ examples: [legal-document.propose-edits-by-chat.x.the-panel-opens-the-nda, legal
 proofs: []
 sources:
   - pm:answers.md "the artifact which opens in the right should be the same editing engine we have inside request with the same open in word, download , email with outlook options"
-  - fe:data/proposeEdit.ts "if (!inputs || inputs.action !== PROPOSED) return null"
-  - fe:clavia/chat/ProposedEditPanel.tsx "if (newest) openDocument(newest)"
+  - fe:data/proposeEdit.ts "export const PROPOSED = 'proposed'"
+  - fe:clavia/chat/ProposedEditPanel.tsx "openDocument(newest)"
   - fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "{r && canEmail(signedIn, r.assignee_user_id) && ("
+```
+
+#### legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat · A document or comparison Clavia adds from a chat opens beside it
+**When** Clavia, asked in New Chat or the request page's Ask chat to draft, fill a template or compare versions, adds a document or a comparison to a request, **the system shall** open that document's newest version beside the chat in the same request editor and toolbar as legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat, read after the add so the new document is there; **if** nothing was added (the person said Not now, or the add was refused), **then** the system **shall** open nothing.
+
+```rule
+id: legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat
+ears: complex
+uses: [legal-document.f.artifact-id]
+cases: [outside]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-chat-adds-open-the-editor]
+examples: [legal-document.propose-edits-by-chat.x.a-comparison-opens-beside-the-chat]
+proofs: []
+sources:
+  - pm:answers.md "the agent should open the document editing engine in the right as artifact"
+  - be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "Called from a chat? Show the document there (LB-513)"
+  - fe:data/proposeEdit.ts "export const ADDED = 'added'"
+  - fe:clavia/chat/ProposedEditPanel.tsx "void refresh(ENTITY.legalDocument, ENTITY.legalActivity)"
 ```
 
 #### legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel · What the panel shows once the document is gone
@@ -201,6 +231,21 @@ proof: none
 ```
 
 ```example
+id: legal-document.propose-edits-by-chat.x.a-comparison-opens-beside-the-chat
+rules: [legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - Ana has the Legal app role and is the assignee of RQ-1750, whose Northwind NDA has v1 and v2
+when: Ana asks Clavia in RQ-1750's Ask chat to compare v1 with v2, answers Add it, and the reply ends
+then:
+  - beside the chat, the new comparison opens in the request page's editor with Download, Email with Outlook, Open in Word and Open RQ-1750
+  - read back: the request page's Documents list has the comparison too
+  - had Ana answered Not now, no panel would open
+proof: none
+```
+
+```example
 id: legal-document.propose-edits-by-chat.x.a-deleted-document-reopened
 rules: [legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel]
 case: deleted-link
@@ -252,6 +297,20 @@ door: two-way
 who: Apoorva Ankit, PM for Intake
 status: answered
 answer: the recommended option — pm:answers.md "the artifact which opens in the right should be the same editing engine we have inside request with the same open in word, download , email with outlook options". Apoorva Ankit's comment on LB-512. legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat carries it
+level: main
+```
+
+```question
+id: q.legal-document-chat-adds-open-the-editor
+blocks: [legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat]
+ask: When Clavia drafts, fills a template or compares versions from a chat and adds the result to the request, what opens beside the chat?
+options: [that document in the request's own editor, as an edit opens (recommended); the chat's own document card]
+recommended: that document in the request's own editor, as an edit opens
+default_if_no_answer: that document in the request's own editor
+door: two-way
+who: Apoorva Ankit, PM for Intake
+status: answered
+answer: the recommended option — pm:answers.md "the agent should open the document editing engine in the right as artifact". Apoorva Ankit's comment on LB-513. legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat carries it
 level: main
 ```
 

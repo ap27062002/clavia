@@ -3265,6 +3265,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat",
+   "kind": "rule-differs",
+   "book_id": "legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat",
+   "part": "part-4-requests",
+   "target_says": "when Clavia, asked in New Chat or a request's Ask chat to draft, fill a template or compare versions, adds a document or a comparison to the request, that document's newest version opens beside the chat in the request page's editor and toolbar, as a proposed edit does, read after the add so the new document is there; when nothing was added (Not now, or a refusal) nothing opens",
+   "code_does": "Legal Document | Add posts the same legal_document canvas with action \"added\" when called from a chat, but the app read only action \"proposed\" (proposalOf returned null for any other action), so an added document or comparison opened nothing beside the chat; and the request's documents were not read again before the panel opened, so a document added after the last read would show as no longer on the request (Apoorva Ankit, LB-513)",
+   "source": "fe:data/proposeEdit.ts \"export const PROPOSED = 'proposed'\"",
+   "severity": "normal",
+   "slice": "slice.legal-document-chat-adds-open-beside",
+   "feature": "feat.intake-documents.scope.chat-edits",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-513: Apoorva Ankit's comment e_6aecb5832a78505607a466c6 asks that drafting, template filling and version comparison open the request's own editor beside the chat; read on origin/main 12858b89, where proposeEdit.ts reads only `proposed` (\"if (!inputs || inputs.action !== PROPOSED) return null\") while Legal Document | Add v27 posts the canvas with action \"added\"",
+   "found_by": "dev-loop LB-513",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat",
    "kind": "rule-differs",
    "book_id": "legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat",

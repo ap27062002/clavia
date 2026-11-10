@@ -131,6 +131,7 @@ export * from './contracts'
 export {
   useData,
   useRefresh,
+  useRefreshCached,
   useForgetFailed,
   useCreateRecord,
   useUpdateRecord,

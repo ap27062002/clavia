@@ -19,18 +19,27 @@ describe('proposalOf', () => {
   it('reads the document and request from the real message', () => {
     expect(proposalOf(real)).toEqual({
       documentId: 'e_6aedd04f8650c21ecc74e0b8',
+      action: 'proposed',
       requestNumber: 'RQ-1971',
       requestId: 'e_6aec2c4000c509147d9effe9',
       title: 'QA test only - LB-480 comparison',
       artifactId: 'e_6aedd04f8650c21ecc74e0ad',
       version: 1,
       count: 1,
+      kind: 'comparison',
     })
+  })
+  it('reads a document or comparison Clavia added from the chat (LB-513)', () => {
+    const added = proposalOf(withInputs(real, { action: 'added', documentId: 'e_new0000001', title: 'Northwind NDA v1 vs v2', version: 1, count: 0 }))
+    expect(added).toMatchObject({ documentId: 'e_new0000001', action: 'added', kind: 'comparison', title: 'Northwind NDA v1 vs v2', version: 1, count: 0 })
+    expect(proposalOf(withInputs(real, { action: 'added', kind: undefined }))?.kind).toBeUndefined()
   })
   it('is not another canvas, another action, or one that names no document or request', () => {
     const pd = real.previewDetails as { canvas: { type: string } }
     expect(proposalOf({ ...real, previewDetails: { ...pd, canvas: { ...pd.canvas, type: 'playbook_viewer' } } })).toBeNull()
     expect(proposalOf(withInputs(real, { action: 'accepted' }))).toBeNull()
+    expect(proposalOf(withInputs(real, { action: undefined }))).toBeNull()
+    expect(proposalOf(withInputs(real, { action: 'Added' }))).toBeNull()
     expect(proposalOf(withInputs(real, { documentId: '' }))).toBeNull()
     expect(proposalOf(withInputs(real, { requestNumber: '<b>x</b>' }))).toBeNull()
     expect(proposalOf({ messageId: 'x', text: 'Done — proposed as a tracked change' })).toBeNull()
@@ -45,6 +54,11 @@ describe('proposalsIn', () => {
     expect(found.map((f) => f.messageId)).toEqual(['m1', 'm2'])
     expect(latestProposal([later, earlier])?.doc.documentId).toBe('e_later0001')
     expect(latestProposal([])).toBeUndefined()
+  })
+  it('a document Clavia added after an edit is the newest one a reopened chat opens', () => {
+    const edit = withInputs(real, {}, 'm1', 1000)
+    const add = withInputs(real, { action: 'added', documentId: 'e_new0000001' }, 'm2', 2000)
+    expect(latestProposal([add, edit])?.doc).toMatchObject({ documentId: 'e_new0000001', action: 'added' })
   })
   it('a key per proposal', () => {
     expect(proposalKey(proposalsIn([real])[0]!)).toBe('e_6aedd20f7ab98023021fd977:e_6aedd04f8650c21ecc74e0b8')

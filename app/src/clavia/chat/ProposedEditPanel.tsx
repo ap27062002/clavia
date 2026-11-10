@@ -8,10 +8,15 @@
 // that canvas (`proposalsIn`). A new proposal opens its document. A refusal posts none: Clavia says
 // why in its reply. A chat reopened from History opens the document of its newest proposal.
 // Each proposal is acted on once, so closing the panel keeps it closed until Clavia proposes again.
+//
+// LB-513: a document or comparison Clavia adds from the chat (the same canvas, `action: "added"`)
+// opens the same way. It is new, so the request's documents are read again before the panel opens:
+// a read made before it was added would say it is no longer on the request.
 import { useEffect, useRef, useState } from 'react'
 import { useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { requestDocumentArtifact } from '@/clavia/artifact/getArtifactState'
+import { ENTITY, useRefreshCached } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
 import { proposalKey, proposalsIn, type ProposalInChat } from '@/data/proposeEdit'
 
@@ -26,6 +31,10 @@ function openDocument(p: ProposalInChat) {
 export default function ProposedEditPanel() {
   const { chatId, isGenerating } = useCopilotStatus()
   const read = useReadConversation()
+  const refresh = useRefreshCached()
+  // the chat on show now, for an answer that arrives after the person moved to another
+  const onShow = useRef(chatId)
+  onShow.current = chatId
   // a conversation this mount opened (History, a ?case= link) is a reopening: its answers are
   // not new. One the mount starts has none before its first reply.
   const [reopened] = useState(() => real(chatId))
@@ -56,13 +65,20 @@ export default function ProposedEditPanel() {
           return
         }
         const newest = fresh.at(-1)
-        if (newest) openDocument(newest)
+        if (!newest) return
+        // the documents and their Activity lines changed, on show or not; open once they are read
+        void refresh(ENTITY.legalDocument, ENTITY.legalActivity)
+          .catch(() => undefined)
+          .then(() => {
+            // only while this chat is still the one on show
+            if (real(onShow.current) === id) openDocument(newest)
+          })
       })
       .catch(() => undefined)
     return () => {
       run.gone = true
       clearTimeout(run.timer)
     }
-  }, [chatId, isGenerating, read, reopened, again])
+  }, [chatId, isGenerating, read, refresh, reopened, again])
   return null
 }

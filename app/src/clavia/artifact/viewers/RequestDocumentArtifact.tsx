@@ -4,6 +4,7 @@
 // document: the same editor (LiveDocEditor, with Show changes, Accept and Reject), and the same
 // toolbar actions (Download, Email with Outlook, Open in Word) under the same who-may gates, from
 // the same code (requestDocuments.ts). Open RQ-… goes to the request with this document on show.
+// It also opens for a document or comparison Clavia adds to the request from a chat (LB-513).
 //
 // It shows the newest version only: that is the one Clavia proposes into and the one edited in
 // place. Comments, the version list and the document menu stay on the request page.
