@@ -1,0 +1,40 @@
+// The open Word document as a document host (src/documentHost/types.ts, LB-544): the word.js
+// tool bundle for reads and navigation (useWordBridge), the Word engine for every write, and
+// Office.js for the selection and the file's name. Nothing here is new behaviour: these are the
+// calls the review and Ask screens made directly before the host existed.
+
+import { useMemo } from 'react'
+
+import type { DocumentHost } from '@/documentHost/types'
+import type { PlaybookBridge } from '@/word/bridge/types'
+import { acceptChanges, hasUndoableAccept, undoAccept } from '@/word/engine/accept/acceptChanges'
+import { applyClause } from '@/word/engine/apply/applyClause'
+import { applyToSelection } from '@/word/engine/applyToSelection'
+import { undoApply } from '@/word/engine/undo/undoApply'
+import { openDocument, watchWordSelection } from '@/word/office'
+import { useWordBridge } from '@/word/useWordBridge'
+
+/** The Word host over a bridge to the Word tool bundle. */
+export function wordHostFrom(bridge: PlaybookBridge): DocumentHost {
+  return {
+    kind: 'word',
+    available: bridge.available,
+    source: openDocument,
+    readText: bridge.documentText,
+    trackedChanges: bridge.trackedChanges,
+    goto: bridge.goto,
+    onSelection: watchWordSelection,
+    apply: applyClause,
+    undo: undoApply,
+    accept: acceptChanges,
+    undoAccept,
+    hasUndoableAccept,
+    applyToSelection,
+  }
+}
+
+/** The open Word document as a document host; a new one only when the bridge changes. */
+export function useWordHost(): DocumentHost {
+  const bridge = useWordBridge()
+  return useMemo(() => wordHostFrom(bridge), [bridge])
+}

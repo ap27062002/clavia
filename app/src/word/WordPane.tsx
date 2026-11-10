@@ -10,6 +10,8 @@
 // review could not be reached inside Word at all, since the ribbon opens /word only.
 
 import { Suspense, lazy } from 'react'
+import { DocumentHostProvider } from '@/documentHost/context'
+import { useWordHost } from '@/word/useWordHost'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { LoaderCircle } from 'lucide-react'
 
@@ -45,8 +47,10 @@ export default function WordPane() {
  * (src/word/dev), beside its fake document, which switches with state instead of the address.
  */
 export function WordPaneScreen({ isPlaybook, onSwitch }: { isPlaybook: boolean; onSwitch: (playbook: boolean) => void }) {
+  // the open Word document, for every read and write the screens make (LB-544)
+  const host = useWordHost()
   return (
-    <>
+    <DocumentHostProvider host={host}>
       {/* clips the history drawer, which waits off to the right (translateX(100%)): unclipped,
           it widened the page and Word showed scroll bars on the whole pane (LB-240) */}
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -61,7 +65,7 @@ export function WordPaneScreen({ isPlaybook, onSwitch }: { isPlaybook: boolean; 
         </Suspense>
       </div>
       <WordTabBar isPlaybook={isPlaybook} onSwitch={onSwitch} />
-    </>
+    </DocumentHostProvider>
   )
 }
 

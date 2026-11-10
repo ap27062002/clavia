@@ -1,10 +1,7 @@
 import { useMemo } from 'react'
-import { acceptChanges, hasUndoableAccept, undoAccept } from '@/word/engine/accept/acceptChanges'
-import { applyClause } from '@/word/engine/apply/applyClause'
-import { applyToSelection } from '@/word/engine/applyToSelection'
+import type { DocumentHost } from '@/documentHost/types'
 import type { ClauseRecords, EngineOutcome } from '@/word/engine/types'
 import { clearsRecord } from '@/word/engine/undo/messages'
-import { undoApply } from '@/word/engine/undo/undoApply'
 import { applyCardStateFor, unappliedCodesIn } from '@/word/unapplied/unapplied'
 import type { ReviewClause } from '../logic/reviewClauses'
 import { toEngineClause } from '../logic/reviewClauses'
@@ -13,6 +10,8 @@ import type { ApplyMode } from '../types'
 import { useEventCallback } from './useEventCallback'
 
 interface Options {
+  /** The document the writes go into (the Word host in the add-in; LB-544). */
+  host: DocumentHost
   clauses: ReviewClause[]
   /** What this playbook's Word actions have left in the document so far. */
   records: ClauseRecords
@@ -27,10 +26,10 @@ export interface AcceptResult {
 }
 
 /**
- * Everything the pane writes into Word, through the Word engine. The records are the only place an
- * applied clause is written down: the applied set is read from them.
+ * Everything the pane writes into the document, through its host (the Word engine in the add-in).
+ * The records are the only place an applied clause is written down: the applied set is read from them.
  */
-export function useWordActions({ clauses, records, onRecordsSettled }: Options) {
+export function useWordActions({ host, clauses, records, onRecordsSettled }: Options) {
   const settle = useEventCallback((outcome: EngineOutcome, before: ClauseRecords) => {
     onRecordsSettled(before, outcome.records)
     return outcome.level !== 'error'
@@ -49,7 +48,7 @@ export function useWordActions({ clauses, records, onRecordsSettled }: Options) 
     const clause = findClause(clauseId)
     if (!clause) return false
     const before = records
-    const outcome = await applyClause({
+    const outcome = await host.apply({
       clause: toEngineClause(clause),
       records: before,
       mode: mode === 'untracked' ? 'untracked' : 'tracked',
@@ -61,7 +60,7 @@ export function useWordActions({ clauses, records, onRecordsSettled }: Options) 
     const clause = findClause(clauseId)
     if (!clause) return false
     const before = records
-    const outcome = await undoApply({ clause: toEngineClause(clause), records: before })
+    const outcome = await host.undo({ clause: toEngineClause(clause), records: before })
     settle(outcome, before)
     // the same rule that keeps the record keeps the card saying "Applied"
     return clearsRecord(outcome.code)
@@ -72,7 +71,7 @@ export function useWordActions({ clauses, records, onRecordsSettled }: Options) 
       const clause = findClause(clauseId)
       if (!clause || !text.trim()) return false
       const before = records
-      const outcome = await applyClause({
+      const outcome = await host.apply({
         clause: toEngineClause(clause),
         records: before,
         mode: 'tracked+comment',
@@ -87,12 +86,12 @@ export function useWordActions({ clauses, records, onRecordsSettled }: Options) 
     if (!clause) return { ok: false }
     const engineClause = toEngineClause(clause)
     const before = records
-    if (hasUndoableAccept(before, clauseId)) {
-      const outcome = await undoAccept({ clause: engineClause, records: before })
+    if (host.hasUndoableAccept(before, clauseId)) {
+      const outcome = await host.undoAccept({ clause: engineClause, records: before })
       settle(outcome, before)
       return resultOf(outcome.level, 'undo')
     }
-    const outcome = await acceptChanges({ clause: engineClause, records: before })
+    const outcome = await host.accept({ clause: engineClause, records: before })
     settle(outcome, before)
     return resultOf(outcome.level, 'accept')
   })
@@ -108,7 +107,7 @@ export function useWordActions({ clauses, records, onRecordsSettled }: Options) 
   const unappliedCodes = useMemo(() => unappliedCodesIn(records), [records])
 
   const putWordingOnSelection = useEventCallback((wording: string, clauseText?: string) =>
-    applyToSelection(wording, clauseText),
+    host.applyToSelection(wording, clauseText),
   )
 
   return {

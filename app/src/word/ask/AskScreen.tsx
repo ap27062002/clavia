@@ -27,8 +27,7 @@ import '@unifyapps/app-builder-sdk/copilot.css'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { WORD_ASK_TEXT, useWordAskSettings } from '@/data/wordAsk'
-import { watchWordSelection } from '@/word/office'
-import { useWordBridge } from '@/word/useWordBridge'
+import { useDocumentHost } from '@/documentHost/context'
 import AskClauseCards from './clauseCard/AskClauseCards'
 import { WordGreeting } from './WordGreeting'
 import { ClockIcon, MessagePlusSquareIcon, XCloseIcon } from './icons'
@@ -148,7 +147,7 @@ function AskLayout({
   // restored or a switched-to chat), else the id of the chat that was started here
   const cardChatId = chatId ?? createdChatId
   const chatRoot = useRef<HTMLDivElement>(null)
-  const word = useWordBridge()
+  const host = useDocumentHost()
   const { newChat } = useCopilotActions()
   const [historyOpen, setHistoryOpen] = useState(false)
   // bumped on each open, so the history list mounts again: it starts at the top, where the
@@ -201,7 +200,7 @@ function AskLayout({
       {/* Ask Clavia's clause cards, which the copilot leaves an empty row for (see the file) */}
       <AskClauseCards
         agentId={agentId}
-        canWrite={word.available}
+        canWrite={host.available}
         caseId={cardChatId}
         isGenerating={isGenerating}
         root={chatRoot}
@@ -264,7 +263,8 @@ const GREETING_SLOTS = { agentDetails: <WordGreeting /> }
  * through the `get_doc_selection` tool.
  */
 function useWordSelection(): string {
+  const { onSelection } = useDocumentHost()
   const [text, setText] = useState('')
-  useEffect(() => watchWordSelection(setText), [])
+  useEffect(() => onSelection(setText), [onSelection])
   return text
 }

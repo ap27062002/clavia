@@ -21,9 +21,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { applyClause } from '@/word/engine/apply/applyClause'
+import { useDocumentHost } from '@/documentHost/context'
 import { clearsRecord } from '@/word/engine/undo/messages'
-import { undoApply } from '@/word/engine/undo/undoApply'
 import { APPLY_MODE_LABEL, APPLY_MODES } from '@/word/review/labels'
 import { appliedIn } from '@/word/review/logic/wordRecords'
 import type { ApplyMode, RedlineSpan } from '@/word/review/types'
@@ -43,6 +42,7 @@ const UNDO_FAILED = 'Word could not put this clause back. Check it in Word.'
 type WriteMode = Exclude<ApplyMode, 'comment'>
 
 export default function ClauseCard({ card, canWrite }: { card: ClauseCardModel; canWrite: boolean }) {
+  const host = useDocumentHost()
   const state = useCardState(card.messageId)
   const clauseId = cardClauseId(card.messageId)
   const selected = optionOf(card, state.selected) ?? card.options[0]
@@ -53,7 +53,7 @@ export default function ClauseCard({ card, canWrite }: { card: ClauseCardModel; 
   const apply = async (option: CardOption, mode: WriteMode, commentText?: string) => {
     if (readCard(card.messageId).pending) return false
     updateCard(card.messageId, () => ({ pending: true, undoError: undefined }))
-    const outcome = await applyClause({
+    const outcome = await host.apply({
       clause: engineClauseFor(card, option),
       records: readCard(card.messageId).records,
       mode: commentText === undefined ? mode : 'tracked+comment',
@@ -67,7 +67,7 @@ export default function ClauseCard({ card, canWrite }: { card: ClauseCardModel; 
   const undo = async () => {
     if (!applied || readCard(card.messageId).pending) return
     updateCard(card.messageId, () => ({ pending: true, undoError: undefined }))
-    const outcome = await undoApply({ clause: engineClauseFor(card, applied), records: readCard(card.messageId).records })
+    const outcome = await host.undo({ clause: engineClauseFor(card, applied), records: readCard(card.messageId).records })
     // the same rule that clears the record decides whether the card stops saying "Applied"
     const isBack = clearsRecord(outcome.code)
     updateCard(card.messageId, () => ({

@@ -1,0 +1,79 @@
+// The document a Playbook review or an Ask Clavia chat works on, wherever it lives (LB-544,
+// part of LB-541). The review and Ask screens ask THIS for every read and write, never Word or
+// the Doc API directly, so the same screens run in two places:
+//
+//   - the Word add-in's pane, on the open Word document (word/useWordHost.ts: Office.js, the
+//     word.js tool bundle and the Word engine);
+//   - the web app's request Documents tab, on the request's live document (the web host, made
+//     through `Legal Document | Doc API`: LB-546 to LB-549).
+//
+// The write calls keep the Word engine's shape on purpose (a clause, the records of what was
+// already written, and an outcome with a level, a code and the new records), so the review's
+// own logic (which card says "Applied", what Undo reverses, the "Word didn't take it" states)
+// reads the same answer from either host.
+
+import type { AcceptMode } from '@/word/engine/accept/types'
+import type { ApplyMode, ClauseRecords, EngineClause, EngineOutcome } from '@/word/engine/types'
+import type { UndoOutcome } from '@/word/engine/undo/messages'
+
+export type { ApplyMode, ClauseRecords, EngineClause, EngineOutcome, UndoOutcome }
+
+/** What a read or a navigation answered. */
+export interface HostResult {
+  ok: boolean
+  error: string | null
+  data: unknown
+  /**
+   * The document never answered, so `ok: false` means "not known" rather than "refused": a slow
+   * host may still finish the edit, which is why silence must not roll a card back.
+   */
+  unanswered?: boolean
+}
+
+/** Where the document lives, as the review names it (url and title). */
+export interface DocumentSource {
+  url?: string
+  title: string
+}
+
+export interface ApplyArgs {
+  clause: EngineClause
+  records: ClauseRecords
+  mode: ApplyMode
+  /** The comment for a '+comment' mode. */
+  commentText?: string
+}
+
+export interface ClauseArgs {
+  clause: EngineClause
+  records: ClauseRecords
+}
+
+export interface DocumentHost {
+  /** Which host this is, for the few words that name it ("Check it in Word"). */
+  kind: 'word' | 'web'
+  /** True once the document can be read and written here. */
+  available: boolean
+  /** Where the document lives. */
+  source: () => DocumentSource
+  /** The whole document as plain text: `data` is `{ text }`. */
+  readText: () => Promise<HostResult>
+  /** The document's pending revisions, for an analysis that weighs what the other side changed. */
+  trackedChanges: () => Promise<HostResult>
+  /** Brings this text into view and marks it. */
+  goto: (text: string) => Promise<HostResult>
+  /** Calls back with the selected text each time the selection changes; returns the stop. */
+  onSelection: (onChange: (text: string) => void) => () => void
+  /** Writes a clause's chosen wording into the document (tracked, untracked, with a comment). */
+  apply: (args: ApplyArgs) => Promise<EngineOutcome>
+  /** Reverses what `apply` wrote for one clause; its code says whether the clause is back. */
+  undo: (args: ClauseArgs) => Promise<UndoOutcome>
+  /** Accepts (or rejects, by `mode`) the other side's changes in one clause. */
+  accept: (args: ClauseArgs & { mode?: AcceptMode }) => Promise<EngineOutcome>
+  /** Reverses `accept`. */
+  undoAccept: (args: ClauseArgs) => Promise<EngineOutcome>
+  /** Whether `undoAccept` has something to reverse for this clause. */
+  hasUndoableAccept: (records: ClauseRecords, clauseId: string) => boolean
+  /** Puts a wording over the current selection; true when it landed. */
+  applyToSelection: (wording: string, clauseText?: string) => Promise<boolean>
+}
