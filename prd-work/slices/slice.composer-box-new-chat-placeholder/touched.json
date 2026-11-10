@@ -1,0 +1,31 @@
+{
+ "slice": "slice.composer-box-new-chat-placeholder",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T21:06:17Z",
+ "seeds": [
+  "screen.composer.box",
+  "screen.home-screen",
+  "screen.composer.box"
+ ],
+ "rows": [
+  {
+   "id": "screen.composer.box",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.home-screen",
+   "kind": "screen",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

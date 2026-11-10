@@ -27,3 +27,15 @@ export function hasStarted(before: boolean, s: StartSignals): boolean {
 export function showsOpening({ home, empty, started }: { home: boolean; empty: boolean; started: boolean }): boolean {
   return home && empty && !started
 }
+
+/** What every conversation's box says (prd screen.composer.box). */
+export const CONVERSATION_PLACEHOLDER = 'Write a message…'
+
+/**
+ * The dock's placeholder. New Chat's home box asks its own question ("Ask anything…"); once that
+ * chat is a conversation (sent, or reopened from History) its box says what every conversation's
+ * does (LB-563). Any other chat keeps the placeholder its host gave.
+ */
+export function dockPlaceholder({ home, opening, placeholder }: { home: boolean; opening: boolean; placeholder: string }): string {
+  return home && !opening ? CONVERSATION_PLACEHOLDER : placeholder
+}
