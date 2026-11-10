@@ -10,7 +10,7 @@ old_ids: [obj-lb-request-activity.lb-review-complete]
 
 Every feature of the app, with its depth and whether it is in. Depth: small (the happy path), medium (plus refusals and links), full (every case answered for every action).
 
-All seventeen features are in, across six parts. part-2's four came in on 2026-11-02, all at full depth, under q.playbook-depth below. part-7's one, the web Review screen's redline, came in on 2026-11-01 from a request, with its depth still open under q.web-review-redline-depth below. part-4's six were settled on 2026-10-28: their depths by [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md), and documents put out by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md) — which [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md) replaced on 2026-10-30, so documents are in and the pages the feature needs are owed by a pass of their own. part-1's four were settled on 2026-10-29: the PM chose **full for all four**, under q.chat-depth below. Three of the three written at medium — Ask, Threads and Canvas — still owe that depth; the scope of what it adds is in prd-work/notes/front-pages.md.
+All eighteen features are in, across six parts. The newest, Playbook and Ask Clavia beside a request's document, came in on 2026-11-10 from a developer's request (LB-541), at medium depth by [dec.2026-11-10.request-doc-playbook-ask-depth](../decisions/dec.2026-11-10.request-doc-playbook-ask-depth.md); Apoorva Ankit settled where it appears, its behaviours and its load and cost on 2026-11-10 (LB-542), and her confirmation of what Apply does on a document that cannot be typed into (dec.2026-11-10.apply-only-on-older-versions) left two new questions on it. part-2's four came in on 2026-11-02, all at full depth, under q.playbook-depth below. part-7's one, the web Review screen's redline, came in on 2026-11-01 from a request, with its depth still open under q.web-review-redline-depth below. part-4's six were settled on 2026-10-28: their depths by [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md), and documents put out by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md) — which [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md) replaced on 2026-10-30, so documents are in and the pages the feature needs are owed by a pass of their own. part-1's four were settled on 2026-10-29: the PM chose **full for all four**, under q.chat-depth below. Three of the three written at medium — Ask, Threads and Canvas — still owe that depth; the scope of what it adds is in prd-work/notes/front-pages.md.
 
 The last two came in on 2026-10-29 with the Intake re-point rather than with a run of their own, and that is why each carries an unknown depth and a question: the re-point needed the stored template and the stored settings row written down so the Legal automations had somewhere to point, and nobody has yet said how much of either part the book should cover. Both are in, because both parts now hold pages; what is open is the depth, and for templates there is a prior question about who owns the library at all.
 
@@ -28,6 +28,7 @@ The last two came in on 2026-10-29 with the Intake re-point rather than with a r
 | feat.templates-library | The template library | part-3-templates | unknown (q.templates-depth) | in | [feature-templates-library.md](../part-3-templates/feature-templates-library.md) | keep legal's approved paper in one place, so a request's first draft starts from it and not from a blank page | nothing in the app writes a template and the screens that maintain one keep their own list in the browser, so there is no happy path to write while neither list is the library. Which of the two it is was deferred to the Templates chapter on 2026-10-30 under q.legal-template-who-writes-one; the depth is q.templates-depth |
 | feat.settings-intake | Intake settings | part-9-settings | unknown (q.settings-depth) | in | [feature-settings-intake.md](../part-9-settings/feature-settings-intake.md) | say what Intake asks for, where asks arrive, and what every request starts out with | the screens read the live settings row and two of them say in their own words that they offer no save, so most of what there is to write is what a legal admin cannot change yet; q.settings-depth |
 | feat.intake-documents | A request's documents | part-4-requests | small | in | [feature-intake-documents.md](../part-4-requests/feature-intake-documents.md) | keep the request's drafts and their versions | in since 2026-10-30 by dec.2026-10-30.intake-documents-back-in, which replaced the decision that had put it out: upload stores for real, Compare is deployed, and seven automations write the record. Depth stays small because nothing in that answer settled depth, and the seven action pages and this feature's own scope rows are owed by the documents pass |
+| feat.request-doc-playbook-ask | Playbook and Ask Clavia beside a request's document | part-4-requests | medium | in | [feature-request-doc-playbook-ask.md](../part-4-requests/feature-request-doc-playbook-ask.md) | check a request's document against a playbook and fix it clause by clause, or ask Clavia about it, from the side pane beside it | asked for on 2026-11-10 by a developer (LB-541); the PM settled where it appears, its behaviours and its depth on LB-542 (dec.2026-11-10.request-doc-playbook-ask-depth); it writes into the document and sends the document to Clavia, so who may and two people at once are written |
 | feat.web-review-redline | Redline a contract on the web Review screen | part-7-contracts | unknown (q.web-review-redline-depth) | in | [feature-web-review-redline.md](../part-7-contracts/feature-web-review-redline.md) | accept or reject the other side's changes, edit clauses and finish a review in the browser, without Word | asked for on 2026-11-01 so it can be built while the Doc API is down; every behaviour is an open question, so how deep to write it is the PM's call, q.web-review-redline-depth |
 | feat.playbooks-list | Find a playbook | part-2-playbooks | full | in | [feature-playbooks-list.md](../part-2-playbooks/feature-playbooks-list.md) | find a playbook by its status, name or owner, and open it | the list decides who sees which playbook, and the server must enforce it; dec.2026-11-02.playbooks-depth |
 | feat.playbooks-build | Build and change a playbook | part-2-playbooks | full | in | [feature-playbooks-build.md](../part-2-playbooks/feature-playbooks-build.md) | write a playbook clause by clause, by hand or with Clavia | 8 of its actions are written by the browser today and must move into checked automations; dec.2026-11-02.playbooks-depth |
@@ -221,4 +222,46 @@ door: two-way
 who: the PM team
 status: open
 answer: none
+```
+
+```question
+id: q.request-doc-playbook-ask-depth
+blocks: [feat.request-doc-playbook-ask]
+ask: How deep should Playbook and Ask Clavia beside a request's document be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). It writes into the document and sends the document to Clavia, so who may and two people at once matter.
+options: [medium: the happy path, who may, a clause changed since, and what is kept, with the rest answered as the questions close (recommended); full for every action; small, the happy path only]
+recommended: medium: the happy path, who may, a clause changed since, and what is kept, with the rest answered as the questions close
+default_if_no_answer: medium: the happy path, who may, a clause changed since, and what is kept, with the rest answered as the questions close
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: medium, the recommended option — pm:answers.md "medium, option A: the happy path, who may, a clause changed since, and what is kept". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3, "11 A"). Recorded as dec.2026-11-10.request-doc-playbook-ask-depth.
+```
+
+```question
+id: q.request-doc-playbook-ask-where
+blocks: [feat.request-doc-playbook-ask.scope.other-places]
+ask: Where do the working Playbook and Ask Clavia tabs appear? The request proposes the request page's Documents tab only, for now.
+options: [only in the side pane beside a document on the request page's Documents tab, where the comments are (recommended); there, and also in the document panel beside a chat]
+recommended: only in the side pane beside a document on the request page's Documents tab, where the comments are
+default_if_no_answer: only in the side pane beside a document on the request page's Documents tab, where the comments are
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: only in the side pane beside a document on the request page's Documents tab, where the comments are, the recommended option — pm:answers.md "no this is inside the right side panel of the document where the comments are displayed". Apoorva Ankit, Atlas LB-542, 2026-11-10, with a screenshot of the side pane's tabs Playbook, Ask Clavia and Comments. Recorded as dec.2026-11-10.doc-tabs-only-in-the-request-document-pane.
+```
+
+```question
+id: q.request-doc-playbook-ask-load-and-cost
+blocks: [feat.request-doc-playbook-ask]
+ask: How many people use the document side pane's Playbook and Ask Clavia at once, how many runs and questions a day, and what may one playbook run or one answer cost?
+options: [20 people at once, 200 runs and 500 questions a day, under 10 cents a run and 2 cents an answer (recommended); 100 people at once, 2,000 runs a day, under 25 cents a run; no target yet: measure the first month]
+recommended: 20 people at once, 200 runs and 500 questions a day, under 10 cents a run and 2 cents an answer
+default_if_no_answer: 20 people at once, 200 runs and 500 questions a day, under 10 cents a run and 2 cents an answer
+door: two-way
+level: main
+who: [product, engineering]
+status: answered
+answer: the recommended option, in her words — pm:answers.md "20 people at once, 200 runs and 500 questions a day, under 10 cents a run and 2 cents an answer". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3). Recorded as dec.2026-11-10.request-doc-playbook-ask-load-and-cost, and written as target.request-doc-pane-load, cost.request-doc-playbook-run and cost.request-doc-ask-answer on goals-duties-cost.md.
 ```

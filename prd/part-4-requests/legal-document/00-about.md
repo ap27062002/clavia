@@ -3,7 +3,7 @@ id: legal-document
 kind: thing
 title: Legal document
 part: part-4-requests
-features: [feat.intake-documents]
+features: [feat.intake-documents, feat.request-doc-playbook-ask]
 stored_as: legal_document
 parent: none
 held_by: []
@@ -77,7 +77,7 @@ The request row's own answer is a cascade, which the PM closed again in as many 
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Accept or reject the tracked changes in a request's document](../../answers/legal-document-accept-reject-change.md), [Add a document to a request, or a new version to a document, and only a Word .docx](../../answers/legal-document-add.md), [Delete a document](../../answers/legal-document-delete.md), [Download a version as a Word file with the comments the person may read](../../answers/legal-document-download.md), [Type into a request's document on the request page](../../answers/legal-document-edit-in-place.md), [Open a document in Word or Google Docs](../../answers/legal-document-open-in-editor.md), [Clavia proposes edits to a request's document from a chat](../../answers/legal-document-propose-edits-by-chat.md), [Close an idle editor session](../../answers/legal-document-reclaim-as-version.md), [Reconnect the editor connector after a token expires](../../answers/legal-document-reconnect-editor.md), [Save a document's live doc as its next version](../../answers/legal-document-save-version.md), [Track the changes typed into a request's document](../../answers/legal-document-track-changes.md), [Rename a document or one of its versions](../../answers/legal-document-update.md).
+**What happens when someone acts on it:** [Accept or reject the tracked changes in a request's document](../../answers/legal-document-accept-reject-change.md), [Add a document to a request, or a new version to a document, and only a Word .docx](../../answers/legal-document-add.md), [Apply a suggested wording to a clause of a request's document](../../answers/legal-document-apply-suggestion.md), [Ask Clavia about a request's document in its side pane](../../answers/legal-document-ask-in-pane.md), [Delete a document](../../answers/legal-document-delete.md), [Download a version as a Word file with the comments the person may read](../../answers/legal-document-download.md), [Type into a request's document on the request page](../../answers/legal-document-edit-in-place.md), [Open a document in Word or Google Docs](../../answers/legal-document-open-in-editor.md), [Clavia proposes edits to a request's document from a chat](../../answers/legal-document-propose-edits-by-chat.md), [Close an idle editor session](../../answers/legal-document-reclaim-as-version.md), [Reconnect the editor connector after a token expires](../../answers/legal-document-reconnect-editor.md), [Ask Clavia for other wording on a playbook suggestion (Edit with AI)](../../answers/legal-document-refine-suggestion.md), [Run a playbook on a request's document from its side pane](../../answers/legal-document-run-playbook.md), [Save a document's live doc as its next version](../../answers/legal-document-save-version.md), [Track the changes typed into a request's document](../../answers/legal-document-track-changes.md), [Undo an applied suggestion on a request's document](../../answers/legal-document-undo-suggestion.md), [Rename a document or one of its versions](../../answers/legal-document-update.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -418,6 +418,11 @@ Seven automations write this object. One has a page, [legal-document.add](add.md
 | close an idle editor session (a version until 2026-11-05) | legal-document.reclaim-as-version | pm:request-2026-11-05-concurrent-editing.md "this is wrong it should be the same version" |
 | reconnect after a token expires | legal-document.reconnect-editor | pm:request-2026-10-31-sharepoint.md "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
 | download a version with its comments | legal-document.download | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see" |
+| run a playbook on it, from its side pane | legal-document.run-playbook | pm:request-2026-11-10-doc-playbook-ask.md "Playbook runs a playbook analysis on the request's live document" |
+| apply a playbook suggestion or a clause card from its side pane | legal-document.apply-suggestion | pm:request-2026-11-10-doc-playbook-ask.md "Apply as tracked change / Apply without tracking / Apply with comment, Undo" |
+| undo an applied suggestion | legal-document.undo-suggestion | pm:request-2026-11-10-doc-playbook-ask.md "Apply with comment, Undo" |
+| ask Clavia for other wording on a suggestion (Edit with AI) | legal-document.refine-suggestion | pm:request-2026-11-10-doc-playbook-ask.md "Edit with AI" |
+| ask Clavia about it, from its side pane | legal-document.ask-in-pane | pm:request-2026-11-10-doc-playbook-ask.md "Ask Clavia is a chat with Clavia (clavia_agent) that has document tools" |
 
 ## 11. History rule
 Every automation that writes a document writes one row on the request's activity thread beside it, which is the `legal_activity` record and its own page. The automation is named in words below, because none of the seven has a page yet.

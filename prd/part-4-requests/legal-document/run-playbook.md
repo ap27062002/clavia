@@ -1,0 +1,561 @@
+---
+id: legal-document.run-playbook
+kind: action
+thing: legal-document
+verb: domain
+title: Run a playbook on a request's document from its side pane
+feature: feat.request-doc-playbook-ask.scope.playbook-tab
+who_may: [actor.lawyer, actor.legal-admin]
+started_from: [screen.request-doc-playbook.run, screen.request-doc-playbook.rerun]
+started_by: []
+touches: [legal-document.l.contract]
+writes_fields: []
+writes_history: []
+edits_kinds: []
+reads: [obj-lb-playbook]
+ours: no-code-yet
+status: draft
+old_ids: []
+---
+
+# Run a playbook on a request's document from its side pane
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/legal-document-run-playbook.md](../../answers/legal-document-run-playbook.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+On a request's Documents tab, a person opens the Playbook tab of the open document's side pane, picks one of the playbooks they may see, and runs it. Clavia checks each clause of the document against that playbook and the pane lists the clauses worst first, each with a suggestion card (legal-document.apply-suggestion). It is the Word add-in's Playbook tab, drawn on the request page (pm:request-2026-11-10-doc-playbook-ask.md "It is the same UI as the Word add-in's Playbook and Ask tabs.").
+
+The code does not do this yet. Today the pane draws the Playbook tab turned off, with the reason fe:clavia/intake/CommentsPane.tsx "const why = 'No playbook review of this document yet'". The Word add-in runs the same check through `LB | review.analyse_document`, which writes one `OBJ_lb_contract` and its `OBJ_lb_contract_review_clause` rows (fe:data/wordPlaybooks.ts "finds or makes the reader's OBJ_lb_contract for this document"); a run on a request's document is kept the same way (dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it). Apoorva Ankit answered on Atlas LB-542 on 2026-11-10: the Word add-in's Playbook tab is the reference, its states and behaviour with no change, the prototype only for the look (dec.2026-11-10.the-word-add-in-is-the-reference); only the legal side runs, checked on the server (dec.2026-11-10.only-legal-runs-and-applies-playbooks); and a person who is not legal sees no results (dec.2026-11-10.non-legal-sees-no-playbook-results). Her second round the same day (comment e_6af2ef89fca19c09b4bf55d3) settles the rest of this page: a run is stored as the Word add-in stores one, and a document's delete takes it (dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it); a person who is not legal gets no Playbook tab (dec.2026-11-10.no-playbook-tab-for-non-legal); a new version keeps the run on show (dec.2026-11-10.a-new-version-keeps-the-run-on-show); Run is off in a pane while its run goes (dec.2026-11-10.one-run-at-a-time-in-a-pane); and a run writes no Activity line (dec.2026-11-10.a-run-writes-no-activity-line).
+
+## 2. Rules
+
+#### legal-document.run-playbook.r.a-run-checks-the-document-as-word-does · A run checks each clause and lists them worst first, as the Word add-in does
+**When** a person who may run picks a playbook in the Playbook tab of a request document's side pane and presses Run, **the system shall** check the newest version of that document against the playbook, as the Word add-in's Playbook tab does: the clause list shows each clause's position, worst first, then the clauses missing from the document, then the ones the playbook does not cover, and each clause opens to its suggestion card.
+
+```rule
+id: legal-document.run-playbook.r.a-run-checks-the-document-as-word-does
+ears: event
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.the-word-add-in-is-the-reference
+questions: [q.legal-document-run-playbook-same-as-word]
+examples: [legal-document.run-playbook.x.ana-runs-the-nda-playbook]
+proofs: []
+sources:
+  - pm:request-2026-11-10-doc-playbook-ask.md "Playbook runs a playbook analysis on the request's live document"
+  - fe:word/review/logic/clauseSections.ts "worst first: the red lines are what stop a contract being signed"
+  - proto:src/review.js "'Reading clauses and tracked changes', 'Picking the playbook', 'Checking each clause against the playbook'"
+  - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
+```
+
+#### legal-document.run-playbook.r.the-pane-shows-words-states · The pane's states are the Word add-in's
+**While** a request document's Playbook tab is open, **the system shall** show the Word add-in's states and no others: before a run, the chosen playbook's clauses with the line "These are the playbook’s clauses. Run it to check your document against them." and Run; while a run goes, the list with a note at its foot that counts about how many clauses are done; after a run that failed, "Couldn't run the playbook" with the reason, Re-run playbook and Run another playbook; and a search or filter with nothing in it says so, with a way back to all clauses.
+
+```rule
+id: legal-document.run-playbook.r.the-pane-shows-words-states
+ears: state
+uses: []
+cases: [outside]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.the-word-add-in-is-the-reference
+questions: [q.legal-document-run-playbook-same-as-word]
+examples: [legal-document.run-playbook.x.a-run-that-fails, legal-document.run-playbook.x.before-the-first-run]
+proofs: []
+sources:
+  - pm:request-2026-11-10-doc-playbook-ask.md "states and versions as the Clavia prototype"
+  - fe:word/review/PlaybookReviewScreen.tsx "Couldn't run the playbook"
+  - fe:word/review/parts/RunStatusBar.tsx "The analysis reports no"
+  - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
+```
+
+#### legal-document.run-playbook.r.the-risk-bar-counts-the-last-run · The risk bar counts the clauses of the run on show
+**While** a run's list is on show, **the system shall** draw the risk bar as the Word add-in does: one part per position, each as wide as its share of the run's clauses with its count, pressing a part filters the list to that position and pressing it again shows all; while a run goes and nothing is scored yet, each position shows 0.
+
+```rule
+id: legal-document.run-playbook.r.the-risk-bar-counts-the-last-run
+ears: state
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-10.the-word-add-in-is-the-reference
+questions: [q.legal-document-run-playbook-same-as-word]
+examples: [legal-document.run-playbook.x.ana-runs-the-nda-playbook]
+proofs: []
+sources:
+  - pm:request-2026-11-10-doc-playbook-ask.md "a risk bar, a filter and search"
+  - fe:word/review/parts/RiskBar.tsx "part filters the list to its position; pressing it again shows all."
+  - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
+```
+
+#### legal-document.run-playbook.r.only-legal-runs · Only the legal side runs a playbook on a request's document
+**If** a person without the Legal or Admin app role asks to run a playbook on a request's document, **then the system shall** refuse it on the server for every call, not only by hiding Run, and run nothing.
+
+```rule
+id: legal-document.run-playbook.r.only-legal-runs
+ears: unwanted
+uses: []
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-10.only-legal-runs-and-applies-playbooks
+questions: [q.legal-document-playbook-who-may-run-and-apply]
+examples: [legal-document.run-playbook.x.priya-cannot-run]
+proofs: []
+sources:
+  - fe:data/liveDoc.ts "if (!g.legal) return 'Only the legal team edits this document.'"
+  - pm:answers.md "the legal side only (the Legal or Admin app role), checked on the server for every call"
+```
+
+#### legal-document.run-playbook.r.no-results-for-non-legal · A person who is not legal sees no playbook results
+**If** a person without the Legal or Admin app role opens a request document's side pane, **then the system shall** show them no playbook result of that document, and the server **shall** refuse them any read of one.
+
+```rule
+id: legal-document.run-playbook.r.no-results-for-non-legal
+ears: unwanted
+uses: []
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-10.non-legal-sees-no-playbook-results
+questions: [q.legal-document-playbook-others-see-results]
+examples: [legal-document.run-playbook.x.priya-sees-no-results]
+proofs: []
+sources:
+  - pm:answers.md "no: a person who is not legal sees no playbook results at all"
+```
+
+#### legal-document.run-playbook.r.the-tab-for-non-legal · How the Playbook tab is drawn for a person who is not legal
+**While** a person without the Legal or Admin app role has a request document's side pane open, **the system shall not** draw its Playbook tab, and **shall** show them no result of any run.
+
+```rule
+id: legal-document.run-playbook.r.the-tab-for-non-legal
+ears: state
+uses: []
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-10.no-playbook-tab-for-non-legal
+questions: [q.legal-document-run-playbook-tab-for-non-legal]
+examples: [legal-document.run-playbook.x.priya-opens-the-pane]
+proofs: []
+sources:
+  - pm:answers.md "no: a person who is not legal sees no playbook results at all"
+  - pm:answers.md "for a person who is not legal the pane shows Ask Clavia and Comments only"
+```
+
+#### legal-document.run-playbook.r.the-keyboard-is-words · The keyboard ways of both tabs are the Word add-in's
+**While** a request document's Playbook or Ask Clavia tab is open, **the system shall** offer the Word add-in's keyboard ways with no change: moving through the clause list, opening and closing the Apply menu and the sheets, and where focus goes back when one closes.
+
+```rule
+id: legal-document.run-playbook.r.the-keyboard-is-words
+ears: state
+uses: []
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.the-word-add-in-is-the-reference
+questions: [q.legal-document-run-playbook-same-as-word]
+examples: [legal-document.run-playbook.x.ana-uses-the-keyboard]
+proofs: []
+sources:
+  - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
+```
+
+#### legal-document.run-playbook.r.the-list-lasts-for-the-pane · A run's list lasts while the pane does, as in Word
+**When** a person leaves the Playbook tab and comes back, **the system shall** show the same run's list, with what they applied; **when** the page is reloaded, **the system shall** start the pane clean, as the Word add-in's pane does.
+
+```rule
+id: legal-document.run-playbook.r.the-list-lasts-for-the-pane
+ears: event
+uses: []
+cases: [time]
+states: []
+status: decided
+decision: dec.2026-11-10.the-word-add-in-is-the-reference
+questions: [q.legal-document-run-playbook-same-as-word]
+examples: [legal-document.run-playbook.x.ana-reloads]
+proofs: []
+sources:
+  - fe:word/review/session/store.ts "Nothing is saved: reloading the pane starts clean."
+  - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
+```
+
+#### legal-document.run-playbook.r.where-a-run-is-kept · Where a run on a request's document is stored
+**When** a run finishes, **the system shall** keep it as the Word add-in keeps one: the same analysis automation writes one `OBJ_lb_contract` per reader, document and playbook, its source the request, naming the document and the version it read, with its review clause rows, and a later run by the same reader of the same playbook on the same document updates that contract; the pane **shall not** reopen it after a reload; **when** the document is deleted, its runs' contracts and their review clause rows **shall** be deleted with it.
+
+```rule
+id: legal-document.run-playbook.r.where-a-run-is-kept
+ears: event
+uses: [legal-document.f.contract-id]
+cases: [part-done, call-fails]
+states: []
+status: decided
+decision: dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it
+questions: [q.legal-document-run-playbook-where-a-run-is-kept]
+examples: [legal-document.run-playbook.x.ana-runs-the-nda-playbook, legal-document.run-playbook.x.the-nda-is-deleted]
+proofs: []
+sources:
+  - fe:data/wordPlaybooks.ts "The automation keeps one contract per (reader, source 'word', document, playbook) and updates"
+  - pm:answers.md "the same analysis automation writes one OBJ_lb_contract per reader, document and playbook (source request, naming the document and its version) with its review clause rows; the pane does not reopen them after a reload, and a document's delete takes them with it"
+```
+
+#### legal-document.run-playbook.r.a-new-version-after-a-run · What a new version does to a run on show
+**When** a new version is added to a document whose Playbook tab shows a run, **the system shall** keep that run on show, as the Word add-in keeps its list while the document changes; a run still going **shall** finish on the version it read, and Re-run **shall** check the newest version.
+
+```rule
+id: legal-document.run-playbook.r.a-new-version-after-a-run
+ears: event
+uses: [legal-document.f.versions]
+cases: [changed-while-open]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.a-new-version-keeps-the-run-on-show
+questions: [q.legal-document-run-playbook-a-new-version]
+examples: [legal-document.run-playbook.x.a-new-version-lands]
+proofs: []
+sources:
+  - pm:answers.md "the run stays on show, as the Word add-in keeps its list while the document changes; a run going finishes on the version it read, and Re-run checks the newest version"
+```
+
+#### legal-document.run-playbook.r.one-run-at-a-time · A second Run while one goes
+**While** a run of a document is going in a person's pane, **the system shall** keep Run and Re-run off in that pane; another legal person's run of the same document **shall** be their own, and **shall not** touch this pane.
+
+```rule
+id: legal-document.run-playbook.r.one-run-at-a-time
+ears: state
+uses: []
+cases: [same-time, input-while-busy]
+states: []
+level: edge
+status: decided
+decision: dec.2026-11-10.one-run-at-a-time-in-a-pane
+questions: [q.legal-document-run-playbook-two-at-once]
+examples: [legal-document.run-playbook.x.ben-runs-while-ana-does]
+proofs: []
+sources:
+  - pm:request-2026-11-10-doc-playbook-ask.md "pick a playbook, run it, see progress"
+  - pm:answers.md "in the same pane Run and Re-run are off while a run goes; another person's run is their own and does not touch this pane"
+```
+
+#### legal-document.run-playbook.r.history · What a run writes to the request's Activity
+**When** a run finishes, **the system shall** write nothing to the request's Activity.
+
+```rule
+id: legal-document.run-playbook.r.history
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-10.a-run-writes-no-activity-line
+questions: [q.legal-document-playbook-history]
+examples: [legal-document.run-playbook.x.ana-runs-the-nda-playbook]
+proofs: []
+sources:
+  - pm:answers.md "a run writes nothing; an apply or an undo is an edit of the document and writes what typing writes, one Activity line per burst naming the editor, with no clause words copied"
+```
+
+## 3. Examples
+
+```example
+id: legal-document.run-playbook.x.ana-runs-the-nda-playbook
+rules: [legal-document.run-playbook.r.a-run-checks-the-document-as-word-does, legal-document.run-playbook.r.the-risk-bar-counts-the-last-run, legal-document.run-playbook.r.where-a-run-is-kept, legal-document.run-playbook.r.history]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - RQ-1750 has the Northwind NDA at v2; Ana has the Legal app role; the NDA playbook is live and Ana may see it
+when: Ana opens the NDA's Playbook tab, picks the NDA playbook and presses Run
+then:
+  - a note at the foot of the list counts the clauses done while the run goes
+  - the list shows the NDA's clauses worst first, then those missing, then those the playbook does not cover, and the risk bar counts each position
+  - read back: Ana goes to the Comments tab and back to Playbook, and the same list is there
+  - read back: one OBJ_lb_contract for Ana, the Northwind NDA and the NDA playbook names v2, with a review clause row per clause, and the request's Activity has no line for the run
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.before-the-first-run
+rules: [legal-document.run-playbook.r.the-pane-shows-words-states]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - nobody has run a playbook on the Northwind NDA in Ana's pane
+when: Ana picks the NDA playbook in the Playbook tab
+then:
+  - the pane lists the playbook's clauses with "These are the playbook’s clauses. Run it to check your document against them." and Run
+  - read back: nothing is written until Ana presses Run
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.a-run-that-fails
+rules: [legal-document.run-playbook.r.the-pane-shows-words-states]
+case: outside
+states: [legal-document.s.live]
+given:
+  - the analysis does not finish in time
+when: Ana runs the NDA playbook on the Northwind NDA
+then:
+  - the pane says "Couldn't run the playbook" with the reason, Re-run playbook and Run another playbook
+  - read back: Re-run playbook runs the same playbook again
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.priya-cannot-run
+rules: [legal-document.run-playbook.r.only-legal-runs]
+case: who-may
+states: [legal-document.s.live]
+given:
+  - Priya created RQ-1750 and has no Legal or Admin app role
+when: a call to run the NDA playbook on the Northwind NDA is made as Priya, from the screen or straight to the server
+then:
+  - it is refused and nothing runs
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.priya-sees-no-results
+rules: [legal-document.run-playbook.r.no-results-for-non-legal]
+case: who-may
+states: [legal-document.s.live]
+given:
+  - Ana ran the NDA playbook on the Northwind NDA; Priya created RQ-1750 and is not legal
+when: Priya opens the Northwind NDA on RQ-1750's Documents tab
+then:
+  - Priya sees no clause list, no risk bar and no suggestion card of Ana's run
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.priya-opens-the-pane
+rules: [legal-document.run-playbook.r.the-tab-for-non-legal]
+case: who-may
+states: [legal-document.s.live]
+given:
+  - Ana ran the NDA playbook on the Northwind NDA; Priya created RQ-1750 and is not legal
+when: Priya opens the Northwind NDA's side pane on RQ-1750's Documents tab
+then:
+  - the pane has no Playbook tab, and shows nothing of Ana's run
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.the-nda-is-deleted
+rules: [legal-document.run-playbook.r.where-a-run-is-kept]
+case: deleted-link
+states: [legal-document.s.live]
+given:
+  - Ana ran the NDA playbook on the Northwind NDA, so one OBJ_lb_contract with its review clause rows names it
+when: Ben deletes the Northwind NDA from RQ-1750
+then:
+  - the contract of Ana's run and its review clause rows are deleted with the document
+  - read back: no OBJ_lb_contract names the Northwind NDA
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.ana-uses-the-keyboard
+rules: [legal-document.run-playbook.r.the-keyboard-is-words]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - Ana ran the NDA playbook on the Northwind NDA
+when: Ana moves through the clause list, opens a card's Apply menu and closes it, using the keyboard only
+then:
+  - each key does what it does in the Word add-in's Playbook tab, and focus goes back where the Word add-in puts it
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.ana-reloads
+rules: [legal-document.run-playbook.r.the-list-lasts-for-the-pane]
+case: time
+states: [legal-document.s.live]
+given:
+  - Ana ran the NDA playbook and applied one card
+when: Ana reloads the request page and opens the Playbook tab again
+then:
+  - the pane starts clean, with no list on show; the words she applied stay in the document
+  - read back: the document on the page still shows her applied change
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.a-new-version-lands
+rules: [legal-document.run-playbook.r.a-new-version-after-a-run]
+case: changed-while-open
+states: [legal-document.s.live]
+given:
+  - Ana's Playbook tab shows a run of the NDA playbook on v2 of the Northwind NDA
+when: Ben uploads v3 of the Northwind NDA
+then:
+  - Ana's pane keeps the run of v2 on show
+  - read back: Ana presses Re-run and the run checks v3
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.ben-runs-while-ana-does
+rules: [legal-document.run-playbook.r.one-run-at-a-time]
+case: same-time
+states: [legal-document.s.live]
+given:
+  - Ana's run of the NDA playbook on the Northwind NDA is still going
+when: Ana presses Re-run, or Ben runs the same playbook on the same document
+then:
+  - Ana's Run and Re-run are off until her run finishes
+  - Ben's run is his own: Ana's pane shows only her run
+proof: none
+```
+
+## 4. Ripple
+| id | link | answer | what happens to the linked thing | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-document.run-playbook~legal-document.l.contract | legal-document.l.contract | keep | a run does not write the document's contract column; the run's own OBJ_lb_contract names the document and the version it read (dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it) | legal-document.run-playbook.r.where-a-run-is-kept | decided | see legal-document.run-playbook.r.where-a-run-is-kept |
+
+## 5. People part way through
+None: a run holds nobody part way through; legal-document has no part-way state. A new version landing during a run is legal-document.run-playbook.r.a-new-version-after-a-run.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| legal-document.run-playbook.k.same-time | same-time | legal-document.run-playbook.r.one-run-at-a-time |
+| legal-document.run-playbook.k.copy | copy | n/a: a run copies nothing, and a document is never copied |
+| legal-document.run-playbook.k.outside | outside | n/a: the run calls the platform's own analysis automation; nothing goes to a person or a system outside the workspace |
+| legal-document.run-playbook.k.who-may | who-may | legal-document.run-playbook.r.only-legal-runs |
+| legal-document.run-playbook.k.time | time | legal-document.run-playbook.r.the-list-lasts-for-the-pane |
+| legal-document.run-playbook.k.empty-input | empty-input | legal-document.run-playbook.x.before-the-first-run |
+| legal-document.run-playbook.k.deleted-link | deleted-link | legal-document.run-playbook.x.the-nda-is-deleted |
+| legal-document.run-playbook.k.part-done | part-done | legal-document.run-playbook.r.where-a-run-is-kept |
+| legal-document.run-playbook.k.call-fails | call-fails | legal-document.run-playbook.x.a-run-that-fails |
+| legal-document.run-playbook.k.changed-while-open | changed-while-open | legal-document.run-playbook.r.a-new-version-after-a-run |
+| legal-document.run-playbook.k.input-while-busy | input-while-busy | legal-document.run-playbook.r.one-run-at-a-time |
+| legal-document.run-playbook.k.read-cap | read-cap | n/a: the playbook picker lists the live playbooks this person may see, read as the app's Playbooks list reads them, so it stops where that list stops |
+| legal-document.run-playbook.k.server-check | server-check | legal-document.run-playbook.r.only-legal-runs |
+| legal-document.run-playbook.k.outside-value | outside-value | n/a: nothing is sent outside the workspace |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| legal-document.run-playbook.t.tab-off-today | screen.request-doc-playbook.tab | Playbook, turned off, with No playbook review of this document yet | the tab cannot be opened today; the pane only draws the prototype's no-review state, where the target is the Word add-in's Playbook tab (dec.2026-11-10.the-word-add-in-is-the-reference) | legal-document.run-playbook.r.a-run-checks-the-document-as-word-does | no |
+
+## 8. Open questions
+
+```question
+id: q.legal-document-run-playbook-same-as-word
+blocks: [screen.request-doc-playbook.k.keyboard, screen.request-doc-ask.k.keyboard, legal-document.run-playbook.r.a-run-checks-the-document-as-word-does, legal-document.run-playbook.r.the-pane-shows-words-states, legal-document.run-playbook.r.the-risk-bar-counts-the-last-run, legal-document.run-playbook.r.the-list-lasts-for-the-pane, legal-document.refine-suggestion.r.edit-with-ai-rewrites-the-card, legal-document.undo-suggestion.r.undo-takes-the-apply-back]
+ask: Sujal's request says the Playbook tab's states and versions follow the Clavia prototype (not run with Run the suggested playbook, running in 3 steps, failed, playbook changed, can't read this document, nothing to change, every clause reviewed, a new version marks the run outdated). The Word add-in's Playbook tab has fewer states (not run, running with a count, failed) and starts clean on a reload. Which is the reference for the states and the behaviour of the Playbook tab, and for the keyboard ways of both tabs (moving through the clause list, opening and closing the Apply menu and the sheets)?
+options: [the Word add-in's Playbook tab, its states and behaviour, with no change, the prototype only for the look (recommended); the Clavia prototype's states, as the request lists them]
+recommended: the Word add-in's Playbook tab, its states and behaviour, with no change, the prototype only for the look
+default_if_no_answer: the Word add-in's Playbook tab, its states and behaviour, with no change, the prototype only for the look
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: the Word add-in's Playbook tab, its states and behaviour, with no change, the prototype only for the look, the recommended option — pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change". Apoorva Ankit, Atlas LB-542, 2026-11-10. Recorded as dec.2026-11-10.the-word-add-in-is-the-reference.
+```
+
+```question
+id: q.legal-document-playbook-who-may-run-and-apply
+blocks: [legal-document.run-playbook.r.only-legal-runs, legal-document.apply-suggestion.r.only-legal-applies, legal-document.undo-suggestion.r.only-legal-undoes, legal-document.refine-suggestion.r.only-legal-refines]
+ask: Who may run a playbook on a request's document, and apply, undo or refine its suggestions? The request proposes the person who created the request and legal, checked on the server. Applying writes into the document, and dec.2026-11-03.only-legal-types-into-a-document lets only the legal side type into it.
+options: [the legal side only (the Legal or Admin app role), checked on the server for every call (recommended); the person who created the request and the legal side, checked on the server]
+recommended: the legal side only (the Legal or Admin app role), checked on the server for every call
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: the legal side only (the Legal or Admin app role), checked on the server for every call, the recommended option — pm:answers.md "the legal side only (the Legal or Admin app role), checked on the server for every call". Apoorva Ankit, Atlas LB-542, 2026-11-10. Recorded as dec.2026-11-10.only-legal-runs-and-applies-playbooks.
+```
+
+```question
+id: q.legal-document-playbook-others-see-results
+blocks: [legal-document.run-playbook.r.no-results-for-non-legal]
+ask: May a requester, or anyone else without the legal role, see a playbook run's results on a request's document, read only?
+options: [no: a person who is not legal sees no playbook results at all (recommended); yes, read only, with no Apply]
+recommended: no: a person who is not legal sees no playbook results at all
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: no, the recommended option — pm:answers.md "no: a person who is not legal sees no playbook results at all". Apoorva Ankit, Atlas LB-542, 2026-11-10. Recorded as dec.2026-11-10.non-legal-sees-no-playbook-results.
+```
+
+```question
+id: q.legal-document-run-playbook-tab-for-non-legal
+blocks: [legal-document.run-playbook.r.the-tab-for-non-legal]
+ask: A person who is not legal sees no playbook results (dec.2026-11-10.non-legal-sees-no-playbook-results). For them, how is the Playbook tab of a document's side pane drawn?
+options: [not drawn at all, the pane shows Ask Clavia and Comments only (recommended); drawn turned off, with a line saying only the legal team runs playbooks]
+recommended: not drawn at all, the pane shows Ask Clavia and Comments only
+default_if_no_answer: not drawn at all, the pane shows Ask Clavia and Comments only
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: not drawn at all, the recommended option — pm:answers.md "for a person who is not legal the pane shows Ask Clavia and Comments only". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3, "4A"). Recorded as dec.2026-11-10.no-playbook-tab-for-non-legal.
+```
+
+```question
+id: q.legal-document-run-playbook-where-a-run-is-kept
+blocks: [legal-document.run-playbook.r.where-a-run-is-kept, legal-document.run-playbook~legal-document.l.contract, legal-document.run-playbook.k.deleted-link]
+ask: Where is a playbook run on a request's document stored? The Word add-in's analysis keeps one OBJ_lb_contract per reader, document and playbook, with its review clause rows, and its pane reopens none of them after a reload. The pane starting clean on a reload is settled: the Word add-in is the reference with no change (dec.2026-11-10.the-word-add-in-is-the-reference); this asks only where the run is stored, and what a document's delete does to it.
+options: [as the Word add-in: the same analysis automation writes one OBJ_lb_contract per reader, document and playbook (source request, naming the document and its version) with its review clause rows, the pane does not reopen them after a reload, and a document's delete takes them with it (recommended); one shared OBJ_lb_contract per document and playbook, named on the document's contract column; nothing stored: the run's result lives in the pane only]
+recommended: as the Word add-in: the same analysis automation writes one OBJ_lb_contract per reader, document and playbook (source request, naming the document and its version) with its review clause rows, the pane does not reopen them after a reload, and a document's delete takes them with it
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: [engineering, product]
+status: answered
+answer: as the Word add-in, the recommended option — pm:answers.md "the same analysis automation writes one OBJ_lb_contract per reader, document and playbook (source request, naming the document and its version) with its review clause rows; the pane does not reopen them after a reload, and a document's delete takes them with it". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3, "3A"). Recorded as dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it.
+```
+
+```question
+id: q.legal-document-run-playbook-a-new-version
+blocks: [legal-document.run-playbook.r.a-new-version-after-a-run]
+ask: A new version of a document is added while its Playbook tab shows a run, or while a run of it is going. What does the pane do?
+options: [it keeps the run on show, as the Word add-in keeps its list while the document changes, a run going finishes on the version it read, and Re-run checks the newest version (recommended); it marks the run outdated with Re-run, as the prototype does]
+recommended: it keeps the run on show, as the Word add-in keeps its list while the document changes, a run going finishes on the version it read, and Re-run checks the newest version
+default_if_no_answer: it keeps the run on show, as the Word add-in keeps its list while the document changes, a run going finishes on the version it read, and Re-run checks the newest version
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: it keeps the run on show, the recommended option — pm:answers.md "the run stays on show, as the Word add-in keeps its list while the document changes; a run going finishes on the version it read, and Re-run checks the newest version". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3, "5A"). Recorded as dec.2026-11-10.a-new-version-keeps-the-run-on-show.
+```
+
+```question
+id: q.legal-document-run-playbook-two-at-once
+blocks: [legal-document.run-playbook.r.one-run-at-a-time]
+ask: Run or Re-run is pressed while a run of the same document is still going, in the same pane or by another legal person. What happens?
+options: [in the same pane Run and Re-run are off while a run goes, another person's run is their own and does not touch this pane (recommended); the second press starts a new run and the first one's answer is dropped]
+recommended: in the same pane Run and Re-run are off while a run goes, another person's run is their own and does not touch this pane
+default_if_no_answer: in the same pane Run and Re-run are off while a run goes, another person's run is their own and does not touch this pane
+door: two-way
+level: edge
+who: [engineering, product]
+status: answered
+answer: Run and Re-run are off in the same pane while a run goes, the recommended option — pm:answers.md "in the same pane Run and Re-run are off while a run goes; another person's run is their own and does not touch this pane". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3, "6A"). Recorded as dec.2026-11-10.one-run-at-a-time-in-a-pane.
+```
+
+```question
+id: q.legal-document-playbook-history
+blocks: [legal-document.run-playbook.r.history, legal-document.apply-suggestion.r.history]
+ask: What does a playbook run, and an apply or undo from the side pane, write to the request's Activity?
+options: [a run writes nothing, an apply or an undo is an edit of the document and writes what typing writes, one Activity line per burst naming the editor (legal-document.edit-in-place.r.each-save-records-its-editor), with no clause words copied (recommended); one Activity line per run naming the playbook and the version, and one per apply naming the clause and the position; nothing at all]
+recommended: a run writes nothing, an apply or an undo is an edit of the document and writes what typing writes, one Activity line per burst naming the editor (legal-document.edit-in-place.r.each-save-records-its-editor), with no clause words copied
+default_if_no_answer: a run writes nothing, an apply or an undo is an edit of the document and writes what typing writes, one Activity line per burst naming the editor, with no clause words copied
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: a run writes nothing, an apply or an undo writes what typing writes, the recommended option — pm:answers.md "a run writes nothing; an apply or an undo is an edit of the document and writes what typing writes, one Activity line per burst naming the editor, with no clause words copied". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3, "7A"). Recorded as dec.2026-11-10.a-run-writes-no-activity-line.
+```

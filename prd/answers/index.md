@@ -98,6 +98,8 @@ Thing page: [part-4-requests/legal-document/00-about.md](../part-4-requests/lega
 
 - [Accept or reject the tracked changes in a request's document](legal-document-accept-reject-change.md) (`legal-document.accept-reject-change`)
 - [Add a document to a request, or a new version to a document, and only a Word .docx](legal-document-add.md) (`legal-document.add`)
+- [Apply a suggested wording to a clause of a request's document](legal-document-apply-suggestion.md) (`legal-document.apply-suggestion`)
+- [Ask Clavia about a request's document in its side pane](legal-document-ask-in-pane.md) (`legal-document.ask-in-pane`)
 - [Delete a document](legal-document-delete.md) (`legal-document.delete`)
 - [Download a version as a Word file with the comments the person may read](legal-document-download.md) (`legal-document.download`)
 - [Type into a request's document on the request page](legal-document-edit-in-place.md) (`legal-document.edit-in-place`)
@@ -105,8 +107,11 @@ Thing page: [part-4-requests/legal-document/00-about.md](../part-4-requests/lega
 - [Clavia proposes edits to a request's document from a chat](legal-document-propose-edits-by-chat.md) (`legal-document.propose-edits-by-chat`)
 - [Close an idle editor session](legal-document-reclaim-as-version.md) (`legal-document.reclaim-as-version`)
 - [Reconnect the editor connector after a token expires](legal-document-reconnect-editor.md) (`legal-document.reconnect-editor`)
+- [Ask Clavia for other wording on a playbook suggestion (Edit with AI)](legal-document-refine-suggestion.md) (`legal-document.refine-suggestion`)
+- [Run a playbook on a request's document from its side pane](legal-document-run-playbook.md) (`legal-document.run-playbook`)
 - [Save a document's live doc as its next version](legal-document-save-version.md) (`legal-document.save-version`)
 - [Track the changes typed into a request's document](legal-document-track-changes.md) (`legal-document.track-changes`)
+- [Undo an applied suggestion on a request's document](legal-document-undo-suggestion.md) (`legal-document.undo-suggestion`)
 - [Rename a document or one of its versions](legal-document-update.md) (`legal-document.update`)
 
 ## legal-email

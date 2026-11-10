@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 157. Full grid (every action x every link of its thing, in or out): 507 pairs, 416 not answered anywhere. The full grid is only counted.
+Required pairs: 160. Full grid (every action x every link of its thing, in or out): 557 pairs, 463 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -68,6 +68,7 @@ Required pairs: 157. Full grid (every action x every link of its thing, in or ou
 | legal-document.accept-reject-change | legal-document.l.artifact | touches | keep legal-document.accept-reject-change.r.legal-accepts-or-rejects-one-change |
 | legal-document.add | legal-activity.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 | legal-document.add | legal-document.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
+| legal-document.apply-suggestion | legal-document.l.artifact | touches | keep legal-document.apply-suggestion.r.apply-writes-into-the-live-document |
 | legal-document.delete | legal-comment.l.document | touches | cascade legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-document.delete | legal-email.l.attachment-document | touches | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-email.l.document | touches | keep legal-email.r.an-email-outlives-its-document |
@@ -79,9 +80,11 @@ Required pairs: 157. Full grid (every action x every link of its thing, in or ou
 | legal-document.propose-edits-by-chat | legal-document.l.artifact | touches | keep legal-document.propose-edits-by-chat.r.clavia-proposes-from-both-chats |
 | legal-document.reclaim-as-version | legal-document.l.request | touches | keep legal-document.reclaim-as-version.r.a-session-close-makes-no-version |
 | legal-document.reconnect-editor | legal-document.l.request | touches | keep legal-document.reconnect-editor.r.reconnecting-catches-up-what-was-queued |
+| legal-document.run-playbook | legal-document.l.contract | touches | keep legal-document.run-playbook.r.where-a-run-is-kept |
 | legal-document.save-version | legal-activity.l.request | touches | keep legal-document.save-version.r.save-as-version-freezes-the-live-doc |
 | legal-document.save-version | legal-document.l.request | touches | keep legal-document.save-version.r.save-as-version-freezes-the-live-doc |
 | legal-document.track-changes | legal-document.l.artifact | touches | keep legal-document.track-changes.r.marks-are-saved-with-the-document |
+| legal-document.undo-suggestion | legal-document.l.artifact | touches | keep legal-document.undo-suggestion.r.undo-takes-the-apply-back |
 | legal-email.create | legal-email.l.attachment-document | touches | keep legal-email.create.r.any-version-may-be-attached |
 | legal-email.create | legal-email.l.created-by | touches | keep legal-email.create.r.writes-the-draft-created-line |
 | legal-email.create | legal-email.l.document | touches | keep legal-email.create.r.any-version-may-be-attached |
