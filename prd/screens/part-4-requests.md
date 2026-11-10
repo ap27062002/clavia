@@ -236,14 +236,14 @@ book's action, never the automation, which is why the three are not the same mov
 
 **One action changes twenty fields, so the cell alone no longer says what a control does.**
 `Legal Intake \| Update Field` is a single action that sets any one of twenty named fields
-(be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "title | status | stage | assignee | urgent | due | followers"),
+(be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "title | status | stage | assignee | urgent | due | waitingOn"),
 so ten cells here name it and no two of them do the same thing. Every row that names it says which
 field it sets, and that sentence, not the action id, is what tells two of them apart.
 
 Of those twenty fields, **an Intake control can reach exactly three**: `status`, `assignee` and
 `due` (screen.intake-list.due-button). The wrapper the screens call declares eleven (fe:data/intakeActions.ts "export type LegalField ="),
 and eight of the eleven have no control on any screen — `followers` was reachable while a Follow button
-wrote it and is not since LB-90 (PR #120) took both Follow controls out, and `waitingOn` stopped being one when LB-177 put
+wrote it and is not since LB-90 (PR #120) took both Follow controls out (LB-337 then took it out of the run, which refuses it), and `waitingOn` stopped being one when LB-177 put
 screen.request-page.more-message on the request menu; `removed` is reachable from nothing, because Delete
 is a run of its own now and nothing in the app sets that flag; and `title`, `stage`, `urgent`,
 `paper` and `type` are reachable from no Intake screen at all. So the arrival of one

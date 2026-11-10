@@ -190,7 +190,6 @@ export type LegalUpdateFieldName =
   | 'assignee'
   | 'urgent'
   | 'due'
-  | 'followers'
   | 'waitingOn'
   | 'paper'
   | 'proposedIn'
@@ -223,7 +222,6 @@ export type LegalUpdateFieldInput = UpdateFieldBase &
     /** Epoch milliseconds as a number, or a `yyyy-mm-dd` string. Anything else is
      *  rejected with `'due must be epoch ms or yyyy-mm-dd'`. */
     | { field: 'due'; value: number | string }
-    | { field: 'followers'; value: string[] }
     | { field: 'waitingOn'; value: LegalWaitingOn }
     | { field: 'paper'; value: LegalPaper }
     | { field: 'proposedIn'; value: string }

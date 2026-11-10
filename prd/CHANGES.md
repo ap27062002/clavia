@@ -46,6 +46,7 @@ One line per merged change note, newest first.
   only; a request's delete is a legal admin's only on the server (LB-329).
 - 2026-11-03: chg.2026-11-03.doc-row-pill-shows-the-version-on-screen — a document row's version pill
   says the version on screen for the open document, as the reference does (PR #281, LB-194).
+- 2026-11-03: chg.2026-11-03.lb-337-one-follower-list — `Legal Intake | Update Field` v12 refuses `followers` like any field it does not know, so the deal team is the one list of the people on a request; the rule that the follower list is replaced whole is removed and kept for its history (LB-337, PR #291).
 - 2026-11-03: chg.2026-11-03.lb-291-a-person-with-no-name-reads-unknown-user — Unknown user for everyone with no name on Playbooks, builder accounts and deleted people alike; blank while names load; no raw ids; the Share dialog keeps nameless people (LB-291, Sujal Aggarwal).
 - 2026-11-03: chg.2026-11-03.playbook-comments-say-a-read-failed — the Playbook comments panel gets its screen row, its feature row and its first rule: a failed, refused or status-less read shows the error line and no old thread, and a write with no status is a failure (dec.2026-11-03.playbook-comments-say-a-read-failed, decided by Saumya Pandey; LB-341).
 

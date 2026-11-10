@@ -1,0 +1,1264 @@
+{
+ "slice": "slice.legal-request-followers",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T16:35:04Z",
+ "seeds": [
+  "legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both",
+  "legal-activity.legal-intake-update-field.r.followers-is-the-whole-list",
+  "legal-request.f.followers"
+ ],
+ "rows": [
+  {
+   "id": "kind.legal-request-handling.ai",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-handling.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-handling.ai-then-lawyer",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-handling.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-handling.lawyer",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-handling.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-paper.ours",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-paper.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-paper.theirs",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-paper.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-pipe.advice",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-pipe.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-pipe.draft",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-pipe.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-pipe.notice",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-pipe.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-pipe.review",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-pipe.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-pipe.sign",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-pipe.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-source.chat",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-source.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-source.form",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-source.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-source.gmail",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-source.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-source.jira",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-source.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-source.manual",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-source.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-source.outlook",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-source.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-source.salesforce",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-source.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-source.servicenow",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-source.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-source.slack",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-source.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-source.teams",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-source.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-type.advice",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-type.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-type.contract-review",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-type.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-type.drafting",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-type.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-type.nda",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-type.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-type.privacy",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-type.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-type.signature",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-type.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-type.termination",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-type.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-waiting-on.counterparty",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-waiting-on.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-waiting-on.legal",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-waiting-on.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "kind.legal-request-waiting-on.requester",
+   "kind": "kind",
+   "page": "part-4-requests/kinds-legal-request-waiting-on.md",
+   "why": [
+    "kind calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity",
+   "kind": "thing",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "legal-activity.c.requester-may-see",
+   "kind": "condition",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "row of legal-activity"
+   ]
+  },
+  {
+   "id": "legal-activity.history.thread",
+   "kind": "history",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "history row written by legal-activity.legal-intake-update-field",
+    "history rule of legal-activity"
+   ]
+  },
+  {
+   "id": "legal-activity.keep.with-request",
+   "kind": "keep",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "keep rule of legal-activity"
+   ]
+  },
+  {
+   "id": "legal-activity.l.contract",
+   "kind": "link",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "row of legal-activity"
+   ]
+  },
+  {
+   "id": "legal-activity.l.document",
+   "kind": "link",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "row of legal-activity"
+   ]
+  },
+  {
+   "id": "legal-activity.l.request",
+   "kind": "link",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "row of legal-activity"
+   ]
+  },
+  {
+   "id": "legal-activity.l.who",
+   "kind": "link",
+   "page": "part-4-requests/legal-activity/00-about.md",
+   "why": [
+    "row of legal-activity"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field",
+   "kind": "action",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "seed action"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.k.call-fails",
+   "kind": "case",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.k.changed-while-open",
+   "kind": "case",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.k.copy",
+   "kind": "case",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.k.input-while-busy",
+   "kind": "case",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.k.outside",
+   "kind": "case",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.k.part-done",
+   "kind": "case",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.k.same-time",
+   "kind": "case",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.k.time",
+   "kind": "case",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.k.who-may",
+   "kind": "case",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.a-move-backwards-warns-first",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.a-move-into-done-masks-nothing",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.a-refused-change-writes-nothing-and-still-answers-with-the-request",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.a-stage-moves-one-rung-at-a-time",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.a-status-may-follow-any-other-but-done-is-closed",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.a-type-change-leaves-the-request-on-the-old-ladder",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.any-signed-in-user-may-change",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.assign-by-user-or-by-name",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.cancelled-from-open-only",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.changes-one-named-field-and-refuses-any-other",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.done-is-the-end",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.done-with-unsigned-documents-is-refused",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.followers-is-the-whole-list",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "seed",
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.following-puts-the-person-on-the-list",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.leaving-waiting-writes-two-entries",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.refuses-when-the-status-moved-under-it",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.status-and-stage-keep-in-step",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.status-done-and-due-are-the-assignees-and-assigning-is-an-admins",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.the-assignee-moves-it-by-hand",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.the-change-and-its-line-are-two-steps",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.the-flag-hides-and-keeps",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.r.the-status-map-holds-seven-of-the-eight-stored-values",
+   "kind": "rule",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.t.follow",
+   "kind": "screen-text",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.t.row-mark-completed",
+   "kind": "screen-text",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.t.row-reopen",
+   "kind": "screen-text",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.t.status-option",
+   "kind": "screen-text",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field.t.status-option-cancelled",
+   "kind": "screen-text",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field~legal-activity.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field~legal-activity.l.who",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field~legal-request.l.assignee",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field~legal-request.l.main-document",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field~legal-request.s.waiting-on-counterparty",
+   "kind": "partway",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field~legal-request.s.waiting-on-legal",
+   "kind": "partway",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-activity.legal-intake-update-field~legal-request.s.waiting-on-requester",
+   "kind": "partway",
+   "page": "part-4-requests/legal-activity/legal-intake-update-field.md",
+   "why": [
+    "row of legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-request",
+   "kind": "thing",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "thing of legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both",
+    "thing of legal-request.f.followers"
+   ]
+  },
+  {
+   "id": "legal-request.f.followers",
+   "kind": "field",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-request.history.activity",
+   "kind": "history",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "history row written by legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.intake-list.assignee-option",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "screen.intake-list.due-button",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "screen.intake-list.row-follow",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "screen.intake-list.row-mark-completed",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "screen.intake-list.row-reopen",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "screen.intake-list.status-option",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "screen.request-page.assignee-option",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "screen.request-page.follow",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "screen.request-page.more-mark-completed",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "screen.request-page.more-message",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "screen.request-page.remove-stakeholder",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  },
+  {
+   "id": "screen.request-page.status-option-cancelled",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "control calls legal-activity.legal-intake-update-field"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_activity_1.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json",
+   "why": [
+    "writes legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 7)",
+    "names table legal_activity"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca357a9322f77ca4a339d_7.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json",
+   "why": [
+    "runs legal-activity.legal-intake-update-field (inventory version 11)"
+   ],
+   "version": 11,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json",
+   "why": [
+    "names table legal_activity",
+    "names automation 6adca4097922217b4163b717"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcef0b3eb44e40e00be9a4_6.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_16.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 16)"
+   ],
+   "version": 16,
+   "highest": 30
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 5)"
+   ],
+   "version": 5,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_6.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 18,
+   "highest": 18
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 27,
+   "highest": 27
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 10,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 16,
+   "highest": 16
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_9.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 9)"
+   ],
+   "version": 9,
+   "highest": 16
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6addd575fabd1f57db8843f2_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adde3a9fabd1f57db8a6177_0.json",
+   "why": [
+    "writes legal_intake_settings, which a seed or called automation reads (inventory version 0)"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf4d0a923f9d23880fb640_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6adf523fdc9159704c39f9f3_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a1900b29da15b974fb0c_3.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 3)",
+    "names table legal_activity"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a21ce88be842a131aa2f_6.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 6,
+   "highest": 6
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a26a0b29da15b9799184_2.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae1a2b0ee6a624e0e15f782_3.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae307518ca2527ac1dab5bb_7.json",
+   "why": [
+    "writes legal_intake_settings, legal_request, which a seed or called automation reads (inventory version 7)",
+    "names table legal_activity"
+   ],
+   "version": 7,
+   "highest": 7
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 3)"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae3110f56c6807dc1e6dbdf_4.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 4)",
+    "names table legal_activity"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae34f098ca2527ac107ac01_5.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 5)",
+    "names table legal_activity"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 1)",
+    "names table legal_activity"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_1.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 1)"
+   ],
+   "version": 1,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae43df83687116aedfd403d_2.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 2,
+   "highest": 2
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae4fdc7b8d22b2196987ba9_6.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 6)"
+   ],
+   "version": 6,
+   "highest": 10
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae500e33687116aedcd57db_5.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 5)",
+    "names table legal_activity"
+   ],
+   "version": 5,
+   "highest": 5
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_12.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 12,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_5.json",
+   "why": [
+    "writes legal_request, which a seed or called automation reads (inventory version 5)"
+   ],
+   "version": 5,
+   "highest": 12
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 25,
+   "highest": 25
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_3.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e16db84f2d754854ee_3.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae868b4fbdd550a9a51b0ff_0.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6aea050cad938653b0dc1951_1.json",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "fe:clavia/intake/RequestPage.tsx",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/review/noteAudience.ts",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:clavia/screens/ReviewScreen.tsx",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/automationTypes.ts",
+   "why": [
+    "names automation 6adca4097922217b4163b717"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/bindings.ts",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/callables.ts",
+   "why": [
+    "names automation 6adca4097922217b4163b717"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/contracts.ts",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/intakeRecords.ts",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  },
+  {
+   "file": "fe:data/reviewActions.ts",
+   "why": [
+    "names table legal_activity"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": [
+  {
+   "holder": "legal-activity",
+   "path": "ref.docId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_1.json \"docId\""
+  },
+  {
+   "holder": "legal-activity",
+   "path": "who.userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_activity_1.json \"userId\""
+  }
+ ]
+}
