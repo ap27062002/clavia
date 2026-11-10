@@ -44,7 +44,8 @@ import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
-import { NEW_PLAYBOOK, chatIdToSave, chatsToTry, pbLatestVersion, pbThreadId, pickPlaybookChat, type ReadChat } from '@/clavia/playbooks/playbookChat'
+import { NEW_PLAYBOOK, chatIdToSave, chatsToTry, greetsOnOpen, pbLatestVersion, pbThreadId, pickPlaybookChat, type ReadChat } from '@/clavia/playbooks/playbookChat'
+import { GREETING_SLOTS, GreetsContext } from '@/clavia/playbooks/PlaybookChatGreeting'
 import { livePlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import { toPlaybook } from '@/clavia/playbooks/playbookModel'
 import { CURRENT_PLAYBOOK_NOTE, agentPlaybookOf, descriptionToKeep, lastAsk, playbookForAgent } from '@/clavia/playbooks/agentPlaybook'
@@ -202,19 +203,21 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   }, [isNew, rowLoading, reported, row, me, playbookKey, saveChatId, refresh])
 
   return (
-    <PlaybookCopilot
-      key={chatId ?? 'new'}
-      playbookKey={playbookKey}
-      chatId={chatId}
-      brief={chatId ? undefined : brief}
-      briefFiles={chatId ? undefined : briefFiles}
-      onChat={onChat}
-      onGone={() => {
-        if (isNew) return navigate('/playbooks')
-        forgetCase(playbookKey)
-        navigate(`/playbooks/${playbookKey}`)
-      }}
-    />
+    <GreetsContext.Provider value={greetsOnOpen({ isNew, chatId, brief, latest })}>
+      <PlaybookCopilot
+        key={chatId ?? 'new'}
+        playbookKey={playbookKey}
+        chatId={chatId}
+        brief={chatId ? undefined : brief}
+        briefFiles={chatId ? undefined : briefFiles}
+        onChat={onChat}
+        onGone={() => {
+          if (isNew) return navigate('/playbooks')
+          forgetCase(playbookKey)
+          navigate(`/playbooks/${playbookKey}`)
+        }}
+      />
+    </GreetsContext.Provider>
   )
 }
 
@@ -280,6 +283,8 @@ function PlaybookCopilot({
         // (LB-229); Retry stays off (CLAVIA_COPILOT says why). Dictation is the dock's.
         showMessageActions
         addOns={PLAYBOOK_ADDONS}
+        // Edit with chat's empty screen; Build with AI's chat opens on its brief
+        slots={isNew ? undefined : GREETING_SLOTS}
         placeholder={isNew ? 'Describe the playbook you need…' : 'Ask Clavia to change this playbook…'}
         runtimeContext={runtimeContext}
         className="cv-copilot flex h-full min-h-0 flex-col"

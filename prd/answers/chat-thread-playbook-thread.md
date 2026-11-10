@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`).
 - **Started from:** "Edit with chat" on The canvas (a playbook canvas's header, and only while it is full screen from a list. Only the owner sees it; for anyone else it is not drawn at all); "Edit with Chat" on Playbooks list (a row's menu; only for an editor of the playbook, and not on an archived one).
 - **Where the code starts it:** `screen.canvas.edit-with-chat`, `screen.playbooks-list-screen.edit-with-chat`.
-- **Its own rules:** 6 (1 decided, 2 removed, 3 today).
+- **Its own rules:** 7 (1 decided, 2 removed, 4 today).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** chat-thread.l.playbook → new-for-all; obj-lb-playbook.l.chat → keep; people in chat-turn.s.running → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -57,6 +57,12 @@ The agent's edits to the playbook belong to part-2-playbooks.
 - Status: decided; open: q.obj-lb-playbook-chat-id-stored.
 - Example chat-thread.playbook-thread.x.the-kept-chat-opens-on-every-device: Given the DPA playbook keeps the id of Ana's chat; Ben may edit the DPA playbook. When Ben presses Edit with chat on the DPA playbook on his own laptop. Then Ana's chat opens, with her messages in it; read back: History does not gain a second chat about the DPA playbook.
 - Example chat-thread.playbook-thread.x.after-a-hand-over-a-new-chat: Given the DPA playbook keeps the id of Ana's chat; an Admin hands the DPA playbook to Ben. When Ben presses Edit with chat on the DPA playbook. Then a new, empty chat opens; Ben's first message stores the new chat's id on the DPA playbook; read back: Ana's old chat is still in her History, and it no longer edits the DPA playbook.
+
+#### chat-thread.playbook-thread.r.a-new-chat-greets · A playbook's new chat opens on the quill and Ask Clavia
+**When** Edit with chat opens a chat that has no message, and the look for an earlier chat has found none, **the system shall** draw the Clavia quill, playing its greeting once and then swaying, over the words "Ask Clavia", in the middle of the chat above the docked composer. **If** the playbook has an earlier chat, **then the system shall** open on its messages and draw no greeting, also while it is still being looked for. The greeting goes when the first message is sent. Build with AI's chat opens on its brief and draws none (Atlas LB-576 asks for the quill and Ask Clavia).
+- Status: today.
+- Example chat-thread.playbook-thread.x.a-new-chat-greets: Given Ana owns the DPA playbook, and no chat has ever been about it. When Ana presses Edit with chat on the DPA playbook. Then the quill plays its greeting over the words Ask Clavia, above the docked composer; Ana sends a first message, and the greeting goes; read back: reopening the chat shows her message and no greeting.
+- Example chat-thread.playbook-thread.x.an-earlier-chat-does-not-greet: Given Ana has already asked for two changes in the DPA playbook's chat. When Ana presses Edit with chat on the DPA playbook on a browser that remembers no chat for it. Then her two changes and their replies open; no greeting is drawn, not even while her chat is being looked for.
 
 #### chat-thread.playbook-thread.r.one-conversation-for-each-playbook · A playbook had one conversation, and asking again returned it
 **When** a playbook is asked to be changed in conversation, **the system shall** use the prefix `pb-ses-` followed by that playbook's id as the handle, and **shall** return the conversation already in the list under that handle, unchanged, rather than build a second one. (This is the superseded behaviour; see below.)

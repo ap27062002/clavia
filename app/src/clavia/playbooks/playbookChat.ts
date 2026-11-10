@@ -24,6 +24,15 @@ export const pbIdOfThread = (threadId: string) => (threadId.startsWith('pb-ses-'
 export const NEW_PLAYBOOK = 'new'
 
 /**
+ * Edit with chat greets only a chat that is really new (LB-576): not Build with AI's, which
+ * opens on its brief; not one with a conversation; and not before the look for an earlier chat
+ * has ended (`latest` is `undefined` until then, `null` when it found none).
+ */
+export function greetsOnOpen(s: { isNew: boolean; chatId: string | undefined; brief: string | undefined; latest: string | null | undefined }): boolean {
+  return !s.isNew && !s.chatId && !s.brief && s.latest === null
+}
+
+/**
  * The chats a playbook's chat tries first, best first: the one the playbook keeps
  * (obj-lb-playbook.save-chat-id, the same for every editor on every device), then the one this
  * browser remembers (`lb.playbookCase.<key>`, from before the playbook kept one). Each is read

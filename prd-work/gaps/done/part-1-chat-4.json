@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:chat-thread.playbook-thread.r.a-new-chat-greets",
+  "kind": "rule-differs",
+  "book_id": "chat-thread.playbook-thread.r.a-new-chat-greets",
+  "part": "part-1-chat",
+  "target_says": "Edit with chat's new chat, with no earlier chat for the playbook, opens on the quill's greeting over the words Ask Clavia, above the docked composer (Atlas LB-576, Aashima Chopra)",
+  "code_does": "the chat passed the copilot no empty screen of its own, and Clavia's opening is New Chat's alone (CopilotDock's home), so an empty playbook chat drew the copilot's default screen with no quill",
+  "source": "fe:clavia/chat/CopilotDock.tsx \"New Chat only: before its first message the dock is Clavia's home.\"",
+  "severity": "normal",
+  "slice": "slice.chat-thread-edit-with-chat-opening",
+  "feature": "feat.chat-flows.scope.three-flows",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-576: a book error: the book said nothing of what a playbook's new chat shows before its first message",
+  "found_by": "dev-loop LB-576",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:screen.rail.collapse.folds-beside-a-playbook",
+  "kind": "rule-differs",
+  "book_id": "screen.rail.collapse",
+  "part": "part-1-chat",
+  "target_says": "the nav rail folds while a playbook is docked beside its chat, as it does for Submit with AI, and leaving gives back the rail the person had (Atlas LB-576, Aashima Chopra)",
+  "code_does": "only Submit with AI asked for the fold, so a person who had unfolded the rail kept it open beside a playbook and its chat",
+  "source": "fe:clavia/assistant/AssistantScreen.tsx \"the chat shares the width with the request, so the rail folds while it is open (LB-351)\"",
+  "severity": "normal",
+  "slice": "slice.chat-thread-edit-with-chat-opening",
+  "feature": "feat.chat-flows.scope.three-flows",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-576: a book error: screen.rail.collapse named Submit with AI alone, and the same shape on a playbook's chat was missed",
+  "found_by": "dev-loop LB-576",
+  "hint": "",
+  "keep_near": ""
+ }
+]

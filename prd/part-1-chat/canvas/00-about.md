@@ -671,6 +671,20 @@ and it cannot be audited either.
 ## 14. Open questions
 
 ```question
+id: q.canvas-playbook-beside-its-chat-width
+blocks: [canvas.f.width]
+ask: Atlas LB-576 says the ratio between the agent and the playbook in Edit with chat is "not correct", without saying which side is wrong, and its screenshot cannot be opened. The canvas opens at 70% of the main area because Apoorva Ankit asked for that on LB-525, with a screenshot of a playbook at about 70% beside its chat at about 30%; the prototype draws 54%. LB-576 was filed after that change merged. What should the split be for a playbook beside its chat?
+options: [keep the playbook at 70% and the chat at 30%, as LB-525 asked, now that the rail folds and gives both more room (recommended); the playbook at 54% and the chat at 46%, as the prototype draws, for a playbook beside its chat only; another split, named as a percentage of each side]
+recommended: keep the playbook at 70% and the chat at 30%, as LB-525 asked, now that the rail folds and gives both more room
+default_if_no_answer: keep the playbook at 70% and the chat at 30%, as LB-525 asked, now that the rail folds and gives both more room
+door: two-way
+who: Aashima Chopra (LB-576), with Apoorva Ankit (LB-525)
+level: main
+status: open
+answer: none
+```
+
+```question
 id: q.chat-three-card-kinds-leave-the-chat
 blocks: [canvas.r.the-canvas-follows-the-flow, canvas.r.it-takes-two-of-the-five-kinds-a-turn-can-card, canvas.conflict.five-card-kinds-two-canvas-kinds, canvas.f.kind, kind.canvas.playbook, kind.canvas.request]
 ask: A bot turn's artifact card can name five kinds of thing — playbook, template, contract, doc and request — and the canvas takes two of them. A card for a template or a contract navigates to that thing's own page instead of opening beside the conversation, and that navigation closes whatever canvas was open, so reading a template the chat just pointed at costs both the canvas and the conversation. A card for a doc is declared and never produced. Should all five open in the canvas?

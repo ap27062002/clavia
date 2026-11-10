@@ -1,6 +1,7 @@
 // The nav rail's fold. A screen whose chat shares the width with a panel beside it asks for the
-// rail folded while it is open (Submit with AI, LB-351) with useFoldedRail; leaving puts back the
-// rail the person had. A fold the person makes or undoes on that screen is theirs and is kept.
+// rail folded while it is open (Submit with AI, LB-351; a playbook docked beside its chat, LB-576)
+// with useFoldedRail; leaving puts back the rail the person had. A fold the person makes or undoes
+// on that screen is theirs and is kept.
 // The person's own fold is remembered in this browser, so a reload draws the rail they left
 // (LB-511); a fold a screen asks for is never written there. With nothing remembered the rail
 // opens folded to its icons (LB-562).
@@ -60,13 +61,18 @@ export const useRailStore = create<RailStore>((set) => ({
     }),
 }))
 
-/** Folds the rail while the calling screen is open. A layout effect, so the open rail is never painted. */
-export function useFoldedRail() {
+/** Folds the rail while the calling screen is open and `on`. A layout effect, so the open rail is never painted. */
+export function useFoldedRail(on = true) {
   useLayoutEffect(() => {
+    if (!on) return
     useRailStore.getState().fold()
     return () => useRailStore.getState().unfold()
-  }, [])
+  }, [on])
 }
+
+/** The playbook this chat is about is open beside it (LB-576); one opened from a list is not beside a chat. */
+export const playbookDockedBeside = (open: OpenArtifact | null, playbookKey: string | null) =>
+  !!open && !!playbookKey && !open.fromList && open.artifact.type === CanvasType.Playbook && open.artifact.props.entityId === playbookKey
 
 /**
  * No rail while a playbook opened from a list fills the window: its link's page has none
