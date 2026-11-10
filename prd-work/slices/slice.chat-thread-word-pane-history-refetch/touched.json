@@ -1,0 +1,29 @@
+{
+ "slice": "slice.chat-thread-word-pane-history-refetch",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T05:27:43Z",
+ "seeds": [
+  "chat-thread.r.newest-first"
+ ],
+ "rows": [
+  {
+   "id": "chat-thread",
+   "kind": "thing",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "thing of chat-thread.r.newest-first"
+   ]
+  },
+  {
+   "id": "chat-thread.r.newest-first",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
