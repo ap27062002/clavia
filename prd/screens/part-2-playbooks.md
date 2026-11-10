@@ -183,6 +183,7 @@ repeated under each one (LB-291).
 | screen.playbook-view | Playbook sheet | the clause list on the left and the sheet of clauses, under the header | fe:clavia/playbooks/PlaybookView.tsx "export default function PlaybookView({" |
 | screen.playbook-chat | Playbook chat | route /chat/pb-ses-<key>, the agent's chat with the playbook docked beside it | fe:clavia/playbooks/PlaybookAgentThread.tsx "placeholder={isNew ? 'Describe the playbook you need…' : 'Ask Clavia to change this playbook…'}" |
 | screen.playbook-chat-gate | This chat is the owner's | in place of the playbook chat, for someone who may see the playbook but not edit it | fe:clavia/playbooks/PlaybookChatGate.tsx "This chat is the owner's" |
+| screen.playbook-comments-pane | Playbook comments panel | a side panel beside a playbook in the canvas, opened from the Comment button in its header | fe:clavia/playbooks/PlaybookComments.tsx "export function PlaybookCommentsPane({" |
 | screen.playbook-details-page | Playbook link page | route /playbooks/<link name>/details, a page of its own with no rail | fe:clavia/playbooks/PlaybookDetailsPage.tsx "export default function PlaybookDetailsPage() {" |
 | screen.artifact-blocked | No access, or broken link | in place of a playbook, on its address, its chat or its link page | fe:clavia/playbooks/ArtifactBlocked.tsx "export default function ArtifactBlocked({ kind, onBack }: { kind: BlockedKind; onBack?: () => void }) {" |
 | screen.rename-playbook-dialog | Rename Playbook | a dialog over the list, from a row's Rename | fe:clavia/playbooks/playbookRowDialogs.tsx "<h2 className=" |
@@ -379,6 +380,22 @@ A Non-Legal viewer sees no Clone on the title menu, the link page or the gate; t
 and download once Download is built. Today Clone is shown to them too. The rule is the copy page's
 (obj-lb-playbook.lb-playbook-duplicate).
 
+### Playbook comments panel
+
+- **Normal:** the threads on this playbook, newest first, with Open and Resolved and Mine above
+  them; threads left on another version sit under "On other versions"; each thread has Reply,
+  Resolve, and Edit and Delete for its author (dec.2026-11-02.playbook-comments-follow-chargepoint).
+- **Empty:** "No comments yet", with the way to start one.
+- **Error:** the error line with its reason, in place of every thread; a write that went wrong is a
+  toast, and the box keeps its words (obj-lb-playbook.r.the-comments-panel-says-a-read-failed).
+- **Deleted linked item:** a thread whose clause is gone, or whose quoted words its clause no longer
+  holds, stays and says "The spot this was left on has changed"
+  (fe:clavia/playbooks/PlaybookComments.tsx "The spot this was left on has changed").
+
+The panel's controls (Comment, Reply, Resolve, Edit, Delete Thread) call Legal Playbook | Comments.
+Their action pages are not written yet (prd-work/findings.md, f.playbook-comments-have-no-action-pages),
+so their rows are not in this table yet.
+
 ### Playbook link page, and the blocked pages
 
 - **Normal:** the published version, read only for everyone, its owner too, with Home (or Back from
@@ -517,6 +534,10 @@ The playbook question's words do not match its rule: the rule counts any contrac
 | screen.playbook-chat-gate.k.figures | figures | n/a: the gate shows no number |
 | screen.playbook-chat-gate.k.before-first-answer | before-first-answer | n/a: it draws an empty frame until the playbook and the signed-in person are read, then the chat or the gate |
 | screen.playbook-chat-gate.k.loads-in-pieces | loads-in-pieces | n/a: one read of the playbook decides it |
+| screen.playbook-comments-pane.k.figures | figures | n/a: the panel's only numbers are the Open and Resolved counts of the threads it shows, counted in the browser from the newest read |
+| screen.playbook-comments-pane.k.before-first-answer | before-first-answer | n/a: it says "Loading the comments…" until the first read answers |
+| screen.playbook-comments-pane.k.loads-in-pieces | loads-in-pieces | n/a: one read of every thread on the playbook fills it |
+| screen.playbook-comments-pane.k.piece-fails | piece-fails | obj-lb-playbook.r.the-comments-panel-says-a-read-failed |
 | screen.playbook-details-page.k.figures | figures | n/a: the link page shows the published version's clauses and no number of its own; the sheet's count is screen.playbook-view's |
 | screen.playbook-details-page.k.before-first-answer | before-first-answer | obj-lb-playbook.r.a-link-opens-one-playbook |
 | screen.playbook-details-page.k.loads-in-pieces | loads-in-pieces | n/a: it shows nothing until the link name is read, then the published version whole |
