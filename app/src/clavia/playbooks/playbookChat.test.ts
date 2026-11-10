@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
-import { chatIdToSave, chatsToTry, pbChangeFor, pbLatestVersion } from '@/clavia/playbooks/playbookChat'
+import { chatIdToSave, chatsToTry, pbChangeFor, pbLatestVersion, pickPlaybookChat, type ReadChat } from '@/clavia/playbooks/playbookChat'
 import { blankClause } from '@/clavia/playbooks/playbookModel'
 
 const KEY = 'playbook-7k2m9x'
@@ -155,6 +155,40 @@ describe('chatsToTry', () => {
     expect(chatsToTry('c-1', 'c-1')).toEqual(['c-1'])
     expect(chatsToTry('  ', 'new')).toEqual([])
     expect(chatsToTry(undefined, 'c-local')).toEqual(['c-local'])
+  })
+})
+
+describe('pickPlaybookChat (LB-527)', () => {
+  const said = { messageType: 'Fan', text: 'hi', createdTime: 1 } as never
+  const canvas = (entityId: string) =>
+    ({
+      createdTime: 2,
+      previewDetails: { canvas: { type: 'playbook_viewer', props: { pageInputs: { artifactId: 'a-1', data: { entityType: 'e_playbook', entityId } } } } },
+    }) as never
+  const read = (messages: never[], playbookId?: string): ReadChat => ({ read: { messages, runtimeContext: playbookId ? { playbookId } : {} } })
+  const failed: ReadChat = { failed: true }
+
+  it('a chat whose context names the playbook is its chat', () => {
+    expect(pickPlaybookChat(['c-1'], [read([said], KEY)], KEY, undefined, 0)).toBe('c-1')
+  })
+  it('the chat that built the playbook is found by the agent playbook it was imported from', () => {
+    // Build with AI's chat names no playbook (it had no key yet) but its reply carries the agent's
+    expect(pickPlaybookChat(['c-other', 'c-build'], [read([said], 'playbook-else'), read([said, canvas('eb-1')], 'new')], KEY, 'eb-1', 0)).toBe('c-build')
+  })
+  it('a chat building another agent playbook is not this one', () => {
+    expect(pickPlaybookChat(['c-build'], [read([said, canvas('eb-2')])], KEY, 'eb-1', 0)).toBeNull()
+  })
+  it('without a source id only the context counts', () => {
+    expect(pickPlaybookChat(['c-build'], [read([said, canvas('eb-1')])], KEY, undefined, 0)).toBeNull()
+  })
+  it('an empty conversation (a deleted chat reads back as nothing) is passed over', () => {
+    expect(pickPlaybookChat(['c-kept', 'c-2'], [read([], KEY), read([said], KEY)], KEY, undefined, 1)).toBe('c-2')
+  })
+  it('a kept chat whose read failed is kept, not swapped for a new chat', () => {
+    expect(pickPlaybookChat(['c-kept'], [failed], KEY, undefined, 1)).toBe('c-kept')
+  })
+  it('a failed read of a merely recent chat is no chat', () => {
+    expect(pickPlaybookChat(['c-recent'], [failed], KEY, 'eb-1', 0)).toBeNull()
   })
 })
 

@@ -1426,6 +1426,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat.left-early",
+   "kind": "rule-differs",
+   "book_id": "obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat",
+   "part": "part-2-playbooks",
+   "target_says": "a playbook made by Build with AI keeps the chat that made it, so Edit with chat opens that chat",
+   "code_does": "the create chat was linked only while it was still on screen when the reply ended; a person who left before then left the playbook with no chat, and Edit with chat opened a new one (reproduced on NDA Negotiation Playbook - Disclosing Party, LB-527)",
+   "source": "fe:clavia/playbooks/playbookChat.ts \"if (sourceId && agentPlaybookOf(got.messages)?.entityId === sourceId) return ids[i]!\"",
+   "severity": "normal",
+   "slice": "slice.obj-lb-playbook-create-chat-kept",
+   "feature": "feat.playbooks-build.scope.save-chat-id",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-527: reproduced on local against UAT; the create chat that built the playbook is in History but Edit with chat opened a new empty chat. The book's decided rule already says the playbook keeps that chat, so the code missed it, not the book",
+   "found_by": "dev-loop LB-527",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.playbook-artifact.not-ok-answer",
    "kind": "rule-differs",
    "book_id": "screen.playbook-artifact",

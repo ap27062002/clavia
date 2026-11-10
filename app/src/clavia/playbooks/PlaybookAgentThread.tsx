@@ -44,7 +44,7 @@ import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
-import { NEW_PLAYBOOK, chatIdToSave, chatsToTry, pbLatestVersion, pbThreadId } from '@/clavia/playbooks/playbookChat'
+import { NEW_PLAYBOOK, chatIdToSave, chatsToTry, pbLatestVersion, pbThreadId, pickPlaybookChat, type ReadChat } from '@/clavia/playbooks/playbookChat'
 import { livePlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import { toPlaybook } from '@/clavia/playbooks/playbookModel'
 import { CURRENT_PLAYBOOK_NOTE, agentPlaybookOf, descriptionToKeep, lastAsk, playbookForAgent } from '@/clavia/playbooks/agentPlaybook'
@@ -86,10 +86,10 @@ const sigOf = (a: ReturnType<typeof agentPlaybookOf>) => (a ? `${a.entityId}:${a
  * The one the playbook keeps (`chat_id`, obj-lb-playbook.save-chat-id), else the one this
  * browser remembers, each read first so a deleted one is passed over; otherwise the newest few
  * conversations are read for the playbook their runtime context names (the list rows may not
- * carry it). `stored` is `undefined` until the playbook row has been read, and the look waits
- * for it.
+ * carry it), or for the chat that built it (`sourceId`, LB-527: see `pickPlaybookChat`).
+ * `stored` is `undefined` until the playbook row has been read, and the look waits for it.
  */
-function useLatestCase(playbookKey: string, skip: boolean, stored: string | null | undefined): string | null | undefined {
+function useLatestCase(playbookKey: string, skip: boolean, stored: string | null | undefined, sourceId: string | undefined): string | null | undefined {
   // a playbook's chat is never New Chat's: only the untagged conversations can be it
   const { cases, isLoading } = useRecentCases(20, { newChat: false })
   const readConversation = useReadConversation()
@@ -117,14 +117,16 @@ function useLatestCase(playbookKey: string, skip: boolean, stored: string | null
     const newest = cases.filter((c) => !first.includes(c.caseId)).slice(0, 12)
     const ids = [...first, ...(tagged ? [] : newest.map((c) => c.caseId))]
     if (tagged && !first.length) return setFound(tagged.caseId)
-    void Promise.all(ids.map((id) => readConversation(id).catch(() => undefined))).then((read) => {
-      const i = read.findIndex((got) => got?.runtimeContext?.playbookId === playbookKey && got.messages.length > 0)
+    void Promise.all(
+      ids.map((id) => readConversation(id).then((read): ReadChat => ({ read }), (): ReadChat => ({ failed: true }))),
+    ).then((reads) => {
+      const chat = pickPlaybookChat(ids, reads, playbookKey, sourceId, first.length)
       if (!alive.current) return
-      if (i >= 0) return setFound(ids[i]!)
+      if (chat) return setFound(chat)
       if (known) forgetCase(playbookKey)
       setFound(tagged?.caseId ?? null)
     })
-  }, [cases, isLoading, configLoading, playbookKey, readConversation, stored])
+  }, [cases, isLoading, configLoading, playbookKey, readConversation, stored, sourceId])
   return found
 }
 
@@ -141,7 +143,7 @@ export default function PlaybookAgentThread({ playbookKey }: { playbookKey: stri
   // the playbook's own chat id, read from its row (null once read with none)
   const { playbook: row, loading: rowLoading } = usePlaybook(isNew ? undefined : playbookKey)
   const stored = isNew ? null : rowLoading ? undefined : (row?.chat_id?.trim() || null)
-  const latest = useLatestCase(playbookKey, isNew || !!asked || !!brief, stored)
+  const latest = useLatestCase(playbookKey, isNew || !!asked || !!brief, stored, row?.source_eb_playbook_id?.trim() || undefined)
 
   // The conversation the copilot is mounted on. The copilot reads `chatId` once, when it
   // mounts, so another conversation is a fresh mount. The id a new conversation gets is

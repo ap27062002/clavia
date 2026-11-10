@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**92 confirmed, 0 still to check, 236 dropped.**
+**93 confirmed, 0 still to check, 236 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 88 |
+| normal | 89 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 1 |
-| rule-differs | 55 |
+| rule-differs | 56 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -61,6 +61,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.obj-lb-playbook-clause-rename-section | 2 |
 | slice.obj-lb-playbook-clause-reorder | 1 |
 | slice.obj-lb-playbook-create | 1 |
+| slice.obj-lb-playbook-create-chat-kept | 1 |
 | slice.obj-lb-playbook-delete-erases | 2 |
 | slice.obj-lb-playbook-edit-description | 1 |
 | slice.obj-lb-playbook-lb-playbook-archive-archive | 2 |
@@ -88,7 +89,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 2 |
-| part-2-playbooks | 46 |
+| part-2-playbooks | 47 |
 | part-4-requests | 41 |
 | part-9-settings | 3 |
 
@@ -101,7 +102,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | The store still declares mentions as a list of plain strings and its piiFields list is empty. Add Note and Change Comment write objects with a userId and a name, which the store turns into text. So a person name is kept in a field no erase can find. | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "mentions: asList(p.mentions).collect { asMap(it) }" | slice.legal-activity-mentions |
 
-## Confirmed: normal (88)
+## Confirmed: normal (89)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -133,6 +134,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.archived | rule-differs | obj-lb-playbook-version.lb-playbook-publish.t.archived | screen text: "Publish (on an archived playbook)". Real effect: today it puts the archived playbook live again; the PM decided it is refused (obj-lb-playbook.r.publish-from-archived) | The playbook page no longer draws Publish on an archived playbook, but the publish automation never reads the status. Its only refusals are no playbook, not the owner, and more than 500 clauses, so a dialog left open in another tab, or a direct call, puts an archived playbook live again. | live:playbook.publish.v3.ts "} else if (truncated) {" | slice.obj-lb-playbook-version-lb-playbook-publish |
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.finish-clauses | rule-differs | obj-lb-playbook-version.lb-playbook-publish.t.finish-clauses | screen text: "Finish these 2 clauses: <keys>.". Real effect: never shown today: the automation refuses no clause, so a clause with no Starting Position is published (decided: obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused) | The publish automation starts an empty problems list and never adds to it, so a clause with no Starting Position is published and the dialog's Finish these clauses line never shows. | live:playbook.publish.v3.ts "def problems = []" | slice.obj-lb-playbook-version-lb-playbook-publish |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | rule-differs | obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | screen text: "Restored. It is published again. (or Restored to drafts. for one never published)". Real effect: the words say what today's automation does, but the decided rule sends every restored playbook to drafts | Restore says it is published again when the playbook had a published version, because the archive automation puts it back to live. The decided rule sends every restored playbook to drafts. | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "publishedVersion != null ? 'Restored. It is published again.'" | slice.obj-lb-playbook-lb-playbook-archive-unarchive |
+| rule-differs:obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat.left-early | rule-differs | obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat | a playbook made by Build with AI keeps the chat that made it, so Edit with chat opens that chat | the create chat was linked only while it was still on screen when the reply ended; a person who left before then left the playbook with no chat, and Edit with chat opened a new one (reproduced on NDA Negotiation Playbook - Disclosing Party, LB-527) | fe:clavia/playbooks/playbookChat.ts "if (sourceId && agentPlaybookOf(got.messages)?.entityId === sourceId) return ids[i]!" | slice.obj-lb-playbook-create-chat-kept |
 | rule-differs:screen.playbook-artifact.not-ok-answer | rule-differs | screen.playbook-artifact | for every call this screen makes (6ae182ccf0959a6e5a711f6f), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: Restore and Delete show the automation's own words; Clone drops the refusal's reason and says Couldn't clone this artifact. Try again., although a non-owner copy of a draft is always refused. failed: a toast with the failure words. no status: an answer with no success field is taken as success (callable.ts tests only success === false), and Restore then says Restored without reading action_taken. new scope: n/a, the panel reads one playbook. dialog input: the rename keeps the typed name and offers Retry. | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "toast(restoredWords(row?.published_version))" | slice.obj-lb-playbook-lb-playbook-archive-unarchive |
 | rule-differs:screen.playbook-chat-gate.not-ok-answer | rule-differs | screen.playbook-chat-gate | for every call this screen makes (6ae185aef0959a6e5a716110), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a playbook read the server refuses comes back empty, and the gate then opens the chat as if Build with AI were still making it; a refused Clone drops the reason. failed: the read's error is never looked at, so a failed read also opens the chat with no error. no status: an answer with no success field is taken as success. new scope: n/a, one playbook. dialog input: n/a, no typed input. | fe:clavia/playbooks/PlaybookChatGate.tsx "if (!row \|\| canEdit(row, me.userId)) return <>{children}</>" | slice.obj-lb-playbook-lb-playbook-duplicate |
 | rule-differs:screen.playbook-comments-pane.comment.not-ok-answer | rule-differs | screen.playbook-comments-pane.comment | for every call this screen makes (6ae85901f6f76639f80ab5ec), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a refused write shows the automation's own words in a toast; a refused list read shows its reason in the pane. failed: a list read that fails after threads were shown is not told: the error is drawn only while there are no threads, so the old threads stay on screen as if current, with Reply, Resolve, Edit and Delete still live. no status: an answer with no success field is taken as success (fe:data/callable.ts tests only success === false), so the draft closes and Delete says Thread deleted. new scope: n/a, the pane reads one playbook, and another playbook is a new read with nothing kept. dialog input: the new-comment box keeps its words after a failure (onSend returns false), and the Delete question stays open. | fe:clavia/playbooks/PlaybookComments.tsx "available && !!error && total === 0" | slice.playbook-comments-pane-not-ok-answer |
