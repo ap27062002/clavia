@@ -16,13 +16,13 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { LoaderCircle } from 'lucide-react'
 
 import { ClaviaQuill } from '@/clavia/Quill'
-import { BookOpenSolidIcon } from '@/word/ask/icons'
+import { BookOpenSolidIcon } from '@/ask/icons'
 import { useWordLiveSync } from '@/word/live/useWordLiveSync'
 
 import './word.css'
 
 // lazy: the copilot brings the platform's whole block runtime (see App.tsx)
-const AskScreen = lazy(() => import('@/word/ask/AskScreen'))
+const AskScreen = lazy(() => import('@/ask/AskScreen'))
 const PlaybookReviewScreen = lazy(() => import('@/review/PlaybookReviewScreen'))
 
 export default function WordPane() {

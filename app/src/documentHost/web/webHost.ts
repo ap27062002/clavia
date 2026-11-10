@@ -14,6 +14,7 @@ import { readWebDoc, readWebText, UNREADABLE, webSource, type CallDoc, type WebD
 import type { AskDocAccess } from './askTools'
 import type { ChangeComment } from './undo'
 import { webReplace, type Writer } from './write'
+import { announceWrite } from './written'
 
 export interface WebHostOptions {
   callDoc: CallDoc
@@ -84,6 +85,10 @@ export function webHostFrom(o: WebHostOptions): DocumentHost {
   const engine = webEngine({ callDoc: o.callDoc, changeComment: o.changeComment, doc: o.doc, me: o.me, locked: o.locked })
   const replace = webReplace(o.callDoc, o.doc, o.me)
   let lastSelection = ''
+  const announced = <T,>(outcome: T): T => {
+    announceWrite(o.doc.artifactId)
+    return outcome
+  }
   return {
     kind: 'web',
     available: Boolean(o.doc.artifactId),
@@ -102,17 +107,20 @@ export function webHostFrom(o: WebHostOptions): DocumentHost {
       document.addEventListener('selectionchange', tell)
       return () => document.removeEventListener('selectionchange', tell)
     },
-    apply: engine.apply,
-    undo: engine.undo,
-    accept: engine.accept,
-    undoAccept: engine.undoAccept,
+    // each write is told to the page, so the document's own editor shows it at once (LB-556)
+    apply: async (args) => announced(await engine.apply(args)),
+    undo: async (args) => announced(await engine.undo(args)),
+    accept: async (args) => announced(await engine.accept(args)),
+    undoAccept: async (args) => announced(await engine.undoAccept(args)),
     hasUndoableAccept: engine.hasUndoableAccept,
     // a wording put over the words selected on the page, as a tracked change named for the reader
     applyToSelection: async (wording: string) => {
       if (o.locked()) return false
       const selected = selectionIn(o.page()) || lastSelection
       if (!selected || !wording.trim()) return false
-      return (await replace(selected, wording, { tracked: true })).ok
+      const done = (await replace(selected, wording, { tracked: true })).ok
+      if (done) announceWrite(o.doc.artifactId)
+      return done
     },
   }
 }

@@ -21,7 +21,7 @@ const MODEL_OBJECT = 'ai_agent_llm_model'
  *
  * Until 3 Nov this was "Ask Clavia" (e_6ad3251c4557fe49f9837b64), the Word legal agent copied
  * from the ChargePoint add-in. The Word tools are not the agent's: the word.js bundle hands them
- * to whichever agent the copilot talks to. The clause card (src/word/ask/clauseCard) is drawn
+ * to whichever agent the copilot talks to. The clause card (src/ask/clauseCard) is drawn
  * only when the agent posts a Doc Suggestions message (cardModel.ts `DOC_SUGGESTIONS_*`), so
  * clause cards come back once `clavia_agent` has that card tool and the instructions to post it.
  *
