@@ -132,7 +132,46 @@ describe('writing a suggestion into the document', () => {
   })
 
   it('writes the words as words: markdown in a suggestion is escaped', () => {
-    expect(wordsToMd('fees *net* of tax & [VAT] <b>')).toBe('fees \\*net\\* of tax &amp; \\[VAT\\] &lt;b&gt;')
+    expect(wordsToMd('fees *net* of tax & [VAT] <b>')).toBe('fees \\*net\\* of tax & \\[VAT\\] \\<b>')
     expect(blockText(wordsToMd('fees *net* of tax & [VAT] <b>')).text).toBe('fees *net* of tax & [VAT] <b>')
+  })
+
+  // LB-557 end to end: an applied "(the "Disclosure Term")" was drawn as &quot;Disclosure Term&quot;,
+  // because the words went in as HTML entities, which the editor draws as their letters
+  // LB-557 end to end: "the Effective date. The obligations … disclosure." to "the Effective Date (the
+  // "Disclosure Term")." kept the old "date.", "The" and "disclosure" as matches of "Date", "the" and
+  // "Disclosure", so accepting the redline gave words neither side had
+  it('accepting the redline gives exactly the suggested words, case and all', () => {
+    const before =
+      'This Agreement applies to information disclosed during the twelve months after the Effective date. The obligations of confidentiality continue for [Confidentiality period] from each disclosure.'
+    const suggested = 'This Agreement applies to information disclosed during three years following the Effective Date (the "Disclosure Term").'
+    const result = plan(doc(before), before, suggested)
+    if (!result.ok) throw new Error(result.reason)
+    expect(blockText(result.edits[0].after).text).toBe(suggested)
+  })
+
+  it.each([
+    ['This Agreement is governed by the laws of [Governing law], and the courts there have exclusive jurisdiction.',
+      'This Agreement is governed by the laws of the State of Delaware, and the state and federal courts in Wilmington have exclusive jurisdiction.'],
+    ['Each party will use the other’s Confidential Information only for the Purpose.',
+      'Each Party will use the other Party’s Confidential Information solely for the Purpose, and for no other purpose.'],
+    ['The Recipient shall protect Confidential Information with reasonable care.',
+      'The recipient shall protect confidential information with at least reasonable care; and shall notify the Discloser.'],
+    ['Signed for us by [Our signatory], and for Initech Ltd (test) by its authorised signatory.',
+      'Each party may seek injunctive relief. Signed for us by [Our signatory], and for Initech Ltd (test) by its authorised signatory.'],
+  ])('accepting the redline of %s gives the suggestion', (before, suggested) => {
+    const result = plan(doc(before), before, suggested)
+    if (!result.ok) throw new Error(result.reason)
+    expect(blockText(result.edits[0].after).text).toBe(suggested)
+  })
+
+  it('writes quotes and ampersands as themselves, so the page draws them as typed', () => {
+    const words = 'the "Disclosure Term" & the Recipient\'s <notice>'
+    const md = wordsToMd(words)
+    expect(md).not.toMatch(/&(quot|amp|lt|gt);/)
+    expect(blockText(md).text).toBe(words)
+    const html = blockToHtml('b1', md)
+    expect(html).toContain('the &quot;Disclosure Term&quot; &amp; the Recipient')
+    expect(html).not.toContain('&amp;quot;')
   })
 })

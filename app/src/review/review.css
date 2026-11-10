@@ -926,6 +926,14 @@ button.word-rv-chip:disabled { opacity: 0.7; pointer-events: none; }
   min-width: 0;
   flex: 1 1 0%;
 }
+/* where Apply would be, when the page says why it is off (LB-542 0B) */
+.word-rv-cannot-apply {
+  flex: 0 1 auto;
+  font-size: 12px;
+  line-height: 16px;
+  color: #8f8a85;
+  text-align: right;
+}
 /* Edit with AI: the xs soft Button at gap-sm rounded-md px-sm, 12.5 regular text-tertiary (primary
    under the pointer), a 16px glyph on a 0.75 stroke */
 .word-rv-ai-button {

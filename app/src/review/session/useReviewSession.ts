@@ -211,6 +211,9 @@ export function useReviewSession(sessionKey: string) {
       : undefined
   // reading and running need the document; writing also needs it to take an edit (LB-542 0B)
   const canWrite = host.available && !host.writeBlocked?.()
+  // why, in the page's own words, when the host says (LB-542 0B: "This is an older version. Go
+  // back to the latest to edit."); the Word pane has no such line
+  const cannotWriteWhy = (host.available && host.writeBlocked?.()) || undefined
 
   return {
     playbooks,
@@ -240,6 +243,7 @@ export function useReviewSession(sessionKey: string) {
     dismissedClauseIds: dismissed,
     onDismissedChange: setDismissed,
     canWrite,
+    cannotWriteWhy,
     word,
     goToClause: (text: string) => host.goto(text),
   }

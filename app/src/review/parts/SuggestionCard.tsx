@@ -26,6 +26,8 @@ export interface SuggestionActions {
   onRestore?: () => void
   onEditWithAi?: (instruction: string) => Promise<RefineResult>
   onViewPlaybookClause?: () => void
+  /** Why Apply is off, in words, drawn where Apply would be (an older version on show, LB-542 0B). */
+  cannotApplyWhy?: string
 }
 
 /**
@@ -96,6 +98,7 @@ function ProposalCard({
   onApplyWithComment,
   onEditWithAi,
   onViewPlaybookClause,
+  cannotApplyWhy,
 }: SuggestionActions & {
   suggestion: ClauseSuggestion
   apply: (mode: Exclude<ApplyMode, 'comment'>) => void
@@ -161,7 +164,7 @@ function ProposalCard({
         />
       ) : null}
 
-      {panel !== 'comment' && (onApply || onEditWithAi) ? (
+      {panel !== 'comment' && (onApply || onEditWithAi || cannotApplyWhy) ? (
         <div className="word-rv-card-foot" data-refine={Boolean(onEditWithAi)}>
           {panel === 'refine' && onEditWithAi ? (
             <RefinePrompt
@@ -194,6 +197,8 @@ function ProposalCard({
           )}
           {onApply ? (
             <ApplyMenu disabled={isRewriting} modes={modes} onApply={pickMode} />
+          ) : cannotApplyWhy && panel !== 'refine' ? (
+            <span className="word-rv-cannot-apply">{cannotApplyWhy}</span>
           ) : null}
         </div>
       ) : null}

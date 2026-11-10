@@ -41,7 +41,16 @@ const UNDO_FAILED = 'Word could not put this clause back. Check it in Word.'
 
 type WriteMode = Exclude<ApplyMode, 'comment'>
 
-export default function ClauseCard({ card, canWrite }: { card: ClauseCardModel; canWrite: boolean }) {
+export default function ClauseCard({
+  card,
+  canWrite,
+  cannotWriteWhy,
+}: {
+  card: ClauseCardModel
+  canWrite: boolean
+  /** why Apply is off, in the host's words (LB-542 0B); the Word pane's line when absent */
+  cannotWriteWhy?: string
+}) {
   const host = useDocumentHost()
   const state = useCardState(card.messageId)
   const clauseId = cardClauseId(card.messageId)
@@ -125,6 +134,7 @@ export default function ClauseCard({ card, canWrite }: { card: ClauseCardModel; 
   return (
     <ProposalBody
       canWrite={canWrite}
+      cannotWriteWhy={cannotWriteWhy}
       card={card}
       isPending={state.pending}
       onApply={(mode, commentText) => {
@@ -190,6 +200,7 @@ function ProposalBody({
   selected,
   isPending,
   canWrite,
+  cannotWriteWhy,
   onSelect,
   onApply,
   onDismiss,
@@ -198,6 +209,7 @@ function ProposalBody({
   selected: CardOption | undefined
   isPending: boolean
   canWrite: boolean
+  cannotWriteWhy?: string
   onSelect: (strength: CardStrength) => void
   /** Answers whether the wording landed. A comment text means "Apply with comment". */
   onApply: (mode: WriteMode, commentText?: string) => Promise<boolean>
@@ -230,7 +242,7 @@ function ProposalBody({
         ) : (
           <p className="word-ask-card-note">The agent sent no wording to apply.</p>
         )}
-        {!canWrite ? <p className="word-ask-card-note">{NO_WORD_REASON}</p> : null}
+        {!canWrite ? <p className="word-ask-card-note">{cannotWriteWhy ?? NO_WORD_REASON}</p> : null}
       </div>
 
       {reasoning.length ? (
