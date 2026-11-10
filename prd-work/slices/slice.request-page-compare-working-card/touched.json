@@ -1,0 +1,21 @@
+{
+ "slice": "slice.request-page-compare-working-card",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T16:28:14Z",
+ "seeds": [
+  "screen.request-page.compare-pending"
+ ],
+ "rows": [
+  {
+   "id": "screen.request-page.compare-pending",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

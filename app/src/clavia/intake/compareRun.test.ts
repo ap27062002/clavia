@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
-import { COMPARE_STEP_MS, compareInput, compareWork, stepAt } from './compareRun'
+import { compareInput, compareWork } from './compareRun'
 
 const v = (name: string, n?: number) => ({ name, by: 'Ana', when: '2026-11-01', ...(n != null ? { n } : {}) })
 const docs: IntakeDocument[] = [
@@ -55,10 +55,29 @@ describe('compareWork', () => {
   it('names a comparison within one document as the reference does', () => {
     expect(compareWork(docs, { di: 0, k: 0 }, { di: 0, k: 2 }, true, 'Redline of v1 and v3', short)).toEqual({
       name: 'MSA — v1 vs v3',
-      head: 'Comparing v1 with v3',
+      head: 'Comparing v1 with v3 of MSA',
       sub: 'MSA',
-      steps: ['Reading v1 · Draft', 'Reading v3 · Our revision', 'Lining up the clauses', 'Marking every change'],
+      steps: [
+        { label: 'Reading MSA v1', meta: 'Draft' },
+        { label: 'Reading MSA v3', meta: 'Our revision' },
+        { label: 'Lining up the clauses' },
+        { label: 'Marking every change' },
+      ],
     })
+  })
+
+  it('names each side with its document, so two v1s never read as v1 with v1', () => {
+    const w = compareWork(docs, { di: 0, k: 0 }, { di: 1, k: 0 }, false, '', short)
+    expect(w?.head).toBe('Comparing MSA v1 with DPA v1')
+    expect(w?.steps.slice(0, 2)).toEqual([
+      { label: 'Reading MSA v1', meta: 'Draft' },
+      { label: 'Reading DPA v1', meta: 'Draft' },
+    ])
+  })
+
+  it('drops a file extension from the sides, as the reference does', () => {
+    const files: IntakeDocument[] = [{ id: 'd', title: 'Acme NDA.docx', versions: [v('Draft', 1), v('Theirs', 2)] }]
+    expect(compareWork(files, { di: 0, k: 0 }, { di: 0, k: 1 }, false, '', (d) => d.title)?.head).toBe('Comparing v1 with v2 of Acme NDA')
   })
 
   it('takes the typed name of a new document, and names both documents under the head', () => {
@@ -72,16 +91,5 @@ describe('compareWork', () => {
 
   it('answers null when a side is gone', () => {
     expect(compareWork(docs, { di: 0, k: 9 }, { di: 1, k: 0 }, false, 'x', short)).toBeNull()
-  })
-})
-
-describe('stepAt', () => {
-  it('moves one step every 1.6 s and holds on the last until the answer comes', () => {
-    expect(stepAt(0, 4)).toBe(0)
-    expect(stepAt(COMPARE_STEP_MS - 1, 4)).toBe(0)
-    expect(stepAt(COMPARE_STEP_MS, 4)).toBe(1)
-    expect(stepAt(COMPARE_STEP_MS * 3, 4)).toBe(3)
-    expect(stepAt(COMPARE_STEP_MS * 40, 4)).toBe(3)
-    expect(stepAt(-5, 4)).toBe(0)
   })
 })

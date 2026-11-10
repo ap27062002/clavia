@@ -3573,6 +3573,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.request-page.compare-pending.working-card",
+   "kind": "rule-differs",
+   "book_id": "screen.request-page.compare-pending",
+   "part": "part-4-requests",
+   "target_says": "while a compare runs, the document pane shows the working card in place of the version: Comparing <side> with <side> (the two versions of one document read Comparing v<a> with v<b> of <document>), the document (or both) under it, and four steps, Reading each side, Lining up the clauses and Marking every change, each ticked with its result as the next one starts, moving on about every second as the prototype's working card does",
+   "code_does": "the pane drew LB-481's own compare card (rqp-work), not the prototype's working card: the title read Comparing v<a> with v<b> for two documents as for one, so two v1s read Comparing v1 with v1; the Reading steps carried the version name from the start instead of as a result once ticked; and the steps moved every 1.6 s, not about every second (LB-559, LB-520)",
+   "source": "fe:clavia/intake/CompareWork.tsx \"<WorkingCard title={work.head} sub={work.sub} steps={work.steps} at={at} />\"",
+   "severity": "normal",
+   "slice": "slice.request-page-compare-working-card",
+   "feature": "feat.intake-documents.scope.compare",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-559, LB-520: the prototype's PR #394 (2026-11-05) put the working card into screen.request-page.compare-pending; on origin/main the app still drew LB-481's compare card, so the code missed the book, not the book",
+   "found_by": "dev-loop LB-559",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.request-page.not-ok-answer",
    "kind": "rule-differs",
    "book_id": "screen.request-page",
