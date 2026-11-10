@@ -1633,7 +1633,7 @@ const TAB_ICONS = {
  * (legal-document.run-playbook.r.the-tab-for-non-legal). Ask Clavia is drawn turned off with its
  * reason (legal-document.ask-in-pane.r.the-tab-for-non-legal; for the legal side, until LB-552).
  */
-export type SidePane = 'comments' | 'playbook'
+export type SidePane = 'comments' | 'playbook' | 'ask'
 
 export const ASK_NOT_LEGAL = 'Only the legal team asks Clavia about a document.'
 export const ASK_NOT_YET = 'Ask Clavia is not on request documents yet.'
@@ -1642,12 +1642,15 @@ export function PaneTabs({
   pane = 'comments',
   onPane,
   playbook = false,
-  askWhy = ASK_NOT_YET,
+  ask = false,
+  askWhy = ASK_NOT_LEGAL,
 }: {
   pane?: SidePane
   onPane?: (pane: SidePane) => void
   /** draw the Playbook tab (the legal side, on a document it can review) */
   playbook?: boolean
+  /** Ask Clavia is open to this person (the legal side, LB-553); otherwise drawn off with `askWhy` */
+  ask?: boolean
   askWhy?: string
 }) {
   return (
@@ -1658,10 +1661,17 @@ export function PaneTabs({
           Playbook
         </button>
       )}
-      <button type="button" role="tab" aria-selected={false} disabled title={askWhy}>
-        <ClaviaQuill tone="paper" className="rqp-tab-q" />
-        Ask Clavia
-      </button>
+      {ask ? (
+        <button type="button" role="tab" aria-selected={pane === 'ask'} onClick={() => onPane?.('ask')}>
+          <ClaviaQuill tone="paper" className="rqp-tab-q" />
+          Ask Clavia
+        </button>
+      ) : (
+        <button type="button" role="tab" aria-selected={false} disabled title={askWhy}>
+          <ClaviaQuill tone="paper" className="rqp-tab-q" />
+          Ask Clavia
+        </button>
+      )}
       <button type="button" role="tab" aria-selected={pane === 'comments'} onClick={() => onPane?.('comments')}>
         <span dangerouslySetInnerHTML={{ __html: TAB_ICONS.comments }} />
         Comments
@@ -1697,6 +1707,7 @@ export function CommentsPane({
   wordVersion,
   request,
   playbook,
+  ask,
 }: {
   documentId: string
   version: number
@@ -1736,6 +1747,8 @@ export function CommentsPane({
    * someone not legal, who is not shown the tab.
    */
   playbook?: React.ReactNode
+  /** The Ask Clavia tab's screen (LB-553); left out for someone not legal, who sees the tab off. */
+  ask?: React.ReactNode
 }) {
   const { changeComment } = useChangeComment()
   // which of the side pane's tabs is open; a document opens on its comments
@@ -2171,11 +2184,19 @@ export function CommentsPane({
     )
   }
 
-  const tabs = <PaneTabs pane={pane} onPane={setPane} playbook={Boolean(playbook)} askWhy={legal ? ASK_NOT_YET : ASK_NOT_LEGAL} />
+  const tabs = <PaneTabs pane={pane} onPane={setPane} playbook={Boolean(playbook)} ask={Boolean(ask)} askWhy={legal ? ASK_NOT_YET : ASK_NOT_LEGAL} />
   if (pane === 'playbook' && playbook) {
     return (
       <aside className="rqp-cpanel rqp-cpanel--playbook" aria-label="Playbook">
         <div className="rqp-cp-review">{playbook}</div>
+        {tabs}
+      </aside>
+    )
+  }
+  if (pane === 'ask' && ask) {
+    return (
+      <aside className="rqp-cpanel rqp-cpanel--playbook rqp-cpanel--ask" aria-label="Ask Clavia">
+        <div className="rqp-cp-review">{ask}</div>
         {tabs}
       </aside>
     )

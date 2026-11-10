@@ -47,12 +47,37 @@ export async function readTrackedChanges(callDoc: CallDoc, doc: Pick<WebDocument
   }
 }
 
-/** The words selected inside the page's editor, as the reader sees them. */
-function selectionIn(page: HTMLElement | null): string {
+/**
+ * The words selected inside the page's editor: a string ('' for a caret in the document), or
+ * null when the selection is not in the document at all. Clicking into the chat's composer moves
+ * the browser's selection there; that is null, so the reader's selection in the document is kept,
+ * as Word keeps its own while they type in the pane (LB-553).
+ */
+function selectionIn(page: HTMLElement | null): string | null {
   const selection = typeof window === 'undefined' ? null : window.getSelection()
-  if (!page || !selection || selection.rangeCount === 0 || selection.isCollapsed) return ''
+  if (!page || !selection || selection.rangeCount === 0) return null
   const range = selection.getRangeAt(0)
-  return page.contains(range.commonAncestorContainer) ? range.toString().trim() : ''
+  if (!page.contains(range.commonAncestorContainer)) return null
+  return selection.isCollapsed ? '' : range.toString().trim()
+}
+
+/** The last selection made in the document: kept while the reader works in the chat. */
+function lastSelectionIn(page: () => HTMLElement | null) {
+  let last = ''
+  const update = () => {
+    const now = selectionIn(page())
+    if (now !== null) last = now
+  }
+  if (typeof document !== 'undefined') document.addEventListener('selectionchange', update)
+  return {
+    read: () => {
+      update()
+      return last
+    },
+    stop: () => {
+      if (typeof document !== 'undefined') document.removeEventListener('selectionchange', update)
+    },
+  }
 }
 
 export function webHostFrom(o: WebHostOptions): DocumentHost {
@@ -69,7 +94,8 @@ export function webHostFrom(o: WebHostOptions): DocumentHost {
     onSelection: (onChange) => {
       const tell = () => {
         const words = selectionIn(o.page())
-        if (words === lastSelection) return
+        // outside the document (the chat's composer): the reader's selection there stands
+        if (words === null || words === lastSelection) return
         lastSelection = words
         onChange(words)
       }
@@ -119,10 +145,12 @@ export function useWebHost(doc: WebDocument, options: { me: Writer; page: () => 
 }
 
 /** What Ask Clavia's document tools read (LB-554): the document now, and the page's selection. */
-export function askDocAccess(callDoc: CallDoc, doc: WebDocument, page: () => HTMLElement | null): AskDocAccess {
+export function askDocAccess(callDoc: CallDoc, doc: WebDocument, page: () => HTMLElement | null): AskDocAccess & { stop: () => void } {
+  const selection = lastSelectionIn(page)
   return {
     title: () => doc.title,
     read: async () => (doc.artifactId ? readWebDoc(callDoc, doc.artifactId) : null),
-    selection: () => selectionIn(page()),
+    selection: selection.read,
+    stop: selection.stop,
   }
 }
