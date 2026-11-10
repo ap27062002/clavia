@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "the composer, sent with Send or Enter" on Ask Clavia tab of a request document's side pane (target, no code yet: the foot of the Ask Clavia tab).
 - **Where the code starts it:** `screen.request-doc-ask.send`.
-- **Its own rules:** 5 (5 decided).
+- **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -52,6 +52,11 @@ It is not the same as legal-document.propose-edits-by-chat, where Clavia, asked 
 **While** a person without the Legal or Admin app role has a request document's side pane open, **the system shall** draw its Ask Clavia tab turned off, with a line saying only the legal team asks Clavia about a document, and **shall** let them ask nothing.
 - Status: decided; open: q.legal-document-ask-in-pane-tab-for-non-legal.
 - Example legal-document.ask-in-pane.x.priya-opens-the-ask-tab: Given Priya created RQ-1750 and is not legal. When Priya opens the Northwind NDA's side pane on RQ-1750's Documents tab. Then the pane shows Ask Clavia and Comments, with no Playbook tab, and the Ask Clavia tab is turned off, with a line saying only the legal team asks Clavia about a document; Priya can ask nothing.
+
+#### legal-document.ask-in-pane.r.the-selection-rides-as-a-chip · The words selected in the document ride on the next question as a chip
+**While** a person has words selected in the request document, **the system shall** show them as a chip in the Ask Clavia composer and send them with the next question, the way the Word add-in shows Word's selection; the chip **shall** stay while they type in the composer, and **shall** go once nothing in the document is selected: a click in the document, or anywhere outside it that is not the composer.
+- Status: decided; open: q.legal-document-ask-in-pane-selection-chip.
+- Example legal-document.ask-in-pane.x.ana-clicks-away-from-the-words: Given Ana selects the Obligations paragraph of the Mutual NDA on RQ-2048, and the Ask Clavia composer shows it as a chip. When Ana clicks the grey margin beside the page. Then the chip leaves the composer; read back: Ana selects the paragraph again and types a question in the composer; the chip stays while she types.
 
 ## 3. What happens to linked things
 
@@ -97,6 +102,7 @@ None.
 - [q.legal-document-ask-in-pane-in-history](../part-4-requests/legal-document/ask-in-pane.md) (one-way door, answered): A chat in a document's Ask Clavia tab is kept by the platform, as the Word add-in's are. Does the app's History list it beside the person's other chats? If no answer: wait.
 - [q.legal-document-ask-in-pane-is-the-agent](../part-4-requests/legal-document/ask-in-pane.md) (one-way door, answered): Is the Ask Clavia tab of a request document's side pane the real Clavia agent (clavia_agent) with tools that read the document, answering quoting it and proposing edits as clause cards the person applies, as the Word add-in's Ask tab does? It sends the document's words to the agent, and its cards write nothing until a person applies one. If no answer: wait.
 - [q.legal-document-ask-in-pane-who-may](../part-4-requests/legal-document/ask-in-pane.md) (one-way door, answered): Who may ask Clavia in a request document's Ask Clavia tab? Asking only reads the document; applying a card is legal-document.apply-suggestion, whose who-may is q.legal-document-playbook-who-may-run-and-apply. If no answer: wait.
+- [q.legal-document-ask-in-pane-selection-chip](../part-4-requests/legal-document/ask-in-pane.md) (two-way door, answered): Words selected in a request document show as a chip in the Ask Clavia composer and go with the next question. When does the chip go? If no answer: once nothing in the document is selected, kept only while the person types in the composer.
 - [q.legal-document-ask-in-pane-tab-for-non-legal](../part-4-requests/legal-document/ask-in-pane.md) (two-way door, answered): Two of Apoorva Ankit's LB-542 answers meet here. Only the legal side may ask Clavia in a document's side pane (dec.2026-11-10.only-legal-asks-clavia-in-the-pane), and for a person who is not legal the pane shows Ask Clavia and Comments (dec.2026-11-10.no-playbook-tab-for-non-legal). So what does the Ask Clavia tab show a person who is not legal? If no answer: drawn turned off, with a line saying only the legal team asks Clavia about a document.
 
 See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

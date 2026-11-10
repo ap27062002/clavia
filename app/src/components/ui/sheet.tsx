@@ -90,10 +90,13 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  container,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
+  /** Where the sheet and its dim are put: the page's body when left out. */
+  container?: HTMLElement | null
 }) {
   // "not all" never matches, so a sheet with no hiding classes always mounts.
   const hidden = useMediaQuery(hiddenQuery(className) ?? "not all")
@@ -108,7 +111,7 @@ function SheetContent({
   const middle = parts.filter((node) => !isSlot(node, SheetHeader, SheetFooter))
 
   return (
-    <SheetPortal>
+    <SheetPortal container={container ?? undefined}>
       <SheetOverlay />
       <SheetPrimitive.Content
         data-slot="sheet-content"

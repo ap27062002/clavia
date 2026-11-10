@@ -6973,6 +6973,10 @@ p[data-lb-skipped] { display: none; }
 .rqp-cpanel--playbook { display: flex; flex-direction: column; min-height: 0; }
 .rqp-cpanel--playbook .rqp-cp-review { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .rqp-cpanel--playbook .rqp-cp-review > .cv-app { flex: 1; min-height: 0; }
+/* LB-541: the review's own box, which its sheets ("Run a playbook", View playbook clause) open
+   inside, so they cover the pane and not the whole page (review/sheetContainer.ts) */
+.rqp-cpanel--playbook .rqp-cp-sheets { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.rqp-cpanel--playbook .rqp-cp-sheets > .cv-app { flex: 1; min-height: 0; }
 
 /* ------------------------------------------------------------------
    The working card (shared/WorkingCard.tsx), one look for every wait

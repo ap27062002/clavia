@@ -704,6 +704,52 @@ export function blockToHtmlSized(id: string, md: string, size?: number): string 
   return m ? `${m[1]}<span style="font-size:${size}pt">${m[3]}</span>${m[4]}` : html
 }
 
+/**
+ * The block's first words set bold, when they are the file line's bold first run (`lead`), with
+ * or without the clause number Word draws before it. Anything else is left as it is.
+ */
+function boldLead(html: string, lead: string, num?: string): string {
+  if (lead.length < 3) return html
+  const m = /^(<(?:p|h[1-6])\b[^>]*>(?:<span [^>]*>)?)([\s\S]*)$/.exec(html)
+  if (!m) return html
+  for (const words of [num ? `${num} ${lead}` : '', lead]) {
+    const at = words && esc(words)
+    if (at && m[2].startsWith(at)) return `${m[1]}<strong>${at}</strong>${m[2].slice(at.length)}`
+  }
+  return html
+}
+
+/**
+ * One block as the page draws it when it changes after the page was drawn (someone else's save,
+ * a card's Apply): in the look of its line in the Word file, found anywhere in the file, as
+ * `drawPage` draws it on the first draw. Without the file's lines, or with no line like it, it is
+ * drawn from its markdown alone (LB-541: an applied clause came back in the editor's own look).
+ */
+export function drawBlock(id: string, md: string, paras: { lines: DocxLook[] }[]): string {
+  const lines = paras.flatMap((p) => p.lines)
+  if (!lines.length) return blockToHtml(id, md)
+  const heading = /^(#{1,6})\s/.exec(md)
+  const text = blockToHtml(id, md)
+    .replace(/<ins\b[^>]*>[\s\S]*?<\/ins>/gi, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+  const num = leadNumber(md)
+  const words = num && text.trimStart().startsWith(num) ? text.trimStart().slice(num.length) : text
+  let best = -1
+  let score = 0
+  lines.forEach((l, i) => {
+    const s = sameWords(l.text, text) || sameWords(l.text, words) ? 1 : Math.max(likeness(l.text, text), likeness(l.text, words))
+    if (s > score) {
+      score = s
+      best = i
+    }
+  })
+  if (best < 0 || score < 0.5) return blockToHtml(id, md)
+  const kind = { type: heading ? 'heading' : 'paragraph', text: blockToHtml(id, md).replace(/<(?!\/?(ins|del)\b)[^>]*>/gi, ''), level: heading ? heading[1].length : undefined }
+  return drawPage([{ id, md }], new Map([[id, kind]]), [{ lines: lines.slice(best) }])
+}
+
 /** One line of a Word paragraph as `docxRuns.ts` reads it: its words, runs and alignment. */
 export interface DocxLook {
   text: string
@@ -767,7 +813,13 @@ export function drawPage(blocks: { id: string; md: string }[], kinds: Map<string
       // the block's when the words agree, number or not (LB-506)
       // the outline's words may still carry their tags (a span with sizes, a tracked change):
       // matched by the words alone (LB-506)
-      const plain = k.text.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+      // a tracked change is matched by the words the file had: what it added is not in the file's
+      // line, what it struck still is, so an applied suggestion keeps its line's look (LB-541)
+      const plain = k.text
+        .replace(/<ins\b[^>]*>[\s\S]*?<\/ins>/gi, '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&amp;/g, '&')
       // a heading may be numbered with a bare number, "1 Definitions", which a paragraph's
       // "30 days" must not be taken for
       const num = leadNumber(b.md) ?? (k.type === 'heading' ? /^\s*(\d+(?:\.\d+)*)\s+(?=\p{L})/u.exec(plain)?.[1] : undefined)
@@ -808,7 +860,11 @@ export function drawPage(blocks: { id: string; md: string }[], kinds: Map<string
       // because a heading is drawn bold (LB-506)
       const sizedHtml = withLook(blockToHtmlSized(b.id, b.md, mainSize(lines[best].runs)), look)
       const titleLine = lines[best].runs.every((r) => r.bold || !r.text.trim())
-      return fileLook(sizedHtml, titleLine)
+      // a clause whose title the file sets bold ("7. No Inducement or Commitment") keeps it bold
+      // when it is drawn from its markdown, as after an applied suggestion (LB-541)
+      const lead = lines[best].runs[0]
+      const titled = !titleLine && lead?.bold ? boldLead(sizedHtml, lead.text.trim(), num) : sizedHtml
+      return fileLook(titled, titleLine)
     })
     .join('')
 }

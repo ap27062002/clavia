@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  drawBlock,
   balance,
   blockToHtml,
   blockStyle,
@@ -864,5 +865,49 @@ describe('the page in the file’s look, after review (LB-506)', () => {
       elementToMd(readBack(drawPage([{ id: 'b2', md: '1\\. ' + text }], new Map([['b2', { type: 'paragraph', text }]]), [{ lines: [{ text, runs }] }]))[0])
     expect(para([{ text, size: 10 }])).toMatch(/^<span style="font-size:10pt">1\. Confidential/)
     expect(para([{ text }])).toMatch(/^1\\\. Confidential/)
+  })
+})
+
+// LB-541 (Apoorva Ankit): after Apply as tracked change, the clause lost the file's size and
+// indent and was drawn in the editor's own look, because its words (struck and added together)
+// no longer looked like its line in the file.
+describe('an applied tracked change keeps the look of the line it came from (LB-541)', () => {
+  const was = 'No Inducement or Commitment. Each Party will determine in its sole discretion the information to be disclosed to the other Party. Neither the disclosure nor access to Confidential Information constitutes an inducement to enter into any agreement.'
+  const tc = 'data-by="1" data-name="Ana" data-at="1"'
+  const added = 'No Joint Venture or Obligation to Transact. This Agreement does not create a joint venture, partnership, or any other form of business association between the Parties, and nothing in it shall be construed to impose any obligation on either Party to purchase, sell, license or transfer any technology, product, or service. Nothing in this Agreement shall restrict either Party’s right to independently develop, market, or commercialise products, services, or business models that may be competitive with those of the other Party, provided that such activities do not involve the use or disclosure of the other Party’s Confidential Information.'
+  const md = `No Inducement or Commitment. Each Party will determine in its sole discretion the information to be disclosed to the other Party. <del ${tc}>Neither the disclosure nor access to Confidential Information constitutes an inducement to enter into any agreement.</del><ins ${tc}>${added}</ins>`
+  const line = { text: was, runs: [{ text: was, size: 10 }], look: 'margin-left:48px' }
+
+  it('is drawn in the file’s size and indent, not the editor’s own', () => {
+    const html = drawPage([{ id: 'b1', md }], new Map([['b1', { type: 'paragraph', text: md }]]), [{ lines: [line] }])
+    expect(html).toContain('margin-left:48px')
+    expect(html).toContain('font-size:10pt')
+    expect(html).toContain('No Joint Venture or Obligation to Transact.')
+  })
+
+  it('keeps the clause title bold, as the file sets it, number and all', () => {
+    const title = 'No Inducement or Commitment'
+    const rest = '.  Each Party will determine in its sole discretion the information to be disclosed to the other Party.'
+    const text = title + rest
+    const runs = [{ text: title, bold: true, size: 8.5 }, { text: rest, size: 8.5 }]
+    const applied = `# 7\\. ${title}${rest} <ins ${tc}>${added}</ins>`
+    const html = drawPage([{ id: 'b1', md: applied }], new Map([['b1', { type: 'heading', text: `7. ${text} <ins ${tc}>${added}</ins>`, level: 1 }]]), [{ lines: [{ text, runs }] }])
+    expect(html).toContain(`<strong>7. ${title}</strong>`)
+    expect(html).toContain('font-size:8.5pt')
+  })
+
+  it('is drawn in the file’s look when it comes back to the page on its own, as a sync draws it', () => {
+    const title = 'No Inducement or Commitment'
+    const rest = '.  Each Party will determine in its sole discretion the information to be disclosed to the other Party.'
+    const other = { text: 'Term and Termination. This Agreement will be effective from the Effective Date.', runs: [{ text: 'Term and Termination. This Agreement will be effective from the Effective Date.', size: 8.5 }] }
+    const mine = { text: title + rest, runs: [{ text: title, bold: true, size: 8.5 }, { text: rest, size: 8.5 }], look: 'margin-left:48px' }
+    const html = drawBlock('b7', `# 7\\. ${title}${rest} <ins ${tc}>${added}</ins>`, [{ lines: [other, other, mine, other] }])
+    expect(html).toMatch(/^<h2 data-id="b7" style="margin-left:48px" data-file-look/)
+    expect(html).toContain(`<strong>7. ${title}</strong>`)
+    expect(html).toContain('<ins')
+  })
+
+  it('without the file’s lines, is drawn from its markdown, as before', () => {
+    expect(drawBlock('b1', 'Plain words.', [])).toBe(blockToHtml('b1', 'Plain words.'))
   })
 })

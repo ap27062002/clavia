@@ -77,12 +77,16 @@ export function readSince(body: unknown): SinceAnswer | null {
   return { revision: b.revision, changed: ids(b.changed), blocks, removed: ids(b.removed), full: b.full === true }
 }
 
-/** One block with its markdown and hash, or nothing when it lacks either. */
+/**
+ * One block with its markdown and hash, or nothing when it lacks either. The answer's `text` is
+ * the outline's words, not the block's markdown: a heading's `#` and the clause number Word draws
+ * are not in it, so a block that carries only `text` is read again through `/read` (LB-541: an
+ * applied clause came back as a plain paragraph with no number).
+ */
 function asBlock(raw: unknown): ReadBlock[] {
   const x = asRecord(raw)
   if (typeof x.id !== 'string' || !x.id || typeof x.hash !== 'string' || !x.hash) return []
-  const content = typeof x.content === 'string' ? x.content : typeof x.text === 'string' ? x.text : null
-  return content === null ? [] : [{ id: x.id, content, hash: x.hash }]
+  return typeof x.content === 'string' ? [{ id: x.id, content: x.content, hash: x.hash }] : []
 }
 
 export interface ReadBlock {

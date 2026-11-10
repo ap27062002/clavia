@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**98 confirmed, 0 still to check, 240 dropped.**
+**101 confirmed, 0 still to check, 240 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 94 |
+| normal | 97 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 1 |
-| rule-differs | 61 |
+| rule-differs | 64 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -44,6 +44,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-activity-mentions | 1 |
 | slice.legal-activity-status-row-reaches-requester | 1 |
 | slice.legal-activity-thread-paging | 1 |
+| slice.legal-document-applied-clause-keeps-look | 1 |
+| slice.legal-document-ask-selection-chip | 1 |
 | slice.legal-document-chat-adds-open-beside | 1 |
 | slice.legal-document-comparison-editable | 1 |
 | slice.legal-document-download | 1 |
@@ -51,6 +53,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-document-propose-edits-by-chat | 1 |
 | slice.legal-document-reclaim-as-version | 2 |
 | slice.legal-document-reconnect-editor | 1 |
+| slice.legal-document-review-sheet-in-pane | 1 |
 | slice.legal-email-log-reply | 3 |
 | slice.legal-email-mark-sent | 3 |
 | slice.legal-intake-settings-legal-intake-create-request | 3 |
@@ -97,7 +100,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 6 |
 | part-2-playbooks | 48 |
-| part-4-requests | 41 |
+| part-4-requests | 44 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -109,7 +112,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | The store still declares mentions as a list of plain strings and its piiFields list is empty. Add Note and Change Comment write objects with a userId and a name, which the store turns into text. So a person name is kept in a field no erase can find. | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "mentions: asList(p.mentions).collect { asMap(it) }" | slice.legal-activity-mentions |
 
-## Confirmed: normal (94)
+## Confirmed: normal (97)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -178,9 +181,12 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-activity.legal-intake-add-note.t.sent-to-the-assignee | rule-differs | legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen text: "Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ")". Real effect: the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | after the requester answers, the toast says Sent to <first name of whoever has the request>, or Sent to legal. The run only writes a reply line on the request. No message goes to that person and nobody is told. | fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ${assignee ? assignee.split" | slice.legal-activity-legal-intake-add-note |
 | rule-differs:legal-activity.legal-intake-update-field.t.row-mark-completed | rule-differs | legal-activity.legal-intake-update-field.t.row-mark-completed | screen text: "Mark as Completed". Real effect: the request is stored as done, which the screens show as Done; while fewer of its documents are signed than are out to be signed the run refuses, and the screen offers no way to pass the force the refusal asks for. The thread records answered, sent or signed depending on the request's ladder, and never the word completed | Mark as Completed moves the request to done, which every menu and toast names Signed (REQUEST_STATUS_LABEL.done), also on an advice ask or a notice. On a request with documents not yet signed the run refuses with its own words, pass force=true to mark it signed, and the screen shows those words with no way to pass force. | fe:clavia/intake/IntakeListScreen.tsx "label: 'Mark as Completed', icon: 'use'" | slice.legal-activity-legal-intake-update-field |
 | rule-differs:legal-document.add.r.a-comparison-takes-new-versions | rule-differs | legal-document.add.r.a-comparison-takes-new-versions | A comparison takes new versions like any document, is edited like any document and is compared again (decided, the PM's 2026-11-04 ruling). | The backend takes them since #372, but the request page still shows a comparison read only ("A comparison is not edited. Edit one of the documents it compares."), offers no Upload a New Version on a comparison document, and the Compare dialog leaves every comparison version out. | fe:data/liveDoc.ts "A comparison is not edited. Edit one of the documents it compares." | slice.legal-document-comparison-editable |
+| rule-differs:legal-document.ask-in-pane.r.the-selection-rides-as-a-chip.stays-after-deselect | rule-differs | legal-document.ask-in-pane.r.the-selection-rides-as-a-chip | the selected-text chip in the Ask Clavia composer goes once nothing in the document is selected, and stays only while the person types in the composer | the chip stayed after a click outside the page that was not the composer (the grey margin, the pane), because the web host read any selection outside the page as the composer's and kept the chip (LB-541) | fe:documentHost/web/webHost.ts "outside the document (the chat's composer): the reader's selection there stands" | slice.legal-document-ask-selection-chip |
 | rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout | rule-differs | legal-document.edit-in-place.r.the-page-follows-the-files-layout | the newest version is drawn close to its Word file while it stays editable: clauses numbered as in the file, each paragraph and heading in the file's alignment and indents, and a paragraph keeps its alignment and indents when its words are typed into | a block drawn from its file line's runs dropped the clause number its markdown starts with (Word draws numbering itself, so the line lacks it); a Word "Heading N" clause, saved as a markdown heading, was drawn whole-bold at heading size by the page's .rqp-live h2/h3 style; a block saved with sizes after an edit skipped matching and lost its line's alignment and indents (QA reopened LB-506 on 2026-11-10: Zero Electric MNDA, Elite Semiconductor NDA, MSA_v2) | fe:data/liveDocMd.ts "const fileLook = (html: string) => html.replace(/^<(h[1-6]) ([^>]*)>/, '<$1 $2 data-file-look>')" | slice.legal-document-edit-in-place-file-look |
+| rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout.applied-clause-loses-look | rule-differs | legal-document.edit-in-place.r.the-page-follows-the-files-layout | each paragraph and heading is drawn in the uploaded Word file's look, numbered as in the file, and keeps it when its words change | after Apply as tracked change, the clause was drawn in the editor's own look: no clause number, no bold title, a paragraph instead of a heading, the default size (LB-541) | fe:clavia/intake/LiveDocEditor.tsx "t.innerHTML = blockToHtml(id, md)" | slice.legal-document-applied-clause-keeps-look |
 | rule-differs:legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat | rule-differs | legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat | when Clavia, asked in New Chat or a request's Ask chat to draft, fill a template or compare versions, adds a document or a comparison to the request, that document's newest version opens beside the chat in the request page's editor and toolbar, as a proposed edit does, read after the add so the new document is there; when nothing was added (Not now, or a refusal) nothing opens | Legal Document \| Add posts the same legal_document canvas with action "added" when called from a chat, but the app read only action "proposed" (proposalOf returned null for any other action), so an added document or comparison opened nothing beside the chat; and the request's documents were not read again before the panel opened, so a document added after the last read would show as no longer on the request (Apoorva Ankit, LB-513) | fe:data/proposeEdit.ts "export const PROPOSED = 'proposed'" | slice.legal-document-chat-adds-open-beside |
 | rule-differs:legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | rule-differs | legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | when Clavia's proposal from New Chat or a request's Ask chat writes changes, the request's own document opens beside the chat in the request page's editor with Show changes, Download, Email with Outlook, Open in Word and Open <request number>; a refusal opens nothing and shows the tool's message | nothing reads the propose_edit answer: the canvas has no viewer for a request's document (its kinds are Playbook, RequestDraft and ChatRequest), so after Clavia proposes, no panel opens beside the chat; before propose_edit, edit_doc's generic doc card opened the platform's own viewer (Apoorva Ankit, LB-512) | fe:clavia/artifact/types.ts "ChatRequest: 'ChatRequest'," | slice.legal-document-propose-edits-by-chat |
+| rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.sheet-over-page | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | the Playbook tab in a request document's side pane is the Word add-in's pane, its sheets included: in Word a sheet covers the pane | the review's sheets (View playbook clause, Run a playbook) opened across the whole browser window with the whole page dimmed, not inside the side pane (LB-541) | fe:review/parts/ReviewSheet.tsx "word-rv-sheet word-review-portal" | slice.legal-document-review-sheet-in-pane |
 | rule-differs:legal-email.log-reply.r.a-docx-reply-offers-a-new-version | rule-differs | legal-email.log-reply.r.a-docx-reply-offers-a-new-version | When a logged reply carries a .docx attachment, the system shall offer Add as new version on the request. | The thread shows Add as new version under any reply that has any attachment, a PDF or an image too. Pressing it on a reply with no Word file then fails with The reply has no Word file. | fe:clavia/intake/RequestPage.tsx "replied && e.email?.has_attachments && e.email.message_id" | slice.legal-email-log-reply |
 | rule-differs:legal-email.log-reply.r.matches-by-conversation-id | rule-differs | legal-email.log-reply.r.matches-by-conversation-id | When a new message arrives whose conversationId matches a legal-email row the request already has, the system shall log it against the request with one activity line naming who replied and showing the reply text. | Check stops looking for replies 30 days after the email was sent. A reply on day 31 or later matches the conversation but is never logged, and nothing on the screen says the watch has ended. | be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json "replies are watched for 30 days after sending" | slice.legal-email-log-reply |
 | rule-differs:legal-email.mark-sent | rule-differs | legal-email.mark-sent | Mark an email sent, and log replies. Every sent copy and every reply of a known legal-email row is found and logged. | Legal Email \| Sync reads only the newest 200 legal-email rows whose status is draft or sent, and drafts never leave draft. Once there are more than 200 such rows, older emails inside their 30-day watch are never checked, so their Emailed and replied lines are never written. | be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_0.json "Emails still watched" | slice.legal-email-mark-sent |

@@ -48,21 +48,41 @@ export async function readTrackedChanges(callDoc: CallDoc, doc: Pick<WebDocument
   }
 }
 
-/**
- * The words selected inside the page's editor: a string ('' for a caret in the document), or
- * null when the selection is not in the document at all. Clicking into the chat's composer moves
- * the browser's selection there; that is null, so the reader's selection in the document is kept,
- * as Word keeps its own while they type in the pane (LB-553).
- */
-function selectionIn(page: HTMLElement | null): string | null {
-  const selection = typeof window === 'undefined' ? null : window.getSelection()
-  if (!page || !selection || selection.rangeCount === 0) return null
-  const range = selection.getRangeAt(0)
-  if (!page.contains(range.commonAncestorContainer)) return null
-  return selection.isCollapsed ? '' : range.toString().trim()
+/** The browser's selection and focus, as `documentSelection` reads them. */
+export interface SelectionNow {
+  selection: Pick<Selection, 'rangeCount' | 'isCollapsed' | 'getRangeAt' | 'anchorNode'> | null
+  active: Element | null
 }
 
-/** The last selection made in the document: kept while the reader works in the chat. */
+const TEXT_FIELD = 'input, textarea, [contenteditable="true"], [contenteditable=""]'
+
+const inTextField = (node: Node | null | undefined): boolean => {
+  const element = node && node.nodeType === 1 ? (node as Element) : node?.parentElement
+  return Boolean(element?.closest(TEXT_FIELD))
+}
+
+/**
+ * The words selected inside the page's editor: a string ('' when nothing in the document is
+ * selected), or null while the reader types in a text field outside it — the chat's composer —
+ * where their selection in the document is kept, as Word keeps its own while they type in the
+ * pane (LB-553). Anywhere else outside the document (the page's margin, the pane, nothing
+ * selected at all) the selection is gone, and so is the chip (LB-541: it stayed after a deselect).
+ */
+export function documentSelection(page: Node | null, now: SelectionNow): string | null {
+  const { selection, active } = now
+  const range = selection && selection.rangeCount > 0 ? selection.getRangeAt(0) : null
+  if (page && range && page.contains(range.commonAncestorContainer)) {
+    return selection!.isCollapsed ? '' : range.toString().trim()
+  }
+  return inTextField(active) || inTextField(selection?.anchorNode) ? null : ''
+}
+
+function selectionIn(page: HTMLElement | null): string | null {
+  if (typeof window === 'undefined') return null
+  return documentSelection(page, { selection: window.getSelection(), active: document.activeElement })
+}
+
+/** The last selection made in the document: kept while the reader types in the chat. */
 function lastSelectionIn(page: () => HTMLElement | null) {
   let last = ''
   const update = () => {

@@ -4,7 +4,7 @@
 // (legal-document.run-playbook.r.same-as-word); the legal side only (the page passes it in only
 // for them, legal-document.run-playbook.r.the-tab-for-non-legal).
 
-import { Suspense, type RefObject } from 'react'
+import { Suspense, useState, type RefObject } from 'react'
 import { lazyWithReload } from '@/lib/lazyWithReload'
 
 import { DocumentHostProvider } from '@/documentHost/context'
@@ -12,6 +12,7 @@ import { markClause } from '@/documentHost/web/mark'
 import { useWebHost } from '@/documentHost/web/webHost'
 import { useSignedInUser } from '@/data'
 import { editBlockedBy } from '@/data/liveDoc'
+import { ReviewSheetContainer } from '@/review/sheetContainer'
 
 import type { IntakeDocument } from '@/clavia/data/intake'
 
@@ -32,6 +33,8 @@ export default function DocPlaybook({
   latest?: boolean
 }) {
   const me = useSignedInUser()
+  // the pane's own box: the review's sheets open inside it, not across the whole page (LB-541)
+  const [sheets, setSheets] = useState<HTMLDivElement | null>(null)
   const newest = doc.versions[doc.versions.length - 1]
   const host = useWebHost(
     {
@@ -56,10 +59,14 @@ export default function DocPlaybook({
   )
   return (
     <DocumentHostProvider host={host}>
-      <Suspense fallback={<p className="rqp-cp-none">Opening the playbook review…</p>}>
-        {/* one review per document, kept while the page is open and not after a reload */}
-        <PlaybookReviewScreen sessionKey={`request-doc:${doc.id}`} />
-      </Suspense>
+      <ReviewSheetContainer.Provider value={sheets}>
+        <div className="rqp-cp-sheets" ref={setSheets}>
+          <Suspense fallback={<p className="rqp-cp-none">Opening the playbook review…</p>}>
+            {/* one review per document, kept while the page is open and not after a reload */}
+            <PlaybookReviewScreen sessionKey={`request-doc:${doc.id}`} />
+          </Suspense>
+        </div>
+      </ReviewSheetContainer.Provider>
     </DocumentHostProvider>
   )
 }

@@ -40,22 +40,25 @@ const REAL_SINCE = JSON.parse(
   '{"revision":6,"changed":[{"id":"blk_77f56a4a32d6","type":"paragraph","text":"This Mutual ... (each a “party”).<ins data-by=\\"116396\\" data-name=\\"hk2\\" data-at=\\"1793971023616\\"> QA test only - LB-507 ...</ins>","hash":"9881ff27cf880ada","tabId":"t1","by":"agent"}],"removed":[]}',
 )
 
+// the changed blocks as the page reads them again through `/read` (its markdown, LB-541)
+const readChanged = (ids: string[]) =>
+  readBlocks({ revision: 6, blocks: ids.map((id) => ({ id, content: 'This Mutual ... (each a “party”). QA test only - LB-507 ...', hash: '9881ff27cf880ada' })) })!
+
 describe('readSince', () => {
   it('reads the revision and the changed and removed ids', () => {
     expect(readSince({ revision: 7, changed: ['a', '', 3, 'b'], removed: ['c'] })).toEqual({ revision: 7, changed: ['a', 'b'], blocks: [], removed: ['c'], full: false })
   })
-  it('reads the real answer, whose changed entries are whole blocks, with no /read needed', () => {
+  it('reads the real answer, whose changed entries carry the outline’s words, not markdown: each is read again', () => {
+    // LB-541: `text` has no heading `#` and no clause number, so drawing it lost both
     const since = readSince(REAL_SINCE)
     expect(since?.revision).toBe(6)
     expect(since?.changed).toEqual(['blk_77f56a4a32d6'])
-    expect(since?.blocks).toEqual([
-      {
-        id: 'blk_77f56a4a32d6',
-        content: 'This Mutual ... (each a “party”).<ins data-by="116396" data-name="hk2" data-at="1793971023616"> QA test only - LB-507 ...</ins>',
-        hash: '9881ff27cf880ada',
-      },
-    ])
+    expect(since?.blocks).toEqual([])
     expect(since?.removed).toEqual([])
+  })
+  it('takes a changed entry that carries its markdown whole, with no /read needed', () => {
+    const since = readSince({ revision: 4, changed: [{ id: 'h', type: 'heading', content: '# 8\\. **Term**', hash: 'hh' }] })
+    expect(since?.blocks).toEqual([{ id: 'h', content: '# 8\\. **Term**', hash: 'hh' }])
   })
   it('reads removed entries as ids or as blocks', () => {
     expect(readSince({ revision: 2, changed: [], removed: ['x', { id: 'y', type: 'paragraph' }, {}] })?.removed).toEqual(['x', 'y'])
@@ -175,7 +178,7 @@ describe('the real answer, end to end', () => {
       base: new Map([['blk_77f56a4a32d6', { hash: 'old', md: 'This Mutual ... (each a “party”).' }]]),
     })
     const since = readSince(REAL_SINCE)!
-    const plan = planRemote(p, since.blocks, since.removed)
+    const plan = planRemote(p, readChanged(since.changed), since.removed)
     expect(plan.replace.map((b) => b.id)).toEqual(['blk_77f56a4a32d6'])
     expect(revisionAfter(5, since.revision, plan, 0)).toBe(6)
   })
@@ -186,7 +189,7 @@ describe('the real answer, end to end', () => {
       caretId: 'blk_77f56a4a32d6',
     })
     const since = readSince(REAL_SINCE)!
-    const plan = planRemote(p, since.blocks, since.removed)
+    const plan = planRemote(p, readChanged(since.changed), since.removed)
     expect(plan.pending).toEqual(['blk_77f56a4a32d6'])
     expect(revisionAfter(5, since.revision, plan, 0)).toBe(5)
   })
