@@ -2,7 +2,8 @@
 // rail folded while it is open (Submit with AI, LB-351) with useFoldedRail; leaving puts back the
 // rail the person had. A fold the person makes or undoes on that screen is theirs and is kept.
 // The person's own fold is remembered in this browser, so a reload draws the rail they left
-// (LB-511); a fold a screen asks for is never written there.
+// (LB-511); a fold a screen asks for is never written there. With nothing remembered the rail
+// opens folded to its icons (LB-562).
 import { useLayoutEffect } from 'react'
 import { create } from 'zustand'
 import type { OpenArtifact } from '@/clavia/artifact/artifactStore'
@@ -22,12 +23,12 @@ interface RailStore {
 const STORAGE_KEY = 'clavia.rail'
 
 // localStorage throws in a sandboxed frame and in some private modes, and is missing in tests.
-// The fold is a preference: failing to read or write it leaves the rail open, never broken.
+// The fold is a preference: failing to read or write it leaves the rail folded, never broken.
 export function readStoredRail(): boolean {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'collapsed'
+    return window.localStorage.getItem(STORAGE_KEY) !== 'expanded'
   } catch {
-    return false
+    return true
   }
 }
 
