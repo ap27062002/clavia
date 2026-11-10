@@ -83,6 +83,7 @@ import { tidyLine } from './activityLine'
 import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeUrl'
 import { ListFrom, PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
+import DocPlaybook from '@/clavia/intake/DocPlaybook'
 import {
   CommentsEmpty,
   CommentsPane,
@@ -3343,6 +3344,8 @@ export default function RequestPage() {
                   draft={draft}
                   onDraft={setDraft}
                   error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
+                  // the Playbook tab: the legal side's only (LB-551)
+                  playbook={legal ? <DocPlaybook doc={doc} request={r} pageRef={pageRef} /> : undefined}
                   onClose={() => {
                     setCmtPane(false)
                     setDraft(null)

@@ -1,0 +1,118 @@
+// The request document as a document host (LB-551): the same `DocumentHost` the Word pane has,
+// over the request's live document (`Legal Document | Doc API`), so the shared Playbook screen
+// runs in the document's side pane with the Word add-in's states and behaviour
+// (legal-document.run-playbook.r.same-as-word).
+
+import { useMemo, useRef } from 'react'
+
+import { useChangeComment, useDocApi } from '@/data'
+
+import type { DocumentHost, HostResult } from '../types'
+import { webEngine, type Locked } from './engine'
+import { webGoto, type ClauseMarker } from './goto'
+import { readWebDoc, readWebText, UNREADABLE, webSource, type CallDoc, type WebDocument } from './read'
+import type { ChangeComment } from './undo'
+import { webReplace, type Writer } from './write'
+
+export interface WebHostOptions {
+  callDoc: CallDoc
+  changeComment: ChangeComment
+  doc: WebDocument
+  me: () => Writer
+  /** the page's editor (LiveDocEditor's root), or null while it is not drawn */
+  page: () => HTMLElement | null
+  /** why the document cannot take an edit (out for signature, signed), or null */
+  locked: Locked
+  marker: () => ClauseMarker | null
+}
+
+/** A request document's tracked changes, as the Word bridge reports Word's: kind, author, date, words. */
+export async function readTrackedChanges(callDoc: CallDoc, doc: Pick<WebDocument, 'artifactId'>): Promise<HostResult> {
+  if (!doc.artifactId) return { ok: false, error: UNREADABLE, data: null }
+  try {
+    const read = await readWebDoc(callDoc, doc.artifactId)
+    if (!read) return { ok: false, error: UNREADABLE, data: null }
+    const changes = read.blocks.flatMap((b) =>
+      [...b.md.matchAll(/<(ins|del)\b([^>]*)>([\s\S]*?)<\/\1>/gi)].map((m) => ({
+        kind: m[1].toLowerCase() === 'ins' ? 'Added' : 'Deleted',
+        author: /data-name="([^"]*)"/.exec(m[2])?.[1] ?? '',
+        date: Number(/data-at="(\d+)"/.exec(m[2])?.[1] ?? 0) || null,
+        text: m[3].replace(/<[^>]+>/g, ''),
+      })),
+    )
+    return { ok: true, error: null, data: { changes } }
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : UNREADABLE, data: null }
+  }
+}
+
+/** The words selected inside the page's editor, as the reader sees them. */
+function selectionIn(page: HTMLElement | null): string {
+  const selection = typeof window === 'undefined' ? null : window.getSelection()
+  if (!page || !selection || selection.rangeCount === 0 || selection.isCollapsed) return ''
+  const range = selection.getRangeAt(0)
+  return page.contains(range.commonAncestorContainer) ? range.toString().trim() : ''
+}
+
+export function webHostFrom(o: WebHostOptions): DocumentHost {
+  const engine = webEngine({ callDoc: o.callDoc, changeComment: o.changeComment, doc: o.doc, me: o.me, locked: o.locked })
+  const replace = webReplace(o.callDoc, o.doc, o.me)
+  let lastSelection = ''
+  return {
+    kind: 'web',
+    available: Boolean(o.doc.artifactId),
+    source: () => webSource(o.doc),
+    readText: () => readWebText(o.callDoc, o.doc),
+    trackedChanges: () => readTrackedChanges(o.callDoc, o.doc),
+    goto: webGoto(o.callDoc, o.doc, o.marker),
+    onSelection: (onChange) => {
+      const tell = () => {
+        const words = selectionIn(o.page())
+        if (words === lastSelection) return
+        lastSelection = words
+        onChange(words)
+      }
+      document.addEventListener('selectionchange', tell)
+      return () => document.removeEventListener('selectionchange', tell)
+    },
+    apply: engine.apply,
+    undo: engine.undo,
+    accept: engine.accept,
+    undoAccept: engine.undoAccept,
+    hasUndoableAccept: engine.hasUndoableAccept,
+    // a wording put over the words selected on the page, as a tracked change named for the reader
+    applyToSelection: async (wording: string) => {
+      if (o.locked()) return false
+      const selected = selectionIn(o.page()) || lastSelection
+      if (!selected || !wording.trim()) return false
+      return (await replace(selected, wording, { tracked: true })).ok
+    },
+  }
+}
+
+/**
+ * The request document on show as a document host. `page` is the editor's root element (the
+ * page ref the request page already keeps), so `goto` marks clauses on it and the selection is
+ * read from it.
+ */
+export function useWebHost(doc: WebDocument, options: { me: Writer; page: () => HTMLElement | null; locked: string | null; marker: () => ClauseMarker | null }): DocumentHost {
+  const { callDoc } = useDocApi()
+  const { changeComment } = useChangeComment()
+  // read through refs, so the host stays the same object while the reader and the lock settle
+  const latest = useRef(options)
+  latest.current = options
+  const { id, title, requestId, requestRowId, version, artifactId } = doc
+  return useMemo(
+    () =>
+      webHostFrom({
+        callDoc,
+        changeComment: changeComment as ChangeComment,
+        doc: { id, title, requestId, requestRowId, version, artifactId },
+        me: () => latest.current.me,
+        page: () => latest.current.page(),
+        locked: () => latest.current.locked,
+        marker: () => latest.current.marker(),
+      }),
+    [callDoc, changeComment, id, title, requestId, requestRowId, version, artifactId],
+  )
+}

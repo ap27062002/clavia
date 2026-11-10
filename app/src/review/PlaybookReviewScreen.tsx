@@ -27,16 +27,21 @@ const SESSION_KEY = 'word-playbook'
  * The Word add-in's Playbook review pane: pick a playbook, run it on the open document, and work
  * through each clause, writing the playbook's wording into Word.
  */
-export default function PlaybookReviewScreen() {
+/**
+ * `sessionKey` names the review kept while the screen is closed and opened again: the Word pane
+ * has one; a request document's side pane has one per document (LB-551). Neither survives a
+ * reload (legal-document.run-playbook.r.where-a-run-is-kept).
+ */
+export default function PlaybookReviewScreen({ sessionKey = SESSION_KEY }: { sessionKey?: string }) {
   return (
     <ScreenErrorBoundary>
-      <ReviewScreen />
+      <ReviewScreen sessionKey={sessionKey} />
     </ScreenErrorBoundary>
   )
 }
 
-function ReviewScreen() {
-  const session = useReviewSession(SESSION_KEY)
+function ReviewScreen({ sessionKey }: { sessionKey: string }) {
+  const session = useReviewSession(sessionKey)
   const [isLibraryOpen, setIsLibraryOpen] = useState(false)
   const [sheetClauseId, setSheetClauseId] = useState<string>()
   const { review, playbooks } = session

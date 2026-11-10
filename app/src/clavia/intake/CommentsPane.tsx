@@ -1627,23 +1627,42 @@ const TAB_ICONS = {
 }
 
 /**
- * The three tabs under a document's side pane: Playbook, Ask Clavia, Comments
- * (modules-work.js `rqp-cp-tabs`). No request document has a playbook review in this app, so
- * the first two are the prototype's no-review state: shown, and disabled with the reason.
+ * The tabs under a document's side pane: Playbook, Ask Clavia, Comments (modules-work.js
+ * `rqp-cp-tabs`). Playbook runs the Word add-in's Playbook review on the document (LB-551) and
+ * is the legal side's only: someone not legal is not shown it at all
+ * (legal-document.run-playbook.r.the-tab-for-non-legal). Ask Clavia is drawn turned off with its
+ * reason (legal-document.ask-in-pane.r.the-tab-for-non-legal; for the legal side, until LB-552).
  */
-export function PaneTabs() {
-  const why = 'No playbook review of this document yet'
+export type SidePane = 'comments' | 'playbook'
+
+export const ASK_NOT_LEGAL = 'Only the legal team asks Clavia about a document.'
+export const ASK_NOT_YET = 'Ask Clavia is not on request documents yet.'
+
+export function PaneTabs({
+  pane = 'comments',
+  onPane,
+  playbook = false,
+  askWhy = ASK_NOT_YET,
+}: {
+  pane?: SidePane
+  onPane?: (pane: SidePane) => void
+  /** draw the Playbook tab (the legal side, on a document it can review) */
+  playbook?: boolean
+  askWhy?: string
+}) {
   return (
-    <div className="rqp-cp-tabs">
-      <button type="button" aria-selected={false} disabled title={why}>
-        <span dangerouslySetInnerHTML={{ __html: TAB_ICONS.playbook }} />
-        Playbook
-      </button>
-      <button type="button" aria-selected={false} disabled title={why}>
+    <div className="rqp-cp-tabs" role="tablist">
+      {playbook && (
+        <button type="button" role="tab" aria-selected={pane === 'playbook'} onClick={() => onPane?.('playbook')}>
+          <span dangerouslySetInnerHTML={{ __html: TAB_ICONS.playbook }} />
+          Playbook
+        </button>
+      )}
+      <button type="button" role="tab" aria-selected={false} disabled title={askWhy}>
         <ClaviaQuill tone="paper" className="rqp-tab-q" />
         Ask Clavia
       </button>
-      <button type="button" aria-selected>
+      <button type="button" role="tab" aria-selected={pane === 'comments'} onClick={() => onPane?.('comments')}>
         <span dangerouslySetInnerHTML={{ __html: TAB_ICONS.comments }} />
         Comments
       </button>
@@ -1677,6 +1696,7 @@ export function CommentsPane({
   tab,
   wordVersion,
   request,
+  playbook,
 }: {
   documentId: string
   version: number
@@ -1711,8 +1731,15 @@ export function CommentsPane({
    * (LB-523). Absent, nothing is asked and the send goes as it is.
    */
   request?: DealTeamRequest
+  /**
+   * The Playbook tab's screen (LB-551): the shared Playbook review on this document. Left out for
+   * someone not legal, who is not shown the tab.
+   */
+  playbook?: React.ReactNode
 }) {
   const { changeComment } = useChangeComment()
+  // which of the side pane's tabs is open; a document opens on its comments
+  const [pane, setPane] = useState<SidePane>('comments')
   const refresh = useRefresh()
   // One gate per control that calls out (dec.2026-10-29.one-call-at-a-time-per-control).
   // Three, not one: a resolve must not be dropped because someone is mid-reply elsewhere.
@@ -2144,6 +2171,16 @@ export function CommentsPane({
     )
   }
 
+  const tabs = <PaneTabs pane={pane} onPane={setPane} playbook={Boolean(playbook)} askWhy={legal ? ASK_NOT_YET : ASK_NOT_LEGAL} />
+  if (pane === 'playbook' && playbook) {
+    return (
+      <aside className="rqp-cpanel rqp-cpanel--playbook" aria-label="Playbook">
+        <div className="rqp-cp-review">{playbook}</div>
+        {tabs}
+      </aside>
+    )
+  }
+
   return (
     <aside className="rqp-cpanel" aria-label="Comments">
       <div className="rqp-cp-head">
@@ -2196,7 +2233,7 @@ export function CommentsPane({
         {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
       </div>
 
-      <PaneTabs />
+      {tabs}
       {confirms}
     </aside>
   )

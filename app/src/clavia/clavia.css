@@ -6954,3 +6954,9 @@ p[data-lb-skipped] { display: none; }
 /* LB-547: a review card's clause, marked on the request page when its row is opened, in the
    prototype's own colour (review.css `::highlight(jv-issue)`), painted by documentHost/web/mark.ts */
 ::highlight(lb-clause) { background-color: rgba(180, 35, 24, .13); }
+
+/* LB-551: the Playbook tab of a request document's side pane holds the Word add-in's Playbook
+   review (review/PlaybookReviewScreen), filling the pane above its tab bar. */
+.rqp-cpanel--playbook { display: flex; flex-direction: column; min-height: 0; }
+.rqp-cpanel--playbook .rqp-cp-review { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.rqp-cpanel--playbook .rqp-cp-review > .cv-app { flex: 1; min-height: 0; }
