@@ -604,6 +604,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:canvas.f.width.default-width",
+   "kind": "rule-differs",
+   "book_id": "canvas.f.width",
+   "part": "part-1-chat",
+   "target_says": "the canvas beside a conversation opens at 70% of the main area, never leaving the conversation under 360 pixels; a dragged width still wins (Atlas LB-525, Apoorva Ankit's desired width)",
+   "code_does": "the layout's own width was 54% of the main area (--artifact-w: 54%), so the canvas opened narrower and the chat wider than the PM asked for",
+   "source": "fe:clavia/clavia.css \"--artifact-w: min(70%, calc(100% - 360px));\"",
+   "severity": "normal",
+   "slice": "slice.canvas-width-default",
+   "feature": "feat.chat-canvas.scope.width",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-525: the PM asked for a wider canvas by default and showed the width; the book's 54% was the old default and is changed with the code (chg.2026-11-10.lb-525-wider-canvas)",
+   "found_by": "dev-loop LB-525",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:canvas.open-request.t.card",
    "kind": "rule-differs",
    "book_id": "canvas.open-request.t.card",

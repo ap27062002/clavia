@@ -1,0 +1,29 @@
+{
+ "slice": "slice.canvas-width-default",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T08:26:03Z",
+ "seeds": [
+  "canvas.f.width"
+ ],
+ "rows": [
+  {
+   "id": "canvas",
+   "kind": "thing",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "thing of canvas.f.width"
+   ]
+  },
+  {
+   "id": "canvas.f.width",
+   "kind": "field",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
