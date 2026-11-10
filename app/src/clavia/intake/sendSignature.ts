@@ -166,7 +166,7 @@ export const sendLabel = (n: number) => (n > 1 ? `Send ${n} for signature` : 'Se
 export const sentSaid = (n: number) => (n > 1 ? `${n} documents sent for signature` : 'Sent for signature')
 
 /** What stops a document whose envelope expired: it stays locked, and Send again restarts it. */
-const EXPIRED = 'The signing link expired, so it stays locked. Send it again from the Signatures tab.'
+const EXPIRED = 'The signing link expired, so it stays locked. Use Send again in the document’s ⋯ menu.'
 
 /** The version of a document the newest envelope carrying it sent, or null when none did. */
 export function sentVersion(envelopes: LegalEnvelope[] | undefined, docId: string): number | null {

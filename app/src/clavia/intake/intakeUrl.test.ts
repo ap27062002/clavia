@@ -38,6 +38,12 @@ describe('a request page in the address (LB-176)', () => {
     expect(readRequestUrl(new URLSearchParams('tab=zzz&v=0'), TABS, 'summary')).toEqual({ tab: 'summary', doc: undefined, v: undefined })
   })
 
+  it('sends a removed tab to the one that took its place (LB-540: ?tab=sign opens Documents)', () => {
+    expect(readRequestUrl(new URLSearchParams('tab=sign&doc=e_1'), TABS, 'summary', { sign: 'docs' })).toEqual({ tab: 'docs', doc: 'e_1', v: undefined })
+    expect(readRequestUrl(new URLSearchParams('tab=sign'), TABS, 'summary')).toEqual({ tab: 'summary', doc: undefined, v: undefined })
+    expect(readRequestUrl(new URLSearchParams('tab=toString'), TABS, 'summary', { sign: 'docs' }).tab).toBe('summary')
+  })
+
   it('writes the default tab as nothing', () => {
     expect(writeRequestUrl(new URLSearchParams(''), { tab: 'summary' }, 'summary').toString()).toBe('')
     expect(writeRequestUrl(new URLSearchParams(''), { tab: 'docs', doc: 'e_1', v: 3 }, 'summary').toString()).toBe('tab=docs&doc=e_1&v=3')

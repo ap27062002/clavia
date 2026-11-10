@@ -1,6 +1,7 @@
-// The Signatures tab's envelope card (LB-286): what each envelope on a request says, row by row,
-// and which of Remind, Void and Send again it offers. Kept apart from the card so each rule has
-// a test.
+// What each envelope on a request says, signer by signer, and which signing actions it offers
+// (LB-286). Since LB-540 there is no Signatures tab: a document's row carries the chip, the
+// signers on hover and the warnings, and its ⋯ menu the actions (`docSigning`, `docSigningMenu`).
+// Kept apart from the screen so each rule has a test.
 //
 // From the book (prd/part-4-requests/legal-request/00-about.md) and spec §10.4–10.5:
 //   * one card per envelope, a row per signer, with where each stands
@@ -136,8 +137,8 @@ export function envelopeActions(e: LegalEnvelope, may: boolean): { remind: boole
 
 /**
  * The envelope a document's ⋯ menu offers Remind signers for (LB-521): the newest one carrying that
- * document that the Signatures tab would offer Remind on — out or part signed, for the assignee or a
- * legal admin. None, and the item is not drawn.
+ * document that is out or part signed, for the assignee or a legal admin. None, and the item is
+ * not drawn.
  */
 export const remindableEnvelopeFor = (envelopes: LegalEnvelope[] | undefined, documentId: string, may: boolean): LegalEnvelope | undefined =>
   envelopesNewestFirst(envelopes).find((e) => !!e.id && e.docs?.some((x) => x.documentId === documentId) && envelopeActions(e, may).remind)
@@ -215,4 +216,83 @@ export function requesterSigning(status: string | undefined, envelopes: LegalEnv
   }
   if (signed && status !== 'cancelled') return { chip: 'Signed', line: 'Everyone has signed.' }
   return null
+}
+
+/** The newest envelope carrying a document, in any state: the one its row and its ⋯ menu speak for (LB-540). */
+export const envelopeForDoc = (envelopes: LegalEnvelope[] | undefined, documentId: string): LegalEnvelope | undefined =>
+  envelopesNewestFirst(envelopes).find((e) => !!e.id && e.docs?.some((x) => x.documentId === documentId))
+
+/** A warning under a document row: its words, and the signer it offers Change signer for, if any. */
+export interface RowWarning {
+  line: string
+  changeSigner?: number
+}
+
+/** What a document row shows of its signing (LB-540): the chip, one hover line per signer, and the warnings. */
+export interface DocSigning {
+  /** null on a declined envelope: its documents are unlocked, and only its warning shows */
+  chip: { label: string; tone: Tone } | null
+  /** "Laura Chen (laura@acme.com), for Acme Corp: Signed 4 Nov", one per signer, for the chip's hover */
+  signers: string[]
+  warnings: RowWarning[]
+}
+
+/**
+ * The signing a document row shows (LB-540, the PM's choice on LB-540): a chip only while its newest
+ * envelope is out, part signed, signed or expired ("Out for signature, 1 of 2 signed" / Signed /
+ * Expired), the signers on hover, and a warning for a bounced email (with Change signer for the
+ * assignee or a legal admin), an envelope changed inside DocuSign, a decline or an expiry. A voided
+ * envelope shows nothing: its documents are unlocked and its reason is in Activity.
+ */
+export function docSigning(envelopes: LegalEnvelope[] | undefined, documentId: string, counterparty: string, may: boolean, now = Date.now()): DocSigning | null {
+  const e = envelopeForDoc(envelopes, documentId)
+  if (!e) return null
+  const st = envelopeState(e)
+  if (st === 'voided') return null
+  const warnings: RowWarning[] = [
+    ...bounceLines(e).map(({ i, line }) => ({ line, ...(may && canChangeSigner(e, (e.signers ?? [])[i], may) ? { changeSigner: i } : {}) })),
+    ...[editedLine(e), st === 'declined' || st === 'expired' ? endedLine(e) : null].flatMap((line) => (line ? [{ line }] : [])),
+  ]
+  if (st === 'declined') return { chip: null, signers: [], warnings }
+  const signers = (e.signers ?? []).map((s, i) => {
+    const row = signerRow(e, s, i, counterparty, now)
+    return `${row.who}${row.email ? ` (${row.email})` : ''}, ${row.role.replace(/^For /, 'for ')}: ${row.status}`
+  })
+  return { chip: envelopeChip(e), signers, warnings }
+}
+
+/** What a document's ⋯ menu offers for the envelope carrying it (LB-540), beside Remind signers. */
+export interface DocSigningMenu {
+  envelope: LegalEnvelope
+  /** the signers Change signer… may pick, by their place in `envelope.signers` */
+  changeSigners: number[]
+  sendAgain: boolean
+  void: boolean
+  /** Download certificate: drawn once the envelope is signed; `certificate` is its file, if kept */
+  certificate: { url: string | null } | null
+}
+
+/**
+ * The menu items a document's newest envelope offers (LB-540), with the same who-may as the old
+ * Signatures tab: Change signer…, Send again and Void signature request for the assignee or a legal
+ * admin (legal-request.r.the-assignee-and-legal-admins-send-and-manage), Download certificate for
+ * anyone who can see the request (legal-request.r.the-certificate-stays-beside-the-signed-copy).
+ * Null when no envelope carries the document.
+ */
+export function docSigningMenu(
+  envelopes: LegalEnvelope[] | undefined,
+  d: { id: string; signing?: string; versions: { certificate?: string }[] },
+  may: boolean,
+): DocSigningMenu | null {
+  const e = envelopeForDoc(envelopes, d.id)
+  if (!e) return null
+  const can = envelopeActions(e, may)
+  const sv = envelopeState(e) === 'signed' ? signedVersion(d) : null
+  return {
+    envelope: e,
+    changeSigners: (e.signers ?? []).flatMap((s, i) => (canChangeSigner(e, s, may) ? [i] : [])),
+    sendAgain: can.sendAgain,
+    void: can.void,
+    certificate: sv ? { url: sv.certificate ?? null } : null,
+  }
 }

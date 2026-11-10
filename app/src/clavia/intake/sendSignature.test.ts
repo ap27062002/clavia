@@ -149,11 +149,11 @@ describe("the counterparty's signer is remembered per counterparty (S-05)", () =
 })
 
 describe('an expired envelope keeps its documents locked (spec §10.4)', () => {
-  it('offers no new version, no delete and no fresh send; Send again is on the Signatures tab', () => {
+  it('offers no new version, no delete and no fresh send; Send again is in the document’s ⋯ menu (LB-540)', () => {
     const d = { id: 'd1', signing: 'expired', locked: true, versions: [{ name: 'v1', by: '', when: '' }] }
-    expect(newVersionBlock(d, [])).toMatch(/Send it again from the Signatures tab/)
-    expect(deleteBlock(d)).toMatch(/Send it again/)
-    expect(sendMenuBlock(d)).toMatch(/Send it again/)
+    expect(newVersionBlock(d, [])).toMatch(/Use Send again in the document’s ⋯ menu/)
+    expect(deleteBlock(d)).toMatch(/Send again/)
+    expect(sendMenuBlock(d)).toMatch(/Send again/)
   })
 })
 

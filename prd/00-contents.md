@@ -157,7 +157,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 9 | 0 | 3 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 48 | 0 | 53 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 48 | 0 | 54 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 4 | 0 | 1 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 8 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
@@ -306,6 +306,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The editable page comes closer to the uploaded Word file](decisions/dec.2026-11-06.the-page-is-closer-to-the-file.md) | dec.2026-11-06.the-page-is-closer-to-the-file | decision | agreed | 0 | 0 | 0 |
 | [The Word-is-behind note shows above the latest version in the document pane, only where the page can be typed into](decisions/dec.2026-11-06.word-behind-band-place.md) | dec.2026-11-06.word-behind-band-place | decision | agreed | 0 | 0 | 0 |
 | [Edits made on the page while someone is in Word reach Word at the next open after everyone closes it, and the page says so](decisions/dec.2026-11-06.word-gets-page-changes-after-close.md) | dec.2026-11-06.word-gets-page-changes-after-close | decision | agreed | 0 | 0 | 0 |
+| [The Signatures tab goes; a document's row and its ⋯ menu carry its signing](decisions/dec.2026-11-10.signing-moves-to-the-document-row-and-menu.md) | dec.2026-11-10.signing-moves-to-the-document-row-and-menu | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

@@ -952,7 +952,7 @@ sources:
   - pm:answers.md "the pane, the store, the per-version anchoring and the filters all exist"
 ```
 
-**The tab is now built.** The request page's tabs are Overview, Documents, Comments, Signatures (shown once anything was sent for signature, LB-286), Details, Deal Team and Activity — `fe:clavia/intake/RequestPage.tsx "type Tab = 'summary' \| 'docs' \| 'comments' \| 'sign' \| 'details' \| 'team' \| 'activity'"` — and Comments shows only once the request has a comment: `fe:clavia/intake/RequestPage.tsx "k !== 'comments' \|\| comments.length > 0 \|\| tab === 'comments'"`. Whether it holds everything §8.8 lists is for this rule's proof to show. The gap `f.no-comments-tab-on-the-request-page` in `prd-work/findings.md` is marked built.
+**The tab is now built.** The request page's tabs are Overview, Documents, Comments, Details, Deal Team and Activity — `fe:clavia/intake/RequestPage.tsx "type Tab = 'summary' \| 'docs' \| 'comments' \| 'details' \| 'team' \| 'activity'"`; the Signatures tab LB-286 added is gone since LB-540 (screen.request-page.tab-signatures) — and Comments shows only once the request has a comment: `fe:clavia/intake/RequestPage.tsx "k !== 'comments' \|\| comments.length > 0 \|\| tab === 'comments'"`. Whether it holds everything §8.8 lists is for this rule's proof to show. The gap `f.no-comments-tab-on-the-request-page` in `prd-work/findings.md` is marked built.
 
 ```example
 id: legal-comment.x.the-comments-tab-rolls-the-threads-up
