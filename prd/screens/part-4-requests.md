@@ -174,7 +174,7 @@ and the one rail entry for that route is fe:clavia/Shell.tsx "{ to: '/requests',
 | screen.request-page | Request page | one request, route /intake/:requestId | fe:App.tsx "element={<RequestPage />}" |
 | screen.requester-portal | Requester view | route /intake/:requestId/requester, outside the shell, so no nav rail | fe:App.tsx "element={<RequesterPortal />}" |
 | screen.request-artifact | Request preview in chat | the panel beside a chat thread, while the conversation fills a draft | fe:clavia/intake/RequestArtifact.tsx "export default function RequestArtifact(" |
-| screen.request-document-artifact | A request's document beside a chat | the panel beside New Chat or a request's Ask chat, opened when the propose_edit tool's `legal_document` canvas lands in the chat (LB-512) | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "export default function RequestDocumentArtifact(" |
+| screen.request-document-artifact | A request's document beside a chat | the panel beside New Chat or a request's Ask chat, opened when the `legal_document` canvas lands in the chat: propose_edit's (LB-512), or `Legal Document \| Add`'s for a document or comparison Clavia added (LB-513) | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "export default function RequestDocumentArtifact(" |
 | screen.request-doc-playbook | Playbook tab of a request document's side pane | target, no code yet: the first of the tabs at the foot of the side pane beside a document on the request page's Documents tab, where the comments are; on the Documents tab only (feat.request-doc-playbook-ask.scope.other-places). Today the tab is drawn turned off | fe:clavia/intake/CommentsPane.tsx "The tabs under a document's side pane: Playbook, Ask Clavia, Comments" · proto:src/modules-work.js "[['playbook', 'Playbook'], ['ask', 'Ask Clavia'], ['comments', 'Comments']]" |
 | screen.request-doc-ask | Ask Clavia tab of a request document's side pane | target, no code yet: the second of the tabs at the foot of the same side pane; on the Documents tab only. Today the tab is drawn turned off | fe:clavia/intake/CommentsPane.tsx "The tabs under a document's side pane: Playbook, Ask Clavia, Comments" · proto:src/review.js "['playbook', 'Playbook'], ['ask', 'Ask Clavia']" |
 
@@ -439,7 +439,9 @@ legal-activity.legal-intake-update-field.r.clavia-moves-it-when-it-starts-work).
 
 ### A request's document beside a chat
 
-Opened by legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat. The page is
+Opened by legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat, and for a
+document or comparison Clavia adds from a chat by
+legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat. The page is
 the request page's document pane for the newest version: the same editor and toolbar code, under the
 same who-may gates. Comments, the version list and the document menu stay on the request page.
 
@@ -451,7 +453,7 @@ same who-may gates. Comments, the version list and the document menu stay on the
 | screen.request-document-artifact.show-changes | Show changes, on from the start, and the list of Clavia's proposed changes, each with Accept and Reject | the editor's own toolbar, as on the request page; Accept and Reject for the legal side only | legal-document.accept-reject-change | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "const [changes, setChanges] = useState(true)" |
 | screen.request-document-artifact.open-request | Open <request number> | the panel's header, and the button under a removed document's line | no action: navigates to /intake/:requestKey?doc=<document id>, the request with this document on show | actor.lawyer, actor.legal-admin | fe:data/proposeEdit.ts "`/intake/${encodeURIComponent(requestNumber)}?doc=${encodeURIComponent(documentId)}`" |
 | screen.request-document-artifact.full-screen | Full screen, or Exit full screen once it is (the aria-label and the title) | the panel's header | canvas.set-expanded | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "aria-label={expanded ? 'Exit full screen' : 'Full screen'}" |
-| screen.request-document-artifact.close | Close (the aria-label and the title) | the panel's header; it opens again only when Clavia proposes again or the chat is reopened | canvas.close | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "onClick={close}" |
+| screen.request-document-artifact.close | Close (the aria-label and the title) | the panel's header; it opens again only when Clavia proposes or adds again or the chat is reopened | canvas.close | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "onClick={close}" |
 
 ### Playbook and Ask Clavia beside a request's document
 

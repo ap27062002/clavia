@@ -417,6 +417,18 @@ export function useRefresh() {
 }
 
 /**
+ * `useRefresh`, and the named objects' reads no screen shows now are read again too; it answers
+ * once they are all read. For a screen about to open on a record that is new: `useRefresh` only
+ * marks a read off screen stale, so the screen would draw the old rows first, without it.
+ */
+export function useRefreshCached() {
+  const queryClient = useQueryClient()
+  const refresh = (...objects: string[]) =>
+    queryClient.invalidateQueries({ predicate: (query) => readsObjects(query, objects), refetchType: 'all' })
+  return useCallback(refresh, [queryClient])
+}
+
+/**
  * Drop the FAILED reads of the named objects from the cache, so the next time a screen asks
  * for one it is read afresh. A failed read stays cached as a failure (a refused gated read
  * is even cached as a success, since it answered 200), and asking for that

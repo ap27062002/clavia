@@ -7,16 +7,26 @@
 // viewer for that canvas, so the app reads it from the conversation, read back, and opens the
 // request's own editor. A refusal posts no canvas: Clavia says why in its reply.
 //
+// LB-513: `Legal Document | Add` posts the same canvas, `action: "added"`, when Clavia adds a
+// document or a comparison to a request from a chat (add_document, compare_versions, once the
+// person said Add it). That document opens the same way. `kind` says which (`comparison`).
+//
 // Read the way agentPlaybook.ts reads the playbook canvas. Plain functions, tested without a browser.
 
 /** The canvas the propose_edit tool posts. */
 export const PROPOSE_EDIT_CANVAS = 'legal_document'
 /** Its `pageInputs.action` when changes were written. */
 export const PROPOSED = 'proposed'
+/** Its `pageInputs.action` when Clavia added a document or a comparison to the request (LB-513). */
+export const ADDED = 'added'
+/** The actions that open the document beside the chat. Any other is not read. */
+const OPENS: ReadonlySet<unknown> = new Set([PROPOSED, ADDED])
 
 export interface ProposedDocument {
   /** the legal_document row */
   documentId: string
+  /** what Clavia did to it: `proposed` changes, or `added` it */
+  action: typeof PROPOSED | typeof ADDED
   /** the request's number, RQ-… */
   requestNumber: string
   /** the legal_request row */
@@ -27,6 +37,8 @@ export interface ProposedDocument {
   version?: number
   /** how many changes were proposed */
   count?: number
+  /** the document's kind as the canvas names it, `comparison` for a redline */
+  kind?: string
 }
 
 /** A message as the conversation read gives it. */
@@ -43,26 +55,29 @@ const rec = (v: unknown): Record<string, unknown> | null => (v && typeof v === '
 const str = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '')
 const whole = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : undefined)
 
-/** The proposal one message carries, or null: its canvas must be the tool's, say `proposed`, and name a document and a request. */
+/** The proposal one message carries, or null: its canvas must be the tool's, say `proposed` or `added`, and name a document and a request. */
 export function proposalOf(m: ChatMessage): ProposedDocument | null {
   const canvas = rec(rec(m.previewDetails)?.canvas)
   if (canvas?.type !== PROPOSE_EDIT_CANVAS) return null
   const inputs = rec(rec(canvas.props)?.pageInputs)
-  if (!inputs || inputs.action !== PROPOSED) return null
+  if (!inputs || !OPENS.has(inputs.action)) return null
   const documentId = str(inputs.documentId, 80)
   const requestNumber = str(inputs.requestNumber, 40).toUpperCase()
   if (!/^[A-Za-z0-9_-]{4,80}$/.test(documentId) || !/^RQ-\d{1,10}$/.test(requestNumber)) return null
   const requestId = str(inputs.requestId, 80)
   const title = str(inputs.title)
   const artifactId = str(inputs.artifactId, 80)
+  const kind = str(inputs.kind, 40)
   return {
     documentId,
+    action: inputs.action as ProposedDocument['action'],
     requestNumber,
     ...(requestId ? { requestId } : {}),
     ...(title ? { title } : {}),
     ...(artifactId ? { artifactId } : {}),
     ...(whole(inputs.version) !== undefined ? { version: whole(inputs.version) } : {}),
     ...(whole(inputs.count) !== undefined ? { count: whole(inputs.count) } : {}),
+    ...(kind ? { kind } : {}),
   }
 }
 
