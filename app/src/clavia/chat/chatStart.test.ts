@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hasStarted, showsOpening } from './chatStart'
+import { CONVERSATION_PLACEHOLDER, dockPlaceholder, hasStarted, showsOpening } from './chatStart'
 
 describe('a copilot chat starts on its first send and stays started (LB-485)', () => {
   it('starts the moment the person sends, before the copilot shows the message', () => {
@@ -31,5 +31,23 @@ describe("New Chat's home (LB-485)", () => {
 
   it('never shows on a chat that is not New Chat', () => {
     expect(showsOpening({ home: false, empty: true, started: false })).toBe(false)
+  })
+})
+
+describe("the dock's placeholder (LB-563, screen.composer.box)", () => {
+  const home = 'Ask anything, or hand over a piece of work…'
+
+  it("New Chat's home box keeps its own question", () => {
+    expect(dockPlaceholder({ home: true, opening: true, placeholder: home })).toBe(home)
+  })
+
+  it('says Write a message… once New Chat is a conversation, sent or reopened from History', () => {
+    expect(CONVERSATION_PLACEHOLDER).toBe('Write a message…')
+    expect(dockPlaceholder({ home: true, opening: false, placeholder: home })).toBe('Write a message…')
+  })
+
+  it("any other chat keeps its host's placeholder", () => {
+    const pb = 'Ask Clavia to change this playbook…'
+    expect(dockPlaceholder({ home: false, opening: false, placeholder: pb })).toBe(pb)
   })
 })

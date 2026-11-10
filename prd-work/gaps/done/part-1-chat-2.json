@@ -16,5 +16,23 @@
   "found_by": "dev-loop LB-495",
   "hint": "",
   "keep_near": ""
+ },
+ {
+  "id": "rule-differs:screen.composer.box.new-chat-conversation-placeholder",
+  "kind": "rule-differs",
+  "book_id": "screen.composer.box",
+  "part": "part-1-chat",
+  "target_says": "the box says Write a message… in a conversation (screen.composer.box); the prototype's conversation box reads Write a message… and only its Home box asks Ask anything, or hand over a piece of work… (proto:src/app.js)",
+  "code_does": "a New Chat conversation, once sent or reopened from History, kept the greeting's placeholder Ask anything, or hand over a piece of work… in its docked box, because HomeScreen passes that one placeholder to the copilot dock for both the opening and the conversation (Atlas LB-563)",
+  "source": "fe:clavia/chat/chatStart.ts \"return home && !opening ? CONVERSATION_PLACEHOLDER : placeholder\"",
+  "severity": "normal",
+  "slice": "slice.composer-box-new-chat-placeholder",
+  "feature": "feat.chat-ask.scope.composer",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-563: a code bug, the book is right: a conversation's box says Write a message…; New Chat's dock used the greeting's placeholder after the chat became a conversation",
+  "found_by": "dev-loop LB-563",
+  "hint": "",
+  "keep_near": ""
  }
 ]

@@ -14,7 +14,7 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import Composer from '@/clavia/chat/Composer'
 import { FILES_ONLY_TEXT, hasNoWords } from '@/data/composerAttachments'
 import { dockInsets } from '@/clavia/chat/dockInsets'
-import { hasStarted, showsOpening } from '@/clavia/chat/chatStart'
+import { CONVERSATION_PLACEHOLDER, dockPlaceholder, hasStarted, showsOpening } from '@/clavia/chat/chatStart'
 
 /** The copilot's message column (760px at most): Clavia's replies first, else any message. */
 const COLUMN = '[class*="max-w-[var(--copilot-chat-message-max-width)]"]'
@@ -129,7 +129,7 @@ function useChatBox(
 }
 
 export default function CopilotDock({
-  placeholder = 'Write a message…',
+  placeholder = CONVERSATION_PLACEHOLDER,
   hidden,
   home = false,
   fresh = false,
@@ -183,7 +183,7 @@ export default function CopilotDock({
         // the model picker and a send arrow that stays on the right
         keepSend={opening}
         ariaLabel="Write a message"
-        placeholder={placeholder}
+        placeholder={dockPlaceholder({ home, opening, placeholder })}
         copilot={{ agentId: CLAVIA_AGENT_ID }}
         generating={isGenerating}
         onStop={stopResponse}
