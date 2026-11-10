@@ -23,9 +23,9 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useDocumentHost } from '@/documentHost/context'
 import { clearsRecord } from '@/word/engine/undo/messages'
-import { APPLY_MODE_LABEL, APPLY_MODES } from '@/word/review/labels'
-import { appliedIn } from '@/word/review/logic/wordRecords'
-import type { ApplyMode, RedlineSpan } from '@/word/review/types'
+import { APPLY_MODE_LABEL, APPLY_MODES } from '@/review/labels'
+import { appliedIn } from '@/review/logic/wordRecords'
+import type { ApplyMode, RedlineSpan } from '@/review/types'
 import { UnappliedCard } from '@/word/unapplied/UnappliedCard'
 import { applyCardStateFor, applyOutcomeMessage, unappliedIn } from '@/word/unapplied/unapplied'
 

@@ -45,7 +45,7 @@ examples: [legal-document.refine-suggestion.x.ana-asks-for-a-shorter-cap, legal-
 proofs: []
 sources:
   - pm:request-2026-11-10-doc-playbook-ask.md "Edit with AI"
-  - fe:word/review/session/useReviewSession.ts "Edit with AI did not work. Try again."
+  - fe:review/session/useReviewSession.ts "Edit with AI did not work. Try again."
   - proto:src/review.js "el('span', null, 'Edit with AI')"
   - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
 ```

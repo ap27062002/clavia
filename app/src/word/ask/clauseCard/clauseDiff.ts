@@ -6,8 +6,8 @@
 // suggestion reads the same in both tabs, and no HTML string from the server is ever drawn.
 
 import type { EngineClause } from '@/word/engine/types'
-import { buildRedline } from '@/word/review/logic/buildRedline'
-import type { RedlineSpan } from '@/word/review/types'
+import { buildRedline } from '@/review/logic/buildRedline'
+import type { RedlineSpan } from '@/review/types'
 
 import type { CardOption, ClauseCardModel } from './cardModel'
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { RedlineSpan } from '@/word/review/types'
+import type { RedlineSpan } from '@/review/types'
 
 import type { CardOption } from '../cardModel'
 import { optionRedline } from '../clauseDiff'

@@ -154,7 +154,7 @@ None: the control is not built yet (`ours: no-code-yet`), so there are no words 
 ## 8. Open questions
 This page also waits on q.obj-lb-contract-review-clause-where-redline-work-is-saved, q.obj-lb-contract-review-clause-who-may-redline and q.obj-lb-contract-review-clause-two-people-same-clause, on [00-about.md](00-about.md).
 
-The Word add-in offers both ways today: its Apply menu has "Apply without tracking" (fe:word/review/labels.ts "Apply without tracking"), and its chat asks before an untracked edit to a legal document, offering "Apply directly" (fe:word/ask/wordSystemPrompt.txt "Apply directly"). That is a fact about the add-in and Word, not a decision for the web.
+The Word add-in offers both ways today: its Apply menu has "Apply without tracking" (fe:review/labels.ts "Apply without tracking"), and its chat asks before an untracked edit to a legal document, offering "Apply directly" (fe:word/ask/wordSystemPrompt.txt "Apply directly"). That is a fact about the add-in and Word, not a decision for the web.
 
 ```question
 id: q.obj-lb-contract-review-clause-untracked-edit-allowed

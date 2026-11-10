@@ -47,7 +47,7 @@ examples: [legal-document.run-playbook.x.ana-runs-the-nda-playbook]
 proofs: []
 sources:
   - pm:request-2026-11-10-doc-playbook-ask.md "Playbook runs a playbook analysis on the request's live document"
-  - fe:word/review/logic/clauseSections.ts "worst first: the red lines are what stop a contract being signed"
+  - fe:review/logic/clauseSections.ts "worst first: the red lines are what stop a contract being signed"
   - proto:src/review.js "'Reading clauses and tracked changes', 'Picking the playbook', 'Checking each clause against the playbook'"
   - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
 ```
@@ -68,8 +68,8 @@ examples: [legal-document.run-playbook.x.a-run-that-fails, legal-document.run-pl
 proofs: []
 sources:
   - pm:request-2026-11-10-doc-playbook-ask.md "states and versions as the Clavia prototype"
-  - fe:word/review/PlaybookReviewScreen.tsx "Couldn't run the playbook"
-  - fe:word/review/parts/RunStatusBar.tsx "The analysis reports no"
+  - fe:review/PlaybookReviewScreen.tsx "Couldn't run the playbook"
+  - fe:review/parts/RunStatusBar.tsx "The analysis reports no"
   - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
 ```
 
@@ -89,7 +89,7 @@ examples: [legal-document.run-playbook.x.ana-runs-the-nda-playbook]
 proofs: []
 sources:
   - pm:request-2026-11-10-doc-playbook-ask.md "a risk bar, a filter and search"
-  - fe:word/review/parts/RiskBar.tsx "part filters the list to its position; pressing it again shows all."
+  - fe:review/parts/RiskBar.tsx "part filters the list to its position; pressing it again shows all."
   - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
 ```
 
@@ -182,7 +182,7 @@ questions: [q.legal-document-run-playbook-same-as-word]
 examples: [legal-document.run-playbook.x.ana-reloads]
 proofs: []
 sources:
-  - fe:word/review/session/store.ts "Nothing is saved: reloading the pane starts clean."
+  - fe:review/session/store.ts "Nothing is saved: reloading the pane starts clean."
   - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
 ```
 

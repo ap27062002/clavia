@@ -6,7 +6,7 @@
 //
 // WHY TAILWIND AND `--cv-*` TOKENS, and not a block in `clavia.css`. The review screen is
 // built that way throughout — `ContractPane.tsx` styles its margin note with
-// `var(--cv-gold)` utilities, and `word/review/parts/CommentComposer.tsx` styles its box the
+// `var(--cv-gold)` utilities, and `review/parts/CommentComposer.tsx` styles its box the
 // same way. The `clavia.css` classes (`wd-card`, `mx-seg`, `rqp-cpanel`) belong to the intake
 // request page and are scoped to its panel. Keeping to this screen's idiom also leaves
 // `clavia.css` untouched, which matters: the book cites that file BY LINE NUMBER
