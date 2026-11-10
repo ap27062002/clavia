@@ -27,7 +27,7 @@ old_ids: []
 ## 1. What it does
 On a suggestion card in the Playbook tab of a request document's side pane, or on one of Clavia's clause cards in its Ask Clavia tab, a person picks a position (Starting Position, Fallback 1 to N) and applies it from the Apply menu: as a tracked change, without tracking, or with a comment. The clause's words in the document's newest version change where they stand, and the card shows it is applied, with Undo (legal-document.undo-suggestion). The Word add-in does the same into Word (fe:word/review/labels.ts "tracked: 'Apply as tracked change',").
 
-The code does not do this yet. On the request page the words would be written into the document's live doc through `Legal Document | Doc API`, whose writes carry a guard on each paragraph (fe:data/liveDoc.ts "That guard is what turns two people typing in the same paragraph into a conflict the screen"). Apoorva Ankit answered on Atlas LB-542 on 2026-11-10 that an apply writes into the live document, the same as the Word add-in (dec.2026-11-10.apply-writes-into-the-live-document), that only the legal side applies (dec.2026-11-10.only-legal-runs-and-applies-playbooks), and that Ask Clavia's cards come from the real agent (dec.2026-11-10.ask-clavia-in-the-pane-is-the-agent). Her second round the same day (comment e_6af2ef89fca19c09b4bf55d3) settles that Apply with comment starts a comment thread on the new words (dec.2026-11-10.apply-with-comment-starts-a-thread), that a clause changed since is refused and nothing is overwritten (dec.2026-11-10.a-changed-clause-is-not-overwritten), and that an apply writes what typing writes to the Activity (dec.2026-11-10.a-run-writes-no-activity-line). Her confirmation the same day (comment e_6af2f7102a78505607cdce02, "only the older versions") settles that a document out for signature or signed takes no apply, while an older version still does (dec.2026-11-10.apply-only-on-older-versions). Her third round (comment e_6af30fec2a78505607cfce8f, replying to e_6af2fd11fca19c09b4c036e8) settles that the server refuses an apply to a document out for signature or signed too ("3A"), and that a document added before editing was ready takes no apply, with the page's reason ("2A", dec.2026-11-10.no-apply-on-a-document-added-before-editing). Asked where an apply on an older version writes, she picked none of the options and asked for every version to be editable, with all the actions of the latest version; Sujal Aggarwal ruled that a feature of its own (prd-work/pm/request-2026-11-10-every-version-editable.md, finding f.2026-11-10-every-version-editable), not built here. What an apply on an older version does until then waits on q.legal-document-apply-suggestion-older-version-until-every-version-editable.
+The code does not do this yet. On the request page the words would be written into the document's live doc through `Legal Document | Doc API`, whose writes carry a guard on each paragraph (fe:data/liveDoc.ts "That guard is what turns two people typing in the same paragraph into a conflict the screen"). Apoorva Ankit answered on Atlas LB-542 on 2026-11-10 that an apply writes into the live document, the same as the Word add-in (dec.2026-11-10.apply-writes-into-the-live-document), that only the legal side applies (dec.2026-11-10.only-legal-runs-and-applies-playbooks), and that Ask Clavia's cards come from the real agent (dec.2026-11-10.ask-clavia-in-the-pane-is-the-agent). Her second round the same day (comment e_6af2ef89fca19c09b4bf55d3) settles that Apply with comment starts a comment thread on the new words (dec.2026-11-10.apply-with-comment-starts-a-thread), that a clause changed since is refused and nothing is overwritten (dec.2026-11-10.a-changed-clause-is-not-overwritten), and that an apply writes what typing writes to the Activity (dec.2026-11-10.a-run-writes-no-activity-line). Her confirmation the same day (comment e_6af2f7102a78505607cdce02, "only the older versions") settles that a document out for signature or signed takes no apply, while an older version still does (dec.2026-11-10.apply-only-on-older-versions). Her third round (comment e_6af30fec2a78505607cfce8f, replying to e_6af2fd11fca19c09b4c036e8) settles that the server refuses an apply to a document out for signature or signed too ("3A"), and that a document added before editing was ready takes no apply, with the page's reason ("2A", dec.2026-11-10.no-apply-on-a-document-added-before-editing). Asked where an apply on an older version writes, she picked none of the options and asked for every version to be editable, with all the actions of the latest version; Sujal Aggarwal ruled that a feature of its own (prd-work/pm/request-2026-11-10-every-version-editable.md, finding f.2026-11-10-every-version-editable), not built here. Her fourth round (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "0B") settles what an apply on an older version does until then: Apply is off on an older version, with the page's own older-version line, and nothing is written (dec.2026-11-10.no-apply-on-an-older-version-until-every-version-editable). That replaces the older-version half of dec.2026-11-10.apply-only-on-older-versions: no document that cannot be typed into takes an apply now. The same reply answers the questions of the every-version-editable request (chg.2026-11-10.every-version-editable, feat.every-version-editable); once that is built, Apply works on the version on show.
 
 ## 2. Rules
 
@@ -152,24 +152,23 @@ sources:
   - pm:answers.md "yes, the server refuses too, so nothing can change a document out for signature or signed even if someone calls it directly"
 ```
 
-#### legal-document.apply-suggestion.r.an-older-version-takes-an-apply · An older version on show still takes an apply
-**When** a person who may apply presses Apply on a card while an older version of the document is on show, **the system shall** apply the picked wording as q.legal-document-apply-suggestion-older-version-until-every-version-editable decides, until every version is editable (prd-work/pm/request-2026-11-10-every-version-editable.md). Apply is not refused on an older version (dec.2026-11-10.apply-only-on-older-versions). The recommended way keeps to legal-document.edit-in-place.r.a-read-only-document-says-why, which shows an older version read only: the apply writes the document's live doc, which is the newest version, at the same clause, as typing does today, and the paragraph guard refuses it when that clause in the newest version is not what the run read (legal-document.apply-suggestion.r.a-changed-clause-is-refused).
+#### legal-document.apply-suggestion.r.an-older-version-takes-an-apply · An older version on show takes no apply, until every version is editable
+**While** an older version of the document is on show, **the system shall** keep Apply off on every card, with the page's own older-version line "This is an older version. Go back to the latest to edit." (legal-document.edit-in-place.r.a-read-only-document-says-why), and **shall** write nothing to the document, until every version is editable (feat.every-version-editable, prd-work/pm/request-2026-11-10-every-version-editable.md). Going back to the latest version turns Apply on again. This replaces the older-version half of dec.2026-11-10.apply-only-on-older-versions (dec.2026-11-10.no-apply-on-an-older-version-until-every-version-editable). The rule's id is kept; its old title said an older version still takes an apply.
 
 ```rule
 id: legal-document.apply-suggestion.r.an-older-version-takes-an-apply
-ears: event
+ears: state
 uses: [legal-document.f.versions]
 cases: []
 states: [legal-document.s.live]
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-10.no-apply-on-an-older-version-until-every-version-editable
 questions: [q.legal-document-apply-suggestion-older-version-how, q.legal-document-apply-suggestion-older-version-until-every-version-editable]
 examples: [legal-document.apply-suggestion.x.ana-applies-on-v1]
 proofs: []
 sources:
-  - pm:answers.md "Apply still writes only on an older version; on a document out for signature or signed Apply is off, with the page's reason"
-  - pm:answers.md "only the older versions"
+  - pm:answers.md "Apply is off on an older version, with the page's line"
   - pm:answers.md "every version of a document is to be editable, with all the actions of the latest version"
 ```
 
@@ -332,9 +331,11 @@ case: n/a: the older-version path, not a case
 states: [legal-document.s.live]
 given:
   - the Northwind NDA has v1 and v2; Ana's pane shows a run's cards, and she has gone back to v1
-when: Ana picks Fallback 1 on the Term clause's card and presses Apply as tracked change
+when: Ana picks Fallback 1 on the Term clause's card and reaches for Apply as tracked change
 then:
-  - Apply is not refused; where the words go is what q.legal-document-apply-suggestion-older-version-until-every-version-editable decides (recommended: the newest version's live doc, at the Term clause, as a tracked change in Ana's name, with v1 left as it was saved)
+  - Apply is off on every card, with "This is an older version. Go back to the latest to edit."
+  - read back: v1 and v2 hold the same words as before; nothing was written
+  - Ana goes back to v2, and Apply is on again
 proof: none
 ```
 
@@ -478,8 +479,8 @@ default_if_no_answer: a run reads and an apply writes the live document, which i
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: Apply is off on an older version, with the page's line, and nothing is written, until every version is editable — the second option, not the recommended one — pm:answers.md "Apply is off on an older version, with the page's line". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, "0B", replying to e_6af318082a78505607d04675). Recorded as dec.2026-11-10.no-apply-on-an-older-version-until-every-version-editable.
 ```
 
 ```question

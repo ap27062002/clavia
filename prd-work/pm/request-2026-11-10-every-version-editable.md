@@ -20,3 +20,10 @@ LB-542 (Playbook and Ask Clavia on a request document). It is not in the book ye
 are in `prd-work/findings.md`, under "From LB-542 (2026-11-10, Apoorva's third round)". Until it is
 built, the book's decided rule stands that an older version is shown read only
 (legal-document.edit-in-place.r.a-read-only-document-says-why).
+
+**Update, 2026-11-10.** It is in the book now as feat.every-version-editable, through the change note
+prd/changes/open/chg.2026-11-10.every-version-editable.md (draft: the feature, its scope, its ten questions
+and their answers; the action pages it changes are owed). Apoorva Ankit answered the ten questions on
+Atlas LB-542 (comment e_6af31a50fca19c09b4c26217): 1B, 2 skipped (the recommended option taken by
+default), 3A, 4 in her words ("comapre always takes the present state of the doc"), 5A to 10A. Until it is
+built, Apply is off on an older version (dec.2026-11-10.no-apply-on-an-older-version-until-every-version-editable).

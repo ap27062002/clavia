@@ -10,7 +10,7 @@ old_ids: [obj-lb-request-activity.lb-review-complete]
 
 Every feature of the app, with its depth and whether it is in. Depth: small (the happy path), medium (plus refusals and links), full (every case answered for every action).
 
-All eighteen features are in, across six parts. The newest, Playbook and Ask Clavia beside a request's document, came in on 2026-11-10 from a developer's request (LB-541), at medium depth by [dec.2026-11-10.request-doc-playbook-ask-depth](../decisions/dec.2026-11-10.request-doc-playbook-ask-depth.md); Apoorva Ankit settled where it appears, its behaviours and its load and cost on 2026-11-10 (LB-542), and her confirmation of what Apply does on a document that cannot be typed into (dec.2026-11-10.apply-only-on-older-versions) left two new questions on it. part-2's four came in on 2026-11-02, all at full depth, under q.playbook-depth below. part-7's one, the web Review screen's redline, came in on 2026-11-01 from a request, with its depth still open under q.web-review-redline-depth below. part-4's six were settled on 2026-10-28: their depths by [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md), and documents put out by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md) — which [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md) replaced on 2026-10-30, so documents are in and the pages the feature needs are owed by a pass of their own. part-1's four were settled on 2026-10-29: the PM chose **full for all four**, under q.chat-depth below. Three of the three written at medium — Ask, Threads and Canvas — still owe that depth; the scope of what it adds is in prd-work/notes/front-pages.md.
+All nineteen features are in, across six parts. The newest, Playbook and Ask Clavia beside a request's document, came in on 2026-11-10 from a developer's request (LB-541), at medium depth by [dec.2026-11-10.request-doc-playbook-ask-depth](../decisions/dec.2026-11-10.request-doc-playbook-ask-depth.md); Apoorva Ankit settled where it appears, its behaviours and its load and cost on 2026-11-10 (LB-542), and her confirmation of what Apply does on a document that cannot be typed into (dec.2026-11-10.apply-only-on-older-versions) left two new questions on it, since answered. The nineteenth, every version of a document is editable, came in on 2026-11-10 from the PM's own words on LB-542 (feat.every-version-editable, chg.2026-11-10.every-version-editable); she answered its ten questions the same day, below, and its depth is still open under q.every-version-editable-depth. part-2's four came in on 2026-11-02, all at full depth, under q.playbook-depth below. part-7's one, the web Review screen's redline, came in on 2026-11-01 from a request, with its depth still open under q.web-review-redline-depth below. part-4's six were settled on 2026-10-28: their depths by [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md), and documents put out by [dec.2026-10-28.intake-documents-out](../decisions/dec.2026-10-28.intake-documents-out.md) — which [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md) replaced on 2026-10-30, so documents are in and the pages the feature needs are owed by a pass of their own. part-1's four were settled on 2026-10-29: the PM chose **full for all four**, under q.chat-depth below. Three of the three written at medium — Ask, Threads and Canvas — still owe that depth; the scope of what it adds is in prd-work/notes/front-pages.md.
 
 The last two came in on 2026-10-29 with the Intake re-point rather than with a run of their own, and that is why each carries an unknown depth and a question: the re-point needed the stored template and the stored settings row written down so the Legal automations had somewhere to point, and nobody has yet said how much of either part the book should cover. Both are in, because both parts now hold pages; what is open is the depth, and for templates there is a prior question about who owns the library at all.
 
@@ -30,6 +30,7 @@ The last two came in on 2026-10-29 with the Intake re-point rather than with a r
 | feat.intake-documents | A request's documents | part-4-requests | small | in | [feature-intake-documents.md](../part-4-requests/feature-intake-documents.md) | keep the request's drafts and their versions | in since 2026-10-30 by dec.2026-10-30.intake-documents-back-in, which replaced the decision that had put it out: upload stores for real, Compare is deployed, and seven automations write the record. Depth stays small because nothing in that answer settled depth, and the seven action pages and this feature's own scope rows are owed by the documents pass |
 | feat.request-doc-playbook-ask | Playbook and Ask Clavia beside a request's document | part-4-requests | medium | in | [feature-request-doc-playbook-ask.md](../part-4-requests/feature-request-doc-playbook-ask.md) | check a request's document against a playbook and fix it clause by clause, or ask Clavia about it, from the side pane beside it | asked for on 2026-11-10 by a developer (LB-541); the PM settled where it appears, its behaviours and its depth on LB-542 (dec.2026-11-10.request-doc-playbook-ask-depth); it writes into the document and sends the document to Clavia, so who may and two people at once are written |
 | feat.web-review-redline | Redline a contract on the web Review screen | part-7-contracts | unknown (q.web-review-redline-depth) | in | [feature-web-review-redline.md](../part-7-contracts/feature-web-review-redline.md) | accept or reject the other side's changes, edit clauses and finish a review in the browser, without Word | asked for on 2026-11-01 so it can be built while the Doc API is down; every behaviour is an open question, so how deep to write it is the PM's call, q.web-review-redline-depth |
+| feat.every-version-editable | Every version of a document is editable | part-4-requests | unknown (q.every-version-editable-depth) | in | [feature-every-version-editable.md](../part-4-requests/feature-every-version-editable.md) | open any version of a request's document and work on it with every action the newest version has | asked for on 2026-11-10 by the PM (LB-542), a feature of its own built after Playbook and Ask Clavia; it changes stored data, approvals, signing and delete, so how deep to write it is the PM's call, q.every-version-editable-depth |
 | feat.playbooks-list | Find a playbook | part-2-playbooks | full | in | [feature-playbooks-list.md](../part-2-playbooks/feature-playbooks-list.md) | find a playbook by its status, name or owner, and open it | the list decides who sees which playbook, and the server must enforce it; dec.2026-11-02.playbooks-depth |
 | feat.playbooks-build | Build and change a playbook | part-2-playbooks | full | in | [feature-playbooks-build.md](../part-2-playbooks/feature-playbooks-build.md) | write a playbook clause by clause, by hand or with Clavia | 8 of its actions are written by the browser today and must move into checked automations; dec.2026-11-02.playbooks-depth |
 | feat.playbooks-publish | Publish a playbook and choose who sees it | part-2-playbooks | full | in | [feature-playbooks-publish.md](../part-2-playbooks/feature-playbooks-publish.md) | publish a fixed version, choose who can view it, and go back to an older one | a published version is what contract reviews use, and who can view it is a privacy door; dec.2026-11-02.playbooks-depth |
@@ -264,4 +265,158 @@ level: main
 who: [product, engineering]
 status: answered
 answer: the recommended option, in her words — pm:answers.md "20 people at once, 200 runs and 500 questions a day, under 10 cents a run and 2 cents an answer". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3). Recorded as dec.2026-11-10.request-doc-playbook-ask-load-and-cost, and written as target.request-doc-pane-load, cost.request-doc-playbook-run and cost.request-doc-ask-answer on goals-duties-cost.md.
+```
+
+```question
+id: q.every-version-editable-depth
+blocks: [feat.every-version-editable]
+ask: How deep should every version of a document is editable be written? Depth is small (the happy path only), medium (plus refusals and links) or full (every case answered for every action). It changes stored data, approvals, signing and delete.
+options: [full for every action it changes (recommended); medium: the happy path, who may, signing and approvals, with the rest answered as the questions close; small, the happy path only]
+recommended: full for every action it changes
+default_if_no_answer: full for every action it changes
+door: two-way
+level: main
+who: [product]
+status: open
+answer: none
+```
+
+```question
+id: q.every-version-editable-storage
+blocks: [feat.every-version-editable.scope.storage]
+ask: Each version needs its own editable copy. Asked of Apoorva Ankit in Atlas LB-542 comment e_6af318082a78505607d04675 (2026-11-10), question 1.
+options: [every version gets one; versions stored today get theirs the first time they are opened (recommended); only versions added from now on are editable]
+recommended: every version gets one; versions stored today get theirs the first time they are opened
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: only versions added from now on are editable, option B, not the recommended one — pm:answers.md "only versions added from now on are editable". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "1B"). Recorded as dec.2026-11-10.only-new-versions-get-an-editable-copy.
+```
+
+```question
+id: q.every-version-editable-saving
+blocks: [feat.every-version-editable.scope.saving]
+ask: Saving, once every version can change. Asked in the same comment, question 2.
+options: [every version stays editable, and Save version still adds the next version from the newest (recommended); editing an older version saves the result as a new version]
+recommended: every version stays editable, and Save version still adds the next version from the newest
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: every version stays editable and Save version still adds the next version from the newest, option A, the recommended option, taken as the default — pm:answers.md "every version stays editable, and Save version still adds the next version from the newest". She skipped question 2 in her reply (comment e_6af31a50fca19c09b4c26217); the asking comment e_6af318082a78505607d04675 said a skipped question goes with the recommended option. Not her own words. Recorded as dec.2026-11-10.every-version-stays-editable-when-saved.
+```
+
+```question
+id: q.every-version-editable-track-changes
+blocks: [feat.every-version-editable.scope.track-changes]
+ask: Track changes, once every version can change. Asked in the same comment, question 3.
+options: [each version keeps its own tracked changes, accepted or rejected on that version (recommended); tracked changes are shared across versions]
+recommended: each version keeps its own tracked changes, accepted or rejected on that version
+default_if_no_answer: each version keeps its own tracked changes, accepted or rejected on that version
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: each version keeps its own tracked changes, option A, the recommended option — pm:answers.md "each version keeps its own tracked changes, accepted or rejected on that version". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "3A").
+```
+
+```question
+id: q.every-version-editable-compare
+blocks: [feat.every-version-editable.scope.compare]
+ask: Compare, once both versions can still change. Asked in the same comment, question 4.
+options: [a comparison keeps the words as they were when it was made (recommended); it updates when either version is edited later]
+recommended: a comparison keeps the words as they were when it was made
+default_if_no_answer: a comparison keeps the words as they were when it was made
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: a comparison follows later edits, in her own words, the meaning of option B — pm:answers.md "comapre always takes the present state of the doc". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675). So a comparison is not frozen when made: it shows each version as it stands when looked at.
+```
+
+```question
+id: q.every-version-editable-comments
+blocks: [feat.every-version-editable.scope.comments]
+ask: Comments, once an older version can be edited. Asked in the same comment, question 5.
+options: [a thread stays on its version, on its words (recommended); threads move to the newest version]
+recommended: a thread stays on its version, on its words
+default_if_no_answer: a thread stays on its version, on its words
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: a thread stays on its version, on its words, option A, the recommended option — pm:answers.md "a thread stays on its version, on its words". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "5 A").
+```
+
+```question
+id: q.every-version-editable-open-in-word
+blocks: [feat.every-version-editable.scope.open-in-word]
+ask: Open in Word, once every version can be edited. Asked in the same comment, question 6.
+options: [each version opens as its own working Word file, and edits come back into that version (recommended); only the newest version is edited in Word, older ones open read only]
+recommended: each version opens as its own working Word file, and edits come back into that version
+default_if_no_answer: each version opens as its own working Word file, and edits come back into that version
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: each version opens as its own working Word file, option A, the recommended option — pm:answers.md "each version opens as its own working Word file, and edits come back into that version". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "6 A").
+```
+
+```question
+id: q.every-version-editable-approvals
+blocks: [feat.every-version-editable.scope.approvals]
+ask: Approvals, once an approved version can be edited. Asked in the same comment, question 7.
+options: [editing an approved version clears its approval, and a waiting approval asks to restart (recommended); the approval stays]
+recommended: editing an approved version clears its approval, and a waiting approval asks to restart
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: [product]
+status: answered
+answer: editing an approved version clears its approval, option A, the recommended option — pm:answers.md "editing an approved version clears its approval, and a waiting approval asks to restart". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "7 A"). Recorded as dec.2026-11-10.an-edit-clears-a-versions-approval.
+```
+
+```question
+id: q.every-version-editable-signing
+blocks: [feat.every-version-editable.scope.signing]
+ask: Signing, once every version can be edited. Asked in the same comment, question 8.
+options: [while any version is out for signature or signed, every version of that document is locked (recommended); only the version sent for signature is locked]
+recommended: while any version is out for signature or signed, every version of that document is locked
+default_if_no_answer: while any version is out for signature or signed, every version of that document is locked
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: every version is locked while any is out for signature or signed, option A, the recommended option — pm:answers.md "while any version is out for signature or signed, every version of that document is locked". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "8 A").
+```
+
+```question
+id: q.every-version-editable-playbook-and-ask
+blocks: [feat.every-version-editable.scope.playbook-and-ask]
+ask: Playbook and Ask Clavia in the document's side pane, once every version can be edited. Asked in the same comment, question 9.
+options: [a run, Apply and Undo work on the version on show (recommended); they always work on the newest version]
+recommended: a run, Apply and Undo work on the version on show
+default_if_no_answer: a run, Apply and Undo work on the version on show
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: a run, Apply and Undo work on the version on show, once every version is editable, option A, the recommended option — pm:answers.md "a run, Apply and Undo work on the version on show". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "9 A"). Until then dec.2026-11-10.no-apply-on-an-older-version-until-every-version-editable holds.
+```
+
+```question
+id: q.every-version-editable-history-and-delete
+blocks: [feat.every-version-editable.scope.history-and-delete]
+ask: History and delete, once every version has its own copy. Asked in the same comment, question 10.
+options: [an edit to an older version writes the usual edited line naming the version, and deleting a document erases every version's copy (recommended); something else]
+recommended: an edit to an older version writes the usual edited line naming the version, and deleting a document erases every version's copy
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: [product]
+status: answered
+answer: option A, the recommended option — pm:answers.md "an edit to an older version writes the usual edited line naming the version, and deleting a document erases every version's copy". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "10 A"). Recorded as dec.2026-11-10.older-version-edits-are-logged-and-delete-erases-every-copy.
 ```
