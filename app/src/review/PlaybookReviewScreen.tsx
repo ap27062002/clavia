@@ -163,6 +163,7 @@ function ReviewBody({
       onRestore: () => { setDismissed(id, false) },
       onEditWithAi: (instruction) => session.onEditWithAi(id, instruction),
       onViewPlaybookClause: hasPlaybookClause(id) ? () => { onViewPlaybookClause(id) } : undefined,
+      cannotApplyWhy: canWrite ? undefined : session.cannotWriteWhy,
     }
   }
 

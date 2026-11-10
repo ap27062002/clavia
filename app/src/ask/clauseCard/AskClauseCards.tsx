@@ -53,6 +53,7 @@ export default function AskClauseCards({
   isGenerating,
   root,
   canWrite,
+  cannotWriteWhy,
 }: {
   /** The open conversation, once it has a real id. */
   caseId: string | undefined
@@ -61,6 +62,8 @@ export default function AskClauseCards({
   /** The element the copilot's chat is mounted in. */
   root: RefObject<HTMLElement | null>
   canWrite: boolean
+  /** why Apply is off, in the host's words (LB-542 0B) */
+  cannotWriteWhy?: string
 }) {
   const cards = useConversationCards(caseId, agentId, isGenerating)
   const { slots, fallback } = useCardSlots(root, cards)
@@ -70,7 +73,7 @@ export default function AskClauseCards({
       {cards.map((card) => {
         const slot = slots.get(card.messageId)
         return slot
-          ? createPortal(<ClauseCard canWrite={canWrite} card={card} />, slot, card.messageId)
+          ? createPortal(<ClauseCard canWrite={canWrite} cannotWriteWhy={cannotWriteWhy} card={card} />, slot, card.messageId)
           : null
       })}
       {fallback.slot && fallback.ids.length
@@ -79,7 +82,7 @@ export default function AskClauseCards({
               {cards
                 .filter((card) => fallback.ids.includes(card.messageId))
                 .map((card) => (
-                  <ClauseCard canWrite={canWrite} card={card} key={card.messageId} />
+                  <ClauseCard canWrite={canWrite} cannotWriteWhy={cannotWriteWhy} card={card} key={card.messageId} />
                 ))}
             </div>,
             fallback.slot,

@@ -12,7 +12,7 @@
 // drawn as it is (a table, an image) is never written. And every op carries the revision and the
 // block's hash as read, so a block someone changed since is refused by the service.
 
-import { esc, tcAttrs, type TcAuthor } from '@/data/liveDocMd'
+import { tcAttrs, type TcAuthor } from '@/data/liveDocMd'
 import { lcsPairs } from '@/word/engine/text/lcs'
 import { squash } from '@/word/engine/text/normalize'
 
@@ -109,8 +109,9 @@ interface Hunk {
 function hunks(text: string, from: number, to: number, next: string): Hunk[] {
   const old = words(text.slice(from, to), from)
   const neu = words(next)
-  const key = (t: Tok) => t.t.toLowerCase()
-  const pairs = lcsPairs(old, neu, (a, b) => key(a) === key(b))
+  // a word is kept only when it is the same word, case and all: "date" kept for "Date" would leave
+  // the old spelling in the accepted text (LB-557)
+  const pairs = lcsPairs(old, neu, (a, b) => a.t === b.t)
   const out: Hunk[] = []
   let oi = 0
   let ni = 0
@@ -132,9 +133,13 @@ function hunks(text: string, from: number, to: number, next: string): Hunk[] {
   return out
 }
 
-/** Words as markdown that reads back as exactly these words. */
+/**
+ * Words as markdown that reads back as exactly these words. The live doc's markdown keeps a
+ * character as itself and backslash-escapes only what it would read as markup, as the editor
+ * writes it (liveDocMd `escMd`): an HTML entity here would be drawn as its letters (`&quot;`).
+ */
 export function wordsToMd(words: string): string {
-  return esc(words.replace(/\s+/g, ' ')).replace(/([\\`*_[\]~|])/g, '\\$1')
+  return words.replace(/\s+/g, ' ').replace(/([\\`*_[\]~<|])/g, '\\$1')
 }
 
 /**

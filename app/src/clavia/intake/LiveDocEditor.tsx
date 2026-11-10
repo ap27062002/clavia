@@ -1746,7 +1746,9 @@ function DocToolbar({
   onAll: (how: 'accept' | 'reject', who: 'clavia' | 'people') => void
 }) {
   // the ⋯ menu, placed under its button; the toolbar scrolls sideways, so the menu is not inside its box
-  const [more, setMore] = useState<{ top: number; left: number } | null>(null)
+  // where the More menu opens, and the page's .cv-app it is drawn in (LB-557: on <body> it had
+  // none of the page's colours, so the document showed through it)
+  const [more, setMore] = useState<{ top: number; left: number; host: Element } | null>(null)
   const moreRef = useRef<HTMLDivElement | null>(null)
   const barRef = useRef<HTMLDivElement | null>(null)
   // the menu is drawn on the body, so the pane around the toolbar can never clip or shift it
@@ -1865,7 +1867,8 @@ function DocToolbar({
             onMouseDown={(e) => e.preventDefault()}
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect()
-              setMore((v) => (v ? null : { top: r.bottom + 4, left: Math.max(8, r.right - 260) }))
+              const host = e.currentTarget.closest('.cv-app') ?? document.body
+              setMore((v) => (v ? null : { top: r.bottom + 4, left: Math.max(8, r.right - 260), host }))
             }}
           >
             <Ico>
@@ -1926,7 +1929,7 @@ function DocToolbar({
                   <span>{clean ? 'Show every insertion and deletion again' : 'Hide the marks and read it as if accepted'}</span>
                 </button>
               </div>,
-              document.body,
+              more.host,
             )}
         </div>
       </div>

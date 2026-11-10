@@ -222,6 +222,7 @@ function AskLayout({
       <AskClauseCards
         agentId={agentId}
         canWrite={host.available && !host.writeBlocked?.()}
+        cannotWriteWhy={(host.available && host.writeBlocked?.()) || undefined}
         caseId={cardChatId}
         isGenerating={isGenerating}
         root={chatRoot}
