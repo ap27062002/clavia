@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LegalEnvelope } from '@/data/intakeRecords'
-import { bounceLines, canChangeSigner, changeSignerBlock, editedLine, endedLine, envelopeActions, envelopeChip, envelopeState, envelopesACancelVoids, envelopesNewestFirst, liveEnvelopes, readyToComplete, remindableEnvelopeFor, requesterSigning, signedVersion, signerRow, voidBlock } from './envelopeCard'
+import { bounceLines, canChangeSigner, changeSignerBlock, docSigning, docSigningMenu, editedLine, endedLine, envelopeActions, envelopeChip, envelopeForDoc, envelopeState, envelopesACancelVoids, envelopesNewestFirst, liveEnvelopes, readyToComplete, remindableEnvelopeFor, requesterSigning, signedVersion, signerRow, voidBlock } from './envelopeCard'
 
 const NOW = Date.UTC(2026, 10, 4, 12)
 const env = (over: Partial<LegalEnvelope> = {}): LegalEnvelope => ({
@@ -170,5 +170,80 @@ describe("the document ⋯ menu's Remind signers (LB-521)", () => {
   it('takes the newest live envelope when an older one carried the same document', () => {
     const old = env({ id: 'env_0', state: 'voided', sent: Date.UTC(2026, 10, 1) })
     expect(remindableEnvelopeFor([old, env()], 'd1', true)?.id).toBe('env_1')
+  })
+})
+
+describe('a document row carries its signing (LB-540)', () => {
+  it('speaks for the newest envelope carrying the document, in any state', () => {
+    const old = env({ id: 'env_0', sent: Date.UTC(2026, 9, 1), state: 'voided' })
+    expect(envelopeForDoc([old, env()], 'd1')?.id).toBe('env_1')
+    expect(envelopeForDoc([old], 'd1')?.id).toBe('env_0')
+    expect(envelopeForDoc([env()], 'd2')).toBeUndefined()
+    expect(envelopeForDoc(undefined, 'd1')).toBeUndefined()
+  })
+  it('the chip reads Out for signature, n of m signed, Signed or Expired, and lists each signer', () => {
+    const one = env({ signers: [{ who: 'Laura Chen', email: 'laura@acme.com', side: 'them', state: 'signed', at: Date.UTC(2026, 10, 3, 9) }, { who: 'Mei Tan', side: 'us', state: 'sent' }] })
+    const s = docSigning([one], 'd1', 'Acme Corp', true, NOW)!
+    expect(s.chip).toEqual({ label: 'Out for signature, 1 of 2 signed', tone: 'wait' })
+    expect(s.signers).toEqual(['Laura Chen (laura@acme.com), for Acme Corp: Signed 3 Nov', 'Mei Tan, for us: Sent 2 Nov'])
+    expect(s.warnings).toEqual([])
+    expect(docSigning([env()], 'd1', 'Acme Corp', true, NOW)!.chip?.label).toBe('Out for signature')
+    expect(docSigning([env({ state: 'signed' })], 'd1', 'Acme Corp', true, NOW)!.chip).toEqual({ label: 'Signed', tone: 'done' })
+    const expired = docSigning([env({ state: 'expired' })], 'd1', 'Acme Corp', true, NOW)!
+    expect(expired.chip).toEqual({ label: 'Expired', tone: 'stop' })
+    expect(expired.warnings.map((w) => w.line)).toEqual(['The signing link expired before everyone signed. Send it again to restart it.'])
+  })
+  it('nothing for a document no envelope carries, or whose newest envelope is voided', () => {
+    expect(docSigning([env()], 'd2', 'Acme Corp', true, NOW)).toBeNull()
+    expect(docSigning([env({ state: 'voided' })], 'd1', 'Acme Corp', true, NOW)).toBeNull()
+  })
+  it('a decline shows its line and no chip', () => {
+    const s = docSigning([env({ state: 'declined', reason: 'wrong entity', signers: [{ who: 'Laura Chen', side: 'them', state: 'declined' }] })], 'd1', 'Acme Corp', true, NOW)!
+    expect(s.chip).toBeNull()
+    expect(s.warnings[0].line).toContain('Laura Chen declined to sign. “wrong entity”')
+  })
+  it('a bounce warns on the row, with Change signer only for those who may', () => {
+    const bounced = env({ signers: [{ who: 'Laura Chen', email: 'laura@acme.con', side: 'them', state: 'sent', bounced: true }, { who: 'Mei Tan', side: 'us', state: 'sent' }] })
+    expect(docSigning([bounced], 'd1', 'Acme Corp', true, NOW)!.warnings).toEqual([{ line: 'The email to laura@acme.con bounced, so Laura Chen cannot sign yet.', changeSigner: 0 }])
+    expect(docSigning([bounced], 'd1', 'Acme Corp', false, NOW)!.warnings).toEqual([{ line: 'The email to laura@acme.con bounced, so Laura Chen cannot sign yet.' }])
+  })
+  it('an envelope changed inside DocuSign warns on the row', () => {
+    const s = docSigning([env({ docusign: { editedAt: NOW } })], 'd1', 'Acme Corp', true, NOW)!
+    expect(s.warnings.map((w) => w.line)).toEqual(['This envelope was changed inside DocuSign. Clavia cancels it at its next check, within about 15 minutes. Then send it again.'])
+  })
+})
+
+describe("a document's ⋯ menu offers the rest of the Signatures tab (LB-540)", () => {
+  const d = (signing?: string, certificate?: string) => ({ id: 'd1', signing, versions: [{}, { certificate }] })
+  it('out: Change signer… for everyone not signed, and Void; no Send again, no certificate', () => {
+    const one = env({ signers: [{ who: 'Laura Chen', side: 'them', state: 'signed' }, { who: 'Mei Tan', side: 'us', state: 'sent' }] })
+    const m = docSigningMenu([one], d('out'), true)!
+    expect(m.envelope.id).toBe('env_1')
+    expect(m.changeSigners).toEqual([1])
+    expect(m.void).toBe(true)
+    expect(m.sendAgain).toBe(false)
+    expect(m.certificate).toBeNull()
+    expect(docSigningMenu([env()], d('out'), true)!.changeSigners).toEqual([0, 1])
+  })
+  it('nobody but the assignee or a legal admin changes, voids or sends again', () => {
+    for (const state of ['out', 'expired']) {
+      const m = docSigningMenu([env({ state })], d(state), false)!
+      expect(m.changeSigners).toEqual([])
+      expect(m.void).toBe(false)
+      expect(m.sendAgain).toBe(false)
+    }
+  })
+  it('expired: Send again only', () => {
+    const m = docSigningMenu([env({ state: 'expired' })], d('expired'), true)!
+    expect(m).toMatchObject({ changeSigners: [], void: false, sendAgain: true, certificate: null })
+  })
+  it('signed: Download certificate for anyone, off when none was kept', () => {
+    expect(docSigningMenu([env({ state: 'signed' })], d('signed', 'https://x/cert.pdf'), false)!.certificate).toEqual({ url: 'https://x/cert.pdf' })
+    expect(docSigningMenu([env({ state: 'signed' })], d('signed'), false)!.certificate).toEqual({ url: null })
+    expect(docSigningMenu([env({ state: 'signed' })], d('signed'), true)).toMatchObject({ changeSigners: [], void: false, sendAgain: false })
+  })
+  it('declined or voided: nothing; no envelope: no menu', () => {
+    for (const state of ['declined', 'voided']) expect(docSigningMenu([env({ state })], d(state), true)).toMatchObject({ changeSigners: [], void: false, sendAgain: false, certificate: null })
+    expect(docSigningMenu([env()], { id: 'd2', versions: [] }, true)).toBeNull()
   })
 })

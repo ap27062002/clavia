@@ -821,6 +821,8 @@ sources:
 
 **None of it exists in the app.** Its entire signing surface today is one comment on a label helper — `fe:clavia/intake/requestDocuments.ts "Out for signature or signed, Word gets"` — and no Send dialog, no envelope card and no Remind, Void or Sign-now control exists anywhere under the app's source. What makes that a gap rather than a cut is the PM's ruling of 2026-11-01 (q.legal-request-signing-surface-is-the-prototypes), whose "and repo too" names both builds, the platform-built app and this repo's app. `f.the-app-has-no-signing-surface` in `prd-work/findings.md` is the gap row. The send's own defect — the deployed run falling back to Clavia e-sign with no connection test — stays on legal-request.f.envelopes and `f.the-send-defaults-to-clavia-e-sign-and-checks-no-connection`, and the deployed signing run's own page is still a not-written row on the document's page, so neither is restated here.
 
+**Where it is in the app since LB-540.** There is no Signatures tab: the PM asked for it to go (pm:request-2026-11-10-lb-540-remove-signatures-tab.md "Remove signatures tab from the tab groups") and chose where its parts went (dec.2026-11-10.signing-moves-to-the-document-row-and-menu). Each document's row carries its newest envelope's chip, the signers on hover and the warnings (screen.request-page.doc-signing-chip, screen.request-page.doc-signing-warning), and its ⋯ menu carries Remind signers, Change signer…, Send again, Download certificate and Void signature request (screen.request-page.doc-menu-remind-signers and the rows after it). The envelope card of the example below is the prototype's, not the app's.
+
 ```example
 id: legal-request.x.the-envelope-card-the-prototype-shows
 rules: [legal-request.r.the-app-carries-the-prototypes-signing-surface]
@@ -1730,6 +1732,19 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the recommended option, for both questions at once — pm:answers.md "the assignee and legal admins may press Send, and the same circle may Remind, Change signer and Void"
+```
+
+```question
+id: q.legal-request-signing-moves-to-the-document-row-and-menu
+blocks: [screen.request-page.doc-menu-change-signer, screen.request-page.doc-menu-send-again, screen.request-page.doc-menu-download-certificate, screen.request-page.doc-menu-void-signature, screen.request-page.doc-signing-chip, screen.request-page.doc-signing-warning]
+ask: LB-540 removes the request page's Signatures tab. It was the only place to void a signature request without a new version, change a signer (also after a bounced email), send an expired request again, download DocuSign's certificate of completion, and see each signer's status; Remind is already in each document's ⋯ menu (LB-521). Where do these go?
+options: [each document's ⋯ menu, next to Remind signers, with Void signature request, Change signer…, Send again (expired only) and Download certificate (signed only), plus a signing chip on the document row that lists each signer on hover and a warning on the row for a bounced email (recommended); a Signatures card on the Overview tab, shown once something was sent; drop them for now and do them in DocuSign; keep the tab hidden behind a flag and decide later]
+recommended: each document's ⋯ menu, next to Remind signers, with Void signature request, Change signer…, Send again (expired only) and Download certificate (signed only), plus a signing chip on the document row that lists each signer on hover and a warning on the row for a bounced email
+default_if_no_answer: keep the tab until this is answered
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "Each document's ⋯ menu, next to Remind signers:" and pm:answers.md "a warning on the row for a bounced email". Carried by the screen rows it blocks under dec.2026-11-10.signing-moves-to-the-document-row-and-menu
 ```
 
 #### legal-request.r.no-signing-order-and-all-signers-must-sign · Part 1 promises no signing order, and every signer on the envelope must sign

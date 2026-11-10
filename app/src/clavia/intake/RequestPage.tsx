@@ -189,15 +189,16 @@ import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import EmailWithOutlook from './EmailWithOutlook'
 import SendForSignatureDialog from './SendForSignatureDialog'
-import SignaturesTab, { useRemindSigners, VoidDialog } from './SignaturesTab'
-import { liveEnvelopes, readyToComplete, remindableEnvelopeFor } from './envelopeCard'
+import { safeFileName, saveFromUrl } from '@/lib/saveFile'
+import { ChangeSignerDialog, useRemindSigners, VoidDialog } from './SigningDialogs'
+import { docSigning, docSigningMenu, envelopeForDoc, liveEnvelopes, readyToComplete, remindableEnvelopeFor, type DocSigning } from './envelopeCard'
 import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, newVersionBlock, ourSigners, sendMenuBlock, providerOf, sentSaid, theirSigners, type DraftSigner, type SignatureDoc } from './sendSignature'
 import { lookingAt } from './versionName'
 import { sendBindingFor, useEnvelopeAction, useSendForSignature } from '@/data/signing'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
 
-type Tab = 'summary' | 'docs' | 'comments' | 'sign' | 'details' | 'team' | 'activity'
+type Tab = 'summary' | 'docs' | 'comments' | 'details' | 'team' | 'activity'
 
 /** A Deal Team row, and what its ⋯ Remove does: a deal-team remove, an unassign, or nothing. */
 type TeamRow = { name: string; role: string; remove: { userId: string } | 'assignee' | null }
@@ -206,13 +207,14 @@ const TABS: [Tab, string][] = [
   ['docs', 'Documents'],
   // only once some document has a thread (proto src/modules-work.js:1743)
   ['comments', 'Comments'],
-  // only once something has been sent for signature (proto src/modules-work.js:1743, "Signatures")
-  ['sign', 'Signatures'],
   ['details', 'Details'],
   ['team', 'Deal Team'],
   ['activity', 'Activity'],
 ]
 const TAB_KEYS: readonly Tab[] = TABS.map(([k]) => k)
+// NO SIGNATURES TAB (LB-540, dec.2026-11-10.signing-moves-to-the-document-row-and-menu): a document's
+// signing is on its row and in its ⋯ menu, so an old ?tab=sign link opens Documents
+const TAB_ALIASES: Readonly<Record<string, Tab>> = { sign: 'docs' }
 
 const S = ({ d, vb = '0 0 16 16', w = 1.4, size = 12 }: { d: string; vb?: string; w?: number; size?: number }) => (
   <svg width={size} height={size} viewBox={vb} fill="none" stroke="currentColor" strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: d }} />
@@ -583,6 +585,8 @@ function DocRow({
   onComments,
   onVersions,
   onMore,
+  signing,
+  onChangeSigner,
 }: {
   d: IntakeDocument
   cpName: string | null
@@ -596,6 +600,10 @@ function DocRow({
   onComments: () => void
   onVersions: (anchor: HTMLElement) => void
   onMore: (anchor: HTMLElement) => void
+  /** its newest envelope's chip, signers and warnings (LB-540), or null when none is shown */
+  signing: DocSigning | null
+  /** Change signer for a bounced signer, by their place in the envelope; absent for anyone else */
+  onChangeSigner?: (signer: number) => void
 }) {
   const v = d.versions[d.versions.length - 1]
   const when = v ? pbWhen(v.when) : null
@@ -630,7 +638,36 @@ function DocRow({
                 : `${when}, ${hm(new Date(v!.when).getTime())}`
               : 'No version yet'}
         </span>
+        {/* THE ROW'S SIGNING WARNINGS (LB-540): a bounced email, with Change signer for the assignee
+            or a legal admin (legal-request.r.a-bounce-tells-the-assignee-and-offers-change-signer),
+            an envelope changed inside DocuSign, a decline or an expiry */}
+        {signing?.warnings.map((w, i) => (
+          <span key={i} className="rqp-dc-warn" role="note">
+            <span className="rqp-dc-warn-t">{w.line}</span>
+            {w.changeSigner != null && onChangeSigner && (
+              <button
+                className="rqp-dc-warn-act"
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onChangeSigner(w.changeSigner!)
+                }}
+              >
+                Change signer
+              </button>
+            )}
+          </span>
+        ))}
       </span>
+      {/* THE SIGNING CHIP (LB-540): Out for signature, 1 of 2 signed / Signed / Expired, with each
+          signer, their side and where they stand on hover */}
+      {signing?.chip && (
+        <Tip label={signing.signers.join('\n')} lines>
+          <span className={`rqg-chip rqp-dc-sign is-${signing.chip.tone}`} tabIndex={0} aria-label={`${signing.chip.label}. ${signing.signers.join('. ')}`}>
+            {signing.chip.label}
+          </span>
+        </Tip>
+      )}
       {/* its open comments, left of the version, as the prototype's docRow draws them (LB-439);
           a click opens the document with them beside it */}
       {openComments > 0 && (
@@ -1130,7 +1167,7 @@ export default function RequestPage() {
   // shared link opens the same screen, and a different request is a different address, so all
   // three reset on their own when the reader moves on.
   const [params, setParams] = useSearchParams()
-  const at0 = readRequestUrl(params, TAB_KEYS, 'summary')
+  const at0 = readRequestUrl(params, TAB_KEYS, 'summary', TAB_ALIASES)
   const tab = at0.tab
   const docId = at0.doc ?? null
   const vi = at0.v != null ? at0.v - 1 : null
@@ -1144,7 +1181,7 @@ export default function RequestPage() {
         writeRequestUrl(
           p,
           // another document or version is that version as uploaded, unless "with edits" is asked for (LB-459)
-          { ...readRequestUrl(p, TAB_KEYS, 'summary'), ...('doc' in patch || 'v' in patch ? { edits: undefined } : {}), ...patch },
+          { ...readRequestUrl(p, TAB_KEYS, 'summary', TAB_ALIASES), ...('doc' in patch || 'v' in patch ? { edits: undefined } : {}), ...patch },
           'summary',
         ),
       { replace },
@@ -1254,13 +1291,22 @@ export default function RequestPage() {
   // read on opening, and the dialog waits for it: it takes its first signers once, as it mounts
   const { data: cpRequests, loading: cpLoading } = useCounterpartyRequests(sigOpen != null ? r?.counterparty_info?.name : undefined)
   const { run: envelopeAction } = useEnvelopeAction()
-  // Remind signers in a document's ⋯ menu (LB-521): the Signatures tab's Remind, same call and toasts
+  // Remind signers in a document's ⋯ menu (LB-521)
   const { remind: remindSigners, isPending: reminding } = useRemindSigners(r?.id ?? '', () => refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument))
   // Void and edit (spec §10.5): the document whose envelope is being voided, then its new version
   const [voidEdit, setVoidEdit] = useState<{ d: IntakeDocument; e: LegalEnvelope } | null>(null)
+  // THE SIGNATURES TAB'S ACTIONS, NOW IN A DOCUMENT'S ⋯ MENU AND ON ITS ROW (LB-540): the envelope
+  // being voided, the envelope whose signer is being changed (and which signers may be picked), and
+  // the envelope being sent again. The assignee or a legal admin only, as the tab had it
+  // (legal-request.r.the-assignee-and-legal-admins-send-and-manage).
+  const mayManageSigning = !!r && canWorkRequest(signedIn, r.assignee_user_id)
+  const [voiding, setVoiding] = useState<LegalEnvelope | null>(null)
+  const [changing, setChanging] = useState<{ e: LegalEnvelope; choices: number[] } | null>(null)
+  const [sendingAgain, setSendingAgain] = useState(false)
   /** Send again, for an expired envelope (spec §10.4 "with Resend"): the same documents at the
    *  same versions to the same signers, as a new envelope with a new link. */
   const sendAgain = async (e: LegalEnvelope) => {
+    setSendingAgain(true)
     try {
       await sendForSignature({
         requestId: r!.id,
@@ -1283,6 +1329,7 @@ export default function RequestPage() {
     } catch (failure) {
       toast.error(failureMessage(failure, 'It could not be sent again.'))
     } finally {
+      setSendingAgain(false)
       refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
     }
   }
@@ -2457,6 +2504,11 @@ export default function RequestPage() {
           shown={shown}
           onVersions={(anchor) => setMenu({ anchor, kind: 'ver', d })}
           onMore={(anchor) => setMenu({ anchor, kind: 'docdots', d })}
+          signing={docSigning(r.envelopes, d.id, cpName ?? 'the other side', mayManageSigning)}
+          onChangeSigner={(i) => {
+            const e = envelopeForDoc(r.envelopes, d.id)
+            if (e) setChanging({ e, choices: [i] })
+          }}
         />
         )
       })}
@@ -2870,21 +2922,6 @@ export default function RequestPage() {
       </aside>
     ),
     details,
-    sign: (
-      <>
-        {readyBanner}
-        <SignaturesTab
-          requestId={r.id}
-          envelopes={r.envelopes}
-          docs={docs}
-          counterparty={cpName ?? 'the other side'}
-          may={mayWork}
-          onChanged={() => refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)}
-          onOpen={(docId, v) => openDoc(docId, v)}
-          onSendAgain={sendAgain}
-        />
-      </>
-    ),
     team: (
       <>
         <div className="rqp-people rqp-people--flat">
@@ -3033,7 +3070,7 @@ export default function RequestPage() {
                   stakeholder on the Deal Team tab is the Follow control (pm:answers.md:89). */}
             </div>
             <div ref={tabsRef} className={`br-tabs${stuck ? ' is-stuck' : ''}`} role="tablist">
-              {TABS.filter(([k]) => (k !== 'comments' || comments.length > 0 || tab === 'comments') && (k !== 'sign' || (r.envelopes?.length ?? 0) > 0 || tab === 'sign')).map(([k, label]) => (
+              {TABS.filter(([k]) => k !== 'comments' || comments.length > 0 || tab === 'comments').map(([k, label]) => (
                 <button key={k} className="br-tab" type="button" role="tab" data-k={k} aria-selected={tab === k} onClick={() => setTab(k)}>
                   {label}
                 </button>
@@ -3352,6 +3389,30 @@ export default function RequestPage() {
           }}
         />
       )}
+      {voiding && (
+        <VoidDialog
+          envelope={voiding}
+          covers={(voiding.docs ?? []).map((x) => (docs.find((y) => y.id === x.documentId)?.title ?? 'a removed document').replace(/\.\w+$/, ''))}
+          onClose={() => setVoiding(null)}
+          onVoid={async (reason) => {
+            await envelopeAction({ op: 'void', requestId: r.id, envelopeId: voiding.id!, provider: voiding.provider, reason })
+            toast.success('The signature request is voided, and the signers were told why')
+            refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+          }}
+        />
+      )}
+      {changing && (
+        <ChangeSignerDialog
+          envelope={changing.e}
+          choices={changing.choices}
+          onClose={() => setChanging(null)}
+          onChange={async (signer, to) => {
+            await envelopeAction({ op: 'change_signer', requestId: r.id, envelopeId: changing.e.id!, provider: changing.e.provider, signer, to })
+            toast.success(`${to.name} signs instead, and was sent the email`)
+            refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+          }}
+        />
+      )}
       {sigOpen != null && !cpLoading && (
         <SendForSignatureDialog
           docs={docs}
@@ -3653,12 +3714,37 @@ export default function RequestPage() {
                     },
                   ]
                 : []),
-              // REMIND SIGNERS (LB-521): the Signatures tab's Remind, here for the envelope carrying
-              // this document while it is out and someone has still to sign; the same circle sees it
+              // REMIND SIGNERS (LB-521), for the envelope carrying this document while it is out and
+              // someone has still to sign; the assignee or a legal admin
               // (legal-request.r.the-assignee-and-legal-admins-send-and-manage)
               ...(() => {
-                const e = remindableEnvelopeFor(r.envelopes, d.id, canWorkRequest(signedIn, r.assignee_user_id))
+                const e = remindableEnvelopeFor(r.envelopes, d.id, mayManageSigning)
                 return e ? [{ label: 'Remind signers', icon: 'sign' as const, disabled: reminding, run: () => void remindSigners(e) }] : []
+              })(),
+              // THE REST OF THE SIGNATURES TAB (LB-540, the PM's choice): beside Remind signers, for the
+              // newest envelope carrying this document, with the tab's own who-may (`docSigningMenu`)
+              ...(() => {
+                const m = docSigningMenu(r.envelopes, { id: d.id, signing: d.signing, versions: d.versions as LiveVersion[] }, mayManageSigning)
+                if (!m) return []
+                const items: MenuEntry[] = []
+                if (m.changeSigners.length) items.push({ label: 'Change signer…', icon: 'rename', run: () => setChanging({ e: m.envelope, choices: m.changeSigners }) })
+                if (m.sendAgain) items.push({ label: 'Send again', icon: 'retry', disabled: sendingAgain, run: () => void sendAgain(m.envelope) })
+                if (m.certificate) {
+                  const url = m.certificate.url
+                  items.push({
+                    label: 'Download certificate',
+                    icon: 'download',
+                    disabled: !url,
+                    why: url ? undefined : 'This envelope completed before certificates were kept',
+                    run: () =>
+                      url &&
+                      void saveFromUrl(url, safeFileName(`${d.title.replace(/\.\w+$/, '')} certificate of completion.pdf`, 'Certificate')).then(
+                        (name) => name && toast.success(`“${name}” is downloading`),
+                      ),
+                  })
+                }
+                if (m.void) items.push({ label: 'Void signature request', icon: 'trash', danger: true, run: () => setVoiding(m.envelope) })
+                return items
               })(),
               // COMPARE (LB-194), the reference's place for it, behind the same flag as the version menu
               ...(COMPARE_IN_VERSION_MENU && legal ? [{ label: 'Compare', icon: 'compare' as const, run: () => openCompare(d, d.versions.length - 1) }] : []),
@@ -3728,7 +3814,7 @@ export default function RequestPage() {
                     danger: true,
                     // S-29: not while a signature request is out; it is voided first
                     disabled: liveEnvelopes(r.envelopes).length > 0,
-                    why: liveEnvelopes(r.envelopes).length > 0 ? 'A signature request is out. Void it on the Signatures tab first.' : undefined,
+                    why: liveEnvelopes(r.envelopes).length > 0 ? 'A signature request is out. Void it from its document’s ⋯ menu first.' : undefined,
                     run: () => setConfirmDelete(true),
                   }] as MenuEntry[])
               : []),

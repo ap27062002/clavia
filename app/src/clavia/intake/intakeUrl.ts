@@ -64,12 +64,18 @@ export interface RequestUrlState<T extends string> {
   edits?: boolean
 }
 
+/**
+ * `aliases` sends a tab the page no longer has to the one that took its place: `?tab=sign`, the
+ * Signatures tab LB-540 removed, opens Documents, where a document's signing now is.
+ */
 export function readRequestUrl<T extends string>(
   params: URLSearchParams,
   tabs: readonly T[],
   defaultTab: T,
+  aliases: Readonly<Record<string, T>> = {},
 ): RequestUrlState<T> {
-  const tab = params.get('tab') as T | null
+  const asked = params.get('tab')
+  const tab = (asked != null && Object.hasOwn(aliases, asked) ? aliases[asked] : asked) as T | null
   const raw = params.get('v') ?? ''
   const v = Number.parseInt(raw, 10)
   const ok = Number.isFinite(v) && v >= 1
