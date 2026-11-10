@@ -17,6 +17,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { NEW_CHAT_SOURCE } from '@/clavia/assistant/agent'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { homeChatKey, useNewChat } from '@/clavia/home/newChat'
+import PageLoader from '@/clavia/shared/PageLoader'
 import { useDraftForChat } from '@/data'
 import { caseChatPath } from '@/data/chatCase'
 
@@ -56,18 +57,18 @@ export default function HomeScreen() {
     [navigate, pathname],
   )
   const { data: drafts, loading } = useDraftForChat(own ? undefined : caseId)
-  // nothing until the draft read answers: drawing the plain chat first would flash the
-  // wrong header and placeholder, then remount the copilot
-  if (caseId && !own && loading) return <div className="h-full" />
+  // only the loader until the draft read answers: drawing the plain chat first would flash
+  // the wrong header and placeholder, then remount the copilot
+  if (caseId && !own && loading) return <PageLoader label="Opening the chat…" />
   if (caseId && !own && drafts?.length) {
     return (
-      <Suspense fallback={<div className="h-full" />}>
+      <Suspense fallback={<PageLoader label="Opening the chat…" />}>
         <AssistantScreen key={caseId} chatId={caseId} />
       </Suspense>
     )
   }
   return (
-    <Suspense fallback={<div className="h-full" />}>
+    <Suspense fallback={<PageLoader label="Opening the chat…" />}>
       {/* keyed by the conversation: the copilot reads `chatId` when it mounts, so another
           conversation, or New Chat after one, is a fresh mount. The one this mount started
           keeps its key and its `chatId` left out, at its own address too. */}

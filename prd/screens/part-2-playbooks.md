@@ -416,7 +416,8 @@ so their rows are not in this table yet.
 
 - **Normal:** the published version, read only for everyone, its owner too, with Home (or Back from
   the list) and a name menu that holds Clone.
-- **Empty:** nothing shows while it is read (obj-lb-playbook.r.a-link-opens-one-playbook).
+- **Empty:** while it is read it says "Opening the playbook…" in the middle of the page
+  (obj-lb-playbook.r.a-link-opens-one-playbook).
 - **Error, and deleted linked item:** a link nobody holds says "This artifact link is broken" and
   "The artifact may have been deleted, or the link is invalid."; a person who may not see it gets
   "You need access to this artifact".
@@ -548,7 +549,7 @@ The playbook question's words do not match its rule: the rule counts any contrac
 | screen.playbook-chat.k.before-first-answer | before-first-answer | n/a: the chat is the platform copilot's own view, and the playbook beside it is screen.playbook-view's |
 | screen.playbook-chat.k.loads-in-pieces | loads-in-pieces | n/a: this app reads nothing in pieces here; a reply's playbook is read again a few times until its canvas is written, then brought in whole |
 | screen.playbook-chat-gate.k.figures | figures | n/a: the gate shows no number |
-| screen.playbook-chat-gate.k.before-first-answer | before-first-answer | n/a: it draws an empty frame until the playbook and the signed-in person are read, then the chat or the gate |
+| screen.playbook-chat-gate.k.before-first-answer | before-first-answer | n/a: it draws one circular loader in the middle of the chat's column, labelled Opening this chat… for a screen reader, until the playbook and the signed-in person are read, then the chat or the gate (fe:clavia/playbooks/PlaybookChatGate.tsx "<PageLoader label=") |
 | screen.playbook-chat-gate.k.loads-in-pieces | loads-in-pieces | n/a: one read of the playbook decides it |
 | screen.playbook-comments-pane.k.figures | figures | n/a: the panel's only numbers are the Open and Resolved counts of the threads it shows, counted in the browser from the newest read |
 | screen.playbook-comments-pane.k.before-first-answer | before-first-answer | n/a: it says "Loading the comments…" until the first read answers |
@@ -556,7 +557,7 @@ The playbook question's words do not match its rule: the rule counts any contrac
 | screen.playbook-comments-pane.k.piece-fails | piece-fails | obj-lb-playbook.r.the-comments-panel-says-a-read-failed |
 | screen.playbook-details-page.k.figures | figures | n/a: the link page shows the published version's clauses and no number of its own; the sheet's count is screen.playbook-view's |
 | screen.playbook-details-page.k.before-first-answer | before-first-answer | obj-lb-playbook.r.a-link-opens-one-playbook |
-| screen.playbook-details-page.k.loads-in-pieces | loads-in-pieces | n/a: it shows nothing until the link name is read, then the published version whole |
+| screen.playbook-details-page.k.loads-in-pieces | loads-in-pieces | n/a: it says "Opening the playbook…" until the link name is read and the playbook has opened, then the published version whole |
 | screen.artifact-blocked.k.figures | figures | n/a: the page shows no number |
 | screen.artifact-blocked.k.before-first-answer | before-first-answer | n/a: it is drawn only after the read that blocks it has answered |
 | screen.artifact-blocked.k.loads-in-pieces | loads-in-pieces | n/a: it reads nothing |

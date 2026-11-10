@@ -542,10 +542,10 @@ reply are the three that come in pieces.
 | id | case | rule, example or reason |
 |---|---|---|
 | screen.home-screen.k.figures | figures | n/a: the greeting shows no number of this part's; what the agent's copilot draws on it is the platform's |
-| screen.home-screen.k.before-first-answer | before-first-answer | n/a: until the agent's copilot has loaded, the screen is one empty block of full height (fe:clavia/home/HomeScreen.tsx "<Suspense fallback={<div className="), and after that the copilot draws its own greeting |
+| screen.home-screen.k.before-first-answer | before-first-answer | n/a: until the agent's copilot has loaded, and while a conversation's draft is read, the screen is one circular loader in its middle, labelled Opening the chat… for a screen reader (fe:clavia/home/HomeScreen.tsx "<Suspense fallback={<PageLoader"), and after that the copilot draws its own greeting |
 | screen.home-screen.k.loads-in-pieces | loads-in-pieces | n/a: the copilot is the platform's and this part reads nothing for the greeting |
 | screen.thread-screen.k.figures | figures | chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer |
-| screen.thread-screen.k.before-first-answer | before-first-answer | n/a: a conversation of the chat store is in the page and is drawn at once, and a handle the store does not hold shows `No conversation here. It may have been deleted.` at once. A playbook's conversation is the agent's, and draws an empty block until its thread has loaded |
+| screen.thread-screen.k.before-first-answer | before-first-answer | n/a: a conversation of the chat store is in the page and is drawn at once, and a handle the store does not hold shows `No conversation here. It may have been deleted.` at once. A playbook's conversation is the agent's, and draws one circular loader, labelled Opening this chat… for a screen reader, until its thread has loaded (fe:clavia/chat/ThreadScreen.tsx "<Suspense fallback={<PageLoader") |
 | screen.thread-screen.k.loads-in-pieces | loads-in-pieces | n/a: a conversation of the chat store is one list in the page and is drawn whole. A playbook's conversation is the agent's and reads its older turns as the top of the thread comes near, which this book does not describe yet (prd-work/findings.md) |
 | screen.rail.k.figures | figures | n/a: the rail counts and totals nothing, and since 2026-10-31 its rows show no time (chat-thread.r.a-chats-age-is-said-short); its one cap is the twenty of chat-thread.r.history-lists-only-the-agents-conversations |
 | screen.rail.k.before-first-answer | before-first-answer | chat-thread.x.history-lists-only-the-agents-conversations |
@@ -591,5 +591,5 @@ reply are the three that come in pieces.
 | screen.trace.k.direct-link | direct-link | n/a: the trace has no address of its own; a finished reply's steps are drawn all at once and do not play in again |
 | screen.trace.k.filter-cleared | filter-cleared | n/a: the trace has no filter |
 | screen.canvas.k.figures | figures | n/a: the frame shows no number of its own; the version on a playbook's face is the playbook editor's, part-2-playbooks' |
-| screen.canvas.k.before-first-answer | before-first-answer | n/a: while a kind's viewer is loading the panel reads Opening… (fe:clavia/artifact/ArtifactViewer.tsx "Opening…"), and what the viewer then reads is its own kind's |
+| screen.canvas.k.before-first-answer | before-first-answer | n/a: while a kind's viewer is loading the panel reads Opening…, or Opening the playbook… for a playbook (fe:clavia/artifact/ArtifactViewer.tsx "Opening…"), and what the viewer then reads is its own kind's |
 | screen.canvas.k.loads-in-pieces | loads-in-pieces | n/a: the frame reads nothing; each viewer's reads belong to the part that owns its kind |

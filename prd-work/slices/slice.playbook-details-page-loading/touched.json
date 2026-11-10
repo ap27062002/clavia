@@ -1,0 +1,76 @@
+{
+ "slice": "slice.playbook-details-page-loading",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T22:16:48Z",
+ "seeds": [
+  "screen.playbook-details-page.k.before-first-answer",
+  "obj-lb-playbook.r.a-link-opens-one-playbook",
+  "screen.playbook-chat-gate.k.before-first-answer",
+  "screen.home-screen.k.before-first-answer",
+  "screen.thread-screen.k.before-first-answer",
+  "screen.request-page.ask-clavia",
+  "obj-lb-playbook.r.a-link-opens-one-playbook",
+  "screen.request-page.ask-clavia"
+ ],
+ "rows": [
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.r.a-link-opens-one-playbook"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.a-link-opens-one-playbook",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.home-screen.k.before-first-answer",
+   "kind": "screen-case",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.playbook-chat-gate.k.before-first-answer",
+   "kind": "screen-case",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.playbook-details-page.k.before-first-answer",
+   "kind": "screen-case",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.request-page.ask-clavia",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.thread-screen.k.before-first-answer",
+   "kind": "screen-case",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

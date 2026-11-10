@@ -27,6 +27,7 @@ import { getArtifactState, playbookArtifact, requestDraftArtifact } from '@/clav
 import { NEW_PLAYBOOK, pbIdOfThread } from '@/clavia/playbooks/playbookChat'
 import { playbookDockedBeside, useFoldedRail } from '@/clavia/railStore'
 import { useKeepAppTitle } from '@/clavia/chat/keepTitle'
+import PageLoader from '@/clavia/shared/PageLoader'
 import word from '@/clavia/icons/brand/word.svg'
 
 // A playbook's chat is the Clavia agent, lazy for the same reason as /assistant.
@@ -399,7 +400,7 @@ export default function ThreadScreen() {
   // A playbook's chat is the Clavia agent, drawn in this same thread.
   if (pbId)
     return (
-      <Suspense fallback={<div className="h-full" />}>
+      <Suspense fallback={<PageLoader label="Opening this chat…" />}>
         <PlaybookChatGate playbookKey={pbId}>
           <PlaybookAgentThread key={pbId} playbookKey={pbId} />
         </PlaybookChatGate>

@@ -25,6 +25,7 @@ import PlaybookDetailsPage from '@/clavia/playbooks/PlaybookDetailsPage'
 import { appBase } from '@/lib/appBase'
 import DraftCanvas from '@/clavia/assistant/DraftCanvas'
 import PlannedPage from '@/clavia/shared/PlannedPage'
+import PageLoader from '@/clavia/shared/PageLoader'
 import WordPane from '@/word/WordPane'
 import SignedInPage from '@/word/SignedInPage'
 import '@/clavia/theme.css'
@@ -130,9 +131,9 @@ export default function App() {
             <Route
               path="/intake/:requestId/ask"
               element={
-                // No words while the chat's code loads: the page must not flash a screen
+                // Only the loader while the chat's code loads: the page must not flash a screen
                 // that is not the chat. The request page prefetches this on ask-bar focus.
-                <Suspense fallback={<div className="h-full" />}>
+                <Suspense fallback={<PageLoader label="Opening the chat…" />}>
                   <AskAboutRequest />
                 </Suspense>
               }

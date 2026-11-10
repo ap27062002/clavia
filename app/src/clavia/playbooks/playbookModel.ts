@@ -467,3 +467,11 @@ export function clauseDeleteQuestion(topic: string): { title: string; lead: stri
 export function refusedClauseNames(problems: readonly { clause_title?: string }[]): string[] {
   return problems.map((p) => (p.clause_title ?? '').trim() || 'Untitled clause')
 }
+
+/**
+ * Whether a playbook with no draft yet is really gone. Its row can be read and the draft still
+ * unset for a render (the editor seeds it in an effect), and that moment is still opening: with
+ * no read out and no row, the playbook no longer exists (LB-571). A read paused offline also has
+ * none out, and is not told apart yet (f.2026-11-11-a-paused-read-reads-as-gone).
+ */
+export const playbookIsGone = (read: { loading: boolean; row: unknown }) => !read.loading && !read.row

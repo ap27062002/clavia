@@ -31,6 +31,7 @@ import CopilotDock from '@/clavia/chat/CopilotDock'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import ProposedEditPanel from '@/clavia/chat/ProposedEditPanel'
 import EmptyState from '@/clavia/shared/EmptyState'
+import PageLoader from '@/clavia/shared/PageLoader'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 
 /** Every state of this screen is drawn in the same frame, so it does not jump on submit. */
@@ -247,7 +248,12 @@ export default function AskAboutRequest() {
   }
 
   if (loading || !r) {
-    return <Frame>{header}</Frame>
+    return (
+      <Frame>
+        {header}
+        <PageLoader label="Loading this request…" />
+      </Frame>
+    )
   }
 
   const ask = () => {

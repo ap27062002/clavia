@@ -18,7 +18,6 @@
 //   * `missing_details` HOLDS THE SETTINGS' OWN LABELS. They are rendered as they arrive.
 //   * `due_source` SAYS WHERE THE DATE CAME FROM, and a request that carries none is
 //     unknown, not the default.
-import { LoaderCircle } from 'lucide-react'
 import UploadVersionDialog from '@/clavia/intake/UploadVersionDialog'
 import CompareDialog, { comparableVersions, isComparisonDoc, isRedlineVersion, type Side } from '@/clavia/intake/CompareDialog'
 import { compareInput, compareWork, type CompareWork } from '@/clavia/intake/compareRun'
@@ -60,6 +59,7 @@ import type { IntakeDocument } from '@/clavia/data/intake'
 import { useTrailing } from '@/clavia/intake/useTrailing'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import EmptyState from '@/clavia/shared/EmptyState'
+import PageLoader from '@/clavia/shared/PageLoader'
 import { DocxPreview, type DocxState } from '@/clavia/shared/DocxPreview'
 import { Face } from '@/clavia/shared/Face'
 import { isImeKey } from '@/clavia/shared/ime'
@@ -1797,11 +1797,7 @@ export default function RequestPage() {
   // A circular loader in the middle of the page until the request is read (asked 2026-11-02);
   // the words stay as its label, for a screen reader
   if (loading || (!legalView && !whoUnknown)) {
-    return (
-      <div className="rqp-host rqp-page-loading" role="status" aria-label="Loading this request…">
-        <LoaderCircle className="size-6 animate-spin" aria-hidden />
-      </div>
-    )
+    return <PageLoader label="Loading this request…" />
   }
   if (error || whoUnknown) {
     return (
