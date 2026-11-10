@@ -1,0 +1,38 @@
+{
+ "slice": "slice.playbook-comments-pane-not-ok-answer",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-03T06:04:50Z",
+ "seeds": [
+  "screen.playbook-comments-pane",
+  "obj-lb-playbook.r.the-comments-panel-says-a-read-failed"
+ ],
+ "rows": [
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.r.the-comments-panel-says-a-read-failed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.the-comments-panel-says-a-read-failed",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.playbook-comments-pane",
+   "kind": "screen",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

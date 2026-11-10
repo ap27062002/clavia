@@ -73,7 +73,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Publish a playbook and choose who sees it](part-2-playbooks/feature-playbooks-publish.md) | feat.playbooks-publish | feature | draft | 0 | 0 | 0 |
 | [Playbook history rows](part-2-playbooks/kinds-playbook-history.md) | kind.playbook-history | kinds | draft | 0 | 0 | 0 |
 | [The agent's playbook](part-2-playbooks/e-playbook/00-about.md) | e-playbook | thing | draft | 2 | 0 | 0 |
-| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 23 | 2 | 23 |
+| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 24 | 2 | 23 |
 | [Hand a playbook to a new owner](part-2-playbooks/obj-lb-playbook/change-owner.md) | obj-lb-playbook.change-owner | action | draft | 7 | 0 | 4 |
 | [Build a playbook by hand](part-2-playbooks/obj-lb-playbook/create.md) | obj-lb-playbook.create | action | draft | 5 | 0 | 3 |
 | [Write when a playbook should be used (its description)](part-2-playbooks/obj-lb-playbook/edit-description.md) | obj-lb-playbook.edit-description | action | draft | 3 | 0 | 0 |
@@ -282,6 +282,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [After an edit is saved as a version, the person is asked whether to ask for a waiting approval again](decisions/dec.2026-11-03.an-edit-asks-before-restarting-an-approval.md) | dec.2026-11-03.an-edit-asks-before-restarting-an-approval | decision | agreed | 0 | 0 | 0 |
 | [Every in-place save records its editor, and editing adds one Activity line per burst](decisions/dec.2026-11-03.each-edit-records-its-editor.md) | dec.2026-11-03.each-edit-records-its-editor | decision | agreed | 0 | 0 | 0 |
 | [Only the legal side types into a request's document; everyone else reads it with a line that says why](decisions/dec.2026-11-03.only-legal-types-into-a-document.md) | dec.2026-11-03.only-legal-types-into-a-document | decision | agreed | 0 | 0 | 0 |
+| [The Playbook comments panel says a read failed, and never takes an answer with no status as success](decisions/dec.2026-11-03.playbook-comments-say-a-read-failed.md) | dec.2026-11-03.playbook-comments-say-a-read-failed | decision | agreed | 0 | 0 | 0 |
 | [The Playbooks list says what went wrong, and a row's Copy Link and Download follow the playbook's state and owner](decisions/dec.2026-11-03.playbooks-list-honest-and-row-menu.md) | dec.2026-11-03.playbooks-list-honest-and-row-menu | decision | agreed | 0 | 0 | 0 |
 | [Save as Version comes out of the version menu; the editor saves as you type](decisions/dec.2026-11-03.save-as-version-is-removed.md) | dec.2026-11-03.save-as-version-is-removed | decision | agreed | 0 | 0 | 0 |
 | [Word comments come back at the next sync, every minute, without waiting for the file to go idle](decisions/dec.2026-11-03.word-comments-come-back-at-the-next-sync.md) | dec.2026-11-03.word-comments-come-back-at-the-next-sync | decision | agreed | 0 | 0 | 0 |

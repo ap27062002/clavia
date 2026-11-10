@@ -97,6 +97,39 @@ export interface PlaybookCommentsRead extends PlaybookComments {
 
 const UNAVAILABLE: PlaybookCommentsRead = { available: false, threads: [], isOwner: false, loading: false, error: undefined }
 
+const NO_THREADS: PlaybookComments = { threads: [], isOwner: false }
+
+/** The panel's words for a read that answered without `success: true` and gave no reason. */
+export const COMMENTS_NOT_READ = 'These comments could not be read.'
+
+/**
+ * What the panel may show after the newest read (LB-341,
+ * obj-lb-playbook.r.the-comments-panel-says-a-read-failed). Threads are shown only while the
+ * newest read answered `success: true`. The query keeps its last data when a later read fails,
+ * so that data is dropped here: a failed read leaves the error, never old threads with live
+ * buttons. An answer with no status is not taken as success.
+ */
+export function playbookCommentsRead(data: unknown, error: unknown): PlaybookComments & { error: unknown } {
+  if (error) return { ...NO_THREADS, error }
+  if (data === undefined) return { ...NO_THREADS, error: undefined }
+  const out = (data as { response?: { success?: unknown; message?: unknown } } | null)?.response
+  if (out?.success !== true) {
+    const reason = out?.success === false && typeof out.message === 'string' && out.message.trim() ? out.message : COMMENTS_NOT_READ
+    return { ...NO_THREADS, error: new Error(reason) }
+  }
+  return { ...playbookCommentsOf(data), error: undefined }
+}
+
+/**
+ * The outcome of one write. `unwrap`, which every call of the app shares, throws only on
+ * `success === false`; here an answer with no `success: true` is not taken as success either
+ * (LB-341), so a draft keeps its words and Delete never says Thread deleted.
+ */
+export function playbookCommentAnswer(answer: unknown, fallback: string): void {
+  const result = unwrap(answer, fallback)
+  if (result.success !== true) throw new Error(fallback)
+}
+
 /** One playbook's threads, read while the canvas is open and every 30s after. */
 function useLivePlaybookComments(playbookId: string | undefined): PlaybookCommentsRead {
   const binding = PLAYBOOK_COMMENTS!
@@ -105,15 +138,8 @@ function useLivePlaybookComments(playbookId: string | undefined): PlaybookCommen
   const { data, isLoading, error } = useExecuteWorkflowNode(request, {
     query: { enabled: !!playbookId, refetchInterval: PLAYBOOK_COMMENTS_POLL_MS },
   })
-  const comments = useMemo(() => playbookCommentsOf(data), [data])
-  // a refusal that came back as an answer, not a thrown run, is still a refusal
-  const refused = (data as { response?: { success?: boolean; message?: string } } | undefined)?.response
-  return {
-    available: true,
-    ...comments,
-    loading: isLoading,
-    error: (error ?? (refused?.success === false ? new Error(refused.message || 'These comments could not be read.') : undefined)) as unknown,
-  }
+  const read = useMemo(() => playbookCommentsRead(data, error), [data, error])
+  return { available: true, ...read, loading: isLoading }
 }
 
 /** Until the data source exists there is nothing to read, and no query is made at all. */
@@ -131,7 +157,7 @@ export function usePlaybookCommentActions(playbookId: string | undefined) {
     const run = async (p: Omit<PlaybookCommentParams, 'playbook_id'>, fallback: string) => {
       if (!binding || !playbookId) throw new Error('Comments are not available yet.')
       const answer = await mutateAsync({ data: call(binding, { ...p, playbook_id: playbookId }) })
-      unwrap(answer, fallback)
+      playbookCommentAnswer(answer, fallback)
       await queryClient.invalidateQueries({ queryKey: getExecuteWorkflowNodeQueryKey(listRequest(binding, playbookId)) })
     }
     return {

@@ -1124,6 +1124,64 @@ then:
 proof: none
 ```
 
+#### obj-lb-playbook.r.the-comments-panel-says-a-read-failed · The comments panel says a read failed, and shows no old thread as current
+**The system shall** show, in a playbook's comments panel, only the threads of the newest read of Legal Playbook | Comments that answered `success: true`; when a read fails, is refused, or answers with no `success: true`, show "The comments could not be loaded:" with the reason, and no thread from an earlier read, so no old thread's Reply, Resolve, Edit or Delete can be pressed; and take a write (comment, reply, edit, delete, resolve) whose answer has no `success: true` as a failure: a toast says so, the box keeps its words and Delete does not say Thread deleted.
+
+```rule
+id: obj-lb-playbook.r.the-comments-panel-says-a-read-failed
+ears: ubiquitous
+uses: []
+cases: [piece-fails]
+states: []
+status: decided
+decision: dec.2026-11-03.playbook-comments-say-a-read-failed
+questions: []
+examples: [obj-lb-playbook.x.a-failed-comments-read-hides-old-threads, obj-lb-playbook.x.a-comment-answer-with-no-status-is-not-saved]
+proofs: []
+sources:
+  - pm:request-2026-11-03-lb-341-playbook-comments-failed-read.md "when a read of the comments fails, the panel says so and stops showing old threads as current"
+  - pm:request-2026-11-03-lb-341-playbook-comments-failed-read.md "An answer with no status is not taken as success"
+  - pm:request-2026-11-03-lb-341-playbook-comments-failed-read.md "The panel shows an error, not the old threads with live buttons"
+  - fe:data/playbookComments.ts "if (error) return { ...NO_THREADS, error }"
+  - fe:data/playbookComments.ts "if (out?.success !== true) {"
+  - fe:data/playbookComments.ts "if (result.success !== true) throw new Error(fallback)"
+  - fe:clavia/playbooks/PlaybookComments.tsx "The comments could not be loaded: {failureMessage(error, 'try again.')}"
+```
+
+Comments on a playbook are `legal_comment` rows (dec.2026-11-02.playbook-comments-are-legal-comments),
+and they behave as ChargePoint UAT's do (dec.2026-11-02.playbook-comments-follow-chargepoint). This
+rule says only what the panel shows when an answer is not a plain success. The panel reads again
+every 30 seconds; the next read that answers brings the threads back. The Comment button above the
+list stays: a new comment is a write of its own, and a failed write says so.
+
+```example
+id: obj-lb-playbook.x.a-failed-comments-read-hides-old-threads
+rules: [obj-lb-playbook.r.the-comments-panel-says-a-read-failed]
+case: piece-fails
+states: []
+given:
+  - Ana has a playbook's comments panel open, showing two open threads
+when: the next read of the comments fails
+then:
+  - the panel says The comments could not be loaded, with the reason
+  - neither thread is shown, so neither thread's Reply or Resolve can be pressed
+proof: none
+```
+
+```example
+id: obj-lb-playbook.x.a-comment-answer-with-no-status-is-not-saved
+rules: [obj-lb-playbook.r.the-comments-panel-says-a-read-failed]
+case: piece-fails
+states: []
+given:
+  - Ana types a new comment on a playbook
+when: she presses Comment and the answer comes back with no success field
+then:
+  - a toast says The comment was not saved.
+  - the box keeps her words
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
