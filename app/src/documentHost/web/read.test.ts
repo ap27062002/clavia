@@ -17,14 +17,28 @@ const outline = {
   ],
 }
 
+const markdown = {
+  revision: 7,
+  doc: { tabs: [{ blocks: [
+    { id: 'b1', type: 'markdown', content: '# Mutual NDA' },
+    { id: 'b2', type: 'markdown', content: 'The term is <del data-name="Priya" data-at="1" data-kind="person">one year</del><ins data-name="Priya" data-at="1" data-kind="person">two years</ins>.' },
+    { id: 'b3', type: 'markdown', content: '&nbsp;' },
+  ] }] },
+}
+/** The Doc API as the editor sees it: the markdown, and the outline beside it. */
+const answering = (outlineBody: unknown, fullBody: unknown = markdown): CallDoc =>
+  vi.fn<CallDoc>(async ({ path }) => (path.endsWith('/outline') ? outlineBody : fullBody) as Record<string, unknown>)
+
 const doc = { id: 'DOC-1', title: 'Acme NDA', requestId: 'RQ-1138', version: 2, artifactId: 'art_9' }
 
 describe('reading a request document', () => {
-  it('reads the outline of its editable doc, block by block, in order', async () => {
-    const callDoc = vi.fn<CallDoc>(async () => outline)
+  it('reads its editable doc block by block, in order, as the words a person sees', async () => {
+    const callDoc = answering(outline)
     const read = await readWebText(callDoc, doc)
     expect(callDoc).toHaveBeenCalledWith({ method: 'GET', path: '/api/doc/art_9/outline' })
+    expect(callDoc).toHaveBeenCalledWith({ method: 'GET', path: '/api/doc/art_9' })
     expect(read.ok).toBe(true)
+    // struck words and tags are not words; inserted words are (the outline's text keeps the tags)
     expect(read.data).toEqual({
       text: 'Mutual NDA\nThe term is two years.\n',
       revision: 7,
@@ -51,7 +65,7 @@ describe('reading a request document', () => {
   })
 
   it("says it can't read an answer that is not an outline", async () => {
-    const callDoc = vi.fn<CallDoc>(async () => ({ error: 'nope' }))
+    const callDoc = answering({ error: 'nope' })
     expect(await readWebText(callDoc, doc)).toEqual({ ok: false, error: UNREADABLE, data: null })
   })
 })
