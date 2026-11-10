@@ -1,0 +1,15 @@
+diff --git a/dist/index-1lhhH6Rp.js b/dist/index-1lhhH6Rp.js
+index 1093d01caa320cffb1d6b17f5cf43b691138f308..74bf9efe4494653305c1684199f55e8d82a11076 100644
+--- a/dist/index-1lhhH6Rp.js
++++ b/dist/index-1lhhH6Rp.js
+@@ -28023,8 +28023,9 @@ const xS = (e, t, n, o, r, s = Ni) => {
+     /**
+      * On creating a new message, createCase was not returning additional of the message which had the inReplyToMessageId
+      * due to which the reply preview was getting removed from the message when this call succeeded.
++     * A later update of the message echoes only part of it (no `reference`), so what it leaves out stays ours.
+      */
+-    ...l ?? d.additional,
++    ...l ? { ...d.additional, parentMessageId: a, ...l } : d.additional,
+     /**
+      * Explicitly re-assign tempMessageId after spreading the backend's 'additional' object.
+      * This ensures our stable React key is never lost when the backend updates the message data, preventing UI remounts/flickers.

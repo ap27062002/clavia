@@ -1,0 +1,21 @@
+{
+ "slice": "slice.chat-turn-word-selection-chip-kept",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T16:28:19Z",
+ "seeds": [
+  "feat.chat-ask.scope.composer"
+ ],
+ "rows": [
+  {
+   "id": "feat.chat-ask.scope.composer",
+   "kind": "feature-row",
+   "page": "part-1-chat/feature-chat-ask.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
