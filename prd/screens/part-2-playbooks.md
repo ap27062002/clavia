@@ -262,6 +262,11 @@ screen.confirm-delete-playbook, whose screen.confirm-delete-playbook.delete runs
   quill, "Create a new Playbook" and an ask box.
 - **Empty, error:** the menu reads nothing. A failed Build manually says "This playbook could not be
   created." (fe:clavia/playbooks/NewPlaybookDialog.tsx "toast(failureMessage(failure, 'This playbook could not be created.'))").
+  In the ask box's + menu, a SharePoint connection of the person's own that gives no token, or a
+  lookup that fails, greys the row as "SharePoint isn’t available" instead of offering Connect
+  SharePoint again, so a click never makes another connection (LB-478;
+  fe:data/sharePoint.ts "unavailable: 'SharePoint isn’t available',"). The words are the
+  developers' until the PM confirms them (prd-work/findings.md f.sharepoint-no-token-words).
 - **Deleted linked item:** n/a, nothing linked is shown.
 
 | id | control (words shown) | where | action | who sees it | source |
@@ -269,6 +274,7 @@ screen.confirm-delete-playbook, whose screen.confirm-delete-playbook.delete runs
 | screen.new-playbook-menu.build-with-ai | Build with AI, with the line Describe the playbook to Clavia, and it drafts starting positions and fallbacks. | the menu's first row | no action: opens screen.playbook-create-screen | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/NewPlaybookDialog.tsx "name: 'Build with AI'," |
 | screen.new-playbook-menu.build-manually | Build manually, with the line An empty playbook. Add sections and clauses yourself. | the menu's second row | obj-lb-playbook.create | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/NewPlaybookDialog.tsx "name: 'Build manually'," |
 | screen.playbook-create-screen.back | Playbooks, with an arrow | top left of the Build with AI page | no action: goes back to the Playbooks list | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybookCreateScreen.tsx "onClick={() => navigate('/playbooks')}>" |
+| screen.playbook-create-screen.add-from-sharepoint | Add from SharePoint; Connect SharePoint when the person has no active SharePoint connection of their own; greyed SharePoint isn’t available when their own connection gives no token; greyed SharePoint connection is misconfigured when its domain is no SharePoint tenant | the ask box's + menu, after Upload folder, only where the platform's connection-auth automation is deployed | no action: Add from SharePoint opens Microsoft's file picker on the person's tenant and attaches the picked files to the box; Connect SharePoint opens the platform's connect popup, which makes a connection on the platform and writes nothing of this app's. Only the person's own active connections are looked up, however many the tenant holds | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/chat/Composer.tsx "if (sp.row === 'connect') sp.connect()" · fe:data/sharePoint.ts "{ field: 'oUId', op: 'EQUAL', values: [/^\d+$/.test(userId) ? Number(userId) : userId] }," |
 | screen.playbook-create-screen.ask | the ask box: Upload sample contracts and define what kind of playbook you want | the middle of the Build with AI page | no action: opens the playbook chat at /chat/pb-ses-new with the brief as its first message, and writes no playbook; the playbook the agent builds is brought in by obj-lb-playbook.lb-playbook-import-from-eb | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/playbooks/PlaybookCreateScreen.tsx "onSend={(text, extra) => start(text, extra)}" |
 
 Who may create is the Legal team only (obj-lb-playbook.c.may-create). Today both ways are offered to

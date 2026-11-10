@@ -12,7 +12,8 @@ const FETCH_CREDENTIALS: RequestCredentials = API_BASE ? 'include' : 'same-origi
 
 type LookupAnswer = { response?: { objects?: { properties?: Record<string, unknown> }[] } }
 
-export async function lookup(body: unknown): Promise<Record<string, unknown>[]> {
+/** The platform's lookup answer as it comes. */
+export async function lookupAnswer(body: unknown): Promise<unknown> {
   const response = await fetch(`${API_BASE}/api/lookup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -20,7 +21,12 @@ export async function lookup(body: unknown): Promise<Record<string, unknown>[]> 
     body: JSON.stringify(body),
   })
   if (!response.ok) throw new Error('The platform could not be read.')
-  const answer = (await response.json()) as LookupAnswer
+  return response.json()
+}
+
+/** An ENTITY lookup's rows: each record's fields, which sit under `properties`. */
+export async function lookup(body: unknown): Promise<Record<string, unknown>[]> {
+  const answer = (await lookupAnswer(body)) as LookupAnswer
   return (answer.response?.objects ?? []).map((o) => o.properties ?? {})
 }
 

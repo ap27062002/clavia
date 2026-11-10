@@ -7,6 +7,8 @@
 //   token read through the platform's connection-auth automation;
 // - no connection: the row reads "Connect SharePoint" and opens the platform's connect
 //   popup; a connection whose domain is not a SharePoint tenant: the row is greyed;
+// - a connection the platform gives no token for: the row is greyed "SharePoint isn’t
+//   available", never "Connect SharePoint", so no click makes another connection (LB-478);
 // - otherwise Microsoft's file picker (v8) opens on that tenant, and each picked file's
 //   details are read, checked like a local pick, downloaded and attached.
 //
@@ -18,6 +20,7 @@ export const SHAREPOINT_APP_NAME = 'microsoft_sharepoint'
 export const SHAREPOINT_TEXT = {
   add: 'Add from SharePoint',
   connect: 'Connect SharePoint',
+  unavailable: 'SharePoint isn’t available',
   importing: 'Adding files from SharePoint…',
   misconfigured: 'SharePoint connection is misconfigured',
   downloadFailed: (fileName: string) => `Couldn’t download ${fileName} from SharePoint.`,
@@ -29,12 +32,50 @@ export const SHAREPOINT_TEXT = {
 
 // ─── the connection ───────────────────────────────────────────────────────
 
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+
+/**
+ * One row of the platform's CONNECTION lookup. Its fields sit at the top of each object,
+ * not under `properties` as an ENTITY lookup's do (LB-478).
+ */
 export interface ConnectionRow {
   id?: unknown
   name?: unknown
   appName?: unknown
   active?: unknown
   ownerUserId?: unknown
+}
+
+/** The rows of a CONNECTION lookup's answer, read where the platform puts them. */
+export function readConnectionRows(answer: unknown): ConnectionRow[] {
+  const objects = (answer as { response?: { objects?: unknown } } | null)?.response?.objects
+  return Array.isArray(objects) ? objects.filter(isRecord) : []
+}
+
+export const CONNECTION_PAGE_SIZE = 50
+/** A stop for a lookup that keeps answering full pages: 1,000 rows. */
+export const CONNECTION_MAX_PAGES = 20
+
+/**
+ * One page of the signed-in person's own active SharePoint connections, as useConnection's
+ * filter asks for them (oUId = the user, appName, active). The lookup matches `oUId` only
+ * as a number: the user id as text finds nothing, so a numeric id is sent as a number.
+ */
+export function ownConnectionsQuery(userId: string, offset: number, limit = CONNECTION_PAGE_SIZE) {
+  return {
+    type: 'ByQuery',
+    lookupType: 'CONNECTION',
+    options: {},
+    filter: {
+      op: 'AND',
+      values: [
+        { field: 'oUId', op: 'EQUAL', values: [/^\d+$/.test(userId) ? Number(userId) : userId] },
+        { field: 'appName', op: 'EQUAL', values: [SHAREPOINT_APP_NAME] },
+        { field: 'active', op: 'EQUAL', values: [true] },
+      ],
+    },
+    page: { limit, offset },
+  }
 }
 
 /**
@@ -53,6 +94,26 @@ export function ownConnection(rows: readonly ConnectionRow[], userId: string | u
       typeof r.id === 'string',
   )
   return row ? { id: row.id as string, name: typeof row.name === 'string' ? row.name : '' } : undefined
+}
+
+/**
+ * Reads page after page until the person's own connection turns up or a page comes back
+ * short, so it is found however many connections the tenant holds. Each row is checked
+ * again here, so a lookup that ignored the owner filter still never hands back someone
+ * else's connection.
+ */
+export async function findOwnConnection(
+  readPage: (offset: number, limit: number) => Promise<readonly ConnectionRow[]>,
+  userId: string | undefined,
+  limit = CONNECTION_PAGE_SIZE,
+) {
+  if (!userId) return undefined
+  for (let page = 0; page < CONNECTION_MAX_PAGES; page++) {
+    const rows = await readPage(page * limit, limit)
+    const found = ownConnection(rows, userId)
+    if (found || rows.length < limit) return found
+  }
+  return undefined
 }
 
 export type ConnectionAuth = {
@@ -89,19 +150,36 @@ export const getSharePointBaseUrl = (domain: string | undefined) => {
 }
 
 /** The menu row the connection's state calls for (SharePointMenuItem). */
-export type SharePointRow = 'hidden' | 'loading' | 'connect' | 'misconfigured' | 'add'
+export type SharePointRow = 'hidden' | 'loading' | 'connect' | 'unavailable' | 'misconfigured' | 'add'
 
+/**
+ * `connection`: 'none' only when the lookup answered that the person has none; a lookup
+ * that failed is 'failed'. Only 'none' offers Connect SharePoint: a connection that exists
+ * but yields no token (the platform's auth step answering without credentials), or one we
+ * could not look for, is "SharePoint isn’t available", so a click never makes another one.
+ */
 export function sharePointRow(s: {
   authMissing: boolean
   loading: boolean
+  connection: 'none' | 'found' | 'failed'
   token: string | undefined
   baseUrl: string | undefined
 }): SharePointRow {
   if (s.authMissing) return 'hidden'
   if (s.loading) return 'loading'
-  if (!s.token) return 'connect'
+  if (s.connection === 'none') return 'connect'
+  if (s.connection === 'failed' || !s.token) return 'unavailable'
   if (!s.baseUrl) return 'misconfigured'
   return 'add'
+}
+
+/** The words each drawn row reads. */
+export const SHAREPOINT_ROW_TEXT: Record<Exclude<SharePointRow, 'hidden'>, string> = {
+  loading: SHAREPOINT_TEXT.add,
+  connect: SHAREPOINT_TEXT.connect,
+  unavailable: SHAREPOINT_TEXT.unavailable,
+  misconfigured: SHAREPOINT_TEXT.misconfigured,
+  add: SHAREPOINT_TEXT.add,
 }
 
 // ─── connecting ───────────────────────────────────────────────────────────
@@ -187,8 +265,6 @@ export class SharePointImportError extends Error {
     this.fileName = fileName
   }
 }
-
-const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
 /** The driveItem SharePoint answers; undefined when it lacks what an upload needs. */
 export function readDriveItem(data: unknown): PickedFileMetadata | undefined {

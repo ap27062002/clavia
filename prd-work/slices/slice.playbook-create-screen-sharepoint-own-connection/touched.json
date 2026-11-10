@@ -1,0 +1,21 @@
+{
+ "slice": "slice.playbook-create-screen-sharepoint-own-connection",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T16:28:06Z",
+ "seeds": [
+  "screen.playbook-create-screen.add-from-sharepoint"
+ ],
+ "rows": [
+  {
+   "id": "screen.playbook-create-screen.add-from-sharepoint",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

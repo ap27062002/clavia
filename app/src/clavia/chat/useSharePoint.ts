@@ -6,16 +6,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useCallable } from '@/data/callable'
 import { GET_CONNECTION_TOKEN } from '@/data/callables'
-import { PLATFORM_AUTOMATION, lookup, usePlatformAutomation } from '@/data/composerPlatform'
+import { PLATFORM_AUTOMATION, lookupAnswer, usePlatformAutomation } from '@/data/composerPlatform'
 import { useSignedInUser } from '@/data/signedInUser'
 import {
   OAUTH_CHANNEL,
   SHAREPOINT_APP_NAME,
   connectUrl,
+  findOwnConnection,
   getSharePointBaseUrl,
-  ownConnection,
+  ownConnectionsQuery,
   readAccessToken,
   readConnectionCreated,
+  readConnectionRows,
   readDomain,
   sharePointRow,
   type ConnectionAuth,
@@ -33,23 +35,12 @@ export function useSharePoint(enabled: boolean) {
   const connections = useQuery({
     queryKey: ['sharepoint-connection', userId],
     enabled: enabled && !!userId,
+    // the CONNECTION lookup answers each connection's fields at the top of the object
     queryFn: async () =>
-      ownConnection(
-        await lookup({
-          type: 'ByQuery',
-          lookupType: 'CONNECTION',
-          options: {},
-          filter: {
-            op: 'AND',
-            values: [
-              { field: 'appName', op: 'EQUAL', values: [SHAREPOINT_APP_NAME] },
-              { field: 'active', op: 'EQUAL', values: [true] },
-            ],
-          },
-          page: { limit: 50, offset: 0 },
-        }),
+      (await findOwnConnection(
+        async (offset, limit) => readConnectionRows(await lookupAnswer(ownConnectionsQuery(userId!, offset, limit))),
         userId,
-      ) ?? null,
+      )) ?? null,
   })
   const connection = connections.data ?? created
 
@@ -104,7 +95,9 @@ export function useSharePoint(enabled: boolean) {
 
   const row = sharePointRow({
     authMissing: auth.isFetched && !auth.data,
-    loading: auth.isLoading || connections.isLoading || (!!connection?.id && creds.isLoading),
+    // a retry the query holds while the tab is in the background is still loading, never "none"
+    loading: auth.isLoading || (connections.isPending && connections.fetchStatus !== 'idle') || (!!connection?.id && creds.isLoading),
+    connection: connection ? 'found' : connections.isError ? 'failed' : 'none',
     token,
     baseUrl,
   })
