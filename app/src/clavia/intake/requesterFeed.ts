@@ -53,3 +53,28 @@ export function linesReachBack(rows: readonly { at?: number }[] | undefined, mor
   const times = rows.flatMap((r) => (typeof r.at === 'number' && Number.isFinite(r.at) ? [r.at] : []))
   return times.length ? Math.min(...times) : -Infinity
 }
+
+/**
+ * Which answers are drawn under which line (LB-318, LB-326): each answer (`reply_to`) goes under
+ * the first line of its chain, so an answer to an answer sits under the line that started it and
+ * nothing is drawn only inside a line that is not drawn. An answer whose line is not on screen (an
+ * older page, or a line this person may not see) answers nothing here and keeps its own place, so
+ * it is never lost. `answered` is every line drawn under another, which the list then leaves out.
+ * Answers keep the order they came in.
+ */
+export function groupAnswers<L extends { id: string; reply_to?: string }>(
+  lines: readonly L[],
+): { answers: Map<string, L[]>; answered: Set<string> } {
+  const byId = new Map(lines.map((a) => [a.id, a]))
+  const answers = new Map<string, L[]>()
+  for (const a of lines) {
+    let root = a
+    const seen = new Set([a.id])
+    while (root.reply_to && byId.has(root.reply_to) && !seen.has(root.reply_to)) {
+      root = byId.get(root.reply_to)!
+      seen.add(root.id)
+    }
+    if (root !== a) answers.set(root.id, [...(answers.get(root.id) ?? []), a])
+  }
+  return { answers, answered: new Set([...answers.values()].flat().map((a) => a.id)) }
+}

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 80. Rules: 738 (decided 358, removed 99, today 251, unknown 30). Ripple rows: 112. Part-way rows: 18. Questions: 433.
+Things: 19. Actions: 80. Rules: 738 (decided 358, removed 99, today 251, unknown 30). Ripple rows: 112. Part-way rows: 18. Questions: 435.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 19. Actions: 80. Rules: 738 (decided 358, removed 99, today 251, unknown
 | part-1-chat | 113 | 1 | 15 |
 | part-2-playbooks | 179 | 10 | 78 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 384 | 6 | 286 |
+| part-4-requests | 384 | 6 | 288 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | conventions | 11 | 0 | 3 |
@@ -78,7 +78,7 @@ Things: 19. Actions: 80. Rules: 738 (decided 358, removed 99, today 251, unknown
 | part-4-requests/kinds-legal-comment-origin.md | 0 | 0 | 1 |
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
 | part-4-requests/legal-activity/00-about.md | 11 | 0 | 9 |
-| part-4-requests/legal-activity/legal-intake-add-note.md | 17 | 0 | 1 |
+| part-4-requests/legal-activity/legal-intake-add-note.md | 17 | 0 | 3 |
 | part-4-requests/legal-activity/legal-intake-change-deal-team.md | 4 | 0 | 3 |
 | part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 0 | 7 |
 | part-4-requests/legal-comment/00-about.md | 19 | 0 | 28 |

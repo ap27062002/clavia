@@ -1,0 +1,37 @@
+{
+ "build items": 2,
+ "data moves": 0,
+ "layers": 2,
+ "rows to cover": 21,
+ "rows that need no build": 11,
+ "rows to build": 10,
+ "proofs": 0,
+ "feature": "feat.intake-requester-view",
+ "depth": "medium",
+ "depth how": "chosen",
+ "feature part": "part-4-requests",
+ "rows per task at most": 5,
+ "range": [
+  2,
+  20
+ ],
+ "moves": [
+  {
+   "range": [
+    2,
+    8
+   ],
+   "changed": {
+    "rows that need no build": [
+     11,
+     17
+    ],
+    "rows to build": [
+     10,
+     4
+    ]
+   },
+   "why": "six rows the code already does moved to section 4"
+  }
+ ]
+}

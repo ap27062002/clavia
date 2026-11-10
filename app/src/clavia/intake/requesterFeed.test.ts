@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { linesReachBack, oneFeed, signedInAs } from './requesterFeed'
+import { groupAnswers, linesReachBack, oneFeed, signedInAs } from './requesterFeed'
 
 // LB-523 item 1: the header names whoever is signed in, never the request's submitter
 describe('signedInAs', () => {
@@ -52,5 +52,44 @@ describe('linesReachBack', () => {
     const page1 = [{ at: 300 }, { at: 200 }]
     const page2 = [...page1, { at: 100 }]
     expect(linesReachBack(page2, true, false)).toBeLessThanOrEqual(linesReachBack(page1, true, false))
+  })
+})
+
+// LB-326, legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags: a reply is
+// drawn under the line it answers, matched by its replyTo
+describe('groupAnswers', () => {
+  const ids = (xs: { id: string }[] | undefined) => (xs ?? []).map((x) => x.id)
+
+  it('puts an answer under the line it answers, and takes it out of the list', () => {
+    const { answers, answered } = groupAnswers([{ id: 'n1' }, { id: 'a1', reply_to: 'n1' }, { id: 'p1' }])
+    expect(ids(answers.get('n1'))).toEqual(['a1'])
+    expect([...answered]).toEqual(['a1'])
+    expect(answers.has('p1')).toBe(false)
+  })
+  it('puts an answer to an answer under the line that started the chain, in the order they came', () => {
+    const { answers, answered } = groupAnswers([
+      { id: 'n1' },
+      { id: 'a1', reply_to: 'n1' },
+      { id: 'a2', reply_to: 'a1' },
+      { id: 'a3', reply_to: 'n1' },
+    ])
+    expect(ids(answers.get('n1'))).toEqual(['a1', 'a2', 'a3'])
+    expect(answers.has('a1')).toBe(false)
+    expect([...answered].sort()).toEqual(['a1', 'a2', 'a3'])
+  })
+  it('keeps an answer whose line is not on screen in its own place', () => {
+    const { answers, answered } = groupAnswers([{ id: 'a1', reply_to: 'older' }, { id: 'a2', reply_to: 'a1' }])
+    expect(ids(answers.get('a1'))).toEqual(['a2'])
+    expect(answered.has('a1')).toBe(false)
+  })
+  it('never loops on a line that answers itself', () => {
+    const { answers, answered } = groupAnswers([{ id: 'a1', reply_to: 'a1' }])
+    expect(answers.size).toBe(0)
+    expect(answered.size).toBe(0)
+  })
+  it('is empty with no lines', () => {
+    const { answers, answered } = groupAnswers([])
+    expect(answers.size).toBe(0)
+    expect(answered.size).toBe(0)
   })
 })
