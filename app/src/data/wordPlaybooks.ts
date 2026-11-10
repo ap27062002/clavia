@@ -46,6 +46,16 @@ export interface ReviewDocumentInput {
   document_title: string
   document_url: string
   document_hash: string
+  /**
+   * LB-550: a run from a request document's side pane is `request` and names the document, its
+   * version and the request, so the document's delete can take it with it
+   * (legal-document.run-playbook.r.where-a-run-is-kept). Left out, the run is the Word add-in's.
+   */
+  source?: 'word' | 'request'
+  document_id?: string
+  /** a whole number, sent as text as the automation declares it */
+  document_version?: string
+  request_id?: string
 }
 
 type ReviewReply = AutomationOutcome & { contractId?: unknown; contractKey?: unknown }
@@ -90,16 +100,19 @@ export interface ReviewLookup {
   userId: string
   /** When the run started, in epoch ms: an older contract is an earlier run's. */
   since: number
+  /** Where the run was made: the Word add-in (the default) or a request document's side pane. */
+  source?: 'word' | 'request'
 }
 
 const eq = (property: string, value: unknown): LeafFilter => ({ property, filter: { operator: 'EQUAL', value } })
 
 // The automation keeps one contract per (reader, source 'word', document, playbook) and updates
-// it on every run, so these four name it. The storage filter names a row's own stamps by short
+// it on every run, so these four name it. A run from a request document's side pane keeps its own
+// under source 'request' (LB-550), so the source is part of the lookup. The storage filter names a row's own stamps by short
 // names: `oUId` is ownerUserId and `mTm` modifiedTime (the long names filter nothing).
-export function reviewLookupFilter({ documentHash, playbookKey, userId, since }: ReviewLookup) {
+export function reviewLookupFilter({ documentHash, playbookKey, userId, since, source = 'word' }: ReviewLookup) {
   return andFilter([
-    eq('properties.source', 'word'),
+    eq('properties.source', source),
     eq('properties.document_hash', documentHash),
     eq('properties.review_playbook_key', playbookKey),
     eq('oUId', userId),

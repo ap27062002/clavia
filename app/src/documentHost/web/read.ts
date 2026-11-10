@@ -22,8 +22,10 @@ export interface WebDocument {
   /** the `legal_document` id */
   id: string
   title: string
-  /** the request it belongs to (`RQ-…`) */
+  /** the request it belongs to (`RQ-…`), for its address */
   requestId: string
+  /** the request's record id (`legal_request`), which a playbook run is stored against */
+  requestRowId?: string
   /** the version on show: its stored number */
   version?: number
   /** the editable doc behind it; absent for a document added before editing was ready */
@@ -103,6 +105,7 @@ export function webSource(doc: WebDocument, origin = globalThis.location?.origin
     title: doc.title,
     documentId: doc.id,
     requestId: doc.requestId,
+    requestRowId: doc.requestRowId,
     version: doc.version,
   }
 }

@@ -7,7 +7,7 @@ import { useDocumentHost } from '@/documentHost/context'
 import type { DocumentHost } from '@/documentHost/types'
 import type { ClauseRecords } from '@/word/engine/types'
 
-import { documentIdentity } from '../logic/documentHash'
+import { documentIdentity, runSource } from '../logic/documentHash'
 import { toLibraryRows, toPlaybookSummary } from '../logic/libraryRows'
 import type { PlaybookRow } from '../logic/livePlaybooks'
 import { getReview } from '../logic/reviewBag'
@@ -98,15 +98,20 @@ export function useReviewSession(sessionKey: string) {
     const startedAt = Date.now()
     // known once the document is read; a run that never got that far has nothing to look for
     let documentHash: string | undefined
+    // a request document's run is stored as `request` (LB-550), and is looked for as one
+    let runFrom: 'word' | 'request' = 'word'
     void runPlaybook(
       sessionKey,
       { playbookId: row.id, startedAt },
       {
         analyse: async () => {
           const documentText = await readDocumentText(host)
-          const identity = await documentIdentity(documentText, host.source())
+          const document = host.source()
+          const identity = await documentIdentity(documentText, document)
           documentHash = identity.document_hash
-          const contractKey = await reviewDocument({ documentText, playbook_key: row.id, ...identity })
+          const named = runSource(document)
+          runFrom = named.source ?? 'word'
+          const contractKey = await reviewDocument({ documentText, playbook_key: row.id, ...identity, ...named })
           const written = await readReview(contractKey)
           if (!written) throw new Error('The review was written but could not be read. Run the playbook again.')
           return toReviewClausesFromRows(written.clauses)
@@ -114,13 +119,13 @@ export function useReviewSession(sessionKey: string) {
         // with no signed-in user there is no contract to tell apart, so the run waits out its time
         findWritten: async () => {
           if (!userId || !documentHash) return undefined
-          const written = await findReview({ documentHash, playbookKey: row.id, userId, since: startedAt })
+          const written = await findReview({ documentHash, playbookKey: row.id, userId, since: startedAt, source: runFrom })
           return written && isReviewWritten(written, startedAt) ? toReviewClausesFromRows(written.clauses) : undefined
         },
         // the rows this run has written so far: each batch lands as it is judged (LB-266)
         findProgress: async () => {
           if (!userId || !documentHash) return undefined
-          const written = await findReview({ documentHash, playbookKey: row.id, userId, since: startedAt })
+          const written = await findReview({ documentHash, playbookKey: row.id, userId, since: startedAt, source: runFrom })
           const landed = written?.clauses.filter((clause) => (clause.modifiedTime ?? startedAt) >= startedAt)
           return landed?.length ? toReviewClausesFromRows(landed) : undefined
         },
