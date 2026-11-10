@@ -4,6 +4,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useUppy } from '@unifyapps/app-builder-sdk/hooks/upload'
+import { importWithReload } from '@/lib/lazyWithReload'
 import {
   ACCEPTED_FILE_TYPES,
   ATTACHMENT_SCOPE,
@@ -48,7 +49,7 @@ export function useComposerAttachments() {
     async (list: FileList | File[]) => {
       const plans = planFolders([...list])
       if (!plans.length) return
-      const { default: JSZip } = await import('jszip')
+      const { default: JSZip } = await importWithReload(() => import('jszip'))
       const zips: File[] = []
       const made: Record<string, { note: string; skipped?: string }> = {}
       for (const p of plans) {

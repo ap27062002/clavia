@@ -4,7 +4,8 @@
 // suggestions — with the composer docked under them.
 import { downloadSentFile, fileGlyph, fileTypeName, isShownImage, previewKindOf, sentFilesLayout, type ComposerExtra, type PreviewKind, type SentFile } from '@/data/composerAttachments'
 import '@/clavia/chat/sent-files.css'
-import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazyWithReload } from '@/lib/lazyWithReload'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useChatStore } from '@/clavia/chat/chatStore'
@@ -28,8 +29,8 @@ import { useKeepAppTitle } from '@/clavia/chat/keepTitle'
 import word from '@/clavia/icons/brand/word.svg'
 
 // A playbook's chat is the Clavia agent, lazy for the same reason as /assistant.
-const PlaybookAgentThread = lazy(() => import('@/clavia/playbooks/PlaybookAgentThread'))
-const PlaybookChatGate = lazy(() => import('@/clavia/playbooks/PlaybookChatGate'))
+const PlaybookAgentThread = lazyWithReload(() => import('@/clavia/playbooks/PlaybookAgentThread'))
+const PlaybookChatGate = lazyWithReload(() => import('@/clavia/playbooks/PlaybookChatGate'))
 
 /** The cost dial: a ring filled toward the $5 a chat gets, coloured by band. */
 /* an artifact a viewer can show opens beside the conversation; anything else goes to its page */
@@ -166,7 +167,7 @@ function BotTurn({ m, onAsk, openMenu, agent }: { m: BotMessage; onAsk: (t: stri
   )
 }
 
-const MediaViewer = lazy(() => import('@/clavia/chat/MediaViewer').then((m) => ({ default: m.MediaViewer })))
+const MediaViewer = lazyWithReload(() => import('@/clavia/chat/MediaViewer').then((m) => ({ default: m.MediaViewer })))
 
 /**
  * The files a message carried, above its bubble, as the enterprise chat's sent Media block

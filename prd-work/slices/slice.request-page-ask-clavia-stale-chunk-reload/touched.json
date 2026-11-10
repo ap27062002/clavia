@@ -1,0 +1,21 @@
+{
+ "slice": "slice.request-page-ask-clavia-stale-chunk-reload",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T16:28:37Z",
+ "seeds": [
+  "screen.request-page.ask-clavia"
+ ],
+ "rows": [
+  {
+   "id": "screen.request-page.ask-clavia",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

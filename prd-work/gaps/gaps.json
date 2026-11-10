@@ -3573,6 +3573,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.request-page.ask-clavia.stale-chunk-after-publish",
+   "kind": "rule-differs",
+   "book_id": "screen.request-page.ask-clavia",
+   "part": "part-4-requests",
+   "target_says": "Ask about <request key> navigates, on Enter, to this request's own ask screen, carrying the typed words in the address (screen.request-page.ask-clavia, feat.intake-work.step.ask-clavia)",
+   "code_does": "a request page left open across a publish still names the old build's hashed chunk of the ask screen; that file is gone, so the import behind lazy() fails ('Failed to fetch dynamically imported module .../AskAboutRequest-H5ObT85f.js') and the page shows the app's error screen instead of the ask screen until the person presses Reload (Atlas LB-462)",
+   "source": "fe:App.tsx \"const AskAboutRequest = lazyWithReload(() =>\"",
+   "severity": "normal",
+   "slice": "slice.request-page-ask-clavia-stale-chunk-reload",
+   "feature": "feat.intake-work.scope.ask-clavia",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-462: a code bug, the book is right: the box goes to the ask screen; after a publish the code showed the error screen, because every lazy screen was a plain lazy(() => import()) with no recovery from a chunk the new build has replaced",
+   "found_by": "dev-loop LB-462",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.request-page.compare-pending.working-card",
    "kind": "rule-differs",
    "book_id": "screen.request-page.compare-pending",

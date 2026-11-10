@@ -9,7 +9,8 @@
 // add-in does (LB-198): Playbook on the left, Ask Clavia on the right. Without it the playbook
 // review could not be reached inside Word at all, since the ribbon opens /word only.
 
-import { Suspense, lazy } from 'react'
+import { Suspense } from 'react'
+import { lazyWithReload } from '@/lib/lazyWithReload'
 import { DocumentHostProvider } from '@/documentHost/context'
 import { useWordHost } from '@/word/useWordHost'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
@@ -22,8 +23,8 @@ import { useWordLiveSync } from '@/word/live/useWordLiveSync'
 import './word.css'
 
 // lazy: the copilot brings the platform's whole block runtime (see App.tsx)
-const AskScreen = lazy(() => import('@/ask/AskScreen'))
-const PlaybookReviewScreen = lazy(() => import('@/review/PlaybookReviewScreen'))
+const AskScreen = lazyWithReload(() => import('@/ask/AskScreen'))
+const PlaybookReviewScreen = lazyWithReload(() => import('@/review/PlaybookReviewScreen'))
 
 export default function WordPane() {
   const { pathname } = useLocation()
