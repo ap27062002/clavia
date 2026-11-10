@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Editor connector (`actor.editor-connector`), timer.editor-idle (`timer.editor-idle`).
 - **Started from:** Editor connector (outside).
 - **Where the code starts it:** `timer.editor-idle`.
-- **Its own rules:** 5 (2 decided, 3 removed).
+- **Its own rules:** 7 (4 decided, 3 removed).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-document.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -43,7 +43,10 @@ close), what is on it is first kept as a snapshot on the newest version, the sha
 with a starting revision is merged paragraph by paragraph instead, a paragraph both sides changed
 waiting as a clash (legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it;
 `f.2026-11-05-word-text-replaces-the-live-doc-wholesale`, fixed). A file made from an older version than
-the newest (an upload since the open) is not brought in: the session closes with the reason. A file
+the newest (an upload since the open) is not brought in: the session closes with the reason. Once
+every version is editable (feat.every-version-editable, not built yet), such a file is brought into
+the version it was made from, when that version has its own editable doc
+(legal-document.reclaim-as-version.r.a-files-words-come-back-to-its-own-version). A file
 with no text closes the session without writing. A write the live doc refuses leaves the session
 open for the next sync, and after 5 failures in a row the reason is kept for the screen. Google Docs has no
 open yet (legal-document.open-in-editor), so there is no Google session to close.
@@ -53,10 +56,20 @@ open yet (legal-document.open-in-editor), so there is no Google session to close
 ## 2. Rules it follows
 
 #### legal-document.reclaim-as-version.r.a-session-close-makes-no-version · A session close stamps the time and makes no version
-**When** an editor file has had no change reach Clavia for 30 seconds, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed, and **shall not** save a version: the session's edits land on the newest version's live doc as the session closes, exactly as words typed on the page do (legal-document.edit-in-place.r.typing-makes-no-version), and a version comes from an upload alone (legal-document.add).
+**When** an editor file has had no change reach Clavia for 30 seconds, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed, and **shall not** save a version: the session's edits land on the newest version's live doc as the session closes (once every version is editable, on the editable doc of the version the file was made from, legal-document.reclaim-as-version.r.a-files-words-come-back-to-its-own-version), exactly as words typed on the page do (legal-document.edit-in-place.r.typing-makes-no-version), and a version comes from an upload alone (legal-document.add).
 - Status: decided.
 - Example legal-document.reclaim-as-version.x.an-edited-session-closes-on-the-same-version: Given the Northwind NDA's newest version is v3, and Ana adds a sentence to it in Word; nobody touches the file for the next 30 seconds. When the editor timer's sync finds the file idle. Then the session is closed: the document's editor-file carries a reclaimed time later than its opened time, and the band showing who has it open disappears; no version is saved: Ana's sentence lands on v3's live doc as the session closes, exactly as if she had typed it on the page; the Activity thread gets one line, "edited Northwind NDA in Word", by Ana, who is also the document's last editor; read back: the version menu, opened after a reload, still ends at v3, and v3 shows Ana's sentence.
 - Example legal-document.reclaim-as-version.x.an-untouched-session-closes-without-a-version: Given Ana opens the Northwind NDA in Word and closes it without typing anything. When the editor timer's sync finds the file idle for 30 seconds. Then the session is closed: the document's editor-file carries a reclaimed time later than its opened time; no version is added — a close never adds one; read back: the document can now be sent for signature.
+
+#### legal-document.reclaim-as-version.r.a-files-words-come-back-to-its-own-version · A Word file's words come back into the version it was made from
+**When** a session's file was made from a version that has its own editable doc, **the system shall** bring the file's words into that version's editable doc as the session closes, as legal-document.reclaim-as-version.r.a-session-close-makes-no-version does for the newest, even when newer versions were added since the file was opened, and **shall not** write them into the newest or any other version; a file made from an older version that has no editable doc of its own (one stored before every version was editable, and older than the newest then) **shall** close with the reason, as today. A file made from the version that was the newest when every version became editable, which holds the document's one live doc, is legal-document.add.r.the-last-version-stored-before. Not built yet.
+- Status: decided.
+- Example legal-document.reclaim-as-version.x.v2s-file-closes-after-v3-came: Given the Northwind NDA had v1 and v2, both added after every version became editable; Ana opened v2 in Word; while she was in Word, Roger uploaded v3. When Ana changes "one year" to "two years" in her v2 file and stops; 30 seconds pass. Then the session closes, and no version is made; read back: Ana reloads the request page and v2 reads "two years"; v3 reads as Roger uploaded it.
+
+#### legal-document.reclaim-as-version.r.a-session-on-any-version-refuses-the-send · A Word session open on any version refuses sending any version for signature
+**If** somebody sends a version of a document for signature while a Word session is open on any version of that document, the one being sent or another, **then the system shall** refuse the send, as legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open does for the document's one file today, because the send locks every version (legal-document.r.the-signing-lock-covers-every-version) and no session may be left open to race it. Not built yet.
+- Status: decided.
+- Example legal-document.reclaim-as-version.x.v1-in-word-stops-v3-going-out: Given the Northwind NDA has v1 and v3, both added after every version became editable; Ana has v1 open in Word. When Roger sends v3 for signature, which runs the signing action (legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open names the refusal). Then the send is refused while Ana's v1 session is open, and no version is locked; once Ana's session closes, the same send goes through and every version is locked.
 
 #### legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version · An idle editing session is closed, and saved as a new version when its text changed
 **When** an editor file has had no change reach Clavia for 10 minutes, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed; **and when** its text did change, **the system shall** also save its contents as a new version named for the editor it came from, carrying every editor's name who had the session open, so the document's version list always reflects what the outside file last held.

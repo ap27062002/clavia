@@ -22,9 +22,9 @@ door: one-way
 decided_by: Apoorva Ankit
 date: 2026-11-10
 answers: [q.every-version-editable-saving]
-changes: [feat.every-version-editable.scope.saving]
-may_change_if: the PM answers question 2 in her own words with another choice
+changes: [feat.every-version-editable.scope.saving, legal-document.edit-in-place.r.typing-into-an-older-version-makes-no-version, legal-document.add.r.a-new-version-is-the-next-after-the-newest]
+may_change_if: the PM answers question 2 in his own words with another choice
 ```
 
 ## 3. Why
-Apoorva Ankit skipped question 2 in her reply on Atlas LB-542 (comment e_6af31a50fca19c09b4c26217). The asking comment, Sujal Aggarwal's e_6af318082a78505607d04675, said: anything you skip goes with the recommended option. So the recommended option is taken as her answer by default. These are not her own words; the answers.md row says so, and the may_change_if line is why this can be reopened. Nothing of feat.every-version-editable is built; until it is, the book's decided rules for today stand (a document has one editable doc, the newest version's, and an older version is shown read only, legal-document.edit-in-place.r.a-read-only-document-says-why). The action pages and rules this changes are owed by chg.2026-11-10.every-version-editable.
+Apoorva Ankit skipped question 2 in his reply on Atlas LB-542 (comment e_6af31a50fca19c09b4c26217). The asking comment, Sujal Aggarwal's e_6af318082a78505607d04675, said: anything you skip goes with the recommended option. So the recommended option is taken as his answer by default. These are not his own words; the answers.md row says so, and the may_change_if line is why this can be reopened. Save as Version was removed on 2026-11-03 (dec.2026-11-03.save-as-version-is-removed), so a version comes from an upload alone; the rules that carry this, written by chg.2026-11-10.every-version-editable (LB-561), are legal-document.edit-in-place.r.typing-into-an-older-version-makes-no-version and legal-document.add.r.a-new-version-is-the-next-after-the-newest. None of it is built yet.

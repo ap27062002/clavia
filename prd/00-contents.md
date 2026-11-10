@@ -140,24 +140,24 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 17 | 0 | 3 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
-| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 19 | 0 | 28 |
-| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 10 | 1 | 7 |
-| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 7 | 0 | 11 |
-| [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 4 | 0 | 3 |
-| [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 5 | 0 | 6 |
+| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 20 | 0 | 28 |
+| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 11 | 1 | 7 |
+| [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 10 | 0 | 12 |
+| [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 5 | 0 | 3 |
+| [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 9 | 1 | 8 |
 | [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 9 | 0 | 8 |
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 6 | 0 | 5 |
-| [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 7 | 0 | 7 |
-| [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
-| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 23 | 3 | 17 |
-| [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 8 | 1 | 7 |
-| [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 5 | 1 | 5 |
-| [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 5 | 0 | 8 |
+| [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 9 | 0 | 8 |
+| [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 4 |
+| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 30 | 3 | 20 |
+| [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 10 | 2 | 8 |
+| [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 6 | 2 | 6 |
+| [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 7 | 0 | 8 |
 | [Reconnect the editor connector after a token expires](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 2 | 0 | 2 |
 | [Ask Clavia for other wording on a playbook suggestion (Edit with AI)](part-4-requests/legal-document/refine-suggestion.md) | legal-document.refine-suggestion | action | draft | 2 | 0 | 0 |
-| [Run a playbook on a request's document from its side pane](part-4-requests/legal-document/run-playbook.md) | legal-document.run-playbook | action | draft | 12 | 0 | 8 |
+| [Run a playbook on a request's document from its side pane](part-4-requests/legal-document/run-playbook.md) | legal-document.run-playbook | action | draft | 13 | 1 | 9 |
 | [Save a document's live doc as its next version](part-4-requests/legal-document/save-version.md) | legal-document.save-version | action | removed | 7 | 0 | 4 |
-| [Track the changes typed into a request's document](part-4-requests/legal-document/track-changes.md) | legal-document.track-changes | action | draft | 3 | 0 | 5 |
+| [Track the changes typed into a request's document](part-4-requests/legal-document/track-changes.md) | legal-document.track-changes | action | draft | 4 | 0 | 5 |
 | [Undo an applied suggestion on a request's document](part-4-requests/legal-document/undo-suggestion.md) | legal-document.undo-suggestion | action | draft | 3 | 0 | 0 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 3 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
@@ -346,9 +346,18 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Playbook and Ask Clavia beside a request's document: 20 people at once, 200 runs and 500 questions a day, under 10 cents a run and 2 cents an answer](decisions/dec.2026-11-10.request-doc-playbook-ask-load-and-cost.md) | dec.2026-11-10.request-doc-playbook-ask-load-and-cost | decision | agreed | 0 | 0 | 0 |
 | [The Signatures tab goes; a document's row and its ⋯ menu carry its signing](decisions/dec.2026-11-10.signing-moves-to-the-document-row-and-menu.md) | dec.2026-11-10.signing-moves-to-the-document-row-and-menu | decision | agreed | 0 | 0 | 0 |
 | [What the Clavia pane writes into Word is under the Word user's name, and Clavia keeps the true author](decisions/dec.2026-11-10.the-clavia-pane-writes-under-the-word-users-name.md) | dec.2026-11-10.the-clavia-pane-writes-under-the-word-users-name | decision | agreed | 0 | 0 | 0 |
+| [Once every version is editable, a run, Apply and Undo in a document's side pane work on the version on show](decisions/dec.2026-11-10.the-side-pane-works-on-the-version-on-show.md) | dec.2026-11-10.the-side-pane-works-on-the-version-on-show | decision | agreed | 0 | 0 | 0 |
 | [The Word add-in's Playbook tab is the reference for the request document's Playbook tab, its states and behaviour, with no change; the prototype gives the look only](decisions/dec.2026-11-10.the-word-add-in-is-the-reference.md) | dec.2026-11-10.the-word-add-in-is-the-reference | decision | agreed | 0 | 0 | 0 |
 | [Word and the request page meet in seconds while the Clavia pane is open in Word](decisions/dec.2026-11-10.word-and-the-page-meet-in-seconds-while-the-clavia-pane-is-open.md) | dec.2026-11-10.word-and-the-page-meet-in-seconds-while-the-clavia-pane-is-open | decision | agreed | 0 | 0 | 0 |
 | [Word sessions already open when the pane ships get the seconds timing once the pane is opened](decisions/dec.2026-11-10.word-sessions-already-open-get-the-pane-timing.md) | dec.2026-11-10.word-sessions-already-open-get-the-pane-timing | decision | agreed | 0 | 0 | 0 |
+| [A cleared approval writes one Activity line and tells nobody](decisions/dec.2026-11-11.a-cleared-approval-writes-one-line-and-tells-nobody.md) | dec.2026-11-11.a-cleared-approval-writes-one-line-and-tells-nobody | decision | agreed | 0 | 0 | 0 |
+| [A delete removes each version's working Word file](decisions/dec.2026-11-11.a-delete-removes-each-versions-word-file.md) | dec.2026-11-11.a-delete-removes-each-versions-word-file | decision | agreed | 0 | 0 | 0 |
+| [A kept comparison is made again as its next version when next opened](decisions/dec.2026-11-11.a-kept-comparison-is-made-again-as-its-next-version.md) | dec.2026-11-11.a-kept-comparison-is-made-again-as-its-next-version | decision | agreed | 0 | 0 | 0 |
+| [A Word session's edits clear an approved version's approval](decisions/dec.2026-11-11.a-word-edit-clears-an-approval.md) | dec.2026-11-11.a-word-edit-clears-an-approval | decision | agreed | 0 | 0 | 0 |
+| [An edited older version leaves the app as it stands now](decisions/dec.2026-11-11.an-edited-version-leaves-as-it-stands.md) | dec.2026-11-11.an-edited-version-leaves-as-it-stands | decision | agreed | 0 | 0 | 0 |
+| [Every version of a document is editable is written at full depth](decisions/dec.2026-11-11.every-version-editable-depth.md) | dec.2026-11-11.every-version-editable-depth | decision | agreed | 0 | 0 | 0 |
+| [One edited line per person per version per 10 minutes; an older version sets the last editor](decisions/dec.2026-11-11.one-edit-line-per-version.md) | dec.2026-11-11.one-edit-line-per-version | decision | agreed | 0 | 0 | 0 |
+| [The newest version stored before every version was editable keeps its live doc and stays editable](decisions/dec.2026-11-11.the-last-stored-version-keeps-its-live-doc.md) | dec.2026-11-11.the-last-stored-version-keeps-its-live-doc | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

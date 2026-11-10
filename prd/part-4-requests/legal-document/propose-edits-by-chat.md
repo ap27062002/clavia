@@ -159,6 +159,25 @@ sources:
   - fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "This document is no longer on the request"
 ```
 
+#### legal-document.propose-edits-by-chat.r.which-version-a-chat-proposes-into · Which version Clavia's chat proposals go into once every version is editable
+**When** a person asks Clavia in a chat to change a request's document whose older versions are editable, **the system shall** do what q.legal-document-propose-edits-by-chat-which-version decides. The request asks for every action of the newest version on every version (pm:request-2026-11-10-every-version-editable.md), and a chat has no version on show. The recommended option: the newest version, as today; to have Clavia change an older version, the person uses Ask Clavia in that version's side pane (dec.2026-11-10.the-side-pane-works-on-the-version-on-show). Not built yet.
+
+```rule
+id: legal-document.propose-edits-by-chat.r.which-version-a-chat-proposes-into
+ears: event
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-document-propose-edits-by-chat-which-version]
+examples: [legal-document.propose-edits-by-chat.x.ana-asks-for-a-change-to-v1]
+proofs: []
+sources:
+  - pm:request-2026-11-10-every-version-editable.md "every version is editable and user can perform all the actions as in the latest version"
+```
+
 ## 3. Examples
 
 ```example
@@ -258,6 +277,20 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.propose-edits-by-chat.x.ana-asks-for-a-change-to-v1
+rules: [legal-document.propose-edits-by-chat.r.which-version-a-chat-proposes-into]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v1 and v2, both added after every version became editable; Ana has v1 on show on RQ-1750
+when: Ana asks Clavia in the request page's Ask chat to make the term clause mutual
+then:
+  - whether Clavia's tracked change goes into v1 or v2 waits on q.legal-document-propose-edits-by-chat-which-version
+  - read back: after a reload, Show changes on the version the answer names lists Clavia's change, and the other version shows none
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -353,4 +386,18 @@ who: the PM, Vinay Khatri
 status: answered
 answer: the recommended option — pm:answers.md "1> Recommended: legal only.". Apoorva Ankit's reply on LB-512 to Harshal Baban Kotti's question "Who may ask Clavia to edit a request document: legal only, or the requester too? Recommended: legal only." legal-document.propose-edits-by-chat.r.who-may-ask carries it
 level: main
+```
+
+```question
+id: q.legal-document-propose-edits-by-chat-which-version
+blocks: [legal-document.propose-edits-by-chat.r.which-version-a-chat-proposes-into]
+ask: Once every version is editable, the request asks for every action of the newest version on every version. Clavia's edits proposed from a chat (the request page's Ask chat, or New Chat) go into the newest version today, and a chat has no version on show. Which version do they go into?
+options: [the newest version, as today; to have Clavia change an older version, the person uses Ask Clavia in that version's side pane (recommended) | the version on show on the request page when the chat is the request page's Ask chat, and the newest from New Chat | Clavia asks which version when the document has more than one editable version]
+recommended: the newest version, as today; to have Clavia change an older version, the person uses Ask Clavia in that version's side pane
+default_if_no_answer: the newest version, as today; to have Clavia change an older version, the person uses Ask Clavia in that version's side pane
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
 ```

@@ -95,6 +95,25 @@ sources:
   - pm:answers.md "a person who only reads the document sees it the same way"
 ```
 
+#### legal-document.track-changes.r.each-version-keeps-its-own-marks · Each version keeps its own tracked changes
+**When** a person types with Track changes on into any version that can be typed into, the newest or an older one, **the system shall** mark the edits as legal-document.track-changes.r.every-edit-is-marked says and save the marks with that version's own editable doc alone, so they are drawn on that version only and never on another; a version's marks **shall** be accepted or rejected on that version alone (legal-document.accept-reject-change.r.settles-only-the-version-on-show). Not built yet: today only the newest version can be typed into.
+
+```rule
+id: legal-document.track-changes.r.each-version-keeps-its-own-marks
+ears: event
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.track-changes.x.ana-marks-v1-and-v3]
+proofs: []
+sources:
+  - pm:answers.md "each version keeps its own tracked changes, accepted or rejected on that version"
+```
+
 ## 3. Examples
 
 ```example
@@ -139,6 +158,21 @@ then:
   - Priya reads "three years" as plain text, with "two years" hidden
   - Clavia's liability cap is drawn as Clavia's marked change
   - Priya can neither type nor accept or reject
+proof: none
+```
+
+```example
+id: legal-document.track-changes.x.ana-marks-v1-and-v3
+rules: [legal-document.track-changes.r.each-version-keeps-its-own-marks]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v1 and v3, both added after every version became editable; Track changes is on
+when: Ana changes "one year" to "two years" in v1, then opens v3, which still reads "one year", and deletes "Confidential" from its title
+then:
+  - v1 shows "one year" struck through and "two years" inserted, in blue, as Ana's
+  - v3 shows only "Confidential" struck through, and none of v1's marks
+  - read back: after a reload v1 and v3 each show their own mark and not the other's
 proof: none
 ```
 

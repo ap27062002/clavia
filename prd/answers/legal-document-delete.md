@@ -15,9 +15,9 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Delete" on Request page (the same ⋯ menu, drawn as a danger item).
 - **Where the code starts it:** `screen.request-page.delete-document`.
-- **Its own rules:** 7 (2 decided, 5 today).
-- **Linked things it reaches:** 8 rows. **People part way through:** 0 rows.
-- **At a glance:** legal-comment.l.document → cascade; legal-email.l.attachment-document → keep; legal-email.l.document → keep; legal-request.l.main-document → clear; legal-comment.l.document → cascade; legal-email.l.attachment-document → keep; legal-email.l.document → keep; legal-request.l.main-document → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Its own rules:** 9 (4 decided, 5 today).
+- **Linked things it reaches:** 9 rows. **People part way through:** 0 rows.
+- **At a glance:** legal-comment.l.document → cascade; legal-document.l.artifact → cascade; legal-email.l.attachment-document → keep; legal-email.l.document → keep; legal-request.l.main-document → clear; legal-comment.l.document → cascade; legal-email.l.attachment-document → keep; legal-email.l.document → keep; legal-request.l.main-document → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -57,6 +57,16 @@ follows offers no Undo. Delete is offered only to a Legal role, as the server ch
 - Status: today.
 - Example legal-document.delete.x.delete-takes-the-row: Given the Northwind NDA is RQ-1052's main document, with three versions and two comment threads. When Ana, who holds a Legal role, deletes it. Then both comment threads, the row and all three versions are gone; RQ-1052 no longer names a main document; an activity line reads "deleted Northwind NDA"; read back: the document, its threads and its versions read back as not found.
 
+#### legal-document.delete.r.a-delete-erases-every-versions-editable-doc · A delete erases every version's editable doc too
+**When** someone with a Legal role deletes a document, **the system shall** erase every version's own editable doc with it, the newest version's live doc among them, in the same run and before the document row goes, so a run that stops part way can be run again and finishes the rest, as legal-document.delete.r.a-delete-takes-the-threads-and-the-row does. Not built yet: today the live doc stays in the platform's store after the row is gone.
+- Status: decided; open: q.every-version-editable-history-and-delete.
+- Example legal-document.delete.x.every-versions-doc-goes: Given RQ-1750's Northwind NDA has v1, v2 and v3, all added after every version became editable, and Ana typed into v1 and v3. When Ana deletes the Northwind NDA and confirms. Then the row, all three versions and each version's editable doc are gone in the same run; read back: a read of any of the three editable docs by its handle finds nothing, and RQ-1750's Documents tab no longer lists the NDA.
+
+#### legal-document.delete.r.each-versions-word-file-on-delete · A delete removes each version's working Word file
+**When** a document whose versions have working Word files in the request's folder is deleted, **the system shall** delete each version's working Word file from the request's folder in the same run, and a Word session open on one of them **shall** end with the file. Not built yet.
+- Status: decided; open: q.legal-document-delete-each-versions-word-file.
+- Example legal-document.delete.x.the-word-files-of-a-deleted-nda: Given v1 and v3 of the Northwind NDA were each opened in Word, so the request's SharePoint folder holds a working file for each. When Ana deletes the Northwind NDA and confirms. Then both working files are deleted from the request's folder in the same run; read back: the request's SharePoint folder, listed after the delete, shows neither file.
+
 #### legal-document.delete.r.nothing-brings-a-deleted-document-back · Nothing brings a deleted document back
 **If** anyone asks to restore a document, **the system shall** refuse: a document that still exists answers "A deleted document cannot be brought back.", and one deleted since 2026-11-03 answers "no such document". The delete's toast offers no Undo (LB-329), so the app never asks.
 - Status: today; open: q.legal-document-delete-no-restore-after-the-toast.
@@ -78,6 +88,8 @@ follows offers no Undo. Delete is offered only to a Legal role, as the server ch
 
 - **legal-comment.l.document** (legal-comment → legal-document): **cascade**. Every comment thread on the document is deleted in the same run, before the document row.
   - Rule [legal-document.delete.r.a-delete-takes-the-threads-and-the-row](../part-4-requests/legal-document/delete.md) · A delete takes the comment threads and the row with every version, for good (its words are above).
+- **legal-document.l.artifact** (legal-document → n/a: the platform's own stored doc record, which is the `e-artifact-detail` not-written row on the features page): **cascade**. Every version's editable doc, the newest version's live doc among them, is erased in the same run, before the row.
+  - Rule [legal-document.delete.r.a-delete-erases-every-versions-editable-doc](../part-4-requests/legal-document/delete.md) · A delete erases every version's editable doc too (its words are above).
 - **legal-email.l.attachment-document** (legal-email → legal-document): **keep**. An email's attachment list keeps naming the deleted document and the version it actually sent, for the same reason.
   - Rule [legal-email.r.an-email-outlives-its-document](../part-4-requests/legal-email/00-about.md) (decided): **The system shall** keep an email's row and its activity line unchanged when the document it was sent from, or any document it attached, is later deleted, because the email is the record of what already left the mailbox, not a live view of the document today.
 - **legal-email.l.document** (legal-email → legal-document): **keep**. An email already sent or drafted from this document keeps naming it by id; the email is the record of what already left the mailbox, not a live view of the document, so deleting the document does not unsend or change it.
@@ -119,6 +131,7 @@ History types it writes, and the triggers that listen to them:
 - **copy**: n/a, deleting copies nothing.
 - **input-while-busy**: n/a, `docGate` gates the whole document pane to one call at a time, so a second Delete (or any other document action) while one is still running does not start a second call.
 - **outside**: [legal-document.delete.x.undo-on-the-toast-fails](../part-4-requests/legal-document/delete.md). Given Ana deleted the Northwind NDA 4 seconds ago; its toast offers no Undo. When a call asks `Legal Document | Change` to restore it. Then the restore is refused with "no such document", and the document stays gone.
+- **part-done**: [legal-document.delete.r.a-delete-erases-every-versions-editable-doc](../part-4-requests/legal-document/delete.md) · A delete erases every version's editable doc too (decided; open: q.every-version-editable-history-and-delete).
 - **same-time**: [legal-document.delete.r.a-missing-document-is-refused](../part-4-requests/legal-document/delete.md) · A document that does not exist is refused (today).
 - **time**: n/a, it takes effect the moment the question's Delete is pressed; the toast offers no Undo.
 - **who-may**: [legal-document.delete.r.only-legal-may-delete](../part-4-requests/legal-document/delete.md) · Only someone with a Legal role may delete a document (today; open: q.legal-document-delete-who-may).
@@ -134,9 +147,11 @@ History types it writes, and the triggers that listen to them:
 
 ## 10. Open questions on the way
 
+- [q.every-version-editable-history-and-delete](../part-0-front/features.md) (one-way door, answered): History and delete, once every version has its own copy. Asked in the same comment, question 10. If no answer: wait.
 - [q.legal-document-delete-already-hidden](../part-4-requests/legal-document/delete.md) (one-way door, answered): Documents hidden by the old removed flag still hold every version. Are they destroyed now too? If no answer: wait.
 - [q.legal-document-delete-and-request-delete-alike](../part-4-requests/legal-document/delete.md) (one-way door, answered): A document's delete is becoming permanent while a request's delete is reversible for now (dec.2026-10-30.delete-is-reversible-for-now). May the two differ? If no answer: wait.
 - [q.legal-document-delete-comparison-documents](../part-4-requests/legal-document/delete.md) (one-way door, answered): A comparison of two versions can be saved as its own document. When a document is deleted, do comparisons made from it go too? If no answer: wait.
+- [q.legal-document-delete-each-versions-word-file](../part-4-requests/legal-document/delete.md) (one-way door, answered): Once every version is editable, each version opened in Word has its own working Word file in the request's SharePoint folder. The PM chose that deleting a document erases every version's copy. Does that take each version's working Word file out of the request's folder too, and what if someone has one open in Word at that moment? If no answer: wait.
 - [q.legal-document-delete-is-reversible-after-all](../part-4-requests/legal-document/delete.md) (one-way door, answered): Answering the Restore question just above, the PM accepted the 10-second Undo window as enough and the loss past it as acceptable — which only makes sense if a document's own delete is meant to be reversible for those 10 seconds. That is the opposite of legal-document.delete.r.the-decided-rule-is-permanent-not-this, decided on 2026-10-28 and confirmed on 2026-10-30, which says a document's own delete must destroy the row and every version for good, with no undo at all — not even for 10 seconds. Does today's answer quietly reverse that decision for a document's own delete, or does the permanent rule still stand as the target and this answer only settles what happens inside a 10-second window a future permanent delete will not have? If no answer: wait.
 - [q.legal-document-delete-no-restore-after-the-toast](../part-4-requests/legal-document/delete.md) (one-way door, answered): Once the delete toast is gone (10 seconds, or the person navigates away, or dismisses it), there is no way back to an undeleted document through the app, even though the automation's own `restore` op still works. Is a standalone Restore control owed somewhere — a filtered "Deleted" view, a row on the document list — or does closing this gap mean building the decided permanent delete instead, which would remove restore altogether rather than exposing it further? If no answer: wait.
 - [q.legal-document-delete-out-for-signature](../part-4-requests/legal-document/delete.md) (one-way door, answered): May a document that is out for signature, or signed, be deleted? If no answer: wait.

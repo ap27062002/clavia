@@ -9,7 +9,7 @@ who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.request-page.live-doc]
 started_by: []
 touches: [legal-document.l.artifact, legal-activity.l.request]
-writes_fields: [legal-document.f.last-edited]
+writes_fields: [legal-document.f.last-edited, legal-document.f.versions]
 writes_history: [kind.legal-activity-ev.event]
 edits_kinds: []
 reads: []
@@ -44,6 +44,19 @@ version stay on it when an upload replaces the text
 (legal-document.edit-in-place.r.typed-text-stays-on-its-version), and leaving a document after
 editing a version that waits for approval asks whether to restart the approval
 (legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval).
+
+**Every version of a document is editable** (feat.every-version-editable, not built yet). Once it is
+built, every version added from then on keeps its own editable doc, so an older version is typed into
+exactly as the newest is, and what is typed stays on that version
+(legal-document.edit-in-place.r.every-version-added-since-is-typed-into). Typing into it makes no
+version; a new version still comes only from an upload, after the newest
+(legal-document.edit-in-place.r.typing-into-an-older-version-makes-no-version). An older version
+stored before then stays read only, with its older-version line
+(legal-document.edit-in-place.r.a-read-only-document-says-why). An edit to an approved version, the
+newest or an older one, clears its approval
+(legal-document.edit-in-place.r.an-edit-clears-the-versions-approval), and an edit to an older version
+writes the usual edited line, naming the version
+(legal-document.edit-in-place.r.an-older-versions-edit-line-names-it).
 
 ## 2. Rules
 
@@ -128,7 +141,7 @@ sources:
 ```
 
 #### legal-document.edit-in-place.r.a-read-only-document-says-why · A document that cannot be typed into says why
-**When** the version on show cannot be typed into, **the system shall** show it as before and **shall** put one line above it that says why, the first that applies of: "Only the legal team edits this document."; "This is an older version. Go back to the latest to edit."; "Out for signature or signed, so it is read only."; "This document was added before editing was ready. Upload it again as a new version to edit it here." An older version's line is the one already above it.
+**When** the version on show cannot be typed into, **the system shall** show it as before and **shall** put one line above it that says why, the first that applies of: "Only the legal team edits this document."; "This is an older version. Go back to the latest to edit." (once every version is editable, only on an older version stored before then, which has no editable doc of its own, dec.2026-11-10.only-new-versions-get-an-editable-copy; until then on every older version); "Out for signature or signed, so it is read only." (on every version while any version of the document is out for signature or signed, legal-document.r.the-signing-lock-covers-every-version); "This document was added before editing was ready. Upload it again as a new version to edit it here." An older version's line is the one already above it.
 
 ```rule
 id: legal-document.edit-in-place.r.a-read-only-document-says-why
@@ -144,6 +157,7 @@ proofs: []
 sources:
   - pm:answers.md "requesters and the business side see it read only, with a line that says why"
   - fe:data/liveDoc.ts "if (g.locked) return 'Out for signature or signed, so it is read only.'"
+  - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
 ```
 
 A comparison earned a line here until 2026-11-04, when the PM ruled comparisons editable like any
@@ -503,6 +517,11 @@ sources:
   - pm:answers.md "the typed text is stored on the version it was typed into, no new version"
 ```
 
+Once every version is editable (feat.every-version-editable), a version added since keeps its own
+editable doc, so an upload replaces no version's text and this rule is left for the last version
+stored before then, which has the document's one live doc; what becomes of it is
+legal-document.add.r.the-last-version-stored-before.
+
 #### legal-document.edit-in-place.r.a-failed-snapshot-does-not-stop-the-upload · When the typed words cannot be kept, the upload
 **If** the snapshot of the typed words fails while a new version is uploaded, **then the system shall** do what q.legal-document-typed-text-snapshot-fails decides. The build plans to let the upload go through and say that the typed words were not kept. Not built yet.
 
@@ -575,6 +594,143 @@ examples: [legal-document.edit-in-place.x.closing-the-tab-after-edits]
 proofs: []
 sources:
   - pm:answers.md "done editing = when they leave the document (close the pane, switch document or version, leave the page) after edits"
+```
+
+#### legal-document.edit-in-place.r.every-version-added-since-is-typed-into · An older version added once every version is editable is typed into like the newest
+**When** a person who may edit opens an older version that has its own editable doc (any version added once every version is editable), **the system shall** show it editable in place exactly as the newest version is shown (legal-document.edit-in-place.r.the-newest-version-is-typed-into-in-place), with the same toolbar, and **shall** save what is typed into that version's own editable doc alone, so no other version changes; two people typing into the same version **shall** meet legal-document.edit-in-place.r.a-clash-asks-whose-words-stay as on the newest, and two people on two different versions **shall not** meet a clash, since each version has its own doc. Not built yet: today every older version is shown read only.
+
+```rule
+id: legal-document.edit-in-place.r.every-version-added-since-is-typed-into
+ears: event
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: [who-may, same-time]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.only-new-versions-get-an-editable-copy
+questions: [q.every-version-editable-storage]
+examples: [legal-document.edit-in-place.x.ana-fixes-a-word-in-v1, legal-document.edit-in-place.x.ana-and-roger-on-two-versions]
+proofs: []
+sources:
+  - pm:request-2026-11-10-every-version-editable.md "every version is editable and user can perform all the actions as in the latest version"
+  - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
+```
+
+#### legal-document.edit-in-place.r.typing-into-an-older-version-makes-no-version · Typing into an older version keeps it that version; a new version still comes after the newest
+**When** words are typed into an older version, **the system shall** keep them on that version: it **shall not** add a version, change any version's number or change the current version, and the version **shall** stay editable once its words are saved; a new version **shall** still be added only by an upload, as the next number after the newest, whichever version is on show (legal-document.add.r.a-new-version-is-the-next-after-the-newest). Not built yet.
+
+```rule
+id: legal-document.edit-in-place.r.typing-into-an-older-version-makes-no-version
+ears: event
+uses: [legal-document.f.versions, legal-document.f.current-version]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.every-version-stays-editable-when-saved
+questions: [q.every-version-editable-saving]
+examples: [legal-document.edit-in-place.x.ana-fixes-a-word-in-v1]
+proofs: []
+sources:
+  - pm:answers.md "every version stays editable, and Save version still adds the next version from the newest"
+```
+
+#### legal-document.edit-in-place.r.an-edit-clears-the-versions-approval · An edit to an approved version clears its approval
+**When** a save made on the request page changes the words of a version that is approved, on the newest version or an older one, whether typed in place, applied or undone from a card, or settled by accepting or rejecting a change, **the system shall** clear that version's approval, so the version no longer shows as approved; **when** that version has an approval waiting instead, the person who edited it on the page **shall** be asked to restart it when they leave the document, as legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval says, on an older version as on the newest. What a Word session's edits do to an approved version is legal-document.edit-in-place.r.a-word-edit-and-an-approved-version. A change Clavia proposes from a chat is a tracked change that waits for legal (legal-document.propose-edits-by-chat), so it is the accept of it that clears the approval. Not built yet: today an edit never touches an approval.
+
+```rule
+id: legal-document.edit-in-place.r.an-edit-clears-the-versions-approval
+ears: event
+uses: [legal-document.f.versions]
+cases: []
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-10.an-edit-clears-a-versions-approval
+questions: [q.every-version-editable-approvals]
+examples: [legal-document.edit-in-place.x.an-edit-clears-v2s-approval]
+proofs: []
+sources:
+  - pm:answers.md "editing an approved version clears its approval, and a waiting approval asks to restart"
+  - pm:answers.md "an apply or an undo is an edit of the document and writes what typing writes"
+```
+
+#### legal-document.edit-in-place.r.a-word-edit-and-an-approved-version · A Word session's edits clear an approved version's approval
+**When** a Word session's edits come back into a version that is approved, **the system shall** clear that version's approval, as any edit does (legal-document.edit-in-place.r.an-edit-clears-the-versions-approval), with the line of legal-document.edit-in-place.r.who-is-told-when-an-edit-clears-an-approval, and **shall not** ask anybody to restart anything; a waiting approval stays as it is after a Word edit (dec.2026-11-03.an-edit-asks-before-restarting-an-approval). Not built yet.
+
+```rule
+id: legal-document.edit-in-place.r.a-word-edit-and-an-approved-version
+ears: event
+uses: [legal-document.f.versions, legal-document.f.editor-file]
+cases: [outside]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-11.a-word-edit-clears-an-approval
+questions: [q.legal-document-edit-in-place-a-word-edit-and-an-approval]
+examples: [legal-document.edit-in-place.x.roger-edits-approved-v2-in-word]
+proofs: []
+sources:
+  - pm:answers.md "yes: a Word edit clears it, as any edit does, and nobody is asked to restart anything"
+  - pm:answers.md "editing an approved version clears its approval, and a waiting approval asks to restart"
+```
+
+#### legal-document.edit-in-place.r.who-is-told-when-an-edit-clears-an-approval · A cleared approval writes one Activity line and tells nobody
+**When** an edit clears a version's approval (legal-document.edit-in-place.r.an-edit-clears-the-versions-approval), **the system shall** write one line on the request's Activity saying that the edit cleared that version's approval, naming the version (v<n>), and **shall** send no message to anybody, the approvers included. Not built yet.
+
+```rule
+id: legal-document.edit-in-place.r.who-is-told-when-an-edit-clears-an-approval
+ears: event
+uses: [legal-document.f.versions]
+cases: [outside]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-11.a-cleared-approval-writes-one-line-and-tells-nobody
+questions: [q.legal-document-edit-in-place-a-cleared-approval-who-is-told]
+examples: [legal-document.edit-in-place.x.who-hears-of-the-cleared-approval]
+proofs: []
+sources:
+  - pm:answers.md "one Activity line saying that the edit cleared that version's approval, naming the version, and no message to anybody"
+  - pm:answers.md "editing an approved version clears its approval, and a waiting approval asks to restart"
+```
+
+#### legal-document.edit-in-place.r.an-older-versions-edit-line-names-it · An edit to an older version writes the usual edited line, naming the version
+**When** a save writes words into an older version, **the system shall** write the usual edited line on the request's Activity, "edited <title> in place", pointing at the version that was edited, not the current one, and naming it by its number, v<n>, under the burst rule of legal-document.edit-in-place.r.each-save-records-its-editor. Not built yet.
+
+```rule
+id: legal-document.edit-in-place.r.an-older-versions-edit-line-names-it
+ears: event
+uses: [legal-document.f.versions]
+cases: [time]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-10.older-version-edits-are-logged-and-delete-erases-every-copy
+questions: [q.every-version-editable-history-and-delete]
+examples: [legal-document.edit-in-place.x.ana-fixes-a-word-in-v1]
+proofs: []
+sources:
+  - pm:answers.md "an edit to an older version writes the usual edited line naming the version"
+```
+
+#### legal-document.edit-in-place.r.one-edit-line-per-version-or-per-document · One edited line per person per version per 10 minutes; an older version sets the last editor
+**When** one person edits two versions of the same document within 10 minutes, **the system shall** write one edited line per person per version per 10 minutes, so each line names one version, and **shall** set the document's last editor on a save into an older version as on any save. Not built yet.
+
+```rule
+id: legal-document.edit-in-place.r.one-edit-line-per-version-or-per-document
+ears: event
+uses: [legal-document.f.versions, legal-document.f.last-edited]
+cases: [time]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-11.one-edit-line-per-version
+questions: [q.legal-document-edit-in-place-burst-per-version]
+examples: [legal-document.edit-in-place.x.ana-edits-v1-and-v3-in-one-burst]
+proofs: []
+sources:
+  - pm:answers.md "one line per person per version per 10 minutes, so each line names one version, and the last editor is set as on any save"
+  - pm:answers.md "an edit to an older version writes the usual edited line naming the version"
+  - pm:answers.md "one per editing burst: one Activity line per person per document per 10 minutes of editing"
 ```
 
 ## 3. Examples
@@ -898,6 +1054,98 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.edit-in-place.x.ana-fixes-a-word-in-v1
+rules: [legal-document.edit-in-place.r.every-version-added-since-is-typed-into, legal-document.edit-in-place.r.typing-into-an-older-version-makes-no-version, legal-document.edit-in-place.r.an-older-versions-edit-line-names-it]
+case: n/a: the older-version path, not a case
+states: [legal-document.s.live]
+given:
+  - RQ-1750's Northwind NDA has v1, v2 and v3, all added after every version became editable
+  - Ana has the Legal app role
+when: Ana picks v1 in the version menu, clicks into its term clause and changes "one year" to "two years"
+then:
+  - v1 is typed into in place, with the toolbar, and the line above the page reads Saving…, then Saved
+  - the version menu still ends at v3, and v3 stays the current version
+  - the request's Activity has one new "edited Northwind NDA in place" line by Ana, pointing at v1 and naming it v1
+  - read back: Ana reloads the request page and opens v1, which reads "two years"; v2 and v3 read as they did before
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.ana-and-roger-on-two-versions
+rules: [legal-document.edit-in-place.r.every-version-added-since-is-typed-into]
+case: same-time
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v2 and v3, both added after every version became editable
+  - Ana has v2 open and Roger has v3 open, both on the request page
+when: both change the term clause of the version they have open at the same moment
+then:
+  - both saves land, and neither is offered Use theirs or Keep mine
+  - had both had v3 open, the second save would have met the clash of legal-document.edit-in-place.r.a-clash-asks-whose-words-stay
+  - read back: v2 reads Ana's words and v3 reads Roger's
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.an-edit-clears-v2s-approval
+rules: [legal-document.edit-in-place.r.an-edit-clears-the-versions-approval]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v2 and v3, both added after every version became editable; Priya approved v2
+when: Ana opens v2 and changes "two years" to "three years", and it saves
+then:
+  - v2 no longer shows as approved in the version menu
+  - v3's approval, if it has one, is as it was
+  - read back: after a reload v2 shows no approval, and its term clause reads "three years"
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.roger-edits-approved-v2-in-word
+rules: [legal-document.edit-in-place.r.a-word-edit-and-an-approved-version]
+case: outside
+states: [legal-document.s.live]
+given:
+  - Priya approved v2 of the Northwind NDA, added after every version became editable
+when: Roger opens v2 in Word, changes its term clause, and closes Word, so the words come back into v2
+then:
+  - v2 no longer shows as approved, and nobody is asked to restart anything
+  - read back: after a reload, the version menu shows no approval on v2, and v2's term clause reads Roger's words
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.who-hears-of-the-cleared-approval
+rules: [legal-document.edit-in-place.r.who-is-told-when-an-edit-clears-an-approval]
+case: outside
+states: [legal-document.s.live]
+given:
+  - Priya approved v2 of the Northwind NDA
+when: Ana's edit to v2 clears that approval
+then:
+  - the request's Activity gains one line saying the edit cleared v2's approval, naming v2
+  - Priya is sent nothing
+  - read back: the request's Activity tab, after a reload, shows that one line, and v2 shows no approval
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.ana-edits-v1-and-v3-in-one-burst
+rules: [legal-document.edit-in-place.r.one-edit-line-per-version-or-per-document]
+case: time
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v1 and v3, both added after every version became editable
+when: Ana edits v1 at 10:00 and v3 at 10:04
+then:
+  - the Activity gains two lines by Ana, one naming v1 and one naming v3
+  - the document's last editor is Ana, at her 10:04 save
+  - read back: the request's Activity tab, after a reload, shows the two lines, each naming its version
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -905,11 +1153,26 @@ proof: none
 | legal-document.edit-in-place~legal-activity.l.request | legal-activity.l.request | keep | the request keeps its thread and gains at most one "edited <title> in place" line per person per document per 10 minutes | legal-document.edit-in-place.r.each-save-records-its-editor | decided | see legal-document.edit-in-place.r.each-save-records-its-editor |
 
 ## 5. People part way through
-None: typing does not touch an approval waiting on the version, and puts nobody into a wait. Leaving
-after edits asks the person whether to ask the approvers again
-(legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval). A document out for
-signature is read only (legal-document.edit-in-place.r.a-read-only-document-says-why), so its signers
-are never sent words that changed under them.
+None: legal-document has no part-way state, so there is no row. In words, for the people already part
+way through something when a version is typed into:
+- **Approvers waiting on the version.** Typing does not stop their ask. Leaving after edits asks the
+  person whether to ask the approvers again
+  (legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval), on an older version
+  as on the newest. An approval already given is cleared by the edit
+  (legal-document.edit-in-place.r.an-edit-clears-the-versions-approval); nobody is told, and one
+  Activity line says so (legal-document.edit-in-place.r.who-is-told-when-an-edit-clears-an-approval).
+- **Signers.** While any version is out for signature or signed, every version is read only
+  (legal-document.r.the-signing-lock-covers-every-version), so signers are never sent words that
+  changed under them.
+- **Someone in Word on the same version.** The page and Word edit at once, and Word's words merge into
+  that version (legal-document.edit-in-place.r.word-and-the-page-edit-at-once,
+  legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file).
+- **A playbook run going on the version.** It finishes on the version it read, and an apply to a
+  clause typed into since is refused (legal-document.apply-suggestion.r.a-changed-clause-is-refused).
+- **People with a document open when every version becomes editable.** Every version already stored
+  then stays read only for good (dec.2026-11-10.only-new-versions-get-an-editable-copy), so nobody
+  open on an older version sees it change; what becomes of the version that was the newest stored
+  before then, once a new version comes, is legal-document.add.r.the-last-version-stored-before.
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -1157,6 +1420,48 @@ door: two-way
 who: the PM, Vinay Khatri
 status: open
 level: edge
+```
+
+```question
+id: q.legal-document-edit-in-place-a-cleared-approval-who-is-told
+blocks: [legal-document.edit-in-place.r.who-is-told-when-an-edit-clears-an-approval]
+ask: Once every version is editable, an edit to an approved version clears its approval (dec.2026-11-10.an-edit-clears-a-versions-approval). What does the clear write to the request's Activity, and is anybody told?
+options: [one Activity line saying that the edit cleared that version's approval, naming the version, and no message to anybody (recommended); the same line, and the approvers are told by the app's usual notice, as a withdrawn approval tells them; no line and no message: the version simply no longer shows as approved]
+recommended: one Activity line saying that the edit cleared that version's approval, naming the version, and no message to anybody
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "one Activity line saying that the edit cleared that version's approval, naming the version, and no message to anybody". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.a-cleared-approval-writes-one-line-and-tells-nobody.
+```
+
+```question
+id: q.legal-document-edit-in-place-a-word-edit-and-an-approval
+blocks: [legal-document.edit-in-place.r.a-word-edit-and-an-approved-version]
+ask: Once every version is editable, editing an approved version clears its approval (dec.2026-11-10.an-edit-clears-a-versions-approval). Today a Word edit leaves a waiting approval as it is (dec.2026-11-03.an-edit-asks-before-restarting-an-approval). When a Word session's edits come back into an approved version, does that clear its approval too?
+options: [yes: a Word edit clears it, as any edit does, and nobody is asked to restart anything (recommended); no: a Word edit leaves the approval as it is, as it leaves a waiting approval]
+recommended: yes: a Word edit clears it, as any edit does, and nobody is asked to restart anything
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "yes: a Word edit clears it, as any edit does, and nobody is asked to restart anything". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.a-word-edit-clears-an-approval.
+```
+
+```question
+id: q.legal-document-edit-in-place-burst-per-version
+blocks: [legal-document.edit-in-place.r.one-edit-line-per-version-or-per-document]
+ask: Once every version is editable, an edit to an older version writes the usual edited line, naming the version (dec.2026-11-10.older-version-edits-are-logged-and-delete-erases-every-copy). The burst rule is one line per person per document per 10 minutes. When one person edits two versions of a document within 10 minutes, is that one line or two? And does an edit to an older version set the document's last editor, as any save does today?
+options: [one line per person per version per 10 minutes, so each line names one version, and the last editor is set as on any save (recommended); one line per person per document per 10 minutes as today, naming the version of its first save, and the last editor is set as on any save; one line per person per version, and only an edit to the newest version sets the last editor]
+recommended: one line per person per version per 10 minutes, so each line names one version, and the last editor is set as on any save
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "one line per person per version per 10 minutes, so each line names one version, and the last editor is set as on any save". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.one-edit-line-per-version.
 ```
 
 ```question

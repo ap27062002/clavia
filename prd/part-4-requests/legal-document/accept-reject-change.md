@@ -112,6 +112,25 @@ sources:
   - pm:answers.md "the More menu has Accept all, Reject all and Show clean copy"
 ```
 
+#### legal-document.accept-reject-change.r.settles-only-the-version-on-show · Show changes, Accept, Reject and the More menu act on the version on show alone
+**When** a person uses Show changes, Accept, Reject, or an item of the ⋯ menu while a version that can be typed into is on show, the newest or an older one, **the system shall** list and settle that version's own open changes and **shall** change no other version; the result **shall** be saved into that version's own editable doc like any edit. Not built yet: until every version is editable, the toolbar is drawn on the newest version alone.
+
+```rule
+id: legal-document.accept-reject-change.r.settles-only-the-version-on-show
+ears: event
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.accept-reject-change.x.ana-accepts-on-v1]
+proofs: []
+sources:
+  - pm:answers.md "each version keeps its own tracked changes, accepted or rejected on that version"
+```
+
 ## 3. Examples
 
 ```example
@@ -184,6 +203,21 @@ when: Priya picks Show clean copy
 then:
   - the clause reads "three years" with no marks, on Priya's page only
   - read back: Ana still sees the change marked, and Show all markup brings Priya's marks back
+proof: none
+```
+
+```example
+id: legal-document.accept-reject-change.x.ana-accepts-on-v1
+rules: [legal-document.accept-reject-change.r.settles-only-the-version-on-show]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v1 and v3, both added after every version became editable; Roger's tracked edits are on v1, and Ana's on v3
+when: Ana opens v1 and picks Accept all tracked edits in the ⋯ menu
+then:
+  - v1's marks go, its inserted words kept and its deleted words dropped
+  - v3 still shows Ana's own marks
+  - read back: after a reload v1 shows no marks and v3 shows its marks as before
 proof: none
 ```
 

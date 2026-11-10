@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 159. Full grid (every action x every link of its thing, in or out): 557 pairs, 463 not answered anywhere. The full grid is only counted.
+Required pairs: 160. Full grid (every action x every link of its thing, in or out): 557 pairs, 462 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -69,6 +69,7 @@ Required pairs: 159. Full grid (every action x every link of its thing, in or ou
 | legal-document.add | legal-document.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 | legal-document.apply-suggestion | legal-document.l.artifact | touches | keep legal-document.apply-suggestion.r.apply-writes-into-the-live-document |
 | legal-document.delete | legal-comment.l.document | touches | cascade legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
+| legal-document.delete | legal-document.l.artifact | touches | cascade legal-document.delete.r.a-delete-erases-every-versions-editable-doc |
 | legal-document.delete | legal-email.l.attachment-document | touches | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-email.l.document | touches | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-request.l.main-document | touches | clear legal-document.delete.r.a-delete-takes-the-threads-and-the-row |

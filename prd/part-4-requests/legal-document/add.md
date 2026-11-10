@@ -168,6 +168,80 @@ q.legal-document-comparisons-stay-editable's answer: who may edit a comparison i
 document, and the generated redline does not regenerate — a comparison's later versions are
 whatever a person saves, the mechanics the developers'.
 
+#### legal-document.add.r.each-new-version-gets-its-own-editable-doc · Each version added once every version is editable gets its own editable doc
+**When** a version is added once every version is editable — a new document's first version, from a file or from a template's first draft, or the next version of a document — **the system shall** make that version its own editable doc from its words and keep the handle with that version, so it can still be typed into after newer versions come; the version before **shall** keep its own editable doc and its words as they are, and **shall not** have its text replaced by the new version's. A version stored before every version was editable **shall** get no editable doc of its own and stay read only, except the newest of them, which keeps the document's live doc (legal-document.add.r.the-last-version-stored-before). Not built yet: today a document has one editable doc, the newest version's, and an upload replaces its text.
+
+```rule
+id: legal-document.add.r.each-new-version-gets-its-own-editable-doc
+ears: event
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.only-new-versions-get-an-editable-copy
+questions: [q.every-version-editable-storage]
+examples: [legal-document.add.x.v4-keeps-its-own-doc-when-v5-comes]
+proofs: []
+sources:
+  - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
+```
+
+#### legal-document.add.r.a-new-version-is-the-next-after-the-newest · A new version is always the next after the newest, whichever version is on show
+**When** a new version is uploaded to a document while an older version is on show, **the system shall** add it as the next number after the newest, exactly as when the newest is on show, and **shall** leave every older version, and the words typed into it, as they are. Not built yet as a case of its own: today only the newest can be typed into.
+
+```rule
+id: legal-document.add.r.a-new-version-is-the-next-after-the-newest
+ears: event
+uses: [legal-document.f.versions, legal-document.f.current-version]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-10.every-version-stays-editable-when-saved
+questions: [q.every-version-editable-saving]
+examples: [legal-document.add.x.an-upload-while-v2-is-on-show]
+proofs: []
+sources:
+  - pm:answers.md "every version stays editable, and Save version still adds the next version from the newest"
+```
+
+#### legal-document.add.r.the-last-version-stored-before · The newest version stored before every version was editable keeps its live doc and stays editable
+**When** the first version is added to a document after every version became editable, on top of a newest version that was stored before then and holds the document's one live doc, **the system shall** keep that live doc as that version's own editable doc, with the words typed into it in place, so the version stays editable like one added since, and **shall** give the new version an editable doc of its own (legal-document.add.r.each-new-version-gets-its-own-editable-doc); no snapshot is taken and nothing is read only. Every other version stored before stays read only. Not built yet.
+
+```rule
+id: legal-document.add.r.the-last-version-stored-before
+ears: event
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: [changed-while-open]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-11.the-last-stored-version-keeps-its-live-doc
+questions: [q.legal-document-add-the-last-version-stored-before]
+examples: [legal-document.add.x.v3-was-the-newest-when-the-feature-came]
+proofs: []
+sources:
+  - pm:answers.md "it keeps that live doc as its own editable doc, so it stays editable with the words typed into it"
+  - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
+```
+
+#### legal-document.add.r.a-versions-editable-doc-cannot-be-made · The new version's editable doc cannot be made
+**If** the file of a new version is stored but its own editable doc cannot be made, **then the system shall** do what q.legal-document-add-a-versions-editable-doc-cannot-be-made decides. The recommended option: nothing is added, the stored file is not named by any version, and the person is told why and may try again. Not built yet.
+
+```rule
+id: legal-document.add.r.a-versions-editable-doc-cannot-be-made
+ears: unwanted
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: [call-fails, part-done]
+states: [legal-document.s.live]
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-document-add-a-versions-editable-doc-cannot-be-made]
+examples: [legal-document.add.x.the-editable-doc-fails]
+proofs: []
+sources:
+  - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
+```
+
 ## 3. Examples
 
 ```example
@@ -231,6 +305,64 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.add.x.v4-keeps-its-own-doc-when-v5-comes
+rules: [legal-document.add.r.each-new-version-gets-its-own-editable-doc]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA's newest version is v4, added after every version became editable, and Ana changed "two years" to "three years" in it in place
+when: Roger uploads Northwind-NDA-v5.docx with Upload a New Version
+then:
+  - the version menu ends at v5, and v5 shows the uploaded file's words, editable
+  - v4 still shows "three years", and is still editable
+  - read back: Ana reloads the request page, opens v4 and types "(mutual)" into its title, and it saves to v4; v5 is unchanged
+proof: none
+```
+
+```example
+id: legal-document.add.x.an-upload-while-v2-is-on-show
+rules: [legal-document.add.r.a-new-version-is-the-next-after-the-newest]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v1, v2 and v3, all added after every version became editable; Ana has v2 on show and has typed into it
+when: Ana uploads Northwind-NDA-v4.docx with Upload a New Version from the version menu
+then:
+  - the new version is v4, after v3, not a v2.1 or a new v3
+  - v2 keeps Ana's typed words
+  - read back: after a reload the version menu reads v4, v3, v2, v1, and v2 still shows Ana's words
+proof: none
+```
+
+```example
+id: legal-document.add.x.v3-was-the-newest-when-the-feature-came
+rules: [legal-document.add.r.the-last-version-stored-before]
+case: changed-while-open
+states: [legal-document.s.live]
+given:
+  - the Acme MSA's newest version is v3, stored before every version became editable; Ana typed into it in place since
+when: Roger uploads v4, the first version added since every version became editable
+then:
+  - v3 keeps the document's live doc as its own, with Ana's words, and stays editable
+  - v4 gets its own editable doc (legal-document.add.r.each-new-version-gets-its-own-editable-doc)
+  - read back: after a reload the version menu ends at v4, and v3 opens with Ana's words in it, editable; v2 and v1 open read only
+proof: none
+```
+
+```example
+id: legal-document.add.x.the-editable-doc-fails
+rules: [legal-document.add.r.a-versions-editable-doc-cannot-be-made]
+case: call-fails
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA's newest version is v4
+when: Roger uploads v5, and making v5's editable doc fails after its file is stored
+then:
+  - whether v5 is added at all, and what Roger is told, waits on q.legal-document-add-a-versions-editable-doc-cannot-be-made
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -238,7 +370,7 @@ proof: none
 | legal-document.add~legal-activity.l.request | legal-activity.l.request | keep | the request keeps its thread and gains one Version line; a refused file writes no line | legal-document.add.r.a-file-becomes-a-document-or-the-next-version | today | see legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 
 ## 5. People part way through
-None: adding a document puts nobody into a wait and takes nobody out of one.
+None: adding a document puts nobody into a wait and takes nobody out of one. Once every version is editable, a person typing into the version that was the newest when a new one is uploaded keeps typing into that version, which keeps its own editable doc (legal-document.add.r.each-new-version-gets-its-own-editable-doc); someone with it open in Word keeps their own working file of it (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). For the version that was the newest stored before every version was editable, see legal-document.add.r.the-last-version-stored-before.
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -248,6 +380,9 @@ None: adding a document puts nobody into a wait and takes nobody out of one.
 | legal-document.add.k.outside | outside | legal-document.add.x.a-pdf-is-refused |
 | legal-document.add.k.who-may | who-may | q.legal-document-add-who-may |
 | legal-document.add.k.time | time | n/a: the document or version is written at once |
+| legal-document.add.k.call-fails | call-fails | legal-document.add.r.a-versions-editable-doc-cannot-be-made |
+| legal-document.add.k.deleted-link | deleted-link | legal-document.add.r.refuses-a-deleted-document |
+| legal-document.add.k.empty-input | empty-input | legal-document.add.r.refuses-a-deleted-document |
 | legal-document.add.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
 | legal-document.add.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs; Upload a document is disabled while a file goes up and while it is added |
 
@@ -338,4 +473,32 @@ who: the developers who own the Legal Document automations (LB-68)
 status: open
 answer: none
 level: edge
+```
+
+```question
+id: q.legal-document-add-the-last-version-stored-before
+blocks: [legal-document.add.r.the-last-version-stored-before]
+ask: The PM chose that only versions added from now on are editable, and versions stored today stay read only (dec.2026-11-10.only-new-versions-get-an-editable-copy). On every document, the newest version stored today holds the document's one live doc, and may have words typed into it in place. When the first new version is added on top of it, what becomes of that version?
+options: [it keeps that live doc as its own editable doc, so it stays editable with the words typed into it, and the new version gets an editable doc of its own (recommended); it becomes read only like the other versions stored before, and the words typed into it are kept on it, read only, as "v<n> with edits" (legal-document.edit-in-place.r.typed-text-stays-on-its-version)]
+recommended: it keeps that live doc as its own editable doc, so it stays editable with the words typed into it, and the new version gets an editable doc of its own
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "it keeps that live doc as its own editable doc, so it stays editable with the words typed into it". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.the-last-stored-version-keeps-its-live-doc.
+```
+
+```question
+id: q.legal-document-add-a-versions-editable-doc-cannot-be-made
+blocks: [legal-document.add.r.a-versions-editable-doc-cannot-be-made]
+ask: Once every version is editable, adding a version stores its file and then makes its own editable doc. If the file is stored and the editable doc cannot be made, what happens?
+options: [nothing is added: no version names the stored file, the person is told the version could not be added and why, and may try again (recommended); the version is added read only, with a line saying it could not be made editable]
+recommended: nothing is added: no version names the stored file, the person is told the version could not be added and why, and may try again
+default_if_no_answer: nothing is added: no version names the stored file, the person is told the version could not be added and why, and may try again
+door: two-way
+level: edge
+who: [engineering, product]
+status: open
+answer: none
 ```

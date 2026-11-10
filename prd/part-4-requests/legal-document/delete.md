@@ -8,7 +8,7 @@ feature: feat.intake-work.scope.tabs
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.request-page.delete-document]
 started_by: []
-touches: [legal-comment.l.document, legal-request.l.main-document, legal-email.l.document, legal-email.l.attachment-document]
+touches: [legal-comment.l.document, legal-request.l.main-document, legal-email.l.document, legal-email.l.attachment-document, legal-document.l.artifact]
 writes_fields: []
 writes_history: [kind.legal-activity-ev.version]
 edits_kinds: []
@@ -113,6 +113,47 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "Delete the document"
   - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "Clear it as the main document"
   - be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "what: 'deleted ' + str(d.title)"
+```
+
+#### legal-document.delete.r.a-delete-erases-every-versions-editable-doc · A delete erases every version's editable doc too
+**When** someone with a Legal role deletes a document, **the system shall** erase every version's own editable doc with it, the newest version's live doc among them, in the same run and before the document row goes, so a run that stops part way can be run again and finishes the rest, as legal-document.delete.r.a-delete-takes-the-threads-and-the-row does. Not built yet: today the live doc stays in the platform's store after the row is gone.
+
+```rule
+id: legal-document.delete.r.a-delete-erases-every-versions-editable-doc
+ears: event
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: [part-done]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-10.older-version-edits-are-logged-and-delete-erases-every-copy
+questions: [q.every-version-editable-history-and-delete]
+examples: [legal-document.delete.x.every-versions-doc-goes]
+proofs: []
+sources:
+  - pm:answers.md "deleting a document erases every version's copy"
+```
+
+The uploaded file each version came from is not its editable doc; it stays in cloud storage as a delete leaves it today (`f.2026-11-03-delete-leaves-stored-files`).
+
+#### legal-document.delete.r.each-versions-word-file-on-delete · A delete removes each version's working Word file
+**When** a document whose versions have working Word files in the request's folder is deleted, **the system shall** delete each version's working Word file from the request's folder in the same run, and a Word session open on one of them **shall** end with the file. Not built yet.
+
+```rule
+id: legal-document.delete.r.each-versions-word-file-on-delete
+ears: event
+uses: [legal-document.f.editor-file]
+cases: [outside]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-11.a-delete-removes-each-versions-word-file
+questions: [q.legal-document-delete-each-versions-word-file]
+examples: [legal-document.delete.x.the-word-files-of-a-deleted-nda]
+proofs: []
+sources:
+  - pm:answers.md "yes: each version's working Word file is deleted from the request's folder in the same run, and a session open on it ends with the file"
+  - pm:answers.md "deleting a document erases every version's copy"
 ```
 
 #### legal-document.delete.r.nothing-brings-a-deleted-document-back · Nothing brings a deleted document back
@@ -271,23 +312,56 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.delete.x.every-versions-doc-goes
+rules: [legal-document.delete.r.a-delete-erases-every-versions-editable-doc]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - RQ-1750's Northwind NDA has v1, v2 and v3, all added after every version became editable, and Ana typed into v1 and v3
+when: Ana deletes the Northwind NDA and confirms
+then:
+  - the row, all three versions and each version's editable doc are gone in the same run
+  - read back: a read of any of the three editable docs by its handle finds nothing, and RQ-1750's Documents tab no longer lists the NDA
+proof: none
+```
+
+```example
+id: legal-document.delete.x.the-word-files-of-a-deleted-nda
+rules: [legal-document.delete.r.each-versions-word-file-on-delete]
+case: outside
+states: [legal-document.s.live]
+given:
+  - v1 and v3 of the Northwind NDA were each opened in Word, so the request's SharePoint folder holds a working file for each
+when: Ana deletes the Northwind NDA and confirms
+then:
+  - both working files are deleted from the request's folder in the same run
+  - read back: the request's SharePoint folder, listed after the delete, shows neither file
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-document.delete~legal-comment.l.document | legal-comment.l.document | cascade | every comment thread on the document is deleted in the same run, before the document row | legal-document.delete.r.a-delete-takes-the-threads-and-the-row | today | see legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-document.delete~legal-request.l.main-document | legal-request.l.main-document | clear | when the request's `mainDocumentId` named the deleted document it is cleared, so the request never points at a document that has gone | legal-document.delete.r.a-delete-takes-the-threads-and-the-row | today | see legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-document.delete~legal-email.l.document | legal-email.l.document | keep | an email already sent or drafted from this document keeps naming it by id; the email is the record of what already left the mailbox, not a live view of the document, so deleting the document does not unsend or change it | legal-email.r.an-email-outlives-its-document | decided | see legal-email.r.an-email-outlives-its-document |
+| legal-document.delete~legal-document.l.artifact | legal-document.l.artifact | cascade | every version's editable doc, the newest version's live doc among them, is erased in the same run, before the row | legal-document.delete.r.a-delete-erases-every-versions-editable-doc | decided | see legal-document.delete.r.a-delete-erases-every-versions-editable-doc |
 | legal-document.delete~legal-email.l.attachment-document | legal-email.l.attachment-document | keep | an email's attachment list keeps naming the deleted document and the version it actually sent, for the same reason | legal-email.r.an-email-outlives-its-document | decided | see legal-email.r.an-email-outlives-its-document |
 
 ## 5. People part way through
 None: a delete takes effect in one call. A run that stops part way leaves what it had not reached
-yet, and running the delete again finishes it.
+yet, and running the delete again finishes it. Once every version is editable, a person typing into
+any version when it is deleted loses the words not yet saved and is told so
+(legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost), on an older version as on the
+newest; a Word session open on a version ends with its file (legal-document.delete.r.each-versions-word-file-on-delete).
 
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-document.delete.k.same-time | same-time | legal-document.delete.r.a-missing-document-is-refused |
 | legal-document.delete.k.copy | copy | n/a: deleting copies nothing |
+| legal-document.delete.k.part-done | part-done | legal-document.delete.r.a-delete-erases-every-versions-editable-doc |
 | legal-document.delete.k.outside | outside | legal-document.delete.x.undo-on-the-toast-fails |
 | legal-document.delete.k.who-may | who-may | legal-document.delete.r.only-legal-may-delete |
 | legal-document.delete.k.time | time | n/a: it takes effect the moment the question's Delete is pressed; the toast offers no Undo |
@@ -391,4 +465,18 @@ door: one-way
 who: Naman Kumar
 status: answered
 answer: both permanent — pm:answers.md "no, they must not differ: Both permanent"
+```
+
+```question
+id: q.legal-document-delete-each-versions-word-file
+blocks: [legal-document.delete.r.each-versions-word-file-on-delete]
+ask: Once every version is editable, each version opened in Word has its own working Word file in the request's SharePoint folder. The PM chose that deleting a document erases every version's copy. Does that take each version's working Word file out of the request's folder too, and what if someone has one open in Word at that moment?
+options: [yes: each version's working Word file is deleted from the request's folder in the same run, and a session open on it ends with the file (recommended); no: the working files stay in the folder, and only the copies inside Clavia are erased]
+recommended: yes: each version's working Word file is deleted from the request's folder in the same run, and a session open on it ends with the file
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "yes: each version's working Word file is deleted from the request's folder in the same run, and a session open on it ends with the file". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.a-delete-removes-each-versions-word-file.
 ```
