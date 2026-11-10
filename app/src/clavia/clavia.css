@@ -3765,18 +3765,6 @@ body[data-bare] .br-pane { display: none; }
 .rqx-stage { height: auto; padding: 0; gap: 4px; border-radius: 0; background: none; box-shadow: none; font-size: 13.5px; font-weight: 500; }
 .rqx-fc { width: 18px !important; height: 18px !important; font-size: 7px !important; margin-left: -4px; }
 .rqx-badge { width: 12px; height: 12px; }
-.rqp-work { max-width: 420px; margin: 12vh auto 0; padding: 24px 26px; border-radius: 14px; background: var(--surface); box-shadow: 0 0 0 1px #ECE9E3, 0 12px 30px -22px rgba(20,20,19,.3); }
-.rqp-work-h { display: flex; align-items: center; gap: 10px; font-size: 15px; }
-.rqp-work-h b { font-weight: 600; color: var(--text); }
-.rqp-work-q { width: 22px; height: 22px; }
-.rqp-work-s { margin: 4px 0 16px 32px; font-size: 12.5px; color: var(--text-faint); }
-.rqp-work-steps { display: flex; flex-direction: column; gap: 9px; margin-left: 32px; }
-.rqp-work-step { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-faint); transition: color var(--fast) var(--ease); }
-.rqp-work-step.is-done { color: var(--text-soft); }
-.rqp-work-step.is-now { color: var(--text); }
-.rqp-work-ic { display: grid; place-items: center; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1.25px dashed #CFCAC2; color: #fff; }
-.rqp-work-step.is-done .rqp-work-ic { border: 0; background: #2F8A55; }
-.rqp-work-step.is-now .rqp-work-ic { border-style: solid; border-color: #C28A1E; border-right-color: transparent; animation: rqb-spin .8s linear infinite; }
 .rqp-chg { margin: 0 0 26px; padding: 4px 0 6px; border-bottom: 1px solid #ECE9E3; font-family: var(--sans, inherit); }
 .rqp-chg-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .rqp-chg-h b { font-size: 14px; font-weight: 600; color: var(--text); }
@@ -3885,12 +3873,6 @@ body[data-bare] .br-pane { display: none; }
 .rqp-dc-ring { flex: none; width: 16px; height: 16px; margin-right: 8px; border-radius: 50%; border: 2px solid #ECE9E3; border-top-color: var(--rail-bg); animation: rqb-spin .8s linear infinite; }
 .rqp-dc.is-pending { min-height: 52px; }
 .rqp-page.is-working { background: none !important; box-shadow: none !important; min-height: 0; padding: 0; display: flex; align-items: center; justify-content: center; height: 100%; }
-.rqp-page.is-working .rqp-work { margin: 18vh auto 0; }
-.rqp-work-step { font-size: 12.5px; gap: 8px; }
-.rqp-work-ic { width: 12px; height: 12px; }
-.rqp-work-ic svg { width: 8px; height: 8px; }
-.rqp-work-h { font-size: 14px; }
-.rqp-work-steps { gap: 7px; }
 .rqp-bar .rqp-tool--icon, .rqp-bar .rqp-fold { width: 30px; height: 30px; }
 .rqp-bar .rqp-tool--word { height: 30px; }
 .rqp-bar .rqp-docsw { height: 30px; }
@@ -3899,8 +3881,7 @@ body[data-bare] .br-pane { display: none; }
 .rqp-due { white-space: nowrap; }
 .rqp-bar-l .rqp-ver { height: 30px; }
 .rqp-scroll.is-working { display: flex; align-items: center; justify-content: center; }
-.rqp-scroll.is-working .rqp-page.is-working { height: auto; min-height: 0; margin: 0; padding: 0; }
-.rqp-scroll.is-working .rqp-work { margin: 0; }
+.rqp-scroll.is-working .rqp-page.is-working { width: 100%; height: auto; min-height: 0; margin: 0; padding: 0; }
 .rqg-av.mx-ini { font-size: 9.5px; }
 .rqg-btn .rqp-dc-ring { margin: 0; border-color: rgba(255,255,255,.35); border-top-color: #fff; }
 .mx-atty-sg-av { opacity: .55; box-shadow: 0 0 0 1.25px #fff, 0 0 0 2.4px #D6D1C8; }
@@ -6992,3 +6973,46 @@ p[data-lb-skipped] { display: none; }
 .rqp-cpanel--playbook { display: flex; flex-direction: column; min-height: 0; }
 .rqp-cpanel--playbook .rqp-cp-review { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .rqp-cpanel--playbook .rqp-cp-review > .cv-app { flex: 1; min-height: 0; }
+
+/* ------------------------------------------------------------------
+   The working card (shared/WorkingCard.tsx), one look for every wait
+   (LB-559, LB-520), as the prototype's working-card.css draws it:
+   the house tokens, the document panel's card shadow, the greens and
+   ambers the step markers use elsewhere.
+------------------------------------------------------------------ */
+.wc-card {
+  width: min(100%, 440px);
+  margin: 0 auto;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px #ECE9E3, 0 12px 30px -22px rgba(20, 20, 19, .3);
+  padding: 22px 24px 20px;
+  display: grid;
+  gap: 14px;
+  font-family: var(--font);
+  text-align: left;
+}
+.wc-head { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 3px 12px; align-items: start; }
+.wc-mark { width: 22px; height: 22px; margin-top: 1px; }
+.wc-title { font-size: 14.5px; font-weight: 600; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.wc-sub { grid-column: 2; font-size: 12.5px; color: var(--text-soft); overflow-wrap: anywhere; }
+.wc-steps { list-style: none; margin: 0; padding: 0 0 0 34px; display: grid; gap: 10px; }
+.wc-step { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 13px; color: var(--text); }
+.wc-lbl { overflow-wrap: anywhere; }
+.wc-m { color: var(--text-soft); }
+.wc-step.is-pending .wc-lbl { color: var(--text-faint); }
+.wc-step.is-failed .wc-lbl { color: #B4483C; }
+.wc-ic-slot { display: grid; place-items: center; }
+.wc-ic { width: 16px; height: 16px; margin-top: 1px; }
+.wc-step.is-done .wc-ic-slot { color: #2F8A55; }
+.wc-step.is-active .wc-ic-slot { color: #C28A1E; }
+.wc-step.is-pending .wc-ic-slot { color: #CFCAC2; }
+.wc-step.is-failed .wc-ic-slot { color: #B4483C; }
+.wc-note { grid-column: 2; font-size: 12px; color: var(--text-soft); }
+.wc-note.is-bad { color: #B4483C; }
+.wc-spin { animation: wc-spin .9s linear infinite; transform-origin: 50% 50%; }
+@keyframes wc-spin { to { transform: rotate(360deg); } }
+.wc-actions { display: flex; gap: 8px; padding-left: 34px; }
+@media (prefers-reduced-motion: reduce) {
+  .wc-spin { animation: none; }
+}

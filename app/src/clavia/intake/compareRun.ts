@@ -4,6 +4,7 @@
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LegalDocumentCompareInput } from '@/data/automationTypes'
 import type { Side } from '@/clavia/intake/CompareDialog'
+import type { WorkStep } from '@/clavia/shared/workingSteps'
 
 /** A version's number as the automation takes it: its place in the stored `versions` list,
  *  from 1 (the automation reads `vs[n - 1]`). The live row carries that place as `position`
@@ -39,15 +40,16 @@ export function compareInput(
 }
 
 /** What the page shows while one Compare runs (LB-481), in the reference's words
- *  (modules-work.js compareInto): the row the redline will be, and the pane's card. */
+ *  (modules-work.js compareInto): the row the redline will be, and the pane's working card. */
 export interface CompareWork {
   /** the pending row's name: the typed name of a new document, else the reference's own */
   name: string
-  /** the card's head: Comparing v<a> with v<b> */
+  /** the card's title: Comparing <side> with <side>, or v<a> with v<b> of <document> */
   head: string
   /** under it: the one document, or both */
   sub: string
-  steps: string[]
+  /** Reading each side, with its version name once ticked, then the two the automation does */
+  steps: WorkStep[]
 }
 
 export function compareWork(
@@ -65,17 +67,26 @@ export function compareWork(
   if (!from || !to || !va || !vb) return null
   const two = from.id !== to.id
   const auto = two ? `${short(from)} v${a.k + 1} vs ${short(to)} v${b.k + 1}` : `${short(to)} — v${a.k + 1} vs v${b.k + 1}`
+  // each side named with its document, so two v1s never read as "v1 with v1"
+  const bare = (d: IntakeDocument) => short(d).replace(/\.\w+$/, '')
+  const sideA = `${bare(from)} v${a.k + 1}`
+  const sideB = `${bare(to)} v${b.k + 1}`
   return {
     // a version's name is the version's, not the row's: the reference shows its own there too
     name: (!asVersion && name.trim()) || auto,
-    head: `Comparing v${a.k + 1} with v${b.k + 1}`,
+    head: two ? `Comparing ${sideA} with ${sideB}` : `Comparing v${a.k + 1} with v${b.k + 1} of ${bare(to)}`,
     sub: two ? `${short(from)} and ${short(to)}` : short(to),
-    steps: [`Reading v${a.k + 1} · ${va.name}`, `Reading v${b.k + 1} · ${vb.name}`, 'Lining up the clauses', 'Marking every change'],
+    // the automation answers once with no counts, so the last two steps carry no result
+    steps: [
+      { label: `Reading ${sideA}`, meta: va.name },
+      { label: `Reading ${sideB}`, meta: vb.name },
+      { label: 'Lining up the clauses' },
+      { label: 'Marking every change' },
+    ],
   }
 }
 
-/** The reference moves one step every 1.6 s. `Legal Document | Compare` answers once, with no
- *  word on how far it got, so the steps are paced by time and the last one stays the one
- *  running until the answer comes: no tick says a step is done that may not be. */
-export const COMPARE_STEP_MS = 1600
-export const stepAt = (elapsedMs: number, count: number) => Math.max(0, Math.min(Math.floor(elapsedMs / COMPARE_STEP_MS), count - 1))
+/** The reference's working card moves one step about every second (beat 1100 in
+ *  modules-work.js compareInto); the last stays running until `Legal Document | Compare`
+ *  answers (pacedStep). */
+export const COMPARE_STEP_MS = 1100
