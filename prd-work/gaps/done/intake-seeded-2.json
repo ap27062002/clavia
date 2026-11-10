@@ -282,8 +282,8 @@
   "severity": "normal",
   "slice": "slice.legal-activity-messages-column",
   "feature": "feat.intake-requester-view.scope.visibility",
-  "status": "confirmed",
-  "reason": "",
+  "status": "dropped",
+  "reason": "fixed: LB-318 (on the backend of LB-326) reads mentions; the Messages list keeps the lines that reach the reader at fe:clavia/intake/RequesterPortal.tsx \"const said = (activityRows ?? []).filter((a) => reachesViewer(a, viewerId))\", and reachesViewer passes a line whose mentions hold their user id. The Junior and Senior Non-Legal split of the same rule stays unbuilt: nothing stores those roles.",
   "found_by": "seed",
   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:58 · section:  · word: bug · also names: legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags · evidence in: f.messages-list-filters-on-portal-not-tags in prd-work/findings.md"
  },
@@ -299,7 +299,7 @@
   "slice": "slice.legal-activity-messages-column",
   "feature": "feat.intake-requester-view.scope.visibility",
   "status": "dropped",
-  "reason": "same as seed:legal-activity-the-requester-view-s-dec-2026-11: the same finding, f.messages-list-filters-on-portal-not-tags, seeded twice.",
+  "reason": "fixed: the same finding as seed:legal-activity-the-requester-view-s-dec-2026-11 (f.messages-list-filters-on-portal-not-tags), seeded twice, and fixed with it by LB-318.",
   "found_by": "seed",
   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:58 · section:  · word: bug · also names: dec.2026-11-01.teams-and-roles-decide-visibility · evidence in: f.messages-list-filters-on-portal-not-tags in prd-work/findings.md"
  },
@@ -314,8 +314,8 @@
   "severity": "normal",
   "slice": "slice.legal-activity-messages-column",
   "feature": "feat.intake-requester-view.scope.visibility",
-  "status": "confirmed",
-  "reason": "",
+  "status": "dropped",
+  "reason": "fixed: LB-318 (on the backend of LB-326). List Activity (gated) v5 sends a requester or deal-team member every line that names them, internal notes included, and the view keeps what reaches them at fe:data/intakeRecords.ts \".filter((a) => !portalOnly || !GATED_READS.activity || reachesViewer(a, viewerId))\". Only the direct store read still asks for internal false alone.",
   "found_by": "seed",
   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:59 · section:  · word: bug · also names: legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags · evidence in: f.internal-notes-never-reach-a-tagged-reader in prd-work/findings.md",
   "keep_near": [
@@ -333,8 +333,8 @@
   "severity": "normal",
   "slice": "slice.legal-activity-messages-column",
   "feature": "feat.intake-requester-view.scope.visibility",
-  "status": "confirmed",
-  "reason": "",
+  "status": "dropped",
+  "reason": "fixed: LB-318 (on the backend of LB-326). A line that names the reader has a Reply that calls Add Note v6 with replyTo at fe:clavia/intake/RequesterPortal.tsx \"addNote({ id: r.id, text: body, replyTo: lineId })\", apart from the waiting board, and the answer is drawn under the line it answers.",
   "found_by": "seed",
   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:60 · section:  · word: bug · also names: legal-activity.r.a-tagged-reply-moves-nothing · evidence in: f.no-reply-path-for-a-tagged-activity-message in prd-work/findings.md",
   "keep_near": [
@@ -353,7 +353,7 @@
   "slice": "slice.legal-activity-messages-column",
   "feature": "feat.intake-requester-view.scope.visibility",
   "status": "dropped",
-  "reason": "same as seed:legal-activity-no-reply-path-exists-legal-activity-legal: the same finding, f.no-reply-path-for-a-tagged-activity-message, seeded twice. Its server half is fixed: Add Note version 5 says be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json \"no member record is read and no role is checked\".",
+  "reason": "fixed: the same finding as seed:legal-activity-no-reply-path-exists-legal-activity-legal (f.no-reply-path-for-a-tagged-activity-message), seeded twice, and fixed with it by LB-318. Its server half was fixed first: Add Note version 5 says be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json \"no member record is read and no role is checked\".",
   "found_by": "seed",
   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:60 · section:  · word: bug · also names: legal-activity.legal-intake-add-note.r.legal-or-the-person-who-asked · evidence in: f.no-reply-path-for-a-tagged-activity-message in prd-work/findings.md"
  },

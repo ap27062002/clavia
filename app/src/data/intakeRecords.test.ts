@@ -886,6 +886,11 @@ describe('the requester view messages a person is shown', () => {
     expect(reachesViewer(answer, ROGER)).toBe(true)
     expect(reachesViewer(answer, TOM)).toBe(false)
   })
+  it('shows the answer Clavia wrote for them to a note that named them (LB-326)', () => {
+    const answer = adaptActivity({ id: 'a2', ev: 'reply', internal: true, replyTo: 'n1', what: 'attached', who: { name: 'Clavia', agent: true, onBehalfOf: { userId: ROGER } }, at: 2 })
+    expect(reachesViewer(answer, ROGER)).toBe(true)
+    expect(reachesViewer(answer, TOM)).toBe(false)
+  })
   it('does not show their own internal line that answers nothing', () => {
     expect(reachesViewer(note({ who: { userId: ROGER } }), ROGER)).toBe(false)
   })

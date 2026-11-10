@@ -541,9 +541,13 @@ and its Send is wired as the requester's answer — it posts a reply through Add
 (`fe:clavia/intake/RequesterPortal.tsx "addNote({ id: r.id, kind: 'reply', text: body })"`).
 Moving the wait itself belongs to `Legal Intake | Update Field` alone, per
 [kinds-legal-request-waiting-on.md](../kinds-legal-request-waiting-on.md). The tagged person's
-per-item reply path exists nowhere yet: the view's Messages section draws rows with no reply control,
-so the only composer on the view is the board — see
-`f.no-reply-path-for-a-tagged-activity-message` in `prd-work/findings.md`.
+per-item reply path is a Reply under the line that names them in the Messages section, apart from the
+board (LB-318, on the backend of LB-326): it calls `Legal Intake | Add Note` with `replyTo`, the
+reply keeps the line's visibility, and the run changes nothing else on the request
+(`fe:clavia/intake/RequesterPortal.tsx "addNote({ id: r.id, text: body, replyTo: lineId })"`;
+legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names). The finding that said no
+such path existed, `f.no-reply-path-for-a-tagged-activity-message` in `prd-work/findings.md`, is
+marked fixed.
 
 ```example
 id: legal-activity.x.a-tagged-reply-moves-nothing
@@ -557,7 +561,7 @@ when: Mei replies to the reply that tags her, from her messages column
 then:
   - her reply lands on that thread, and nothing else of the request changes — the status stays Waiting and it still waits on the requester
   - the waiting board is not hers to answer through — it is the requester's, and only the requester's answer through it speaks to who is waited on
-  - today no such reply path exists at all, the board being the view's only composer
+  - today her reply goes through the Reply under the line that tags her, never through the board (LB-318)
 proof: none
 ```
 
@@ -574,7 +578,7 @@ then:
   - Mei sees the reply that tags her and the document comment that tags her, and may reply to both
   - Priya sees only her own — the reply that tags her — and may reply to it
   - neither sees the internal note, and neither is told it exists
-  - today no screen reads tags at all, so neither column can be drawn
+  - today both see the line that tags them under Messages with a Reply under it (LB-318, LB-326), but nothing stores a Junior or Senior role, so Priya gets every line that tags her, as Mei does
 proof: none
 ```
 

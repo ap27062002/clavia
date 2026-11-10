@@ -440,17 +440,18 @@ runs twice, in the read's own filter and in the Messages list, so a line that do
 not drawn even if a read ever sent it. Legal previewing the requester view sees what the person who
 asked would see, the way it does for the doc comments drawn in the same Messages list (LB-523).
 
-A line that names the person reading has a Reply under it. It calls `Legal Intake | Add Note` v6 with
+A line that names the person reading has a Reply under it. It calls `Legal Intake | Add Note` v7 with
 the request, the words and `replyTo`, the id of the line being answered
 (`fe:clavia/intake/RequesterPortal.tsx "addNote({ id: r.id, text: body, replyTo: lineId })"`). The run
 refuses it unless that line names the caller and is on the same request; the reply keeps the line's
-visibility, so a reply to an internal note stays inside legal and the person who wrote it, and it
-moves nothing else on the request (legal-activity.r.a-tagged-reply-moves-nothing). The answer is
+visibility, so a reply to an internal note stays internal: the Reply sends no tags, so outside legal only
+the person who wrote it is shown it (who else should see it is asked, q.legal-activity-who-sees-a-reply-to-a-named-line);
+the run itself stores whatever tags a caller sends. The reply moves nothing else on the request but its last activity time (legal-activity.r.a-tagged-reply-moves-nothing). The answer is
 drawn under the line it answers. Send Reply stays dead while the box is empty, and an empty reply is
 never sent; a refused or failed reply keeps its words and shows the run's own reason, or Your reply
 could not be posted. when it gives none. Only the person a line names gets the Reply, and the person who
 asked on legal's message to them (legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message):
-legal previewing the view does not, because the run would refuse them.
+legal previewing the view does not, unless the line names that lawyer, exactly as the run takes it.
 
 The read without the gate (the direct store read, used only when the gated reads are switched off)
 still asks for `internal: false` alone, so there a named note does not reach the requester view.
@@ -923,7 +924,7 @@ and is answered on the request's own pages.
 | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen.requester-portal.answer-box | nothing about the channel: the box shows Your answer and Send Answer only (fe:clavia/intake/requesterAnswerText.test.ts "expect(source).not.toContain('lands here too')") | true: nothing reads a channel on this layer and nothing watches one, and the box no longer says otherwise. Until LB-320 it said Or reply to the <channel>; it lands here too, so the row's id names the old words | legal-activity.legal-intake-add-note.r.nothing-leaves-the-app | yes |
 
 ## 8. Open questions
-None of this action's own. Four questions about what it writes are asked on the thing page, where
+Two of this action's own, q.legal-activity-who-sees-a-reply-to-a-named-line and q.legal-activity-notes-before-lb-318-reach-the-named, are open (below). Four questions about what it writes are asked on the thing page, where
 the fields live: q.legal-activity-mentions-shape, q.legal-activity-ref-docid-target,
 q.legal-activity-msg-writer and q.legal-activity-mention-outside-the-deal-team (answered 2026-11-01,
 carried by this page's own mention-boundary rule). Who may post was answered on 2026-10-29
@@ -945,4 +946,41 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the recommended option — pm:answers.md "yes, remove the switch and the line, and every post from this box is an internal note"
+```
+
+**Two of this action's own are open (asked by slice.legal-activity-messages-column, LB-326).** The first is
+who sees a named person's reply to an internal note. The run keeps the reply as internal as the line it
+answers (`be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "boolean open = replyTo ? toLine.internal == false : reply"`)
+and stores whatever tags the caller sends; the requester view's Reply sends none, so outside legal only its
+writer is shown it (`fe:data/intakeRecords.ts "return wrote && !!a.reply_to"`). The PM's words cover the people a
+reply tags (`pm:answers.md "during their replies they can mention anyone from the deal team"`), not the
+others the note names. The second is whether notes written before LB-318, under the line that said the
+requester is never shown a note, are shown to the people they name: today they are.
+
+```question
+id: q.legal-activity-who-sees-a-reply-to-a-named-line
+blocks: [legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names]
+ask: When legal's internal note names two people outside legal (say the person who asked and a deal-team member) and one of them replies under it in their requester view, who sees that reply? Your words cover the people a reply itself tags: during their replies they can mention anyone from the deal team, and the receiver sees the message according to their role. Still open: the people the note names whom the reply does not tag. Today the requester view's Reply box has no tag picker, so a reply tags nobody and outside legal only its writer sees it; Add Note itself stores whatever tags a caller sends.
+options: [legal, the writer, and anyone the reply itself tags (the PM's rule keeps a Non-Legal writer's tags to the deal team; the run checks none today), and nobody else the note names (the Reply box keeps no tag picker for now) (recommended); legal and the writer only: a reply never tags, and Add Note drops the tags a Non-Legal caller sends on a reply; also everyone outside legal whom the note names, for replies written from now on only; also everyone outside legal whom the note names, replies already written included]
+recommended: legal, the writer, and anyone the reply itself tags (the PM's rule keeps a Non-Legal writer's tags to the deal team; the run checks none today), and nobody else the note names (the Reply box keeps no tag picker for now)
+default_if_no_answer: legal, the writer, and anyone the reply itself tags (the PM's rule keeps a Non-Legal writer's tags to the deal team; the run checks none today), and nobody else the note names (the Reply box keeps no tag picker for now)
+level: main
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
+
+```question
+id: q.legal-activity-notes-before-lb-318-reach-the-named
+blocks: [legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names]
+ask: Before LB-318 (5 Nov) legal wrote internal notes under the line: Only people in legal see this. The requester is never shown a note. Since LB-318, a note that names a person outside legal is shown to that person under Messages, and that includes notes written before 5 Nov under the old line. Should those older notes be shown to the people they name?
+options: [yes: every note that names a person outside legal is shown to them, whenever it was written (today) (recommended); no: only notes written after LB-318 are shown to the people they name, and older notes stay inside legal; only after legal confirms: older notes stay inside legal until a lawyer marks one as shown]
+recommended: yes: every note that names a person outside legal is shown to them, whenever it was written (today)
+default_if_no_answer: yes: every note that names a person outside legal is shown to them, whenever it was written (today)
+level: main
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
 ```

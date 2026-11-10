@@ -56,7 +56,7 @@ import { CommentCard } from './CommentsPane'
 import { useDealTeamStep } from './dealTeamStep'
 import { commentNamed } from './mentions'
 import { mayChangeStatus, mayReply, reachesNonLegal } from './commentWays'
-import { linesReachBack, oneFeed, signedInAs } from './requesterFeed'
+import { groupAnswers, linesReachBack, oneFeed, signedInAs } from './requesterFeed'
 import { whoHasIt } from './whoHasIt'
 import { Face } from '@/clavia/shared/Face'
 import EmptyState from '@/clavia/shared/EmptyState'
@@ -252,21 +252,8 @@ export default function RequesterPortal() {
   // the entries meant for this person: the replies marked for the requester, the notes that name
   // them, and their own answers to those (LB-318)
   const said = (activityRows ?? []).filter((a) => reachesViewer(a, viewerId))
-  // An answer is drawn under the line it answers when that line is on screen; otherwise in its
-  // own place, so a reply to a line on an older page is never lost. An answer to an answer goes
-  // under the first line of that chain, so nothing is drawn only inside a line that is not.
-  const answers = new Map<string, typeof said>()
-  const byId = new Map(said.map((a) => [a.id, a]))
-  for (const a of said) {
-    let root = a
-    const seen = new Set([a.id])
-    while (root.reply_to && byId.has(root.reply_to) && !seen.has(root.reply_to)) {
-      root = byId.get(root.reply_to)!
-      seen.add(root.id)
-    }
-    if (root !== a) answers.set(root.id, [...(answers.get(root.id) ?? []), a])
-  }
-  const answered = new Set([...answers.values()].flat().map((a) => a.id))
+  // each answer under the line it answers, when that line is on screen (`groupAnswers`)
+  const { answers, answered } = groupAnswers(said)
   const isRequester = (a: (typeof said)[number]) =>
     samePerson(
       { userId: a.who_user_id, email: a.who_email },
