@@ -1,0 +1,38 @@
+[
+  {
+    "id": "rule-differs:screen.home-screen.k.before-first-answer.circular-loader",
+    "kind": "rule-differs",
+    "book_id": "screen.home-screen.k.before-first-answer",
+    "part": "part-1-chat",
+    "target_says": "one circular loader until the copilot has loaded or a conversation's draft is read",
+    "code_does": "an empty block of full height",
+    "source": "fe:clavia/home/HomeScreen.tsx \"<Suspense fallback={<div className=\"",
+    "severity": "normal",
+    "slice": "slice.playbook-details-page-loading",
+    "feature": "feat.playbooks-publish.scope.set-link-name",
+    "level": "main",
+    "status": "confirmed",
+    "reason": "LB-571: \"Loading states to be added at all steps and pages in the application.\" The book row said the screen draws nothing; it is corrected in this PR and the code follows it",
+    "found_by": "check-today-lb571",
+    "hint": "QA ticket LB-571",
+    "keep_near": ""
+  },
+  {
+    "id": "rule-differs:screen.thread-screen.k.before-first-answer.circular-loader",
+    "kind": "rule-differs",
+    "book_id": "screen.thread-screen.k.before-first-answer",
+    "part": "part-1-chat",
+    "target_says": "a playbook's conversation shows one circular loader until its thread has loaded",
+    "code_does": "an empty block",
+    "source": "fe:clavia/chat/ThreadScreen.tsx \"<Suspense fallback={<div className=\"",
+    "severity": "normal",
+    "slice": "slice.playbook-details-page-loading",
+    "feature": "feat.playbooks-publish.scope.set-link-name",
+    "level": "main",
+    "status": "confirmed",
+    "reason": "LB-571: \"Loading states to be added at all steps and pages in the application.\" The book row said the screen draws nothing; it is corrected in this PR and the code follows it",
+    "found_by": "check-today-lb571",
+    "hint": "QA ticket LB-571",
+    "keep_near": ""
+  }
+]

@@ -36,12 +36,14 @@ export default function PlaybookDetailsPage() {
 
   return (
     <div className="cv-app pb-page">
-      {/* nothing while it is read, as the enterprise chat's page shows nothing before its status is set */}
-      {state === 'loading' ? null : state !== 'shown' ? (
+      {/* the words the playbook itself says while it opens, so the wait reads as one (LB-571) */}
+      {state !== 'loading' && state !== 'shown' ? (
         <ArtifactBlocked kind={state} />
-      ) : open?.page && open.route === pathname ? (
+      ) : state === 'shown' && open?.page && open.route === pathname ? (
         <ArtifactViewer artifact={open.artifact} />
-      ) : null}
+      ) : (
+        <div className="pbv-gone">Opening the playbook…</div>
+      )}
     </div>
   )
 }

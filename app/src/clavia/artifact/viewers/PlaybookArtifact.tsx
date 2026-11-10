@@ -26,7 +26,7 @@ import { openCount, PlaybookCommentButton, PlaybookCommentsPane, SelectionButton
 import { usePlaybookComments } from '@/data/playbookComments'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
 import { deleteWithUndo } from '@/clavia/playbooks/deleteWithUndo'
-import { commentsBeside, snapshotClauseKeys, versionTimestamp } from '@/clavia/playbooks/playbookModel'
+import { commentsBeside, playbookIsGone, snapshotClauseKeys, versionTimestamp } from '@/clavia/playbooks/playbookModel'
 import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
 import { VIEWING_COPY, useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
@@ -757,7 +757,7 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
   if (playbook) {
     return <PlaybookArtifact key={playbookKey} pb={playbook} editor={editor} />
   }
-  if (loading) {
+  if (!playbookIsGone({ loading, row })) {
     return <div className="pbv-gone">Opening the playbook…</div>
   }
   return <div className="pbv-gone">This playbook no longer exists.</div>

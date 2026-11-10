@@ -24,7 +24,7 @@ function Viewer({ artifact }: { artifact: ArtifactState }) {
 
 export default function ArtifactViewer({ artifact }: { artifact: ArtifactState }) {
   return (
-    <Suspense fallback={<div className="pbv-gone">Opening…</div>}>
+    <Suspense fallback={<div className="pbv-gone">{artifact.type === CanvasType.Playbook ? 'Opening the playbook…' : 'Opening…'}</div>}>
       <Viewer artifact={artifact} />
     </Suspense>
   )

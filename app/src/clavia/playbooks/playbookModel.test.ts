@@ -17,6 +17,7 @@ import {
   toPlaybook,
   toVersion,
   versionTimestamp,
+  playbookIsGone,
 } from '@/clavia/playbooks/playbookModel'
 
 describe('editedSince', () => {
@@ -282,5 +283,19 @@ describe('refusedClauseNames', () => {
       'Untitled clause',
       'Untitled clause',
     ])
+  })
+})
+
+describe('playbookIsGone', () => {
+  it('is still opening while a read is out', () => {
+    expect(playbookIsGone({ loading: true, row: undefined })).toBe(false)
+  })
+
+  it('is still opening once the row is read and the draft is not seeded yet', () => {
+    expect(playbookIsGone({ loading: false, row: { playbook_key: 'p1' } })).toBe(false)
+  })
+
+  it('is gone only when the reads have answered with no row', () => {
+    expect(playbookIsGone({ loading: false, row: undefined })).toBe(true)
   })
 })

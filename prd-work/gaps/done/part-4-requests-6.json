@@ -1,0 +1,20 @@
+[
+  {
+    "id": "rule-differs:screen.request-page.ask-clavia.ask-screen-circular-loader",
+    "kind": "rule-differs",
+    "book_id": "screen.request-page.ask-clavia",
+    "part": "part-4-requests",
+    "target_says": "the ask screen shows one circular loader while its code and the request are read",
+    "code_does": "a blank page while the code loads, then only the way back while the request is read",
+    "source": "fe:clavia/assistant/AskAboutRequest.tsx \"return <Frame>{header}</Frame>\"",
+    "severity": "normal",
+    "slice": "slice.playbook-details-page-loading",
+    "feature": "feat.playbooks-publish.scope.set-link-name",
+    "level": "main",
+    "status": "confirmed",
+    "reason": "LB-571: \"Loading states to be added at all steps and pages in the application.\" The book row said the screen draws nothing; it is corrected in this PR and the code follows it",
+    "found_by": "check-today-lb571",
+    "hint": "QA ticket LB-571",
+    "keep_near": ""
+  }
+]

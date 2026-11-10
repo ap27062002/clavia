@@ -9,13 +9,14 @@ import type { ReactNode } from 'react'
 
 import { canEdit, canSee, mayClonePlaybook, OWNER_ONLY_CHAT, usePlaybook, useSignedInUser } from '@/data'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
+import PageLoader from '@/clavia/shared/PageLoader'
 import { useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
 
 export default function PlaybookChatGate({ playbookKey, children }: { playbookKey: string; children: ReactNode }) {
   const { playbook: row, loading } = usePlaybook(playbookKey)
   const me = useSignedInUser()
   const { clone, cloning } = useClonePlaybook()
-  if (loading || me.loading) return <div className="h-full" />
+  if (loading || me.loading) return <PageLoader label="Opening this chat…" />
   // a playbook not stored yet is one Build with AI is still making: the person making it owns it
   if (!row || canEdit(row, me.userId)) return <>{children}</>
   if (!canSee(row, me.userId)) return <ArtifactBlocked kind="access" />

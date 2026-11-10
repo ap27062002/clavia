@@ -871,7 +871,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.a-link-opens-one-playbook · A playbook's own address and its link page open it, or say why not
-**The system shall** open a playbook full screen over the list at `/playbooks/<key>`, and the published version at `/playbooks/<link name>/details`; a key waiting out its Undo goes back to the list, a link name no published playbook holds shows the broken link page, a person who may not see it gets the no-access page, and a key that names no playbook says the playbook no longer exists.
+**The system shall** open a playbook full screen over the list at `/playbooks/<key>`, and the published version at `/playbooks/<link name>/details`; a key waiting out its Undo goes back to the list, a link name no published playbook holds shows the broken link page, a person who may not see it gets the no-access page, and a key that names no playbook says the playbook no longer exists when its reads have answered with no row; until the page knows which, it says "Opening the playbook…".
 
 ```rule
 id: obj-lb-playbook.r.a-link-opens-one-playbook
@@ -888,7 +888,12 @@ sources:
   - fe:clavia/screens/PlaybooksScreen.tsx "if (gone) return <Navigate to="
   - fe:data/playbookAccess.ts "if (!args.row || args.row.status !== 'live') return 'broken'"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "This playbook no longer exists."
+  - fe:clavia/playbooks/PlaybookDetailsPage.tsx "Opening the playbook…"
+  - fe:clavia/playbooks/playbookModel.ts "!read.loading && !read.row"
 ```
+
+A read the browser has paused because it is offline has no answer and is not told apart today: the
+page takes it as no row and says gone or broken (f.2026-11-11-a-paused-read-reads-as-gone).
 
 The words on the blocked pages are the screens page's. The deleted state for a playbook that is gone
 is conv.deleted-link.r.a-deleted-link-reads-as-deleted.
