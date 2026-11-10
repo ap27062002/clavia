@@ -190,6 +190,37 @@
   transition: height var(--base) var(--ease), opacity var(--fast) var(--ease);
 }
 .rail-fold[data-folded="true"] { height: 0 !important; opacity: 0; }
+/* the dev switch above the footer: mimic the legal admin (Shell.tsx) */
+.rail-admin {
+  appearance: none; border: 0; background: none;
+  display: flex; align-items: center; gap: 14px;
+  margin: 0 var(--rail-pad) 8px;
+  font: inherit; font-size: 13px;
+  color: var(--rail-text-soft);
+  text-align: left;
+  padding: 8px var(--item-pad);
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.rail-admin:hover { background: var(--rail-hover); color: var(--rail-text); }
+.rail-admin .ico { flex: none; opacity: 0.85; }
+.rail-admin .rail-item-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rail-admin-pill {
+  flex: none;
+  font-size: 10.5px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 999px;
+  border: 1px solid var(--rail-line);
+  color: var(--rail-text-faint);
+  transition: opacity var(--base) var(--ease) 120ms;
+}
+.rail-admin[aria-pressed="true"] { color: var(--cream); }
+.rail-admin[aria-pressed="true"] .rail-admin-pill {
+  border-color: transparent;
+  background: rgba(227, 216, 194, 0.16);
+  color: var(--cream);
+}
 .rail-user {
   appearance: none; border: 0; background: none;
   border-top: 1px solid var(--rail-line);
@@ -230,6 +261,7 @@
 .app[data-rail="collapsed"] .rail-item-label,
 .app[data-rail="collapsed"] .rail-item-meta,
 .app[data-rail="collapsed"] .rail-section-head,
+.app[data-rail="collapsed"] .rail-admin-pill,
 .app[data-rail="collapsed"] .rail-user-text {
   opacity: 0;
   pointer-events: none;
