@@ -17,6 +17,7 @@ import {
   blockToHtmlSized,
   paraLook,
   withLook,
+  drawPage,
   tcAuthor,
   type MiniNode,
 } from '@/data/liveDocMd'
@@ -634,5 +635,234 @@ describe('the Word paragraph’s alignment and indents (LB-506)', () => {
   })
   it('never saves a heading’s look: it stays a markdown heading', () => {
     expect(elementToMd(e('h2', [t('MUTUAL NDA')], { style: 'text-align: center; margin-left: 48px' }))).toBe('# MUTUAL NDA')
+  })
+})
+
+// Modelled on the real "Zero Electric MNDA" (LB-506, QA reopened 2026-11-10): Word draws a
+// clause's number itself, so neither the outline's words nor the file's line hold "1.", while
+// the block's markdown does; the clause is a Word "Heading 1", but only its title is bold.
+describe('the page keeps the file’s clause numbers, bold and alignment (LB-506, reopened)', () => {
+  const words = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&nbsp;|\u00a0/g, ' ')
+  const body = '“Confidential Information” means confidential or proprietary information disclosed.'
+  const line = (text: string, runs = [{ text, size: 10 }], look?: string) => ({ text, runs, look })
+  const draw = (md: string, kind: { type: string; text: string; level?: number }, lines: ReturnType<typeof line>[]) =>
+    drawPage([{ id: 'b1', md }], new Map([['b1', kind]]), [{ lines }])
+
+  it('draws a clause number the file numbers itself: 1., 1.1, (a), a), (iv)', () => {
+    const cases: [string, string][] = [
+      ['# 1. Confidential\u00a0Information.  ' + body, '1.'],
+      ['## 1.1 Confidential Information. ' + body, '1.1'],
+      ['(a) Confidential Information. ' + body, '(a)'],
+      ['a) Confidential Information. ' + body, 'a)'],
+      ['(iv) Confidential Information. ' + body, '(iv)'],
+      ['1\\. Confidential Information. ' + body, '1.'],
+    ]
+    for (const [md, num] of cases) {
+      const text = 'Confidential Information. ' + body
+      const kind = md.startsWith('#') ? { type: 'heading', text, level: md.startsWith('##') ? 2 : 1 } : { type: 'paragraph', text }
+      const html = draw(md, kind, [line(text)])
+      expect(words(html).startsWith(`${num} Confidential Information.`), `${md} -> ${html}`).toBe(true)
+    }
+  })
+
+  it('does not draw the number twice when the file’s own words hold it', () => {
+    const text = '1. Confidential Information. ' + body
+    const html = draw('1\\. Confidential Information. ' + body, { type: 'paragraph', text }, [line(text)])
+    expect(words(html).startsWith('1. Confidential')).toBe(true)
+    expect(words(html).match(/1\./g)?.length).toBe(1)
+  })
+
+  it('a heading clause drawn from the file is in the file’s look: only the title is bold', () => {
+    const text = 'Confidential Information. ' + body
+    const runs = [
+      { text: 'Confidential Information.', bold: true, size: 10 },
+      { text: ' ' + body, size: 10 },
+    ]
+    const html = draw('# 1. Confidential\u00a0Information.  ' + body, { type: 'heading', text, level: 1 }, [line(text, runs)])
+    // still a heading for the outline and the save, but its look is the file’s, not the heading’s
+    expect(html).toMatch(/^<h2 data-id="b1"[^>]* data-file-look[ >]/)
+    // the number takes the look of the words it stands before, as Word draws it: bold here
+    expect(html).toContain('<strong>1. Confidential Information.</strong>')
+    expect(html).not.toContain(`<strong> ${body}`)
+  })
+
+  it('a sub-clause whose outline words keep its "(a)" still finds its file line, and is drawn from it', () => {
+    const text = '(a) The receiving Party: (i) will not disclose the Confidential Information to any third Party.'
+    const fileText = text.slice(4)
+    const html = draw('## ' + text, { type: 'heading', text, level: 2 }, [line(fileText, [{ text: fileText, size: 10 }], 'text-align:justify')])
+    expect(html).toBe(`<h3 data-id="b1" style="text-align:justify" data-file-look><span style="font-size:10pt">${text}</span></h3>`)
+  })
+
+  it('a title whose number the file writes out ("1.<tab>") is drawn from the file’s line, number once', () => {
+    const runs = [{ text: '1.\t', bold: true, size: 10 }, { text: 'Confidential Information', bold: true, underline: true, size: 10 }]
+    const html = draw('# 1.  Confidential Information', { type: 'heading', text: 'Confidential Information', level: 1 }, [line('1.\tConfidential Information', runs)])
+    expect(html).toBe('<h2 data-id="b1" data-file-look><span style="font-size:10pt"><strong>1.\t</strong></span><span style="font-size:10pt"><strong><u>Confidential Information</u></strong></span></h2>')
+  })
+
+  it('an edited block, saved with sizes, still takes its line’s alignment and indent', () => {
+    const md = '<span style="font-size:10pt">**Purpose.** Confidential Information typed here</span>'
+    const text = 'Purpose. Confidential Information typed here'
+    const html = draw(md, { type: 'paragraph', text }, [line('Purpose. Confidential Information of each Party', undefined, 'text-align:justify;margin-left:48px')])
+    expect(html).toBe(
+      '<p data-id="b1" style="text-align:justify;margin-left:48px"><span style="font-size:10pt"><strong>Purpose.</strong> Confidential Information typed here</span></p>',
+    )
+  })
+
+  it('an edited heading saved with sizes is drawn in the file’s look too, and the next block still finds its line', () => {
+    const md = '# <span style="font-size:10pt">1. **Purpose.** Confidential Information typed</span>'
+    const next = 'Return of Confidential Information. All of it.'
+    const html = drawPage(
+      [
+        { id: 'b1', md },
+        { id: 'b2', md: '# 2. ' + next },
+      ],
+      new Map([
+        ['b1', { type: 'heading', text: '1. Purpose. Confidential Information typed', level: 1 }],
+        ['b2', { type: 'heading', text: next, level: 1 }],
+      ]),
+      [{ lines: [line('Purpose. Confidential Information of each Party', undefined, 'text-align:justify'), line(next, undefined, 'text-align:justify')] }],
+    )
+    expect(html).toMatch(/^<h2 data-id="b1" style="text-align:justify" data-file-look>/)
+    expect(html).toMatch(/<h2 data-id="b2" style="text-align:justify" data-file-look><span style="font-size:10pt">2\. Return/)
+  })
+
+  it('a block with no line in the file is drawn as before, with no file look', () => {
+    const html = draw('# 1. Something else entirely', { type: 'heading', text: 'Something else entirely', level: 1 }, [line('Unrelated words in the file here')])
+    expect(html).toBe('<h2 data-id="b1">1. Something else entirely</h2>')
+  })
+})
+
+// The drawn page read back as the editor reads it: a tiny tokenizer for the markup drawPage writes
+// (well-formed tags, a few entities), into the MiniNode shape elementToMd takes.
+const readBack = (html: string): MiniNode[] => {
+  const decode = (x: string) => x.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+  const root: { kids: MiniNode[] }[] = [{ kids: [] }]
+  const open: { name: string; attrs: Record<string, string>; kids: MiniNode[] }[] = []
+  for (const m of html.matchAll(/<(\/?)([a-zA-Z0-9]+)([^>]*)>|([^<]+)/g)) {
+    const top = open.length ? open[open.length - 1] : root[0]
+    if (m[4] !== undefined) top.kids.push(t(decode(m[4])))
+    else if (m[1]) {
+      const done = open.pop()!
+      const parent = open.length ? open[open.length - 1] : root[0]
+      parent.kids.push(e(done.name, done.kids, done.attrs))
+    } else {
+      const attrs: Record<string, string> = {}
+      for (const a of m[3].matchAll(/([\w-]+)(?:="([^"]*)")?/g)) attrs[a[1]] = decode(a[2] ?? '')
+      if (/^(br|hr|img)$/i.test(m[2])) top.kids.push(e(m[2], [], attrs))
+      else open.push({ name: m[2], attrs, kids: [] })
+    }
+  }
+  return root[0].kids
+}
+
+describe('the page in the file’s look, after review (LB-506)', () => {
+  const words = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&nbsp;| /g, ' ')
+  const body = '“Confidential Information” means confidential or proprietary information disclosed.'
+  const text = 'Confidential Information. ' + body
+  const mixed = [
+    { text: 'Confidential Information.', bold: true, size: 10 },
+    { text: ' ' + body, size: 10 },
+  ]
+
+  it('a number with marks of its own is still drawn: **1.**, <u>1.</u>', () => {
+    for (const md of ['# **1.** ' + text, '# <u>1.</u> ' + text]) {
+      const html = drawPage([{ id: 'b1', md }], new Map([['b1', { type: 'heading', text, level: 1 }]]), [{ lines: [{ text, runs: mixed }] }])
+      expect(words(html).startsWith('1. Confidential Information.'), `${md} -> ${html}`).toBe(true)
+    }
+  })
+
+  it('a heading drawn from its markdown (it holds a tracked change) is in the file’s look too', () => {
+    const md = '# 1. **Confidential Information.** <ins data-name="Priya Nair">Each</ins> ' + body
+    const kt = 'Confidential Information. Each ' + body
+    const html = drawPage([{ id: 'b1', md }], new Map([['b1', { type: 'heading', text: kt, level: 1 }]]), [{ lines: [{ text, runs: mixed }] }])
+    expect(html).toMatch(/^<h2 data-id="b1"[^>]* data-file-look[ >]/)
+    expect(html).toContain('<ins')
+  })
+
+  it('a real title, bold throughout in the file, keeps the heading’s bold when drawn from its markdown', () => {
+    const title = 'MUTUAL NONDISCLOSURE AGREEMENT'
+    const html = drawPage(
+      [{ id: 'b1', md: '# <u>' + title + '</u>' }],
+      new Map([['b1', { type: 'heading', text: title, level: 1 }]]),
+      [{ lines: [{ text: title, runs: [{ text: title, bold: true, size: 12 }] }] }],
+    )
+    // in the file's size and spacing, but bold, as the file draws it (data-file-look="bold")
+    expect(html).toMatch(/^<h2 data-id="b1"[^>]* data-file-look="bold"[ >]/)
+  })
+
+  it('a heading with a bare clause number, "1 Definitions", is numbered and in the file’s look', () => {
+    const html = drawPage(
+      [{ id: 'b1', md: '## 1 Definitions' }],
+      new Map([['b1', { type: 'heading', text: '1 Definitions', level: 2 }]]),
+      [{ lines: [{ text: 'Definitions', runs: [{ text: 'Definitions', bold: true, size: 11 }] }] }],
+    )
+    expect(words(html).startsWith('1 Definitions'), html).toBe(true)
+    expect(html).toMatch(/ data-file-look/)
+  })
+
+  it('a heading whose outline words carry their tracked-change tags still finds its line (real Elite clause 7)', () => {
+    const del = '<del data-name="HIYang" data-at="1753720500000" data-kind="person"> Jurisdiction</del>'
+    const ins = '<ins data-name="HIYang" data-at="1753720500000" data-kind="person">Arbitration</ins>'
+    const kt = `Governing Law &${del} ${ins}`
+    const fileLine = '7.\tGoverning Law & Jurisdiction Arbitration'
+    // the set-up: with its tags the outline reads unlike the line; its words alone read like it
+    expect(likeness(fileLine, kt)).toBeLessThan(0.5)
+    expect(likeness(fileLine, 'Governing Law & Jurisdiction Arbitration')).toBeGreaterThanOrEqual(0.5)
+    const html = drawPage(
+      [{ id: 'b1', md: `# 7. Governing Law &${del} ${ins}` }],
+      new Map([['b1', { type: 'heading', text: kt, level: 1 }]]),
+      [{ lines: [{ text: fileLine, runs: [{ text: fileLine, bold: true, size: 10 }], look: 'text-align:left;margin-left:24px' }] }],
+    )
+    expect(html).toMatch(/^<h2 data-id="b1" style="text-align:left;margin-left:24px"[^>]* data-file-look="bold"/)
+    expect(html).toContain('<ins')
+  })
+
+  it('a heading with a tracked change, bold throughout in the file, is in the file’s look and bold', () => {
+    const html = drawPage(
+      [{ id: 'b1', md: '# 7. Governing Law <ins data-name="Priya Nair">&amp;</ins>' }],
+      new Map([['b1', { type: 'heading', text: 'Governing Law &', level: 1 }]]),
+      [{ lines: [{ text: '7. Governing Law', runs: [{ text: '7. Governing Law', bold: true, size: 10 }] }] }],
+    )
+    expect(html).toMatch(/ data-file-look="bold"/)
+    expect(html).toContain('<ins')
+  })
+
+  it('a rewritten block does not take a later block’s line, so the next block keeps its own', () => {
+    const own = 'Purpose. Each Party may use the information only for the stated purpose.'
+    const later = 'Return of Confidential Information. All Confidential Information remains the property of the disclosing Party.'
+    const rewritten = 'All Confidential Information remains with the Party that disclosed it, rewritten.'
+    // the set-up this case needs: the rewrite reads more like the later line than its own, but not closely
+    expect(likeness(later, rewritten)).toBeGreaterThanOrEqual(0.5)
+    expect(likeness(later, rewritten)).toBeLessThan(0.8)
+    expect(likeness(own, rewritten)).toBeLessThan(likeness(later, rewritten))
+    const html = drawPage(
+      [
+        { id: 'b1', md: '<span style="font-size:10pt">' + rewritten + '</span>' },
+        { id: 'b2', md: later },
+      ],
+      new Map([
+        ['b1', { type: 'paragraph', text: rewritten }],
+        ['b2', { type: 'paragraph', text: later }],
+      ]),
+      [{ lines: [{ text: own, runs: [{ text: own, size: 10 }], look: 'text-align:left' }, { text: later, runs: [{ text: later, size: 10 }], look: 'text-align:justify' }] }],
+    )
+    expect(html).toContain('<p data-id="b2" style="text-align:justify">')
+    expect(html).not.toMatch(/<p data-id="b1" style="text-align:justify"/)
+  })
+
+  it('read back as the editor saves it: the number once, and no marker in the markdown', () => {
+    const md = '# 1. Confidential Information.  ' + body
+    const html = drawPage([{ id: 'b1', md }], new Map([['b1', { type: 'heading', text, level: 1 }]]), [{ lines: [{ text, runs: mixed }] }])
+    const [el] = readBack(html)
+    const saved = elementToMd(el)
+    expect(saved.startsWith('# ')).toBe(true)
+    expect(saved.match(/1\./g)?.length).toBe(1)
+    expect(saved).not.toMatch(/file-look/)
+    // a numbered paragraph never reads back as a markdown list: in a sized span the line starts
+    // with the span; with no size the number is escaped, as typed words are
+    const para = (runs: { text: string; size?: number }[]) =>
+      elementToMd(readBack(drawPage([{ id: 'b2', md: '1\\. ' + text }], new Map([['b2', { type: 'paragraph', text }]]), [{ lines: [{ text, runs }] }]))[0])
+    expect(para([{ text, size: 10 }])).toMatch(/^<span style="font-size:10pt">1\. Confidential/)
+    expect(para([{ text }])).toMatch(/^1\\\. Confidential/)
   })
 })
