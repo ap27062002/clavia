@@ -36,17 +36,12 @@ import {
 } from '@/data/liveSync'
 import {
   blockToHtml,
+  drawPage,
   elementToMd,
   idsWritten,
   planSave,
   readFullDoc,
   esc,
-  blockToHtmlSized,
-  likeness,
-  mainSize,
-  runsToHtml,
-  sameWords,
-  withLook,
   type BaseBlock,
   type MiniNode,
   type PageEl,
@@ -164,53 +159,6 @@ const pageEls = (root: HTMLElement): HTMLElement[] =>
 const readPage = (root: HTMLElement): { els: HTMLElement[]; page: PageEl[] } => {
   const els = pageEls(root)
   return { els, page: els.map((el) => ({ id: el.dataset.id, md: elementToMd(el as unknown as MiniNode) })) }
-}
-
-/**
- * The page's markup, in the Word file's look. Each block is matched, in order, to a line of the
- * file (Word keeps lines inside one paragraph; the live doc keeps each as a block):
- * - a block already saved with sizes is drawn from its own markdown;
- * - a block with the same words as a line is drawn from that line's runs;
- * - a block edited since (its words mostly the line's) is drawn from its markdown, in that
- *   line's size, so "Empxdty" still looks like the bold line "Empty" it was;
- * - anything else is drawn from its markdown.
- * A matched block also takes its line's alignment and indents (LB-506).
- */
-function drawPage(blocks: { id: string; md: string }[], kinds: Map<string, { type: string; text: string; level?: number }>, paras: DocxPara[]): string {
-  const lines = paras.flatMap((p) => p.lines)
-  let at = 0
-  return blocks
-    .map((b) => {
-      const k = kinds.get(b.id)
-      const typed = !!k && (k.type === 'paragraph' || k.type === 'heading') && !!k.text.trim()
-      if (!typed || /font-size:/i.test(b.md)) return blockToHtml(b.id, b.md)
-      // links, code and underline live only in the doc's markdown: keep them, in the file's size
-      // so do tracked changes, highlights, and a block's own alignment or indent
-      const ownLook = /^<(p|h[2-6]) style=/i.test(b.md)
-      const ownMarks = ownLook || /\]\(|`|<u>|~~|<ins|<del|<mark>/i.test(b.md)
-      let best = -1
-      let score = 0
-      for (let i = at; i < Math.min(lines.length, at + 12); i++) {
-        const s = sameWords(lines[i].text, k.text) ? 1 : likeness(lines[i].text, k.text)
-        if (s > score) {
-          score = s
-          best = i
-        }
-        if (s === 1) break
-      }
-      if (best < 0 || score < 0.5) return blockToHtml(b.id, b.md)
-      at = best + 1
-      const id = esc(b.id)
-      // the line's alignment and indents too (LB-506), unless the block has its own: read back
-      // as the block's markdown, they are saved only once its words change, as its sizes are
-      const look = ownLook ? undefined : lines[best].look
-      if (score === 1 && !ownMarks) {
-        const tag = k.type === 'heading' ? `h${Math.min((k.level ?? 1) + 1, 6)}` : 'p'
-        return withLook(`<${tag} data-id="${id}">${runsToHtml(lines[best].runs)}</${tag}>`, look)
-      }
-      return withLook(blockToHtmlSized(b.id, b.md, mainSize(lines[best].runs)), look)
-    })
-    .join('')
 }
 
 export default function LiveDocEditor({

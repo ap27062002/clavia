@@ -306,5 +306,23 @@
     "found_by": "dev-loop LB-512",
     "hint": "",
     "keep_near": ""
+  },
+  {
+    "id": "rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout",
+    "kind": "rule-differs",
+    "book_id": "legal-document.edit-in-place.r.the-page-follows-the-files-layout",
+    "part": "part-4-requests",
+    "target_says": "the newest version is drawn close to its Word file while it stays editable: clauses numbered as in the file, each paragraph and heading in the file's alignment and indents, and a paragraph keeps its alignment and indents when its words are typed into",
+    "code_does": "a block drawn from its file line's runs dropped the clause number its markdown starts with (Word draws numbering itself, so the line lacks it); a Word \"Heading N\" clause, saved as a markdown heading, was drawn whole-bold at heading size by the page's .rqp-live h2/h3 style; a block saved with sizes after an edit skipped matching and lost its line's alignment and indents (QA reopened LB-506 on 2026-11-10: Zero Electric MNDA, Elite Semiconductor NDA, MSA_v2)",
+    "source": "fe:data/liveDocMd.ts \"const fileLook = (html: string) => html.replace(/^<(h[1-6]) ([^>]*)>/, '<$1 $2 data-file-look>')\"",
+    "severity": "normal",
+    "slice": "slice.legal-document-edit-in-place-file-look",
+    "feature": "feat.intake-documents.scope.edit-in-place",
+    "level": "",
+    "status": "confirmed",
+    "reason": "LB-506 reopened by QA on 2026-11-10: on origin/main the page drew Zero Electric's 13 numbered clauses with no numbers and every word bold at heading size; the rule is decided (PM option 2, dec.2026-11-06.the-page-is-closer-to-the-file) and the backend half of f.2026-11-06-the-live-doc-drops-numbering-and-tracked-changes is done, so the frontend drawing missed the book, not the book",
+    "found_by": "dev-loop LB-506",
+    "hint": "",
+    "keep_near": ""
   }
 ]

@@ -703,3 +703,112 @@ export function blockToHtmlSized(id: string, md: string, size?: number): string 
   const m = /^(<(p|h[1-6]|blockquote) [^>]*>)([\s\S]*)(<\/\2>)$/.exec(html)
   return m ? `${m[1]}<span style="font-size:${size}pt">${m[3]}</span>${m[4]}` : html
 }
+
+/** One line of a Word paragraph as `docxRuns.ts` reads it: its words, runs and alignment. */
+export interface DocxLook {
+  text: string
+  runs: DocxRun[]
+  look?: string
+}
+
+/**
+ * The clause number a block's markdown starts with — "1.", "1.1", "(a)", "a)", "(iv)", "A." —
+ * as written, past a heading's `#`, an escape and the marks around the first words; undefined
+ * when it starts with none. Word draws such a number itself, so the file's line does not hold
+ * it, while the live doc's markdown does (LB-506).
+ */
+export function leadNumber(md: string): string | undefined {
+  let s = md.replace(/^\s*#{1,6}\s+/, '')
+  for (let prev = ''; prev !== s; ) {
+    prev = s
+    s = s.replace(/^\s*(<span[^>]*>|<u>|\*\*|__|_|\*)/i, '')
+  }
+  s = s.replace(/^(\d+(?:\.\d+)*)\\(?=[.)])/, '$1')
+  // the number may carry marks of its own before the words: "**1.** Title", "<u>1.</u> Title"
+  return /^(\d+(?:\.\d+)+\.?|\d+[.)]|\((?:\d+|[a-zA-Z]|[ivxlcIVXLC]{1,6})\)|(?:[a-zA-Z]|[ivxlcIVXLC]{1,6})[.)])(?=(?:\*\*|__|\*|_|<\/u>|<\/span>)*[\s\u00a0])/.exec(s)?.[1]
+}
+
+/**
+ * A heading drawn in the file's look: its runs (or its saved sizes and bold) decide how it
+ * looks, so the page's heading style — every word bold, large, widely spaced — is set aside
+ * (`data-file-look`, clavia.css). It stays a heading tag: the outline and the save read it so.
+ */
+const fileLook = (html: string, bold = false) => html.replace(/^<(h[1-6]) ([^>]*)>/, `<$1 $2 data-file-look${bold ? '="bold"' : ''}>`)
+
+/**
+ * The page's markup, in the Word file's look. Each block is matched, in order, to a line of the
+ * file (Word keeps lines inside one paragraph; the live doc keeps each as a block):
+ * - a block already saved with sizes is drawn from its own markdown;
+ * - a block with the same words as a line is drawn from that line's runs, with the clause
+ *   number its markdown starts with when the file's line lacks it (Word draws it itself);
+ * - a block edited since (its words mostly the line's) is drawn from its markdown, in that
+ *   line's size, so "Empxdty" still looks like the bold line "Empty" it was;
+ * - anything else is drawn from its markdown.
+ * A matched block also takes its line's alignment and indents, and a matched heading drawn with
+ * the file's own runs or sizes keeps the file's weight and size, not the heading's (LB-506).
+ */
+export function drawPage(blocks: { id: string; md: string }[], kinds: Map<string, { type: string; text: string; level?: number }>, paras: { lines: DocxLook[] }[]): string {
+  const lines = paras.flatMap((p) => p.lines)
+  let at = 0
+  return blocks
+    .map((b) => {
+      const k = kinds.get(b.id)
+      const typed = !!k && (k.type === 'paragraph' || k.type === 'heading') && !!k.text.trim()
+      if (!typed) return blockToHtml(b.id, b.md)
+      // saved with its sizes since an edit: drawn from its own markdown, but still matched to its
+      // line, for the line's alignment and indents (LB-506)
+      const sized = /font-size:/i.test(b.md)
+      // links, code and underline live only in the doc's markdown: keep them, in the file's size
+      // so do tracked changes, highlights, and a block's own alignment or indent
+      const ownLook = /^<(p|h[2-6]) style=/i.test(b.md)
+      const ownMarks = ownLook || /\]\(|`|<u>|~~|<ins|<del|<mark>/i.test(b.md)
+      // Word draws its own clause numbers, so the file's line may lack the "(a)" the outline's
+      // words start with, and the outline's words may lack the "1." the line has: the line is
+      // the block's when the words agree, number or not (LB-506)
+      // the outline's words may still carry their tags (a span with sizes, a tracked change):
+      // matched by the words alone (LB-506)
+      const plain = k.text.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+      // a heading may be numbered with a bare number, "1 Definitions", which a paragraph's
+      // "30 days" must not be taken for
+      const num = leadNumber(b.md) ?? (k.type === 'heading' ? /^\s*(\d+(?:\.\d+)*)\s+(?=\p{L})/u.exec(plain)?.[1] : undefined)
+      const kt = plain.trimStart()
+      const bare = num && kt.startsWith(num) ? kt.slice(num.length) : kt
+      let best = -1
+      let score = 0
+      for (let i = at; i < Math.min(lines.length, at + 12); i++) {
+        const w = lines[i].text
+        const s = sameWords(w, plain) || sameWords(w, bare) || (!!num && sameWords(w, `${num} ${bare}`)) ? 1 : likeness(w, plain)
+        if (s > score) {
+          score = s
+          best = i
+        }
+        if (s === 1) break
+      }
+      if (best < 0 || score < 0.5) return blockToHtml(b.id, b.md)
+      // a block rewritten since may now look more like a later line than its own: it claims a
+      // line only when that is the next one or a close match, or every block after it would lose
+      // its line, and an edit would then save the wrong line's alignment (LB-506)
+      if (sized && best !== at && score < 0.8) return blockToHtml(b.id, b.md)
+      at = best + 1
+      const id = esc(b.id)
+      // the line's alignment and indents too (LB-506), unless the block has its own: read back
+      // as the block's markdown, they are saved only once its words change, as its sizes are
+      const look = ownLook ? undefined : lines[best].look
+      if (sized) return fileLook(withLook(blockToHtml(b.id, b.md), look))
+      if (score === 1 && !ownMarks) {
+        const tag = k.type === 'heading' ? `h${Math.min((k.level ?? 1) + 1, 6)}` : 'p'
+        let runs = lines[best].runs
+        // the number the file's line lacks comes from the markdown, in the look of the words it
+        // stands before, as Word draws it (LB-506)
+        if (num && runs.length && !lines[best].text.trimStart().startsWith(num)) runs = [{ ...runs[0], text: `${num} ` }, ...runs]
+        return fileLook(withLook(`<${tag} data-id="${id}">${runsToHtml(runs)}</${tag}>`, look))
+      }
+      // drawn from its markdown (a link, an underline, a tracked change): in the file's look too;
+      // a line bold throughout in the file (a title) stays bold, which the markdown does not say
+      // because a heading is drawn bold (LB-506)
+      const sizedHtml = withLook(blockToHtmlSized(b.id, b.md, mainSize(lines[best].runs)), look)
+      const titleLine = lines[best].runs.every((r) => r.bold || !r.text.trim())
+      return fileLook(sizedHtml, titleLine)
+    })
+    .join('')
+}
