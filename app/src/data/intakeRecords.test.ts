@@ -54,6 +54,7 @@ import {
   proposedInEdit,
   DEAL_STAGE_LABEL,
   readMentions,
+  mayAnswerLine,
   namesUser,
   reachesViewer,
   type LegalActivityRow,
@@ -894,5 +895,36 @@ describe('the requester view messages a person is shown', () => {
   it('matches a person by their user id, and nobody without one', () => {
     expect(namesUser({ mentions: [{ user_id: ROGER }] }, ROGER)).toBe(true)
     expect(namesUser({ mentions: [{ user_id: ROGER }] }, undefined)).toBe(false)
+  })
+})
+
+// legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message (LB-523):
+// who gets a Reply under a line in the requester view, exactly as Add Note v7 takes one
+describe('mayAnswerLine', () => {
+  const ROGER = '101' // the person who asked
+  const MEI = '202' // a stakeholder
+  const ANA = '900' // legal
+  const message = (over: Partial<LegalActivityRow> = {}) =>
+    adaptActivity({ id: 'm1', requestId: 'r1', ev: 'reply', internal: false, what: 'hi', who: { userId: ANA, name: 'Ana' }, at: 1, ...over })
+
+  it("gives the person who asked a Reply on legal's message to them, which names nobody", () => {
+    expect(mayAnswerLine(message(), ROGER, ROGER)).toBe(true)
+  })
+  it('gives a stakeholder no Reply on that message', () => {
+    expect(mayAnswerLine(message(), MEI, ROGER)).toBe(false)
+  })
+  it('gives no Reply on a message they wrote themselves, or Clavia wrote for them', () => {
+    expect(mayAnswerLine(message({ who: { userId: ROGER } }), ROGER, ROGER)).toBe(false)
+    expect(mayAnswerLine(message({ who: { name: 'Clavia', agent: true, onBehalfOf: { userId: ROGER } } }), ROGER, ROGER)).toBe(false)
+  })
+  it('gives no Reply on an answer, or on an internal note that does not name them', () => {
+    expect(mayAnswerLine(message({ replyTo: 'm0' }), ROGER, ROGER)).toBe(false)
+    expect(mayAnswerLine(message({ ev: 'note', internal: true }), ROGER, ROGER)).toBe(false)
+  })
+  it('still gives a Reply to anyone a line names, as before', () => {
+    expect(mayAnswerLine(message({ ev: 'note', internal: true, mentions: [{ userId: MEI, name: 'Mei' }] }), MEI, ROGER)).toBe(true)
+  })
+  it('gives nobody a Reply when nobody is signed in', () => {
+    expect(mayAnswerLine(message(), undefined, undefined)).toBe(false)
   })
 })

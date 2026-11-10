@@ -135,10 +135,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | removed | 0 | 0 | 0 |
 | [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | removed | 0 | 0 | 0 |
 | [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 11 | 0 | 9 |
-| [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 16 | 0 | 1 |
+| [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 17 | 0 | 1 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
-| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 17 | 1 | 27 |
+| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 19 | 0 | 28 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 9 | 1 | 7 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 7 | 0 | 11 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 4 | 0 | 3 |
@@ -299,6 +299,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Words typed in place stay on the version they were typed into when an upload replaces the text](decisions/dec.2026-11-04.typed-text-stays-on-its-version.md) | dec.2026-11-04.typed-text-stays-on-its-version | decision | agreed | 0 | 0 | 0 |
 | [A resolve made in Clavia while the document is open in Word says Word shows it once everyone has closed it](decisions/dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait.md) | dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait | decision | agreed | 0 | 0 | 0 |
 | [Every row of a draft's request card can be changed by hand](decisions/dec.2026-11-05.every-row-of-the-request-card-can-be-edited-by-hand.md) | dec.2026-11-05.every-row-of-the-request-card-can-be-edited-by-hand | decision | agreed | 0 | 0 | 0 |
+| [A document comment that tags someone off the deal team asks legal to add them first, as a note does](decisions/dec.2026-11-06.a-comment-tag-off-the-deal-team-asks-to-add-them.md) | dec.2026-11-06.a-comment-tag-off-the-deal-team-asks-to-add-them | decision | agreed | 0 | 0 | 0 |
+| [Assigning a comment thread to a Non-Legal person also tags them](decisions/dec.2026-11-06.a-non-legal-assignee-is-tagged.md) | dec.2026-11-06.a-non-legal-assignee-is-tagged | decision | agreed | 0 | 0 | 0 |
 | [A resolved thread on a playbook can be opened again, by anyone who can comment](decisions/dec.2026-11-06.playbook-threads-can-reopen.md) | dec.2026-11-06.playbook-threads-can-reopen | decision | agreed | 0 | 0 | 0 |
 | [Submit with AI's greeting goes with the suggestions once the first message is sent](decisions/dec.2026-11-06.submit-with-ai-greeting-goes-after-the-first-message.md) | dec.2026-11-06.submit-with-ai-greeting-goes-after-the-first-message | decision | agreed | 0 | 0 | 0 |
 | [The editable page comes closer to the uploaded Word file](decisions/dec.2026-11-06.the-page-is-closer-to-the-file.md) | dec.2026-11-06.the-page-is-closer-to-the-file | decision | agreed | 0 | 0 | 0 |

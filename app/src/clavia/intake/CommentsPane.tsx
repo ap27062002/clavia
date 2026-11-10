@@ -49,14 +49,16 @@
 // reconciliation at send time, the same highlight on the way back out. It is NOT a second
 // implementation and must not become one.
 //
-// IT REACHES SOMEBODY ON A THREAD ONLY, never a reply, and the asymmetry is the automation's,
-// not a shortcut here. `Legal Intake | Change Comment` builds a thread with `mentions: mentions`
-// on `op: 'add'`, adds the new names an `op: 'edit'` sends (LB-434), and builds a reply as `[id, author, text, at, edited]` on `op: 'reply'` — there is
-// no field on a reply for a mention to go in, so `LegalCommentReply` and `CommentReplyRow` have
-// none either. So: a comment sends `mentions` and draws them; a reply writes the name into its
-// words, where it reads correctly and is what the sentence says, and stores no id. The reply
-// picker says that in so many words rather than reporting a reach it has not got, and handing
-// the thread over — which a reply CAN do — stays the Assign to control beside it.
+// WHERE A TAG LANDS. `Legal Intake | Change Comment` builds a thread with `mentions: mentions` on
+// `op: 'add'`, adds the new names an `op: 'edit'` sends (LB-434), and since v18 (LB-523) adds the
+// names a LEGAL writer's `op: 'reply'` sends to the THREAD's mentions — a reply itself has no field
+// for one, so `LegalCommentReply` and `CommentReplyRow` still have none. A Non-Legal writer's tags
+// are dropped by the run, so only legal sends them (`replyMentions`), and the reply picker says
+// which of the two it is. Handing a thread to a Non-Legal person also tags them, on the server.
+//
+// THE DEAL TEAM (LB-523, legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them). A
+// comment that tags or hands the thread to somebody off the deal team asks first, exactly as the
+// note box does (`mentionGate`): legal gets "Add to the deal team?", a Non-Legal writer is refused.
 //
 // Out of scope for this PR and deliberately absent: the Comments TAB (LB-160) and the counts on
 // the Intake list.
@@ -86,12 +88,15 @@ import {
 import { quoteSpan } from './quoteRange'
 import { measureCaret } from './caretPoint'
 import { Words } from './mentionWords'
+import { useDealTeamStep, type DealTeamRequest } from './dealTeamStep'
 import {
+  commentNamed,
   editMentions,
   insertMention,
   keptMentions,
   mentionCaret,
   mentionRows,
+  replyMentions,
   scanMention,
   type Mention,
   type MentionPerson,
@@ -548,7 +553,10 @@ function useMentionPicker({
     setAt(null)
   }
 
-  return { picked, scan, onKey, menu, reset }
+  /** puts back who was picked, with the words of a send that did not go */
+  const restore = (was: MentionPerson[]) => setPicked(was)
+
+  return { picked, scan, onKey, menu, reset, restore }
 }
 
 /* ── the composer, shared by a new comment and a reply ─────────────────────── */
@@ -582,9 +590,9 @@ export function Composer({
   assignee?: string
   assigneeName?: string | null
   /**
-   * Whether what is written here can STORE a mention — true for a new thread, false for a reply.
-   * It changes nothing about how the picker behaves and only what it says about itself: see the
-   * file header for why a reply cannot carry one.
+   * Whether what is written here STORES a mention — a new thread, and a Legal writer's reply
+   * (LB-523); not a Non-Legal writer's reply, whose tags Change Comment drops. It changes nothing
+   * about how the picker behaves and only what it says about itself: see the file header.
    */
   storesMentions?: boolean
   /** false where nobody is named (a playbook's comments, LB-267): the at sign lists no one, so
@@ -608,7 +616,7 @@ export function Composer({
   // Everyone picked while this was being written. `keptMentions` cuts it back at send time to
   // the ones whose name is STILL in the words, so picking someone and then deleting the name
   // does not send a mention of them.
-  const { picked, scan, onKey, menu, reset } = useMentionPicker({ people, enabled: mentions, box, text, setText })
+  const { picked, scan, onKey, menu, reset, restore: restorePicked } = useMentionPicker({ people, enabled: mentions, box, text, setText })
 
   // Grow with the words, as the prototype's box does (to 160px).
   useLayoutEffect(() => {
@@ -630,14 +638,24 @@ export function Composer({
     }
     const body = text.trim()
     const sent = onSend(body, asgOn && who ? { userId: who.userId, name: who.name } : null, keptMentions(body, picked))
-    // a refused send must not look like a saved one: the box gets its words back (PB-23)
-    const restore = (ok: boolean | void) => ok === false && setText((now) => now || body)
+    // a refused send must not look like a saved one: the box keeps its words (PB-23), and the people
+    // picked and the Assign to with them, so sending again tags and assigns the same (LB-523)
+    if (sent === false) return
+    const had = { picked, asgOn, asgWho }
     setText('')
-    if (sent instanceof Promise) void sent.then(restore, () => restore(false))
-    else restore(sent)
     setAsgOn(false)
     setAsgWho(null)
     reset()
+    if (!(sent instanceof Promise)) return
+    const restore = (ok: boolean | void) => {
+      // only into a box still empty: words typed since are not overwritten
+      if (ok !== false || box.current?.value) return
+      setText(body)
+      restorePicked(had.picked)
+      setAsgOn(had.asgOn)
+      setAsgWho(had.asgWho)
+    }
+    void sent.then(restore, () => restore(false))
   }
 
   return (
@@ -677,11 +695,7 @@ export function Composer({
           }
         }}
       />
-      {menu(
-        storesMentions
-          ? MENTION_STORED
-          : 'The name goes into the words. A reply stores no mention; tick Assign to to hand the thread over.',
-      )}
+      {menu(storesMentions ? MENTION_STORED : REPLY_TAG_IS_WORDS)}
       <div className="wd-reply-bar">
         {/* Assign to sits inside the box: a toggle with the person beside it, shown once
             somebody is named (modules-work.js `asgRow`). */}
@@ -795,8 +809,10 @@ function MenuButton({
   )
 }
 
-/** What the @ list says where a pick is stored as a mention: on a new comment, and on an edit of one. */
+/** What the @ list says where a pick is stored as a mention: on a new comment, an edit of one, and legal's reply. */
 const MENTION_STORED = 'They are named in the comment. Nobody is notified yet.'
+/** And where it is not: a Non-Legal writer's reply, whose tags Change Comment drops (LB-523). */
+const REPLY_TAG_IS_WORDS = 'The name goes into the words only. Tick Assign to to hand the thread over.'
 
 /**
  * Words being changed in place: the prototype's `editBox` (`wd-editw`). Enter keeps them,
@@ -928,6 +944,7 @@ export function CommentCard({
   canChangeStatus = true,
   canReopen = true,
   mentions = true,
+  replyTags = false,
   onSend,
   onReassign,
 }: {
@@ -939,7 +956,12 @@ export function CommentCard({
   replying: boolean
   changingStatus: boolean
   onOpen: () => void
-  onReply: (text: string, assignTo: { userId: string; name: string } | null) => void
+  /** a reply that answers `false` (now or once it settles) was not saved: its words come back */
+  onReply: (
+    text: string,
+    assignTo: { userId: string; name: string } | null,
+    mentions: Mention[],
+  ) => void | boolean | Promise<boolean | void>
   onResolve: () => void
   onReopen: () => void
   /** an edit or a delete is on its way: the words and the menus wait for it */
@@ -959,6 +981,8 @@ export function CommentCard({
   canReopen?: boolean
   /** false where nobody is named: the reply box lists no one */
   mentions?: boolean
+  /** the reply box's tags are stored (a Legal writer, LB-523); otherwise they stay words */
+  replyTags?: boolean
   /** Send to Clavia on the ⋯, where a thread can be handed to the assistant (a playbook's owner) */
   onSend?: () => void
   /** "Assigned to ▾": hand the thread to someone else, or to nobody (`op: 'assign'`) */
@@ -1271,6 +1295,7 @@ export function CommentCard({
           busy={replying}
           people={people}
           mentions={mentions}
+          storesMentions={replyTags}
           onSend={onReply}
         />
       </div>
@@ -1651,6 +1676,7 @@ export function CommentsPane({
   error,
   tab,
   wordVersion,
+  request,
 }: {
   documentId: string
   version: number
@@ -1680,6 +1706,11 @@ export function CommentsPane({
    * Word shows it once everyone has closed the document (LB-433, `statusSavedMessage`).
    */
   wordVersion?: number
+  /**
+   * The request the document is on: who its deal team is, for the "Add to the deal team?" step
+   * (LB-523). Absent, nothing is asked and the send goes as it is.
+   */
+  request?: DealTeamRequest
 }) {
   const { changeComment } = useChangeComment()
   const refresh = useRefresh()
@@ -1740,8 +1771,15 @@ export function CommentsPane({
 
   const after = () => refresh(ENTITY.legalComment, ENTITY.legalActivity, ENTITY.legalRequest)
 
+  // A send that names somebody off the deal team asks first (LB-523, `useDealTeamStep`).
+  const dealTeam = useDealTeamStep(request, legal)
+  const throughDealTeam = dealTeam.through
+
   const post = (body: string, assignTo: { userId: string; name: string } | null, mentions: Mention[]) =>
-    void postGate.run(async () => {
+    throughDealTeam(commentNamed(mentions, assignTo, people.users, { legal }), 'post', () => postNow(body, assignTo, mentions))
+
+  const postNow = async (body: string, assignTo: { userId: string; name: string } | null, mentions: Mention[]) =>
+    (await postGate.run(async () => {
       try {
         const result = await changeComment({
           op: 'add',
@@ -1769,28 +1807,37 @@ export function CommentsPane({
         // to the first mention, so naming someone without ticking Assign to hands it to nobody,
         // and the toast must not say otherwise.
         toast.success(assignTo ? `Comment added, and it is with ${assignTo.name}.` : 'Comment added.')
+        return true
       } catch (failure) {
         // The gate is released by `run`'s own `finally`, so the draft survives a refusal and
         // the words are not lost.
         toast.error(failureMessage(failure, 'This comment could not be added.'))
+        return false
       }
-    })
+    })) ?? false
 
-  const reply = (comment: CommentRow) => (body: string, assignTo: { userId: string; name: string } | null) =>
-    void replyGate.run(async () => {
-      try {
-        await changeComment({
-          op: 'reply',
-          commentId: comment.id,
-          text: body,
-          assignTo: assignTo ?? undefined,
-        })
-        after()
-        toast.success(assignTo ? `Replied, and it is with ${assignTo.name}.` : 'Replied.')
-      } catch (failure) {
-        toast.error(failureMessage(failure, 'This reply could not be posted.'))
-      }
-    })
+  // A Legal writer's tags go with the reply and join the thread's mentions (LB-523,
+  // legal-comment.r.a-tag-in-legals-reply-is-a-mention); a Non-Legal writer's stay words.
+  const reply = (comment: CommentRow) => (body: string, assignTo: { userId: string; name: string } | null, tagged: Mention[]) =>
+    throughDealTeam(commentNamed(tagged, assignTo, people.users, { legal }, comment.owner_user_id), 'post', async () =>
+      (await replyGate.run(async () => {
+        try {
+          await changeComment({
+            op: 'reply',
+            commentId: comment.id,
+            text: body,
+            mentions: replyMentions(tagged, { legal }),
+            assignTo: assignTo ?? undefined,
+          })
+          after()
+          toast.success(assignTo ? `Replied, and it is with ${assignTo.name}.` : 'Replied.')
+          return true
+        } catch (failure) {
+          toast.error(failureMessage(failure, 'This reply could not be posted.'))
+          return false
+        }
+      })) ?? false,
+    )
 
   /**
    * Resolve and reopen, each with the other as its Undo.
@@ -1915,7 +1962,10 @@ export function CommentsPane({
    * held by the call that raised the toast.
    */
   const reassign = (comment: CommentRow, to: { userId: string; name: string } | null) =>
-    void statusGate.run(async () => {
+    void throughDealTeam(commentNamed([], to, people.users, { legal }, comment.owner_user_id), 'assign', () => reassignNow(comment, to))
+
+  const reassignNow = async (comment: CommentRow, to: { userId: string; name: string } | null) =>
+    (await statusGate.run(async () => {
       const had = comment.assignee?.trim()
       const back = had ? { userId: had, name: assigneeLabel(people, comment) ?? '' } : undefined
       try {
@@ -1937,10 +1987,12 @@ export function CommentsPane({
             },
           },
         })
+        return true
       } catch (failure) {
         toast.error(failureMessage(failure, 'This thread could not be reassigned.'))
+        return false
       }
-    })
+    })) ?? false
 
   // This document's threads only — the counts have to agree with the list underneath them,
   // and `comments` is the whole request.
@@ -1979,6 +2031,7 @@ export function CommentsPane({
       onDeleteReply={(replyId) => setDeletingReply({ comment, replyId })}
       canReply={mayReply(comment, legal, meId)}
       canChangeStatus={mayChangeStatus(comment, legal, meId)}
+      replyTags={legal}
     />
   )
 
@@ -2044,6 +2097,7 @@ export function CommentsPane({
           onClose={() => setDeletingReply(null)}
         />
       )}
+      {dealTeam.dialog}
     </>
   )
 

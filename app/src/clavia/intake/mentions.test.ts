@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  commentNamed,
+  dealTeamAsk,
+  dealTeamRefusal,
   editMentions,
   insertMention,
   keptMentions,
@@ -10,6 +13,7 @@ import {
   namesList,
   MENTION_MAX,
   outsideDealTeam,
+  replyMentions,
   scanMention,
 } from '@/clavia/intake/mentions'
 
@@ -290,5 +294,69 @@ describe('editMentions (LB-434)', () => {
 
   it('skips a stored mention that has no id', () => {
     expect(editMentions('@Old Name', [{ name: 'Old Name' }], [])).toEqual([])
+  })
+})
+
+// legal-comment.r.a-tag-in-legals-reply-is-a-mention (LB-523): what a reply sends as `mentions`
+describe('replyMentions', () => {
+  const tagged = [{ userId: 'u-mei', name: 'Mei' }]
+  it("sends a Legal writer's tags with the reply", () => {
+    expect(replyMentions(tagged, { legal: true })).toEqual(tagged)
+  })
+  it("sends no key for a Non-Legal writer's tags, which Change Comment drops", () => {
+    expect(replyMentions(tagged, { legal: false })).toBeUndefined()
+  })
+  it('sends no key when nobody is tagged', () => {
+    expect(replyMentions([], { legal: true })).toBeUndefined()
+  })
+})
+
+// legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them (LB-523)
+describe('commentNamed and the deal-team step for comments', () => {
+  const users = [
+    { id: 'u-priya', name: 'Priya', email: 'priya@lumen.io' },
+    { id: 'u-old', name: 'Old', email: 'old@lumen.io' },
+  ]
+  const request = { submitter_user_id: 'u-roger', deal_team: [{ user_id: 'u-mei' }, { email: 'old@lumen.io' }] }
+  const priya = { userId: 'u-priya', name: 'Priya' }
+
+  it('asks about the tagged and the person handed the thread, once each, with their email', () => {
+    expect(commentNamed([priya, { userId: 'u-mei', name: 'Mei' }], priya, users, { legal: true })).toEqual([
+      { userId: 'u-priya', name: 'Priya', email: 'priya@lumen.io' },
+      { userId: 'u-mei', name: 'Mei', email: undefined },
+    ])
+  })
+  it("asks only about a Non-Legal writer's hand-over, since their tags are not stored", () => {
+    expect(commentNamed([priya], null, users, { legal: false })).toEqual([])
+    expect(commentNamed([], priya, users, { legal: false })).toEqual([{ ...priya, email: 'priya@lumen.io' }])
+  })
+  it('offers legal the add for a tag off the deal team, and lets a stakeholder saved by email through', () => {
+    const named = commentNamed([priya, { userId: 'u-old', name: 'Old' }], null, users, { legal: true })
+    expect(mentionGate(named, request, { legal: true })).toEqual({
+      kind: 'offer',
+      outside: [{ userId: 'u-priya', name: 'Priya', email: 'priya@lumen.io' }],
+    })
+  })
+  it("never asks about handing a thread back to its author, who is legal", () => {
+    expect(commentNamed([], { userId: 'u-ana', name: 'Ana' }, users, { legal: false }, 'u-ana')).toEqual([])
+    expect(commentNamed([{ userId: 'u-ana', name: 'Ana' }], null, users, { legal: true }, 'u-ana')).toEqual([
+      { userId: 'u-ana', name: 'Ana', email: undefined },
+    ])
+  })
+  it('refuses a Non-Legal writer who hands the thread to someone off the deal team', () => {
+    expect(mentionGate(commentNamed([], priya, users, { legal: false }), request, { legal: false }).kind).toBe('refuse')
+  })
+  it("words the step as the note box does, and an assignment's own way", () => {
+    expect(dealTeamAsk([{ name: 'Priya' }], 'RQ-9')).toEqual({
+      title: 'Add to the deal team?',
+      lead: 'Priya is not on the deal team of RQ-9. Add them so they can read and reply. The tag lands once they are on it.',
+      action: 'Add and post',
+    })
+    expect(dealTeamAsk([{ name: 'Priya' }, { name: 'Dev' }], 'RQ-9', 'assign')).toEqual({
+      title: 'Add to the deal team?',
+      lead: 'Priya and Dev are not on the deal team of RQ-9. Add them so they can read and reply. The thread is theirs once they are on it.',
+      action: 'Add and assign',
+    })
+    expect(dealTeamRefusal([{ name: 'Priya' }])).toBe('Priya is not on the deal team, so they cannot be tagged here.')
   })
 })

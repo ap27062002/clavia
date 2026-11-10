@@ -65,12 +65,13 @@ import { measureCaret } from './caretPoint'
 import { Words } from './mentionWords'
 import { WORD_BEHIND_BAND, wordIsBehind, wordSessionKey } from './wordBehind'
 import {
+  dealTeamAsk,
+  dealTeamRefusal,
   insertMention,
   keptMentions,
   mentionCaret,
   mentionGate,
   mentionRows,
-  namesList,
   scanMention,
   type Mention,
   type MentionPerson,
@@ -1806,7 +1807,7 @@ export default function RequestPage() {
     const named = mentions.map((m) => ({ ...m, email: picked.find((p) => p.id === m.userId)?.email }))
     const gate = mentionGate(named, r, { legal: legalView })
     if (gate.kind === 'refuse') {
-      toast.error(`${namesList(gate.outside)} ${gate.outside.length > 1 ? 'are' : 'is'} not on the deal team, so they cannot be tagged here.`)
+      toast.error(dealTeamRefusal(gate.outside))
       return
     }
     if (gate.kind === 'offer') {
@@ -2830,6 +2831,7 @@ export default function RequestPage() {
         text={cmtBeside ? verText : ''}
         anchorable={cmtBeside ? anchorable : true}
         wordVersion={wordVersionOf(cmtDoc)}
+        request={r}
         draft={null}
         onDraft={setDraft}
         error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
@@ -3298,6 +3300,7 @@ export default function RequestPage() {
                   text={verText}
                   anchorable={anchorable}
                   wordVersion={wordVersionOf(doc)}
+                  request={r}
                   draft={draft}
                   onDraft={setDraft}
                   error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
@@ -3777,9 +3780,7 @@ export default function RequestPage() {
           outside the deal team. Cancel posts nothing and leaves the words in the box. */}
       {addFirst && (
         <ClaviaConfirm
-          title="Add to the deal team?"
-          lead={`${namesList(addFirst.outside)} ${addFirst.outside.length > 1 ? 'are' : 'is'} not on the deal team of ${r.request_key}. Add them so they can read and reply. The tag lands once they are on it.`}
-          action="Add and post"
+          {...dealTeamAsk(addFirst.outside, r.request_key)}
           tone="primary"
           disabled={posting || teamPending || sayGate.busy}
           onConfirm={() => void addThenPost(addFirst)}

@@ -225,6 +225,60 @@ export function mentionGate<P extends { userId: string; email?: string }>(
   return writer.legal ? { kind: 'offer', outside } : { kind: 'refuse', outside }
 }
 
+/**
+ * Who a comment's send asks the deal-team question about (LB-523,
+ * legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them): the people it tags and the
+ * person it hands the thread to, once each, with the email the people list holds so a stakeholder
+ * saved by email only still counts as on the team. A Non-Legal writer's tags are not stored
+ * (`replyMentions`), so only their hand-over is asked about.
+ */
+export function commentNamed(
+  tagged: readonly Mention[],
+  assignTo: { userId: string; name: string } | null,
+  users: readonly MentionPerson[],
+  writer: { legal: boolean },
+  /** the thread's own author: only legal starts a thread, and legal reads every one, so handing it back is never asked about */
+  author?: string,
+): (Mention & { email?: string })[] {
+  const out: (Mention & { email?: string })[] = []
+  const handOver = assignTo && assignTo.userId !== author ? [assignTo] : []
+  for (const m of [...(writer.legal ? tagged : []), ...handOver]) {
+    if (!m.userId || out.some((o) => o.userId === m.userId)) continue
+    out.push({ userId: m.userId, name: m.name, email: users.find((u) => u.id === m.userId)?.email })
+  }
+  return out
+}
+
+/**
+ * What a reply to a comment sends as `mentions` (LB-523, legal-comment.r.a-tag-in-legals-reply-is-a-mention).
+ * Change Comment v18 stores the tags of a Legal writer's reply and drops a Non-Legal writer's, so
+ * only legal sends them; an empty list sends no key, as a new comment does.
+ */
+export function replyMentions(tagged: readonly Mention[], writer: { legal: boolean }): Mention[] | undefined {
+  return writer.legal && tagged.length ? [...tagged] : undefined
+}
+
+/**
+ * The words of the deal-team step, one place for the note box and the comments (LB-430, LB-523).
+ * `post` is a line or a comment that tags someone; `assign` is a thread handed to them.
+ */
+export function dealTeamAsk(outside: readonly { name: string }[], requestKey: string, what: 'post' | 'assign' = 'post') {
+  const who = `${namesList(outside)} ${outside.length > 1 ? 'are' : 'is'}`
+  return {
+    title: 'Add to the deal team?',
+    lead:
+      what === 'assign'
+        ? `${who} not on the deal team of ${requestKey}. Add them so they can read and reply. The thread is theirs once they are on it.`
+        : `${who} not on the deal team of ${requestKey}. Add them so they can read and reply. The tag lands once they are on it.`,
+    action: what === 'assign' ? 'Add and assign' : 'Add and post',
+  }
+}
+
+/** The toast a Non-Legal writer gets for a tag outside the deal team (LB-430): nothing is posted. */
+export function dealTeamRefusal(outside: readonly { name: string }[]): string {
+  return `${namesList(outside)} ${outside.length > 1 ? 'are' : 'is'} not on the deal team, so they cannot be tagged here.`
+}
+
 /** "Priya", "Priya and Dev", "Priya, Dev and Mei" — the people a dialog or a toast names. */
 export function namesList(people: readonly { name: string }[]): string {
   const n = people.map((p) => p.name)
