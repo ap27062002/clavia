@@ -70,6 +70,16 @@ const NAV_PATHS: Record<string, { viewBox: string; body: ReactNode }> = {
       />
     ),
   },
+  // the admin shield from the reference's member roles (settings-members.js), redrawn at 16
+  shield: {
+    viewBox: '0 0 16 16',
+    body: (
+      <>
+        <path d="M8 1.6 2.9 3.5v3.8c0 3.1 2.1 5.7 5.1 6.8 3-1.1 5.1-3.7 5.1-6.8V3.5z" />
+        <path d="m5.9 7.9 1.5 1.5 2.8-2.9" />
+      </>
+    ),
+  },
   collapse: {
     viewBox: '0 0 20 20',
     body: (

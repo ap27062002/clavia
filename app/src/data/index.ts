@@ -120,6 +120,8 @@ export * from './intakeRecords'
 // A change made by hand on the request card beside a Submit with AI chat (LB-425).
 export * from './draftCardEdit'
 export * from './signedInUser'
+// The rail's dev switch: mimic the legal admin on the UI layer (sessionStorage-backed).
+export * from './mimicLegalAdmin'
 // What we CALL the signed-in person, which has an answer when no member row matches them.
 export * from './signedInName'
 // Contracts and their review clauses (LB-40) — the contract, its documents, text and own

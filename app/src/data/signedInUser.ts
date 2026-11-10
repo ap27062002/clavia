@@ -9,6 +9,8 @@
 
 import { useMemo } from 'react'
 import { useGetApiUserContext } from '@unifyapps/app-builder-sdk/hooks/user'
+import { ADMIN_ROLE_IDS, LEGAL_TEAM_ID, TEAM_ADMIN_ROLE_ID } from './members'
+import { useMimicLegalAdmin } from './mimicLegalAdmin'
 
 /** The signed-in person as the platform reports them. */
 export interface SignedInUser {
@@ -35,17 +37,27 @@ export interface SignedInUser {
  */
 export function useSignedInUser(): SignedInUser {
   const { data, isLoading, error } = useGetApiUserContext()
-  return useMemo(
-    () => ({
+  // Mimic the legal admin (the rail's dev switch, ./mimicLegalAdmin): the session's roles
+  // and teams are widened with the Legal team and the Admin roles, so every screen test
+  // that reads this hook answers as it would for a real legal admin. UI only — the server
+  // still checks the real session.
+  const mimic = useMimicLegalAdmin((s) => s.on)
+  return useMemo(() => {
+    let roleIds = data?.user?.roleIds ?? []
+    let teamIds = (data?.user as { userGroups?: string[] } | undefined)?.userGroups ?? []
+    if (mimic) {
+      roleIds = [...new Set([...roleIds, TEAM_ADMIN_ROLE_ID, ...ADMIN_ROLE_IDS])]
+      teamIds = [...new Set([...teamIds, LEGAL_TEAM_ID])]
+    }
+    return {
       userId: data?.user?.id,
       email: data?.user?.contactDetails?.email,
       name: data?.user?.name,
       workspace: (data as { customer?: { name?: string } } | undefined)?.customer?.name,
-      roleIds: data?.user?.roleIds ?? [],
-      teamIds: (data?.user as { userGroups?: string[] } | undefined)?.userGroups ?? [],
+      roleIds,
+      teamIds,
       loading: isLoading,
       error,
-    }),
-    [data, isLoading, error],
-  )
+    }
+  }, [data, isLoading, error, mimic])
 }

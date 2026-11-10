@@ -1,0 +1,13 @@
+{
+  "slice": "slice.app-shell-mimic-legal-admin",
+  "decision": "short",
+  "reasons": [
+    "a dev switch asked by the PM in chat, not from a gap row",
+    "severity is normal",
+    "no automation is changed; the change is app/src only",
+    "chg.md's change block names no field or thing: no book row is added, changed or removed",
+    "the switch widens the UI's reading of the session only; every server check is untouched"
+  ],
+  "gap_row_ids": [],
+  "gap_row_count": 0
+}
