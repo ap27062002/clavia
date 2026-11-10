@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-11: LB-566, LB-567, LB-572 the New Request form's Documents row — once a document is listed the two tiles give way to a small Add under the list, the line beside the Documents label is gone, and the template picker stays on the screen as the list grows, as Hitansh Chandra asked; closing the form also takes its files out of the uploader, so the same file can be picked on the next one, found tracing LB-574 (screen.request-form.pick-templates, screen.request-form.upload-their-paper, screen.request-form.add-more, screen.request-form.add-template, screen.request-form.add-their-paper).
 - 2026-11-11: chg.2026-11-11.lb-494-fallback-numbers — a lone fallback on the playbook page reads Fallback, and two or more read Fallback 1, Fallback 2 …, after Starting Position and Not acceptable, as QA asked on LB-494; the Word add-in's clause sheet uses the same names.
 - 2026-11-11: LB-562 the nav rail opens folded — the PM asked for the side panel minimized by default; where the browser keeps no fold of the person's own the rail now opens as its icons on every module, and only their own unfold, still remembered (LB-511), draws it wide (screen.rail.collapse).
 - 2026-11-11: LB-563 a New Chat conversation's box says Write a message… — once New Chat's greeting becomes a conversation (sent, or reopened from History) its box no longer asks "Ask anything, or hand over a piece of work…", as the prototype draws it and Apoorva Ankit asked on LB-563 (screen.composer.box)

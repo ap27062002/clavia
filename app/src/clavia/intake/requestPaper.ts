@@ -40,21 +40,3 @@ export function paperOf({ templates, theirFiles }: PaperChoice): Paper | undefin
   if (templates > 0) return 'ours'
   return undefined
 }
-
-/**
- * What the form says it has decided, beside the Documents label, so the person submitting
- * reads the answer instead of inferring it. Worded as the activity line words it
- * ("Starts from their paper"), and silent while nothing is chosen, since there is no answer
- * to show yet. The both case names the template too, because that is the ask whose paper the
- * old guess reported without explaining.
- */
-export function paperSay(choice: PaperChoice): string {
-  const paper = paperOf(choice)
-  if (!paper) return ''
-  if (paper === 'theirs') {
-    return choice.templates > 0
-      ? 'Starts from their paper · our template goes in with it'
-      : 'Starts from their paper'
-  }
-  return 'Starts from our paper'
-}
