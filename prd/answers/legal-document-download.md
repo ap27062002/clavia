@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`), Stakeholder (`actor.stakeholder`).
 - **Started from:** "Download (aria-label)" on A request's document beside a chat (the panel's header); "Download (aria-label), and Download on the document's ⋯ menu for the newest version" on Request page (the toolbar of the document pane).
 - **Where the code starts it:** `screen.request-page.download`.
-- **Its own rules:** 6 (6 today).
+- **Its own rules:** 7 (1 decided, 6 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-document.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -68,6 +68,11 @@ same after a download as before it.
 - Status: today.
 - Example legal-document.download.x.a-double-click-makes-one-copy: Given a lawyer is looking at v2 of a document. When they double-click Download. Then one Word copy is made and one file is saved.
 
+#### legal-document.download.r.an-edited-older-version-leaves-as-it-stands · An edited older version leaves the app as it stands now
+**When** somebody downloads, emails or sends for signature an older version that was typed into after it was added, once every version is editable, **the system shall** send that version as it stands now, with its edits: the same words the page shows on that version, in all three. Not built yet.
+- Status: decided; open: q.legal-document-download-an-edited-older-version.
+- Example legal-document.download.x.ana-downloads-an-edited-v1: Given the Northwind NDA has v1 and v2, both added after every version became editable; v1 read "one year" when it was added, and Ana has since typed "two years" into it. When Ana goes back to v1 and presses Download. Then the Word copy reads "two years", the words the page shows on v1; read back: Ana opens the downloaded file and its term clause reads "two years".
+
 ## 3. What happens to linked things
 
 ### Links this action changes
@@ -113,6 +118,7 @@ None.
 
 ## 10. Open questions on the way
 
+- [q.legal-document-download-an-edited-older-version](../part-4-requests/legal-document/download.md) (one-way door, answered): Once every version is editable, an older version can be typed into after it was added. When somebody downloads it, attaches it to an email to the other side, or sends it for signature, which words go: the version as it stands now, with its edits, or as it was added? If no answer: wait.
 - [q.legal-document-download-asset-retention](../part-4-requests/legal-document/download.md) (one-way door, answered): This page's own rule says the Word copy a download makes is "stored nowhere." A 2026-11-01 Claude Code audit (reported by Vinay Khatri) found that every `write` op nonetheless makes a new per-person `e_asset` platform file underneath, and nothing ever deletes it. How long should these be kept? If no answer: wait.
 - [q.legal-document-download-assignee-reads-all](../part-4-requests/legal-document/download.md) (one-way door, answered): The server also gives every thread to whoever the request is assigned or delegated to, even when that person is not legal. The comment rule names only legal and the person who asked. Should the assignee or delegate read every thread when they are not legal? If no answer: wait.
 - [q.legal-document-download-invited-legal](../part-4-requests/legal-document/download.md) (one-way door, answered): The server counts a member as legal by role alone (admin or lawyer) and never reads the member's status, so a lawyer who was invited and has not joined, or a member taken off, still gets every thread in a downloaded Word file. Should only a member whose status is member count as legal? If no answer: wait.

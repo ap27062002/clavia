@@ -3,7 +3,7 @@ id: legal-comment
 kind: thing
 title: Legal comment
 part: part-4-requests
-features: [feat.intake-documents]
+features: [feat.intake-documents, feat.every-version-editable]
 stored_as: legal_comment
 parent: none
 held_by: []
@@ -1000,6 +1000,41 @@ then:
   - the NDA's row reads 2, and the pane opens on v2 with its comments pane listing the two v2 threads and nothing about v1
   - the toolbar button reads 2; switching to v1 makes it read 3, and the pane then lists the three v1 threads only
   - the Comments tab still lists all five threads
+proof: none
+```
+
+#### legal-comment.r.a-thread-stays-on-its-version-when-it-is-edited · A thread stays on its version, on its words, when that version is edited
+**When** a version a thread hangs on is typed into, applied to or otherwise edited, once every version is editable, **the system shall** keep the thread on that version and on the paragraph it quotes, and **shall not** move it to another version, nor copy it onto a newer one; the thread keeps the words it quoted when it was made (legal-comment.f.quote). Not built yet as a case of its own: until every version is editable only the newest version is edited.
+
+```rule
+id: legal-comment.r.a-thread-stays-on-its-version-when-it-is-edited
+ears: event
+uses: [legal-comment.f.version, legal-comment.f.block-id, legal-comment.f.quote]
+cases: []
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-comment.x.a-thread-on-v1-stays-when-v1-is-edited]
+proofs: []
+sources:
+  - pm:answers.md "a thread stays on its version, on its words"
+  - be:entities/ENTITY_TYPE/legal_comment_4.json "version"
+```
+
+```example
+id: legal-comment.x.a-thread-on-v1-stays-when-v1-is-edited
+rules: [legal-comment.r.a-thread-stays-on-its-version-when-it-is-edited]
+case: n/a: the main path, not a case
+states: []
+given:
+  - the Northwind NDA on RQ-1750 has v1 and v2, both added after every version became editable; Roger's open thread on v1 quotes "one year" in its term clause
+when: Ana opens v1 and changes "one year" to "two years" in that clause, and it saves
+then:
+  - Roger's thread is still on v1, beside the term clause, still quoting "one year"
+  - the comments pane on v2 does not list it
+  - read back: after a reload the comments pane on v1 lists Roger's thread on the term clause, and the Comments tab names it as v1's
 proof: none
 ```
 

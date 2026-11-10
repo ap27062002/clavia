@@ -31,6 +31,13 @@ Drive folder the first time anybody opens any of its documents, makes the docume
 inside that folder the first time that document is opened, and opens it for the caller in a new
 tab. A second person opening the same document reuses the same file.
 
+Once every version is editable (feat.every-version-editable, not built yet), each version added from
+then on opens as its own working Word file, made the first time that version is opened and reused
+after, and the edits made in it come back into that version
+(legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). An older version
+stored before then still opens as a Word copy of itself, as today
+(legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file).
+
 ## 2. Rules
 
 #### legal-document.open-in-editor.r.a-requests-folder-is-made-once · A request's editor folder is made once and reused by every document on it
@@ -138,7 +145,7 @@ raised the question once, for every document action on the page at once; the ans
 same way everywhere, rather than leaving the other controls to ask it again one at a time.
 
 #### legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file · An older version opens in Word as its own file
-**When** somebody presses Open in Word while an older version of a document is on screen, **the system shall** give that version as its own Word file, as screen.request-page.download gives it, and **shall not** open the document's shared `editor-file`, which holds the latest version only — so each version opens as itself, and nobody edits an old text inside the shared file.
+**When** somebody presses Open in Word while an older version of a document is on screen that has no editable doc of its own (once every version is editable, a version stored before then; until then, any older version), **the system shall** give that version as its own Word file, as screen.request-page.download gives it, and **shall not** open the document's shared `editor-file`, which holds the latest version only — so each version opens as itself, and nobody edits an old text inside the shared file.
 
 ```rule
 id: legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file
@@ -154,10 +161,49 @@ proofs: []
 sources:
   - pm:answers.md "Every version is showing the same document, when opened in MS Word"
   - pm:answers.md "each version opens as itself in Word, not the latest one"
+  - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
+```
+
+#### legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file · Each version opens as its own working Word file, and its edits come back into that version
+**When** a person who may open presses Open in Word while a version that has its own editable doc is on show, the newest or an older one, **the system shall** open that version's own working Word file — made from that version the first time it is opened, inside the request's folder, and reused by every later open of that version, so a second person joins the same file — and **shall** bring the edits made in it back into that version alone, as a Word session on the newest does (legal-document.edit-in-place.r.word-and-the-page-edit-at-once), even after newer versions were added. A version's working file **shall** stay that version's for good; two versions open in Word at once are two files, and neither touches the other. A locked document opens read only (legal-document.open-in-editor.r.a-locked-document-opens-read-only), every version of it. Not built yet: today a document has one working Word file, the newest version's.
+
+```rule
+id: legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file
+ears: event
+uses: [legal-document.f.versions, legal-document.f.editor-file, legal-document.f.artifact-id]
+cases: [same-time, outside]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.open-in-editor.x.ana-opens-v1-in-word]
+proofs: []
+sources:
+  - pm:answers.md "each version opens as its own working Word file, and edits come back into that version"
+```
+
+#### legal-document.open-in-editor.r.the-band-names-the-version · What the document row says while a version other than the newest is open in Word
+**While** somebody has a version open in Word that is not the newest, or two versions of one document are open in Word at once, **the system shall** show on the document's row what q.legal-document-open-in-editor-the-band-names-the-version decides. Today the row shows one "Editing in Word since … by …" line, for the one file a document has. The recommended option: one line per version open in Word, naming it, "Editing v<n> in Word since … by …". Not built yet.
+
+```rule
+id: legal-document.open-in-editor.r.the-band-names-the-version
+ears: state
+uses: [legal-document.f.editor-file, legal-document.f.versions]
+cases: [same-time]
+states: [legal-document.s.live]
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-document-open-in-editor-the-band-names-the-version]
+examples: [legal-document.open-in-editor.x.v1-and-v3-in-word-at-once]
+proofs: []
+sources:
+  - pm:answers.md "each version opens as its own working Word file, and edits come back into that version"
 ```
 
 #### legal-document.open-in-editor.r.the-page-re-reads-while-word-has-the-file · While a document is open in Word, the request page re-reads it on its own
-**While** a document on the request has a live `editor-file`, **the system shall** re-read the request's documents and comments when the window gets focus again and once a minute, so an edit or a thread that comes back from Word shows without a reload (a session's edits land on the newest version's live doc, never as a version, legal-document.reclaim-as-version.r.a-session-close-makes-no-version).
+**While** a document on the request has a live `editor-file`, **the system shall** re-read the request's documents and comments when the window gets focus again and once a minute, so an edit or a thread that comes back from Word shows without a reload (a session's edits land on the newest version's live doc, or, once every version is editable, on the version its file was made from, never as a version, legal-document.reclaim-as-version.r.a-session-close-makes-no-version).
 
 ```rule
 id: legal-document.open-in-editor.r.the-page-re-reads-while-word-has-the-file
@@ -319,6 +365,35 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.open-in-editor.x.ana-opens-v1-in-word
+rules: [legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - RQ-1750's Northwind NDA has v1, v2 and v3, all added after every version became editable; SharePoint is connected
+when: Ana goes back to v1 and presses Open in Word, changes "one year" to "two years" in Word and closes it; then Roger goes back to v1 and presses Open in Word
+then:
+  - Word opens a file of v1 for Ana, not of v3
+  - Roger opens the same v1 file Ana used, with "two years" in it
+  - read back: Ana reloads the request page and v1 reads "two years"; v2 and v3 read as before
+proof: none
+```
+
+```example
+id: legal-document.open-in-editor.x.v1-and-v3-in-word-at-once
+rules: [legal-document.open-in-editor.r.the-band-names-the-version]
+case: same-time
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v1 and v3, both added after every version became editable
+when: Ana has v1 open in Word and Roger has v3 open in Word, at once
+then:
+  - what the document's row says of the two sessions waits on q.legal-document-open-in-editor-the-band-names-the-version
+  - read back: a lawyer on the request reloads its Documents tab and reads the line or lines on the NDA's row
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -327,7 +402,11 @@ proof: none
 ## 5. People part way through
 No queue or wait state of its own, but opening a document steps `kind.legal-document-editor`, and
 both its values have an outside effect — a real file is opened on a real SharePoint site or Google
-drive — so each gets its own row rather than a blanket "none".
+drive — so each gets its own row rather than a blanket "none". Once every version is editable, a
+Word session already open when it ships stays the session of the version its file was made from,
+and its edits come back into that version
+(legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file); for the version
+that was the newest stored before then, see legal-document.add.r.the-last-version-stored-before.
 
 | id | state or kind | answer | what happens to the person | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -443,4 +522,18 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: open
 level: edge
+```
+
+```question
+id: q.legal-document-open-in-editor-the-band-names-the-version
+blocks: [legal-document.open-in-editor.r.the-band-names-the-version]
+ask: Once every version is editable, each version opens as its own working Word file. Today a document's row shows one "Editing in Word since … by …" line, for its one file. What does the row show while a version other than the newest is open in Word, or two versions are open at once?
+options: [one line per version open in Word, naming it: "Editing v<n> in Word since … by …" (recommended); one line for the document, naming the people, with no version]
+recommended: one line per version open in Word, naming it: "Editing v<n> in Word since … by …"
+default_if_no_answer: one line per version open in Word, naming it: "Editing v<n> in Word since … by …"
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
 ```

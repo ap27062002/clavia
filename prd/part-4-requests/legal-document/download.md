@@ -179,6 +179,25 @@ sources:
   - fe:clavia/intake/RequestPage.tsx "disabled={wordBusy} onClick={() => download(doc, ver)}"
 ```
 
+#### legal-document.download.r.an-edited-older-version-leaves-as-it-stands · An edited older version leaves the app as it stands now
+**When** somebody downloads, emails or sends for signature an older version that was typed into after it was added, once every version is editable, **the system shall** send that version as it stands now, with its edits: the same words the page shows on that version, in all three. Not built yet.
+
+```rule
+id: legal-document.download.r.an-edited-older-version-leaves-as-it-stands
+ears: event
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: [outside]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-11.an-edited-version-leaves-as-it-stands
+questions: [q.legal-document-download-an-edited-older-version]
+examples: [legal-document.download.x.ana-downloads-an-edited-v1]
+proofs: []
+sources:
+  - pm:answers.md "as it stands now, with its edits: the same words the page shows on that version, in all three"
+  - pm:request-2026-11-10-every-version-editable.md "every version is editable and user can perform all the actions as in the latest version"
+```
+
 ## 3. Examples
 
 ```example
@@ -274,6 +293,20 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.download.x.ana-downloads-an-edited-v1
+rules: [legal-document.download.r.an-edited-older-version-leaves-as-it-stands]
+case: outside
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v1 and v2, both added after every version became editable; v1 read "one year" when it was added, and Ana has since typed "two years" into it
+when: Ana goes back to v1 and presses Download
+then:
+  - the Word copy reads "two years", the words the page shows on v1
+  - read back: Ana opens the downloaded file and its term clause reads "two years"
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -341,4 +374,18 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: leave it for devs, pm:answers.md "leave it for devs". Not the recommended option. See dec.2026-11-01.download-asset-retention-is-the-developers-call
+```
+
+```question
+id: q.legal-document-download-an-edited-older-version
+blocks: [legal-document.download.r.an-edited-older-version-leaves-as-it-stands]
+ask: Once every version is editable, an older version can be typed into after it was added. When somebody downloads it, attaches it to an email to the other side, or sends it for signature, which words go: the version as it stands now, with its edits, or as it was added?
+options: [as it stands now, with its edits: the same words the page shows on that version, in all three (recommended); as it was added, in all three, so what leaves is always the file that came in; as it stands now for a download, and as it was added for an email or a signature]
+recommended: as it stands now, with its edits: the same words the page shows on that version, in all three
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "as it stands now, with its edits: the same words the page shows on that version, in all three". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.an-edited-version-leaves-as-it-stands.
 ```

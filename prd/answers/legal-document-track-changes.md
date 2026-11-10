@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Track changes, pressed while on" on Request page (target, no code yet: the end of the live doc's toolbar, on by default; on, people's edits are marked in blue; off, typing goes in plain and people's marks are not drawn, Clavia's always are).
 - **Where the code starts it:** `screen.request-page.live-doc-track-changes`.
-- **Its own rules:** 3 (3 decided).
+- **Its own rules:** 4 (4 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-document.l.artifact → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -52,6 +52,11 @@ legal side (legal-document.accept-reject-change).
 - Status: decided; open: q.legal-document-track-changes-marks-manual-edits.
 - Example legal-document.track-changes.x.ana-changes-a-term: Given Ana has the Legal app role and opens the Northwind NDA's newest version; Track changes is on. When Ana selects "two years" and types "three years". Then "two years" stays on the page struck through in blue, marked as deleted by Ana; "three years" shows in blue, marked as inserted by Ana, with the time; read back: after a reload both marks are still there, and Show changes does not list them.
 - Example legal-document.track-changes.x.a-requester-sees-the-marks: Given Ana's change of "two years" to "three years" is saved as tracked, and Clavia proposed a liability cap. When Priya, who asked for the request and has no Legal role, opens the document. Then Priya reads "three years" as plain text, with "two years" hidden; Clavia's liability cap is drawn as Clavia's marked change; Priya can neither type nor accept or reject.
+
+#### legal-document.track-changes.r.each-version-keeps-its-own-marks · Each version keeps its own tracked changes
+**When** a person types with Track changes on into any version that can be typed into, the newest or an older one, **the system shall** mark the edits as legal-document.track-changes.r.every-edit-is-marked says and save the marks with that version's own editable doc alone, so they are drawn on that version only and never on another; a version's marks **shall** be accepted or rejected on that version alone (legal-document.accept-reject-change.r.settles-only-the-version-on-show). Not built yet: today only the newest version can be typed into.
+- Status: decided.
+- Example legal-document.track-changes.x.ana-marks-v1-and-v3: Given the Northwind NDA has v1 and v3, both added after every version became editable; Track changes is on. When Ana changes "one year" to "two years" in v1, then opens v3, which still reads "one year", and deletes "Confidential" from its title. Then v1 shows "one year" struck through and "two years" inserted, in blue, as Ana's; v3 shows only "Confidential" struck through, and none of v1's marks; read back: after a reload v1 and v3 each show their own mark and not the other's.
 
 ## 3. What happens to linked things
 

@@ -27,12 +27,14 @@ old_ids: []
 ## 1. What it does
 On a request's Documents tab, a person opens the Playbook tab of the open document's side pane, picks one of the playbooks they may see, and runs it. Clavia checks each clause of the document against that playbook and the pane lists the clauses worst first, each with a suggestion card (legal-document.apply-suggestion). It is the Word add-in's Playbook tab, drawn on the request page (pm:request-2026-11-10-doc-playbook-ask.md "It is the same UI as the Word add-in's Playbook and Ask tabs.").
 
-The code does not do this yet. Today the pane draws the Playbook tab turned off, with the reason fe:clavia/intake/CommentsPane.tsx "Playbook runs the Word add-in's Playbook review on the document". The Word add-in runs the same check through `LB | review.analyse_document`, which writes one `OBJ_lb_contract` and its `OBJ_lb_contract_review_clause` rows (fe:data/wordPlaybooks.ts "finds or makes the reader's OBJ_lb_contract for this document"); a run on a request's document is kept the same way (dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it). Apoorva Ankit answered on Atlas LB-542 on 2026-11-10: the Word add-in's Playbook tab is the reference, its states and behaviour with no change, the prototype only for the look (dec.2026-11-10.the-word-add-in-is-the-reference); only the legal side runs, checked on the server (dec.2026-11-10.only-legal-runs-and-applies-playbooks); and a person who is not legal sees no results (dec.2026-11-10.non-legal-sees-no-playbook-results). Her second round the same day (comment e_6af2ef89fca19c09b4bf55d3) settles the rest of this page: a run is stored as the Word add-in stores one, and a document's delete takes it (dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it); a person who is not legal gets no Playbook tab (dec.2026-11-10.no-playbook-tab-for-non-legal); a new version keeps the run on show (dec.2026-11-10.a-new-version-keeps-the-run-on-show); Run is off in a pane while its run goes (dec.2026-11-10.one-run-at-a-time-in-a-pane); and a run writes no Activity line (dec.2026-11-10.a-run-writes-no-activity-line).
+The code does not do this yet. Today the pane draws the Playbook tab turned off, with the reason fe:clavia/intake/CommentsPane.tsx "Playbook runs the Word add-in's Playbook review on the document". The Word add-in runs the same check through `LB | review.analyse_document`, which writes one `OBJ_lb_contract` and its `OBJ_lb_contract_review_clause` rows (fe:data/wordPlaybooks.ts "finds or makes the reader's OBJ_lb_contract for this document"); a run on a request's document is kept the same way (dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it). Apoorva Ankit answered on Atlas LB-542 on 2026-11-10: the Word add-in's Playbook tab is the reference, its states and behaviour with no change, the prototype only for the look (dec.2026-11-10.the-word-add-in-is-the-reference); only the legal side runs, checked on the server (dec.2026-11-10.only-legal-runs-and-applies-playbooks); and a person who is not legal sees no results (dec.2026-11-10.non-legal-sees-no-playbook-results). His second round the same day (comment e_6af2ef89fca19c09b4bf55d3) settles the rest of this page: a run is stored as the Word add-in stores one, and a document's delete takes it (dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it); a person who is not legal gets no Playbook tab (dec.2026-11-10.no-playbook-tab-for-non-legal); a new version keeps the run on show (dec.2026-11-10.a-new-version-keeps-the-run-on-show); Run is off in a pane while its run goes (dec.2026-11-10.one-run-at-a-time-in-a-pane); and a run writes no Activity line (dec.2026-11-10.a-run-writes-no-activity-line).
+
+**Since LB-551 the pane is built on the request page** (fe:clavia/intake/RequestPage.tsx "playbook={legal ? <DocPlaybook doc={doc} request={r} pageRef={pageRef} latest={at === doc.versions.length - 1} />"), so the sentence above that the code does not do this yet is out of date, and this page's `ours: no-code-yet` mark with it; that is LB-551's to settle, not this change's. What this change adds is not built: the built pane always reads the newest version, and writes only while the newest is on show (fe:clavia/intake/DocPlaybook.tsx "the live document is always the newest version: that is what a run reads and an apply writes"), where every version editable wants the version on show (dec.2026-11-10.the-side-pane-works-on-the-version-on-show).
 
 ## 2. Rules
 
 #### legal-document.run-playbook.r.a-run-checks-the-document-as-word-does · A run checks each clause and lists them worst first, as the Word add-in does
-**When** a person who may run picks a playbook in the Playbook tab of a request document's side pane and presses Run, **the system shall** check the newest version of that document against the playbook, as the Word add-in's Playbook tab does: the clause list shows each clause's position, worst first, then the clauses missing from the document, then the ones the playbook does not cover, and each clause opens to its suggestion card.
+**When** a person who may run picks a playbook in the Playbook tab of a request document's side pane and presses Run, **the system shall** check the version of that document on show against the playbook (the newest, or an older one the person went back to, dec.2026-11-10.the-side-pane-works-on-the-version-on-show; an older one is not built yet, legal-document.run-playbook §1), as the Word add-in's Playbook tab does: the clause list shows each clause's position, worst first, then the clauses missing from the document, then the ones the playbook does not cover, and each clause opens to its suggestion card.
 
 ```rule
 id: legal-document.run-playbook.r.a-run-checks-the-document-as-word-does
@@ -50,6 +52,7 @@ sources:
   - fe:review/logic/clauseSections.ts "worst first: the red lines are what stop a contract being signed"
   - proto:src/review.js "'Reading clauses and tracked changes', 'Picking the playbook', 'Checking each clause against the playbook'"
   - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
+  - pm:answers.md "a run, Apply and Undo work on the version on show"
 ```
 
 #### legal-document.run-playbook.r.the-pane-shows-words-states · The pane's states are the Word add-in's
@@ -206,7 +209,7 @@ sources:
 ```
 
 #### legal-document.run-playbook.r.a-new-version-after-a-run · What a new version does to a run on show
-**When** a new version is added to a document whose Playbook tab shows a run, **the system shall** keep that run on show, as the Word add-in keeps its list while the document changes; a run still going **shall** finish on the version it read, and Re-run **shall** check the newest version.
+**When** a new version is added to a document whose Playbook tab shows a run, **the system shall** keep that run on show, as the Word add-in keeps its list while the document changes; a run still going **shall** finish on the version it read, and Re-run **shall** check the version on show (dec.2026-11-10.the-side-pane-works-on-the-version-on-show), which is the newest unless the person went back to an older one. Re-run on an older version is not built yet.
 
 ```rule
 id: legal-document.run-playbook.r.a-new-version-after-a-run
@@ -221,6 +224,26 @@ examples: [legal-document.run-playbook.x.a-new-version-lands]
 proofs: []
 sources:
   - pm:answers.md "the run stays on show, as the Word add-in keeps its list while the document changes; a run going finishes on the version it read, and Re-run checks the newest version"
+  - pm:answers.md "a run, Apply and Undo work on the version on show"
+```
+
+#### legal-document.run-playbook.r.switching-the-version-on-show · What the Playbook tab shows when the person switches versions
+**When** the person switches the document pane to another version while the Playbook tab shows a run, **the system shall** do what q.legal-document-run-playbook-switching-versions decides. The recommended option: the tab shows the last run of the version now on show, or the empty tab with Run, and a card applies into the version its run read. Not built yet.
+
+```rule
+id: legal-document.run-playbook.r.switching-the-version-on-show
+ears: event
+uses: [legal-document.f.versions]
+cases: [changed-while-open]
+states: [legal-document.s.live]
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-document-run-playbook-switching-versions]
+examples: [legal-document.run-playbook.x.ana-goes-back-to-v1]
+proofs: []
+sources:
+  - pm:answers.md "a run, Apply and Undo work on the version on show"
 ```
 
 #### legal-document.run-playbook.r.one-run-at-a-time · A second Run while one goes
@@ -402,6 +425,20 @@ proof: none
 ```
 
 ```example
+id: legal-document.run-playbook.x.ana-goes-back-to-v1
+rules: [legal-document.run-playbook.r.switching-the-version-on-show]
+case: changed-while-open
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v1 and v2, both added after every version became editable; Ana ran the NDA playbook on v2 and its list is on show
+when: Ana picks v1 in the version menu
+then:
+  - what the Playbook tab shows, and where the v2 run's cards apply, waits on q.legal-document-run-playbook-switching-versions
+  - read back: v1 and v2 hold the same words as before the switch; switching writes nothing
+proof: none
+```
+
+```example
 id: legal-document.run-playbook.x.ben-runs-while-ana-does
 rules: [legal-document.run-playbook.r.one-run-at-a-time]
 case: same-time
@@ -421,7 +458,7 @@ proof: none
 | legal-document.run-playbook~legal-document.l.contract | legal-document.l.contract | keep | a run does not write the document's contract column; the run's own OBJ_lb_contract names the document and the version it read (dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it) | legal-document.run-playbook.r.where-a-run-is-kept | decided | see legal-document.run-playbook.r.where-a-run-is-kept |
 
 ## 5. People part way through
-None: a run holds nobody part way through; legal-document has no part-way state. A new version landing during a run is legal-document.run-playbook.r.a-new-version-after-a-run.
+None: a run holds nobody part way through; legal-document has no part-way state. A new version landing during a run is legal-document.run-playbook.r.a-new-version-after-a-run; a person switching the version on show while a run is on show or going is legal-document.run-playbook.r.switching-the-version-on-show. A run going when every version becomes editable finishes on the version it read, as any run does. A version stored before every version was editable may still be run on: a run only reads it, and Apply stays off on it (legal-document.apply-suggestion.r.apply-works-on-the-version-on-show).
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -558,4 +595,18 @@ level: main
 who: [product]
 status: answered
 answer: a run writes nothing, an apply or an undo writes what typing writes, the recommended option — pm:answers.md "a run writes nothing; an apply or an undo is an edit of the document and writes what typing writes, one Activity line per burst naming the editor, with no clause words copied". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3, "7A"). Recorded as dec.2026-11-10.a-run-writes-no-activity-line.
+```
+
+```question
+id: q.legal-document-run-playbook-switching-versions
+blocks: [legal-document.run-playbook.r.switching-the-version-on-show]
+ask: Once every version is editable, a run checks the version on show (dec.2026-11-10.the-side-pane-works-on-the-version-on-show). When the person switches the document pane to another version while the Playbook tab shows a run, what does the tab show, and where do that run's cards apply?
+options: [the tab shows the last run of the version now on show in this pane, or the empty tab with Run when it has none; a run still going finishes on the version it read; a card always applies into the version its run read, which is the version on show (recommended) | the run stays on show whatever version is shown, and Apply on its cards is off while another version is on show, with a line naming the version the run read]
+recommended: the tab shows the last run of the version now on show in this pane, or the empty tab with Run when it has none; a run still going finishes on the version it read; a card always applies into the version its run read, which is the version on show
+default_if_no_answer: the tab shows the last run of the version now on show in this pane, or the empty tab with Run when it has none; a run still going finishes on the version it read; a card always applies into the version its run read, which is the version on show
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
 ```

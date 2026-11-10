@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Show changes, on from the start, and the list of Clavia's proposed changes, each with Accept and Reject" on A request's document beside a chat (the editor's own toolbar, as on the request page; Accept and Reject for the legal side only); "⋯: Accept all Clavia changes, Reject all Clavia changes, Accept all tracked edits, Reject all tracked edits, Show clean copy (Show all markup once on)" on Request page (target, no code yet: the end of the live doc's toolbar; the four Accept and Reject items for the legal side only); "Show changes, and the list of Clavia's proposed changes it opens, each with Accept and Reject" on Request page (target, no code yet: the live doc's toolbar, before Track changes; people's own tracked edits are not listed; the list is shown to everyone who can open the document, and Accept and Reject only to the legal side).
 - **Where the code starts it:** `screen.request-page.live-doc-show-changes`, `screen.request-page.live-doc-more`.
-- **Its own rules:** 4 (4 decided).
+- **Its own rules:** 5 (5 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-document.l.artifact → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -56,6 +56,11 @@ rejects; everyone else sees the list without the buttons. The result is saved li
 **When** a person picks Show clean copy in the More menu, **the system shall** draw the document as if every open change were accepted, with no marks, and **shall** change nothing stored; the item **shall** then read Show all markup and bring the marks back.
 - Status: decided; open: q.legal-document-show-changes.
 - Example legal-document.accept-reject-change.x.a-clean-copy: Given the Northwind NDA has Ana's open change of "two years" to "three years". When Priya picks Show clean copy. Then the clause reads "three years" with no marks, on Priya's page only; read back: Ana still sees the change marked, and Show all markup brings Priya's marks back.
+
+#### legal-document.accept-reject-change.r.settles-only-the-version-on-show · Show changes, Accept, Reject and the More menu act on the version on show alone
+**When** a person uses Show changes, Accept, Reject, or an item of the ⋯ menu while a version that can be typed into is on show, the newest or an older one, **the system shall** list and settle that version's own open changes and **shall** change no other version; the result **shall** be saved into that version's own editable doc like any edit. Not built yet: until every version is editable, the toolbar is drawn on the newest version alone.
+- Status: decided.
+- Example legal-document.accept-reject-change.x.ana-accepts-on-v1: Given the Northwind NDA has v1 and v3, both added after every version became editable; Roger's tracked edits are on v1, and Ana's on v3. When Ana opens v1 and picks Accept all tracked edits in the ⋯ menu. Then v1's marks go, its inserted words kept and its deleted words dropped; v3 still shows Ana's own marks; read back: after a reload v1 shows no marks and v3 shows its marks as before.
 
 ## 3. What happens to linked things
 

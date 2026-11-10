@@ -46,7 +46,10 @@ close), what is on it is first kept as a snapshot on the newest version, the sha
 with a starting revision is merged paragraph by paragraph instead, a paragraph both sides changed
 waiting as a clash (legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it;
 `f.2026-11-05-word-text-replaces-the-live-doc-wholesale`, fixed). A file made from an older version than
-the newest (an upload since the open) is not brought in: the session closes with the reason. A file
+the newest (an upload since the open) is not brought in: the session closes with the reason. Once
+every version is editable (feat.every-version-editable, not built yet), such a file is brought into
+the version it was made from, when that version has its own editable doc
+(legal-document.reclaim-as-version.r.a-files-words-come-back-to-its-own-version). A file
 with no text closes the session without writing. A write the live doc refuses leaves the session
 open for the next sync, and after 5 failures in a row the reason is kept for the screen. Google Docs has no
 open yet (legal-document.open-in-editor), so there is no Google session to close.
@@ -54,7 +57,7 @@ open yet (legal-document.open-in-editor), so there is no Google session to close
 ## 2. Rules
 
 #### legal-document.reclaim-as-version.r.a-session-close-makes-no-version · A session close stamps the time and makes no version
-**When** an editor file has had no change reach Clavia for 30 seconds, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed, and **shall not** save a version: the session's edits land on the newest version's live doc as the session closes, exactly as words typed on the page do (legal-document.edit-in-place.r.typing-makes-no-version), and a version comes from an upload alone (legal-document.add).
+**When** an editor file has had no change reach Clavia for 30 seconds, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed, and **shall not** save a version: the session's edits land on the newest version's live doc as the session closes (once every version is editable, on the editable doc of the version the file was made from, legal-document.reclaim-as-version.r.a-files-words-come-back-to-its-own-version), exactly as words typed on the page do (legal-document.edit-in-place.r.typing-makes-no-version), and a version comes from an upload alone (legal-document.add).
 
 ```rule
 id: legal-document.reclaim-as-version.r.a-session-close-makes-no-version
@@ -108,6 +111,46 @@ SharePoint `sync` all use this one test. Each open re-stamps `openedAt`, a secon
 timer also syncs a closed session's file while the document is not locked: text typed in Word after
 the close is pulled onto the newest version's live doc and re-stamps `openedAt`, so the session is
 live again until its next idle close. SharePoint's own file-closed signal is not read.
+
+#### legal-document.reclaim-as-version.r.a-files-words-come-back-to-its-own-version · A Word file's words come back into the version it was made from
+**When** a session's file was made from a version that has its own editable doc, **the system shall** bring the file's words into that version's editable doc as the session closes, as legal-document.reclaim-as-version.r.a-session-close-makes-no-version does for the newest, even when newer versions were added since the file was opened, and **shall not** write them into the newest or any other version; a file made from an older version that has no editable doc of its own (one stored before every version was editable, and older than the newest then) **shall** close with the reason, as today. A file made from the version that was the newest when every version became editable, which holds the document's one live doc, is legal-document.add.r.the-last-version-stored-before. Not built yet.
+
+```rule
+id: legal-document.reclaim-as-version.r.a-files-words-come-back-to-its-own-version
+ears: event
+uses: [legal-document.f.editor-file, legal-document.f.versions]
+cases: [changed-while-open]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.reclaim-as-version.x.v2s-file-closes-after-v3-came]
+proofs: []
+sources:
+  - pm:answers.md "each version opens as its own working Word file, and edits come back into that version"
+```
+
+#### legal-document.reclaim-as-version.r.a-session-on-any-version-refuses-the-send · A Word session open on any version refuses sending any version for signature
+**If** somebody sends a version of a document for signature while a Word session is open on any version of that document, the one being sent or another, **then the system shall** refuse the send, as legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open does for the document's one file today, because the send locks every version (legal-document.r.the-signing-lock-covers-every-version) and no session may be left open to race it. Not built yet.
+
+```rule
+id: legal-document.reclaim-as-version.r.a-session-on-any-version-refuses-the-send
+ears: unwanted
+uses: [legal-document.f.editor-file, legal-document.f.locked]
+cases: [same-time, locked]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-document.reclaim-as-version.x.v1-in-word-stops-v3-going-out]
+proofs: []
+sources:
+  - pm:answers.md "the send itself is refused while anybody has the document open for editing"
+  - pm:answers.md "while any version is out for signature or signed, every version of that document is locked"
+  - pm:answers.md "each version opens as its own working Word file, and edits come back into that version"
+```
 
 #### legal-document.reclaim-as-version.r.a-closed-or-idle-session-becomes-a-version · An idle editing session is closed, and saved as a new version when its text changed
 **When** an editor file has had no change reach Clavia for 10 minutes, the same for SharePoint and Google Docs, **the system shall** close the session by stamping its reclaimed time, whether or not its text changed; **and when** its text did change, **the system shall** also save its contents as a new version named for the editor it came from, carrying every editor's name who had the session open, so the document's version list always reflects what the outside file last held.
@@ -300,6 +343,35 @@ then:
   - Ana's session continues; nothing about it is closed or saved
   - the document never reaches legal-document.s.out-for-signature with a session still open on it
   - today the editor session runs, and the refusal is saved in a Signing draft that is not deployed yet
+proof: none
+```
+
+```example
+id: legal-document.reclaim-as-version.x.v2s-file-closes-after-v3-came
+rules: [legal-document.reclaim-as-version.r.a-files-words-come-back-to-its-own-version]
+case: changed-while-open
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA had v1 and v2, both added after every version became editable; Ana opened v2 in Word
+  - while she was in Word, Roger uploaded v3
+when: Ana changes "one year" to "two years" in her v2 file and stops; 30 seconds pass
+then:
+  - the session closes, and no version is made
+  - read back: Ana reloads the request page and v2 reads "two years"; v3 reads as Roger uploaded it
+proof: none
+```
+
+```example
+id: legal-document.reclaim-as-version.x.v1-in-word-stops-v3-going-out
+rules: [legal-document.reclaim-as-version.r.a-session-on-any-version-refuses-the-send]
+case: locked
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v1 and v3, both added after every version became editable; Ana has v1 open in Word
+when: Roger sends v3 for signature, which runs the signing action (legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open names the refusal)
+then:
+  - the send is refused while Ana's v1 session is open, and no version is locked
+  - once Ana's session closes, the same send goes through and every version is locked
 proof: none
 ```
 

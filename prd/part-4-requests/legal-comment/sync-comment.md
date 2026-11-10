@@ -158,6 +158,26 @@ that name with "<name>: " in front of its words; the PM accepted that on 2026-11
 author. legal-comment.sync-comment.r.a-resolve-while-open-in-word-says-close-and-wait keeps its
 words; dec.2026-11-10.word-and-the-page-meet-in-seconds-while-the-clavia-pane-is-open says why.
 
+#### legal-comment.sync-comment.r.a-versions-word-file-carries-that-versions-threads · A version's working Word file carries that version's threads, both ways
+**When** a comment is added in a version's own working Word file, once every version is editable, **the system shall** make its thread on that version; **and when** a thread is added, replied to, resolved, reopened or deleted in Clavia on a version, **the system shall** carry it into that version's working Word file alone, never into another version's, on the timing of legal-comment.sync-comment.r.reply-resolve-and-delete-sync-both-ways. Not built yet: a document's one Word file today is made from its newest version.
+
+```rule
+id: legal-comment.sync-comment.r.a-versions-word-file-carries-that-versions-threads
+ears: event
+uses: [legal-comment.f.version, legal-comment.f.external-id]
+cases: []
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-comment.sync-comment.x.a-comment-in-v1s-word-file]
+proofs: []
+sources:
+  - pm:answers.md "each version opens as its own working Word file, and edits come back into that version"
+  - pm:answers.md "a thread stays on its version, on its words"
+```
+
 #### legal-comment.sync-comment.r.no-clavia-account-is-tagged-external · A commenter with no Clavia account is stored by name and email and marked external, and shown by name alone
 **When** a native comment syncs in from somebody who has no Clavia account, **the system shall** store their name and email on the thread and mark its author external on the record, and legal-comment.r.origin-does-not-change-who-may-read-it already settles that the mark changes nothing about who may read it. **The comments pane shall** show such a commenter by their name alone: no External tag, and no position or designation in brackets after the name, as Word often writes it ("Priya Nair (Customer Counsel)" reads "Priya Nair"). Changed 2026-11-03 at the PM's ask (LB-423); before that the pane drew an External tag.
 
@@ -401,6 +421,21 @@ then:
   - within seconds Word shows the comment resolved, with a reply "Ana Ortiz: Fees are out." under Roger's name
   - within seconds of Roger's reopen, Clavia's pane shows the thread open again
   - read back: Roger closes the pane; a reply Ana makes after that reaches Word on the old timing, not in seconds
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-comment-in-v1s-word-file
+rules: [legal-comment.sync-comment.r.a-versions-word-file-carries-that-versions-threads]
+case: n/a: the main path, not a case
+states: []
+given:
+  - the Northwind NDA has v1 and v3, both added after every version became editable; Roger has v1 open in Word
+when: Roger adds a Word comment "Check this term" on v1's term clause
+then:
+  - at the next sync a thread "Check this term" by Roger is on v1, on the term clause
+  - v3's working Word file, and v3's comments pane, do not show it
+  - read back: after a reload the comments pane on v1 lists Roger's thread, and the pane on v3 does not
 proof: none
 ```
 
