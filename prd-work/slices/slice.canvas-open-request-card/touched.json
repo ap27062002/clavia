@@ -1,0 +1,268 @@
+{
+ "slice": "slice.canvas-open-request-card",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T05:28:41Z",
+ "seeds": [
+  "canvas.open-request.t.card",
+  "screen.bot-turn.artifact-card",
+  "kind.chat-artifact.request",
+  "canvas.open-request.t.card"
+ ],
+ "rows": [
+  {
+   "id": "canvas",
+   "kind": "thing",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "canvas.c.kind-opens-beside",
+   "kind": "condition",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.c.on-its-own-page",
+   "kind": "condition",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.history.none",
+   "kind": "history",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "history row written by canvas.open-request",
+    "history rule of canvas"
+   ]
+  },
+  {
+   "id": "canvas.keep.lives-in-the-browser",
+   "kind": "keep",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "keep rule of canvas"
+   ]
+  },
+  {
+   "id": "canvas.l.playbook",
+   "kind": "link",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.l.request-draft",
+   "kind": "link",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.open-request",
+   "kind": "action",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "seed action"
+   ]
+  },
+  {
+   "id": "canvas.open-request.k.changed-while-open",
+   "kind": "case",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.k.copy",
+   "kind": "case",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.k.input-while-busy",
+   "kind": "case",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.k.outside",
+   "kind": "case",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.k.same-time",
+   "kind": "case",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.k.time",
+   "kind": "case",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.k.who-may",
+   "kind": "case",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.r.a-request-conversation-opens-its-own-draft",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.r.an-empty-draft-says-the-request-takes-shape-here",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.r.never-full-screen-and-never-from-a-list",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.t.card",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "seed",
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.t.empty",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request.t.gone",
+   "kind": "screen-text",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.open-request~canvas.l.request-draft",
+   "kind": "ripple",
+   "page": "part-1-chat/canvas/open-request.md",
+   "why": [
+    "row of canvas.open-request"
+   ]
+  },
+  {
+   "id": "canvas.s.beside",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.s.closed",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.s.full-screen",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "canvas.s.older-version",
+   "kind": "state",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "row of canvas"
+   ]
+  },
+  {
+   "id": "kind.canvas.request",
+   "kind": "kind",
+   "page": "part-1-chat/kinds-canvas.md",
+   "why": [
+    "kind calls canvas.open-request"
+   ]
+  },
+  {
+   "id": "kind.chat-artifact.request",
+   "kind": "kind",
+   "page": "part-1-chat/kinds-chat-artifact.md",
+   "why": [
+    "kind calls canvas.open-request",
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.bot-turn.artifact-card",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "control calls canvas.open-request",
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.thread-screen.artifact-shortcut",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "control calls canvas.open-request"
+   ]
+  },
+  {
+   "id": "screen.thread-screen.request-canvas",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "control calls canvas.open-request"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

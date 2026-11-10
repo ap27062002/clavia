@@ -21,7 +21,7 @@ import type { CaseControls } from '@/clavia/chat/caseControls'
 import Trace from '@/clavia/chat/Trace'
 import type { BotMessage, ChatArtifact, Cite, Message, Thread, UserMessage } from '@/clavia/chat/types'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
-import { PlaybookMark } from '@/clavia/artifact/components/icons'
+import { PlaybookMark, RequestMark } from '@/clavia/artifact/components/icons'
 import { getArtifactState, playbookArtifact, requestDraftArtifact } from '@/clavia/artifact/getArtifactState'
 import { NEW_PLAYBOOK, pbIdOfThread } from '@/clavia/playbooks/playbookChat'
 import { useKeepAppTitle } from '@/clavia/chat/keepTitle'
@@ -58,10 +58,7 @@ function ArtifactCard({ a }: { a: ChatArtifact }) {
         {a.kind === 'playbook' ? (
           <PlaybookMark />
         ) : a.kind === 'request' ? (
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6" fill="#FCFCFB" stroke="#D8D3CC" strokeWidth="1" />
-            <path d="M3.6 13.2h4.6l1.2 2.2h5.2l1.2-2.2h4.6" fill="none" stroke="#C9C3B9" strokeWidth="1" />
-          </svg>
+          <RequestMark />
         ) : (
           <img src={word} alt="" aria-hidden="true" />
         )}

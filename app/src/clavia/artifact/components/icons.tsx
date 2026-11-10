@@ -18,3 +18,11 @@ export const PlaybookMark = () => (
     <path d="M7.8 7.6h8.4M7.8 10.6h8.4M7.8 13.6h8.4" stroke="#DDD8D1" strokeWidth="1" strokeLinecap="round" />
   </svg>
 )
+
+/** A request drawn as the prototype's request artifact (proto:src/intake-ai.js KIND_ICON.request): a tray. */
+export const RequestMark = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6" fill="#FCFCFB" stroke="#D8D3CC" strokeWidth="1" />
+    <path d="M3.6 13.2h4.6l1.2 2.2h5.2l1.2-2.2h4.6" fill="none" stroke="#C9C3B9" strokeWidth="1" />
+  </svg>
+)

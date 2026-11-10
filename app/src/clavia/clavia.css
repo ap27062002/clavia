@@ -6743,12 +6743,19 @@ body > .cc-panel {
 
 /* ---- Submit with AI: the request in the chat (LB-277); no commenting on the draft (LB-315) ---- */
 .lb-rq-chat { margin-top: 12px; }
-.lb-rq-chat .artifact { width: 100%; }
+/* the request card is the prototype's (proto:src/artifacts.css .artifact, LB-497): 70px tall,
+   13px 14px padding, 1px --line border, a 30px request tray with no box, a 14px 550 --text title
+   over a 12.4px --text-faint "Request". Scoped here: the other cards on .artifact keep theirs.
+   The text adds up to 66px, so the 70px is held by min-height, not by the line heights. */
+.lb-rq-chat .artifact { width: 100%; gap: 13px; min-height: 70px; padding: 13px 14px; }
+.lb-rq-chat .artifact-ico { width: 30px; height: 30px; padding: 0; border-radius: 0; background: none; }
+.lb-rq-chat .artifact-text { gap: 2px; }
+.lb-rq-chat .artifact-name { font-size: 14px; font-weight: 550; color: var(--text); }
+.lb-rq-chat .artifact-sub { font-size: 12.4px; color: var(--text-faint); }
 /* the copilot's own stylesheet zeroes borders inside its thread; the card keeps the design's */
-.cv-copilot-chat .lb-rq-chat .artifact { border: 1px solid #F2F0EE; }
+.cv-copilot-chat .lb-rq-chat .artifact { border: 1px solid var(--line); }
 .cv-copilot-chat .lb-rq-chat .artifact:hover { border-color: var(--line-strong); }
 .cv-copilot-chat .lb-rq-chat .artifact-open { border: 1px solid var(--line); }
-.lb-rq-ico { color: var(--text-soft); }
 /* ---- playbook comments (LB-267): a request's comments pane (rqp-cpanel) beside the sheet ---- */
 /* the pane's column is the request page's (--cp-w), named, because the pane is a size container
    (container: cp) and reports no width of its own to an auto column; it fills the column */

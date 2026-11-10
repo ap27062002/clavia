@@ -17,7 +17,7 @@ import { useLocation } from 'react-router-dom'
 import { useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { chatRequestArtifact } from '@/clavia/artifact/getArtifactState'
-import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
+import { RequestMark } from '@/clavia/artifact/components/icons'
 import { useAssistantBridge } from '@/clavia/assistant/assistantBridge'
 import { useChatDraft, useChatDraftRefresh } from '@/clavia/assistant/useChatDraft'
 
@@ -109,8 +109,8 @@ export default function RequestChatCard({ root }: { root: RefObject<HTMLDivEleme
   return createPortal(
     <div className="lb-rq-chat">
       <button className="artifact" type="button" onClick={open}>
-        <span className="artifact-ico lb-rq-ico">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: CHAT_REQUEST_D }} />
+        <span className="artifact-ico">
+          <RequestMark />
         </span>
         <span className="artifact-text">
           <span className="artifact-name">{view.title || 'New request'}</span>
