@@ -3,10 +3,9 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { failureMessage } from '@/data/callable'
 import { useSignedInUser } from '@/data/signedInUser'
 import { isReviewWritten, usePlaybookReview, useRefinePlaybookClause } from '@/data/wordPlaybooks'
-import type { PlaybookBridge } from '@/word/bridge/types'
+import { useDocumentHost } from '@/documentHost/context'
+import type { DocumentHost } from '@/documentHost/types'
 import type { ClauseRecords } from '@/word/engine/types'
-import { openDocument } from '@/word/office'
-import { useWordBridge } from '@/word/useWordBridge'
 
 import { documentIdentity } from '../logic/documentHash'
 import { toLibraryRows, toPlaybookSummary } from '../logic/libraryRows'
@@ -37,8 +36,8 @@ const NO_RECORDS: ClauseRecords = {}
 const NO_IDS: ReadonlySet<string> = new Set<string>()
 
 /** The open document as plain text. */
-export async function readDocumentText(bridge: PlaybookBridge): Promise<string> {
-  const document = await bridge.documentText()
+export async function readDocumentText(host: Pick<DocumentHost, 'readText'>): Promise<string> {
+  const document = await host.readText()
   const documentText = (document.data as { text?: unknown } | null)?.text
   if (!document.ok || typeof documentText !== 'string') {
     throw new Error('Could not read the document from Word. Make sure a document is open and try again.')
@@ -68,7 +67,7 @@ export interface RefineResult {
  * into Word. The state lives in the session store, so leaving the tab keeps it.
  */
 export function useReviewSession(sessionKey: string) {
-  const bridge = useWordBridge()
+  const host = useDocumentHost()
   const library = usePlaybookLibrary()
   const { review: reviewDocument, readReview, findReview } = usePlaybookReview()
   const refine = useRefinePlaybookClause()
@@ -86,6 +85,7 @@ export function useReviewSession(sessionKey: string) {
   const dismissed = (playbookId && session.dismissedByPlaybook[playbookId]) || NO_IDS
 
   const word = useWordActions({
+    host,
     clauses: clauses ?? NO_CLAUSES,
     records,
     onRecordsSettled: useEventCallback((before: ClauseRecords, after: ClauseRecords) => {
@@ -103,8 +103,8 @@ export function useReviewSession(sessionKey: string) {
       { playbookId: row.id, startedAt },
       {
         analyse: async () => {
-          const documentText = await readDocumentText(bridge)
-          const identity = await documentIdentity(documentText, openDocument())
+          const documentText = await readDocumentText(host)
+          const identity = await documentIdentity(documentText, host.source())
           documentHash = identity.document_hash
           const contractKey = await reviewDocument({ documentText, playbook_key: row.id, ...identity })
           const written = await readReview(contractKey)
@@ -199,7 +199,7 @@ export function useReviewSession(sessionKey: string) {
     playbookId && session.failedPlaybookId === playbookId && !isRunning
       ? (session.failedMessage ?? 'The playbook review did not finish.')
       : undefined
-  const canWrite = bridge.available
+  const canWrite = host.available
 
   return {
     playbooks,
@@ -226,7 +226,7 @@ export function useReviewSession(sessionKey: string) {
     onDismissedChange: setDismissed,
     canWrite,
     word,
-    goToClause: (text: string) => bridge.goto(text),
+    goToClause: (text: string) => host.goto(text),
   }
 }
 

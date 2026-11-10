@@ -17,12 +17,12 @@ slice: gaps
 | write-prd | reviewer | todo.9 |
 | write-prd | INV1 | todo.10 |
 | write-prd | K28 and R18 | todo.19 |
-| write-prd | K24 | todo.7 |
-| write-prd | K65 | todo.8 |
-| write-prd | readers/unifyapps | todo.9 |
-| write-prd | K42 | todo.10 |
-| write-prd | K03 / INV3 | todo.11 |
-| dev-loop | sync_items.py fix-up | todo.12 |
+| write-prd | K24 | todo.175698 |
+| write-prd | K65 | todo.998924 |
+| write-prd | readers/unifyapps | todo.404707 |
+| write-prd | K42 | todo.246085 |
+| write-prd | K03 / INV3 | todo.854281 |
+| dev-loop | sync_items.py fix-up | todo.378535 |
 | write-prd | K58 | todo.20 |
 | write-prd | - | none |
 | write-prd | K24 | todo.21 |

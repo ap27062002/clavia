@@ -212,6 +212,12 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |
 | [Screens index: Contracts](screens/part-7-contracts.md) | book.screens-part-7-contracts | screens | draft | 0 | 0 | 0 |
 
+## proofs.md
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Proofs](proofs.md) | book.proofs | proofs | draft | 0 | 0 | 0 |
+
 ## decisions
 
 | page | id | kind | status | rules | open | questions |
