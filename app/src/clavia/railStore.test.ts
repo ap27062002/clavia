@@ -74,7 +74,12 @@ describe('the rail keeps the person\'s fold across a reload (LB-511)', () => {
   })
   afterEach(() => vi.unstubAllGlobals())
 
-  it('opens expanded when nothing was saved', () => {
+  it('opens folded when nothing was saved (LB-562)', () => {
+    expect(readStoredRail()).toBe(true)
+  })
+
+  it('opens expanded once the person unfolded it', () => {
+    storeRail(false)
     expect(readStoredRail()).toBe(false)
   })
 
@@ -86,6 +91,7 @@ describe('the rail keeps the person\'s fold across a reload (LB-511)', () => {
   })
 
   it('never saves a fold a screen asks for', () => {
+    storeRail(false)
     rail().fold()
     expect(rail().collapsed).toBe(true)
     expect(readStoredRail()).toBe(false)
@@ -101,12 +107,12 @@ describe('the rail keeps the person\'s fold across a reload (LB-511)', () => {
     expect(readStoredRail()).toBe(true)
   })
 
-  it('reads an unknown saved value as expanded', () => {
+  it('reads an unknown saved value as folded', () => {
     saved.set('clavia.rail', 'sideways')
-    expect(readStoredRail()).toBe(false)
+    expect(readStoredRail()).toBe(true)
   })
 
-  it('a storage that throws leaves the rail working and expanded', () => {
+  it('a storage that throws leaves the rail working and folded', () => {
     vi.stubGlobal('window', {
       localStorage: {
         getItem: () => {
@@ -117,7 +123,7 @@ describe('the rail keeps the person\'s fold across a reload (LB-511)', () => {
         },
       },
     })
-    expect(readStoredRail()).toBe(false)
+    expect(readStoredRail()).toBe(true)
     expect(() => storeRail(true)).not.toThrow()
     rail().toggle()
     expect(rail().collapsed).toBe(true)

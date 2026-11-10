@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.rail.collapse.opens-folded",
+  "kind": "rule-differs",
+  "book_id": "screen.rail.collapse",
+  "part": "part-1-chat",
+  "target_says": "the nav rail opens folded to its icons on every screen when the browser keeps no fold of the person's own; only their own unfold draws it wide, and that choice is remembered (Atlas LB-562, Apoorva Ankit: side panel minimized by default)",
+  "code_does": "with nothing kept in the browser the rail opened wide, its full version with labels, on every module the person opened from the menu (fe:clavia/railStore.ts read only 'collapsed' as folded)",
+  "source": "fe:clavia/railStore.ts \"return window.localStorage.getItem(STORAGE_KEY) !== 'expanded'\"",
+  "severity": "normal",
+  "slice": "slice.rail-opens-folded",
+  "feature": "feat.chat-threads.scope.the-list",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-562: a book error: screen.rail.collapse said the rail opens wide where the browser keeps nothing, following the prototype; the PM asks for it minimized by default",
+  "found_by": "dev-loop LB-562",
+  "hint": "",
+  "keep_near": ""
+ }
+]
