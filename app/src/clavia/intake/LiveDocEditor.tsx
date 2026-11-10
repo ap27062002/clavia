@@ -17,6 +17,7 @@
 // The markdown is tenant data: `blockToHtml` escapes everything it does not turn into one of a
 // handful of tags, so a document cannot put script or markup of its own on the page.
 import { Fragment, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { clearClauseMark, markClause } from '@/documentHost/web/mark'
 import { isConflict, readOutline, useDocApi, usePresence, useRecordEdit, useWordClash, NOT_CONNECTED } from '@/data'
 import {
   clashLine,
@@ -104,6 +105,13 @@ export interface LiveDocHandle {
   flush: () => Promise<boolean>
   /** The live doc's revision as last read or written. */
   revision: () => number
+  /**
+   * Brings these blocks into view and softly marks `text` in them (a review card's clause,
+   * LB-547); false when none of them is on the page. The mark stays until the next one, or
+   * `clearMark`.
+   */
+  markClause: (blockIds: string[], text: string) => boolean
+  clearMark: () => void
 }
 
 /**
@@ -601,7 +609,21 @@ export default function LiveDocEditor({
     return save()
   }, [save])
 
-  useImperativeHandle(handle, () => ({ flush, revision: () => revision.current }), [flush])
+  useImperativeHandle(
+    handle,
+    () => ({
+      flush,
+      revision: () => revision.current,
+      markClause: (blockIds, text) => {
+        const el = root.current
+        return el ? markClause(el, blockIds, text) : false
+      },
+      clearMark: clearClauseMark,
+    }),
+    [flush],
+  )
+  // the mark is this page's: it goes when the editor does
+  useEffect(() => clearClauseMark, [])
 
   // leaving with words unsaved: send them, and ask the browser to wait. Set up once: the
   // latest `save` is read from a ref, so a re-render never runs this cleanup mid-typing.
