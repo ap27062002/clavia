@@ -1,4 +1,5 @@
-import { Suspense, lazy } from 'react'
+import { Suspense } from 'react'
+import { installStaleChunkReload, lazyWithReload } from '@/lib/lazyWithReload'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { I18nProvider } from '@/lib/i18n'
 import Login from '@/routes/Login'
@@ -40,16 +41,19 @@ import '@/clavia/clavia.css'
 // highlighter, elk — which took the main chunk from 1,358 kB to 5,574 kB when imported
 // directly (gzip 385 kB → 1,643 kB). Behind `lazy`, that weight loads only for someone who
 // opens the assistant, and every other screen is unchanged.
-const AssistantScreen = lazy(() => import('@/clavia/assistant/AssistantScreen'))
+const AssistantScreen = lazyWithReload(() => import('@/clavia/assistant/AssistantScreen'))
 // Lazy for exactly the same reason, and it has to be: it mounts the same `<Copilot>`, so an
 // eager import here would pull that whole block runtime back into the main chunk and undo
 // the saving above for every screen. Behind `lazy` the two share one extra chunk, loaded
 // only by whoever opens a chat.
-const AskAboutRequest = lazy(() => import('@/clavia/assistant/AskAboutRequest'))
+const AskAboutRequest = lazyWithReload(() => import('@/clavia/assistant/AskAboutRequest'))
 // The Word test page (src/word/dev): the Word pane beside a fake Word document, for trying the
 // pane in a plain browser tab. Dev server only: in a build DEV is false, so the import and the
 // fake Word go away with it.
-const WordDevPage = import.meta.env.DEV ? lazy(() => import('@/word/dev/WordDevPage')) : null
+const WordDevPage = import.meta.env.DEV ? lazyWithReload(() => import('@/word/dev/WordDevPage')) : null
+
+// LB-462: one reload when a chunk named by an older build is gone (src/lib/lazyWithReload.ts).
+installStaleChunkReload()
 
 const basename = appBase() || undefined
 

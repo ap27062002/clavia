@@ -11,7 +11,8 @@
 // A conversation New Chat starts moves to its own address, /chat/c/<caseId>, as soon as its
 // first message has made it, on the same copilot. So New Chat, pressed there or anywhere,
 // opens an empty chat again instead of leaving the first message on screen (LB-485).
-import { lazy, Suspense, useCallback, useRef, useState } from 'react'
+import { Suspense, useCallback, useRef, useState } from 'react'
+import { lazyWithReload } from '@/lib/lazyWithReload'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { NEW_CHAT_SOURCE } from '@/clavia/assistant/agent'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
@@ -21,8 +22,8 @@ import { caseChatPath } from '@/data/chatCase'
 
 // Lazy for the same reason as /assistant: `<Copilot>` is large, and only this screen
 // needs it on first load.
-const ClaviaCopilot = lazy(() => import('@/clavia/assistant/ClaviaCopilot'))
-const AssistantScreen = lazy(() => import('@/clavia/assistant/AssistantScreen'))
+const ClaviaCopilot = lazyWithReload(() => import('@/clavia/assistant/ClaviaCopilot'))
+const AssistantScreen = lazyWithReload(() => import('@/clavia/assistant/AssistantScreen'))
 
 export default function HomeScreen() {
   const { caseId } = useParams()

@@ -4,7 +4,8 @@
 // askTools, LB-554); it never changes the document itself (legal-document.ask-in-pane.r.is-the-agent).
 // The legal side only: the page passes it in only for them (r.who-may-ask).
 
-import { lazy, Suspense, useEffect, useMemo, type RefObject } from 'react'
+import { Suspense, useEffect, useMemo, type RefObject } from 'react'
+import { lazyWithReload } from '@/lib/lazyWithReload'
 
 import { DocumentHostProvider } from '@/documentHost/context'
 import { startClientTools } from '@/documentHost/web/clientTools'
@@ -21,7 +22,7 @@ import '@/word/word.css'
 import requestDocPrompt from './requestDocPrompt.txt?raw'
 
 // lazy: the copilot brings the platform's block runtime (see App.tsx)
-const AskScreen = lazy(() => import('@/ask/AskScreen'))
+const AskScreen = lazyWithReload(() => import('@/ask/AskScreen'))
 
 const today = () => {
   const d = new Date()

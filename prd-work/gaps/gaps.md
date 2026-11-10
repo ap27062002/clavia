@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**99 confirmed, 0 still to check, 236 dropped.**
+**100 confirmed, 0 still to check, 236 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 95 |
+| normal | 96 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 1 |
-| rule-differs | 62 |
+| rule-differs | 63 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -87,6 +87,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.obj-lb-request-lb-intake-create-request | 1 |
 | slice.obj-lb-request-lb-intake-route-request | 1 |
 | slice.playbook-comments-pane-not-ok-answer | 1 |
+| slice.request-page-ask-clavia-stale-chunk-reload | 1 |
 | slice.request-page-compare-working-card | 1 |
 | slice.request-page-not-ok-answer | 1 |
 | slice.requester-portal-status-words | 1 |
@@ -96,7 +97,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 5 |
 | part-2-playbooks | 47 |
-| part-4-requests | 44 |
+| part-4-requests | 45 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -108,7 +109,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | The store still declares mentions as a list of plain strings and its piiFields list is empty. Add Note and Change Comment write objects with a userId and a name, which the store turns into text. So a person name is kept in a field no erase can find. | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "mentions: asList(p.mentions).collect { asMap(it) }" | slice.legal-activity-mentions |
 
-## Confirmed: normal (95)
+## Confirmed: normal (96)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -182,6 +183,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-email.log-reply.r.matches-by-conversation-id | rule-differs | legal-email.log-reply.r.matches-by-conversation-id | When a new message arrives whose conversationId matches a legal-email row the request already has, the system shall log it against the request with one activity line naming who replied and showing the reply text. | Check stops looking for replies 30 days after the email was sent. A reply on day 31 or later matches the conversation but is never logged, and nothing on the screen says the watch has ended. | be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json "replies are watched for 30 days after sending" | slice.legal-email-log-reply |
 | rule-differs:legal-email.mark-sent | rule-differs | legal-email.mark-sent | Mark an email sent, and log replies. Every sent copy and every reply of a known legal-email row is found and logged. | Legal Email \| Sync reads only the newest 200 legal-email rows whose status is draft or sent, and drafts never leave draft. Once there are more than 200 such rows, older emails inside their 30-day watch are never checked, so their Emailed and replied lines are never written. | be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_0.json "Emails still watched" | slice.legal-email-mark-sent |
 | rule-differs:legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed | rule-differs | legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed | When Outlook reports a sent message that matches a known legal-email row, the system shall move that row to sent and write one activity line per attachment naming the document, its version and the recipient. | Check stops looking for the sent copy 30 days after the draft was made. A draft sent from Outlook on day 31 or later stays draft, and no Emailed line is ever written for it. | be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json "a draft older than 30 days is no longer watched" | slice.legal-email-mark-sent |
+| rule-differs:screen.request-page.ask-clavia.stale-chunk-after-publish | rule-differs | screen.request-page.ask-clavia | Ask about <request key> navigates, on Enter, to this request's own ask screen, carrying the typed words in the address (screen.request-page.ask-clavia, feat.intake-work.step.ask-clavia) | a request page left open across a publish still names the old build's hashed chunk of the ask screen; that file is gone, so the import behind lazy() fails ('Failed to fetch dynamically imported module .../AskAboutRequest-H5ObT85f.js') and the page shows the app's error screen instead of the ask screen until the person presses Reload (Atlas LB-462) | fe:App.tsx "const AskAboutRequest = lazyWithReload(() =>" | slice.request-page-ask-clavia-stale-chunk-reload |
 | rule-differs:screen.request-page.compare-pending.working-card | rule-differs | screen.request-page.compare-pending | while a compare runs, the document pane shows the working card in place of the version: Comparing <side> with <side> (the two versions of one document read Comparing v<a> with v<b> of <document>), the document (or both) under it, and four steps, Reading each side, Lining up the clauses and Marking every change, each ticked with its result as the next one starts, moving on about every second as the prototype's working card does | the pane drew LB-481's own compare card (rqp-work), not the prototype's working card: the title read Comparing v<a> with v<b> for two documents as for one, so two v1s read Comparing v1 with v1; the Reading steps carried the version name from the start instead of as a result once ticked; and the steps moved every 1.6 s, not about every second (LB-559, LB-520) | fe:clavia/intake/CompareWork.tsx "<WorkingCard title={work.head} sub={work.sub} steps={work.steps} at={at} />" | slice.request-page-compare-working-card |
 | rule-differs:screen.request-page.not-ok-answer | rule-differs | screen.request-page | for every call this screen makes (6ae6e719bb03e47586493e1c, 6ae7293a2d67f044dba61625, none: browser only), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: the request read shows This request could not be loaded, not the reason; a refused documents read shows No documents yet, because the screen never reads that read's error. failed: the same, a failed documents read draws No documents yet as if true; the activity read shows an error box or a line over the kept rows. no status: an answer with no success field is taken as success, so a post with no status says Posted. This stays inside legal. new scope: n/a, the page reads one request, and a new address loads it from the start behind a loader. dialog input: the Upload a new version dialog closes before the upload answers (setVersionUp(null) then void uploadVersion), so a failed upload loses the typed version name and comment; the Message composer keeps its words. | fe:clavia/intake/RequestPage.tsx "const { data: docRows, loading: docsLoading } = useRequestDocuments(r?.id)" | slice.request-page-not-ok-answer |
 | rule-differs:screen.requester-portal.not-ok-answer | rule-differs | screen.requester-portal | for every call this screen makes (6ae7293a2d67f044dba61625), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a refused request read shows Not yours to view; but a refused documents read is never read (only data is taken), so it shows No documents yet, Nothing shared yet. failed: messages and comments show an error box; a failed documents read also shows No documents yet, as if true. no status: Send Answer throws only on ok false, so an answer with no status reads as success and shows Sent to <name>. new scope: n/a, one request per address and the message pages reset when the request changes. dialog input: the answer box keeps the text after a failed send. | fe:clavia/intake/RequesterPortal.tsx "const { data: allDocRows } = useRequestDocuments(r?.id)" | slice.requester-portal-try-again |

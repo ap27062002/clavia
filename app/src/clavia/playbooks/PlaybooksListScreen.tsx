@@ -24,7 +24,8 @@
 //
 // A playbook deleted from its own page waits out an Undo (deleteWithUndo.ts), and is gone
 // from this table meanwhile.
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazyWithReload } from '@/lib/lazyWithReload'
 import { useNavigate } from 'react-router-dom'
 
 import {
@@ -75,7 +76,7 @@ import { PlaybookDownload } from '@/clavia/playbooks/downloadPlaybook'
 import { toast } from 'sonner'
 
 // the playbook chat made ready while the list is on screen (CopilotWarm)
-const CopilotWarm = lazy(() => import('@/clavia/playbooks/CopilotWarm'))
+const CopilotWarm = lazyWithReload(() => import('@/clavia/playbooks/CopilotWarm'))
 
 /** A row as the table reads it: the stored row plus what had to be looked up. */
 interface Row extends PlaybookRow {

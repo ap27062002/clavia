@@ -4,7 +4,8 @@
 // (legal-document.run-playbook.r.same-as-word); the legal side only (the page passes it in only
 // for them, legal-document.run-playbook.r.the-tab-for-non-legal).
 
-import { lazy, Suspense, type RefObject } from 'react'
+import { Suspense, type RefObject } from 'react'
+import { lazyWithReload } from '@/lib/lazyWithReload'
 
 import { DocumentHostProvider } from '@/documentHost/context'
 import { markClause } from '@/documentHost/web/mark'
@@ -15,7 +16,7 @@ import { editBlockedBy } from '@/data/liveDoc'
 import type { IntakeDocument } from '@/clavia/data/intake'
 
 // lazy: the review screen and its engine load when the tab is first opened
-const PlaybookReviewScreen = lazy(() => import('@/review/PlaybookReviewScreen'))
+const PlaybookReviewScreen = lazyWithReload(() => import('@/review/PlaybookReviewScreen'))
 
 export default function DocPlaybook({
   doc,
