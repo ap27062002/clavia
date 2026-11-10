@@ -29,7 +29,7 @@ import {
   type DraftRange,
 } from '@/data/dictationTake'
 import { SharePointPicker } from '@/clavia/chat/SharePointPicker'
-import { SHAREPOINT_TEXT } from '@/data/sharePoint'
+import { SHAREPOINT_ROW_TEXT } from '@/data/sharePoint'
 import {
   ACCEPT,
   ATTACHMENT_WARNING,
@@ -796,7 +796,7 @@ export default function Composer({
                 {sp.row !== 'hidden' && (
                   <button
                     type="button"
-                    disabled={sp.row === 'loading' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)}
+                    disabled={sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)}
                     onClick={() => {
                       setPlusOpen(false)
                       if (sp.row === 'connect') sp.connect()
@@ -805,7 +805,7 @@ export default function Composer({
                   >
                     <MsLogo />
                     <span className="lbl">
-                      <span className="nmm">{sp.row === 'connect' ? SHAREPOINT_TEXT.connect : sp.row === 'misconfigured' ? SHAREPOINT_TEXT.misconfigured : SHAREPOINT_TEXT.add}</span>
+                      <span className="nmm">{SHAREPOINT_ROW_TEXT[sp.row]}</span>
                     </span>
                     {sp.row === 'loading' && <span className="cpa-spin sp-row-spin" aria-hidden="true" />}
                   </button>

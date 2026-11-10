@@ -21,14 +21,20 @@ belongs to the app's global page and cannot be linked; it is listed here. Its bi
 
 ## How SharePoint is read
 
-- **The connection:** `POST /api/lookup` `{lookupType: 'CONNECTION', filter: appName =
-  microsoft_sharepoint AND active}`, then the row whose `ownerUserId` is the signed-in user. ChargePoint
-  reads it with `standard_entities_get_connections` filtered on `oUId`. This app is a Code Builder app,
-  which only takes automation data sources, so the lookup is used instead. Same rows, same filter.
+- **The connection:** `POST /api/lookup` `{lookupType: 'CONNECTION', filter: oUId = the signed-in
+  user AND appName = microsoft_sharepoint AND active}`, read 50 at a time until the person's own row
+  turns up. A CONNECTION lookup answers each connection's fields at the top of the object (not under
+  `properties`, as an ENTITY lookup does), and each row's `ownerUserId` is checked again in the app.
+  ChargePoint reads it with `standard_entities_get_connections` filtered on `oUId`. This app is a Code
+  Builder app, which only takes automation data sources, so the lookup is used instead (LB-478).
 - **The token:** `GET_CONNECTION_TOKEN` with `{appName, connectionId}`. ChargePoint asks
   `CONNECTION_AUTH_MORE_DETAILS` for SharePoint. This tenant has only `CONNECTION_AUTH_DETAILS`, whose
   answer carries the token inside `connectionDetails.credentials.credentials.access_token`, and
   `readAccessToken` reads both shapes.
+- **No token:** a connection that exists but gives no token, or a lookup that fails, greys the row
+  as "SharePoint isn’t available", so a click never makes another connection. Since uacode#38627 the
+  platform's "get connection details" step returns no credentials, so this is what shows on orbit
+  until that is fixed (LB-478).
 - **No connection:** the row reads "Connect SharePoint" and opens the platform's
   `/runtime-auth/new/microsoft_sharepoint?runTimeConnection={"name":…,"authType":"OAUTH"}` popup
   (on the platform origin; in dev, the proxy target). Its `UAEvent:ConnectionCreated` message, posted to

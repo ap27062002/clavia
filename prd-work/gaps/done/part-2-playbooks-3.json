@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.playbook-create-screen.add-from-sharepoint.own-connection",
+  "kind": "rule-differs",
+  "book_id": "screen.playbook-create-screen.add-from-sharepoint",
+  "part": "part-2-playbooks",
+  "target_says": "the ask box's + menu looks up only the person's own active SharePoint connections, however many the tenant holds; Connect SharePoint shows only when they have none; a connection of their own that gives no token, or a lookup that fails, greys the row as SharePoint isn’t available, so a click never makes another connection",
+  "code_does": "the CONNECTION lookup was read as if each row's fields sat under properties, where a CONNECTION lookup has none, and only its first 50 rows were read with no owner filter, so the person's own connection was never found; with no token the row read Connect SharePoint, and each click made another connection on the platform (LB-478: Nishtha had 10, Apoorva 2)",
+  "source": "fe:data/composerPlatform.ts \"return (answer.response?.objects ?? []).map((o) => o.properties ?? {})\"",
+  "severity": "normal",
+  "slice": "slice.playbook-create-screen-sharepoint-own-connection",
+  "feature": "feat.playbooks-build.scope.import-from-eb",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-478: the + menu's Add from SharePoint was built from a request with no screen row (prd-work/findings.md f.sharepoint-own-connection-never-found); the book row is now screen.playbook-create-screen.add-from-sharepoint and the code must follow it",
+  "found_by": "dev-loop LB-478",
+  "hint": "",
+  "keep_near": ""
+ }
+]
