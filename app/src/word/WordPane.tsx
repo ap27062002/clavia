@@ -15,6 +15,7 @@ import { LoaderCircle } from 'lucide-react'
 
 import { ClaviaQuill } from '@/clavia/Quill'
 import { BookOpenSolidIcon } from '@/word/ask/icons'
+import { useWordLiveSync } from '@/word/live/useWordLiveSync'
 
 import './word.css'
 
@@ -26,6 +27,8 @@ export default function WordPane() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const isPlaybook = /\/word\/playbook\/?$/.test(pathname)
+  // the open document and its request page kept in step while this pane is open (LB-535, LB-433)
+  useWordLiveSync()
 
   // a /word url the pane does not know stays in the pane
   if (!isPlaybook && !/\/word\/?$/.test(pathname)) return <Navigate to="/word" replace />

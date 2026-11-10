@@ -1064,3 +1064,48 @@ export const LEGAL_INTAKE_UPDATE_DRAFT = {
   overridable: ["requestId", "byForm", "fields"],
 } as const
 // <<< callable 6adcfd7f230de622dde3affc
+
+// >>> callable 6af2f21a5fccb60184f194bb
+export const WORD_ADDIN_SYNC = {
+  id: "e_6af310f658206354bd1b6d84",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3227},
+  automationId: "6af2f21a5fccb60184f194bb",
+  storedInputs: {
+  "automationId": "6af2f21a5fccb60184f194bb",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "url": "{{url}}",
+    "documentId": "{{documentId}}",
+    "fileB64": "{{fileB64}}",
+    "comments": "{{comments}}",
+    "word": "{{word}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "url", "documentId", "fileB64", "comments", "word"],
+} as const
+// <<< callable 6af2f21a5fccb60184f194bb
+
+// >>> callable 6af2b44dbee3263b44ea6eed
+export const SYNC_DOCUMENT_NOW = {
+  id: "e_6af310f658206354bd1b6d87",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3227},
+  automationId: "6af2b44dbee3263b44ea6eed",
+  storedInputs: {
+  "automationId": "6af2b44dbee3263b44ea6eed",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "source": "{{source}}",
+    "mergeEveryChange": "{{mergeEveryChange}}",
+    "fileB64": "{{fileB64}}",
+    "withComments": "{{withComments}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "source", "mergeEveryChange", "fileB64", "withComments"],
+} as const
+// <<< callable 6af2b44dbee3263b44ea6eed

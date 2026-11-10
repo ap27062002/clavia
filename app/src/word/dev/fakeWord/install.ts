@@ -4,6 +4,7 @@
 
 import { FakeContext } from './base';
 import { type FakeDocument, FakeWordError, notSupported } from './document';
+import { fakeFileBytes } from './file';
 import { FakeWordDocument } from './objects';
 
 // The fake answers for WordApi 1.1 to 1.6: what the engine and word.js need, and no more.
@@ -91,6 +92,35 @@ function makeOffice(doc: FakeDocument) {
       else if (type === 'documentSelectionChanged') handlers.clear();
       later(callback, succeeded(undefined));
     },
+    // the live sync's file (src/word/live): a small JSON stand-in for the .docx, in slices (file.ts)
+    getFileAsync(fileType: string, ...rest: unknown[]) {
+      const callback = rest[rest.length - 1];
+      const options = rest.length > 1 ? (rest[0] as { sliceSize?: number } | undefined) : undefined;
+      if (fileType !== 'compressed') {
+        later(callback, failed(`FakeWord: getFileAsync as "${fileType}" is not supported`));
+        return;
+      }
+      const bytes = fakeFileBytes(doc);
+      const size = Math.max(1, Math.min(options?.sliceSize ?? 65536, 65536));
+      const slices: Uint8Array[] = [];
+      for (let at = 0; at < bytes.length; at += size) slices.push(bytes.subarray(at, at + size));
+      let open = true;
+      later(
+        callback,
+        succeeded({
+          size: bytes.length,
+          sliceCount: slices.length,
+          getSliceAsync(index: number, done: unknown) {
+            if (!open || index < 0 || index >= slices.length) later(done, failed('FakeWord: no such slice'));
+            else later(done, succeeded({ index, data: Array.from(slices[index]), size: slices[index].length }));
+          },
+          closeAsync(done?: unknown) {
+            open = false;
+            later(done, succeeded(undefined));
+          },
+        }),
+      );
+    },
     getSelectedDataAsync(coercion: string, ...rest: unknown[]) {
       const callback = rest[rest.length - 1];
       if (coercion !== 'text') {
@@ -121,6 +151,7 @@ function makeOffice(doc: FakeDocument) {
         DialogEventReceived: 'dialogEventReceived',
       }),
       CoercionType: strict('Office.CoercionType', { Text: 'text', Ooxml: 'ooxml', Html: 'html' }),
+      FileType: strict('Office.FileType', { Compressed: 'compressed', Pdf: 'pdf', Text: 'text' }),
       AsyncResultStatus: strict('Office.AsyncResultStatus', { Succeeded: 'succeeded', Failed: 'failed' }),
       DocumentMode: strict('Office.DocumentMode', { ReadOnly: 'readOnly', ReadWrite: 'readWrite' }),
       context: strict(

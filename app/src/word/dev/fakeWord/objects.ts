@@ -280,6 +280,38 @@ export class FakeWordDocument extends FakeObject {
     };
   }
 
+  // Word's paragraph events (WordApi 1.6), for the live sync: a handler is called once after each
+  // change to the document's words, as Word calls it after a person's edit or an add-in's
+  get onParagraphChanged() {
+    return this._event('ParagraphChanged');
+  }
+
+  get onParagraphAdded() {
+    return this._event('ParagraphAdded');
+  }
+
+  get onParagraphDeleted() {
+    return this._event('ParagraphDeleted');
+  }
+
+  _event(type: string) {
+    const doc = this._doc;
+    const context = this.context;
+    return {
+      add(handler: (args: unknown) => unknown) {
+        const words = () => doc.displayText(0, doc.length);
+        let last = words();
+        const stop = doc.subscribe(() => {
+          const now = words();
+          if (now === last) return;
+          last = now;
+          setTimeout(() => void handler({ type, source: 'Local', uniqueLocalIds: [] }), 0);
+        });
+        return { context, remove: stop };
+      },
+    };
+  }
+
   getSelection() {
     const selection = this._doc.selection;
     return new FakeRange(this.context, this.context.span(selection.start, selection.end))._self;
