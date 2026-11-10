@@ -15,6 +15,7 @@
 
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
 import {
   CopilotChat,
   CopilotHistory,
@@ -32,6 +33,7 @@ import AskClauseCards from './clauseCard/AskClauseCards'
 import { WordGreeting } from './WordGreeting'
 import { ClockIcon, MessagePlusSquareIcon, XCloseIcon } from './icons'
 import { WORD_COPILOT_SETTINGS, wordCopilotAddOns } from './copilotSettings'
+import { refreshCopilotHistory } from './historyRefresh'
 import wordSystemPrompt from './wordSystemPrompt.txt?raw'
 
 /** The old add-in's tag, so its history drawer lists the same conversations. */
@@ -149,6 +151,18 @@ function AskLayout({
   const word = useWordBridge()
   const { newChat } = useCopilotActions()
   const [historyOpen, setHistoryOpen] = useState(false)
+  // bumped on each open, so the history list mounts again: it starts at the top, where the
+  // newest chat is, and reads the list again if what it holds is old (LB-415)
+  const [historyMount, setHistoryMount] = useState(0)
+  const queryClient = useQueryClient()
+
+  const openHistory = () => {
+    // the list was read when the pane opened and is never read again on its own; ask for it
+    // now so the chat just had is in it (see ./historyRefresh.ts)
+    refreshCopilotHistory(queryClient, agentId, CHAT_SOURCE)
+    setHistoryMount((n) => n + 1)
+    setHistoryOpen(true)
+  }
 
   useEffect(() => {
     saveChatId(chatId)
@@ -172,7 +186,7 @@ function AskLayout({
       <header className="word-ask-header">
         <p className="word-ask-title" />
         <div className="word-ask-header-buttons">
-          <SoftIconButton label="Chat History" onClick={() => setHistoryOpen(true)}>
+          <SoftIconButton label="Chat History" onClick={openHistory}>
             <ClockIcon />
           </SoftIconButton>
           <SoftIconButton label="New Chat" onClick={startNewChat}>
@@ -210,7 +224,7 @@ function AskLayout({
           </div>
         </div>
         <div className="word-history-list">
-          <CopilotHistory className="h-full" />
+          <CopilotHistory key={historyMount} className="h-full" />
         </div>
       </div>
     </>

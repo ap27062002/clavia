@@ -622,6 +622,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:chat-thread.r.newest-first.word-ask-pane-history",
+   "kind": "rule-differs",
+   "book_id": "chat-thread.r.newest-first",
+   "part": "part-1-chat",
+   "target_says": "a conversation just written to is the first row of the History list; the rule names the web rail's History and the History page only, and the book has no page for the Word add-in's Ask pane or its Chat History drawer",
+   "code_does": "the Word Ask pane mounted the SDK's CopilotHistory once, when the pane opened, and only slid the drawer in and out; the list was never read again, so a chat just had in Word was missing from Chat History until the pane was opened again (QA TC23)",
+   "source": "fe:word/ask/AskScreen.tsx \"const [historyOpen, setHistoryOpen] = useState(false)\"",
+   "severity": "normal",
+   "slice": "slice.chat-thread-word-pane-history-refetch",
+   "feature": "feat.chat-threads.scope.the-list",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-415 (QA TC23): read on origin/main 25d4e90b, where AskScreen.tsx renders <CopilotHistory> with no key and nothing asks the SDK's history queries to read again; book error, the Word pane has no page (f.2026-11-10-the-word-ask-pane-history-has-no-page)",
+   "found_by": "dev-loop LB-415",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "access:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy",
    "kind": "access",
    "book_id": "obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy",
