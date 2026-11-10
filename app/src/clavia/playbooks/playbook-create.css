@@ -2,8 +2,7 @@
    off its computed styles on 2026-10-31): a 70px glyph, the heading 16px under it in
    Spectral 36/44 with "Playbook" in italic, the line under it in Spectral 17/20, then the
    copilot input 36px lower — 640px at most, radius 24, a soft shadow, Geist 15/24 text, a
-   round 32px +, Dictate, and a round dark 32px send that is always there. New Chat's opening
-   (CopilotDock `.is-opening`, before the first message) wears the same box. */
+   round 32px +, Dictate, and a round dark 32px send that is always there. */
 .pb-create .home-head { padding-bottom: 36px; }
 .pb-create { background: #FBFAF9; }
 .pb-create .home-glyph { width: 70px; height: 70px; margin: 0; }
@@ -20,27 +19,27 @@
 }
 
 .pb-create .askwrap { width: 100%; max-width: 640px; margin: 0 auto; }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask {
+.pb-create .ask.pb-create-ask {
   display: flex; flex-direction: column;
   padding: 12px 20px 10px;
   border: 1px solid #EDEBE8; border-radius: 24px; background: #fff;
   box-shadow: 0 4px 8px 0 rgba(215, 211, 208, .3);
 }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask:focus-within { border-color: #EDEBE8; box-shadow: 0 4px 8px 0 rgba(215, 211, 208, .3); }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask textarea {
+.pb-create .ask.pb-create-ask:focus-within { border-color: #EDEBE8; box-shadow: 0 4px 8px 0 rgba(215, 211, 208, .3); }
+.pb-create .ask.pb-create-ask textarea {
   padding: 0; min-height: 56px;
   font-family: var(--font); font-size: 15px; line-height: 24px; color: #201F1E;
 }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask textarea::placeholder { color: #8F8A85; }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask .cpa-list { padding: 2px 0 12px; }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask .askbar { padding: 4px 0 0; margin-left: -9px; margin-right: -8px; }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask .plus .iconbtn {
+.pb-create .ask.pb-create-ask textarea::placeholder { color: #8F8A85; }
+.pb-create .ask.pb-create-ask .cpa-list { padding: 2px 0 12px; }
+.pb-create .ask.pb-create-ask .askbar { padding: 4px 0 0; margin-left: -9px; margin-right: -8px; }
+.pb-create .ask.pb-create-ask .plus .iconbtn {
   width: 32px; height: 32px; border-radius: 999px; color: #6A6662;
 }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask .plus .iconbtn svg { width: 16px; height: 16px; stroke-width: 1.5; }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask .send {
+.pb-create .ask.pb-create-ask .plus .iconbtn svg { width: 16px; height: 16px; stroke-width: 1.5; }
+.pb-create .ask.pb-create-ask .send {
   width: 32px; height: 32px; border-radius: 999px; background: #2F2E2D; color: #fff; opacity: 1;
 }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask .send svg { width: 16px; height: 16px; }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask .send:disabled { background: #2F2E2D; color: #fff; opacity: 1; cursor: default; }
-:is(.pb-create, .lb-copilot-dock.is-opening) .ask.pb-create-ask .cpa-mic { width: 32px; height: 32px; border-radius: 999px; color: #6A6662; }
+.pb-create .ask.pb-create-ask .send svg { width: 16px; height: 16px; }
+.pb-create .ask.pb-create-ask .send:disabled { background: #2F2E2D; color: #fff; opacity: 1; cursor: default; }
+.pb-create .ask.pb-create-ask .cpa-mic { width: 32px; height: 32px; border-radius: 999px; color: #6A6662; }

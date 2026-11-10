@@ -181,6 +181,7 @@ type Cascade = 'apps' | 'skills' | 'agents' | 'projects'
 export default function Composer({
   mini = false,
   noModel = false,
+  keepSend = false,
   className = '',
   rows,
   placeholder,
@@ -193,6 +194,11 @@ export default function Composer({
   mini?: boolean
   /** One thing is answering here (a project's ask box), so there is no model to pick. */
   noModel?: boolean
+  /**
+   * The send arrow stays in the box, greyed while there is nothing to send, as the reference's
+   * Home box has it (LB-495). Off, a copilot box shows it only once there is something to send.
+   */
+  keepSend?: boolean
   className?: string
   /** The box's starting height; defaults to one line in a thread, two on Home. */
   rows?: number
@@ -961,7 +967,7 @@ export default function Composer({
           )}
           {/* the enterprise chat shows send only once there is something to send, and never
               while recording; elsewhere it always stands */}
-          {(!cp || (canSend && !dictation.listening)) && (
+          {(!cp || ((keepSend || canSend) && !dictation.listening)) && (
             <button className="send" type="button" aria-label="Send message" title={cp ? 'Send message' : undefined} disabled={!canSend || (cp && !!files.held)} onClick={submit}>
               <SendArrow />
             </button>

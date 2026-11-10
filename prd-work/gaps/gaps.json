@@ -640,6 +640,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.home-screen.send.home-box-look",
+   "kind": "rule-differs",
+   "book_id": "screen.home-screen.send",
+   "part": "part-1-chat",
+   "target_says": "New Chat's ask box before the first message is the reference app's Home box (clavia-psi.vercel.app/#home): 16px corners, a 1px #E8E4DF border, no shadow, 16.5px text, + on the left, the model picker and a send arrow on the right, 660px wide",
+   "code_does": "New Chat's opening wore Build with AI's box (.pb-create-ask): 24px corners, a shadow, a #EDEBE8 border, 15px text, no model picker and no send arrow (QA measured 115px tall; LB-495)",
+   "source": "fe:clavia/chat/CopilotDock.tsx \"keepSend={opening}\"",
+   "severity": "normal",
+   "slice": "slice.home-screen-ask-box",
+   "feature": "feat.chat-ask.scope.composer",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-495: QA measured New Chat's opening box against the live reference's Home box; no book row names the box's look, so the code missed the screens source, not the book",
+   "found_by": "dev-loop LB-495",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "access:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy",
    "kind": "access",
    "book_id": "obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy",
