@@ -11,6 +11,7 @@ import type { DocumentHost, HostResult } from '../types'
 import { webEngine, type Locked } from './engine'
 import { webGoto, type ClauseMarker } from './goto'
 import { readWebDoc, readWebText, UNREADABLE, webSource, type CallDoc, type WebDocument } from './read'
+import type { AskDocAccess } from './askTools'
 import type { ChangeComment } from './undo'
 import { webReplace, type Writer } from './write'
 
@@ -115,4 +116,13 @@ export function useWebHost(doc: WebDocument, options: { me: Writer; page: () => 
       }),
     [callDoc, changeComment, id, title, requestId, requestRowId, version, artifactId],
   )
+}
+
+/** What Ask Clavia's document tools read (LB-554): the document now, and the page's selection. */
+export function askDocAccess(callDoc: CallDoc, doc: WebDocument, page: () => HTMLElement | null): AskDocAccess {
+  return {
+    title: () => doc.title,
+    read: async () => (doc.artifactId ? readWebDoc(callDoc, doc.artifactId) : null),
+    selection: () => selectionIn(page()),
+  }
 }
