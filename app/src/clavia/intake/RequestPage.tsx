@@ -3346,9 +3346,9 @@ export default function RequestPage() {
                   onDraft={setDraft}
                   error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
                   // the Playbook tab: the legal side's only (LB-551)
-                  playbook={legal ? <DocPlaybook doc={doc} request={r} pageRef={pageRef} /> : undefined}
+                  playbook={legal ? <DocPlaybook doc={doc} request={r} pageRef={pageRef} latest={at === doc.versions.length - 1} /> : undefined}
                   // the Ask Clavia tab: the legal side's only (LB-553)
-                  ask={legal ? <DocAsk doc={doc} request={r} pageRef={pageRef} /> : undefined}
+                  ask={legal ? <DocAsk doc={doc} request={r} pageRef={pageRef} latest={at === doc.versions.length - 1} /> : undefined}
                   onClose={() => {
                     setCmtPane(false)
                     setDraft(null)

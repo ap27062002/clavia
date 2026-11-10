@@ -86,12 +86,16 @@ export function webHostFrom(o: WebHostOptions): DocumentHost {
   const replace = webReplace(o.callDoc, o.doc, o.me)
   let lastSelection = ''
   const announced = <T,>(outcome: T): T => {
-    announceWrite(o.doc.artifactId)
+    announceWrite(o.doc.artifactId, o.doc.id)
     return outcome
   }
   return {
     kind: 'web',
     available: Boolean(o.doc.artifactId),
+    // the page's own reason the document cannot take an edit (an older version on show, out for
+    // signature or signed, added before editing): Apply, Undo and Accept are not drawn, as the page
+    // cannot be typed into either (legal-document.apply-suggestion.r.an-older-version-takes-an-apply)
+    writeBlocked: o.locked,
     source: () => webSource(o.doc),
     readText: () => readWebText(o.callDoc, o.doc),
     trackedChanges: () => readTrackedChanges(o.callDoc, o.doc),
@@ -119,7 +123,7 @@ export function webHostFrom(o: WebHostOptions): DocumentHost {
       const selected = selectionIn(o.page()) || lastSelection
       if (!selected || !wording.trim()) return false
       const done = (await replace(selected, wording, { tracked: true })).ok
-      if (done) announceWrite(o.doc.artifactId)
+      if (done) announceWrite(o.doc.artifactId, o.doc.id)
       return done
     },
   }
@@ -148,6 +152,7 @@ export function useWebHost(doc: WebDocument, options: { me: Writer; page: () => 
         locked: () => latest.current.locked,
         marker: () => latest.current.marker(),
       }),
+    // the lock is read through `latest` on every call (writeBlocked), so it needs no new host
     [callDoc, changeComment, id, title, requestId, requestRowId, version, artifactId],
   )
 }

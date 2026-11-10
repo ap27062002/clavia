@@ -61,6 +61,7 @@ function ReviewScreen({ sessionKey }: { sessionKey: string }) {
       ) : (
         <LibraryList
           canRun={Boolean(session.onRunPlaybook)}
+          cannotRunWhy={session.cannotRunWhy}
           isLoading={session.isLoading}
           loadError={session.loadError}
           onOpen={session.onOpenPlaybook}

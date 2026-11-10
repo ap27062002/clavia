@@ -87,6 +87,13 @@ describe('writing a suggestion into the document', () => {
     expect(blockText(result.edits[0].after).text).toBe('The Recipient shall protect Confidential Information with reasonable care.')
   })
 
+  it('puts added words that start with punctuation against the word before, with no space', () => {
+    const blocks = doc('Confidential Information means anything a reasonable person would understand to be confidential.')
+    const result = plan(blocks, 'understand to be confidential.', 'understand to be confidential, including technical information.', false)
+    if (!result.ok) throw new Error(result.reason)
+    expect(result.edits[0].after).toBe('Confidential Information means anything a reasonable person would understand to be confidential, including technical information.')
+  })
+
   it('leaves another person’s redline alone and edits only the words that show', () => {
     const md = 'Invoices are due within <del data-name="Priya" data-at="1" data-kind="person">thirty (30)</del><ins data-name="Priya" data-at="1" data-kind="person">sixty (60)</ins> days.'
     const result = plan(doc(md), 'due within sixty (60) days', 'due within forty-five (45) days', false)

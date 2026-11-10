@@ -64,6 +64,7 @@
 // the Intake list.
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { onDocumentWrite } from '@/documentHost/web/written'
 import { toast } from 'sonner'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { Face } from '@/clavia/shared/Face'
@@ -1810,6 +1811,9 @@ export function CommentsPane({
   }, [pageRef, draft])
 
   const after = () => refresh(ENTITY.legalComment, ENTITY.legalActivity, ENTITY.legalRequest)
+  // a comment written from this document's Playbook or Ask tab (Apply with comment, LB-556) is
+  // read again here at once, as one written in this pane is
+  useEffect(() => onDocumentWrite(documentId, () => refresh(ENTITY.legalComment)), [documentId, refresh])
 
   // A send that names somebody off the deal team asks first (LB-523, `useDealTeamStep`).
   const dealTeam = useDealTeamStep(request, legal)
