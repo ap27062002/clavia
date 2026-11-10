@@ -60,3 +60,20 @@ export function webAddress(url: string): string {
   }
   return href.length <= MAX_URL ? href : ''
 }
+
+/**
+ * What a run from a request document's side pane adds to the review's input (LB-550): `request`,
+ * the document, the version on show and the request's record. A Word document has none of these,
+ * so its run stays the Word add-in's. A request document missing any of them is not named at
+ * all rather than half-named: the automation refuses a `request` run without all three.
+ */
+export function runSource(document: { documentId?: string; requestRowId?: string; version?: number }) {
+  const { documentId, requestRowId, version } = document
+  if (!documentId || !requestRowId || !version || version < 1) return {}
+  return {
+    source: 'request' as const,
+    document_id: documentId,
+    document_version: String(Math.trunc(version)),
+    request_id: requestRowId,
+  }
+}

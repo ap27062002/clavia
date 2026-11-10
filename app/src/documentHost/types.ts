@@ -37,6 +37,8 @@ export interface DocumentSource {
   /** web host only: the `legal_document` id, its request and the version on show (LB-546) */
   documentId?: string
   requestId?: string
+  /** web host only: the request's record id (`legal_request`), which the run is stored against */
+  requestRowId?: string
   version?: number
 }
 
