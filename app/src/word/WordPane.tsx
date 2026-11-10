@@ -23,7 +23,7 @@ import './word.css'
 
 // lazy: the copilot brings the platform's whole block runtime (see App.tsx)
 const AskScreen = lazy(() => import('@/word/ask/AskScreen'))
-const PlaybookReviewScreen = lazy(() => import('@/word/review/PlaybookReviewScreen'))
+const PlaybookReviewScreen = lazy(() => import('@/review/PlaybookReviewScreen'))
 
 export default function WordPane() {
   const { pathname } = useLocation()

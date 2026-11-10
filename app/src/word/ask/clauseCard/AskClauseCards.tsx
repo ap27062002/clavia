@@ -33,7 +33,7 @@ import { type RefObject, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { useReadConversation } from '@/data/copilotCase'
-import { useEventCallback } from '@/word/review/session/useEventCallback'
+import { useEventCallback } from '@/review/session/useEventCallback'
 
 import { cardsIn, type ClauseCardModel, mergeCards } from './cardModel'
 import ClauseCard from './ClauseCard'

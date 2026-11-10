@@ -46,7 +46,7 @@ examples: [legal-document.undo-suggestion.x.ana-undoes-fallback-1]
 proofs: []
 sources:
   - pm:request-2026-11-10-doc-playbook-ask.md "Apply as tracked change / Apply without tracking / Apply with comment, Undo"
-  - fe:word/review/parts/AcceptChangesButton.tsx "{state === 'accept' ? 'Accept changes' : 'Undo'}"
+  - fe:review/parts/AcceptChangesButton.tsx "{state === 'accept' ? 'Accept changes' : 'Undo'}"
   - pm:answers.md "yes, the same as the Word add-in, into the live document"
   - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
 ```
