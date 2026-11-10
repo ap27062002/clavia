@@ -448,11 +448,48 @@ visibility, so a reply to an internal note stays inside legal and the person who
 moves nothing else on the request (legal-activity.r.a-tagged-reply-moves-nothing). The answer is
 drawn under the line it answers. Send Reply stays dead while the box is empty, and an empty reply is
 never sent; a refused or failed reply keeps its words and shows the run's own reason, or Your reply
-could not be posted. when it gives none. Only the person a line names gets the Reply: legal previewing
-the view does not, because the run would refuse them.
+could not be posted. when it gives none. Only the person a line names gets the Reply, and the person who
+asked on legal's message to them (legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message):
+legal previewing the view does not, because the run would refuse them.
 
 The read without the gate (the direct store read, used only when the gated reads are switched off)
 still asks for `internal: false` alone, so there a named note does not reach the requester view.
+
+#### legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message · The person who asked may answer legal's message to them, line by line
+**When** legal sends the person who asked a message (a reply marked for them that answers no other line), **the system shall** let that person answer it under the line in their requester view, keeping the line's visibility and moving nothing else on the request; **if** anyone else asks to answer that line — a stakeholder, or the person who wrote it — **then the system shall** refuse it, unless the line names them.
+
+```rule
+id: legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message
+ears: event
+uses: [legal-activity.f.ev, legal-activity.f.internal, legal-activity.f.who, legal-activity.f.mentions]
+cases: [who-may, not-allowed]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-activity.legal-intake-add-note.x.roger-answers-legals-message]
+proofs: []
+sources:
+  - pm:request-2026-11-07-lb-523-requester-view.md "when a non legal signed person is tagged / assigned they are not yet able to respond to that message/comment"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "LB-523: legal's message to the person who asked (Message the requester) names nobody; that person may answer it"
+  - fe:data/intakeRecords.ts "export function mayAnswerLine("
+  - fe:clavia/intake/RequesterPortal.tsx "const mayAnswer = mayAnswerLine(a, meId, r.submitter_user_id)"
+```
+
+**Until LB-523 legal's message could not be answered line by line.** Message the requester writes a
+`reply` with `internal: false` and names nobody, so the Reply under a line, which needs the line to name
+the reader, never showed, and the Your answer box shows only while the request waits on the requester
+(RQ-2013's "hi" and "@hk2 how are you" could not be answered). `Legal Intake | Add Note` v7 (PR #420)
+also takes a `replyTo` when the line is a `reply` marked for the requester, answers no line of its own,
+the caller is the request's submitter, and the caller did not write it (Clavia writing on their behalf
+counts as them). The answer keeps the line's visibility, so it is marked for the requester too, and it
+moves no status (legal-activity.r.a-tagged-reply-moves-nothing).
+
+**On the screen.** The requester view draws the Reply under a line for exactly those people
+(`mayAnswerLine`): the person the line names, as before, and the person who asked on legal's message to
+them. A stakeholder, the line's author and legal previewing the view get no Reply, because the run
+would refuse them. The box, its Send Reply and what a refusal shows are the ones the named reader's
+Reply already has.
 
 #### legal-activity.legal-intake-add-note.r.naming-a-colleague-offers-the-team-and-tells-them · Naming a colleague offers the two teams, keeps the name, and tells the person
 **When** somebody writes a line and names a colleague in it, **the system shall** offer the legal team and the deal team to choose from, keep the name that was chosen, and tell the person who was named.
@@ -605,6 +642,22 @@ then:
   - Priya and Tom, who are not named, never see it
   - Send Reply does nothing while Roger's reply box is empty; a refused reply keeps his words and shows why
   - read back: Roger's requester view of RQ-1052, opened next, shows the note under Messages; Tom's shows no new message
+proof: none
+```
+
+```example
+id: legal-activity.legal-intake-add-note.x.roger-answers-legals-message
+rules: [legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message]
+case: who-may
+states: []
+given:
+  - Roger asked for RQ-2013; Mei is a stakeholder on it with no Legal role
+  - Ana in legal sends Roger the message "hi" with Message the requester; it names nobody
+when: Roger opens his requester view
+then:
+  - "hi" is under Messages with a Reply under it; his answer is drawn under it and the request's status does not move
+  - Mei sees "hi" too, but with no Reply under it
+  - Ana, previewing the requester view, sees no Reply under her own message
 proof: none
 ```
 

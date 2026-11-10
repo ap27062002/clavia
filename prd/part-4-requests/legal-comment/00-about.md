@@ -724,34 +724,37 @@ then:
 proof: none
 ```
 
-#### legal-comment.r.a-non-legal-assignee-may-read-and-reply · Whether a Non-Legal person a thread is assigned to reads it and may reply to it
-**Where** a thread is assigned to a Non-Legal person who is not mentioned in it, **the system shall** do what q.legal-comment-a-non-legal-assignee-may-reply decides; until the PM answers, a mention stays the one grant of sight and reply (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned), and the assignee gets neither.
+#### legal-comment.r.a-non-legal-assignee-may-read-and-reply · A Non-Legal person a thread is assigned to is tagged, so they read it and may reply
+**When** a thread is assigned to a Non-Legal person who is not mentioned in it — by Assign, by a reply that hands it over, or on a new thread — **the system shall** add that person to the thread's mentions, so they read it and may reply to it as anyone it names may, and keep them there after the thread is resolved or handed to somebody else; a legal assignee is not added, since legal reads every thread.
 
 ```rule
 id: legal-comment.r.a-non-legal-assignee-may-read-and-reply
-ears: optional
-uses: [legal-comment.f.assignee, legal-comment.f.replies]
+ears: event
+uses: [legal-comment.f.assignee, legal-comment.f.mentions, legal-comment.f.replies]
 cases: [who-may]
 states: [legal-comment.s.open, legal-comment.s.replied]
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-06.a-non-legal-assignee-is-tagged
 questions: [q.legal-comment-a-non-legal-assignee-may-reply]
 examples: [legal-comment.x.a-non-legal-assignee-replies]
 proofs: []
 sources:
   - pm:request-2026-11-07-lb-523-requester-view.md "when a non legal signed person is tagged / assigned they are not yet able to respond to that message/comment"
+  - pm:answers.md "When legal assigns a thread to a Non-Legal person, should that also tag them, so they can see it and reply? This is the recommended option.>> yes"
+  - pm:answers.md "during their replies they can mention anyone from the deal team"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "if (str(to.userId) && !asgLegal)"
 ```
 
-**Why it is a question and not a ruling.** The PM's LB-523 words report that an assigned person
-cannot respond; they do not say whether the assignment itself should grant sight, and her 2026-11-01
-answers make a mention the one grant (pm:answers.md:185). Widening that, or turning an assignment into
-a mention, is a privacy and permission door, so it waits for her answer. Nothing is built for it:
-the app's reply gate (`mayReply` in `app/src/clavia/intake/commentWays.ts`) still tests the mention and
-the author only (`ours: no-code-yet`). Whatever she picks, the server half is
-`f.a-non-legal-assignee-cannot-reach-their-thread` in `prd-work/findings.md`:
-`Legal Intake | List Comments (gated)` v4 sends someone outside legal only the threads whose
-`mentions` hold their id, and `Legal Intake | Change Comment` v16 refuses their reply unless the
-thread names them or is theirs.
+**Built on the server (PR #420).** `Legal Intake | Change Comment` v18, deployed as v13 on 2026-11-07,
+looks up the app roles of the person a thread is handed to (`n_asgIf`, then `n_asgR`). When they hold no
+Legal role, or the lookup fails, and the thread does not yet name them, they join its `mentions`: on `op: "assign"`, on a reply
+whose `assignTo` names them, and on a new thread. Someone already mentioned, a legal assignee and an
+unassign add nobody. The mention is the one grant of sight
+(legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned), so the gated read and the reply
+gate need no change: the thread reaches the assignee under Messages and `mayReply` gives them a reply
+box. Resolving clears the assignee (legal-comment.r.resolving-clears-the-assignee) but not the mention,
+so they keep the thread. Someone assigned while off the deal team is asked about first:
+legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them.
 
 ```question
 id: q.legal-comment-a-non-legal-assignee-may-reply
@@ -763,8 +766,8 @@ default_if_no_answer: no, an assignment is a label, and legal must also @mention
 level: main
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: yes, the recommended option — pm:answers.md "When legal assigns a thread to a Non-Legal person, should that also tag them, so they can see it and reply? This is the recommended option.>> yes". Recorded as dec.2026-11-06.a-non-legal-assignee-is-tagged.
 ```
 
 ```question
@@ -774,6 +777,20 @@ ask: On LB-523 you said a tagged Non-Legal person cannot respond. One reason is 
 options: [yes, as a note: legal is asked to add them to the deal team first, the tag lands once they are on it, and a Non-Legal writer cannot tag someone off the deal team (recommended); a tag in a document comment lets that person open the request and see that one comment, without joining the deal team; leave it as it is, and legal adds them to the deal team by hand]
 recommended: yes, as a note: legal is asked to add them to the deal team first, the tag lands once they are on it, and a Non-Legal writer cannot tag someone off the deal team
 default_if_no_answer: leave it as it is, and legal adds them to the deal team by hand
+level: main
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: yes, the recommended option — pm:answers.md "When a doc comment tags someone outside the deal team, should legal be asked to add them to the deal team first, as with notes? >> yes". Recorded as dec.2026-11-06.a-comment-tag-off-the-deal-team-asks-to-add-them; the rule is legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them.
+```
+
+```question
+id: q.legal-comment-threads-assigned-before-the-tag
+blocks: [legal-comment.f.mentions]
+ask: Since 7 Nov, assigning a thread to a Non-Legal person also tags them, as you chose on LB-523. Threads that were assigned to a Non-Legal person before that, and do not tag them, still do not reach them. Should those old threads be tagged now, once, for the person they are assigned to?
+options: [no: only assignments from now on tag; for an old thread legal assigns it again or tags the person, which tags them then (recommended); yes: tag every open thread's Non-Legal assignee once, now, so each reaches the person it is with]
+recommended: no: only assignments from now on tag; for an old thread legal assigns it again or tags the person, which tags them then
+default_if_no_answer: no: only assignments from now on tag; for an old thread legal assigns it again or tags the person, which tags them then
 level: main
 door: one-way
 who: the PM, Apoorva Ankit
@@ -791,8 +808,128 @@ given:
   - Ana assigns it to Mei, a Non-Legal person on the request's deal team
 when: Mei opens her requester view
 then:
-  - if the PM picks the recommended option, the thread names Mei, she sees it under Messages, may reply with no Resolve or Reopen, and keeps it after Ana resolves it
-  - until then, Mei does not see the thread
+  - the thread names Mei, and she sees it under Messages
+  - she may reply to it, with no Resolve or Reopen
+  - after Ana resolves it, Mei still sees it
+  - had Ana assigned it to Grace in legal, Grace would not be added to its mentions
+proof: none
+```
+
+#### legal-comment.r.a-tag-in-legals-reply-is-a-mention · A person tagged in a reply to a comment is mentioned on the thread
+**When** somebody replies on a comment thread and tags somebody in the reply — a Legal writer anyone, a Non-Legal writer only somebody on the deal team — **the system shall** add each person tagged to the thread's mentions, as a tag on a new thread does, so they read the thread and may reply to it.
+
+```rule
+id: legal-comment.r.a-tag-in-legals-reply-is-a-mention
+ears: event
+uses: [legal-comment.f.mentions, legal-comment.f.replies]
+cases: [who-may]
+states: [legal-comment.s.open, legal-comment.s.replied]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-comment.x.ana-tags-mei-in-a-reply]
+proofs: []
+sources:
+  - pm:request-2026-11-07-lb-523-requester-view.md "when a non legal signed person is tagged / assigned they are not yet able to respond to that message/comment"
+  - pm:request-2026-11-01-teams-roles-visibility.md "they are tagged and all can post their replied respectively"
+  - pm:request-2026-11-01-teams-roles-visibility.md "during their replies they can also mention anyone from the deal team and thus the receiver acc to"
+  - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "(legal ? asList(p.mentions).collect { asMap(it) } : [])"
+  - fe:clavia/intake/mentions.ts "export function replyMentions"
+```
+
+**Until LB-523 a tag in a reply was words only.** `Legal Intake | Change Comment` ignored `mentions` on
+`op: "reply"`, so a person legal tagged in a reply never saw the thread, and their own reply was refused.
+Since v18 (deployed v13, PR #420) the run adds the tags a Legal writer's reply sends to the thread's
+`mentions`, de-duplicated as an edit's are (legal-comment.r.a-name-an-edit-adds-is-a-mention). A reply
+itself still stores no mention: the tag lives on the thread.
+
+**The Non-Legal half is not built (`ours: no-code-yet`).** The PM's words let a Non-Legal writer tag
+anyone on the deal team in a reply, as a note's reply does
+(legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them). Change
+Comment v18 drops every tag a Non-Legal writer's reply sends, and the app sends none, so such a tag stays
+words: `f.a-non-legal-reply-tag-is-dropped` in `prd-work/findings.md`. A Non-Legal writer can still
+reach one person through a reply, by handing the thread to them: the run tags a Non-Legal assignee
+whoever hands it over (`if (str(to.userId) && !asgLegal)`), and the app lets that through only for
+somebody on the deal team (legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them), which is
+the reach the PM's words give.
+
+**On the screen.** On the request page, the reply box's @ list sends the people still named in the words
+with the reply, for a Legal writer only (`replyMentions`); its line under the list says "They are named in the comment. Nobody
+is notified yet.", as a new comment's does. For a Non-Legal writer the box sends none, and the line says
+"The name goes into the words only. Tick Assign to to hand the thread over." The requester view's reply
+sends no tags for anyone, legal previewing included: legal tags from the request page. Someone tagged while
+off the deal team is asked about first: legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them.
+
+```example
+id: legal-comment.x.ana-tags-mei-in-a-reply
+rules: [legal-comment.r.a-tag-in-legals-reply-is-a-mention]
+case: who-may
+states: [legal-comment.s.replied]
+given:
+  - Ana in legal has a thread on v2 of the Northwind NDA that names only Roger, the person who asked
+  - Mei is a Non-Legal stakeholder on the deal team
+when: Ana replies "@Mei can you confirm the signatory?"
+then:
+  - the thread names Roger and Mei, and Mei sees it under Messages and may reply
+  - had Roger written "@Mei" in his own reply, the PM's words would add Mei too; today the run drops it, so she would not see the thread (f.a-non-legal-reply-tag-is-dropped)
+proof: none
+```
+
+#### legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them · A comment that tags or hands the thread to someone off the deal team asks legal to add them first
+**When** a Legal writer posts a comment or a reply that tags somebody who is not on the deal team, or hands a thread to them, **the system shall** ask first whether to add them to the deal team, add them on a yes and only then save the comment, the reply or the hand-over, and save nothing on a no; **when** a Non-Legal writer hands a thread to somebody off the deal team, **the system shall** refuse it and save nothing.
+
+```rule
+id: legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them
+ears: event
+uses: [legal-comment.f.mentions, legal-comment.f.assignee]
+cases: [who-may, outside, part-done]
+states: [legal-comment.s.open, legal-comment.s.replied]
+status: decided
+decision: dec.2026-11-06.a-comment-tag-off-the-deal-team-asks-to-add-them
+questions: [q.legal-comment-a-doc-comment-tag-outside-the-deal-team]
+examples: [legal-comment.x.ana-tags-priya-off-the-deal-team]
+proofs: []
+sources:
+  - pm:answers.md "When a doc comment tags someone outside the deal team, should legal be asked to add them to the deal team first, as with notes? >> yes"
+  - pm:answers.md "Someone from legal who tags someone outside the deal team gets an alert to add them to the deal team"
+  - fe:clavia/intake/mentions.ts "export function commentNamed"
+  - fe:clavia/intake/CommentsPane.tsx "const throughDealTeam = "
+```
+
+**The note box's step, reused.** The people who count as on the deal team, the words and the add are the
+note box's own (legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them):
+the person who asked, the request's assignee and its stakeholders, matched by user id or by email. The
+comments pane asks about the people a new comment or a reply tags and the person it hands the thread to,
+and the person picked on a thread's "Assigned to" menu, since assigning a Non-Legal person tags them. The
+requester view's comment reply asks about the person it hands the thread to, the same way: that is where a
+Non-Legal reader replies, and legal previewing it
+(legal-comment.r.a-non-legal-assignee-may-read-and-reply). Legal gets "Add to the deal team?", naming
+each of them: "… is not on the deal team of RQ-…. Add them so they can read and reply. The tag lands once
+they are on it." with Add and post, or, for a hand-over from the menu, "The thread is theirs once they
+are on it." with Add and assign. On the yes each person is added through `Legal Intake | Change Deal
+Team` `op: "add"`, as the Deal Team tab's Add a stakeholder does, and then the comment, reply or
+hand-over is sent. Cancel sends nothing and gives the words back to the box. An add that fails stops
+there, says who could not be added and the run's reason, and keeps the words; anyone added before it
+stays added. A Non-Legal writer's tags are not sent today (legal-comment.r.a-tag-in-legals-reply-is-a-mention), so
+only their hand-over is checked, in the requester view, and one to somebody off the deal team is refused with "… is not on the deal team, so they cannot be
+tagged here." Handing a thread back to its own author is never asked about: only legal starts a thread,
+and legal reads every request. The app makes the check: Change Comment stores whatever it is sent. The app cannot tell a
+legal colleague from anyone else, so a lawyer off the deal team is asked about too, as in the note box.
+
+```example
+id: legal-comment.x.ana-tags-priya-off-the-deal-team
+rules: [legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them]
+case: outside
+states: [legal-comment.s.open]
+given:
+  - RQ-1047's deal team is Roger, who asked, and Mei; Priya is on neither
+  - Ana in legal writes a comment on the MSA "@Priya please check the cap" and ticks Assign to
+when: Ana presses Comment
+then:
+  - "Add to the deal team?" names Priya, and nothing is saved yet
+  - on Add and post, Priya is on the deal team, then the comment is saved naming her and is with her
+  - on Cancel, nothing is saved and Ana's words are back in the box
+  - had Mei been the one named, the comment would have been saved at once
 proof: none
 ```
 

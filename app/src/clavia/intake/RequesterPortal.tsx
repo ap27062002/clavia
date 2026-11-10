@@ -35,7 +35,7 @@ import {
   isLegalUser,
   onLegalTeam,
   maySeeRequesterView,
-  namesUser,
+  mayAnswerLine,
   reachesViewer,
   samePerson,
   stagePath,
@@ -53,6 +53,8 @@ import {
   type CommentRow,
 } from '@/data'
 import { CommentCard } from './CommentsPane'
+import { useDealTeamStep } from './dealTeamStep'
+import { commentNamed } from './mentions'
 import { mayChangeStatus, mayReply, reachesNonLegal } from './commentWays'
 import { linesReachBack, oneFeed, signedInAs } from './requesterFeed'
 import { whoHasIt } from './whoHasIt'
@@ -167,6 +169,8 @@ export default function RequesterPortal() {
   const replyGate = useOneAtATime()
   const statusGate = useOneAtATime()
   const [openThread, setOpenThread] = useState<string | null>(null)
+  // a reply that hands a thread to somebody off the deal team asks first, or is refused (LB-523)
+  const dealTeam = useDealTeamStep(r, isLegal)
 
   // ONE FRAME FOR EVERY REFUSAL, so the words cannot be used to learn anything — see
   // `legal` below.
@@ -312,17 +316,26 @@ export default function RequesterPortal() {
     return docsShow === 'loading' || docsShow === 'failed' ? 'A document' : 'A document no longer on the request'
   }
   const afterComment = () => refresh(ENTITY.legalComment, ENTITY.legalActivity, ENTITY.legalRequest)
+  // A reply here sends no tags: a Non-Legal writer's are dropped by Change Comment, and legal tags
+  // from the request page (legal-comment.r.a-tag-in-legals-reply-is-a-mention). Handing the thread
+  // over tags a Non-Legal assignee, so it asks about the deal team first
+  // (legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them): legal is offered the
+  // add, anyone else is refused.
   const replyTo = (c: CommentRow) => (body: string, assignTo: { userId: string; name: string } | null) =>
-    void replyGate.run(async () => {
-      try {
-        await changeComment({ op: 'reply', commentId: c.id, text: body, assignTo: assignTo ?? undefined })
-        afterComment()
-        toast.success('Replied.')
-      } catch (failure) {
-        // Change Comment's own words, as they come (`you can reply only to a comment that mentions you`)
-        toast.error(failureMessage(failure, 'Your reply could not be posted.'))
-      }
-    })
+    dealTeam.through(commentNamed([], assignTo, people.users, { legal: isLegal }, c.owner_user_id), 'post', async () =>
+      (await replyGate.run(async () => {
+        try {
+          await changeComment({ op: 'reply', commentId: c.id, text: body, assignTo: assignTo ?? undefined })
+          afterComment()
+          toast.success('Replied.')
+          return true
+        } catch (failure) {
+          // Change Comment's own words, as they come (`you can reply only to a comment that mentions you`)
+          toast.error(failureMessage(failure, 'Your reply could not be posted.'))
+          return false
+        }
+      })) ?? false,
+    )
   const setStatus = (c: CommentRow, op: 'resolve' | 'reopen') =>
     void statusGate.run(async () => {
       try {
@@ -350,9 +363,9 @@ export default function RequesterPortal() {
     }
   }
 
-  // A REPLY TO A MESSAGE THAT NAMES THEM (LB-318, pm:answers.md "they may reply to it"). Add Note
-  // v6 with `replyTo`: the run refuses it unless that line names the person replying, and the
-  // reply keeps the line's visibility, so it stays inside legal and the person who replied. An
+  // A REPLY TO A LINE (LB-318, pm:answers.md "they may reply to it"; LB-523). Add Note v7 with
+  // `replyTo`: the run takes it from the person the line names, and from the person who asked on
+  // legal's message to them, and refuses anyone else. The reply keeps the line's visibility. An
   // empty reply is never sent; a refused or failed one keeps its words and says why.
   const sendReply = (lineId: string) =>
     void msgGate.run(async () => {
@@ -396,9 +409,9 @@ export default function RequesterPortal() {
 
   // one message line under Messages, with the answers under it and its Reply
   const lineThread = (a: (typeof said)[number]) => {
-    // only the person a line names may answer it: Add Note refuses anyone else, legal
-    // previewing this view included
-    const mayAnswer = namesUser(a, meId)
+    // the person a line names, and the person who asked on legal's message to them (LB-523):
+    // exactly who Add Note v7 takes a reply from, so legal previewing this view gets no Reply
+    const mayAnswer = mayAnswerLine(a, meId, r.submitter_user_id)
     const open = replyingTo === a.id
     return (
       <div key={a.id} className="rqo-msg-thread">
@@ -620,6 +633,7 @@ export default function RequesterPortal() {
           </div>
         </section>
       </main>
+      {dealTeam.dialog}
     </div>
   )
 }

@@ -1668,6 +1668,28 @@ export function namesUser(a: Pick<RequestActivityRow, 'mentions'>, userId: strin
 }
 
 /**
+ * Whether this person may answer a line under Messages with its own Reply: exactly the lines
+ * `Legal Intake | Add Note` v7 takes a `replyTo` for (LB-523,
+ * legal-activity.legal-intake-add-note.r.the-person-who-asked-may-answer-legals-message).
+ *
+ * Two kinds. A line that names them, as before (LB-318). And legal's message to the person who
+ * asked: a `reply` marked for the requester (`internal: false`) that answers no line of its own,
+ * when the reader is the request's submitter and did not write it. A stakeholder, the line's own
+ * author (Clavia writing for them included) and anyone else get no Reply, because Add Note refuses
+ * them ("You can reply only to a line that names you").
+ */
+export function mayAnswerLine(
+  a: Pick<RequestActivityRow, 'mentions' | 'ev' | 'portal' | 'reply_to' | 'who_user_id' | 'who_for_user_id'>,
+  viewerId: string | undefined,
+  submitterUserId: string | undefined,
+): boolean {
+  if (!viewerId) return false
+  if (namesUser(a, viewerId)) return true
+  const wrote = a.who_user_id === viewerId || a.who_for_user_id === viewerId
+  return a.ev === 'reply' && a.portal === true && !a.reply_to && submitterUserId === viewerId && !wrote
+}
+
+/**
  * Whether a line is a message for this person under Messages in the requester view (LB-318,
  * legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names, pm:answers.md "A note
  * that @mentions the requester or a non-legal stakeholder is shown to that person in the requester
