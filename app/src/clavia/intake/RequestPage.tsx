@@ -84,6 +84,7 @@ import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeU
 import { ListFrom, PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
 import DocPlaybook from '@/clavia/intake/DocPlaybook'
+import DocAsk from '@/clavia/intake/DocAsk'
 import {
   CommentsEmpty,
   CommentsPane,
@@ -3346,6 +3347,8 @@ export default function RequestPage() {
                   error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
                   // the Playbook tab: the legal side's only (LB-551)
                   playbook={legal ? <DocPlaybook doc={doc} request={r} pageRef={pageRef} /> : undefined}
+                  // the Ask Clavia tab: the legal side's only (LB-553)
+                  ask={legal ? <DocAsk doc={doc} request={r} pageRef={pageRef} /> : undefined}
                   onClose={() => {
                     setCmtPane(false)
                     setDraft(null)

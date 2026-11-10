@@ -12,9 +12,10 @@
 
 /* In Word the pane is the whole page, so the page itself never scrolls (LB-240). The history
    drawer, parked off to the right, made the page wider than the frame, and Word drew scroll bars
-   round the whole pane. Scoped by :has so the web app's pages keep their own scrolling. */
-html:has(.word-pane),
-html:has(.word-pane) body {
+   round the whole pane. Scoped by :has so the web app's pages keep their own scrolling, and not
+   for the Ask screen embedded in a request document's side pane (LB-553), which is part of a page. */
+html:has(.word-pane:not(.word-pane--embedded)),
+html:has(.word-pane:not(.word-pane--embedded)) body {
   overflow: hidden;
 }
 

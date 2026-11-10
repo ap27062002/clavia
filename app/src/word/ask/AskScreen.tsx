@@ -53,28 +53,49 @@ function realChatId(chatId: string | undefined): string | undefined {
   return chatId && chatId !== 'new' ? chatId : undefined
 }
 
-function readSavedChatId(): string | undefined {
+function readSavedChatId(key: string = CHAT_ID_KEY): string | undefined {
   try {
-    return realChatId(window.sessionStorage.getItem(CHAT_ID_KEY) || undefined)
+    return realChatId(window.sessionStorage.getItem(key) || undefined)
   } catch {
     return undefined
   }
 }
 
-function saveChatId(chatId: string | undefined) {
+function saveChatId(chatId: string | undefined, key: string = CHAT_ID_KEY) {
   try {
-    if (chatId) window.sessionStorage.setItem(CHAT_ID_KEY, chatId)
-    else window.sessionStorage.removeItem(CHAT_ID_KEY)
+    if (chatId) window.sessionStorage.setItem(key, chatId)
+    else window.sessionStorage.removeItem(key)
   } catch {
     // storage blocked: the chat still works, it just is not restored
   }
 }
 
-export default function AskScreen() {
+/**
+ * Where the Ask screen runs. The Word pane leaves all of it out. A request document's side pane
+ * (LB-553) gives its own: a tag per document, so its chats reopen only in that document's Ask tab
+ * and stay out of the app's History (legal-document.ask-in-pane.r.where-the-chat-is-kept), and
+ * the context its agent is given instead of the Word prompt.
+ */
+export interface AskPlace {
+  /** the conversations' tag (`chatSource`): what the history drawer lists */
+  chatSource: string
+  /** where this tab keeps its open conversation for a reload or a tab switch */
+  chatIdKey: string
+  /** the context a NEW chat starts with */
+  context: () => string
+}
+
+const WORD_PLACE: AskPlace = {
+  chatSource: CHAT_SOURCE,
+  chatIdKey: CHAT_ID_KEY,
+  context: () => wordSystemPrompt.replace(/\{\{[^}]*todayDate[^}]*\}\}/, today()),
+}
+
+export default function AskScreen({ place = WORD_PLACE }: { place?: AskPlace }) {
   const settings = useWordAskSettings()
   const selection = useWordSelection()
   // read once: the copilot takes `chatId` only when it mounts
-  const [startChatId] = useState(readSavedChatId)
+  const [startChatId] = useState(() => readSavedChatId(place.chatIdKey))
   const [hasChat, setHasChat] = useState(Boolean(startChatId))
   // A new chat's real id, from onCaseCreated, for the clause cards. Held here, beside the
   // copilot rather than in its props, so setting it re-renders the cards and not the copilot.
@@ -82,10 +103,7 @@ export default function AskScreen() {
 
   // The Word prompt goes with a NEW chat only, as on the old page. A chat that already
   // exists has it from its first message.
-  const runtimeContext = useMemo(
-    () => (hasChat ? undefined : wordSystemPrompt.replace(/\{\{[^}]*todayDate[^}]*\}\}/, today())),
-    [hasChat],
-  )
+  const runtimeContext = useMemo(() => (hasChat ? undefined : place.context()), [hasChat, place])
 
   if (settings.loading) {
     return (
@@ -99,7 +117,7 @@ export default function AskScreen() {
     <CopilotProvider
       agentId={settings.agentId}
       chatId={startChatId}
-      chatSource={CHAT_SOURCE}
+      chatSource={place.chatSource}
       size="sm"
       colorScheme="light"
       placeholder={WORD_ASK_TEXT.placeholder}
@@ -114,12 +132,13 @@ export default function AskScreen() {
       // message, so without this a reload or a tab switch lost the chat. Only saved, not put in
       // state: a prop change now would rebuild the copilot in the middle of its reply.
       onCaseCreated={({ caseId }) => {
-        saveChatId(caseId)
+        saveChatId(caseId, place.chatIdKey)
         setCreatedChatId(caseId)
       }}
       className="word-copilot flex h-full min-h-0 flex-col"
     >
       <AskLayout
+        place={place}
         agentId={settings.agentId}
         createdChatId={createdChatId}
         onChatChange={setHasChat}
@@ -130,11 +149,13 @@ export default function AskScreen() {
 }
 
 function AskLayout({
+  place,
   agentId,
   createdChatId,
   onChatChange,
   onNewChat,
 }: {
+  place: AskPlace
   agentId: string
   /** The id onCaseCreated gave a chat started here, which the copilot itself keeps calling "new". */
   createdChatId: string | undefined
@@ -158,21 +179,21 @@ function AskLayout({
   const openHistory = () => {
     // the list was read when the pane opened and is never read again on its own; ask for it
     // now so the chat just had is in it (see ./historyRefresh.ts)
-    refreshCopilotHistory(queryClient, agentId, CHAT_SOURCE)
+    refreshCopilotHistory(queryClient, agentId, place.chatSource)
     setHistoryMount((n) => n + 1)
     setHistoryOpen(true)
   }
 
   useEffect(() => {
-    saveChatId(chatId)
+    saveChatId(chatId, place.chatIdKey)
     onChatChange(Boolean(chatId))
     // picking a chat in the history drawer switches to it; the drawer's job is then done
     setHistoryOpen(false)
-  }, [chatId, onChatChange])
+  }, [chatId, onChatChange, place.chatIdKey])
 
   const startNewChat = () => {
     newChat()
-    saveChatId(undefined)
+    saveChatId(undefined, place.chatIdKey)
     onNewChat()
     setHistoryOpen(false)
   }
