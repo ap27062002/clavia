@@ -36,7 +36,7 @@ export default function ReviewSheet({
 }) {
   return (
     <Sheet onOpenChange={(open) => { if (!open) onClose() }} open={isOpen}>
-      <SheetContent className="word-rv-sheet" data-variant={variant} showCloseButton={false} side="bottom">
+      <SheetContent className="word-rv-sheet word-review-portal" data-variant={variant} showCloseButton={false} side="bottom">
         <SheetHeader className="gap-0 p-0">
           <div className="word-rv-grab">
             <span aria-hidden className="word-rv-handle" />

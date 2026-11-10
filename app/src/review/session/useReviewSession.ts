@@ -36,11 +36,16 @@ const NO_RECORDS: ClauseRecords = {}
 const NO_IDS: ReadonlySet<string> = new Set<string>()
 
 /** The open document as plain text. */
-export async function readDocumentText(host: Pick<DocumentHost, 'readText'>): Promise<string> {
+export async function readDocumentText(host: Pick<DocumentHost, 'readText' | 'kind'>): Promise<string> {
   const document = await host.readText()
   const documentText = (document.data as { text?: unknown } | null)?.text
   if (!document.ok || typeof documentText !== 'string') {
-    throw new Error('Could not read the document from Word. Make sure a document is open and try again.')
+    // the web host says why in its own words ("Can't read this document."); Word's is the open file
+    throw new Error(
+      host.kind === 'web'
+        ? document.error || "Can't read this document."
+        : 'Could not read the document from Word. Make sure a document is open and try again.',
+    )
   }
   return documentText
 }

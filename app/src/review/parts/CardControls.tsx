@@ -62,7 +62,7 @@ export function PositionChip({
           {body}
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="word-cp-menu" sideOffset={6}>
+      <DropdownMenuContent align="start" className="word-cp-menu word-review-portal" sideOffset={6}>
         {options.map((option) => {
           const isSelected = option.id === selectedId
           return (

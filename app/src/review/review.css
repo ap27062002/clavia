@@ -5,9 +5,12 @@
    and 600s for the clause marks (#d92d20, #dc6803, #079455). Set on the review's root (the class
    is doubled to outrank .cv-app's own values, which sit on the same element) and on <body> while
    the review is open, so its menus and sheets, drawn outside it, match. Inter is loaded for the
-   Word pages only, in index.html. */
+   Word pages only, in index.html. In the web app (a request document's side pane, LB-551) the
+   body is the app's own page, whose look these tokens would repaint: there they stay on the
+   review, and on its menus and sheets through `.word-review-portal`. */
 .cv-app.word-review,
-body:has(.cv-app.word-review) {
+body:has(.word-pane .cv-app.word-review),
+.word-review-portal {
   --word-review-font: 'Inter', 'Geist', ui-sans-serif, -apple-system, 'Segoe UI', system-ui, sans-serif;
   --pos-walkaway: #f04438;
   --pos-walkaway-bg: #fffbfa;
