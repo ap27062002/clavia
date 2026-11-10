@@ -1077,7 +1077,7 @@ export function toIso(epoch: number | undefined | null) {
 // NO MEMBER RECORD (dec.2026-10-31.intake-people-are-platform-users). Who you are is the
 // platform session, and everybody a screen names or offers is a platform user: the legal
 // rows already embed people by platform user id with their name beside it, `Update Field`
-// takes a user id for `assignee` and `followers`, and `Change Deal Team` takes one for a
+// takes a user id for `assignee`, and `Change Deal Team` takes one for a
 // stakeholder. So nothing here reads `OBJ_lb_member`, and nobody needs a row there to
 // follow, be assigned, be filtered on or be offered — the way playbooks name their owner
 // (dec.2026-10-31.playbook-owner-is-the-signed-in-user).

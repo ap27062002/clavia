@@ -4338,8 +4338,8 @@
    "slice": "slice.legal-request-followers",
    "feature": "feat.intake-work.scope.prototype-controls",
    "level": "",
-   "status": "confirmed",
-   "reason": "",
+   "status": "dropped",
+   "reason": "fixed: LB-337 (PR #291, chg.2026-11-03.lb-337-one-follower-list). Update Field v12 has no followers case, so be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json \"default: errors << 'field ' + field + ' cannot be changed here'\" refuses it, and the app's LegalUpdateFieldName no longer lists followers. Live: run 6ae9889f0aeb7332c2a81337 refused it.",
    "found_by": "seed",
    "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:35 · section:  · word: bug · evidence in: f.two-lists-hold-one-set-of-people-and-only-the-wrong-one-is-reachable in prd-work/findings.md",
    "keep_near": ""

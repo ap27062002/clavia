@@ -695,10 +695,11 @@ export interface ChangeDealTeamResult {
  * Add or remove a stakeholder on a request (LB-92). This is also the Follow control: following
  * is being on the deal team (LB-90, pm:answers.md:89), and the Following view reads this list.
  *
- * INCREMENTAL, unlike `followers`. This automation takes one person and an `op`, so there is
- * no read-modify-write and no way for a caller to wipe the rest of the team — the opposite
- * of `Update Field`'s whole-list `followers`. `dealTeam` is not in `LegalUpdateFieldName` at
- * all; this is its only write path.
+ * INCREMENTAL. This automation takes one person and an `op`, so there is no read-modify-write
+ * and no way for a caller to wipe the rest of the team. A request keeps one list of the people
+ * who follow it (LB-337): `Update Field` no longer takes `followers` (it answers
+ * `field followers cannot be changed here`), and `dealTeam` is not in `LegalUpdateFieldName`
+ * at all, so this is the only write path.
  *
  * `userId` is a PLATFORM user id, as the contract says ("The UnifyApps user to add or
  * remove") — never an `OBJ_lb_member` row id or a member key. That is the whole constraint on
