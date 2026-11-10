@@ -232,6 +232,62 @@ export function ChoiceMenu({
   )
 }
 
+/**
+ * A few ways to add one more, each an icon and a word, opened from a small button inside a dialog
+ * (modules-work.js's Add on the request form). Its left edge lines up with the button's.
+ */
+export function AddMenu({
+  anchor,
+  items,
+  onClose,
+}: {
+  anchor: HTMLElement
+  items: { key: string; label: string; icon: ReactNode; run: () => void }[]
+  onClose: () => void
+}) {
+  const owner = useContext(DialogEscapeOwner)
+  const [r] = useState(() => anchor.getBoundingClientRect())
+  // usePopover opens a left-aligned card 4px out from the point it is given
+  const el = usePopover(anchor, onClose, false, { left: r.left + 4, top: r.top, bottom: r.bottom })
+  useEffect(() => {
+    el.current?.querySelector<HTMLElement>('.menu-item')?.focus()
+  }, [el])
+  // it hangs at a fixed spot under its button: when the form scrolls, it goes
+  useEffect(() => {
+    const moved = (e: Event) => !el.current?.contains(e.target as Node) && onClose()
+    addEventListener('scroll', moved, true)
+    return () => removeEventListener('scroll', moved, true)
+  }, [el, onClose])
+  return createPortal(
+    <div
+      ref={el}
+      className="cv-app menu mx-add-menu"
+      role="menu"
+      data-own-escape={owner ?? undefined}
+      style={{ position: 'fixed' }}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => arrowKeys(e, '.menu-item')}
+    >
+      {items.map((it) => (
+        <button
+          key={it.key}
+          className="menu-item"
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            onClose()
+            it.run()
+          }}
+        >
+          <span className="brand-ic">{it.icon}</span>
+          <span className="menu-label">{it.label}</span>
+        </button>
+      ))}
+    </div>,
+    document.body,
+  )
+}
+
 export interface PersonRow {
   key: string
   name: string

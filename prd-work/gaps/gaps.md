@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**110 confirmed, 0 still to check, 240 dropped.**
+**113 confirmed, 0 still to check, 240 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 106 |
+| normal | 109 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 1 |
-| rule-differs | 73 |
+| rule-differs | 76 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -93,6 +93,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.playbook-create-screen-sharepoint-own-connection | 1 |
 | slice.playbook-view-fallback-numbers | 1 |
 | slice.rail-opens-folded | 1 |
+| slice.request-form-documents-row | 3 |
 | slice.request-page-ask-clavia-stale-chunk-reload | 1 |
 | slice.request-page-compare-working-card | 1 |
 | slice.request-page-not-ok-answer | 1 |
@@ -103,7 +104,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 8 |
 | part-2-playbooks | 49 |
-| part-4-requests | 50 |
+| part-4-requests | 53 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -115,7 +116,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | The store still declares mentions as a list of plain strings and its piiFields list is empty. Add Note and Change Comment write objects with a userId and a name, which the store turns into text. So a person name is kept in a field no erase can find. | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "mentions: asList(p.mentions).collect { asMap(it) }" | slice.legal-activity-mentions |
 
-## Confirmed: normal (106)
+## Confirmed: normal (109)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -202,6 +203,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.every-wait-shows-the-working-card | rule-differs | legal-request.r.every-wait-shows-the-working-card | every wait shows one working card, Still working after 8 s, a red step with Try again on a failure, and goes once the answer comes | only Compare used the working card, with no Still working line and no Try again | fe:clavia/shared/WorkingCard.tsx "export function RunCard({" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.the-first-read-shows-the-working-card | rule-differs | legal-request.r.the-first-read-shows-the-working-card | the AI summary's first read, an email into a request included, shows the working card in the AI Summary block, red with Try again on a failure | the AI Summary block was simply missing until the first read answered, and a failed read showed nothing | fe:clavia/intake/ReadingCard.tsx "export function ReadingCard({" | slice.legal-request-working-card-every-wait |
 | rule-differs:obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card | rule-differs | obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card | Submit on the card beside a Submit with AI chat shows the working card in the card's place, red with Try again on a failure | Submit went disabled with no word of what was happening, and a failure was the toast The request was not submitted. Try again. | fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "onRetry={() => void submit(submitting)}" | slice.legal-request-working-card-every-wait |
+| rule-differs:screen.request-form.add-more.once-a-document-is-listed | rule-differs | screen.request-form.add-more | once a template or a file is listed, a small Add under the list stands in place of the two tiles, and the Documents label has no line beside it | the two tiles stay under the list however many documents are listed, and a line beside Documents says whose paper it starts from | fe:clavia/intake/RequestForm.tsx "{tpls.length ? 'Add a template' : 'Our templates'}" | slice.request-form-documents-row |
+| rule-differs:screen.request-form.pick-templates.stays-on-screen | rule-differs | screen.request-form.pick-templates | the template picker opens under its control, above it when there is no room below, and stays where it opened while the list under it grows | the picker is placed under its control on every render with no flip, so it moves down with each tick and can run off the bottom of the window | fe:clavia/intake/RequestForm.tsx "left: box.left, top: r.bottom + 6, zIndex: 300" | slice.request-form-documents-row |
+| rule-differs:screen.request-form.upload-their-paper.picked-again | rule-differs | screen.request-form.upload-their-paper | a file picked on a form that has since closed can be picked again on the next one | the form leaves its files in the app-wide uploader when it closes, so the same file on a later form resolves as nothing new: no row and no message | fe:clavia/intake/RequestForm.tsx "x: () => (upload.removeFile(f.id), setFiles((x)" | slice.request-form-documents-row |
 | rule-differs:screen.request-page.ask-clavia.stale-chunk-after-publish | rule-differs | screen.request-page.ask-clavia | Ask about <request key> navigates, on Enter, to this request's own ask screen, carrying the typed words in the address (screen.request-page.ask-clavia, feat.intake-work.step.ask-clavia) | a request page left open across a publish still names the old build's hashed chunk of the ask screen; that file is gone, so the import behind lazy() fails ('Failed to fetch dynamically imported module .../AskAboutRequest-H5ObT85f.js') and the page shows the app's error screen instead of the ask screen until the person presses Reload (Atlas LB-462) | fe:App.tsx "const AskAboutRequest = lazyWithReload(() =>" | slice.request-page-ask-clavia-stale-chunk-reload |
 | rule-differs:screen.request-page.compare-pending.fails-red-and-counts | rule-differs | screen.request-page.compare-pending | on a failure the card on show turns its running step red with Try again and Close; Still working. Long contracts can take up to a minute. after 8 s; the clause and change steps tick with dummy counts | the card went at once on a failure with only a toast, had no Still working line, and ticked the clause step with no count and never showed the change count | fe:clavia/intake/CompareWork.tsx "onRetry={onRetry} onClose={onClose} />" | slice.legal-request-working-card-every-wait |
 | rule-differs:screen.request-page.compare-pending.working-card | rule-differs | screen.request-page.compare-pending | while a compare runs, the document pane shows the working card in place of the version: Comparing <side> with <side> (the two versions of one document read Comparing v<a> with v<b> of <document>), the document (or both) under it, and four steps, Reading each side, Lining up the clauses and Marking every change, each ticked with its result as the next one starts, moving on about every second as the prototype's working card does | the pane drew LB-481's own compare card (rqp-work), not the prototype's working card: the title read Comparing v<a> with v<b> for two documents as for one, so two v1s read Comparing v1 with v1; the Reading steps carried the version name from the start instead of as a result once ticked; and the steps moved every 1.6 s, not about every second (LB-559, LB-520) | fe:clavia/intake/CompareWork.tsx "<WorkingCard title={work.head} sub={work.sub} steps={work.steps} at={at} />" | slice.request-page-compare-working-card |

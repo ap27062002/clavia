@@ -4911,6 +4911,9 @@ body[data-bare] .br-pane { display: none; }
 .mx-rqf-more-ic { display: grid; width: 14px; height: 14px; }
 .mx-rqf-more-ic svg { width: 14px; height: 14px; }
 .mx-rqf-stack.has-items { gap: 4px; }
+/* the form's body scrolls; the list keeps its full height inside it. overflow: hidden, there for the
+   rounded corners, drops a flex item's automatic minimum height and would let it be squeezed (LB-566) */
+.mx-rqf-f:has(> .mx-rqf-stack), .mx-rqf-stack, .mx-rqf-list { flex: none; }
 .mx-add-menu .brand-ic svg { width: 15px; height: 15px; color: var(--text-soft); }
 .mx-cmp-ask { display: inline-flex; align-items: center; gap: 10px; margin-right: auto; }
 .mx-cmp-ask-q { font-size: 13px; color: var(--text); }

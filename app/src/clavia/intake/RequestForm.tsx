@@ -7,7 +7,7 @@
 // longer routes anything — then adds each template and each uploaded file through Legal
 // Document | Add, one call each, so a document that fails is reported by name with the
 // automation's own reason.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -27,8 +27,11 @@ import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { Tile, extOf } from '@/clavia/shared/cells'
+import { AddMenu } from '@/clavia/shared/Menus'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
-import { paperOf, paperSay } from './requestPaper'
+import { uploadWhy } from '@/clavia/shared/waitCards'
+import { paperOf } from './requestPaper'
+import { pickerTop } from './requestFormPicker'
 
 const PLUS = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -46,6 +49,12 @@ const UP = (
     <path d="M4.5 14.5v4A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-4" />
   </svg>
 )
+const TEMPLATE = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="5" y="3" width="14" height="18" rx="2.5" />
+    <path d="M8.5 8h7M8.5 12h3.5M14 12h1.5M8.5 16h2M12.5 16h3" />
+  </svg>
+)
 const TICK = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     <path d="m3.5 8.3 2.8 2.8 6.2-6.4" />
@@ -58,8 +67,18 @@ function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLEle
   const templates = useMemo(() => all.filter((t) => t.status === 'live'), [all])
   const [q, setQ] = useState('')
   const el = useRef<HTMLDivElement>(null)
-  const box = (anchor.closest('.mx-rqf-f') ?? anchor).getBoundingClientRect()
-  const r = anchor.getBoundingClientRect()
+  // Measured once, as it opens. Ticking the first template swaps the control it hangs from for
+  // + Add, and each tick lengthens the list above it: read on every render, the picker would
+  // walk down off the screen, where nothing can scroll to its Done (LB-566).
+  const [at] = useState(() => {
+    const box = (anchor.closest('.mx-rqf-f') ?? anchor).getBoundingClientRect()
+    const r = anchor.getBoundingClientRect()
+    return { left: box.left, width: box.width, top: r.top, bottom: r.bottom }
+  })
+  const [top, setTop] = useState(at.bottom + 6)
+  useLayoutEffect(() => {
+    if (el.current) setTop(pickerTop(at, el.current.offsetHeight, innerHeight))
+  }, [at])
   useEffect(() => {
     const out = (e: MouseEvent) => !el.current?.contains(e.target as Node) && !anchor.contains(e.target as Node) && onClose()
     addEventListener('mousedown', out, true)
@@ -67,7 +86,7 @@ function TemplatePicker({ anchor, chosen, onToggle, onClose }: { anchor: HTMLEle
   }, [anchor, onClose])
   const shown = templates.filter((t) => !q.trim() || `${t.name} ${t.kind}`.toLowerCase().includes(q.trim().toLowerCase()))
   return createPortal(
-    <div className="cv-app mx-tpk mx-tpk--multi" ref={el} style={{ position: 'fixed', width: box.width, left: box.left, top: r.bottom + 6, zIndex: 300 }}>
+    <div className="cv-app mx-tpk mx-tpk--multi" ref={el} style={{ position: 'fixed', width: at.width, left: at.left, top, zIndex: 300 }}>
       <div className="mx-tpk-head">
         <span className="mx-tpk-glass">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
@@ -125,9 +144,22 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
   const [cp, setCp] = useState('')
   const [address, setAddress] = useState('')
   const [picker, setPicker] = useState<HTMLElement | null>(null)
+  const [addMenu, setAddMenu] = useState<HTMLElement | null>(null)
   const fileIn = useRef<HTMLInputElement>(null)
-  // the live templates behind the chosen ids. One resolved list, so the paper the screen
-  // states and the paper Submit sends are counted from the same thing.
+  // The uploader is shared by the whole app and outlives this form. A file left in it makes the
+  // same file, picked again on the next form, resolve as nothing new: never listed, no message
+  // (LB-574). Each is removed one by one, as the request page does: `clearFiles` also cancels
+  // every other surface's uploads.
+  const uploads = useRef(upload)
+  uploads.current = upload
+  useEffect(
+    () => () => {
+      uploads.current.files.forEach((f) => uploads.current.removeFile(f.id))
+    },
+    [],
+  )
+  // the live templates behind the chosen ids. One resolved list, so the rows the screen
+  // lists and the paper Submit sends are counted from the same thing.
   const picked = useMemo(() => tpls.map((id) => templates.find((t) => t.id === id)!).filter(Boolean), [tpls, templates])
   // GATES ON `picked`, NOT `tpls`. `picked` is the chosen ids that still resolve to a live
   // template; `tpls` is the raw ids. If one leaves the store between choosing and submitting,
@@ -214,8 +246,6 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
     ...picked.map((t) => ({ key: t.id, tile: <Tile kind="tpl" />, n: t.name, s: `${PAPER_LABEL.ours} · ${t.kind} · v${t.version}`, x: () => setTpls((x) => x.filter((y) => y !== t.id)) })),
     ...files.map((f) => ({ key: f.id, tile: <Tile kind="file" ext={extOf(f.name)} />, n: f.name, s: `${PAPER_LABEL.theirs} · Uploaded, ready to send`, x: () => (upload.removeFile(f.id), setFiles((x) => x.filter((y) => y.id !== f.id))) })),
   ]
-  // the decision, beside the label: the person submitting reads it rather than inferring it
-  const says = paperSay({ templates: picked.length, theirFiles: files.length })
 
   return (
     <ClaviaDialog label="Submit New Request" className="mx-rqf" onClose={onClose}>
@@ -233,46 +263,51 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
               <input className="mx-rqf-in" type="text" placeholder="e.g. Fleetwise Mobility — Enterprise MNDA" value={title} autoFocus onChange={(e) => setTitle(e.target.value)} />
             </label>
             <div className="mx-rqf-f">
-              <span className="mx-rqf-l">
-                Documents{says && <span className="mx-rqf-hint">{says}</span>}
-              </span>
+              <span className="mx-rqf-l">Documents</span>
               <div className={`mx-rqf-stack${items.length ? ' has-items' : ''}`}>
-                {items.length > 0 && (
-                  <div className="mx-rqf-list">
-                    {items.map((it) => (
-                      <div key={it.key} className="mx-rqf-item">
-                        {it.tile}
-                        <span className="mx-rqf-pick-t">
-                          <span className="mx-rqf-pick-n">{it.n}</span>
-                          <span className="mx-rqf-pick-s">{it.s}</span>
-                        </span>
-                        <button className="mx-rqf-file-x" type="button" aria-label={`Remove ${it.n}`} onClick={it.x}>
-                          {X}
-                        </button>
-                      </div>
-                    ))}
+                {items.length > 0 ? (
+                  <>
+                    <div className="mx-rqf-list">
+                      {items.map((it) => (
+                        <div key={it.key} className="mx-rqf-item">
+                          {it.tile}
+                          <span className="mx-rqf-pick-t">
+                            <span className="mx-rqf-pick-n">{it.n}</span>
+                            <span className="mx-rqf-pick-s">{it.s}</span>
+                          </span>
+                          <button className="mx-rqf-file-x" type="button" aria-label={`Remove ${it.n}`} onClick={it.x}>
+                            {X}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <button className="mx-rqf-more" type="button" aria-haspopup="menu" onClick={(e) => { const el = e.currentTarget; setPicker(null); setAddMenu((a) => (a ? null : el)) }}>
+                      <span className="mx-rqf-more-ic">{PLUS}</span>
+                      Add
+                    </button>
+                  </>
+                ) : (
+                  <div className="mx-rqf-tiles">
+                    <button className="mx-rqf-tile" type="button" aria-haspopup="listbox" onClick={(e) => setPicker(e.currentTarget)}>
+                      <span className="mx-rqf-tile-ic is-tpl">
+                        <Tile kind="tpl" />
+                      </span>
+                      <span className="mx-rqf-tile-t">
+                        <b>Our templates</b>
+                        <span>{`${templates.length} approved, ready to fill`}</span>
+                      </span>
+                      <span className="mx-rqf-tile-go">{PLUS}</span>
+                    </button>
+                    <button className="mx-rqf-tile" type="button" onClick={() => fileIn.current?.click()}>
+                      <span className="mx-rqf-tile-ic is-up">{UP}</span>
+                      <span className="mx-rqf-tile-t">
+                        <b>Their paper</b>
+                        <span>Upload a Word .docx</span>
+                      </span>
+                      <span className="mx-rqf-tile-go">{PLUS}</span>
+                    </button>
                   </div>
                 )}
-                <div className="mx-rqf-tiles">
-                  <button className="mx-rqf-tile" type="button" aria-haspopup="listbox" onClick={(e) => setPicker(e.currentTarget)}>
-                    <span className="mx-rqf-tile-ic is-tpl">
-                      <Tile kind="tpl" />
-                    </span>
-                    <span className="mx-rqf-tile-t">
-                      <b>{tpls.length ? 'Add a template' : 'Our templates'}</b>
-                      <span>{tpls.length ? `${tpls.length} chosen` : `${templates.length} approved, ready to fill`}</span>
-                    </span>
-                    <span className="mx-rqf-tile-go">{PLUS}</span>
-                  </button>
-                  <button className="mx-rqf-tile" type="button" onClick={() => fileIn.current?.click()}>
-                    <span className="mx-rqf-tile-ic is-up">{UP}</span>
-                    <span className="mx-rqf-tile-t">
-                      <b>Their paper</b>
-                      <span>Upload a Word .docx</span>
-                    </span>
-                    <span className="mx-rqf-tile-go">{PLUS}</span>
-                  </button>
-                </div>
                 <input
                   ref={fileIn}
                   type="file"
@@ -291,9 +326,13 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
                       .addFiles(picked)
                       .then((results) => {
                         const ok = results.filter((f) => f.status === 'success' && f.url)
+                        // one that failed leaves the uploader too, or trying the same file again resolves as nothing new
                         results
-                          .filter((f) => f.status === 'error')
-                          .forEach((f) => toast.error(`${f.name} could not be uploaded`, { description: f.error }))
+                          .filter((f) => f.status !== 'success' || !f.url)
+                          .forEach((f) => {
+                            toast.error(`${f.name} could not be uploaded`, { description: uploadWhy(f.error) })
+                            upload.removeFile(f.id)
+                          })
                         setFiles((x) => [...x, ...ok.filter((f) => !x.some((y) => y.id === f.id))])
                       })
                       .catch((failure) => toast.error(failureMessage(failure, 'These files could not be uploaded.')))
@@ -320,6 +359,16 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
               {isPending ? 'Submitting…' : upload.isUploading ? 'Uploading…' : 'Submit Request'}
             </button>
           </footer>
+          {addMenu && (
+            <AddMenu
+              anchor={addMenu}
+              items={[
+                { key: 'template', label: 'A template', icon: TEMPLATE, run: () => setPicker(addMenu) },
+                { key: 'theirs', label: 'Their paper', icon: UP, run: () => fileIn.current?.click() },
+              ]}
+              onClose={() => setAddMenu(null)}
+            />
+          )}
           {picker && <TemplatePicker anchor={picker} chosen={tpls} onToggle={(id) => setTpls((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]))} onClose={() => setPicker(null)} />}
         </>
       )}

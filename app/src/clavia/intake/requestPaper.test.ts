@@ -4,7 +4,7 @@
 // `paper` picks the pipeline and feeds the routing conditions, and nothing downstream can
 // tell a decided value from a guessed one.
 import { describe, expect, it } from 'vitest'
-import { paperOf, paperSay } from './requestPaper'
+import { paperOf } from './requestPaper'
 
 describe('paperOf', () => {
   it('is ours when only our templates were picked', () => {
@@ -22,8 +22,6 @@ describe('paperOf', () => {
     // accident, and said it the same way whether or not a template was chosen
     expect(paperOf({ templates: 1, theirFiles: 1 })).toBe('theirs')
     expect(paperOf({ templates: 2, theirFiles: 3 })).toBe('theirs')
-    // the template is still ours, and says so beside the answer
-    expect(paperSay({ templates: 1, theirFiles: 1 })).toContain('our template goes in with it')
   })
 
   it('is undefined when neither, rather than claiming our paper', () => {
@@ -37,34 +35,6 @@ describe('paperOf', () => {
     for (const ask of asks) {
       const paper = paperOf(ask)
       expect(paper === undefined || paper === 'ours' || paper === 'theirs').toBe(true)
-    }
-  })
-})
-
-describe('paperSay', () => {
-  it('says which paper, in the activity line’s words', () => {
-    expect(paperSay({ templates: 1, theirFiles: 0 })).toBe('Starts from our paper')
-    expect(paperSay({ templates: 0, theirFiles: 1 })).toBe('Starts from their paper')
-  })
-
-  it('names the template only when there is one to name', () => {
-    expect(paperSay({ templates: 1, theirFiles: 1 })).toBe('Starts from their paper · our template goes in with it')
-    // their paper alone has no template to mention
-    expect(paperSay({ templates: 0, theirFiles: 2 })).toBe('Starts from their paper')
-  })
-
-  it('says nothing while nothing is chosen', () => {
-    // there is no answer yet, and a confident one would be the bug this replaces
-    expect(paperSay({ templates: 0, theirFiles: 0 })).toBe('')
-  })
-
-  it('agrees with paperOf on every ask', () => {
-    const asks = [0, 1, 2].flatMap((templates) => [0, 1, 2].map((theirFiles) => ({ templates, theirFiles })))
-    for (const ask of asks) {
-      const paper = paperOf(ask)
-      const said = paperSay(ask)
-      if (!paper) expect(said).toBe('')
-      else expect(said).toContain(paper === 'ours' ? 'our paper' : 'their paper')
     }
   })
 })

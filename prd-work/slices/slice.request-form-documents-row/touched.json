@@ -1,0 +1,57 @@
+{
+ "slice": "slice.request-form-documents-row",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T22:16:36Z",
+ "seeds": [
+  "screen.request-form.pick-templates",
+  "screen.request-form.upload-their-paper",
+  "screen.request-form.add-more",
+  "screen.request-form.add-template",
+  "screen.request-form.add-their-paper"
+ ],
+ "rows": [
+  {
+   "id": "screen.request-form.add-more",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.request-form.add-template",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.request-form.add-their-paper",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.request-form.pick-templates",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.request-form.upload-their-paper",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
