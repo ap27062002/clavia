@@ -8,6 +8,7 @@ import {
   isNarrowPlaybook,
   desiredClauseRows,
   editedSince,
+  fallbackLabel,
   parseSnapshot,
   positionCards,
   refusedClauseNames,
@@ -210,20 +211,43 @@ describe('a clause of a published version', () => {
 })
 
 describe('the position cards of a clause', () => {
-  // LB-494: as the reference app — Starting Position, Not acceptable, Fallback, Fallback 2 …
-  it('run Starting Position, Not acceptable, then Fallback, Fallback 2 …', () => {
-    const fallbacks = [
-      { text: 'a', language: '' },
-      { text: 'b', language: '' },
-      { text: 'c', language: '' },
-    ]
-    expect(positionCards({ fallbacks }).map((p) => p.label)).toEqual(['Starting Position', 'Not acceptable', 'Fallback', 'Fallback 2', 'Fallback 3'])
+  const fb = (text: string) => ({ text, language: '' })
+  // LB-494: as the reference app — Starting Position, Not acceptable, then the fallbacks
+  it('run Starting Position, Not acceptable, then the fallbacks', () => {
+    expect(positionCards({ fallbacks: [fb('a'), fb('b'), fb('c')] }).map((p) => p.label)).toEqual([
+      'Starting Position',
+      'Not acceptable',
+      'Fallback 1',
+      'Fallback 2',
+      'Fallback 3',
+    ])
     expect(positionCards({ fallbacks: [] }).map((p) => p.label)).toEqual(['Starting Position', 'Not acceptable'])
   })
+  it('name a lone fallback just Fallback', () => {
+    expect(positionCards({ fallbacks: [fb('a')] }).map((p) => p.label)).toEqual(['Starting Position', 'Not acceptable', 'Fallback'])
+  })
+  // QA on LB-494: "in case 2 fallbacks, first fallback should say fallback 1"
+  it('number every fallback once there are two', () => {
+    expect(positionCards({ fallbacks: [fb('a'), fb('b')] }).map((p) => p.label)).toEqual([
+      'Starting Position',
+      'Not acceptable',
+      'Fallback 1',
+      'Fallback 2',
+    ])
+  })
   it('keeps each fallback card on its own fallback, and puts one added last', () => {
-    const cards = positionCards({ fallbacks: [{ text: 'a', language: '' }, { text: '', language: '' }] })
+    const cards = positionCards({ fallbacks: [fb('a'), fb('')] })
     expect(cards.filter((p) => p.kind === 'fallback').map((p) => (p.kind === 'fallback' ? p.index : -1))).toEqual([0, 1])
     expect(cards.at(-1)).toEqual({ kind: 'fallback', label: 'Fallback 2', index: 1 })
+  })
+})
+
+describe('the name of a fallback', () => {
+  it('is Fallback alone, and numbered from 1 among two or more', () => {
+    expect(fallbackLabel(0, 1)).toBe('Fallback')
+    expect(fallbackLabel(0, 2)).toBe('Fallback 1')
+    expect(fallbackLabel(1, 2)).toBe('Fallback 2')
+    expect(fallbackLabel(3, 4)).toBe('Fallback 4')
   })
 })
 

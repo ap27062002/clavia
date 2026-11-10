@@ -209,10 +209,10 @@ rules: [obj-lb-playbook-clause.edit.r.deleting-a-fallback-moves-the-later-ones-u
 case: happy path
 states: []
 given:
-  - the clause "Liability" has Fallback "F1", Fallback 2 "F2" and Fallback 3 "F3"
+  - the clause "Liability" has Fallback 1 "F1", Fallback 2 "F2" and Fallback 3 "F3"
 when: Ana deletes the Fallback 2 card
 then:
-  - the clause shows Fallback "F1" and Fallback 2 "F3"
+  - the clause shows Fallback 1 "F1" and Fallback 2 "F3"
   - the stored third fallback is blank
   - read back: reopening "Vendor MSA" shows two fallback cards, "F1" then "F3"
 proof: none

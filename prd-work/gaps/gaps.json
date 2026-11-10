@@ -1610,6 +1610,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.playbook-view.fallback.numbered-from-one",
+   "kind": "rule-differs",
+   "book_id": "screen.playbook-view.fallback",
+   "part": "part-2-playbooks",
+   "target_says": "a lone fallback card reads Fallback; with two or more they read Fallback 1, Fallback 2 and on, after Starting Position and Not acceptable; the delete tooltip follows the card's name",
+   "code_does": "the first fallback card always reads Fallback and the next ones Fallback 2, Fallback 3, so a clause with two fallbacks reads Fallback, Fallback 2 (LB-494, reopened by QA after #376)",
+   "source": "fe:clavia/playbooks/playbookModel.ts \"(index === 0 ? 'Fallback' : `Fallback ${index + 1}`)\"",
+   "severity": "normal",
+   "slice": "slice.playbook-view-fallback-numbers",
+   "feature": "feat.playbooks-build.scope.edit",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-494: Nishtha Sharma's comment \"in case 2 fallbacks, first fallback should say fallback 1\" (prd-work/pm/request-2026-11-11-lb-494-fallback-numbers.md); the book row is now screen.playbook-view.fallback and the code must follow it",
+   "found_by": "check-today-lb494",
+   "hint": "QA ticket LB-494",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.playbooks-list-screen.not-ok-answer",
    "kind": "rule-differs",
    "book_id": "screen.playbooks-list-screen",

@@ -2,7 +2,7 @@
 // clauses down the left — numbered sections that fold, rename in place and
 // take clauses dragged between them — and one sheet with every clause laid out
 // as its positions, as the reference app has them: Starting Position, Not acceptable,
-// Fallback, Fallback 2 … (positionCards, LB-494).
+// then Fallback, or Fallback 1, Fallback 2 … when there are two or more (positionCards, LB-494).
 // Every text is typed into where it is read; an older version, or an archived
 // playbook (`readOnly`), reads only.
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -1021,7 +1021,7 @@ export default function PlaybookView({
         <div className="pbv-cl-body" inert={folded}>
           <div className="pbv-cl-in">
             <div className="pbv-cards">
-              {/* Starting Position, Not acceptable, Fallback, Fallback 2 …: the reference app's order (LB-494) */}
+              {/* Starting Position, Not acceptable, then the fallbacks: the reference app's order (LB-494) */}
               {positionCards(c).map((p) => (
                 <Fragment key={p.kind === 'fallback' ? `fb${p.index}` : p.kind}>
                   {p.kind === 'preferred'
