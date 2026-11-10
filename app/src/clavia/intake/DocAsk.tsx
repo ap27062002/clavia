@@ -14,14 +14,14 @@ import { useDocApi, useSignedInUser } from '@/data'
 import { editBlockedBy } from '@/data/liveDoc'
 
 import type { IntakeDocument } from '@/clavia/data/intake'
-import type { AskPlace } from '@/word/ask/AskScreen'
+import type { AskPlace } from '@/ask/AskScreen'
 
 import '@/word/word.css'
 
 import requestDocPrompt from './requestDocPrompt.txt?raw'
 
 // lazy: the copilot brings the platform's block runtime (see App.tsx)
-const AskScreen = lazy(() => import('@/word/ask/AskScreen'))
+const AskScreen = lazy(() => import('@/ask/AskScreen'))
 
 const today = () => {
   const d = new Date()

@@ -69,7 +69,7 @@ examples: [legal-document.apply-suggestion.x.ana-applies-claviass-card]
 proofs: []
 sources:
   - pm:request-2026-11-10-doc-playbook-ask.md "proposes edits as clause cards the person applies"
-  - fe:word/ask/clauseCard/ClauseCard.tsx "THE WRITES ARE THE REVIEW'S."
+  - fe:ask/clauseCard/ClauseCard.tsx "THE WRITES ARE THE REVIEW'S."
   - pm:answers.md "yes: the real clavia_agent with document tools, edits only as clause cards the person applies"
   - pm:answers.md "yes, the same as the Word add-in, into the live document"
 ```

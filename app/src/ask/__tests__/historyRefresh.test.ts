@@ -4,7 +4,7 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 
-import { isCopilotHistoryQuery, refreshCopilotHistory } from '@/word/ask/historyRefresh'
+import { isCopilotHistoryQuery, refreshCopilotHistory } from '@/ask/historyRefresh'
 
 const AGENT = 'agent-1'
 const SOURCE = 'EXTENSION'

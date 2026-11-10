@@ -18,6 +18,7 @@
 // handful of tags, so a document cannot put script or markup of its own on the page.
 import { Fragment, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
 import { clearClauseMark, markClause } from '@/documentHost/web/mark'
+import { onWrite } from '@/documentHost/web/written'
 import { isConflict, readOutline, useDocApi, usePresence, useRecordEdit, useWordClash, NOT_CONNECTED } from '@/data'
 import {
   clashLine,
@@ -879,13 +880,16 @@ export default function LiveDocEditor({
     later(syncEvery(live.current))
     void hereNow.current()
     document.addEventListener('visibilitychange', onView)
+    // a write this page made through the document host (a card's Apply or Undo, LB-556): shown now
+    const stopWritten = onWrite(artifactId, () => void round())
     return () => {
       stop = true
       window.clearTimeout(timer)
+      stopWritten()
       document.removeEventListener('visibilitychange', onView)
       leaveNow.current()
     }
-  }, [ready])
+  }, [ready, artifactId])
 
   // ── a paragraph Word changed too (LB-507, legal-document.edit-in-place.r.a-paragraph-word-changed-too-is-settled-on-it) ──
   const { settle, connected: clashOn } = useWordClash()

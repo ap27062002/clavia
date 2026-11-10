@@ -369,7 +369,7 @@ html:has(.word-pane:not(.word-pane--embedded)) body {
   --copilot-message-avatar-size: 16px;
 }
 
-/* Ask Clavia's clause cards (src/word/ask/clauseCard). They are portalled into the copilot's
+/* Ask Clavia's clause cards (src/ask/clauseCard). They are portalled into the copilot's
    thread, where the SDK's own stylesheet defines utilities with the app's names: its
    `.bg-primary` is the copilot's white surface, and it wins over the app's, so the card's Apply
    button drew white on white (seen live, 2026-11-01). The app's filled button is put back here,
