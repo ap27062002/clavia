@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-11: chg.2026-11-11.lb-494-fallback-numbers — a lone fallback on the playbook page reads Fallback, and two or more read Fallback 1, Fallback 2 …, after Starting Position and Not acceptable, as QA asked on LB-494; the Word add-in's clause sheet uses the same names.
 - 2026-11-11: LB-562 the nav rail opens folded — the PM asked for the side panel minimized by default; where the browser keeps no fold of the person's own the rail now opens as its icons on every module, and only their own unfold, still remembered (LB-511), draws it wide (screen.rail.collapse).
 - 2026-11-11: LB-563 a New Chat conversation's box says Write a message… — once New Chat's greeting becomes a conversation (sent, or reopened from History) its box no longer asks "Ask anything, or hand over a piece of work…", as the prototype draws it and Apoorva Ankit asked on LB-563 (screen.composer.box)
 - 2026-11-10: LB-513 Clavia's added documents open beside the chat — a new document or comparison from add_document or compare_versions opens in the request page's editor, like a proposed edit (legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat)

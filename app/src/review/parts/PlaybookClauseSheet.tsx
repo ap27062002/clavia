@@ -1,3 +1,5 @@
+import { fallbackLabel } from '@/clavia/playbooks/playbookModel'
+
 import { POSITION_FIELD_LABEL } from '../labels'
 import type { ClausePosition, PlaybookClause } from '../types'
 import ClauseMark from './ClauseMark'
@@ -14,7 +16,10 @@ function filled(wordings: (string | undefined)[]): string[] {
   return wordings.filter((wording): wording is string => Boolean(wording?.trim()))
 }
 
-/** Every wording the playbook holds for one clause, in the order the playbook gives them. */
+/**
+ * Every wording the playbook holds for one clause, in the playbook page's order and names:
+ * Starting position, Not acceptable, then Fallback, or Fallback 1, Fallback 2 … (LB-494).
+ */
 export function clauseWordings(clause: PlaybookClause): Wording[] {
   const fallbacks = filled(clause.fallbacks)
   return [
@@ -33,7 +38,7 @@ export function clauseWordings(clause: PlaybookClause): Wording[] {
     ...fallbacks.map((text, index) => ({
       slot: `fallbacks-${String(index)}`,
       position: 'fallback' as const,
-      label: fallbacks.length > 1 ? `Fallback ${String(index + 1)}` : POSITION_FIELD_LABEL.fallback,
+      label: fallbackLabel(index, fallbacks.length),
       text,
     })),
   ]
