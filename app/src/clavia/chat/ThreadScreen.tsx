@@ -4,7 +4,7 @@
 // suggestions — with the composer docked under them.
 import { downloadSentFile, fileGlyph, fileTypeName, isShownImage, previewKindOf, sentFilesLayout, type ComposerExtra, type PreviewKind, type SentFile } from '@/data/composerAttachments'
 import '@/clavia/chat/sent-files.css'
-import { Fragment, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { lazyWithReload } from '@/lib/lazyWithReload'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -25,6 +25,7 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { PlaybookMark, RequestMark } from '@/clavia/artifact/components/icons'
 import { getArtifactState, playbookArtifact, requestDraftArtifact } from '@/clavia/artifact/getArtifactState'
 import { NEW_PLAYBOOK, pbIdOfThread } from '@/clavia/playbooks/playbookChat'
+import { playbookDockedBeside, useFoldedRail } from '@/clavia/railStore'
 import { useKeepAppTitle } from '@/clavia/chat/keepTitle'
 import word from '@/clavia/icons/brand/word.svg'
 
@@ -388,9 +389,12 @@ export default function ThreadScreen() {
   // one, so nothing opens beside it until then (the enterprise chat's canvas stays shut
   // until a reply carries the artifact).
   const pbId = threadId ? pbIdOfThread(threadId) : null
-  useEffect(() => {
+  // a layout effect, so the fold below lands before the rail is painted open
+  useLayoutEffect(() => {
     if (pbId && pbId !== NEW_PLAYBOOK) openArtifact(playbookArtifact(pbId), { route: pathname })
   }, [pbId, pathname, openArtifact])
+  // the chat shares the width with the playbook, so the rail folds while it is docked (LB-576)
+  useFoldedRail(useArtifactStore((s) => playbookDockedBeside(s.open, pbId)))
 
   // A playbook's chat is the Clavia agent, drawn in this same thread.
   if (pbId)

@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 80. Rules: 772 (decided 388, removed 99, today 251, unknown 34). Ripple rows: 113. Part-way rows: 18. Questions: 451.
+Things: 19. Actions: 80. Rules: 773 (decided 388, removed 99, today 252, unknown 34). Ripple rows: 113. Part-way rows: 18. Questions: 452.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 27 |
-| part-1-chat | 114 | 1 | 15 |
+| part-1-chat | 115 | 1 | 16 |
 | part-2-playbooks | 179 | 10 | 78 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 417 | 10 | 304 |
@@ -30,7 +30,7 @@ Things: 19. Actions: 80. Rules: 772 (decided 388, removed 99, today 251, unknown
 |---|---|---|---|
 | part-0-front/features.md | 0 | 0 | 25 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
-| part-1-chat/canvas/00-about.md | 11 | 1 | 3 |
+| part-1-chat/canvas/00-about.md | 11 | 1 | 4 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
 | part-1-chat/canvas/open-playbook.md | 4 | 0 | 0 |
 | part-1-chat/canvas/open-request.md | 4 | 0 | 0 |
@@ -39,7 +39,7 @@ Things: 19. Actions: 80. Rules: 772 (decided 388, removed 99, today 251, unknown
 | part-1-chat/canvas/set-width.md | 6 | 0 | 1 |
 | part-1-chat/chat-thread/00-about.md | 22 | 0 | 6 |
 | part-1-chat/chat-thread/ask.md | 17 | 0 | 2 |
-| part-1-chat/chat-thread/playbook-thread.md | 6 | 0 | 0 |
+| part-1-chat/chat-thread/playbook-thread.md | 7 | 0 | 0 |
 | part-1-chat/chat-thread/remove.md | 4 | 0 | 0 |
 | part-1-chat/chat-thread/rename.md | 7 | 0 | 0 |
 | part-1-chat/chat-thread/request-thread.md | 2 | 0 | 0 |

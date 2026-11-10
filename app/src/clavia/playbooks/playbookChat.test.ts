@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
-import { chatIdToSave, chatsToTry, pbChangeFor, pbLatestVersion, pickPlaybookChat, type ReadChat } from '@/clavia/playbooks/playbookChat'
+import { chatIdToSave, chatsToTry, greetsOnOpen, pbChangeFor, pbLatestVersion, pickPlaybookChat, type ReadChat } from '@/clavia/playbooks/playbookChat'
 import { blankClause } from '@/clavia/playbooks/playbookModel'
 
 const KEY = 'playbook-7k2m9x'
@@ -189,6 +189,27 @@ describe('pickPlaybookChat (LB-527)', () => {
   })
   it('a failed read of a merely recent chat is no chat', () => {
     expect(pickPlaybookChat(['c-recent'], [failed], KEY, 'eb-1', 0)).toBeNull()
+  })
+})
+
+describe('greetsOnOpen (LB-576)', () => {
+  const none = { isNew: false, chatId: undefined, brief: undefined, latest: null }
+
+  it('greets a playbook with no earlier chat, once the look has ended', () => {
+    expect(greetsOnOpen(none)).toBe(true)
+  })
+
+  it('waits while the look runs, so a playbook with a chat never flashes it', () => {
+    expect(greetsOnOpen({ ...none, latest: undefined })).toBe(false)
+  })
+
+  it('never greets a chat with a conversation', () => {
+    expect(greetsOnOpen({ ...none, chatId: 'case-1' })).toBe(false)
+  })
+
+  it("never greets Build with AI's chat or a chat opening on a brief", () => {
+    expect(greetsOnOpen({ ...none, isNew: true })).toBe(false)
+    expect(greetsOnOpen({ ...none, brief: 'an NDA playbook' })).toBe(false)
   })
 })
 

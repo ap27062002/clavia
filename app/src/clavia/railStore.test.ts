@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { railHiddenFor, readStoredRail, storeRail, useRailStore } from './railStore'
+import { playbookDockedBeside, railHiddenFor, readStoredRail, storeRail, useRailStore } from './railStore'
 import { chatRequestArtifact, playbookArtifact } from '@/clavia/artifact/getArtifactState'
 
 const rail = () => useRailStore.getState()
@@ -42,6 +42,25 @@ describe('the rail fold (LB-351)', () => {
   it('a stray close changes nothing', () => {
     rail().unfold()
     expect(rail()).toMatchObject({ collapsed: false, before: null, folds: 0 })
+  })
+})
+
+describe('the rail folds while a playbook is docked beside its chat (LB-576)', () => {
+  const open = (artifact = playbookArtifact('pb-1'), fromList = false) => ({ artifact, vi: null, route: '/chat/pb-ses-pb-1', fromList })
+
+  it('is docked when this chat\'s playbook is open beside it', () => {
+    expect(playbookDockedBeside(open(), 'pb-1')).toBe(true)
+  })
+
+  it('is not docked with nothing open, once the panel is closed, or on a chat with no playbook', () => {
+    expect(playbookDockedBeside(null, 'pb-1')).toBe(false)
+    expect(playbookDockedBeside(open(), null)).toBe(false)
+  })
+
+  it('is not docked for another playbook, another artifact, or one opened from a list', () => {
+    expect(playbookDockedBeside(open(playbookArtifact('pb-2')), 'pb-1')).toBe(false)
+    expect(playbookDockedBeside(open(chatRequestArtifact()), 'pb-1')).toBe(false)
+    expect(playbookDockedBeside(open(playbookArtifact('pb-1'), true), 'pb-1')).toBe(false)
   })
 })
 

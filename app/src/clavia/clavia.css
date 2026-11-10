@@ -6666,6 +6666,11 @@ body > .cc-panel {
    reply) never shows the copilot's own landing again: the copilot draws it whenever its list is
    empty, which it can be again while a new conversation moves to its id (LB-485). */
 [data-own-composer="true"][data-lb-started] [data-type="copilot-chat-empty-state"] { display: none; }
+/* Edit with chat's empty screen (LB-576): the quill over "Ask Clavia", in the copilot's own slot,
+   so it never covers the docked composer */
+.pb-chat-greeting { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 100%; padding: 24px 20px 8px; text-align: center; }
+.pb-chat-greeting-quill { margin-bottom: 10px; }
+.pb-chat-greeting-title { margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 400; letter-spacing: -0.012em; line-height: 1.15; }
 
 /* ---- A copilot chat, in the enterprise chat's type and colour (measured live, 1440px) ----
    The copilot sets its type from a scale (data-copilot-scale): our chats are drawn at "sm", where

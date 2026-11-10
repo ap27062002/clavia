@@ -113,6 +113,31 @@ Not built yet: the playbook has its `chat_id` field and an automation that store
 (obj-lb-playbook.f.chat-id, obj-lb-playbook.save-chat-id), but no screen sends or reads it. Until one
 does, chat-thread.playbook-thread.r.today-each-browser-finds-the-chat is what runs.
 
+#### chat-thread.playbook-thread.r.a-new-chat-greets · A playbook's new chat opens on the quill and Ask Clavia
+**When** Edit with chat opens a chat that has no message, and the look for an earlier chat has found none, **the system shall** draw the Clavia quill, playing its greeting once and then swaying, over the words "Ask Clavia", in the middle of the chat above the docked composer. **If** the playbook has an earlier chat, **then the system shall** open on its messages and draw no greeting, also while it is still being looked for. The greeting goes when the first message is sent. Build with AI's chat opens on its brief and draws none (Atlas LB-576 asks for the quill and Ask Clavia).
+
+```rule
+id: chat-thread.playbook-thread.r.a-new-chat-greets
+ears: event
+uses: [chat-thread.f.messages]
+cases: [empty-input]
+states: []
+status: today
+decision: none
+questions: []
+examples: [chat-thread.playbook-thread.x.a-new-chat-greets, chat-thread.playbook-thread.x.an-earlier-chat-does-not-greet]
+proofs: []
+sources:
+  - pm:request-2026-11-11-lb-576-edit-with-chat-opening.md "the animation of leaf didnt appear"
+  - fe:clavia/playbooks/PlaybookChatGreeting.tsx "Ask Clavia</h2>"
+  - fe:clavia/playbooks/PlaybookAgentThread.tsx "slots={isNew ? undefined : GREETING_SLOTS}"
+  - fe:clavia/playbooks/playbookChat.ts "return !s.isNew && !s.chatId && !s.brief && s.latest === null"
+```
+
+The composer stays docked under the greeting, as it has since Atlas LB-292; only the empty space above
+it changes. The words are the ticket's alone: no line under them, because nobody has said what one
+would say for a playbook.
+
 #### chat-thread.playbook-thread.r.one-conversation-for-each-playbook · A playbook had one conversation, and asking again returned it
 **When** a playbook is asked to be changed in conversation, **the system shall** use the prefix `pb-ses-` followed by that playbook's id as the handle, and **shall** return the conversation already in the list under that handle, unchanged, rather than build a second one. (This is the superseded behaviour; see below.)
 
@@ -248,6 +273,35 @@ then:
   - a new, empty chat opens
   - Ben's first message stores the new chat's id on the DPA playbook
   - read back: Ana's old chat is still in her History, and it no longer edits the DPA playbook
+proof: none
+```
+
+```example
+id: chat-thread.playbook-thread.x.a-new-chat-greets
+rules: [chat-thread.playbook-thread.r.a-new-chat-greets]
+case: empty-input
+states: []
+given:
+  - Ana owns the DPA playbook, and no chat has ever been about it
+when: Ana presses Edit with chat on the DPA playbook
+then:
+  - the quill plays its greeting over the words Ask Clavia, above the docked composer
+  - Ana sends a first message, and the greeting goes
+  - read back: reopening the chat shows her message and no greeting
+proof: none
+```
+
+```example
+id: chat-thread.playbook-thread.x.an-earlier-chat-does-not-greet
+rules: [chat-thread.playbook-thread.r.a-new-chat-greets]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Ana has already asked for two changes in the DPA playbook's chat
+when: Ana presses Edit with chat on the DPA playbook on a browser that remembers no chat for it
+then:
+  - her two changes and their replies open
+  - no greeting is drawn, not even while her chat is being looked for
 proof: none
 ```
 
