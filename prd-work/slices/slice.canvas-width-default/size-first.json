@@ -1,0 +1,18 @@
+{
+ "build items": 1,
+ "data moves": 0,
+ "layers": 1,
+ "rows to cover": 2,
+ "rows that need no build": 1,
+ "rows to build": 1,
+ "proofs": 0,
+ "feature": "feat.chat-canvas",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-1-chat",
+ "rows per task at most": 3,
+ "range": [
+  1,
+  1
+ ]
+}

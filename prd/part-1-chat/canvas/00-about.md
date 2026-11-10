@@ -38,7 +38,7 @@ persistence, so a reload leaves no canvas open and no width behind
 | canvas.f.route | the page it belongs to | `open.route` | text | yes | no | n/a: not an id; it is the address of a page, not a record | the address the canvas was opened for. It is the whole of what ties a canvas to a conversation, and it is what closes it: the panel compares it with the page the router is on and closes the canvas when the two differ | fe:clavia/artifact/artifactStore.ts "The pathname it belongs to; navigating elsewhere closes it." · fe:clavia/artifact/ArtifactPanel.tsx "pathname !== o.route" |
 | canvas.f.from-list | opened full screen from a list | `open.fromList` | bool | yes | no | n/a: not an id | true when the canvas was opened over a list rather than beside a conversation — from `/playbooks/<id>`, from a playbook's link `/playbooks/<name>/details`, or from a project page's own item. It changes three things and none of them is what is drawn: the header shows a back arrow instead of the kind mark, closing navigates back to the list, and the full-screen control is not drawn, with Edit with Chat in its place for the owner | fe:clavia/artifact/artifactStore.ts "Opened full screen from a list" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "open.fromList && expanded" |
 | canvas.f.expanded | full screen | `expanded` | bool | yes | no | n/a: not an id | true when the canvas covers the view instead of sitting beside it. It is kept outside the open object, and every open sets it from that call's own flag, which is off unless the call asks: so opening a playbook from a list turns it on, and opening a request always puts it back to false | fe:clavia/artifact/artifactStore.ts "expanded: false" · fe:clavia/artifact/artifactStore.ts "expanded: full" |
-| canvas.f.width | width once dragged | `width` | number | no | no | n/a: not an id | the canvas's width in pixels once somebody has dragged the separator, with empty meaning the layout's own 54% of the main area. It is kept outside the open object and is never put back, so it outlives the canvas it was set on and applies to the next one (canvas.r.the-width-and-the-hidden-clause-list-outlive-it) | fe:clavia/artifact/artifactStore.ts "The panel's width in px once dragged" · fe:clavia/clavia.css "--artifact-w: 54%" |
+| canvas.f.width | width once dragged | `width` | number | no | no | n/a: not an id | the canvas's width in pixels once somebody has dragged the separator, with empty meaning the layout's own 70% of the main area, never leaving the conversation under 360 pixels (Atlas LB-525: the PM asked for a wider canvas and a narrower chat). It is kept outside the open object and is never put back, so it outlives the canvas it was set on and applies to the next one (canvas.r.the-width-and-the-hidden-clause-list-outlive-it) | fe:clavia/artifact/artifactStore.ts "The panel's width in px once dragged" · fe:clavia/clavia.css "--artifact-w: min(70%, calc(100% - 360px));" |
 
 **Two more fields of the same store are not written here, and the reason is that they are a
 playbook's and not the frame's.** `flash` is a clause id that was just changed from the chat, which
@@ -513,7 +513,7 @@ given:
 when: the person reloads the page
 then:
   - no canvas is open
-  - the canvas is back at 54% of the main area, and the clause list is showing again
+  - the canvas is back at 70% of the main area, and the clause list is showing again
   - nothing anywhere records that a canvas was open, so nobody can be told what was being read
 proof: none
 ```

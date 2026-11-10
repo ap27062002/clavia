@@ -192,7 +192,7 @@ rules: [canvas.set-width.r.the-width-is-kept-when-the-drag-ends]
 case: outside
 states: [canvas.s.beside]
 given:
-  - Priya has playbook PB-1 beside conversation C1, on a 1600-pixel window, at the layout's own 54%
+  - Priya has playbook PB-1 beside conversation C1, on a 1600-pixel window, at the layout's own 70%
 when: Priya drags the line left and lets go with the pointer over the conversation
 then:
   - the line follows her pointer the whole way, with both sides redrawing as it moves
@@ -267,12 +267,12 @@ rules: [canvas.set-width.r.each-tab-keeps-its-own-width]
 case: same-time
 states: [canvas.s.beside]
 given:
-  - Priya has the app open in two tabs, each with a canvas beside a conversation at the layout's own 54%
+  - Priya has the app open in two tabs, each with a canvas beside a conversation at the layout's own 70%
 when: Priya drags the line narrower in the first tab and lets go
 then:
   - the first tab keeps the narrower width
   - the second tab is not told and its canvas does not move
-  - read back: switching to the second tab shows its canvas still at 54%
+  - read back: switching to the second tab shows its canvas still at 70%
 proof: none
 ```
 

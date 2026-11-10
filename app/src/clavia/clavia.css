@@ -1489,7 +1489,9 @@
    reference (artifacts.css, styles.css, playbooks.css).
  ================================================================ */
 .main {
-  --artifact-w: 54%;
+  /* the docked artifact takes 70% by default (LB-525, Apoorva's width), the chat keeping at
+     least the 360px the split's drag keeps; a dragged width (Shell, ArtifactPanel) wins */
+  --artifact-w: min(70%, calc(100% - 360px));
   display: grid;
   grid-template-columns: minmax(0, 1fr) 0 0;
   transition: grid-template-columns 260ms var(--ease);
