@@ -9,17 +9,17 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 80. Rules: 737 (decided 356, removed 98, today 252, unknown 31). Ripple rows: 113. Part-way rows: 18. Questions: 421.
+Things: 19. Actions: 80. Rules: 737 (decided 357, removed 98, today 252, unknown 30). Ripple rows: 113. Part-way rows: 18. Questions: 432.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
-| part-0-front | 0 | 0 | 16 |
+| part-0-front | 0 | 0 | 27 |
 | part-1-chat | 113 | 1 | 15 |
 | part-2-playbooks | 179 | 10 | 78 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 383 | 7 | 285 |
+| part-4-requests | 383 | 6 | 285 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | conventions | 11 | 0 | 3 |
@@ -28,7 +28,7 @@ Things: 19. Actions: 80. Rules: 737 (decided 356, removed 98, today 252, unknown
 
 | page | rules | open | questions |
 |---|---|---|---|
-| part-0-front/features.md | 0 | 0 | 14 |
+| part-0-front/features.md | 0 | 0 | 25 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/canvas/00-about.md | 11 | 1 | 3 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
@@ -86,7 +86,7 @@ Things: 19. Actions: 80. Rules: 737 (decided 356, removed 98, today 252, unknown
 | part-4-requests/legal-document/00-about.md | 7 | 0 | 11 |
 | part-4-requests/legal-document/accept-reject-change.md | 4 | 0 | 3 |
 | part-4-requests/legal-document/add.md | 5 | 0 | 6 |
-| part-4-requests/legal-document/apply-suggestion.md | 9 | 1 | 8 |
+| part-4-requests/legal-document/apply-suggestion.md | 9 | 0 | 8 |
 | part-4-requests/legal-document/ask-in-pane.md | 5 | 0 | 4 |
 | part-4-requests/legal-document/delete.md | 7 | 0 | 7 |
 | part-4-requests/legal-document/download.md | 6 | 0 | 3 |

@@ -29,7 +29,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 14 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 25 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
@@ -114,6 +114,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
+| [Every version of a document is editable](part-4-requests/feature-every-version-editable.md) | feat.every-version-editable | feature | draft | 0 | 0 | 0 |
 | [A request's documents](part-4-requests/feature-intake-documents.md) | feat.intake-documents | feature | draft | 0 | 0 | 0 |
 | [Find a request](part-4-requests/feature-intake-list.md) | feat.intake-list | feature | draft | 0 | 0 | 0 |
 | [Requester view](part-4-requests/feature-intake-requester-view.md) | feat.intake-requester-view | feature | draft | 0 | 0 | 0 |
@@ -144,7 +145,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 7 | 0 | 11 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 4 | 0 | 3 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 5 | 0 | 6 |
-| [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 9 | 1 | 8 |
+| [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 9 | 0 | 8 |
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 5 | 0 | 4 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 7 | 0 | 7 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 6 | 0 | 3 |
@@ -317,6 +318,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A pane merge keeps the Word sync's crediting, the opener as last editor with one Activity line per 10 minutes](decisions/dec.2026-11-10.a-pane-merge-keeps-the-word-syncs-crediting.md) | dec.2026-11-10.a-pane-merge-keeps-the-word-syncs-crediting | decision | agreed | 0 | 0 | 0 |
 | [A playbook run on a request's document is stored as the Word add-in stores one, and a document's delete takes it](decisions/dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it.md) | dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it | decision | agreed | 0 | 0 | 0 |
 | [A playbook run writes no Activity line; an apply or an undo writes what typing writes](decisions/dec.2026-11-10.a-run-writes-no-activity-line.md) | dec.2026-11-10.a-run-writes-no-activity-line | decision | agreed | 0 | 0 | 0 |
+| [Editing an approved version clears its approval, and a waiting approval asks to restart](decisions/dec.2026-11-10.an-edit-clears-a-versions-approval.md) | dec.2026-11-10.an-edit-clears-a-versions-approval | decision | agreed | 0 | 0 | 0 |
 | [Of the documents that cannot be typed into, only an older version still takes an apply; out for signature or signed, Apply is off with the page's reason](decisions/dec.2026-11-10.apply-only-on-older-versions.md) | dec.2026-11-10.apply-only-on-older-versions | decision | agreed | 0 | 0 | 0 |
 | [Apply with comment's comment is a comment thread on the new words in the Comments tab](decisions/dec.2026-11-10.apply-with-comment-starts-a-thread.md) | dec.2026-11-10.apply-with-comment-starts-a-thread | decision | agreed | 0 | 0 | 0 |
 | [Apply in a request document's side pane writes into the live document, as the Word add-in writes into Word](decisions/dec.2026-11-10.apply-writes-into-the-live-document.md) | dec.2026-11-10.apply-writes-into-the-live-document | decision | agreed | 0 | 0 | 0 |
@@ -324,12 +326,16 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A person who is not legal sees the Ask Clavia tab turned off, with a line that only the legal team asks Clavia](decisions/dec.2026-11-10.ask-tab-disabled-for-non-legal.md) | dec.2026-11-10.ask-tab-disabled-for-non-legal | decision | agreed | 0 | 0 | 0 |
 | [The working Playbook and Ask Clavia tabs are only in the side pane beside a document on the request's Documents tab](decisions/dec.2026-11-10.doc-tabs-only-in-the-request-document-pane.md) | dec.2026-11-10.doc-tabs-only-in-the-request-document-pane | decision | agreed | 0 | 0 | 0 |
 | [A chat in a document's Ask Clavia tab is kept, and reopens only in that tab; History does not list it](decisions/dec.2026-11-10.document-ask-chats-stay-out-of-history.md) | dec.2026-11-10.document-ask-chats-stay-out-of-history | decision | agreed | 0 | 0 | 0 |
+| [Every version stays editable once saved; Save version still adds the next version from the newest](decisions/dec.2026-11-10.every-version-stays-editable-when-saved.md) | dec.2026-11-10.every-version-stays-editable-when-saved | decision | agreed | 0 | 0 | 0 |
 | [A document added before editing was ready takes no apply; Apply is off with the page's reason, and the server refuses it](decisions/dec.2026-11-10.no-apply-on-a-document-added-before-editing.md) | dec.2026-11-10.no-apply-on-a-document-added-before-editing | decision | agreed | 0 | 0 | 0 |
+| [Until every version is editable, Apply is off on an older version, with the page's older-version line, and nothing is written](decisions/dec.2026-11-10.no-apply-on-an-older-version-until-every-version-editable.md) | dec.2026-11-10.no-apply-on-an-older-version-until-every-version-editable | decision | agreed | 0 | 0 | 0 |
 | [A person who is not legal sees no Playbook tab in a document's side pane](decisions/dec.2026-11-10.no-playbook-tab-for-non-legal.md) | dec.2026-11-10.no-playbook-tab-for-non-legal | decision | agreed | 0 | 0 | 0 |
 | [A person who is not legal sees no playbook results on a request's document](decisions/dec.2026-11-10.non-legal-sees-no-playbook-results.md) | dec.2026-11-10.non-legal-sees-no-playbook-results | decision | agreed | 0 | 0 | 0 |
+| [An edit to an older version writes the usual edited line naming the version; deleting a document erases every version's copy](decisions/dec.2026-11-10.older-version-edits-are-logged-and-delete-erases-every-copy.md) | dec.2026-11-10.older-version-edits-are-logged-and-delete-erases-every-copy | decision | agreed | 0 | 0 | 0 |
 | [Run and Re-run are off in a pane while its run goes; another person's run is their own](decisions/dec.2026-11-10.one-run-at-a-time-in-a-pane.md) | dec.2026-11-10.one-run-at-a-time-in-a-pane | decision | agreed | 0 | 0 | 0 |
 | [Only the legal side asks Clavia in a request document's Ask Clavia tab, checked on the server](decisions/dec.2026-11-10.only-legal-asks-clavia-in-the-pane.md) | dec.2026-11-10.only-legal-asks-clavia-in-the-pane | decision | agreed | 0 | 0 | 0 |
 | [Only the legal side runs a playbook on a request's document, and applies, undoes or refines its suggestions, checked on the server](decisions/dec.2026-11-10.only-legal-runs-and-applies-playbooks.md) | dec.2026-11-10.only-legal-runs-and-applies-playbooks | decision | agreed | 0 | 0 | 0 |
+| [Only versions added after every version is editable get their own editable copy; versions stored before stay read only](decisions/dec.2026-11-10.only-new-versions-get-an-editable-copy.md) | dec.2026-11-10.only-new-versions-get-an-editable-copy | decision | agreed | 0 | 0 | 0 |
 | [Playbook and Ask Clavia beside a request's document is written at medium depth](decisions/dec.2026-11-10.request-doc-playbook-ask-depth.md) | dec.2026-11-10.request-doc-playbook-ask-depth | decision | agreed | 0 | 0 | 0 |
 | [Playbook and Ask Clavia beside a request's document: 20 people at once, 200 runs and 500 questions a day, under 10 cents a run and 2 cents an answer](decisions/dec.2026-11-10.request-doc-playbook-ask-load-and-cost.md) | dec.2026-11-10.request-doc-playbook-ask-load-and-cost | decision | agreed | 0 | 0 | 0 |
 | [The Signatures tab goes; a document's row and its ⋯ menu carry its signing](decisions/dec.2026-11-10.signing-moves-to-the-document-row-and-menu.md) | dec.2026-11-10.signing-moves-to-the-document-row-and-menu | decision | agreed | 0 | 0 | 0 |
