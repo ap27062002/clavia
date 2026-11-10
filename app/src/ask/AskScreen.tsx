@@ -221,7 +221,7 @@ function AskLayout({
       {/* Ask Clavia's clause cards, which the copilot leaves an empty row for (see the file) */}
       <AskClauseCards
         agentId={agentId}
-        canWrite={host.available}
+        canWrite={host.available && !host.writeBlocked?.()}
         caseId={cardChatId}
         isGenerating={isGenerating}
         root={chatRoot}

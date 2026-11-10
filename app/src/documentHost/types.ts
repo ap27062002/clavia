@@ -60,6 +60,13 @@ export interface DocumentHost {
   kind: 'word' | 'web'
   /** True once the document can be read and written here. */
   available: boolean
+  /**
+   * Why the document cannot take an edit right now, in the page's own words, or null. The web
+   * host's request document: an older version on show (LB-542 0B), out for signature or signed,
+   * added before editing. Reading and running stay open; Apply, Undo and Accept are not drawn.
+   * The Word host has none.
+   */
+  writeBlocked?: () => string | null
   /** Where the document lives. */
   source: () => DocumentSource
   /** The whole document as plain text: `data` is `{ text }`. */

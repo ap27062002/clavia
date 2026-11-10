@@ -73,6 +73,7 @@ export default function LibraryList({
   onRun,
   onOpen,
   canRun,
+  cannotRunWhy,
 }: {
   playbooks: PlaybookSummary[]
   isLoading: boolean
@@ -81,6 +82,8 @@ export default function LibraryList({
   onRun?: (playbookId: string) => void
   onOpen: (playbookId: string) => void
   canRun: boolean
+  /** the line shown when a run cannot start; Word's own line when absent */
+  cannotRunWhy?: string
 }) {
   const [query, setQuery] = useState('')
   const visible = useMemo(() => filterPlaybooks(playbooks, query), [playbooks, query])
@@ -100,7 +103,7 @@ export default function LibraryList({
 
       {!canRun && playbooks.length > 0 ? (
         <p className="word-rv-note">
-          Open this pane inside Word to run a playbook on your document. You can still read each playbook here.
+          {cannotRunWhy ?? 'Open this pane inside Word to run a playbook on your document.'} You can still read each playbook here.
         </p>
       ) : null}
 

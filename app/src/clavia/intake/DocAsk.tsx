@@ -56,10 +56,13 @@ export default function DocAsk({
   doc,
   request,
   pageRef,
+  latest = true,
 }: {
   doc: IntakeDocument
   request: { id: string; request_key?: string }
   pageRef: RefObject<HTMLElement | null>
+  /** the version on show is the document's newest: only then can the pane write (LB-542 0B) */
+  latest?: boolean
 }) {
   const me = useSignedInUser()
   const { callDoc } = useDocApi()
@@ -73,7 +76,9 @@ export default function DocAsk({
   const host = useWebHost(webDoc, {
     me: { userId: me.userId, name: me.name },
     page: () => pageRef.current,
-    locked: doc.locked ? editBlockedBy({ legal: true, latest: true, artifactId: doc.artifactId, locked: true }) : null,
+    // the page's own reason the document cannot take an edit: an older version on show (LB-542 0B),
+      // out for signature or signed, or added before editing (legal-document.apply-suggestion)
+      locked: editBlockedBy({ legal: true, latest, artifactId: doc.artifactId, locked: doc.locked }),
     marker: () => ({ markClause: (ids, text) => (pageRef.current ? markClause(pageRef.current, ids, text) : false) }),
   })
   // the document tools, for this tab's copilot only, while the tab is open

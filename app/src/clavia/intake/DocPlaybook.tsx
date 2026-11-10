@@ -21,11 +21,14 @@ export default function DocPlaybook({
   doc,
   request,
   pageRef,
+  latest = true,
 }: {
   doc: IntakeDocument
   request: { id: string; request_key?: string }
   /** the page's editor root, where a clause is marked when its row is opened */
   pageRef: RefObject<HTMLElement | null>
+  /** the version on show is the document's newest: only then can the pane write (LB-542 0B) */
+  latest?: boolean
 }) {
   const me = useSignedInUser()
   const newest = doc.versions[doc.versions.length - 1]
@@ -44,7 +47,9 @@ export default function DocPlaybook({
       page: () => pageRef.current,
       // out for signature or signed: Apply is off with the page's own reason
       // (legal-document.apply-suggestion.r.a-read-only-document-is-refused)
-      locked: doc.locked ? editBlockedBy({ legal: true, latest: true, artifactId: doc.artifactId, locked: true }) : null,
+      // the page's own reason the document cannot take an edit: an older version on show (LB-542 0B),
+      // out for signature or signed, or added before editing (legal-document.apply-suggestion)
+      locked: editBlockedBy({ legal: true, latest, artifactId: doc.artifactId, locked: doc.locked }),
       marker: () => ({ markClause: (ids, text) => (pageRef.current ? markClause(pageRef.current, ids, text) : false) }),
     },
   )

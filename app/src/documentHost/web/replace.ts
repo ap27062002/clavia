@@ -119,9 +119,11 @@ function hunks(text: string, from: number, to: number, next: string): Hunk[] {
       const added = pn > ni ? next.slice(neu[ni].s, neu[pn - 1].e) : ''
       if (po > oi) out.push({ s: old[oi].s, e: old[po - 1].e, add: added })
       else {
-        // words only added: after the word before, with a space between
+        // words only added: after the word before, with a space between, unless the added words
+        // start with punctuation that sits against it (", including …", "s", ")")
         const after = oi > 0 ? old[oi - 1].e : from
-        out.push({ s: after, e: after, add: oi > 0 ? ` ${added}` : `${added} ` })
+        const tight = /^[,.;:!?)\]’'"]/.test(added)
+        out.push({ s: after, e: after, add: oi > 0 ? (tight ? added : ` ${added}`) : `${added} ` })
       }
     }
     oi = po + 1
