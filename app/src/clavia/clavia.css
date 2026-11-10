@@ -5556,7 +5556,7 @@ body[data-bare] .br-pane { display: none; }
 .pb-create-back:hover { background: var(--tint); color: var(--text); }
 .pb-create-back-ar svg { width: 14px; height: 14px; display: block; }
 /* no model picker here to push it, so the send button takes the far end itself */
-:is(.pb-create, .lb-copilot-dock.is-opening) .askbar .send { margin-left: auto; }
+.pb-create .askbar .send { margin-left: auto; }
 
 /* the agent's numbered lists, set like .prose-ul with the number in place of the dash */
 .prose-ol { margin: 0 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 7px; }
@@ -6639,7 +6639,7 @@ body > .cc-panel {
 .cv-copilot:has(.lb-copilot-dock.is-opening) { position: relative; }
 .cv-copilot:has(.lb-copilot-dock.is-opening) [data-type="copilot-chat-empty-state"] { visibility: hidden; }
 .thread-dock.lb-copilot-dock.is-opening { position: absolute; inset: 0; padding: 40px 24px; background: var(--bg); }
-.thread-dock.lb-copilot-dock.is-opening > .ask { grid-row: 2; width: 100%; max-width: 640px; animation: rise 620ms var(--ease-out) 150ms backwards; }
+.thread-dock.lb-copilot-dock.is-opening > .ask { grid-row: 2; width: 100%; max-width: 660px; animation: rise 620ms var(--ease-out) 150ms backwards; }
 /* A chat that has started (CopilotDock marks its box data-lb-started on the first send, message or
    reply) never shows the copilot's own landing again: the copilot draws it whenever its list is
    empty, which it can be again while a new conversation moves to its id (LB-485). */
