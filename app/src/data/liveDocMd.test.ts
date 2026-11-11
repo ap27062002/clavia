@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
 import {
   drawBlock,
   balance,
@@ -20,6 +22,20 @@ import {
   withLook,
   drawPage,
   tcAuthor,
+  paraSpace,
+  runColor,
+  bigGaps,
+  cellLook,
+  pairTabs,
+  nextWord,
+  lineSpacing,
+  tabGapsOf,
+  gapWidth,
+  hiddenBlank,
+  withBlanks,
+  normInk,
+  inlineToMd,
+  clashRoomCss,
   type MiniNode,
 } from '@/data/liveDocMd'
 
@@ -865,6 +881,461 @@ describe('the page in the file’s look, after review (LB-506)', () => {
       elementToMd(readBack(drawPage([{ id: 'b2', md: '1\\. ' + text }], new Map([['b2', { type: 'paragraph', text }]]), [{ lines: [{ text, runs }] }]))[0])
     expect(para([{ text, size: 10 }])).toMatch(/^<span style="font-size:10pt">1\. Confidential/)
     expect(para([{ text }])).toMatch(/^1\\\. Confidential/)
+  })
+})
+
+// LB-537 (QA 2026-11-10): the page draws the file's line spacing, space before and after, right
+// indent, run colour, tab-aligned lines and tables — DRAW ONLY. None of it is ever saved: what the
+// page reads back is exactly what it read back before these looks were drawn.
+// Fixtures modelled on the real Zero MNDA, Elite NDA and MSA (docx-preview's computed styles).
+describe('the page takes the file’s spacing, right indents, tables and tab-aligned lines (LB-537)', () => {
+  const md = (html: string) => readBack(html).map(elementToMd)
+
+  it('reads a paragraph’s line height, space before and after, and right indent as draw-only css', () => {
+    // MSA body clause: 16px lines, 7.9px before, none after, 67px in from the right
+    expect(paraSpace({ line: 'line-height:16px', marginTop: '7.93333px', marginBottom: '0px', marginRight: '67.0667px' })).toBe(
+      'line-height:16px;margin-top:7.9px;margin-bottom:0px;margin-right:67.1px',
+    )
+    // Zero: 24px lines, 5.3px after, no right indent (none drawn)
+    expect(paraSpace({ line: 'line-height:24px', marginTop: '0px', marginBottom: '5.33333px', marginRight: '0px' })).toBe('line-height:24px;margin-top:0px;margin-bottom:5.3px')
+    // no line spacing in the file (`lineSpacing` gives none): the page's own
+    expect(paraSpace({ marginTop: '0px', marginBottom: '0px', marginRight: '0px' })).toBe('margin-top:0px;margin-bottom:0px')
+  })
+
+  it('never saves those looks: blockStyle keeps only alignment and the left indents', () => {
+    expect(blockStyle('text-align:justify;margin-left:48px;line-height:16px;margin-top:7.9px;margin-bottom:0px;margin-right:67.1px')).toBe('text-align:justify;margin-left:48px')
+    expect(blockStyle('line-height:24px;margin-top:0px;margin-bottom:5.3px')).toBe('')
+  })
+
+  const msaText = 'The Supplier shall perform the Services in a professional manner.'
+  const msaLine = {
+    text: msaText,
+    runs: [{ text: msaText, size: 8 }],
+    look: 'text-align:justify;margin-left:48px',
+    space: 'line-height:16px;margin-top:7.9px;margin-bottom:0px;margin-right:67.1px',
+  }
+  const one = (b: string, kind: { type: string; text: string; level?: number }, line: typeof msaLine | Omit<typeof msaLine, 'space'>) =>
+    drawPage([{ id: 'b1', md: b }], new Map([['b1', kind]]), [{ lines: [line] }])
+
+  it('draws the line’s spacing and right indent on a block drawn from the file’s runs', () => {
+    const html = one(msaText, { type: 'paragraph', text: msaText }, msaLine)
+    expect(html).toBe(
+      `<p data-id="b1" style="text-align:justify;margin-left:48px;line-height:16px;margin-top:7.9px;margin-bottom:0px;margin-right:67.1px"><span style="font-size:8pt">${msaText}</span></p>`,
+    )
+  })
+
+  it('draws them on a block drawn from its markdown, a block saved with sizes, and a block with its own look', () => {
+    const marked = `The Supplier shall perform the <u>Services</u> in a professional manner.`
+    expect(one(marked, { type: 'paragraph', text: msaText }, msaLine)).toContain('margin-right:67.1px')
+    const sized = `<span style="font-size:8pt">${msaText}</span>`
+    expect(one(sized, { type: 'paragraph', text: msaText }, msaLine)).toContain('line-height:16px')
+    const own = `<p style="text-align:center">${msaText}</p>`
+    // its own alignment is kept; the file's spacing is drawn with it
+    expect(one(own, { type: 'paragraph', text: msaText }, msaLine)).toBe(
+      `<p data-id="b1" style="text-align:center;line-height:16px;margin-top:7.9px;margin-bottom:0px;margin-right:67.1px"><span style="font-size:8pt">${msaText}</span></p>`,
+    )
+    // a heading clause in the file's look takes them too
+    expect(one(`# ${msaText}`, { type: 'heading', text: msaText, level: 1 }, msaLine)).toMatch(/^<h2 data-id="b1" style="[^"]*line-height:16px[^"]*" data-file-look/)
+  })
+
+  it('reads back exactly as the page without them (round trip: draw → elementToMd)', () => {
+    const { space: _drop, ...noSpace } = msaLine
+    const cases: [string, { type: string; text: string; level?: number }][] = [
+      [msaText, { type: 'paragraph', text: msaText }],
+      [`The Supplier shall perform the <u>Services</u> in a professional manner.`, { type: 'paragraph', text: msaText }],
+      [`<span style="font-size:8pt">${msaText}</span>`, { type: 'paragraph', text: msaText }],
+      [`<p style="text-align:center">${msaText}</p>`, { type: 'paragraph', text: msaText }],
+      [`# ${msaText}`, { type: 'heading', text: msaText, level: 1 }],
+    ]
+    for (const [b, kind] of cases) expect(md(one(b, kind, msaLine)), b).toEqual(md(one(b, kind, noSpace)))
+  })
+
+  it('a run’s own colour is drawn (Zero’s white placeholder), and never saved', () => {
+    expect(runColor('rgb(255, 255, 255)')).toBe('#ffffff')
+    expect(runColor('rgb(31, 78, 121)')).toBe('#1f4e79')
+    // black is the file's usual ink: the page's own text colour stays
+    expect(runColor('rgb(0, 0, 0)')).toBeUndefined()
+    expect(runColor('')).toBeUndefined()
+    const runs = [
+      { text: 'By: ', size: 8.5 },
+      { text: '[counterpartyName_1]', size: 8.5, color: '#ffffff' },
+    ]
+    const html = runsToHtml(runs)
+    expect(html).toBe('<span style="font-size:8.5pt">By: <span class="rqp-ink" style="color:#ffffff">[counterpartyName_1]</span></span>')
+    const text = 'By: [counterpartyName_1]'
+    const drawn = drawPage([{ id: 'b1', md: text }], new Map([['b1', { type: 'paragraph', text }]]), [{ lines: [{ text, runs }] }])
+    const plain = drawPage([{ id: 'b1', md: text }], new Map([['b1', { type: 'paragraph', text }]]), [{ lines: [{ text, runs: runs.map(({ color: _c, ...r }) => r) }] }])
+    expect(drawn).toContain('color:#ffffff')
+    expect(md(drawn)).toEqual(md(plain))
+  })
+
+  it('finds the wide gaps a tab or a row of spaces leaves in a line (Elite’s signature block)', () => {
+    // "By  ____ … By____": two spaces, then spaces and a tab (docx-preview draws a tab as an em space)
+    expect(bigGaps('By  ____' + ' '.repeat(15) + '\u2003' + 'By____')).toEqual([
+      { start: 2, end: 4 },
+      { start: 8, end: 24 },
+    ])
+    // one space is not a gap; spaces at the end are not either
+    expect(bigGaps('Printed Name: ____ Printed Name:    ')).toEqual([])
+    // a lone tab is
+    expect(bigGaps('Inc.\u2003ChargePoint, Inc.')).toEqual([{ start: 4, end: 5 }])
+    expect(bigGaps('Inc.\tChargePoint')).toEqual([{ start: 4, end: 5 }])
+  })
+
+  it('marks a tab-aligned line with where the file draws each gap’s next words, and reads back unchanged', () => {
+    const fileText = 'Elite Semiconductor Microelectronics Technology Inc.          ChargePoint, Inc. '
+    const line = { text: fileText, runs: [{ text: fileText, bold: true, size: 9 }], tabs: [{ x: 424, next: 'ChargePoint,' }] }
+    const b = '**Elite Semiconductor Microelectronics Technology Inc**.      <ins data-name="Kirsten Sachs" data-at="1753262820000" data-kind="person">        **ChargePoint, Inc.**</ins>'
+    const kind = { type: 'paragraph', text: 'Elite Semiconductor Microelectronics Technology Inc.              ChargePoint, Inc.' }
+    const html = drawPage([{ id: 'b1', md: b }], new Map([['b1', kind]]), [{ lines: [line] }])
+    // review round 2: a spacer the caret cannot enter, holding the gap's last spaces
+    expect(html).toContain('<span class="rqp-gap" contenteditable="false" data-x="424">        </span><strong>ChargePoint')
+    const { tabs: _t, ...noTabs } = line
+    expect(md(html)).toEqual(md(drawPage([{ id: 'b1', md: b }], new Map([['b1', kind]]), [{ lines: [noTabs] }])))
+    // the repeated spaces are words of the block: kept as they are, never squeezed in the save
+    expect(md(html)[0]).toContain('**.      <ins')
+  })
+
+  it('pairs a block’s gaps with the file’s by the words after them (Elite: the live doc has a gap the file does not)', () => {
+    const tabs = [{ x: 513, next: 'Printed' }]
+    // "Printed Name: ____ (40 spaces) ____ (42 spaces) Printed Name:": only the second is the file's
+    expect(pairTabs(['______________', 'Printed'], tabs)).toEqual([-1, 0])
+    expect(pairTabs(['____', 'By____'], [{ x: 57, next: '____' }, { x: -1, next: 'By____' }])).toEqual([0, 1])
+    expect(pairTabs(['Other'], tabs)).toEqual([-1])
+    expect(nextWord('By  ____ x', 4)).toBe('____')
+  })
+
+  it('a signature line whose outline lost its underscores still takes its line’s spacing and tab places, not its alignment', () => {
+    // the real Elite outline: the service drops the line's underscores, so its words are unlike the line
+    const fileText = 'Printed Name: ________________________' + ' '.repeat(17) + '\u2003\u2003Printed Name: ____________________________'
+    const b = 'Printed Name: <ins data-name="Kirsten Sachs" data-at="1753263360000" data-kind="person">\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_</ins>' + ' '.repeat(17) + 'Printed Name: \\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_'
+    const kind = { type: 'paragraph', text: 'Printed Name: <ins data-name="Kirsten Sachs">\\\\\\\\\\</ins> ' }
+    const line = { text: fileText, runs: [{ text: fileText, size: 9 }], look: 'text-align:justify', space: 'line-height:14.4px;margin-top:0px;margin-bottom:0.2px', tabs: [{ x: 513, next: 'Printed' }] }
+    const html = drawPage([{ id: 'b1', md: b }], new Map([['b1', kind]]), [{ lines: [line] }])
+    // (review round 3: and the line's size, drawn only)
+    expect(html).toMatch(/^<p data-id="b1" style="line-height:14.4px;margin-top:0px;margin-bottom:0.2px;font-size:9pt">Printed Name: <ins[^>]*>_+<\/ins><span class="rqp-gap" contenteditable="false" data-x="513"> {17}<\/span>Printed Name/)
+    expect(html).not.toContain('text-align')
+    // drawn from its markdown as before, so it reads back as main reads it
+    expect(md(html)).toEqual(md(drawPage([{ id: 'b1', md: b }], new Map([['b1', kind]]), [{ lines: [{ text: fileText, runs: line.runs }] }])))
+  })
+
+  it('keeps a line’s repeated spaces on the page: paragraphs, headings and list items are drawn pre-wrap', () => {
+    const css = readFileSync(resolve(__dirname, '../clavia/clavia.css'), 'utf8')
+    expect(css).toMatch(/\.rqp-live :is\(p, h1, h2, h3, h4, h5, h6, li, blockquote\) \{[^}]*white-space: pre-wrap/)
+  })
+
+  // MSA's fee table: 3 rows, 1px black borders, centred header, 8pt runs; the page drew light grey
+  // borders, every cell left-aligned, the header bold on grey
+  const tableMd = '| Service | Fee |\n| --- | --- |\n| Hosting | $1,000 |\n| Support | $500 |'
+  const fileTable = {
+    width: 697,
+    rows: [
+      [cellLook({ textAlign: 'center', size: 8, bold: false, borders: ['1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)'] }), cellLook({ textAlign: 'center', size: 8, bold: false, borders: ['1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)'] })],
+      [cellLook({ textAlign: 'start', size: 8, bold: false, borders: ['1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)'] }), cellLook({ textAlign: 'right', size: 8, bold: false, borders: ['1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)'] })],
+      [cellLook({ textAlign: 'start', size: 8, bold: true, borders: ['0px none rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)'] }), cellLook({ textAlign: 'right', size: 8, bold: false, borders: ['1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)'] })],
+    ],
+  }
+
+  it('reads a table cell’s look: alignment, size, weight and each border', () => {
+    expect(fileTable.rows[0][0]).toBe(
+      'text-align:center;font-size:8pt;font-weight:400;background:transparent;border-top:1px solid rgb(0, 0, 0);border-right:1px solid rgb(0, 0, 0);border-bottom:1px solid rgb(0, 0, 0);border-left:1px solid rgb(0, 0, 0)',
+    )
+    expect(fileTable.rows[2][0]).toContain('font-weight:700')
+    expect(fileTable.rows[2][0]).toContain('border-top:0')
+    expect(fileTable.rows[1][0]).toContain('text-align:left')
+  })
+
+  it('draws a table in the file’s look — its width, borders, cell alignment and sizes, the header not forced bold', () => {
+    const html = drawPage([{ id: 't1', md: tableMd }], new Map(), [], [fileTable])
+    expect(html).toContain('<table style="width:697px;max-width:100%">')
+    expect(html).toContain(`<th style="${fileTable.rows[0][0]}">Service</th>`)
+    expect(html).toContain(`<td style="${fileTable.rows[1][1]}">$1,000</td>`)
+    // still shown and not edited: it reads back as stored
+    expect(md(html)).toEqual([tableMd])
+    expect(md(html)).toEqual(md(drawPage([{ id: 't1', md: tableMd }], new Map(), [])))
+  })
+
+  it('draws a table’s words in their own ink (Zero’s white placeholder in the signature table), never saved', () => {
+    const t = { width: 730, rows: fileTable.rows, inks: [{ r: 2, c: 1, start: 0, text: '$500', color: '#ffffff' }] }
+    const html = drawPage([{ id: 't1', md: tableMd }], new Map(), [], [t])
+    expect(html).toContain('<span class="rqp-ink" style="color:#ffffff">$500</span>')
+    expect(md(html)).toEqual([tableMd])
+  })
+
+  it('leaves a table as the page draws it when the file’s table has other rows or columns', () => {
+    const html = drawPage([{ id: 't1', md: tableMd }], new Map(), [], [{ width: 500, rows: [[fileTable.rows[0][0]]] }])
+    expect(html).toBe(drawPage([{ id: 't1', md: tableMd }], new Map(), []))
+  })
+})
+
+// LB-537 review round 2 (independent reviewer + tester, 2026-11-10). Each case below failed on the
+// first cut of the PR. Fixtures are the real Zero, Elite and MSA files as docx-preview draws them.
+describe('the file’s look, review round 2 (LB-537)', () => {
+  const md = (html: string) => readBack(html).map(elementToMd)
+  /** the line pitch a run of `fs` px gets in a block styled `css`: the block's own line (its strut) or the run's, the taller */
+  const pitch = (css: string, fs: number) => {
+    const strut = parseFloat(/(?:^|;)line-height:([\d.]+)px/.exec(css)?.[1] ?? '0')
+    const inner = /--lh:([\d.]+)(px)?/.exec(css)
+    const run = inner ? (inner[2] ? parseFloat(inner[1]) : parseFloat(inner[1]) * fs) : 0
+    return Math.round(Math.max(strut, run) * 10) / 10
+  }
+
+  it('#1 line height: a Word "auto" spacing is a multiplier of each run’s own size, as the file draws it', () => {
+    // Elite body: paragraph 10pt (13.33px) at 1.57 → 20.93px; its runs are 12pt (16px) → 25.12px lines
+    const eliteBody = lineSpacing({ lineHeight: '20.9333px', fontSize: '13.3333px' }, [{ lineHeight: '25.12px', fontSize: '16px' }])
+    expect(eliteBody).toBe('line-height:20.9px;--lh:1.57')
+    expect(pitch(eliteBody, 16)).toBe(25.1)
+    // Elite title: 1.08 → 17.3px on 16px runs (the first cut drew 14.4px: lines overlapped)
+    const eliteTitle = lineSpacing({ lineHeight: '14.4px', fontSize: '13.3333px' }, [{ lineHeight: '17.28px', fontSize: '16px' }])
+    expect(pitch(eliteTitle, 16)).toBe(17.3)
+    // Zero: 1.5 on a 16px paragraph, 8.5pt runs: the paragraph's own line sets the pitch, 24px
+    const zero = lineSpacing({ lineHeight: '24px', fontSize: '16px' }, [{ lineHeight: '17px', fontSize: '11.3333px' }])
+    expect(zero).toBe('line-height:24px;--lh:1.5')
+    expect(pitch(zero, 11.3333)).toBe(24)
+    // MSA: single (1.0), 9pt runs: 16px
+    expect(pitch(lineSpacing({ lineHeight: '16px', fontSize: '16px' }, [{ lineHeight: '12px', fontSize: '12px' }]), 12)).toBe(16)
+    // "exact" (and "at least"): a length every run takes as it is
+    expect(lineSpacing({ lineHeight: '18px', fontSize: '16px' }, [{ lineHeight: '18px', fontSize: '12px' }])).toBe('line-height:18px;--lh:18px')
+    // no spacing in the file: the page's own
+    expect(lineSpacing({ lineHeight: 'normal', fontSize: '16px' }, [])).toBe('')
+    // never saved
+    expect(blockStyle('line-height:20.9px;--lh:1.57;margin-top:0px')).toBe('')
+  })
+
+  it('#1 the multiplier reaches every run in the block (the page’s css)', () => {
+    const css = readFileSync(resolve(__dirname, '../clavia/clavia.css'), 'utf8')
+    expect(css).toMatch(/\.rqp-live \[style\*="--lh"\] \* \{ line-height: var\(--lh\); \}/)
+  })
+
+  it('#2 a gap is a tab place only where the file’s line has a real tab (docx-preview’s em space)', () => {
+    // Elite "tangible form).  Non-tangible": two spaces, no tab — not a place, no hole
+    expect(tabGapsOf('in tangible form).  Non-tangible Confidential')).toEqual([])
+    expect(tabGapsOf('ALL  CAPS  WORDS')).toEqual([])
+    // Elite "By" line: "By␣␣____" is two spaces (no tab); the 14 spaces + tab before the second By is
+    expect(tabGapsOf('By  ____' + ' '.repeat(14) + ' ' + 'By____')).toEqual([{ start: 8, end: 23 }])
+    // a tab inside a row of spaces makes the whole row one place
+    expect(tabGapsOf('Inc.           ChargePoint, Inc.')).toEqual([{ start: 4, end: 15 }])
+  })
+
+  it('#2 a paragraph with double spaces and no tab gets no gap drawn', () => {
+    const text = 'in tangible form).  Non-tangible Confidential Information shall be identified.'
+    const html = drawPage([{ id: 'b1', md: text }], new Map([['b1', { type: 'paragraph', text }]]), [{ lines: [{ text, runs: [{ text, size: 12 }], tabs: [] }] }])
+    expect(html).not.toContain('rqp-gap')
+  })
+
+  // the real Elite signature block: the live doc's markdown, and the file's lines (tabs as em spaces)
+  const title = '**Elite Semiconductor Microelectronics Technology Inc**.      <ins data-name="Kirsten Sachs" data-at="1753262820000" data-kind="person">        **ChargePoint, Inc.**</ins>'
+  const titleKind = { type: 'paragraph', text: 'Elite Semiconductor Microelectronics Technology Inc.              ChargePoint, Inc.' }
+  const titleFile = 'Elite Semiconductor Microelectronics Technology Inc.           ChargePoint, Inc.'
+  const printed = 'Printed Name: <ins data-name="Kirsten Sachs" data-at="1753263360000" data-kind="person">\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_</ins>' + ' '.repeat(40) + 'Printed Name: \\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_'
+  const printedFile = 'Printed Name: ________________________  ' + ' '.repeat(15) + 'Printed Name: ____________________________'
+  const sig = (b: string, k: { type: string; text: string }, file: string, x: number, next: string) =>
+    drawPage([{ id: 'b1', md: b }], new Map([['b1', k]]), [{ lines: [{ text: file, runs: [{ text: file, size: 9 }], tabs: [{ x, next }] }] }])
+  const plainOf = (b: string, k: { type: string; text: string }, file: string) => drawPage([{ id: 'b1', md: b }], new Map([['b1', k]]), [{ lines: [{ text: file, runs: [{ text: file, size: 9 }] }] }])
+
+  it('#3 a gap is drawn as a spacer the caret cannot enter, holding the block’s own spaces', () => {
+    const html = sig(title, titleKind, titleFile, 424, 'ChargePoint,')
+    // only the last piece of the gap (the 8 spaces in the tracked insertion) is the spacer
+    expect(html).toMatch(/<span class="rqp-gap" contenteditable="false" data-x="424"> {8}<\/span><strong>ChargePoint/)
+    for (const g of html.matchAll(/<span class="rqp-gap"[^>]*>([^<]*)<\/span>/g)) expect(g[1]).toMatch(/^ +$/)
+    // round trip: identical to the page with no gaps drawn
+    expect(md(html)).toEqual(md(plainOf(title, titleKind, titleFile)))
+    const p = sig(printed, { type: 'paragraph', text: 'Printed Name: <ins data-name="Kirsten Sachs">\\\\\\\\\\</ins> ' }, printedFile, 513, 'Printed')
+    expect(p).toMatch(/<span class="rqp-gap" contenteditable="false" data-x="513"> {40}<\/span>Printed Name/)
+    expect(md(p)).toEqual(md(plainOf(printed, { type: 'paragraph', text: 'Printed Name: <ins data-name="Kirsten Sachs">\\\\\\\\\\</ins> ' }, printedFile)))
+  })
+
+  it('#3 typing next to a gap goes into the words beside it and saves as typed', () => {
+    const k = { type: 'paragraph', text: 'Printed Name: <ins data-name="Kirsten Sachs">\\\\\\\\\\</ins> ' }
+    const html = sig(printed, k, printedFile, 513, 'Printed')
+    // the caret can only be in the text either side of the spacer: 10 characters typed into the first "Printed"
+    const typed = html.replace('>Printed Name: ', '>PrinXXXXXXXXXXted Name: ')
+    expect(md(typed)[0]).toBe(printed.replace('Printed Name: ', 'PrinXXXXXXXXXXted Name: '))
+    // and straight after the spacer, before the second "Printed"
+    const after = html.replace('</span>Printed Name', '</span>YYPrinted Name')
+    expect(md(after)[0]).toBe(printed.replace(' '.repeat(40) + 'Printed', ' '.repeat(40) + 'YYPrinted'))
+  })
+
+  it('#3 a gap the file wraps at (x = -1), or one the file does not have, is left as the block’s spaces', () => {
+    const html = sig(title, titleKind, titleFile, -1, 'ChargePoint,')
+    expect(html).not.toContain('rqp-gap')
+    const other = sig(title, titleKind, titleFile, 424, 'Somewhere')
+    expect(other).not.toContain('rqp-gap')
+  })
+
+  it('#2/#5 in a tab line, a row of spaces the file does not have is one space wide; a tab split by a tracked change is one gap', () => {
+    // the real Elite "Printed Name" line: the live doc has 40 spaces between two underscore runs the
+    // file has side by side, then the tab (as spaces) before the second "Printed Name:"
+    const b = 'Printed Name: <ins data-name="K" data-at="1" data-kind="person">\\_\\_\\_</ins>' + ' '.repeat(40) + '<ins data-name="K" data-at="2" data-kind="person">\\_\\_\\_\\_</ins>' + ' '.repeat(12) + 'Printed Name: \\_\\_'
+    const file = 'Printed Name: _______\u2003\u2003' + ' '.repeat(15) + 'Printed Name: __'
+    const k = { type: 'paragraph', text: 'Printed Name: x' }
+    const html = sig(b, k, file, 513, 'Printed')
+    expect(html).toContain('</ins><span class="rqp-gap" contenteditable="false" style="width:0.28em">' + ' '.repeat(40) + '</span><ins')
+    expect(html).toContain('</ins><span class="rqp-gap" contenteditable="false" data-x="513">' + ' '.repeat(12) + '</span>Printed Name')
+    // "By␣␣____": the file has those two spaces too, so they stay as they are
+    const by = sig('By  \\_\\_\\_' + ' '.repeat(18) + 'By\\_\\_', k, 'By  ___' + ' '.repeat(14) + '\u2003By__', 431, 'By__')
+    expect(by).toMatch(/^<p data-id="b1" style="font-size:9pt">By {2}___<span class="rqp-gap" contenteditable="false" data-x="431"> {18}<\/span>By__<\/p>$/)
+    // the title: 6 plain spaces then 8 in the tracked insertion are one tab; the first stretch is drawn 0 wide
+    const t = sig(title, titleKind, titleFile, 424, 'ChargePoint,')
+    expect(t).toContain('</strong><span class="rqp-gap" contenteditable="false" style="width:0px">.      </span>'.replace('</strong><span', '</strong>.<span').replace('>.      <', '>      <'))
+    for (const x of [html, by, t]) expect(md(x)).toEqual(md(x.replace(/<span class="rqp-gap"[^>]*>([^<]*)<\/span>/g, '$1')))
+  })
+
+  it('#5 a gap shrinks so the words after it stay on its line, down to one space', () => {
+    // fits: the file's place
+    expect(gapWidth({ want: 300, room: 420, space: 4 })).toBe(300)
+    // the words after it would not fit at the file's place: as wide as leaves them room
+    expect(gapWidth({ want: 300, room: 120, space: 4 })).toBe(120)
+    // the words before already reach past the file's place, or there is no room: one space
+    expect(gapWidth({ want: -40, room: 420, space: 4 })).toBe(4)
+    expect(gapWidth({ want: 300, room: -10, space: 4 })).toBe(4)
+    // "Printed Name:" does not fit after even one space: the gap takes the rest of the line, so the
+    // label starts the next line whole, never "Printed / Name:" (the tester's 560px case)
+    expect(gapWidth({ want: 300, room: -40, space: 4, line: 60 })).toBe(59)
+  })
+
+  it('#5b a spacer drawn 0 wide (hidden blanks) is stepped past by a key; a tab place is not (final check)', () => {
+    // Elite's "entered into on" + 34 spaces: one drawn, 33 kept in a 0-wide spacer
+    const out = withBlanks(`<p>entered into on${' '.repeat(34)}(the "Effective Date")</p>`)
+    const m = /<span class="rqp-gap"([^>]*)>([^<]*)<\/span>/.exec(out)!
+    expect(m[2].length).toBe(33)
+    const attr = (n: string) => new RegExp(`${n}="([^"]*)"`).exec(m[1])?.[1]
+    const width = /width:([^;"]*)/.exec(attr('style') ?? '')?.[1] ?? ''
+    // no visible space: Delete, Backspace and the arrows go to its far side and act on the next visible character
+    expect(hiddenBlank({ x: attr('data-x'), width })).toBe(true)
+    // a tab place (data-x) shows its width: its spaces are taken one key at a time, as before
+    expect(hiddenBlank({ x: '312', width: '0px' })).toBe(false)
+    expect(hiddenBlank({ x: '312', width: '96px' })).toBe(false)
+    // drawn wider than nothing (not one of withBlanks' hidden rows): a key acts on it as before
+    expect(hiddenBlank({ width: '4px' })).toBe(false)
+    expect(hiddenBlank({ width: '' })).toBe(false)
+  })
+
+  it('#6 a run’s own ink is drawn in a span the editor knows (dropped once the block is edited), never saved', () => {
+    const runs = [
+      { text: 'By: ', size: 8.5 },
+      { text: '[counterpartyName_1]', size: 8.5, color: '#ffffff' },
+    ]
+    expect(runsToHtml(runs)).toBe('<span style="font-size:8.5pt">By: <span class="rqp-ink" style="color:#ffffff">[counterpartyName_1]</span></span>')
+    expect(md(`<p data-id="b1">${runsToHtml(runs)}</p>`)).toEqual(md(`<p data-id="b1">${runsToHtml(runs.map(({ color: _c, ...r }) => r))}</p>`))
+  })
+
+  it('#7 a table’s ink is kept per cell and drawn on that run only, never inside a longer word', () => {
+    const tmd = '| Item | Fee |\n| --- | --- |\n| Hosting | $500 |\n| Support | $5000 |\n| Other | $500 |'
+    const look = cellLook({ textAlign: 'left', bold: false, borders: ['0', '0', '0', '0'] })
+    const rows = [0, 1, 2, 3].map(() => [look, look])
+    // only row 3's "$500" is white in the file
+    const html = drawPage([{ id: 't1', md: tmd }], new Map(), [], [{ rows, inks: [{ r: 3, c: 1, start: 0, text: '$500', color: '#ffffff' }] }])
+    const cells = [...html.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1])
+    expect(cells).toEqual(['Hosting', '$500', 'Support', '$5000', 'Other', '<span class="rqp-ink" style="color:#ffffff">$500</span>'])
+    expect(md(html)).toEqual([tmd])
+    // where the cell's words moved, a whole run with the same words is inked, never part of a word
+    const moved = drawPage([{ id: 't1', md: tmd }], new Map(), [], [{ rows, inks: [{ r: 2, c: 1, start: 3, text: '$500', color: '#ffffff' }] }])
+    expect([...moved.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1])[3]).toBe('$5000')
+    // the run's place in the cell's words, spaces folded as the page folds them
+    expect(normInk('  N/A  pending', 2, 5)).toEqual({ start: 0, text: 'N/A' })
+    expect(normInk('Fee:   $500', 7, 11)).toEqual({ start: 5, text: '$500' })
+  })
+
+  it('#8 a signature line borrows a file line once, in order: the second "By:" takes the second line', () => {
+    // the outline lost the underscores, so neither block matches its line by the outline's words
+    const by = 'By: \\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_'
+    const blocks = [
+      { id: 'b1', md: by },
+      { id: 'b2', md: by },
+    ]
+    const kinds = new Map([
+      ['b1', { type: 'paragraph', text: 'By: <ins>x</ins>' }],
+      ['b2', { type: 'paragraph', text: 'By: <ins>x</ins>' }],
+    ])
+    const file = 'By: __________________'
+    const html = drawPage(blocks, kinds, [{ lines: [{ text: file, runs: [], space: 'margin-top:1px;margin-bottom:0px' }] }, { lines: [{ text: file, runs: [], space: 'margin-top:2px;margin-bottom:0px' }] }])
+    expect(html).toContain('<p data-id="b1" style="margin-top:1px;margin-bottom:0px">')
+    expect(html).toContain('<p data-id="b2" style="margin-top:2px;margin-bottom:0px">')
+  })
+
+  it('#9 tables are matched to the file’s tables in order, never to a later one of the same shape', () => {
+    const t2 = '| A | B |\n| --- | --- |\n| 1 | 2 |'
+    const look = cellLook({ textAlign: 'center', bold: false, borders: ['0', '0', '0', '0'] })
+    const f1 = { width: 300, rows: [[look], [look], [look]] }
+    const f2 = { width: 400, rows: [[look, look], [look, look]] }
+    const f3 = { width: 500, rows: [[look, look], [look, look]] }
+    const html = drawPage([{ id: 't1', md: t2 }, { id: 't2', md: t2 }], new Map(), [], [f1, f2, f3])
+    const widths = [...html.matchAll(/<table( style="[^"]*")?>/g)].map((m) => m[1] ?? '')
+    // the first live table is the file's first (another shape: drawn as the page draws it); the second is the second
+    expect(widths).toEqual(['', ' style="width:400px;max-width:100%"'])
+  })
+
+  it('#10 a long word (a row of underscores, struck or not) breaks at the page’s edge rather than running past it', () => {
+    const css = readFileSync(resolve(__dirname, '../clavia/clavia.css'), 'utf8')
+    expect(css).toMatch(/\.rqp-live :is\(p, h1, h2, h3, h4, h5, h6, li, blockquote\) \{[^}]*overflow-wrap: anywhere/)
+    // a struck row of spaces (Elite's "(Company Name)" deletion) folds, so it never hangs past the edge struck through
+    expect(css).toContain('.rqp-live :is(del, s) { white-space: normal; }')
+  })
+})
+
+// LB-537 review round 3 (independent reviewer + tester, 2026-11-10). Each case below failed before
+// its fix, but the one marked "lock", which holds a behaviour the PR already has. The caret, the
+// spacer and the keys are checked in a real browser (the harness: no DOM runs under vitest here).
+describe('the file’s look, review round 3 (LB-537)', () => {
+  const md = (html: string) => readBack(html).map(elementToMd)
+
+  it('#1 a line break typed as a "\\n" (Chrome’s Shift+Enter in pre-wrap) is saved as a line break, never as a space', () => {
+    const p = e('p', [t('No modification,\nW alteration')], { 'data-id': 'b1' })
+    expect(elementToMd(p)).toBe('No modification,<br>W alteration')
+    expect(blockToHtml('b1', elementToMd(p))).toContain('modification,<br>W')
+    // two of them at the block's end (Chrome adds one to show the empty line) are dropped as before
+    expect(inlineToMd(e('p', [t('end\n\n')]))).toBe('end')
+  })
+
+  it('#2 the room above a paragraph Word changed too beats the file’s own spacing drawn on it', () => {
+    const css = clashRoomCss(['b1'], (s) => s)
+    expect(css).toContain('.rqp-live > [data-id="b1"] { margin-top: 44px !important;')
+  })
+
+  it('#5 lock: repeated spaces typed or kept in an edited block are read back as they are', () => {
+    expect(md('<p data-id="b1">By  ____   Name:    x</p>')).toEqual(['By  \\_\\_\\_\\_   Name:    x'])
+  })
+
+  // the real Elite opening paragraph: the live doc keeps 34 spaces where the file has one
+  // underlined blank (" " + 16 underlined spaces + " "), and 56 where the file has none
+  const open = '**THIS AGREEMENT** is made and entered into on' + ' '.repeat(34) + '(“Effective Date”), and ChargePoint' + ' '.repeat(56) + ', a corporation'
+  const openText = 'THIS AGREEMENT is made and entered into on' + ' '.repeat(34) + '(“Effective Date”), and ChargePoint' + ' '.repeat(56) + ', a corporation'
+  const fileRuns = [
+    { text: 'THIS AGREEMENT', bold: true, size: 12 },
+    { text: ' is made and entered into on ', size: 12 },
+    { text: ' '.repeat(16), underline: true, size: 12 },
+    { text: ' (“Effective Date”), and ChargePoint, a corporation', size: 12 },
+  ]
+  const fileText = fileRuns.map((r) => r.text).join('')
+  const kinds = new Map([['b1', { type: 'paragraph', text: openText }]])
+  const blocks = [{ id: 'b1', md: '<del data-name="X">x</del> ' + open }]
+
+  it('A a long row of spaces is drawn as wide as the file draws it, underlined where the file underlines it; the rest folds', () => {
+    const html = drawPage(blocks, kinds, [{ lines: [{ text: fileText, runs: fileRuns }] }])
+    // 34 kept: 16 folded away (a spacer 0 wide the caret cannot enter), 18 drawn, the file's 16 underlined among them
+    expect(html).toMatch(/on<span class="rqp-gap" contenteditable="false" style="width:0px"> {16}<\/span> <span class="rqp-ink" style="text-decoration:underline"> {16}<\/span> \(“Effective/)
+    // where the file has none, one space is drawn (as the page drew it before pre-wrap)
+    expect(html).toMatch(/ChargePoint<span class="rqp-gap" contenteditable="false" style="width:0px"> {55}<\/span> , a corporation/)
+    // drawn only: read back exactly as the same page with no long rows folded
+    expect(md(html)).toEqual(md(html.replace(/<span class="rqp-(gap|ink)"[^>]*>([^<]*)<\/span>/g, '$2')))
+    expect(md(html)[0]).toContain('on' + ' '.repeat(34) + '(“Effective')
+  })
+
+  it('A with no file line, a long row of spaces folds to one, as the page drew it before; two spaces stay two', () => {
+    const html = drawPage([{ id: 'b1', md: 'a' + ' '.repeat(10) + 'b  c' }], new Map(), [])
+    expect(html).toBe('<p data-id="b1">a<span class="rqp-gap" contenteditable="false" style="width:0px">' + ' '.repeat(9) + '</span> b  c</p>')
+    expect(md(html)).toEqual(['a' + ' '.repeat(10) + 'b  c'])
+  })
+
+  it('B a signature line matched by its own words takes the file line’s size too, drawn only', () => {
+    const by = 'By: \\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_\\_'
+    const file = 'By: __________________'
+    const html = drawPage([{ id: 'b1', md: by }], new Map([['b1', { type: 'paragraph', text: 'By: <ins>x</ins>' }]]), [
+      { lines: [{ text: file, runs: [{ text: file, size: 12 }], space: 'margin-top:1px;margin-bottom:0px' }] },
+    ])
+    expect(html).toContain('<p data-id="b1" style="margin-top:1px;margin-bottom:0px;font-size:12pt">')
+    expect(blockStyle('margin-top:1px;margin-bottom:0px;font-size:12pt')).toBe('')
   })
 })
 

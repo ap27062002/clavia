@@ -330,7 +330,9 @@ function wrapKeep(inner: string, m: string): string {
 export function inlineToMd(n: MiniNode): string {
   return kids(n)
     .map((c) => {
-      if (c.nodeType === TEXT) return escMd(c.textContent ?? '')
+      // a "\n" in the words is a line break the browser typed (Shift+Enter in a pre-wrap line,
+      // LB-537 round 3): drawn as one, so saved as one, never folded to a space when read back
+      if (c.nodeType === TEXT) return escMd(c.textContent ?? '').replace(/\r?\n/g, '<br>')
       if (c.nodeType !== ELEMENT) return ''
       const out = inlineElementToMd(c)
       // a highlight set on bold, italic, underline or strike (not a span: it keeps its own size outside)
@@ -621,20 +623,28 @@ export interface DocxRun {
   strike?: boolean
   /** points, as the Word file draws the run */
   size?: number
+  /** the run's own colour (`runColor`), drawn only: never saved (LB-537) */
+  color?: string
 }
 
-/** A Word paragraph's runs as page markup the editor can type into: same words, same look. */
+/**
+ * A Word paragraph's runs as page markup the editor can type into: same words, same look. A run's
+ * colour is drawn in a span of its own inside the run's marks and size (LB-537), so runs that differ
+ * only in colour still read back as one run, as they did before colour was drawn.
+ */
 export function runsToHtml(runs: DocxRun[]): string {
-  const merged: DocxRun[] = []
+  const merged: (DocxRun & { parts: { text: string; color?: string }[] })[] = []
   for (const r of runs) {
     const last = merged[merged.length - 1]
-    if (last && last.bold === r.bold && last.italic === r.italic && last.underline === r.underline && last.strike === r.strike && last.size === r.size)
-      last.text += r.text
-    else merged.push({ ...r })
+    if (last && last.bold === r.bold && last.italic === r.italic && last.underline === r.underline && last.strike === r.strike && last.size === r.size) {
+      const part = last.parts[last.parts.length - 1]
+      if (part.color === r.color) part.text += r.text
+      else last.parts.push({ text: r.text, color: r.color })
+    } else merged.push({ ...r, parts: [{ text: r.text, color: r.color }] })
   }
   return merged
     .map((r) => {
-      let h = esc(r.text)
+      let h = r.parts.map((p) => (p.color ? inkSpan(p.color, esc(p.text)) : esc(p.text))).join('')
       if (r.strike) h = `<s>${h}</s>`
       if (r.underline) h = `<u>${h}</u>`
       if (r.italic) h = `<em>${h}</em>`
@@ -696,6 +706,360 @@ export function withLook(html: string, look?: string): string {
   return html.replace(/^<(p|h[1-6]) (data-id="[^"]*")>/, (_, tag: string, id: string) => `<${tag} ${id} style="${esc(look)}">`)
 }
 
+/**
+ * The file's spacing for a paragraph, as the browser works it out (LB-537): its line spacing
+ * (`lineSpacing`), the space before and after it, and its right indent, rounded to a tenth of a
+ * px. Drawn only: none of these is one `blockStyle` keeps, so reading the page back never saves them.
+ */
+export function paraSpace(cs: { line?: string; marginTop: string; marginBottom: string; marginRight: string }): string {
+  const right = pxOf(cs.marginRight)
+  return [
+    cs.line,
+    `margin-top:${Math.max(0, pxOf(cs.marginTop) ?? 0)}px`,
+    `margin-bottom:${Math.max(0, pxOf(cs.marginBottom) ?? 0)}px`,
+    right && right >= 1 && `margin-right:${right}px`,
+  ]
+    .filter(Boolean)
+    .join(';')
+}
+
+const pxOf = (v: string) => {
+  const m = /^(-?\d+(?:\.\d+)?)px$/.exec(v.trim())
+  return m ? Math.round(parseFloat(m[1]) * 10) / 10 : undefined
+}
+
+/**
+ * A paragraph's line spacing as the file draws it (LB-537, review round 2). Word's "auto" spacing
+ * (`w:spacing w:lineRule="auto"`) is drawn by docx-preview as a bare multiplier (line/240), so each
+ * run's line is its own size times it; "exact" and "at least" are a length every run takes as it
+ * is. Read from the browser's work: the paragraph's line (`lineHeight`, at its own `fontSize`) and
+ * its runs' — a run of another size whose line is the paragraph's own length shows a length, else
+ * the multiplier is the run's line over its size.
+ *
+ * Drawn as the paragraph's own line, which sets the least a line can be as it does in the file,
+ * and `--lh` for every run in it (clavia.css): `line-height:20.9px;--lh:1.57`. Never a length
+ * worked out from the paragraph's size for runs of another size. Draw only, never saved.
+ */
+export function lineSpacing(p: { lineHeight: string; fontSize: string }, runs: { lineHeight: string; fontSize: string }[]): string {
+  const lh = pxOf(p.lineHeight)
+  const fs = parseFloat(p.fontSize)
+  if (!lh || lh <= 0 || !(fs > 0)) return ''
+  const sized = runs.map((r) => ({ lh: parseFloat(r.lineHeight), fs: parseFloat(r.fontSize) })).filter((r) => r.lh > 0 && r.fs > 0)
+  const other = sized.find((r) => Math.abs(r.fs - fs) > 0.5)
+  const fixed = !!other && Math.abs(other.lh - parseFloat(p.lineHeight)) < 0.1
+  const mult = Math.round(((other ? other.lh / other.fs : parseFloat(p.lineHeight) / fs) + Number.EPSILON) * 100) / 100
+  return `line-height:${lh}px;--lh:${fixed ? `${lh}px` : mult}`
+}
+
+/** A word in an ink of its own (LB-537): `rqp-ink`, so the editor can drop it once the block is edited. */
+const inkSpan = (color: string, inner: string) => `<span class="rqp-ink" style="color:${esc(color)}">${inner}</span>`
+
+/** A run's colour as `#rrggbb`, or undefined for black (the file's usual ink) or one it cannot read. */
+export function runColor(css: string): string | undefined {
+  const m = /^rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)$/.exec(css.trim())
+  if (!m || (m[4] !== undefined && Number(m[4]) === 0)) return undefined
+  const hex = [m[1], m[2], m[3]].map((x) => Math.min(255, Number(x)).toString(16).padStart(2, '0')).join('')
+  return hex === '000000' ? undefined : `#${hex}`
+}
+
+/**
+ * The wide gaps in a line: a run of two or more spaces, or any tab (docx-preview draws a tab as
+ * an em space). Spaces at the line's end are not a gap. In the live doc a file's tab is a row of
+ * spaces; which of a block's gaps are the file's tabs is `pairTabs`'s to say (`tabGapsOf`).
+ */
+export function bigGaps(text: string): { start: number; end: number }[] {
+  const out: { start: number; end: number }[] = []
+  for (const m of text.matchAll(/[ \u00a0\t\u2002\u2003]+(?=\S)/g)) {
+    if (m[0].length >= 2 || /[\t\u2003]/.test(m[0])) out.push({ start: m.index!, end: m.index! + m[0].length })
+  }
+  return out
+}
+
+/**
+ * The wide gaps of a line of the FILE that are tab places (LB-537, review round 2): a gap with a
+ * real tab in it (docx-preview draws a tab as an em space). Two spaces typed between words are
+ * not a tab place, however wide they are drawn.
+ */
+export function tabGapsOf(text: string): { start: number; end: number }[] {
+  return bigGaps(text).filter((g) => /[\t\u2003]/.test(text.slice(g.start, g.end)))
+}
+
+/**
+ * How wide a tab gap is drawn (LB-537, review round 2): `want`, where the file sets the words after
+ * it, unless that leaves them no `room` on the line (the words that belong together after it would
+ * wrap); then as wide as leaves them room; never under one space (`space`). When even one space
+ * leaves them no room, the gap takes the rest of the line (`line`, the width left from the gap to
+ * the line's end), so those words start the next line together, never split across two.
+ */
+export function gapWidth(g: { want: number; room: number; space: number; line?: number }): number {
+  if (g.room < g.space) return Math.max(Math.round(g.space), Math.floor((g.line ?? 0) - 1))
+  return Math.round(Math.max(g.space, Math.min(g.want, g.room)))
+}
+
+/**
+ * A spacer drawn 0 wide with no tab place (`withBlanks`' spaces the file does not draw, a tab's
+ * first stretch): it shows no space, so a key beside it (Delete, Backspace, the arrows) goes to its
+ * far side and acts on the next visible character, its spaces kept (LB-537 final check). `x` is its
+ * `data-x`, `width` its drawn width.
+ */
+export function hiddenBlank(g: { x?: string; width: string }): boolean {
+  return !g.x && /^0(\.0+)?px$/.test(g.width.trim())
+}
+
+/** One table cell's look from the file (LB-537): alignment, size, weight, and each border as drawn. */
+export function cellLook(c: { textAlign: string; size?: number; bold: boolean; borders: [string, string, string, string] }): string {
+  const align = /^(center|right|justify)$/.test(c.textAlign) ? c.textAlign : c.textAlign === 'end' ? 'right' : 'left'
+  const side = (v: string) => {
+    const m = /^(\d+(?:\.\d+)?)px (solid|dashed|dotted|double) (rgba?\([\d., ]+\)|#[0-9a-f]{3,8})$/i.exec(v.trim())
+    return m && parseFloat(m[1]) > 0 ? `${Math.round(parseFloat(m[1]) * 10) / 10}px ${m[2]} ${m[3]}` : '0'
+  }
+  const [top, right, bottom, left] = c.borders.map(side)
+  return [
+    `text-align:${align}`,
+    c.size && `font-size:${c.size}pt`,
+    `font-weight:${c.bold ? 700 : 400}`,
+    'background:transparent',
+    `border-top:${top}`,
+    `border-right:${right}`,
+    `border-bottom:${bottom}`,
+    `border-left:${left}`,
+  ]
+    .filter(Boolean)
+    .join(';')
+}
+
+/**
+ * The room above each paragraph Word changed too, for its note (LB-507), and its mark. `!important`
+ * (LB-537 round 3): the file's own space before the paragraph is drawn on it inline, and would win.
+ */
+export function clashRoomCss(ids: string[], escape: (s: string) => string): string {
+  return ids
+    .map((id) => `.rqp-live > [data-id="${escape(id)}"] { margin-top: 44px !important; box-shadow: inset 3px 0 0 #C8963E; background: rgba(200,150,62,.08); }`)
+    .join('\n')
+}
+
+/** The draw-only look of a line (spacing, right indent, tab places) put on its block. */
+function withSpace(html: string, line: DocxLook, size?: number): string {
+  const gapped = line.tabs?.length ? withGaps(html, line.tabs, line.text) : html
+  if (!line.space && !size) return gapped
+  return gapped.replace(/^<(p|h[1-6]) (data-id="[^"]*")(?: style="([^"]*)")?/, (_, tag: string, id: string, st?: string) => {
+    // a size here is drawn only too: `blockStyle` keeps no size (LB-537 round 3)
+    const css = [st, line.space && esc(line.space), size && `font-size:${size}pt`].filter(Boolean).join(';')
+    return `<${tag} ${id}${css ? ` style="${css}"` : ''}`
+  })
+}
+
+/**
+ * A long row of spaces (three or more) drawn as wide as the file draws it (LB-537 round 3). The
+ * page keeps every space of the doc (pre-wrap), and the doc can hold far more than the file shows:
+ * Elite's "entered into on" has 34 where the file draws one underlined blank of 16, and 56 where
+ * the file draws none (a deletion the doc lost). The file's row of spaces before the same words
+ * (`line`) says how many to draw, and which are underlined; with none there, or no line, one is
+ * drawn, as the page drew it before pre-wrap. The rest go in a spacer drawn 0 wide that the caret
+ * cannot enter (`rqp-gap`, as a tab's), the underline in a drawn-only span (`rqp-ink`): both keep
+ * the block's own spaces, so the page reads back exactly as without them. A row already set as a
+ * tab place, or one the file has a tab in, is left as it is. Two spaces are drawn as two.
+ */
+export function withBlanks(html: string, line?: { text: string; runs: DocxRun[] }): string {
+  const open = /^<(p|h[1-6])\b[^>]*>/.exec(html)
+  const close = /<\/(p|h[1-6])>$/.exec(html)
+  if (!open || !close) return html
+  const inner = html.slice(open[0].length, html.length - close[0].length)
+  const chars = htmlChars(inner, true)
+  const text = chars.map((c) => c.ch).join('')
+  const rows = [...text.matchAll(/[ \u00a0]{3,}(?=\S)/g)]
+  if (!rows.length) return html
+  const taken = [...inner.matchAll(/<span class="rqp-gap"[^>]*>[^<]*<\/span>/g)].map((m) => [m.index!, m.index! + m[0].length])
+  const fileText = line?.text ?? ''
+  // which of the file line's characters are underlined (when its runs are its words)
+  const under: boolean[] = []
+  if (line && line.runs.map((r) => r.text).join('') === fileText) for (const r of line.runs) for (let i = 0; i < r.text.length; i++) under.push(!!r.underline)
+  const zero = '<span class="rqp-gap" contenteditable="false" style="width:0px">'
+  let from = 0
+  const plan = rows.map((m) => {
+    const start = m.index!
+    const end = start + m[0].length
+    const piece = chars.slice(start, end)
+    if (piece.some((c) => taken.some(([a, b]) => c.from >= a && c.from < b))) return undefined
+    // the file's row of spaces before the same words, in order along the line
+    const after = text.slice(end, end + 10)
+    let keep = 1
+    let ul: boolean[] = []
+    const at = fileText ? fileText.indexOf(after, from) : -1
+    if (at >= 0) {
+      let s = at
+      while (s > from && /[ \u00a0\t\u2002\u2003]/.test(fileText[s - 1])) s--
+      // a tab of the file's (docx-preview's em space): a tab place, drawn by `withGaps` or left as it is
+      if (/[\t\u2002\u2003]/.test(fileText.slice(s, at))) return undefined
+      keep = Math.max(1, Math.min(piece.length, at - s))
+      ul = under.slice(at - keep, at)
+      from = at + after.length
+    }
+    return { piece, keep, ul }
+  })
+  let out = inner
+  for (let i = plan.length - 1; i >= 0; i--) {
+    const p = plan[i]
+    if (!p) continue
+    const shown = p.piece.slice(p.piece.length - p.keep)
+    const lined = shown.filter((_, j) => p.ul[j])
+    if (lined.length) out = wrapChars(out, lined, '<span class="rqp-ink" style="text-decoration:underline">')
+    const hidden = p.piece.slice(0, p.piece.length - p.keep)
+    if (hidden.length) out = wrapChars(out, hidden, zero)
+  }
+  return open[0] + out + close[0]
+}
+
+/**
+ * The words of a piece of page markup, character by character, with where each sits in the
+ * markup (`from`, `to`). Tags are not words; `&amp;` and the like are one character. A tracked
+ * deletion's words are left out when `skipDel`: the file's line does not have them.
+ */
+function htmlChars(html: string, skipDel = false): { ch: string; from: number; to: number }[] {
+  const ent: Record<string, string> = { '&nbsp;': ' ', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"' }
+  const out: { ch: string; from: number; to: number }[] = []
+  let del = 0
+  for (const m of html.matchAll(/<(\/?)([a-zA-Z0-9]+)[^>]*>|&(?:nbsp|amp|lt|gt|quot);|[\s\S]/g)) {
+    if (m[2]) {
+      if (m[2].toLowerCase() === 'del') del = Math.max(0, del + (m[1] ? -1 : 1))
+      continue
+    }
+    if (skipDel && del) continue
+    out.push({ ch: ent[m[0]] ?? m[0], from: m.index!, to: m.index! + m[0].length })
+  }
+  return out
+}
+
+/**
+ * `chars` (in order, from `htmlChars`) wrapped in spans, one per stretch of markup with no tag in
+ * it: the last in `open`, any before it in `before` (or `open` when not given).
+ */
+function wrapChars(html: string, chars: { from: number; to: number }[], open: string, before = open): string {
+  const runs: { from: number; to: number }[] = []
+  for (const c of chars) {
+    const last = runs[runs.length - 1]
+    if (last && last.to === c.from) last.to = c.to
+    else runs.push({ from: c.from, to: c.to })
+  }
+  let out = html
+  for (let i = runs.length - 1; i >= 0; i--) {
+    const r = runs[i]
+    out = `${out.slice(0, r.from)}${i === runs.length - 1 ? open : before}${out.slice(r.from, r.to)}</span>${out.slice(r.to)}`
+  }
+  return out
+}
+
+/**
+ * A tab-aligned line's gaps as spacers (LB-537, review round 2). Each gap of the block that is one
+ * of the file's tab places (paired by the words after it, `pairTabs`) has its spaces put in `rqp-gap`
+ * spans the caret cannot enter (`contenteditable="false"`): the last stretch with the place the
+ * file draws the next words at (`data-x`, px from the block's left edge; `tabGaps.ts` sets its
+ * width), any stretch before it (spaces split by a tracked change) drawn 0 wide. In such a line, a
+ * gap the file's line does not have at all (the live doc's own row of spaces) is drawn one space
+ * wide; one the file has as spaces, as its spaces. The spaces stay the block's own words, so the
+ * page reads back exactly as without the spans (`inlineToMd` keeps a span's words), and typing
+ * next to a gap goes into the words beside it, where it is seen.
+ */
+function withGaps(html: string, tabs: TabPlace[], fileText = ''): string {
+  const open = /^<(p|h[1-6])\b[^>]*>/.exec(html)
+  const close = /<\/(p|h[1-6])>$/.exec(html)
+  if (!open || !close) return html
+  const inner = html.slice(open[0].length, html.length - close[0].length)
+  const chars = htmlChars(inner, true)
+  const text = chars.map((c) => c.ch).join('')
+  const gaps = bigGaps(text)
+  const pair = pairTabs(
+    gaps.map((g) => nextWord(text, g.end)),
+    tabs,
+  )
+  if (!pair.some((i) => i >= 0 && tabs[i].x >= 0)) return html
+  const zero = '<span class="rqp-gap" contenteditable="false" style="width:0px">'
+  // the file's own row of spaces before a word (two or more), or none there
+  const fileGap = (w: string) => {
+    const k = w.replace(/\\/g, '').slice(0, 6)
+    if (!k) return true
+    for (const m of fileText.matchAll(/[ \u00a0]*/g)) if (fileText.startsWith(k, m.index! + m[0].length) && m[0].length >= 2) return true
+    return false
+  }
+  let out = inner
+  for (let g = gaps.length - 1; g >= 0; g--) {
+    const piece = chars.slice(gaps[g].start, gaps[g].end)
+    if (pair[g] >= 0) {
+      const x = tabs[pair[g]].x
+      // the file wraps there: its spaces, as the page draws them
+      if (!(x >= 0)) continue
+      out = wrapChars(out, piece, `<span class="rqp-gap" contenteditable="false" data-x="${Math.round(x)}">`, zero)
+    } else if (!fileGap(nextWord(text, gaps[g].end)))
+      out = wrapChars(out, piece, '<span class="rqp-gap" contenteditable="false" style="width:0.28em">', zero)
+  }
+  return open[0] + out + close[0]
+}
+
+/**
+ * Where a run in its own ink sits in a table cell's words (LB-537, review round 2): its words, and
+ * where they start in the cell's words with every row of spaces folded to one and the cell's
+ * leading spaces gone, as the page draws a cell. `raw` is the cell's words as drawn, the run is
+ * `raw[start, end)`. Undefined for a run of spaces only.
+ */
+export function normInk(raw: string, start: number, end: number): { start: number; text: string } | undefined {
+  const fold = (s: string) => s.replace(/\s+/g, ' ')
+  const text = fold(raw.slice(start, end)).trim()
+  if (!text) return undefined
+  const lead = start + (raw.slice(start, end).length - raw.slice(start, end).trimStart().length)
+  return { start: fold(raw.slice(0, lead)).trimStart().length, text }
+}
+
+/** A cell's words drawn in their inks: at the run's own place, else a whole run with the same words. */
+function inkCell(cell: string, inks: CellInk[]): string {
+  if (!inks.length) return cell
+  const chars = htmlChars(cell)
+  // the cell's words with spaces folded and leading ones gone, as `normInk` counts them
+  const kept: number[] = []
+  let prevSpace = true
+  chars.forEach((c, i) => {
+    const sp = /\s/.test(c.ch)
+    if (sp && prevSpace) return
+    kept.push(i)
+    prevSpace = sp
+  })
+  const text = kept.map((i) => (/\s/.test(chars[i].ch) ? ' ' : chars[i].ch)).join('')
+  // a run's words where it was; else the same words standing alone (never part of a longer word)
+  const whole = (at: number, w: string) => text.slice(at, at + w.length) === w && (at === 0 || text[at - 1] === ' ') && (at + w.length === text.length || text[at + w.length] === ' ')
+  const spans: { at: number; ink: CellInk }[] = []
+  for (const ink of inks) {
+    let at = text.slice(ink.start, ink.start + ink.text.length) === ink.text ? ink.start : -1
+    for (let i = 0; at < 0 && i <= text.length - ink.text.length; i++) if (whole(i, ink.text)) at = i
+    if (at >= 0 && !spans.some((s) => at < s.at + s.ink.text.length && s.at < at + ink.text.length)) spans.push({ at, ink })
+  }
+  let out = cell
+  for (const sp of spans.sort((a, b) => b.at - a.at)) {
+    const picked = kept.slice(sp.at, sp.at + sp.ink.text.length).map((i) => chars[i])
+    out = wrapChars(out, picked, `<span class="rqp-ink" style="color:${esc(sp.ink.color)}">`)
+  }
+  return out
+}
+
+/** A shown-only table drawn in the file's table's look, when it has the same rows and columns. */
+function withTable(html: string, t: DocxTableLook): string | undefined {
+  const rows = [...html.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((r) => (r[1].match(/<t[hd]>/g) ?? []).length)
+  if (rows.length !== t.rows.length || rows.some((n, i) => n !== t.rows[i].length)) return undefined
+  let r = -1
+  let c = 0
+  return html
+    .replace(/<table>/, `<table style="${t.width ? `width:${Math.round(t.width)}px;max-width:100%` : 'max-width:100%'}">`)
+    .replace(/<tr>|<(t[hd])>([\s\S]*?)<\/t[hd]>/g, (tag: string, cell?: string, inner?: string) => {
+      if (!cell) {
+        r++
+        c = 0
+        return tag
+      }
+      const at = c++
+      // a word in an ink of its own, in the cell the file has it in (LB-537)
+      const inks = (t.inks ?? []).filter((k) => k.r === r && k.c === at)
+      return `<${cell} style="${esc(t.rows[r][at])}">${inkCell(inner ?? '', inks)}</${cell}>`
+    })
+}
+
 /** A block drawn from its markdown, its words set in `size` points (the look of the line it came from). */
 export function blockToHtmlSized(id: string, md: string, size?: number): string {
   const html = blockToHtml(id, md)
@@ -755,6 +1119,58 @@ export interface DocxLook {
   text: string
   runs: DocxRun[]
   look?: string
+  /** the line's spacing and right indent (`paraSpace`): drawn only, never saved (LB-537) */
+  space?: string
+  /** for each tab in the line (`tabGapsOf`), in order, where the file draws the words after it */
+  tabs?: TabPlace[]
+}
+
+/**
+ * Where the file draws the words after one tab of a line (LB-537): `x` in px from the
+ * paragraph's left edge (-1 when the file wraps there), and `next`, the word that starts there,
+ * so a gap the live doc has and the file does not is never taken for one it has. Drawn only.
+ */
+export interface TabPlace {
+  x: number
+  next: string
+}
+
+/** The word a wide gap's words start with, as a tab place keeps it: up to 12 characters. */
+export const nextWord = (text: string, at: number) => (/^\S{1,12}/.exec(text.slice(at))?.[0] ?? '')
+
+/**
+ * Which of a block's wide gaps (`next`: the word after each, in order) is which of the file's tab
+ * places, by the word after it, in order: the index into `tabs` for each gap, or -1 for a gap the
+ * file does not have. Two gaps sharing a word are paired in order.
+ */
+export function pairTabs(next: string[], tabs: TabPlace[]): number[] {
+  const key = (w: string) => w.replace(/\\/g, '').slice(0, 6)
+  let from = 0
+  return next.map((w) => {
+    const i = tabs.findIndex((t, k) => k >= from && key(t.next) === key(w) && key(w) !== '')
+    if (i < 0) return -1
+    from = i + 1
+    return i
+  })
+}
+
+/**
+ * A table of the Word file as drawn: its width (px), each cell's look (`cellLook`) row by row, and
+ * the words drawn in an ink of their own (a white placeholder), cell by cell, all drawn only (LB-537).
+ */
+export interface DocxTableLook {
+  width?: number
+  rows: string[][]
+  inks?: CellInk[]
+}
+
+/** A run of a table cell in an ink of its own: its row and column, and its words and place (`normInk`). */
+export interface CellInk {
+  r: number
+  c: number
+  start: number
+  text: string
+  color: string
 }
 
 /**
@@ -793,78 +1209,124 @@ const fileLook = (html: string, bold = false) => html.replace(/^<(h[1-6]) ([^>]*
  * A matched block also takes its line's alignment and indents, and a matched heading drawn with
  * the file's own runs or sizes keeps the file's weight and size, not the heading's (LB-506).
  */
-export function drawPage(blocks: { id: string; md: string }[], kinds: Map<string, { type: string; text: string; level?: number }>, paras: { lines: DocxLook[] }[]): string {
+export function drawPage(
+  blocks: { id: string; md: string }[],
+  kinds: Map<string, { type: string; text: string; level?: number }>,
+  paras: { lines: DocxLook[] }[],
+  tables: DocxTableLook[] = [],
+): string {
   const lines = paras.flatMap((p) => p.lines)
   let at = 0
-  return blocks
-    .map((b) => {
-      const k = kinds.get(b.id)
-      const typed = !!k && (k.type === 'paragraph' || k.type === 'heading') && !!k.text.trim()
-      if (!typed) return blockToHtml(b.id, b.md)
-      // saved with its sizes since an edit: drawn from its own markdown, but still matched to its
-      // line, for the line's alignment and indents (LB-506)
-      const sized = /font-size:/i.test(b.md)
-      // links, code and underline live only in the doc's markdown: keep them, in the file's size
-      // so do tracked changes, highlights, and a block's own alignment or indent
-      const ownLook = /^<(p|h[2-6]) style=/i.test(b.md)
-      const ownMarks = ownLook || /\]\(|`|<u>|~~|<ins|<del|<mark>/i.test(b.md)
-      // Word draws its own clause numbers, so the file's line may lack the "(a)" the outline's
-      // words start with, and the outline's words may lack the "1." the line has: the line is
-      // the block's when the words agree, number or not (LB-506)
-      // the outline's words may still carry their tags (a span with sizes, a tracked change):
-      // matched by the words alone (LB-506)
-      // a tracked change is matched by the words the file had: what it added is not in the file's
-      // line, what it struck still is, so an applied suggestion keeps its line's look (LB-541)
-      const plain = k.text
-        .replace(/<ins\b[^>]*>[\s\S]*?<\/ins>/gi, '')
+  let tableAt = 0
+  // the last line lent to a block that matched none (a signature line): each is lent once, in order
+  let lent = -1
+  // the file line a block is drawn with, for its long rows of spaces (withBlanks)
+  let used: DocxLook | undefined
+  const lend = (html: string, line: DocxLook, size?: number) => {
+    used = line
+    return withSpace(html, line, size)
+  }
+  const one = (b: { id: string; md: string }): string => {
+    const k = kinds.get(b.id)
+    const typed = !!k && (k.type === 'paragraph' || k.type === 'heading') && !!k.text.trim()
+    if (!typed) {
+      const html = blockToHtml(b.id, b.md)
+      // a table, shown and not edited, in the look of the file's table (LB-537)
+      if (!/^<div [^>]*class="rqp-live-fixed"[^>]*><table>/.test(html)) return html
+      // the doc's tables are the file's, in order: the n-th is drawn in the n-th's look, or as
+      // the page draws it when that one has other rows or columns — never in a later one's
+      const file = tables[tableAt++]
+      return (file && withTable(html, file)) ?? html
+    }
+    // saved with its sizes since an edit: drawn from its own markdown, but still matched to its
+    // line, for the line's alignment and indents (LB-506)
+    const sized = /font-size:/i.test(b.md)
+    // links, code and underline live only in the doc's markdown: keep them, in the file's size
+    // so do tracked changes, highlights, and a block's own alignment or indent
+    const ownLook = /^<(p|h[2-6]) style=/i.test(b.md)
+    const ownMarks = ownLook || /\]\(|`|<u>|~~|<ins|<del|<mark>/i.test(b.md)
+    // Word draws its own clause numbers, so the file's line may lack the "(a)" the outline's
+    // words start with, and the outline's words may lack the "1." the line has: the line is
+    // the block's when the words agree, number or not (LB-506)
+    // the outline's words may still carry their tags (a span with sizes, a tracked change):
+    // matched by the words alone (LB-506)
+    // a tracked change is matched by the words the file had: what it added is not in the file's
+    // line, what it struck still is, so an applied suggestion keeps its line's look (LB-541)
+    const plain = k.text
+      .replace(/<ins\b[^>]*>[\s\S]*?<\/ins>/gi, '')
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+    // a heading may be numbered with a bare number, "1 Definitions", which a paragraph's
+    // "30 days" must not be taken for
+    const num = leadNumber(b.md) ?? (k.type === 'heading' ? /^\s*(\d+(?:\.\d+)*)\s+(?=\p{L})/u.exec(plain)?.[1] : undefined)
+    const kt = plain.trimStart()
+    const bare = num && kt.startsWith(num) ? kt.slice(num.length) : kt
+    let best = -1
+    let score = 0
+    for (let i = at; i < Math.min(lines.length, at + 12); i++) {
+      const w = lines[i].text
+      const s = sameWords(w, plain) || sameWords(w, bare) || (!!num && sameWords(w, `${num} ${bare}`)) ? 1 : likeness(w, plain)
+      if (s > score) {
+        score = s
+        best = i
+      }
+      if (s === 1) break
+    }
+    if (best < 0 || score < 0.5) {
+      // The outline's words can be far from the block's (a signature line: the service drops its
+      // underscores). Read by the block's own words, a close line still lends its spacing and tab
+      // places — drawn only (LB-537) — but not its alignment or indent, which a save would keep,
+      // and it claims no line, so every block after finds the same line it did before.
+      const own = b.md
         .replace(/<[^>]*>/g, '')
+        .replace(/\\(.)/g, '$1')
+        .replace(/\*\*|~~/g, '')
         .replace(/&nbsp;/g, ' ')
         .replace(/&amp;/g, '&')
-      // a heading may be numbered with a bare number, "1 Definitions", which a paragraph's
-      // "30 days" must not be taken for
-      const num = leadNumber(b.md) ?? (k.type === 'heading' ? /^\s*(\d+(?:\.\d+)*)\s+(?=\p{L})/u.exec(plain)?.[1] : undefined)
-      const kt = plain.trimStart()
-      const bare = num && kt.startsWith(num) ? kt.slice(num.length) : kt
-      let best = -1
-      let score = 0
-      for (let i = at; i < Math.min(lines.length, at + 12); i++) {
-        const w = lines[i].text
-        const s = sameWords(w, plain) || sameWords(w, bare) || (!!num && sameWords(w, `${num} ${bare}`)) ? 1 : likeness(w, plain)
-        if (s > score) {
-          score = s
-          best = i
-        }
-        if (s === 1) break
-      }
-      if (best < 0 || score < 0.5) return blockToHtml(b.id, b.md)
-      // a block rewritten since may now look more like a later line than its own: it claims a
-      // line only when that is the next one or a close match, or every block after it would lose
-      // its line, and an edit would then save the wrong line's alignment (LB-506)
-      if (sized && best !== at && score < 0.8) return blockToHtml(b.id, b.md)
-      at = best + 1
-      const id = esc(b.id)
-      // the line's alignment and indents too (LB-506), unless the block has its own: read back
-      // as the block's markdown, they are saved only once its words change, as its sizes are
-      const look = ownLook ? undefined : lines[best].look
-      if (sized) return fileLook(withLook(blockToHtml(b.id, b.md), look))
-      if (score === 1 && !ownMarks) {
-        const tag = k.type === 'heading' ? `h${Math.min((k.level ?? 1) + 1, 6)}` : 'p'
-        let runs = lines[best].runs
-        // the number the file's line lacks comes from the markdown, in the look of the words it
-        // stands before, as Word draws it (LB-506)
-        if (num && runs.length && !lines[best].text.trimStart().startsWith(num)) runs = [{ ...runs[0], text: `${num} ` }, ...runs]
-        return fileLook(withLook(`<${tag} data-id="${id}">${runsToHtml(runs)}</${tag}>`, look))
-      }
-      // drawn from its markdown (a link, an underline, a tracked change): in the file's look too;
-      // a line bold throughout in the file (a title) stays bold, which the markdown does not say
-      // because a heading is drawn bold (LB-506)
-      const sizedHtml = withLook(blockToHtmlSized(b.id, b.md, mainSize(lines[best].runs)), look)
-      const titleLine = lines[best].runs.every((r) => r.bold || !r.text.trim())
-      // a clause whose title the file sets bold ("7. No Inducement or Commitment") keeps it bold
-      // when it is drawn from its markdown, as after an applied suggestion (LB-541)
-      const lead = lines[best].runs[0]
-      const titled = !titleLine && lead?.bold ? boldLead(sizedHtml, lead.text.trim(), num) : sizedHtml
-      return fileLook(titled, titleLine)
+      let near = -1
+      const from = Math.max(at, lent + 1)
+      for (let i = from; i < Math.min(lines.length, from + 12); i++) if (likeness(lines[i].text, own) >= 0.8 && (near < 0 || likeness(lines[i].text, own) > likeness(lines[near].text, own))) near = i
+      const html = blockToHtml(b.id, b.md)
+      if (near < 0) return html
+      lent = near
+      return lend(html, lines[near], mainSize(lines[near].runs))
+    }
+    // a block rewritten since may now look more like a later line than its own: it claims a
+    // line only when that is the next one or a close match, or every block after it would lose
+    // its line, and an edit would then save the wrong line's alignment (LB-506)
+    if (sized && best !== at && score < 0.8) return blockToHtml(b.id, b.md)
+    at = best + 1
+    const id = esc(b.id)
+    // the line's alignment and indents too (LB-506), unless the block has its own: read back
+    // as the block's markdown, they are saved only once its words change, as its sizes are
+    const look = ownLook ? undefined : lines[best].look
+    // and the line's spacing, right indent and tab places, drawn only (LB-537)
+    const line = lines[best]
+    if (sized) return fileLook(lend(withLook(blockToHtml(b.id, b.md), look), line))
+    if (score === 1 && !ownMarks) {
+      const tag = k.type === 'heading' ? `h${Math.min((k.level ?? 1) + 1, 6)}` : 'p'
+      let runs = lines[best].runs
+      // the number the file's line lacks comes from the markdown, in the look of the words it
+      // stands before, as Word draws it (LB-506)
+      if (num && runs.length && !lines[best].text.trimStart().startsWith(num)) runs = [{ ...runs[0], text: `${num} ` }, ...runs]
+      return fileLook(lend(withLook(`<${tag} data-id="${id}">${runsToHtml(runs)}</${tag}>`, look), line))
+    }
+    // drawn from its markdown (a link, an underline, a tracked change): in the file's look too;
+    // a line bold throughout in the file (a title) stays bold, which the markdown does not say
+    // because a heading is drawn bold (LB-506)
+    const sizedHtml = lend(withLook(blockToHtmlSized(b.id, b.md, mainSize(lines[best].runs)), look), line)
+    const titleLine = lines[best].runs.every((r) => r.bold || !r.text.trim())
+    // a clause whose title the file sets bold ("7. No Inducement or Commitment") keeps it bold
+    // when it is drawn from its markdown, as after an applied suggestion (LB-541)
+    const lead = lines[best].runs[0]
+    const titled = !titleLine && lead?.bold ? boldLead(sizedHtml, lead.text.trim(), num) : sizedHtml
+    return fileLook(titled, titleLine)
+  }
+  return blocks
+    .map((b) => {
+      used = undefined
+      return withBlanks(one(b), used)
     })
     .join('')
 }

@@ -18,6 +18,13 @@ origin/main before PR #435; the quotes are on the PR branch, where `drawPage` mo
 `data/liveDocMd.ts` and was fixed. The backend half of f.2026-11-06-the-live-doc-drops-numbering-and-tracked-changes
 (the live doc carries the clause numbers and tracked changes) was done on 6 Nov; this slice is the frontend drawing half.
 
+LB-537 (QA, 2026-11-10, "The alignment in app doc editor still do not match the document") reuses this slice: its gap row is
+still confirmed and the rule is the same. Measured on origin/main after PR #435 (Zero, Elite, MSA): every paragraph drawn with
+a 23.9px line and a fixed 0/10px space before/after (file: 24 / 14.4 / 16px lines, 0 to 16px spacing), right indents dropped
+(83 MSA paragraphs, 46 to 67px), repeated spaces squeezed to one, tab-aligned signature lines collapsed, tables drawn with
+light grey borders, left-aligned cells and a bold grey header, and Zero's white placeholder drawn black. The user decided
+these are drawn only: nothing new is saved (claims t.07 to t.15), but one stored-text change: repeated spaces typed or kept in an edited block are no longer collapsed on save, and a typed line break is saved as one.
+
 ## 1. The ask
 
 | gap id | kind | book id | code does |
@@ -177,6 +184,8 @@ Seeds given to find_touched.py: legal-document.edit-in-place.r.the-page-follows-
 | fe:clavia/data/intake.ts | n/a | n/a | no | skipped: names table legal_document; the fix is frontend drawing only (data/liveDocMd.ts, clavia.css), no store or automation changes |
 | fe:clavia/intake/IntakeListScreen.tsx | n/a | n/a | no | skipped: names table legal_request; the fix is frontend drawing only (data/liveDocMd.ts, clavia.css), no store or automation changes |
 | fe:clavia/intake/LiveDocEditor.tsx | n/a | n/a | yes | mounts the editable page and calls drawPage with the file's lines; read for the save of a clause's number |
+| fe:clavia/intake/docxRuns.ts | n/a | n/a | yes | reads the file as docx-preview draws it: each line's runs, spacing, colours, tab places and tables (LB-537) |
+| fe:clavia/intake/tabGaps.ts | n/a | n/a | yes | sets each tab spacer's width, and the keys and caret beside a spacer (LB-537) |
 | fe:clavia/intake/RequestPage.tsx | n/a | n/a | no | skipped: names table legal_document, legal_request; the fix is frontend drawing only (data/liveDocMd.ts, clavia.css), no store or automation changes |
 | fe:clavia/intake/RequesterPortal.tsx | n/a | n/a | no | skipped: names table legal_document; the fix is frontend drawing only (data/liveDocMd.ts, clavia.css), no store or automation changes |
 | fe:clavia/intake/requestPaper.ts | n/a | n/a | no | skipped: names table legal_request; the fix is frontend drawing only (data/liveDocMd.ts, clavia.css), no store or automation changes |
@@ -205,10 +214,19 @@ Seeds given to find_touched.py: legal-document.edit-in-place.r.the-page-follows-
 |---|---|---|---|---|
 | t.01 | When a block's words match its file line, the page draws it from the line's runs and puts the clause number its markdown starts with ("1.", "1.1", "(a)") before the runs when the line lacks it, as Word draws it. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "if (num && runs.length && !lines[best].text.trimStart().startsWith(num))" | yes |
 | t.02 | A block also matches its line when only the clause number differs between the outline's words and the line. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "const bare = num && kt.startsWith(num) ? kt.slice(num.length) : kt" | yes |
-| t.03 | A heading drawn in the file's look carries data-file-look; it stays a heading tag, so the outline and the save still read it as one. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "const fileLook = (html: string) => html.replace(/^<(h[1-6]) ([^>]*)>/, '<$1 $2 data-file-look>')" | yes |
+| t.03 | A heading drawn in the file's look carries data-file-look; it stays a heading tag, so the outline and the save still read it as one. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "const fileLook = (html: string, bold = false) =>" | yes |
 | t.04 | The page's heading style (22px, 600) is set aside for a heading in the file's look, so its runs decide weight and size and its line height is a paragraph's. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/clavia.css ".rqp-live :is(h1, h2, h3, h4, h5, h6)[data-file-look] { font-size: 14.5px; font-weight: 400;" | yes |
-| t.05 | A block saved with sizes after an edit is still matched to its line and takes the line's alignment and indents. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "if (sized) return fileLook(withLook(blockToHtml(b.id, b.md), look))" | yes |
-| t.06 | The editor draws the page with drawPage from the live doc's blocks and the file's lines, so the number drawn is in the element a save reads. | legal-document.edit-in-place.r.the-newest-version-is-typed-into-in-place | fe:clavia/intake/LiveDocEditor.tsx "html.current = blocks.length ? drawPage(blocks, kinds, paras) : '<p><br></p>'" | yes |
+| t.05 | A block saved with sizes after an edit is still matched to its line and takes the line's alignment and indents. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "if (sized) return fileLook(lend(withLook(blockToHtml(b.id, b.md), look), line))" | yes |
+| t.06 | The editor draws the page with drawPage from the live doc's blocks and the file's lines, so the number drawn is in the element a save reads. | legal-document.edit-in-place.r.the-newest-version-is-typed-into-in-place | fe:clavia/intake/LiveDocEditor.tsx "html.current = blocks.length ? drawPage(blocks, kinds, file.paras, file.tables)" | yes |
+| t.07 | A matched block is drawn with its file line's line height, space before and after and right indent, as draw-only css on its tag; `blockStyle` keeps none of these, so the save reads back what main reads. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "const css = [st, line.space && esc(line.space), size && `font-size:${size}pt`].filter(Boolean).join(';')" | yes |
+| t.08 | The file's line spacing, space before and after and right indent are read off docx-preview's drawing, the space before only on a paragraph's first line and after only on its last. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/intake/docxRuns.ts "marginTop: i === 0 ? pcs.marginTop : '0px'," | yes |
+| t.09 | A run's own colour (not black) is drawn in a span inside the run's size span, which the save reads as no style. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/intake/docxRuns.ts "color: runColor(cs.color)," | yes |
+| t.10 | Paragraphs, headings, list items and table cells keep their repeated spaces on the page, and a long word breaks at the page's edge. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/clavia.css ".rqp-live :is(p, h1, h2, h3, h4, h5, h6, li, blockquote) { white-space: pre-wrap; overflow-wrap: anywhere; }" | yes |
+| t.11 | A gap in a tab-aligned line that is one of the file's tab places (a real tab in the file's line) is a spacer the caret cannot enter, as wide as it takes for the words after it to start where the file draws them, paired by the words after it; a gap the file does not have is drawn one space wide; its spaces stay in the text. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "function withGaps(html: string, tabs: TabPlace[], fileText = ''): string {" | yes |
+| t.12 | A shown-only table is drawn in the look of the file's table in the same place (the n-th to the n-th) when it has the same rows and columns: its width, each cell's alignment, size, weight and borders, and words in their own ink. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "const file = tables[tableAt++]" | yes |
+| t.13 | A block whose outline words are unlike every file line (a signature line whose underscores the service dropped) takes a close line's spacing, size and tab places by its own words, drawn only, but not its alignment or indent; each file line is lent once, in order. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "return lend(html, lines[near], mainSize(lines[near].runs))" | yes |
+| t.14 | A row of three or more spaces is drawn as wide as the file draws it before the same words (underlined where the file underlines it), else one space wide; the rest of its spaces stay in the text, in a spacer drawn 0 wide. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "export function withBlanks(html: string, line?: { text: string; runs: DocxRun[] }): string {" | yes |
+| t.15 | Backspace or Delete beside a spacer takes one of its spaces at a time (a spacer drawn 0 wide all at once), removed or struck as Track changes says; a line break the browser types as a new-line character is saved as a line break. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/intake/tabGaps.ts "export function takeSpace(g: HTMLElement, back: boolean): Range {" | yes |
 
 ## 5. Hidden links
 
@@ -233,6 +251,7 @@ Seeds given to find_touched.py: legal-document.edit-in-place.r.the-page-follows-
 
 ## 7. Already true?
 Answer: part
+- LB-537: line spacing, space before and after, right indent, repeated spaces, tab-aligned lines, table look and run colour did not follow the file on main after PR #435; the PR branch draws them (t.07 to t.15), draw only, but for repeated spaces kept on save.
 - Alignment, indents and tables already followed the file on main. Clause numbers, a Word heading's look and an edited paragraph's alignment did not (the gap row); the PR branch fixes them (t.01 to t.05). The rule's sentence "clause numbering as in the file ... not built yet" is for write-back to update.
 
 ## 8. Open points for decide-cases
