@@ -182,6 +182,9 @@ function EditValue({ row, edit, busy, onSave }: { row: CardRow; edit: CardEdit; 
         value={empty ? '' : current}
         label={row.label ?? 'Value'}
         placeholder="Empty"
+        // a text value is free words (a purpose, an address): it wraps in the box rather than
+        // scrolling sideways on one line (LB-588); a number stays one line
+        multiline={edit.input === 'text'}
         busy={busy}
         // TextMenu trims and offers no Save for an empty value
         onSave={(v) => {
