@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 80. Rules: 776 (decided 390, removed 100, today 251, unknown 35). Ripple rows: 113. Part-way rows: 18. Questions: 463.
+Things: 19. Actions: 80. Rules: 779 (decided 391, removed 102, today 251, unknown 35). Ripple rows: 113. Part-way rows: 18. Questions: 468.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 19. Actions: 80. Rules: 776 (decided 390, removed 100, today 251, unknow
 | part-1-chat | 115 | 1 | 16 |
 | part-2-playbooks | 181 | 10 | 81 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 418 | 11 | 310 |
+| part-4-requests | 421 | 11 | 315 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | screens | 0 | 0 | 2 |
@@ -84,15 +84,15 @@ Things: 19. Actions: 80. Rules: 776 (decided 390, removed 100, today 251, unknow
 | part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 0 | 7 |
 | part-4-requests/legal-comment/00-about.md | 20 | 0 | 28 |
 | part-4-requests/legal-comment/sync-comment.md | 11 | 1 | 7 |
-| part-4-requests/legal-document/00-about.md | 10 | 0 | 12 |
+| part-4-requests/legal-document/00-about.md | 12 | 0 | 14 |
 | part-4-requests/legal-document/accept-reject-change.md | 5 | 0 | 3 |
 | part-4-requests/legal-document/add.md | 10 | 1 | 8 |
 | part-4-requests/legal-document/apply-suggestion.md | 9 | 0 | 8 |
 | part-4-requests/legal-document/ask-in-pane.md | 6 | 0 | 5 |
 | part-4-requests/legal-document/delete.md | 9 | 0 | 8 |
 | part-4-requests/legal-document/download.md | 7 | 0 | 4 |
-| part-4-requests/legal-document/edit-in-place.md | 30 | 3 | 20 |
-| part-4-requests/legal-document/open-in-editor.md | 10 | 2 | 9 |
+| part-4-requests/legal-document/edit-in-place.md | 30 | 3 | 21 |
+| part-4-requests/legal-document/open-in-editor.md | 10 | 2 | 10 |
 | part-4-requests/legal-document/propose-edits-by-chat.md | 7 | 3 | 7 |
 | part-4-requests/legal-document/reclaim-as-version.md | 7 | 0 | 8 |
 | part-4-requests/legal-document/reconnect-editor.md | 2 | 0 | 2 |
@@ -106,7 +106,7 @@ Things: 19. Actions: 80. Rules: 776 (decided 390, removed 100, today 251, unknow
 | part-4-requests/legal-email/create.md | 9 | 0 | 3 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 2 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 51 | 0 | 59 |
+| part-4-requests/legal-request/00-about.md | 52 | 0 | 60 |
 | part-4-requests/legal-request/delete.md | 4 | 0 | 1 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 16 | 0 | 8 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 11 |

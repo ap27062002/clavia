@@ -46,13 +46,18 @@ editing a version that waits for approval asks whether to restart the approval
 (legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval).
 
 **Every version of a document is editable** (feat.every-version-editable, not built yet). Once it is
-built, every version added from then on keeps its own editable doc, so an older version is typed into
+built, every version keeps its own editable doc, so an older version is typed into
 exactly as the newest is, and what is typed stays on that version
-(legal-document.edit-in-place.r.every-version-added-since-is-typed-into). Typing into it makes no
+(legal-document.edit-in-place.r.every-version-added-since-is-typed-into) — the versions stored
+before included, since the PM's ruling of 2026-11-09 overruled the stored-before carve-out of
+dec.2026-11-10.only-new-versions-get-an-editable-copy
+(pm:request-2026-11-09-versioning-five-rulings.md "all the version shoud be editable and user can perform actions independently",
+q.legal-document-every-version-is-editable-independently); the developers owe the stored versions
+their editable docs (f.2026-11-09-old-versions-have-no-editable-doc in `prd-work/findings.md`), and
+the "This is an older version. Go back to the latest to edit." line is out of the book with the
+carve-out. Typing into a version makes no
 version; a new version still comes only from an upload, after the newest
-(legal-document.edit-in-place.r.typing-into-an-older-version-makes-no-version). An older version
-stored before then stays read only, with its older-version line
-(legal-document.edit-in-place.r.a-read-only-document-says-why). An edit to an approved version, the
+(legal-document.edit-in-place.r.typing-into-an-older-version-makes-no-version). An edit to an approved version, the
 newest or an older one, clears its approval
 (legal-document.edit-in-place.r.an-edit-clears-the-versions-approval), and an edit to an older version
 writes the usual edited line, naming the version
@@ -1476,4 +1481,18 @@ who: the PM, Apoorva Ankit
 status: answered
 answer: yes, the recommended option — pm:answers.md "yes: keep it, Clavia shows the true author and Word shows the Word user, with the name in front of comments and replies". Apoorva Ankit, Atlas LB-433, 2026-11-10 ("1>1"). Recorded as dec.2026-11-10.the-clavia-pane-writes-under-the-word-users-name.
 level: main
+```
+
+```question
+id: q.legal-document-every-version-is-editable-independently
+blocks: [legal-document.edit-in-place.r.every-version-added-since-is-typed-into]
+ask: Is every version of a document editable, the versions stored before the feature included, and does a person act on each version on its own?
+options: [only versions added once every version is editable keep an editable doc; the versions stored before stay read only (dec.2026-11-10.only-new-versions-get-an-editable-copy); every version is editable, the stored-before ones included, and each action works on the version on show]
+recommended: only versions added once every version is editable keep an editable doc; the versions stored before stay read only (dec.2026-11-10.only-new-versions-get-an-editable-copy)
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: every version is editable — pm:request-2026-11-09-versioning-five-rulings.md "all the version shoud be editable and user can perform actions independently" and pm:answers.md "every version of a document is editable, the versions stored before included". Apoorva Ankit, in chat, 2026-11-09, carried in on 2026-11-11, overriding her own one-way answer of 2026-11-10 that left the stored-before versions read only. The developers owe those versions their editable docs
 ```

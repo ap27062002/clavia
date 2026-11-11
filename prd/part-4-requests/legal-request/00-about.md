@@ -1807,8 +1807,8 @@ status: answered
 answer: the recommended option, in her words — pm:request-2026-11-03-signing-46-answers.md "identify where the signature blocks are and then configure it accordingly", carried as pm:answers.md "at anchor text (Signed by, Signature), else a signature page at the end"
 ```
 
-#### legal-request.r.a-send-starts-two-places-on-any-open-request · A send starts from the header or a document's menu, on any open request, and offers only the latest real version
-**When** legal starts a send, **the system shall** offer it in two places — Send for Signature in each document's ⋯ menu, on any open request, and the request header's Select docs for signature, only while the request is Out for signature (LB-487) — moving the status on as the documents go out; and it **shall** offer only each document's latest version that is not a comparison, never an older version and never a redline.
+#### legal-request.r.a-send-starts-two-places-on-any-open-request · A send starts from the header or a document's menu, on any open request
+**When** legal starts a send, **the system shall** offer it in two places — Send for Signature in each document's ⋯ menu, on any open request, and the request header's Select docs for signature, only while the request is Out for signature (LB-487) — moving the status on as the documents go out. Which versions the dialog then offers is legal-request.r.a-send-offers-every-version: the latest-non-comparison half of this rule was overruled by the PM on 2026-11-09.
 
 ```rule
 id: legal-request.r.a-send-starts-two-places-on-any-open-request
@@ -1824,7 +1824,6 @@ proofs: []
 sources:
   - pm:answers.md "both the header button and Send for Signature in each document's ⋯ menu"
   - pm:answers.md "any open request, and sending moves the status on"
-  - pm:answers.md "only the latest version that isn't a comparison"
   - pm:answers.md "the header's Select docs for signature shows only while the request is Out for signature"
 ```
 
@@ -1837,10 +1836,63 @@ given:
   - RQ-1056 is in Drafting with one document at v3, whose v2 is a comparison
 when: Grace opens the document's ⋯ menu and picks Send for Signature
 then:
-  - the Send dialog opens on v3, and neither v2 nor any older version is offered
+  - the Send dialog opens on that document, with every version offered on its version pill (legal-request.r.a-send-offers-every-version)
   - the request header has no Select docs for signature while it is in Drafting; that button shows only once the request is Out for signature (LB-487)
   - once the envelope goes out the status moves on, rather than the send being refused for not being in some one status
 proof: none
+```
+
+#### legal-request.r.a-send-offers-every-version · The Send dialog offers every version of a document, comparisons included
+**When** the Send dialog opens on a document, **the system shall** offer every version of it on the version pill, the older ones and the comparisons as well as the latest, and **shall** send the version the sender picked, so each version may go out for signature on its own. Sending one version locks that version alone (legal-document.r.the-signing-lock-covers-the-version-sent), and any version may be emailed the same way (legal-email.create.r.any-version-may-be-attached).
+
+```rule
+id: legal-request.r.a-send-offers-every-version
+ears: event
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-request-send-for-signature-offers-every-version]
+examples: [legal-request.x.every-version-is-on-the-send-pill]
+proofs: []
+sources:
+  - pm:request-2026-11-09-versioning-five-rulings.md "email and send for signature also should be applicable to all the versions independetly"
+  - pm:answers.md "the Send dialog's version pill offers every version, comparisons included"
+```
+
+This overrules her own S-40 of 2026-11-03, which offered only the latest non-comparison version; she
+ruled the other way on 2026-11-09 with the four versioning changes, and a comparison is a document
+that takes versions like any other since her ruling of 2026-11-04. The deployed dialog still offers
+the latest non-comparison alone, which is the gap and not the rule
+(f.2026-11-09-the-send-dialog-offers-only-the-latest in `prd-work/findings.md`).
+
+```example
+id: legal-request.x.every-version-is-on-the-send-pill
+rules: [legal-request.r.a-send-offers-every-version]
+case: outside
+states: []
+given:
+  - RQ-1056 has one document at v3, whose v2 is a comparison of v1 with the counterparty's draft
+when: Grace opens Send for Signature and opens the version pill
+then:
+  - v1, v2 and v3 are all offered, and Grace picks v1
+  - the envelope carries v1, and v1 alone is locked while it is out; v2 and v3 stay editable
+  - today the dialog offers v3 alone, which is the gap and not the rule
+proof: none
+```
+
+```question
+id: q.legal-request-send-for-signature-offers-every-version
+blocks: [legal-request.r.a-send-offers-every-version]
+ask: Which versions may be sent for signature — only each document's latest non-comparison version (S-40, her answer of 2026-11-03), or every version independently?
+options: [only the latest version that is not a comparison; every version, comparisons included, each sent independently]
+recommended: only the latest version that is not a comparison
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: every version — pm:request-2026-11-09-versioning-five-rulings.md "email and send for signature also should be applicable to all the versions independetly" and pm:answers.md "the Send dialog's version pill offers every version, comparisons included". Apoorva Ankit, in chat, 2026-11-09, carried in on 2026-11-11, overriding her own S-40 of 2026-11-03
 ```
 
 ```question
@@ -1853,7 +1905,7 @@ default_if_no_answer: the header button and each document's ⋯ menu, on any ope
 door: two-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: the recommended option — pm:answers.md "both the header button and Send for Signature in each document's ⋯ menu", pm:answers.md "any open request, and sending moves the status on", and pm:answers.md "only the latest version that isn't a comparison"
+answer: the recommended option — pm:answers.md "both the header button and Send for Signature in each document's ⋯ menu" and pm:answers.md "any open request, and sending moves the status on". Its third half, S-40's "only the latest version that isn't a comparison", the PM overruled on 2026-11-09: see q.legal-request-send-for-signature-offers-every-version
 ```
 
 ```question

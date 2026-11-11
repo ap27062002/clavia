@@ -155,13 +155,33 @@ cases: [outside]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+questions: [q.legal-document-open-in-word-opens-the-version-shown]
 examples: [legal-document.open-in-editor.x.an-older-version-opens-as-its-own-file]
 proofs: []
 sources:
   - pm:answers.md "Every version is showing the same document, when opened in MS Word"
   - pm:answers.md "each version opens as itself in Word, not the latest one"
-  - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
+  - pm:request-2026-11-09-versioning-five-rulings.md "open in word should open the exact same version as shown in ui"
+  - pm:answers.md "Open in Word opens the exact version shown on the page, a comparison included"
+```
+
+The PM ruled this a second time on 2026-11-09, as one of her four versioning changes, so it is the
+product's demand and not only what the code happens to do: whatever version the page is showing is
+the version Word opens, a comparison included. The stored-before carve-out this rule used to carry
+went with q.legal-document-every-version-is-editable-independently.
+
+```question
+id: q.legal-document-open-in-word-opens-the-version-shown
+blocks: [legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file]
+ask: Must Open in Word open the exact version the page is showing, a comparison included, or may it open the document's shared file whatever version is on show?
+options: [the exact version on show, a comparison included; the document's shared editor file, which holds the latest version, whatever is on show]
+recommended: the exact version on show, a comparison included
+default_if_no_answer: the exact version on show, a comparison included
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the exact version on show — pm:request-2026-11-09-versioning-five-rulings.md "open in word should open the exact same version as shown in ui" and pm:answers.md "Open in Word opens the exact version shown on the page, a comparison included". Apoorva Ankit, in chat, 2026-11-09, carried in on 2026-11-11. LB-491 already built it for an older version; her ruling makes it the product's demand and carries it to comparisons
 ```
 
 #### legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file · Each version opens as its own working Word file, and its edits come back into that version

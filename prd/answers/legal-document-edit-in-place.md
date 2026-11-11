@@ -43,13 +43,18 @@ editing a version that waits for approval asks whether to restart the approval
 (legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval).
 
 **Every version of a document is editable** (feat.every-version-editable, not built yet). Once it is
-built, every version added from then on keeps its own editable doc, so an older version is typed into
+built, every version keeps its own editable doc, so an older version is typed into
 exactly as the newest is, and what is typed stays on that version
-(legal-document.edit-in-place.r.every-version-added-since-is-typed-into). Typing into it makes no
+(legal-document.edit-in-place.r.every-version-added-since-is-typed-into) — the versions stored
+before included, since the PM's ruling of 2026-11-09 overruled the stored-before carve-out of
+dec.2026-11-10.only-new-versions-get-an-editable-copy
+(pm:request-2026-11-09-versioning-five-rulings.md "all the version shoud be editable and user can perform actions independently",
+q.legal-document-every-version-is-editable-independently); the developers owe the stored versions
+their editable docs (f.2026-11-09-old-versions-have-no-editable-doc in `prd-work/findings.md`), and
+the "This is an older version. Go back to the latest to edit." line is out of the book with the
+carve-out. Typing into a version makes no
 version; a new version still comes only from an upload, after the newest
-(legal-document.edit-in-place.r.typing-into-an-older-version-makes-no-version). An older version
-stored before then stays read only, with its older-version line
-(legal-document.edit-in-place.r.a-read-only-document-says-why). An edit to an approved version, the
+(legal-document.edit-in-place.r.typing-into-an-older-version-makes-no-version). An edit to an approved version, the
 newest or an older one, clears its approval
 (legal-document.edit-in-place.r.an-edit-clears-the-versions-approval), and an edit to an older version
 writes the usual edited line, naming the version
@@ -276,6 +281,7 @@ None.
 - [q.legal-document-edit-saving](../part-4-requests/legal-document/edit-in-place.md) (one-way door, answered): When someone types into the newest version of a request's document on the request page, when do the words reach the stored document, and how does it become a version? If no answer: wait.
 - [q.legal-document-edit-who-may](../part-4-requests/legal-document/edit-in-place.md) (one-way door, answered): Who may type into a request's document in place, and save it as a version? If no answer: wait.
 - [q.legal-document-edit-who-may-team](../part-4-requests/legal-document/edit-in-place.md) (one-way door, answered): Who may edit a document inline? The artifact suggests the legal team and admin. If no answer: wait.
+- [q.legal-document-every-version-is-editable-independently](../part-4-requests/legal-document/edit-in-place.md) (one-way door, answered): Is every version of a document editable, the versions stored before the feature included, and does a person act on each version on its own? If no answer: wait.
 - [q.legal-document-restart-approval-on-leave](../part-4-requests/legal-document/edit-in-place.md) (one-way door, answered): Save as Version is gone. When is in-place editing done, so the person is asked whether to restart an approval waiting on the version they edited? If no answer: wait.
 - [q.legal-document-restart-approval-on-tab-close](../part-4-requests/legal-document/edit-in-place.md) (one-way door, open): When a person closes the browser tab (or reloads) after editing a version waiting for approval, our own question cannot show. What then? If no answer: wait.
 - [q.legal-document-typed-text-before-upload](../part-4-requests/legal-document/edit-in-place.md) (one-way door, answered): Words typed in place make no version. When a new version is uploaded, what becomes of the words typed into the version before? If no answer: wait.

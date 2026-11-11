@@ -31,11 +31,11 @@ The store declares 13 fields, every one of them optional.
 | legal-document.f.shared | shared with the requester | `shared` | bool | no | no | n/a: not an id | a column nothing uses. It was declared to mean that the person who asked may see this document on their own page, and the PM dropped the idea of sharing whole on 2026-10-30: everyone on a request sees every document on it (legal-document.r.everyone-on-the-request-sees-every-document). The column stays declared and stays among the columns a query may filter on, and no reader, no writer and no rule in this book turns on it. Every row is still created false | be:entities/ENTITY_TYPE/legal_document_5.json "Shared with the requester" · be:entities/ENTITY_TYPE/legal_document_5.json "shared" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "shared: false" · pm:answers.md "legal_document.shared becomes a column nothing uses" |
 | legal-document.f.current-version | current version | `currentVersion` | number | no | no | n/a: not an id | which numbered version in `versions` is the one being worked on; it is set to the new version's own number each time one is saved | be:entities/ENTITY_TYPE/legal_document_5.json "currentVersion" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "fieldName: 'properties.currentVersion', setValue: n" |
 | legal-document.f.signing | signing | `signing` | json | no | no | legal-document.l.signing-envelope | where the document stands with the signers: a state of `out`, `signed`, `declined` or `voided`, and the handle of the envelope it went out in | be:entities/ENTITY_TYPE/legal_document_5.json "signing" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "[signing: [state: 'out', envelopeId: envId], locked: true]" |
-| legal-document.f.locked | locked | `locked` | bool | no | no | n/a: not an id | true while the document is out for signature or signed, so no new version may be saved over it; a declined or voided envelope puts it back to false. It is one flag for the whole document, so it locks every version of it at once (legal-document.r.the-signing-lock-covers-every-version) | be:entities/ENTITY_TYPE/legal_document_5.json "locked" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "[signing: [state: 'declined', envelopeId: e.id], locked: false]" |
-| legal-document.f.artifact-id | artifact | `artifactId` | id | no | no | legal-document.l.artifact | the handle of the editable doc the platform stores, which is where the wording actually lives; the object's own description says the text is the editable doc this names. Once every version is editable (feat.every-version-editable, not built yet), each version added from then on keeps the handle of its own editable doc with the version (legal-document.add.r.each-new-version-gets-its-own-editable-doc, a new stored shape the PM chose by dec.2026-11-10.only-new-versions-get-an-editable-copy); which key holds that handle is the developers' | be:entities/ENTITY_TYPE/legal_document_5.json "artifactId" · be:entities/ENTITY_TYPE/legal_document_5.json "its text is the editable doc artifactId names" |
+| legal-document.f.locked | locked | `locked` | bool | no | no | n/a: not an id | true while the document is out for signature or signed, so no new version may be saved over it; a declined or voided envelope puts it back to false. The lock is meant to cover only the version or versions sent for signature or signed, the PM's 2026-11-09 ruling (legal-document.r.the-signing-lock-covers-the-version-sent); the stored flag is one for the whole document, so the code still locks every version at once, the developers' gap (f.2026-11-09-the-signing-lock-locks-every-version-in-code in `prd-work/findings.md`) — which versions are out is the developers' to store | be:entities/ENTITY_TYPE/legal_document_5.json "locked" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "[signing: [state: 'declined', envelopeId: e.id], locked: false]" · pm:request-2026-11-09-versioning-five-rulings.md "Only the version sent >> my answer include this also" |
+| legal-document.f.artifact-id | artifact | `artifactId` | id | no | no | legal-document.l.artifact | the handle of the editable doc the platform stores, which is where the wording actually lives; the object's own description says the text is the editable doc this names. Once every version is editable (feat.every-version-editable, not built yet), every version keeps the handle of its own editable doc with the version (legal-document.add.r.each-new-version-gets-its-own-editable-doc) — the versions stored before included, since the PM's 2026-11-09 ruling overruled the stored-before carve-out of dec.2026-11-10.only-new-versions-get-an-editable-copy, so the developers owe the stored versions their docs (f.2026-11-09-old-versions-have-no-editable-doc in `prd-work/findings.md`); which key holds each handle is the developers' | be:entities/ENTITY_TYPE/legal_document_5.json "artifactId" · be:entities/ENTITY_TYPE/legal_document_5.json "its text is the editable doc artifactId names" |
 | legal-document.f.last-edited | last edited | `lastEdited` | json | no | yes | legal-document.l.last-edited-by | declared to hold who last edited the wording and when: a platform user id, that person's name, a moment and a version number. It holds a person's name, so it is personal. Written on every in-place save by `Legal Document \| Record Edit` (userId, name, at, and `n`, the live doc's revision), per dec.2026-11-03.each-edit-records-its-editor; a Word session's edits land on the live doc with no version (legal-document.reclaim-as-version.r.a-session-close-makes-no-version), and how they stamp this field is the developers' mechanics; nothing on screen reads it yet | be:entities/ENTITY_TYPE/legal_document_5.json "lastEdited" · be:entities/ENTITY_TYPE/legal_document_5.json "name" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "fieldName: 'properties.lastEdited'" |
 | legal-document.f.removed | removed | `removed` | bool | no | no | n/a: not an id | a column the product is not meant to have. Until 2026-11-03 a document's delete set it true and offered a restore; since then the delete takes the row away (legal-document.delete.r.a-delete-takes-the-threads-and-the-row) and nothing sets it. It is still true on the documents hidden before then, which were left as they are | be:entities/ENTITY_TYPE/legal_document_5.json "removed" · be:entities/WORKFLOW_DEFINITION/6add049ef14ba609d4f9200e_2.json "if (d.removed == true) return [ok: false, error: 'already deleted']" · pm:answers.md "Leave them: documents hidden by the old flag before 2026-11-03 stay as they are" |
-| legal-document.f.versions | versions | `versions` | list | no | yes | n/a: the ids inside a version are the file handles of an outside store, which no thing page stands behind; once every version is editable a version added from then on also holds its own editable doc's handle, the link legal-document.l.artifact | every saved version of the document, newest last, each with its number, its name, whose it is, who made it, the file or the preview file it came from, the note typed with it, its tracked changes, its comparison marks, its approval and its moment. Once every version is editable (feat.every-version-editable, not built yet), a version added from then on also keeps the handle of its own editable doc, so it can be typed into after newer versions come (dec.2026-11-10.only-new-versions-get-an-editable-copy); a version stored before keeps none and stays read only. It is personal: `by` holds a person's id and name, `note` holds words a person typed, and a file's name is whatever the person called it | be:entities/ENTITY_TYPE/legal_document_5.json "versions" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "Map by = whose == 'clavia' ? [name: 'Clavia'] : [userId: userId, name: userName]" |
+| legal-document.f.versions | versions | `versions` | list | no | yes | n/a: the ids inside a version are the file handles of an outside store, which no thing page stands behind; once every version is editable a version added from then on also holds its own editable doc's handle, the link legal-document.l.artifact | every saved version of the document, newest last, each with its number, its name, whose it is, who made it, the file or the preview file it came from, the note typed with it, its tracked changes, its comparison marks, its approval and its moment. Once every version is editable (feat.every-version-editable, not built yet), every version also keeps the handle of its own editable doc, so it can be typed into after newer versions come — the versions stored before included, since the PM ruled on 2026-11-09 that every version is editable (pm:answers.md "every version of a document is editable, the versions stored before included"), overruling the stored-before carve-out of dec.2026-11-10.only-new-versions-get-an-editable-copy; the developers owe the stored versions their docs. It is personal: `by` holds a person's id and name, `note` holds words a person typed, and a file's name is whatever the person called it | be:entities/ENTITY_TYPE/legal_document_5.json "versions" · be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_27.json "Map by = whose == 'clavia' ? [name: 'Clavia'] : [userId: userId, name: userName]" |
 | legal-document.f.contract-id | contract | `contractId` | id | no | no | legal-document.l.contract | declared a foreign key to the contract object, with the constraint switched off, for the contract a document ends up under. Nothing writes it: the automation that opens a contract from a request copies the request's documents into the retired document and version objects instead. legal-document.conflict.contract-is-never-written is that gap | be:entities/ENTITY_TYPE/legal_document_5.json "contractId" · be:entities/ENTITY_TYPE/legal_document_5.json "ENTITY_ID:OBJ_lb_contract" |
 | legal-document.f.editor-file | editor file | `editorFile` | json | no | yes | legal-document.l.editor-session-users | written by Legal Document \| SharePoint since 2026-11-01 for Word, and read by the request page; not yet for Google Docs. The live editing session on this document: which provider the `editorFile.provider` key names — the closed list is on [kinds-legal-document-editor.md](../kinds-legal-document-editor.md) — the file's id inside the request's own folder (legal-request.f.editor-folder), who has it open right now as a list of platform users under `openedBy`, when it was opened, when it was last synced, whether the connector is live or needs reconnecting, whether the file lacks words on the page (`behind`, set while somebody is in Word and cleared when the next open makes the file again) and why the last open could not make it again (`rebuildError`), both since LB-514 (legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later). Personal, because it names the people who have the file open. It is not a version, and closing it makes none: a session's edits land on the newest version's live doc, and versions come from uploads alone (legal-document.reclaim-as-version.r.a-session-close-makes-no-version). Once every version is editable (feat.every-version-editable, not built yet), each version opens as its own working Word file and its session's edits come back into that version (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file); how the sessions of several versions are kept on the row is the developers' | pm:request-2026-10-31-sharepoint.md "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
 
@@ -70,7 +70,7 @@ The request row's own answer is a cascade, which the PM closed again in as many 
 | legal-document.l.last-edited-by | n/a: the platform's own `USER` table, which is not an object of this app and has no page in this book | `lastEdited.userId` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_5.json "userId" |
 | legal-document.l.signing-envelope | unknown | `signing.envelopeId` | one | nothing | id only | unknown q.legal-document-signing-envelope-is-the-developers-call | unknown q.legal-document-signing-envelope-is-the-developers-call | unknown q.legal-document-signing-envelope-is-the-developers-call | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_5.json "envelopeId" |
 | legal-document.l.contract | n/a: a contract, stored in `OBJ_lb_contract`, whose thing page is not written this run | `contractId` | one | nothing | id only | n/a: nothing writes this column, so no contract's delete can reach a document through it; legal-document.conflict.contract-is-never-written names the gap | n/a: contracts have no archive in this app | n/a: contracts are never merged | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_5.json "ENTITY_ID:OBJ_lb_contract" |
-| legal-document.l.artifact | n/a: the platform's own stored doc record, which is the `e-artifact-detail` not-written row on the features page | `artifactId`; once every version is editable, also each new version's own handle inside `versions` (the key is the developers') | one per document today; one per version added once every version is editable | nothing | id only | n/a: nothing in this app deletes a platform doc record by itself; a document's own delete takes its docs with it, which is that action's ripple (legal-document.delete~legal-document.l.artifact) | n/a: a platform doc record has no archive in this app | n/a: a platform doc record is never merged by this app | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_5.json "artifactId" |
+| legal-document.l.artifact | n/a: the platform's own stored doc record, which is the `e-artifact-detail` not-written row on the features page | `artifactId`; once every version is editable, also each version's own handle inside `versions`, the versions stored before included (the key is the developers') | one per document today; one per version once every version is editable | nothing | id only | n/a: nothing in this app deletes a platform doc record by itself; a document's own delete takes its docs with it, which is that action's ripple (legal-document.delete~legal-document.l.artifact) | n/a: a platform doc record has no archive in this app | n/a: a platform doc record is never merged by this app | n/a: a document is never copied | be:entities/ENTITY_TYPE/legal_document_5.json "artifactId" |
 | legal-document.l.editor-session-users | n/a: the platform's own user table, not this app's record | `editorFile.openedBy` | many | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a document is never copied | pm:request-2026-10-31-sharepoint.md "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
 
 ## 7. Points at me
@@ -302,7 +302,7 @@ proof: none
 ```
 
 #### legal-document.r.the-signing-lock-covers-every-version · While any version is out for signature or signed, every version is locked
-**While** any version of a document is out for signature or signed, **the system shall** lock every version of that document, the older ones as well as the newest: none **shall** be typed into, take an apply or an undo, settle a tracked change or take Word's words, and each **shall** show the read-only line of legal-document.edit-in-place.r.a-read-only-document-says-why, which for a legal reader is "Out for signature or signed, so it is read only.". A declined or voided envelope unlocks every version again.
+**While** any version of a document is out for signature or signed, **the system shall** lock every version of that document, the older ones as well as the newest: none **shall** be typed into, take an apply or an undo, settle a tracked change or take Word's words, and each **shall** show the read-only line of legal-document.edit-in-place.r.a-read-only-document-says-why, which for a legal reader is "Out for signature or signed, so it is read only.". A declined or voided envelope unlocks every version again. (This was her own "8 A" of 2026-11-10; the PM overruled it on 2026-11-09's chat rulings, carried in on 2026-11-11: legal-document.r.the-signing-lock-covers-the-version-sent is what holds now.)
 
 ```rule
 id: legal-document.r.the-signing-lock-covers-every-version
@@ -311,8 +311,8 @@ uses: [legal-document.f.locked, legal-document.f.signing, legal-document.f.versi
 cases: [locked]
 states: [legal-document.s.out-for-signature, legal-document.s.signed]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: none
 questions: []
 examples: [legal-document.x.a-signed-nda-locks-v1-too]
 proofs: []
@@ -321,10 +321,35 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "[signing: [state: 'out', envelopeId: envId], locked: true]"
 ```
 
-The flag is the document's own (legal-document.f.locked), so the code locks every version today; until every version is editable only the newest could be typed into anyway.
+The flag is the document's own (legal-document.f.locked), so the code locks every version today, which is now the gap and not the rule (f.2026-11-09-the-signing-lock-locks-every-version-in-code in `prd-work/findings.md`). The rule is kept as the record of what the whole-document lock was.
+
+#### legal-document.r.the-signing-lock-covers-the-version-sent · Only the version sent for signature or signed is locked
+**While** a version of a document is out for signature or signed, **the system shall** lock that version alone: it **shall not** be typed into, take an apply or an undo, settle a tracked change or take Word's words, and it **shall** show the read-only line of legal-document.edit-in-place.r.a-read-only-document-says-why, "Out for signature or signed, so it is read only."; every other version of the document **shall** stay editable, and each may be emailed or sent for signature independently (legal-request.r.a-send-offers-every-version). A declined or voided envelope unlocks the version it carried; a signed version stays locked for good. Whether a new version may be uploaded while an envelope is out is not this rule's: legal-request.r.an-envelope-out-blocks-delete-and-new-versions still refuses it, on its own ground that signers sign exactly the version that went out.
+
+```rule
+id: legal-document.r.the-signing-lock-covers-the-version-sent
+ears: state
+uses: [legal-document.f.locked, legal-document.f.signing, legal-document.f.versions]
+cases: [locked]
+states: [legal-document.s.out-for-signature, legal-document.s.signed]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-the-signing-lock-covers-the-version-sent]
+examples: [legal-document.x.v3-out-v1-still-edits]
+proofs: []
+sources:
+  - pm:request-2026-11-09-versioning-five-rulings.md "Only the version sent >> my answer include this also"
+  - pm:answers.md "only the version sent for signature or signed is locked; every other version of the document stays editable and sendable independently"
+```
+
+The PM ruled on 2026-11-09 with the whole-document lock in front of her: asked "When Sending for
+signature: lock every version (the PRD today) or only the versions sent", she answered "Only the
+version sent". The stored flag is one for the whole document, so the code still locks every version;
+how the lock moves to the version is the developers' (f.2026-11-09-the-signing-lock-locks-every-version-in-code).
 
 #### legal-document.r.a-comparison-shows-each-version-as-it-stands-now · A comparison takes each version as it stands now, so it follows later edits
-**When** a comparison of two versions is made or shown, **the system shall** take each side as it stands at that moment, with what has been typed into it since it was added, and not as the version was when it was added, so a comparison follows later edits to either version; how a comparison already kept as its own document follows them is legal-document.r.how-a-kept-comparison-follows-later-edits. The code already reads the newest version as it is now and an older one as it was stored, which agrees for as long as only the newest can be typed into; reading an edited older version as it stands now is not built yet.
+**When** a comparison of two versions is made or shown, **the system shall** take each side as it stands at that moment, with what has been typed into it since it was added, and not as the version was when it was added, so a comparison follows later edits to either version. A comparison already kept as its own document stays as it was saved: making it again is a fresh Compare, a user's own act (legal-document.r.versions-come-from-a-users-own-act-alone; the re-make on open was overruled, see the removed legal-document.r.how-a-kept-comparison-follows-later-edits). The code already reads the newest version as it is now and an older one as it was stored, which agrees for as long as only the newest can be typed into; reading an edited older version as it stands now is not built yet.
 
 ```rule
 id: legal-document.r.a-comparison-shows-each-version-as-it-stands-now
@@ -344,8 +369,31 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6add049d4c0e205463f2d4de_10.json "the latest text version is the doc as it is now, typing included; an older one is the doc as it was"
 ```
 
+#### legal-document.r.versions-come-from-a-users-own-act-alone · A new version comes only from a user's own act
+**The system shall** add a version to a document only on a user's own act — an upload (legal-document.add), or a comparison kept — and never by itself: no open, no timer and no sync makes a version (typing makes none, legal-document.edit-in-place.r.typing-makes-no-version; a Word session's close makes none, legal-document.reclaim-as-version.r.a-session-close-makes-no-version; and the re-make of a kept comparison on open is overruled, below).
+
+```rule
+id: legal-document.r.versions-come-from-a-users-own-act-alone
+ears: ubiquitous
+uses: [legal-document.f.versions, legal-document.f.kind]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-versions-come-from-uploads-alone]
+examples: [legal-document.x.an-opened-comparison-makes-no-version]
+proofs: []
+sources:
+  - pm:request-2026-11-09-versioning-five-rulings.md "Only a user uploaded version/compariosn should be a new version"
+  - pm:answers.md "a new version comes only from a user's own act: an upload, or a kept comparison"
+```
+
+What replaces the re-make she did not say: the plain reading, recorded with her answer, is that a
+kept comparison stays as it was saved and re-comparing is a fresh user action, the mechanics the
+developers'.
+
 #### legal-document.r.how-a-kept-comparison-follows-later-edits · A kept comparison is made again as its next version when next opened
-**When** a kept comparison is opened after either version it was made from was edited since it was made, **the system shall** make the comparison again from both versions as they stand now, as its own next version, so what people typed into it stays on its earlier version. Not built yet.
+**When** a kept comparison is opened after either version it was made from was edited since it was made, **the system shall** make the comparison again from both versions as they stand now, as its own next version, so what people typed into it stays on its earlier version. (The PM overruled this on 2026-11-09, carried in on 2026-11-11: an open is not a user's act that makes a version, legal-document.r.versions-come-from-a-users-own-act-alone. It was never built, so nothing in the code has to be unbuilt.)
 
 ```rule
 id: legal-document.r.how-a-kept-comparison-follows-later-edits
@@ -354,7 +402,7 @@ uses: [legal-document.f.kind, legal-document.f.versions]
 cases: [changed-while-open]
 states: [legal-document.s.live]
 level: edge
-status: decided
+status: removed
 decision: dec.2026-11-11.a-kept-comparison-is-made-again-as-its-next-version
 questions: [q.legal-document-a-kept-comparison-follows-later-edits]
 examples: [legal-document.x.a-kept-comparison-after-v1-is-edited]
@@ -376,6 +424,38 @@ then:
   - v1 cannot be typed into, and the line above it reads "Out for signature or signed, so it is read only."
   - Apply is off on every card, with the same line
   - read back: v1, v2 and v3 read as they did before
+  - since the 2026-11-09 ruling this is what the code still does and no longer the rule — legal-document.x.v3-out-v1-still-edits is the rule
+proof: none
+```
+
+```example
+id: legal-document.x.v3-out-v1-still-edits
+rules: [legal-document.r.the-signing-lock-covers-the-version-sent]
+case: locked
+states: [legal-document.s.out-for-signature]
+given:
+  - the Northwind NDA has v1, v2 and v3, each with its own editable doc; v3 went out for signature
+when: Ana opens v3 and tries legal-document.edit-in-place on it, then opens v1 and types into it
+then:
+  - v3 refuses legal-document.edit-in-place, and the line above it reads "Out for signature or signed, so it is read only."
+  - v1 is editable as before, takes typing and an apply, and may be emailed or sent for signature itself
+  - read back: after the envelope is voided, v3 is editable again; had it been signed, v3 would stay locked for good
+  - today the code locks v1 and v2 with v3, one flag on the document, which is the gap and not the rule
+proof: none
+```
+
+```example
+id: legal-document.x.an-opened-comparison-makes-no-version
+rules: [legal-document.r.versions-come-from-a-users-own-act-alone]
+case: n/a: an always-true rule, not a case
+states: [legal-document.s.live]
+given:
+  - Ana compared v1 with v2 of the Northwind NDA and kept the comparison as its own document; she has since typed into v1
+when: Roger opens the kept comparison a week later
+then:
+  - the comparison reads exactly as it was saved, and its version menu is as it was: opening it made no version
+  - Roger runs Compare on v1 and v2 again, his own act, and keeps the result — that is a new version
+  - read back: the kept comparison's earlier versions are untouched
 proof: none
 ```
 
@@ -711,5 +791,33 @@ door: one-way
 level: edge
 who: [product]
 status: answered
-answer: the recommended option — pm:answers.md "the comparison is made again from both versions as they stand now, as its own next version, the next time it is opened after either changed". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.a-kept-comparison-is-made-again-as-its-next-version.
+answer: the recommended option — pm:answers.md "the comparison is made again from both versions as they stand now, as its own next version, the next time it is opened after either changed". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.a-kept-comparison-is-made-again-as-its-next-version. Overruled by the PM's versioning rulings of 2026-11-09 (pm:request-2026-11-09-versioning-five-rulings.md, carried in on 2026-11-11): an open makes no version (legal-document.r.versions-come-from-a-users-own-act-alone, q.legal-document-versions-come-from-uploads-alone), and what replaces the re-make she did not say — the plain reading is that a kept comparison stays as it was saved and re-comparing is a fresh user action
+```
+
+```question
+id: q.legal-document-versions-come-from-uploads-alone
+blocks: [legal-document.r.versions-come-from-a-users-own-act-alone]
+ask: What makes a new version of a document? The book had versions from uploads alone, plus one rule that made a kept comparison again as its own next version the next time it was opened after either side changed — a version from no user action.
+options: [a new version comes only from a user's own act, an upload or a kept comparison, and the re-make on open goes; keep the re-make on open as the one system-made version]
+recommended: a new version comes only from a user's own act, an upload or a kept comparison, and the re-make on open goes
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: a new version comes only from a user's own act — pm:request-2026-11-09-versioning-five-rulings.md "Only a user uploaded version/compariosn should be a new version" and pm:answers.md "a new version comes only from a user's own act: an upload, or a kept comparison". Apoorva Ankit, in chat, 2026-11-09, carried in on 2026-11-11. It confirms the standing model and overrules legal-document.r.how-a-kept-comparison-follows-later-edits, never built. She did not say what replaces the re-make; the plain reading is that a kept comparison stays as it was saved and re-comparing is a fresh user action, the mechanics the developers'
+```
+
+```question
+id: q.legal-document-the-signing-lock-covers-the-version-sent
+blocks: [legal-document.r.the-signing-lock-covers-the-version-sent]
+ask: When sending for signature, is every version of the document locked (the book until now, her "8 A" of 2026-11-10) or only the versions sent?
+options: [every version of the document is locked while any is out for signature or signed; only the version sent is locked, and every other version stays editable and sendable independently]
+recommended: every version of the document is locked while any is out for signature or signed
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: only the version sent — pm:request-2026-11-09-versioning-five-rulings.md "Only the version sent >> my answer include this also" and pm:answers.md "only the version sent for signature or signed is locked; every other version of the document stays editable and sendable independently". Apoorva Ankit, in chat, 2026-11-09, carried in on 2026-11-11, overriding her own "8 A" (q.every-version-editable-signing). A signed version stays locked for good. She did not say a new version may land while an envelope is out: legal-request.r.an-envelope-out-blocks-delete-and-new-versions stands on its own ground
 ```

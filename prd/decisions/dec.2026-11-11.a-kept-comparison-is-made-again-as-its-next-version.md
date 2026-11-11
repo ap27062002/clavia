@@ -28,3 +28,6 @@ may_change_if: the PM, Apoorva Ankit, wants another option for feat.every-versio
 
 ## 3. Why
 Sujal Aggarwal decided this in chat on 2026-11-11, taking the recommended option, with the other open one-way doors of feat.every-version-editable (chg.2026-11-10.every-version-editable). The rule that carries it is legal-document.r.how-a-kept-comparison-follows-later-edits; it is not built yet.
+
+**Overruled by legal-document.r.versions-come-from-a-users-own-act-alone**, which the PM ruled on
+2026-11-09: nothing a person did not do makes a version, so the re-make on open went.
