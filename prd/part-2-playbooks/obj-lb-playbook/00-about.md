@@ -620,7 +620,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.the-list-says-what-went-wrong · The Playbooks list says what it could not show
-**The system shall** show, when the playbook read is refused with a reason, "These playbooks could not be loaded." followed by that reason, and "These playbooks could not be loaded. Check your connection and try again." for any other failure; show a dash, never 0, in every Clauses cell while the clause-count read is out, when it fails and when it was cut; and say under the table "Showing the first 200 playbooks." when the playbook read was cut, "Clause counts could not be loaded." (with a refusal's reason) when the count read failed, and "Clause counts are not shown: there are more than 300 clauses to count." when it was cut; an answer with no records list counts as a failure.
+**The system shall** show, when the playbook read is refused with a reason, "These playbooks could not be loaded." followed by that reason, and "These playbooks could not be loaded. Check your connection and try again." for any other failure; show a dash, never 0, in every Clauses cell while the clause-count read is out, when it fails and when it was cut; and say under the table "Showing the first 200 playbooks." when the playbook read was cut, "Clause counts could not be loaded." (with a refusal's reason) when the count read failed, and "Clause counts are not shown: there are more than 6000 clauses to count." when it was cut; read the clause rows page by page, 300 at a time, to the total the first page states, so the Clauses cells show a count for every playbook however many clause rows the playbooks hold together, and cut the count only past 6000 clause rows or when the first page states no total; an answer with no records list counts as a failure.
 
 ```rule
 id: obj-lb-playbook.r.the-list-says-what-went-wrong
@@ -630,14 +630,15 @@ cases: [piece-fails, partly-loaded]
 states: []
 status: decided
 decision: dec.2026-11-03.playbooks-list-honest-and-row-menu
-questions: []
-examples: [obj-lb-playbook.x.a-refused-read-says-why, obj-lb-playbook.x.a-cut-count-shows-dashes]
+questions: [q.playbooks-list-clause-count-cut]
+examples: [obj-lb-playbook.x.a-refused-read-says-why, obj-lb-playbook.x.many-clauses-are-all-counted, obj-lb-playbook.x.a-cut-count-shows-dashes]
 proofs: []
 sources:
   - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "a refused answer shows its reason in the error line"
   - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "A failed clause count shows a dash, not 0"
   - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "A list cut at 300 says so, and pages the rest if the data layer allows"
   - pm:request-2026-11-03-playbooks-list-honest-and-row-menu.md "An answer with no status counts as a failure"
+  - pm:answers.md "Please remove this filter"
   - fe:clavia/playbooks/playbookListRules.ts "return `${LIST_FAILED} ${reason ?? LIST_TRY_AGAIN}`"
   - fe:clavia/playbooks/playbookListRules.ts "if (read.loading || read.error || !read.complete) return '—'"
   - fe:clavia/playbooks/playbookListRules.ts "if (args.playbooksCut) notes.push(`Showing the first ${args.playbooksLimit} playbooks.`)"
@@ -646,8 +647,10 @@ sources:
 
 A reason is shown only when the failure carries one the platform or an automation answered
 (fe:clavia/playbooks/playbookListRules.ts "if (!(failure as { payload?: unknown } | null)?.payload) return undefined");
-any other error's text is internal and is never shown. Neither read pages the rest yet: the data
-layer reads a stored object in one page (dec.2026-11-03.playbooks-list-honest-and-row-menu). The list
+any other error's text is internal and is never shown. The playbook read does not page the rest yet
+(dec.2026-11-03.playbooks-list-honest-and-row-menu). The clause-count read does since LB-568: the
+note "more than 300 clauses" showed for everyone who could see more than 300 clause rows, so the
+Clauses column was empty for them, and the PM asked for the cut to go (pm:answers.md "Please remove this filter"). The list
 calls no automation once its row menu holds only Copy Link and Download, so no automation answer
 with a missing `success` reaches it.
 
@@ -665,16 +668,30 @@ proof: none
 ```
 
 ```example
+id: obj-lb-playbook.x.many-clauses-are-all-counted
+rules: [obj-lb-playbook.r.the-list-says-what-went-wrong]
+case: partly-loaded
+states: []
+given:
+  - Ana may see 30 playbooks with 996 clause rows between them, 25 of them in "MSA Playbook"
+when: Ana opens the Playbooks list
+then:
+  - the Clauses cell of "MSA Playbook" shows 25, and every other row shows its own count
+  - no note about clause counts under the table
+proof: none
+```
+
+```example
 id: obj-lb-playbook.x.a-cut-count-shows-dashes
 rules: [obj-lb-playbook.r.the-list-says-what-went-wrong]
 case: partly-loaded
 states: []
 given:
-  - Ana may see 30 playbooks with 400 clause rows between them
+  - Ana may see 200 playbooks with 6100 clause rows between them
 when: Ana opens the Playbooks list
 then:
   - every Clauses cell shows a dash
-  - under the table: Clause counts are not shown: there are more than 300 clauses to count.
+  - under the table: Clause counts are not shown: there are more than 6000 clauses to count.
 proof: none
 ```
 
@@ -851,10 +868,12 @@ sources:
   - fe:clavia/playbooks/PlaybooksListScreen.tsx "p.status === 'live' && p.published_version != null"
 ```
 
-The count read stops at 300 rows across all listed playbooks and says whether it was cut
-(fe:data/playbooks.ts "return { counts, complete: !hasMore, loading, error }"). Since LB-308 the
-list reads that and shows a dash in every cell when it was cut, never a short count as true
-(obj-lb-playbook.r.the-list-says-what-went-wrong).
+The count read takes 300 rows a page and reads every page to the total the first page states,
+up to 6000 rows, and says whether it was cut
+(fe:data/playbooks.ts "const cut = first.hasMore === true && (first.total === undefined || first.total > CLAUSE_COUNT_LIMIT)").
+Since LB-308 the list shows a dash in every cell when it was cut, never a short count as true
+(obj-lb-playbook.r.the-list-says-what-went-wrong). Before LB-568 the cut was at 300 rows, which
+hid every count from anyone who could see more than 300 clauses.
 
 ```example
 id: obj-lb-playbook.x.a-published-playbook-shows-its-published-number
@@ -1531,4 +1550,17 @@ door: one-way
 who: the PM, Saumya Pandey
 status: answered
 answer: the first option — pm:answers.md "read only too: while a playbook is archived its title and description cannot be changed either". dec.2026-11-02.playbook-delete-and-archive carries it
+```
+
+```question
+id: q.playbooks-list-clause-count-cut
+blocks: [obj-lb-playbook.r.the-list-says-what-went-wrong]
+ask: The Clauses column shows a dash for everyone, with "Clause counts are not shown: there are more than 300 clauses to count.", once the listed playbooks hold more than 300 clauses. Keep the cut?
+options: [no: read the clause rows page by page so every playbook shows its count (recommended); keep the cut at 300]
+recommended: no: read the clause rows page by page so every playbook shows its count (recommended)
+default_if_no_answer: no: read the clause rows page by page so every playbook shows its count (recommended)
+door: two-way
+who: the PM team, Nishtha Sharma
+status: answered
+answer: the first option — pm:answers.md "Please remove this filter". dec.2026-10-27.pm-is-the-reference carries it
 ```

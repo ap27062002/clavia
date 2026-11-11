@@ -1010,5 +1010,23 @@
   "found_by": "dev-loop LB-600",
   "hint": "",
   "keep_near": ""
+ },
+ {
+  "id": "rule-differs:obj-lb-playbook.r.the-list-says-what-went-wrong.clause-count-cut-at-300",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.r.the-list-says-what-went-wrong",
+  "part": "part-2-playbooks",
+  "target_says": "the Clauses column shows each playbook's count for every user: the clause rows are read page by page, 300 at a time, to the total the first page states, and the count is cut only past 6000 rows (q.playbooks-list-clause-count-cut; Atlas LB-568, under LB-200 Playbooks QA: \"Please remove this filter\")",
+  "code_does": "the count read was one read of 300 clause rows across every listed playbook; past that every Clauses cell showed a dash and the note said there were more than 300 clauses to count",
+  "source": "fe:data/playbooks.ts \"const cut = first.hasMore === true && (first.total === undefined || first.total > CLAUSE_COUNT_LIMIT)\"",
+  "severity": "normal",
+  "slice": "slice.obj-lb-playbook-list-clause-counts-page",
+  "feature": "feat.playbooks-list.scope.paging",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-568: read on origin/main 4f6ed886; the book allowed the 300 cut, and the PM removed it (q.playbooks-list-clause-count-cut)",
+  "found_by": "dev-loop LB-568",
+  "hint": "",
+  "keep_near": ""
  }
 ]

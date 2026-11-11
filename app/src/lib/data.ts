@@ -194,6 +194,55 @@ export function useCallableReadChunks<T>(
 }
 
 /**
+ * MORE OF ONE STORAGE READ, at fixed offsets (LB-568).
+ *
+ * The storage twin of `useCallableReadChunks`: the same object, filter and sort read at each
+ * of `offsets`, `limit` rows each, as separate cache entries that `useRefresh(object)`
+ * re-reads with the rest. Rows come back in offset order. `object: ''` or no offsets reads
+ * nothing and answers an empty, finished read.
+ */
+export function useStorageChunks<T>(
+  config: StorageBinding,
+  offsets: number[],
+  limit: number,
+): { rows: T[] | undefined; loading: boolean; error: unknown } {
+  const enabled = Boolean(config.object) && Boolean(FETCH.id)
+  const results = useQueries({
+    queries: (enabled ? offsets : []).map((offset) =>
+      getExecuteWorkflowNodeQueryOptions({
+        id: FETCH.id,
+        context: FETCH.context,
+        inputs: {
+          ...FETCH.storedInputs,
+          object_type: config.object,
+          triggerInputCondition: andFilter(config.where ?? []),
+          sortBy: config.sort ?? [],
+          page: pageInput(limit, offset),
+          searchField:
+            config.search?.expression && config.search.fields.length > 0 ? config.search : {},
+        },
+      }),
+    ),
+  })
+  // what the memo below reads: each chunk's state, when its data and its error last changed
+  const key = results.map((q) => `${q.status}:${q.isLoading ? 1 : 0}:${q.dataUpdatedAt}:${q.errorUpdatedAt}`).join(',')
+  return useMemo(() => {
+    const rows: unknown[] = []
+    for (const q of results) {
+      if (q.error) return { rows: undefined, loading: false, error: q.error }
+      if (!q.data) return { rows: undefined, loading: q.isLoading, error: undefined }
+      try {
+        rows.push(...extractPage<unknown>(q.data).records)
+      } catch (error) {
+        return { rows: undefined, loading: false, error }
+      }
+    }
+    return { rows: rows as T[], loading: false, error: undefined }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+}
+
+/**
  * The rows of one gated read's answer, or why it was refused (LB-342).
  *
  * `success: true` with no `rows` key is an EMPTY page, not a missing one: the gated reads

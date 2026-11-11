@@ -23,7 +23,7 @@
 
 import { useCallback, useMemo } from 'react'
 
-import { useData, useUpdateRecord } from '@/lib/data'
+import { useData, useStorageChunks, useUpdateRecord } from '@/lib/data'
 
 import { ENTITY, extractPage, toPayload, type LeafFilter } from './bindings'
 
@@ -267,14 +267,19 @@ export function usePlaybookClauses(playbookKey: string | undefined) {
   return { clauses: data ?? [], loading, error }
 }
 
+/** The most clause rows the clause counts read, page after page, before they say they were cut. */
+export const CLAUSE_COUNT_LIMIT = CLAUSES_LIMIT * 20
+
 /**
- * How many clauses each of these playbooks has, in ONE read.
+ * How many clauses each of these playbooks has.
  *
  * The list shows a Clauses count per row, and a read per row would be 20
  * requests for 20 playbooks. `IN` is the one operator whose `value` is an array,
  * so every visible playbook's clauses come back together and are counted here.
- * The count is exact while the clause rows fit `CLAUSES_LIMIT`; past that it
- * would undercount, so `complete` says whether to trust it.
+ * The first page states how many clause rows there are in all, and the rest are
+ * read page by page to that total (LB-568): a list with more than one page of
+ * clauses still counts every one. Only past `CLAUSE_COUNT_LIMIT` rows, or when
+ * the first page states no total, is the count cut, and `complete` says so.
  */
 export function usePlaybookClauseCounts(playbookKeys: string[]) {
   const key = playbookKeys.join(',')
@@ -287,24 +292,43 @@ export function usePlaybookClauseCounts(playbookKeys: string[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key],
   )
-  const { data, loading, error, hasMore } = useData<PlaybookClauseRow[]>(
-    'playbook-clause-counts',
-    'storage',
-    {
-      object: playbookKeys.length > 0 ? ENTITY.playbookClause : '',
-      where,
-      limit: CLAUSES_LIMIT,
-    },
-  )
+  const object = playbookKeys.length > 0 ? ENTITY.playbookClause : ''
+  // a fixed order, so no row moves between two pages while they are read
+  const sort = useMemo(() => [{ field: 'id', order: 'ASC' as const }], [])
+  const first = useData<PlaybookClauseRow[]>('playbook-clause-counts', 'storage', {
+    object,
+    where,
+    sort,
+    limit: CLAUSES_LIMIT,
+  })
+  const offsets = useMemo(() => restOffsets(first.total, first.hasMore === true), [first.total, first.hasMore])
+  const rest = useStorageChunks<PlaybookClauseRow>({ object, where, sort }, offsets, CLAUSES_LIMIT)
   const counts = useMemo(() => {
     const by = new Map<string, number>()
-    for (const clause of data ?? []) {
+    for (const clause of [...(first.data ?? []), ...(rest.rows ?? [])]) {
       if (!clause.playbook) continue
       by.set(clause.playbook, (by.get(clause.playbook) ?? 0) + 1)
     }
     return by
-  }, [data])
-  return { counts, complete: !hasMore, loading, error }
+  }, [first.data, rest.rows])
+  const cut = first.hasMore === true && (first.total === undefined || first.total > CLAUSE_COUNT_LIMIT)
+  return {
+    counts,
+    complete: !cut,
+    loading: first.loading || rest.loading,
+    error: first.error ?? rest.error,
+  }
+}
+
+/**
+ * The offsets of the clause pages still to read after the first, from the total the first
+ * page stated. None when the first page held them all, or when there is no total to read to.
+ */
+export function restOffsets(total: number | undefined, hasMore: boolean): number[] {
+  if (!hasMore || total === undefined || total > CLAUSE_COUNT_LIMIT) return []
+  const offsets: number[] = []
+  for (let offset = CLAUSES_LIMIT; offset < total; offset += CLAUSES_LIMIT) offsets.push(offset)
+  return offsets
 }
 
 /** A playbook's history, oldest first — v1 is index 0, as the version menu reads it. */

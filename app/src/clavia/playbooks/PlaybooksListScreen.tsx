@@ -29,7 +29,7 @@ import { lazyWithReload } from '@/lib/lazyWithReload'
 import { useNavigate } from 'react-router-dom'
 
 import {
-  CLAUSES_LIMIT,
+  CLAUSE_COUNT_LIMIT,
   ENTITY,
   PLAYBOOKS_LIMIT,
   canSee,
@@ -293,7 +293,7 @@ export default function PlaybooksListScreen() {
   // what the table could not show: a cut read, a failed or cut clause count
   const notes = error || loading
     ? []
-    : listNotes({ playbooksCut: playbooksCut === true, playbooksLimit: PLAYBOOKS_LIMIT, counts: countRead, clausesLimit: CLAUSES_LIMIT })
+    : listNotes({ playbooksCut: playbooksCut === true, playbooksLimit: PLAYBOOKS_LIMIT, counts: countRead, clausesLimit: CLAUSE_COUNT_LIMIT })
 
   // With no status chosen, every tab says what the enterprise chat's Playbooks page says when
   // it has none; the status views are this app's own and keep their words

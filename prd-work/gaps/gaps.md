@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**133 confirmed, 0 still to check, 242 dropped.**
+**134 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 129 |
+| normal | 130 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 95 |
+| rule-differs | 96 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -86,6 +86,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.obj-lb-playbook-lb-playbook-duplicate | 3 |
 | slice.obj-lb-playbook-lb-playbook-import-from-eb | 4 |
 | slice.obj-lb-playbook-lb-playbook-restore-version | 4 |
+| slice.obj-lb-playbook-list-clause-counts-page | 1 |
 | slice.obj-lb-playbook-list-paging | 1 |
 | slice.obj-lb-playbook-list-row-menu | 1 |
 | slice.obj-lb-playbook-rename | 2 |
@@ -115,7 +116,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 19 |
-| part-2-playbooks | 55 |
+| part-2-playbooks | 56 |
 | part-4-requests | 56 |
 | part-9-settings | 3 |
 
@@ -128,7 +129,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (129)
+## Confirmed: normal (130)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -180,6 +181,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.a-failed-session-is-not-no-access | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | the no-access page is for a person who may not see the playbook | a failed read of who is signed in reads as no access | fe:data/playbookAccess.ts "if (!clean(me)) return false" | slice.playbook-details-page-read-failure |
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.a-paused-read-is-not-gone | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | gone is for a key that names no playbook | a read paused offline reads as no row, so the page says gone or broken | fe:lib/data.ts "loading: query.isLoading ?? false" | slice.playbook-details-page-read-failure |
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.gone-waits-for-the-reads | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | This playbook no longer exists. shows when the reads have answered with no row | it also shows for the render between the reads answering and the draft being seeded | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (loading) {" | slice.playbook-details-page-loading |
+| rule-differs:obj-lb-playbook.r.the-list-says-what-went-wrong.clause-count-cut-at-300 | rule-differs | obj-lb-playbook.r.the-list-says-what-went-wrong | the Clauses column shows each playbook's count for every user: the clause rows are read page by page, 300 at a time, to the total the first page states, and the count is cut only past 6000 rows (q.playbooks-list-clause-count-cut; Atlas LB-568, under LB-200 Playbooks QA: "Please remove this filter") | the count read was one read of 300 clause rows across every listed playbook; past that every Clauses cell showed a dash and the note said there were more than 300 clauses to count | fe:data/playbooks.ts "const cut = first.hasMore === true && (first.total === undefined \|\| first.total > CLAUSE_COUNT_LIMIT)" | slice.obj-lb-playbook-list-clause-counts-page |
 | rule-differs:obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat.left-early | rule-differs | obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat | a playbook made by Build with AI keeps the chat that made it, so Edit with chat opens that chat | the create chat was linked only while it was still on screen when the reply ended; a person who left before then left the playbook with no chat, and Edit with chat opened a new one (reproduced on NDA Negotiation Playbook - Disclosing Party, LB-527) | fe:clavia/playbooks/playbookChat.ts "if (sourceId && agentPlaybookOf(got.messages)?.entityId === sourceId) return ids[i]!" | slice.obj-lb-playbook-create-chat-kept |
 | rule-differs:screen.playbook-artifact.clone.no-clone-in-title-menu | rule-differs | screen.playbook-artifact.name | the title menu that hangs on the playbook's name, on the canvas and on the link page, offers no Clone (obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone; Atlas LB-600, under LB-200 Playbooks QA: "Remove clone option from here.") | the title menu offered Clone to the owner and to anyone on the Legal team reading a published playbook | fe:clavia/playbooks/playbookTitleMenu.ts "if (!s.mine) return restoreVersion ? ['restore-version'] : []" | slice.obj-lb-playbook-duplicate-no-title-menu-clone |
 | rule-differs:screen.playbook-artifact.not-ok-answer | rule-differs | screen.playbook-artifact | for every call this screen makes (6ae182ccf0959a6e5a711f6f), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: Restore and Delete show the automation's own words; Clone drops the refusal's reason and says Couldn't clone this artifact. Try again., although a non-owner copy of a draft is always refused. failed: a toast with the failure words. no status: an answer with no success field is taken as success (callable.ts tests only success === false), and Restore then says Restored without reading action_taken. new scope: n/a, the panel reads one playbook. dialog input: the rename keeps the typed name and offers Retry. | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "toast(restoredWords(row?.published_version))" | slice.obj-lb-playbook-lb-playbook-archive-unarchive |

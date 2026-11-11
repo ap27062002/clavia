@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { playbookTextEdits, playbookWriteOf, type PlaybookRow } from './playbooks'
+import { CLAUSE_COUNT_LIMIT, playbookTextEdits, playbookWriteOf, restOffsets, type PlaybookRow } from './playbooks'
 
 // obj-lb-playbook.r.a-write-changes-only-what-was-edited: a playbook write changes only the
 // fields the person edited, on top of the row as it is stored at that moment.
@@ -61,5 +61,23 @@ describe('playbookTextEdits', () => {
 
   it('keeps an edit to empty text', () => {
     expect(playbookTextEdits({ description: 'd' }, { description: '' })).toEqual({ description: '' })
+  })
+})
+
+// LB-568: the Clauses column counts every clause, past the first page of 300 rows.
+describe('restOffsets', () => {
+  it('reads no more pages when the first held every clause row', () => {
+    expect(restOffsets(120, false)).toEqual([])
+  })
+
+  it('reads every page after the first, up to the stated total', () => {
+    expect(restOffsets(301, true)).toEqual([300])
+    expect(restOffsets(900, true)).toEqual([300, 600])
+    expect(restOffsets(901, true)).toEqual([300, 600, 900])
+  })
+
+  it('reads nothing more with no stated total, or past the count limit, so the count says it was cut', () => {
+    expect(restOffsets(undefined, true)).toEqual([])
+    expect(restOffsets(CLAUSE_COUNT_LIMIT + 1, true)).toEqual([])
   })
 })
