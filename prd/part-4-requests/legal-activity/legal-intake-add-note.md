@@ -430,8 +430,8 @@ sources:
   - fe:clavia/intake/RequesterPortal.tsx "addNote({ id: r.id, text: body, replyTo: lineId })"
 ```
 
-**Built (LB-318, on the backend of LB-326).** The read is `Legal Intake | List Activity (gated)`
-v5: to the person who asked or a member of the deal team it sends every line that names them,
+**Built (LB-318, on the backend of LB-326).** The read is `Legal Intake | List Activity (gated)`,
+deployed at version 5: to the person who asked or a member of the deal team it sends every line that names them,
 internal notes included, and the lines they wrote, and no other internal line; legal still gets
 every line. The requester view keeps, under Messages, only the lines that reach the person reading
 (`fe:data/intakeRecords.ts "export function reachesViewer("`): a reply marked for the requester, a
@@ -439,6 +439,18 @@ note or reply whose mentions hold their user id, and their own answer to one of 
 runs twice, in the read's own filter and in the Messages list, so a line that does not name them is
 not drawn even if a read ever sent it. Legal previewing the requester view sees what the person who
 asked would see, the way it does for the doc comments drawn in the same Messages list (LB-523).
+
+**Version 6 is deployed** (LB-325, 2026-11-05). For a
+reader outside legal it finds a line that names them by the typed column `properties_mentions_userId`
+(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_6.json "properties_mentions_userId"`),
+where version 5 looked for their id inside the mention's JSON text. And it finds a Clavia note written
+on their behalf by the real column
+(`be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_6.json "properties_who_onBehalfOf_userId"`);
+version 5 named a path that is not a column, so that clause most likely never matched
+(f.2026-11-05-list-activity-on-behalf-names-no-column in `prd-work/findings.md`). Checked on RQ-2007 on
+2026-11-05: the requester's read now carries the note that names them and the Clavia note written for
+them, and not an internal note that names nobody. The Messages list still draws only the first
+(f.2026-11-05-requester-page-drops-a-clavia-note-written-for-them).
 
 A line that names the person reading has a Reply under it. It calls `Legal Intake | Add Note` v7 with
 the request, the words and `replyTo`, the id of the line being answered
@@ -532,10 +544,12 @@ not.**
   automation. **Telling somebody is an effect outside the app**, and it would be the only one this
   action has; it is owed, and belongs with LB-42.
 
-What is still short of the record rather than of the reference: the field is kept in a shape the
-record does not declare, and a mention written today is silently stringified by the store because of
-it (legal-activity.conflict.mentions-is-a-list-of-people). The shape itself is settled by
-dec.2026-10-31.a-mention-is-an-id-and-a-name.
+What is still short of the record rather than of the reference: only the personal mark. Since
+2026-11-05 (LB-325) the record declares the shape this action writes, a list of a person's `userId`
+and `name`, and the old rows that held a mention as text were converted
+(dec.2026-11-05.mentions-is-stored-as-a-list-of-people, dec.2026-11-05.old-mention-rows-are-converted).
+The store does not yet mark the field personal (legal-activity.conflict.mentions-is-a-list-of-people).
+The shape itself is settled by dec.2026-10-31.a-mention-is-an-id-and-a-name.
 
 #### legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them · A reply tags anyone on the deal team; outside it, Non-Legal is refused and Legal is offered to add the person first
 **When** a reply mentions somebody on the deal team, **the system shall** deliver the mention, and the person mentioned shall see the message according to what their team and role show them (dec.2026-11-01.teams-and-roles-decide-visibility); **when** a Non-Legal writer tags somebody outside the deal team, **the system shall** refuse the tag; and **when** a Legal writer tags somebody outside the deal team, **the system shall** alert them with the offer to add that person to the deal team, let them add, and land the tag only once the person is on it.

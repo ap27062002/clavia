@@ -1,0 +1,318 @@
+{
+ "automation": "6adcfd7f230de622dde3affc",
+ "name": "Legal Intake | Update Draft",
+ "note": "Inputs copy the agent tool (caseId, fields, sources). Draft titles start 'QA ${run} <row> ' and are hard-deleted by Legal Intake | QA test records (prefix cleanup), then a read by draftCaseId proves them gone. d1 and d3 were GAP rows for LB-338 (a later edit of a Submit with AI draft failed with HTTP 500 until legal_request declared noDeal, draftFiles and heldFiles); they are regression checks now.",
+ "rows": [
+  {
+   "id": "d1-nodeal-and-draftfiles-then-edit",
+   "rule": "legal-request.legal-intake-update-draft",
+   "ticket": "LB-338",
+   "why": "Was a gap before LB-325/LB-338 (failed on 2026-11-05 before the fix, passes after); now a regression check. noDeal and draftFiles written by Update Draft are declared on legal_request, so a later edit of the row works",
+   "steps": [
+    {
+     "input": {
+      "caseId": "qa-${run}-d1",
+      "fields": {
+       "title": "QA ${run} d1 draft",
+       "noDeal": true,
+       "files": [
+        {
+         "name": "QA ${run} d1.pdf",
+         "source": "qa-${run}-d1-src",
+         "sourceType": "upload",
+         "fileType": "pdf",
+         "mimeType": "application/pdf",
+         "size": 10
+        }
+       ]
+      },
+      "sources": {
+       "title": "user",
+       "noDeal": "user",
+       "files": "user"
+      }
+     },
+     "expect": {
+      "error": ""
+     }
+    },
+    {
+     "read": {
+      "object": "legal_request",
+      "filters": [
+       {
+        "field": "draftCaseId",
+        "op": "EQUAL",
+        "values": [
+         "qa-${run}-d1"
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "noDeal": true,
+      "draftFiles": {
+       "length": 1
+      },
+      "title": "QA ${run} d1 draft"
+     },
+     "save": {
+      "rid": "id"
+     }
+    },
+    {
+     "call": "6adca4097922217b4163b717",
+     "input": {
+      "id": "${rid}",
+      "field": "title",
+      "value": "QA ${run} d1 edited"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_request",
+      "id": "${rid}"
+     },
+     "expect": {
+      "title": "QA ${run} d1 edited"
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "call": "6ae34f098ca2527ac107ac01",
+     "input": {
+      "op": "cleanup",
+      "prefix": "QA ${run} d1 "
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_request",
+      "filters": [
+       {
+        "field": "draftCaseId",
+        "op": "EQUAL",
+        "values": [
+         "qa-${run}-d1"
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "missing": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "d2-plain-title-draft",
+   "rule": "legal-request.legal-intake-update-draft",
+   "ticket": "LB-338",
+   "why": "still works: Update Draft with a plain title only answers ok and reads back",
+   "steps": [
+    {
+     "input": {
+      "caseId": "qa-${run}-d2",
+      "fields": {
+       "title": "QA ${run} d2 draft"
+      },
+      "sources": {
+       "title": "user"
+      }
+     },
+     "expect": {
+      "error": ""
+     },
+     "save": {
+      "rid2": "draft.id"
+     }
+    },
+    {
+     "read": {
+      "object": "legal_request",
+      "filters": [
+       {
+        "field": "draftCaseId",
+        "op": "EQUAL",
+        "values": [
+         "qa-${run}-d2"
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "title": "QA ${run} d2 draft",
+      "status": "draft"
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "call": "6ae34f098ca2527ac107ac01",
+     "input": {
+      "op": "cleanup",
+      "prefix": "QA ${run} d2 "
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_request",
+      "filters": [
+       {
+        "field": "draftCaseId",
+        "op": "EQUAL",
+        "values": [
+         "qa-${run}-d2"
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "missing": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "d3-heldfiles-then-edit",
+   "rule": "legal-request.legal-intake-update-draft",
+   "ticket": "LB-338",
+   "why": "a file sent in the chat while the draft already holds one is kept back in heldFiles; heldFiles is declared on legal_request, so a later edit of the row works (before LB-338 it failed with HTTP 500 naming heldFiles)",
+   "steps": [
+    {
+     "input": {
+      "caseId": "qa-${run}-d3",
+      "fields": {
+       "title": "QA ${run} d3 draft",
+       "files": [
+        {
+         "name": "QA ${run} d3 first.pdf",
+         "source": "qa-${run}-d3-src1",
+         "sourceType": "upload",
+         "fileType": "pdf",
+         "mimeType": "application/pdf",
+         "size": 10
+        }
+       ]
+      },
+      "sources": {
+       "title": "user",
+       "files": "user"
+      }
+     },
+     "expect": {
+      "error": ""
+     }
+    },
+    {
+     "input": {
+      "caseId": "qa-${run}-d3",
+      "fields": {
+       "files": [
+        {
+         "name": "QA ${run} d3 second.pdf",
+         "source": "qa-${run}-d3-src2",
+         "sourceType": "upload",
+         "fileType": "pdf",
+         "mimeType": "application/pdf",
+         "size": 10
+        }
+       ]
+      },
+      "sources": {
+       "files": "user"
+      }
+     }
+    },
+    {
+     "read": {
+      "object": "legal_request",
+      "filters": [
+       {
+        "field": "draftCaseId",
+        "op": "EQUAL",
+        "values": [
+         "qa-${run}-d3"
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "draftFiles": {
+       "length": 1
+      },
+      "heldFiles": {
+       "length": 1
+      },
+      "heldFiles.0.source": "qa-${run}-d3-src2"
+     },
+     "save": {
+      "rid": "id"
+     }
+    },
+    {
+     "call": "6adca4097922217b4163b717",
+     "input": {
+      "id": "${rid}",
+      "field": "title",
+      "value": "QA ${run} d3 edited"
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_request",
+      "id": "${rid}"
+     },
+     "expect": {
+      "title": "QA ${run} d3 edited",
+      "heldFiles": {
+       "length": 1
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "call": "6ae34f098ca2527ac107ac01",
+     "input": {
+      "op": "cleanup",
+      "prefix": "QA ${run} d3 "
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_request",
+      "filters": [
+       {
+        "field": "draftCaseId",
+        "op": "EQUAL",
+        "values": [
+         "qa-${run}-d3"
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "missing": true
+     }
+    }
+   ]
+  }
+ ]
+}

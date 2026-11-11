@@ -496,8 +496,8 @@
   "severity": "normal",
   "slice": "slice.legal-request-legal-intake-update-draft",
   "feature": "feat.intake-submit.scope.ai-path-writes-nothing-real",
-  "status": "confirmed",
-  "reason": "",
+  "status": "dropped",
+  "reason": "fixed in PR (LB-325/LB-338), not yet verified on the deployed version",
   "found_by": "seed",
   "hint": "/Users/saumyapandey/legal-brain/.claude/worktrees/trusting-kalam-491b17/prd-work/gaps/seed/intake-findings.md:34 · section:  · word: bug · evidence in: f.a-draft-writes-two-columns-the-record-does-not-declare in prd-work/findings.md"
  },

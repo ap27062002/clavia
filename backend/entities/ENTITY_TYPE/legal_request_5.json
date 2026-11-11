@@ -3,16 +3,16 @@
   "key": "ENTITY_TYPE:legal_request",
   "entityType": "ENTITY_TYPE",
   "id": "legal_request",
-  "version": 3,
-  "cachedAt": "2026-10-31T23:39:30.548Z",
-  "source": "solution-refresh",
+  "version": 5,
+  "cachedAt": "2026-11-05T10:30:46.705Z",
+  "source": "LB-338 heldFiles",
   "ref": {
+    "kind": "object",
     "id": "legal_request",
-    "type": "ENTITY_TYPE",
-    "state": "COMPLETED"
+    "name": "Legal | Request"
   },
   "entity": {
-    "columnCounts": 63,
+    "columnCounts": 66,
     "createdTime": 1793182175962,
     "deleted": false,
     "description": "One request the business made to legal: what was asked, who has it, where it stands.",
@@ -82,7 +82,10 @@
           "overdueNotifiedAt",
           "gist",
           "gistAt",
-          "gistRefreshingSince"
+          "gistRefreshingSince",
+          "noDeal",
+          "draftFiles",
+          "heldFiles"
         ],
         "assignee": {
           "ui:widget": "LookupWidget",
@@ -911,14 +914,71 @@
             "type": "object",
             "title": "Canvas view",
             "additionalProperties": true
+          },
+          "noDeal": {
+            "type": "boolean",
+            "title": "No deal",
+            "filterable": true
+          },
+          "draftFiles": {
+            "type": "array",
+            "title": "Draft files",
+            "items": {
+              "type": "object",
+              "title": "Draft file",
+              "additionalProperties": true,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "sourceType": {
+                  "type": "string"
+                },
+                "fileType": {
+                  "type": "string"
+                },
+                "mimeType": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "heldFiles": {
+            "type": "array",
+            "title": "Held files",
+            "items": {
+              "type": "object",
+              "title": "Held file",
+              "additionalProperties": true,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "sourceType": {
+                  "type": "string"
+                },
+                "fileType": {
+                  "type": "string"
+                },
+                "turn": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "required": []
       }
     },
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793483137862,
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793874536143,
     "lcName": "legal | request",
     "metadata": {
       "additionalSearchStoreEnabled": false,
@@ -1093,7 +1153,20 @@
         "gistAt",
         "gistRefreshingSince",
         "artifactId",
-        "view"
+        "view",
+        "noDeal",
+        "draftFiles",
+        "draftFiles.sourceType",
+        "draftFiles.name",
+        "draftFiles.source",
+        "draftFiles.mimeType",
+        "draftFiles.fileType",
+        "heldFiles",
+        "heldFiles.sourceType",
+        "heldFiles.name",
+        "heldFiles.source",
+        "heldFiles.turn",
+        "heldFiles.fileType"
       ],
       "graphType": "LEGACY_MDM",
       "hasTimeSeriesRecords": true,
@@ -1161,6 +1234,7 @@
       "supportsDistinctValues": false,
       "supportsWebhook": true,
       "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
       "translationsEnabled": false,
       "uniqueKeyFields": [],
       "urlValidationEnabledFields": [],
@@ -1169,7 +1243,7 @@
       "vectorFields": [],
       "versioningEnabled": false
     },
-    "modifiedTime": 1793483137862,
+    "modifiedTime": 1793874536143,
     "name": "Legal | Request",
     "ownerUserId": 86073,
     "packaged": false,
@@ -1993,6 +2067,63 @@
             "type": "object",
             "title": "Canvas view",
             "additionalProperties": true
+          },
+          "noDeal": {
+            "type": "boolean",
+            "title": "No deal",
+            "filterable": true
+          },
+          "draftFiles": {
+            "type": "array",
+            "title": "Draft files",
+            "items": {
+              "type": "object",
+              "title": "Draft file",
+              "additionalProperties": true,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "sourceType": {
+                  "type": "string"
+                },
+                "fileType": {
+                  "type": "string"
+                },
+                "mimeType": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "heldFiles": {
+            "type": "array",
+            "title": "Held files",
+            "items": {
+              "type": "object",
+              "title": "Held file",
+              "additionalProperties": true,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "sourceType": {
+                  "type": "string"
+                },
+                "fileType": {
+                  "type": "string"
+                },
+                "turn": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "required": []
@@ -2003,7 +2134,7 @@
       "legal",
       "intake"
     ],
-    "version": 3,
+    "version": 5,
     "entityType": "ENTITY_TYPE"
   }
 }

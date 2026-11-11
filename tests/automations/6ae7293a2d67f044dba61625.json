@@ -1,0 +1,144 @@
+{
+ "automation": "6ae7293a2d67f044dba61625",
+ "name": "Legal Intake | List Activity (gated)",
+ "note": "Inputs copy the request page's activity read (request_id, limit, offset). The test identity is on the legal side, so these rows prove what legal reads. What a requester reads (a note that tags them yes, an internal note no, and, once the PM answers on PR #381, an internal line they or Clavia did) needs a second signed-in user, which run_tests.py cannot switch to: those are browser steps on the PR, as vinayrequest. Each row makes its request through Legal Intake | Create Request (gated) titled 'QA ${run} <row> ...' and removes it with Delete Request, then the QA test records prefix cleanup, then reads proving the request and its lines are gone.",
+ "rows": [
+  {
+   "id": "la1-legal-reads-tagged-and-internal-notes",
+   "rule": "legal-activity.conflict.mentions-is-a-list-of-people",
+   "ticket": "LB-325",
+   "why": "legal reads every line of a request: a note that tags the requester, with the tag as {userId, name}, and an internal note that tags nobody",
+   "steps": [
+    {
+     "call": "6ae307518ca2527ac1dab5bb",
+     "input": {
+      "title": "QA ${run} la1 request",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours"
+     },
+     "expect": {
+      "error": "",
+      "request.status": "new"
+     },
+     "save": {
+      "rid": "id"
+     }
+    },
+    {
+     "call": "6add009a4c0e205463f23018",
+     "input": {
+      "id": "${rid}",
+      "kind": "note",
+      "text": "QA ${run} la1 tagged note",
+      "mentions": [
+       {
+        "userId": "116650",
+        "name": "LB QA Requester"
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "error": ""
+     }
+    },
+    {
+     "call": "6add009a4c0e205463f23018",
+     "input": {
+      "id": "${rid}",
+      "kind": "note",
+      "text": "QA ${run} la1 internal note"
+     },
+     "expect": {
+      "ok": true,
+      "error": ""
+     }
+    },
+    {
+     "wait": 3,
+     "why": "the store's search can lag its writes"
+    },
+    {
+     "input": {
+      "request_id": "${rid}",
+      "limit": 100
+     },
+     "expect": {
+      "success": true,
+      "rows": {
+       "contains": "QA ${run} la1 tagged note"
+      }
+     }
+    },
+    {
+     "input": {
+      "request_id": "${rid}",
+      "limit": 100
+     },
+     "expect": {
+      "rows": {
+       "contains": "QA ${run} la1 internal note"
+      }
+     }
+    },
+    {
+     "input": {
+      "request_id": "${rid}",
+      "limit": 100
+     },
+     "expect": {
+      "rows": {
+       "contains": "\"userId\": \"116650\""
+      }
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "call": "6ae43df83687116aedfd403d",
+     "input": {
+      "id": "${rid}"
+     },
+     "why": "best effort: the test identity is not a legal admin, so this may refuse; the prefix cleanup below removes the request and its lines either way"
+    },
+    {
+     "call": "6ae34f098ca2527ac107ac01",
+     "input": {
+      "op": "cleanup",
+      "prefix": "QA ${run} la1 "
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_request",
+      "id": "${rid}"
+     },
+     "expect": {
+      "missing": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_activity",
+      "filters": [
+       {
+        "field": "requestId",
+        "op": "EQUAL",
+        "values": [
+         "${rid}"
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "missing": true
+     }
+    }
+   ]
+  }
+ ]
+}

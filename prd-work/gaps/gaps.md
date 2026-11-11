@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**124 confirmed, 0 still to check, 240 dropped.**
+**123 confirmed, 0 still to check, 241 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 120 |
+| normal | 119 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 1 |
-| rule-differs | 87 |
+| rule-differs | 86 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -58,7 +58,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-email-log-reply | 3 |
 | slice.legal-email-mark-sent | 3 |
 | slice.legal-intake-settings-legal-intake-create-request | 3 |
-| slice.legal-request-legal-intake-update-draft | 2 |
+| slice.legal-request-legal-intake-update-draft | 1 |
 | slice.legal-request-read-gate | 1 |
 | slice.legal-request-signing | 2 |
 | slice.legal-request-working-card-every-wait | 7 |
@@ -107,7 +107,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 12 |
 | part-2-playbooks | 55 |
-| part-4-requests | 54 |
+| part-4-requests | 53 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -117,9 +117,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.banner | access | obj-lb-playbook-version.lb-playbook-publish.t.banner | screen text: "Published. Anyone signed in to your workspace can view this artifact. Everything else stays private.". Real effect: the version is live, but today the server shows every playbook to anyone who asks round the screens (obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything; decided: obj-lb-playbook.r.who-may-see-a-playbook) | After a Restricted publish the banner says only the owner, or the owner and the people added, can view it, and everything else stays private. The app's role lets every signed-in user read every playbook and clause row, and only the screens hide them, so a direct read gets a restricted playbook. | fe:data/playbookAccess.ts "Only you can view this artifact." | slice.obj-lb-playbook-version-lb-playbook-publish |
 | seed:legal-request-no-read-of-a | access | legal-request.r.a-read-asks-who-is-reading | legal-request.r.a-read-asks-who-is-reading (decided, dec.2026-11-01.reads-go-through-gated-automations): a read of a legal object asks who is reading, and a crafted read gets nothing. | The app still ships the five general storage data sources (FETCH, FETCH_ONE, CREATE, UPDATE, DELETE). Each lets the caller name the object type and the whole filter or payload, with includeCurrentUserPermissions false. So any signed-in user can send the call by hand and read or write every legal_request, legal_activity (internal notes too) and legal_document row, around the gated automations. | fe:data/bindings.ts "export const FETCH = {" | slice.legal-request-read-gate |
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
-| seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | The store still declares mentions as a list of plain strings and its piiFields list is empty. Add Note and Change Comment write objects with a userId and a name, which the store turns into text. So a person name is kept in a field no erase can find. | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "mentions: asList(p.mentions).collect { asMap(it) }" | slice.legal-activity-mentions |
+| seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (120)
+## Confirmed: normal (119)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -231,7 +231,6 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-the-read-of-a | rule-differs | legal-activity.r.the-thread-must-page-to-its-end | A request thread is read a page at a time, newest page first, until it runs out, so no line is out of reach (decided). | Mostly fixed: the request page and the requester view now read newest first, 50 a page, with Show earlier. But the contract detail page reads the linked request thread with no page count and never offers more, so it shows only the newest 50 lines and older ones are out of reach there. | fe:clavia/requests/RequestDetailPage.tsx "const requestActivity = useRequestActivity(linkedId)" | slice.legal-activity-thread-paging |
 | seed:legal-document-legal-document-lastedited-is | rule-differs | legal-document.f.last-edited | q.legal-document-last-edited-by, answered: lastEdited holds the platform user, written whenever a person saves a version. | No automation and no screen writes lastEdited. The version writer in Document Add records who made the version on the version only, and never sets lastEdited on the document. | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "Map version = [n: n, name: vname" | slice.legal-document-reclaim-as-version |
 | seed:legal-document-the-deployed-send-picks | rule-differs | legal-request.f.envelopes | q.legal-request-signing-service-default, answered: DocuSign is the default, and nobody may send for signature until DocuSign is connected. | Signing v9 sends with Clavia e-sign when the caller names no service, and never checks that any service is connected. It then locks the documents and writes a sent-for-signature line. Nothing in the app calls this run yet. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_9.json "provider: str(p.provider) ?: 'clavia'" | slice.legal-request-signing |
-| seed:legal-request-legal-intake-update-draft | rule-differs | legal-request.legal-intake-update-draft | legal-request.legal-intake-update-draft: the draft writes only columns legal_request declares (the action page says one of the two sides is wrong today). | Update Draft still writes noDeal and draftFiles onto legal_request with the shape check switched off (skipSchemaValidation), and legal_request_3.json declares neither. A hand edit of such a row then fails with a 500 (RQ-1422). | be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_16.json "case 'noDeal': set.noDeal =" | slice.legal-request-legal-intake-update-draft |
 | seed:legal-request-status-stayed-new-unassigned | rule-differs | screen.requester-portal | feat.intake-requester-view.scope.status-words: the plain-language status the requester page shows never disagrees with the timeline (pm:request-2026-10-28.md "The status contradicted the activity"). | The requester page reads only the assignee: with no assignee it says Waiting to be picked up by legal. It never reads handling or delegatedTo, so a request a routing rule handed to Clavia (handling ai) still reads as not picked up, and its status stays New, since routing does not set the status. | fe:clavia/intake/RequesterPortal.tsx "Waiting to be picked up by legal" | slice.requester-portal-status-words |
 | stale-code:legal-activity.legal-intake-docusign-send | stale-code | legal-activity.legal-intake-docusign-send | the target book has no page for legal-activity.legal-intake-docusign-send. | Legal Intake \| DocuSign v5 is deployed and can send a real DocuSign envelope, sync it and remind, but no screen, no callable and no other run calls it, and the book has no page for it. The decided ruling makes DocuSign the default way to send for signature, so either this run is owed a start and a page, or it should go. | be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_5.json "Legal Intake \| DocuSign" | slice.legal-activity-legal-intake-docusign-send |
 | stale-code:legal-activity.legal-intake-mask-at-completion | stale-code | legal-activity.legal-intake-mask-at-completion | the target book has no page for legal-activity.legal-intake-mask-at-completion. | Legal Intake \| Mask at completion is still saved and replaces a Done request's detail and its note and reply words for good. Nothing calls it any more (Update Field v11 and Signing do not), and the book says nothing is masked, so it is code the target does not want and it is not deleted. | be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json "Legal Intake \| Mask at completion" | slice.legal-activity-legal-intake-mask-at-completion |
@@ -244,7 +243,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-intake-settings-a-routing-rule | rule-differs | legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-reported | When the run meets a routing rule whose deal-value threshold is not a number, it names that rule and its value in its answer, rather than treating the condition as not fitting. | Create Request v7 compares against a not-a-number, so the condition is false and the request falls to a later rule or the fallback with no warning. Route Request v4 does warn, but the agent submit path calls Create Request directly. | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "if (op == 'is more than') return n(x) > n(v)" | slice.legal-intake-settings-legal-intake-create-request |
 | seed:legal-intake-settings-the-create-automation | rule-differs | legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits | dec.2026-10-30.the-routing-rule-record-is-the-rules (legal-intake-settings.conflict.routing-rules-live-in-two-places): the routing rule record is the rules, the create run reads it in rule order, and the copy inside the settings window goes. | Create Request v7 still routes from the rules, fallback and members inside legal_intake_settings.design.settings, with built-in default rules when that is empty. The gated create re-routes from the record after, but the agent submit tool calls this run directly, so its requests are routed only from the settings copy. | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "Map w = asMap(asMap(st.design).settings)" | slice.legal-intake-settings-legal-intake-create-request |
 
-## Dropped (240)
+## Dropped (241)
 
 | id | reason |
 |---|---|
@@ -399,6 +398,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-request-delete-ships-gated-to-dec-2026-10 | fixed in its own words, and replaced by a wider gate: the lawyer-or-admin test is gone; Delete is now shown to any signed-in user. That gap is seed:legal-request-delete-is-shown-to-dec-2026-10. |
 | seed:legal-request-delete-ships-gated-to-q-obj-lb | fixed, one finding seeded twice (its twin is seed:legal-request-delete-ships-gated-to-dec-2026-10). (one finding seeded twice); the gate it names is gone, see seed:legal-request-delete-is-shown-to-dec-2026-10. |
 | seed:legal-request-lb-intake-check-details | fixed: the app no longer calls LB \| intake.check_details (6ae1a3c8 is not in fe:data/callables.ts). Its successor Legal Intake \| Check Details resolves the signed-in caller first and refuses nobody signed in, as dec.2026-10-31.intake-people-are-platform-users says: be:entities/WORKFLOW_DEFINITION/6ae30f909f98372f255c3544_3.json "if (!signedIn) {". |
+| seed:legal-request-legal-intake-update-draft | fixed in PR (LB-325/LB-338), not yet verified on the deployed version |
 | seed:legal-request-legal-request-keeps-the | fixed: LB-337 (PR #291, chg.2026-11-03.lb-337-one-follower-list). Update Field v12 has no followers case, so be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "default: errors << 'field ' + field + ' cannot be changed here'" refuses it, and the app's LegalUpdateFieldName no longer lists followers. Live: run 6ae9889f0aeb7332c2a81337 refused it. |
 | seed:legal-request-legal-request-status-declares | code does what the target says: legal-activity.legal-intake-update-field.r.the-status-map-holds-seven-of-the-eight-stored-values is a today rule, and the Draft row leaves only by submission. |
 | seed:legal-request-rq-1422-s-row | same as seed:legal-request-legal-intake-update-draft: the writer of the stray draftFiles is Update Draft, not Change Deal Team, which writes only dealTeam (be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "fieldName: 'properties.dealTeam'"). |

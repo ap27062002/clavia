@@ -62,3 +62,18 @@ notes, emails and Clavia's first-pass lines (`clavia`) stay legal-only; the rout
 
 Proven on RQ-1737 (hk2, the submitter, taken off the Legal team for the test and put back): 19 lines, no note,
 no comment line, no "routed this request"; legal reads all 30.
+
+## List Activity v6: a note that names you, or one Clavia wrote for you (5 Nov 2026, LB-325)
+`legal_activity.mentions` is now stored as a list of `{userId, name}` (it was JSON text), and `who.onBehalfOf`
+is declared. So the non-legal fetch now matches:
+- a tag by `properties_mentions_userId == uid` (the tenant's v5, never exported here — the repo had v3 — searched the text for `"userId":"<uid>"`, which finds nothing once the values are objects);
+- a line Clavia wrote for the caller by `properties_who_onBehalfOf_userId == uid` (v5 named `properties.who.onBehalfOf.userId`, which is not a column, so that clause likely never matched).
+Everything else in the OR group (`internal == false`, the safe kinds with no flag, the caller's own lines) is unchanged. Deployed as v6 on 5 Nov.
+
+Proven on orbit, 5 Nov 2026, on RQ-2007 (submitted by LB QA Requester, 116650): before the deploy the requester's call
+returned neither note; after it, the call returns the note that tags them and the Clavia note written on their
+behalf, and leaves out an internal note that tags nobody. Legal still gets all lines.
+
+Seen in the same test, not changed here:
+- The requester page shows only lines that mention the reader under Messages, so the Clavia note written for them arrives in the call but is not drawn.
+- The internal `assign` line "could not route this request" is in the requester's call (the page does not draw it), although the v3 note above says router `assign` lines stay legal-only. It likely comes in through the caller's own lines (`who.userId`).
