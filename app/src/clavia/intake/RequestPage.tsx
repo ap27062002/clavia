@@ -57,6 +57,8 @@ import RenameVersionDialog from '@/clavia/intake/RenameVersionDialog'
 import { ClaviaQuill } from '@/clavia/Quill'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import { useTrailing } from '@/clavia/intake/useTrailing'
+import { docPaneFr, docPaneVars, useDocPaneStore } from '@/clavia/intake/docPaneWidth'
+import { dragSplit } from '@/clavia/shared/splitDrag'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import EmptyState from '@/clavia/shared/EmptyState'
 import PageLoader from '@/clavia/shared/PageLoader'
@@ -1786,6 +1788,21 @@ export default function RequestPage() {
   const chgShown = useTrailing(chgOpen, FOLD_MS)
   const leftPinned = useTrailing(cmtFocus, FOLD_MS)
   const [leftWidth, setLeftWidth] = useState<number | null>(null)
+  // The document's share of the page, once its line is dragged: kept for every request until the
+  // page is reloaded, as the canvas's width is (canvas.set-width)
+  const docFr = useDocPaneStore((s) => s.fr)
+  const setDocFr = useDocPaneStore((s) => s.setFr)
+  const dragDoc = (e: React.PointerEvent<HTMLDivElement>) => {
+    const grid = e.currentTarget.parentElement
+    if (!grid) return
+    dragSplit(e, grid, {
+      move: (w) => {
+        grid.dataset.docW = ''
+        for (const [k, v] of Object.entries(docPaneVars(docPaneFr(w, grid.clientWidth)))) grid.style.setProperty(k, v)
+      },
+      end: (w, total) => setDocFr(docPaneFr(w, total)),
+    })
+  }
   useLayoutEffect(() => {
     if (!cmtFocus) return
     setLeftWidth(leftRef.current?.offsetWidth ?? null)
@@ -3117,7 +3134,8 @@ export default function RequestPage() {
     <div className="rqp-host" ref={setHost}>
       <div
         className={`rqp${docHidden ? ' is-doc-hidden' : ''}${docOver && !docHidden ? ' show-doc' : ''}${paperless ? ' is-paperless' : ''}${cmtFocus ? ' is-cmt-focus' : ''}${leftPinned && leftWidth ? ' is-left-pinned' : ''}`}
-        style={leftWidth ? ({ '--rqp-left-w': `${leftWidth}px` } as CSSProperties) : undefined}
+        style={leftWidth || docFr ? ({ ...(leftWidth ? { '--rqp-left-w': `${leftWidth}px` } : {}), ...(docFr ? docPaneVars(docFr) : {}) } as CSSProperties) : undefined}
+        data-doc-w={docFr ? '' : undefined}
       >
         <div className="rqp-left">
           <div className="br-panes rqp-panes">
@@ -3510,6 +3528,10 @@ export default function RequestPage() {
             </div>
           </section>
         )}
+        {/* the line between the request and its document: dragged, it resizes the document as the
+            chat's canvas line does (canvas.set-width, LB-584); hidden by the sheet wherever the
+            document is not beside the request */}
+        <div className="rqp-split" role="separator" aria-orientation="vertical" aria-label="Resize the panes" title="Drag to resize" tabIndex={0} onPointerDown={dragDoc} />
       </div>
 
       {/* Select words in the document and this appears beside them; pressing it opens the pane

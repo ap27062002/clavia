@@ -357,7 +357,7 @@ export function FieldText({
   const { anchor, toggle, close } = useMenuAnchor()
   return (
     <>
-      <button className="pb-st mx-st mx-st-btn" type="button" disabled={busy} onClick={toggle}>
+      <button className="pb-st mx-st mx-st-btn mx-st-text" type="button" disabled={busy} onClick={toggle}>
         {value ? value : <span className="rqv-none">{placeholder}</span>}
       </button>
       {anchor && (

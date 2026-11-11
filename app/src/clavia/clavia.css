@@ -695,6 +695,9 @@
   transition: background var(--fast) var(--ease);
 }
 .mx-st-btn:hover:not(:disabled), .mx-st-btn[aria-expanded="true"] { background: var(--line-soft); }
+/* FieldText's value is free text (a purpose, an address), not a short status word: it wraps
+   inside its column rather than holding one line wider than a narrow panel (LB-588). */
+.mx-st-text { min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 .mx-src { display: inline-flex; align-items: center; gap: 7px; min-width: 0; white-space: nowrap; }
 .mx-src-ic { flex: none; display: grid; place-items: center; width: 16px; height: 16px; color: var(--text-soft); }
 .mx-src-ic svg { width: 15px; height: 15px; display: block; }
@@ -3139,7 +3142,10 @@ body[data-bare] .br-pane { display: none; }
 .rqp-tb-sep { flex: none; width: 1px; height: 18px; margin: 0 6px; background: var(--line); }
 .rqp-tb-grow { flex: 1 0 12px; }
 .rqp-tb-more { position: relative; flex: none; }
-.rqp-tb-menu { position: fixed; z-index: 30; width: 260px; padding: 6px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(26,26,24,.12); }
+/* the ⋯ menu is drawn on <body> and carries .cv-app (LiveDocEditor moreMenuBox places it): a card
+   like the app's other menus (.menu), above the page and its panes, scrolling only when the window
+   is too short for it (LB-583) */
+.rqp-tb-menu { position: fixed; z-index: 420; box-sizing: border-box; width: 260px; max-width: calc(100vw - 16px); padding: 6px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 2px 6px rgba(70,66,58,.07), 0 22px 44px -24px rgba(70,66,58,.32); }
 .rqp-tb-mi { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; }
 .rqp-tb-mi:hover:not(:disabled) { background: var(--tint); }
 .rqp-tb-mi:disabled { opacity: .45; cursor: default; }
@@ -3815,9 +3821,9 @@ body[data-bare] .br-pane { display: none; }
 .rqp-chg-n { min-width: 20px; height: 18px; padding: 0 6px; display: grid; place-items: center; border-radius: 999px; background: #F3F1ED; font-size: 11px; font-weight: 600; color: var(--text-soft); }
 .rqp-split { position: absolute; top: 0; bottom: 0; left: calc(100% * 1 / 2.08); z-index: 5; width: 10px; margin-left: -5px; cursor: col-resize; touch-action: none; }
 .rqp-split::after { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background var(--fast) var(--ease); }
-.rqp-split:hover::after, .rqp.is-dragging .rqp-split::after { background: #CFC9BF; }
-.rqp.is-dragging { transition: none !important; cursor: col-resize; user-select: none; }
-.rqp.is-dragging iframe { pointer-events: none; }
+.rqp-split:hover::after, .rqp[data-dragging="true"] .rqp-split::after { background: #CFC9BF; }
+.rqp[data-dragging="true"] { transition: none !important; cursor: col-resize; user-select: none; }
+.rqp[data-dragging="true"] iframe { pointer-events: none; }
 .rqp.is-doc-hidden .rqp-split, .rqp.is-paperless .rqp-split { display: none; }
 @container (max-width: 960px) {
   .rqp-split { display: none; }
@@ -6347,6 +6353,13 @@ button.pbp-scope:hover { background: var(--tint); }
   .rqp .rqp-right .rqp-cpanel { display: flex; grid-column: 2; grid-row: 1 / span 2; justify-self: start; width: 100%; min-width: 380px; }
   /* a closing pane is only on the page for its exit, so nothing in it answers a click */
   .rqp .rqp-right:not(.has-cmts) .rqp-cpanel { pointer-events: none; }
+
+  /* A dragged line between the request and its document (LB-584, as canvas.set-width): the
+     document's track is still `minmax(0, <n>fr)`, so every fold above animates from it, and the
+     line sits where the request's `1fr` ends. Folded, hidden or paperless, the page's own
+     columns win. */
+  .rqp[data-doc-w]:not(.is-doc-hidden):not(.is-cmt-focus):not(.is-paperless) { grid-template-columns: minmax(0, 1fr) minmax(0, var(--rqp-doc-fr)); }
+  .rqp[data-doc-w] .rqp-split { left: calc(100% / (1 + var(--rqp-doc-n))); }
 }
 
 /* ── the @ picker, over a composer ─────────────────────────────────────────── */
@@ -6482,10 +6495,14 @@ button.pbp-scope:hover { background: var(--tint); }
 
 /* the chat's Comments, as the page's own pane (LB-280): a fourth column of .main, right of the
    conversation and any docked playbook or request, which give it room. The enterprise chat
-   sits its Comments the same way. */
+   sits its Comments the same way. The docked one gives up a quarter of its width, but never
+   goes under the 380px the canvas always keeps (canvas.set-width), while the chat keeps its 360px
+   (LB-588: a canvas dragged to 380 was squeezed to 285px, its values broken letter by letter). */
 .main[data-comments="open"] { grid-template-columns: minmax(0, 1fr) 0 0 var(--comments-w); }
 .main[data-comments="open"][data-artifact="open"] {
-  grid-template-columns: minmax(0, 1fr) 7px minmax(0, calc(var(--artifact-w) * 0.75)) var(--comments-w);
+  grid-template-columns: minmax(0, 1fr) 7px
+    minmax(0, min(max(380px, calc(var(--artifact-w) * 0.75)), calc(100% - 367px - var(--comments-w))))
+    var(--comments-w);
 }
 .main[data-comments="open"][data-artifact="open"][data-expanded="true"] { grid-template-columns: 0 0 minmax(0, 1fr) var(--comments-w); }
 .main { --comments-w: clamp(280px, 26%, 360px); }
@@ -6521,8 +6538,10 @@ body > .cc-panel {
 .cc-meta { display: flex; align-items: baseline; gap: 8px; }
 .cc-author { font-size: 13px; font-weight: 500; color: var(--text); }
 .cc-time { font-size: 11.5px; color: var(--text-faint); }
-.cc-del { margin-left: auto; appearance: none; border: 0; background: none; padding: 0; font: inherit; font-size: 11.5px; color: var(--text-faint); cursor: pointer; }
-.cc-del:hover { color: var(--text); }
+/* the playbook comments' icon button (.wd-dots), always shown: trash can, 24px, 14px glyph (LB-589) */
+.cc-del { flex: none; margin-left: auto; align-self: center; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; }
+.cc-del svg { width: 14px; height: 14px; }
+.cc-del:hover { background: #F3F1ED; color: var(--text); }
 .cc-text { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--text); white-space: pre-wrap; word-wrap: break-word; }
 .cc-compose { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line-soft); }
 .cc-input {

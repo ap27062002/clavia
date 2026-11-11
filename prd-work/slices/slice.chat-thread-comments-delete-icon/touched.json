@@ -1,0 +1,21 @@
+{
+ "slice": "slice.chat-thread-comments-delete-icon",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-11T07:56:07Z",
+ "seeds": [
+  "screen.thread-screen.comment"
+ ],
+ "rows": [
+  {
+   "id": "screen.thread-screen.comment",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

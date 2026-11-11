@@ -1,0 +1,21 @@
+{
+ "slice": "slice.legal-document-toolbar-more-menu",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-11T07:56:09Z",
+ "seeds": [
+  "screen.request-page.live-doc-more"
+ ],
+ "rows": [
+  {
+   "id": "screen.request-page.live-doc-more",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

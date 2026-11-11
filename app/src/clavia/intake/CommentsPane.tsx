@@ -168,45 +168,85 @@ function rangeOf(root: HTMLElement, quote: string | undefined): Range | null {
 }
 
 /**
- * Mark the focused thread's words in the document, and bring them into view.
+ * Mark a thread's words in the document while `quote` is set, and bring them into view once.
  *
  * `CSS.highlights` rather than wrapping the words in a `<mark>`: the paragraphs are rendered
  * from tenant text as TEXT, deliberately (a document's content is data, never markup), so
  * there is nothing to wrap and nowhere to put an element without re-introducing that risk.
  * A highlight paints over the live text and touches no DOM.
  *
+ * PAINTED AGAIN WHENEVER THE PAGE CHANGES (LB-591), as a template's blanks are (`useBlankMarks`).
+ * A highlight holds a Range over the page's text nodes, and the live editor draws its page itself,
+ * after the pane has rendered: it opens empty and fills once the document is read, and it redraws
+ * blocks when somebody else's words or Word's arrive. None of that re-renders the pane, so a mark
+ * painted once was painted on a page with no words yet (never found), or on nodes since replaced
+ * (a collapsed Range, which marks nothing).
+ *
+ * Brought into view ONCE per thread opened (or document and version), when its words are first
+ * found — never again on a repaint, so typing on the page does not pull the reader back to them.
+ *
+ * Painted over the blanks' mark (`priority`): a thread on "[Supplier]" must still show as that
+ * thread's words, and the two yellows are close.
+ *
  * FEATURE-DETECTED, and silent when it is missing. `CSS.highlights` is unsupported in older
  * Safari; the pane still lists, opens, replies and resolves there, which is the whole feature
  * minus a visual aid. Falling back to anything that edits the paragraphs would be worse.
  */
 function useQuoteHighlight(
+  name: string,
   pageRef: React.RefObject<HTMLElement | null>,
   quote: string | undefined,
-  /** re-run when the page's text changes under the same quote (another version, another doc) */
-  paintKey: string,
+  /** a new value brings the words into view again (another thread, version or document); null never scrolls */
+  scrollKey: string | null,
   scroller?: React.RefObject<HTMLElement | null>,
 ) {
   useEffect(() => {
-    const registry = CSS.highlights
+    const registry = typeof CSS !== 'undefined' ? CSS.highlights : undefined
     if (!registry) return
-    registry.delete(FOCUS_HIGHLIGHT)
-    const page = pageRef.current
-    if (!page || !quote) return
-    const range = rangeOf(page, quote)
-    if (!range) return
-    registry.set(FOCUS_HIGHLIGHT, new Highlight(range))
-    const box = scroller?.current
-    if (box) {
-      // Measured against the scroll box, not the viewport: the document scrolls inside its own
-      // pane, so `scrollIntoView` on the range would move the page behind it.
-      const top = range.getBoundingClientRect().top - box.getBoundingClientRect().top
-      box.scrollTo({ top: box.scrollTop + top - 160, behavior: 'smooth' })
+    registry.delete(name)
+    if (!quote) return
+    let scrolled = scrollKey === null
+    let timer = 0
+    const paint = () => {
+      const page = pageRef.current
+      const range = page ? rangeOf(page, quote) : null
+      if (!range) {
+        registry.delete(name)
+        return
+      }
+      const mark = new Highlight(range)
+      mark.priority = 1
+      registry.set(name, mark)
+      const box = scroller?.current
+      if (!scrolled && box) {
+        scrolled = true
+        // Measured against the scroll box, not the viewport: the document scrolls inside its own
+        // pane, so `scrollIntoView` on the range would move the page behind it.
+        const top = range.getBoundingClientRect().top - box.getBoundingClientRect().top
+        box.scrollTo({ top: box.scrollTop + top - 160, behavior: 'smooth' })
+      }
     }
+    // at most one paint every 60ms (typing, a document loading), on a timer rather than a frame,
+    // which a tab in the background never gets
+    const later = () => {
+      if (timer) return
+      timer = window.setTimeout(() => {
+        timer = 0
+        paint()
+      }, 60)
+    }
+    paint()
+    // the whole document, not the page: the page and its scroll box can both be swapped for new
+    // ones (a document opened from the Comments tab, a version picked, the editor mounting), and
+    // the pane is not rendered again for any of it. Only while a thread's words are marked.
+    const watch = new MutationObserver(later)
+    watch.observe(document.body, { childList: true, subtree: true, characterData: true })
     return () => {
-      registry.delete(FOCUS_HIGHLIGHT)
+      watch.disconnect()
+      window.clearTimeout(timer)
+      registry.delete(name)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageRef, scroller, quote, paintKey])
+  }, [name, pageRef, scroller, quote, scrollKey])
 }
 
 /* ── select words → a Comment button beside them ───────────────────────────── */
@@ -392,7 +432,8 @@ const EDIT_ICON = (
   </svg>
 )
 
-const TRASH_ICON = (
+/** The trash can a comment's Delete wears, here and in a chat's Comments (LB-589). */
+export const TRASH_ICON = (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
     <path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" />
   </svg>
@@ -1792,23 +1833,14 @@ export function CommentsPane({
     anchorable && focused && focused.version === version && focused.document === documentId
       ? focused.quote
       : undefined
-  // the text is in the key: a .docx draws after this runs, and its words arrive as `text`
-  useQuoteHighlight(pageRef, markedQuote, `${documentId}:${version}:${text.length}`, scrollRef)
+  // A .docx or the live editor draws after this runs: the hook paints again as the page fills
+  // (LB-591). The words are brought into view once per thread opened, never while typing.
+  useQuoteHighlight(FOCUS_HIGHLIGHT, pageRef, markedQuote, `${focusId}:${documentId}:${version}`, scrollRef)
 
   // The draft's own words stay marked while it is being written, so it is obvious what the
   // comment will be about. A second registry name, so it does not fight the focus highlight.
-  useEffect(() => {
-    const registry = CSS.highlights
-    if (!registry) return
-    registry.delete(DRAFT_HIGHLIGHT)
-    const page = pageRef.current
-    if (!page || !draft?.quote) return
-    const range = rangeOf(page, draft.quote)
-    if (range) registry.set(DRAFT_HIGHLIGHT, new Highlight(range))
-    return () => {
-      registry.delete(DRAFT_HIGHLIGHT)
-    }
-  }, [pageRef, draft])
+  // Never scrolled to: the reader has just selected them.
+  useQuoteHighlight(DRAFT_HIGHLIGHT, pageRef, draft?.quote ?? undefined, null, scrollRef)
 
   const after = () => refresh(ENTITY.legalComment, ENTITY.legalActivity, ENTITY.legalRequest)
   // a comment written from this document's Playbook or Ask tab (Apply with comment, LB-556) is

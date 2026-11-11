@@ -1,0 +1,29 @@
+{
+ "slice": "slice.chat-turn-thoughts-above-reply",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-11T07:56:12Z",
+ "seeds": [
+  "chat-turn.f.steps"
+ ],
+ "rows": [
+  {
+   "id": "chat-turn",
+   "kind": "thing",
+   "page": "part-1-chat/chat-turn/00-about.md",
+   "why": [
+    "thing of chat-turn.f.steps"
+   ]
+  },
+  {
+   "id": "chat-turn.f.steps",
+   "kind": "field",
+   "page": "part-1-chat/chat-turn/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
