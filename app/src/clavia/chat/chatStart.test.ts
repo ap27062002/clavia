@@ -47,7 +47,7 @@ describe("the dock's placeholder (LB-563, screen.composer.box)", () => {
   })
 
   it("any other chat keeps its host's placeholder", () => {
-    const pb = 'Ask Clavia to change this playbook…'
+    const pb = 'Describe the playbook you need…'
     expect(dockPlaceholder({ home: false, opening: false, placeholder: pb })).toBe(pb)
   })
 })

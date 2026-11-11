@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**134 confirmed, 0 still to check, 242 dropped.**
+**135 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 130 |
+| normal | 131 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 96 |
+| rule-differs | 97 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -99,6 +99,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.obj-lb-request-lb-intake-check-details | 1 |
 | slice.obj-lb-request-lb-intake-create-request | 1 |
 | slice.obj-lb-request-lb-intake-route-request | 1 |
+| slice.playbook-chat-composer-placeholder | 1 |
 | slice.playbook-comments-pane-not-ok-answer | 1 |
 | slice.playbook-create-screen-sharepoint-own-connection | 1 |
 | slice.playbook-details-page-loading | 6 |
@@ -116,7 +117,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 19 |
-| part-2-playbooks | 56 |
+| part-2-playbooks | 57 |
 | part-4-requests | 56 |
 | part-9-settings | 3 |
 
@@ -129,7 +130,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (130)
+## Confirmed: normal (131)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -187,6 +188,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.playbook-artifact.not-ok-answer | rule-differs | screen.playbook-artifact | for every call this screen makes (6ae182ccf0959a6e5a711f6f), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: Restore and Delete show the automation's own words; Clone drops the refusal's reason and says Couldn't clone this artifact. Try again., although a non-owner copy of a draft is always refused. failed: a toast with the failure words. no status: an answer with no success field is taken as success (callable.ts tests only success === false), and Restore then says Restored without reading action_taken. new scope: n/a, the panel reads one playbook. dialog input: the rename keeps the typed name and offers Retry. | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "toast(restoredWords(row?.published_version))" | slice.obj-lb-playbook-lb-playbook-archive-unarchive |
 | rule-differs:screen.playbook-chat-gate.k.before-first-answer.circular-loader | rule-differs | screen.playbook-chat-gate.k.before-first-answer | one circular loader until the playbook and the person are read | an empty frame | fe:clavia/playbooks/PlaybookChatGate.tsx "me.loading) return <div className=" | slice.playbook-details-page-loading |
 | rule-differs:screen.playbook-chat-gate.not-ok-answer | rule-differs | screen.playbook-chat-gate | for every call this screen makes (6ae185aef0959a6e5a716110), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a playbook read the server refuses comes back empty, and the gate then opens the chat as if Build with AI were still making it; a refused Clone drops the reason. failed: the read's error is never looked at, so a failed read also opens the chat with no error. no status: an answer with no success field is taken as success. new scope: n/a, one playbook. dialog input: n/a, no typed input. | fe:clavia/playbooks/PlaybookChatGate.tsx "if (!row \|\| canEdit(row, me.userId)) return <>{children}</>" | slice.obj-lb-playbook-lb-playbook-duplicate |
+| rule-differs:screen.playbook-chat.composer.write-a-message | rule-differs | screen.playbook-chat.composer | a playbook's existing chat (Edit with chat) has the box every conversation has, Write a message… (proto:src/app.js "Write a message…"; Atlas LB-563, Nishtha Sharma) | Edit with chat's box asked Ask Clavia to change this playbook…, and the book row only copied those words from the code | fe:clavia/playbooks/PlaybookAgentThread.tsx "placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER}" | slice.playbook-chat-composer-placeholder |
 | rule-differs:screen.playbook-comments-pane.comment.not-ok-answer | rule-differs | screen.playbook-comments-pane.comment | for every call this screen makes (6ae85901f6f76639f80ab5ec), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a refused write shows the automation's own words in a toast; a refused list read shows its reason in the pane. failed: a list read that fails after threads were shown is not told: the error is drawn only while there are no threads, so the old threads stay on screen as if current, with Reply, Resolve, Edit and Delete still live. no status: an answer with no success field is taken as success (fe:data/callable.ts tests only success === false), so the draft closes and Delete says Thread deleted. new scope: n/a, the pane reads one playbook, and another playbook is a new read with nothing kept. dialog input: the new-comment box keeps its words after a failure (onSend returns false), and the Delete question stays open. | fe:clavia/playbooks/PlaybookComments.tsx "available && !!error && total === 0" | slice.playbook-comments-pane-not-ok-answer |
 | rule-differs:screen.playbook-create-screen.add-from-sharepoint.own-connection | rule-differs | screen.playbook-create-screen.add-from-sharepoint | the ask box's + menu looks up only the person's own active SharePoint connections, however many the tenant holds; Connect SharePoint shows only when they have none; a connection of their own that gives no token, or a lookup that fails, greys the row as SharePoint isn’t available, so a click never makes another connection | the CONNECTION lookup was read as if each row's fields sat under properties, where a CONNECTION lookup has none, and only its first 50 rows were read with no owner filter, so the person's own connection was never found; with no token the row read Connect SharePoint, and each click made another connection on the platform (LB-478: Nishtha had 10, Apoorva 2) | fe:data/composerPlatform.ts "return (answer.response?.objects ?? []).map((o) => o.properties ?? {})" | slice.playbook-create-screen-sharepoint-own-connection |
 | rule-differs:screen.playbook-details-page.k.before-first-answer.says-it-is-opening | rule-differs | screen.playbook-details-page.k.before-first-answer | while a link page is read it says Opening the playbook… in the middle of the page | nothing is drawn until the link name and the person are read | fe:clavia/playbooks/PlaybookDetailsPage.tsx "{state === 'loading' ? null" | slice.playbook-details-page-loading |

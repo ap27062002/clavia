@@ -37,6 +37,7 @@ import type { ComposerExtra } from '@/data/composerAttachments'
 import { useRecentCases, useRereadCaseLists, type CaseListTag } from '@/data/chatCase'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CopilotDock from '@/clavia/chat/CopilotDock'
+import { CONVERSATION_PLACEHOLDER } from '@/clavia/chat/chatStart'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
@@ -285,7 +286,8 @@ function PlaybookCopilot({
         addOns={PLAYBOOK_ADDONS}
         // Edit with chat's empty screen; Build with AI's chat opens on its brief
         slots={isNew ? undefined : GREETING_SLOTS}
-        placeholder={isNew ? 'Describe the playbook you need…' : 'Ask Clavia to change this playbook…'}
+        // an existing playbook's chat says Write a message…, like every conversation's box (LB-563)
+        placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER}
         runtimeContext={runtimeContext}
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
@@ -309,7 +311,7 @@ function PlaybookCopilot({
         </div>
         {/* our composer, with the + menu, dictation and the model picker (LB-229); none for a
             person the chat lets read but not write */}
-        <CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : 'Ask Clavia to change this playbook…'} hidden={!canSend} />
+        <CopilotDock placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER} hidden={!canSend} />
         {brief ? <SendOnce text={brief} files={briefFiles} host={host} /> : null}
         <Report onChat={onChat} />
         <ImportAgentPlaybook playbookKey={playbookKey} mountedOn={chatId} generating={generating} openCard={openCard} />

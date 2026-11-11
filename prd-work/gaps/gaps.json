@@ -1914,6 +1914,24 @@
    ]
   },
   {
+   "id": "rule-differs:screen.playbook-chat.composer.write-a-message",
+   "kind": "rule-differs",
+   "book_id": "screen.playbook-chat.composer",
+   "part": "part-2-playbooks",
+   "target_says": "a playbook's existing chat (Edit with chat) has the box every conversation has, Write a message… (proto:src/app.js \"Write a message…\"; Atlas LB-563, Nishtha Sharma)",
+   "code_does": "Edit with chat's box asked Ask Clavia to change this playbook…, and the book row only copied those words from the code",
+   "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"placeholder={isNew ? 'Describe the playbook you need…' : CONVERSATION_PLACEHOLDER}\"",
+   "severity": "normal",
+   "slice": "slice.playbook-chat-composer-placeholder",
+   "feature": "feat.playbooks-build.scope.save-chat-id",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-563: a book error, the composer row wrote down the code's words instead of the conversation box's Write a message…; QA asked for Write a message…",
+   "found_by": "dev-loop LB-563",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.playbook-comments-pane.comment.not-ok-answer",
    "kind": "rule-differs",
    "book_id": "screen.playbook-comments-pane.comment",
