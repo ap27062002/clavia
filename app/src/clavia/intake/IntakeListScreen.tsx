@@ -40,7 +40,7 @@ import {
 } from '@/data'
 import { toast } from 'sonner'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
-import { requestDeleteLead } from '@/clavia/intake/requestDelete'
+import { requestDeleteLead, requestDeleteTitle } from '@/clavia/intake/requestDelete'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
@@ -564,14 +564,12 @@ export default function IntakeListScreen() {
       {filterPop}
       {form && <RequestForm onClose={() => setForm(false)} />}
 
-      {/* Same warning as the request page's, and for the same reason: `t.no-warning` requires
-          the words to name the thread and the replies the person who asked can read. A row
-          menu makes a delete cheaper to reach than the request page does, so the sentence
-          matters more here, not less. */}
+      {/* Same question as the request page's (legal-request.delete.t.row-item): the prototype's
+          title and sentence, named for this row's request and the person who asked. */}
       {confirmRow && (
         <ClaviaConfirm
-          title="Delete Request"
-          lead={requestDeleteLead(personName(people, confirmRow.submitter_user_id, confirmRow.submitter_name))}
+          title={requestDeleteTitle(confirmRow.request_key)}
+          lead={requestDeleteLead(confirmRow.title, personName(people, confirmRow.submitter_user_id, confirmRow.submitter_name))}
           action="Delete"
           disabled={deleting || deleteGate.busy}
           onConfirm={() => void removeRow(confirmRow)}

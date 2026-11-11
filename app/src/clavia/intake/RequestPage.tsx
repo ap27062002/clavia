@@ -35,7 +35,7 @@ import type { RedlineRow } from '@/clavia/intake/redlineMarks'
 import { docsView } from '@/clavia/intake/docsView'
 import { wordVersionOf } from '@/clavia/intake/commentWays'
 import { documentDeleteLead, documentDeleteTitle } from '@/clavia/intake/documentDelete'
-import { requestDeleteLead } from '@/clavia/intake/requestDelete'
+import { requestDeleteLead, requestDeleteTitle } from '@/clavia/intake/requestDelete'
 import RoundReview from '@/clavia/intake/RoundReview'
 import { canReview, roundFromVersions, sideOf, type Decision, type Round } from '@/clavia/intake/reviewRound'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -3973,9 +3973,7 @@ export default function RequestPage() {
             // control that would only refuse, never the boundary itself.
             //
             // Below a rule and marked `danger`, so it does not sit flush against Copy Link.
-            // It opens the dialog; it never deletes. `t.no-warning` requires the warning to
-            // name the thread and the requester's replies, which a bare "Delete Request"
-            // does not — that text is in the dialog, not here.
+            // It opens the dialog; it never deletes. The warning is in the dialog, not here.
             ...(mayDelete
               ? ([{ rule: true },
                   {
@@ -3996,14 +3994,9 @@ export default function RequestPage() {
           the request, every line of its thread, every document with all its versions and every
           comment, and `dec.2026-10-28.delete-is-a-hard-delete` is a one-way door.
 
-          `legal-request.delete.t.no-warning` is explicit that a bare "Delete Request" is not
-          enough — the words must say that the thread AND the replies the person who asked can
-          read go with it. That is why the requester is named here rather than described: the
-          person pressing this is deleting someone else's correspondence, and the sentence is
-          only true to them if it says whose.
-
-          The buttons are verb phrases, as the house pattern has them (StatusButton's
-          backwards-move dialog), so neither reads as the safe default by position alone. */}
+          The words are the prototype's (LB-577, legal-request.delete.t.menu-item): "Delete
+          RQ-…?", then the request's title, that its documents and history are deleted, and that
+          the person who asked is not told. */}
       {/* ONE file input for every document row, clicked through a ref. One per row would grow
           with the list and they would all be identical; the row is carried in
           `newVersionFor` instead, set by the menu item just before the click. */}
@@ -4086,8 +4079,8 @@ export default function RequestPage() {
 
       {confirmDelete && (
         <ClaviaConfirm
-          title="Delete Request"
-          lead={requestDeleteLead(submitter) + (docs.length > 0 ? ` ${plural(docs.length, 'document')} will go.` : '')}
+          title={requestDeleteTitle(r.request_key)}
+          lead={requestDeleteLead(r.title, submitter)}
           action="Delete"
           disabled={deleting || deleteGate.busy}
           onConfirm={() => void runDelete({ id: r.id, key: r.request_key })}

@@ -1,14 +1,20 @@
-// The question a request's Delete asks before it runs (LB-336, legal-request.delete.t.menu-item and
-// legal-request.delete.t.row-item): one sentence for the request page and the Intake list row.
+// The question a request's Delete asks before it runs (LB-336, LB-577; legal-request.delete.t.menu-item
+// and legal-request.delete.t.row-item): one title and one sentence for the request page and the
+// Intake list row, in the prototype's words (proto:src/modules-work.js "its documents and its history
+// are deleted").
 //
 // The delete is permanent: `Legal Intake | Delete Request` takes the request, its thread, every
-// document with all its versions and every comment for good (dec.2026-10-28.delete-is-a-hard-delete;
-// pm:answers.md "Both permanent"). `legal-request.delete.t.no-warning` asks the words to name the
-// thread AND the replies the person who asked can read, so the requester is named, not described.
-export function requestDeleteLead(requester: string | null | undefined): string {
-  return (
-    `This takes the request away permanently, with its whole thread — including the messages and ` +
-    `replies ${requester || 'the person who asked'} can read — and every document on it with all its ` +
-    `versions. It cannot be undone.`
-  )
+// document with all its versions and every comment for good (dec.2026-10-28.delete-is-a-hard-delete).
+// It sends nothing to anybody, so the person who asked is not told, and the sentence says so.
+export function requestDeleteTitle(key: string | null | undefined): string {
+  return key?.trim() ? `Delete ${key.trim()}?` : 'Delete this request?'
+}
+
+export function requestDeleteLead(
+  title: string | null | undefined,
+  requester: string | null | undefined,
+): string {
+  const what = title?.trim() ? `“${title.trim()}”` : 'This request'
+  const first = requester?.trim().split(/\s+/)[0]
+  return `${what}, its documents and its history are deleted. ${first || 'The person who asked'} is not told.`
 }

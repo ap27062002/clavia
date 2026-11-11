@@ -3933,6 +3933,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-request.delete.t.menu-item.dialog-words",
+   "kind": "rule-differs",
+   "book_id": "legal-request.delete.t.menu-item",
+   "part": "part-4-requests",
+   "target_says": "the Delete Request dialog matches the prototype: title \"Delete {key}?\" and \"“{title}”, its documents and its history are deleted. {first name} is not told.\"",
+   "code_does": "the dialog was titled \"Delete Request\" and used a longer sentence about the thread, the requester's replies and every version, plus a document count",
+   "source": "proto:src/modules-work.js \"its documents and its history are deleted\"",
+   "severity": "normal",
+   "slice": "slice.legal-request-delete-dialog-words",
+   "feature": "feat.intake-work.scope.prototype-controls",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-577 (browser check): read on origin/main 3839f4f5; book error: the book pinned the long sentence, the team chose the prototype's words; book row and code changed together",
+   "found_by": "dev-loop LB-577",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-request.r.a-send-shows-the-working-card",
    "kind": "rule-differs",
    "book_id": "legal-request.r.a-send-shows-the-working-card",

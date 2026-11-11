@@ -1,22 +1,26 @@
-// LB-336: a request's Delete is permanent, and its question says so, naming whose replies go
-// (legal-request.delete.t.menu-item, legal-request.delete.t.row-item, legal-request.delete.t.no-warning).
+// LB-336, LB-577: a request's Delete asks first, in the prototype's words
+// (legal-request.delete.t.menu-item, legal-request.delete.t.row-item).
 import { describe, expect, it } from 'vitest'
-import { requestDeleteLead } from './requestDelete'
+import { requestDeleteLead, requestDeleteTitle } from './requestDelete'
 
 describe('request delete question', () => {
-  it('names the thread and the requester whose replies go with it', () => {
-    const lead = requestDeleteLead('Priya Shah')
-    expect(lead).toContain('with its whole thread — including the messages and replies Priya Shah can read')
-    expect(lead).toContain('every document on it with all its versions')
+  it('asks with the request key as the title', () => {
+    expect(requestDeleteTitle('RQ-1054')).toBe('Delete RQ-1054?')
+    expect(requestDeleteTitle(null)).toBe('Delete this request?')
+    expect(requestDeleteTitle('  ')).toBe('Delete this request?')
   })
-  it('says the delete is permanent and offers no way back', () => {
-    const lead = requestDeleteLead('Priya Shah')
-    expect(lead).toContain('permanently')
-    expect(lead).toContain('It cannot be undone.')
-    expect(lead).not.toMatch(/\bUndo\b|put it back|stops showing/)
+  it('names the request and says the requester is not told, by first name', () => {
+    expect(requestDeleteLead('Mutual NDA with Acme', 'Roger Lane')).toBe(
+      '“Mutual NDA with Acme”, its documents and its history are deleted. Roger is not told.',
+    )
   })
-  it('describes the requester when there is no name', () => {
-    expect(requestDeleteLead(null)).toContain('replies the person who asked can read')
-    expect(requestDeleteLead(undefined)).toContain('replies the person who asked can read')
+  it('falls back when there is no title or no requester', () => {
+    expect(requestDeleteLead('  ', null)).toBe(
+      'This request, its documents and its history are deleted. The person who asked is not told.',
+    )
+    expect(requestDeleteLead(undefined, '   ')).toContain('The person who asked is not told.')
+  })
+  it('offers no way back', () => {
+    expect(requestDeleteLead('X', 'Roger Lane')).not.toMatch(/\bUndo\b|put it back|stops showing/)
   })
 })
