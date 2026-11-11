@@ -2,16 +2,17 @@
 nebula: 3
 slug: "legal-document-propose-edit"
 name: "Legal Document | Propose Edit"
-summary: "Clavia's change to a request document goes into its live doc as tracked inserts and deletes in Clavia's name, for legal to accept or reject in Show changes. Legal only; refuses a read-only document; no new version. LB-512."
+summary: "Clavia's change to a request document goes into its live doc as tracked inserts and deletes in Clavia's name, for legal to accept or reject in Show changes. Legal only; refuses a read-only document; no new version. Rewords its own pending change; names anyone else's change in the way. LB-512, LB-536."
 entities: [{"kind":"automation","name":"Legal Document | Propose Edit"}]
 planIds: []
-updatedAt: "2026-11-06T00:00:00.000Z"
+updatedAt: "2026-11-11T00:00:00.000Z"
 ---
-Automation id `6aed5648ad938653b0173d49`, draft version 4, deployed as version 5 on orbit (2026-11-06).
-Export: `backend/entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_4.json`. Not linked to the Legal Brain
+Automation id `6aed5648ad938653b0173d49`, draft and deployed version 9 on orbit (2026-11-11). QA runs the same matching step
+(deployed v4, its copy made non-standard until uacode#60725 ships it). Export: `backend/entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json`. Not linked to the Legal Brain
 solution yet.
 
-Book: `legal-document.propose-edits-by-chat` (rules `r.clavia-proposes-from-both-chats`, `r.who-may-ask`).
+Book: `legal-document.propose-edits-by-chat` (rules `r.clavia-proposes-from-both-chats`, `r.who-may-ask`,
+`r.words-inside-a-pending-change`, open for the PM).
 
 ## How Clavia reaches it
 The `propose_edit` tool row `e_6aed59bddb79c46320a36416` (skill `clavia_request_assistant_skill`, so it is offered
@@ -32,8 +33,16 @@ everyone (View) before people other than its owner get the tool.
    ("This document was added before editing was ready. Upload it again as a new version to edit it here.").
 3. Reads the live doc through `Legal Document | Doc API`: `GET /api/doc/<artifactId>` for the block ids, then
    `POST /read {mode: blocks}` for each block's hash.
-4. For each edit, finds `find` exactly once, outside any change already marked. Words found nowhere, or more than
-   once, are reported in `notProposed` with the reason.
+4. For each edit, finds `find` exactly once. Words found nowhere, or more than once, are reported in `notProposed`
+   with the reason. Words already inside a tracked change (LB-536):
+   - wholly inside one of Clavia's own pending insertions: that change is reworded in place. Its strike and its
+     insertion are written again with the caller and the time, because the app pairs them only while their authors
+     match (`app/src/data/trackChanges.ts` sameAuthor), and a person's mark inside the insertion keeps its link
+     (`data-in`). Changed back to the struck words, the change goes away;
+   - inside anyone else's change, or in words Clavia proposed to remove: nothing is written, and the reason names
+     whose change it is and what it adds or removes, with where legal settles it (Clavia's in Show changes, people's
+     tracked edits from the More menu, `legal-document.accept-reject-change`);
+   - running across a change's edge: refused, asking for the words before or after it.
 5. Marks only the words that differ. Whole words shared at the start and the end stay unmarked; a cut is between
    words in both the old and the new words. The marks are the app's tracked-change form (`app/src/data/liveDocMd.ts`):
    `<del|ins data-by="<caller id>" data-name="Clavia" data-at="<epoch ms>" data-kind="clavia">`.
@@ -66,3 +75,16 @@ Test document "Mutual NDA" on RQ-1391, deleted afterwards.
   marked as one strike and one insert, not word by word.
 - Clavia sometimes passes the document id as read_doc's `artifact_id` first (a 404), then the right one.
 - The chat panel (app) should open the request's own editor from `documentId` / `artifactId` in the output (LB-512).
+
+## Proof (LB-536, 2026-11-11)
+- Before: on QA, "change effective date to november 30" on RQ-1503, whose date was Clavia's pending "1 December
+  2026", was refused twice ("not in the document as written, or only inside a change already proposed"). On orbit, 32
+  of the newest 100 request documents had pending changes (26 with people's, 2 with Clavia's).
+- The matching step alone, old against new on orbit's test runner, 19 cases: every plain edit wrote the same bytes;
+  the changed cases are the rewording, the change going away, the new refusals, and words both plain and inside
+  Clavia's change now counted twice.
+- Orbit, direct runs on RQ-2048's Mutual NDA: "[Effective date]" to "30 November 2026", reworded to "1 December 2026",
+  then back to "[Effective date]": the strike and insertion shared caller and time at each step, and the paragraph
+  ended byte-identical to the start; no other paragraph moved and no version was added.
+- QA, in the app's RQ-1503 Ask chat: the date was reworded to 30 November and back to 1 December; Show changes kept
+  one change, shown "Just now", and the request's editor opened beside the chat.

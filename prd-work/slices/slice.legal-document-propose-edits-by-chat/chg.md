@@ -22,6 +22,7 @@ request page's Download and Open in Word moved to `fe:clavia/intake/requestDocum
 | legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel | added | part-4-requests/legal-document/propose-edits-by-chat.md | unknown, with q.legal-document-chat-edits-panel-document-gone; why: o.01 |
 | legal-document.propose-edits-by-chat | changed | part-4-requests/legal-document/propose-edits-by-chat.md | its What it does says what opens beside the chat, read from the tool's canvas; k.deleted-link names the new example; why: d.01 |
 | screen.request-document-artifact | added | screens/part-4-requests.md | the panel and its controls; why: t.01 |
+| legal-document.propose-edits-by-chat.r.words-inside-a-pending-change | added | part-4-requests/legal-document/propose-edits-by-chat.md | LB-536: words inside a change nobody has settled; unknown, with q.legal-document-chat-edits-inside-a-pending-change; why: t.06, t.07 |
 
 ## 3. New and changed rows in full
 
@@ -29,7 +30,7 @@ request page's Download and Open in Word moved to `fe:clavia/intake/requestDocum
 id: chg.2026-11-06.legal-document-propose-edits-by-chat
 why: after Clavia proposes edits from a chat, the panel beside it is not the request page's editor
 decisions: []
-added: [legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat, legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel, screen.request-document-artifact]
+added: [legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat, legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel, screen.request-document-artifact, legal-document.propose-edits-by-chat.r.words-inside-a-pending-change]
 changed: [legal-document.propose-edits-by-chat]
 removed: []
 ```
@@ -41,3 +42,6 @@ removed: []
 
 #### legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel · What the panel shows once the document is gone
 **When** the panel opens for a proposal whose document is no longer on the request, **the system shall** do what q.legal-document-chat-edits-panel-document-gone decides.
+
+#### legal-document.propose-edits-by-chat.r.words-inside-a-pending-change · Words inside a change nobody has accepted or rejected yet
+**When** a person asks Clavia to change words that sit inside a tracked change nobody has accepted or rejected yet, **the system shall** do what q.legal-document-chat-edits-inside-a-pending-change decides.
