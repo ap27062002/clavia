@@ -395,8 +395,9 @@ and download once Download is built. Today Clone is shown to them too. The rule 
 
 ### Playbook comments panel
 
-- **Normal:** the threads on this playbook, newest first, with Open and Resolved and Mine above
-  them; threads left on another version sit under "On other versions"; each thread has Reply,
+- **Normal:** the threads of the version on view, newest first, with Open and Resolved and Mine
+  above them; no other version's thread is shown, and the Comment button counts that version's
+  only (obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view); each thread has Reply,
   Resolve, and Edit and Delete for its author (dec.2026-11-02.playbook-comments-follow-chargepoint).
 - **Empty:** "No comments yet", with the way to start one.
 - **Error:** the error line with its reason, in place of every thread; a write that went wrong is a

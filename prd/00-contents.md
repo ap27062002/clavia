@@ -73,7 +73,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Publish a playbook and choose who sees it](part-2-playbooks/feature-playbooks-publish.md) | feat.playbooks-publish | feature | draft | 0 | 0 | 0 |
 | [Playbook history rows](part-2-playbooks/kinds-playbook-history.md) | kind.playbook-history | kinds | draft | 0 | 0 | 0 |
 | [The agent's playbook](part-2-playbooks/e-playbook/00-about.md) | e-playbook | thing | draft | 2 | 0 | 0 |
-| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 24 | 2 | 24 |
+| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 25 | 2 | 25 |
 | [Hand a playbook to a new owner](part-2-playbooks/obj-lb-playbook/change-owner.md) | obj-lb-playbook.change-owner | action | draft | 7 | 0 | 4 |
 | [Build a playbook by hand](part-2-playbooks/obj-lb-playbook/create.md) | obj-lb-playbook.create | action | draft | 5 | 0 | 3 |
 | [Write when a playbook should be used (its description)](part-2-playbooks/obj-lb-playbook/edit-description.md) | obj-lb-playbook.edit-description | action | draft | 3 | 0 | 0 |
@@ -362,6 +362,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [An edited older version leaves the app as it stands now](decisions/dec.2026-11-11.an-edited-version-leaves-as-it-stands.md) | dec.2026-11-11.an-edited-version-leaves-as-it-stands | decision | agreed | 0 | 0 | 0 |
 | [Every version of a document is editable is written at full depth](decisions/dec.2026-11-11.every-version-editable-depth.md) | dec.2026-11-11.every-version-editable-depth | decision | agreed | 0 | 0 | 0 |
 | [One edited line per person per version per 10 minutes; an older version sets the last editor](decisions/dec.2026-11-11.one-edit-line-per-version.md) | dec.2026-11-11.one-edit-line-per-version | decision | agreed | 0 | 0 | 0 |
+| [A playbook's comments panel holds only the threads of the version on view](decisions/dec.2026-11-11.playbook-comments-show-the-version-on-view.md) | dec.2026-11-11.playbook-comments-show-the-version-on-view | decision | agreed | 0 | 0 | 0 |
 | [The newest version stored before every version was editable keeps its live doc and stays editable](decisions/dec.2026-11-11.the-last-stored-version-keeps-its-live-doc.md) | dec.2026-11-11.the-last-stored-version-keeps-its-live-doc | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

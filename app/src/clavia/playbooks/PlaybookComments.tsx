@@ -1,7 +1,7 @@
 // Comments on a playbook (LB-267), drawn as a request's comments are (the intake pane,
 // `CommentsPane`): the document bar's Comment button with its count, the pane beside the sheet
-// with Comments and + Comment at its head, the status tabs, the same cards, threads on another
-// version under "On other versions", and the Delete confirm. Select words in a clause and a
+// with Comments and + Comment at its head, the status tabs, the same cards, only the threads of
+// the version on view (LB-602), and the Delete confirm. Select words in a clause and a
 // Comment button appears beside them, as it does on a request's document.
 //
 // What a thread can DO is ChargePoint UAT's (dec.2026-11-02.playbook-comments-follow-chargepoint),
@@ -133,14 +133,16 @@ export { SelectionButton }
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 /**
- * The pane: Comments and + Comment, the status tabs with Mine, the threads on this version, then
- * those left on another, and the box a new comment is written in.
+ * The pane: Comments and + Comment, the status tabs with Mine, the threads of the version on view
+ * (LB-602), and the box a new comment is written in.
  */
 export function PlaybookCommentsPane({
   playbookId,
   comments,
   clauses,
   canComment,
+  version,
+  newest = true,
   isOwner,
   editing = false,
   draft,
@@ -155,6 +157,10 @@ export function PlaybookCommentsPane({
   clauses: CommentClause[]
   /** false on an older version: threads read, nothing is written */
   canComment: boolean
+  /** the version on view: only its threads show (LB-602); unknown shows every thread */
+  version?: number
+  /** the version on view is the newest, which also holds the threads that name no version */
+  newest?: boolean
   isOwner: boolean
   /** the sheet is the owner's text boxes, where selecting words offers no Comment (PB-13): the
    *  empty state names the way that works there */
@@ -166,7 +172,9 @@ export function PlaybookCommentsPane({
 }) {
   const people = usePeople()
   const me = people.me.userId != null ? String(people.me.userId) : undefined
-  const { threads, currentVersion, loading, error, available } = comments
+  const { loading, error, available } = comments
+  // LB-602 (Apoorva Ankit, A on the ticket): the version on view's threads only, no other version shown
+  const threads = comments.threads.filter((t) => onVersion(t, version, newest))
   const act = usePlaybookCommentActions(playbookId)
   const postGate = useOneAtATime()
   const replyGate = useOneAtATime()
@@ -195,9 +203,7 @@ export function PlaybookCommentsPane({
   const minePass = (t: PlaybookComment) => !mineOnly || (!!me && t.who_user_id === me)
   const counts = commentCounts(threads.filter(minePass))
   const shown = threads.filter((t) => (!only || t.status === only) && minePass(t))
-  const onOther = (t: PlaybookComment) => t.version != null && currentVersion != null && t.version !== currentVersion
-  const here = shown.filter((t) => !onOther(t))
-  const elsewhere = shown.filter(onOther)
+  const here = shown
 
   const brief = (t: PlaybookComment) => {
     const name = (id?: string, stored?: string) => personName(people, id, stored) ?? 'Someone'
@@ -335,12 +341,6 @@ export function PlaybookCommentsPane({
       <div className="rqp-cp-list">
         {draft?.clauseKey ? draftCard : null}
         {here.map((t) => card(t, false))}
-        {elsewhere.length > 0 && (
-          <>
-            <div className="rqp-cp-sec">On other versions</div>
-            {elsewhere.map((t) => card(t, true))}
-          </>
-        )}
         {draft && !draft.clauseKey ? draftCard : null}
 
         {!available && <p className="rqp-cp-none">Comments are not available yet.</p>}
@@ -355,7 +355,7 @@ export function PlaybookCommentsPane({
             <p>{!canComment ? 'Comments are on the latest version.' : editing ? 'Choose Comment above to comment on this playbook.' : 'Select any words in a clause and choose Comment, or choose Comment above.'}</p>
           </div>
         )}
-        {total > 0 && here.length === 0 && elsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
+        {total > 0 && here.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
       </div>
 
       {deleting && (
@@ -385,3 +385,11 @@ export function PlaybookCommentsPane({
 
 /** The Comment button's badge: the threads not yet resolved. */
 export const openCount = (threads: PlaybookComment[]) => threads.filter((t) => t.status !== 'resolved').length
+
+/**
+ * Whether a thread shows on the version on view (LB-602, Apoorva Ankit: A): only that version's.
+ * A thread that names no version belongs to the newest; with the version on view unknown, every
+ * thread shows.
+ */
+export const onVersion = (t: PlaybookComment, version: number | undefined, newest: boolean) =>
+  version == null ? true : t.version == null ? newest : t.version === version

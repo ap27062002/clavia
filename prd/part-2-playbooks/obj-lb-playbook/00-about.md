@@ -1176,6 +1176,37 @@ sources:
   - fe:clavia/playbooks/PlaybookComments.tsx "The comments could not be loaded: {failureMessage(error, 'try again.')}"
 ```
 
+#### obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view · The comments panel holds only the threads of the version on view
+**While** a playbook is open on one of its versions, **the system shall** show in its comments panel only the threads left on that version, with no other version's threads shown or listed under another heading, and the Comment button's count **shall** count only that version's unresolved threads; a thread that names no version belongs to the newest version.
+
+```rule
+id: obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view
+ears: state
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-11.playbook-comments-show-the-version-on-view
+questions: [q.obj-lb-playbook-comments-version-on-view]
+examples: [obj-lb-playbook.x.comments-on-version-two-only]
+proofs: []
+sources:
+  - pm:answers.md "option A: the Comments panel and the Comment button's count hold only the version on view"
+  - fe:clavia/playbooks/PlaybookComments.tsx "version == null ? true : t.version == null ? newest : t.version === version"
+```
+
+```example
+id: obj-lb-playbook.x.comments-on-version-two-only
+rules: [obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view]
+given: QA-TEST Full Walkthrough copy copy has 1 thread left on version 5, 3 on version 4 and 2 on version 2
+when: Nishtha opens version 2 and the comments panel
+then:
+  - the panel shows the 2 threads on Term left on version 2, and nothing headed On other versions
+  - the Comment button's count is 2
+  - read back: on version 4 the panel shows its 3 threads and the count is 3
+proof: none
+```
+
 Comments on a playbook are `legal_comment` rows (dec.2026-11-02.playbook-comments-are-legal-comments),
 and they behave as ChargePoint UAT's do (dec.2026-11-02.playbook-comments-follow-chargepoint). This
 rule says only what the panel shows when an answer is not a plain success. The panel reads again
@@ -1567,4 +1598,18 @@ door: two-way
 who: the PM team, Nishtha Sharma
 status: answered
 answer: the first option — pm:answers.md "Please remove this filter". dec.2026-10-27.pm-is-the-reference carries it
+```
+
+```question
+id: q.obj-lb-playbook-comments-version-on-view
+blocks: [obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view]
+ask: A playbook's comments panel showed the version on view first, then every other version's threads under On other versions, and its count took every version's threads (LB-602). Which threads should it show?
+options: [only the version on view, the count that version's only (recommended, as a request document's pane does); only the version on view, with a small Show other versions link; keep it as it is]
+recommended: only the version on view, the count that version's only
+default_if_no_answer: only the version on view, the count that version's only
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option — pm:answers.md "option A: the Comments panel and the Comment button's count hold only the version on view". Apoorva Ankit, Atlas LB-602, 2026-11-11 (comment e_6af483c0fca19c09b4d159e8). Recorded as dec.2026-11-11.playbook-comments-show-the-version-on-view.
 ```

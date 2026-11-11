@@ -22,7 +22,7 @@ import { useChatStore } from '@/clavia/chat/chatStore'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import type { Playbook, PlaybookVersion } from '@/clavia/data/playbooks'
 import PlaybookView from '@/clavia/playbooks/PlaybookView'
-import { openCount, PlaybookCommentButton, PlaybookCommentsPane, SelectionButton, useClauseSelection, type CommentClause, type PlaybookCommentDraft } from '@/clavia/playbooks/PlaybookComments'
+import { onVersion, openCount, PlaybookCommentButton, PlaybookCommentsPane, SelectionButton, useClauseSelection, type CommentClause, type PlaybookCommentDraft } from '@/clavia/playbooks/PlaybookComments'
 import { usePlaybookComments } from '@/data/playbookComments'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
 import { deleteWithUndo } from '@/clavia/playbooks/deleteWithUndo'
@@ -242,6 +242,10 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     return () => ro.disconnect()
   }, [])
   const comments = usePlaybookComments(row?.id)
+  // the version on view, whose threads alone the pane and the badge hold (LB-602): the newest is the
+  // server's own number, an older one the number it was stored as
+  const viewNewest = current === last
+  const viewVersion = viewNewest ? (comments.currentVersion ?? versions[last]?.number) : versions[current]?.number
   const shownClauses = latest ? pb.clauses : (versions[current]?.snap.clauses ?? pb.clauses)
   const commentClauses: CommentClause[] = useMemo(
     () =>
@@ -586,7 +590,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           {row && (
             <PlaybookCommentButton
               open={commentsOpen}
-              count={openCount(comments.threads)}
+              count={openCount(comments.threads.filter((t) => onVersion(t, viewVersion, viewNewest)))}
               onToggle={() => {
                 setCommentsOpen((v) => !v)
                 setCommentDraft(null)
@@ -680,6 +684,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
             comments={comments}
             clauses={commentClauses}
             canComment={onLatest}
+            version={viewVersion}
+            newest={viewNewest}
             isOwner={owner}
             editing={editable}
             draft={commentDraft}

@@ -1804,6 +1804,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view.other-versions-shown",
+   "kind": "rule-differs",
+   "book_id": "obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view",
+   "part": "part-2-playbooks",
+   "target_says": "the comments panel holds only the threads of the version on view, and the Comment button counts that version's only",
+   "code_does": "the panel split threads by the playbook's newest version, not the version on view, listed every other version's threads under On other versions, and the count took every version's (LB-602)",
+   "source": "fe:clavia/playbooks/PlaybookComments.tsx \"version == null ? true : t.version == null ? newest : t.version === version\"",
+   "severity": "normal",
+   "slice": "slice.obj-lb-playbook-comments-version-on-view",
+   "feature": "feat.playbooks-build.scope.comments",
+   "level": "edge",
+   "status": "confirmed",
+   "reason": "LB-602: Nishtha Sharma asked for the version on view only; Apoorva Ankit chose A on the ticket",
+   "found_by": "dev-loop LB-602",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:obj-lb-playbook.r.the-list-says-what-went-wrong.clause-count-cut-at-300",
    "kind": "rule-differs",
    "book_id": "obj-lb-playbook.r.the-list-says-what-went-wrong",
