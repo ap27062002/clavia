@@ -155,7 +155,7 @@ Actions of other things that change links this thing holds:
 |---|---|---|
 | obj-lb-playbook-clause.remove~obj-lb-contract-review-clause.l.playbook-clause | keep | obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too |
 | obj-lb-playbook.lb-playbook-archive-archive~obj-lb-contract-review-clause.l.playbook-clause | keep | obj-lb-playbook.lb-playbook-archive-archive.r.a-review-under-way-keeps-its-version |
-| obj-lb-playbook.lb-playbook-archive-delete~obj-lb-contract-review-clause.l.playbook-clause | block | obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead |
+| obj-lb-playbook.lb-playbook-archive-delete~obj-lb-contract-review-clause.l.playbook-clause | keep | obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete |
 | obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-contract-review-clause.l.playbook-clause | keep | obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed |
 | obj-lb-playbook.lb-playbook-restore-version~obj-lb-contract-review-clause.l.playbook-clause | keep | obj-lb-playbook.lb-playbook-restore-version.r.a-clause-a-review-cites-is-removed-too |
 

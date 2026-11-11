@@ -58,7 +58,7 @@ Thing page: [part-2-playbooks/obj-lb-playbook/00-about.md](../part-2-playbooks/o
 - [Build a playbook by hand](obj-lb-playbook-create.md) (`obj-lb-playbook.create`)
 - [Write when a playbook should be used (its description)](obj-lb-playbook-edit-description.md) (`obj-lb-playbook.edit-description`)
 - [Archive a playbook on purpose, so reviews stop using it](obj-lb-playbook-lb-playbook-archive-archive.md) (`obj-lb-playbook.lb-playbook-archive-archive`)
-- [Delete a playbook, or archive it when it was published or a contract uses it](obj-lb-playbook-lb-playbook-archive-delete.md) (`obj-lb-playbook.lb-playbook-archive-delete`)
+- [Delete a playbook, completely and without condition](obj-lb-playbook-lb-playbook-archive-delete.md) (`obj-lb-playbook.lb-playbook-archive-delete`)
 - [Restore an archived playbook to drafts](obj-lb-playbook-lb-playbook-archive-unarchive.md) (`obj-lb-playbook.lb-playbook-archive-unarchive`)
 - [Copy a playbook (Duplicate, or Clone)](obj-lb-playbook-lb-playbook-duplicate.md) (`obj-lb-playbook.lb-playbook-duplicate`)
 - [Bring the agent's playbook into ours, after a chat reply](obj-lb-playbook-lb-playbook-import-from-eb.md) (`obj-lb-playbook.lb-playbook-import-from-eb`)

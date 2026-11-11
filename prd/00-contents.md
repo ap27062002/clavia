@@ -77,9 +77,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Hand a playbook to a new owner](part-2-playbooks/obj-lb-playbook/change-owner.md) | obj-lb-playbook.change-owner | action | draft | 7 | 0 | 4 |
 | [Build a playbook by hand](part-2-playbooks/obj-lb-playbook/create.md) | obj-lb-playbook.create | action | draft | 5 | 0 | 3 |
 | [Write when a playbook should be used (its description)](part-2-playbooks/obj-lb-playbook/edit-description.md) | obj-lb-playbook.edit-description | action | draft | 3 | 0 | 0 |
-| [Archive a playbook on purpose, so reviews stop using it](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) | obj-lb-playbook.lb-playbook-archive-archive | action | draft | 6 | 0 | 3 |
-| [Delete a playbook, or archive it when it was published or a contract uses it](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) | obj-lb-playbook.lb-playbook-archive-delete | action | draft | 11 | 0 | 5 |
-| [Restore an archived playbook to drafts](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md) | obj-lb-playbook.lb-playbook-archive-unarchive | action | draft | 5 | 0 | 1 |
+| [Archive a playbook on purpose, so reviews stop using it](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) | obj-lb-playbook.lb-playbook-archive-archive | action | draft | 7 | 0 | 3 |
+| [Delete a playbook, completely and without condition](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) | obj-lb-playbook.lb-playbook-archive-delete | action | draft | 14 | 1 | 7 |
+| [Restore an archived playbook to drafts](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md) | obj-lb-playbook.lb-playbook-archive-unarchive | action | draft | 6 | 0 | 1 |
 | [Copy a playbook (Duplicate, or Clone)](part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) | obj-lb-playbook.lb-playbook-duplicate | action | draft | 15 | 0 | 5 |
 | [Bring the agent's playbook into ours, after a chat reply](part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) | obj-lb-playbook.lb-playbook-import-from-eb | action | draft | 11 | 1 | 3 |
 | [Stamp a playbook's last change whenever one of its clauses changes](part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md) | obj-lb-playbook.lb-playbook-on-clause-change | action | draft | 4 | 0 | 1 |

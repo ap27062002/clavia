@@ -122,7 +122,7 @@ Required pairs: 160. Full grid (every action x every link of its thing, in or ou
 | obj-lb-playbook.lb-playbook-archive-delete | canvas.l.playbook | touches | keep canvas.r.the-frame-never-checks-what-it-points-at |
 | obj-lb-playbook.lb-playbook-archive-delete | chat-thread.l.playbook | touches | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted |
 | obj-lb-playbook.lb-playbook-archive-delete | legal-request.l.playbook | touches | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted |
-| obj-lb-playbook.lb-playbook-archive-delete | obj-lb-contract-review-clause.l.playbook-clause | touches | block obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead |
+| obj-lb-playbook.lb-playbook-archive-delete | obj-lb-contract-review-clause.l.playbook-clause | touches | keep obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete |
 | obj-lb-playbook.lb-playbook-archive-delete | obj-lb-playbook-clause.l.playbook | touches | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions |
 | obj-lb-playbook.lb-playbook-archive-delete | obj-lb-playbook-version.l.playbook | touches | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions |
 | obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook-clause.l.playbook | touches | copy obj-lb-playbook.lb-playbook-duplicate.r.the-clauses-are-copied-under-new-keys |

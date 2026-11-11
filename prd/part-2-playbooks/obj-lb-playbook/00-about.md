@@ -68,8 +68,8 @@ and the import's tag write lays only its own field on a fresh read (obj-lb-playb
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
 | obj-lb-playbook.s.draft | Draft | not published yet, or brought back from the archive. Only the owner and its editors see it, and an Admin on the Legal team may read it (obj-lb-playbook.r.who-may-see-a-playbook, obj-lb-playbook.r.an-admin-reads-drafts-too, under dec.2026-11-02.who-may-see-and-change-a-playbook) | `status = draft` | obj-lb-playbook.create, obj-lb-playbook.lb-playbook-duplicate, obj-lb-playbook.lb-playbook-import-from-eb; obj-lb-playbook.lb-playbook-archive-unarchive, from Archived, always (decided) | obj-lb-playbook-version.lb-playbook-publish; obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete | no | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "default" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Put the playbook back to draft" |
-| obj-lb-playbook.s.live | Published | published at least once. Reviews use its published version. Its audience may see it | `status = live` | obj-lb-playbook-version.lb-playbook-publish, from Draft | obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete, which archives a published playbook | no | live:playbook.publish.v3.ts "sets the playbook live at that version number." |
-| obj-lb-playbook.s.archived | Archived | put away. New reviews cannot pick it. Only the owner and its editors see it, and an Admin on the Legal team may read it (obj-lb-playbook.r.an-admin-reads-drafts-too, under dec.2026-11-02.who-may-see-and-change-a-playbook). Its clauses are read only (obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only, under dec.2026-11-02.playbook-delete-and-archive) | `status = archived` | obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete, when the delete may not be real | obj-lb-playbook.lb-playbook-archive-unarchive | no | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Archive the playbook" |
+| obj-lb-playbook.s.live | Published | published at least once. Reviews use its published version. Its audience may see it | `status = live` | obj-lb-playbook-version.lb-playbook-publish, from Draft | obj-lb-playbook.lb-playbook-archive-archive; obj-lb-playbook.lb-playbook-archive-delete, which since 2026-11-09 deletes a published playbook completely too | no | live:playbook.publish.v3.ts "sets the playbook live at that version number." |
+| obj-lb-playbook.s.archived | Archived | put away. New reviews cannot pick it. Only the owner and its editors see it, and an Admin on the Legal team may read it (obj-lb-playbook.r.an-admin-reads-drafts-too, under dec.2026-11-02.who-may-see-and-change-a-playbook). Its clauses are read only (obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only, under dec.2026-11-02.playbook-delete-and-archive) | `status = archived` | obj-lb-playbook.lb-playbook-archive-archive (until 2026-11-09 a delete that could not be real archived too; the PM removed that guard, obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional) | obj-lb-playbook.lb-playbook-archive-unarchive | no | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Archive the playbook" |
 
 A real delete removes the row, so "deleted" is not a state. See obj-lb-playbook.c.delete-is-real.
 
@@ -111,7 +111,7 @@ deleted state for a linked thing that is gone (conv.deleted-link.r.a-deleted-lin
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Hand a playbook to a new owner](../../answers/obj-lb-playbook-change-owner.md), [Build a playbook by hand](../../answers/obj-lb-playbook-create.md), [Write when a playbook should be used (its description)](../../answers/obj-lb-playbook-edit-description.md), [Archive a playbook on purpose, so reviews stop using it](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md), [Delete a playbook, or archive it when it was published or a contract uses it](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md), [Restore an archived playbook to drafts](../../answers/obj-lb-playbook-lb-playbook-archive-unarchive.md), [Copy a playbook (Duplicate, or Clone)](../../answers/obj-lb-playbook-lb-playbook-duplicate.md), [Bring the agent's playbook into ours, after a chat reply](../../answers/obj-lb-playbook-lb-playbook-import-from-eb.md), [Stamp a playbook's last change whenever one of its clauses changes](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md), [Restore an older version's clauses into the draft](../../answers/obj-lb-playbook-lb-playbook-restore-version.md), [Rename a playbook](../../answers/obj-lb-playbook-rename.md), [Keep the id of a playbook's chat on the playbook](../../answers/obj-lb-playbook-save-chat-id.md), [Choose who can view a published playbook](../../answers/obj-lb-playbook-set-audience.md), [Give a playbook its link name at the first publish](../../answers/obj-lb-playbook-set-link-name.md).
+**What happens when someone acts on it:** [Hand a playbook to a new owner](../../answers/obj-lb-playbook-change-owner.md), [Build a playbook by hand](../../answers/obj-lb-playbook-create.md), [Write when a playbook should be used (its description)](../../answers/obj-lb-playbook-edit-description.md), [Archive a playbook on purpose, so reviews stop using it](../../answers/obj-lb-playbook-lb-playbook-archive-archive.md), [Delete a playbook, completely and without condition](../../answers/obj-lb-playbook-lb-playbook-archive-delete.md), [Restore an archived playbook to drafts](../../answers/obj-lb-playbook-lb-playbook-archive-unarchive.md), [Copy a playbook (Duplicate, or Clone)](../../answers/obj-lb-playbook-lb-playbook-duplicate.md), [Bring the agent's playbook into ours, after a chat reply](../../answers/obj-lb-playbook-lb-playbook-import-from-eb.md), [Stamp a playbook's last change whenever one of its clauses changes](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md), [Restore an older version's clauses into the draft](../../answers/obj-lb-playbook-lb-playbook-restore-version.md), [Rename a playbook](../../answers/obj-lb-playbook-rename.md), [Keep the id of a playbook's chat on the playbook](../../answers/obj-lb-playbook-save-chat-id.md), [Choose who can view a published playbook](../../answers/obj-lb-playbook-set-audience.md), [Give a playbook its link name at the first publish](../../answers/obj-lb-playbook-set-link-name.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -153,7 +153,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Copy a playbook (Duplicate, or Clone) (`obj-lb-playbook.lb-playbook-duplicate`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
 | the action Bring the agent's playbook into ours, after a chat reply (`obj-lb-playbook.lb-playbook-import-from-eb`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
 | the action Restore an older version's clauses into the draft (`obj-lb-playbook.lb-playbook-restore-version`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
-| the action Delete a playbook, or archive it when it was published or a contract uses it (`obj-lb-playbook.lb-playbook-archive-delete`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
+| the action Delete a playbook, completely and without condition (`obj-lb-playbook.lb-playbook-archive-delete`) | obj-lb-playbook.lb-playbook-on-clause-change | [open](../../answers/obj-lb-playbook-lb-playbook-on-clause-change.md) |
 | the Version restored kind on Playbook history rows (`kind.playbook-history.restored`) | obj-lb-playbook.lb-playbook-restore-version | [open](../../answers/obj-lb-playbook-lb-playbook-restore-version.md) |
 
 <!-- made by build.py: end -->
@@ -165,7 +165,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | obj-lb-playbook.c.may-edit | may edit this playbook | the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor | fe:data/playbookAccess.ts "export const canEdit = isOwner" · pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it" |
 | obj-lb-playbook.c.may-create | may create a playbook | the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The Playbooks list draws New Playbook only for a person the create automation lets in: the Legal app role or a workspace Admin role (`mayCreatePlaybook`) | pm:answers.md "any Legal role (Admin, Senior, Junior) may create a playbook" |
 | obj-lb-playbook.c.sharing-is-on | sharing is on | the app's own sharing setting is not turned off. While it is off, nobody publishes, the list shows only your own, and "Everyone at …" is offered only when a workspace group is set. It is a setting in the app's code, not a stored record | fe:data/sharingConfig.ts "export const sharingOn = (config: SharingConfig = SHARING) => config.enableArtifactSharing !== false" · fe:data/sharingConfig.ts "export const SHARING: SharingConfig = {" |
-| obj-lb-playbook.c.delete-is-real | a delete may really delete | the playbook was never published (`published_version` is empty), and no contract, open or closed, names it. Otherwise a delete archives it instead | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "A delete runs only when the playbook was never published and no contract references it" · pm:answers.md "a delete really deletes only when the playbook was never published and no contract, open or closed, uses it" |
+| obj-lb-playbook.c.delete-is-real | a delete may really delete | always: on 2026-11-09 the PM removed every condition, so every delete is complete — published or not, named by contracts or by none — and none archives instead (obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional). Today's automation still deletes only a never-published playbook no contract references, and archives any other, the gap `f.playbook-delete-still-conditioned-and-owner-only` | pm:answers.md "completely and without any condition" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "A delete runs only when the playbook was never published and no contract references it" |
 
 ## 9. Always-true rules
 
@@ -491,7 +491,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download · A list row's menu holds every option, with Copy Link and Download
-**The system shall** give a row of the Playbooks list a menu of View, Edit with Chat, Rename, Share, Duplicate, Copy Link, Download and, below a rule, Delete, and shall show each item only to whoever the same action lets in where the playbook itself offers it: View, Copy Link and Download to everyone who sees the row; Edit with Chat to an editor and Rename and Share to the owner, none of them on an archived playbook, and Share only while sharing is on; Duplicate where a copy can run (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy); and Delete to the owner.
+**The system shall** give a row of the Playbooks list a menu of View, Edit with Chat, Rename, Share, Duplicate, Copy Link, Download and, below a rule, Delete, and shall show each item only to whoever the same action lets in where the playbook itself offers it: View, Copy Link and Download to everyone who sees the row; Edit with Chat to an editor and Rename and Share to the owner, none of them on an archived playbook, and Share only while sharing is on; Duplicate where a copy can run (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy); and Delete to the owner and to an Admin on the Legal team (obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes).
 
 ```rule
 id: obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download
@@ -513,7 +513,11 @@ sources:
 
 Built for LB-212, which reverses LB-309: the prototype's six items are back on the row
 (proto:src/playbooks.js "{ label: 'Edit with Chat', icon: 'rename', run: () => openPlaybook(pb.id, 'edit') },"),
-and Copy Link and Download, which LB-309 added, stay between Duplicate and the rule. An item a person
+and Copy Link and Download, which LB-309 added, stay between Duplicate and the rule. Delete to an
+Admin is the PM's 2026-11-09 ruling (q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely);
+today the row shows Delete to the owner alone
+(fe:clavia/playbooks/playbookListRules.ts "...(mine ? (['delete'] as const) : []),"), the gap
+`f.playbook-row-menu-delete-owner-only`. An item a person
 may not run is not shown, as in the title menu, rather than shown greyed. The row itself still opens
 the playbook, as View does (fe:clavia/playbooks/PlaybooksListScreen.tsx "onOpen={openRow}"). What Copy
 Link copies is obj-lb-playbook.r.a-row-copy-link-copies-the-link-page-once-published; which version
@@ -974,7 +978,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.an-admin-reads-drafts-too · An Admin sees every playbook, drafts too, and only reads it unless also an editor
-**While** a person is an Admin on the Legal team, **the system shall** let them see every playbook, draft, published or archived, and shall let them only read it, with no field to type in and no owner's control, unless they may also edit it.
+**While** a person is an Admin on the Legal team, **the system shall** let them see every playbook, draft, published or archived, and shall let them only read it, with no field to type in and, beyond Delete, Archive, Restore and Change owner, no owner's control, unless they may also edit it.
 
 ```rule
 id: obj-lb-playbook.r.an-admin-reads-drafts-too
@@ -992,8 +996,10 @@ sources:
 ```
 
 Today an Admin sees no more than anyone else (obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything).
-Handing a playbook over is the one change an Admin may make without being an editor
-(obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over).
+Since 2026-11-09 an Admin may also delete, archive and restore any playbook
+(q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely), beside handing it over
+(obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over); everything else of the
+owner's stays the owner's.
 
 ```example
 id: obj-lb-playbook.x.priya-reads-a-draft
@@ -1006,7 +1012,8 @@ given:
 when: Priya opens the Playbooks list, then "Vendor MSA"
 then:
   - "Vendor MSA" is in Priya's list
-  - Priya reads it, with no field to type in, and its title menu offers no Delete, Archive or Publish
+  - Priya reads it, with no field to type in, and its title menu offers no Publish, Rename or Share
+  - Delete and Archive are hers even so (decided 2026-11-09); today the menu offers her neither, which is the gap and not the rule
 proof: none
 ```
 
@@ -1278,7 +1285,7 @@ and f.playbook-history-has-no-store.
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| obj-lb-playbook.keep.until-deleted | A playbook is kept until a real delete takes it. Nothing removes one on a timer. A real delete is allowed only under obj-lb-playbook.c.delete-is-real. It erases the playbook row, all its clause rows and all its version rows at once, and keeps one history row of ids. Any other delete archives it, and an archived playbook is kept as it is. The people in a playbook are platform user ids, not names. The one personal field is the old `owner` member key: nothing writes it now, it goes with obj-lb-playbook.r.old-member-fields-go-after-the-move, and a real delete erases it with the row | n/a: no duty in part-0-front/goals-duties-cost.md names playbooks | pm:answers.md "a real delete erases the playbook, its clause rows and its version rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its clause rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its version rows" |
+| obj-lb-playbook.keep.until-deleted | A playbook is kept until a real delete takes it. Nothing removes one on a timer. Since 2026-11-09 every delete is real, without any condition (obj-lb-playbook.c.delete-is-real, obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional). It erases the playbook row, all its clause rows and all its version rows at once, and keeps one history row of ids. An archived playbook is kept as it is until someone deletes it. The people in a playbook are platform user ids, not names. The one personal field is the old `owner` member key: nothing writes it now, it goes with obj-lb-playbook.r.old-member-fields-go-after-the-move, and a real delete erases it with the row | n/a: no duty in part-0-front/goals-duties-cost.md names playbooks | pm:answers.md "a real delete erases the playbook, its clause rows and its version rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its clause rows" · be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its version rows" |
 
 ## 13. Conflicts
 None: where the code and a PM answer differ, the PM answer is the rule and the code is a gap

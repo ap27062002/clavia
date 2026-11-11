@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Clavia (`actor.clavia`).
-- **Started from:** the action Add a clause or a section to a playbook; the action Change a clause's title, positions and fallbacks; the action Delete a clause or a whole section; the action Move a clause or a section to a new place; the action Rename a section of a playbook; the action Copy a playbook (Duplicate, or Clone); the action Bring the agent's playbook into ours, after a chat reply; the action Restore an older version's clauses into the draft; the action Delete a playbook, or archive it when it was published or a contract uses it.
+- **Started from:** the action Add a clause or a section to a playbook; the action Change a clause's title, positions and fallbacks; the action Delete a clause or a whole section; the action Move a clause or a section to a new place; the action Rename a section of a playbook; the action Copy a playbook (Duplicate, or Clone); the action Bring the agent's playbook into ours, after a chat reply; the action Restore an older version's clauses into the draft; the action Delete a playbook, completely and without condition.
 - **Its own rules:** 4 (1 decided, 3 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 

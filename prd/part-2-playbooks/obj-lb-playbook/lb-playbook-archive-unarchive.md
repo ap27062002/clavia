@@ -25,7 +25,9 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-The owner opens an archived playbook and chooses Restore, in its title menu or in the Archived
+The owner, or an Admin on the Legal team
+(obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores), opens an
+archived playbook and chooses Restore, in its title menu or in the Archived
 band above the sheet. The browser calls `LB | playbook.archive` with the job `unarchive`, reads the
 playbook again and says what happened. These two are the only way back from the archive, since the
 list's row menu no longer offers it (fe:clavia/artifact/viewers/PlaybookArtifact.tsx "an archived playbook's way back").
@@ -39,7 +41,7 @@ says "Restored. It is published again." (obj-lb-playbook.lb-playbook-archive-una
 ## 2. Rules
 
 #### obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft · A restored playbook always comes back as a draft
-**When** the owner restores an archived playbook, **the system shall** set its status to draft, whether or not it was ever published, and keep its published version number, its link name and who can view it, so reviews and its audience use it again only after it is published.
+**When** the owner, or an Admin on the Legal team, restores an archived playbook, **the system shall** set its status to draft, whether or not it was ever published, and keep its published version number, its link name and who can view it, so reviews and its audience use it again only after it is published.
 
 ```rule
 id: obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft
@@ -111,8 +113,33 @@ sources:
 The screen offers the item only on archived playbooks, and since version 4 the automation checks
 the status too, so a direct call on a published playbook cannot unpublish it.
 
+#### obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores · The owner, or an Admin on the Legal team, restores an archived playbook
+**When** the restore comes from the playbook's owner, or from an Admin on the Legal team, **the system shall** restore it to drafts; **if** it comes from anyone else, **then it shall** turn it down with no write.
+
+```rule
+id: obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores
+ears: complex
+uses: [obj-lb-playbook.f.owner-user-id]
+cases: [who-may]
+states: [obj-lb-playbook.s.archived]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely]
+examples: [obj-lb-playbook.lb-playbook-archive-unarchive.x.an-admin-restores-anothers-playbook]
+proofs: []
+sources:
+  - pm:request-2026-11-09-admin-deletes-playbooks.md "a legal admin can delete and archive playbook completely"
+  - pm:answers.md "so may restore an archived one to drafts"
+```
+
+The PM's 2026-11-09 ruling gives a Legal Admin archive on any playbook, and the restore is its way
+back, so it goes with it. **Today it is not so**: the automation refuses everyone but the owner, and
+the title menu and Archived band offer Restore to the owner alone — the gaps
+`f.playbook-delete-still-conditioned-and-owner-only` and `f.playbook-row-menu-delete-owner-only`.
+How the control reaches an Admin is the developers' and designers'.
+
 #### obj-lb-playbook.lb-playbook-archive-unarchive.r.only-the-owner-restores-to-drafts · Only the owner may restore an archived playbook
-**If** a restore to drafts comes from anyone but the owner, **then the system shall** turn it down with no write; the title menu offers the item to the owner alone.
+**If** a restore to drafts comes from anyone but the owner, **then the system shall** turn it down with no write; the title menu offers the item to the owner alone. (Since the ruling of 2026-11-09 a Legal Admin restores any archived playbook too: obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores.)
 
 ```rule
 id: obj-lb-playbook.lb-playbook-archive-unarchive.r.only-the-owner-restores-to-drafts
@@ -120,7 +147,7 @@ ears: unwanted
 uses: [obj-lb-playbook.f.owner-user-id]
 cases: [who-may]
 states: [obj-lb-playbook.s.archived]
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-playbook.lb-playbook-archive-unarchive.x.priya-cannot-restore]
@@ -129,6 +156,8 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Only the owner of this playbook can archive, unarchive or delete it."
   - fe:clavia/playbooks/playbookTitleMenu.ts "if (!s.mine) return restoreVersion ? ['restore-version'] : []"
 ```
+
+The example below is kept as the record of today's behaviour, which is now the gap, not the rule.
 
 #### obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so · After a restore the playbook is read again and the screen says where it went
 **When** the restore answers that it restored the playbook, **the system shall** read the playbook again and say "Restored to drafts."; when it is refused, fails, or answers with no success, it shall say why, or "This playbook could not be changed.", and leave the playbook archived on screen.
@@ -223,6 +252,22 @@ proof: none
 ```
 
 ```example
+id: obj-lb-playbook.lb-playbook-archive-unarchive.x.an-admin-restores-anothers-playbook
+rules: [obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores]
+case: who-may
+states: [obj-lb-playbook.s.archived]
+given:
+  - Ana's "Vendor MSA" is archived
+  - Priya is an Admin on the Legal team and is not its owner
+when: Priya restores "Vendor MSA"
+then:
+  - its status is draft, and the screen says "Restored to drafts."
+  - today the deployed automation refuses Priya and the menu offers her no Restore, which is the gap and not the rule
+  - read back: the Playbooks list, read again, shows "Vendor MSA" as Draft
+proof: none
+```
+
+```example
 id: obj-lb-playbook.lb-playbook-archive-unarchive.x.the-call-fails
 rules: [obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so]
 case: call-fails
@@ -249,7 +294,7 @@ review, so nothing starts using it until it is published.
 | obj-lb-playbook.lb-playbook-archive-unarchive.k.same-time | same-time | obj-lb-playbook.lb-playbook-archive-unarchive.r.only-an-archived-playbook-is-restored |
 | obj-lb-playbook.lb-playbook-archive-unarchive.k.copy | copy | n/a: a restore never copies; a copy of an archived playbook is already a draft of its own |
 | obj-lb-playbook.lb-playbook-archive-unarchive.k.outside | outside | n/a: nothing leaves Legal Brain |
-| obj-lb-playbook.lb-playbook-archive-unarchive.k.who-may | who-may | obj-lb-playbook.lb-playbook-archive-unarchive.r.only-the-owner-restores-to-drafts |
+| obj-lb-playbook.lb-playbook-archive-unarchive.k.who-may | who-may | obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores |
 | obj-lb-playbook.lb-playbook-archive-unarchive.k.time | time | n/a: the restore takes effect at once |
 | obj-lb-playbook.lb-playbook-archive-unarchive.k.changed-while-open | changed-while-open | obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so |
 | obj-lb-playbook.lb-playbook-archive-unarchive.k.empty-input | empty-input | n/a: the restore takes only the playbook's key, from the menu of the playbook on screen; nothing is typed |
@@ -259,7 +304,7 @@ review, so nothing starts using it until it is published.
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | screen.playbook-artifact.restore-to-drafts | Restored to drafts. | the playbook is a draft again, whether or not it was ever published | obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft | yes |
-| obj-lb-playbook.lb-playbook-archive-unarchive.t.menu-item | screen.playbook-artifact.restore-to-drafts | Restore | shown only on an archived playbook, to its owner, in the title menu and in the Archived band | obj-lb-playbook.lb-playbook-archive-unarchive.r.only-an-archived-playbook-is-restored | yes |
+| obj-lb-playbook.lb-playbook-archive-unarchive.t.menu-item | screen.playbook-artifact.restore-to-drafts | Restore | shown only on an archived playbook, in the title menu and in the Archived band; decided: to the owner and to an Admin on the Legal team (2026-11-09); today the owner alone sees it, the gap `f.playbook-row-menu-delete-owner-only` | obj-lb-playbook.lb-playbook-archive-unarchive.r.only-an-archived-playbook-is-restored | no |
 
 ## 8. Open questions
 

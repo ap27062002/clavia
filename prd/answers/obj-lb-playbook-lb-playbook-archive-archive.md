@@ -13,24 +13,29 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Archive, and Archiving… while it runs" on Playbook header and title menu (the title menu, for the owner, on a playbook that is not archived).
+- **Started from:** "Archive, and Archiving… while it runs" on Playbook header and title menu (the title menu, on a playbook that is not archived; decided: for the owner and for an Admin on the Legal team (2026-11-09); today for the owner alone, a gap).
 - **Where the code starts it:** `screen.playbook-artifact.archive`.
-- **Its own rules:** 6 (5 decided, 1 today).
+- **Its own rules:** 7 (5 decided, 1 removed, 1 today).
 - **Linked things it reaches:** 11 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.playbook → keep; chat-thread.l.playbook → keep; legal-request.l.playbook → keep; obj-lb-contract-review-clause.l.playbook-clause → keep; obj-lb-playbook-clause.l.playbook → keep; obj-lb-playbook-version.l.playbook → keep; canvas.l.playbook → keep; chat-thread.l.playbook → keep; legal-request.l.playbook → keep; obj-lb-playbook-clause.l.playbook → keep; obj-lb-playbook-version.l.playbook → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
-The owner chooses Archive in the playbook's title menu. The playbook's status becomes archived, and
-nothing else on it changes. Reviews stop using it, and it can be restored to a draft
-(obj-lb-playbook.lb-playbook-archive-unarchive).
+Archive sits in the playbook's title menu, for the owner and, since 2026-11-09, for an Admin on
+the Legal team on any playbook
+(obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives). The playbook's
+status becomes archived, and nothing else on it changes. Reviews stop using it, and it can be
+restored to a draft (obj-lb-playbook.lb-playbook-archive-unarchive).
 
 **The title menu starts it (LB-303).** The owner's title menu offers Archive on a playbook that is
 not archived (fe:clavia/playbooks/playbookTitleMenu.ts "s.archived ? 'restore' : 'archive',"), which
 calls the job `archive` of `LB | playbook.archive`
 (fe:clavia/artifact/viewers/PlaybookArtifact.tsx "await archive({ playbookKey: pb.id, action: 'archive' })").
-A playbook also becomes archived when a delete may not be real
-(obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead).
+How the control reaches an Admin who is not the owner is the developers' and designers'; today the
+menu offers it to the owner alone, a gap (`f.playbook-row-menu-delete-owner-only`). Until 2026-11-09
+a playbook also became archived when a delete could not be real; the PM removed that guard, so a
+delete never archives any more
+(obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional).
 
 (from [part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md))
 
@@ -51,10 +56,16 @@ A playbook also becomes archived when a delete may not be real
 - Status: decided; open: q.obj-lb-playbook-archive-reviews-under-way.
 - Example obj-lb-playbook.lb-playbook-archive-archive.x.a-review-under-way: Given a contract is under review against "Vendor MSA" version 3, with 4 of 12 clauses decided. When Ana archives "Vendor MSA". Then the review goes on against version 3, and its 4 decisions stay; read back: the contract's review, opened again, still shows version 3 and its 4 decisions.
 
+#### obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives · The owner, or an Admin on the Legal team, archives a playbook
+**When** the asker is the playbook's owner, or an Admin on the Legal team, **the system shall** archive it; **if** the asker is neither, **then it shall** refuse it, with nothing written.
+- Status: decided; open: q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely.
+- Example obj-lb-playbook.lb-playbook-archive-archive.x.ben-cannot-archive: Given Ana owns "Vendor MSA", published to the workspace; Ben may see it, is not an Admin, and is not its owner. When Ben calls the archive automation for "Vendor MSA", going round the screens. Then the call is refused, and nothing is written; "Vendor MSA" stays published.
+- Example obj-lb-playbook.lb-playbook-archive-archive.x.an-admin-archives-anothers-playbook: Given Ana owns "Vendor MSA", published to the workspace; Priya is an Admin on the Legal team and is not its owner. When Priya archives "Vendor MSA". Then its status is archived, and nothing else on it changes; today the deployed automation refuses Priya, which is the gap and not the rule; read back: the Playbooks list, read again, shows "Vendor MSA" as Archived.
+
 #### obj-lb-playbook.lb-playbook-archive-archive.r.only-the-owner-archives · Only the owner may archive a playbook
-**If** someone other than its owner asks to archive a playbook, **then the system shall** refuse it, with nothing written.
-- Status: decided; open: q.obj-lb-playbook-archive-control.
-- Example obj-lb-playbook.lb-playbook-archive-archive.x.ben-cannot-archive: Given Ana owns "Vendor MSA", published to the workspace; Ben may see it and is not its owner. When Ben calls the archive automation for "Vendor MSA", going round the screens. Then the call is refused, and nothing is written; "Vendor MSA" stays published.
+**If** someone other than its owner asks to archive a playbook, **then the system shall** refuse it, with nothing written. (This held until the ruling of 2026-11-09 gave a Legal Admin the archive on every playbook: obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives.)
+- Status: removed.
+- Example obj-lb-playbook.lb-playbook-archive-archive.x.ben-cannot-archive: Given Ana owns "Vendor MSA", published to the workspace; Ben may see it, is not an Admin, and is not its owner. When Ben calls the archive automation for "Vendor MSA", going round the screens. Then the call is refused, and nothing is written; "Vendor MSA" stays published.
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu · Archive is an item in the playbook's title menu
 **When** the owner opens the title menu of a playbook that is not archived, **the system shall** offer Archive, and on its press archive the playbook and say so.
@@ -123,7 +134,7 @@ None: no history rule names this action.
 - **outside**: n/a, nothing leaves Legal Brain.
 - **same-time**: [obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) · Archiving an archived playbook is refused (decided; open: q.obj-lb-playbook-archive-an-archived-one).
 - **time**: n/a, the archive takes effect at once.
-- **who-may**: [obj-lb-playbook.lb-playbook-archive-archive.r.only-the-owner-archives](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) · Only the owner may archive a playbook (decided; open: q.obj-lb-playbook-archive-control).
+- **who-may**: [obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) · The owner, or an Admin on the Legal team, archives a playbook (decided; open: q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely).
 
 ## 8. Where the screen says something else
 
@@ -138,6 +149,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 10. Open questions on the way
 
+- [q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) (one-way door, answered): Who may delete and archive a playbook, and when is a delete real? Today delete and archive are the owner's alone, and a delete is real only when the playbook was never published and no contract uses it, else it archives instead. If no answer: wait.
 - [q.obj-lb-playbook-archive-control](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) (one-way door, answered): The archive job exists and nothing calls it. Should a playbook be archived on purpose, from its own menu? If no answer: wait.
 - [q.obj-lb-playbook-archive-reviews-under-way](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) (one-way door, answered): The PM said reviews stop using an archived playbook. A contract may already be part way through a review against it. Does that review go on, or stop? If no answer: wait.
 - [q.playbook-publish-who-edits](../part-2-playbooks/obj-lb-playbook/00-about.md) (one-way door, answered): Who besides the owner may edit a playbook? If no answer: wait.
