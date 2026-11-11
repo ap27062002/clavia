@@ -3095,6 +3095,18 @@ body[data-bare] .br-pane { display: none; }
 /* …unless the file's line is bold throughout, a title: bold, as the file draws it */
 .rqp-live :is(h1, h2, h3, h4, h5, h6)[data-file-look="bold"] { font-weight: 700; }
 .rqp-live ul, .rqp-live ol { margin: 0 0 10px; padding-left: 22px; }
+/* a Word list keeps its bullets and numbers (2026-11-11): Tailwind's reset takes list-style off every
+   ul and ol, so the page sets them back, by level as Word draws them (•, o, ▪); a saved snapshot
+   (SnapshotView) is drawn in .rqp-live too */
+.rqp-live ul { list-style-type: disc; }
+.rqp-live ol { list-style-type: decimal; }
+.rqp-live :is(ul, ol) ul { list-style-type: circle; }
+.rqp-live :is(ul, ol) :is(ul, ol) ul { list-style-type: square; }
+.rqp-live :is(ul, ol) :is(ul, ol) { margin: 0; padding-left: 22px; }
+/* an item that carries its own clause number ("1.1.", "b)") is drawn as Word draws it: no bullet too */
+.rqp-live li[data-own-number] { list-style-type: none; }
+/* the file's own bullet (➢, ▪, ✓), drawn only: drawPage sets it from the file's list line */
+.rqp-live ul[style*="--mark"] > li:not([data-own-number])::marker { content: var(--mark) "\a0\a0"; }
 .rqp-live blockquote { margin: 0 0 10px; padding-left: 12px; border-left: 3px solid var(--line); color: var(--text-soft); }
 .rqp-live a { color: inherit; text-decoration: underline; }
 .rqp-live code { font-family: ui-monospace, monospace; font-size: .92em; }

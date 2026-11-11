@@ -231,6 +231,42 @@ const lineBreaks = (s: string) => s.replace(/(\\|  )(?=<br>|$)/g, '').replace(/(
  */
 const fixedAttr = (md: string) => `contenteditable="false" class="rqp-live-fixed" data-md="${esc(md)}"`
 
+/**
+ * A list item that starts with its own clause number ("1.", "1.1.", "2.2 The", "b)", "(iv)", or a
+ * list marker of its own) — never a word that only looks like one ("v. Smith", "2.5 hours"): the upload keeps Word's number in the words of a `- ` item, so the page
+ * draws no bullet before it, as Word draws none (2026-11-11).
+ */
+const OWN_NUMBER =
+  /^(?:\*\*|__)?\\?(?:\d+(?:\.\d+)*[.)](?=\s|\*\*|$)|\d+(?:\.\d+)+(?=\s+(?:\*\*)?\p{Lu})|\((?:\d+|[a-zA-Z]|(?:x{0,2}(?:ix|iv|v?i{1,3}|v)|x{1,2}|X{0,2}(?:IX|IV|V?I{1,3}|V)|X{1,2}))\)(?=\s)|(?:[a-zA-Z]|(?:x{0,2}(?:ix|iv|v?i{1,3}|v)|x{1,2}|X{0,2}(?:IX|IV|V?I{1,3}|V)|X{1,2}))\)(?=\s)|[-*+](?=\s))/u
+
+/**
+ * A list with lists inside it, drawn as nested lists (2026-11-11), in a block that is shown and not
+ * edited; undefined when the block is not a list throughout. Every item's words are escaped.
+ */
+function nestedListHtml(lines: string[]): string | undefined {
+  const open: { indent: number; tag: string }[] = []
+  let html = ''
+  for (const l of lines) {
+    const m = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/.exec(l)
+    if (!m) {
+      if (!open.length || !l.trim()) return undefined
+      html += `<br>${inlineToHtml(l.trim())}`
+      continue
+    }
+    const indent = m[1].length
+    const tag = /\d/.test(m[2]) ? 'ol' : 'ul'
+    while (open.length && indent < open[open.length - 1].indent) html += `</li></${open.pop()?.tag}>`
+    if (!open.length || indent > open[open.length - 1].indent) {
+      const first = Number(/\d+/.exec(m[2])?.[0] ?? 1)
+      html += `<${tag}${tag === 'ol' && first !== 1 ? ` start="${first}"` : ''}>`
+      open.push({ indent, tag })
+    } else html += '</li>'
+    html += `<li>${inlineToHtml(lineBreaks(m[3]))}`
+  }
+  while (open.length) html += `</li></${open.pop()?.tag}>`
+  return html
+}
+
 /** A cell row of a markdown table, `| a | b |`, as its cells (an escaped `\|` stays in its cell). */
 const tableCells = (line: string) =>
   line
@@ -261,7 +297,9 @@ export function blockToHtml(id: string, md: string): string {
   // what the page cannot hold without changing it — an image, a list inside a list — is shown,
   // not edited, so opening and typing elsewhere never rewrites it
   if (/!\[[^\]]*\]\(/.test(text) || text.split('\n').some((l) => /^\s{2,}([-*+]|\d+[.)])\s/.test(l))) {
-    return `<div ${attr} ${fixedAttr(md)} title="Shown as it is; open it in Word to change it.">${esc(text)}</div>`
+    // a list inside a list is drawn as nested lists, each with its own bullets (2026-11-11)
+    const nested = /!\[[^\]]*\]\(/.test(text) ? undefined : nestedListHtml(text.split('\n'))
+    return `<div ${attr} ${fixedAttr(md)} title="Shown as it is; open it in Word to change it.">${nested ?? esc(text)}</div>`
   }
   // a paragraph with its own alignment or indent (`elementToMd` writes these)
   const wrapped = /^<p style="([^"<>]*)">([\s\S]*)<\/p>$/i.exec(text)
@@ -287,7 +325,9 @@ export function blockToHtml(id: string, md: string): string {
     // a numbered list keeps the number it starts at: clause 3 after a paragraph is not clause 1 (LB-506)
     const first = Number(/^\s*(\d+)/.exec(lines[0])?.[1] ?? 1)
     const start = tag === 'ol' && first !== 1 ? ` start="${first}"` : ''
-    return `<${tag} ${attr}${start}>${items.map((i) => `<li>${inlineToHtml(lineBreaks(i))}</li>`).join('')}</${tag}>`
+    // an item with its own clause number shows no bullet as well (2026-11-11)
+    const li = (i: string) => (tag === 'ul' && OWN_NUMBER.test(i) ? '<li data-own-number>' : '<li>')
+    return `<${tag} ${attr}${start}>${items.map((i) => `${li(i)}${inlineToHtml(lineBreaks(i))}</li>`).join('')}</${tag}>`
   }
   if (lines.length > 1 && lines.every((l) => l.trim().startsWith('|'))) {
     return `<div ${attr} ${fixedAttr(md)} title="Tables are not edited here yet.">${tableToHtml(lines)}</div>`
@@ -1123,6 +1163,8 @@ export interface DocxLook {
   space?: string
   /** for each tab in the line (`tabGapsOf`), in order, where the file draws the words after it */
   tabs?: TabPlace[]
+  /** the line's list mark in the file: its bullet as Word shows it, or "#" for a number (2026-11-11) */
+  mark?: string
 }
 
 /**
@@ -1209,6 +1251,15 @@ const fileLook = (html: string, bold = false) => html.replace(/^<(h[1-6]) ([^>]*
  * A matched block also takes its line's alignment and indents, and a matched heading drawn with
  * the file's own runs or sizes keeps the file's weight and size, not the heading's (LB-506).
  */
+/** A block's markdown as the plain words the file's line has: no tags, escapes, bold or strike marks. */
+const plainWords = (md: string) =>
+  md
+    .replace(/<[^>]*>/g, '')
+    .replace(/\\(.)/g, '$1')
+    .replace(/\*\*|~~/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+
 export function drawPage(
   blocks: { id: string; md: string }[],
   kinds: Map<string, { type: string; text: string; level?: number }>,
@@ -1226,11 +1277,38 @@ export function drawPage(
     used = line
     return withSpace(html, line, size)
   }
+  // A list block's items are the file's list lines, one each, in order (2026-11-11): when every
+  // item matches the file's lines in order, the list takes the first one's left indent and bullet,
+  // drawn only (a list's style is never read back, `elementToMd`). It claims no line: the blocks
+  // after it are matched to the same lines as before, so nothing they save changes (review).
+  const listLook = (html: string, md: string): string => {
+    const items = md
+      .replace(/\r\n/g, '\n')
+      .split('\n')
+      .filter((l) => LIST_LINE.test(l))
+      .map((l) => plainWords(l.replace(LIST_LINE, '')))
+    if (!items.length) return html
+    const near = (line: DocxLook, words: string) => sameWords(line.text, words) || likeness(line.text, words) >= 0.8
+    let first = -1
+    for (let i = at; i < Math.min(lines.length, at + 12) && first < 0; i++) if (near(lines[i], items[0])) first = i
+    if (first < 0) return html
+    let last = first
+    while (last + 1 < lines.length && last - first + 1 < items.length && near(lines[last + 1], items[last - first + 1])) last++
+    if (last - first + 1 !== items.length) return html
+    const line = lines[first]
+    const left = /margin-left:(\d+(?:\.\d+)?)px/.exec(line.look ?? '')?.[1]
+    // only a bullet a style can hold: one or two characters, no quote, no markup
+    const mark = /^ul$/.test(/^<(\w+)/.exec(html)?.[1] ?? '') && line.mark && line.mark !== '#' && /^[^\s"'\\<>&;]{1,2}$/u.test(line.mark) ? line.mark : undefined
+    const style = [left ? `padding-left:${left}px` : '', mark ? `--mark:"${mark}"` : ''].filter(Boolean).join(';')
+    return style ? html.replace(/^<(ul|ol) (data-id="[^"]*")/, `<$1 $2 style="${esc(style)}"`) : html
+  }
   const one = (b: { id: string; md: string }): string => {
     const k = kinds.get(b.id)
     const typed = !!k && (k.type === 'paragraph' || k.type === 'heading') && !!k.text.trim()
     if (!typed) {
       const html = blockToHtml(b.id, b.md)
+      // a list, in the file's indent and with the file's bullet, drawn only (2026-11-11)
+      if (/^<(ul|ol) /.test(html)) return listLook(html, b.md)
       // a table, shown and not edited, in the look of the file's table (LB-537)
       if (!/^<div [^>]*class="rqp-live-fixed"[^>]*><table>/.test(html)) return html
       // the doc's tables are the file's, in order: the n-th is drawn in the n-th's look, or as
@@ -1278,12 +1356,7 @@ export function drawPage(
       // underscores). Read by the block's own words, a close line still lends its spacing and tab
       // places — drawn only (LB-537) — but not its alignment or indent, which a save would keep,
       // and it claims no line, so every block after finds the same line it did before.
-      const own = b.md
-        .replace(/<[^>]*>/g, '')
-        .replace(/\\(.)/g, '$1')
-        .replace(/\*\*|~~/g, '')
-        .replace(/&nbsp;/g, ' ')
-        .replace(/&amp;/g, '&')
+      const own = plainWords(b.md)
       let near = -1
       const from = Math.max(at, lent + 1)
       for (let i = from; i < Math.min(lines.length, from + 12); i++) if (likeness(lines[i].text, own) >= 0.8 && (near < 0 || likeness(lines[i].text, own) > likeness(lines[near].text, own))) near = i

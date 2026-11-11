@@ -9,6 +9,7 @@ import JSZip from 'jszip'
 import { renderAsync } from 'docx-preview'
 import { useEffect, useRef, useState } from 'react'
 import { addWordFonts } from '@/clavia/shared/docxFonts'
+import { fixBulletStyles } from '@/clavia/shared/docxBullets'
 import { compareDocxText, docxBodyText, type TextCheck } from '@/clavia/shared/docxText'
 
 export type DocxState = 'loading' | 'drawn' | 'failed'
@@ -88,6 +89,8 @@ export function DocxPreview({
           useBase64URL: true,
         })
         if (gone) return
+        // a symbol-font bullet (Symbol, Wingdings) drawn as the character Word shows (2026-11-11)
+        fixBulletStyles(host)
         const result = compareDocxText(docxBodyText(xml), drawnBodyText(host))
         if (!result.same) console.warn('[DocxPreview] drawn text differs from the file', result)
         setCheck(result)
