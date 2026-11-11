@@ -25,6 +25,11 @@ a 23.9px line and a fixed 0/10px space before/after (file: 24 / 14.4 / 16px line
 light grey borders, left-aligned cells and a bold grey header, and Zero's white placeholder drawn black. The user decided
 these are drawn only: nothing new is saved (claims t.07 to t.15), but one stored-text change: repeated spaces typed or kept in an edited block are no longer collapsed on save, and a typed line break is saved as one.
 
+A user report (2026-11-11, "the bullets are not appearing", with the Word file) reuses this slice: the upload stores a Word list
+as a `list` block (`- item` per line), drawn as a ul, but Tailwind's reset sets `list-style: none` on every ul and ol and
+`.rqp-live` never set it back, so no bullet and no list number was drawn; the file's preview drew a Symbol-font bullet
+(U+F0B7) as an empty box. Drawing only: the stored blocks already hold the list, nothing new is saved (claims t.16 to t.20).
+
 ## 1. The ask
 
 | gap id | kind | book id | code does |
@@ -227,6 +232,11 @@ Seeds given to find_touched.py: legal-document.edit-in-place.r.the-page-follows-
 | t.13 | A block whose outline words are unlike every file line (a signature line whose underscores the service dropped) takes a close line's spacing, size and tab places by its own words, drawn only, but not its alignment or indent; each file line is lent once, in order. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "return lend(html, lines[near], mainSize(lines[near].runs))" | yes |
 | t.14 | A row of three or more spaces is drawn as wide as the file draws it before the same words (underlined where the file underlines it), else one space wide; the rest of its spaces stay in the text, in a spacer drawn 0 wide. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "export function withBlanks(html: string, line?: { text: string; runs: DocxRun[] }): string {" | yes |
 | t.15 | Backspace or Delete beside a spacer takes one of its spaces at a time (a spacer drawn 0 wide all at once), removed or struck as Track changes says; a line break the browser types as a new-line character is saved as a line break. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/intake/tabGaps.ts "export function takeSpace(g: HTMLElement, back: boolean): Range {" | yes |
+| t.16 | A Word list (bullets or numbers) is stored as a `list` block, `- item` per line, and drawn as a ul or ol; the page now sets the markers Tailwind's reset takes off every ul and ol (a saved snapshot is drawn in .rqp-live too) (•, o, ▪ by level; 1. for a numbered list). | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/clavia.css ".rqp-live ul { list-style-type: disc; }" | yes |
+| t.17 | A list item whose words start with its own clause number ("1.", "1.1.", "2.2 The", "b)", "(iv)"; a word that only looks like one ("v. Smith", "2.5 hours") keeps its bullet) is drawn with no bullet too, as Word draws none. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "const li = (i: string) => (tag === 'ul' && OWN_NUMBER.test(i) ? '<li data-own-number>' : '<li>')" | yes |
+| t.18 | A list block takes its first file line's left indent and the bullet Word shows (a Symbol or Wingdings character mapped to •, ▪, ➢, ✓), drawn only, when every item matches the file lines in order; it claims no line, so the blocks after it match as before. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "if (/^<(ul|ol) /.test(html)) return listLook(html, b.md)" | yes |
+| t.19 | A list inside a list is drawn as nested lists in a block shown and not edited, read back from its stored markdown. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "const nested = /!" | yes |
+| t.20 | The Word file's preview draws a bullet written in a symbol font as the character Word shows, not an empty box. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/shared/DocxPreview.tsx "fixBulletStyles(host)" | yes |
 
 ## 5. Hidden links
 

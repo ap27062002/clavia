@@ -20,10 +20,15 @@ right indent, repeated spaces, tab-aligned lines, table look or run colour. The 
 drawn only (the user decided nothing new is saved). Touches `fe:data/liveDocMd.ts`, `fe:clavia/intake/docxRuns.ts`,
 `fe:clavia/intake/tabGaps.ts`, `fe:clavia/intake/LiveDocEditor.tsx` and `fe:clavia/clavia.css`. No backend change.
 
+A user report (2026-11-11) reopens it for lists: the file's bullets and list numbers were not drawn on the page, and the
+file's preview drew a Symbol-font bullet as an empty box. The rule's text is kept ("clauses numbered as in the file"); the
+code follows it, drawn only: the stored `list` blocks are unchanged. Touches `fe:clavia/clavia.css`, `fe:data/liveDocMd.ts`,
+`fe:clavia/intake/docxRuns.ts`, `fe:clavia/shared/DocxPreview.tsx` and a new `fe:clavia/shared/docxBullets.ts`. No backend change.
+
 ## 2. Rows
 | id | added, changed or removed | page | what |
 |---|---|---|---|
-| legal-document.edit-in-place.r.the-page-follows-the-files-layout | changed | part-4-requests/legal-document/edit-in-place.md | target text kept; the code must follow it; why: rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout, t.01, t.03, t.05; LB-537: t.07 to t.15 |
+| legal-document.edit-in-place.r.the-page-follows-the-files-layout | changed | part-4-requests/legal-document/edit-in-place.md | target text kept; the code must follow it; why: rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout, t.01, t.03, t.05; LB-537: t.07 to t.15; lists (2026-11-11): t.16 to t.20 |
 
 ## 3. New and changed rows in full
 

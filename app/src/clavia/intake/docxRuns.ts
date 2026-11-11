@@ -11,6 +11,7 @@
 import { renderAsync } from 'docx-preview'
 import { addWordFonts } from '@/clavia/shared/docxFonts'
 import { fileRequest } from '@/clavia/shared/DocxPreview'
+import { fixBulletStyles, markOf } from '@/clavia/shared/docxBullets'
 import { cellLook, lineSpacing, mainSize, nextWord, normInk, paraLook, paraSpace, runColor, tabGapsOf, type CellInk, type DocxRun, type DocxTableLook, type TabPlace } from '@/data/liveDocMd'
 
 export interface DocxLine {
@@ -25,6 +26,8 @@ export interface DocxLine {
   space?: string
   /** where the file draws the words after each tab in the line, drawn only (LB-537) */
   tabs?: TabPlace[]
+  /** a list line's bullet as Word shows it, or "#" for a number; the first line only (2026-11-11) */
+  mark?: string
 }
 
 export interface DocxPara {
@@ -119,6 +122,8 @@ export async function readDocxLook(url: string): Promise<DocxLookFile> {
       renderComments: false,
       useBase64URL: true,
     })
+    // a symbol-font bullet drawn as the character Word shows (2026-11-11)
+    fixBulletStyles(host)
     const paras = [...host.querySelectorAll('article p')].filter((p) => !p.closest('table'))
     const tables = [...host.querySelectorAll<HTMLTableElement>('article table')].filter((t) => !t.parentElement?.closest('table')).map(tableLook)
     return { paras: paras.map((p) => {
@@ -163,6 +168,12 @@ export async function readDocxLook(url: string): Promise<DocxLookFile> {
       const box = p.getBoundingClientRect()
       const left = box.left + (parseFloat(pcs.paddingLeft) || 0) + (parseFloat(pcs.borderLeftWidth) || 0)
       const line = lineSpacing({ lineHeight: pcs.lineHeight, fontSize: pcs.fontSize }, runLines)
+      // a Word list line: the bullet or number docx-preview draws before it (2026-11-11)
+      if (kept.length && /\bdocx-num-/.test((p as HTMLElement).className)) {
+        const before = getComputedStyle(p as HTMLElement, '::before')
+        const mark = markOf(before.content, before.fontFamily)
+        if (mark) kept[0].mark = mark
+      }
       kept.forEach((l, i) => {
         l.look = paraLook(pcs.textAlign, pcs.marginLeft, i === 0 ? pcs.textIndent : '0px') || undefined
         // drawn only (LB-537): the space before the paragraph's first line and after its last

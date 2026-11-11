@@ -1382,3 +1382,128 @@ describe('an applied tracked change keeps the look of the line it came from (LB-
     expect(drawBlock('b1', 'Plain words.', [])).toBe(blockToHtml('b1', 'Plain words.'))
   })
 })
+
+// Modelled on a Word file whose list is two Symbol-font bullets (2026-11-11): the upload stores the
+// list as a `list` block, `- item` per line; Word draws a bullet before each, the page drew none.
+describe('a Word list keeps its bullets and numbers on the page (2026-11-11)', () => {
+  const css = readFileSync(resolve(__dirname, '../clavia/clavia.css'), 'utf8')
+  const bulletMd = '- alexexpha **\\_bexeta\\_** \\_gamma\\_ delta\n- second bullet'
+
+  it('the page draws a list’s markers: Tailwind’s reset takes them away from every ul and ol', () => {
+    // preflight sets `list-style: none` on ul and ol: the page must set them back for the doc's lists
+    expect(css).toMatch(/\.rqp-live ul[^{]*\{[^}]*list-style-type:\s*disc/)
+    expect(css).toMatch(/\.rqp-live ol[^{]*\{[^}]*list-style-type:\s*decimal/)
+    expect(css).toMatch(/\.rqp-live :is\(ul, ol\) ul[^{]*\{[^}]*list-style-type:\s*circle/)
+    expect(css).toMatch(/\.rqp-live :is\(ul, ol\) :is\(ul, ol\) ul[^{]*\{[^}]*list-style-type:\s*square/)
+    // a saved snapshot is drawn in .rqp-live too (SnapshotView): no rule for a class nothing uses
+    expect(css).not.toMatch(/\.rqp-html :is\(ul, ol\)|\.rqp-html ul \{ list-style-type/)
+  })
+
+  it('a list item that carries its own clause number shows no bullet as well', () => {
+    const html = blockToHtml('l', '- 1.1. **Agreement:** means the terms\n- 2.2 The Agreement applies\n- b) Subscription\n- (iv) Fees\n- plain item')
+    expect(html).toBe(
+      '<ul data-id="l"><li data-own-number>1.1. <strong>Agreement:</strong> means the terms</li><li data-own-number>2.2 The Agreement applies</li>' +
+        '<li data-own-number>b) Subscription</li><li data-own-number>(iv) Fees</li><li>plain item</li></ul>',
+    )
+    expect(css).toMatch(/\.rqp-live li\[data-own-number\][^{]*\{[^}]*list-style-type:\s*none/)
+    // read back exactly as stored
+    expect(elementToMd(e('ul', [e('li', [t('1.1. Agreement')], { 'data-own-number': '' }), e('li', [t('plain item')])]))).toBe('- 1.1. Agreement\n- plain item')
+  })
+
+  it('a bullet list with no numbers of its own is drawn as before, with bullets', () => {
+    expect(blockToHtml('l', bulletMd)).toBe('<ul data-id="l"><li>alexexpha <strong>_bexeta_</strong> _gamma_ delta</li><li>second bullet</li></ul>')
+  })
+
+  it('a list inside a list is shown as nested lists, still not edited, and read back as stored', () => {
+    const md = '- one\n  - one a\n    - one a i\n- two\n  1. two first'
+    const html = blockToHtml('n', md)
+    expect(html).toContain('contenteditable="false"')
+    expect(html).toContain(
+      '<ul><li>one<ul><li>one a<ul><li>one a i</li></ul></li></ul></li><li>two<ol><li>two first</li></ol></li></ul>',
+    )
+    // the words drawn carry no markdown markers (the stored markdown rides in data-md)
+    expect(html.replace(/data-md="[^"]*"/, '')).not.toContain('- one')
+    const node = { nodeType: 1, nodeName: 'DIV', textContent: '', childNodes: [], getAttribute: (n: string) => (n === 'contenteditable' ? 'false' : n === 'data-md' ? md : null) }
+    expect(elementToMd(node)).toBe(md)
+  })
+
+  it('a nested list keeps tenant words as words', () => {
+    const html = blockToHtml('n', '- <b onclick=x>\n  - <script>y</script>')
+    expect(html).not.toMatch(/<b |<script/)
+  })
+
+  it('takes the file’s indent and bullet for a list, drawn only, and the paragraphs after it keep their lines', () => {
+    const lines = [
+      { text: 'Before.', runs: [{ text: 'Before.', size: 11 }] },
+      { text: 'alexexpha _bexeta_ _gamma_ delta ', runs: [{ text: 'alexexpha _bexeta_ _gamma_ delta ', size: 11 }], look: 'margin-left:47px;text-indent:-19px', mark: '➢' },
+      { text: 'second bullet ', runs: [{ text: 'second bullet ', size: 11 }], look: 'margin-left:47px;text-indent:-19px', mark: '➢' },
+      ...Array.from({ length: 12 }, (_, i) => ({ text: `filler ${i}`, runs: [{ text: `filler ${i}`, size: 11 }] })),
+      { text: 'After the list.', runs: [{ text: 'After the list.', size: 11 }], look: 'text-align:center' },
+    ]
+    const many = Array.from({ length: 12 }, (_, i) => `- filler ${i}`).join('\n')
+    const html = drawPage(
+      [
+        { id: 'p0', md: 'Before.' },
+        { id: 'l1', md: bulletMd },
+        { id: 'l2', md: many },
+        { id: 'p1', md: 'After the list.' },
+      ],
+      new Map([
+        ['p0', { type: 'paragraph', text: 'Before.' }],
+        ['l1', { type: 'list', text: 'alexexpha _bexeta_ _gamma_ delta second bullet' }],
+        ['l2', { type: 'list', text: 'filler' }],
+        ['p1', { type: 'paragraph', text: 'After the list.' }],
+      ]),
+      [{ lines }],
+    )
+    expect(html).toContain('<ul data-id="l1" style="padding-left:47px;--mark:&quot;➢&quot;">')
+    // drawing only: a list claims no file line, so the paragraph after it is matched exactly as on
+    // main (here, 14 lines past it: not found, drawn plain), and a later save keeps what main keeps
+    expect(html).toContain('<p data-id="p1">After the list.</p>')
+    expect(css).toMatch(/\.rqp-live ul\[style\*="--mark"\] > li:not\(\[data-own-number\]\)::marker\s*\{[^}]*content:\s*var\(--mark\)/)
+  })
+
+  it('a list with no file line, or a file line with no bullet, is drawn as its markdown says', () => {
+    const k = new Map([['l1', { type: 'list', text: 'x' }]])
+    expect(drawPage([{ id: 'l1', md: bulletMd }], k, [])).toBe(blockToHtml('l1', bulletMd))
+    const html = drawPage([{ id: 'l1', md: '- second bullet' }], k, [{ lines: [{ text: 'second bullet', runs: [{ text: 'second bullet' }], look: 'margin-left:47px;text-indent:-19px' }] }])
+    expect(html).toBe('<ul data-id="l1" style="padding-left:47px"><li>second bullet</li></ul>')
+  })
+
+  it('a list never moves the lines the blocks after it are matched to (review)', () => {
+    const blocks = [
+      { id: 'l1', md: '- second bullet' },
+      { id: 'p1', md: 'Clause one.' },
+      { id: 'p2', md: 'Clause two.' },
+    ]
+    const kinds = new Map([
+      ['l1', { type: 'list', text: 'second bullet' }],
+      ['p1', { type: 'paragraph', text: 'Clause one.' }],
+      ['p2', { type: 'paragraph', text: 'Clause two.' }],
+    ])
+    const ln = (text: string, look?: string) => ({ text, runs: [{ text, size: 11 }], look })
+    // the list's words are found only on a later line: it must not take the clauses' lines away
+    const lines = [ln('Clause one.', 'text-align:center'), ln('Clause two.', 'text-align:right'), ln('second bullet', 'margin-left:47px;text-indent:-19px')]
+    const html = drawPage(blocks, kinds, [{ lines }])
+    const without = drawPage(blocks.slice(1), kinds, [{ lines }])
+    expect(html).toContain(without)
+    expect(html).toMatch(/<p data-id="p1" style="text-align:center/)
+  })
+
+  it('a list whose items do not all match the file lines in order takes no look', () => {
+    const k = new Map([['l1', { type: 'list', text: 'x' }]])
+    const ln = (text: string) => ({ text, runs: [{ text }], look: 'margin-left:47px;text-indent:-19px', mark: '•' })
+    expect(drawPage([{ id: 'l1', md: '- first item here\n- quite other words' }], k, [{ lines: [ln('first item here'), ln('nothing like it at all')] }])).toBe(
+      blockToHtml('l1', '- first item here\n- quite other words'),
+    )
+  })
+
+  it('a word that only looks like a number keeps its bullet (review)', () => {
+    for (const w of ['mid. term review', 'v. Smith', '2.5 hours a week', 'dim) light', 'I agree', 'e.g. this']) {
+      expect(blockToHtml('l', `- ${w}`)).toBe(`<ul data-id="l"><li>${w}</li></ul>`)
+    }
+    for (const w of ['1. One', '1.1. Agreement', '2.2 The Agreement', '(iv) Fees', 'iv) Fees', '(a) Term', 'b) Term', '(12) Notices', '**1.** Bold']) {
+      expect(blockToHtml('l', `- ${w}`)).toContain('<li data-own-number>')
+    }
+  })
+})
