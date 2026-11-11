@@ -136,7 +136,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Where a due date came from](part-4-requests/kinds-request-due-source.md) | kind.obj-lb-request-due-source | kinds | removed | 0 | 0 | 0 |
 | [Where an ask arrived from](part-4-requests/kinds-request-source.md) | kind.obj-lb-request-source | kinds | removed | 0 | 0 | 0 |
 | [Request types](part-4-requests/kinds-request-type.md) | kind.obj-lb-request-type | kinds | removed | 0 | 0 | 0 |
-| [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 11 | 0 | 9 |
+| [Legal activity](part-4-requests/legal-activity/00-about.md) | legal-activity | thing | draft | 11 | 0 | 12 |
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 17 | 0 | 3 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
@@ -164,7 +164,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 9 | 0 | 3 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 51 | 0 | 58 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 51 | 0 | 59 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 4 | 0 | 1 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 8 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
@@ -310,8 +310,13 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Track changes marks people's own edits while on and hides them while off; Show changes is Clavia's; the menu settles people's marks](decisions/dec.2026-11-04.track-changes-marks-manual-edits.md) | dec.2026-11-04.track-changes-marks-manual-edits | decision | agreed | 0 | 0 | 0 |
 | [A document gets a toolbar and track changes; the marks are saved with it, everyone sees them, legal accepts or rejects them](decisions/dec.2026-11-04.tracked-changes-are-saved-with-the-document.md) | dec.2026-11-04.tracked-changes-are-saved-with-the-document | decision | agreed | 0 | 0 | 0 |
 | [Words typed in place stay on the version they were typed into when an upload replaces the text](decisions/dec.2026-11-04.typed-text-stays-on-its-version.md) | dec.2026-11-04.typed-text-stays-on-its-version | decision | agreed | 0 | 0 | 0 |
+| [A draft request also declares its held files](decisions/dec.2026-11-05.a-draft-declares-held-files.md) | dec.2026-11-05.a-draft-declares-held-files | decision | agreed | 0 | 0 | 0 |
+| [A request declares noDeal and draftFiles, so a draft from Submit with AI can be edited later](decisions/dec.2026-11-05.a-draft-declares-no-deal-and-draft-files.md) | dec.2026-11-05.a-draft-declares-no-deal-and-draft-files | decision | agreed | 0 | 0 | 0 |
 | [A resolve made in Clavia while the document is open in Word says Word shows it once everyone has closed it](decisions/dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait.md) | dec.2026-11-05.a-resolve-while-open-in-word-says-close-and-wait | decision | agreed | 0 | 0 | 0 |
 | [Every row of a draft's request card can be changed by hand](decisions/dec.2026-11-05.every-row-of-the-request-card-can-be-edited-by-hand.md) | dec.2026-11-05.every-row-of-the-request-card-can-be-edited-by-hand | decision | agreed | 0 | 0 | 0 |
+| [The store declares a mention as a person's id and name, and marks it personal](decisions/dec.2026-11-05.mentions-is-stored-as-a-list-of-people.md) | dec.2026-11-05.mentions-is-stored-as-a-list-of-people | decision | agreed | 0 | 0 | 0 |
+| [Old activity rows that hold a mention as text are converted to a person's id and name](decisions/dec.2026-11-05.old-mention-rows-are-converted.md) | dec.2026-11-05.old-mention-rows-are-converted | decision | agreed | 0 | 0 | 0 |
+| [An activity line's who.onBehalfOf is declared as a person's id and name](decisions/dec.2026-11-05.who-on-behalf-of-is-declared.md) | dec.2026-11-05.who-on-behalf-of-is-declared | decision | agreed | 0 | 0 | 0 |
 | [A document comment that tags someone off the deal team asks legal to add them first, as a note does](decisions/dec.2026-11-06.a-comment-tag-off-the-deal-team-asks-to-add-them.md) | dec.2026-11-06.a-comment-tag-off-the-deal-team-asks-to-add-them | decision | agreed | 0 | 0 | 0 |
 | [Assigning a comment thread to a Non-Legal person also tags them](decisions/dec.2026-11-06.a-non-legal-assignee-is-tagged.md) | dec.2026-11-06.a-non-legal-assignee-is-tagged | decision | agreed | 0 | 0 | 0 |
 | [A resolved thread on a playbook can be opened again, by anyone who can comment](decisions/dec.2026-11-06.playbook-threads-can-reopen.md) | dec.2026-11-06.playbook-threads-can-reopen | decision | agreed | 0 | 0 | 0 |

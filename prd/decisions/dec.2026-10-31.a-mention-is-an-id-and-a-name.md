@@ -101,6 +101,14 @@ before, and they say it now.
 
 ### The store has not been moved to this shape yet
 
+**Update, 2026-11-05 (LB-325).** The shape half below is now done. With the PM's yes, `legal_activity`
+version 5 declares `mentions` as a list of `{userId, name}`, and the old rows that held a mention as
+text were converted: see
+[dec.2026-11-05.mentions-is-stored-as-a-list-of-people](dec.2026-11-05.mentions-is-stored-as-a-list-of-people.md)
+and [dec.2026-11-05.old-mention-rows-are-converted](dec.2026-11-05.old-mention-rows-are-converted.md).
+`piiFields` is still empty, so the personal mark below is still owed. The rest of this section is kept
+as it was written on 2026-10-31.
+
 **The decision is made; the record does not carry it.** `legal_activity.mentions` still declares a list
 of plain strings. This section says why, and what it costs, because a decision whose record has not
 moved is worth nothing if the gap is not written down.

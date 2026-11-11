@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6ae7293a2d67f044dba61625",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae7293a2d67f044dba61625",
-  "version": 3,
-  "cachedAt": "2026-11-02T11:39:24.788Z",
+  "version": 6,
+  "cachedAt": "2026-11-05T10:42:00.247Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -14,15 +14,15 @@
     "appsUsed": [],
     "createdTime": 1793534266195,
     "deleted": false,
-    "deployedVersion": 3,
+    "deployedVersion": 6,
     "deploymentState": {
-      "deployedAt": 1793619482239,
-      "deployedBy": 51870,
-      "deployedDefinitionId": "6ae8761afbdd550a9a7196bf",
-      "deploymentNotes": "Requesters see the safe activity kinds (submit, status, team, version, field, assign with no internal flag) plus internal=false lines; never comments, internal notes, emails or Clavia lines. Chosen by Harshal Kotti, 2 Nov.",
+      "deployedAt": 1793874835119,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6aec5b93ad938653b04a907d",
+      "deploymentNotes": "LB-325: deploy saved v6 of List Activity (gated) (on-behalf-of visibility for requester activity). Previous deployed definition was v5; roll back to v5 if the browser check fails.",
       "status": "DEPLOYED",
-      "version": 3,
-      "workflowVersion": 3
+      "version": 6,
+      "workflowVersion": 6
     },
     "description": "A request's activity for the signed-in user: Legal sees every line, the submitter and deal team see lines marked internal = false and the safe kinds with no internal flag (submit, status, team, version, field, assign); never comments, internal notes, emails or Clavia lines. Anyone else, or a request that does not exist, gets Request not found.",
     "edges": [
@@ -176,11 +176,11 @@
       }
     ],
     "id": "6ae7293a2d67f044dba61625",
-    "lastModifiedBy": 51870,
-    "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793619482240,
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1793874835120,
     "lcName": "legal intake | list activity (gated)",
-    "modifiedTime": 1793619482240,
+    "modifiedTime": 1793874835120,
     "name": "Legal Intake | List Activity (gated)",
     "nodes": [
       {
@@ -559,7 +559,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef toInt = { Object v, int dflt -> if (v instanceof Number) return ((Number) v).intValue(); try { return (str(v) as BigDecimal).intValue() } catch (Exception e) { return dflt } }\nList LEGAL_ROLE_IDS = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nString uid = str(value('uid'))\nif (uid ==~ /-?\\d+\\.0+/) uid = uid.substring(0, uid.indexOf('.'))\nboolean signedIn = uid != '' && !(uid in ['0', '-1', 'null'])\ndef userRoles = asMap(value('roles')).userRoles; List roles = (userRoles instanceof Collection || userRoles instanceof Object[]) ? userRoles.collect { str(it) } : []\nboolean legal = signedIn && LEGAL_ROLE_IDS.any { String id -> roles.contains(id) }\nList found = asList(asMap(value('request')).objects)\nMap row = found ? asMap(found[0]) : [:]\nMap p = asMap(row.properties)\nString wanted = str(value('requestId'))\nboolean exists = str(row.id) != '' && str(row.id) == wanted && p.removed != true\nboolean submitter = signedIn && str(asMap(p.submitter).userId) == uid\nboolean dealTeam = signedIn && asList(p.dealTeam).any { str(asMap(it).userId) == uid }\nint limit = toInt(value('limit'), 50)\nif (limit <= 0) limit = 50\nif (limit > 100) limit = 100\nint offset = toInt(value('offset'), 0)\nif (offset < 0) offset = 0\nreturn [allowed: signedIn && exists && (legal || submitter || dealTeam), legal: legal, uid: uid, limit: limit, offset: offset]\n",
+          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef toInt = { Object v, int dflt -> if (v instanceof Number) return ((Number) v).intValue(); try { return (str(v) as BigDecimal).intValue() } catch (Exception e) { return dflt } }\nList LEGAL_ROLE_IDS = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nString uid = str(value('uid'))\nif (uid ==~ /-?\\d+\\.0+/) uid = uid.substring(0, uid.indexOf('.'))\nboolean signedIn = uid != '' && !(uid in ['0', '-1', 'null'])\ndef userRoles = asMap(value('roles')).userRoles; List roles = (userRoles instanceof Collection || userRoles instanceof Object[]) ? userRoles.collect { str(it) } : []\nboolean legal = signedIn && LEGAL_ROLE_IDS.any { String id -> roles.contains(id) }\nList found = asList(asMap(value('request')).objects)\nMap row = found ? asMap(found[0]) : [:]\nMap p = asMap(row.properties)\nString wanted = str(value('requestId'))\nboolean exists = str(row.id) != '' && str(row.id) == wanted && p.removed != true\nboolean submitter = signedIn && str(asMap(p.submitter).userId) == uid\nboolean dealTeam = signedIn && asList(p.dealTeam).any { str(asMap(it).userId) == uid }\nint limit = toInt(value('limit'), 50)\nif (limit <= 0) limit = 50\nif (limit > 100) limit = 100\nint offset = toInt(value('offset'), 0)\nif (offset < 0) offset = 0\n// LB-325: mentions are stored as a list of {userId, name}; the non-legal fetch matches a tag by properties_mentions_userId == uid.\nreturn [allowed: signedIn && exists && (legal || submitter || dealTeam), legal: legal, uid: uid, limit: limit, offset: offset]\n",
           "captureStdOutput": false,
           "parameters": {
             "uid": "{{ __RUN__.outputs.userId }}",
@@ -924,6 +924,27 @@
                         ]
                       }
                     ]
+                  },
+                  {
+                    "property": "properties_mentions_userId",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "{{ n_lqqbv.outputs.result.uid }}"
+                    }
+                  },
+                  {
+                    "property": "properties_who_userId",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "{{ n_lqqbv.outputs.result.uid }}"
+                    }
+                  },
+                  {
+                    "property": "properties_who_onBehalfOf_userId",
+                    "filter": {
+                      "operator": "EQUAL",
+                      "value": "{{ n_lqqbv.outputs.result.uid }}"
+                    }
                   }
                 ]
               }
@@ -1075,7 +1096,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 3,
+    "version": 6,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

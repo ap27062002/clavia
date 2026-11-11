@@ -1,0 +1,225 @@
+{
+ "automation": "6add009a4c0e205463f23018",
+ "name": "Legal Intake | Add Note",
+ "note": "Inputs copy useAddNote (app/src/data/intakeActions.ts). Each row makes its request through Legal Intake | Create Request (gated) titled 'QA ${run} <row> note', and removes it with Legal Intake | Delete Request then Legal Intake | QA test records (prefix cleanup), then reads proving the request and its activity lines are gone. m1 was a GAP row for LB-325 (it failed while the mention was stored as text); it is a regression check now.",
+ "rows": [
+  {
+   "id": "m1-mentions-are-a-list-of-people",
+   "rule": "legal-activity.conflict.mentions-is-a-list-of-people",
+   "ticket": "LB-325",
+   "why": "Was a gap before LB-325/LB-338 (failed on 2026-11-05 before the fix, passes after); now a regression check. an internal note that mentions one person stores the mention as {userId, name}, not as text",
+   "steps": [
+    {
+     "call": "6ae307518ca2527ac1dab5bb",
+     "input": {
+      "title": "QA ${run} m1 note",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours"
+     },
+     "expect": {
+      "error": "",
+      "request.status": "new"
+     },
+     "save": {
+      "rid": "id"
+     }
+    },
+    {
+     "input": {
+      "id": "${rid}",
+      "kind": "note",
+      "text": "QA ${run} m1 note for @LB QA owner",
+      "mentions": [
+       {
+        "userId": "116646",
+        "name": "LB QA owner"
+       }
+      ]
+     },
+     "expect": {
+      "ok": true,
+      "error": ""
+     }
+    },
+    {
+     "read": {
+      "object": "legal_activity",
+      "filters": [
+       {
+        "field": "requestId",
+        "op": "EQUAL",
+        "values": [
+         "${rid}"
+        ]
+       },
+       {
+        "field": "ev",
+        "op": "EQUAL",
+        "values": [
+         "note"
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "internal": true,
+      "mentions.0.userId": "116646",
+      "mentions.0.name": "LB QA owner"
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "call": "6ae43df83687116aedfd403d",
+     "input": {
+      "id": "${rid}"
+     },
+     "why": "best effort: the test identity is not a legal admin, so this may refuse; the prefix cleanup below removes the request and its lines either way"
+    },
+    {
+     "call": "6ae34f098ca2527ac107ac01",
+     "input": {
+      "op": "cleanup",
+      "prefix": "QA ${run} m1 "
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_request",
+      "id": "${rid}"
+     },
+     "expect": {
+      "missing": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_activity",
+      "filters": [
+       {
+        "field": "requestId",
+        "op": "EQUAL",
+        "values": [
+         "${rid}"
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "missing": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "m2-note-without-mentions-still-works",
+   "rule": "legal-activity.conflict.mentions-is-a-list-of-people",
+   "ticket": "LB-325",
+   "why": "still works: a note that names nobody answers ok and writes a line with no mentions",
+   "steps": [
+    {
+     "call": "6ae307518ca2527ac1dab5bb",
+     "input": {
+      "title": "QA ${run} m2 note",
+      "type": "NDA",
+      "source": "form",
+      "paper": "ours"
+     },
+     "expect": {
+      "error": "",
+      "request.status": "new"
+     },
+     "save": {
+      "rid": "id"
+     }
+    },
+    {
+     "input": {
+      "id": "${rid}",
+      "kind": "note",
+      "text": "QA ${run} m2 plain note"
+     },
+     "expect": {
+      "ok": true,
+      "error": "",
+      "activity.internal": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_activity",
+      "filters": [
+       {
+        "field": "requestId",
+        "op": "EQUAL",
+        "values": [
+         "${rid}"
+        ]
+       },
+       {
+        "field": "ev",
+        "op": "EQUAL",
+        "values": [
+         "note"
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "what": "QA ${run} m2 plain note",
+      "internal": true
+     }
+    }
+   ],
+   "cleanup": [
+    {
+     "call": "6ae43df83687116aedfd403d",
+     "input": {
+      "id": "${rid}"
+     },
+     "why": "best effort: the test identity is not a legal admin, so this may refuse; the prefix cleanup below removes the request and its lines either way"
+    },
+    {
+     "call": "6ae34f098ca2527ac107ac01",
+     "input": {
+      "op": "cleanup",
+      "prefix": "QA ${run} m2 "
+     },
+     "expect": {
+      "ok": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_request",
+      "id": "${rid}"
+     },
+     "expect": {
+      "missing": true
+     }
+    },
+    {
+     "read": {
+      "object": "legal_activity",
+      "filters": [
+       {
+        "field": "requestId",
+        "op": "EQUAL",
+        "values": [
+         "${rid}"
+        ]
+       }
+      ]
+     },
+     "expect": {
+      "missing": true
+     }
+    }
+   ]
+  }
+ ]
+}

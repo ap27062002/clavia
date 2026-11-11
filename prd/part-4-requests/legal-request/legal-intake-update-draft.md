@@ -9,7 +9,7 @@ who_may: [actor.clavia, actor.requester]
 started_from: [actor.clavia, actor.requester]
 started_by: []
 touches: [legal-request.l.submitter, legal-request.l.draft-case, legal-request.l.templates, legal-request.l.deal-crm, legal-request.l.contact-crm]
-writes_fields: [legal-request.f.title, legal-request.f.type, legal-request.f.status, legal-request.f.stage, legal-request.f.source, legal-request.f.received, legal-request.f.submitter, legal-request.f.followers, legal-request.f.linked-to, legal-request.f.detail, legal-request.f.purpose, legal-request.f.nda-kind, legal-request.f.paper, legal-request.f.urgent, legal-request.f.needed-by, legal-request.f.counterparty, legal-request.f.counterparty-name, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.contact, legal-request.f.template-ids, legal-request.f.governing-law, legal-request.f.fields, legal-request.f.sources, legal-request.f.missing, legal-request.f.ready, legal-request.f.last-activity-at, legal-request.f.draft-case-id, legal-request.f.open-comments, legal-request.f.signed-count, legal-request.f.portal-token]
+writes_fields: [legal-request.f.title, legal-request.f.type, legal-request.f.status, legal-request.f.stage, legal-request.f.source, legal-request.f.received, legal-request.f.submitter, legal-request.f.followers, legal-request.f.linked-to, legal-request.f.detail, legal-request.f.purpose, legal-request.f.nda-kind, legal-request.f.paper, legal-request.f.urgent, legal-request.f.needed-by, legal-request.f.counterparty, legal-request.f.counterparty-name, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.contact, legal-request.f.template-ids, legal-request.f.governing-law, legal-request.f.fields, legal-request.f.sources, legal-request.f.missing, legal-request.f.ready, legal-request.f.last-activity-at, legal-request.f.draft-case-id, legal-request.f.open-comments, legal-request.f.signed-count, legal-request.f.portal-token, legal-request.f.no-deal, legal-request.f.draft-files, legal-request.f.held-files]
 writes_history: []
 edits_kinds: []
 status: draft
@@ -124,16 +124,27 @@ in the chat, a file new to a draft that already holds one waits for the person t
 (`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_30.json "a file new to a draft that already holds one is held until the person says what it is"`).
 The contact replaces the old one whole.
 
-**Two columns it writes are not declared on the record.** `noDeal`, the mark that says there is no
+**Three columns it writes are now declared on the record.** `noDeal`, the mark that says there is no
 deal behind the ask
 (`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_30.json "case 'noDeal': set.noDeal ="`),
-and `draftFiles`, the files noted during the chat, are both written to `legal_request` and neither is
-a declared property of it, which is why neither has a field row on
-[00-about.md](00-about.md) — the field rows are one per declared property. The write gets through
-because the save turns the store's own shape check off
-(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_30.json "skipSchemaValidation"`).
-Nothing in the app reads either column. `f.a-draft-writes-two-columns-the-record-does-not-declare`
-in `prd-work/findings.md` is the row for the developers.
+and `draftFiles`, the files noted during the chat, were written to `legal_request` while neither was a
+declared property of it. The write got through because the save turns the store's own shape check off
+(`be:entities/WORKFLOW_DEFINITION/6adcfd7f230de622dde3affc_30.json "skipSchemaValidation"`), but a
+later edit that does check the shape was refused: a title edit of such a draft failed with HTTP 500
+(LB-338). Under dec.2026-11-05.a-draft-declares-no-deal-and-draft-files, `legal_request` version 4
+declares both, so that edit now saves, and each has a field row on [00-about.md](00-about.md):
+legal-request.f.no-deal and legal-request.f.draft-files
+(`be:entities/ENTITY_TYPE/legal_request_5.json "Draft files"`). The request card reads `noDeal`, and
+Create Request reads `draftFiles`. `f.a-draft-writes-two-columns-the-record-does-not-declare` in
+`prd-work/findings.md` is closed by it; on UAT on 2026-11-10 the test rows d1 and d3
+(`tests/automations/6adcfd7f230de622dde3affc.json`) edited such drafts and the edits saved.
+
+**A third column, `heldFiles`, is declared too.** It holds a file sent while the draft already has one,
+until the person says whether it is a new version or another document. It had the same fault: a title
+edit of a draft holding such a file was refused with HTTP 500 naming `heldFiles`. Under
+dec.2026-11-05.a-draft-declares-held-files, `legal_request` version 5 declares it
+(`be:entities/ENTITY_TYPE/legal_request_5.json "Held files"`), the same edit now saves, and it has the
+field row legal-request.f.held-files. With that, every column the run writes is declared.
 
 #### legal-request.legal-intake-update-draft.r.a-needed-by-date-of-zero-is-no-date · A needed-by date of zero means no date, not the epoch
 **When** a turn hands over a needed-by date of zero, **the system shall** read it as no date at all, **shall** leave the field on the draft exactly as it stands, and **shall** say so in the contract the caller is given, so that nobody sends a zero meaning the epoch. **This is met.** LB-94 gave the needed-by case a zero test of its own, so a zero is ignored and the date on the draft stands, and put what a zero means into the run's own `fields` description, which is the contract a caller is handed.
@@ -908,8 +919,7 @@ who: Aashima Chopra
 status: answered
 answer: as today (pm:answers.md "keep it as it is today"); the run's own ladder stands and nothing changes on the backend
 ```
-Two, and both are about this run. The gaps this page records besides them — the two undeclared
-columns, the check that could check nothing, and the stale comment on the assistant screen — are each
+Two, and both are about this run. The gaps this page records besides them — the check that could check nothing, and the stale comment on the assistant screen — are each
 a defect for the developers rather than a choice for the product owner. The questions about what a
 request stores sit on [00-about.md](00-about.md).
 

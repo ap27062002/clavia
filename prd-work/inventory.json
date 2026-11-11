@@ -51,7 +51,7 @@
   {
    "id": "legal-activity",
    "table": "legal_activity",
-   "source": "be:entities/ENTITY_TYPE/legal_activity_1.json \"legal_activity\""
+   "source": "be:entities/ENTITY_TYPE/legal_activity_5.json \"legal_activity\""
   },
   {
    "id": "legal-comment",
@@ -77,7 +77,7 @@
   {
    "id": "legal-request",
    "table": "legal_request",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"legal_request\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"legal_request\""
   },
   {
    "id": "legal-template",
@@ -5082,7 +5082,7 @@
     "legal_request"
    ],
    "calls": [],
-   "source": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_3.json \"Legal Intake | List Activity (gated)\""
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae7293a2d67f044dba61625_6.json \"Legal Intake | List Activity (gated)\""
   },
   {
    "id": "6ae7293f2d67f044dba616d4",
@@ -5677,119 +5677,119 @@
    "value": "slack",
    "id": "kind.legal-request-source.slack",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"slack\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"slack\""
   },
   {
    "list": "legal-request-source",
    "value": "teams",
    "id": "kind.legal-request-source.teams",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"teams\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"teams\""
   },
   {
    "list": "legal-request-source",
    "value": "outlook",
    "id": "kind.legal-request-source.outlook",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"outlook\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"outlook\""
   },
   {
    "list": "legal-request-source",
    "value": "gmail",
    "id": "kind.legal-request-source.gmail",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"gmail\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"gmail\""
   },
   {
    "list": "legal-request-source",
    "value": "jira",
    "id": "kind.legal-request-source.jira",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"jira\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"jira\""
   },
   {
    "list": "legal-request-source",
    "value": "servicenow",
    "id": "kind.legal-request-source.servicenow",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"servicenow\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"servicenow\""
   },
   {
    "list": "legal-request-source",
    "value": "salesforce",
    "id": "kind.legal-request-source.salesforce",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"salesforce\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"salesforce\""
   },
   {
    "list": "legal-request-source",
    "value": "form",
    "id": "kind.legal-request-source.form",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"form\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"form\""
   },
   {
    "list": "legal-request-source",
    "value": "manual",
    "id": "kind.legal-request-source.manual",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"manual\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"manual\""
   },
   {
    "list": "legal-request-source",
    "value": "chat",
    "id": "kind.legal-request-source.chat",
    "from": "pick list legal_request.source",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"chat\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"chat\""
   },
   {
    "list": "legal-request-type",
    "value": "NDA",
    "id": "kind.legal-request-type.nda",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"NDA\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"NDA\""
   },
   {
    "list": "legal-request-type",
    "value": "Contract review",
    "id": "kind.legal-request-type.contract-review",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Contract review\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"Contract review\""
   },
   {
    "list": "legal-request-type",
    "value": "Drafting",
    "id": "kind.legal-request-type.drafting",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Drafting\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"Drafting\""
   },
   {
    "list": "legal-request-type",
    "value": "Advice",
    "id": "kind.legal-request-type.advice",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Advice\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"Advice\""
   },
   {
    "list": "legal-request-type",
    "value": "Termination",
    "id": "kind.legal-request-type.termination",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Termination\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"Termination\""
   },
   {
    "list": "legal-request-type",
    "value": "Privacy",
    "id": "kind.legal-request-type.privacy",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Privacy\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"Privacy\""
   },
   {
    "list": "legal-request-type",
    "value": "Signature",
    "id": "kind.legal-request-type.signature",
    "from": "pick list legal_request.type",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"Signature\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"Signature\""
   },
   {
    "list": "legal-template-kind",
@@ -5847,14 +5847,14 @@
    "field": "ref",
    "path": "ref.docId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_activity_1.json \"docId\""
+   "source": "be:entities/ENTITY_TYPE/legal_activity_5.json \"docId\""
   },
   {
    "holder": "legal-activity",
    "field": "who",
    "path": "who.userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_activity_1.json \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_activity_5.json \"userId\""
   },
   {
    "holder": "legal-comment",
@@ -5903,42 +5903,42 @@
    "field": "contact",
    "path": "contact.crmId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"crmId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"crmId\""
   },
   {
    "holder": "legal-request",
    "field": "deal",
    "path": "deal.ownerUserId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"ownerUserId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"ownerUserId\""
   },
   {
    "holder": "legal-request",
    "field": "deal",
    "path": "deal.crmId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"crmId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"crmId\""
   },
   {
    "holder": "legal-request",
    "field": "dealTeam",
    "path": "dealTeam[].userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"userId\""
   },
   {
    "holder": "legal-request",
    "field": "submitter",
    "path": "submitter.userId",
    "points_to": "unknown",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"userId\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"userId\""
   },
   {
    "holder": "legal-request",
    "field": "templateIds",
    "path": "templateIds[]",
    "points_to": "legal-template",
-   "source": "be:entities/ENTITY_TYPE/legal_request_3.json \"templateIds\""
+   "source": "be:entities/ENTITY_TYPE/legal_request_5.json \"templateIds\""
   }
  ],
  "gaps": {

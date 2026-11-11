@@ -54,3 +54,4 @@ slice: gaps
 | scan-gaps | step 4 (pick_sample.py) | todo.47 |
 | write-prd | readers/unifyapps (Way 3 step 1) | todo.48 |
 | write-prd | - | none |
+| write-prd | Way 2 step 4 | todo.418417 |
