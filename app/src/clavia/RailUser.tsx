@@ -1,16 +1,19 @@
 // The signed-in person at the foot of the rail, and the menu it opens: the reference's account
 // card (app.js accountCard), cut to the two rows that do something today.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useLogout } from '@unifyapps/app-builder-sdk/hooks/auth'
 import { NavIcon } from '@/clavia/icons'
 import { Face } from '@/clavia/shared/Face'
 import { useMenuAnchor, WaysMenu } from '@/clavia/shared/Menus'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { runPendingDeletes } from '@/clavia/playbooks/pendingDelete'
 import { loginHref, sessionAlreadyOver } from '@/clavia/signOut'
+import { saveAllUnsavedWork } from '@/clavia/unsavedWork'
 
-const DELETES_WAIT_MS = 5000
+const SAVES_WAIT_MS = 5000
+const TIMED_OUT = 'timed out'
 
 export function RailUser({ name }: { name: string }) {
   const navigate = useNavigate()
@@ -29,15 +32,34 @@ export function RailUser({ name }: { name: string }) {
       },
     },
   })
-  // A delete still in its Undo window goes out while the session can still carry it, but a
-  // delete that hangs must not stop the person signing out.
+  // Sign out saves what is unsaved and then asks first (LB-573, pm). The saves start on the
+  // click, so they are written while the question is read; a Cancel keeps them, as saved.
+  const saving = useRef<Promise<boolean>>(Promise.resolve(true))
+  const [asking, setAsking] = useState(false)
+  const askSignOut = () => {
+    saving.current = saveAllUnsavedWork()
+    setAsking(true)
+  }
+  // A delete still in its Undo window goes out while the session can still carry it. A save
+  // that fails keeps the person signed in, so nothing typed is lost; one that hangs, or a
+  // delete that hangs, must not stop them signing out.
   const signOut = async () => {
     setSigningOut(true)
+    let saved: boolean | typeof TIMED_OUT = TIMED_OUT
     try {
-      await Promise.race([runPendingDeletes(), new Promise((done) => setTimeout(done, DELETES_WAIT_MS))])
-    } finally {
-      logout.mutate()
+      saved = await Promise.race([
+        Promise.all([saving.current, runPendingDeletes()]).then(([ok]) => ok),
+        new Promise<typeof TIMED_OUT>((done) => setTimeout(() => done(TIMED_OUT), SAVES_WAIT_MS)),
+      ])
+    } catch {
+      saved = TIMED_OUT
     }
+    if (saved === false) {
+      setSigningOut(false)
+      toast.error('Some changes could not be saved, so you are still signed in. Try again.')
+      return
+    }
+    logout.mutate()
   }
 
   return (
@@ -64,8 +86,18 @@ export function RailUser({ name }: { name: string }) {
             { key: 'settings', name: 'Settings', icon: <NavIcon name="settings" /> },
             { key: 'sign-out', name: 'Sign out', icon: <NavIcon name="signOut" /> },
           ]}
-          onPick={(key) => (key === 'settings' ? navigate('/settings') : void signOut())}
+          onPick={(key) => (key === 'settings' ? navigate('/settings') : askSignOut())}
           onClose={menu.close}
+        />
+      )}
+      {asking && (
+        <ClaviaConfirm
+          title="Sign out"
+          lead="Are you sure you want to sign out?"
+          action="Sign out"
+          tone="primary"
+          onConfirm={() => void signOut()}
+          onClose={() => setAsking(false)}
         />
       )}
     </>

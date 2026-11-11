@@ -43,6 +43,7 @@ import {
 } from '@/data'
 import type { Clause, Playbook } from '@/clavia/data/playbooks'
 import { registerPlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
+import { registerUnsavedWork } from '@/clavia/unsavedWork'
 import { applyEditOp, editOpInput, nextEditOp } from '@/clavia/playbooks/playbookEdits'
 import { blankClause, desiredClauseRows, toPlaybook, type PersonWords } from '@/clavia/playbooks/playbookModel'
 
@@ -343,6 +344,16 @@ export function usePlaybookEditor(playbookKey: string | undefined): PlaybookEdit
     () => () => {
       if (dirtyRef.current) void flushRef.current()
     },
+    [],
+  )
+
+  // sign out saves what is typed here before the session ends (LB-573)
+  useEffect(
+    () =>
+      registerUnsavedWork(async () => {
+        await flushRef.current()
+        return !saveErrorRef.current
+      }),
     [],
   )
 

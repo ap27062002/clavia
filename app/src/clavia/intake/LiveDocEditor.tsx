@@ -53,6 +53,7 @@ import {
 import { failureMessage } from '@/data/callable'
 import { useSyncDocumentNow } from '@/data/wordAddinSync'
 import { toast } from 'sonner'
+import { registerUnsavedWork } from '@/clavia/unsavedWork'
 import { createPortal } from 'react-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { LoaderCircle } from 'lucide-react'
@@ -638,6 +639,9 @@ export default function LiveDocEditor({
     }),
     [flush],
   )
+  // sign out saves what is typed here before the session ends (LB-573); words already lost
+  // cannot be saved, and the page has said so, so they do not hold the sign out
+  useEffect(() => registerUnsavedWork(async () => lostNow.current || flush()), [flush])
   // the mark is this page's: it goes when the editor does
   useEffect(() => clearClauseMark, [])
 

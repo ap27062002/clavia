@@ -276,7 +276,7 @@ expanded on every load, and each row has a ⋯ on hover for Pin, Rename and Dele
 | screen.rail.legal-admin | Legal admin, with a pill reading On or Off | the foot of the rail, above the signed-in person | no action: a developer's switch, not a product control. It makes the screens treat the signed-in person as a legal admin in this tab; the server still checks the real session (fe:data/mimicLegalAdmin.ts "const STORAGE_KEY = 'clavia.mimic-legal-admin'"). Had no row until Atlas LB-573 | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx "Legal admin" |
 | screen.rail.account | the signed-in person's face and name; the face alone when the rail is folded | the very foot of the rail | no action: opens a small menu holding screen.rail.account-settings and screen.rail.sign-out, as the prototype's account card does (proto:src/app.js "function accountCard(anchor) {"), without its usage meter and Connectors row. Until Atlas LB-573 it went straight to Settings. It is off while a sign-out is running | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/RailUser.tsx "onClick={menu.toggle}" |
 | screen.rail.account-settings | Settings | the first row of the menu screen.rail.account opens | no action: navigates to /settings | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/RailUser.tsx "name: 'Settings'" |
-| screen.rail.sign-out | Sign out | the last row of the menu screen.rail.account opens (proto:src/app.js "row('Sign out', 'out', () => toast('Signed out.'))") | no action: sends any playbook delete still in its Undo window, asks the platform to end the session, and then loads the app's own sign-in page in place of the page, with no return address (Atlas LB-573 asks for logout). A session that had already ended counts as signed out and lands the same way. Any other failure stays on the page, signed in, and says Could not sign out. Try again. Where it lands, unsaved work and what stays in the browser are open under q.rail-sign-out-landing-and-unsaved-work and q.rail-sign-out-browser-data; this row is the simplest platform logout until they are answered | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/RailUser.tsx "name: 'Sign out'" · fe:clavia/signOut.ts "return `${base}/login`" |
+| screen.rail.sign-out | Sign out | the last row of the menu screen.rail.account opens (proto:src/app.js "row('Sign out', 'out', () => toast('Signed out.'))") | no action: saves what every open playbook and document holds unsaved, and asks Sign out with the words Are you sure you want to sign out?, with Cancel and Sign out, in the app's own dialog (q.rail-sign-out-landing-and-unsaved-work). Cancel stays, signed in, with the saves kept. Sign out sends any playbook delete still in its Undo window, waits up to 5 seconds for the saves, asks the platform to end the session, and then loads the app's own sign-in page in place of the page, with no return address (Atlas LB-573 asks for logout). A save that fails stays on the page, signed in, and says Some changes could not be saved, so you are still signed in. Try again. A session that had already ended counts as signed out and lands the same way. Any other failure stays on the page, signed in, and says Could not sign out. Try again. What the app keeps in the browser stays (q.rail-sign-out-browser-data) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/RailUser.tsx "name: 'Sign out'" · fe:clavia/RailUser.tsx "Are you sure you want to sign out?" · fe:clavia/unsavedWork.ts "export async function saveAllUnsavedWork" · fe:clavia/signOut.ts "return `${base}/login`" |
 
 ```question
 id: q.rail-sign-out-landing-and-unsaved-work
@@ -288,7 +288,8 @@ default_if_no_answer: yes: sign out at once and land on the sign-in page, as bui
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: save what is unsaved first, then always ask are you sure, then sign out and land on the sign-in page — pm:answers.md "save what is unsaved first, then always ask are you sure, then sign out and land on the sign-in page"
 ```
 
 ```question
@@ -301,7 +302,8 @@ default_if_no_answer: keep them all as they are today
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: keep them all as they are today — pm:answers.md "keep them all as they are today: sign out clears nothing the app keeps in the browser"
 ```
 
 The rows of this part's chat store are gone from the fold, and with them screen.rail.history-item,
