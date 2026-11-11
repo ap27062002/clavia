@@ -45,6 +45,45 @@ function chunkAt(starts: readonly number[], at: number): [number, number] | null
   return null
 }
 
+const SPACE = /\s/
+
+/**
+ * Where `quote` sits in `text`, as [start, end) offsets — the words a thread was made on (LB-591).
+ *
+ * The words as written first: an exact match is the answer whenever there is one. Failing that,
+ * the same words with the spacing between them left out of the comparison, on both sides. The
+ * spacing is the one part of a quote that is not the same in every place it is taken from:
+ *
+ *   * a quote from a Word comment carries a line break between paragraphs (Word's file has one),
+ *     while the page's text runs one paragraph straight into the next, with nothing between;
+ *   * Word's file holds a tab as a tab, which its quote leaves out, while the page draws a tab as
+ *     a row of spaces;
+ *   * a no-break space in one, a plain space in the other.
+ *
+ * Only spacing is forgiven. A letter or a mark that differs is a different quote, and a quote
+ * whose words were edited away is still not found: `null` is a real answer (the thread stays on
+ * its version, it is never re-anchored to other words).
+ */
+export function findQuote(text: string, quote: string | undefined): [number, number] | null {
+  if (!quote) return null
+  const at = text.indexOf(quote)
+  if (at >= 0) return [at, at + quote.length]
+  const want = quote.replace(/\s+/g, '')
+  if (!want) return null
+  // the page's text without its spacing, and where each character kept stands in the original
+  let bare = ''
+  const from: number[] = []
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!
+    if (SPACE.test(ch)) continue
+    bare += ch
+    from.push(i)
+  }
+  const hit = bare.indexOf(want)
+  if (hit < 0) return null
+  return [from[hit]!, from[hit + want.length - 1]! + 1]
+}
+
 /**
  * Find `quote` across `chunks` and answer where it begins and ends.
  *
@@ -61,10 +100,10 @@ function chunkAt(starts: readonly number[], at: number): [number, number] | null
  * the first character of the page.
  */
 export function quoteSpan(chunks: readonly string[], quote: string | undefined): QuoteSpan | null {
-  if (!quote) return null
   const text = chunks.join('')
-  const at = text.indexOf(quote)
-  if (at < 0) return null
+  const found = findQuote(text, quote)
+  if (!found) return null
+  const [at, to] = found
   const starts: number[] = []
   let total = 0
   for (const chunk of chunks) {
@@ -72,10 +111,10 @@ export function quoteSpan(chunks: readonly string[], quote: string | undefined):
     total += chunk.length
   }
   const start = chunkAt(starts, at)
-  const end = chunkAt(starts, at + quote.length)
+  const end = chunkAt(starts, to)
   if (!start || !end) return null
   // Clamped to the chunk's own length so the answer is always a usable offset. It can only
-  // bite at the very end of the text, where `at + quote.length` is one past the last
+  // bite at the very end of the text, where the quote's end is one past the last
   // character — `setEnd` would throw on an offset past the node, and a throw inside the paint
   // that marks the words would take the whole pane down with it.
   const clamp = ([k, offset]: [number, number]): [number, number] => [

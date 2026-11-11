@@ -38,6 +38,7 @@ import { useCallableReadChunks, useCreateRecord, useData, useUpdateRecord } from
 import type { StorageBinding, UseDataResult } from '@/lib/data'
 import { GATED_READS } from './gatedReads'
 import type { CallableBinding } from './callable'
+import { findQuote } from '@/clavia/intake/quoteRange'
 
 // ─── The legal rows, as they come back flattened ─────────────────────────────
 
@@ -2004,9 +2005,9 @@ export function adaptComment(row: LegalCommentRow): CommentRow {
  * threads above every thread the reader can actually see in the page.
  */
 export function quotePosition(text: string, quote: string | undefined): number {
-  if (!quote) return Number.POSITIVE_INFINITY
-  const at = text.indexOf(quote)
-  return at < 0 ? Number.POSITIVE_INFINITY : at
+  // found the way the page marks it (`findQuote`), so the order and the mark never disagree
+  const at = findQuote(text, quote)
+  return at ? at[0] : Number.POSITIVE_INFINITY
 }
 
 /**

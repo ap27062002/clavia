@@ -45,7 +45,7 @@ examples: [canvas.set-width.x.the-width-is-kept-when-the-drag-ends]
 proofs: []
 sources:
   - fe:clavia/artifact/ArtifactPanel.tsx "main.style.setProperty('--artifact-w'"
-  - fe:clavia/artifact/ArtifactPanel.tsx "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/ArtifactPanel.tsx "end: (w) => setWidth(w),"
   - fe:clavia/artifact/artifactStore.ts "setWidth: (w) => set({ width: w })"
 ```
 
@@ -69,8 +69,8 @@ questions: []
 examples: [canvas.set-width.x.neither-side-may-be-squeezed-away]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx "Math.max(380, Math.min(right - ev.clientX, main.clientWidth - 360))"
-  - fe:clavia/artifact/ArtifactPanel.tsx "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/shared/splitDrag.ts "Math.max(PANE_MIN, Math.min(right - x, hostWidth - PAGE_MIN))"
+  - fe:clavia/artifact/ArtifactPanel.tsx "end: (w) => setWidth(w),"
 ```
 
 The two limits are not the same number and are not meant to be: the canvas's floor is a width, and
@@ -176,7 +176,7 @@ questions: []
 examples: [canvas.set-width.x.each-tab-keeps-its-own-width]
 proofs: []
 sources:
-  - fe:clavia/artifact/ArtifactPanel.tsx "setWidth(Math.max(380, Math.min(right - ev.clientX"
+  - fe:clavia/artifact/ArtifactPanel.tsx "end: (w) => setWidth(w),"
   - fe:clavia/artifact/artifactStore.ts "setWidth: (w) => set({ width: w })"
   - fe:clavia/artifact/artifactStore.ts "export const useArtifactStore = create<ArtifactStore>((set) => ({"
 ```

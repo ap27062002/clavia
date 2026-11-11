@@ -6,7 +6,7 @@
 // per paragraph, so almost every quote longer than a sentence crosses one.
 
 import { describe, expect, it } from 'vitest'
-import { quoteSpan } from '@/clavia/intake/quoteRange'
+import { findQuote, quoteSpan } from '@/clavia/intake/quoteRange'
 
 describe('quoteSpan', () => {
   it('finds a quote inside one chunk', () => {
@@ -81,5 +81,50 @@ describe('quoteSpan', () => {
 
   it('matches exactly, not case-insensitively — the stored quote is what was selected', () => {
     expect(quoteSpan(['Indemnity'], 'indemnity')).toBeNull()
+  })
+})
+
+// LB-591: the same words, taken from a place that spaces them differently. A Word comment's quote
+// has a line break between paragraphs and no tab; the page runs paragraphs together and draws a
+// tab as spaces. Only the spacing is forgiven.
+describe('findQuote', () => {
+  it('answers an exact match first, as it is written', () => {
+    expect(findQuote('The term is five years.', 'five years')).toEqual([12, 22])
+  })
+
+  it('finds a Word quote that spans two paragraphs the page runs together', () => {
+    const text = 'Notice of Non-renewal.Dear [Supplier],'
+    expect(findQuote(text, 'Non-renewal.\nDear')).toEqual([10, 26])
+  })
+
+  it('finds a quote whose tab the page draws as spaces', () => {
+    const text = 'By:     Name:'
+    expect(findQuote(text, 'By:Name:')).toEqual([0, 13])
+    expect(findQuote(text, 'By:\tName:')).toEqual([0, 13])
+  })
+
+  it('treats a no-break space as a space', () => {
+    expect(findQuote('the [Last\u00a0day of term] ends', 'Last day of term')).toEqual([5, 21])
+  })
+
+  it('starts and ends on the words, not on the spacing around them', () => {
+    const text = 'Alpha  beta   gamma'
+    const [s, e] = findQuote(text, 'beta\ngamma')!
+    expect(text.slice(s, e)).toBe('beta   gamma')
+  })
+
+  it('forgives nothing but spacing: other words are still not found', () => {
+    expect(findQuote('one year', 'two years')).toBeNull()
+    expect(findQuote('Indemnity', 'indemnity')).toBeNull()
+  })
+
+  it('finds nothing for an empty or all-space quote', () => {
+    expect(findQuote('abc', '')).toBeNull()
+    expect(findQuote('abc', undefined)).toBeNull()
+    expect(findQuote('abc', ' \n ')).toBeNull()
+  })
+
+  it('maps a spacing-free match back across chunks', () => {
+    expect(quoteSpan(['Term.', 'Either party'], 'Term.\nEither')).toEqual({ start: [0, 0], end: [1, 6] })
   })
 })

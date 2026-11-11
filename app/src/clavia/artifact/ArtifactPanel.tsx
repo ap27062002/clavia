@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import ArtifactViewer from '@/clavia/artifact/ArtifactViewer'
+import { dragSplit } from '@/clavia/shared/splitDrag'
 
 /** The panel in the main grid, and the split before it that resizes it. */
 export default function ArtifactPanel() {
@@ -21,22 +22,11 @@ export default function ArtifactPanel() {
 
   const drag = (e: React.PointerEvent<HTMLDivElement>) => {
     const main = e.currentTarget.closest<HTMLElement>('.main')
-    if (!main || e.button !== 0) return
-    e.preventDefault()
-    main.dataset.dragging = 'true'
-    const right = main.getBoundingClientRect().right
-    const move = (ev: PointerEvent) => {
-      const w = Math.max(380, Math.min(right - ev.clientX, main.clientWidth - 360))
-      main.style.setProperty('--artifact-w', `${w}px`)
-    }
-    const up = (ev: PointerEvent) => {
-      delete main.dataset.dragging
-      setWidth(Math.max(380, Math.min(right - ev.clientX, main.clientWidth - 360)))
-      removeEventListener('pointermove', move)
-      removeEventListener('pointerup', up)
-    }
-    addEventListener('pointermove', move)
-    addEventListener('pointerup', up)
+    if (!main) return
+    dragSplit(e, main, {
+      move: (w) => main.style.setProperty('--artifact-w', `${w}px`),
+      end: (w) => setWidth(w),
+    })
   }
 
   return (

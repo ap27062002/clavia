@@ -12,6 +12,7 @@ import { peopleGrants, useChatRoleMappings } from '@/data/chatShare'
 import { useUserNames } from '@/data/users'
 import { useSignedInUser } from '@/data/signedInUser'
 import { chatAge } from '@/clavia/history/chatAge'
+import { TRASH_ICON } from '@/clavia/intake/CommentsPane'
 
 const COMMENT_IC = (
   <svg className="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -111,8 +112,9 @@ export function ChatCommentsPanel({
                   <span className="cc-author">{nameOf(c.ownerUserId)}</span>
                   {c.createdTime ? <span className="cc-time">{chatAge(c.createdTime)}</span> : null}
                   {c.ownerUserId && c.ownerUserId === selfId ? (
-                    <button className="cc-del" type="button" onClick={() => remove(c.id)}>
-                      Delete
+                    // the playbook comments' trash can, not the word (LB-589)
+                    <button className="cc-del" type="button" aria-label="Delete comment" title="Delete" onClick={() => remove(c.id)}>
+                      {TRASH_ICON}
                     </button>
                   ) : null}
                 </div>

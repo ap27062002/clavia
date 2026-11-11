@@ -1782,6 +1782,33 @@ function Tool({
   )
 }
 
+/** Where the toolbar's ⋯ menu opens, in the window's terms (position: fixed). */
+export type MoreMenuBox = { left: number; maxHeight: number } & ({ top: number } | { bottom: number })
+
+/** The ⋯ menu's width (clavia.css .rqp-tb-menu) and the gap it keeps from the window's edges. */
+const MORE_MENU_W = 260
+const MORE_MENU_GAP = 8
+
+/**
+ * Where the ⋯ menu opens: under its button, its right edge on the button's, and never past the
+ * window. When the pane is narrow or the window small, it moves left to stay whole, and when there
+ * is little room below the button it opens above it instead; it scrolls only when neither fits.
+ */
+export function moreMenuBox(
+  button: { top: number; bottom: number; right: number },
+  viewW: number,
+  viewH: number,
+): MoreMenuBox {
+  const left = Math.max(MORE_MENU_GAP, Math.min(button.right - MORE_MENU_W, viewW - MORE_MENU_W - MORE_MENU_GAP))
+  const below = viewH - button.bottom - 4 - MORE_MENU_GAP
+  const above = button.top - 4 - MORE_MENU_GAP
+  // the menu is about 300px tall with every item: it opens below when that fits or below has at
+  // least as much room as above, else above. Its height is never more than the room on its side,
+  // so it never runs past the window; it scrolls inside instead
+  if (below >= 300 || below >= above) return { top: button.bottom + 4, left, maxHeight: Math.max(0, below) }
+  return { bottom: viewH - button.top + 4, left, maxHeight: Math.max(0, above) }
+}
+
 function DocToolbar({
   readOnly,
   editable,
@@ -1821,13 +1848,13 @@ function DocToolbar({
   onClean: () => void
   onAll: (how: 'accept' | 'reject', who: 'clavia' | 'people') => void
 }) {
-  // the ⋯ menu, placed under its button; the toolbar scrolls sideways, so the menu is not inside its box
-  // where the More menu opens, and the page's .cv-app it is drawn in (LB-557: on <body> it had
-  // none of the page's colours, so the document showed through it)
-  const [more, setMore] = useState<{ top: number; left: number; host: Element } | null>(null)
+  // the ⋯ menu, placed under its button and kept inside the window (moreMenuBox). It is drawn on
+  // <body>, so no pane around the toolbar can clip it or become the box it is placed against, and
+  // it carries .cv-app itself, so it has the page's colours there (LB-583; LB-557 drew it on
+  // <body> with no tokens, then in the page's .cv-app, where a nearer .cv-app could be the host)
+  const [more, setMore] = useState<MoreMenuBox | null>(null)
   const moreRef = useRef<HTMLDivElement | null>(null)
   const barRef = useRef<HTMLDivElement | null>(null)
-  // the menu is drawn on the body, so the pane around the toolbar can never clip or shift it
   const menuRef = useRef<HTMLDivElement | null>(null)
   // the toolbar's height, for what is held under it as the page scrolls (it is two rows when narrow)
   useEffect(() => {
@@ -1844,19 +1871,25 @@ function DocToolbar({
       const n = e.target as Node
       if (!moreRef.current?.contains(n) && !menuRef.current?.contains(n)) setMore(null)
     }
-    // a scroll inside the toolbar (it can wrap or scroll when narrow) does not move the menu's button away
+    // a scroll inside the toolbar (it can wrap or scroll when narrow) does not move the menu's button
+    // away, and a scroll inside the menu (a short window) is the menu's own
     const scrolled = (e: Event) => {
-      if (!(e.target instanceof Node && barRef.current?.contains(e.target))) setMore(null)
+      const n = e.target
+      if (!(n instanceof Node && (barRef.current?.contains(n) || menuRef.current?.contains(n)))) setMore(null)
     }
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMore(null)
     document.addEventListener('mousedown', away)
     document.addEventListener('keydown', esc)
-    // the page scrolling would leave it behind: it closes instead
+    // the page scrolling would leave it behind: it closes instead, and so it does when the window
+    // is resized, where its place under the button no longer holds
+    const resized = () => setMore(null)
     window.addEventListener('scroll', scrolled, true)
+    window.addEventListener('resize', resized)
     return () => {
       document.removeEventListener('mousedown', away)
       document.removeEventListener('keydown', esc)
       window.removeEventListener('scroll', scrolled, true)
+      window.removeEventListener('resize', resized)
     }
   }, [more])
   const off = !editable
@@ -1943,8 +1976,7 @@ function DocToolbar({
             onMouseDown={(e) => e.preventDefault()}
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect()
-              const host = e.currentTarget.closest('.cv-app') ?? document.body
-              setMore((v) => (v ? null : { top: r.bottom + 4, left: Math.max(8, r.right - 260), host }))
+              setMore((v) => (v ? null : moreMenuBox(r, window.innerWidth, window.innerHeight)))
             }}
           >
             <Ico>
@@ -1955,7 +1987,7 @@ function DocToolbar({
           </button>
           {more &&
             createPortal(
-              <div className="rqp-tb-menu" role="menu" style={{ top: more.top, left: more.left }} ref={menuRef}>
+              <div className="cv-app rqp-tb-menu" role="menu" style={more} ref={menuRef}>
                 {canResolve && (
                   <>
                     <button
@@ -2005,7 +2037,7 @@ function DocToolbar({
                   <span>{clean ? 'Show every insertion and deletion again' : 'Hide the marks and read it as if accepted'}</span>
                 </button>
               </div>,
-              more.host,
+              document.body,
             )}
         </div>
       </div>
