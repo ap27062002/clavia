@@ -206,7 +206,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| ["Screens index: the master chat"](screens/part-1-chat.md) | book.screens-part-1-chat | screens | draft | 0 | 0 | 0 |
+| ["Screens index: the master chat"](screens/part-1-chat.md) | book.screens-part-1-chat | screens | draft | 0 | 0 | 2 |
 | [Screens index: Playbooks](screens/part-2-playbooks.md) | book.screens-part-2-playbooks | screens | draft | 0 | 0 | 0 |
 | [Screens index: Templates](screens/part-3-templates.md) | book.screens-part-3-templates | screens | draft | 0 | 0 | 0 |
 | [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |

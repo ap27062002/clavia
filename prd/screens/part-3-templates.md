@@ -170,7 +170,7 @@ browser-only list today, under legal-template.conflict.screens-read-another-stor
 
 | id | screen | where | source |
 |---|---|---|---|
-| screen.templates-list | Templates list | the Templates item in the nav rail, route /templates | fe:App.tsx "element={<TemplatesScreen />}" · fe:clavia/screens/TemplatesScreen.tsx "element={<TemplatesListScreen />}" |
+| screen.templates-list | Templates list | route /templates. Its item in the nav rail is hidden for this phase (Atlas LB-573); the route stays, for links from other screens and a typed address | fe:App.tsx "element={<TemplatesScreen />}" · fe:clavia/screens/TemplatesScreen.tsx "element={<TemplatesListScreen />}" |
 | screen.template-page | One template's own edit screen | route /templates/:templateId | fe:clavia/screens/TemplatesScreen.tsx "element={<TemplatePage />}" |
 
 ## Controls

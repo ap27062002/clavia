@@ -80,6 +80,30 @@ const NAV_PATHS: Record<string, { viewBox: string; body: ReactNode }> = {
       </>
     ),
   },
+  // the reference's account card rows (app.js GLYPHS gear and out)
+  settings: {
+    viewBox: '0 0 24 24',
+    body: (
+      <g strokeWidth={1.8}>
+        <path d="M4 8h9" />
+        <path d="M17 8h3" />
+        <circle cx="15" cy="8" r="2.2" />
+        <path d="M4 16h3" />
+        <path d="M11 16h9" />
+        <circle cx="9" cy="16" r="2.2" />
+      </g>
+    ),
+  },
+  signOut: {
+    viewBox: '0 0 24 24',
+    body: (
+      <g strokeWidth={1.8}>
+        <path d="M15.5 20.5H6.5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h9" />
+        <path d="M15.5 16l4.5-4-4.5-4" />
+        <path d="M20 12H9.5" />
+      </g>
+    ),
+  },
   collapse: {
     viewBox: '0 0 20 20',
     body: (

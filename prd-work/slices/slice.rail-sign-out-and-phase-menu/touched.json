@@ -1,0 +1,59 @@
+{
+ "slice": "slice.rail-sign-out-and-phase-menu",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-10T22:17:12Z",
+ "seeds": [
+  "screen.rail",
+  "screen.rail.sign-out",
+  "screen.rail.account",
+  "screen.rail.account-settings",
+  "screen.templates-list",
+  "screen.rail.sign-out",
+  "screen.rail"
+ ],
+ "rows": [
+  {
+   "id": "screen.rail",
+   "kind": "screen",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.rail.account",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.rail.account-settings",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.rail.sign-out",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.templates-list",
+   "kind": "screen",
+   "page": "screens/part-3-templates.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

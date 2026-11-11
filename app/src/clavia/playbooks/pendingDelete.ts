@@ -61,7 +61,13 @@ function fire(key: string) {
   if (!w) return
   waiting.delete(key)
   clearTimeout(w.timer)
-  void w.run()
+  // a run that throws before it returns its promise still settles, so one bad delete cannot
+  // stop the others or the sign out waiting on them
+  try {
+    return Promise.resolve(w.run())
+  } catch (error) {
+    return Promise.reject(error)
+  }
 }
 
 /** Cancel a waiting delete. False when there is none — it has already gone out. */
@@ -77,9 +83,9 @@ export function isDeletePending(key: string) {
   return waiting.has(key)
 }
 
-/** Send every waiting delete now: the page is going, and the intent must not go with it. */
+/** Send every waiting delete now: the page is going, and the intent must not go with it. Settles when they have all answered. */
 export function runPendingDeletes() {
-  for (const key of [...waiting.keys()]) fire(key)
+  return Promise.allSettled([...waiting.keys()].map((key) => fire(key)))
 }
 
 if (typeof window !== 'undefined') {

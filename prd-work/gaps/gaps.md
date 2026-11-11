@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**130 confirmed, 0 still to check, 241 dropped.**
+**132 confirmed, 0 still to check, 241 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 126 |
+| normal | 128 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
-| missing-screen-control | 1 |
-| rule-differs | 93 |
+| missing-screen-control | 2 |
+| rule-differs | 94 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -102,6 +102,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.playbook-details-page-read-failure | 3 |
 | slice.playbook-view-fallback-numbers | 1 |
 | slice.rail-opens-folded | 1 |
+| slice.rail-sign-out-and-phase-menu | 2 |
 | slice.request-form-documents-row | 3 |
 | slice.request-page-ask-clavia-stale-chunk-reload | 1 |
 | slice.request-page-compare-working-card | 1 |
@@ -111,7 +112,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 17 |
+| part-1-chat | 19 |
 | part-2-playbooks | 55 |
 | part-4-requests | 55 |
 | part-9-settings | 3 |
@@ -125,10 +126,11 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (126)
+## Confirmed: normal (128)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
+| missing-screen-control:screen.rail.sign-out | missing-screen-control | screen.rail.sign-out | the person's row at the rail's foot opens a menu with Settings and Sign out; Sign out ends the platform session and loads the app's sign-in page | the person's row goes straight to Settings, and the app has no way to sign out | proto:src/app.js "row('Sign out', 'out', () => toast('Signed out.'))" | slice.rail-sign-out-and-phase-menu |
 | rule-differs:canvas.f.width.default-width | rule-differs | canvas.f.width | the canvas beside a conversation opens at 70% of the main area, never leaving the conversation under 360 pixels; a dragged width still wins (Atlas LB-525, Apoorva Ankit's desired width) | the layout's own width was 54% of the main area (--artifact-w: 54%), so the canvas opened narrower and the chat wider than the PM asked for | fe:clavia/clavia.css "--artifact-w: min(70%, calc(100% - 360px));" | slice.canvas-width-default |
 | rule-differs:canvas.open-request.r.building-the-request-shows-the-working-card | rule-differs | canvas.open-request.r.building-the-request-shows-the-working-card | while Clavia reads the first message and the draft has no type, the canvas shows Building your request | the canvas showed Your request takes shape here throughout the first answer | fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "if ((!view \|\| view.state === 'empty') && building) return <BuildCard />" | slice.legal-request-working-card-every-wait |
 | rule-differs:canvas.open-request.t.card | rule-differs | canvas.open-request.t.card | the card under a Submit with AI reply shows the request's name, under Request (screen.bot-turn.artifact-card), drawn as the screens source draws a request artifact card: proto:src/artifacts.css .artifact and proto:src/intake-ai.js KIND_ICON.request | RequestChatCard drew the generic chat artifact card: 60px tall, 11px padding, a 1px #F2F0EE border, a 13px 500 title, a 12px #6A6662 Request label and a 24px document glyph in a grey box, not the prototype's 70px card with 13px 14px padding, a --line border, a 14px 550 --text title, a 12.4px --text-faint label and a 30px request tray with no box (LB-497) | fe:clavia/clavia.css ".lb-rq-chat { margin-top: 12px; }" | slice.canvas-open-request-card |
@@ -143,6 +145,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.home-screen.send.home-box-look | rule-differs | screen.home-screen.send | New Chat's ask box before the first message is the reference app's Home box (clavia-psi.vercel.app/#home): 16px corners, a 1px #E8E4DF border, no shadow, 16.5px text, + on the left, the model picker and a send arrow on the right, 660px wide | New Chat's opening wore Build with AI's box (.pb-create-ask): 24px corners, a shadow, a #EDEBE8 border, 15px text, no model picker and no send arrow (QA measured 115px tall; LB-495) | fe:clavia/chat/CopilotDock.tsx "keepSend={opening}" | slice.home-screen-ask-box |
 | rule-differs:screen.rail.collapse.folds-beside-a-playbook | rule-differs | screen.rail.collapse | the nav rail folds while a playbook is docked beside its chat, as it does for Submit with AI, and leaving gives back the rail the person had (Atlas LB-576, Aashima Chopra) | only Submit with AI asked for the fold, so a person who had unfolded the rail kept it open beside a playbook and its chat | fe:clavia/assistant/AssistantScreen.tsx "the chat shares the width with the request, so the rail folds while it is open (LB-351)" | slice.chat-thread-edit-with-chat-opening |
 | rule-differs:screen.rail.collapse.opens-folded | rule-differs | screen.rail.collapse | the nav rail opens folded to its icons on every screen when the browser keeps no fold of the person's own; only their own unfold draws it wide, and that choice is remembered (Atlas LB-562, Apoorva Ankit: side panel minimized by default) | with nothing kept in the browser the rail opened wide, its full version with labels, on every module the person opened from the menu (fe:clavia/railStore.ts read only 'collapsed' as folded) | fe:clavia/railStore.ts "return window.localStorage.getItem(STORAGE_KEY) !== 'expanded'" | slice.rail-opens-folded |
+| rule-differs:screen.rail.phase-menu | rule-differs | screen.rail | the rail lists New Chat, Playbooks and Intake; Templates, Agents, Vault, Contracts and Projects are hidden for this phase, their routes kept | the rail lists all eight sections | fe:clavia/railNav.ts "export const HIDDEN_THIS_PHASE" | slice.rail-sign-out-and-phase-menu |
 | rule-differs:screen.request-artifact.edit-row.value-wraps | rule-differs | screen.request-artifact.edit-row | every row of the request card beside a Submit with AI chat shows the row's own value inside the card (Atlas LB-588, under LB-270 Intake QA: a long Purpose ran past the card's edge when the panel was narrowed) | a text value's button kept the status pill's one-line style, so a long Purpose or address held one line wider than the value column and ran past the card's edge on a narrow canvas | fe:clavia/clavia.css ".mx-st-text { min-width: 0; max-width: 100%; white-space: normal;" | slice.canvas-request-card-fits-narrow |
 | rule-differs:screen.thread-screen.comment.delete-icon | rule-differs | screen.thread-screen.comment | the Comment control opens the chat's Comments panel beside the conversation; the panel is drawn as the app's other comment panes are (Atlas LB-589, under LB-270 Intake QA: a comment's own delete is the playbook comments' trash icon, not a word) | each of the signed-in person's own comments in the chat's Comments panel carried the word Delete as plain grey text, where the playbook comments pane shows a trash icon button | fe:clavia/chat/ChatComments.tsx "import { TRASH_ICON } from '@/clavia/intake/CommentsPane'" | slice.chat-thread-comments-delete-icon |
 | rule-differs:screen.thread-screen.k.before-first-answer.circular-loader | rule-differs | screen.thread-screen.k.before-first-answer | a playbook's conversation shows one circular loader until its thread has loaded | an empty block | fe:clavia/chat/ThreadScreen.tsx "<Suspense fallback={<div className=" | slice.playbook-details-page-loading |

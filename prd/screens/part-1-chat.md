@@ -243,9 +243,13 @@ what is typed into it**, and where the two are separate this page gives the acti
 
 ### The nav rail
 
-The rail draws eight nav entries from one list and this page takes one of them, New Chat, because
-it is this part's own menu area; the other seven open the parts they name and their rows belong
-there. The rail's wordmark, which is also a link to `/`, is the same navigation as New Chat and gets
+The rail draws three nav entries, New Chat, Playbooks and Intake, and this page takes one of them,
+New Chat, because it is this part's own menu area; the other two open the parts they name and their
+rows belong there. **Since Atlas LB-573 the other five are hidden for this phase:** Templates,
+Agents, Vault, Contracts and Projects leave the menu until they come into scope
+(fe:clavia/railNav.ts "export const HIDDEN_THIS_PHASE"). Only the menu entries go. Their routes,
+pages and book parts stay, so a link from another screen or a typed address still opens them, and on
+one of those pages no rail entry is marked as current. The rail's wordmark, which is also a link to `/`, is the same navigation as New Chat and gets
 no row of its own. Collapse is rail chrome rather than this part's, and is defined here because no
 part has claimed it yet.
 
@@ -259,7 +263,7 @@ expanded on every load, and each row has a ⋯ on hover for Pin, Rename and Dele
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.rail.new-chat | New Chat | first entry of the rail, drawn primary | no action: navigates to /, opening screen.home-screen as an empty chat every time: no earlier message, no words left in the box, and the earlier chat's panel shut, also when pressed on New Chat itself (Atlas LB-485 asks for an empty chat). Until LB-485 a conversation started from New Chat stayed at /, so pressing New Chat there left its first message on screen. It starts no conversation — the greeting's ask box does that. The rail's wordmark does the same (fe:clavia/Shell.tsx "if (item.to === '/') startNewChat()") | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx "{ to: '/', label: 'New Chat', icon: 'plus', primary: true }" |
+| screen.rail.new-chat | New Chat | first entry of the rail, drawn primary | no action: navigates to /, opening screen.home-screen as an empty chat every time: no earlier message, no words left in the box, and the earlier chat's panel shut, also when pressed on New Chat itself (Atlas LB-485 asks for an empty chat). Until LB-485 a conversation started from New Chat stayed at /, so pressing New Chat there left its first message on screen. It starts no conversation — the greeting's ask box does that. The rail's wordmark does the same (fe:clavia/Shell.tsx "if (item.to === '/') startNewChat()") | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/railNav.ts "{ to: '/', label: 'New Chat', icon: 'plus', primary: true }" |
 | screen.rail.collapse | Collapse sidebar, or Expand sidebar once it is narrow (the aria-label) | top right of the rail | no action: narrows the rail to its icons. Submit with AI (/assistant) folds it by itself while it is open, because its chat shares the width with the request beside it (Atlas LB-351), and leaving puts back the rail the person had; a fold or unfold they make there is kept. A playbook's chat does the same while the playbook is docked beside it, for the same reason (Atlas LB-576, fe:clavia/railStore.ts "open.artifact.props.entityId === playbookKey"); closing the panel gives the rail back, and Build with AI's chat folds nothing until it has a playbook. The person's own fold or unfold is remembered in this browser, so a reload draws the rail as they left it; until Atlas LB-511, where the PM reported that every reload expanded it, a reload always opened it wide. A fold a screen asks for is never remembered. Where the browser keeps nothing, or keeps something it cannot read, the rail opens folded to its icons on every screen, and only a person's own unfold draws it wide (fe:clavia/railStore.ts "return window.localStorage.getItem(STORAGE_KEY) !== 'expanded'"); until Atlas LB-562, where the PM asked for the side panel minimized by default because it opened full on each module, it opened wide. The prototype keeps it too, with the rest of its state in the browser (proto:src/app.js "state.rail = mode;"), but opens wide when nothing is kept (proto:src/app.js "setRail(state.rail === 'collapsed' ? 'collapsed' : 'expanded');"): here the app follows the PM's ticket, not the prototype. Rail chrome, not this part's, and claimed here only because no other part has | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx "aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}" |
 | screen.rail.history | History | the heading of the rail's conversation list, a button that fills the header row, so its empty space is the same control | no action: folds the conversation list open or shut (chat-thread.r.the-history-head-folds-the-list) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx "aria-expanded={historyOpen} onClick={() => setHistoryOpen((o) => !o)}" |
 | screen.rail.history-chevron | no words: the chevron is hidden from screen readers and from the keyboard, which reach the fold through screen.rail.history | beside See All, at the end of the header row | no action: the same fold as screen.rail.history, for the mouse only | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx "aria-hidden=" |
@@ -271,6 +275,36 @@ expanded on every load, and each row has a ⋯ on hover for Pin, Rename and Dele
 | screen.rail.row-rename | Rename | the row's menu | no action: opens screen.rename-chat with the conversation's name in it, and writes nothing (chat-thread.rename.r.the-menu-item-only-opens-the-box) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/chatRowActions.tsx "[{ label: 'Rename', icon: 'rename' as const, run: () => setRenaming(row) }]" |
 | screen.rail.row-delete | Delete, drawn as a danger item | the row's menu, under a rule | no action: opens screen.delete-chat, and deletes nothing yet | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/history/chatRowActions.tsx "{ label: 'Delete', icon: 'trash' as const, danger: true, run: () => setDeleting(row) }" |
 | screen.rail.view-all | View all | the last row of the History fold, drawn only when the platform has more than the twenty listed | no action: navigates to /history, opening screen.history-screen | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx "View all" |
+| screen.rail.legal-admin | Legal admin, with a pill reading On or Off | the foot of the rail, above the signed-in person | no action: a developer's switch, not a product control. It makes the screens treat the signed-in person as a legal admin in this tab; the server still checks the real session (fe:data/mimicLegalAdmin.ts "const STORAGE_KEY = 'clavia.mimic-legal-admin'"). Had no row until Atlas LB-573 | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/Shell.tsx "Legal admin" |
+| screen.rail.account | the signed-in person's face and name; the face alone when the rail is folded | the very foot of the rail | no action: opens a small menu holding screen.rail.account-settings and screen.rail.sign-out, as the prototype's account card does (proto:src/app.js "function accountCard(anchor) {"), without its usage meter and Connectors row. Until Atlas LB-573 it went straight to Settings. It is off while a sign-out is running | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/RailUser.tsx "onClick={menu.toggle}" |
+| screen.rail.account-settings | Settings | the first row of the menu screen.rail.account opens | no action: navigates to /settings | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/RailUser.tsx "name: 'Settings'" |
+| screen.rail.sign-out | Sign out | the last row of the menu screen.rail.account opens (proto:src/app.js "row('Sign out', 'out', () => toast('Signed out.'))") | no action: sends any playbook delete still in its Undo window, asks the platform to end the session, and then loads the app's own sign-in page in place of the page, with no return address (Atlas LB-573 asks for logout). A session that had already ended counts as signed out and lands the same way. Any other failure stays on the page, signed in, and says Could not sign out. Try again. Where it lands, unsaved work and what stays in the browser are open under q.rail-sign-out-landing-and-unsaved-work and q.rail-sign-out-browser-data; this row is the simplest platform logout until they are answered | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/RailUser.tsx "name: 'Sign out'" · fe:clavia/signOut.ts "return `${base}/login`" |
+
+```question
+id: q.rail-sign-out-landing-and-unsaved-work
+blocks: [screen.rail.sign-out]
+ask: Sign out ends the session at once with no are-you-sure and lands on the app's own sign-in page; whoever signs in next starts at the app's first screen. A playbook delete still in its Undo window is sent first. The document editor is the only screen that warns about words not yet saved, and only for the last second or so of typing or a failed save; if the person presses Stay on that prompt the page has no session left and cannot save. Sign out also skips the question that asks them to restart an approval after editing. Is that what you want?
+options: [yes: sign out at once and land on the sign-in page, as built; save what is unsaved first, then sign out and land on the sign-in page; always ask are you sure, then sign out; land somewhere else, and say where]
+recommended: save what is unsaved first, then sign out and land on the sign-in page
+default_if_no_answer: yes: sign out at once and land on the sign-in page, as built
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
+id: q.rail-sign-out-browser-data
+blocks: [screen.rail.sign-out]
+ask: Sign out ends the session. On a successful sign-out the platform clears its own local copies of open documents; a session that had already ended does not get that clean-up. What this app keeps in the browser stays: which chat each playbook and document last opened, the Word add-in's undo copies (real contract text, kept up to 14 days), the rail's fold, the tracked-typing choice, the language and, until the tab closes, the Legal admin switch. It also keeps per-person marks that ask someone to restart an approval after editing a version waiting for approval; clearing those loses that ask. Other open tabs are not signed out on screen until their next call. Should signing out clear what the browser keeps?
+options: [clear everything the app keeps in the browser about the person, including the approval marks; clear what is not kept per person and keep the per-person approval marks; clear only the Legal admin switch and leave the rest; keep them all as they are today]
+recommended: clear what is not kept per person and keep the per-person approval marks
+default_if_no_answer: keep them all as they are today
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
 
 The rows of this part's chat store are gone from the fold, and with them screen.rail.history-item,
 which opened one at /chat/:threadId. The time beside each row went too: the agent's rows printed a

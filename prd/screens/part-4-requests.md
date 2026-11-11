@@ -13,8 +13,9 @@ is on the action page.
 
 Intake's route is `/intake`. `clavia/screens/RequestsScreen.tsx` is live and routed at `/requests/*`,
 but it mounts the Contracts module, which kept the old route name, so none of its controls are here.
-The nav rail says it in its own words: fe:clavia/Shell.tsx "Contracts is the module once called Requests;",
-and the one rail entry for that route is fe:clavia/Shell.tsx "{ to: '/requests', label: 'Contracts', icon: 'requests' },".
+The nav rail says it in its own words: fe:clavia/railNav.ts "Contracts is the module once called Requests;",
+and the one rail entry for that route is fe:clavia/railNav.ts "{ to: '/requests', label: 'Contracts', icon: 'requests' },",
+hidden from the menu for this phase since Atlas LB-573.
 
 <!-- made by build.py: start. Do not edit by hand. -->
 **What happens when you press it.** Each control's action has one answer page.

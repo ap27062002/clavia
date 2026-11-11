@@ -5,8 +5,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
-import { MoreDots, NavIcon, type NavIconName } from '@/clavia/icons'
-import { Face } from '@/clavia/shared/Face'
+import { MoreDots, NavIcon } from '@/clavia/icons'
+import { NAV } from '@/clavia/railNav'
+import { RailUser } from '@/clavia/RailUser'
 import { useMimicLegalAdmin, useSignedInUser } from '@/data'
 import { useSignedInName } from '@/data/signedInName'
 import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
@@ -16,26 +17,6 @@ import { caseChatPath, useAgentConversations, useRereadCaseLists, type RailConve
 import { useChatRowMenu } from '@/clavia/history/chatRowActions'
 import { railHiddenFor, useRailStore } from '@/clavia/railStore'
 import { useNewChat } from '@/clavia/home/newChat'
-
-interface NavItem {
-  to: string
-  label: string
-  icon: NavIconName
-  primary?: boolean
-}
-
-// The reference's NAV (app.js). Contracts is the module once called Requests;
-// its route keeps the old name, as it does in the reference.
-const NAV: NavItem[] = [
-  { to: '/', label: 'New Chat', icon: 'plus', primary: true },
-  { to: '/playbooks', label: 'Playbooks', icon: 'playbooks' },
-  { to: '/templates', label: 'Templates', icon: 'templates' },
-  { to: '/intake', label: 'Intake', icon: 'intake' },
-  { to: '/agents', label: 'Agents', icon: 'agents' },
-  { to: '/vault', label: 'Vault', icon: 'vault' },
-  { to: '/requests', label: 'Contracts', icon: 'requests' },
-  { to: '/projects', label: 'Projects', icon: 'projects' },
-]
 
 /**
  * One conversation, as the enterprise chat's sidebar row draws it (ChatRow): its name and, on
@@ -260,12 +241,7 @@ export default function Shell() {
           <span className="rail-admin-pill">{mimicOn ? 'On' : 'Off'}</span>
         </button>
 
-        <button className="rail-user" type="button" onClick={() => navigate('/settings')} title="Settings">
-          <Face name={signedInName} className="rail-user-avatar" />
-          <span className="rail-user-text">
-            <span className="rail-user-name">{signedInName}</span>
-          </span>
-        </button>
+        <RailUser name={signedInName} />
       </nav>
       {rowMenu.ui}
 

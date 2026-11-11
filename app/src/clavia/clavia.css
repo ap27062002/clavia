@@ -233,6 +233,7 @@
   transition: background var(--fast) var(--ease), padding var(--slow) var(--ease);
 }
 .rail-user:hover { background: var(--rail-hover); }
+.rail-user:disabled { cursor: default; opacity: 0.6; }
 .rail-user-avatar {
   width: 28px; height: 28px; flex: none;
   border-radius: 50%;

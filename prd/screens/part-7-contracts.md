@@ -11,6 +11,8 @@ Every redline control on the web Review screen, with the one action it calls. Be
 
 **This page holds only the redline targets.** Review is at route `/review`, opened with the contract's key (fe:App.tsx "element={<ReviewScreen />}"). Its controls today, Start review, Apply, Grade and Complete review, call actions that are not-written rows on [features.md](../part-0-front/features.md), so they get rows here when their pages are written. Every row below is a target with no code yet. Its words come from the request of 2026-11-01, never from code. The prototype artifact the request names is not saved in this repo, so no `proto` quote is possible. The Word add-in's pane is another session's, and is not indexed here.
 
+**The Contracts item is hidden from the nav rail for this phase (Atlas LB-573).** The routes `/requests` and `/review` stay, for links from other screens and a typed address.
+
 <!-- made by build.py: start. Do not edit by hand. -->
 **What happens when you press it.** Each control's action has one answer page.
 

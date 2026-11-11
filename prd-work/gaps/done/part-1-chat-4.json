@@ -34,5 +34,41 @@
   "found_by": "dev-loop LB-576",
   "hint": "",
   "keep_near": ""
+ },
+ {
+  "id": "missing-screen-control:screen.rail.sign-out",
+  "kind": "missing-screen-control",
+  "book_id": "screen.rail.sign-out",
+  "part": "part-1-chat",
+  "target_says": "the person's row at the rail's foot opens a menu with Settings and Sign out; Sign out ends the platform session and loads the app's sign-in page",
+  "code_does": "the person's row goes straight to Settings, and the app has no way to sign out",
+  "source": "proto:src/app.js \"row('Sign out', 'out', () => toast('Signed out.'))\"",
+  "severity": "normal",
+  "slice": "slice.rail-sign-out-and-phase-menu",
+  "feature": "feat.chat-threads.scope.the-list",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-573 asks for logout (prd-work/pm/request-2026-11-11-lb-573-logout-and-hide-sections.md)",
+  "found_by": "check-today-lb573",
+  "hint": "Atlas ticket LB-573",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:screen.rail.phase-menu",
+  "kind": "rule-differs",
+  "book_id": "screen.rail",
+  "part": "part-1-chat",
+  "target_says": "the rail lists New Chat, Playbooks and Intake; Templates, Agents, Vault, Contracts and Projects are hidden for this phase, their routes kept",
+  "code_does": "the rail lists all eight sections",
+  "source": "fe:clavia/railNav.ts \"export const HIDDEN_THIS_PHASE\"",
+  "severity": "normal",
+  "slice": "slice.rail-sign-out-and-phase-menu",
+  "feature": "feat.chat-threads.scope.the-list",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-573 asks for the five sections to leave the nav bar until they come into scope",
+  "found_by": "check-today-lb573",
+  "hint": "Atlas ticket LB-573",
+  "keep_near": ""
  }
 ]
