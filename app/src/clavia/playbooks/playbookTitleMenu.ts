@@ -9,20 +9,17 @@
 //   (obj-lb-playbook.lb-playbook-restore-version.r.restore-version-sits-in-the-title-menu,
 //   .r.which-version-is-restored, .r.an-archived-playbook-is-not-restored). An editor is the
 //   owner today (`canEdit` is `isOwner`), as the restore automation's own gate is.
-// - Clone, where `mayClonePlaybook` (@/data/playbookAccess) offers it: a Legal role only
-//   (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy), and to someone who is not the
-//   owner only once the playbook has a published version
-//   (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run).
+// - No Clone: the PM took it out of the playbook view (LB-600,
+//   obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone). A copy is made from the
+//   list's Duplicate, or the chat gate's Clone.
 // - Archive, for the owner, on a playbook that is not archived
 //   (obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu);
 //   on an archived one the same place offers Restore instead.
 // - Delete, for the owner, below a rule (screen.playbook-artifact.delete).
 
 import type { ArchiveResult, RestoreResult } from '@/data/playbookActions'
-import { mayClonePlaybook, type Viewer } from '@/data/playbookAccess'
-import type { PlaybookRow } from '@/data/playbooks'
 
-export type TitleMenuItem = 'rename' | 'versions' | 'restore-version' | 'clone' | 'archive' | 'restore' | 'delete'
+export type TitleMenuItem = 'rename' | 'versions' | 'restore-version' | 'archive' | 'restore' | 'delete'
 
 export interface TitleMenuState {
   /** the signed-in person owns the playbook (and is not on its link page) */
@@ -37,21 +34,15 @@ export interface TitleMenuState {
   viewingOld: boolean
   /** the playbook is archived */
   archived: boolean
-  /** the playbook's row, for who owns it and whether a version was published */
-  row: Pick<PlaybookRow, 'ownerUserId' | 'published_version'>
-  /** the signed-in person, as the role tests read them */
-  me: Viewer
 }
 
 export function titleMenuItems(s: TitleMenuState): TitleMenuItem[] {
   const restoreVersion = s.editor && s.viewingOld && !s.archived
-  const clone = mayClonePlaybook(s.row, s.me)
-  if (!s.mine) return [...(restoreVersion ? (['restore-version'] as const) : []), ...(clone ? (['clone'] as const) : [])]
+  if (!s.mine) return restoreVersion ? ['restore-version'] : []
   return [
     ...(s.editable ? (['rename'] as const) : []),
     ...(s.hasVersions ? (['versions'] as const) : []),
     ...(restoreVersion ? (['restore-version'] as const) : []),
-    ...(clone ? (['clone'] as const) : []),
     s.archived ? 'restore' : 'archive',
     'delete',
   ]

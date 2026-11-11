@@ -450,7 +450,7 @@ given:
 when: Ben opens "Vendor MSA"
 then:
   - Ben reads the published version, with no field he can type in
-  - the title menu offers Ben Clone
+  - Ben may copy it with Duplicate on its row in the Playbooks list
 proof: none
 ```
 

@@ -30,9 +30,7 @@ When a playbook is old, wrong, or needs a new home, I want to copy it, put it aw
 | id | step | screen control | action |
 |---|---|---|---|
 | feat.playbooks-archive-and-delete.step.duplicate-from-a-row | duplicate a playbook from a list row's menu | screen.playbooks-list-screen.duplicate | obj-lb-playbook.lb-playbook-duplicate |
-| feat.playbooks-archive-and-delete.step.clone | clone a playbook you are viewing | screen.playbook-artifact.clone | obj-lb-playbook.lb-playbook-duplicate |
 | feat.playbooks-archive-and-delete.step.clone-from-chat | clone a playbook whose chat is the owner's | screen.playbook-chat-gate.clone | obj-lb-playbook.lb-playbook-duplicate |
-| feat.playbooks-archive-and-delete.step.clone-from-link | clone a playbook from its link page | screen.playbook-details-page.clone | obj-lb-playbook.lb-playbook-duplicate |
 | feat.playbooks-archive-and-delete.step.archive | archive it from the title menu | screen.playbook-artifact.archive | obj-lb-playbook.lb-playbook-archive-archive |
 | feat.playbooks-archive-and-delete.step.restore | restore an archived playbook to drafts | screen.playbook-artifact.restore-to-drafts | obj-lb-playbook.lb-playbook-archive-unarchive |
 | feat.playbooks-archive-and-delete.step.delete | delete it, after the question asks first | screen.confirm-delete-playbook.delete | obj-lb-playbook.lb-playbook-archive-delete |

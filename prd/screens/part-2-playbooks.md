@@ -65,7 +65,6 @@ repeated under each one (LB-291).
 | screen.playbook-artifact.archive | Archive, and Archiving… while it runs | [answers/obj-lb-playbook-lb-playbook-archive-archive.md](../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
 | screen.playbook-artifact.archived-banner-restore | Restore, in a band that says "Archived · read-only. Restore it to edit or publish it." | [answers/obj-lb-playbook-lb-playbook-archive-unarchive.md](../answers/obj-lb-playbook-lb-playbook-archive-unarchive.md) |
 | screen.playbook-artifact.change-owner | Change owner | [answers/obj-lb-playbook-change-owner.md](../answers/obj-lb-playbook-change-owner.md) |
-| screen.playbook-artifact.clone | Clone, then Cloning… while it runs | [answers/obj-lb-playbook-lb-playbook-duplicate.md](../answers/obj-lb-playbook-lb-playbook-duplicate.md) |
 | screen.playbook-artifact.name | the playbook's name, typed over where it is written (Rename, the tooltip) | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
 | screen.playbook-artifact.rename | Rename | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
 | screen.playbook-artifact.restore-to-drafts | Restore, and Restoring… while it runs | [answers/obj-lb-playbook-lb-playbook-archive-unarchive.md](../answers/obj-lb-playbook-lb-playbook-archive-unarchive.md) |
@@ -75,7 +74,6 @@ repeated under each one (LB-291).
 | screen.playbook-chat.first-turn | Autosave: the first turn | [answers/obj-lb-playbook-save-chat-id.md](../answers/obj-lb-playbook-save-chat-id.md) |
 | screen.playbook-chat.reply-card | the playbook's card under a reply | [answers/obj-lb-playbook-lb-playbook-import-from-eb.md](../answers/obj-lb-playbook-lb-playbook-import-from-eb.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
 | screen.playbook-chat.reply-done | Autosave: a reply ends | [answers/obj-lb-playbook-lb-playbook-import-from-eb.md](../answers/obj-lb-playbook-lb-playbook-import-from-eb.md) |
-| screen.playbook-details-page.clone | Clone | [answers/obj-lb-playbook-lb-playbook-duplicate.md](../answers/obj-lb-playbook-lb-playbook-duplicate.md) |
 | screen.playbook-details-page.home | Home, or Back when the list opened it | [answers/canvas-close.md](../answers/canvas-close.md) |
 | screen.playbook-view.add-clause-after | Add Clause | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
 | screen.playbook-view.add-fallback | Add Fallback; today gone at four, though the product has no ceiling (obj-lb-playbook-clause.r.any-number-of-fallbacks), a gap | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
@@ -251,9 +249,9 @@ The row menu holds the prototype's six items and Copy Link and Download, as Vina
 2026-11-04, reversing LB-309's Copy Link and Download only
 (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download,
 dec.2026-11-04.playbook-row-menu-all-options); the rows above give each item's place and who sees
-it. An item a person may not run is not drawn, as in the title menu. A copy and a delete are also where the playbook itself offers them: Clone is
-screen.playbook-artifact.clone (the title menu) and screen.playbook-details-page.clone (the link page);
-Delete is screen.playbook-artifact.delete (the title menu). Both Deletes open
+it. An item a person may not run is not drawn, as in the title menu. A delete is also where the playbook itself offers it; a copy is not, as the title menu has no
+Clone (obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone, LB-600), and only the chat
+gate's screen.playbook-chat-gate.clone copies beside the list. Delete is screen.playbook-artifact.delete (the title menu). Both Deletes open
 screen.confirm-delete-playbook, whose screen.confirm-delete-playbook.delete runs the delete.
 
 ### New Playbook menu and Build with AI
@@ -300,7 +298,6 @@ anyone signed in, a Non-Legal person too.
 | screen.playbook-artifact.name | the playbook's name, typed over where it is written (Rename, the tooltip) | the header, beside a chat or after Rename in the title menu, on the newest version only; read only while the playbook is archived (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed) | obj-lb-playbook.rename | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "<NameField pb={pb} onRename={rename} autoFocus={renaming} onDone={() => setRenaming(false)} />" |
 | screen.playbook-artifact.rename | Rename | the title menu, on the newest version, while the playbook is not archived. Decided: for every editor (obj-lb-playbook.rename); today for the owner alone, a gap | obj-lb-playbook.rename | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookTitleMenu.ts "...(s.editable ? (['rename'] as const) : [])," |
 | screen.playbook-artifact.versions | Versions, opening the list of versions, newest first | the title menu, once there is a version. Decided: anyone who may see the playbook may open each older version (obj-lb-playbook-version.r.anyone-who-may-see-opens-every-version, dec.2026-11-02.playbook-versions-and-history), and Restore on it is for the owner and every editor (dec.2026-11-02.playbook-new-controls-place). Today the item is the owner's alone and others switch with screen.canvas.version-history, a gap | canvas.set-version | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "label: 'Versions'," |
-| screen.playbook-artifact.clone | Clone, then Cloning… while it runs | the title menu: among the owner's items; for anyone else on the Legal team, beside what their right adds (Versions for a viewer, Restore version for an editor, Change owner for an Admin). Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. Built | obj-lb-playbook.lb-playbook-duplicate | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookTitleMenu.ts "const clone = mayClonePlaybook(s.row, s.me)" · fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const cloneItem: MenuEntry = { label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', disabled: cloning, run: () => void onClone() }" |
 | screen.playbook-artifact.restore-to-drafts | Restore, and Restoring… while it runs | the title menu, for the owner, on an archived playbook | obj-lb-playbook.lb-playbook-archive-unarchive | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookTitleMenu.ts "s.archived ? 'restore' : 'archive'," |
 | screen.playbook-artifact.archived-banner-restore | Restore, in a band that says "Archived · read-only. Restore it to edit or publish it." | above the sheet of an archived playbook, for the owner; others see "Archived · read-only" alone | obj-lb-playbook.lb-playbook-archive-unarchive | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "Restore it to edit or publish it." |
 | screen.playbook-artifact.delete | Delete | the title menu, for the owner, below a rule | no action: opens screen.confirm-delete-playbook | actor.lawyer, actor.legal-admin | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{ label: 'Delete', icon: 'trash', danger: true, run: () => confirmDelete.ask(pb.name, onDelete) }" |
@@ -425,7 +422,6 @@ so their rows are not in this table yet.
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.playbook-details-page.home | Home, or Back when the list opened it | top left of the link page | canvas.close | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={doClose}>" |
-| screen.playbook-details-page.clone | Clone | the name menu on the link page. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. Built: the link page's name menu is the same title menu | obj-lb-playbook.lb-playbook-duplicate | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/playbookTitleMenu.ts "const clone = mayClonePlaybook(s.row, s.me)" |
 | screen.artifact-blocked.back | Back to artifacts | under the no-access or broken-link words | no action: goes to the Playbooks list | actor.lawyer, actor.legal-admin, actor.requester, actor.link-guesser | fe:clavia/playbooks/ArtifactBlocked.tsx "onClick={onBack ?? (() => navigate('/playbooks'))}>" |
 
 The button says "Back to artifacts" and goes to the Playbooks list; the PM's request says "Back to

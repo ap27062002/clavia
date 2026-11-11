@@ -53,7 +53,7 @@ says "Restored. It is published again." (obj-lb-playbook.lb-playbook-archive-una
 #### obj-lb-playbook.lb-playbook-archive-unarchive.r.only-the-owner-restores-to-drafts · Only the owner may restore an archived playbook
 **If** a restore to drafts comes from anyone but the owner, **then the system shall** turn it down with no write; the title menu offers the item to the owner alone.
 - Status: today.
-- Example obj-lb-playbook.lb-playbook-archive-unarchive.x.priya-cannot-restore: Given Ana's "Vendor MSA" is archived; Priya is an Admin on the Legal team, not its owner, and may see it. When Priya opens its title menu. Then the menu offers Clone only, and no Restore; a direct call from Priya is refused with "Only the owner of this playbook can archive, unarchive or delete it. Nothing was written.".
+- Example obj-lb-playbook.lb-playbook-archive-unarchive.x.priya-cannot-restore: Given Ana's "Vendor MSA" is archived; Priya is an Admin on the Legal team, not its owner, and may see it. When Priya opens its title menu. Then the menu offers nothing, and no Restore; a direct call from Priya is refused with "Only the owner of this playbook can archive, unarchive or delete it. Nothing was written.".
 
 #### obj-lb-playbook.lb-playbook-archive-unarchive.r.the-screen-reads-it-again-and-says-so · After a restore the playbook is read again and the screen says where it went
 **When** the restore answers that it restored the playbook, **the system shall** read the playbook again and say "Restored to drafts."; when it is refused, fails, or answers with no success, it shall say why, or "This playbook could not be changed.", and leave the playbook archived on screen.

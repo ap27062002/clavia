@@ -13,16 +13,17 @@ Each line names where its words come from. The action's own page is [part-2-play
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Clone, then Cloning… while it runs" on Playbook header and title menu (the title menu: among the owner's items; for anyone else on the Legal team, beside what their right adds (Versions for a viewer, Restore version for an editor, Change owner for an Admin). Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. Built); "Clone, then Cloning…" on This chat is the owner's (the page that says This chat is the owner's. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. It copies the published version); "Clone" on Playbook link page (the name menu on the link page. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. Built: the link page's name menu is the same title menu); "Duplicate" on Playbooks list (a row's menu; only where a copy can run: a Legal role, and another's playbook only once published).
-- **Where the code starts it:** `screen.playbooks-list-screen.duplicate`, `screen.playbook-chat-gate.clone`, `screen.playbook-artifact.clone`, `screen.playbook-details-page.clone`.
-- **Its own rules:** 14 (5 decided, 1 removed, 8 today).
+- **Started from:** "Clone, then Cloning…" on This chat is the owner's (the page that says This chat is the owner's. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. It copies the published version); "Duplicate" on Playbooks list (a row's menu; only where a copy can run: a Legal role, and another's playbook only once published).
+- **Where the code starts it:** `screen.playbooks-list-screen.duplicate`, `screen.playbook-chat-gate.clone`.
+- **Its own rules:** 15 (6 decided, 2 removed, 7 today).
 - **Linked things it reaches:** 16 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-playbook-clause.l.playbook → copy; obj-lb-playbook-version.l.playbook → clear; obj-lb-playbook.l.chat → clear; obj-lb-playbook.l.last-editor → clear; obj-lb-playbook.l.old-member-owner → clear; obj-lb-playbook.l.owner → clear; obj-lb-playbook.l.shared-with → clear; obj-lb-playbook.l.source-eb-artifact → clear; obj-lb-playbook.l.source-eb-playbook → clear; obj-lb-playbook.l.chat → clear; obj-lb-playbook.l.last-editor → clear; obj-lb-playbook.l.old-member-owner → clear; obj-lb-playbook.l.owner → clear; obj-lb-playbook.l.shared-with → clear; obj-lb-playbook.l.source-eb-artifact → clear; obj-lb-playbook.l.source-eb-playbook → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
-Anyone on the Legal team who may see a playbook may copy it. The title menu's Clone, the link page's
-Clone and the chat gate's Clone call `LB | playbook.duplicate`. The list's row menu has Duplicate
+Anyone on the Legal team who may see a playbook may copy it. The chat gate's Clone calls
+`LB | playbook.duplicate`. The playbook view's title menu, on the canvas and on the link page, has no
+Clone: the PM took it out in LB-600 (obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone). The list's row menu has Duplicate
 too, which calls the same automation: it left the list in LB-309 and came back in LB-212
 (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), shown only where a copy can run. The copy is a new draft
 at version 1, owned by whoever made it, with the clauses copied under new keys and one version row.
@@ -31,7 +32,7 @@ The PM decided one name for every copy, "<name> copy". Clone and the list's Dupl
 now, through one shared name (fe:clavia/playbooks/useClonePlaybook.ts "export const clonedName").
 
 Someone who does not own the playbook copies its published version, the only one they were shown.
-The owner copies the playbook as it reads now, or the older version on screen.
+The owner copies the playbook as it reads now.
 
 (from [part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md))
 
@@ -70,7 +71,12 @@ The owner copies the playbook as it reads now, or the older version on screen.
 #### obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run · Clone is offered only where the copy can run
 **While** the person is not the owner and the playbook was never published, **the system shall** not offer Clone, so nobody is offered a copy that is always refused; the owner, and anyone on the Legal team reading a playbook that has a published version, is offered it.
 - Status: decided; open: q.obj-lb-playbook-clone-on-an-unpublished-draft.
-- Example obj-lb-playbook.lb-playbook-duplicate.x.priya-sees-no-clone-on-a-draft: Given Ana owns the draft "Vendor MSA", never published; Priya is an Admin on the Legal team and reads it. When Priya opens its title menu. Then the menu offers no Clone.
+- Example obj-lb-playbook.lb-playbook-duplicate.x.priya-sees-no-clone-on-a-draft: Given Ana owns the draft "Vendor MSA", never published; Priya is an Admin on the Legal team and reads it. When Priya opens its chat, which is Ana's. Then the chat gate offers no Clone.
+
+#### obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone · The playbook view's title menu offers no Clone
+**The system shall** not offer Clone in a playbook's title menu, on the canvas or on the link page, to anyone, owner or not; a copy is made with the list's Duplicate, or with the chat gate's Clone.
+- Status: decided; open: q.playbook-title-menu-clone.
+- Example obj-lb-playbook.lb-playbook-duplicate.x.ana-finds-no-clone-in-the-title-menu: Given Ana owns "Vendor MSA", published; Ben is a Lawyer on the Legal team and may see it. When Ana opens the title menu of "Vendor MSA", and Ben opens it on its link page. Then Ana's menu offers Rename, Versions, Archive and Delete, and no Clone; Ben is offered no menu item, and no Clone.
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.someone-else-copies-only-the-published-version · Someone who does not own a playbook copies only its published version
 **If** a person who does not own the playbook asks to copy its draft, an older version, or a playbook never published, **then the system shall** refuse and write nothing, and say to copy the published version.
@@ -84,8 +90,8 @@ The owner copies the playbook as it reads now, or the older version on screen.
 - Example obj-lb-playbook.lb-playbook-duplicate.x.nora-cannot-clone: Given Ana's "Vendor MSA" is published to the workspace; Nora works in Sales, holds no Legal role, and may see it. When Nora asks to clone "Vendor MSA". Then the copy is refused, and nothing is written; Nora can still read "Vendor MSA" and download it.
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.the-owner-saves-before-a-clone · The owner's unsaved typing is saved before the copy
-**When** the owner clones the newest version, **the system shall** first save what is typed and not yet saved, and **if** that save fails, **then it shall** not copy and say "Couldn't save your last changes, so the playbook was not cloned. Try again."
-- Status: today.
+**When** the owner clones the newest version, **the system shall** first save what is typed and not yet saved, and **if** that save fails, **then it shall** not copy and say "Couldn't save your last changes, so the playbook was not cloned. Try again." (This was the title menu's Clone. It left with it in LB-600: obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone.)
+- Status: removed.
 - Example obj-lb-playbook.lb-playbook-duplicate.x.the-save-fails-first: Given Ana is typing in "NDA" and the network drops before the save. When Ana presses Clone in the title menu. Then no copy is made; read back: the Playbooks list, read again, has no new copy; the screen says "Couldn't save your last changes, so the playbook was not cloned. Try again.".
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.where-the-copy-shows · Duplicate keeps the list on screen; Clone opens the copy
@@ -166,7 +172,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **call-fails**: [obj-lb-playbook.lb-playbook-duplicate.x.the-clause-step-fails](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md). Given Ana duplicates "NDA", with 5 clauses. When the new row is written and the clause step fails. Then today a draft "NDA copy" exists with no clauses and no version row; the screen says "Couldn't duplicate this playbook. Try again."; read back: Ana's list, read again, shows "NDA copy" with 0 clauses.
-- **changed-while-open**: [obj-lb-playbook.lb-playbook-duplicate.r.the-owner-saves-before-a-clone](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · The owner's unsaved typing is saved before the copy (today).
+- **changed-while-open**: [obj-lb-playbook.lb-playbook-duplicate.r.the-owner-saves-before-a-clone](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · The owner's unsaved typing is saved before the copy (removed).
 - **copy**: [obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · The copy carries the name, the description, what it applies to and the clauses, and nothing about who sees it (today).
 - **deleted-link**: [obj-lb-playbook.lb-playbook-duplicate.x.the-source-is-gone](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md). Given Ana's list still shows "Old NDA", which another tab of hers deleted a moment ago. When Ana chooses Duplicate on its row. Then the call is refused with "No playbook found with key <its key>."; the list shows that refusal, and no copy appears.
 - **empty-input**: [obj-lb-playbook.lb-playbook-duplicate.r.the-copy-is-named-name-copy](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · Every copy is named "<name> copy" (decided; open: q.obj-lb-playbook-duplicate-name).
@@ -193,5 +199,6 @@ None.
 - [q.obj-lb-playbook-clone-on-an-unpublished-draft](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) (two-way door, answered): An Admin or an editor now sees a draft they do not own. The copy of a never-published playbook by anyone but its owner is always refused. Is Clone offered to them there? If no answer: hide Clone from anyone but the owner while the playbook was never published (recommended).
 - [q.obj-lb-playbook-duplicate-name](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) (two-way door, answered): Duplicate names a copy "<name> copy" and Clone names it "<name> (Cloned)". Which one name? If no answer: one name for every copy: <name> copy (recommended).
 - [q.obj-lb-playbook-duplicate-same-time](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) (two-way door, answered): Two copies with the same name made in the same second both pick the same new key. What should the second one do? If no answer: the second takes the next free key, with -2, and both copies exist (recommended).
+- [q.playbook-title-menu-clone](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) (two-way door, answered): The playbook view's title menu offers Clone, beside the list's Duplicate and the chat gate's Clone. Keep it there? If no answer: no: take Clone out of the title menu, on the canvas and on the link page (recommended).
 
 See also: [the obj-lb-playbook page](../part-2-playbooks/obj-lb-playbook/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

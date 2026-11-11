@@ -1,7 +1,7 @@
 // A playbook in the canvas, as the enterprise chat's artifact canvas has it: the name, renamed
 // where it is written; the versions; Edit with chat; Publish; full screen and close.
 // Beside a conversation it is a panel the split can resize; opened from a list it takes the
-// window, and the name carries the menu (Rename, Versions, Clone, Delete) as well.
+// window, and the name carries the menu (Rename, Versions, Archive, Delete) as well.
 //
 // The versions follow the enterprise chat's two menus (CanvasVersionSwitcher, and the
 // Versions row of ArtifactTitleMenu): newest first, each row its number, its own title and
@@ -29,7 +29,7 @@ import { deleteWithUndo } from '@/clavia/playbooks/deleteWithUndo'
 import { commentsBeside, playbookIsGone, snapshotClauseKeys, versionTimestamp } from '@/clavia/playbooks/playbookModel'
 import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
-import { VIEWING_COPY, useClonePlaybook } from '@/clavia/playbooks/useClonePlaybook'
+import { VIEWING_COPY } from '@/clavia/playbooks/useClonePlaybook'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
 import { archiveWords, NOT_CHANGED, oneAtATime, restoredVersionWords, titleMenuItems, unarchiveWords, type TitleMenuItem } from '@/clavia/playbooks/playbookTitleMenu'
 
@@ -188,12 +188,11 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const { change, newClause, reload, saveNow, clearSaveError, saving, saveError, row, clauseRecordId } = editor
   const me = useSignedInUser()
   // Who edits it and works on it in its chat (the enterprise chat's useCanEditArtifact): the
-  // owner, or anyone who can open its chat. Anyone else it is shared with reads its versions,
-  // and may clone one; and on its link page nobody edits: that page is the published version.
+  // owner, or anyone who can open its chat. Anyone else it is shared with reads its versions;
+  // and on its link page nobody edits: that page is the published version.
   const owner = !!row && canEdit(row, me.userId) && !open.published
   // Publish, Rename, Versions and Delete are the owner's alone there, whoever else may edit
   const mine = owner && !!row && isOwner(row, me.userId)
-  const { clone, cloning } = useClonePlaybook()
   const { archive } = useArchivePlaybook()
   const { restore: restoreVersion } = useRestorePlaybookVersion()
   // Archive, Restore or Restore version while its call is out (`oneAtATime`)
@@ -373,20 +372,6 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     doClose()
   }
 
-  // Clone copies the version on screen for the owner (the enterprise chat's getCloneVersion).
-  // The owner's newest is the playbook itself, which the duplicate automation copies from the
-  // stored clause rows, so what is still only in the editor is written first. Anyone else
-  // copies the published version, whichever one they are reading: the duplicate automation
-  // refuses them any other (lb-playbook-duplicate, "only the owner … an older version").
-  const onClone = async () => {
-    if (latest && (await saveNow())) {
-      clearSaveError()
-      return void toast("Couldn't save your last changes, so the playbook was not cloned. Try again.")
-    }
-    const fromVersion = latest ? undefined : owner ? versions[current]?.number : (row?.published_version ?? undefined)
-    await clone({ playbookKey: pb.id, name: pb.name, fromVersion })
-  }
-
   // Restore on an archived playbook: the archive automation's unarchive always brings it back as
   // a draft (obj-lb-playbook.lb-playbook-archive-unarchive.r.a-restored-playbook-comes-back-as-a-draft),
   // and the screen says so only when the answer says it unarchived (`unarchiveWords`); the
@@ -408,7 +393,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // owner's, on a playbook not archived. What is typed and not saved yet is written first, so
   // nothing lands in the playbook after it is read-only. Only the status changes; the sheet then
   // reads as archived, with Restore as the way back. One press runs once, and the item reads
-  // "Archiving…" (as Clone reads "Cloning…").
+  // "Archiving…".
   const onArchive = () =>
     oneAtATime(busy, setRunning, 'archive', async () => {
       if (!mine || archived || archiveLanding) return
@@ -454,7 +439,6 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
       reload()
     })
 
-  const cloneItem: MenuEntry = { label: cloning ? 'Cloning…' : 'Clone', icon: 'copy', disabled: cloning, run: () => void onClone() }
   const versionsItem: MenuEntry = {
     label: 'Versions',
     icon: 'files',
@@ -473,8 +457,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   }
   // The enterprise chat's title menu (ArtifactTitleMenuRows), with the book's own items: the
   // owner gets Rename (not on an older version), Versions (once there is one), Restore version
-  // (on an older version), Clone, Archive or Restore, then Delete below a rule; anyone else
-  // Clone; Clone only for a Legal role and only where it can run (`titleMenuItems` holds the rules).
+  // (on an older version), Archive or Restore, then Delete below a rule; no Clone (LB-600)
+  // (`titleMenuItems` holds the rules).
   const entries: Record<TitleMenuItem, MenuEntry[]> = {
     rename: [{ label: 'Rename', icon: 'rename', run: () => setRenaming(true) }],
     versions: [versionsItem],
@@ -486,7 +470,6 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
         run: () => void onRestoreVersion(),
       },
     ],
-    clone: [cloneItem],
     archive: [
       {
         label: running === 'archive' || archiveLanding ? 'Archiving…' : 'Archive',
@@ -506,9 +489,6 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     hasVersions: versions.length > 0,
     viewingOld,
     archived,
-    // Clone only where it can run (`mayClonePlaybook`): never on another's never-published draft
-    row: row ?? {},
-    me,
   }).flatMap((item) => entries[item])
   // beside the chat, and for anyone but the owner, once there are two versions to switch
   // between; never on the link page, which is one version

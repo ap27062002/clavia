@@ -6,7 +6,7 @@ verb: copy
 title: Copy a playbook (Duplicate, or Clone)
 feature: feat.playbooks-archive-and-delete.scope.duplicate
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.playbooks-list-screen.duplicate, screen.playbook-chat-gate.clone, screen.playbook-artifact.clone, screen.playbook-details-page.clone]
+started_from: [screen.playbooks-list-screen.duplicate, screen.playbook-chat-gate.clone]
 started_by: []
 touches: [obj-lb-playbook.l.owner, obj-lb-playbook.l.last-editor, obj-lb-playbook.l.shared-with, obj-lb-playbook.l.old-member-owner, obj-lb-playbook.l.source-eb-playbook, obj-lb-playbook.l.source-eb-artifact, obj-lb-playbook.l.chat, obj-lb-playbook-clause.l.playbook, obj-lb-playbook-version.l.playbook]
 writes_fields: [obj-lb-playbook.f.playbook-key, obj-lb-playbook.f.name, obj-lb-playbook.f.description, obj-lb-playbook.f.status, obj-lb-playbook.f.version, obj-lb-playbook.f.updated-at, obj-lb-playbook.f.applies-to, obj-lb-playbook-clause.f.clause-key, obj-lb-playbook-clause.f.playbook, obj-lb-playbook-clause.f.section, obj-lb-playbook-clause.f.section-order, obj-lb-playbook-clause.f.clause-order, obj-lb-playbook-clause.f.title, obj-lb-playbook-clause.f.starting-position, obj-lb-playbook-clause.f.not-acceptable, obj-lb-playbook-clause.f.fallback-1, obj-lb-playbook-clause.f.fallback-2, obj-lb-playbook-clause.f.fallback-3, obj-lb-playbook-clause.f.fallback-4, obj-lb-playbook-version.f.version-key, obj-lb-playbook-version.f.playbook, obj-lb-playbook-version.f.number, obj-lb-playbook-version.f.name, obj-lb-playbook-version.f.by-label, obj-lb-playbook-version.f.created-at, obj-lb-playbook-version.f.snapshot]
@@ -24,8 +24,9 @@ old_ids: []
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Anyone on the Legal team who may see a playbook may copy it. The title menu's Clone, the link page's
-Clone and the chat gate's Clone call `LB | playbook.duplicate`. The list's row menu has Duplicate
+Anyone on the Legal team who may see a playbook may copy it. The chat gate's Clone calls
+`LB | playbook.duplicate`. The playbook view's title menu, on the canvas and on the link page, has no
+Clone: the PM took it out in LB-600 (obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone). The list's row menu has Duplicate
 too, which calls the same automation: it left the list in LB-309 and came back in LB-212
 (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download), shown only where a copy can run. The copy is a new draft
 at version 1, owned by whoever made it, with the clauses copied under new keys and one version row.
@@ -34,7 +35,7 @@ The PM decided one name for every copy, "<name> copy". Clone and the list's Dupl
 now, through one shared name (fe:clavia/playbooks/useClonePlaybook.ts "export const clonedName").
 
 Someone who does not own the playbook copies its published version, the only one they were shown.
-The owner copies the playbook as it reads now, or the older version on screen.
+The owner copies the playbook as it reads now.
 
 ## 2. Rules
 
@@ -185,6 +186,24 @@ sources:
   - live:playbook.duplicate.v2.ts "only its owner can copy an unpublished playbook. Nothing was written."
 ```
 
+#### obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone · The playbook view's title menu offers no Clone
+**The system shall** not offer Clone in a playbook's title menu, on the canvas or on the link page, to anyone, owner or not; a copy is made with the list's Duplicate, or with the chat gate's Clone.
+
+```rule
+id: obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone
+ears: ubiquitous
+uses: []
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.playbook-title-menu-clone]
+examples: [obj-lb-playbook.lb-playbook-duplicate.x.ana-finds-no-clone-in-the-title-menu]
+proofs: []
+sources:
+  - pm:answers.md "Remove clone option from here."
+```
+
 #### obj-lb-playbook.lb-playbook-duplicate.r.someone-else-copies-only-the-published-version · Someone who does not own a playbook copies only its published version
 **If** a person who does not own the playbook asks to copy its draft, an older version, or a playbook never published, **then the system shall** refuse and write nothing, and say to copy the published version.
 
@@ -231,7 +250,7 @@ Today anyone who may see a playbook may clone it, and the chat gate offers Clone
 turns away (fe:clavia/playbooks/PlaybookChatGate.tsx "Cloning…"). That is a gap.
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.the-owner-saves-before-a-clone · The owner's unsaved typing is saved before the copy
-**When** the owner clones the newest version, **the system shall** first save what is typed and not yet saved, and **if** that save fails, **then it shall** not copy and say "Couldn't save your last changes, so the playbook was not cloned. Try again."
+**When** the owner clones the newest version, **the system shall** first save what is typed and not yet saved, and **if** that save fails, **then it shall** not copy and say "Couldn't save your last changes, so the playbook was not cloned. Try again." (This was the title menu's Clone. It left with it in LB-600: obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone.)
 
 ```rule
 id: obj-lb-playbook.lb-playbook-duplicate.r.the-owner-saves-before-a-clone
@@ -239,14 +258,13 @@ ears: complex
 uses: []
 cases: [call-fails]
 states: [obj-lb-playbook.s.draft]
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-playbook.lb-playbook-duplicate.x.the-save-fails-first]
 proofs: []
 sources:
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (latest && (await saveNow())) {"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "so the playbook was not cloned. Try again."
+  - pm:answers.md "Remove clone option from here."
 ```
 
 #### obj-lb-playbook.lb-playbook-duplicate.r.where-the-copy-shows · Duplicate keeps the list on screen; Clone opens the copy
@@ -401,9 +419,24 @@ states: [obj-lb-playbook.s.draft]
 given:
   - Ana owns the draft "Vendor MSA", never published
   - Priya is an Admin on the Legal team and reads it
-when: Priya opens its title menu
+when: Priya opens its chat, which is Ana's
 then:
-  - the menu offers no Clone
+  - the chat gate offers no Clone
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-duplicate.x.ana-finds-no-clone-in-the-title-menu
+rules: [obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone]
+case: who-may
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana owns "Vendor MSA", published
+  - Ben is a Lawyer on the Legal team and may see it
+when: Ana opens the title menu of "Vendor MSA", and Ben opens it on its link page
+then:
+  - Ana's menu offers Rename, Versions, Archive and Delete, and no Clone
+  - Ben is offered no menu item, and no Clone
 proof: none
 ```
 
@@ -514,12 +547,25 @@ the source; a copy is a draft, so no review uses it until it is published.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-playbook.lb-playbook-duplicate.t.clone-name | screen.playbook-artifact.clone | <name> copy | the copy is named "<name> copy", as the PM decided | obj-lb-playbook.lb-playbook-duplicate.r.the-copy-is-named-name-copy | yes |
+| obj-lb-playbook.lb-playbook-duplicate.t.clone-name | screen.playbook-chat-gate.clone | <name> copy | the copy is named "<name> copy", as the PM decided | obj-lb-playbook.lb-playbook-duplicate.r.the-copy-is-named-name-copy | yes |
 | obj-lb-playbook.lb-playbook-duplicate.t.list-item | screen.playbooks-list-screen.duplicate | Duplicate | makes "<name> copy" and keeps the list on screen; on the row only where a copy can run, as the PM decided on 2026-11-04 | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | yes |
 | obj-lb-playbook.lb-playbook-duplicate.t.clone-failed | screen.playbook-chat-gate.clone | Couldn't clone this artifact. Try again. | the refusal's own reason is dropped, and the word is artifact, not playbook | obj-lb-playbook.lb-playbook-duplicate.r.a-copy-that-fails-says-so | no |
-| obj-lb-playbook.lb-playbook-duplicate.t.viewing-copy | screen.playbook-details-page.clone | You're now viewing your copy. | the copy is open on its own page | obj-lb-playbook.lb-playbook-duplicate.r.where-the-copy-shows | yes |
+| obj-lb-playbook.lb-playbook-duplicate.t.viewing-copy | screen.playbook-chat-gate.clone | You're now viewing your copy. | the copy is open on its own page | obj-lb-playbook.lb-playbook-duplicate.r.where-the-copy-shows | yes |
 
 ## 8. Open questions
+
+```question
+id: q.playbook-title-menu-clone
+blocks: [obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone]
+ask: The playbook view's title menu offers Clone, beside the list's Duplicate and the chat gate's Clone. Keep it there?
+options: [no: take Clone out of the title menu, on the canvas and on the link page (recommended); keep it]
+recommended: no: take Clone out of the title menu, on the canvas and on the link page (recommended)
+default_if_no_answer: no: take Clone out of the title menu, on the canvas and on the link page (recommended)
+door: two-way
+who: the PM team, Nishtha Sharma
+status: answered
+answer: the first option — pm:answers.md "Remove clone option from here." dec.2026-10-27.pm-is-the-reference carries it
+```
 
 ```question
 id: q.obj-lb-playbook-duplicate-name
