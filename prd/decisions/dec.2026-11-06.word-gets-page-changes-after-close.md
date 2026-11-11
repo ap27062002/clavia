@@ -26,7 +26,7 @@ decided_by: person: Apoorva Ankit, 2026-11-06; step: pm answer
 date: 2026-11-06
 answers: [q.legal-document-word-gets-page-changes-after-close]
 cases: [legal-document.open-in-editor~kind.legal-document-editor.sharepoint]
-changes: [legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later, legal-document.open-in-editor.t.word-gets-it-later]
+changes: [legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later]
 row_answer: old-for-started
 rule_text:
 - legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later: **While** somebody has a document open in Word and the shared `editor-file` does not have every word on the page yet, **the system shall** show "Changes made here reach Word after everyone closes it." above the latest version on the request page, and **shall** make the file again from the page at the next Open in Word after everyone has closed it, reading any Word text not read yet first, so nothing typed on either side is lost and nobody thinks Word already has the page's newest words. The file is behind when `editor-file.behind` is set, when Open in Word answers `behind`, or when a save lands on the page during the session.

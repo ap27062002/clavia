@@ -3054,7 +3054,7 @@ body[data-bare] .br-pane { display: none; }
 /* editing in place (LB-76): a line above the page only for a clash, a refusal, or why it is read only */
 .rqp-live-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; max-width: 720px; margin: 0 auto 10px; padding: 6px 14px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 12.5px; color: var(--text-soft); }
 .rqp-live-bar > span { flex: 1; }
-.rqp-live-bar.is-ro, .rqp-live-bar.is-word { position: static; background: #F6F4F0; box-shadow: none; }
+.rqp-live-bar.is-ro { position: static; background: #F6F4F0; box-shadow: none; }
 .rqp-live-bar.is-conflict { background: #FBF7EE; color: #6B5320; box-shadow: none; }
 .rqp-live-bar.is-failed { background: #FBEDEC; color: #8A2A22; box-shadow: none; }
 .rqp-live [data-conflict] { box-shadow: inset 3px 0 0 #C8963E; background: rgba(200,150,62,.08); }
@@ -3216,7 +3216,7 @@ body[data-bare] .br-pane { display: none; }
 .rqp-tc-acc:hover { background: #164530; }
 /* the picked change, lit in the page */
 /* the reason it is read only sits above the toolbar, not pulled under it */
-.rqp-live-bar.is-ro + .rqp-live-wrap > .rqp-tb, .rqp-live-bar.is-word + .rqp-live-wrap > .rqp-tb { margin-top: 0; }
+.rqp-live-bar.is-ro + .rqp-live-wrap > .rqp-tb { margin-top: 0; }
 /* On the narrow page the document lies over the request, and the request's Ask box (z-index 6)
    floats over its foot. With the changes open that foot is the changes column, so the Ask box
    steps aside; and the column takes the share of the height the comments take there. */

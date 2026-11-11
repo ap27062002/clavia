@@ -26,9 +26,12 @@ LB-514 asked that edits made on the page reach Word. Apoorva Ankit answered yes 
 id: chg.2026-11-06.word-behind-band
 why: the page shows the PM's band while the Word file is behind the page
 decisions: []
-added: [legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later, legal-document.open-in-editor.x.page-edits-reach-word-after-everyone-closes-it, legal-document.open-in-editor.t.word-gets-it-later, q.legal-document-word-gets-page-changes-after-close, q.legal-document-word-rebuild-error-shown]
+added: [legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later, legal-document.open-in-editor.x.page-edits-reach-word-after-everyone-closes-it, q.legal-document-word-gets-page-changes-after-close, q.legal-document-word-rebuild-error-shown]
 changed: [legal-document.f.editor-file]
 removed: []
 ```
 
 The rows are written in full on `part-4-requests/legal-document/open-in-editor.md`.
+
+legal-document.open-in-editor.t.word-gets-it-later, the band's words, was added here and removed
+by chg.2026-11-11.lb-598-no-word-behind-band, so it leaves this note's `added` list.

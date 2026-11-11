@@ -116,7 +116,7 @@ export function readDocuments(docs: RequestDocumentRow[], versions: DocumentVers
  * The pane's Download and Open in Word, one Word file at a time
  * (dec.2026-10-29.one-call-at-a-time-per-control). `busy` is true while one runs.
  */
-export function useDocumentFiles(onWordBehind?: (d: IntakeDocument) => void) {
+export function useDocumentFiles() {
   const refresh = useRefresh()
   const { writeWordFile } = useWordFile()
   const { openInWord } = useOpenInWord()
@@ -201,8 +201,6 @@ export function useDocumentFiles(onWordBehind?: (d: IntakeDocument) => void) {
         toast.dismiss(toastId)
         if (result.ok && result.url) {
           sendTab(tab, result.url)
-          // joined a session whose file lacks the page's newest words: they reach Word after everyone closes it (LB-514)
-          if (result.behind === true) onWordBehind?.(d)
           // the row's "Editing in Word" line comes from the editorFile this call just wrote
           refresh(ENTITY.legalDocument)
           return

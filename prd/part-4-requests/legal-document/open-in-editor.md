@@ -220,8 +220,8 @@ sources:
   - fe:clavia/intake/RequestPage.tsx "const editingInWord = docs.some((d) => d.editor)"
 ```
 
-#### legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later · While Word has the file, the page says its changes reach Word after everyone closes it
-**While** somebody has a document open in Word and the shared `editor-file` does not have every word on the page yet, **the system shall** show "Changes made here reach Word after everyone closes it." above the latest version on the request page, and **shall** make the file again from the page at the next Open in Word after everyone has closed it, reading any Word text not read yet first, so nothing typed on either side is lost and nobody thinks Word already has the page's newest words. The file is behind when `editor-file.behind` is set, when Open in Word answers `behind`, or when a save lands on the page during the session.
+#### legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later · While Word has the file, its changes reach Word after everyone closes it, and the page shows no note
+**While** somebody has a document open in Word and the shared `editor-file` does not have every word on the page yet, **the system shall** make the file again from the page at the next Open in Word after everyone has closed it, reading any Word text not read yet first, so nothing typed on either side is lost, and **shall not** show a note about it on the request page (LB-598). The file is behind when `editor-file.behind` is set, when Open in Word answers `behind`, or when a save lands on the page during the session.
 
 ```rule
 id: legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later
@@ -231,18 +231,18 @@ cases: [changed-while-open]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+questions: [q.legal-document-word-behind-band-removed]
 examples: [legal-document.open-in-editor.x.page-edits-reach-word-after-everyone-closes-it]
 proofs: []
 sources:
-  - pm:answers.md "Edits made in the app while someone has it open in Word reach Word at the next open, after everyone closes it. The band says “Changes made here reach Word after everyone closes it.”"
+  - pm:answers.md "Edits made in the app while someone has it open in Word reach Word at the next open, after everyone closes it."
+  - pm:answers.md "Remove the band that says “Changes made here reach Word after everyone closes it.”: the page shows it at no time."
   - pm:answers.md "Word's unread edits are read first, then the file is made again, so nothing typed in Word is lost"
 ```
 
-Where the words show is the developers' reading of "the band": a note above the latest version in
-the document pane, where the page is typed into, the same place the read-only reason shows, and
-to the legal side only, since nobody else types into the page. The
-document row's "Editing in Word since … by …" line is unchanged. Why a file was not made again
+The page used to say "Changes made here reach Word after everyone closes it." above the latest
+version (LB-514). The PM removed that band on LB-598: it shows at no time, to anyone. The document
+row's "Editing in Word since … by …" line is unchanged. Why a file was not made again
 (`editor-file.rebuildError`) is not shown yet: q.legal-document-word-rebuild-error-shown asks.
 
 ## 3. Examples
@@ -359,9 +359,9 @@ given:
   - Ana has v3, the latest version, open on RQ-1052's page
 when: Ana types a new sentence into v3 on the page
 then:
-  - the page says "Changes made here reach Word after everyone closes it." above v3
+  - the page shows no "Changes made here reach Word after everyone closes it." note, above v3 or anywhere
   - Roger's Word window does not get the sentence while he has it open
-  - read back: once Roger closes Word and the session closes, Ana presses Open in Word, and the file holds her sentence and anything Roger typed; the note is gone
+  - read back: once Roger closes Word and the session closes, Ana presses Open in Word, and the file holds her sentence and anything Roger typed
 proof: none
 ```
 
@@ -429,7 +429,6 @@ that was the newest stored before then, see legal-document.add.r.the-last-versio
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-document.open-in-editor.t.word-gets-it-later | screen.request-page.open-in-word | "Changes made here reach Word after everyone closes it." | the shared Word file lacks words on the page while somebody is in Word; the next open after everyone closes it makes it again from the page | legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later | yes |
 | legal-document.open-in-editor.t.menu-item | screen.request-page.open-in-word | "Open in Word", or "Open in Word (read only)" on a locked document | opens the document's one SharePoint file in a new tab, a view link when locked; with no SharePoint in the workspace, the Word copy (legal-document.download) | legal-document.open-in-editor.r.a-locked-document-opens-read-only | yes |
 
 ## 8. Open questions
@@ -512,12 +511,25 @@ answer: yes — pm:answers.md "Edits made in the app while someone has it open i
 ```
 
 ```question
+id: q.legal-document-word-behind-band-removed
+blocks: [legal-document.open-in-editor.k.changed-while-open]
+ask: While somebody is in Word and the Word file lacks the page's newest words, the request page shows "Changes made here reach Word after everyone closes it." above the latest version (LB-514). Should the page keep showing that band?
+options: [no: remove it, the page shows it at no time (recommended); yes: keep it]
+recommended: no: remove it, the page shows it at no time
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: no — pm:answers.md "Remove the band that says “Changes made here reach Word after everyone closes it.”: the page shows it at no time." Carried by legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later
+```
+
+```question
 id: q.legal-document-word-rebuild-error-shown
 blocks: [legal-document.open-in-editor.k.changed-while-open]
 ask: Open in Word sometimes cannot make the Word file again from the page: Word's copy has tracked changes the page does not have (for example an upload read before LB-506, with 44 of them), or SharePoint did not take the new file. The file then opens as it is, and `editorFile.rebuildError` says why. Should the request page show that reason, and where?
-options: [yes: after "Changes made here reach Word after everyone closes it." the note adds the reason in plain words, for legal only (recommended); yes: as the note's tooltip only, as Word's sync error is today; no: the note alone is enough]
-recommended: yes: after "Changes made here reach Word after everyone closes it." the note adds the reason in plain words, for legal only
-default_if_no_answer: no: the note alone is enough
+options: [yes: a note above the latest version gives the reason in plain words, for legal only (recommended); yes: as a tooltip on the row's "Editing in Word" line only, as Word's sync error is today; no: the page says nothing]
+recommended: yes: a note above the latest version gives the reason in plain words, for legal only
+default_if_no_answer: no: the page says nothing
 door: one-way
 who: the PM, Apoorva Ankit
 status: open

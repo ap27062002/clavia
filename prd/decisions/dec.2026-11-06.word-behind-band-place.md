@@ -71,7 +71,9 @@ where a Word note stands on the request page.
 
 ### 4. What our code does today
 The book says the place in the note under legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later;
-the build draws it only where the page can be typed into: fe:clavia/intake/RequestPage.tsx "if (doc.editor) knowWordBehind(doc)".
+the LB-514 build drew it only where the page can be typed into. Since LB-598 (2026-11-11) the PM
+removed the band: the page shows it at no time, so this place no longer applies
+(chg.2026-11-11.lb-598-no-word-behind-band).
 
 ### 5. Options
 - Above the latest version, where the read-only reason stands, only when the page can be typed into.

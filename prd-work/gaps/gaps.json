@@ -3751,6 +3751,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later.no-band",
+   "kind": "rule-differs",
+   "book_id": "legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later",
+   "part": "part-4-requests",
+   "target_says": "while somebody is in Word and the Word file lacks the page's newest words, the request page shows no note about it; the rebuild at the next open after everyone closes it stays (Atlas LB-598, under LB-270: \"Remove the upper band which says that. everyone needs to close it\")",
+   "code_does": "the request page showed \"Changes made here reach Word after everyone closes it.\" above the latest version while the Word file was behind",
+   "source": "fe:clavia/intake/RequestPage.tsx \"const { download, openWord, busy: wordBusy } = useDocumentFiles()\"",
+   "severity": "normal",
+   "slice": "slice.legal-document-open-in-editor-no-word-behind-band",
+   "feature": "feat.intake-documents.scope.open-in-word",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-598: read on origin/main 4f6ed886; the PM changed the book (q.legal-document-word-behind-band-removed): the book had the band as decided",
+   "found_by": "dev-loop LB-598",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat",
    "kind": "rule-differs",
    "book_id": "legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat",

@@ -69,7 +69,6 @@ import { Tile, extOf } from '@/clavia/shared/cells'
 import { isTall } from './composerHeight'
 import { measureCaret } from './caretPoint'
 import { Words } from './mentionWords'
-import { WORD_BEHIND_BAND, wordIsBehind, wordSessionKey } from './wordBehind'
 import {
   dealTeamAsk,
   dealTeamRefusal,
@@ -854,15 +853,8 @@ export default function RequestPage() {
   const docGate = useOneAtATime()
   // Try again on a wait's red step: one press, one call (dec.2026-10-29.one-call-at-a-time-per-control)
   const addGate = useOneAtATime()
-  // the Word sessions this page learned are behind, besides `editorFile.behind`: Open in Word
-  // answered `behind`, or a save landed on the page while the session was live (LB-514)
-  const [wordBehindKnown, setWordBehindKnown] = useState<ReadonlySet<string>>(() => new Set())
-  const knowWordBehind = (d: IntakeDocument) => {
-    const k = wordSessionKey(d)
-    setWordBehindKnown((known) => (known.has(k) ? known : new Set(known).add(k)))
-  }
   // Download and Open in Word, one Word file at a time (dec.2026-10-29.one-call-at-a-time-per-control)
-  const { download, openWord, busy: wordBusy } = useDocumentFiles(knowWordBehind)
+  const { download, openWord, busy: wordBusy } = useDocumentFiles()
   const [confirmDeleteDoc, setConfirmDeleteDoc] = useState<IntakeDocument | null>(null)
   // THE ONE RENAME renames the version on show, never the document's title (LB-348): QA's
   // answer, and the prototype's renameVersion. Held here because the ⋯ menu that opened it has
@@ -3400,13 +3392,6 @@ export default function RequestPage() {
                     <span>{editWhy}</span>
                   </div>
                 )}
-                {/* the shared Word file lacks words on this page, the latest version (LB-514): only where
-                    the page can be typed into, so not on a locked or read-only one, which is never made again */}
-                {legal && at === latestI && editWhy === null && wordIsBehind(doc, wordBehindKnown) && (
-                  <div className="rqp-live-bar is-word" role="note">
-                    <span>{WORD_BEHIND_BAND}</span>
-                  </div>
-                )}
                 {snapEdits && doc.artifactId ? (
                   <SnapshotView
                     key={`${doc.id}:${at}:${snapEdits.docVersion}`}
@@ -3430,8 +3415,6 @@ export default function RequestPage() {
                     handle={liveHandle}
                     onWrote={() => {
                       wroteInto({ docId: doc.id, version: ver.position ?? at + 1, editedAt: Date.now() })
-                      // typed in while Word has the file: the file is behind until the next open after everyone closes it
-                      if (doc.editor) knowWordBehind(doc)
                     }}
                     userId={signedIn.userId}
                     userName={signedIn.name}
