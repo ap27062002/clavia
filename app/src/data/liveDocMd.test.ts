@@ -36,6 +36,7 @@ import {
   normInk,
   inlineToMd,
   clashRoomCss,
+  cellFill,
   type MiniNode,
 } from '@/data/liveDocMd'
 
@@ -1505,5 +1506,70 @@ describe('a Word list keeps its bullets and numbers on the page (2026-11-11)', (
     for (const w of ['1. One', '1.1. Agreement', '2.2 The Agreement', '(iv) Fees', 'iv) Fees', '(a) Term', 'b) Term', '(12) Notices', '**1.** Bold']) {
       expect(blockToHtml('l', `- ${w}`)).toContain('<li data-own-number>')
     }
+  })
+})
+
+// A synthetic Word file (2026-11-11, audit of #475): a numbered list in three levels, and a table
+// whose cells are shaded (w:shd fill). The page drew every nested number as 1., 2. and every cell
+// unshaded — the header's white words on a navy fill were drawn white on white.
+describe('a list’s levels and a table’s cell colours, drawn as the file draws them (2026-11-11)', () => {
+  const css = readFileSync(resolve(__dirname, '../clavia/clavia.css'), 'utf8')
+  const md = (html: string) => readBack(html).map(elementToMd)
+
+  it('a numbered list inside a list counts in Word’s order: 1. then a. then i.', () => {
+    expect(css).toMatch(/\.rqp-live :is\(ul, ol\) ol[^{,]*\{[^}]*list-style-type:\s*lower-alpha/)
+    expect(css).toMatch(/\.rqp-live :is\(ul, ol\) :is\(ul, ol\) ol[^{,]*\{[^}]*list-style-type:\s*lower-roman/)
+    // the fourth level starts again at 1., as Word's does
+    expect(css).toMatch(/\.rqp-live :is\(ul, ol\) :is\(ul, ol\) :is\(ul, ol\) ol[^{,]*\{[^}]*list-style-type:\s*decimal/)
+  })
+
+  it('a nested list is still drawn from its markdown and read back exactly as stored', () => {
+    const stored = '1. Top one\n   1. Nested one\n   2. Nested two\n      1. Deep one\n2. Top two'
+    const html = blockToHtml('n', stored)
+    expect(html).toContain('<ol><li>Top one<ol><li>Nested one</li><li>Nested two<ol><li>Deep one</li></ol></li></ol></li><li>Top two</li></ol>')
+    expect(md(html)).toEqual([stored])
+    expect(planSave(3, [{ id: 'n', hash: 'h', md: stored }], readBack(html).map((el) => ({ id: 'n', md: elementToMd(el) }))).body.ops).toEqual([])
+  })
+
+  it('an item inside a nested list that carries its own number shows no bullet too', () => {
+    const stored = '- Bullet\n  - (a) Own lettered\n  - plain sub'
+    const html = blockToHtml('n', stored)
+    expect(html).toContain('<ul><li>Bullet<ul><li data-own-number>(a) Own lettered</li><li>plain sub</li></ul></li></ul>')
+    expect(md(html)).toEqual([stored])
+  })
+
+  it('reads a cell’s fill: a colour, never none, transparent, white or auto', () => {
+    expect(cellFill('rgb(255, 255, 0)')).toBe('#ffff00')
+    expect(cellFill('rgb(31, 56, 100)')).toBe('#1f3864')
+    for (const none of ['rgba(0, 0, 0, 0)', 'transparent', 'rgb(255, 255, 255)', 'auto', '', undefined]) expect(cellFill(none)).toBeUndefined()
+  })
+
+  it('draws a cell in the file’s fill, its words light on a dark fill so they can be read', () => {
+    const borders: [string, string, string, string] = ['0', '0', '0', '0']
+    expect(cellLook({ textAlign: 'left', bold: false, borders, fill: 'rgb(255, 255, 0)' })).toContain('background:#ffff00')
+    expect(cellLook({ textAlign: 'left', bold: false, borders, fill: 'rgb(255, 255, 0)' })).not.toContain('color:')
+    const dark = cellLook({ textAlign: 'left', bold: false, borders, fill: 'rgb(31, 56, 100)' })
+    expect(dark).toContain('background:#1f3864')
+    expect(dark).toContain('color:#ffffff')
+    // no fill, white or auto: drawn as before
+    const plain = cellLook({ textAlign: 'left', bold: false, borders })
+    expect(cellLook({ textAlign: 'left', bold: false, borders, fill: 'rgb(255, 255, 255)' })).toBe(plain)
+    expect(cellLook({ textAlign: 'left', bold: false, borders, fill: 'rgba(0, 0, 0, 0)' })).toBe(plain)
+    expect(plain).toContain('background:transparent')
+  })
+
+  it('a shaded table is drawn in its fills and read back exactly as stored', () => {
+    const stored = '| Head one | Head two |\n| --- | --- |\n| Yellow cell | Plain cell |'
+    const borders: [string, string, string, string] = ['1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)', '1px solid rgb(0, 0, 0)']
+    const look = (fill?: string) => cellLook({ textAlign: 'left', bold: false, borders, fill })
+    const file = { width: 600, rows: [[look('rgb(31, 56, 100)'), look('rgb(31, 56, 100)')], [look('rgb(255, 255, 0)'), look()]] }
+    const html = drawPage([{ id: 't1', md: stored }], new Map(), [], [file])
+    expect(html).toMatch(/<th style="[^"]*background:#1f3864[^"]*color:#ffffff[^"]*">Head one<\/th>/)
+    expect(html).toMatch(/<td style="[^"]*background:#ffff00[^"]*">Yellow cell<\/td>/)
+    expect(html).toMatch(/<td style="[^"]*background:transparent[^"]*">Plain cell<\/td>/)
+    // drawing only: what is read back and saved is the stored table, as without the file's look
+    expect(md(html)).toEqual([stored])
+    expect(md(html)).toEqual(md(drawPage([{ id: 't1', md: stored }], new Map(), [])))
+    expect(planSave(3, [{ id: 't1', hash: 'h', md: stored }], [{ id: 't1', md: md(html)[0] }]).body.ops).toEqual([])
   })
 })

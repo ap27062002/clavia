@@ -91,6 +91,8 @@ function tableLook(t: HTMLTableElement): DocxTableLook {
         size: mainSize(runs),
         bold: bold && runs.length > 0,
         borders: [side('Top'), side('Right'), side('Bottom'), side('Left')],
+        // the cell's shading (w:shd fill), drawn only (2026-11-11)
+        fill: cs.backgroundColor,
       })
     }),
   )

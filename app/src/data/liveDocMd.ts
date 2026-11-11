@@ -261,7 +261,8 @@ function nestedListHtml(lines: string[]): string | undefined {
       html += `<${tag}${tag === 'ol' && first !== 1 ? ` start="${first}"` : ''}>`
       open.push({ indent, tag })
     } else html += '</li>'
-    html += `<li>${inlineToHtml(lineBreaks(m[3]))}`
+    // an item with its own clause number shows no bullet, at any level (2026-11-11)
+    html += `<li${tag === 'ul' && OWN_NUMBER.test(m[3]) ? ' data-own-number' : ''}>${inlineToHtml(lineBreaks(m[3]))}`
   }
   while (open.length) html += `</li></${open.pop()?.tag}>`
   return html
@@ -846,19 +847,48 @@ export function hiddenBlank(g: { x?: string; width: string }): boolean {
   return !g.x && /^0(\.0+)?px$/.test(g.width.trim())
 }
 
-/** One table cell's look from the file (LB-537): alignment, size, weight, and each border as drawn. */
-export function cellLook(c: { textAlign: string; size?: number; bold: boolean; borders: [string, string, string, string] }): string {
+/**
+ * A table cell's fill as drawn (the file's `w:shd` fill, 2026-11-11), as `#rrggbb`; undefined for
+ * none, transparent, "auto" or white, which the page draws as it always has.
+ */
+export function cellFill(css?: string): string | undefined {
+  const m = /^rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)$/.exec((css ?? '').trim())
+  if (!m || (m[4] !== undefined && Number(m[4]) < 1)) return undefined
+  const hex = [m[1], m[2], m[3]].map((x) => Math.min(255, Number(x)).toString(16).padStart(2, '0')).join('')
+  return hex === 'ffffff' ? undefined : `#${hex}`
+}
+
+/**
+ * Whether words on a `#rrggbb` fill read better light than dark: Word draws a cell's words in its
+ * automatic colour white on a dark fill, so the page does too (WCAG contrast, 2026-11-11).
+ */
+export function darkFill(hex: string): boolean {
+  const lum = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+  // contrast with white (1.05 / (lum + .05)) beats contrast with black ((lum + .05) / .05)
+  return 1.05 / (lum + 0.05) > (lum + 0.05) / 0.05
+}
+
+/**
+ * One table cell's look from the file (LB-537): alignment, size, weight, and each border as drawn;
+ * and its fill, with light words on a dark one (2026-11-11). Drawn only: a table is never edited.
+ */
+export function cellLook(c: { textAlign: string; size?: number; bold: boolean; borders: [string, string, string, string]; fill?: string }): string {
   const align = /^(center|right|justify)$/.test(c.textAlign) ? c.textAlign : c.textAlign === 'end' ? 'right' : 'left'
   const side = (v: string) => {
     const m = /^(\d+(?:\.\d+)?)px (solid|dashed|dotted|double) (rgba?\([\d., ]+\)|#[0-9a-f]{3,8})$/i.exec(v.trim())
     return m && parseFloat(m[1]) > 0 ? `${Math.round(parseFloat(m[1]) * 10) / 10}px ${m[2]} ${m[3]}` : '0'
   }
   const [top, right, bottom, left] = c.borders.map(side)
+  const fill = cellFill(c.fill)
   return [
     `text-align:${align}`,
     c.size && `font-size:${c.size}pt`,
     `font-weight:${c.bold ? 700 : 400}`,
-    'background:transparent',
+    `background:${fill ?? 'transparent'}`,
+    fill && darkFill(fill) && 'color:#ffffff',
     `border-top:${top}`,
     `border-right:${right}`,
     `border-bottom:${bottom}`,
