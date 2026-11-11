@@ -38,6 +38,7 @@ import {
   type WordClash,
 } from '@/data/liveSync'
 import {
+  clashRoomCss,
   drawBlock,
   drawPage,
   elementToMd,
@@ -55,7 +56,8 @@ import { toast } from 'sonner'
 import { createPortal } from 'react-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { LoaderCircle } from 'lucide-react'
-import { readDocxParas, type DocxPara } from '@/clavia/intake/docxRuns'
+import { readDocxLook, type DocxLookFile, type DocxPara } from '@/clavia/intake/docxRuns'
+import { alignTabs, blockAt, coversGap, openGaps, pastHidden, takeSpace, watchTabs } from '@/clavia/intake/tabGaps'
 import { authorLabel, whenShort } from '@/data/trackChanges'
 import {
   caretOf,
@@ -374,11 +376,11 @@ export default function LiveDocEditor({
     if (!quiet) setLoad({ k: 'loading' })
     try {
       await leaving.get(artifactId)?.catch(() => undefined)
-      const [full, outlineBody, paras] = await Promise.all([
+      const [full, outlineBody, file] = await Promise.all([
         callDoc({ method: 'GET', path: `/api/doc/${artifactId}` }),
         callDoc({ method: 'GET', path: `/api/doc/${artifactId}/outline` }),
         // the file's look is a nicety: a file that cannot be read leaves the doc's own markdown
-        docx.current ? readDocxParas(docx.current).catch(() => [] as DocxPara[]) : Promise.resolve([] as DocxPara[]),
+        docx.current ? readDocxLook(docx.current).catch((): DocxLookFile => ({ paras: [], tables: [] })) : Promise.resolve<DocxLookFile>({ paras: [], tables: [] }),
       ])
       const blocks = readFullDoc(full)
       const outline = readOutline(outlineBody)
@@ -388,8 +390,8 @@ export default function LiveDocEditor({
       const hashes = new Map(outline.blocks.map((b) => [b.id, b.hash]))
       revision.current = outline.revision
       const kinds = new Map(outline.blocks.map((b) => [b.id, { type: b.type, text: b.text, level: b.level }]))
-      fileLines.current = paras
-      html.current = blocks.length ? drawPage(blocks, kinds, paras) : '<p><br></p>'
+      fileLines.current = file.paras
+      html.current = blocks.length ? drawPage(blocks, kinds, file.paras, file.tables) : '<p><br></p>'
       // the md each block reads back as is taken from the page once it is drawn (below)
       base.current = blocks.map((b) => ({ id: b.id, hash: hashes.get(b.id) ?? '', md: '' }))
       held.current = new Set()
@@ -422,6 +424,8 @@ export default function LiveDocEditor({
     const el = root.current
     if (!el || load.k !== 'ready') return
     el.innerHTML = html.current
+    // a tab-aligned line's words where the file draws them (LB-537); drawn only, read back the same
+    alignTabs(el)
     const { page } = readPage(el)
     const mdOf = new Map(page.flatMap((p) => (p.id ? [[p.id, p.md] as const] : [])))
     base.current = base.current.map((b) => ({ ...b, md: mdOf.get(b.id) ?? b.md }))
@@ -434,6 +438,14 @@ export default function LiveDocEditor({
       caretAfterDraw.current = -1
     }
     setMarksAt((n) => n + 1)
+  }, [epoch, load.k])
+
+  // the tab gaps follow the page's width, the fonts, typing, and the caret leaving a block (LB-537):
+  // their widths only, never the words
+  useEffect(() => {
+    const el = root.current
+    if (!el || load.k !== 'ready') return
+    return watchTabs(el)
   }, [epoch, load.k])
 
   const saveNow = useRef<() => Promise<boolean>>(async () => true)
@@ -787,6 +799,9 @@ export default function LiveDocEditor({
     force.current = new Set([...force.current].filter((id) => plan.pending.includes(id)))
     revision.current = revisionAfter(revision.current, since.revision, plan, missed)
     if (!took) return
+    // a block the sync drew has the file's tab gaps (drawBlock, LB-541): set to the file's places,
+    // as on the first draw; the caret's block is left as the person has it (LB-537)
+    alignTabs(el, blockAt(el, window.getSelection()?.anchorNode))
     // an undo step from before holds the old words of a paragraph someone else changed: putting
     // it back would quietly write over theirs, so the history starts again here
     hist.current = { undo: [], redo: [], at: 0, kind: '' }
@@ -1032,6 +1047,8 @@ export default function LiveDocEditor({
       to.push({ html: el.innerHTML, caret: caretOf(el) })
       el.innerHTML = s.html
       placeCaret(el, s.caret)
+      // the page as it was: its tab gaps set again for the page as it is now (LB-537)
+      alignTabs(el, null)
       h.kind = ''
       syncSteps()
       changedNow.current()
@@ -1116,6 +1133,7 @@ export default function LiveDocEditor({
           return
         }
         if (!r.collapsed) {
+          openGaps(r, el)
           deletePlain(r, false, el)
           r = caretRange() ?? r
         }
@@ -1134,6 +1152,33 @@ export default function LiveDocEditor({
         if ((t === 'deleteContentBackward' || t === 'deleteContentForward') && sel.isCollapsed && joinAtEdge(el, back)) {
           e.preventDefault()
           remember('join', before)
+          changedNow.current()
+          return
+        }
+        // Backspace or Delete beside a tab gap's spacer (LB-537 round 3): one space of it at a time,
+        // removed (off) or struck (on), never the whole spacer at once and never nothing. A spacer
+        // drawn 0 wide shows no space (final check): the caret goes past it, its spaces stay, and
+        // the key takes the next visible character
+        let gap: HTMLElement | null = null
+        if ((t === 'deleteContentBackward' || t === 'deleteContentForward') && sel.isCollapsed) {
+          const past = pastHidden(el, sel.getRangeAt(0), back)
+          if (past.at !== sel.getRangeAt(0)) {
+            sel.removeAllRanges()
+            sel.addRange(past.at)
+          }
+          gap = past.gap
+        }
+        if (gap) {
+          e.preventDefault()
+          const one = takeSpace(gap, back)
+          if (tracked) {
+            const out = { struck: false }
+            markDeleted(one, back, me.current, el, out)
+            if (out.struck) remember('delete', before)
+          } else {
+            remember('delete', before)
+            deletePlain(one, back, el)
+          }
           changedNow.current()
           return
         }
@@ -1176,8 +1221,10 @@ export default function LiveDocEditor({
           return false
         }
         if (tracked) {
-          // struck through, not removed (struck words already there are passed over)
+          // struck through, not removed (struck words already there are passed over); a tab gap's
+          // spaces in reach are struck with the rest (LB-537 round 3)
           e.preventDefault()
+          openGaps(r, el)
           const out = { struck: false }
           markDeleted(r, back, me.current, el, out)
           for (let tries = 0; tries < 4 && !out.struck && wasCollapsed; tries++) {
@@ -1198,6 +1245,7 @@ export default function LiveDocEditor({
         // Clavia's struck words are passed over: when only they were in reach, the caret goes past
         // them and the next character (or word) beyond is deleted instead — within this block:
         // never across its edge into the block before or after
+        openGaps(r, el)
         let did = deletePlain(r, back, el)
         for (let tries = 0; tries < 4 && !did && wasCollapsed; tries++) {
           if (!pastStruck()) break
@@ -1213,13 +1261,19 @@ export default function LiveDocEditor({
           // the person's insertion (inside Clavia's, theirs is split around it)
           e.preventDefault()
           remember(t === 'insertText' ? 'type' : t)
-          if (!r.collapsed) r = markDeleted(r, false, me.current, el)
+          if (!r.collapsed) {
+            openGaps(r, el)
+            r = markDeleted(r, false, me.current, el)
+          }
           insertTrackedLines(r, text, me.current, el)
           changedNow.current()
           return
         }
+        // a selection over a tab gap is replaced here: the browser leaves the gap's spaces (LB-537)
+        const overGap = !r.collapsed && coversGap(r, el)
+        if (overGap) openGaps(r, el)
         // away from Clavia's marks the browser types as it always does
-        if (!text || (r.collapsed ? !nearMark(r) : !touchesMark(r, el))) {
+        if (!overGap && (!text || (r.collapsed ? !nearMark(r) : !touchesMark(r, el)))) {
           remember(t === 'insertText' ? 'type' : t)
           return
         }
@@ -1249,8 +1303,10 @@ export default function LiveDocEditor({
         markDeleted(r, false, me.current, el)
         return
       }
-      if (!touchesMark(r, el)) return
+      const overGap = coversGap(r, el)
+      if (!overGap && !touchesMark(r, el)) return
       remember('type')
+      if (overGap) openGaps(r, el)
       deletePlain(r, false, el)
     }
     const onCompEnd = (e: CompositionEvent) => {
@@ -1276,6 +1332,20 @@ export default function LiveDocEditor({
       if (e.key === 'Tab' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && inListItem(el)) {
         e.preventDefault()
         outdentList.current()
+        return
+      }
+      // an arrow beside a spacer drawn 0 wide (LB-537 final check): it shows no space, so the caret
+      // goes past it and the arrow moves one visible step from there
+      if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const sel = window.getSelection()
+        if (sel?.rangeCount && sel.isCollapsed && el.contains(sel.anchorNode)) {
+          const now = sel.getRangeAt(0)
+          const past = pastHidden(el, now, e.key === 'ArrowLeft')
+          if (past.at !== now) {
+            sel.removeAllRanges()
+            sel.addRange(past.at)
+          }
+        }
         return
       }
       if (!(e.metaKey || e.ctrlKey) || e.altKey) return
@@ -1580,10 +1650,11 @@ export default function LiveDocEditor({
               changed()
               return
             }
-            if (el && r && (r.collapsed ? nearMark(r) : touchesMark(r, el))) {
+            if (el && r && (r.collapsed ? nearMark(r) : touchesMark(r, el) || coversGap(r, el))) {
               remember('paste')
               let at = r
               if (!r.collapsed) {
+                openGaps(r, el)
                 deletePlain(r, false, el)
                 at = window.getSelection()?.getRangeAt(0).cloneRange() ?? r
               }
@@ -1605,9 +1676,10 @@ export default function LiveDocEditor({
       {/* room above a paragraph Word changed too, for its note; the page's own markup is not touched */}
       {showClashes.length > 0 && ready && (
         <style>
-          {showClashes
-            .map((c) => `.rqp-live > [data-id="${CSS.escape(c.blockId)}"] { margin-top: 44px; box-shadow: inset 3px 0 0 #C8963E; background: rgba(200,150,62,.08); }`)
-            .join('\n')}
+          {clashRoomCss(
+            showClashes.map((c) => c.blockId),
+            (id) => CSS.escape(id),
+          )}
         </style>
       )}
       {marks.length > 0 && (

@@ -669,6 +669,14 @@ export function placeCaret(root: HTMLElement, at: number) {
   for (let n = w.nextNode() as Text | null; n; n = w.nextNode() as Text | null) {
     last = n
     if (left <= n.length) {
+      // never inside a spacer the caret cannot enter (a tab gap, LB-537): beside it, on the near side.
+      // Its spaces still count, so a caret just after one comes back just after it.
+      const gap = n.parentElement?.closest('.rqp-gap')
+      if (gap && root.contains(gap) && gap.parentNode) {
+        const i = Array.from(gap.parentNode.childNodes).indexOf(gap as ChildNode)
+        setCaret(gap.parentNode, left === 0 ? i : i + 1)
+        return
+      }
       setCaret(n, left)
       return
     }

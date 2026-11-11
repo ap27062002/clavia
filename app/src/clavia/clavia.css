@@ -3056,6 +3056,8 @@ body[data-bare] .br-pane { display: none; }
 .rqp-live .rqp-live-fixed table { width: 100%; border-collapse: collapse; margin: 0 0 14px; }
 .rqp-live .rqp-live-fixed td, .rqp-live .rqp-live-fixed th { padding: 6px 8px; border: 1px solid #E6E2DB; vertical-align: top; text-align: left; }
 .rqp-live .rqp-live-fixed th { font-weight: 600; background: #F6F4F0; }
+/* a cell's repeated spaces as the file draws them (LB-537) */
+.rqp-live .rqp-live-fixed :is(td, th) { white-space: pre-wrap; }
 .rqp-live-note { color: var(--text-soft); }
 .rqp-live-wrap { position: relative; }
 /* notes on paragraphs (LB-507): who else is in one, and a paragraph Word changed too */
@@ -3075,6 +3077,18 @@ body[data-bare] .br-pane { display: none; }
 .rqp-live h4 { font-size: 15.5px; font-weight: 600; margin: 14px 0 6px; }
 .rqp-live p, .rqp-live li { font-size: 14.5px; line-height: 1.65; }
 .rqp-live p { margin: 0 0 10px; }
+/* a line's repeated spaces are drawn as the file draws them, not squeezed to one (LB-537); the
+   words, and what is saved, are the same either way */
+.rqp-live :is(p, h1, h2, h3, h4, h5, h6, li, blockquote) { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* struck words' spaces fold as before: a struck row of spaces never hangs, struck through, past the page's edge */
+.rqp-live :is(del, s) { white-space: normal; }
+/* a tab of the file set to where the file draws the words after it (a tab-aligned signature block,
+   LB-537): drawn only, its spaces stay in the line as they are; the caret never goes inside
+   (contenteditable=false), so what is typed beside it is seen (tabGaps.ts) */
+.rqp-live .rqp-gap { display: inline-block; white-space: pre; overflow: hidden; vertical-align: bottom; }
+/* the file's line spacing (LB-537): the block's own line is the least a line can be, as in the
+   file, and each run's line is its own size times the file's multiplier (lineSpacing) */
+.rqp-live [style*="--lh"] * { line-height: var(--lh); }
 /* a clause Word styles as a heading, drawn in the file's look (LB-506): its runs set its weight
    and size, so it reads as the paragraph it is in the file — only its bold words are bold */
 .rqp-live :is(h1, h2, h3, h4, h5, h6)[data-file-look] { font-size: 14.5px; font-weight: 400; line-height: 1.65; margin: 0 0 10px; }

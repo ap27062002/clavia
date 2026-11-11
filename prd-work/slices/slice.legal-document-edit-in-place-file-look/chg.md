@@ -15,10 +15,15 @@ clauses whole-bold at heading size, and lost an edited paragraph's alignment. Th
 touches app/src only: `fe:data/liveDocMd.ts`, `fe:clavia/clavia.css` and `fe:clavia/intake/LiveDocEditor.tsx`.
 No backend change.
 
+LB-537 (QA, 2026-11-10) reopens the same rule: the page did not take the file's line spacing, space before and after,
+right indent, repeated spaces, tab-aligned lines, table look or run colour. The rule's text is kept; the code follows it,
+drawn only (the user decided nothing new is saved). Touches `fe:data/liveDocMd.ts`, `fe:clavia/intake/docxRuns.ts`,
+`fe:clavia/intake/tabGaps.ts`, `fe:clavia/intake/LiveDocEditor.tsx` and `fe:clavia/clavia.css`. No backend change.
+
 ## 2. Rows
 | id | added, changed or removed | page | what |
 |---|---|---|---|
-| legal-document.edit-in-place.r.the-page-follows-the-files-layout | changed | part-4-requests/legal-document/edit-in-place.md | target text kept; the code must follow it; why: rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout, t.01, t.03, t.05 |
+| legal-document.edit-in-place.r.the-page-follows-the-files-layout | changed | part-4-requests/legal-document/edit-in-place.md | target text kept; the code must follow it; why: rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout, t.01, t.03, t.05; LB-537: t.07 to t.15 |
 
 ## 3. New and changed rows in full
 
