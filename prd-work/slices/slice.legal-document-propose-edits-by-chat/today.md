@@ -94,3 +94,16 @@ Answer: no
 |---|---|---|---|
 | o.01 | What the panel shows when the document is gone from the request (q.legal-document-chat-edits-panel-document-gone), built as its recommended option. For Apoorva Ankit. | no | t.01 |
 | o.02 | The inline card the copilot draws for the proposal opens nothing when clicked (no viewer for its canvas). Should a click open this panel? For Apoorva Ankit. | no | t.02 |
+
+## LB-536 (2026-11-11): words inside a change nobody has settled
+
+Reused slice: same action page, a backend-only change to `Legal Document | Propose Edit`'s matching step. Found while
+testing LB-536 on QA: asked to change the effective date of RQ-1503's Mutual NDA, whose date was Clavia's own pending
+"1 December 2026", Clavia's two tries were refused.
+
+| id | claim | book id | source | agree |
+|---|---|---|---|---|
+| t.06 | Before this change, Propose Edit skipped every place the words touched a tracked change, so Clavia could not reword its own pending proposal, and every such case got one reason, "not in the document as written, or only inside a change already proposed" (v6 on orbit, v2 on QA). | legal-document.propose-edits-by-chat | be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json "Clavia never marks words someone has marked" | not-in-book |
+| t.07 | Now (orbit v9, QA v4): words wholly inside one of Clavia's own pending insertions are reworded in place, the strike and the insertion written again with the caller and the time; back to the struck words the change goes away; inside anyone else's change nothing is written and the reason names whose change it is and where legal settles it. | legal-document.propose-edits-by-chat | be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json "reword Clavia's own pending insertion in place" | not-in-book |
+| t.08 | The app pairs a strike with the insertion after it only while their authors match, and Show changes lists only Clavia's changes; people's tracked edits are settled from the More menu. | legal-document.accept-reject-change | fe:data/trackChanges.ts "const sameAuthor = (a: TcAuthor, b: TcAuthor) =>" | yes |
+

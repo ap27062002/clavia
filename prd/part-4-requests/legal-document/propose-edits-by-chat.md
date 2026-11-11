@@ -36,6 +36,15 @@ change, and writes them with the same paragraph guards an edit on the page uses,
 changed in the meantime is refused, never overwritten. It adds no version. Only the legal side may ask
 (q.legal-document-chat-edits-who-may-ask).
 
+Clavia never marks words someone else marked. When the words asked for sit inside a change nobody has
+accepted or rejected yet (LB-536), `Legal Document | Propose Edit` does this today: inside one of Clavia's
+own changes it rewords that change in place, writing the struck and the inserted words again in Clavia's
+name with the new time, so Show changes still lists one change; changed back to the words it struck, the
+change goes away. Inside a person's tracked edit, or in words Clavia already proposed to remove, it writes
+nothing and says whose change it is and where legal settles it: Clavia's in Show changes, people's tracked
+edits from the More menu (legal-document.accept-reject-change). Whether legal wants this waits on
+q.legal-document-chat-edits-inside-a-pending-change.
+
 When it proposed something, the tool posts one message into the chat: a `legal_document` canvas whose
 inputs name the request and the document (`requestNumber`, `documentId`, `action: "proposed"`, `count`), and
 an inline card with the document's title and "Clavia proposed <n> change, for legal to accept or reject"
@@ -75,8 +84,8 @@ proofs: []
 sources:
   - pm:answers.md "Clavia may propose edits to a request's document from the request page's Ask chat and from the main New Chat"
   - pm:answers.md "they arrive as tracked changes for legal to accept or reject"
-  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_4.json "a tracked change in Clavia's name"
-  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_4.json "Out for signature or signed, so it is read only."
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json "a tracked change in Clavia's name"
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json "Out for signature or signed, so it is read only."
 ```
 
 #### legal-document.propose-edits-by-chat.r.who-may-ask · Who may ask Clavia to propose an edit
@@ -96,7 +105,27 @@ proofs: []
 sources:
   - pm:request-2026-11-04-doc-toolbar-track-changes.md "these are needed when we edit docuemnt by chat"
   - pm:answers.md "1> Recommended: legal only."
-  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_4.json "Only the legal team edits this document."
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json "Only the legal team edits this document."
+```
+
+#### legal-document.propose-edits-by-chat.r.words-inside-a-pending-change · Words inside a change nobody has accepted or rejected yet
+**When** a person asks Clavia to change words that sit inside a tracked change nobody has accepted or rejected yet, **the system shall** do what q.legal-document-chat-edits-inside-a-pending-change decides. The recommended option, as built (LB-536): inside one of Clavia's own changes, Clavia rewords that change in place, as one change in its name with the new time, and changed back to the struck words the change goes away; inside a person's tracked edit, or in words Clavia already proposed to remove, it writes nothing and says whose change it is and where legal settles it.
+
+```rule
+id: legal-document.propose-edits-by-chat.r.words-inside-a-pending-change
+ears: event
+uses: [legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-document-chat-edits-inside-a-pending-change]
+examples: [legal-document.propose-edits-by-chat.x.ana-changes-the-date-again, legal-document.propose-edits-by-chat.x.inside-rogers-tracked-edit]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json "reword Clavia's own pending insertion in place"
+  - be:entities/WORKFLOW_DEFINITION/6aed5648ad938653b0173d49_9.json "legal settles tracked edits from the More menu"
 ```
 
 #### legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat · The request's own document opens beside the chat
@@ -218,6 +247,33 @@ given:
 when: Priya asks Clavia in New Chat to change the Northwind NDA's term to three years
 then:
   - Clavia says only the legal team edits this document, and the document is unchanged
+proof: none
+```
+
+```example
+id: legal-document.propose-edits-by-chat.x.ana-changes-the-date-again
+rules: [legal-document.propose-edits-by-chat.r.words-inside-a-pending-change]
+case: n/a: an edge of the main path, not a case
+states: [legal-document.s.live]
+given:
+  - Clavia proposed "1 December 2026" for "[Effective date]" in RQ-1750's Northwind NDA, and nobody has accepted or rejected it; Ana has the Legal app role
+when: Ana asks Clavia in Ask about RQ-1750 "actually make the effective date 30 November 2026"
+then:
+  - what q.legal-document-chat-edits-inside-a-pending-change decides; as built, the clause shows "[Effective date]" struck and "30 November 2026" inserted, one change of Clavia's
+  - read back: Show changes lists that one change, with the new time
+proof: none
+```
+
+```example
+id: legal-document.propose-edits-by-chat.x.inside-rogers-tracked-edit
+rules: [legal-document.propose-edits-by-chat.r.words-inside-a-pending-change]
+case: n/a: an edge of the main path, not a case
+states: [legal-document.s.live]
+given:
+  - Roger changed "two years" to "three years" in the Northwind NDA's term with Track changes on, and nobody has settled it
+when: Ana asks Clavia in Ask about RQ-1750 to make the term five years
+then:
+  - what q.legal-document-chat-edits-inside-a-pending-change decides; as built, Clavia writes nothing and says the words are inside Roger's tracked edit, which legal accepts or rejects from the More menu first
 proof: none
 ```
 
@@ -398,6 +454,20 @@ default_if_no_answer: the newest version, as today; to have Clavia change an old
 door: two-way
 level: edge
 who: [product]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-document-chat-edits-inside-a-pending-change
+blocks: [legal-document.propose-edits-by-chat.r.words-inside-a-pending-change]
+ask: A person asks Clavia to change words that sit inside a tracked change nobody has accepted or rejected yet, Clavia's own earlier proposal or a person's tracked edit. What should Clavia do?
+options: [inside Clavia's own change, reword it in place, and changed back to the struck words the change goes away; inside anyone else's change, write nothing and say whose change it is and where legal settles it (recommended) | write nothing inside any pending change, and say legal settles it first | also propose changes inside people's tracked edits, as Word allows]
+recommended: inside Clavia's own change, reword it in place, and changed back to the struck words the change goes away; inside anyone else's change, write nothing and say whose change it is and where legal settles it
+default_if_no_answer: the recommended option, as built (LB-536)
+door: two-way
+level: edge
+who: Apoorva Ankit, PM for Intake
 status: open
 answer: none
 ```
