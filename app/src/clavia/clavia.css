@@ -2813,6 +2813,10 @@ body[data-bare] .br-pane { display: none; }
 .rqp-docx { max-width: 100%; overflow-x: auto; }
 .docx-preview-host[data-hyphens="manual"] .docx { hyphens: manual; }
 .rqp-docx .docx-wrapper { background: transparent; padding: 0; align-items: center; }
+/* a cell shaded dark in the file: its words in Word's automatic colour are light, as Word draws them;
+   a run with a colour of its own keeps it (DocxPreview marks the cell, 2026-11-11) */
+.rqp-docx td[data-dark-fill] { color: #fff; }
+.rqp-docx td[data-dark-fill] :is(p, span):not([style^="color"]):not([style*=" color"]):not([style*=";color"]) { color: #fff; }
 .rqp-docx .docx-wrapper > section.docx { overflow-wrap: break-word; margin: 0 auto 24px; box-shadow: 0 1px 2px rgba(20,20,19,.08), 0 12px 28px -18px rgba(20,20,19,.3); border-radius: 3px; }
 .docx-preview-note { font-size: 13px; color: var(--text-faint); text-align: center; margin: 24px 0; }
 .docx-preview-warn { font-size: 13px; color: var(--text); background: #f9eeda; border-radius: 6px; padding: 8px 12px; margin: 0 auto 16px; max-width: 720px; }
@@ -3103,6 +3107,13 @@ body[data-bare] .br-pane { display: none; }
 .rqp-live :is(ul, ol) ul { list-style-type: circle; }
 .rqp-live :is(ul, ol) :is(ul, ol) ul { list-style-type: square; }
 .rqp-live :is(ul, ol) :is(ul, ol) { margin: 0; padding-left: 22px; }
+/* a numbered list inside a list counts as Word's own levels do (2026-11-11): 1., then a., then i., and
+   again; the upload keeps the file's own numbers as words, so this is a list typed or written as markdown */
+.rqp-live :is(ul, ol) ol { list-style-type: lower-alpha; }
+.rqp-live :is(ul, ol) :is(ul, ol) ol { list-style-type: lower-roman; }
+.rqp-live :is(ul, ol) :is(ul, ol) :is(ul, ol) ol { list-style-type: decimal; }
+.rqp-live :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) ol { list-style-type: lower-alpha; }
+.rqp-live :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) :is(ul, ol) ol { list-style-type: lower-roman; }
 /* an item that carries its own clause number ("1.1.", "b)") is drawn as Word draws it: no bullet too */
 .rqp-live li[data-own-number] { list-style-type: none; }
 /* the file's own bullet (➢, ▪, ✓), drawn only: drawPage sets it from the file's list line */

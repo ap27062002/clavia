@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import { addWordFonts } from '@/clavia/shared/docxFonts'
 import { fixBulletStyles } from '@/clavia/shared/docxBullets'
 import { compareDocxText, docxBodyText, type TextCheck } from '@/clavia/shared/docxText'
+import { cellFill, darkFill } from '@/data/liveDocMd'
 
 export type DocxState = 'loading' | 'drawn' | 'failed'
 
@@ -38,6 +39,17 @@ function drawnBodyText(root: HTMLElement): string {
     while (walker.nextNode()) out += (walker.currentNode as Text).data
   }
   return out
+}
+
+/**
+ * A shaded table cell whose fill is dark is marked, so its words in Word's automatic colour are drawn
+ * light, as Word draws them (clavia.css); a run with a colour of its own keeps it (2026-11-11).
+ */
+function markDarkFills(root: HTMLElement): void {
+  for (const cell of root.querySelectorAll<HTMLElement>('section.docx td')) {
+    const fill = cellFill(getComputedStyle(cell).backgroundColor)
+    if (fill && darkFill(fill)) cell.dataset.darkFill = ''
+  }
 }
 
 export function DocxPreview({
@@ -89,8 +101,11 @@ export function DocxPreview({
           useBase64URL: true,
         })
         if (gone) return
-        // a symbol-font bullet (Symbol, Wingdings) drawn as the character Word shows (2026-11-11)
-        fixBulletStyles(host)
+        // a symbol-font bullet (Symbol, Wingdings) drawn as the character Word shows, and each
+        // number of a level in its own level's format (2026-11-11)
+        fixBulletStyles(host, await zip.file('word/numbering.xml')?.async('string'))
+        if (gone) return
+        markDarkFills(host)
         const result = compareDocxText(docxBodyText(xml), drawnBodyText(host))
         if (!result.same) console.warn('[DocxPreview] drawn text differs from the file', result)
         setCheck(result)

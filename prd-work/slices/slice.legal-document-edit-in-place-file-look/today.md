@@ -30,6 +30,16 @@ as a `list` block (`- item` per line), drawn as a ul, but Tailwind's reset sets 
 `.rqp-live` never set it back, so no bullet and no list number was drawn; the file's preview drew a Symbol-font bullet
 (U+F0B7) as an empty box. Drawing only: the stored blocks already hold the list, nothing new is saved (claims t.16 to t.20).
 
+An audit of #475 (2026-11-11, user approved a separate fix) reuses it again for two drawing gaps, checked with a synthetic
+Word file (a numbered list in three levels, a "%1.%2." level under a lettered one, and shaded table cells): a numbered list
+inside a list was drawn 1., 2. at every level on the page, because `.rqp-live` set `decimal` on every ol; the file's
+preview drew a "%1.%2." level as "1.1." where Word draws "A.1.", because docx-preview gives every number in a level the
+level's own format; and the page drew every table cell unshaded, because `cellLook` wrote `background:transparent` and
+`tableLook` never read the cell's fill (the file's white header words on navy were drawn white on white). Drawing only:
+stored blocks and save output are unchanged (claims t.21 to t.26). The upload keeps Word's own numbers as words, so a
+stored numbered item already shows the file's a., i.; the upload also stores a bulleted item at any level as a flat
+`- item`, which only a stored-shape change could nest (point o.01).
+
 ## 1. The ask
 
 | gap id | kind | book id | code does |
@@ -236,7 +246,13 @@ Seeds given to find_touched.py: legal-document.edit-in-place.r.the-page-follows-
 | t.17 | A list item whose words start with its own clause number ("1.", "1.1.", "2.2 The", "b)", "(iv)"; a word that only looks like one ("v. Smith", "2.5 hours") keeps its bullet) is drawn with no bullet too, as Word draws none. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "const li = (i: string) => (tag === 'ul' && OWN_NUMBER.test(i) ? '<li data-own-number>' : '<li>')" | yes |
 | t.18 | A list block takes its first file line's left indent and the bullet Word shows (a Symbol or Wingdings character mapped to •, ▪, ➢, ✓), drawn only, when every item matches the file lines in order; it claims no line, so the blocks after it match as before. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "if (/^<(ul|ol) /.test(html)) return listLook(html, b.md)" | yes |
 | t.19 | A list inside a list is drawn as nested lists in a block shown and not edited, read back from its stored markdown. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "const nested = /!" | yes |
-| t.20 | The Word file's preview draws a bullet written in a symbol font as the character Word shows, not an empty box. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/shared/DocxPreview.tsx "fixBulletStyles(host)" | yes |
+| t.20 | The Word file's preview draws a bullet written in a symbol font as the character Word shows, not an empty box. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/shared/DocxPreview.tsx "fixBulletStyles(host, await" | yes |
+| t.21 | A numbered list inside a list on the page counts in Word's own order by level: 1., then a., then i., then 1. again; a list typed or written as markdown (the upload keeps the file's numbers as words). | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/clavia.css ".rqp-live :is(ul, ol) ol { list-style-type: lower-alpha; }" | yes |
+| t.22 | An item of a nested list whose words start with its own clause number ("(a)", "b)", "1.1.") shows no bullet, as at the top level (t.17). | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "OWN_NUMBER.test(m[3]) ? ' data-own-number' : ''" | yes |
+| t.23 | The Word file's preview draws each number of a numbered level in its own level's format from the file's numbering ("%1.%2." under a lettered level is "A.1."; a legal level keeps "1.1."; a level with no format counts 1., a., i.); a format with no CSS style is left as drawn. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/shared/docxBullets.ts "export function fixNumberCss(css: string, levels?: Map<string, Map<number, NumberLevel>>): string {" | yes |
+| t.24 | A shown-only table matched to the file's table (t.12) draws each cell in the file's fill (w:shd), drawn only; none, transparent, "auto" and white are drawn as before. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "`background:${fill ?? 'transparent'}`," | yes |
+| t.25 | On a dark fill the page draws the cell's words white, as Word draws its automatic colour (WCAG contrast); a run with an ink of its own keeps it. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:data/liveDocMd.ts "fill && darkFill(fill) && 'color:#ffffff'," | yes |
+| t.26 | The Word file's preview already draws each cell's fill (docx-preview); a cell whose fill is dark is marked, and its words with no colour of their own are drawn white. | legal-document.edit-in-place.r.the-page-follows-the-files-layout | fe:clavia/shared/DocxPreview.tsx "if (fill && darkFill(fill)) cell.dataset.darkFill = ''" | yes |
 
 ## 5. Hidden links
 
@@ -267,3 +283,4 @@ Answer: part
 ## 8. Open points for decide-cases
 | id | point | one-way door | claims |
 |---|---|---|---|
+| o.01 | The upload (`Legal Document | Add`'s docx reader) stores a bulleted item at any Word level as a flat `- item`, so the page cannot draw a bullet list's levels; nesting it would change the stored blocks. Not done in the drawing fix (2026-11-11). | yes: stored data shape | t.21 |
