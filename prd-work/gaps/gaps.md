@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**137 confirmed, 0 still to check, 242 dropped.**
+**138 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 133 |
+| normal | 134 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 99 |
+| rule-differs | 100 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -51,6 +51,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-activity-thread-paging | 1 |
 | slice.legal-comment-quote-mark-live-editor | 1 |
 | slice.legal-document-applied-clause-keeps-look | 1 |
+| slice.legal-document-apply-replaces-the-clause-words | 1 |
 | slice.legal-document-ask-selection-chip | 1 |
 | slice.legal-document-chat-adds-open-beside | 1 |
 | slice.legal-document-comparison-editable | 1 |
@@ -120,7 +121,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 19 |
 | part-2-playbooks | 58 |
-| part-4-requests | 57 |
+| part-4-requests | 58 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -132,7 +133,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (133)
+## Confirmed: normal (134)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -226,6 +227,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-comment.sync-comment.r.a-native-comment-becomes-a-thread.quote-found | rule-differs | legal-comment.sync-comment.r.a-native-comment-becomes-a-thread | a Word comment becomes a thread anchored on the same words, and clicking a thread restores the highlight on its words (pm:answers.md "clicking a resolved thread from the list already restores its highlight"; Atlas LB-591) | clicking a thread in the request's live editor marked nothing: the mark was painted once, before the live editor drew its page, and never again; and a Word comment's quote with a line break or tab was never found on the page, which runs paragraphs together and draws a tab as spaces | fe:clavia/intake/quoteRange.ts "export function findQuote(text: string, quote: string \| undefined)" | slice.legal-comment-quote-mark-live-editor |
 | rule-differs:legal-document.add.r.a-comparison-takes-new-versions | rule-differs | legal-document.add.r.a-comparison-takes-new-versions | A comparison takes new versions like any document, is edited like any document and is compared again (decided, the PM's 2026-11-04 ruling). | The backend takes them since #372, but the request page still shows a comparison read only ("A comparison is not edited. Edit one of the documents it compares."), offers no Upload a New Version on a comparison document, and the Compare dialog leaves every comparison version out. | fe:data/liveDoc.ts "A comparison is not edited. Edit one of the documents it compares." | slice.legal-document-comparison-editable |
 | rule-differs:legal-document.add.r.an-upload-shows-the-working-card | rule-differs | legal-document.add.r.an-upload-shows-the-working-card | a new document's upload shows the working card in the open pane, a new version's in the Upload v<n> dialog, red with Try again on a failure | the Upload a document control and the Upload button said Uploading… and Adding…, and a failure was a toast | fe:clavia/intake/UploadVersionDialog.tsx "onRetry={() => void go(run)}" | slice.legal-request-working-card-every-wait |
+| rule-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.duplicated-sentence | rule-differs | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | Apply puts the picked wording in place of the clause's words | the review kept one quoted sentence as the clause's original while its suggestion rewrote the whole paragraph, so Apply inserted the suggestion's copy of the next sentence and left the document's own (LB-586) | be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_15.json "Never add or repeat a sentence of the contract that is outside clauseText" | slice.legal-document-apply-replaces-the-clause-words |
 | rule-differs:legal-document.ask-in-pane.r.the-selection-rides-as-a-chip.stays-after-deselect | rule-differs | legal-document.ask-in-pane.r.the-selection-rides-as-a-chip | the selected-text chip in the Ask Clavia composer goes once nothing in the document is selected, and stays only while the person types in the composer | the chip stayed after a click outside the page that was not the composer (the grey margin, the pane), because the web host read any selection outside the page as the composer's and kept the chip (LB-541) | fe:documentHost/web/webHost.ts "outside the document (the chat's composer): the reader's selection there stands" | slice.legal-document-ask-selection-chip |
 | rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout | rule-differs | legal-document.edit-in-place.r.the-page-follows-the-files-layout | the newest version is drawn close to its Word file while it stays editable: clauses numbered as in the file, each paragraph and heading in the file's alignment and indents, and a paragraph keeps its alignment and indents when its words are typed into | a block drawn from its file line's runs dropped the clause number its markdown starts with (Word draws numbering itself, so the line lacks it); a Word "Heading N" clause, saved as a markdown heading, was drawn whole-bold at heading size by the page's .rqp-live h2/h3 style; a block saved with sizes after an edit skipped matching and lost its line's alignment and indents (QA reopened LB-506 on 2026-11-10: Zero Electric MNDA, Elite Semiconductor NDA, MSA_v2) | fe:data/liveDocMd.ts "const fileLook = (html: string) => html.replace(/^<(h[1-6]) ([^>]*)>/, '<$1 $2 data-file-look>')" | slice.legal-document-edit-in-place-file-look |
 | rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout.applied-clause-loses-look | rule-differs | legal-document.edit-in-place.r.the-page-follows-the-files-layout | each paragraph and heading is drawn in the uploaded Word file's look, numbered as in the file, and keeps it when its words change | after Apply as tracked change, the clause was drawn in the editor's own look: no clause number, no bold title, a paragraph instead of a heading, the default size (LB-541) | fe:clavia/intake/LiveDocEditor.tsx "t.innerHTML = blockToHtml(id, md)" | slice.legal-document-applied-clause-keeps-look |

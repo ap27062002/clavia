@@ -3751,6 +3751,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.duplicated-sentence",
+   "kind": "rule-differs",
+   "book_id": "legal-document.apply-suggestion.r.apply-writes-into-the-live-document",
+   "part": "part-4-requests",
+   "target_says": "Apply puts the picked wording in place of the clause's words",
+   "code_does": "the review kept one quoted sentence as the clause's original while its suggestion rewrote the whole paragraph, so Apply inserted the suggestion's copy of the next sentence and left the document's own (LB-586)",
+   "source": "be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_15.json \"Never add or repeat a sentence of the contract that is outside clauseText\"",
+   "severity": "normal",
+   "slice": "slice.legal-document-apply-replaces-the-clause-words",
+   "feature": "feat.request-doc-playbook-ask.scope.apply",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-586: Nishtha Sharma found Apply left an unneeded sentence; Naman Kumar traced it to LB | review.analyse_document; the book's rule is right, the review handed Apply a mismatched pair",
+   "found_by": "dev-loop LB-586",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.ask-in-pane.r.the-selection-rides-as-a-chip.stays-after-deselect",
    "kind": "rule-differs",
    "book_id": "legal-document.ask-in-pane.r.the-selection-rides-as-a-chip",
