@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-11: chg.2026-11-11.lb-568-569-playbook-list — the Playbooks list reads every playbook page by page instead of stopping at 200, and, as Harshal Kotti asked on LB-569, behaves as Intake: 25 rows at a time as you scroll and no line under it ("Showing the first 200 playbooks" is gone).
 - 2026-11-11: LB-536 a change Clavia proposed can be reworded by asking Clavia again before legal settles it, and asking to change words inside someone's tracked edit gets a reason that names them and the More menu; the PM still has to confirm this (q.legal-document-chat-edits-inside-a-pending-change).
 - 2026-11-11: LB-571 a page being read shows that it is — a playbook's link page says Opening the playbook… instead of nothing, a playbook no longer flashes "no longer exists" just before it draws, and the chats' empty frames (New Chat, a conversation, a playbook's chat, a request's Ask screen) show the request page's circular loader.
 - 2026-11-11: LB-576 Edit with chat's opening — a playbook's new chat opens on the quill's greeting over Ask Clavia (chat-thread.playbook-thread.r.a-new-chat-greets), and the rail folds while the playbook is docked beside its chat (screen.rail.collapse), as Aashima Chopra asked; the width between the two is left as LB-525 set it, and q.canvas-playbook-beside-its-chat-width asks what it should be.

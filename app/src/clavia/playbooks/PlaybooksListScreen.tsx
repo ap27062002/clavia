@@ -19,7 +19,9 @@
 //
 // The list says what it could not show (obj-lb-playbook.r.the-list-says-what-went-wrong): a
 // refused read's reason in the error line, a dash for a clause count that failed or was cut,
-// and a line under the table when the playbook read or the count read was cut.
+// and a line under the table when the playbook read or the count read was cut. Both reads page
+// on to the end, so in the normal case nothing is written under the table: like Intake, the
+// list draws 25 rows at a time as you scroll and says nothing of how many (LB-569).
 // Last updated is the date alone.
 //
 // A playbook deleted from its own page waits out an Undo (deleteWithUndo.ts), and is gone
@@ -31,7 +33,6 @@ import { useNavigate } from 'react-router-dom'
 import {
   CLAUSE_COUNT_LIMIT,
   ENTITY,
-  PLAYBOOKS_LIMIT,
   canSee,
   isOwner,
   mayCreatePlaybook,
@@ -293,7 +294,7 @@ export default function PlaybooksListScreen() {
   // what the table could not show: a cut read, a failed or cut clause count
   const notes = error || loading
     ? []
-    : listNotes({ playbooksCut: playbooksCut === true, playbooksLimit: PLAYBOOKS_LIMIT, counts: countRead, clausesLimit: CLAUSE_COUNT_LIMIT })
+    : listNotes({ playbooksCut: playbooksCut === true, playbooksLimit: every.length, counts: countRead, clausesLimit: CLAUSE_COUNT_LIMIT })
 
   // With no status chosen, every tab says what the enterprise chat's Playbooks page says when
   // it has none; the status views are this app's own and keep their words

@@ -620,7 +620,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.the-list-says-what-went-wrong · The Playbooks list says what it could not show
-**The system shall** show, when the playbook read is refused with a reason, "These playbooks could not be loaded." followed by that reason, and "These playbooks could not be loaded. Check your connection and try again." for any other failure; show a dash, never 0, in every Clauses cell while the clause-count read is out, when it fails and when it was cut; and say under the table "Showing the first 200 playbooks." when the playbook read was cut, "Clause counts could not be loaded." (with a refusal's reason) when the count read failed, and "Clause counts are not shown: there are more than 6000 clauses to count." when it was cut; read the clause rows page by page, 300 at a time, to the total the first page states, so the Clauses cells show a count for every playbook however many clause rows the playbooks hold together, and cut the count only past 6000 clause rows or when the first page states no total; an answer with no records list counts as a failure.
+**The system shall** show, when the playbook read is refused with a reason, "These playbooks could not be loaded." followed by that reason, and "These playbooks could not be loaded. Check your connection and try again." for any other failure; show a dash, never 0, in every Clauses cell while the clause-count read is out, when it fails and when it was cut; and say under the table "Only the first <n> playbooks could be read." when the playbook read was cut (past 10000 playbooks, or when its first page states no total), "Clause counts could not be loaded." (with a refusal's reason) when the count read failed, and "Clause counts are not shown: there are more than 6000 clauses to count." when it was cut; read the clause rows page by page, 300 at a time, to the total the first page states, so the Clauses cells show a count for every playbook however many clause rows the playbooks hold together, and cut the count only past 6000 clause rows or when the first page states no total; an answer with no records list counts as a failure.
 
 ```rule
 id: obj-lb-playbook.r.the-list-says-what-went-wrong
@@ -641,7 +641,7 @@ sources:
   - pm:answers.md "Please remove this filter"
   - fe:clavia/playbooks/playbookListRules.ts "return `${LIST_FAILED} ${reason ?? LIST_TRY_AGAIN}`"
   - fe:clavia/playbooks/playbookListRules.ts "if (read.loading || read.error || !read.complete) return '—'"
-  - fe:clavia/playbooks/playbookListRules.ts "if (args.playbooksCut) notes.push(`Showing the first ${args.playbooksLimit} playbooks.`)"
+  - fe:clavia/playbooks/playbookListRules.ts "if (args.playbooksCut) notes.push(`Only the first ${args.playbooksLimit} playbooks could be read.`)"
   - fe:data/bindings.ts "throw new Error('unexpected fetch response: no response.objects')"
 ```
 
@@ -805,8 +805,8 @@ then:
 proof: none
 ```
 
-#### obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time · The list reads up to 200 playbooks at once and draws 25 more as you scroll
-**The system shall** read the Playbooks list in one read of up to 200 playbooks, newest change first, show "Loading playbooks…" until it answers, and draw 25 rows at a time as the person scrolls; the tabs, the status filter, the search and the sort all work in the browser on the whole read, so clearing them shows every playbook in it again.
+#### obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time · The list reads every playbook, 200 at a time, and draws 25 more as you scroll
+**The system shall** read every playbook for the Playbooks list, 200 to a page, newest change first, to the total the first page states, show "Loading playbooks…" until every page answers, and draw 25 rows at a time as the person scrolls, with no line under the table that says how many, as Intake has none; the tabs, the status filter, the search and the sort all work in the browser on the whole read, so clearing them shows every playbook in it again.
 
 ```rule
 id: obj-lb-playbook.r.the-list-reads-200-and-shows-25-at-a-time
@@ -822,12 +822,15 @@ proofs: []
 sources:
   - fe:data/playbooks.ts "export const PLAYBOOKS_LIMIT = 200"
   - fe:clavia/playbooks/PlaybooksListScreen.tsx "revealBy={25}"
+  - fe:data/playbooks.ts "export const PLAYBOOK_READ_LIMIT = PLAYBOOKS_LIMIT * 50"
+  - pm:request-2026-11-11-lb-568-569-playbook-list.md "Keep the behavior same as this intake page. And maybe keep pagination size 25."
   - fe:clavia/playbooks/PlaybooksListScreen.tsx "Loading playbooks…"
   - fe:clavia/playbooks/PlaybooksListScreen.tsx "defaultSort={{ key: 'updated', dir: -1 }}"
   - pm:request-2026-11-02-infinite-scroll-lists.md "For both intake as well as the playbook."
 ```
 
-Past 200 playbooks the list shows the first 200 and says so under the table
+Past 200 playbooks the list reads on to the end; only a read past 10000 playbooks, or one whose
+first page states no total, says under the table that it could not read them all
 (obj-lb-playbook.r.the-list-says-what-went-wrong). The tab, status and search
 are not in the page's address, so a reload or a shared link starts on All, Any status, no search
 (fe:clavia/playbooks/PlaybooksListScreen.tsx "const [status, setStatus] = useState<PlaybookStatus"). A
@@ -842,8 +845,9 @@ given:
   - Ana may see 60 playbooks
 when: Ana opens the Playbooks list and scrolls to the bottom twice
 then:
-  - "Loading playbooks…" shows until the one read answers
+  - "Loading playbooks…" shows until the read answers
   - 25 rows show first, then 50, then all 60
+  - no line under the table says how many are shown
   - the All tab counts 60 from the start
 proof: none
 ```

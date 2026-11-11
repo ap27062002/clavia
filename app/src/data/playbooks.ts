@@ -186,17 +186,45 @@ export function usePlaybooks(status?: PlaybookStatus) {
   return { playbooks: data ?? [], loading, error, hasMore, refetch }
 }
 
+/** The most playbooks the list reads, page after page, before it says it was cut. */
+export const PLAYBOOK_READ_LIMIT = PLAYBOOKS_LIMIT * 50
+
 /**
- * Every playbook, up to `PLAYBOOKS_LIMIT`. `hasMore` is true when the read stopped at that
- * limit, so a list can say it shows only the first ones.
+ * Every playbook, `PLAYBOOKS_LIMIT` to a page (LB-569). The first page states how many there
+ * are in all, and the rest are read to that total, as the clause counts are, so the list is not
+ * cut at the first page. `hasMore` is true only past `PLAYBOOK_READ_LIMIT`, or when the first
+ * page states no total, so a list can say it could not read them all.
  */
 export function useAllPlaybooks() {
-  const { data, loading, error, hasMore } = useData<PlaybookRow[]>('playbook-counts', 'storage', {
+  // newest change first, then the record id, so a page never repeats or skips a row
+  const sort = useMemo(
+    () => [
+      { field: 'properties.updated_at', order: 'DESC' as const },
+      { field: 'id', order: 'ASC' as const },
+    ],
+    [],
+  )
+  const first = useData<PlaybookRow[]>('playbook-counts', 'storage', {
     object: ENTITY.playbook,
-    sort: [{ field: 'properties.updated_at', order: 'DESC' }],
+    sort,
     limit: PLAYBOOKS_LIMIT,
   })
-  return { playbooks: data ?? [], loading, error, hasMore }
+  const offsets = useMemo(
+    () => restOffsets(first.total, first.hasMore === true, PLAYBOOKS_LIMIT, PLAYBOOK_READ_LIMIT),
+    [first.total, first.hasMore],
+  )
+  const rest = useStorageChunks<PlaybookRow>({ object: ENTITY.playbook, sort }, offsets, PLAYBOOKS_LIMIT)
+  const playbooks = useMemo(() => {
+    // a row an edit moved across two pages while they were read is kept once
+    const seen = new Set<string>()
+    return [...(first.data ?? []), ...(rest.rows ?? [])].filter((p) => !seen.has(p.id) && Boolean(seen.add(p.id)))
+  }, [first.data, rest.rows])
+  return {
+    playbooks,
+    loading: first.loading || rest.loading,
+    error: first.error ?? rest.error,
+    hasMore: first.hasMore === true && (first.total === undefined || first.total > PLAYBOOK_READ_LIMIT),
+  }
 }
 
 /** One playbook, by its key. `object: ''` leaves the query disabled with no key. */
@@ -321,13 +349,19 @@ export function usePlaybookClauseCounts(playbookKeys: string[]) {
 }
 
 /**
- * The offsets of the clause pages still to read after the first, from the total the first
- * page stated. None when the first page held them all, or when there is no total to read to.
+ * The offsets of the pages still to read after the first, from the total the first page
+ * stated. None when the first page held them all, or when there is no total to read to.
+ * The clause pages by default; the playbook list passes its own page size and limit.
  */
-export function restOffsets(total: number | undefined, hasMore: boolean): number[] {
-  if (!hasMore || total === undefined || total > CLAUSE_COUNT_LIMIT) return []
+export function restOffsets(
+  total: number | undefined,
+  hasMore: boolean,
+  page = CLAUSES_LIMIT,
+  max = CLAUSE_COUNT_LIMIT,
+): number[] {
+  if (!hasMore || total === undefined || total > max) return []
   const offsets: number[] = []
-  for (let offset = CLAUSES_LIMIT; offset < total; offset += CLAUSES_LIMIT) offsets.push(offset)
+  for (let offset = page; offset < total; offset += page) offsets.push(offset)
   return offsets
 }
 

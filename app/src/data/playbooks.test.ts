@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { CLAUSE_COUNT_LIMIT, playbookTextEdits, playbookWriteOf, restOffsets, type PlaybookRow } from './playbooks'
+import { CLAUSE_COUNT_LIMIT, PLAYBOOK_READ_LIMIT, PLAYBOOKS_LIMIT, playbookTextEdits, playbookWriteOf, restOffsets, type PlaybookRow } from './playbooks'
 
 // obj-lb-playbook.r.a-write-changes-only-what-was-edited: a playbook write changes only the
 // fields the person edited, on top of the row as it is stored at that moment.
@@ -79,5 +79,21 @@ describe('restOffsets', () => {
   it('reads nothing more with no stated total, or past the count limit, so the count says it was cut', () => {
     expect(restOffsets(undefined, true)).toEqual([])
     expect(restOffsets(CLAUSE_COUNT_LIMIT + 1, true)).toEqual([])
+  })
+})
+
+// LB-569: the Playbooks list reads every playbook, past the first page of 200.
+describe('restOffsets for the playbook list', () => {
+  const pages = (total: number | undefined, hasMore = true) => restOffsets(total, hasMore, PLAYBOOKS_LIMIT, PLAYBOOK_READ_LIMIT)
+  it('reads no more pages when the first held every playbook', () => {
+    expect(pages(40, false)).toEqual([])
+  })
+  it('reads every page after the first, 200 at a time, up to the stated total', () => {
+    expect(pages(201)).toEqual([200])
+    expect(pages(650)).toEqual([200, 400, 600])
+  })
+  it('reads nothing more with no stated total, or past the read limit', () => {
+    expect(pages(undefined)).toEqual([])
+    expect(pages(PLAYBOOK_READ_LIMIT + 1)).toEqual([])
   })
 })

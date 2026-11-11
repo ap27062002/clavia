@@ -166,7 +166,7 @@ describe('the lines under the table', () => {
     expect(notes({})).toEqual([])
   })
   it('says the playbook read was cut', () => {
-    expect(notes({ playbooksCut: true })).toEqual(['Showing the first 200 playbooks.'])
+    expect(notes({ playbooksCut: true })).toEqual(['Only the first 200 playbooks could be read.'])
   })
   it('says the clause count was cut', () => {
     expect(notes({ counts: { ...ok, complete: false } })).toEqual(['Clause counts are not shown: there are more than 300 clauses to count.'])
@@ -179,7 +179,7 @@ describe('the lines under the table', () => {
   })
   it('says both when both reads were cut, and nothing about counts while they load', () => {
     expect(notes({ playbooksCut: true, counts: { ...ok, complete: false } })).toHaveLength(2)
-    expect(notes({ playbooksCut: true, counts: { ...ok, loading: true } })).toEqual(['Showing the first 200 playbooks.'])
+    expect(notes({ playbooksCut: true, counts: { ...ok, loading: true } })).toEqual(['Only the first 200 playbooks could be read.'])
   })
 })
 

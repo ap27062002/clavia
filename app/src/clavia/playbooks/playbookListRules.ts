@@ -181,7 +181,7 @@ export function clauseCell(count: number | undefined, read: ClauseCountRead): nu
  */
 export function listNotes(args: { playbooksCut: boolean; playbooksLimit: number; counts: ClauseCountRead; clausesLimit: number }): string[] {
   const notes: string[] = []
-  if (args.playbooksCut) notes.push(`Showing the first ${args.playbooksLimit} playbooks.`)
+  if (args.playbooksCut) notes.push(`Only the first ${args.playbooksLimit} playbooks could be read.`)
   if (args.counts.loading) return notes
   if (args.counts.error) {
     const reason = refusalReason(args.counts.error)

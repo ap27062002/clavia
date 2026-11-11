@@ -220,7 +220,7 @@ kept), and 8 **not built**.
 - **Error:** a refused read shows "These playbooks could not be loaded." and its own reason; any
   other failure "These playbooks could not be loaded. Check your connection and try again." A
   failed or cut clause count shows a dash in every Clauses cell, never 0, and a line under the
-  table says so; a read cut at 200 playbooks says "Showing the first 200 playbooks."
+  table says so; a playbook read cut short of its end (past 10000 playbooks) says "Only the first <n> playbooks could be read."
   (obj-lb-playbook.r.the-list-says-what-went-wrong).
 - **Deleted linked item:** a playbook waiting out its Undo, or really deleted, is gone from the table
   and the counts; an owner the users lookup gives no name reads as conv.deleted-link.r.a-person-with-no-name-reads-unknown-user.
