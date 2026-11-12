@@ -2643,15 +2643,10 @@ export default function RequestPage() {
   const oldLine =
     doc && ver ? (
       <div className="rqp-old">
-        {snapEdits ? (
-          <span>
-            This is what v{at + 1} said after edits{snapEdits.byName ? ` by ${snapEdits.byName}` : ''}, before v{at + 2} was uploaded.
-            {/* the file was not changed by the typing: these read the file as it came in (LB-590 review) */}{' '}
-            Download, Open in Word and Compare use v{at + 1} as uploaded.
-          </span>
-        ) : (
-          <span>{lookingAt(at + 1, ver.name)}</span>
-        )}
+        {/* the same words as any older version: the header's pill already says "edited in place · read only", and
+            Download, Open in Word and Compare use these typed words too (Compare, Export and Word Comments,
+            LB-590 follow-up); Show as uploaded is the file as it came in */}
+        <span>{lookingAt(at + 1, ver.name)}</span>
         {/* the typed words and the file as uploaded are one version, read two ways (LB-590) */}
         {ver.edits && doc.artifactId && (
           <button className="mx-link" type="button" onClick={() => setAsUploadedAt(snapEdits ? verKey : null)}>

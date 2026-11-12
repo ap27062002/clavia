@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-document.edit-in-place.r.typed-text-stays-on-its-version.line-says-typed-words",
+  "kind": "rule-differs",
+  "book_id": "legal-document.edit-in-place.r.typed-text-stays-on-its-version",
+  "part": "part-4-requests",
+  "target_says": "Download, Open in Word and Compare of a version typed into before the next upload use the words typed into it, and its line offers Show as uploaded and back",
+  "code_does": "the version's line said Download, Open in Word and Compare use the version as uploaded, which stopped being true once Compare, Export and Word Comments read the typed words (QA, 12 Nov)",
+  "source": "fe:clavia/intake/RequestPage.tsx \"Download, Open in Word and Compare use v{at + 1} as uploaded.\"",
+  "severity": "normal",
+  "slice": "slice.legal-document-version-line-typed-words",
+  "feature": "feat.intake-documents.scope.edit-in-place",
+  "level": "",
+  "status": "confirmed",
+  "reason": "Vinay Khatri's request (12 Nov): the backend follow-up on QA (Compare v18, Export v18, Word Comments v8) makes the three use the typed words, so the line's sentence goes; a separate PR from the backend patch draft #501",
+  "found_by": "check-today-version-line-typed-words",
+  "hint": "",
+  "keep_near": ""
+ }
+]
