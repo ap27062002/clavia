@@ -1713,6 +1713,20 @@ def test_home_feature():
                                 ("nothing.at.all", "", "an id on no page has none")):
             got = common.home_feature(T, bid)
             expect(got == want, f"#198: {what} (got {got!r})")
+        # #242: a rule that names its own feature takes it, in home_feature and in find.py's gap rows, so a
+        # rule a deeper feature added on another feature's page waits on the depth of the feature that added it
+        create = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        text = open(create).read()
+        open(create, "w").write(text.replace("id: invoice.create.r.due-in-30\n",
+                                             "id: invoice.create.r.due-in-30\nfeature: feat.billing.scope.customers\n", 1))
+        own = common.home_feature(common.parse(book), "invoice.create.r.due-in-30")
+        expect(own == "feat.billing.scope.customers",
+               f"#242: PLANTED FAULT caught: a rule's own feature: key wins over its action's home (got {own!r})")
+        import find as find_py
+        own = find_py.Finder(book, {}).feature_of("invoice.create.r.due-in-30")
+        expect(own == "feat.billing.scope.customers",
+               f"#242: PLANTED FAULT caught: find.py writes a rule's own feature on its gap row, not its slice's (got {own!r})")
+        open(create, "w").write(text)
 
         run(*find)
         os.makedirs(os.path.join(gaps, "done"), exist_ok=True)

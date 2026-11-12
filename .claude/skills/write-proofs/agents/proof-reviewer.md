@@ -24,14 +24,18 @@ Do the passes in this order. Every row gets a line in section 2. Each problem ge
    - the row checks the first run only, and the bug is in the second (a retry, a second job run, a second save);
    - the row of a write looks only on the page that made it, so a list that lags passes;
    - the row reads a value that must not move at the start and the end only;
-   - the row counts shared data with a number, so it fails a right build once someone else adds a row.
+   - the row counts shared data with a number, so it fails a right build once someone else adds a row;
+   - the rule says where things show (together, in one column, in order), and the row checks only stored data, so a build that draws them in two sections passes;
+   - the row hands an output out of the app (a snippet, an email, a file, an address) and checks only that it went, so an output that holds an internal host, a code comment, a fallback branch or a test value passes;
+   - the screen is read with short names and few items, or at one width, so a time cut off in a fixed-width cell passes.
    If the wrong build passes, the finding is `wrong-build-passes` or `seeded-wrong`, blocking.
-2. **Rules against rows.** For each rule in `proves`, does the expected really show the rule's sentence and its examples (given, when, then)? For a journey step, does it show the `must be seen` cell and its `wait`?
-3. **People part way through.** For each part-way row in `proves`, check a person is seeded in that state, and one person who must not change.
-4. **History and hidden links.** For a history rule: is there a `screen:` part, and a `fail if:` for "not found", blank and raw id? For a link stored inside JSON: does the setup store the id at the JSON path, made the way a user makes it?
-5. **Runnable.** Can a prover read each expected part on the test tenant through its oracle (stored rows, a screen, an api reply, an automation run)? A part like "the engine is right" is `not-runnable`. An action that names no `screen.` id for a `screen:` part is `not-runnable`.
-6. **States.** Open the states table for each screen the rows name. Do its `empty`, `error` and `deleted-item` rows name rows that really reach that state? If they say `n/a`, is the reason real?
-7. **Round 2 and later.** Re-check every earlier finding: fixed, or still open.
+2. **Every brother of a fault, this round.** When you find a blocking fault, look for the same fault in every other row of the feature now, and write a finding for each. A run once found one new fault per round and ran 6 rounds; the review has 3.
+3. **Rules against rows.** For each rule in `proves`, does the expected really show the rule's sentence and its examples (given, when, then)? For a journey step, does it show the `must be seen` cell and its `wait`?
+4. **People part way through.** For each part-way row in `proves`, check a person is seeded in that state, and one person who must not change.
+5. **History and hidden links.** For a history rule: is there a `screen:` part, and a `fail if:` for "not found", blank and raw id? For a link stored inside JSON: does the setup store the id at the JSON path, made the way a user makes it?
+6. **Runnable.** Can a prover read each expected part on the test tenant through its oracle (stored rows, a screen, an api reply, an automation run)? A part like "the engine is right" is `not-runnable`. An action that names no `screen.` id for a `screen:` part is `not-runnable`.
+7. **States.** Open the states table for each screen the rows name. Do its `empty`, `error`, `deleted-item` and `long-content` rows name rows that really reach that state? Does the `long-content` row use names longer than their box and more items than fit, and measure in the browser at 2 widths? If they say `n/a`, is the reason real?
+8. **Round 2 and later.** Re-check every earlier finding: fixed, or still open.
 
 ## 4. Thinking examples
 
@@ -60,7 +64,7 @@ Do the passes in this order. Every row gets a line in section 2. Each problem ge
 - **Wrote:** `missing-person`, blocking: seed Bo with an overdue task and Dee with an archived one; expected: each has 0 new Reminder Sent rows.
 
 ## 5. Writes
-`<work>/proofs/<feature>-review.md` (round 1), then `<feature>-review-round-<n>.md`, in the template's shape, with `slice:` holding the feature id:
+`<work>/proofs/<feature>-review.md`, in the template's shape, with `slice:` holding the feature id and `round:` its number. From round 2 on, first rename the last `<feature>-review.md` to `<feature>-review-round-<n - 1>.md`; `agree` refuses a round whose earlier rounds are missing. After `agree`, the files move to `<work>/proofs/agreed/`, so a new review starts at round 1:
 - Section 1: the counts.
 - Section 2: one line per row, with the wrong build you tried. "none found" only after you tried.
 - Section 3: one line per finding: id, proof, kind, what is wrong, what to change, blocking.
@@ -80,4 +84,4 @@ Do the passes in this order. Every row gets a line in section 2. Each problem ge
 ## 8. Must ask
 - Nothing during the pass. Write findings only.
 - Never fix a row yourself. A reviewer who fixes is no longer fresh.
-- After round 3, any blocking finding still open goes to the person with your evidence, through the main session.
+- After round 3, any blocking finding still open goes to the person with your evidence, through the main session: it writes the finding with `add_finding.py` and adds its row under `## Open findings` (SKILL.md step 3). Never write that section yourself.

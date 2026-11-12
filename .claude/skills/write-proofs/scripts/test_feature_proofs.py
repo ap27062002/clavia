@@ -8,6 +8,15 @@ Run:  python3 test_feature_proofs.py
 5. features_to_write names only features with a rule that has no row.
 6. A target the feature page names needs a row (P26); a row may prove a target alone, and its hash holds the
    target's number.
+7. A rule that names its own feature counts there: P20, agree, its level and D1 (#242).
+7 also: pm-loop and D1 give one answer for a door on rules of two features, and R47 lists a rule a deeper
+   feature's slice holds on a shallower feature's page with no feature: key.
+8. A rule whose result the book's links say is seen on a screen or outside the app needs a row that looks there
+   (P27, #234, #248), and a screen's long-content state is read at 2 widths (P28, its own id, #241).
+9. After the last review round, a blocking finding handed to the person lets agree pass, and agree closes the
+   review so the next one starts at round 1 (#244; the rule itself is the plugin's scripts/review_rounds.py).
+10. Other skills name only checks write-proofs still has, and every page that lists a screen's states names
+   long-content too.
 Exit code 1 if any test fails.
 """
 import io
@@ -22,6 +31,7 @@ from contextlib import redirect_stdout
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 import feature_proofs as fp  # noqa: E402
+import pm_questions  # noqa: E402  (write-prd, on the path feature_proofs sets)
 from common import parse, read_book_rows, set_cells  # noqa: E402
 
 WP = os.path.join(os.path.dirname(os.path.dirname(HERE)), "write-prd", "book", "scripts")
@@ -35,7 +45,8 @@ STATES = ("\n## Screen states\n\n| screen | state | rows |\n|---|---|---|\n"
           "| screen.label-admin | normal | proof.label-delete-untags |\n"
           "| screen.label-admin | empty | n/a: the label list of a new project shows the words for an empty list |\n"
           "| screen.label-admin | error | n/a: no rule of this feature refuses on this screen |\n"
-          "| screen.label-admin | deleted-item | proof.label-delete-untags |\n")
+          "| screen.label-admin | deleted-item | proof.label-delete-untags |\n"
+          "| screen.label-admin | long-content | n/a: each label row shows one short name and no fixed-size box |\n")
 REVIEW = ("---\nid: proof-review.labels.round-1\nkind: proof-review\nslice: feat.labels\nreviewed_by: rev-1\nround: 1\n"
           "status: done\n---\n\n# Proof review: feat.labels, round 1\n\n## 3. Findings\n\n"
           "| id | proof | kind | what is wrong | what to change | blocking |\n|---|---|---|---|---|---|\n"
@@ -75,8 +86,11 @@ def add_states(book):
         fh.write(STATES)
 
 
-def review_file(book, text=REVIEW):
-    p = os.path.join(book, "labels-review.md")
+def review_file(book, text=REVIEW, name="labels-review.md"):
+    """The review in <work>/proofs/, beside the book (the work folder is <fixtures>/work)."""
+    d = os.path.join(os.path.dirname(book), "work", "proofs")
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, name)
     with open(p, "w") as fh:
         fh.write(text)
     return p
@@ -115,14 +129,15 @@ ok("a feature the book does not have is refused", cli("list", book, "--feature",
 ok("planted: with no row, P20 names the rule", firing(book) == {"P20": ["label.delete.r.untag"]}, firing(book))
 code0, before = book_check(book)
 add_row(book, GOOD)
-ok("planted: a screen with no states rows fires P25", list(firing(book)) == ["P25"] and len(firing(book)["P25"]) == 4, firing(book))
+ok("planted: a screen with no states rows fires P25 for its 4 states and P28 for long-content",
+   sorted(firing(book)) == ["P25", "P28"] and len(firing(book)["P25"]) == 4 and len(firing(book)["P28"]) == 1, firing(book))
 add_states(book)
 ok("a row from the book, with its screen's states rows, passes every feature check", firing(book) == {}, firing(book))
 code1, after = book_check(book)
 ok("write-prd's check.py finds no new fault in the book with the feature row", code1 == code0 and after == before,
    sorted(set(after) - set(before)))
 code, out = cli("check", book, "--feature", "feat.labels")
-ok("check exits 0 and prints P20 to P26 at 0", code == 0 and out.count(" block 0") == 7, out)
+ok("check exits 0 and prints P20 to P28 at 0", code == 0 and out.count(" block 0") == 9, out)
 code, out = cli("check", book, "--all")
 ok("check --all lists every feature's missing rules as JSON",
    code == 0 and '"feat.labels": []' in out and "project.create.r.name-required" in out, out)
@@ -297,7 +312,262 @@ ok("features_to_write names a feature whose only gap is a target",
    fp.features_to_write(B, {}, ["feat.tasks"]) == ["feat.tasks"]
    and fp.missing_targets(B, {}, "feat.tasks") == ["target.remind-on-time"])
 
-# ---- 7. other skills name only checks write-proofs still has (P17, P18 and the S4 step are gone)
+# ---- 7. a rule that names its own feature (#242)
+DELETE = os.path.join("part-2-labels", "label", "delete.md")
+
+
+def edit(book, rel, old, new):
+    p = os.path.join(book, rel)
+    text = open(p).read()
+    assert old in text, old
+    open(p, "w").write(text.replace(old, new, 1))
+
+
+def own_feature(book):
+    """label.delete is homed in feat.labels (depth small); feat.tasks (depth full) adds its rule."""
+    edit(book, DELETE, "id: label.delete.r.untag\nears: event\n", "id: label.delete.r.untag\nears: event\nfeature: feat.tasks.scope.tasks\n")
+
+
+b = fresh()
+own_feature(b)
+B = parse(b)
+ok("planted: a rule feat.tasks adds on a page homed in feat.labels needs its row under feat.tasks (P20)",
+   "label.delete.r.untag" in fp.missing_rules(B, {}, "feat.tasks")
+   and "label.delete.r.untag" not in fp.rules_needing_rows(B, "feat.labels"), fp.missing_rules(B, {}, "feat.tasks"))
+add_row(b, GOOD)
+add_states(b)
+rows = read_book_rows(os.path.join(b, "proofs.md"))
+ok("the row of that rule belongs to feat.tasks, so agree --feature feat.tasks reaches it",
+   "proof.label-delete-untags" in fp.rows_of_feature(B, rows, "feat.tasks")
+   and "proof.label-delete-untags" not in fp.rows_of_feature(B, rows, "feat.labels"))
+ok("list for feat.tasks prints the added rule and the journey step of its action",
+   "label.delete.r.untag" in cli("list", b, "--feature", "feat.tasks")[1]
+   and "journey.member-week step 4: label.delete" in cli("list", b, "--feature", "feat.tasks")[1])
+EDGE_RULE = ("\n#### label.delete.r.audit · A deleted label is kept in the audit list\n"
+             "**When** a label is deleted, **the system shall** keep its name in the audit list for 30 days.\n\n"
+             "```rule\nid: label.delete.r.audit\nears: event\nfeature: {feature}\nlevel: edge\nuses: [task.l.labels]\n"
+             "cases: [time]\nstates: []\nstatus: unknown\ndecision: none\nquestions: [q.label-audit-keep]\n"
+             "examples: [label.delete.x.untag]\nproofs: []\nsources:\n  - app:server/labels.py \"db.delete(\"\n```\n")
+EDGE_Q = ("None: nothing is open.", "```question\nid: q.label-audit-keep\nblocks: [label.delete.r.audit]\n"
+          "ask: How long does the audit list keep a deleted label's name?\noptions: [30 days (recommended); for good]\n"
+          "default_if_no_answer: wait\ndoor: one-way\nlevel: edge\nwho: product owner\nstatus: open\nanswer: none\n```")
+
+
+def edge_question(book, feature):
+    edit(book, DELETE, "## 3. Examples", EDGE_RULE.format(feature=feature) + "\n## 3. Examples")
+    edit(book, DELETE, *EDGE_Q)
+
+
+def d1_names(book, qid):
+    subprocess.run([sys.executable, os.path.join(WP, "build.py"), book], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, os.path.join(WP, "check.py"), book, "--done"], capture_output=True, text=True)
+    lines = p.stdout.splitlines()
+    at = next((i for i, ln in enumerate(lines) if ln.startswith("D1 ")), None)
+    return at is not None and any(qid in ln for ln in lines[at:at + 40] if ln.startswith(("D1 ", " ")))
+
+
+b = fresh()
+edge_question(b, "feat.labels.scope.delete")
+B = parse(b)
+ok("an edge one-way door on a rule of feat.labels (depth small) waits: not open, not in D1",
+   not fp.levels.is_open(B, B["questions"]["q.label-audit-keep"]) and not d1_names(b, "q.label-audit-keep"))
+b = fresh()
+edge_question(b, "feat.tasks.scope.tasks")
+B = parse(b)
+ok("planted: the same door on a rule feat.tasks (depth full) adds there is open and counts in D1",
+   fp.levels.is_open(B, B["questions"]["q.label-audit-keep"]) and d1_names(b, "q.label-audit-keep"))
+b = fresh()
+edge_question(b, "feat.labels.scope.delete")
+edit(b, DELETE, "blocks: [label.delete.r.audit]", "blocks: [label.delete.r.audit, task.create.r.reminder-set]")
+B = parse(b)
+q = B["questions"]["q.label-audit-keep"]
+keys = pm_questions.level_keys(B, q, fp.levels.feature_pages(B))
+ok("planted: a door on rules of feat.labels (small) and feat.tasks (full) is open for pm-loop as for D1: one function",
+   fp.levels.is_open(B, q) and keys["open"] is True and d1_names(b, "q.label-audit-keep"), keys)
+
+
+def report_names(book, cid, rid):
+    """True when check.py's report cid lists rid."""
+    subprocess.run([sys.executable, os.path.join(WP, "build.py"), book], capture_output=True, text=True)
+    lines = subprocess.run([sys.executable, os.path.join(WP, "check.py"), book], capture_output=True, text=True).stdout.splitlines()
+    at = next((i for i, ln in enumerate(lines) if ln.startswith(cid + " ")), None)
+    return at is not None and (rid in lines[at].split() or any(ln.strip().startswith(rid) for ln in lines[at + 1:at + 40]
+                                                               if ln.startswith(" ")))
+
+
+SLICE = ("| slice.add-and-remind |", "| slice.label-on-task | task.create | actor.member | a task added shows no deleted "
+         "label | label.delete.r.untag | n/a: nothing blocks it | not ready |\n| slice.add-and-remind |")
+b = fresh()
+edit(b, "slices.md", *SLICE)
+ok("planted: a rule a slice of feat.tasks (full) holds, on a page homed in feat.labels (small), with no feature: key, "
+   "is listed by R47 (#242)", report_names(b, "R47", "label.delete.r.untag"))
+own_feature(b)
+ok("the same rule with feature: feat.tasks.scope.tasks is not listed by R47", not report_names(b, "R47", "label.delete.r.untag"))
+b = fresh()
+edit(b, DELETE, "id: label.delete.r.untag\nears: event\n", "id: label.delete.r.untag\nears: event\nfeature: feat.tasks.scope.export\n")
+code, lines = book_check(b)
+ok("planted: a rule whose feature: is not a row marked in fires K78",
+   any(ln.startswith("K78 ") for ln in lines)
+   and "label.delete.r.untag" in subprocess.run([sys.executable, os.path.join(WP, "check.py"), b],
+                                                capture_output=True, text=True).stdout, lines)
+
+# ---- 8. a rule's result is seen where the book's links say (#234, #248), and long content is read at 2 widths (#241)
+# P27 reads links only (screen case and text rows, uses, a refusal's started_from, outside case rows), never words.
+STORED_ONLY = GOOD.replace('"screen: the task board, opened again, shows T1 and T2 with no Urgent tag and T3 still with '
+                           'Later; stored: 0 task rows', '"stored: 0 task rows').replace("| screen, stored | draft |", "| stored | draft |")
+SENTENCE = "**the system shall** remove it from the tags of every task that has it, then delete the label."
+
+
+def no_screen_text_row(book):
+    edit(book, DELETE, "## 7. Screen text that must match\n", "## 7. Screen text that must match\nNone: no screen says it.\n\n<!-- ")
+    edit(book, DELETE, "## 8. Open questions", "-->\n## 8. Open questions")
+
+
+def p27(book, feature="feat.labels"):
+    return firing(book, feature).get("P27", [])
+
+
+b = fresh()
+add_row(b, STORED_ONLY)
+add_states(b)
+ok("planted: a rule a screen text row names, proved by a stored part only, fires P27 and names the screen",
+   any(i.startswith("label.delete.r.untag: it is seen on screen.label-admin (screen text row label.delete.t.no-warning")
+       for i in p27(b)), p27(b))
+b = fresh()
+add_row(b, GOOD.replace('"actor.member Ben opens screen.label-admin and presses Delete on Urgent"',
+                        '"actor.member Ben deletes the label Urgent"'))
+ok("planted: a screen: part whose action opens no screen. id fires P27, as the reviewer calls it not-runnable (#234)",
+   any(i.startswith("label.delete.r.untag: it is seen on screen.label-admin") for i in p27(b)), p27(b))
+b = fresh()
+no_screen_text_row(b)
+add_row(b, STORED_ONLY)
+add_states(b)
+ok("with no link to a screen, a rule proved by stored data needs no screen part", not p27(b), p27(b))
+for words in ("**the system shall** place a hold on the payment of every task that has it.",
+              "**the system shall** list the rows in the CSV export, one per task that has it."):
+    edit(b, DELETE, SENTENCE, words)
+    ok(f"planted: words alone ('{words[19:40]}...') never ask for a screen part: no false P27", not p27(b), p27(b))
+    edit(b, DELETE, words, SENTENCE)
+edit(b, DELETE, "uses: [task.l.labels]\ncases: [link]", "uses: [task.l.labels, screen.label-admin]\ncases: [link]")
+edit(b, DELETE, SENTENCE, "**the system shall** keep both kinds together in one column.")
+ok("planted: a rule whose uses name the screen, proved by stored data only, fires P27 (#234)",
+   any(i.startswith("label.delete.r.untag: it is seen on screen.label-admin (its uses name screen.label-admin)")
+       for i in p27(b)), p27(b))
+
+NAME_ROW = ('| proof.project-needs-name | project.create.r.name-required | "actor.member Ana has no project" | '
+            '"actor.member Ana opens screen.project-list and presses New project with the name empty" | '
+            '"stored: 0 project rows; fail if: a project with an empty name is stored" | stored | draft | not run | '
+            'none yet | n/a: written from the book |')
+b = fresh()
+add_row(b, NAME_ROW)
+got = p27(b, "feat.tasks")
+ok("planted: a refusal of an action started from a screen, proved by stored data only, fires P27 (#234)",
+   any(i.startswith("project.create.r.name-required: it is seen on screen.project-list (it refuses, and project.create "
+                    "starts from screen.project-list.new-project)") for i in got), got)
+set_cells(os.path.join(b, "proofs.md"), {"proof.project-needs-name": {
+    "expected": '"screen: screen.project-list says a name is needed, and lists no new project; stored: 0 project rows; '
+                'fail if: a project with an empty name is stored"', "oracle": "screen, stored"}})
+ok("a row that opens that screen and reads the refusal there settles P27",
+   not [i for i in p27(b, "feat.tasks") if i.startswith("project.create")], p27(b, "feat.tasks"))
+
+b = fresh()
+got = p27(b, "feat.tasks")
+ok("planted: the sample's reminder email (its outside case row names its example), proved by what it does, "
+   "fires P27 (#248)", any(i.startswith("task.remind.r.send-once: it hands a value to someone outside the app "
+                                        "(case row task.remind.k.outside names it)") for i in got), got)
+page = os.path.join(b, "proofs.md")
+row = read_book_rows(page)["proof.remind-once"]
+for part, settles, name in (
+        ("run: the email body, as actor.member Ana gets it, holds the task title and the due time, under 2 KB", True,
+         "a row that reads the email as actor.member Ana gets it settles P27"),
+        ("run: the email body, as actor.member Ana receives it, holds the task title and the due time", True,
+         "planted: other words for it ('as Ana receives it') settle P27 too: the reader's actor id counts, not the verb"),
+        ("run: the snippet, as the site owner gets it, holds the task title", False,
+         "planted: a reader named with no actor id does not settle P27")):
+    set_cells(page, {"proof.remind-once": {"expected": row["expected"].replace("; fail if:", f"; {part}; fail if:"),
+                                           "oracle": "stored, screen, run"}})
+    ok(name, bool(p27(b, "feat.tasks")) != settles, p27(b, "feat.tasks"))
+set_cells(page, {"proof.remind-once": {"expected": row["expected"].replace(
+    "fail if:", "fail if: the email as actor.member Ana gets it holds an internal host;"), "oracle": row["oracle"]}})
+ok("planted: naming the reader only in fail if: does not settle P27", bool(p27(b, "feat.tasks")), p27(b, "feat.tasks"))
+
+LONG = ('| proof.label-names-fit | label.delete.r.untag | "label Urgent and a label named Waiting for the legal team to '
+        'sign the contract of the new office; 60 labels, more than the list shows" | '
+        '"actor.member Ben opens screen.label-admin" | "screen: at {widths}, each label row shows its whole Delete button '
+        'inside the row, and a long name ends in an ellipsis with the full name on hover; fail if: the Delete button is '
+        'cut or sits outside its row" | screen | draft | not run | none yet | n/a: written from the book |')
+for widths, fires, name in (("1280 px wide", True, "planted: a long-content row read at one width fires P28 (#241)"),
+                            ("1280 px and 390 px wide", False, "a long-content row read at 2 widths passes P28")):
+    b = fresh()
+    add_row(b, GOOD)
+    add_row(b, LONG.format(widths=widths))
+    with open(os.path.join(b, "proofs.md"), "a") as fh:
+        fh.write(STATES.replace("n/a: each label row shows one short name and no fixed-size box", "proof.label-names-fit"))
+    got = firing(b).get("P28", [])
+    ok(name, any("long-content: proof.label-names-fit" in i for i in got) == fires, got)
+b = fresh()
+add_row(b, GOOD)
+with open(os.path.join(b, "proofs.md"), "a") as fh:
+    fh.write(STATES.replace("| screen.label-admin | long-content | n/a: each label row shows one short name and no fixed-size box |\n", ""))
+ok("planted: a states table written before long-content (4 rows) still passes P25, and only the new P28 fires (#241)",
+   list(firing(b)) == ["P28"] and firing(b)["P28"] == ["screen.label-admin: no states row for long-content (the table is "
+                                                       "screen | state | rows)"], firing(b))
+ok("planted: P25's name lists each of its states", all(s in dict(fp.FEATURE_CHECKS)["P25"] for s in fp.STATES)
+   and fp.LONG in dict(fp.FEATURE_CHECKS)["P28"])
+
+# ---- 9. the review loop always has a way out (#244)
+FIND = "F-2026-11-12-123456"
+
+
+def review_round(book, n, handed=None, blocking="yes", note=FIND, keep_earlier=True):
+    """Round n of the labels review, with one finding; `handed` writes it under Open findings."""
+    text = REVIEW.replace("round: 1", f"round: {n}").replace("| no |", f"| {blocking} |")
+    if handed:
+        text += f"\n## Open findings\n\n| finding | what | why left open |\n|---|---|---|\n| {handed} | {note}: the wording | the writer and reviewer disagree on it |\n"
+    if keep_earlier:
+        for k in range(1, n):
+            review_file(book, REVIEW.replace("round: 1", f"round: {k}"), f"labels-review-round-{k}.md")
+    return review_file(book, text)
+
+
+def findings(book):
+    d = os.path.join(os.path.dirname(book), "work", "findings")
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "labels.md"), "w").write(f"# Findings: labels\n\n- **doubt** {FIND} · proof row wording\n")
+
+
+def agree_with(book, path):
+    return cli("agree", book, "--feature", "feat.labels", "--review", path)
+
+
+b = fresh()
+add_row(b, GOOD)
+add_states(b)
+findings(b)
+code, out = agree_with(b, review_round(b, 3))
+ok("planted: after round 3, a blocking finding not handed to the person blocks, and says how to hand it",
+   code == 1 and "hand it to the person under 'Open findings'" in out, out)
+code, out = agree_with(b, review_round(b, 2, handed="pr1.01"))
+ok("planted: a finding handed to the person in round 2 is refused", code == 1 and "only round 3" in out, out)
+code, out = agree_with(b, review_round(b, 4, handed="pr1.01"))
+ok("planted: a fourth round is refused: the review runs at most 3", code == 1 and "at most 3 rounds" in out, out)
+code, out = agree_with(b, review_round(b, 3, handed="pr1.01", note="no finding id"))
+ok("planted: a handed finding that names no finding in <work>/findings/ is refused",
+   code == 1 and "the id add_finding.py gave" in out, out)
+shutil.rmtree(os.path.join(os.path.dirname(b), "work", "proofs"))
+code, out = agree_with(b, review_round(b, 3, handed="pr1.01", keep_earlier=False))
+ok("planted: round 3 with rounds 1 and 2 not kept is refused", code == 1 and "labels-review-round-1.md is missing" in out, out)
+code, out = agree_with(b, review_round(b, 3, handed="pr1.01"))
+proofs_dir = os.path.join(os.path.dirname(b), "work", "proofs")
+ok("planted: round 3 with its blocking finding handed to the person lets agree pass, with the finding named",
+   code == 0 and "agreed 1 rows" in out and f"pr1.01 ({FIND})" in out
+   and read_book_rows(os.path.join(b, "proofs.md"))["proof.label-delete-untags"]["status"] == "agreed", out)
+moved = [f for r, _, fs in os.walk(os.path.join(proofs_dir, "agreed")) for f in fs]
+ok("agree closes the review: round 3 and rounds 1 and 2 move to agreed/, so the next review starts at round 1",
+   not [f for f in os.listdir(proofs_dir) if f.endswith(".md")]
+   and sorted(moved) == ["labels-review-round-1.md", "labels-review-round-2.md", "labels-review.md"], (moved, out))
+
+# ---- 10. other skills name only checks write-proofs still has (P17, P18 and the S4 step are gone)
 SKILLS_DIR = os.path.dirname(os.path.dirname(HERE))
 have = {cid for cid, _ in fp.FEATURE_CHECKS}
 named = []
@@ -309,6 +579,15 @@ for r, ds, ns in os.walk(SKILLS_DIR):
             named += [(n, f"P{m}") for m in re.findall(r"write-proofs P(\d+)", text) if f"P{m}" not in have]
             named += [(n, "S4") for _ in re.findall(r"write-proofs \(S4\)", text)]
 ok("planted: no skill names a write-proofs check or step that is gone", named == [], named)
+stale = []
+for r, ds, ns in os.walk(SKILLS_DIR):
+    ds[:] = [d for d in ds if d != "fixtures"]
+    for n in ns:
+        if n.endswith((".md", ".py")):
+            text = open(os.path.join(r, n), encoding="utf-8").read()
+            if "deleted-item" in text and fp.LONG not in text:
+                stale.append(os.path.relpath(os.path.join(r, n), SKILLS_DIR))
+ok("planted: every page that lists a screen's states names long-content too (P28)", stale == [], stale)
 
 print("all feature_proofs tests passed" if not fails else f"{len(fails)} failed: {fails}")
 sys.exit(1 if fails else 0)

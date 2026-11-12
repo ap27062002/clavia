@@ -35,14 +35,36 @@ def feature_pages(B):
     return {p.get("id"): p for p in B["pages"].values() if p.get("kind") == "feature" and p.get("id")}
 
 
+def rule_of_block(B, bid):
+    """The rule id a row stands for: the id itself for a rule, the rule a ripple or part-way row names, else None."""
+    if bid in B["rules"]:
+        return bid
+    row = B.get("ripple", {}).get(bid) or B.get("partway", {}).get(bid) or {}
+    rule = (row.get("rule") or "").strip()
+    return rule if rule in B["rules"] else None
+
+
+def own_feature(B, bid):
+    """The scope row (feat.<page>.scope.<row>) a rule names in its own `feature:` key, for the rule or a ripple
+    or part-way row that names it; "" when it names none. The one reading of the key: feature_of_block here,
+    and scan-gaps' home_feature and find.py, all call it."""
+    rule = rule_of_block(B, bid)
+    return (B["rules"][rule].get("feature") or "").strip() if rule else ""
+
+
 def feature_of_block(B, bid, pages=None):
     """The feature page id a blocked row belongs to, or None.
-    A feat.* id names its page; an action part goes through the action's home feature (K78);
+    A feat.* id names its page. A rule that names its own `feature:` belongs there: a feature may add a rule
+    on an action page homed in another feature, and the rule is that feature's work. A ripple or part-way
+    row goes with the rule it names. Any other action part goes through the action's home feature (K78);
     a thing part goes through the first action of that thing that names one."""
     pages = pages if pages is not None else feature_pages(B)
     if bid.startswith("feat."):
         page = ".".join(bid.split(".")[:2])
         return page if page in pages else None
+    own = own_feature(B, bid)
+    if own and ".".join(own.split(".")[:2]) in pages:
+        return ".".join(own.split(".")[:2])
     act = action_of(bid)
     acts = [act] if act else sorted(a for a in B["actions"] if thing_of(a) == thing_of(bid))
     for a in acts:
@@ -53,14 +75,20 @@ def feature_of_block(B, bid, pages=None):
     return None
 
 
-def question_feature(B, q, pages=None):
-    """The home feature page id of a question: the first blocked row that names one, else None."""
+def question_features(B, q, pages=None):
+    """Every feature page id a question's blocked rows belong to, in the order they are named."""
     pages = pages if pages is not None else feature_pages(B)
+    out = []
     for bid in md.as_list(q.get("blocks")):
         page = feature_of_block(B, bid, pages)
-        if page:
-            return page
-    return None
+        if page and page not in out:
+            out.append(page)
+    return out
+
+
+def question_feature(B, q, pages=None):
+    """The home feature page id of a question: the first blocked row that names one, else None."""
+    return next(iter(question_features(B, q, pages)), None)
 
 
 def open_levels(B, feature, pages=None):
@@ -71,9 +99,11 @@ def open_levels(B, feature, pages=None):
 
 
 def is_open(B, q, pages=None):
-    """True when the question's level is open for its home feature."""
+    """True when the question's level is open for a feature its blocked rows belong to. A question that blocks
+    rows of two features is open when either feature has its level open, so a full feature never waits
+    behind a small one."""
     pages = pages if pages is not None else feature_pages(B)
-    return question_level(q) in open_levels(B, question_feature(B, q, pages), pages)
+    return any(question_level(q) in open_levels(B, f, pages) for f in question_features(B, q, pages) or [None])
 
 
 def waiting_door(B, q, pages=None):

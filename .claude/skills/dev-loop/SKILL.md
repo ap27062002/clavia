@@ -313,7 +313,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     does not start. A rule with status `unknown` waits on its open question, and `pick` has already
     refused it. A message built from per-item outcomes is three rows in the book (all ok, some failed,
     all failed), so each gets its own run. The states a screen must answer (normal, empty, error,
-    deleted-item) are write-proofs' check P25 on the proofs page, so nothing here checks them.
+    deleted-item, and long-content) are write-proofs' checks P25 and P28 on the proofs page, so nothing here checks them.
   - **Every build brief carries only the steps it needs.** For each action the group touches, paste
     the output of `<plugin>/skills/dev-loop/scripts/action_steps.py <automation id> --action <value>`, plus the group's
     rules, gap rows and call shape from `batch.json`. Paste the batch's hazard list into EVERY brief, not only the

@@ -1086,9 +1086,35 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             elif f not in homes:
                 bad.append(f"{a}: feature '{f}' is not a row marked in, in section 2 of a live feature page "
                            f"(in {x['rel']})")
+        for rid, d in sorted(rules.items()):
+            f = (d.get("feature") or "").strip()
+            if f and d.get("status", "").strip() != "removed" and f not in homes:
+                bad.append(f"{rid}: feature '{f}' is not one row marked in, in section 2 of a live feature page "
+                           f"(in {d['_file']})")
         return bad
     add("K78", "every live action names its one home feature: 'feature: feat.<page>.scope.<row>', a row "
-               "marked in, in the In and out table of a live feature page", k78)
+               "marked in, in the In and out table of a live feature page; a rule that names its own feature "
+               "names such a row too", k78)
+
+    def r41():
+        pages, bad = levels.feature_pages(B), []
+        for tb in md.tables(B["files"].get("slices.md", "")):
+            if not {"id", "trigger", "rows"} <= set(tb["header"]):
+                continue
+            for r in tb["rows"]:
+                home = levels.feature_of_block(B, r["trigger"].strip(), pages)
+                for rid in sorted({levels.rule_of_block(B, i) for i in ids_in(r["rows"])} - {None}):
+                    f = levels.feature_of_block(B, rid, pages)
+                    if home and f and f != home and not levels.own_feature(B, rid) \
+                            and set(levels.open_levels(B, home, pages)) - set(levels.open_levels(B, f, pages)):
+                        bad.append(f"{rid}: slice {r['id'].strip()} of {home} holds it, on a page homed in {f}, "
+                                   f"which opens fewer levels; if {home} added it, write 'feature: {home}.scope.<row>' "
+                                   f"in its rule block (in {rules[rid]['_file']})")
+        return bad
+    # report, not block: a slice may also reach a rule of another feature that it did not add
+    add("R47", "rules a slice of a deeper feature holds, on a page homed in a shallower feature, with no "
+               "'feature:' key: if the slice's feature added the rule, its edge questions and proof rows wait "
+               "on the wrong depth", r41, blocking=False)
 
     def k79():
         bad = [(qid, q) for qid, q in questions.items()

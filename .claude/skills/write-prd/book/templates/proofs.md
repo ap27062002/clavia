@@ -20,8 +20,9 @@ status: draft
      test case: the Test Studio case id, or "none yet".
      source: n/a: written from the book (or the bug it came from); after agree, "; agreed hash <hash>" of the row's
              setup, action, expected and oracle and the rule sentences it proves.
-     Screen states: for every screen. id an action names, one row per normal, empty, error and deleted-item,
-       naming the proof rows that show it or n/a: <why this screen cannot reach it>. -->
+     Screen states: for every screen. id an action names, one row per normal, empty, error, deleted-item and
+       long-content (names longer than their box, more items than fit, read at 2 widths in px), naming the proof
+       rows that show it or n/a: <why this screen cannot reach it>. -->
 
 # Proofs
 
@@ -40,3 +41,4 @@ Each proof is an expected result that a test can check. An agent that does not b
 | screen.task-board | empty | n/a: a project always has its board |
 | screen.task-board | error | n/a: no row reaches a refusal on this screen |
 | screen.task-board | deleted-item | n/a: a deleted project has no board |
+| screen.task-board | long-content | n/a: no row of this feature fills the board yet |

@@ -17,7 +17,8 @@ You must not be the case decider or the judge.
 3. **Ask "after the change?"** A reason that only describes today's code, when the change reaches this row, is wrong.
 4. **Try one Given/When/Then** the answer does not cover. A person paused. The linked record already gone. Two calls at once. If you find one, the row is wrong or needs a question.
 5. **Check the door.** A row that changes sends, people inside, stored shape or deletes data, and is two-way, is wrong.
-6. **A fault outside your sample still counts.** If you see a wrong row you did not pick, write it. Mark it `outside sample` in the evidence cell, so the counts stay honest.
+6. **A blocking fault opens its brothers.** When a row you check has a blocking finding, check every row of the same case and link in this round, in or out of the sample, and mark those `outside sample`. A sample once missed two rows of one kind of miss, and three rounds were spent finding them one by one.
+7. **A fault outside your sample still counts.** If you see a wrong row you did not pick, write it. Mark it `outside sample` in the evidence cell, so the counts stay honest.
 
 ## 4. Thinking examples
 

@@ -29,9 +29,11 @@ No slice folder, no code, no `today.md`, no build plan. A row written from the b
 15. **A state the engine never picks up.** A row written straight to the store may never be seen by the worker. Make the state the way the app makes it, or add a `run:` part that shows the worker read the seeded row.
 16. **Race rows.** For two things at once (a delete while a job runs), name the order: pause the worker, do A, do B, start the worker. Write what is seen for each order that can happen.
 17. **A target row measures the target's number.** `proves` names the `target.` id, alone or with the rules it rests on. The setup makes enough records to cross the number (26 rows for "at most 25 rows per read"). Prefer a count you can read to a clock: calls, rows or bytes per load. A time row names how many runs and how many must pass, on a tenant nobody else writes to.
-18. **One name, one role.** Mia is always actor.admin, Ana is always a member, in every row of the feature.
-19. **The states table.** For every `screen.` id your actions name, add its 4 rows to the states table (`normal`, `empty`, `error`, `deleted-item`), naming the proof rows that show that state, or `n/a: <why this screen cannot reach it>`. The book's `conv.` rules say how an empty list, a refusal reason and a deleted linked item look.
-20. **Run** `feature_proofs.py check <book> --feature feat.<page>` until P20 to P26 are 0. Status stays `draft`; `agree` sets `agreed` after the review. `source` is `n/a: written from the book` until then; `agree` adds the agreed hash. `test case` is `none yet`. A rule whose status is `unknown` gets no row until its question is answered.
+18. **Look where the result is seen.** SKILL.md "Where a rule's result is seen" says which rules, from the book's links. A rule seen on a screen gets a row whose action opens that screen (`screen.<id>`) and a `screen:` part that looks at that place: for "both kinds show together in one column", seed one of each kind and check both sit in that one column, in order, and `fail if:` they show in two sections. A refusal of an action started from a screen gets a `screen:` part with the reason the person sees. A rule whose value leaves the app gets a part that reads the whole output as its reader gets it, with the reader named by an actor id ("run: the email body, as actor.member Ana gets it, holds ..."; "screen: the snippet in the Install box, as actor.admin Mia copies it, holds ..."). Name what it must hold, and in `fail if:` what it must not hold: an internal host, a code comment, a fallback branch, a test value, and its size or shape (at most 2 KB, one line). A rule that says where things show with no link to a screen is a book gap: write it to `<work>/findings/<part>.md` for write-prd.
+19. **Long content.** For every screen your actions name, write one row with names longer than their box (the longest the field allows) and more items than fit. Read it at 2 widths at least, named in px ("at 1280 px and 390 px wide"), and measure it in the browser: the facts that must always show (a time, a state, a button) are whole, every child stays inside its box, and the rest ends in an ellipsis with the full text on hover, or "+N more". `fail if:` a must-show fact is cut, or a child spills out. A screen with no box of a fixed width or height says `n/a: <why>`.
+20. **One name, one role.** Mia is always actor.admin, Ana is always a member, in every row of the feature.
+21. **The states table.** For every `screen.` id your actions name, add its 5 rows to the states table (`normal`, `empty`, `error`, `deleted-item`, `long-content`), naming the proof rows that show that state, or `n/a: <why this screen cannot reach it>`. The book's `conv.` rules say how an empty list, a refusal reason and a deleted linked item look.
+22. **Run** `feature_proofs.py check <book> --feature feat.<page>` until P20 to P28 are 0. Status stays `draft`; `agree` sets `agreed` after the review. `source` is `n/a: written from the book` until then; `agree` adds the agreed hash. `test case` is `none yet`. A rule whose status is `unknown` gets no row until its question is answered.
 
 ## 4. Thinking examples
 
@@ -63,7 +65,7 @@ No slice folder, no code, no `today.md`, no build plan. A row written from the b
 - Nothing else in the book. A question you cannot answer goes to `<work>/findings/<part>.md` (LINE.md rule 12).
 
 ## 6. Judged by
-- `feature_proofs.py check`: P20 to P26 at 0.
+- `feature_proofs.py check`: P20 to P28 at 0.
 - The fresh proof reviewer: for each row, it tries to picture a wrong build that still passes. Each one it finds is a blocking finding.
 - In S8, a row that a correct build fails, or a wrong build passes, comes back to this skill through write-back.
 

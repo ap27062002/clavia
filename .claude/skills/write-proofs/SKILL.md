@@ -11,7 +11,7 @@ The owner's goal: tests live in one store per feature, written from the book bef
 In three sentences:
 1. `/next-step`'s `proofs` step names each feature whose main questions are all answered and that has a rule or a target with no row. Nobody runs this skill by name.
 2. A proof writer that will build nothing reads the feature's rules, targets, examples and journey steps, and writes one row per rule and one per target into `<book>/proofs.md`. A fresh reviewer tries to picture a wrong build that still passes each row.
-3. `feature_proofs.py check` counts the rules and targets with no row and the faults in each row (P20 to P26). `agree` marks the rows `agreed` only once the check is at 0 and a review file with no blocking finding exists.
+3. `feature_proofs.py check` counts the rules and targets with no row and the faults in each row (P20 to P28). `agree` marks the rows `agreed` only once the check is at 0 and a review file with no blocking finding exists; after the last round, a finding handed to the person does not block.
 
 Run every command from the app repo root. `<plugin>` is this plugin's folder. `<book>` and `<work>` are the folders named in the app's `product-book.json` (see `SETTINGS.md`).
 
@@ -29,7 +29,7 @@ Run every command from the app repo root. `<plugin>` is this plugin's folder. `<
 | `agents/proof-writer.md` | card for the agent that writes the rows |
 | `agents/proof-reviewer.md` | card for the fresh agent that tries to break them |
 | `templates/proof-review.md` | the reviewer's file |
-| `scripts/feature_proofs.py` | `list` what to write from, `check` P20 to P26, `agree` the rows |
+| `scripts/feature_proofs.py` | `list` what to write from, `check` P20 to P28, `agree` the rows |
 | `scripts/common.py` | reads the book's proofs page; the checks on one row's expected cell |
 | `scripts/test_feature_proofs.py` | the Taskboard sample book, with planted faults; must pass |
 
@@ -50,9 +50,15 @@ Run every command from the app repo root. `<plugin>` is this plugin's folder. `<
 | test case | the Test Studio case id, or `none yet`. The nightly run makes the case for an agreed row with a `screen:` part, from the row alone |
 | source | `n/a: written from the book; agreed hash <hash>` once agreed (a row from a bug keeps its own words before the hash). The hash is prove's `agreed_hash`: the row's setup, action, expected and oracle, the sentences of the rules it proves, and the number and unit of the targets it proves, so P24 sees a row, a rule or a target that changed after the row was agreed |
 
-The page also holds a states table, `| screen | state | rows |`. Every `screen.` id a row's action names gets 4 rows there: `normal`, `empty`, `error` (with its reason shown) and `deleted-item` (a thing the screen names is gone). Each names the proof rows that show that state, or `n/a: <why this screen cannot reach it>`. A test of the happy path alone once left the empty and error screens of a change unchecked.
+The page also holds a states table, `| screen | state | rows |`. Every `screen.` id a row's action names gets 5 rows there: `normal`, `empty`, `error` (with its reason shown), `deleted-item` (a thing the screen names is gone) and `long-content` (names longer than their box, and more items than fit). Each names the proof rows that show that state, or `n/a: <why this screen cannot reach it>`. A test of the happy path alone once left the empty and error screens of a change unchecked. Short test names once hid a time cut off in a fixed-width calendar cell, so a `long-content` row reads the screen at 2 widths at least, named in px ("at 1280 px and 390 px wide"), and measures it in the browser. P25 checks the first 4 states and P28 the `long-content` row, so a book written before `long-content` fails only the new check.
 
-Which rules need a row. Take the live action pages whose home feature is this feature (K78). Their rules with status `today` or `decided` need a row, at a level open for the feature. `levels.py` says which: `main` always, `edge` once the depth is not `small`. An `unknown` rule waits for its question, and the feature shows in the step again once it is answered. Edge opens when the main flow is decided, not when it is built, so edge rows are written before code too.
+Which rules need a row. Take the rules of this feature: a rule whose block names `feature:` belongs to that feature (a feature may add a rule on an action page homed in another feature); any other rule belongs to its action page's home feature (K78). write-prd's `levels.feature_of_block` says which, for every step. Of these, the rules on live action pages with status `today` or `decided` need a row, at a level open for the feature. `levels.py` says which: `main` always, `edge` once the depth is not `small`. An `unknown` rule waits for its question, and the feature shows in the step again once it is answered. Edge opens when the main flow is decided, not when it is built, so edge rows are written before code too.
+
+Where a rule's result is seen. Some rules say how a result looks to the one who gets it, and a row that checks only what the build does lets a wrong look pass. P27 reads where from links the book already has, never from the rule's words (`where_seen`):
+- **on a screen**: a screen case row or a screen text row names the rule (or its example); its `uses` names a `screen.` id; or it refuses (`ears: unwanted`) and its action starts from a screen control, so the person who pressed it sees the refusal there. Its row's action opens that screen (`screen.<id>`), and its expected has a `screen:` part that looks at that place.
+- **outside the app**: the action's `outside` or `outside-value` case row names the rule (or its example), or the rule's own `cases` hold one of them: a value handed to someone outside (an email, a snippet to paste, a file, an address to use). Its row has a part that reads the output as that reader gets it, with the reader named by an actor id ("run: the email body, as actor.member Ana gets it, holds ..."; "screen: the snippet in the Install box, as actor.admin Mia copies it, holds ..."), and a `fail if:` part with what it must not hold: an internal host, a code comment, a fallback branch, a test value, and its size or shape.
+
+A rule that says where things show ("both kinds together in one column") with none of these links is a gap in the book: write it to `<work>/findings/<part>.md` for write-prd, so the rule names its screen in `uses`. The proof reviewer still judges the row by the rule's words.
 
 Which targets need a row. Each target the feature page names under "5. Targets", once the book's Targets table defines it. A target is a number a test can fail, so its row measures that number. Prefer a count to a clock: calls, rows or bytes per load, rows per read, emails per task. A shared test tenant once gave 473 ms and then 6,253 ms for the same run, so a time is only worth a row when the target is a time. Then name how many runs and which share must pass.
 
@@ -63,13 +69,13 @@ Which targets need a row. Each target the feature page names under "5. Targets",
    ```
    Read <skill>/agents/proof-writer.md and <skill>/SKILL.md.
    Book: <book>. Feature: feat.<page>. Your name: <proof-writer-name>. You will never build this feature.
-   Write the rows into <book>/proofs.md and run feature_proofs.py check until P20 to P26 are 0.
+   Write the rows into <book>/proofs.md and run feature_proofs.py check until P20 to P28 are 0.
    Return: the row count by oracle, and every rule you could not turn into a result you can see.
    ```
-3. Start one fresh proof reviewer with `agents/proof-reviewer.md`. It writes `<work>/proofs/<feature>-review.md` in the shape of `templates/proof-review.md`. The writer fixes each blocking finding. At most 3 rounds; after that, a blocking finding goes to the person through `<work>/findings/<part>.md` (LINE.md rule 12).
-4. `python3 <plugin>/skills/write-proofs/scripts/feature_proofs.py agree <book> --feature feat.<page> --review <work>/proofs/<feature>-review.md`, then commit `<book>/proofs.md`. When plan-tasks sent a slice here because its decision changed a rule's sentence (the row is stale for that slice), write the row for the new sentence in the slice's `chg.md` section 3, and add `--slice <slice dir>` so the hash uses that sentence.
+3. Start one fresh proof reviewer with `agents/proof-reviewer.md`. It writes `<work>/proofs/<feature>-review.md` in the shape of `templates/proof-review.md`. The writer fixes each blocking finding, then a fresh reviewer runs the next round. At most 3 rounds. After round 3, each blocking finding still open goes to the person: write it with `<plugin>/scripts/add_finding.py` into `<work>/findings/<part>.md` (LINE.md rule 12), and add a row under `## Open findings` in the round 3 file: `| <finding> | <the F- id it printed>: <what> | <why left open> |`. `agree` passes such a finding in round 3 only, and names it. The rounds rule (cap, hand-off in the last round, start again after `agree`) lives in one place, `<plugin>/scripts/review_rounds.py`.
+4. `python3 <plugin>/skills/write-proofs/scripts/feature_proofs.py agree <book> --feature feat.<page> --review <work>/proofs/<feature>-review.md`, then commit `<book>/proofs.md`. `agree` then moves the review and its rounds into `<work>/proofs/agreed/`, so the next review of the feature (a rule changed, a slice sent it back) starts again at round 1. When plan-tasks sent a slice here because its decision changed a rule's sentence (the row is stale for that slice), write the row for the new sentence in the slice's `chg.md` section 3, and add `--slice <slice dir>` so the hash uses that sentence.
 
-`agree` refuses while a check fires, while the review file is missing, not `status: done`, not for this feature, or has a blocking finding. It writes the agreed hash into each row's `source`. A row whose hash is new (a new row, a row from the old slice lock, or one whose test or rules changed) gets `last run` = `not run`, because its old run tested something else; its `test case` stays.
+`agree` refuses while a check fires, while the review file is missing, not `status: done`, not for this feature, past round 3, missing an earlier round, or has a blocking finding not handed to the person in round 3. It writes the agreed hash into each row's `source`. A row whose hash is new (a new row, a row from the old slice lock, or one whose test or rules changed) gets `last run` = `not run`, because its old run tested something else; its `test case` stays.
 
 ## Checks
 
@@ -82,13 +88,15 @@ Which targets need a row. Each target the feature page names under "5. Targets",
 | P24 | yes | an agreed row's `source` holds the agreed hash, and it matches the row and its rule sentences now. A row or a rule that changed after the row was agreed makes the row stale: the writer re-reads it, and `agree` runs again after a review |
 | P25 | yes | every `screen.` id a row's action names has a states row for `normal`, `empty`, `error` and `deleted-item`, each naming proof rows of the page or `n/a: <why>` |
 | P26 | yes | every target the feature page names under "5. Targets" has a row: its id in a row's `proves` |
+| P27 | yes | a rule the book's links say is seen on a screen has a row whose action opens that screen, with a `screen:` part; a rule whose value leaves the app has a row with a part that names its reader by an actor id, and a `fail if:` part (see "Where a rule's result is seen") |
+| P28 | yes | every `screen.` id a row's action names has a `long-content` states row, naming proof rows of the page or `n/a: <why>`; those rows read the screen at 2 widths in px |
 
 ## Done
 
 | Measure | Must be |
 |---|---|
-| `check` exit code | 0 (P20 to P26 at 0) |
-| blocking findings in the last review round | 0 |
+| `check` exit code | 0 (P20 to P28 at 0) |
+| blocking findings in the last review round, not handed to the person | 0 |
 | `test_feature_proofs.py` | passes |
 
 ## Who decides

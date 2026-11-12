@@ -14,6 +14,9 @@ status: done
      verdict: pass, or fix. A proof with any blocking finding is fix.
      Section 3: one row per finding. kind: weak-expected, wrong-build-passes, missing-state, missing-person,
        seeded-wrong, not-runnable, wrong-answer, missing-proof.
+     Open findings: round 3 only, written by the main session, never the reviewer. One row per blocking finding
+       still open after the last round, handed to the person: what names the F- id add_finding.py gave it in
+       <work>/findings/. agree passes those findings and names them. Leave the section out when there are none.
      Lines after an "EXAMPLE" note are made up (a projects-and-tasks app). Replace them. -->
 
 # Proof review: feat.<page>, round <n>
@@ -38,3 +41,9 @@ status: done
 | id | proof | kind | what is wrong | what to change | blocking |
 |---|---|---|---|---|---|
 | pr1.01 | proof.archive-cancels-waiting-reminder | missing-person | no person whose reminder was already sent; a build that deletes every reminder row passes | add Bo with a sent reminder; Then: his row stays sent | yes |
+
+## Open findings
+<!-- EXAMPLE ROW below. Round 3 only. -->
+| finding | what | why left open |
+|---|---|---|
+| pr3.02 | F-2026-11-12-482910: the book does not say what the archived project's reminder line shows | only the person can say which words the line shows |

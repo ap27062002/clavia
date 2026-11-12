@@ -24,7 +24,7 @@ import sys
 from collections import Counter
 
 from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, home_feature, is_edge_rule, is_slice_id, kind_id, load_json, md,
-                    parse, quote_found, row, save_json, scope_folder, sections, settings, thing_of, work_dir)
+                    own_feature, parse, quote_found, row, save_json, scope_folder, sections, settings, thing_of, work_dir)
 import hazards
 import join
 import seed
@@ -472,7 +472,10 @@ class Finder:
         """The home feature of the row's slice: the `feature` of its trigger action in slices.md,
         else of the row's own action, so every row of one slice gets the same one. A row on a thing or
         a screen with no action of its own gets its thing's or screen's (common.home_feature). Blank
-        when the book holds none: the confirmer picks one (G12)."""
+        when the book holds none: the confirmer picks one (G12). A rule that names its own `feature:` takes
+        that one first, so its edge rows wait on the depth of the feature that added it."""
+        if own_feature(self.T, bid):             # a rule that names its own feature (write-prd levels.py)
+            return home_feature(self.T, bid)
         sid = self.slice_of(bid, None)
         trigger = next((t for s, t, _ in self.slices if s == sid), None)
         act = trigger if trigger in self.target_actions else self.action_for(bid)

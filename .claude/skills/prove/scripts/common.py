@@ -311,12 +311,13 @@ def rules_of_row(B, row):
 
 
 def rules_needing_row(B, action):
-    """The rules of one action that need a proof row: status today or decided, at a level open for the action's
-    home feature (main always; edge once the feature's depth is not small)."""
+    """The rules of one action that need a proof row: status today or decided, at a level open for the rule's
+    feature (levels.feature_of_block: its own `feature:`, else the action's home; main always, edge once the
+    feature's depth is not small)."""
     pages = levels.feature_pages(B)
-    open_levels = levels.open_levels(B, levels.feature_of_block(B, action, pages), pages)
     return {rid for rid, d in B["rules"].items() if action_of(rid) == action
-            and (d.get("status") or "").strip() in NEEDS_ROW and (d.get("level") or "main").strip() in open_levels}
+            and (d.get("status") or "").strip() in NEEDS_ROW
+            and (d.get("level") or "main").strip() in levels.open_levels(B, levels.feature_of_block(B, rid, pages), pages)}
 
 
 def slice_ids(B, slice_dir):

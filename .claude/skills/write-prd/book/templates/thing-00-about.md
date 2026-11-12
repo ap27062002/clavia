@@ -89,7 +89,10 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
      no live ripple or part-way row may name it). Every rule has an example that lists the rule back.
      level (optional): main for the happy path, what the person sees first, law or privacy; edge for the
      rest (who may, limits, links on delete, a run that stops part way, two at once, retries). No level
-     means main. scan-gaps copies it onto the rule's gap rows, so edge work gets its own ticket (CONTRACT.md K79). -->
+     means main. scan-gaps copies it onto the rule's gap rows, so edge work gets its own ticket (CONTRACT.md K79).
+     feature (optional): feat.<page>.scope.<row>, when a feature adds this rule on an action page homed in
+     another feature. The rule is then that feature's work: its proof rows, its level and its questions count
+     there. No feature means the action's home feature (check K78). -->
 
 #### project.r.who-may · Only people with the write permission change work
 **The system shall** let a person change projects, tasks and labels only when their role holds `project.write`, and shall check this on the server for every call.

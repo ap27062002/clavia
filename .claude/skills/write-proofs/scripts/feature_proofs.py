@@ -13,9 +13,11 @@ and its examples (given, when, then), every target the feature page names under 
 and how it is measured, and every journey step that runs one of the feature's actions (must be seen). It never
 writes a row: an agent judges the setup, the action and the expected.
 
-A rule needs a row when its action page's home feature (K78) is this feature, the page is live, the rule's
-status is today or decided (an unknown or conflict rule waits for its question), and the rule's level is open
-for the feature (levels.py: main always; edge once the feature's depth is not small).
+A rule needs a row when its feature is this feature, its action page is live, the rule's status is today or
+decided (an unknown or conflict rule waits for its question), and the rule's level is open for the feature
+(levels.py: main always; edge once the feature's depth is not small). A rule's feature is the one its block
+names (`feature:`, when a feature adds the rule on an action page homed in another feature), else its action
+page's home feature (K78). levels.feature_of_block holds this; every step reads it there.
 
 A target needs a row when the feature page names it under "5. Targets" and the book's Targets table defines it.
 A target names no rule, so its row proves the target alone, or the target with the rules it rests on.
@@ -37,33 +39,68 @@ Checks:
   P25  every screen. id a row's action names has a states row for normal, empty, error and deleted-item in the
        page's `screen | state | rows` table, naming proof rows of the page or n/a: <why>
   P26  every target the feature page names under "5. Targets" has a row (its id in a row's proves)
+  P27  a rule whose result the book's links say is seen somewhere has a row that looks there (where_seen; never
+       the rule's words): a rule seen on a screen needs a row whose action opens that screen and whose expected
+       has a screen: part; a rule whose value leaves the app needs a row that names its reader by an actor id in
+       a part, with a fail if: part (reads_as_reader)
+  P28  every screen. id a row's action names has a long-content states row, and its proof rows read the screen
+       at 2 widths at least, in px. Its own id, apart from P25, so a book written before it fails P28 only
 
 `agree` needs the fresh reviewer's file (--review): kind proof-review, status done, slice: this feature, a
-reviewed_by, and no blocking finding. It runs every check but P24 (a review is how a stale row is agreed
-again), then sets the feature's rows to agreed and writes the agreed hash into their source, after the source's
-own words. A row whose hash is new (a new row, a row from the old slice lock, or one whose test or rules changed)
-gets `last run` = `not run`: its old pass was for another expected. Its `test case` is kept.
+reviewed_by, and rounds as the plugin's scripts/review_rounds.py says (the one rule for a review's rounds): a
+round from 1 to LAST_ROUND with the earlier rounds kept beside it, and no blocking finding. In the last round, a
+blocking finding the main session handed to the person under "Open findings" (with the id add_finding.py gave
+it) does not block: agree names it. It runs every check but P24 (a review is how a stale row
+is agreed again), then sets the feature's rows to agreed and writes the agreed hash into their source, after the
+source's own words. Then it moves the review and its rounds into agreed/ (review_rounds.close), so the next
+review starts at round 1. A row whose hash is new (a new row, a row from the old slice lock, or one whose test or
+rules changed) gets `last run` = `not run`: its old pass was for another expected. Its `test case` is kept.
 With --slice, the hash uses the new rule sentences in that slice's chg.md section 3 (a decision changed them; the
 book gets them at write-back). prove's slice_proofs calls a row stale for that slice until it is agreed this way.
 
 doctor-prd's make_health.py calls features_to_write() for /next-step's `proofs` step.
 """
 import argparse
+import importlib.util
 import json
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import (BOOK_SCRIPTS, as_list, expected_faults, md, parse, prove, read, read_book_rows,  # noqa: E402
-                    set_cells, unquoted)
+from common import (BOOK_SCRIPTS, as_list, expected_faults, ids_in, md, parse, parts, prove, read,  # noqa: E402
+                    read_book_rows, set_cells, shape, unquoted)
 
 sys.path.insert(0, BOOK_SCRIPTS)
 import levels  # noqa: E402  (write-prd)
-from parse import live_actions  # noqa: E402  (write-prd)
+from ids import action_of  # noqa: E402  (write-prd)
+from parse import live_actions, sections  # noqa: E402  (write-prd)
+
+
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+PLUGIN_SCRIPTS = os.path.join(BOOK_SCRIPTS, "..", "..", "..", "..", "scripts")
+# review-pack owns the "Open findings" header (make-decisions uses it too); add_finding.py makes a finding's id;
+# review_rounds.py holds the one rule for a review's rounds (cap, hand-off in the last round, start again)
+_review_pack = _load("review_pack_common", os.path.join(BOOK_SCRIPTS, "..", "..", "..", "review-pack", "scripts", "common.py"))
+OPEN_FINDINGS, OPEN_FINDINGS_HEADER = _review_pack.OPEN_FINDINGS, _review_pack.OPEN_FINDINGS_HEADER
+folder_text = _load("add_finding", os.path.join(PLUGIN_SCRIPTS, "add_finding.py")).folder_text
+review_rounds = _load("review_rounds", os.path.join(PLUGIN_SCRIPTS, "review_rounds.py"))
+FINDING_ID = re.compile(r"\bF-\d{4}-\d{2}-\d{2}-\w+\b")
+LAST_ROUND = 3   # the proof review runs at most 3 rounds; then an open blocking finding goes to the person
+HAND_HOW = "hand it to the person under 'Open findings', with the id add_finding.py gave it"
 
 ROW_STATUSES = ("draft", "agreed")
 STATES = ("normal", "empty", "error", "deleted-item")
+LONG = "long-content"
+# a long-content row reads the screen at 2 widths at least, named in px ("at 1280 px and 390 px wide")
+WIDTH = re.compile(r"\b(\d{3,4}) ?px\b")
+ACTOR_ID = re.compile(r"(?<![\w.])actor\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 STATES_HEADER = ["screen", "state", "rows"]
 SOURCE_FROM_BOOK = "n/a: written from the book"
 SCREEN_ID = re.compile(r"(?<![\w.])screen\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
@@ -73,13 +110,24 @@ FEATURE_CHECKS = [("P20", "every rule of the feature that needs a row has one"),
                   ("P23", "every proves id is in the book, one is a rule or a target, and the status is from the list"),
                   ("P24", "an agreed row's agreed hash matches the row and its rule sentences now"),
                   ("P25", "every screen a row names has its normal, empty, error and deleted-item states rows"),
-                  ("P26", "every target the feature page names has a row")]
+                  ("P26", "every target the feature page names has a row"),
+                  ("P27", "a rule whose result is seen on a screen or outside the app has a row that looks there"),
+                  ("P28", "every screen a row names has its long-content states row, read at 2 widths")]
+
+
+def feature_rules(B, feature):
+    """The rule ids whose feature is this feature page (levels.feature_of_block: the rule's own `feature:`,
+    else its action's home)."""
+    pages = levels.feature_pages(B)
+    return {rid for rid in B["rules"] if levels.feature_of_block(B, rid, pages) == feature}
 
 
 def feature_actions(B, feature):
-    """The live action ids whose home feature is this feature page."""
+    """The live action ids whose home feature is this feature page, and the live actions that hold a rule of
+    this feature (a feature may add a rule on an action page homed in another feature)."""
+    held = {action_of(rid) for rid in feature_rules(B, feature)}
     return sorted(a for a, x in live_actions(B).items()
-                  if ".".join((x.get("feature") or "").split(".")[:2]) == feature)
+                  if ".".join((x.get("feature") or "").split(".")[:2]) == feature or a in held)
 
 
 def rule_title(d):
@@ -88,8 +136,13 @@ def rule_title(d):
 
 
 def rules_needing_rows(B, feature):
-    """{rule id: rule block} of this feature's actions that need a row (prove's rules_needing_row)."""
-    return {rid: B["rules"][rid] for a in feature_actions(B, feature) for rid in prove.rules_needing_row(B, a)}
+    """{rule id: rule block} of this feature that need a row (prove's rules_needing_row). A rule's feature is
+    levels.feature_of_block: the rule's own `feature:`, else its action's home. So a rule a feature adds on an
+    action page homed in another feature is this feature's to prove."""
+    mine = feature_rules(B, feature)
+    live = live_actions(B)
+    return {rid: B["rules"][rid] for a in sorted({action_of(r) for r in mine} & set(live))
+            for rid in prove.rules_needing_row(B, a) if rid in mine}
 
 
 def targets_needing_rows(B, feature):
@@ -115,6 +168,102 @@ def missing_rules(B, rows, feature):
     return sorted(rid for rid in rules_needing_rows(B, feature) if rid not in have)
 
 
+def listed(v):
+    """A list cell or key, read as a list: front matter gives a list, a rule block gives '[a, b]'."""
+    return [str(x).strip() for x in v] if isinstance(v, list) else md.as_list(v)
+
+
+def screen_of(B, sid):
+    """The screen id a screen. or control id sits on, or None when the screens page has no such screen."""
+    bits = (sid or "").strip().split(".")
+    return next((".".join(bits[:n]) for n in range(len(bits), 1, -1) if ".".join(bits[:n]) in B["screens"]), None)
+
+
+def where_seen(B):
+    """{rule id: {"screen": {screen id: why}, "outside": why}} for the rules whose result the book says is seen
+    somewhere. Only links the book already has, never the rule's words:
+    - on a screen: a screen case row or a screen text row names the rule (or an example of it); its uses name a
+      screen. id; or it refuses (ears: unwanted) and its action starts from a screen control, so the person who
+      pressed it sees the refusal there.
+    - outside the app: its action's outside or outside-value case row names the rule (or an example of it), or
+      its own cases hold one of them: a value handed to someone outside the app (an email, a snippet, a file).
+    A rule that says where something shows with no such link is a gap in the book, for write-prd."""
+    def named(cell):
+        ids = ids_in(cell or "")
+        return set(ids) | {r for x in ids for r in listed((B["examples"].get(x) or {}).get("rules"))}
+    out = {}
+
+    def place(rid):
+        return out.setdefault(rid, {"screen": {}, "outside": ""})
+
+    def screen(rid, sid, why):
+        if sid:
+            place(rid)["screen"].setdefault(sid, why)
+
+    for k, row in sorted(B["screen_cases"].items()):
+        for r in named(row.get("rule, example or reason")):
+            screen(r, k.split(".k.")[0], f"screen case row {k} names it")
+    for k, row in sorted(B["screen_texts"].items()):
+        for r in named(row.get("rule")):
+            screen(r, screen_of(B, row.get("screen control")), f"screen text row {k} names it")
+    outside = {}
+    for k, row in sorted(B["cases"].items()):
+        if row.get("case", "").strip() in ("outside", "outside-value"):
+            for r in named(row.get("rule, example or reason")):
+                outside.setdefault(r, f"case row {k} names it")
+    for rid, d in sorted(B["rules"].items()):
+        for i in listed(d.get("uses")):
+            if shape(i) in ("screen", "control"):
+                screen(rid, screen_of(B, i), f"its uses name {i}")
+        act = action_of(rid)
+        if (d.get("ears") or "").strip() == "unwanted":
+            for c in listed((B["actions"].get(act or "") or {}).get("started_from")):
+                screen(rid, screen_of(B, c) if c.startswith("screen.") else None,
+                       f"it refuses, and {act} starts from {c}")
+        cases = {"outside", "outside-value"} & set(listed(d.get("cases")))
+        why = outside.get(rid) or (f"its cases hold {', '.join(sorted(cases))}" if cases else "")
+        if why:
+            place(rid)["outside"] = why
+    return {rid: p for rid, p in out.items() if rid in B["rules"]}
+
+
+def reads_as_reader(B, row):
+    """True when a row reads its output the way the one outside the app gets it: a part (not fail if:) names the
+    reader by an actor id of the book ("run: the email body, as actor.member Ana gets it, holds ..."), and the
+    row has a fail if: part that says what the output must not hold."""
+    ps = parts(unquoted(row.get("expected")))
+    return (any(not p.startswith("fail if:") and set(ACTOR_ID.findall(p)) & set(B["actors"]) for p in ps)
+            and any(p.startswith("fail if:") and p[len("fail if:"):].strip() for p in ps))
+
+
+def unseen_rules(B, rows, feature):
+    """P27: a rule of the feature whose result the book says is seen somewhere (where_seen), with rows that never
+    look there. A screen rule needs a row whose action opens that screen (its screen. id) and whose expected has a
+    screen: part, so a prover can run it. An outside rule needs a row that reads the output as its reader gets
+    it (reads_as_reader). A rule with no row at all is P20's."""
+    mine = rows_of_feature(B, rows, feature)
+    seen = where_seen(B)
+    out = []
+    for rid in sorted(set(rules_needing_rows(B, feature)) & set(seen)):
+        proving = [r for r in mine.values() if rid in rules_of_row(B, r)]
+        if not proving:
+            continue
+        screens = seen[rid]["screen"]
+        if screens and not any(set(SCREEN_ID.findall(unquoted(r.get("action")))) & set(screens)
+                               and any(p.startswith("screen:") for p in parts(unquoted(r.get("expected"))))
+                               for r in proving):
+            why = sorted(screens.items())[0][1]
+            out.append(f"{rid}: it is seen on {', '.join(sorted(screens))} ({why}), and no row of it opens that "
+                       "screen in its action and reads it with a screen: part; a build that shows it in the wrong "
+                       "place or not at all still passes")
+        if seen[rid]["outside"] and not any(reads_as_reader(B, r) for r in proving):
+            out.append(f"{rid}: it hands a value to someone outside the app ({seen[rid]['outside']}), and no row "
+                       "reads that output as its reader gets it: a part that names the reader by an actor id "
+                       "('as actor.member Ana gets it'), and a fail if: part with what it must not hold; a build "
+                       "whose output holds an internal host, a comment or a test value still passes")
+    return out
+
+
 def missing_targets(B, rows, feature):
     """The target ids the feature page names that no row proves (P26)."""
     have = {i for r in rows.values() for i in as_list(r.get("proves"))}
@@ -122,8 +271,10 @@ def missing_targets(B, rows, feature):
 
 
 def features_to_write(B, rows, features):
-    """The feature page ids, out of `features`, with a rule or a target that needs a row and has none."""
-    return [f for f in features if missing_rules(B, rows, f) or missing_targets(B, rows, f)]
+    """The feature page ids, out of `features`, with a rule or a target that needs a row and has none, or a
+    rule whose rows never look where its result is seen (P27)."""
+    return [f for f in features if missing_rules(B, rows, f) or missing_targets(B, rows, f)
+            or unseen_rules(B, rows, f)]
 
 
 def read_states(path):
@@ -138,12 +289,15 @@ def read_states(path):
     return out
 
 
-def state_faults(rows, mine, states):
-    """P25: every screen a row of the feature names has its 4 states rows, naming rows of the page or n/a."""
+def state_faults(rows, mine, states, wanted=STATES):
+    """P25 (wanted: the 4 STATES): every screen a row of the feature names has its states rows, naming rows of
+    the page or n/a. P28 (wanted: long-content): the same for the long-content row, whose proof rows read the
+    screen at 2 widths at least. Its own check id, so a book written before it fails P28, not more P25 items
+    (README "Changing a skill")."""
     out = []
     screens = sorted({s for r in mine.values() for s in SCREEN_ID.findall(unquoted(r.get("action")))})
     for screen in screens:
-        for state in STATES:
+        for state in wanted:
             cell = states.get((screen, state))
             if cell is None:
                 out.append(f"{screen}: no states row for {state} (the table is screen | state | rows)")
@@ -156,6 +310,12 @@ def state_faults(rows, mine, states):
                 if not ids or unknown:
                     out.append(f"{screen} {state}: names {', '.join(unknown) or 'no row'}, not a proof row of the page; "
                                "name the rows that show it, or n/a: <why>")
+                elif state == LONG:
+                    for i in ids:
+                        widths = set(WIDTH.findall(unquoted(rows[i].get("expected"))))
+                        if len(widths) < 2:
+                            out.append(f"{screen} long-content: {i} reads the screen at {len(widths)} width in px; "
+                                       "read it at 2 widths at least (at 1280 px and 390 px wide)")
     return out
 
 
@@ -183,7 +343,8 @@ def run(B, rows, feature, states=None, skip=()):
                 p24.append(f"{pid}: stale: the row or a rule it proves changed since it was agreed; re-read it, "
                            "review, and run agree again")
     items = {"P20": p20, "P21": p21, "P22": p22, "P23": p23, "P24": p24,
-             "P25": state_faults(rows, mine, states or {}), "P26": missing_targets(B, rows, feature)}
+             "P25": state_faults(rows, mine, states or {}), "P26": missing_targets(B, rows, feature),
+             "P27": unseen_rules(B, rows, feature), "P28": state_faults(rows, mine, states or {}, (LONG,))}
     return {cid: {"name": name, "blocking": True, "items": [] if cid in skip else items[cid]}
             for cid, name in FEATURE_CHECKS}
 
@@ -221,13 +382,25 @@ def show_list(B, rows, feature):
               f"{'' if s['wait'] in ('', 'none') else ' (wait: ' + s['wait'] + ')'}")
 
 
+def handed_findings(t):
+    """{finding id: row} of the review's "Open findings" section (review-pack's header): the blocking findings
+    the main session handed to the person after the last round."""
+    body = "".join(b for h, b in sections(t) if re.sub(r"^\d+\.\s*", "", h.strip()).lower() == OPEN_FINDINGS.lower())
+    return {r["finding"].strip(): r for tb in md.tables(body) if tb["header"] == OPEN_FINDINGS_HEADER
+            for r in tb["rows"] if r["finding"].strip()}
+
+
 def review_faults(path, feature):
-    """Why a review file cannot stand for a fresh review of this feature, or [] when it can."""
+    """(why a review file cannot stand for a fresh review of this feature, the findings it hands to the person).
+    Its rounds follow review_rounds.py, the one rule for a review's rounds: at most LAST_ROUND, earlier rounds
+    kept beside it, and a blocking finding blocks unless the last round hands it to the person under "Open
+    findings". Here a handed finding also names the id add_finding.py gave it in <work>/findings/, so the person
+    sees it. So the loop always has a way out (LINE.md lesson 6)."""
     if not path or not os.path.isfile(path):
-        return [f"no review file at {path or '(none given)'}; --review names the fresh reviewer's file"]
+        return [f"no review file at {path or '(none given)'}; --review names the fresh reviewer's file"], []
     t = read(path)
     fm = md.front_matter(t)
-    out = []
+    rnd, out = review_rounds.round_of(fm.get("round"))
     if fm.get("kind", "").strip() != "proof-review":
         out.append(f"{path}: front matter kind is not proof-review")
     if fm.get("status", "").strip() != "done":
@@ -236,11 +409,20 @@ def review_faults(path, feature):
         out.append(f"{path}: slice is '{fm.get('slice', '').strip()}', not {feature}")
     if not fm.get("reviewed_by", "").strip() or fm["reviewed_by"].strip().startswith("<"):
         out.append(f"{path}: no reviewed_by")
-    for tb in md.tables(t):
-        if "blocking" in tb["header"] and "proof" in tb["header"]:
-            out += [f"{path}: blocking finding {r.get('id', '').strip()} on {r['proof'].strip()}"
-                    for r in tb["rows"] if r["blocking"].strip().lower() == "yes"]
-    return out
+    blocking = [r.get("id", "").strip() for tb in md.tables(t) if "blocking" in tb["header"] and "proof" in tb["header"]
+                for r in tb["rows"] if r["blocking"].strip().lower() == "yes"]
+    faults, passed = review_rounds.round_faults(path, rnd, LAST_ROUND, blocking, handed_findings(t), HAND_HOW)
+    out += faults
+    found = folder_text(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))), "findings"))
+    to_person = []
+    for fid, h in passed.items():
+        ids = FINDING_ID.findall(f"{h.get('what', '')} {h.get('why left open', '')}")
+        if not ids or not all(i in found for i in ids):
+            out.append(f"{path}: Open findings {fid} needs the id add_finding.py gave it in <work>/findings/, "
+                       "so the person sees it")
+        else:
+            to_person.append(f"{fid} ({', '.join(ids)}): {h['why left open'].strip()}")
+    return out, to_person
 
 
 def agreed_cells(B, row, sentences=None):
@@ -292,7 +474,7 @@ def main(argv=None):
     if any(r["items"] for r in res.values()):
         return 1
     if a.command == "agree":
-        bad = review_faults(a.review, a.feature)
+        bad, to_person = review_faults(a.review, a.feature)
         if bad:
             print("Not agreed. A fresh review with no blocking finding comes first:")
             print("\n".join(bad))
@@ -303,6 +485,10 @@ def main(argv=None):
         print(f"agreed {n} rows of {a.feature}")
         for pid in sorted(p for p, c in cells.items() if "last run" in c and rows[p].get("last run", "").strip() != "not run"):
             print(f"  {pid}: last run set to not run; its old run was for another expected or rule")
+        for f in to_person:
+            print(f"  agreed with a finding the person holds: {f}")
+        rnd = review_rounds.round_of(md.front_matter(read(a.review)).get("round"))[0]
+        print(f"  the review is closed: moved to {review_rounds.close(a.review, rnd)}; the next review starts at round 1")
     return 0
 
 

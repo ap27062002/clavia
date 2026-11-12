@@ -101,10 +101,10 @@ def decides_text(q, titles):
 
 
 def level_keys(B, q, pages):
-    """The level keys of one item: its level, its home feature (or None), and whether that level is open."""
-    feature = levels.question_feature(B, q, pages)
-    level = levels.question_level(q)
-    return {"level": level, "feature": feature, "open": level in levels.open_levels(B, feature, pages)}
+    """The level keys of one item: its level, its home feature (or None), and whether that level is open.
+    open is levels.is_open, the same answer check.py's D1 reads, so pm-loop asks every question D1 waits on."""
+    return {"level": levels.question_level(q), "feature": levels.question_feature(B, q, pages),
+            "open": levels.is_open(B, q, pages)}
 
 
 def collect(book, pm_dir, B=None):

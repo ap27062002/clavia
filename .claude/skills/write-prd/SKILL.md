@@ -326,6 +326,7 @@ normal state of everything in `changes/open/` before anyone picks it up.
 **One feature, one change note.** This way ends with exactly one change note per feature, in `changes/open/` or `changes/done/`.
 The line names it by its id: the slice's `today.md` says `book_change: chg.<date>.<slug>` (check-today F1).
 Every row the feature needs must be in the book before the line starts: pages, rules, links, ripple rows, and questions answered or decided. check-today F2 refuses a slice whose own change note still adds rows.
+A rule the feature adds on an action page homed in another feature names the feature in its rule block (`feature: feat.<page>.scope.<row>`). Its proof rows, its level and its questions then count for the feature that added it, not for the page's home. Check R47 lists a rule a deeper feature's slice holds on a shallower feature's page with no such key.
 
 **A too-big action is split here,** with one change note per action. Check R39 lists it, and /next-step's split step starts this way for it.
 The old action gets `status: removed`. Each trigger gets its own action page with the rules it needs, and the note names every row it moves. The fresh reviewer (step 5) checks that no rule was lost.

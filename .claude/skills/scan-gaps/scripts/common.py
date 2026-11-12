@@ -25,7 +25,7 @@ sys.path.insert(0, BOOK_SCRIPTS)
 
 import md  # noqa: E402,F401  (write-prd)
 from ids import action_of, kind_id, shape, thing_of  # noqa: E402,F401  (write-prd)
-from levels import LEVELS, is_edge_rule  # noqa: E402,F401  (write-prd: main and edge)
+from levels import LEVELS, is_edge_rule, own_feature  # noqa: E402,F401  (write-prd: main and edge)
 from parse import SRC, ids_in, live_features, parse, sections  # noqa: E402,F401  (write-prd)
 
 sys.path.append(os.path.join(os.path.dirname(SKILL), "write-prd", "readers"))
@@ -167,6 +167,8 @@ def home_feature(T, book_id):
     homes = live_features(T)
     if book_id in homes:
         return book_id
+    if own_feature(T, book_id) in homes:     # a rule that names its own feature (write-prd levels.py)
+        return own_feature(T, book_id)
     if book_id.startswith("screen."):
         screen = ".".join(book_id.split(".")[:2]) + "."
         rows = [T["controls"][book_id]] if book_id in T["controls"] else \
