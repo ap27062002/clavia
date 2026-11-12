@@ -1463,8 +1463,9 @@ export function useDocApi() {
   const callDoc = useCallback(
     async (input: LegalDocumentDocApiInput): Promise<Record<string, unknown>> => {
       // the doc, its outline, its ops, one saved snapshot of it (LB-459: `snapshot?entityVersion=<n>`),
-      // what changed since a revision and those blocks read (LB-507: `?sinceRev=<n>`, `/read`)
-      if (!/^\/api\/doc\/[A-Za-z0-9_-]+(\/(outline|ops|read)|\/snapshot\?entityVersion=\d{1,12}|\?sinceRev=\d{1,12})?$/.test(input.path)) {
+      // what changed since a revision and those blocks read (LB-507: `?sinceRev=<n>`, `/read`), and
+      // a version's words at its named revision when its Word preview fails (LB-580: `?atRev=<n>`)
+      if (!/^\/api\/doc\/[A-Za-z0-9_-]+(\/(outline|ops|read)|\/snapshot\?entityVersion=\d{1,12}|\?(sinceRev|atRev)=\d{1,12})?$/.test(input.path)) {
         throw new Error('That is not a document address the app reads or writes.')
       }
       const envelope = await mutateAsync({

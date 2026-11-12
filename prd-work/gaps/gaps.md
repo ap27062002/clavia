@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**146 confirmed, 0 still to check, 242 dropped.**
+**148 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 142 |
+| normal | 144 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 108 |
+| rule-differs | 110 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -119,6 +119,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.request-page-ask-clavia-stale-chunk-reload | 1 |
 | slice.request-page-compare-version-pending | 1 |
 | slice.request-page-compare-working-card | 1 |
+| slice.request-page-documents-open-and-upload-speed | 2 |
 | slice.request-page-not-ok-answer | 1 |
 | slice.request-page-older-version-line-layout | 1 |
 | slice.request-page-older-version-line-placement | 1 |
@@ -129,7 +130,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 21 |
 | part-2-playbooks | 58 |
-| part-4-requests | 64 |
+| part-4-requests | 66 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -141,7 +142,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (142)
+## Confirmed: normal (144)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -239,8 +240,10 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.add.r.an-upload-shows-the-working-card | rule-differs | legal-document.add.r.an-upload-shows-the-working-card | a new document's upload shows the working card in the open pane, a new version's in the Upload v<n> dialog, red with Try again on a failure | the Upload a document control and the Upload button said Uploading… and Adding…, and a failure was a toast | fe:clavia/intake/UploadVersionDialog.tsx "onRetry={() => void go(run)}" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.duplicated-sentence | rule-differs | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | Apply puts the picked wording in place of the clause's words | the review kept one quoted sentence as the clause's original while its suggestion rewrote the whole paragraph, so Apply inserted the suggestion's copy of the next sentence and left the document's own (LB-586) | be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_15.json "Never add or repeat a sentence of the contract that is outside clauseText" | slice.legal-document-apply-replaces-the-clause-words |
 | rule-differs:legal-document.ask-in-pane.r.the-selection-rides-as-a-chip.stays-after-deselect | rule-differs | legal-document.ask-in-pane.r.the-selection-rides-as-a-chip | the selected-text chip in the Ask Clavia composer goes once nothing in the document is selected, and stays only while the person types in the composer | the chip stayed after a click outside the page that was not the composer (the grey margin, the pane), because the web host read any selection outside the page as the composer's and kept the chip (LB-541) | fe:documentHost/web/webHost.ts "outside the document (the chat's composer): the reader's selection there stands" | slice.legal-document-ask-selection-chip |
+| rule-differs:legal-document.edit-in-place.r.others-saved-words-reach-the-page.upload-echo-rereads | rule-differs | legal-document.edit-in-place.r.others-saved-words-reach-the-page | others' saved changes reach the open page within seconds; the document row is read again for its clashes and Word line | each sync round that took the page's own upload's words reported a remote change and re-read the documents: with the page's own read, 3 List Documents runs per upload | fe:clavia/intake/RequestPage.tsx "onRemoteChange={() => refresh(ENTITY.legalDocument)}" | slice.request-page-documents-open-and-upload-speed |
 | rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout | rule-differs | legal-document.edit-in-place.r.the-page-follows-the-files-layout | the newest version is drawn close to its Word file while it stays editable: clauses numbered as in the file, each paragraph and heading in the file's alignment and indents, and a paragraph keeps its alignment and indents when its words are typed into | a block drawn from its file line's runs dropped the clause number its markdown starts with (Word draws numbering itself, so the line lacks it); a Word "Heading N" clause, saved as a markdown heading, was drawn whole-bold at heading size by the page's .rqp-live h2/h3 style; a block saved with sizes after an edit skipped matching and lost its line's alignment and indents (QA reopened LB-506 on 2026-11-10: Zero Electric MNDA, Elite Semiconductor NDA, MSA_v2) | fe:data/liveDocMd.ts "const fileLook = (html: string) => html.replace(/^<(h[1-6]) ([^>]*)>/, '<$1 $2 data-file-look>')" | slice.legal-document-edit-in-place-file-look |
 | rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout.applied-clause-loses-look | rule-differs | legal-document.edit-in-place.r.the-page-follows-the-files-layout | each paragraph and heading is drawn in the uploaded Word file's look, numbered as in the file, and keeps it when its words change | after Apply as tracked change, the clause was drawn in the editor's own look: no clause number, no bold title, a paragraph instead of a heading, the default size (LB-541) | fe:clavia/intake/LiveDocEditor.tsx "t.innerHTML = blockToHtml(id, md)" | slice.legal-document-applied-clause-keeps-look |
+| rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout.waits-for-the-file | rule-differs | legal-document.edit-in-place.r.the-page-follows-the-files-layout | the newest version is drawn closer to its uploaded Word file while it stays editable | the page drew nothing until the whole .docx was fetched and drawn off screen to copy its look, on every open, with nothing kept | fe:clavia/intake/LiveDocEditor.tsx "docx.current ? readDocxLook(docx.current)" | slice.request-page-documents-open-and-upload-speed |
 | rule-differs:legal-document.edit-in-place.r.typed-text-stays-on-its-version.line-says-typed-words | rule-differs | legal-document.edit-in-place.r.typed-text-stays-on-its-version | Download, Open in Word and Compare of a version typed into before the next upload use the words typed into it, and its line offers Show as uploaded and back | the version's line said Download, Open in Word and Compare use the version as uploaded, which stopped being true once Compare, Export and Word Comments read the typed words (QA, 12 Nov) | fe:clavia/intake/RequestPage.tsx "Download, Open in Word and Compare use v{at + 1} as uploaded." | slice.legal-document-version-line-typed-words |
 | rule-differs:legal-document.edit-in-place.r.typed-text-stays-on-its-version.one-row | rule-differs | legal-document.edit-in-place.r.typed-text-stays-on-its-version | a version typed into before the next upload keeps one row in the version menu, noting Edited in place by <name>, and opens read only with the words typed into it; its typed words are not listed as a second v<n> | the version menu listed the typed words as their own row, v<n> with edits, beside v<n>, so a document showed two v1 rows; opening v<n> showed the text as uploaded | fe:clavia/intake/RequestPage.tsx "// one row per version: its typed words are that version, not a second v<n> (LB-590)" | slice.legal-document-one-row-per-version |
 | rule-differs:legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later.no-band | rule-differs | legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later | while somebody is in Word and the Word file lacks the page's newest words, the request page shows no note about it; the rebuild at the next open after everyone closes it stays (Atlas LB-598, under LB-270: "Remove the upper band which says that. everyone needs to close it") | the request page showed "Changes made here reach Word after everyone closes it." above the latest version while the Word file was behind | fe:clavia/intake/RequestPage.tsx "const { download, openWord, busy: wordBusy } = useDocumentFiles()" | slice.legal-document-open-in-editor-no-word-behind-band |

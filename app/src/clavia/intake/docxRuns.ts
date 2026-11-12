@@ -99,8 +99,50 @@ function tableLook(t: HTMLTableElement): DocxTableLook {
   return { width: t.getBoundingClientRect().width || undefined, rows, ...(inks.length ? { inks } : {}) }
 }
 
+/** A file with no look to give: the page is drawn from the doc's own markdown. */
+export const NO_LOOK: DocxLookFile = { paras: [], tables: [] }
+
+/** How many files' looks are kept: enough for the documents and versions one request moves between. */
+const LOOKS_KEPT = 20
+
+/**
+ * Look reads under way or done, by file URL (LB-581). A stored file never changes, so one read
+ * serves every open of it: switching back to a document, the editor drawn again for a new
+ * version, StrictMode's second mount. `value` is set once the read lands, so a page opened
+ * after that is drawn with it at once.
+ */
+const looks = new Map<string, { read: Promise<DocxLookFile>; value?: DocxLookFile }>()
+
+/** The look of the .docx at `url`, read once and kept. A read that fails is not kept: the next open reads again. */
+export function docxLook(url: string): Promise<DocxLookFile> {
+  const had = looks.get(url)
+  if (had) {
+    // the one used last goes to the end, so the one let go is the one used longest ago
+    looks.delete(url)
+    looks.set(url, had)
+    return had.read
+  }
+  const entry: { read: Promise<DocxLookFile>; value?: DocxLookFile } = { read: readDocxLook(url) }
+  entry.read.then(
+    (value) => {
+      entry.value = value
+    },
+    () => {
+      if (looks.get(url) === entry) looks.delete(url)
+    },
+  )
+  looks.set(url, entry)
+  while (looks.size > LOOKS_KEPT) looks.delete(looks.keys().next().value!)
+  return entry.read
+}
+
+/** The look of the .docx at `url` when it has already been read, else undefined. */
+export function docxLookNow(url: string): DocxLookFile | undefined {
+  return looks.get(url)?.value
+}
+
 /** The .docx at `url` as drawn: its body paragraphs, in order, outside tables, and its tables. */
-export async function readDocxLook(url: string): Promise<DocxLookFile> {
+async function readDocxLook(url: string): Promise<DocxLookFile> {
   const res = await fetch(...fileRequest(url))
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   const blob = await res.blob()

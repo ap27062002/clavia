@@ -57,7 +57,7 @@ import { registerUnsavedWork } from '@/clavia/unsavedWork'
 import { createPortal } from 'react-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { LoaderCircle } from 'lucide-react'
-import { readDocxLook, type DocxLookFile, type DocxPara } from '@/clavia/intake/docxRuns'
+import { docxLook, docxLookNow, NO_LOOK, type DocxLookFile, type DocxPara } from '@/clavia/intake/docxRuns'
 import { alignTabs, blockAt, coversGap, openGaps, pastHidden, takeSpace, watchTabs } from '@/clavia/intake/tabGaps'
 import { authorLabel, whenShort } from '@/data/trackChanges'
 import {
@@ -376,15 +376,35 @@ export default function LiveDocEditor({
    */
   // the Word file's lines the page was last drawn with, for a paragraph that changes after it
   const fileLines = useRef<DocxPara[]>([])
+  // which draw is the page's latest: a file's look that lands after a newer draw (or after the
+  // editor closed) is dropped rather than drawn over it
+  const drawn = useRef(0)
+  useEffect(
+    () => () => {
+      drawn.current++
+    },
+    [],
+  )
+  // anything the person does to the page since it was drawn (a key, a paste, a cut, a drop, an
+  // input method starting a character), and whether a character is being composed right now:
+  // a late look is never drawn over either (review of LB-580)
+  const touched = useRef(0)
+  const composing = useRef(false)
   const reload = useCallback(async (quiet = false): Promise<boolean> => {
     if (!quiet) setLoad({ k: 'loading' })
     try {
       await leaving.get(artifactId)?.catch(() => undefined)
-      const [full, outlineBody, file] = await Promise.all([
+      // THE PAGE NEVER WAITS FOR THE FILE'S LOOK (LB-581). Reading it fetches the whole .docx and
+      // draws it off screen, which on a big file is slower than the doc itself. It is asked for
+      // now, alongside the doc, and kept per file (`docxLook`): one read already done draws the
+      // page with it at once; otherwise the page is drawn from the doc's own markdown first and
+      // drawn again with the look once it lands (below).
+      const url = docx.current
+      // the file's look is a nicety: a file that cannot be read leaves the doc's own markdown
+      const look = url ? docxLook(url).catch((): DocxLookFile => NO_LOOK) : undefined
+      const [full, outlineBody] = await Promise.all([
         callDoc({ method: 'GET', path: `/api/doc/${artifactId}` }),
         callDoc({ method: 'GET', path: `/api/doc/${artifactId}/outline` }),
-        // the file's look is a nicety: a file that cannot be read leaves the doc's own markdown
-        docx.current ? readDocxLook(docx.current).catch((): DocxLookFile => ({ paras: [], tables: [] })) : Promise.resolve<DocxLookFile>({ paras: [], tables: [] }),
       ])
       const blocks = readFullDoc(full)
       const outline = readOutline(outlineBody)
@@ -394,8 +414,29 @@ export default function LiveDocEditor({
       const hashes = new Map(outline.blocks.map((b) => [b.id, b.hash]))
       revision.current = outline.revision
       const kinds = new Map(outline.blocks.map((b) => [b.id, { type: b.type, text: b.text, level: b.level }]))
+      const file = (url && docxLookNow(url)) || NO_LOOK
       fileLines.current = file.paras
       html.current = blocks.length ? drawPage(blocks, kinds, file.paras, file.tables) : '<p><br></p>'
+      const draw = ++drawn.current
+      if (look && file === NO_LOOK && blocks.length) {
+        const rev = revision.current
+        const was = touched.current
+        void look.then((later) => {
+          // only onto the page exactly as this draw left it. Not after a newer draw, or after the
+          // person touched it at all (typed, even if a save then wrote nothing; is composing a
+          // character), or a save (even one whose hashes could not be read back, which leaves the
+          // revision where it was and the page stale), or a sync that took someone else's words.
+          if (later === NO_LOOK || draw !== drawn.current || revision.current !== rev || touched.current !== was) return
+          if (composing.current || stale.current || lostNow.current || hist.current.undo.length || hist.current.redo.length) return
+          if (dirty.current || saving.current || held.current.size || pending.current.size) return
+          const el = root.current
+          caretAfterDraw.current = el && document.activeElement === el ? caretOf(el) : -1
+          fileLines.current = later.paras
+          html.current = drawPage(blocks, kinds, later.paras, later.tables)
+          drawn.current++
+          setEpoch((n) => n + 1)
+        })
+      }
       // the md each block reads back as is taken from the page once it is drawn (below)
       base.current = blocks.map((b) => ({ id: b.id, hash: hashes.get(b.id) ?? '', md: '' }))
       held.current = new Set()
@@ -421,6 +462,32 @@ export default function LiveDocEditor({
     setStatus({ k: 'idle' })
     void reload()
   }, [reload])
+
+  // what `touched` and `composing` (above) count: read only or not, so a late look never lands mid-way
+  useEffect(() => {
+    const el = root.current
+    if (!el || load.k !== 'ready') return
+    const touch = () => {
+      touched.current++
+    }
+    const start = () => {
+      touched.current++
+      composing.current = true
+    }
+    const end = () => {
+      touched.current++
+      composing.current = false
+    }
+    el.addEventListener('beforeinput', touch)
+    el.addEventListener('compositionstart', start)
+    el.addEventListener('compositionend', end)
+    return () => {
+      el.removeEventListener('beforeinput', touch)
+      el.removeEventListener('compositionstart', start)
+      el.removeEventListener('compositionend', end)
+      composing.current = false
+    }
+  }, [load.k])
 
   // Draw the page from the doc, then read back what each block says, so an untouched block never
   // looks changed however its markdown was first written.

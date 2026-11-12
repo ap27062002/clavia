@@ -201,6 +201,8 @@ import { ChangeSignerDialog, useRemindSigners, VoidDialog } from './SigningDialo
 import { docSigning, docSigningMenu, envelopeForDoc, liveEnvelopes, readyToComplete, remindableEnvelopeFor, type DocSigning } from './envelopeCard'
 import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, newVersionBlock, ourSigners, sendMenuBlock, providerOf, sentSaid, theirSigners, type DraftSigner, type SignatureDoc } from './sendSignature'
 import { lookingAt } from './versionName'
+import { useVersionWords } from './versionWords'
+import { remoteDocs, type RemoteDocs } from './remoteDocs'
 import { sendBindingFor, useEnvelopeAction, useSendForSignature } from '@/data/signing'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
@@ -755,6 +757,8 @@ const COMPARE13 = (
 
 // How long a fold keeps what it folds away mounted: `--rqp-fold` in clavia.css (340ms) plus a frame.
 const FOLD_MS = 360
+/** How long the editor's reports of someone else's change are gathered into one documents read (LB-580): a sync round and a little. */
+const REMOTE_DOCS_WAIT_MS = 3000
 
 export default function RequestPage() {
   const { requestId } = useParams()
@@ -765,7 +769,25 @@ export default function RequestPage() {
   // the Legal or Admin app role: Open in Word is theirs only (legal-document.open-in-editor.r.who-may)
   const signedIn = useSignedInUser()
   const legal = isLegalUser(signedIn.roleIds)
-  const refresh = useRefresh()
+  const refreshNow = useRefresh()
+  // one documents read per upload (LB-580, ./remoteDocs): the editor's reports of someone else's
+  // change are gathered into one read, and the page's own read answers those that came with it
+  const ownDocWork = useRef(false)
+  const remote = useRef<RemoteDocs | null>(null)
+  remote.current ??= remoteDocs({
+    wait: REMOTE_DOCS_WAIT_MS,
+    busy: () => ownDocWork.current,
+    read: () => void refreshNow(ENTITY.legalDocument),
+  })
+  useEffect(() => () => remote.current?.stop(), [])
+  const refresh = useCallback(
+    (...objects: string[]) => {
+      if (objects.includes(ENTITY.legalDocument)) remote.current?.asked()
+      return refreshNow(...objects)
+    },
+    [refreshNow],
+  )
+  const onRemoteChange = useCallback(() => remote.current?.report(), [])
   const forgetFailed = useForgetFailed()
   // the menu's Mark as Completed: the status control's own move, with its guards and toast
   const { move } = useStatusMove()
@@ -889,6 +911,16 @@ export default function RequestPage() {
   // whether a wait's card is on screen as its call ends: a failure the person cannot see is a
   // toast, as before; one on show turns the card's step red (LB-559, PM question 2)
   const compareShown = useRef(false)
+  // the document work this page runs itself, whose own read follows it (LB-580, ./remoteDocs). A
+  // comparison counts while it runs, not while its failed or finished card is still on show.
+  const docWork = addingDoc || changingDoc || (!!comparing && !comparing.run.failed && !comparing.run.done)
+  ownDocWork.current = docWork
+  const hadDocWork = useRef(false)
+  useEffect(() => {
+    if (!hadDocWork.current && docWork) remote.current?.workStarted()
+    if (hadDocWork.current && !docWork) remote.current?.workEnded()
+    hadDocWork.current = docWork
+  }, [docWork])
   const comparingRun = useRef<WorkRun | null>(null)
   // A FILE PUT ON THE REQUEST AS A NEW DOCUMENT (LB-559): its working card stands in the pane
   // while the pane is open, as the prototype's takeFile does; with the pane shut the Upload
@@ -1676,6 +1708,14 @@ export default function RequestPage() {
   const [saveLine, setSaveLine] = useState('')
   const docxState = docxUrl && docx?.url === docxUrl ? docx.state : docxUrl ? 'loading' : undefined
   const showDocx = !!docxUrl && docxState !== 'failed'
+  // WHEN THE WORD PREVIEW FAILS, THE WORDS ARE READ THEN (LB-580). The documents list no longer
+  // sends a .docx version's words, since the page draws it from its file; a preview that cannot
+  // fetch or draw the file falls back to the version's words, read at that moment from its named
+  // revision of the live doc. Until they land, or if they cannot be read, the page says the
+  // version is a file to download, as it did before.
+  const wordsWanted = !!docxUrl && docxState === 'failed' && !typesHere && !readsLive && !ver?.blocks?.length
+  const fallbackWords = useVersionWords(doc?.artifactId, ver?.revision, wordsWanted)
+  const verBlocks = ver?.blocks?.length ? ver.blocks : fallbackWords.blocks
   // The version's rendered text, which is what a quote is searched in. Read back from the page
   // itself after it is drawn, so it matches what the reader sees whichever way it was drawn.
   const [verText, setVerText] = useState('')
@@ -1687,7 +1727,7 @@ export default function RequestPage() {
   // is PDF-only and the pane renders "Download it to read it": there is nothing to select, so
   // the selection gesture is not armed rather than armed and silently doing nothing.
   // "v<n> with edits" takes no comments: a comment is filed against the version as uploaded (LB-459)
-  const anchorable = !snapEdits && (typesHere || readsLive || (showDocx ? docxState === 'drawn' : !!ver?.blocks?.length))
+  const anchorable = !snapEdits && (typesHere || readsLive || (showDocx ? docxState === 'drawn' : !!verBlocks?.length))
   // Armed whenever the version HAS text, not only while the pane is open: selecting words is
   // how the feature is discovered, and the prototype opens the pane from the button rather
   // than requiring it open first.
@@ -3467,7 +3507,7 @@ export default function RequestPage() {
                     changesSlot={chgSlot}
                     wordClashes={doc.wordClashes}
                     nameOf={nameOf}
-                    onRemoteChange={() => refresh(ENTITY.legalDocument)}
+                    onRemoteChange={onRemoteChange}
                     // the row's "Editing in Word" line: the page asks for a sync every 2 s (LB-535)
                     wordLive={!!doc.editor}
                   />
@@ -3503,14 +3543,16 @@ export default function RequestPage() {
                     <RedlineLine key={`r${i}`} row={row} />
                   ))}
                   {/* stored text, rendered AS TEXT: a document's content is tenant data */}
-                  {!(ver as LiveVersion).redline?.length && (ver.blocks ?? []).map((b, i) => (
+                  {!(ver as LiveVersion).redline?.length && (verBlocks ?? []).map((b, i) => (
                     <p key={i} className="doc-p">
                       {b.v}
                     </p>
                   ))}
-                  {!ver.blocks?.length && !(ver as LiveVersion).redline?.length && (
+                  {!verBlocks?.length && !(ver as LiveVersion).redline?.length && (
                     <p className="doc-p">
-                      {ver.note ??
+                      {fallbackWords.loading
+                        ? 'Reading the words of this version…'
+                        : ver.note ??
                         (ver.file
                           ? `This version is the file “${ver.file}”. Download it to read it.`
                           : 'This version has no text to show.')}

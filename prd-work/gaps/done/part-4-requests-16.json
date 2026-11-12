@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-document.edit-in-place.r.others-saved-words-reach-the-page.upload-echo-rereads",
+  "kind": "rule-differs",
+  "book_id": "legal-document.edit-in-place.r.others-saved-words-reach-the-page",
+  "part": "part-4-requests",
+  "target_says": "others' saved changes reach the open page within seconds; the document row is read again for its clashes and Word line",
+  "code_does": "each sync round that took the page's own upload's words reported a remote change and re-read the documents: with the page's own read, 3 List Documents runs per upload",
+  "source": "fe:clavia/intake/RequestPage.tsx \"onRemoteChange={() => refresh(ENTITY.legalDocument)}\"",
+  "severity": "normal",
+  "slice": "slice.request-page-documents-open-and-upload-speed",
+  "feature": "feat.intake-documents.scope.edit-in-place",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-580: Naman Kumar measured 3 document-list reads per upload (comment of 12 Nov); a code error, the book row is right",
+  "found_by": "check-today-documents-open-and-upload-speed",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout.waits-for-the-file",
+  "kind": "rule-differs",
+  "book_id": "legal-document.edit-in-place.r.the-page-follows-the-files-layout",
+  "part": "part-4-requests",
+  "target_says": "the newest version is drawn closer to its uploaded Word file while it stays editable",
+  "code_does": "the page drew nothing until the whole .docx was fetched and drawn off screen to copy its look, on every open, with nothing kept",
+  "source": "fe:clavia/intake/LiveDocEditor.tsx \"docx.current ? readDocxLook(docx.current)\"",
+  "severity": "normal",
+  "slice": "slice.request-page-documents-open-and-upload-speed",
+  "feature": "feat.intake-documents.scope.edit-in-place",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-580 point 3 and LB-581 point 4: the preview takes too long to open; a code error, the book row is right",
+  "found_by": "check-today-documents-open-and-upload-speed",
+  "hint": "",
+  "keep_near": ""
+ }
+]
