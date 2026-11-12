@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.request-page.back-to-latest.line-layout",
+  "kind": "rule-differs",
+  "book_id": "screen.request-page.back-to-latest",
+  "part": "part-4-requests",
+  "target_says": "Back to v<n> is on the older version's line in the document pane, and the line reads whole above the page",
+  "code_does": "on an older version shown with its typed words the line's links broke onto two lines (Show as / uploaded, Back / to v2) and the read-only toolbar, pulled up by its own top margin, covered the line's foot",
+  "source": "fe:clavia/clavia.css \".rqp-old + .rqp-live-wrap > .rqp-tb { margin-top: 0; }\"",
+  "severity": "normal",
+  "slice": "slice.request-page-older-version-line-layout",
+  "feature": "feat.intake-documents.scope.edit-in-place",
+  "level": "",
+  "status": "confirmed",
+  "reason": "Vinay Khatri's screenshot (12 Nov): the line on v1 after edits was cut at its foot and its links wrapped; a code error, the book row is right",
+  "found_by": "check-today-version-line-layout",
+  "hint": "",
+  "keep_near": ""
+ }
+]

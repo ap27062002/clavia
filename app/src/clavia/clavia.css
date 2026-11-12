@@ -3051,6 +3051,9 @@ body[data-bare] .br-pane { display: none; }
 .rqp-page mark { background: #FBF0CF; color: var(--text); border-radius: 3px; padding: 0 2px; }
 .rqp-old { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 720px; margin: 0 auto 14px; padding: 9px 14px; border-radius: 10px; background: #FBF7EE; font-size: 13px; color: #6B5320; }
 .rqp-old[hidden] { display: none; }
+/* the line's words take the room and wrap; its links stay whole, side by side */
+.rqp-old > span { flex: 1 1 auto; min-width: 0; }
+.rqp-old > .mx-link { flex: none; white-space: nowrap; }
 /* editing in place (LB-76): a line above the page only for a clash, a refusal, or why it is read only */
 .rqp-live-bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; max-width: 720px; margin: 0 auto 10px; padding: 6px 14px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 12.5px; color: var(--text-soft); }
 .rqp-live-bar > span { flex: 1; }
@@ -3217,6 +3220,8 @@ body[data-bare] .br-pane { display: none; }
 /* the picked change, lit in the page */
 /* the reason it is read only sits above the toolbar, not pulled under it */
 .rqp-live-bar.is-ro + .rqp-live-wrap > .rqp-tb { margin-top: 0; }
+/* under an older version's line the read-only toolbar starts below it, not over its foot */
+.rqp-old + .rqp-live-wrap > .rqp-tb { margin-top: 0; }
 /* On the narrow page the document lies over the request, and the request's Ask box (z-index 6)
    floats over its foot. With the changes open that foot is the changes column, so the Ask box
    steps aside; and the column takes the share of the height the comments take there. */
