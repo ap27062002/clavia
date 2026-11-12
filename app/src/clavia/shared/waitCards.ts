@@ -134,7 +134,8 @@ export function buildWork(type: string | null): Work {
     sub: 'From your message to legal',
     steps: [
       { label: 'Reading what you need' },
-      { label: 'Working out the request type', meta: type || 'read' },
+      // no placeholder word before the type is known (LB-610)
+      { label: 'Working out the request type', meta: type || undefined },
       { label: 'Checking what legal needs' },
     ],
   }

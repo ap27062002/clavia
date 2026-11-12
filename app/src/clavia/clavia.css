@@ -7090,10 +7090,9 @@ p[data-lb-skipped] { display: none; }
 @keyframes wc-spin { to { transform: rotate(360deg); } }
 .wc-actions { display: flex; gap: 8px; padding-left: 34px; }
 /* the places it stands in (LB-559), as the prototype's working-card.css sets them: flat in the
-   AI summary's block and in a dialog's body, centred on the chat's request panel */
+   AI summary's block and in a dialog's body, centred both ways on the chat's request panel (LB-610) */
 .rqp-ai-body .wc-card, .mx-rqf-body .wc-card { box-shadow: none; padding: 6px 2px 10px; width: 100%; }
-.rqart-wc { display: grid; justify-items: center; align-items: start; padding: 24px 16px; }
-.rqart .wc-card { margin-top: 10vh; }
+.rqart-wc { display: grid; place-items: center; padding: 24px 16px; }
 @media (prefers-reduced-motion: reduce) {
   .wc-spin { animation: none; }
 }

@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**145 confirmed, 0 still to check, 242 dropped.**
+**146 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 141 |
+| normal | 142 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 107 |
+| rule-differs | 108 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -29,6 +29,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | slice | rows |
 |---|---|
+| slice.canvas-building-card-layout | 1 |
 | slice.canvas-open-request-card | 1 |
 | slice.canvas-request-card-fits-narrow | 2 |
 | slice.canvas-set-width-request-doc-pane | 1 |
@@ -126,7 +127,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 20 |
+| part-1-chat | 21 |
 | part-2-playbooks | 58 |
 | part-4-requests | 64 |
 | part-9-settings | 3 |
@@ -140,12 +141,13 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (141)
+## Confirmed: normal (142)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
 | missing-screen-control:screen.rail.sign-out | missing-screen-control | screen.rail.sign-out | the person's row at the rail's foot opens a menu with Settings and Sign out; Sign out ends the platform session and loads the app's sign-in page | the person's row goes straight to Settings, and the app has no way to sign out | proto:src/app.js "row('Sign out', 'out', () => toast('Signed out.'))" | slice.rail-sign-out-and-phase-menu |
 | rule-differs:canvas.f.width.default-width | rule-differs | canvas.f.width | the canvas beside a conversation opens at 70% of the main area, never leaving the conversation under 360 pixels; a dragged width still wins (Atlas LB-525, Apoorva Ankit's desired width) | the layout's own width was 54% of the main area (--artifact-w: 54%), so the canvas opened narrower and the chat wider than the PM asked for | fe:clavia/clavia.css "--artifact-w: min(70%, calc(100% - 360px));" | slice.canvas-width-default |
+| rule-differs:canvas.open-request.building-card-centred-no-read | rule-differs | canvas.open-request.r.building-the-request-shows-the-working-card | Building your request sits in the centre of the request panel, and Working out the request type shows no word before a type is known (Atlas LB-610, Hitansh Chandra) | the card sat 10vh from the top of the panel, and the type step showed read until a type was known, as the prototype and the book said | fe:clavia/shared/waitCards.ts "{ label: 'Working out the request type', meta: type \|\| undefined }," | slice.canvas-building-card-layout |
 | rule-differs:canvas.open-request.r.building-the-request-shows-the-working-card | rule-differs | canvas.open-request.r.building-the-request-shows-the-working-card | while Clavia reads the first message and the draft has no type, the canvas shows Building your request | the canvas showed Your request takes shape here throughout the first answer | fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "if ((!view \|\| view.state === 'empty') && building) return <BuildCard />" | slice.legal-request-working-card-every-wait |
 | rule-differs:canvas.open-request.t.card | rule-differs | canvas.open-request.t.card | the card under a Submit with AI reply shows the request's name, under Request (screen.bot-turn.artifact-card), drawn as the screens source draws a request artifact card: proto:src/artifacts.css .artifact and proto:src/intake-ai.js KIND_ICON.request | RequestChatCard drew the generic chat artifact card: 60px tall, 11px padding, a 1px #F2F0EE border, a 13px 500 title, a 12px #6A6662 Request label and a 24px document glyph in a grey box, not the prototype's 70px card with 13px 14px padding, a --line border, a 14px 550 --text title, a 12.4px --text-faint label and a 30px request tray with no box (LB-497) | fe:clavia/clavia.css ".lb-rq-chat { margin-top: 12px; }" | slice.canvas-open-request-card |
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.beside-chat-comments | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | the canvas is never narrower than 380 pixels and the conversation keeps 360 | with the chat's Comments open the docked canvas took 75% of its width with no floor, so a canvas dragged to 380 pixels was drawn at 285 and the request card's values broke letter by letter | fe:clavia/clavia.css "minmax(0, min(max(380px, calc(var(--artifact-w) * 0.75))" | slice.canvas-request-card-fits-narrow |

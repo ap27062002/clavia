@@ -640,6 +640,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:canvas.open-request.building-card-centred-no-read",
+   "kind": "rule-differs",
+   "book_id": "canvas.open-request.r.building-the-request-shows-the-working-card",
+   "part": "part-1-chat",
+   "target_says": "Building your request sits in the centre of the request panel, and Working out the request type shows no word before a type is known (Atlas LB-610, Hitansh Chandra)",
+   "code_does": "the card sat 10vh from the top of the panel, and the type step showed read until a type was known, as the prototype and the book said",
+   "source": "fe:clavia/shared/waitCards.ts \"{ label: 'Working out the request type', meta: type || undefined },\"",
+   "severity": "normal",
+   "slice": "slice.canvas-building-card-layout",
+   "feature": "feat.chat-canvas.scope.two-kinds",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-610: read on origin/main 5eab9d42; a book error only in that the book copied the prototype, which the PM has now overruled",
+   "found_by": "dev-loop LB-610",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:canvas.open-request.r.building-the-request-shows-the-working-card",
    "kind": "rule-differs",
    "book_id": "canvas.open-request.r.building-the-request-shows-the-working-card",

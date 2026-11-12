@@ -69,7 +69,8 @@ describe('Submit with AI', () => {
     const w = buildWork(null)
     expect(w.title).toBe('Building your request')
     expect(labels(w)).toEqual(['Reading what you need', 'Working out the request type', 'Checking what legal needs'])
-    expect(w.steps[1]!.meta).toBe('read')
+    expect(w.steps[1]!.meta).toBeUndefined()
+    expect(buildWork('NDA').steps[1]!.meta).toBe('NDA')
   })
   it('submits: Creating the request, the template draft when there is one, Telling you where to follow it', () => {
     const w = submitWork({ title: 'Acme — NDA', number: null, from: 'Grace Hall', template: 'Mutual NDA' })

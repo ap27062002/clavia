@@ -116,7 +116,7 @@ else. Everything after it — which fields appear, in what order, and what Submi
 part-4-requests'.
 
 #### canvas.open-request.r.building-the-request-shows-the-working-card · While Clavia reads the first message, the canvas shows the working card instead of the empty draft
-**While** the draft beside a Submit with AI chat has no request type yet and Clavia is answering, **the system shall** show the working card in the canvas in place of the empty draft: Building your request, with From your message to legal under it, then Reading what you need, Working out the request type, ticked with read, and Checking what legal needs; **when** the answer ends, it **shall** show the draft the answer made, or the empty draft again when it made none.
+**While** the draft beside a Submit with AI chat has no request type yet and Clavia is answering, **the system shall** show the working card in the centre of the canvas, both ways, in place of the empty draft: Building your request, with From your message to legal under it, then Reading what you need, Working out the request type, with no word after it, and Checking what legal needs; **when** the answer ends, it **shall** show the draft the answer made, or the empty draft again when it made none.
 
 ```rule
 id: canvas.open-request.r.building-the-request-shows-the-working-card
@@ -126,13 +126,16 @@ cases: []
 states: [canvas.s.beside]
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.working-card-which-waits]
+questions: [q.working-card-which-waits, q.canvas-open-request-building-card-layout]
 examples: [canvas.open-request.x.the-first-message-builds-the-request]
 proofs: []
 sources:
   - pm:answers.md "1> all"
+  - pm:answers.md "should come in the centre of the request modal"
+  - pm:answers.md "remove the word read"
   - proto:src/intake-ai.js "title: 'Building your request', sub: 'From your message to legal',"
   - fe:clavia/shared/waitCards.ts "title: 'Building your request',"
+  - fe:clavia/shared/waitCards.ts "{ label: 'Working out the request type', meta: type || undefined },"
   - fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "if ((!view || view.state === 'empty') && building) return <BuildCard />"
 ```
 
@@ -142,6 +145,11 @@ itself at the prototype's 0.9 s and holds Checking what legal needs until the re
 chat's own error, in the chat, and the canvas goes back to the empty draft when it ends. The
 prototype's counterparty lookup card, Looking up <company>, has no card here: the agent looks the company up inside its own answer, so the app sees no wait of
 its own for it. Not built (ours: no-code-yet), under legal-request.r.every-wait-shows-the-working-card.
+
+**Changed 2026-11-12 (LB-610).** Hitansh Chandra asked for the card in the centre of the request
+panel, where it sat 10vh from the top, and for no "read" after Working out the request type. The
+prototype still draws both the old way; the PM's answer is the reference (dec.2026-10-27.pm-is-the-reference).
+The Sending … to legal card shares the same place in the canvas, so it is centred too.
 
 ## 3. Examples
 
@@ -155,7 +163,8 @@ given:
 when: Grace sends I need an NDA with Acme, and Clavia answers
 then:
   - while Clavia answers, the canvas shows the working card, Building your request, with From your message to legal under it
-  - Reading what you need ticks, then Working out the request type ticks with read, and Checking what legal needs turns until the answer ends
+  - the card sits in the centre of the canvas, as far from its top as from its bottom
+  - Reading what you need ticks, then Working out the request type ticks with no word after it, and Checking what legal needs turns until the answer ends
   - when the answer ends the canvas shows the draft it made, or Your request takes shape here again if it made none
   - read back: the chat beside it holds Clavia's answer, and the canvas shows no working card once it is in
 proof: none
@@ -235,6 +244,19 @@ this action reaches no field of it.
 | canvas.open-request.t.card | screen.bot-turn.artifact-card | \<the request's name\>, under Request | the card's address is the conversation it is already in, so clicking it opens the same draft on the same page that the conversation already opened for itself — a second way to the canvas that cannot reach a different one. It is the only one of the five card kinds whose card never leaves the conversation | canvas.open-request.r.a-request-conversation-opens-its-own-draft | yes |
 
 ## 8. Open questions
-None of its own. What reaches this page is asked elsewhere: q.chat-is-not-stored decides whether a
+```question
+id: q.canvas-open-request-building-card-layout
+blocks: [canvas.open-request.r.building-the-request-shows-the-working-card]
+ask: Building your request sits 10vh from the top of the request panel, and Working out the request type shows read until a type is known. Keep both, as the prototype draws them? (LB-610)
+options: [centre the card and show no word after the step (recommended); keep the prototype's place and its read]
+recommended: centre the card and show no word after the step
+default_if_no_answer: centre the card and show no word after the step
+door: two-way
+who: the PM team, Hitansh Chandra
+status: answered
+answer: the first option — pm:answers.md "should come in the centre of the request modal" and pm:answers.md "remove the word read". Hitansh Chandra on Atlas LB-610, 2026-11-12. dec.2026-10-27.pm-is-the-reference carries it
+```
+
+Answered, and nothing else of its own. What reaches this page is asked elsewhere: q.chat-is-not-stored decides whether a
 draft and its conversation survive a reload at all, and q.chat-three-card-kinds-leave-the-chat
 decides what the other four card kinds do, both named on the pages that ask them.
