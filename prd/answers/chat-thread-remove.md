@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Requester (`actor.requester`).
 - **Started from:** "Delete, with D as its key hint, drawn as a danger item" on The conversation's name and its menu (the name menu, under a rule).
 - **Where the code starts it:** `screen.title.delete`.
-- **Its own rules:** 4 (4 today).
+- **Its own rules:** 4 (1 removed, 3 today).
 - **Linked things it reaches:** 3 rows. **People part way through:** 1 rows.
 - **At a glance:** chat-turn.l.artifact-thread → cascade; obj-lb-playbook.l.chat → clear; chat-turn.l.artifact-thread → cascade; people in chat-turn.s.running → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -24,8 +24,9 @@ Each line names where its words come from. The action's own page is [part-1-chat
 Delete at the foot of the conversation's title menu drops it out of the list, moves to the home
 screen and says it is gone. Nothing asks first and nothing offers it back. Every turn in it goes
 with it, including a reply still being drawn, whose remaining steps and answer then land nowhere.
-What a delete does not do is last: the list is built again from the five written seeds at the next
-reload, so deleting a seeded conversation hides it for the rest of the visit and no longer.
+What a delete does not need to do is last: nothing is kept, and the list starts empty at the next
+reload. Until LB-625 the list started with five written sample conversations, and a deleted one was
+back at the next reload (chat-thread.remove.r.a-seeded-conversation-comes-back, now removed).
 
 (from [part-1-chat/chat-thread/remove.md](../part-1-chat/chat-thread/remove.md))
 
@@ -39,17 +40,17 @@ reload, so deleting a seeded conversation hides it for the rest of the visit and
 #### chat-thread.remove.r.nothing-asks-first · Nobody is asked, and nothing is offered back
 **The system shall** delete a conversation as soon as the menu item is pressed, without asking anybody to confirm it, and **shall** offer no way of bringing it back — the message that says it is gone has nothing in it to undo with.
 - Status: today.
-- Example chat-thread.remove.x.nothing-asks-first: Given actor.link-guesser is Mo, who has the app open and no account of any kind. When Mo opens any conversation's title menu and presses Delete. Then it is gone at once, with nothing asked and nothing to press to bring it back; nobody but Mo is affected, because the list he deleted from is the one in his own page; the five written conversations would be back for him at the next reload, and anything he had started would not.
+- Example chat-thread.remove.x.nothing-asks-first: Given actor.link-guesser is Mo, who has the app open and no account of any kind. When Mo opens any conversation's title menu and presses Delete. Then it is gone at once, with nothing asked and nothing to press to bring it back; nobody but Mo is affected, because the list he deleted from is the one in his own page; nothing he had started would be back for him at the next reload.
 
 #### chat-thread.remove.r.takes-its-turns · Every turn goes with it, including one still running
 **When** a conversation is deleted, **the system shall** take every turn in it away with it, and **shall** leave a reply that was still being drawn with nowhere to be drawn into — its remaining steps and its answer are worked out on their own timers, find no conversation under that handle, and are never shown or recorded anywhere.
 - Status: today.
 - Example chat-thread.remove.x.takes-its-turns: Given Ana sent a message two seconds ago and its reply is on its first step, still running. When Ana deletes that conversation before the answer lands. Then the conversation and all of its turns are gone at once; the steps and the answer still due are worked out, find no conversation and are never shown; nothing goes wrong on screen, and no record of the lost answer is kept anywhere; read back: the rail's History has no row for it once the answer was due, and no reply turns up anywhere.
 
-#### chat-thread.remove.r.a-seeded-conversation-comes-back · A deleted seed is back at the next reload
-**When** one of the five written conversations is deleted, **the system shall** take it out of the list for as long as the tab is open, and **shall** have it there again the next time the page loads, because the list is built from the written seeds every time.
-- Status: today; answered: q.chat-is-not-stored.
-- Example chat-thread.remove.x.a-seeded-conversation-comes-back: Given History holds the five written conversations and one Ana started this visit. When Ana deletes one written conversation and her own one, and then reloads the page. Then both were gone from History, and both said they had been deleted; after the reload the written one is back, exactly as it was; her own one is not back, and neither is anything else she did this visit; read back: the rail's History after the reload holds the five written conversations and nothing else.
+#### chat-thread.remove.r.a-seeded-conversation-comes-back · A deleted seed used to come back at the next reload
+**When** one of the five written conversations was deleted, **the system shall** have taken it out of the list for as long as the tab was open, and **shall** have had it there again the next time the page loaded, because the list was built from the written seeds every time. (This is the superseded behaviour; see below.)
+- Status: removed; answered: q.chat-is-not-stored.
+- Example chat-thread.remove.x.a-seeded-conversation-comes-back: Given this is the behaviour before LB-625, kept with its removed rule; History holds the five written conversations and one Ana started this visit. When Ana deletes one written conversation and her own one, and then reloads the page. Then both were gone from History, and both said they had been deleted; after the reload the written one is back, exactly as it was; her own one is not back, and neither is anything else she did this visit; read back: the rail's History after the reload holds the five written conversations and nothing else.
 
 ## 3. What happens to linked things
 
@@ -90,12 +91,12 @@ None: no history rule names this action.
 - **outside**: n/a, nothing leaves the browser. Nothing outside the page is told the conversation was deleted, because nothing outside the page knew it existed.
 - **part-done**: [chat-thread.remove.r.takes-its-turns](../part-1-chat/chat-thread/remove.md) · Every turn goes with it, including one still running (today).
 - **same-time**: n/a, one person, one menu, and the menu is on the conversation being read. Two deletes of the same conversation cannot happen, because the second press is on a page that has already gone to the home screen.
-- **time**: [chat-thread.remove.r.a-seeded-conversation-comes-back](../part-1-chat/chat-thread/remove.md) · A deleted seed is back at the next reload (today; answered: q.chat-is-not-stored).
+- **time**: [chat-thread.remove.r.a-seeded-conversation-comes-back](../part-1-chat/chat-thread/remove.md) · A deleted seed used to come back at the next reload (removed; answered: q.chat-is-not-stored).
 - **who-may**: [chat-thread.remove.r.nothing-asks-first](../part-1-chat/chat-thread/remove.md) · Nobody is asked, and nothing is offered back (today).
 
 ## 8. Where the screen says something else
 
-- screen.title.delete shows: Conversation deleted.. What really happens: true for a conversation somebody started, and not for one of the five written ones, which is back at the next reload under the same name (rule [chat-thread.remove.r.a-seeded-conversation-comes-back](../part-1-chat/chat-thread/remove.md)).
+None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
@@ -104,7 +105,7 @@ None: no history rule names this action.
 
 ## 10. Open questions on the way
 
-- [q.chat-is-not-stored](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): The master chat keeps nothing: reload the page and every conversation held in it is gone, and the five written seeds are back. Where should a conversation live, and in what shape? Two things turn on the answer and are worth holding apart while reading the options — whether a conversation survives a reload at all, and whether anybody other than the person who held it can ever reach one. Only the last three options buy the second. If no answer: wait.
+- [q.chat-is-not-stored](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): The master chat keeps nothing: reload the page and every conversation held in it is gone. Where should a conversation live, and in what shape? Two things turn on the answer and are worth holding apart while reading the options — whether a conversation survives a reload at all, and whether anybody other than the person who held it can ever reach one. Only the last three options buy the second. If no answer: wait.
 - [q.obj-lb-playbook-chat-id-when-copied-or-gone](../part-2-playbooks/obj-lb-playbook/00-about.md) (two-way door, answered): Once a playbook keeps the id of its chat, what does a copy get, and what happens when that chat is deleted? If no answer: a copy starts with no chat id; a deleted chat clears the id, and the next Edit with chat starts a new one (recommended).
 
 See also: [the chat-thread page](../part-1-chat/chat-thread/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

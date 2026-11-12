@@ -206,7 +206,7 @@ Added on 2026-10-31 with the History parity pass, because the rail stopped listi
 conversations and this ask was left with no other way back into one it made. The match is on the
 first message's exact words, so a conversation counts as the same only while the vault's or the
 file's name is unchanged, and a conversation renamed since still matches. Nothing outlives a reload:
-after one, the store is the five written conversations again and the ask starts a new one. The PM
+after one, the store is empty again and the ask starts a new one. The PM
 did not ask for this; it is the code's call (`f.vault-ask-reopens-by-question`).
 
 ## 3. Examples

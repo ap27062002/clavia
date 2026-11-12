@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**155 confirmed, 0 still to check, 242 dropped.**
+**157 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 151 |
+| normal | 153 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 117 |
+| rule-differs | 119 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -48,6 +48,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.home-screen-ask-box | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-622-no-legal-admin-switch | 1 |
+| slice.lb-625-no-sample-chats | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -135,7 +136,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 22 |
+| part-1-chat | 23 |
 | part-2-playbooks | 58 |
 | part-4-requests | 73 |
 | part-9-settings | 3 |
@@ -149,7 +150,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (151)
+## Confirmed: normal (153)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -161,6 +162,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.beside-chat-comments | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | the canvas is never narrower than 380 pixels and the conversation keeps 360 | with the chat's Comments open the docked canvas took 75% of its width with no floor, so a canvas dragged to 380 pixels was drawn at 285 and the request card's values broke letter by letter | fe:clavia/clavia.css "minmax(0, min(max(380px, calc(var(--artifact-w) * 0.75))" | slice.canvas-request-card-fits-narrow |
 | rule-differs:canvas.set-width.r.neither-side-may-be-squeezed-away.request-page-doc-pane | rule-differs | canvas.set-width.r.neither-side-may-be-squeezed-away | the line between the conversation and the canvas drags, held at 380 pixels for the canvas and 360 for the conversation; the book has no rule or screen row for the line between a request and its open document on the request page (Atlas LB-584 asks for it to drag as the canvas's does) | the request page drew no line between the request and its document: the sheet styled a .rqp-split but the page never drew one, so the document pane could not be resized | fe:clavia/intake/RequestPage.tsx "onPointerDown={dragDoc}" | slice.canvas-set-width-request-doc-pane |
 | rule-differs:chat-thread.playbook-thread.r.a-new-chat-greets | rule-differs | chat-thread.playbook-thread.r.a-new-chat-greets | Edit with chat's new chat, with no earlier chat for the playbook, opens on the quill's greeting over the words Ask Clavia, above the docked composer (Atlas LB-576, Aashima Chopra) | the chat passed the copilot no empty screen of its own, and Clavia's opening is New Chat's alone (CopilotDock's home), so an empty playbook chat drew the copilot's default screen with no quill | fe:clavia/chat/CopilotDock.tsx "New Chat only: before its first message the dock is Clavia's home." | slice.chat-thread-edit-with-chat-opening |
+| rule-differs:chat-thread.r.history-shows-no-sample-conversations.lists-sample-chats | rule-differs | chat-thread.r.history-shows-no-sample-conversations | History, in the rail and on the History page, lists only the person's own conversations; the chat store starts empty and no sample conversation is listed | the chat store starts with five written sample conversations from the prototype, and the rail's History lists them under the person's own | fe:clavia/chat/chatStore.ts "threads: SEED_THREADS," | slice.lb-625-no-sample-chats |
 | rule-differs:chat-thread.r.newest-first.word-ask-pane-history | rule-differs | chat-thread.r.newest-first | a conversation just written to is the first row of the History list; the rule names the web rail's History and the History page only, and the book has no page for the Word add-in's Ask pane or its Chat History drawer | the Word Ask pane mounted the SDK's CopilotHistory once, when the pane opened, and only slid the drawer in and out; the list was never read again, so a chat just had in Word was missing from Chat History until the pane was opened again (QA TC23) | fe:word/ask/AskScreen.tsx "const [historyOpen, setHistoryOpen] = useState(false)" | slice.chat-thread-word-pane-history-refetch |
 | rule-differs:chat-thread.r.the-screens-follow-the-persons-own-access.a-switch-widens-the-screens | rule-differs | chat-thread.r.the-screens-follow-the-persons-own-access | every screen is drawn from the teams and access the person's own account was given; the rail has no switch to act as a legal admin | the rail's foot has a Legal admin switch that widens the session's teams and access with the Legal team and the Admin ones, so the screens draw a legal admin's controls for whoever turns it on | fe:clavia/Shell.tsx "const toggleMimic = useMimicLegalAdmin((s) => s.toggle)" | slice.lb-622-no-legal-admin-switch |
 | rule-differs:chat-turn.f.steps.thoughts-above-the-reply | rule-differs | chat-turn.f.steps | the trace is what the reply says it did before it answered, in order, and a reply's steps are shown above it (Atlas LB-587: steps saved after the answer showed under it as loose grey lines) | the copilot SDK 0.9.0 grouped steps saved after a reply as intermediateThoughts and drew them under the answer, unfolded, and a turn with two bot messages got a second Thoughts header | fe:clavia/chat/sdkThoughtsAbove.test.ts "a turn with two replies keeps one Thoughts block, every step in it, above both" | slice.chat-turn-thoughts-above-reply |

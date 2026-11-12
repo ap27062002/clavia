@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 80. Rules: 792 (decided 392, removed 115, today 248, unknown 37). Ripple rows: 113. Part-way rows: 18. Questions: 478.
+Things: 19. Actions: 80. Rules: 793 (decided 393, removed 116, today 247, unknown 37). Ripple rows: 113. Part-way rows: 18. Questions: 479.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 27 |
-| part-1-chat | 116 | 1 | 18 |
+| part-1-chat | 117 | 1 | 19 |
 | part-2-playbooks | 186 | 11 | 83 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 428 | 12 | 321 |
@@ -38,7 +38,7 @@ Things: 19. Actions: 80. Rules: 792 (decided 392, removed 115, today 248, unknow
 | part-1-chat/canvas/set-expanded.md | 5 | 0 | 1 |
 | part-1-chat/canvas/set-version.md | 7 | 0 | 0 |
 | part-1-chat/canvas/set-width.md | 6 | 0 | 1 |
-| part-1-chat/chat-thread/00-about.md | 23 | 0 | 7 |
+| part-1-chat/chat-thread/00-about.md | 24 | 0 | 8 |
 | part-1-chat/chat-thread/ask.md | 17 | 0 | 2 |
 | part-1-chat/chat-thread/playbook-thread.md | 7 | 0 | 0 |
 | part-1-chat/chat-thread/remove.md | 4 | 0 | 0 |

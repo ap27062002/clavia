@@ -24,9 +24,9 @@ conversations with the Clavia agent (chat-thread.r.history-lists-only-the-agents
 conversation of this store is reached again only by its address or by the control that made it.
 
 **Nothing writes one down.** The whole list lives in one store in the browser with no middleware
-under it, and its starting value is the five written seeds, so every conversation a person starts is
-gone the next time the page loads and the five come back untouched — see
-chat-thread.r.nothing-is-stored. The four tables the platform has for a stored chat
+under it, and it starts empty, so every conversation a person starts is gone the next time the
+page loads — see chat-thread.r.nothing-is-stored. Until LB-625 it started with five written sample
+conversations that nobody had held; they are gone (chat-thread.r.history-shows-no-sample-conversations). The four tables the platform has for a stored chat
 (`service_hub_case`, `service_hub_message`, `e_ai_agent_conversation_state`, `e_artifact_detail`)
 belong to the `/assistant` copilot and not to this surface; each has its reason in the Not written
 table on [part-0-front/features.md](../../part-0-front/features.md).
@@ -39,9 +39,9 @@ that makes a conversation composes its own.
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| chat-thread.f.id | handle | `id` on `Thread` | text | yes | no | n/a: the conversation's own handle, not a link to another record | the conversation's own key, and the one value that chooses its flow. Six shapes are handed out: `live-<n>` from the home screen, a vault and a request page; `ses-<slug>` for the five seeds; `rq-ses-<draft>` for Submit with AI, which nothing hands out since LB-99 took the caller off its maker; `pb-ses-<playbook>` for a playbook's address, which names the playbook and not its chat (which chat opens there is chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat); `proj-ses-<project>-<chat>` from a project; `tpl-ses-<random>` from a template. Which of them run a flow is chat-thread.ask.r.dispatch-is-by-prefix | fe:clavia/chat/types.ts "id: string" · fe:clavia/chat/chatStore.ts "const id = `live-${++liveN}`" · fe:clavia/intake/draftStore.ts "threadId.startsWith('rq-ses-')" |
+| chat-thread.f.id | handle | `id` on `Thread` | text | yes | no | n/a: the conversation's own handle, not a link to another record | the conversation's own key, and the one value that chooses its flow. Five shapes are handed out: `live-<n>` from the home screen, a vault and a request page; `rq-ses-<draft>` for Submit with AI, which nothing hands out since LB-99 took the caller off its maker; `pb-ses-<playbook>` for a playbook's address, which names the playbook and not its chat (which chat opens there is chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat); `proj-ses-<project>-<chat>` from a project; `tpl-ses-<random>` from a template. Which of them run a flow is chat-thread.ask.r.dispatch-is-by-prefix | fe:clavia/chat/types.ts "id: string" · fe:clavia/chat/chatStore.ts "const id = `live-${++liveN}`" · fe:clavia/intake/draftStore.ts "threadId.startsWith('rq-ses-')" |
 | chat-thread.f.title | name | `title` | text | yes | no | n/a: not an id | the words the header shows for it (the rail showed them too until 2026-10-31, when it stopped listing this store's conversations). A conversation started from a message is named from that message, shortened (chat-thread.start.r.title-is-cut-at-38); one made elsewhere arrives with a name already on it; a person may type any name over it (chat-thread.rename.r.sets-the-name); and the intake flow writes the draft's own title over it part way through (chat-thread.ask.r.the-intake-flow-renames-the-conversation) | fe:clavia/chat/types.ts "title: string" · fe:clavia/chat/planner.ts "export function titleFor(text: string) {" |
-| chat-thread.f.meta | how long ago | `meta` | text | yes | no | n/a: not an id | the small grey line the rail printed beside the name until 2026-10-31; nothing draws it now. It is a finished piece of text and not a moment in time, so nothing can age it: all five makers write the word `now` into it and no code ever writes it again, which leaves every conversation a person starts reading `now` for as long as the tab is open. Only the five seeds carry anything else, and those are typed into the seed file. See chat-thread.r.meta-is-the-word-now-for-ever | fe:clavia/chat/types.ts "meta: string" · fe:clavia/chat/chatStore.ts "meta: 'now'" · fe:clavia/chat/sessions.ts "meta: '12m'" |
+| chat-thread.f.meta | how long ago | `meta` | text | yes | no | n/a: not an id | the small grey line the rail printed beside the name until 2026-10-31; nothing draws it now. It is a finished piece of text and not a moment in time, so nothing can age it: all five makers write the word `now` into it and no code ever writes it again, which leaves every conversation a person starts reading `now` for as long as the tab is open. See chat-thread.r.meta-is-the-word-now-for-ever | fe:clavia/chat/types.ts "meta: string" · fe:clavia/chat/chatStore.ts "meta: 'now'" |
 | chat-thread.f.messages | turns | `messages` | json | yes | yes | n/a: keys are role, text, files, steps, cites, artifact, suggest and thinking, and not one of them is an id | the turns of the conversation in the order they happened, each one a person's bubble or the assistant's reply. The shape of a turn, and everything hanging off it, is chat-turn. It is marked personal because a person's own words are in it, word for word as typed | fe:clavia/chat/types.ts "messages: Message[]" · fe:clavia/chat/types.ts "export type Message = UserMessage" |
 | chat-thread.f.cost | what the chat has cost | nothing: added up on read from the turns | number | no | no | n/a: not an id | the running total the header's dial shows, added up over the finished assistant turns of this conversation and compared against a budget of five dollars written into the code. It is stored nowhere and is worked out again on every draw. How each turn's share of it is arrived at, and why the figure is worth doubting, is chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer | fe:clavia/chat/cost.ts "export const threadCost = (t: Thread) =>" · fe:clavia/chat/cost.ts "export const costBand = (n: number)" |
 
@@ -104,7 +104,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 9. Always-true rules
 
 #### chat-thread.r.nothing-is-stored · Every conversation lives in the browser and nowhere else
-**The system shall** keep the whole list of conversations in one store in the page, with nothing behind it and nothing written down, and **shall** build that list again from the five written seeds every time the app loads — so a conversation started, renamed or deleted in one visit leaves no trace in the next.
+**The system shall** keep the whole list of conversations in one store in the page, with nothing behind it and nothing written down, and **shall** start that list empty every time the app loads — so a conversation started, renamed or deleted in one visit leaves no trace in the next.
 
 ```rule
 id: chat-thread.r.nothing-is-stored
@@ -119,8 +119,7 @@ examples: [chat-thread.x.nothing-is-stored]
 proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts "export const useChatStore = create<ChatStore>((set, get) => {"
-  - fe:clavia/chat/chatStore.ts "threads: SEED_THREADS,"
-  - fe:clavia/chat/sessions.ts "export const SEED_THREADS: Thread[] = ["
+  - fe:clavia/chat/chatStore.ts "threads: [],"
 ```
 
 This is the fact that shapes the whole part, and it is worth saying what it is not. It is not that
@@ -401,6 +400,30 @@ The enterprise chat opens every section expanded and saves nothing, and the code
 The PM asked for the header to fold the list, not for how it starts, so this is the code's call
 (`f.chat-history-fold-is-not-remembered`).
 
+#### chat-thread.r.history-shows-no-sample-conversations · History lists only the person's own conversations, never sample ones
+**The system shall** list in the rail's History, and on the History page, only conversations the person has held themselves — with the Clavia agent, or started in this visit — and **shall not** list any sample or made-up conversation that nobody held: the chat store **shall** start empty on every load.
+
+```rule
+id: chat-thread.r.history-shows-no-sample-conversations
+ears: ubiquitous
+uses: [chat-thread.f.id, chat-thread.f.title]
+cases: [empty]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-thread-no-sample-conversations]
+examples: [chat-thread.x.history-shows-no-sample-conversations]
+proofs: []
+sources:
+  - pm:answers.md "These are placeholder chats, not created by user. Please remove this."
+```
+
+Added on 2026-11-12 for LB-625. Until then the chat store started with five written sample
+conversations, made for the prototype so the app could be read without waiting for a run — Acme's
+liability cap, Brightline's renewal, Northwind's change of control, Harbor Retail's DPA and SLA credits
+under German law — and the rail listed them under the person's own as if they had been held. Nobody
+had held them. With them gone, a person with no conversations sees `Your chats will appear here`.
+
 #### chat-thread.r.see-all-opens-the-history-page · See All opens the History page
 **When** somebody presses See All beside History in the rail, **the system shall** open the History page.
 
@@ -678,8 +701,7 @@ else reads the field.
 
 It is filed for the developers as `f.chat-thread-meta-is-a-literal` rather than asked as a product
 question, because no option is in doubt: a list ordered by recency needs the moment, and the field
-holds a rendered phrase instead. The five seeds read `12m`, `40m`, `2h`, `5h` and `1d` only because
-those words are typed into the seed file.
+holds a rendered phrase instead.
 
 #### chat-thread.r.who-may · Anyone with the app open may read, rename and delete any conversation
 **The system shall** let whoever has the app open open, rename and delete every conversation in the list, and **shall** check nothing before it does — no conversation records whose it is, no role is read, and no call leaves the page for anything to check.
@@ -742,14 +764,11 @@ rules: [chat-thread.r.nothing-is-stored]
 case: n/a: an always-true rule, not a case
 states: []
 given:
-  - Ana has five seeded conversations in History and has started two of her own
-  - she has renamed one seeded conversation and deleted another
+  - Ana has started two conversations of her own this visit, and has renamed one of them
 when: Ana reloads the page
 then:
   - her two conversations are gone, and nothing anywhere records that they happened
-  - the renamed conversation reads under its old name again
-  - the deleted conversation is back in History
-  - History holds exactly the five seeds, as it does on a machine that has never opened the app
+  - no conversation of this store is in History, as on a machine that has never opened the app
 proof: none
 ```
 
@@ -779,7 +798,7 @@ when: Ana closes the tab, comes back the next morning and opens the app
 then:
   - the conversation is there, under the name she gave it, with every turn in it
   - nothing in this book says whether that was a browser store, one row, a row per turn or the platform's chat runtime
-  - today none of this happens: the conversation is gone and the five written seeds are back
+  - today none of this happens: the conversation is gone
 proof: none
 ```
 
@@ -843,7 +862,7 @@ when: Ana loads the app
 then:
   - for a moment History shows no row and no line
   - then the DPA conversation is under Pinned, and History lists the New Chat question and the two SaaS conversations, newest message first
-  - neither the vault's conversation nor any of the five written conversations has a row
+  - the vault's conversation has no row
   - there is no View all row, because she has fewer than twenty
 proof: none
 ```
@@ -887,6 +906,21 @@ given:
 when: she opens the app today
 then:
   - the History list is open
+proof: none
+```
+
+```example
+id: chat-thread.x.history-shows-no-sample-conversations
+rules: [chat-thread.r.history-shows-no-sample-conversations]
+case: empty
+states: []
+given:
+  - Ana has never talked to the Clavia agent and has started nothing this visit
+when: Ana loads the app and opens the History page from See All
+then:
+  - the rail's History shows `Your chats will appear here` and no row
+  - neither the rail nor the History page lists Acme's liability cap, Brightline, Northwind, Harbor Retail's DPA or SLA credits under German law
+  - read back: Ana asks one question from New Chat and reloads; History lists that one conversation and nothing else
 proof: none
 ```
 
@@ -1053,11 +1087,10 @@ case: who-may
 states: []
 given:
   - actor.link-guesser is Mo, who has the app open in a browser of his own
-when: Mo opens /chat/ses-acme-cap, renames it and deletes it
+when: Mo starts a conversation from the home screen, opens it, renames it and deletes it
 then:
   - every one of the three works, and nothing refuses him
   - nobody else sees any of it, because the list he changed is the one in his own page
-  - Ana's own copy of the five seeds is untouched
 proof: none
 ```
 
@@ -1115,7 +1148,7 @@ chat-thread.ask.r.dispatch-is-by-prefix, which now has nothing to dispatch.
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| chat-thread.keep.until-the-page-reloads | A conversation lasts exactly as long as the open tab. Everything in it — the handle, the name and every word a person put into it — is erased when the page reloads, and the list is built again from the five written seeds. No date falls, no sweep runs and no request from a person is needed, because none of it was ever written down. What that costs is not only a lost conversation: there is also no way to keep one, so a person cannot be told where their words went, and nothing can be produced if they are ever asked for. That is what chat-thread.r.a-conversation-is-kept now requires to change — and it says nothing about a keeping period or an erasure, so once a conversation is kept, how long it is kept and what takes one away are both unwritten. | n/a: no duty on part-0-front/goals-duties-cost.md names a conversation | fe:clavia/chat/chatStore.ts "export const useChatStore = create<ChatStore>((set, get) => {" · fe:clavia/chat/chatStore.ts "threads: SEED_THREADS," |
+| chat-thread.keep.until-the-page-reloads | A conversation lasts exactly as long as the open tab. Everything in it — the handle, the name and every word a person put into it — is erased when the page reloads, and the list starts empty again. No date falls, no sweep runs and no request from a person is needed, because none of it was ever written down. What that costs is not only a lost conversation: there is also no way to keep one, so a person cannot be told where their words went, and nothing can be produced if they are ever asked for. That is what chat-thread.r.a-conversation-is-kept now requires to change — and it says nothing about a keeping period or an erasure, so once a conversation is kept, how long it is kept and what takes one away are both unwritten. | n/a: no duty on part-0-front/goals-duties-cost.md names a conversation | fe:clavia/chat/chatStore.ts "export const useChatStore = create<ChatStore>((set, get) => {" · fe:clavia/chat/chatStore.ts "threads: []," |
 
 ## 13. Conflicts
 | id | source a says | source b says | question | source |
@@ -1127,7 +1160,7 @@ chat-thread.ask.r.dispatch-is-by-prefix, which now has nothing to dispatch.
 ```question
 id: q.chat-is-not-stored
 blocks: [chat-thread.r.nothing-is-stored, chat-thread.keep.until-the-page-reloads, chat-turn.r.a-turn-has-no-id, chat-turn.keep.with-its-conversation]
-ask: The master chat keeps nothing: reload the page and every conversation held in it is gone, and the five written seeds are back. Where should a conversation live, and in what shape? Two things turn on the answer and are worth holding apart while reading the options — whether a conversation survives a reload at all, and whether anybody other than the person who held it can ever reach one. Only the last three options buy the second.
+ask: The master chat keeps nothing: reload the page and every conversation held in it is gone. Where should a conversation live, and in what shape? Two things turn on the answer and are worth holding apart while reading the options — whether a conversation survives a reload at all, and whether anybody other than the person who held it can ever reach one. Only the last three options buy the second.
 options: [keep it in the browser and nowhere else: the conversation list takes the persistence middleware it does not use today, so a reload no longer loses anything, with no table, no backend and no migration; one row for the conversation, with its turns kept as JSON on it; a row for the conversation and a row for each turn, every turn with an id of its own; rebuild the master chat's surface on the platform's own Enterprise Chat runtime, which already has a conversation row (service_hub_case), a turn row (service_hub_message), a record of which agent is answering (e_ai_agent_conversation_state) and a canvas row (e_artifact_detail), with the Legal Intake agent already wired into its turns; it stays a prototype and nothing is ever kept]
 recommended: a row for the conversation and a row for each turn, every turn with an id of its own
 default_if_no_answer: wait
@@ -1305,4 +1338,18 @@ level: main
 who: [product]
 status: answered
 answer: remove it, the recommended option — pm:answers.md "Please remove this toggle and keep permissions according to assigned user role as was done before." Atlas LB-622 (QA, 12 Nov 2026), urgent.
+```
+
+```question
+id: q.chat-thread-no-sample-conversations
+blocks: [chat-thread.r.history-shows-no-sample-conversations]
+ask: The rail's History listed five sample conversations that nobody had held (Acme's liability cap, Brightline, Northwind, Harbor Retail's DPA, SLA credits under German law), left from the prototype. Should History show them?
+options: [take them out, so History lists only the person's own conversations (recommended); keep them as examples]
+recommended: take them out, so History lists only the person's own conversations
+default_if_no_answer: take them out, so History lists only the person's own conversations
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: take them out, the recommended option — pm:answers.md "These are placeholder chats, not created by user. Please remove this." Atlas LB-625 (QA), 2026-11-12.
 ```

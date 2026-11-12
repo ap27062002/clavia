@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:chat-thread.r.history-shows-no-sample-conversations.lists-sample-chats",
+  "kind": "rule-differs",
+  "book_id": "chat-thread.r.history-shows-no-sample-conversations",
+  "part": "part-1-chat",
+  "target_says": "History, in the rail and on the History page, lists only the person's own conversations; the chat store starts empty and no sample conversation is listed",
+  "code_does": "the chat store starts with five written sample conversations from the prototype, and the rail's History lists them under the person's own",
+  "source": "fe:clavia/chat/chatStore.ts \"threads: SEED_THREADS,\"",
+  "severity": "normal",
+  "slice": "slice.lb-625-no-sample-chats",
+  "feature": "feat.chat-threads.scope.the-list",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-625 (12 Nov): These are placeholder chats, not created by user. Please remove this.",
+  "found_by": "check-today-lb-625",
+  "hint": "",
+  "keep_near": ""
+ }
+]

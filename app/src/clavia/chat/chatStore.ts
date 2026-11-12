@@ -1,9 +1,8 @@
-// Conversations: the seeded ones and the ones started this session, newest
-// first, as History lists them. A turn plays out on the reference's pace
+// Conversations started this session, newest first, as History lists them.
+// None are made up: History shows only the person's own (LB-625). A turn plays out on the reference's pace
 // (app.js PACE, botTurn): each step goes out, runs, lands, and only then does
 // the answer arrive and the working fold away.
 import { create } from 'zustand'
-import { SEED_THREADS } from '@/clavia/chat/sessions'
 import { planTurn, titleFor } from '@/clavia/chat/planner'
 import type { BotMessage, Message, Thread } from '@/clavia/chat/types'
 import type { Playbook } from '@/clavia/data/playbooks'
@@ -249,7 +248,7 @@ export const useChatStore = create<ChatStore>((set, get) => {
     set((s) => ({ threads: s.threads.map((t) => (t.id === threadId ? { ...t, messages: [...t.messages, m] } : t)) }))
 
   return {
-    threads: SEED_THREADS,
+    threads: [],
     start: (text) => {
       const id = `live-${++liveN}`
       // started this session, so History offers it back, newest first

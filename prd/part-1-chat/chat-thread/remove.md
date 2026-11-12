@@ -26,8 +26,9 @@ old_ids: []
 Delete at the foot of the conversation's title menu drops it out of the list, moves to the home
 screen and says it is gone. Nothing asks first and nothing offers it back. Every turn in it goes
 with it, including a reply still being drawn, whose remaining steps and answer then land nowhere.
-What a delete does not do is last: the list is built again from the five written seeds at the next
-reload, so deleting a seeded conversation hides it for the rest of the visit and no longer.
+What a delete does not need to do is last: nothing is kept, and the list starts empty at the next
+reload. Until LB-625 the list started with five written sample conversations, and a deleted one was
+back at the next reload (chat-thread.remove.r.a-seeded-conversation-comes-back, now removed).
 
 ## 2. Rules
 
@@ -105,8 +106,8 @@ reply is safe for everything except the part of the flow that was reaching outsi
 intake flow's request may already have been added and the playbook flow's version may already have
 been bumped, and neither is undone (chat-thread.ask.k.part-done).
 
-#### chat-thread.remove.r.a-seeded-conversation-comes-back · A deleted seed is back at the next reload
-**When** one of the five written conversations is deleted, **the system shall** take it out of the list for as long as the tab is open, and **shall** have it there again the next time the page loads, because the list is built from the written seeds every time.
+#### chat-thread.remove.r.a-seeded-conversation-comes-back · A deleted seed used to come back at the next reload
+**When** one of the five written conversations was deleted, **the system shall** have taken it out of the list for as long as the tab was open, and **shall** have had it there again the next time the page loaded, because the list was built from the written seeds every time. (This is the superseded behaviour; see below.)
 
 ```rule
 id: chat-thread.remove.r.a-seeded-conversation-comes-back
@@ -114,7 +115,7 @@ ears: event
 uses: [chat-thread.f.id]
 cases: [time]
 states: []
-status: today
+status: removed
 decision: none
 questions: [q.chat-is-not-stored]
 examples: [chat-thread.remove.x.a-seeded-conversation-comes-back]
@@ -125,10 +126,9 @@ sources:
   - fe:clavia/chat/chatStore.ts "remove: (threadId) => set((s) => ({ threads: s.threads.filter((t) => t.id !== threadId) })),"
 ```
 
-So the one control in the part that is meant to destroy something is also the one whose effect is
-undone by refreshing the page, and the message it shows says the conversation is deleted either way.
-A reader cannot tell from the message which of the two happened, and the only difference is whether
-the conversation was one of the five written ones or one of their own.
+**This is not what the app does now.** LB-625 took the five written sample conversations out: the
+list starts empty, so there is no written conversation for a delete to bring back
+(chat-thread.r.history-shows-no-sample-conversations).
 
 ## 3. Examples
 
@@ -159,7 +159,7 @@ when: Mo opens any conversation's title menu and presses Delete
 then:
   - it is gone at once, with nothing asked and nothing to press to bring it back
   - nobody but Mo is affected, because the list he deleted from is the one in his own page
-  - the five written conversations would be back for him at the next reload, and anything he had started would not
+  - nothing he had started would be back for him at the next reload
 proof: none
 ```
 
@@ -185,6 +185,7 @@ rules: [chat-thread.remove.r.a-seeded-conversation-comes-back]
 case: time
 states: []
 given:
+  - this is the behaviour before LB-625, kept with its removed rule
   - History holds the five written conversations and one Ana started this visit
 when: Ana deletes one written conversation and her own one, and then reloads the page
 then:
@@ -219,7 +220,7 @@ proof: none
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| chat-thread.remove.t.deleted | screen.title.delete | Conversation deleted. | true for a conversation somebody started, and not for one of the five written ones, which is back at the next reload under the same name | chat-thread.remove.r.a-seeded-conversation-comes-back | no |
+| chat-thread.remove.t.deleted | screen.title.delete | Conversation deleted. | true: every conversation in the list is one somebody started, and none comes back at the next reload | chat-thread.remove.r.drops-it-and-leaves | yes |
 
 ## 8. Open questions
 None of its own, and one that should be opened by whoever builds the store. Today a delete is the
