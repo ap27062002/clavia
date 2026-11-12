@@ -23,8 +23,9 @@ import re
 import sys
 from collections import Counter
 
-from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, home_feature, is_edge_rule, is_slice_id, kind_id, load_json, md,
-                    own_feature, parse, quote_found, row, save_json, scope_folder, sections, settings, thing_of, work_dir)
+from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, home_feature, is_edge_rule,
+                    is_removed, is_slice_id, is_write, kind_id, load_json, md, own_feature, parse, quote_found, removed_lines, row,
+                    save_json, scope_folder, sections, settings, thing_of, work_dir)
 import hazards
 import join
 import seed
@@ -67,12 +68,13 @@ def _timing_claim(text):
 #   words  -- words any app uses for it; one mention in the page or a shared rule settles it
 #   case   -- the other-cases row (write-prd's CASE_KINDS) that answers it, if one does
 #   text_or_send -- it only applies to an action that stores text or sends something
+#   writes -- it only applies to an action that stores something (write-prd's is_write) or sends something
 SIBLING_CONCERNS = {
-    "rollback": {"case": "part-done", "words": (
+    "rollback": {"case": "part-done", "writes": True, "words": (
         "roll back", "rolled back", "rollback", "rolls back", "half-written", "half written",
         "half-finished", "half finished", "half-created", "half created",
         "part way through the write", "leaves nothing behind")},
-    "duplicate": {"case": "same-time", "words": (
+    "duplicate": {"case": "same-time", "writes": True, "words": (
         "duplicate", "idempot", "sent twice", "pressed twice", "a repeat", "repeated create",
         "unique key", "already exists", "the same call twice")},
     "scope": {"words": (
@@ -84,14 +86,14 @@ SIBLING_CONCERNS = {
     "injection": {"text_or_send": True, "words": (
         "escaped", "escaping", "unescaped", "sanitis", "sanitiz", "script tag", "raw html", "injection")},
     # #52: one writer of a list showed its new item at once, the others only after a reload
-    "shows-at-once": {"words": (
+    "shows-at-once": {"writes": True, "words": (
         "in the list at once", "shows at once", "show at once", "appears at once", "appear at once",
         "right away in the list", "without a reload", "with no reload", "no reload")},
     # #52: one field-write action wrote nothing when nothing changed, the others wrote anyway
-    "no-change": {"words": (
+    "no-change": {"writes": True, "words": (
         "nothing changed", "nothing has changed", "unchanged", "writes nothing", "write nothing")},
     # #52: one kind of item could cross between two areas, its siblings in the same areas could not
-    "crossing": {"words": (
+    "crossing": {"writes": True, "words": (
         " cross ", "crosses", "crossing", "move between", "moves between", "moved between")},
 }
 
@@ -108,7 +110,8 @@ BUSY_WORDS = ("disabled", "loading", "pending", "busy", "submitting", "saving", 
 # what a reader does with an id whose target is gone (#79).
 GONE_WORDS = ("missing", "refuse", "not found", "no longer exist", "unknown id", "marked gone", "shown as gone")
 _CODE_EXTS = (".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs")
-_SKIP_DIRS = {"node_modules", ".git", "dist", "build", "__pycache__", ".venv", "venv"}
+# .nebula is where UnifyApps Headless keeps its own work and drafts: no code there runs in the app (#269)
+_SKIP_DIRS = {"node_modules", ".git", "dist", "build", "__pycache__", ".venv", "venv", ".nebula"}
 # What comes after a key on a type line (`name: string`, `name: SyncState;`, `name: Optional[str] = None`), not a
 # stored value. A name that may be a value (`Foo.BAR`, `Foo(x)`) has more after it. A value taken for a type only gives
 # a wrong lead, and a type taken for a write loses a fault, so anything that looks like a type counts as one.
@@ -393,7 +396,9 @@ def pre_checks(text, name):
 
 
 def code_files(alias_map, code_aliases, exts=_CODE_EXTS):
-    """(alias, path, lines) for every code file under the code roots."""
+    """(alias, path, lines) for every code file under the code roots that runs in the app. A test file
+    (hazards.never_runs) is left out here, once, so no join can forget it (#269): a line there is never a lead,
+    and a write there never clears a read."""
     for alias in sorted(code_aliases):
         base = alias_map.get(alias)
         if not base or not os.path.isdir(base):
@@ -401,8 +406,8 @@ def code_files(alias_map, code_aliases, exts=_CODE_EXTS):
         for root, dirs, files in os.walk(base):
             dirs[:] = sorted(d for d in dirs if d not in _SKIP_DIRS)
             for f in sorted(files):
-                if f.endswith(exts):
-                    full = os.path.join(root, f)
+                full = os.path.join(root, f)
+                if f.endswith(exts) and not hazards.never_runs(os.path.relpath(full, base)):
                     with open(full, errors="ignore") as fh:
                         yield alias, os.path.relpath(full, base), fh.read().splitlines()
 
@@ -581,6 +586,13 @@ class Finder:
         its own row, or the screen half of the rule never becomes work (#250)."""
         cited_rule = (cited_rule or "").strip()
         cited_id = f"rule-differs:{cited_rule}" if cited_rule and not cited_rule.startswith("n/a") else None
+        unbuilt = self.rows.get(f"missing-action:{action_of(cited_rule)}") if cited_id else None
+        if unbuilt:
+            # the rule's action has no code, so its rules live in that action's one row: so does every row that
+            # cites one, and a cascade over many linked tables gives one row for its one cause (#269). There is
+            # no code site to compare, and the row quotes none
+            unbuilt["code_does"] += f"; also {kind} {bid}: {code_does}"
+            return
         if cited_id and cited_id in self.rows and same_site(self.rows[cited_id], {"source": source}):
             old = self.rows[cited_id]
             old["code_does"] = f"{old['code_does']}; also {kind} {bid}: {code_does}"
@@ -915,7 +927,8 @@ class Finder:
             # when its wording differs: there is nothing personal to keep or erase
             # wrongly there (todo.6)
             if t and t.get("rule") != r.get("rule") and thing_of(r.get("id", "")) in personal_things:
-                cited = re.search(r"\(([a-z][\w-]*\.r\.[\w-]+)\)", t.get("rule") or "")
+                # a thing's rule (<thing>.r.x) or an action's (<thing>.<action>.r.x): a cascade rule is an action's
+                cited = re.search(r"\(([a-z][\w-]*(?:\.[\w-]+)?\.r\.[\w-]+)\)", t.get("rule") or "")
                 self.new_or_fold("privacy", r["id"], f"keep and erase: {t.get('rule')}", f"as-built: {r.get('rule')}",
                                  source=r.get("source", "").split(" · ")[0],
                                  cited_rule=cited.group(1) if cited else None)
@@ -1003,25 +1016,45 @@ class Finder:
         with the script-written blocks already stripped, so a generated answer page's copy
         of a sibling's words can never make this page look as though it said them."""
         rel = (self.target_actions.get(aid) or {}).get("rel")
-        return (self.T["files"].get(rel) or "").lower() if rel else ""
+        if not rel:
+            return ""
+        # a removed rule is kept only for its history, so it says nothing about the action now (#269)
+        gone = removed_lines(self.T, rel)
+        lines = (self.T["files"].get(rel) or "").split("\n")
+        return "\n".join(ln for n, ln in enumerate(lines, 1) if n not in gone).lower()
 
-    def answer_text(self, aid):
+    def live_rules(self, test):
+        """{rule id: rule} for each rule that holds and whose id passes test: not removed, not unknown, not in
+        conflict. An open question or a removed rule says nothing about what an action does now."""
+        return {rid: d for rid, d in self.T["rules"].items()
+                if test(rid) and d.get("status") not in ("unknown", "conflict") and not is_removed(self.T, d)}
+
+    def rules_text(self, rules):
+        """The ids, titles and sentences of these rules, lower case. A rule id may name the concern by itself."""
+        return " ".join(f"{rid} {self.rule_says(d)}".lower() for rid, d in sorted(rules.items()))
+
+    def answer_text(self, aid, asks=True):
         """The text that may settle a concern for an action, lower case: its own page, and the
-        shared rules it follows -- its thing's own rules, and any other page's rule it names."""
+        shared rules it follows -- its thing's own rules, and any other page's rule it names. One rule
+        says the same wherever it is written, on the page or as a rule of the whole thing. With
+        asks=False the page's open questions are left out: a question asks, it settles nothing (#269)."""
         text = self.page_text(aid)
+        if not asks:
+            text = "\n".join(body for head, body in sections(text) if "open questions" not in head)
         thing = thing_of(aid)
-        shared = [d for rid, d in self.T["rules"].items()
-                  if (action_of(rid) is None and thing_of(rid) == thing)
-                  or (action_of(rid) != aid and rid in text)]
-        return " ".join([text] + [self.rule_says(d).lower() for d in shared])
+        shared = self.live_rules(lambda rid: (action_of(rid) is None and thing_of(rid) == thing)
+                                 or (action_of(rid) != aid and rid in text))
+        return " ".join([text, self.rules_text(shared)])
+
+    def sends(self, aid):
+        """True when the action's page says it sends something to real people (make-decisions' door words)."""
+        return any(test == "sends to real people" for test, _ in door_hits(self.page_text(aid)))
 
     def stores_text_or_sends(self, aid):
         """True when the action writes a text field, or its page says it sends something."""
         a = self.target_actions[aid]
         types = [(self.T["fields"].get(f) or {}).get("type", "").lower() for f in a.get("writes_fields", [])]
-        if any("text" in t or "json" in t for t in types):
-            return True
-        return any(test == "sends to real people" for test, _ in door_hits(self.page_text(aid)))
+        return any("text" in t or "json" in t for t in types) or self.sends(aid)
 
     def sibling_concerns(self):
         """A concern settled on one action and never mentioned by its sibling of the same verb.
@@ -1037,27 +1070,37 @@ class Finder:
         by_verb = {}
         for aid, a in self.target_actions.items():
             verb = (a.get("verb") or "").strip()
+            # `domain` is the verb of an action no other verb fits, so two domain actions share nothing by their
+            # verb alone: they are siblings only on one thing (#269)
             if verb:
-                by_verb.setdefault(verb, []).append(aid)
+                by_verb.setdefault(verb if verb != "domain" else f"domain action of {thing_of(aid)}", []).append(aid)
         cases = {}
         for rid, r in self.T.get("cases", {}).items():
             cases.setdefault(rid.split(".k.", 1)[0], set()).add((r.get("case") or "").strip())
         for verb, aids in sorted(by_verb.items()):
             if len(aids) < 2:
                 continue
+            settles = {aid: self.answer_text(aid, asks=False) for aid in aids}
             text = {aid: self.answer_text(aid) for aid in aids}
             for concern, c in sorted(SIBLING_CONCERNS.items()):
-                says = sorted(aid for aid in aids if any(w in text[aid] for w in c["words"]))
+                says = sorted(aid for aid in aids if any(w in settles[aid] for w in c["words"]))
                 if not says:
                     continue
                 silent = [aid for aid in aids if aid not in says
+                          and not any(w in text[aid] for w in c["words"])
                           and c.get("case") not in cases.get(aid, set())
+                          and not (c.get("writes") and not (is_write(self.target_actions[aid]) or self.sends(aid)))
                           and not (c.get("text_or_send") and not self.stores_text_or_sends(aid))]
                 for aid in sorted(silent):
                     named = ", ".join(says[:3]) + (" and others" if len(says) > 3 else "")
                     verbs = "settles" if len(says) == 1 else "settle"
-                    self.new("sibling-differs", aid,
-                             f"{named} {verbs} {concern} on a {verb}; this page never mentions it",
+                    target = f"{named} {verbs} {concern} on a {verb}; this page never mentions it"
+                    unbuilt = self.rows.get(f"missing-action:{aid}")
+                    if unbuilt:
+                        # no code to differ yet: the row that asks for the action carries it, so it is built in (#269)
+                        unbuilt["code_does"] += f" Also: {target}."
+                        continue
+                    self.new("sibling-differs", aid, target,
                              f"nothing on {aid}'s page answers {concern}, and no row or line says "
                              f"why it does not apply here -- so either it behaves differently from "
                              f"its sibling and nobody wrote that down, or the rule is missing",
@@ -1114,14 +1157,11 @@ class Finder:
                      source=code.get("source", ""), rid=f"rule-differs:{aid}.outside-values")
 
     def stored_key_lines(self):
-        """{stored key: [(alias, path, line)]} for every field's stored key, read once. A test file
-        is left out: its lines never run in the app."""
+        """{stored key: [(alias, path, line)]} for every field's stored key, read once."""
         if self._key_lines is None:
             names = {stored_name(f) for f in self.T.get("fields", {}).values()} - {""}
             self._key_lines = {}
             for alias, path, lines in self.all_code():
-                if hazards.is_test_file(path):
-                    continue
                 for line in lines:
                     for word in names.intersection(re.findall(r"[\w$]+", line)):
                         self._key_lines.setdefault(word, []).append((alias, path, line))
@@ -1230,7 +1270,7 @@ class Finder:
         was a joined copy of the list that never carried the new field. Only the fields given to a read count
         (data_lists): a list that no fetch, query or select gets is not what a screen is fed."""
         text_of = {(a, p): "\n".join(lines) for a, p, lines in self.all_code()
-                   if not p.endswith(".json") and not hazards.is_test_file(p)}
+                   if not p.endswith(".json")}
         lists_of = {where: data_lists(text) for where, text in text_of.items()}
         reads = {name for name, uses in self.stored_key_lines().items()
                  if any(field_uses(line, name) == "read" for _a, _p, line in uses)}

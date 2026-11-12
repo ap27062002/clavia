@@ -106,11 +106,13 @@ def join(gaps_dir, also=None, head=None):
         if not m:
             continue
         ref = m.group(1).rstrip(".,;:")
-        target = rows.get(ref) or also_rows.get(ref)
-        if target is None:
+        # a scoped or scratch folder lists the target again as a candidate, while the main list holds it
+        # confirmed: either copy being confirmed is enough, so the folder's own copy never hides it (#277)
+        copies = [t for t in (rows.get(ref), also_rows.get(ref)) if t is not None]
+        if not copies:
             same_as_unconfirmed.append(f"{r['id']}: dropped as same as {ref}, which is not a row at all")
-        elif target.get("status") != "confirmed":
-            same_as_unconfirmed.append(f"{r['id']}: dropped as same as {ref}, which is '{target.get('status')}', not confirmed")
+        elif not any(t.get("status") == "confirmed" for t in copies):
+            same_as_unconfirmed.append(f"{r['id']}: dropped as same as {ref}, which is '{copies[0].get('status')}', not confirmed")
     problems += sorted(same_as_unconfirmed)
     problems += sorted(no_reader(rows.values()))
     head = {k: v for k, v in cand.items() if k != "rows"}

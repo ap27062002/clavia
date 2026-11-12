@@ -26,7 +26,7 @@ sys.path.insert(0, BOOK_SCRIPTS)
 import md  # noqa: E402,F401  (write-prd)
 from ids import action_of, kind_id, shape, thing_of  # noqa: E402,F401  (write-prd)
 from levels import LEVELS, is_edge_rule, own_feature  # noqa: E402,F401  (write-prd: main and edge)
-from parse import SRC, ids_in, live_features, parse, sections  # noqa: E402,F401  (write-prd)
+from parse import SRC, ids_in, is_removed, is_write, live_features, parse, removed_lines, sections  # noqa: E402,F401  (write-prd)
 
 sys.path.append(os.path.join(os.path.dirname(SKILL), "write-prd", "readers"))
 from roots import find_root  # noqa: E402  (write-prd: the one home of how a sources root is read)
@@ -124,11 +124,16 @@ NOT_OK_QUESTIONS = {
 
 
 def not_ok_skipped(r):
-    """The questions a checked `.not-ok-answer` row does not answer in its reason or code_does."""
+    """The questions a checked `.not-ok-answer` row does not answer in its reason or code_does. A question is
+    answered only when some words follow its label, before the next label: a row of bare labels answers nothing."""
     if not (r.get("id") or "").endswith(NOT_OK_SUFFIX) or r.get("status") == "candidate":
         return []
-    said = f"{r.get('reason') or ''} {r.get('code_does') or ''}".lower()
-    return [q for q in NOT_OK_QUESTIONS if q not in said]
+    answered = set()
+    for said in ((r.get("reason") or "").lower(), (r.get("code_does") or "").lower()):
+        labels = list(re.finditer("|".join(re.escape(q) for q in NOT_OK_QUESTIONS), said))
+        ends = [m.start() for m in labels[1:]] + [len(said)]
+        answered |= {m.group(0) for m, end in zip(labels, ends) if re.search(r"\w", said[m.end():end])}
+    return [q for q in NOT_OK_QUESTIONS if q not in answered]
 
 
 def rows_with_no_feature(rows):

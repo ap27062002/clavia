@@ -418,6 +418,11 @@ def main():
     test_marked_not_built()
     test_sibling_more_concerns()
     test_sibling_answered()
+    test_sibling_false_leads()
+    test_history_copies_a_field_of_another_thing()
+    test_one_row_for_one_missing_cause()
+    test_code_that_never_runs()
+    test_seeded_once()
     test_false_effect_severity()
     test_second_press()
     test_hazards()
@@ -1194,7 +1199,7 @@ def test_fold_keeps_each_code_site():
 
     def finder():
         f = find_mod.Finder.__new__(find_mod.Finder)
-        f.rows = {}
+        f.rows, f.missing = {}, []
         f.new = lambda kind, bid, t, c, source="", rid=None, promised="": f.add(
             row_(kind, bid, "part-1-billing", t, c, source=source, rid=rid))
         return f
@@ -2086,6 +2091,191 @@ def test_sibling_answered():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def action_page(aid, verb, writes, rules="None: no rules of its own.", ours=""):
+    """A small action page of the sample app, for the sibling tests."""
+    thing = aid.split(".")[0]
+    page = IMPORT_PAGE.replace("id: customer.import", f"id: {aid}").replace("thing: customer", f"thing: {thing}")
+    page = page.replace("verb: create", f"verb: {verb}").replace("writes_fields: [customer.f.name]", f"writes_fields: [{writes}]")
+    page = page.replace("The new customers show in the list at once: n/a, the import runs at night and nobody has the list open.\n", "")
+    page = page.replace("None: the import has no rules of its own.", rules)
+    return page.replace("status: draft", f"status: draft\nours: {ours}") if ours else page
+
+
+THING_ROLLBACK_RULE = SHARED_ROLLBACK_RULE.replace("customer.r.one-write", "invoice.r.one-write").replace(
+    "A customer is one write", "An invoice is one write").replace("store a customer", "store an invoice")
+
+
+def sibling_rows(change):
+    """The sibling rows of one find.py run on the sample book after change(tmp, book, inv)."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        change(tmp, book, inv)
+        code, out = run(*find)
+        rows = cand(gaps)
+        return {i for i in rows if i.startswith("sibling-differs:")}, rows, out
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_sibling_false_leads():
+    """Issue #269: most sibling rows of a night were dropped by hand, because the pass raised them where its own
+    method cannot speak: an action with no code, a concern only a write can have on an action that writes nothing,
+    two `domain` actions of unrelated things, and a concern that only an open question or a removed rule names."""
+    invoice_page = lambda b: os.path.join(b, "part-1-billing", "invoice", "create.md")
+    customer_dir = lambda b: os.path.join(b, "part-1-billing", "customer")
+
+    def unbuilt_sibling(tmp, book, inv):
+        edit(invoice_page(book), "#### invoice.create.r.due-in-30", ROLLBACK_RULE)
+        with open(os.path.join(customer_dir(book), "import.md"), "w") as fh:
+            fh.write(action_page("customer.import", "create", "customer.f.name", ours="no-code-yet"))
+    got, rows, out = sibling_rows(unbuilt_sibling)
+    expect("sibling-differs:customer.create.rollback" in got,
+           f"#269: a built silent sibling is still a lead (got {sorted(got)})", out)
+    expect("sibling-differs:customer.import.rollback" not in got,
+           f"#269: an action with no code gets no sibling row (got {sorted(got)})", out)
+    unbuilt = rows.get("missing-action:customer.import", {})
+    expect("rollback" in unbuilt.get("code_does", ""),
+           f"#269: its missing-action row carries the concern, so the build sees it (got {unbuilt})", out)
+
+    def read_only_sibling(tmp, book, inv):
+        rule = ROLLBACK_RULE.replace("invoice.create.r.header-rollback", "customer.archive-old.r.rollback").replace(
+            "#### invoice.create.r.due-in-30", "")
+        for aid, writes, rules in (("customer.archive-old", "customer.f.name", rule),
+                                   ("customer.preview", "", "None: it reads and shows, and stores nothing."),
+                                   ("customer.rename-all", "customer.f.name", "None: no rules yet.")):
+            with open(os.path.join(customer_dir(book), aid.split(".")[1] + ".md"), "w") as fh:
+                fh.write(action_page(aid, "domain", writes, rules))
+        edit(invoice_page(book), "verb: create", "verb: domain")
+        edit_inventory(inv, lambda d: d["actions"].extend(
+            {"id": aid, "thing": "customer", "verb": "domain", "writes": [], "writes_through_calls": [],
+             "started_from": [], "source": 'app:server/billing.py "def create_customer(name, email):"'}
+            for aid in ("customer.archive-old", "customer.preview", "customer.rename-all")))
+    got, rows, out = sibling_rows(read_only_sibling)
+    expect("sibling-differs:customer.rename-all.rollback" in got,
+           f"#269: a domain action that writes, on the same thing, is still a lead (got {sorted(got)})", out)
+    expect("sibling-differs:customer.preview.rollback" not in got,
+           f"#269: an action that stores nothing and sends nothing is not asked about rollback (got {sorted(got)})", out)
+    expect("sibling-differs:invoice.create.rollback" not in got,
+           f"#269: two domain actions of unrelated things are not siblings (got {sorted(got)})", out)
+
+    # one rule says the same wherever it is written: on invoice.create's page, or as a rule of the whole thing
+    for what, change in (
+            ("a rule on invoice.create's page",
+             lambda tmp, book, inv: edit(invoice_page(book), "#### invoice.create.r.due-in-30", ROLLBACK_RULE)),
+            ("the same rule as a rule of the whole invoice thing",
+             lambda tmp, book, inv: edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
+                                         "## 9. Always-true rules\nNone: every rule belongs to an action.", THING_ROLLBACK_RULE))):
+        got, rows, out = sibling_rows(change)
+        expect("sibling-differs:customer.create.rollback" in got,
+               f"#269: {what} that settles rollback makes the silent sibling a lead (got {sorted(got)})", out)
+
+    for what, change in (
+            ("a removed rule",
+             lambda tmp, book, inv: edit(invoice_page(book), "#### invoice.create.r.due-in-30",
+                                         ROLLBACK_RULE.replace("status: today", "status: removed"))),
+            ("an open question",
+             lambda tmp, book, inv: edit(invoice_page(book), "## 8. Open questions\nNone: nothing is open.",
+                                         "## 8. Open questions\n\n```question\nid: q.invoice-create-rollback\n"
+                                         "blocks: []\nasks: Should a failed create roll back the invoice row?\n"
+                                         "why_it_matters: a half-made invoice\nstatus: open\n```"))):
+        got, rows, out = sibling_rows(change)
+        expect("sibling-differs:customer.create.rollback" not in got,
+               f"#269: {what} that names rollback is no settled rule, so it makes no lead (got {sorted(got)})", out)
+
+
+def test_history_copies_a_field_of_another_thing():
+    """Issue #269 (todo.269): a history row may copy a field of another thing, when its target row lists it. The
+    privacy join reads every field id of the target row's cell, so the allowed copy is no lead."""
+    for target, want in (("invoice.f.status, customer.f.email", []), ("invoice.f.status", ["privacy:invoice.history.events"])):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            for b, copies in ((book, target), (built, "invoice.f.status, customer.f.email")):
+                edit(os.path.join(b, "part-1-billing", "invoice", "00-about.md"), "## 11. History rule\nNone: no history is written.",
+                     "## 11. History rule\n| id | action | record written | copies fields | name readable after target delete | "
+                     "kept for | source |\n|---|---|---|---|---|---|---|\n| invoice.history.events | invoice.create | one invoice "
+                     f"history row | {copies} | yes | 365 days | app:server/billing.py \"invoice_number =\" |")
+            code, out = run(*find)
+            got = [i for i in cand(gaps) if i.startswith("privacy:")]
+            expect(code == 0 and got == want,
+                   f"#269: the target row lists {target}, so the copy of customer.f.email gives {want} (got {got})", out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_one_row_for_one_missing_cause():
+    """Issue #269 (todo.101): a cascade of an action with no code gave one privacy row per linked table, and no row
+    named their one cause. A row that cites a rule of a missing action folds into that action's row."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        add_void_page(book)
+        edit(os.path.join(book, "part-1-billing", "customer", "00-about.md"),
+             "| customer.keep.forever | Customers are kept until an admin deletes them. |",
+             "| customer.keep.forever | A voided invoice's customer email is erased (invoice.void.r.only-open). |")
+        code, out = run(*find)
+        rows = cand(gaps)
+        expect("privacy:customer.keep.forever" not in rows,
+               f"#269: a keep row that cites a rule of a missing action is not a row of its own (got {sorted(rows)})", out)
+        expect("customer.keep.forever" in rows.get("missing-action:invoice.void", {}).get("code_does", ""),
+               f"#269: the missing action's row names it (got {rows.get('missing-action:invoice.void')})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # a second keep row that cites the same rule folds in too, and the row of an action with no code quotes no code
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        add_void_page(book)
+        for b in (book, built):
+            edit(os.path.join(b, "part-1-billing", "invoice", "00-about.md"),
+                 "| invoice.f.amount | amount | `amount` | number | yes | no |",
+                 "| invoice.f.amount | amount | `amount` | number | yes | yes |")
+        edit(os.path.join(book, "part-1-billing", "customer", "00-about.md"),
+             "| customer.keep.forever | Customers are kept until an admin deletes them. |",
+             "| customer.keep.forever | A voided invoice's customer email is erased (invoice.void.r.only-open). |")
+        edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
+             "| invoice.keep.forever | Invoices are kept forever. |",
+             "| invoice.keep.forever | A voided invoice's amount is erased (invoice.void.r.only-open). |")
+        code, out = run(*find)
+        rows = cand(gaps)
+        unbuilt = rows.get("missing-action:invoice.void", {})
+        expect(not [i for i in rows if i.startswith("privacy:")],
+               f"#269: two keep rows that cite one rule of a missing action give no privacy row (got {sorted(rows)})", out)
+        expect("customer.keep.forever" in unbuilt.get("code_does", "") and "invoice.keep.forever" in unbuilt.get("code_does", ""),
+               f"#269: the missing action's one row names both (got {unbuilt})", out)
+        expect(not unbuilt.get("source"), f"#269: a row for an action with no code quotes no code (got {unbuilt})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_code_that_never_runs():
+    """Issue #269: most hazard rows of one chunk came from tests, mocks and a tool's draft folder, and the app's
+    own platform hazards and the stored-shape pass read those files too. Every join reads only code that runs."""
+    capped = 'export const rows = () => api.read("folders", { limit: 1000 })\n'
+    tests = ["web/.nebula/Folders.tsx", "web/__tests__/Folders.tsx", "web/tests/folders.ts", "web/__mocks__/api.ts",
+             "web/__fixtures__/folders.ts", "web/Folders.test.tsx", "web/Folders.spec.ts", "web/Folders.stories.tsx",
+             "server/test_folders.py", "server/folders_test.py"]
+    # real code a name guess once skipped: fixtures are a feature of a sports app, and .server/ runs in a Remix app
+    runs = ["web/Folders.tsx", "web/fixtures/FixtureList.tsx", "web/Fixtures.tsx", "web/fixture.ts", "app/.server/matches.ts",
+            "app/.client/player.ts", "web/stub.ts", "web/e2e/Run.tsx", "web/mock-interview.tsx", "web/stubs/PaymentStub.tsx",
+            "web/Mockup.tsx", "web/speed_test.ts"]
+    found, out = scan_with({f: capped for f in tests + runs}, "capped-read")
+    expect(set(found) == {f"app:{f}" for f in runs},
+           f"#269: every file that runs gives a hazard row, and no test file does (got {sorted(found)})", out)
+
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"), "| invoice.f.status |",
+             NOTE_FIELDS + "| invoice.f.status |")
+        plant(tmp, "server/notes.py", NOTE_WRITER)
+        plant(tmp, "web/InvoiceNoteFull.tsx", NOTE_READER_BOTH)
+        plant(tmp, "web/InvoiceNote.test.tsx", NOTE_READER_ONE)
+        plant(tmp, "web/.nebula/InvoiceNote.tsx", NOTE_READER_ONE)
+        code, out = run(*find)
+        got = [i for i in cand(gaps) if i.startswith("reader-misses-shape:")]
+        expect(got == [], f"#269: a test or a draft that reads one shape is not a reader of the app (got {got})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def test_false_effect_severity():
     """Issue #57: a screen that tells a person an effect happened, when the code never does it,
     was ranked normal. The row takes the severity of the effect it promises."""
@@ -2181,6 +2371,19 @@ def test_join_also():
         code, out = run("join.py", scratch, "--also", os.path.join(main_dir, "gaps.json"))
         expect(code == 0 and "problem:" not in out,
                "#75: with --also, a drop pointing at a row confirmed in the main list is no problem", out)
+        # #277: the scratch scan lists the same target again, still a candidate there. Its copy in the
+        # main list is confirmed, so the drop points at a confirmed row: no problem.
+        with open(os.path.join(scratch, "candidates.json"), "w") as fh:
+            json.dump({"made_at": "2026-01-01T00:00:00Z", "book": "x", "as_built": None, "inventory": "x",
+                       "seed": None, "rows": [a, b]}, fh)
+        code, out = run("join.py", scratch, "--also", os.path.join(main_dir, "gaps.json"))
+        expect(code == 0 and "problem:" not in out,
+               "#277: a target still a candidate in the scratch copy but confirmed in the main list is no problem", out)
+        with open(os.path.join(main_dir, "gaps.json"), "w") as fh:
+            json.dump({"rows": [dict(a, status="candidate")]}, fh)
+        code, out = run("join.py", scratch, "--also", os.path.join(main_dir, "gaps.json"))
+        expect(code == 1 and "not confirmed" in out,
+               "#277: a target confirmed in neither copy is still a problem", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -2335,6 +2538,12 @@ def test_not_ok_answers():
         code, out = run("check.py", done, "--draft")
         expect(code == 1 and check_line(out, "G11") == 1 and "no status:" in out,
                "#91: a dropped screen row that skips the no-status question is blocked", out)
+        labels_only = dict(closes, reason="refused: failed: no status: new scope: dialog input:")
+        with open(done, "w") as fh:
+            json.dump([labels_only], fh)
+        code, out = run("check.py", done, "--draft")
+        expect(code == 1 and check_line(out, "G11") == 1 and "skips refused:, failed:, no status:, new scope:, dialog input:" in out,
+               "#91: a screen row of bare labels with no answers answers nothing (G11)", out)
         empty_table["code_does"] += "; dialog input: the dialog closes on an unclear answer and loses the input"
         with open(done, "w") as fh:
             json.dump([empty_table], fh)
@@ -2342,6 +2551,52 @@ def test_not_ok_answers():
         expect(code == 0 and check_line(out, "G11") == 0, "#91: a screen row that answers every question passes", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+SEEDED_ONCE = """export function CadenceDialog({ cadence, onSave }) {
+  const [mode, setMode] = useState<string>(toMode(cadence.repeat))
+  return <Dialog><ModePicker value={mode} onChange={setMode} /></Dialog>
+}
+"""
+SEEDED_AND_RESET = """export function CadenceDialog({ cadence, onSave }) {
+  const [mode, setMode] = useState(toMode(cadence.repeat))
+  useEffect(() => { setMode(toMode(cadence.repeat)) }, [cadence])
+  return <Dialog><ModePicker value={mode} onChange={setMode} /></Dialog>
+}
+"""
+SEEDED_FIXED = """export function CadenceDialog({ onSave }) {
+  const [open, setOpen] = useState(false)
+  const [mode, setMode] = useState(DEFAULT_MODE)
+  const [rows, setRows] = useState<string[]>([])
+  return <Dialog open={open}><ModePicker value={mode} onChange={setMode} /></Dialog>
+}
+"""
+
+
+def test_seeded_once():
+    """Issue #267: a dialog stayed drawn while another record opened, and its mode kept the first record's value.
+    A screen part's state that starts from what the part was given is a lead, unless an effect watches that same
+    value. A state that starts from a fixed value, or from something no record gives (the clock, a random number,
+    the window, the browser's store), is no lead: another record cannot change it."""
+    found, out = scan_with({"web/CadenceDialog.tsx": SEEDED_ONCE}, "seeded-once")
+    expect("app:web/CadenceDialog.tsx" in found and "worked out again" in found["app:web/CadenceDialog.tsx"]["target_says"],
+           f"#267: a dialog whose mode is worked out once from its record is a lead (got {sorted(found)})", out)
+    found, out = scan_with({"web/CadenceDialog.tsx": SEEDED_AND_RESET, "web/Plain.tsx": SEEDED_FIXED}, "seeded-once")
+    expect(not found, f"#267: a mode reset by an effect on its record, or a value that starts fixed, gives no row "
+                      f"(got {sorted(found)})", out)
+    not_given = {
+        "web/Timer.tsx": "export function Timer() {\n  const [start] = useState(Date.now())\n  return <div>{start}</div>\n}\n",
+        "web/Dice.tsx": "export function Dice({ sides }) {\n  const [roll, setRoll] = useState(Math.random())\n"
+                        "  return <b onClick={() => setRoll(Math.random())}>{roll}</b>\n}\n",
+        "web/Size.tsx": "export function Size() {\n  const [w, setW] = useState(window.innerWidth)\n  return <i>{w}</i>\n}\n",
+        "web/Volume.tsx": "export function Volume({ track }) {\n  const [v] = useState(() => localStorage.getItem('volume'))\n"
+                          "  return <i>{track.name} {v}</i>\n}\n",
+        "web/Prop.tsx": "export function Prop({ record }) {\n  const [m] = useState(record.mode)\n  return <i>{m}</i>\n}\n",
+        "web/Whole.tsx": "export const Whole = (props: Props) => {\n  const [m] = useState(props.mode)\n  return <i>{m}</i>\n}\n",
+    }
+    found, out = scan_with(not_given, "seeded-once")
+    expect(set(found) == {"app:web/Prop.tsx", "app:web/Whole.tsx"},
+           f"#267: only a state that starts from what the part was given is a lead (got {sorted(found)})", out)
 
 
 def edit_file(path, old, new):
