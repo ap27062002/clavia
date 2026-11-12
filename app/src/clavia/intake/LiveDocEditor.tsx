@@ -16,7 +16,7 @@
 //
 // The markdown is tenant data: `blockToHtml` escapes everything it does not turn into one of a
 // handful of tags, so a document cannot put script or markup of its own on the page.
-import { Fragment, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { Fragment, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { clearClauseMark, markClause } from '@/documentHost/web/mark'
 import { onWrite } from '@/documentHost/web/written'
 import { isConflict, readOutline, useDocApi, usePresence, useRecordEdit, useWordClash, NOT_CONNECTED } from '@/data'
@@ -187,6 +187,7 @@ export default function LiveDocEditor({
   userName,
   canResolve = false,
   readOnly = false,
+  notice = null,
   onUnavailable,
   onWrote,
   showChanges: showChangesProp,
@@ -216,6 +217,8 @@ export default function LiveDocEditor({
   canResolve?: boolean
   /** shown, not typed into: no toolbar but Show changes and the clean copy, nothing saved */
   readOnly?: boolean
+  /** a line about the document (why it is read only), drawn under the toolbar with the other bars */
+  notice?: ReactNode
   /** read only, and the document could not be read: the page shows the Word file instead */
   onUnavailable?: () => void
   /** a save wrote words into the document (LB-460: leaving then asks to restart a waiting approval) */
@@ -1578,6 +1581,7 @@ export default function LiveDocEditor({
           onAll={resolveAll}
         />
       )}
+      {notice}
       {load.k === 'failed' ? (
         <div className="rqp-live-bar is-failed" role="alert">
           <span>

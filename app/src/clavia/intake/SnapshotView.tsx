@@ -4,7 +4,7 @@
 // only: nothing is saved, the live doc itself is not read, and the tracked marks are drawn as
 // they were stored (people's and Clavia's). The only control is the clean copy, which reads it
 // as if every mark were accepted. Compare does not offer it (LB-459 leaves that out).
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { useDocApi } from '@/data'
 import { failureMessage } from '@/data/callable'
@@ -19,11 +19,14 @@ export default function SnapshotView({
   artifactId,
   docVersion,
   peoplePlain = false,
+  notice = null,
 }: {
   artifactId: string
   docVersion: number
   /** the requester side: people's tracked edits are not drawn (Clavia's are), as in their live view; no clean-copy toggle */
   peoplePlain?: boolean
+  /** the version's line, drawn under the toolbar rather than over it */
+  notice?: ReactNode
 }) {
   const { callDoc } = useDocApi()
   const [load, setLoad] = useState<{ k: 'loading' } | { k: 'ready'; html: string } | { k: 'failed'; why: string }>({ k: 'loading' })
@@ -69,21 +72,28 @@ export default function SnapshotView({
     if (page.current && load.k === 'ready') page.current.innerHTML = load.html
   }, [load])
 
+  // the version's line shows while the words load and when they cannot, so Show as uploaded is always there
   if (load.k === 'failed')
     return (
-      <div className="rqp-live-bar is-failed" role="alert">
-        <span>{load.why === EMPTY ? EMPTY : `The edited words could not be opened: ${load.why}`}</span>
-        <button className="mx-link" type="button" onClick={() => void read(true)}>
-          Try again
-        </button>
-      </div>
+      <>
+        {notice}
+        <div className="rqp-live-bar is-failed" role="alert">
+          <span>{load.why === EMPTY ? EMPTY : `The edited words could not be opened: ${load.why}`}</span>
+          <button className="mx-link" type="button" onClick={() => void read(true)}>
+            Try again
+          </button>
+        </div>
+      </>
     )
   if (load.k === 'loading')
     return (
-      <div className="rqp-live-loading" role="status">
-        <LoaderCircle className="rqp-live-spin" size={22} aria-hidden="true" />
-        <span>Opening the edited words…</span>
-      </div>
+      <>
+        {notice}
+        <div className="rqp-live-loading" role="status">
+          <LoaderCircle className="rqp-live-spin" size={22} aria-hidden="true" />
+          <span>Opening the edited words…</span>
+        </div>
+      </>
     )
   return (
     <div className="rqp-live-wrap">
@@ -97,6 +107,7 @@ export default function SnapshotView({
           </div>
         </div>
       )}
+      {notice}
       <div className="rqp-live-body">
         <div
           className={`doc-page rqp-page rqp-live${clean ? ' is-clean' : ''}${peoplePlain ? ' is-people-plain' : ''}`}

@@ -2633,6 +2633,37 @@ export default function RequestPage() {
   // a new document's card, in the pane while it is open (LB-559)
   const addingHere = adding && adding.requestId === r.id && doc && !docHidden && !workHere ? adding : null
   addingShown.current = !!addingHere
+  // why the newest version cannot be typed into (editBlockedBy), one line
+  const readOnlyLine = editWhy ? (
+    <div className="rqp-live-bar is-ro" role="note">
+      <span>{editWhy}</span>
+    </div>
+  ) : null
+  // the line over an older version: what it is, Show as uploaded / with edits, and Back to the latest (LB-590)
+  const oldLine =
+    doc && ver ? (
+      <div className="rqp-old">
+        {snapEdits ? (
+          <span>
+            This is what v{at + 1} said after edits{snapEdits.byName ? ` by ${snapEdits.byName}` : ''}, before v{at + 2} was uploaded.
+            {/* the file was not changed by the typing: these read the file as it came in (LB-590 review) */}{' '}
+            Download, Open in Word and Compare use v{at + 1} as uploaded.
+          </span>
+        ) : (
+          <span>{lookingAt(at + 1, ver.name)}</span>
+        )}
+        {/* the typed words and the file as uploaded are one version, read two ways (LB-590) */}
+        {ver.edits && doc.artifactId && (
+          <button className="mx-link" type="button" onClick={() => setAsUploadedAt(snapEdits ? verKey : null)}>
+            {snapEdits ? 'Show as uploaded' : 'Show with edits'}
+          </button>
+        )}
+        {/* a new history entry, as other version moves are: Back returns to this version */}
+        <button className="mx-link" type="button" onClick={() => moveTo({ v: undefined })}>
+          Back to v{latestI + 1}
+        </button>
+      </div>
+    ) : null
   const compareRunning = pendingCompare && !pendingCompare.run.failed && !pendingCompare.run.done ? pendingCompare : null
   const docList = (list: IntakeDocument[]) => (
     <div className="rqp-docs rqp-docs--flat">
@@ -3400,35 +3431,11 @@ export default function RequestPage() {
                   />
                 ) : (
                 <>
-                {at !== latestI && (
-                  <div className="rqp-old">
-                    {snapEdits ? (
-                      <span>
-                        This is what v{at + 1} said after edits{snapEdits.byName ? ` by ${snapEdits.byName}` : ''}, before v{at + 2} was uploaded.
-                        {/* the file was not changed by the typing: these read the file as it came in (LB-590 review) */}{' '}
-                        Download, Open in Word and Compare use v{at + 1} as uploaded.
-                      </span>
-                    ) : (
-                      <span>{lookingAt(at + 1, ver.name)}</span>
-                    )}
-                    {/* the typed words and the file as uploaded are one version, read two ways (LB-590) */}
-                    {ver.edits && doc.artifactId && (
-                      <button className="mx-link" type="button" onClick={() => setAsUploadedAt(snapEdits ? verKey : null)}>
-                        {snapEdits ? 'Show as uploaded' : 'Show with edits'}
-                      </button>
-                    )}
-                    {/* a new history entry, as other version moves are: Back returns to this version */}
-                    <button className="mx-link" type="button" onClick={() => moveTo({ v: undefined })}>
-                      Back to v{latestI + 1}
-                    </button>
-                  </div>
-                )}
-                {/* on the latest version, a reason it is read only (an older one has its own line above) */}
-                {editWhy && at === latestI && (
-                  <div className="rqp-live-bar is-ro" role="note">
-                    <span>{editWhy}</span>
-                  </div>
-                )}
+                {/* an older version's line: above the page, or on the typed words under their toolbar (SnapshotView) */}
+                {at !== latestI && !(snapEdits && doc.artifactId) && oldLine}
+                {/* on the latest version, a reason it is read only (an older one has its own line above): above the
+                    page, or, in the read-only editor, under its toolbar with the other bars */}
+                {editWhy && at === latestI && !(readsLive && doc.artifactId) && readOnlyLine}
                 {snapEdits && doc.artifactId ? (
                   <SnapshotView
                     key={`${doc.id}:${at}:${snapEdits.docVersion}`}
@@ -3436,6 +3443,7 @@ export default function RequestPage() {
                     docVersion={snapEdits.docVersion}
                     // the requester side reads it as it reads the live doc: people's tracked edits not drawn, Clavia's drawn
                     peoplePlain={!legal}
+                    notice={at !== latestI ? oldLine : null}
                   />
                 ) : typesHere && doc.artifactId ? (
                   <LiveDocEditor
@@ -3472,6 +3480,7 @@ export default function RequestPage() {
                   <LiveDocEditor
                     key={`ro:${doc.id}:${doc.versions.length}`}
                     readOnly
+                    notice={editWhy && at === latestI ? readOnlyLine : null}
                     artifactId={doc.artifactId}
                     documentId={doc.id}
                     docxUrl={docxUrl}

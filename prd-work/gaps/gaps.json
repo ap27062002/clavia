@@ -4383,6 +4383,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.request-page.back-to-latest.line-under-toolbar",
+   "kind": "rule-differs",
+   "book_id": "screen.request-page.back-to-latest",
+   "part": "part-4-requests",
+   "target_says": "on a version shown with its typed words, the version's line with Back to v<n> sits under the view's toolbar, right above the page",
+   "code_does": "the line was drawn above the typed-words view, so its Show clean copy toolbar came between the line and the page",
+   "source": "fe:clavia/intake/SnapshotView.tsx \"notice?: ReactNode\"",
+   "severity": "normal",
+   "slice": "slice.request-page-older-version-line-placement",
+   "feature": "feat.intake-documents.scope.edit-in-place",
+   "level": "",
+   "status": "confirmed",
+   "reason": "Vinay Khatri's request with a screenshot (12 Nov): move the line below the Show clean copy toolbar; a code error, the row's place in the pane",
+   "found_by": "check-today-version-line-placement",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.request-page.compare-pending.fails-red-and-counts",
    "kind": "rule-differs",
    "book_id": "screen.request-page.compare-pending",
