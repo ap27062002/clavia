@@ -67,7 +67,7 @@ The store declares 65 fields in version 4, every one of them optional (`"require
 | legal-request.f.portal-token | portal token | `portalToken` | text | no | no | n/a: not an id | a random token minted when the request or its draft is made, as a UUID with the dashes taken out. It is never written again and nothing in the code reads it | be:entities/ENTITY_TYPE/legal_request_5.json "portalToken" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "portalToken: UUID.randomUUID()" |
 | legal-request.f.open-comments | open comments | `openComments` | json | no | no | n/a: keys are open and onMe, neither of them an id | how many comments on the request are still open, and how many of those are on the reader. Both start at zero when the row is made | be:entities/ENTITY_TYPE/legal_request_5.json "openComments" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "openComments: [open: 0, onMe: 0]" |
 | legal-request.f.signed-count | signed count | `signedCount` | json | no | no | n/a: keys are signed and of, neither of them an id | how many of the request's documents are signed, out of how many need to be. Both start at zero, the signing run keeps them, and marking a request finished is refused while fewer are signed than are needed unless the caller forces it | be:entities/ENTITY_TYPE/legal_request_5.json "signedCount" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "unsigned documents; pass force=true" |
-| legal-request.f.envelopes | signature requests | `envelopes` | json | no | yes | n/a: keys are id, state, sent, ended, by, provider, order, reason, levels, docs and signers; the id is the signing provider's own envelope handle and no key is a record of this app | every signature request sent on this ask, one entry each: the provider's envelope handle, where it stands, when it went and when it ended, who sent it, which provider, in turn or in any order, why it stopped, the approval levels, the documents in it and the signers. The signing run reads the list and writes it back whole. It holds the signers' names and addresses. **Which provider, when no rule names one, is DocuSign:** dec.2026-10-30.docusign-is-the-default-signing-service settled the default on 2026-10-30, and settled with it that nothing may be sent for signature until an admin has connected DocuSign. The deployed run does the reverse — it falls back to Clavia's own e-sign and tests no connection — so `provider` is a column whose default the code and this book now disagree about, which is `f.the-send-defaults-to-clavia-e-sign-and-checks-no-connection`. The three services the store allows are unchanged by that decision and are still three words in a free string with no list declared | be:entities/ENTITY_TYPE/legal_request_5.json "envelopes" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "List envs = asList(r.envelopes)" |
+| legal-request.f.envelopes | signature requests | `envelopes` | json | no | yes | n/a: keys are id, state, sent, ended, by, provider, order, reason, levels, docs and signers; the id is the signing provider's own envelope handle and no key is a record of this app | every signature request sent on this ask, one entry each: the provider's envelope handle, where it stands, when it went and when it ended, who sent it, which provider, in turn or in any order, why it stopped, the approval levels, the documents in it and the signers. The signing run reads the list and writes it back whole. It holds the signers' names and addresses. **Which provider, when no rule names one, is DocuSign:** dec.2026-10-30.docusign-is-the-default-signing-service settled the default on 2026-10-30, and settled with it that nothing may be sent for signature until an admin has connected DocuSign. The deployed run does the reverse — it falls back to Clavia's own e-sign and tests no connection — so `provider` is a column whose default the code and this book now disagree about, which is `f.the-send-defaults-to-clavia-e-sign-and-checks-no-connection`. The three services the store allows are unchanged by that decision and are still three words in a free string with no list declared | be:entities/ENTITY_TYPE/legal_request_5.json "envelopes" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "List envs = asList(r.envelopes)" |
 | legal-request.f.fields | contract fields | `fields` | json | no | no | n/a: keys are the Settings › Fields names, each holding that field's value, none of them an id | the workspace's own contract fields and their values on this request, keyed by the name Settings shows. A name given an empty value is taken out rather than blanked, and each change writes its own activity line | be:entities/ENTITY_TYPE/legal_request_5.json "fields" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "the Settings › Fields values, by name" |
 | legal-request.f.obligations | obligations | `obligations` | json | no | yes | q.legal-request-undeclared-json-shapes | what the signed document commits each side to. The one action that writes it takes the caller's list and stores it whole without reading an entry, and the array's items declare no keys, so what an obligation holds could not be read off any file. q.legal-request-undeclared-json-shapes asks. Marked personal until that is answered, because the code comment beside it says the entries carry a record of who did what | be:entities/ENTITY_TYPE/legal_request_5.json "obligations" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "their own history says who did what" |
 | legal-request.f.document-count | documents | `documentCount` | number | no | no | n/a: not an id | how many documents the request has, kept as a number on the request rather than counted; the create run sets it to the files that came in plus the templates that were ticked | be:entities/ENTITY_TYPE/legal_request_5.json "documentCount" · be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "documentCount: files.size() + templateIds.size()" |
@@ -103,7 +103,7 @@ The `status` field holds the state. The store declares eight values, where the r
 | legal-request.s.drafting | Drafting | a document is being written | `status = drafting` | `Legal Intake \| Update Field` | `Legal Intake \| Update Field` | no | be:entities/ENTITY_TYPE/legal_request_5.json "drafting" |
 | legal-request.s.negotiation | Negotiation | the two sides are trading changes | `status = negotiation` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | no | be:entities/ENTITY_TYPE/legal_request_5.json "negotiation" |
 | legal-request.s.waiting | Waiting | legal is held up on somebody; who is in `waitingOn` | `status = waiting` | `Legal Intake \| Update Field` | `Legal Intake \| Update Field` | no | be:entities/ENTITY_TYPE/legal_request_5.json "waiting" |
-| legal-request.s.signature | Out for signature | the documents are out to be signed | `status = signature` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | no | be:entities/ENTITY_TYPE/legal_request_5.json "signature" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "outN == n ? 'signature'" |
+| legal-request.s.signature | Out for signature | the documents are out to be signed | `status = signature` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | no | be:entities/ENTITY_TYPE/legal_request_5.json "signature" · be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "outN == n ? 'signature'" |
 | legal-request.s.done | Signed | legal has finished with it. The store calls it Signed; the label the request page shows depends on the path: Answered for advice, Sent for a notice, Signed otherwise | `status = done` | `Legal Intake \| Update Field`, `Legal Intake \| Signing` | n/a: Done is the end under legal-activity.legal-intake-update-field.r.done-is-the-end; `Legal Intake \| Update Field` refuses every move off it | yes, and ruled so: pm:answers.md "Done is the end" | be:entities/ENTITY_TYPE/legal_request_5.json "done" · be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "String doneLabel = str(pr.pipe) == 'advice' ? 'Answered'" |
 | legal-request.s.cancelled | Cancelled | the ask was dropped without being finished. The retired record had no such value, and q.obj-lb-request-cancelled-stored was answered against it; this store has it | `status = cancelled` | `Legal Intake \| Update Field` | n/a: what may follow Cancelled is not settled; legal-activity.legal-intake-update-field.r.cancelled-from-open-only settles only what may lead to it, which the PM set as pm:answers.md "allow it from New, In progress and Waiting but not from Done" | yes | be:entities/ENTITY_TYPE/legal_request_5.json "cancelled" |
 
@@ -1863,9 +1863,13 @@ sources:
 
 This overrules her own S-40 of 2026-11-03, which offered only the latest non-comparison version; she
 ruled the other way on 2026-11-09 with the four versioning changes, and a comparison is a document
-that takes versions like any other since her ruling of 2026-11-04. The deployed dialog still offers
-the latest non-comparison alone, which is the gap and not the rule
-(f.2026-11-09-the-send-dialog-offers-only-the-latest in `prd-work/findings.md`).
+that takes versions like any other since her ruling of 2026-11-04. The dialog offered the latest
+non-comparison alone until LB-595 (f.2026-11-09-the-send-dialog-offers-only-the-latest in
+`prd-work/findings.md`, now fixed). The dialog starts at the version on screen when it opens on the
+document shown, else at the latest, as Email does (legal-email.create.r.any-version-may-be-attached).
+While one version of a document is out, the whole document is still locked in code, so a second
+version waits until the first is voided or done: that is the lock's own gap
+(f.2026-11-09-the-signing-lock-locks-every-version-in-code), not this rule's.
 
 ```example
 id: legal-request.x.every-version-is-on-the-send-pill
@@ -1878,7 +1882,6 @@ when: Grace opens Send for Signature and opens the version pill
 then:
   - v1, v2 and v3 are all offered, and Grace picks v1
   - the envelope carries v1, and v1 alone is locked while it is out; v2 and v3 stay editable
-  - today the dialog offers v3 alone, which is the gap and not the rule
 proof: none
 ```
 
@@ -2128,7 +2131,7 @@ examples: [legal-request.x.one-of-two-documents-is-out]
 proofs: []
 sources:
   - pm:answers.md "Negotiation until all are out, then Out for signature"
-  - be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "outN == n ? 'signature'"
+  - be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "outN == n ? 'signature'"
 ```
 
 ```example
@@ -2659,7 +2662,7 @@ sources:
   - pm:answers.md "the backend's auto-move to Done is switched off"
 ```
 
-**Chosen knowingly against the code that runs today.** The signing run that was deployed then (Signing v9) moved the status itself the moment the last signature landed, and the PM was shown that and answered B anyway, as a one-way door: Done is final and LB-324's refusal wording assumes a person closes it. The auto-move is now off: the live run (Signing v12) writes an Activity line instead and leaves the status alone (`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "everything on this request is signed: mark it completed when you are ready"`), and the request page shows Mark as completed (LB-286). `f.the-signing-run-auto-moves-a-request-to-done` in `prd-work/findings.md` carried it.
+**Chosen knowingly against the code that runs today.** The signing run that was deployed then (Signing v9) moved the status itself the moment the last signature landed, and the PM was shown that and answered B anyway, as a one-way door: Done is final and LB-324's refusal wording assumes a person closes it. The auto-move is now off: the live run (Signing v12) writes an Activity line instead and leaves the status alone (`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "everything on this request is signed: mark it completed when you are ready"`), and the request page shows Mark as completed (LB-286). `f.the-signing-run-auto-moves-a-request-to-done` in `prd-work/findings.md` carried it.
 
 ```example
 id: legal-request.x.everything-signed-and-nobody-moved-it
@@ -2686,7 +2689,7 @@ default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
 status: answered
-answer: B — pm:answers.md "legal closes it by hand", and pm:answers.md "the backend's auto-move to Done is switched off". Answered knowingly against the run deployed then (Signing v9 moved it to Done itself; v12 no longer does, be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "everything on this request is signed: mark it completed when you are ready"), because Done is final with no Reopen; the code change is the developers' and f.the-signing-run-auto-moves-a-request-to-done carries it
+answer: B — pm:answers.md "legal closes it by hand", and pm:answers.md "the backend's auto-move to Done is switched off". Answered knowingly against the run deployed then (Signing v9 moved it to Done itself; v12 no longer does, be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "everything on this request is signed: mark it completed when you are ready"), because Done is final with no Reopen; the code change is the developers' and f.the-signing-run-auto-moves-a-request-to-done carries it
 ```
 
 #### legal-request.r.the-certificate-stays-beside-the-signed-copy · DocuSign's certificate of completion is kept next to the signed copy, and anyone who can see the request may download it

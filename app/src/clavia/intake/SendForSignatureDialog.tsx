@@ -24,6 +24,7 @@ import { FINISH_HOLD_MS, runWork, type WorkRun } from '@/clavia/shared/workingSt
 import { Face } from '@/clavia/shared/Face'
 import { ListFrom } from '@/clavia/shared/Menus'
 import { Tile, extOf } from '@/clavia/shared/cells'
+import { pbWhen } from '@/clavia/data/pbFormat'
 import {
   type DraftSigner,
   type SignatureDoc,
@@ -32,7 +33,10 @@ import {
   membersToAdd,
   openCommentsWarning,
   sendBlock,
+  pickedVersion,
+  numberAt,
   sendableVersion,
+  shownNumber,
   sendLabel,
   signerProblem,
 } from './sendSignature'
@@ -130,11 +134,12 @@ export default function SendForSignatureDialog({
   const newKey = useRef(0)
 
   const byId = useMemo(() => new Map(docs.map((d) => [d.id, d])), [docs])
-  // checked again each time the documents are read: one sent, signed or removed meanwhile drops out
-  // and each goes at its latest sendable version, so a version added meanwhile is the one sent
+  // checked again each time the documents are read: one sent, signed or removed meanwhile drops
+  // out, and each goes at the version legal picked while the document still has it (LB-595)
   const picked = chosen.flatMap((p) => {
     const d = byId.get(p.docId)
-    return d && isSendable(d) ? [{ docId: p.docId, v: sendableVersion(d)! }] : []
+    const v = d && isSendable(d) ? pickedVersion(d, p) : null
+    return v != null ? [{ docId: p.docId, v, latest: p.latest }] : []
   })
   const free = docs.filter((d) => isSendable(d) && !picked.some((p) => p.docId === d.id))
   const block = sendBlock({ docs: picked, them, us, editing: editing != null, company, connected })
@@ -212,8 +217,8 @@ export default function SendForSignatureDialog({
           <span className="sig-doc-n">{short(d)}</span>
           {free.length > 0 && <span className="sig-chev">{CHEV}</span>}
         </button>
-        <button className="sig-ver" type="button" aria-label={`Version ${p.v}`} onClick={(e) => setMenu({ kind: 'ver', at: i, anchor: e.currentTarget })}>
-          v{p.v}
+        <button className="sig-ver" type="button" aria-label={`Version ${shownNumber(d, p.v)}`} onClick={(e) => setMenu({ kind: 'ver', at: i, anchor: e.currentTarget })}>
+          v{shownNumber(d, p.v)}
           <span className="sig-chev">{CHEV}</span>
         </button>
         {picked.length > 1 && (
@@ -432,8 +437,8 @@ export default function SendForSignatureDialog({
                 run: () =>
                   setPicked((xs) =>
                     menu.kind === 'add'
-                      ? [...xs, { docId: d.id, v: sendableVersion(d)! }]
-                      : xs.map((x) => (x.docId === picked[menu.at]?.docId ? { docId: d.id, v: sendableVersion(d)! } : x)),
+                      ? [...xs, { docId: d.id, v: sendableVersion(d)!, latest: true }]
+                      : xs.map((x) => (x.docId === picked[menu.at]?.docId ? { docId: d.id, v: sendableVersion(d)!, latest: true } : x)),
                   ),
               }))}
             />
@@ -468,13 +473,20 @@ export default function SendForSignatureDialog({
                   label="Which version"
                   ruled={false}
                   onClose={() => setMenu(null)}
-                  // only the latest version that isn't a comparison may go (spec 9): the list names it
-                  rows={d.versions.flatMap((v, i) => {
-                    const n = v.n ?? i + 1
-                    return n === sendableVersion(d)
-                      ? [{ key: String(n), on: p.v === n, lead: <span className="rqp-ver-v">v{n}</span>, name: v.name, sub: v.by, run: () => {} }]
-                      : []
-                  })}
+                  // every version may go, comparisons too, newest first (legal-request.r.a-send-offers-every-version)
+                  rows={d.versions
+                    .map((v, i) => {
+                      const n = numberAt(d, i)
+                      return {
+                        key: String(n),
+                        on: p.v === n,
+                        lead: <span className="rqp-ver-v">v{shownNumber(d, n)}</span>,
+                        name: v.name,
+                        sub: [v.by, v.when ? pbWhen(v.when) : ''].filter(Boolean).join(' · '),
+                        run: () => setPicked((xs) => xs.map((x) => (x.docId === p.docId ? { docId: x.docId, v: n } : x))),
+                      }
+                    })
+                    .reverse()}
                 />
               )
             })()}

@@ -69,8 +69,8 @@ export function readDocuments(docs: RequestDocumentRow[], versions: DocumentVers
       edits: v.edits,
       note: v.note,
       // A saved comparison (LB-194): its paragraphs with the struck and new words marked, and
-      // `cmp` set on every redline version — even one whose rows can't be read — so Send for
-      // signature never sends one (Compare takes one once it has text, LB-480)
+      // `cmp` set on every redline version, even one whose rows can't be read (Compare takes
+      // one once it has text, LB-480; Send for Signature offers it like any other version)
       redline: redlineRows(v.redline),
       cmp: v.is_redline || undefined,
       // The stored text, as paragraphs. It is tenant content, so it is rendered as TEXT

@@ -25,29 +25,69 @@ export interface DraftSigner {
 
 export interface SignatureDoc {
   docId: string
-  /** the version sent, from 1 */
+  /** the version sent, as the automations take it (`numberAt`) */
   v: number
+  /** nobody picked a version and it started at the latest: it follows a version added meanwhile */
+  latest?: boolean
 }
 
 /**
- * The one version that may go: the latest that isn't a comparison, by its stored number (spec §9
- * "Only the latest version that isn't a comparison can be ... sent for signature").
+ * A version's number as the automations take it: its place in the stored `versions` list, from 1
+ * (they read `vs[v - 1]`). The live row carries that place as `position`; the list here is sorted
+ * by the stored number `n`, which can differ from it, so `position` comes first, as Compare and
+ * Open in Word send it; then `n`, then the place here.
  */
-export function sendableVersion(d: Pick<IntakeDocument, 'versions'>): number | null {
-  for (let i = d.versions.length - 1; i >= 0; i--) {
-    if (!d.versions[i].cmp) return d.versions[i].n ?? i + 1
-  }
-  return null
+export const numberAt = (d: Pick<IntakeDocument, 'versions'>, i: number) => {
+  const v = d.versions[i] as IntakeDocument['versions'][number] & { position?: number }
+  return v.position ?? v.n ?? i + 1
+}
+
+/** The number a version is shown by ("v3"): its stored number, else its place here. */
+export function shownNumber(d: Pick<IntakeDocument, 'versions'>, v: number): number {
+  const i = d.versions.findIndex((_, j) => numberAt(d, j) === v)
+  return i < 0 ? v : (d.versions[i].n ?? i + 1)
+}
+
+/**
+ * Every version legal may pick on the dialog's version pill, newest first: the older ones and the
+ * comparisons as well as the latest (legal-request.r.a-send-offers-every-version).
+ */
+export const sendableVersions = (d: Pick<IntakeDocument, 'versions'>): number[] =>
+  d.versions.map((_, i) => numberAt(d, i)).reverse()
+
+/**
+ * The version a document starts at in the dialog, as Email does: the one on screen (`at`, its
+ * place in `versions`) when given, else the latest. Null when it has no version.
+ */
+export function sendableVersion(d: Pick<IntakeDocument, 'versions'>, at?: number): number | null {
+  if (at != null && d.versions[at]) return numberAt(d, at)
+  return d.versions.length ? numberAt(d, d.versions.length - 1) : null
+}
+
+/**
+ * The version this pick sends: the latest when nobody picked one and it started there, so a
+ * version added meanwhile is the one sent; else the one picked while the document still has it,
+ * else the latest.
+ */
+export function pickedVersion(d: Pick<IntakeDocument, 'versions'>, p: Pick<SignatureDoc, 'v' | 'latest'>): number | null {
+  if (!p.latest && sendableVersions(d).includes(p.v)) return p.v
+  return sendableVersion(d)
 }
 
 /** Locked, out for signature or signed: not offered again (spec §10.2, "Locked documents aren't offered"). */
 export const isSendable = (d: Pick<IntakeDocument, 'signing' | 'versions' | 'locked'>) =>
-  !d.locked && sendableVersion(d) != null && d.signing !== 'out' && d.signing !== 'signed'
+  !d.locked && d.versions.length > 0 && d.signing !== 'out' && d.signing !== 'signed'
 
-/** The document opened with: the one on screen when it may go, else the first that may. */
-export function firstPick(docs: IntakeDocument[], onScreen?: string | null): SignatureDoc[] {
-  const d = docs.find((x) => x.id === onScreen && isSendable(x)) ?? docs.find(isSendable)
-  return d ? [{ docId: d.id, v: sendableVersion(d)! }] : []
+/**
+ * The document opened with: the one on screen when it may go, at the version on screen (`at`),
+ * else the first that may, at its latest.
+ */
+export function firstPick(docs: IntakeDocument[], onScreen?: string | null, at?: number): SignatureDoc[] {
+  const here = docs.find((x) => x.id === onScreen && isSendable(x))
+  const d = here ?? docs.find(isSendable)
+  if (!d) return []
+  const shown = here && at != null && d.versions[at] && at < d.versions.length - 1 ? at : undefined
+  return [{ docId: d.id, v: sendableVersion(d, shown)!, latest: shown == null }]
 }
 
 let seq = 0

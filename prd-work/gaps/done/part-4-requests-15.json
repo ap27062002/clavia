@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-request.r.a-send-offers-every-version.only-the-latest",
+  "kind": "rule-differs",
+  "book_id": "legal-request.r.a-send-offers-every-version",
+  "part": "part-4-requests",
+  "target_says": "the Send dialog offers every version of a document on its version pill, the older ones and the comparisons as well as the latest, and sends the version picked",
+  "code_does": "the dialog offered one version only, the latest that is not a comparison, so an older version or a comparison could not be sent, and a document whose only version is a comparison could not be sent at all",
+  "source": "fe:clavia/intake/sendSignature.ts \"The one version that may go: the latest that isn't a comparison\"",
+  "severity": "normal",
+  "slice": "slice.legal-request-send-offers-every-version",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-595 (Harshal Kotti): only one version could be sent; Apoorva Ankit answered on the ticket that every version should be sendable, as the decided rule already says; a code error, f.2026-11-09-the-send-dialog-offers-only-the-latest",
+  "found_by": "check-today-send-offers-every-version",
+  "hint": "",
+  "keep_near": ""
+ }
+]

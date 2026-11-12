@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
-import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, memberSigner, membersToAdd, newVersionBlock, openCommentsWarning, sendMenuBlock, sendableVersion, sentVersion, ourSigners, providerOf, sendBlock, sendLabel, sentSaid, signerProblem, theirSigners } from './sendSignature'
+import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, memberSigner, membersToAdd, newVersionBlock, openCommentsWarning, sendMenuBlock, pickedVersion, sendableVersion, sendableVersions, shownNumber, sentVersion, ourSigners, providerOf, sendBlock, sendLabel, sentSaid, signerProblem, theirSigners } from './sendSignature'
 
 const doc = (id: string, versions: number, signing?: string): IntakeDocument => ({
   id,
@@ -18,19 +18,61 @@ describe('which documents may go', () => {
     expect(isSendable(doc('a', 0))).toBe(false)
     expect(isSendable({ ...doc('a', 1), locked: true })).toBe(false)
   })
-  it('only the latest version that is not a comparison goes, by its stored number', () => {
+  it('starts at the latest version, a comparison included', () => {
     const d = doc('a', 3)
-    d.versions[0].n = 1
-    d.versions[1].n = 4
-    d.versions[2] = { ...d.versions[2], n: 5, cmp: {} }
-    expect(sendableVersion(d)).toBe(4)
-    expect(firstPick([d], 'a')).toEqual([{ docId: 'a', v: 4 }])
-    expect(isSendable({ ...doc('b', 1), versions: [{ ...doc('b', 1).versions[0], cmp: {} }] })).toBe(false)
+    d.versions[2] = { ...d.versions[2], cmp: {} }
+    expect(sendableVersion(d)).toBe(3)
+    expect(firstPick([d], 'a')).toEqual([{ docId: 'a', v: 3, latest: true }])
+    expect(sendableVersion(doc('z', 0))).toBeNull()
   })
-  it('opens on the document on screen at its latest version, else the first that may go', () => {
+  it('legal-request.r.a-send-offers-every-version: every version may be picked, comparisons too, newest first', () => {
+    // RQ-1056: v2 is a comparison, v3 the latest; Grace picks v1
+    const d = doc('a', 3)
+    d.versions[1] = { ...d.versions[1], cmp: {} }
+    expect(sendableVersions(d)).toEqual([3, 2, 1])
+    expect(pickedVersion(d, { v: 1 })).toBe(1)
+    expect(pickedVersion(d, { v: 2 })).toBe(2)
+    // a pick the document no longer has falls back to its latest
+    expect(pickedVersion(d, { v: 9 })).toBe(3)
+    // a document whose only version is a comparison may go too, at that version
+    const c = { ...doc('b', 1), versions: [{ ...doc('b', 1).versions[0], cmp: {} }] }
+    expect(isSendable(c)).toBe(true)
+    expect(sendableVersion(c)).toBe(1)
+    expect(sendMenuBlock(c)).toBeNull()
+  })
+  it('sends a version by its stored place, as Compare and Open in Word do, and shows it by its number', () => {
+    // sorted by n, but stored in another order: the automations read vs[v - 1]
+    const d = doc('n', 2)
+    d.versions[0] = { ...d.versions[0], n: 1, position: 2 } as typeof d.versions[0]
+    d.versions[1] = { ...d.versions[1], n: 2, position: 1 } as typeof d.versions[1]
+    expect(sendableVersions(d)).toEqual([1, 2])
+    expect(sendableVersion(d)).toBe(1)
+    expect(shownNumber(d, 1)).toBe(2)
+    expect(shownNumber(d, 2)).toBe(1)
+    // no position: the stored number, else the place here
+    const m = doc('m', 2)
+    m.versions[1].n = 5
+    expect(sendableVersions(m)).toEqual([5, 1])
+    expect(shownNumber(m, 5)).toBe(5)
+  })
+  it('a version picked stays; one nobody picked, at the latest, follows a version added meanwhile', () => {
+    const d = doc('a', 3)
+    const grown = doc('a', 4)
+    expect(pickedVersion(grown, { v: 3, latest: true })).toBe(4)
+    expect(pickedVersion(grown, { v: 3 })).toBe(3)
+    expect(pickedVersion(d, { v: 1 })).toBe(1)
+  })
+  it('opens on the document on screen at the version on screen, else the first that may go at its latest', () => {
     const docs = [doc('a', 2, 'out'), doc('b', 3), doc('c', 1)]
-    expect(firstPick(docs, 'c')).toEqual([{ docId: 'c', v: 1 }])
-    expect(firstPick(docs, 'a')).toEqual([{ docId: 'b', v: 3 }])
+    expect(firstPick(docs, 'c')).toEqual([{ docId: 'c', v: 1, latest: true }])
+    expect(firstPick(docs, 'b', 0)).toEqual([{ docId: 'b', v: 1, latest: false }])
+    expect(firstPick(docs, 'b', 1)).toEqual([{ docId: 'b', v: 2, latest: false }])
+    // on screen at its latest: follows the latest, as when nothing is on screen
+    expect(firstPick(docs, 'b', 2)).toEqual([{ docId: 'b', v: 3, latest: true }])
+    // a place it does not have: its latest
+    expect(firstPick(docs, 'b', 7)).toEqual([{ docId: 'b', v: 3, latest: true }])
+    // the document on screen may not go: the first that may, at its latest, not at the place on screen
+    expect(firstPick(docs, 'a', 0)).toEqual([{ docId: 'b', v: 3, latest: true }])
     expect(firstPick([doc('a', 1, 'signed')], 'a')).toEqual([])
   })
 })

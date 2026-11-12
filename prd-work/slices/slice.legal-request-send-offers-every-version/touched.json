@@ -1,0 +1,29 @@
+{
+ "slice": "slice.legal-request-send-offers-every-version",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-12T08:32:02Z",
+ "seeds": [
+  "legal-request.r.a-send-offers-every-version"
+ ],
+ "rows": [
+  {
+   "id": "legal-request",
+   "kind": "thing",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "thing of legal-request.r.a-send-offers-every-version"
+   ]
+  },
+  {
+   "id": "legal-request.r.a-send-offers-every-version",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

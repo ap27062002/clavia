@@ -769,9 +769,9 @@ set by hand is recorded
 (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "set('dueSource', 'manual')"`),
 and a move into Done still hands nothing to the mask. Signing's only calls are to
 `Legal Document | SharePoint`
-(`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "\"automationId\": \"6ae5fdc8bd879d1920878b09\""`)
+(`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "\"automationId\": \"6ae5fdc8bd879d1920878b09\""`)
 and to the document automation named in settings
-(`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_16.json "automationIds.doc_api"`), never to the mask.
+(`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "automationIds.doc_api"`), never to the mask.
 Both still declare `masked` and `maskError` in their answer, marked
 `be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "No longer returned: nothing is masked at completion"`;
 nothing fills either and the app reads neither. `Legal Intake | Mask at completion` itself is still

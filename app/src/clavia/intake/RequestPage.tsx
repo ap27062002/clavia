@@ -3622,7 +3622,8 @@ export default function RequestPage() {
       {sigOpen != null && !cpLoading && (
         <SendForSignatureDialog
           docs={docs}
-          start={firstPick(docs, sigOpen || doc?.id)}
+          // at the version on screen when it opens on the document shown, else at the latest
+          start={firstPick(docs, sigOpen || doc?.id, (sigOpen || doc?.id) === doc?.id ? at : undefined)}
           them={theirSigners(r.envelopes, r.contact, (cpRequests ?? []).filter((x) => x.id !== r.id).flatMap((x) => x.envelopes ?? []))}
           us={ourSigners(signing)}
           editUs={!!signedIn.userId && signedIn.userId === r.assignee_user_id}

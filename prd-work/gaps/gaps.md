@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**143 confirmed, 0 still to check, 242 dropped.**
+**145 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 139 |
+| normal | 141 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 105 |
+| rule-differs | 107 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -72,6 +72,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-request-delete-dialog-words | 1 |
 | slice.legal-request-legal-intake-update-draft | 1 |
 | slice.legal-request-read-gate | 1 |
+| slice.legal-request-send-offers-every-version | 1 |
 | slice.legal-request-signing | 2 |
 | slice.legal-request-working-card-every-wait | 7 |
 | slice.obj-lb-playbook-autosave | 1 |
@@ -127,7 +128,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 20 |
 | part-2-playbooks | 58 |
-| part-4-requests | 63 |
+| part-4-requests | 64 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -139,7 +140,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (139)
+## Confirmed: normal (141)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -249,6 +250,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-email.mark-sent | rule-differs | legal-email.mark-sent | Mark an email sent, and log replies. Every sent copy and every reply of a known legal-email row is found and logged. | Legal Email \| Sync reads only the newest 200 legal-email rows whose status is draft or sent, and drafts never leave draft. Once there are more than 200 such rows, older emails inside their 30-day watch are never checked, so their Emailed and replied lines are never written. | be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_0.json "Emails still watched" | slice.legal-email-mark-sent |
 | rule-differs:legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed | rule-differs | legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed | When Outlook reports a sent message that matches a known legal-email row, the system shall move that row to sent and write one activity line per attachment naming the document, its version and the recipient. | Check stops looking for the sent copy 30 days after the draft was made. A draft sent from Outlook on day 31 or later stays draft, and no Emailed line is ever written for it. | be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json "a draft older than 30 days is no longer watched" | slice.legal-email-mark-sent |
 | rule-differs:legal-request.delete.t.menu-item.dialog-words | rule-differs | legal-request.delete.t.menu-item | the Delete Request dialog matches the prototype: title "Delete {key}?" and "“{title}”, its documents and its history are deleted. {first name} is not told." | the dialog was titled "Delete Request" and used a longer sentence about the thread, the requester's replies and every version, plus a document count | proto:src/modules-work.js "its documents and its history are deleted" | slice.legal-request-delete-dialog-words |
+| rule-differs:legal-request.r.a-send-offers-every-version.only-the-latest | rule-differs | legal-request.r.a-send-offers-every-version | the Send dialog offers every version of a document on its version pill, the older ones and the comparisons as well as the latest, and sends the version picked | the dialog offered one version only, the latest that is not a comparison, so an older version or a comparison could not be sent, and a document whose only version is a comparison could not be sent at all | fe:clavia/intake/sendSignature.ts "The one version that may go: the latest that isn't a comparison" | slice.legal-request-send-offers-every-version |
 | rule-differs:legal-request.r.a-send-shows-the-working-card | rule-differs | legal-request.r.a-send-shows-the-working-card | a send for signature shows the working card in the dialog, red with Try again on a failure | the Send button said Sending…, and a failure was one line in the dialog's footer | fe:clavia/intake/SendForSignatureDialog.tsx "onRetry={() => void send(close, run)}" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.every-wait-shows-the-working-card | rule-differs | legal-request.r.every-wait-shows-the-working-card | every wait shows one working card, Still working after 8 s, a red step with Try again on a failure, and goes once the answer comes | only Compare used the working card, with no Still working line and no Try again | fe:clavia/shared/WorkingCard.tsx "export function RunCard({" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.the-first-read-shows-the-working-card | rule-differs | legal-request.r.the-first-read-shows-the-working-card | the AI summary's first read, an email into a request included, shows the working card in the AI Summary block, red with Try again on a failure | the AI Summary block was simply missing until the first read answered, and a failed read showed nothing | fe:clavia/intake/ReadingCard.tsx "export function ReadingCard({" | slice.legal-request-working-card-every-wait |
