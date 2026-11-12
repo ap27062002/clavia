@@ -38,6 +38,11 @@ only. This checks these things and names each one it finds:
          later one. So a name no run has is refused.
        - a ticket with a screen table may describe a browser run in words, and `seen` says what it showed. A
          script cannot check those words: the fresh reviewer does.
+  7. A PR that changes a file in the frontend folder (`--frontend`, else `folders.frontend` in
+     product-book.json) has at least one browser run (a pass or a fail in a screen table). And no
+     screen row anywhere is `blocked`: a browser check that could not run waits in Dev Blocked until it
+     runs. Without this, a screen change whose browser check could not start merged with no one having
+     seen it.
 And: two committed notes (or two lines in one note) never give one row two results. One
 `evidence.md` per ticket is the one current standing.
 
@@ -50,6 +55,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.realpath(__file__))))), "scripts"))
+import settings  # noqa: E402  (the plugin's product-book.json reader)
 from check_ui_evidence import cell, run_id, screen_runs, state_faults, state_rows, state_run  # noqa: E402
 import md  # noqa: E402  (write-prd, put on the path by check_ui_evidence)
 
@@ -105,6 +113,17 @@ def screen_results(text):
     return [run for run in runs if run[1] in ("pass", "fail")]
 
 
+def blocked_runs(text):
+    """[(row id, why), ...] for each screen row whose browser check could not run."""
+    return [(cell(r, "row"), " ".join(cell(r, "seen").split())) for r in screen_runs(text)
+            if cell(r, "result").lower() == "blocked"]
+
+
+def in_folder(path, folder):
+    rel = os.path.normpath(os.path.relpath(path) if os.path.isabs(path) else path)
+    return rel == folder or rel.startswith(folder + os.sep)
+
+
 def suite_cases(slice_dir):
     """The ids of the cases in a slice's `suites.md` (agent-test), the runs an agent ticket has."""
     path = os.path.join(slice_dir, "suites.md")
@@ -150,13 +169,17 @@ def first_use_run_faults(slice_dir, text, newest):
     return faults
 
 
-def check(slice_dirs, results=None, thread=None, changed=(), root="."):
-    problems, committed = [], {}
+def check(slice_dirs, results=None, thread=None, changed=(), root=".", frontend=None):
+    problems, committed, browser_runs = [], {}, 0
     newest = {r["id"]: r["status"] for r in json.load(open(results, encoding="utf-8")).get("results", [])} if results else {}
     for d in slice_dirs:
         path = os.path.join(d, "evidence.md")
         text = open(path, encoding="utf-8").read()
         lines = result_lines(text) + screen_results(text)
+        browser_runs += len(screen_results(text))
+        for row, why in blocked_runs(text):
+            problems.append(f"{path}: {row}: the browser check is blocked ({why or 'no reason given'}); "
+                            "the PR waits in Dev Blocked until it runs")
         if not lines and not agent_test_ran(d):
             problems.append(f"{path}: no result; copy run_tests.py's table lines or the screen table into it, or run "
                             "agent-test for an AI agent. A ticket with none of these has run nothing: add a test row")
@@ -182,6 +205,12 @@ def check(slice_dirs, results=None, thread=None, changed=(), root="."):
         for row, status in last.items():
             if status not in committed.get(row, {}):
                 problems.append(f"{row}: the PR thread's last word is {status.upper()}, but no committed note says so")
+
+    folder = os.path.normpath(frontend) if frontend else None
+    screens = [p for p in changed if folder and in_folder(p, folder)]
+    if screens and not browser_runs:
+        problems.append(f"{screens[0]}: the PR changes {folder}/ but no evidence.md has a browser run; run the "
+                        "screen rows. A row that cannot run is written as blocked, with why, and the PR waits in Dev Blocked")
 
     for path in changed:
         if not path.endswith(SCRIPT_ENDINGS) or not os.path.isfile(path):
@@ -209,12 +238,14 @@ def main(argv=None):
     ap.add_argument("--thread")
     ap.add_argument("--changed", action="append", default=[])
     ap.add_argument("--root", default=".", help="repo root searched for tests (default: here)")
+    ap.add_argument("--frontend", help="the frontend folder (default: folders.frontend in product-book.json)")
     a = ap.parse_args(argv)
     for path in [os.path.join(d, "evidence.md") for d in a.slice_dir] + [p for p in (a.results, a.thread) if p]:
         if not os.path.isfile(path):
             print(f"check_review: no file {path}", file=sys.stderr)
             return 2
-    problems = check(a.slice_dir, a.results, a.thread, a.changed, a.root)
+    frontend = a.frontend or settings.load().get("folders.frontend")
+    problems = check(a.slice_dir, a.results, a.thread, a.changed, a.root, frontend)
     for p in problems:
         print(f"FAIL  {p}")
     print(f"check_review: {len(problems)} problem(s)")

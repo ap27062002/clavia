@@ -169,3 +169,17 @@ print("ok    the re-check still checks the rest of the old evidence")
 code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, "--done", states="| selector | workspace | Europe | Europe | seen | pass |\n")
 assert code == 1 and "only one run recorded" in out, out
 print("ok    the re-check still checks a state table that is there")
+
+# #249: the browser check could not start here. It ends blocked, never passed or skipped.
+CANNOT_START = "| proof.untag | - | no Urgent tag | cannot start: the dev server refused the sign-in | blocked | none |\n"
+code, out = run([SCREEN], EVIDENCE_HEAD + CANNOT_START)
+assert code == 3 and "BLOCKED proof.untag: the browser check could not run: cannot start" in out and "Dev Blocked" in out, out
+print("ok    planted: a screen row whose browser check cannot start ends blocked (exit 3), with its reason")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + CANNOT_START.replace("| blocked |", "| skipped |").replace("| - |", "| /labels |"))
+assert code == 1 and "result 'skipped' is not pass, fail or blocked" in out, out
+print("ok    planted: a browser check written down as skipped is refused")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + CANNOT_START.replace("cannot start: the dev server refused the sign-in", ""))
+assert code == 3 and "does not say why" in out, out
+print("ok    planted: a blocked row with no reason is still blocked, and says the reason is missing")

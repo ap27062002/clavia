@@ -16,8 +16,13 @@ Reads `<slice-dir>/evidence.md`, written by the test stage, for a table with the
     | row | address | expected | seen | result | attachment |
 
 `row` is a proof id, `address` the page the run started from (a URL or a /path), `seen` the text the
-page showed, copied from the page, `result` pass or fail. Every screen row needs a run with an address
-and a `seen` text, and a pass's `seen` must hold the text of each `screen:` part.
+page showed, copied from the page, `result` pass, fail or blocked. Every screen row needs a run with an
+address and a `seen` text, and a pass's `seen` must hold the text of each `screen:` part.
+
+A browser check that cannot run here (the browser or the app will not start, no sign-in) is `blocked`,
+never skipped and never passed: its `seen` says why, and no address is needed. Any other result word
+(`skipped`, `n/a`) is refused. A blocked row makes the check exit 3, so the ticket goes to Dev Blocked
+with that reason and review (`check_review.py`) refuses the PR until the row runs.
 
 A message built from per-item outcomes is three rows on one rule (write-proofs), so each is a screen
 row here. The states every screen must answer are write-proofs' P25 on the proofs page.
@@ -44,7 +49,7 @@ that is there is still checked. The test stage never passes it.
 
 --before-build checks only that the slice's rows are agreed (run it before the build, for any ticket,
 screen or not). A row still draft, or a rule with no agreed row, means the ticket waits for the proofs
-step. Exit 1 names every fault. Exit 0 otherwise.
+step. Exit 3 when a screen row is blocked, exit 1 for any other fault; both name every fault. Exit 0 otherwise.
 """
 import argparse
 import importlib.util
@@ -58,6 +63,8 @@ sys.path.append(os.path.join(SKILLS, "write-prd", "book", "scripts"))
 import md  # noqa: E402  (write-prd)
 
 EMPTY = ("", "-", "none")
+RESULTS = ("pass", "fail", "blocked")
+BLOCKED = "BLOCKED"  # the start of a fault for a browser check that could not run
 # Each state a run can miss by staying where it started, and what proves it.
 STATES = {"selector": "switch it to a second value and check the read again",
           "first use": "run it once before the key exists"}
@@ -113,12 +120,22 @@ def evidence_faults(rows, evidence_text):
         if run is None:
             faults.append(f"{pid}: no run in evidence.md")
             continue
+        result = cell(run, "result").lower()
+        if result not in RESULTS:
+            faults.append(f"{pid}: result '{result or '-'}' is not pass, fail or blocked; a browser check that "
+                          "cannot run is blocked, never skipped")
+            continue
+        if result == "blocked":
+            why = squeeze(cell(run, "seen"))
+            faults.append(f"{BLOCKED} {pid}: the browser check could not run: {why}" if why else
+                          f"{BLOCKED} {pid}: the browser check could not run, and `seen` does not say why")
+            continue
         if not is_address(cell(run, "address")):
             faults.append(f"{pid}: evidence.md records no address the run started from (a URL or a /path)")
         seen = squeeze(cell(run, "seen"))
         if not seen:
             faults.append(f"{pid}: evidence.md records no text the screen showed")
-        elif cell(run, "result").lower() == "pass":
+        elif result == "pass":
             for text in screen_texts(row):
                 if text not in seen:
                     faults.append(f"{pid}: recorded pass, but the text seen does not hold the screen: part '{text[:60]}'")
@@ -199,7 +216,10 @@ def main(argv=None):
     args = ap.parse_args(argv)
     faults = check(args.book, args.slice_dir, args.before_build, args.done)
     for fault in faults:
-        print(f"FAIL  {fault}")
+        print(fault if fault.startswith(BLOCKED) else f"FAIL  {fault}")
+    if any(f.startswith(BLOCKED) for f in faults):
+        print("blocked: the ticket goes to Dev Blocked with the reason above; it is not passed and not skipped")
+        return 3
     if not faults:
         print("ok: every row of the slice is agreed" + ("" if args.before_build else
               ", and every screen row has a run that recorded its address and what the screen showed"

@@ -260,3 +260,26 @@ assert code == 1 and "first `none` is no run" in said and "only one run" not in 
 print("ok    planted: on a ticket with no browser run, `none` is refused for the true reason")
 
 print("all check_review tests passed")
+
+# #249: a frontend change whose browser check could not start must not reach review as done.
+BLOCKED_UI = """# Evidence: TB-15
+| row | address | expected | seen | result | attachment |
+|---|---|---|---|---|---|
+| proof.task-rename | - | screen: Renamed | cannot start: the dev server refused the sign-in | blocked | none |
+"""
+screen_file = os.path.join("app", "src", "TaskList.tsx")
+code, said = run("--slice-dir", slice_dir(BLOCKED_UI, states=no_key), "--changed", screen_file, "--frontend", "app")
+assert code == 1 and "proof.task-rename: the browser check is blocked (cannot start" in said and "Dev Blocked" in said, said
+print("ok    planted: review refuses a frontend PR whose browser check could not start")
+
+code, said = run("--slice-dir", slice_dir(GOOD), "--results", newest, "--changed", screen_file, "--frontend", "app")
+assert code == 1 and "changes app/ but no evidence.md has a browser run" in said, said
+print("ok    planted: review refuses a frontend PR with no browser run and no blocked note")
+
+code, said = run("--slice-dir", slice_dir(SCREEN_TABLE, states=in_words), "--changed", screen_file, "--frontend", "app")
+assert code == 0, said
+print("ok    a frontend PR with a browser run passes")
+
+code, said = run("--slice-dir", slice_dir(GOOD), "--results", newest, "--changed", os.path.join("backend", "flows", "x.json"), "--frontend", "app")
+assert code == 0, said
+print("ok    a PR that changes no frontend file needs no browser run")

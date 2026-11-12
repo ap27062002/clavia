@@ -409,6 +409,7 @@ def main():
     test_show_code()
     test_screen_texts_built()
     test_merge_keeps_worse_severity()
+    test_fold_keeps_each_code_site()
     test_stored_shapes()
     test_marked_not_built()
     test_sibling_more_concerns()
@@ -1173,6 +1174,50 @@ def test_merge_keeps_worse_severity():
     g.add(row_("rule-differs", "thing.r.y", "part-1", "t2", "c2", severity="normal"))
     got = g.rows["rule-differs:thing.r.y"]["severity"]
     expect(got == "money", f"todo.20: the same, in the other order, money then normal (got {got!r})")
+
+
+def test_fold_keeps_each_code_site():
+    """#250: two gap rows on one rule, one quoting the backend and one quoting a screen. A fold
+    joined them as one row with the backend source only, so the screen half of the rule never
+    became work. Rows fold only when the rule and the code site both match."""
+    sys.path.insert(0, HERE)
+    import find as find_mod
+    from common import row as row_
+
+    back = 'app:server/billing.py "def create_invoice(customer, lines):"'
+    screen = 'app:web/InvoiceList.tsx "New invoice"'
+
+    def finder():
+        f = find_mod.Finder.__new__(find_mod.Finder)
+        f.rows = {}
+        f.new = lambda kind, bid, t, c, source="", rid=None, promised="": f.add(
+            row_(kind, bid, "part-1-billing", t, c, source=source, rid=rid))
+        return f
+
+    def sites(f):
+        return sorted(r["source"] for r in f.rows.values())
+
+    # the same row id twice, one per site (Finder.add())
+    f = finder()
+    f.new("rule-differs", "invoice.create.r.due-in-30", "due in 30 days", "server sets 14", source=back)
+    f.new("rule-differs", "invoice.create.r.due-in-30", "due in 30 days", "screen shows 14", source=screen)
+    expect(sites(f) == sorted([back, screen]),
+           f"#250: two rows on one rule with two code sites keep both sites (got {sites(f)})")
+
+    # a screen text row that cites the rule (Finder.new_or_fold())
+    g = finder()
+    g.new("rule-differs", "invoice.create.r.due-in-30", "due in 30 days", "server sets 14", source=back)
+    g.new_or_fold("rule-differs", "invoice.create.t.due", "screen text: Due in 30 days", "the screen says 14",
+                  source=screen, cited_rule="invoice.create.r.due-in-30")
+    expect(screen in sites(g), f"#250: a screen row folded into a backend row keeps its screen site (got {sites(g)})")
+
+    # the same rule and the same site still fold into one row
+    h = finder()
+    h.new("rule-differs", "invoice.create.r.due-in-30", "due in 30 days", "server sets 14", source=back)
+    h.new("rule-differs", "invoice.create.r.due-in-30", "due in 30 days", "and skips weekends", source=back)
+    h.new_or_fold("rule-differs", "invoice.create.t.due", "screen text", "also wrong", source=back,
+                  cited_rule="invoice.create.r.due-in-30")
+    expect(len(h.rows) == 1, f"#250: one rule and one site is still one row (got {sorted(h.rows)})")
 
 
 NOTE_FIELDS = (

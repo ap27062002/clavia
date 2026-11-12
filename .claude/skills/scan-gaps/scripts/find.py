@@ -407,6 +407,12 @@ def code_files(alias_map, code_aliases, exts=_CODE_EXTS):
                         yield alias, os.path.relpath(full, base), fh.read().splitlines()
 
 
+def same_site(a, b):
+    """True when two gap rows point at one code site: the same source, or one of them names none."""
+    sa, sb = (a.get("source") or "").strip(), (b.get("source") or "").strip()
+    return not sa or not sb or sa == sb
+
+
 class Finder:
     def __init__(self, book, inv, as_built=None, alias_map=None, app_hazards=()):
         self.book = os.path.abspath(book)
@@ -431,14 +437,22 @@ class Finder:
     # ------------------------------------------------------------ helpers
 
     def add(self, r):
-        if r["id"] in self.rows:            # one gap row per id; join the evidence
+        """One gap row per id and code site. A second row on the same id joins the first only
+        when it points at the same code site. With another site it gets its own row (<id>@2),
+        so that site becomes work too, and is never lost in a merge (#250)."""
+        base, n = r["id"], 1
+        while r["id"] in self.rows:
             old = self.rows[r["id"]]
-            old["code_does"] = f"{old['code_does']}; {r['code_does']}"
-            # when two causes merge into one row, the worse severity wins, never
-            # whichever happened to be added first (todo.20)
-            if SEVERITIES.index(r["severity"]) < SEVERITIES.index(old["severity"]):
-                old["severity"] = r["severity"]
-            return
+            if same_site(old, r):
+                old["code_does"] = f"{old['code_does']}; {r['code_does']}"
+                old["source"] = old.get("source") or r.get("source", "")
+                # when two causes merge into one row, the worse severity wins, never
+                # whichever happened to be added first (todo.20)
+                if SEVERITIES.index(r["severity"]) < SEVERITIES.index(old["severity"]):
+                    old["severity"] = r["severity"]
+                return
+            n += 1
+            r = dict(r, id=f"{base}@{n}")
         self.rows[r["id"]] = r
 
     def read_slices(self):
@@ -562,12 +576,15 @@ class Finder:
         """Like new(), but when this row's own `rule` cell names a rule that already
         has its own candidate row, fold the evidence into that row instead of adding
         a second one: one code cause (the rule) should give one row, not one row per
-        linked thing or door or step kind it also touches (todo.7)."""
+        linked thing or door or step kind it also touches (todo.7). It folds only when both
+        point at the same code site: a screen row on a rule whose row quotes the backend keeps
+        its own row, or the screen half of the rule never becomes work (#250)."""
         cited_rule = (cited_rule or "").strip()
         cited_id = f"rule-differs:{cited_rule}" if cited_rule and not cited_rule.startswith("n/a") else None
-        if cited_id and cited_id in self.rows:
+        if cited_id and cited_id in self.rows and same_site(self.rows[cited_id], {"source": source}):
             old = self.rows[cited_id]
             old["code_does"] = f"{old['code_does']}; also {kind} {bid}: {code_does}"
+            old["source"] = old.get("source") or source
             return
         self.new(kind, bid, target_says, code_does, source=source, rid=rid, promised=promised)
 
