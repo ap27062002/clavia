@@ -220,7 +220,117 @@ def older_decision(root, *_):
     edit(root, RACE, "rule_text:\n- project.archive.r.stop-reminders: ", "rule_note:\n- project.archive.r.stop-reminders: ")
 
 
+PERSON_PAGE = """---
+id: dec.2026-10-12.archive-keeps-reminders-cancelled
+kind: decision
+title: Archive cancels the reminders of open tasks
+status: agreed
+---
+
+# Archive cancels the reminders of open tasks
+
+## 1. Question
+When a project is archived, should the reminders of its open tasks still go out?
+
+## 2. Choice
+
+```decision
+id: dec.2026-10-12.archive-keeps-reminders-cancelled
+question: When a project is archived, should the reminders of its open tasks still go out?
+options: [cancel waiting reminders; still send waiting reminders]
+chosen: cancel waiting reminders
+reason: pm:answers.md "cancel them, nobody wants mail about an archived project"
+door: one-way
+decided_by: {who}
+date: 2026-10-12
+answers: [q.task-reminder-after-archive]
+changes: [project.archive.r.stop-reminders]
+may_change_if: people ask for mail about archived projects
+```
+
+## 3. Why
+The product owner answered it in the PM answers.
+"""
+
+
+PM_ROW = ("| q.task-reminder-after-archive | product owner | 2026-10-12 | "
+          "cancel them, nobody wants mail about an archived project |")
+
+
+def no_question_left(root):
+    """questions.md no longer asks the one-way question. Then name_decisions.py writes the decisions back."""
+    with open(os.path.join(root, QUESTIONS), "w") as fh:
+        fh.write(f"---\nslice: {SLICE}\nkind: questions\nmade_by: make-decisions\ndate: 2026-10-18\n---\n\n"
+                 f"# Questions for the person: {SLICE}\n\nNone: no one-way doors\n")
+    s = os.path.join(root, SLICE)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "name_decisions.py"), s, "--book", os.path.join(root, "book"),
+                        "--decisions", os.path.join(s, "decisions")], capture_output=True, text=True)
+    if r.returncode:
+        raise AssertionError(f"name_decisions.py failed: {r.stderr}")
+    return s
+
+
+def person_page_answers(root, who, row=PM_ROW, reused=False):
+    """#235: the one-way question was settled in a plain book decision with no slice key, no ten steps and no
+    door tests. It quotes the PM's answer row, which save_answer.py wrote from the person's card. The book's
+    alias table has the pm folder. With reused=True, list_open.py and name_decisions.py must treat it as the
+    outcome."""
+    with open(os.path.join(root, SLICE, "decisions", "dec.2026-10-12.archive-keeps-reminders-cancelled.md"), "w") as fh:
+        fh.write(PERSON_PAGE.format(who=who))
+    edit(root, "book/README.md", "| mk | ../reference |", "| mk | ../reference |\n| pm | ../pm |")
+    os.makedirs(os.path.join(root, "pm"))
+    with open(os.path.join(root, "pm", "answers.md"), "w") as fh:
+        fh.write(f"# Answers from the product team\n\n| question | who | date | answer |\n|---|---|---|---|\n{row}\n")
+    s = no_question_left(root)
+    if reused:
+        r = subprocess.run([sys.executable, os.path.join(HERE, "list_open.py"), s, "--book", os.path.join(root, "book"),
+                            "--reference", os.path.join(root, "reference"), "--decisions", os.path.join(s, "decisions")],
+                           capture_output=True, text=True)
+        if "already answered by dec.2026-10-12.archive-keeps-reminders-cancelled" not in r.stdout:
+            raise AssertionError(f"list_open.py does not say the person's book decision answers it: {r.stdout}{r.stderr}")
+        cases = open(os.path.join(s, "cases.md")).read()
+        chg = open(os.path.join(s, "chg.md")).read()
+        line = re.search(r"^decisions: .*$", chg, re.M).group(0)
+        if "Decided: dec.2026-10-12.archive-keeps-reminders-cancelled" not in cases or \
+                "dec.2026-10-12.archive-keeps-reminders-cancelled" not in line:
+            raise AssertionError("name_decisions.py did not write the person's book decision back into cases.md and chg.md")
+
+
+def agent_page_as_person(root, *_):
+    """#235, the review of PR 256: the agent writes the one-way question as its own page this run, then drops the
+    slice key and writes a person's name in decided_by. No PM answer row backs it, so it is the slice's page."""
+    one_way_as_decision(root)
+    edit(root, f"{SLICE}/decisions/dec.2026-10-18.reminder-after-archive.md", "slice: slice.project-archive-reminders\n", "")
+    edit(root, f"{SLICE}/decisions/dec.2026-10-18.reminder-after-archive.md",
+         "decided_by: make-decisions agent", "decided_by: product owner")
+    no_question_left(root)
+
+
+def default_writes_data(root, *_):
+    """#245: a one-way question's default is the option that writes a new stored list. The maker also wrote
+    today_option for it, so a check that compares two fields the maker wrote finds nothing."""
+    edit(root, QUESTIONS, "options: [cancel waiting reminders; still send waiting reminders]",
+         "options: [cancel waiting reminders; still send waiting reminders; record the cancelled reminders on the task]")
+    edit(root, QUESTIONS, "default_if_no_answer: wait",
+         "default_if_no_answer: record the cancelled reminders on the task\n"
+         "today_option: record the cancelled reminders on the task")
+
+
 FAULTS = [
+    # #245: a one-way door waits for the person and nothing runs on its default, so its default is wait
+    ("a one-way question's default writes a new stored list, and today_option names it too", "D27",
+     default_writes_data, ()),
+    ("a one-way question's default is the option that keeps today, not wait", "D27", edit,
+     (QUESTIONS, "default_if_no_answer: wait", "default_if_no_answer: cancel waiting reminders")),
+    # #235: a page with no slice key is a person's book decision only when the person's PM answer row backs it
+    ("the agent's own one-way page, with no slice key and a person's name in decided_by", "D8",
+     agent_page_as_person, ()),
+    ("a plain book page by the agent quotes the PM row of its question", "D8", person_page_answers,
+     ("make-decisions agent",)),
+    ("a person's plain book page quotes a PM row that answers another question", "D8", person_page_answers,
+     ("product owner", PM_ROW.replace("q.task-reminder-after-archive", "q.project-archive-dialog"))),
+    ("a person's plain book page whose quote is not in the PM row", "D8", person_page_answers,
+     ("product owner", PM_ROW.replace("nobody wants mail", "people may want mail"))),
     ("open question with no outcome", "D2", remove, (RACE,)),
     ("reference quote that the doc does not say", "D6", edit,
      (DIALOG, '"The archive dialog lists how many reminders will be cancelled."',
@@ -355,6 +465,11 @@ def stamp(root):
 
 # changes that must NOT block (name, action, args)
 MUST_PASS = [
+    # #235: a person settled the one-way question in a plain book decision with no slice key, backed by a PM row
+    ("a person's plain book decision answers a one-way question; name_decisions.py writes it back",
+     person_page_answers, ("person: product owner, 2026-10-12", PM_ROW, True)),
+    ("the same, with decided_by the PM's name as pm-loop's carry-in writes it", person_page_answers,
+     ("product owner", PM_ROW, True)),
     ("a stored field whose 'permanent: no' cites platform.permanent", stored_field,
      ("- permanent: no, status is a choice field; platform.permanent names only type and list-filter limits, and the type stays a choice",)),
     ("no one-way door: questions.md says 'None: no one-way doors'", no_questions,

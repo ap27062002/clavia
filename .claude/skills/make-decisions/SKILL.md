@@ -28,12 +28,12 @@ Also new: the decision key **`rule_text`**, the new sentence of each rule the de
 
 | Path | What it is |
 |---|---|
-| `scripts/list_open.py` | step 1: lists the open questions, their rows and hard parts, and the reference pages to open first |
-| `scripts/check.py` | checks the outcomes (D1 to D26 block, R1 to R11 report) |
+| `scripts/list_open.py` | step 1: lists the open questions, their rows and hard parts, the reference pages to open first, and each question a person's book decision already answers |
+| `scripts/check.py` | checks the outcomes (D1 to D27 block, R1 to R11 report) |
 | `scripts/blind_doors.py` | step 5: writes `<slice>/blind-doors/<id>.md`, each two-way decision page with its door hidden, so the reviewer answers the 7 door tests blind first |
 | `scripts/name_decisions.py` | last step: puts the slice's decision ids on the `decisions:` line of `chg.md`, and writes each decision back into `cases.md` (row answer, question answered) and `chg.md` (the rows it changes, and the new sentence of each rule it changes, in section 3). It also rewrites an old row answer, and the `decided:` part of a `what` cell, when a fix round changed the pick |
 | `scripts/open_finding.py` | after the last review round: hands a blocking finding still open to the person, as a row under `## Open findings` in `decisions-review.md` |
-| `scripts/test_check.py` | plants 47 faults in a small fixture and 13 changes that must pass; fails unless `check.py` catches each fault |
+| `scripts/test_check.py` | plants 61 faults in a small fixture and 16 changes that must pass; fails unless `check.py` catches each fault |
 | `scripts/fixtures/` | a projects-and-tasks sample book, 3 reference pages, and one slice with its outcomes |
 | `agents/decision-maker.md` | card for the agent that does the 10 steps and writes the outcomes |
 | `agents/decision-reviewer.md` | card for the fresh agent that tries to break them |
@@ -58,6 +58,7 @@ Also new: the decision key **`rule_text`**, the new sentence of each rule the de
 - A kept hard part is open when its `becomes` names a `q.` id, or a cases.md row that is open.
 - A kept hard part that becomes `proof: ...` or `out of slice: ...` goes to another step. It is listed, not answered here.
 - One outcome per open question id. The outcome's `cases` names every row and hard part of that question.
+- **A person's book decision can be the outcome.** A book decision with no `slice:` key, `status: agreed` and the question in `answers:` already settles that question when a person's PM answer row backs it: the page quotes a row of the PM's answer file (`pm:answers.md "<words>"`), that row answers the question, and its `who` is in the page's `decided_by` (`common.pm_answered`). Only `save_answer.py` writes those rows, from the person's card, so the row proves a person answered; nothing an agent writes on the page can. Write nothing new for it. The ten steps and the door tests are not asked of it. `list_open.py` prints it; `name_decisions.py` names it in `chg.md` and writes it into the question's rows. If the rows still say `unknown`, add `row_answer:` to the page, the one key S3 adds there. A page with no slice key and no such row is checked as this slice's own page, so D4 and D8 still block it on a one-way door.
 
 ## Outputs
 
@@ -128,7 +129,7 @@ Also give the person: the questions in `questions.md`, batch 1 first; every deci
 - **The agent decides:** two-way doors (all 7 door tests "no", compared with what the book's rules say today). It picks the reference product's option unless it writes why not.
 - **The person decides:** every one-way door: stored data shape, people part way through, deleting data, sends to real people, money, law, privacy, permissions. Also any question S2 marked one-way.
 - **A standing answer** counts as the person's answer only when it settles that exact choice (for example, answer 5 names one-click unsubscribe). The decision page then says `decided_by: person: standing answer <n>` and `standing: [<n>]`.
-- A question always has options, a recommended option, and a default. For a one-way door the default is the option that changes nothing that cannot be undone: `wait` when the book has no today to keep (write-prd K49), else "keep today". One-way doors wait for the person.
+- A question always has options, a recommended option, and a default. One-way doors wait for the person, and nothing runs on their default (review-pack tells the person so). So the default of an open question in `questions.md` is `wait`, as in write-prd ("One-way doors wait"). D27 blocks any other default: a maker once set a default that wrote a new stored list, and no one refused it.
 - **The reference decides.** When the app copies a product with docs, the reference is those docs (`folders.reference_docs`), step `reference docs`. For a new app with no reference product, the PM team is the reference: the PM's answer row is the step (`decided_by: ...; step: pm answer`, reference a `pm:` quote). D23 refuses `reference docs` when the reference alias is `pm`, and `pm answer` with no `pm:` quote.
 - **"The reference is silent" names what you searched**: `searched: [<2 or more terms or pages>]` (D22, the same as write-prd K52).
 - **Door words decide too, not only the door tests.** D8 reads the question, the options, the pick, the reason, `rule_text`, and steps 6 and 7 for the door words in `DOOR_WORDS` (`scripts/common.py`, the one home; decide-cases imports it): stored data rewritten or saved in a new shape, a data move, personal or private data, a right, role or "who may", a new limit (a cap, quota, maximum, threshold, rate limit or approval step: it says how much people may do, so it is a permission), lost history, a send that leaves the app (an email or SMS, a reminder that goes again, a call to a webhook, a write to another system, a test run that emails real people). A two-way decision that uses one must name the same words in that door test and say why they do not make it one-way. Else it is a one-way door. The second run's pack reader found 4 such calls (stored report picks, sender data privacy, a permission change, lost history); the decision maker card has them as thinking examples. Sends were judged by the agent alone until e2e2.28: a webhook named as a thing is not a send, calling or writing to it is.
@@ -152,6 +153,8 @@ A skill fix says which finished steps must run again (LINE.md, lesson 8). For th
 - D8 door words and D25: re-run step 3 on finished slices. A new D8 line means the door was wrong: turn the decision into a question for the person.
 - D20 (old answer, old `what` text): run step 4 again. Nothing else.
 - D16 (open findings to the person): nothing to re-run. A slice stuck after round 2 runs step 7, then step 8.
+- D27 (a one-way default is `wait`): it blocks, like D8 and D20; no copy turns it into a warning. When step 3 runs again on a slice with open questions, set each open question's `default_if_no_answer` to `wait` and run step 3. Then steps 5 and 8: `questions.md` changed, so D16 needs a fresh review. A slice whose questions are all answered has nothing to change. pm-loop's carry-in never sees D27: it keeps only lines that name an answered question.
+- A person's book decision as the outcome (#235): run step 4 again, then step 3. Nothing else.
 
 ## Last step. What went wrong in this run
 

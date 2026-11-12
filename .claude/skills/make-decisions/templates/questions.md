@@ -14,9 +14,9 @@ date: <yyyy-mm-dd>
      The q id comes from cases.md section 8. Make a new one (q.<thing>-<slug>) only for a question S2 did not ask.
      reference: a quote <alias>:<path> "<exact words>", or "silent: <what you looked for>" plus read: one line
        per page you opened ("- mk:<path>"). check.py D6 reads read: on questions too.
-     recommended: the option you would pick. default_if_no_answer: what stays while nobody answers.
-       For a one-way door the default is the option that changes nothing that cannot be undone,
-       usually "keep today". It must be one of the options.
+     recommended: the option you would pick. default_if_no_answer: wait. A one-way door waits for the person,
+       and nothing runs on its default, so no option is the default, not even the one that keeps today
+       (check.py D27).
      batch: 1, 2, ... At most 5 questions per batch. Put the question that blocks the most rows first.
      When the person answers: set status: answered and answer: <their words, who, date>.
        Then write a decision page with decided_by: "person: <name>, <date>".
@@ -28,7 +28,7 @@ date: <yyyy-mm-dd>
 
 | batch | question | blocks | recommended | default if no answer |
 |---|---|---|---|---|
-| 1 | q.task-reminder-after-archive | project.archive~task.s.reminder-due | cancel waiting reminders | cancel waiting reminders |
+| 1 | q.task-reminder-after-archive | project.archive~task.s.reminder-due | cancel waiting reminders | wait |
 
 <!-- EXAMPLE question below. -->
 ## q.task-reminder-after-archive
@@ -40,7 +40,7 @@ cases: [project.archive~task.s.reminder-due]
 ask: When a project is archived, should the reminders of its open tasks still go out?
 options: [cancel waiting reminders; still send waiting reminders]
 recommended: cancel waiting reminders
-default_if_no_answer: cancel waiting reminders
+default_if_no_answer: wait
 reference: mk:pages/taskboard/archive-a-project.md "Archiving a project cancels every reminder that has not been sent yet."
 reference_option: cancel waiting reminders
 <!-- a silent reference instead:

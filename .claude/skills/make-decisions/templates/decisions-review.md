@@ -9,7 +9,10 @@ judged: <the hash python3 <plugin>/scripts/judged.py <slice>/questions.md <each 
      Counts: check.py --final compares them with the outcomes. Each must be at least the number of outcomes
      (or of reference quotes, or of two-way doors).
      kind: wrong-quote, quote-does-not-say-it, missed-reference-page, wrong-door, missing-option,
-           part-way-missed, law-missed, weak-proof, pick-lands-nowhere, new-use-no-book-link, unclear.
+           part-way-missed, law-missed, weak-proof, pick-lands-nowhere, new-use-no-book-link, adds-what-no-one-chose,
+           unclear.
+       adds-what-no-one-chose: a rule_text part that comes from neither the rule's old sentence nor the chosen
+         option.
        pick-lands-nowhere: the pick (or a guard it promises) is written in no rule, row, task or slice.
        new-use-no-book-link: the pick makes a thing use another thing (keeps its id, reads it) and the book has
          no link row for that use, so the grid will never see it.

@@ -367,9 +367,43 @@ def steps_in(text):
     return out
 
 
+_BOOK_CHECK = []
+
+
+def book_check():
+    """write-prd's check.py, loaded once under its own name (this skill has a check.py too)."""
+    if not _BOOK_CHECK:
+        spec = importlib.util.spec_from_file_location("book_check", os.path.join(BOOK_SCRIPTS, "check.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _BOOK_CHECK.append(mod)
+    return _BOOK_CHECK[0]
+
+
+def pm_answered(d, pm_dir):
+    """True when a person's PM answer row backs this book decision page: the page quotes a row of the PM's
+    answer file (pm:<file> "<words>"), the row answers one of the page's questions, and its who cell names
+    the page's decided_by. save_answer.py writes those rows from the person's card; no agent types them
+    (write-prd step 4). So the row, not the page, says a person answered (#235)."""
+    bc = book_check()
+    who_by = d["block"].get("decided_by", "")
+    q_ids = set(md.as_list(d["block"].get("answers")))
+    if not pm_dir or not q_ids or not bc.decided_by_person(who_by):
+        return False
+    for m in SRC.finditer(d["text"]):
+        if m.group(1) != "pm" or not os.path.isfile(os.path.join(pm_dir, m.group(2))):
+            continue
+        for ln in read(os.path.join(pm_dir, m.group(2))).splitlines():
+            if ln.strip().startswith("|") and bc.answer_row_bad(ln, m.group(3), q_ids) is None \
+                    and md.split_row(ln)[1].lower() in who_by.lower():
+                return True
+    return False
+
+
 def read_decisions(dec_dir, slice_id, q_ids=()):
     """Decision pages of this slice: every dec.*.md in dec_dir whose decision block names the slice.
-    A page with no slice key that answers one of q_ids is kept too, so check.py can say the key is missing."""
+    A page with no slice key that answers one of q_ids is kept too: slice_decisions says whether it is a
+    person's book decision the slice reuses, or a page of this slice with its slice key missing."""
     out = []
     if not os.path.isdir(dec_dir):
         return out
@@ -385,8 +419,27 @@ def read_decisions(dec_dir, slice_id, q_ids=()):
             continue
         why = dict(sections(t)).get("3. Why", "")
         out.append({"file": p, "name": n, "text": t, "fm": md.front_matter(t), "block": b,
-                    "nblocks": len(blocks), "steps": steps_in(why)})
+                    "nblocks": len(blocks), "steps": steps_in(why), "cases": md.as_list(b.get("cases"))})
     return out
+
+
+def slice_decisions(slice_dir, dec_dir, pm_dir):
+    """Every decision page of the slice: its own pages, and the person's book decisions it reuses.
+    check.py, list_open.py and name_decisions.py all read this one list, so they agree (#235).
+    A page is "reused" when it has no slice key, is agreed, and a person's PM answer row backs it
+    (pm_answered; pm_dir is the book's pm alias). Else a page with no slice key is this slice's own page with
+    the key missing, and check.py asks it for everything. A reused page's cases are the rows and hard parts of
+    the questions it answers in this slice."""
+    cases = read_cases(os.path.join(slice_dir, "cases.md"))
+    work, _, _ = open_work(cases, read_hard_parts(os.path.join(slice_dir, "hard-parts.md")))
+    decs = read_decisions(dec_dir, slice_id_of(slice_dir, cases["fm"]), set(work) | set(cases["questions"]))
+    for d in decs:
+        d["reused"] = (not d["block"].get("slice", "").strip() and d["fm"].get("status", "").strip() == "agreed"
+                       and pm_answered(d, pm_dir))
+        if d["reused"]:
+            d["cases"] = [c for q in md.as_list(d["block"].get("answers")) if q in work
+                          for c in work[q]["rows"] + work[q]["hps"]]
+    return decs
 
 
 def read_questions(path):
@@ -603,7 +656,7 @@ def write_answers(slice_dir, decs, book_defs=None):
         b = d["block"]
         did = d["fm"].get("id") or b.get("id", "")
         chosen = (b.get("chosen") or "").strip()
-        cases = md.as_list(b.get("cases"))
+        cases = d.get("cases", md.as_list(b.get("cases")))
         words = row_answers(b, cases)
 
         def fix_case(h, c, did=did, cases=cases, words=words):
@@ -711,7 +764,7 @@ def answers_not_written(slice_dir, decs):
         b = d["block"]
         did = d["fm"].get("id") or b.get("id", "")
         chosen = (b.get("chosen") or "").strip()
-        cases = md.as_list(b.get("cases"))
+        cases = d.get("cases", md.as_list(b.get("cases")))
         words = row_answers(b, cases)
         for rid in cases:
             r = C["rows"].get(rid)

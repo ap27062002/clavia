@@ -35,7 +35,7 @@ Then the door. Answer the 7 door tests in `door_tests`, each `yes` or `no` with 
 - **A data move is always one-way.** A one-off that rewrites stored rows cannot be undone by deploying old code.
 - stored data, people part way, deletes data, sends to real people, money, law or privacy, permissions.
 - All `no`: a two-way door. Write `<book>/decisions/dec.<date>.<slug>.md` from `templates/decision.md`. `decided_by: make-decisions agent`.
-- Any `yes`: a one-way door. Write it in `<slice>/questions.md` from `templates/questions.md`. The default is the option that changes nothing that cannot be undone, usually "keep today".
+- Any `yes`: a one-way door. Write it in `<slice>/questions.md` from `templates/questions.md`. The default is `wait`: a one-way door waits for the person, and nothing runs on its default. Never name an option as the default, not even the one that keeps today. check.py D27 blocks any other default.
 - If S2 marked the question one-way, it stays one-way, whatever your tests say.
 - If a standing answer settles the one-way door exactly (not just points the way), you may write the decision page with `decided_by: person: standing answer <n>` and `standing: [<n>]`. Say in step 9 why the answer covers this case fully. When in doubt, ask.
 
@@ -93,8 +93,10 @@ Last: run `python3 <plugin>/skills/make-decisions/scripts/check.py <slice> --boo
 - `<slice>/questions.md`: one `## <q id>` section per one-way door, in batches of at most 5, the question that blocks most rows first. Always write it. With no one-way door it holds the front matter, the title and the line `None: no one-way doors`.
 - In each decision, `row_answer:` gives the answer word each row in `cases` gets (block, cascade, clear, keep, copy, old-for-started, new-for-all). A decided row must not stay `unknown`: later steps would read it as open. When a fix round changes the pick, change `row_answer` and `chosen` only. `name_decisions.py` then rewrites the row's answer and the `decided:` part of each chg.md `what` cell; D20 blocks a row or cell that still has the old one.
 - For each rule (`<thing>.r.<slug>` or `<action>.r.<slug>`) in `changes:`, write its new sentence in `rule_text:`, one line per rule: `- <rule id>: <sentence>`, or `- <rule id> · <title>: <sentence>` for a new rule or a new title. `name_decisions.py` writes it into `chg.md` section 3; you do not edit section 3 for rules. check.py D21 blocks a changed rule with no `rule_text`, or with old text in section 3. Without it, a rule keeps its old sentence after the decision, and the brief writer copies the old text.
+  Each part of the new sentence comes from the rule's old sentence or from the chosen option. Add nothing else: no extra limit, case or step that nobody chose. A carried-in decision once added a clause no one picked, and it went against an earlier PM rule.
 - A changed table row (a `.t.`, `.k.`, `.f.` or `~` id) is not a rule. After `name_decisions.py` names the decision in its `what` cell, rewrite that row in `chg.md` section 3 by hand to match the choice. Without this, the row keeps the old words after the decision chose another option.
 - Use the q id from cases.md section 8. Make a new id (`q.<thing>-<slug>`) only for a question S2 did not ask, and name its rows in `cases`.
+- A question that `list_open.py` says a person's book decision already answers needs nothing from you. Do not rewrite that page, and do not ask the question again. If its rows still say `unknown`, add only `row_answer:` to the page. `list_open.py` says so only when the person's PM answer row backs the page. Never write a page with no `slice:` key yourself: check.py checks it as your own page.
 
 ### Taskboard: four doors a run judged too lightly
 The pack reader (S10) found these. Each was marked two-way or never asked.

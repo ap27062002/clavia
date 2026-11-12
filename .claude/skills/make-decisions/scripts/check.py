@@ -20,9 +20,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "..", "scripts"))
 from judged import judged_fault  # noqa: E402
-from common import (answers_not_written, BOOK_SCRIPTS, DEC_ID, DOOR_TESTS, LAST_ROUND, LAW, MY_DEC_KEYS, OPEN_HEADER, OPEN_SECTION, PERSON, REVIEW, Q_ID, Q_KEYS, SRC, STEPS, as_options,  # noqa: E402
+from common import (answers_not_written, book_check, DEC_ID, DOOR_TESTS, LAST_ROUND, LAW, MY_DEC_KEYS, OPEN_HEADER, OPEN_SECTION, PERSON, REVIEW, Q_ID, Q_KEYS, SRC, STEPS, as_options,  # noqa: E402
                     candidate_pages, default_ref_alias, door_tests, door_word_faults, permanence_faults, find_quote, ids_in, lines_of, md, norm, open_work, parse,
-                    read, read_cases, read_decisions, read_hard_parts, read_questions, read_standing,
+                    read, read_cases, read_hard_parts, read_questions, read_standing, slice_decisions,
                     ref_path_of, reference_root, rule_texts_not_written, sections, shape_of_page, slice_id_of, steps_in,
                     topic_words, BLIND_DIR, BLIND_SECTION, read_blind)
 
@@ -67,7 +67,12 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
     ref_root = reference_root(book, aliases, ref_alias, ref_given)
     aliases[ref_alias] = ref_root
     work, elsewhere, homeless = open_work(cases, hard)
-    decs = read_decisions(dec_dir or os.path.join(book, "decisions"), sid, set(work) | set(cases["questions"]))
+    # one list for check.py and name_decisions.py (#235): the slice's own pages, and the person's book
+    # decisions it reuses. A reused page is backed by the person's PM answer row (common.pm_answered): it is
+    # never asked for the ten steps or the door tests, and it counts as the outcome of each question it answers.
+    every = slice_decisions(slice_dir, dec_dir or os.path.join(book, "decisions"), B["aliases"].get("pm"))
+    decs = [d for d in every if not d["reused"]]
+    reused = [d for d in every if d["reused"]]
     qs = read_questions(os.path.join(slice_dir, "questions.md"))
     standing = read_standing(standing_path)
     outs = outcome_list(decs, qs)
@@ -79,6 +84,9 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
     for o in outs:
         for q in o["qs"]:
             by_q.setdefault(q, []).append(f"{o['kind']} {o['id']}")
+    for d in reused:
+        for q in md.as_list(d["block"].get("answers")):
+            by_q.setdefault(q, []).append(f"decision {d['fm'].get('id')} (a person's book decision)")
     d2 = [f"{q}: no decision and no question for the person" for q in work if q not in by_q]
     # a question the person answered, plus the decision page written from that answer, is one outcome
     answered_pair = {q for q, v in by_q.items() if len(v) == 2 and q in qs
@@ -204,7 +212,7 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
         "privacy, permissions or lost history explains it in that door test", d8)
 
     # book decisions this slice uses but did not make: their doors were judged elsewhere, maybe too lightly
-    mine = {d["fm"].get("id") for d in decs}
+    mine = {d["fm"].get("id") for d in every}
     used = set()
     for name in ("today.md", "chg.md", "cases.md", "hard-parts.md"):   # S1 and S2 files only (LINE.md lesson 5)
         p = os.path.join(slice_dir, name)
@@ -295,17 +303,26 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
                 d11.append(f"{qid}: question block has no {k}")
         if b.get("slice", "").strip() not in ("", sid):
             d11.append(f"{qid}: slice is not {sid}")
-        if norm(b.get("default_if_no_answer")) not in [norm(x) for x in as_options(b.get("options"))]:
-            d11.append(f"{qid}: default_if_no_answer is not one of the options")
+        if norm(b.get("default_if_no_answer")) not in [norm(x) for x in as_options(b.get("options"))] + ["wait"]:
+            d11.append(f"{qid}: default_if_no_answer is not one of the options, or wait")
         if b.get("status", "").strip() not in ("open", "answered"):
             d11.append(f"{qid}: status is not open or answered")
         if b.get("status", "").strip() == "answered" and b.get("answer", "").strip() in ("", "none"):
             d11.append(f"{qid}: answered with no answer")
-    add("D11", True, "every question has the question block keys, a default that is one of its options, and a status", d11)
+    add("D11", True, "every question has the question block keys, a default that is one of its options or wait, "
+        "and a status", d11)
+
+    # D27 (#245): a one-way door waits for the person, and nothing runs on its default (review-pack tells the
+    # person so). So the default of an open question in questions.md (one-way doors only, D8) is wait. An option
+    # there claims to run: a maker once set one that wrote a new stored list, and no one refused it.
+    d27 = [f"{qid}: default '{q['block'].get('default_if_no_answer', '').strip()}': an open one-way question waits "
+           "for the person, so its default is wait" for qid, q in qs.items()
+           if q["block"].get("status", "").strip() == "open" and norm(q["block"].get("default_if_no_answer")) != "wait"]
+    add("D27", True, "an open one-way question's default is wait: nothing runs until the person answers", d27)
 
     # D12: every id an outcome points at exists
     known = set(B["defs"]) | set(B["actions"]) | set(B["things"]) | known_cases | set(cases["questions"]) | set(qs)
-    known |= {d["fm"].get("id", "") for d in decs}
+    known |= {d["fm"].get("id", "") for d in every}
     d12 = []
     for o in outs:
         for k in ("changes", "blocks"):
@@ -331,13 +348,13 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
     # D17: the slice's change note names every decision (LINE.md, shapes; review-pack reads it)
     chg_p = os.path.join(slice_dir, "chg.md")
     d17 = []
-    if decs:
+    if every:
         if not os.path.exists(chg_p):
             d17.append("no chg.md in the slice to name the decisions")
         else:
             blocks = list(md.fenced(read(chg_p), "change"))
             named = md.as_list(blocks[0][0].get("decisions")) if blocks else []
-            d17 += [f"chg.md decisions: does not name {d['fm'].get('id')}" for d in decs
+            d17 += [f"chg.md decisions: does not name {d['fm'].get('id')}" for d in every
                     if d["fm"].get("id") not in named]
     add("D17", True, "chg.md names every decision of the slice under decisions:", d17)
     # D18: every slice file this skill writes says its slice
@@ -357,7 +374,7 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
     add("D19", True, "questions.md exists, with the one-way doors or a 'None:' line", d19)
     # D20: every decision is written back into cases.md and chg.md (name_decisions.py does it)
     add("D20", True, "each decision is written back: its cases.md rows name it and are not unknown, its "
-        "questions are answered, and the chg.md rows it changes name it", answers_not_written(slice_dir, decs))
+        "questions are answered, and the chg.md rows it changes name it", answers_not_written(slice_dir, every))
     # D21: each rule a decision changes has its new sentence (rule_text) in chg.md section 3 (name_decisions.py)
     # a decision made before D21 existed (no skill_version stamp, no rule_text key) is reported, not blocked:
     # the second run's S3 output failed D21 the day it landed. Fix it: add rule_text, run name_decisions.py.
@@ -386,11 +403,7 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
     d25 = []
     mine_files = {f"decisions/{d['name']}" for d in decs}
     try:
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("book_check", os.path.join(BOOK_SCRIPTS, "check.py"))
-        bc = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(bc)
-        k03 = bc.run(book, None, build_check=False).get("K03", {}).get("items", [])
+        k03 = book_check().run(book, None, build_check=False).get("K03", {}).get("items", [])
         d25 = [x for x in k03 if any(f"(in {f})" in x for f in mine_files)]
     except Exception as e:   # a crash is a failure, never a silent pass
         d25 = [f"check-crashed: {type(e).__name__}: {e}"]
@@ -427,7 +440,8 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
     add("R9", False, "book decisions this slice uses, decided two-way, whose text names a door: ask the person "
         "(a question in questions.md that names the decision)", book_door)
     n_dec = sum(1 for o in outs if o["kind"] == "decision")
-    add("R7", False, f"counts: open questions {len(work)}, decisions {n_dec}, questions for the person {len(qs)}", [])
+    add("R7", False, f"counts: open questions {len(work)}, decisions {n_dec}, a person's book decisions reused "
+        f"{len(reused)}, questions for the person {len(qs)}", [])
     return checks
 
 

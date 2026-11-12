@@ -334,6 +334,17 @@ def main():
             else:
                 print(f"ok    page: {what}")
 
+        # section 10 names the question's recommended option, not its default (a one-way default is wait)
+        d = fresh(tmp, "recommended")
+        qp = os.path.join(d, "questions.md")
+        edit(qp, "default_if_no_answer: keep them unsent", "recommended: keep them unsent\ndefault_if_no_answer: wait")
+        run("build_review.py", d)
+        page = open(os.path.join(d, "review.md")).read()
+        if "pick one of [delete them; keep them unsent]. Recommended: keep them unsent." not in page:
+            failures.append("page: section 10 must name the recommended option, not the default 'wait'")
+        else:
+            print("ok    page: section 10 names the recommended option, not the default")
+
         for n, (what, plant, want, reports) in enumerate(MUST_PASS):
             d = fresh(tmp, f"pass-{n:02d}")
             plant(d)

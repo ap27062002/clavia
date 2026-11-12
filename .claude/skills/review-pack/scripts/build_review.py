@@ -307,7 +307,7 @@ def render(S):
     yes = []
     for q in opens:
         d = S["questions"][q]
-        yes.append(f"Answer `{q}`: pick one of {d.get('options', '')}. Recommended: {d.get('default_if_no_answer', '')}.")
+        yes.append(f"Answer `{q}`: pick one of {d.get('options', '')}. Recommended: {d.get('recommended', '').strip() or 'none named'}.")
     for f in S["open_findings"]:
         yes.append(f"Accept open proof finding `{f['finding'].strip()}` ({f.get('what', '').strip()}), "
                    "or send the slice back.")

@@ -33,7 +33,7 @@ status: done
 
 - The rule now states the PM's reach: "a Legal writer anyone, a Non-Legal writer only somebody on the deal team".
 - Source is the PM's own words: `pm:request-2026-11-01-teams-roles-visibility.md "during their replies they can also
-  mention anyone from the deal team and thus the receiver acc to"`, and the same in pm:answers.md:187 "during their
+  mention anyone from the deal team and thus the receiver acc to"`, and the same in pm:answers.md "during their
   replies they can mention anyone from the deal team".
 - The missing half is written down: "**The Non-Legal half is not built (`ours: no-code-yet`).**", and the finding
   exists: `f.a-non-legal-reply-tag-is-dropped` in prd-work/findings.md, quoting v18
@@ -62,7 +62,7 @@ status: done
 
 - What the server does (v18 `reply`): any allowed replier may send `assignTo`, and
   `if (str(to.userId) && !asgLegal)` adds that person to `mentions`, whoever the caller is.
-- What the PM gave a Non-Legal writer: pm:answers.md:187 "during their replies they can mention anyone from the deal
+- What the PM gave a Non-Legal writer: pm:answers.md "during their replies they can mention anyone from the deal
   team, and the receiver sees the message according to their role. A non-legal writer cannot tag someone outside the
   deal team." In the request file the subject of "they" is the Non-Legal readers ("they are tagged and all can post
   their replied respectively").
