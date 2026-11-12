@@ -78,7 +78,7 @@ not a separate `claude -p` process):
 | `<plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json` | writes `chg.md` for each short-path slice in the batch, so write-back can read it. Writes no proof file: the tests are the book's rows. Never overwrites a file. | `pick`, after `pick.py` |
 | `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir>` (`--before-build` before the build) | reads the ticket's agreed rows from `<book>/proofs.md`. Refuses a row still `draft` and a rule with no agreed row. Also refuses a screen row with no run in `evidence.md`, and a run with no address or no text seen. A pass whose text does not hold the row's `screen:` part fails too. A row whose browser check could not run is `blocked` and exits 3; a result that is not pass, fail or blocked is refused. So does a state table with no answer on the page's selector and on first use, or a named state run only one way. `--done` is for the later re-check of a Done ticket, which may have no such table. | `build`, before it starts; `test`, after the browser check |
 | `<plugin>/skills/prove/scripts/record_runs.py <book> <slice-dir> --results <work>/test-runs/latest/results.json --check` | the one done rule. Writes each row's `last run` and `test case` in `<book>/proofs.md` from `evidence.md` and the test rows' results. Exits 0 only when every row of the ticket has a pass with evidence that exists. A `draft` row, or a rule with no row, also stops it. | `test`, last; batch step 5 |
-| `<plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <dir> --results <results.json> --thread <thread.txt> --changed <file> ...` | refuses a committed `evidence.md` with no result or one that disagrees with the newest run, a result stated only in the PR thread, two notes giving one row two results, a changed script with a home-folder default path, and code keyed on another package's own names (`other-package-names:`) with no test of the installed package. Also an `evidence.md` with no `first use` row, whatever the ticket changed, or one whose `first` or `second` names a run that does not exist or did not pass. | `review`, before ready or merge |
+| `<plugin>/skills/dev-loop/scripts/check_review.py --slice-dir <dir> --results <results.json> --thread <thread.txt> --changed <file> ...` | refuses a committed `evidence.md` with no result or one that disagrees with the newest run, a result stated only in the PR thread, two notes giving one row two results, a changed script with a home-folder default path, and code keyed on another package's own names (`other-package-names:`) with no test of the installed package. Also an `evidence.md` with no `first use` row, whatever the ticket changed, or one whose `first` or `second` names a run that does not exist or did not pass. Also a changed code file with no passing run of the real app (a unit test is none), and a `siblings:` search that finds a file the PR left alone with no reason. | `review`, before ready or merge |
 | `<plugin>/skills/dev-loop/scripts/sync_atlas.py` (`plan`, `plan-feature`, `ticket`, `comment`, `decision`, `audit`) | the one script that writes tickets (`<plugin>/skills/LINE.md` rule 16). `plan` takes `slices_for.py`'s output for a module and prints the tracker calls. `plan-feature` does the same for one feature. A slice whose rows name no feature is in no feature's plan. So `plan-feature` refuses while one exists, and names its rows (the list scan-gaps check R3 prints). Give each row a feature with scan-gaps, or pass `--no-feature-group "<name>"` to file them under one ticket by that name. A ticket's text keeps what a person wrote: see lead-loop's stage 2. `atlas_common.py` holds the tracker settings and the gaps reader it shares with pm-loop, lead-loop and doctor-prd. Tested by `test_sync_atlas.py` on `fixtures/sync-atlas/`. | lead-loop stage 2; every stage that files or moves a ticket |
 | `<plugin>/skills/write-prd/book/scripts/check.py <book> --changed-since <ref>` | the book check on changed pages only (about 9 s); the full run is about 20 s and is still the rule before a PR. | `pick`, `review` |
 
@@ -245,9 +245,24 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 ### `build <ticket>`
 - **Reads:** `today.md`/`chg.md` (short path) or `tasks.md`/`nebula-brief.md` (full line); the ticket's agreed rows in `<book>/proofs.md`.
 - **Method:**
-  - **Frontend task** (side touches `<frontend>/`): make the change in `<frontend>/`; before any edit, list
-    every caller of a shared function or component the change touches (`grep -rn`), and fix at
-    the root, never a second copy of the same rule (CLAUDE.md P8; `copilot-fix`'s rule).
+  - **Every other use of what you change** (frontend and backend). A fix often goes only where the bug
+    report pointed. Other controls or steps built on the same shared piece keep the bug. Before any edit,
+    search for the shared piece the change touches: the function, the control, the field name, the old
+    pattern the fix removes. Write each search in `evidence.md` as one line, `siblings: <regular expression>`.
+    The line starts with `siblings:` in lower case, at the very start of the line. Any other line, like a
+    sentence that starts "Siblings:", is only words.
+    A full-line task's `callers:` search (plan-tasks P22) can be one of them. Fix every file it finds the
+    same way, at the root, never a second copy of the same rule (CLAUDE.md P8; `copilot-fix`'s rule). A file the search finds
+    that needs no change gets a row in `| sibling | why no change |`. `check_review.py` runs each search
+    itself over the files git tracks in `<frontend>/` and `<backend>/`, so a file the search finds and no
+    one answered is refused. Output that `.gitignore` leaves out (coverage, built files) is never read. A
+    search stops after 20 s and is refused, so search for a plain name, not a repeat inside a repeat.
+    Two kinds of changed file need no search: an image or a font (no text to find), and a package or lock
+    file (`package.json`, `package-lock.json` and the like). A version bump changes no shared code, so the
+    files that import the package need no change with it. Both still need a run (`test`, below).
+    Once a fix reached only the operators the report named. Once a fix matched the field `due`,
+    while a sibling control drew the same date box keyed on `dueDate`. Both shipped with the bug still live.
+  - **Frontend task** (side touches `<frontend>/`): make the change in `<frontend>/`.
     Before you write a new helper, function, hook or component, search for one that already does the job
     (`grep -rn <pattern> <frontend>/src <backend>/`). Write the line `searched: <pattern> in <folders>`,
     and what it found, in the PR notes. A task in `tasks.md` that makes one already names its search (plan-tasks P18).
@@ -361,7 +376,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     6. *Known hazards*: for each hazard in the list, run its search and say what it returned in your files.
        "Not in my files" is an answer only with the search output behind it.
     7. *Other readers*: if you changed a list, a constant or what a function returns, search for every
-       other place that reads it. Say what each one does now. A field list once grew for the picker, but
+       other place that reads it. Say what each one does now. The search is a `siblings:` line (above). A field list once grew for the picker, but
        the auto-match next to it still read the old list, so 2 of 3 columns opened unmapped.
     8. *Test data*: for each stored field your change reads, name the writer (the automation or
        app call) that writes it, with the search that found it. Make your test data by calling
@@ -468,6 +483,18 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     message of a new conversation and a later one), and words only for a browser run. An AI agent ticket needs
     no result lines here: `check_review.py` reads `agent-test-results.md`. A state
     that does not apply says why: `none: <why>` in `what`.
+  - **Every changed file runs in the real app.** A unit test feeds the changed code input its author typed.
+    The real control may change that input first, and the real store may refuse what comes out. A parser
+    once passed its unit tests while the real one-line input turned line breaks into spaces before the
+    parser saw them. A save once passed its unit test while the store's schema refused the new key it
+    added. So `evidence.md` has a table `| changed file | goes through | run |`, one row for each code file
+    the PR changes in `<frontend>/` or `<backend>/` (test files left out). `run` is a screen row with a
+    pass, a test row with a pass in the newest run (`row <id>`), or a case of `suites.md` whose check passed
+    in agent-test's last round. `goes through`
+    names the real control that fed the change and the real store that kept what it made, on every row. A
+    file no run can reach writes `none: <why>` in `run`, and the why has at least 4 words. A changed image,
+    font, package file or lock file needs its row too: the run shows the app still works with it. A unit
+    test can still run beside these, but it is never the `run`.
 - **Writes:** `evidence.md` (and, through `record_runs.py`, the `last run` and `test case` cells of the ticket's rows); Atlas status -> **Dev Testing** while it runs.
 - **Judged by:** the "judged by" cell of each kind the ticket holds, in "How each kind of change is
   tested". What those checks refuse: `check_ui_evidence.py` wants every screen row to have a run with
@@ -500,6 +527,15 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   by one fixed key, where the checklist's *Every member* line asks for one list it loops over.
   So is a `none:` in `evidence.md`'s state table that the page, the diff or the test rows contradict: a script can see
   that the answer is there, but only a reader can see that it is true.
+  The same holds for the two tables `check_review.py` reads, and these parts no script checks, so they
+  are the reviewer's. The script checks only that some passing run exists for each changed file, not that
+  the run went through it. And the agent picks each `siblings:` search, so the script cannot tell a wrong
+  one. A `changed file` row whose run does not start at the real control that feeds the
+  change, with the input a person really gives it (a pasted column, a long name), is blocking. So is one
+  whose run never saves through the real store and reads it back, when the change makes or changes what
+  is saved. So is a `none:` in its `run` that the diff or the test rows contradict: a file a screen or a
+  test row does reach. A `siblings:` search that does not name the shared piece the diff changes is blocking, and so
+  is a `why no change` the code contradicts.
   **Words must match the code.** A test title, a PR description or a code comment that says how the
   app behaves is a claim. A PR once said a page turn dims the rows, but the branch ran only while a
   flag was true that is always false at that moment, and the comment beside it said the same wrong
@@ -534,7 +570,13 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   a result the thread states that no committed note states (copy it into `evidence.md`); two
   notes giving one row two results (keep one standing per row); a changed script whose
   default path is in the home folder; and an `other-package-names:` line with no test that reads
-  the installed package and names each name. The reviewer also treats code that matches another
+  the installed package and names each name. It also fails a code file the PR changes in `<frontend>/` or
+  `<backend>/` with no `changed file` row, or whose run is not a screen row, test row or agent case that
+  passed (a unit test is none of these), or a `none:` with a why under 4 words. And it runs each
+  `siblings:` search: a search that finds none of the changed files, a changed file no search finds, a
+  file a search finds that the PR left alone with no `why no change` row, and a search that runs over
+  20 s all fail. A slice that reached review before these checks fails them when review
+  runs again. It goes back to `test` for the run and to `build` for the search. The reviewer also treats code that matches another
   package's own names with no `other-package-names:` line as blocking. A correction written only in prose in the thread is the
   reviewer's to carry into the files. On no blocking finding: mark the PR ready, run `write-back` (S9) for the slice, comment on Atlas with the PR link
   and `evidence.md`, and move the ticket to **Dev Review**. A ticket here still holds its backend items, so
