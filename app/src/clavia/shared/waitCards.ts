@@ -102,6 +102,24 @@ export function signWork(docs: { name: string; v: number }[], signers: string[])
   }
 }
 
+/** LB-616: the send made as a DocuSign draft — "Making <document> a DocuSign draft", then
+ *  Preparing the document, Making the draft envelope and Opening DocuSign. Nobody is emailed:
+ *  legal adds the signers and sends it in DocuSign. */
+export function draftWork(docs: { name: string; v: number }[]): Work {
+  const one = docs.length === 1 ? docs[0]! : null
+  const names = docs.map((d) => bare(d.name))
+  const title = names.length <= 2 ? names.join(' and ') : `${names.length} documents`
+  return {
+    title: `Making ${title} a DocuSign draft`,
+    sub: one ? `v${one.v}` : plural(docs.length, 'document'),
+    steps: [
+      { label: one ? 'Preparing the document' : 'Preparing the documents', meta: one ? `v${one.v} · PDF` : `${plural(docs.length, 'document')} · PDF` },
+      { label: 'Making the draft envelope', meta: 'DocuSign' },
+      { label: 'Opening DocuSign', meta: 'in a new tab' },
+    ],
+  }
+}
+
 /** Clavia's first read of a request, in the AI summary's place: "Reading the request", or
  *  "Reading <first>’s email" (Outlook and Teams say "<channel> message") for one that came in
  *  by a channel, then the message or what was asked, the first document or the documents

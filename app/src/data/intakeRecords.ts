@@ -2312,37 +2312,6 @@ export function useRequestCount(filters: RequestFilters, enabled = true): number
   return result.loading ? undefined : result.error ? null : result.total
 }
 
-/**
- * The other requests for one counterparty, newest first, for the signer the Send dialog starts
- * from (legal-request.r.the-counterparty-signer-is-remembered-per-counterparty). The signer is
- * remembered in the envelopes the requests already keep, matched on the counterparty's name, so
- * nothing new is stored. Reads nothing while there is no name.
- */
-export function useCounterpartyRequests(counterpartyName: string | undefined): UseDataResult<RequestRow[]> {
-  const name = counterpartyName?.trim() ?? ''
-  const where = useMemo<LeafFilter[]>(
-    () => [
-      { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
-      { property: 'properties.counterpartyName', filter: { operator: 'EQUAL', value: name } },
-    ],
-    [name],
-  )
-  const sort = useMemo<{ field: string; order: 'ASC' | 'DESC' }[]>(
-    () => [
-      { field: 'createdTime', order: 'DESC' },
-      { field: 'id', order: 'DESC' },
-    ],
-    [],
-  )
-  const result = useLegalRead<LegalRequestRow[]>(
-    'intake-counterparty-requests',
-    GATED_READS.requests,
-    { object: name ? ENTITY.legalRequest : '', where, sort, limit: 20 },
-    { where, sort, search: '{}', offset: 0, limit: 20, count_only: false },
-  )
-  return useMapped(result, (rows) => rows.map(adaptRequest), [])
-}
-
 /** One request, by the number its page is routed on (`RQ-1107`). */
 export function useRequest(requestKey: string | undefined): UseDataResult<RequestRow[]> {
   const result = useLegalRead<LegalRequestRow[]>('intake-request', GATED_READS.request, {

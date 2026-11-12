@@ -83,5 +83,15 @@
       "Part-way": "medium",
       "Normal": "medium"
     }
+  },
+  "plain": {
+    "allowed_words": [
+      "DocuSign",
+      "signature",
+      "signer",
+      "intake",
+      "void",
+      "reminder"
+    ]
   }
 }

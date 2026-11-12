@@ -1,27 +1,14 @@
-// What the Send for signature dialog decides before anything is sent (LB-286): which documents
-// may go, who signs on each side, and what stops the Send button. Kept apart from the dialog so
-// each rule has a test.
+// What the Send for signature dialog decides before anything is handed to DocuSign (LB-286,
+// LB-616): which documents may go, at which version, and what stops the button. Kept apart from
+// the dialog so each rule has a test.
 //
-// From the spec the PM made the target (dec.2026-10-30.the-intake-spec-is-the-target), §10:
+// Since the DocuSign handoff (legal-request.r.the-send-dialog-picks-documents-alone) the dialog
+// names nobody: who signs, in what order and where the fields go are set on DocuSign's prepare page.
 //   * a document already out for signature or signed is not offered;
-//   * their side starts from the signers of the last envelope, else the request's contact,
-//     and every signer needs a name and an email ("Add a name" / "Add an email address");
-//   * our side is whoever Settings › Signing names, locked for everyone but the request's
-//     assignee, who may change it from the workspace's members for this one send
-//     (legal-request.r.the-send-dialog-locks-our-side-except-for-the-assignee);
-//   * every signer must sign and no order is promised
-//     (legal-request.r.no-signing-order-and-all-signers-must-sign);
 //   * open comments warn and never block (legal-request.r.open-comments-warn-and-do-not-block);
 //   * the service is Settings › Signing's, DocuSign by default (pm:answers.md:85).
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LegalEnvelope, LegalSigningSettings } from '@/data/intakeRecords'
-
-export interface DraftSigner {
-  key: string
-  name: string
-  title: string
-  email: string
-}
 
 export interface SignatureDoc {
   docId: string
@@ -90,51 +77,6 @@ export function firstPick(docs: IntakeDocument[], onScreen?: string | null, at?:
   return [{ docId: d.id, v: sendableVersion(d, shown)!, latest: shown == null }]
 }
 
-let seq = 0
-const keyed = (p: { name?: string; title?: string; email?: string }): DraftSigner => ({
-  key: `s${++seq}`,
-  name: p.name?.trim() ?? '',
-  title: p.title?.trim() ?? '',
-  email: p.email?.trim() ?? '',
-})
-
-/** Their signers: the last envelope's, else the request's contact, else one blank row to fill. */
-export function theirSigners(
-  envelopes: LegalEnvelope[] | undefined,
-  contact?: { name?: string; role?: string; email?: string },
-  /** the envelopes on the counterparty's other requests: their signer is remembered per counterparty (S-05) */
-  elsewhere?: LegalEnvelope[],
-): DraftSigner[] {
-  const newest = (xs: LegalEnvelope[] | undefined) =>
-    [...(xs ?? [])]
-      .filter((e) => (e.signers ?? []).some((s) => s.side === 'them' && (s.who || s.email)))
-      .sort((a, b) => (a.sent ?? 0) - (b.sent ?? 0))
-      .at(-1)
-  // this request's own last envelope first; else the newest for the same counterparty anywhere
-  const last = newest(envelopes) ?? newest(elsewhere)
-  const prior = (last?.signers ?? []).filter((s) => s.side === 'them' && (s.who || s.email))
-  if (prior.length) return prior.map((s) => keyed({ name: s.who, title: s.title, email: s.email }))
-  if (contact?.name || contact?.email) return [keyed({ name: contact.name, title: contact.role, email: contact.email })]
-  return [keyed({})]
-}
-
-/**
- * Our signers, as Settings › Signing names them on its `us` level. An entry is a person
- * (`{name, email, title}`), or an email address on its own; anything else is not a signer
- * this dialog can send to and is left out.
- */
-export function ourSigners(settings: LegalSigningSettings | undefined): DraftSigner[] {
-  const us = settings?.levels?.find((l) => l.side === 'us')
-  return (us?.who ?? []).flatMap((w) => {
-    if (typeof w === 'string') return /^[^\s@]+@[^\s@]+$/.test(w.trim()) ? [keyed({ name: w, email: w })] : []
-    if (w && typeof w === 'object') {
-      const p = w as { name?: string; title?: string; email?: string }
-      return p.email ? [keyed({ name: p.name || p.email, title: p.title, email: p.email })] : []
-    }
-    return []
-  })
-}
-
 /**
  * A send starts on any open request (legal-request.r.a-send-starts-two-places-on-any-open-request):
  * not on a requester's draft, and never once the request is Done or Cancelled, which are final.
@@ -143,14 +85,6 @@ export const canSendOn = (status: string | undefined) => !!status && !['draft', 
 
 /** The header's Select docs for signature: only while the request is Out for signature (LB-487). Each document's ⋯ menu still sends on any open request (canSendOn). */
 export const headerSendOn = (status: string | undefined) => status === 'signature'
-
-/** A workspace member as one of our signers: only members with an email can sign. */
-export const memberSigner = (u: { id: string; name: string; email?: string }): DraftSigner | null =>
-  u.email?.trim() ? { ...keyed({ name: u.name, email: u.email }), key: `m:${u.id}` } : null
-
-/** Our signers the members list can still add: anybody not already signing, by email. */
-export const membersToAdd = <M extends { id: string; name: string; email?: string }>(members: M[], us: DraftSigner[]) =>
-  members.filter((m) => m.email?.trim() && !us.some((s) => s.email.trim().toLowerCase() === m.email!.trim().toLowerCase()))
 
 /**
  * The warning over picked documents that still have open comments, or null. It never blocks the
@@ -170,7 +104,7 @@ export const providerOf = (settings: LegalSigningSettings | undefined) => settin
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** What is wrong with one signer, in the spec's words, or null. */
-export function signerProblem(s: Pick<DraftSigner, 'name' | 'email'>): string | null {
+export function signerProblem(s: { name: string; email: string }): string | null {
   if (!s.name.trim()) return 'Add a name'
   if (!s.email.trim()) return 'Add an email address'
   if (!EMAIL.test(s.email.trim())) return 'That email address does not look right'
@@ -178,32 +112,23 @@ export function signerProblem(s: Pick<DraftSigner, 'name' | 'email'>): string | 
 }
 
 /**
- * Why Send is disabled, or null when it may go. The order is the order a person fixes things
- * in: the documents, their signers, ours, then whether this app can send at all.
+ * LB-616: why the dialog's button is off, or null when the draft may be made. The dialog picks
+ * the documents only; who signs and where is set in DocuSign, on the draft it opens.
  */
-export function sendBlock(args: {
-  docs: SignatureDoc[]
-  them: DraftSigner[]
-  us: DraftSigner[]
-  editing: boolean
-  company: string
-  connected: boolean
-}): string | null {
+export function draftBlock(args: { docs: SignatureDoc[]; connected: boolean }): string | null {
   if (!args.docs.length) return 'Add a document to send'
-  if (args.editing) return 'Finish editing the signer first'
-  if (!args.them.length) return 'Add a signer for the other side'
-  const bad = args.them.map(signerProblem).find(Boolean)
-  if (bad) return bad
-  if (!args.us.length) return `Nobody is set to sign for ${args.company}. Set a signer in Settings › Signing.`
   if (!args.connected) return 'Sending for signature is not connected in this app yet.'
   return null
 }
 
-/** The button: "Send for signature", or "Send 2 for signature" for more than one document. */
-export const sendLabel = (n: number) => (n > 1 ? `Send ${n} for signature` : 'Send for signature')
+/** LB-616: the dialog's button. The envelope is made as a DocuSign draft and opened there. */
+export const draftLabel = (n: number) => (n > 1 ? `Open ${n} in DocuSign` : 'Open in DocuSign')
 
-/** The toast once it is sent. */
-export const sentSaid = (n: number) => (n > 1 ? `${n} documents sent for signature` : 'Sent for signature')
+/** LB-616: the toast once the draft is open in its own tab. */
+export const draftSaid = 'The draft is open in DocuSign. Add the signers, place the fields and send it there.'
+
+/** LB-616: the toast when the browser refused the new tab: the draft is made, and its link is on the toast. */
+export const draftReadySaid = 'The DocuSign draft is ready. Open it to add the signers, place the fields and send it.'
 
 /** What stops a document whose envelope expired: it stays locked, and Send again restarts it. */
 const EXPIRED = 'The signing link expired, so it stays locked. Use Send again in the document’s ⋯ menu.'

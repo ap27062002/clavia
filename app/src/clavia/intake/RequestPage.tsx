@@ -158,7 +158,6 @@ import {
   useRefreshSummary,
   useRequestSummary,
   useRequest,
-  useCounterpartyRequests,
   isLegalUser,
   isLegalAdmin,
   canEmail,
@@ -199,11 +198,11 @@ import SendForSignatureDialog from './SendForSignatureDialog'
 import { safeFileName, saveFromUrl } from '@/lib/saveFile'
 import { ChangeSignerDialog, useRemindSigners, VoidDialog } from './SigningDialogs'
 import { docSigning, docSigningMenu, envelopeForDoc, liveEnvelopes, readyToComplete, remindableEnvelopeFor, type DocSigning } from './envelopeCard'
-import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, newVersionBlock, ourSigners, sendMenuBlock, providerOf, sentSaid, theirSigners, type DraftSigner, type SignatureDoc } from './sendSignature'
+import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, newVersionBlock, sendMenuBlock, providerOf, type SignatureDoc } from './sendSignature'
 import { lookingAt } from './versionName'
 import { useVersionWords } from './versionWords'
 import { remoteDocs, type RemoteDocs } from './remoteDocs'
-import { sendBindingFor, useEnvelopeAction, useSendForSignature } from '@/data/signing'
+import { LEGAL_INTAKE_DOCUSIGN_CALL, sendBindingFor, useDocuSignHandoff, useEnvelopeAction, useEnvelopeSync, useSendForSignature } from '@/data/signing'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
 
@@ -1366,16 +1365,32 @@ export default function RequestPage() {
   const mailFrom = settingsRows?.[0]?.outlook
   // Send for signature (LB-286): open from "Select docs for signature" in the header, or from
   // Send for Signature in a document's ⋯ menu with that document picked, on any open request
-  // (legal-request.r.a-send-starts-two-places-on-any-open-request). Who signs for us and the
-  // service come from Settings › Signing.
+  // (legal-request.r.a-send-starts-two-places-on-any-open-request). The service comes from
+  // Settings › Signing; who signs is named in DocuSign after the handoff (LB-616).
   const signing = settingsRows?.[0]?.signing
-  const company = typeof settingsRows?.[0]?.company === 'string' && settingsRows[0].company ? settingsRows[0].company : 'your company'
   // null: closed; otherwise the document it opens with, '' for the one on screen
   const [sigOpen, setSigOpen] = useState<string | null>(null)
   const { send: sendForSignature } = useSendForSignature()
-  // the counterparty's other requests: the Send dialog starts from its last signer there (S-05)
-  // read on opening, and the dialog waits for it: it takes its first signers once, as it mounts
-  const { data: cpRequests, loading: cpLoading } = useCounterpartyRequests(sigOpen != null ? r?.counterparty_info?.name : undefined)
+  // LB-616, the handoff: the picked documents go to DocuSign as one draft and DocuSign's prepare
+  // page opens in a new tab. The envelope handed off, so the request reads it from DocuSign once
+  // when the person comes back to this tab, and shows Out for signature at once if they sent it.
+  const { handoff: handToDocuSign } = useDocuSignHandoff()
+  const syncEnvelope = useEnvelopeSync()
+  const [handedOff, setHandedOff] = useState<{ requestId: string; envelopeId: string } | null>(null)
+  useEffect(() => {
+    if (!handedOff) return
+    const back = () => {
+      if (document.visibilityState !== 'visible') return
+      setHandedOff(null)
+      syncEnvelope(handedOff.requestId, handedOff.envelopeId)
+        .catch(() => {
+          // the hourly read and DocuSign's own events still bring it; nothing to tell the person
+        })
+        .finally(() => refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument))
+    }
+    document.addEventListener('visibilitychange', back)
+    return () => document.removeEventListener('visibilitychange', back)
+  }, [handedOff, syncEnvelope, refresh])
   const { run: envelopeAction } = useEnvelopeAction()
   // Remind signers in a document's ⋯ menu (LB-521)
   const { remind: remindSigners, isPending: reminding } = useRemindSigners(r?.id ?? '', () => refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument))
@@ -3673,41 +3688,24 @@ export default function RequestPage() {
           }}
         />
       )}
-      {sigOpen != null && !cpLoading && (
+      {sigOpen != null && (
         <SendForSignatureDialog
           docs={docs}
           // at the version on screen when it opens on the document shown, else at the latest
           start={firstPick(docs, sigOpen || doc?.id, (sigOpen || doc?.id) === doc?.id ? at : undefined)}
-          them={theirSigners(r.envelopes, r.contact, (cpRequests ?? []).filter((x) => x.id !== r.id).flatMap((x) => x.envelopes ?? []))}
-          us={ourSigners(signing)}
-          editUs={!!signedIn.userId && signedIn.userId === r.assignee_user_id}
-          members={people.users}
           openComments={(id) => unresolvedComments(threadsOn(id))}
-          counterparty={cpName ?? 'The other side'}
-          company={company}
-          connected={sendBindingFor(providerOf(signing)) != null}
+          connected={sendBindingFor(providerOf(signing)) === LEGAL_INTAKE_DOCUSIGN_CALL}
           short={(d) => shortTitle(d, cpName)}
           onClose={() => setSigOpen(null)}
-          onSend={async (picked: SignatureDoc[], them: DraftSigner[], us: DraftSigner[]) => {
-            await sendForSignature({
+          // LB-616: the documents alone go to DocuSign (legal-request.r.the-send-hands-the-documents-to-docusign);
+          // nobody is named here (legal-request.r.the-send-dialog-picks-documents-alone)
+          onSend={async (picked: SignatureDoc[]) => {
+            const { prepareUrl, envelopeId } = await handToDocuSign({
               requestId: r.id,
-              provider: providerOf(signing),
               documents: picked.map((p) => ({ documentId: p.docId, v: p.v })),
-              // their side on level 0 and ours on level 1 is how the automations group signers; it
-              // is no product rule (S-16) and nothing on screen promises an order
-              signers: [
-                ...them.map((x) => ({ name: x.name, title: x.title || undefined, email: x.email, side: 'them' as const, level: 0 })),
-                ...us.map((x) => ({ name: x.name, title: x.title || undefined, email: x.email, side: 'us' as const, level: 1 })),
-              ],
-              levels: [
-                { side: 'them', rule: 'all' },
-                // every signer must sign (S-17): no "any one of them" in Part 1
-                { side: 'us', rule: 'all' },
-              ],
-              order: signing?.order === 'parallel' ? 'parallel' : 'sequential',
             })
-            toast.success(sentSaid(picked.length))
-            refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+            setHandedOff({ requestId: r.id, envelopeId })
+            return prepareUrl
           }}
         />
       )}

@@ -54,6 +54,8 @@ interface SendResult {
   envelopeId?: string
   /** on a refusal: the envelope DocuSign already sent, which Signing then would not record */
   docusignEnvelopeId?: string
+  /** LB-616, a handoff: DocuSign's prepare page for the draft, opened in a new tab */
+  prepareUrl?: string
 }
 
 /** The send failed after the provider sent the envelope: real people have it, so it must not be
@@ -84,6 +86,108 @@ export function sendParameters(input: SendForSignatureInput): Record<string, unk
   // routing order, one level after the other
   if (input.provider !== 'docusign') Object.assign(parameters, { provider: input.provider, order: input.order })
   return parameters
+}
+
+/**
+ * LB-616, the handoff (legal-request.r.the-send-hands-the-documents-to-docusign): the picked
+ * documents alone go to `Legal Intake | DocuSign` with `op: "handoff"`. It makes one DocuSign
+ * draft of them and answers its prepare page, where the person names the signers, places the
+ * fields and sends. Nobody is named or filled in here (legal-request.r.the-send-dialog-picks-documents-alone).
+ * Nothing is out, locked or moved until DocuSign reports the envelope sent.
+ */
+export interface HandoffInput {
+  requestId: string
+  documents: { documentId: string; v: number }[]
+}
+
+export const handoffParameters = (input: HandoffInput): Record<string, unknown> => ({
+  requestId: input.requestId,
+  op: 'handoff',
+  documents: input.documents,
+})
+
+/**
+ * LB-616: DocuSign's prepare page for the draft, from the answer, or null. Only an https page on
+ * DocuSign's own web app is taken: it opens in a tab of its own, so nothing else is followed.
+ */
+export function prepareUrlOf(result: SendResult): string | null {
+  const raw = typeof result.prepareUrl === 'string' ? result.prepareUrl.trim() : ''
+  try {
+    const u = new URL(raw)
+    return u.protocol === 'https:' && /(^|\.)docusign\.(com|net)$/i.test(u.hostname) ? u.href : null
+  } catch {
+    return null
+  }
+}
+
+export function useDocuSignHandoff() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+
+  const handoff = useCallback(
+    async (input: HandoffInput) => {
+      const binding = LEGAL_INTAKE_DOCUSIGN_CALL
+      const parameters = { __internals__: internals(), ...handoffParameters(input) }
+      const envelope = await mutateAsync({
+        data: { context: binding.context, id: binding.id, inputs: { ...binding.storedInputs, parameters }, options: {} },
+      })
+      const result = ((envelope as { response?: SendResult } | null)?.response ?? {}) as SendResult
+      if (!result.ok) throw sendFailure(result)
+      const prepareUrl = prepareUrlOf(result)
+      // the draft is made at DocuSign, so trying again would make a second one
+      if (!prepareUrl) throw new EnvelopeAlreadyOut('The DocuSign draft was made, but no link to it came back. Open it from Drafts in DocuSign.')
+      return { prepareUrl, envelopeId: result.envelopeId ?? '' }
+    },
+    [mutateAsync],
+  )
+
+  return { handoff, isPending }
+}
+
+/**
+ * LB-616: read one envelope from DocuSign now (`op: "sync"`), so a handoff the person has just
+ * sent shows Out for signature when they come back, not at the next scheduled read. DocuSign's
+ * once-in-15-minutes rule is the automation's: a read it holds back comes later by itself.
+ */
+export function useEnvelopeSync() {
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  return useCallback(
+    async (requestId: string, envelopeId: string) => {
+      const binding = LEGAL_INTAKE_DOCUSIGN_CALL
+      const parameters = { __internals__: internals(), requestId, op: 'sync', ...(envelopeId ? { envelopeId } : {}) }
+      await mutateAsync({ data: { context: binding.context, id: binding.id, inputs: { ...binding.storedInputs, parameters }, options: {} } })
+    },
+    [mutateAsync],
+  )
+}
+
+/**
+ * LB-616: a tab for DocuSign, opened while the click is still the browser's gesture — a tab
+ * opened after the draft comes back is one a pop-up blocker refuses. It shows a line of its own
+ * until `go` points it at the draft; `drop` closes it when there is no draft to show. Null `tab`
+ * when the browser refused it: the caller offers the link instead.
+ */
+export function tabForDocuSign(): { go: (url: string) => boolean; drop: () => void } {
+  const tab = typeof window !== 'undefined' ? window.open('', '_blank') : null
+  if (tab) {
+    try {
+      tab.document.title = 'DocuSign'
+      tab.document.body.textContent = 'Making the DocuSign draft…'
+    } catch {
+      // a tab the page cannot write to still takes the address
+    }
+  }
+  return {
+    go: (url) => {
+      if (!tab || tab.closed) return false
+      // the draft's page is DocuSign's: it gets no handle back to this one
+      tab.opener = null
+      tab.location.href = url
+      return true
+    },
+    drop: () => {
+      if (tab && !tab.closed) tab.close()
+    },
+  }
 }
 
 export function useSendForSignature() {

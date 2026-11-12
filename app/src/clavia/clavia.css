@@ -6998,6 +6998,8 @@ body > .cc-panel {
 .sig-edit-foot { display: flex; align-items: center; gap: 8px; }
 .sig-err { flex: 1; font-size: 12.5px; color: #9C3B30; }
 .sig-warn { margin: 8px 0 0; font-size: 12px; color: #9A6700; }
+/* LB-616: what happens after the button — the draft opens in DocuSign, where the signers are set */
+.sig-next { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-soft); }
 .sig-foot { align-items: center; }
 .sig-why { flex: 1; min-width: 0; font-size: 12.5px; color: var(--text-soft); }
 .sig-why[role="alert"] { color: #9C3B30; }

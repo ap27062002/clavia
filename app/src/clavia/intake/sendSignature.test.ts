@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
-import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, memberSigner, membersToAdd, newVersionBlock, openCommentsWarning, sendMenuBlock, pickedVersion, sendableVersion, sendableVersions, shownNumber, sentVersion, ourSigners, providerOf, sendBlock, sendLabel, sentSaid, signerProblem, theirSigners } from './sendSignature'
+import { canSendOn, deleteBlock, draftBlock, draftLabel, headerSendOn, firstPick, isSendable, newVersionBlock, openCommentsWarning, sendMenuBlock, pickedVersion, sendableVersion, sendableVersions, shownNumber, sentVersion, providerOf, signerProblem } from './sendSignature'
 
 const doc = (id: string, versions: number, signing?: string): IntakeDocument => ({
   id,
@@ -77,21 +77,7 @@ describe('which documents may go', () => {
   })
 })
 
-describe('who signs', () => {
-  it('their side starts from the last envelope, then the contact, then one blank row', () => {
-    const envs = [
-      { sent: 1, signers: [{ who: 'Old Person', email: 'old@x.com', side: 'them' }] },
-      { sent: 2, signers: [{ who: 'Rui Santos', email: 'rui@k.com', side: 'them' }, { who: 'Grace', email: 'g@us.com', side: 'us' }] },
-    ]
-    expect(theirSigners(envs).map((s) => s.name)).toEqual(['Rui Santos'])
-    expect(theirSigners([], { name: 'Dana', email: 'dana@n.com', role: 'GC' })[0]).toMatchObject({ name: 'Dana', email: 'dana@n.com', title: 'GC' })
-    expect(theirSigners(undefined)[0]).toMatchObject({ name: '', email: '' })
-  })
-  it('our side is whoever Settings names on its us level; nobody when it names nobody', () => {
-    const st = { levels: [{ side: 'them', who: ['@contact'] }, { side: 'us', rule: 'any', who: [{ name: 'Grace Coleman', title: 'Senior Counsel', email: 'grace@clavia.app' }, 'tom@clavia.app', 'not a person'] }] }
-    expect(ourSigners(st).map((s) => s.email)).toEqual(['grace@clavia.app', 'tom@clavia.app'])
-    expect(ourSigners({ levels: [{ side: 'us', who: [] }] })).toEqual([])
-  })
+describe('a signer, as Change signer takes one', () => {
   it('a signer needs a name and an email, in the spec words', () => {
     expect(signerProblem({ name: '', email: 'a@b.co' })).toBe('Add a name')
     expect(signerProblem({ name: 'A', email: '' })).toBe('Add an email address')
@@ -105,22 +91,6 @@ describe('the service and the Send button', () => {
     expect(providerOf(undefined)).toBe('docusign')
     expect(providerOf({ provider: 'clavia' })).toBe('clavia')
   })
-  it('says why Send is disabled, in the order a person fixes things', () => {
-    const ok = { name: 'Rui', title: '', email: 'rui@k.com', key: 'x' }
-    const base = { docs: [{ docId: 'a', v: 1 }], them: [ok], us: [ok], editing: false, company: 'Lumen Analytics Ltd', connected: true }
-    expect(sendBlock(base)).toBeNull()
-    expect(sendBlock({ ...base, docs: [] })).toBe('Add a document to send')
-    expect(sendBlock({ ...base, editing: true })).toBe('Finish editing the signer first')
-    expect(sendBlock({ ...base, them: [{ ...ok, email: '' }] })).toBe('Add an email address')
-    expect(sendBlock({ ...base, us: [] })).toBe('Nobody is set to sign for Lumen Analytics Ltd. Set a signer in Settings › Signing.')
-    expect(sendBlock({ ...base, connected: false })).toBe('Sending for signature is not connected in this app yet.')
-  })
-  it('counts the documents on the button and in the toast', () => {
-    expect(sendLabel(1)).toBe('Send for signature')
-    expect(sendLabel(2)).toBe('Send 2 for signature')
-    expect(sentSaid(2)).toBe('2 documents sent for signature')
-    expect(sentSaid(1)).toBe('Sent for signature')
-  })
 })
 
 describe('what the PM ruled on 3 Nov (LB-286)', () => {
@@ -131,18 +101,6 @@ describe('what the PM ruled on 3 Nov (LB-286)', () => {
   })
 
   // legal-request.r.the-send-dialog-locks-our-side-except-for-the-assignee + S-01 (picked from members)
-  it("the assignee picks our signers from members with an email, and never one already signing", () => {
-    const members = [
-      { id: 'u1', name: 'Grace Coleman', email: 'Grace@clavia.app' },
-      { id: 'u2', name: 'No Mail' },
-      { id: 'u3', name: 'Tom', email: 'tom@clavia.app' },
-    ]
-    const us = [memberSigner(members[0])!]
-    expect(memberSigner(members[1])).toBeNull()
-    expect(membersToAdd(members, us).map((m) => m.id)).toEqual(['u3'])
-    expect(membersToAdd(members, [{ key: 'k', name: 'G', title: '', email: 'grace@clavia.app' }]).map((m) => m.id)).toEqual(['u3'])
-  })
-
   // legal-request.r.open-comments-warn-and-do-not-block (S-18)
   it('open comments on the picked documents warn, and say the send can still go', () => {
     expect(openCommentsWarning([{ name: 'MSA', open: 0 }])).toBeNull()
@@ -176,20 +134,6 @@ describe('what the PM ruled on 3 Nov (LB-286)', () => {
   })
 })
 
-describe("the counterparty's signer is remembered per counterparty (S-05)", () => {
-  const theirs = (who: string, sent: number) => ({ sent, signers: [{ who, email: `${who.toLowerCase()}@acme.com`, side: 'them' }, { who: 'Mei', email: 'mei@us.com', side: 'us' }] })
-  it("a request's first send starts from the counterparty's last signer on another request", () => {
-    expect(theirSigners([], { name: 'Contact' }, [theirs('Laura', 1), theirs('Sam', 2)]).map((s) => s.name)).toEqual(['Sam'])
-  })
-  it("this request's own last envelope wins over another request's", () => {
-    expect(theirSigners([theirs('Laura', 1)], undefined, [theirs('Sam', 9)]).map((s) => s.name)).toEqual(['Laura'])
-  })
-  it('a counterparty nobody has signed for opens on the contact, else the empty form', () => {
-    expect(theirSigners([], { name: 'Contact', email: 'c@acme.com' }, []).map((s) => s.name)).toEqual(['Contact'])
-    expect(theirSigners([], undefined, []).map((s) => s.name)).toEqual([''])
-  })
-})
-
 describe('an expired envelope keeps its documents locked (spec §10.4)', () => {
   it('offers no new version, no delete and no fresh send; Send again is in the document’s ⋯ menu (LB-540)', () => {
     const d = { id: 'd1', signing: 'expired', locked: true, versions: [{ name: 'v1', by: '', when: '' }] }
@@ -203,5 +147,17 @@ describe('the header\'s Select docs for signature (LB-487)', () => {
   it('shows only while the request is Out for signature', () => {
     expect(headerSendOn('signature')).toBe(true)
     for (const s of ['new', 'drafting', 'negotiation', 'waiting', 'draft', 'done', 'cancelled', undefined]) expect(headerSendOn(s)).toBe(false)
+  })
+})
+
+describe('LB-616: the dialog picks the documents and opens a DocuSign draft', () => {
+  it('needs a document and a way to send, and nothing about signers', () => {
+    expect(draftBlock({ docs: [{ docId: 'a', v: 1 }], connected: true })).toBeNull()
+    expect(draftBlock({ docs: [], connected: true })).toBe('Add a document to send')
+    expect(draftBlock({ docs: [{ docId: 'a', v: 1 }], connected: false })).toBe('Sending for signature is not connected in this app yet.')
+  })
+  it('counts the documents on the button', () => {
+    expect(draftLabel(1)).toBe('Open in DocuSign')
+    expect(draftLabel(3)).toBe('Open 3 in DocuSign')
   })
 })

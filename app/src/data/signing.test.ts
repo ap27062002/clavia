@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { EnvelopeAlreadyOut, envelopeParameters, sendFailure, sendParameters, type SendForSignatureInput } from './signing'
+import { EnvelopeAlreadyOut, envelopeParameters, handoffParameters, prepareUrlOf, sendFailure, sendParameters, type SendForSignatureInput } from './signing'
 
 const send = (over: Partial<SendForSignatureInput> = {}): SendForSignatureInput => ({
   requestId: 'e_r',
@@ -49,5 +49,21 @@ describe('sendFailure', () => {
     const e = sendFailure({ ok: false })
     expect(e).not.toBeInstanceOf(EnvelopeAlreadyOut)
     expect(e.message).toBe('It could not be sent for signature.')
+  })
+})
+
+describe('LB-616: the handoff to DocuSign', () => {
+  it('hands over the documents alone: no signer, no level, no order', () => {
+    const docs = [{ documentId: 'd1', v: 3 }]
+    expect(handoffParameters({ requestId: 'e_r', documents: docs })).toEqual({ requestId: 'e_r', op: 'handoff', documents: docs })
+  })
+  it("opens only an https page on DocuSign's own web app", () => {
+    const page = 'https://apps-d.docusign.com/send/prepare/9d19711f-56e5-8af7-8134-d140eead0efa?isNew=true'
+    expect(prepareUrlOf({ ok: true, prepareUrl: ` ${page} ` })).toBe(page)
+    expect(prepareUrlOf({ ok: true, prepareUrl: 'https://apps.docusign.com/send/prepare/x?isNew=true' })).toBe('https://apps.docusign.com/send/prepare/x?isNew=true')
+    expect(prepareUrlOf({ ok: true })).toBeNull()
+    expect(prepareUrlOf({ ok: true, prepareUrl: 'http://apps.docusign.com/send/prepare/x' })).toBeNull()
+    expect(prepareUrlOf({ ok: true, prepareUrl: 'https://docusign.com.evil.example/x' })).toBeNull()
+    expect(prepareUrlOf({ ok: true, prepareUrl: 'javascript:alert(1)' })).toBeNull()
   })
 })
