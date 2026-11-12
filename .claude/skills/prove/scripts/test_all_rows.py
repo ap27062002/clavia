@@ -179,6 +179,40 @@ def test_record_unsettled():
     ok("planted: record with no reply at all refuses", code != 0, text)
 
 
+def test_no_screen_case_for_nights():
+    """#289: with no run contract, no case is ever made. The night said the same plain failure each
+    time, with no cost and no age, so it looked new every night and nobody acted for weeks."""
+    root, book, work = fresh()
+    results = dump(root, "results.json", {"results": [], "leaked": [
+        {"row": "t9", "ticket": "TB-9", "leak": 'cleanup step 1 did not run to the end: timeout; saved: {"tid": "T7"}'}]})
+    whats = []
+    for day in ("2026-11-01", "2026-11-02", "2026-11-03"):
+        report = os.path.join(work, "nightly", day, "report.json")
+        run("record", "--book", book, "--work", work, "--date", day, "--results", results, "--report", report,
+            "--root", root)
+        got = json.load(open(report))
+        whats.append([f["what"] for f in got.get("failures", []) if f.get("step") == "N4"])
+    waiting = got["counts"].get("screen_rows_no_case")
+    ok("planted: no case made, so the screen rows wait and none ran",
+       waiting and got["counts"].get("screen_rows_run") == 0, got["counts"])
+    ok("planted: each night names the cost and how many nights in a row, from the earlier reports",
+       [len(w) for w in whats] == [1, 1, 1] and "night 1 in a row" in whats[0][0] and "night 3 in a row (since 2026-11-01)" in whats[2][0]
+       and f"{waiting} agreed rows wait" in whats[2][0] and "/ua:app-test-create-loop" in whats[2][0], whats)
+    run("record", "--book", book, "--work", work, "--date", "2026-11-03", "--results", results, "--report", report,
+        "--root", root)
+    ok("a second record of one night adds the failure once",
+       len([f for f in json.load(open(report))["failures"] if f["step"] == "N4"]) == 1)
+    ok("planted #292: records a cleanup left on the tenant go into report.json, with the saved ids",
+       got.get("leaked") and '"tid": "T7"' in got["leaked"][0]["leak"], got.get("leaked"))
+    root2, book2, work2 = test_cases()
+    report2 = os.path.join(work2, "nightly", DATE, "report.json")
+    executions = dump(root2, "executions.json", [execution("tc-1", "PASSED")])
+    run("record", "--book", book2, "--work", work2, "--date", DATE, "--executions", executions, "--report", report2,
+        "--root", root2)
+    ok("a night where a screen row ran adds no such failure",
+       not [f for f in json.load(open(report2)).get("failures", []) if "no screen row ran" in f["what"]])
+
+
 def test_skill_names_the_step():
     lead = open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "lead-loop", "SKILL.md")).read()
     ok("lead-loop's nightly mode runs all_rows.py plan, cases and record",
@@ -189,6 +223,7 @@ if __name__ == "__main__":
     test_plan()
     test_record()
     test_record_unsettled()
+    test_no_screen_case_for_nights()
     test_skill_names_the_step()
     print(f"\n{len(fails)} failed" if fails else "\nall passed")
     sys.exit(1 if fails else 0)

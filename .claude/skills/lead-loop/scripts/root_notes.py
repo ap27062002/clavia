@@ -11,7 +11,8 @@ folder's README.md has a row for the note; an agent writes that row, this script
 It never edits a file under nightly.do_not_edit (default: the backend folder, whose files are
 synced from outside). A note pointed at only from such files is kept at the root. That is
 expected, not a failure: --report adds it to counts.notes_kept and to the kept list, with the
-files that point at it. Any other refusal goes to failures, and the CLI exits 1.
+files that point at it. A note moved adds 1 to counts.notes_moved. Any other refusal goes to
+failures, and the CLI exits 1.
 """
 import argparse
 import importlib.util
@@ -161,6 +162,8 @@ if __name__ == "__main__":
                         {"step": "N5.2", "file": a.name, "why": got["why"], "cited_by": got["cited_by"]}])
                 elif not got["moved"]:
                     report_json.add(a.report, failures=[{"step": "N5.2", "what": f"{a.name} not moved: {got['why']}"}])
+                else:
+                    report_json.add(a.report, counts={"notes_moved": 1})
             except (OSError, ValueError) as e:
                 print(f"refused: cannot write the report {a.report}: {e}")
                 raise SystemExit(1)

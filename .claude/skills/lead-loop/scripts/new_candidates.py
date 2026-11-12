@@ -10,12 +10,19 @@
 
 `find` reads tonight's feature from report.json (N0 wrote it) and runs scan-gaps' find.py on
 <book> with the flags after `--` (they must name `--out`), plus one `--only` per id of the
-feature: the feature id, each of its actions and each of their things. Each flag is its own
+feature: the feature id, each of its actions, each action it borrows (pick_feature.py) and each of
+their things. Each flag is its own
 argument, so no shell has to split a list. Then it keeps, in <out>/candidates.json, only the rows
 whose home feature is tonight's (pick_feature.py's home_feature), and the seeded rows with no book
 id that find.py kept because they name one of those ids. A thing's own rows go to the feature of
 its first action, or, for a thing with no such action, to the first feature its page lists, else
 the first feature of its part. So two features never both take a row.
+
+When the inventory names an older version of a file than one on disk, `find` refuses (exit 1) and
+names the code reader command: gaps judged against old code are already fixed, or wrong. It reads
+that fact from `old_inventory` in find.py's candidates.json (one line per such item), never from
+find.py's warning text, so a change to the words cannot turn the refusal off. N1 runs the code
+reader first, so this happens only when that step was skipped.
 
 `count` counts the candidates in the scratch candidates.json whose id is not in gaps.json. It
 sets counts.new_candidates in report.json, so a re-run gives the same number. It never writes
@@ -76,8 +83,9 @@ def _report(path, *keys):
 
 
 def only_ids(B, feature, pf):
-    """The --only prefixes for find.py: the feature id, its actions and its things."""
-    return [feature] + pf.feature_actions(B, feature) + pf.feature_things(B, feature)
+    """The --only prefixes for find.py: the feature id, its actions, the actions it borrows from other
+    features, and their things. keep_feature then drops a borrowed action's rows homed elsewhere."""
+    return [feature] + pf.feature_actions(B, feature) + pf.borrowed_actions(B, feature) + pf.feature_things(B, feature)
 
 
 def keep_feature(candidates_json, B, feature, pf):
@@ -101,10 +109,21 @@ def find(book, report, flags):
     pf = _pick_feature()
     B = pf.parse.parse(book)
     only = [w for i in only_ids(B, feature, pf) for w in ("--only", i)]
-    code = subprocess.run([sys.executable, FIND_PY, book, *flags, *only]).returncode
-    if code == 0:
-        print(f"{keep_feature(os.path.join(out, 'candidates.json'), B, feature, pf)} candidates of {feature}")
-    return code
+    got = subprocess.run([sys.executable, FIND_PY, book, *flags, *only], capture_output=True, text=True, errors="replace")
+    sys.stdout.write(got.stdout)
+    sys.stderr.write(got.stderr)
+    if got.returncode != 0:
+        return got.returncode
+    with open(os.path.join(out, "candidates.json"), encoding="utf-8") as fh:
+        stale = json.load(fh).get("old_inventory") or []
+    if stale:
+        inv = flags[flags.index("--inventory") + 1] if "--inventory" in flags else "<work>/inventory.json"
+        print(f"refused: the inventory names an older version than the code on disk, for {len(stale)} items, so "
+              f"tonight's gaps would be judged against old code. Run the code reader first, then N1 again: "
+              f"python3 <plugin>/skills/write-prd/readers/unifyapps/read.py --out {os.path.dirname(inv) or '.'} --previous {inv}")
+        return 1
+    print(f"{keep_feature(os.path.join(out, 'candidates.json'), B, feature, pf)} candidates of {feature}")
+    return 0
 
 
 def new_ids(scratch, gaps_json):

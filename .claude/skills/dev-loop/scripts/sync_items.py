@@ -83,6 +83,7 @@ from repoint_quotes import SOURCE  # noqa: E402  (dev-loop)
 from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+import nebula_cli  # noqa: E402
 import settings  # noqa: E402
 
 _S = settings.load()
@@ -117,19 +118,13 @@ def run_command(args, cwd):
     return res.returncode, res.stdout, res.stderr
 
 
-def find_nebula_mjs():
-    folder = _S.get("nebula.scripts")
+def nebula_mjs_path(nebula_scripts=None):
+    """--nebula-scripts, else the one lookup every script uses (scripts/nebula_cli.py)."""
+    folder = nebula_scripts or nebula_cli.scripts_folder(_S)
     if not folder:
         raise SystemExit("sync_items: UnifyApps Headless's nebula.mjs not found; set NEBULA_SCRIPTS "
-                         "or `nebula.scripts` in product-book.json to the folder that holds it")
-    return os.path.join(os.path.expanduser(folder), "nebula.mjs")
-
-
-def nebula_mjs_path(nebula_scripts=None):
-    folder = nebula_scripts or os.environ.get("NEBULA_SCRIPTS")
-    if folder:
-        return os.path.join(folder, "nebula.mjs")
-    return find_nebula_mjs()
+                         "or `nebula.scripts` in product-book.json to the folder that holds it, or install the plugin")
+    return os.path.join(folder, "nebula.mjs")
 
 
 # ---------------------------------------------------------------- id -> kind, grouped

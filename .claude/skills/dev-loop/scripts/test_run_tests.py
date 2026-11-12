@@ -459,4 +459,73 @@ code, err = sign_in({".env": "APP_AUTH_TOKEN=t\n", ".env.local": "TEST_SESSION_H
 assert code == 0 and err == "", (code, err)
 print("ok    the sign-in check passes when both credentials are there for a test tenant")
 
+
+# #292: a later call that fails in a way that is not a refused step (a timeout, a harness fault)
+# used to skip the row's cleanup, so its records stayed on the tenant with no list of them.
+def odd_fault(automation, inputs, data_source):
+    if inputs.get("action") == "slow":
+        raise TimeoutError("the call gave no answer")
+    return fake(automation, inputs, data_source)
+
+
+STORE.clear()
+d = suite_dir([{"id": "r40", "ticket": "TB-4", "steps": [create, {"input": {"action": "slow"}}], "cleanup": cleanup}])
+out = tempfile.mkdtemp()
+with contextlib.redirect_stdout(io.StringIO()):
+    code = run_tests.main(["--mode", "draft", "--tests", d, "--out", out], call=odd_fault)
+got = json.load(open(os.path.join(out, "results.json")))
+assert code == 1 and got["results"][0]["status"] == "error" and "TimeoutError" in got["results"][0]["why"], got
+assert STORE == {}, f"planted: the row's cleanup must still run after a later call fails ({STORE})"
+print("ok    planted #292: a later call that fails in an odd way still runs the row's cleanup")
+
+STORE.clear()
+locked = [{"input": {"action": "delete", "id": "locked"}, "expect": {"status": "ok"}}]
+d = suite_dir([{"id": "r41", "ticket": "TB-4", "steps": [create], "cleanup": [{"input": {"action": "slow"}}] + locked}])
+out = tempfile.mkdtemp()
+with contextlib.redirect_stdout(io.StringIO()):
+    run_tests.main(["--mode", "draft", "--tests", d, "--out", out], call=odd_fault)
+leaked = json.load(open(os.path.join(out, "results.json")))["leaked"]
+assert len(leaked) == 2 and all(l["row"] == "r41" for l in leaked), leaked
+assert "cleanup step 1 did not run to the end" in leaked[0]["leak"] and "cleanup step 2 did not do what it expects" in leaked[1]["leak"], leaked
+assert '"wid": "w1"' in leaked[0]["leak"], "planted: a leak names the record ids the row saved, so a later step can remove them"
+print("ok    planted #292: a cleanup that fails is listed in `leaked`, with the ids the row saved")
+
+
+# #270: a call that shows no row can run (the sign-in ran out) stops the run at once, with one
+# line, instead of failing the same way on every row.
+def expired(automation, inputs, data_source):
+    expired.calls += 1
+    raise run_tests.StopRun("the test sign-in expired (401)")
+
+
+expired.calls = 0
+d = suite_dir([{"id": f"r5{i}", "steps": [create]} for i in range(30)])
+out = tempfile.mkdtemp()
+err = io.StringIO()
+with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+    code = run_tests.main(["--mode", "deployed", "--tests", d, "--out", out], call=expired)
+got = json.load(open(os.path.join(out, "results.json")))["results"]
+assert code == 2 and "sign-in expired" in err.getvalue(), (code, err.getvalue())
+assert expired.calls <= 4, f"planted: at most one call per worker before the run stops, not one per row ({expired.calls})"
+assert sum(r["why"].startswith("not run: ") for r in got) >= 26, [r["why"] for r in got]
+print("ok    planted #270: an expired sign-in stops the run after the first calls, and names the rows not run")
+
+real_env, real_setting = os.environ.pop("NEBULA_SCRIPTS", None), run_tests._S.data.get("nebula")
+home = tempfile.mkdtemp()
+os.makedirs(os.path.join(home, ".unifyapps-solutions", "plugin", "0.9.2", "scripts"))
+os.makedirs(os.path.join(home, ".unifyapps-solutions", "plugin", "0.10.0", "scripts"))
+real_home = os.environ.get("HOME")
+os.environ["HOME"] = home
+try:
+    run_tests._S.data.pop("nebula", None)
+    found = run_tests.nebula_scripts()
+finally:
+    os.environ["HOME"] = real_home
+    if real_env:
+        os.environ["NEBULA_SCRIPTS"] = real_env
+    if real_setting is not None:
+        run_tests._S.data["nebula"] = real_setting
+assert found.endswith(os.path.join("plugin", "0.10.0", "scripts")), found
+print("ok    planted #270: with no setting, run_tests finds the newest installed scripts, the way after_merge does")
+
 print("all run_tests tests passed")

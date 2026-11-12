@@ -24,6 +24,12 @@ record reads run_test_cases' executions (fetch_run_executions, failedOnly false)
        A row passes only when every part it needs passed. A not-run row keeps its `last run`.
        Each failed row gets one `bug` line in <work>/findings/<part>.md (LINE.md rule 12), once: scan-gaps
        seeds it, a confirmer checks the code, and it becomes a gap row and a ticket the normal way.
+       The report also says how many screen rows ran and how many wait for a Test Studio case. When no
+       screen row ran and some wait, --report gets one N4 failure with the cost: how many rows wait, and
+       for how many nights in a row (read from the earlier reports in the same folder). The usual cause is
+       a one-time step only a person can do (the create loop's run contract), so it must not look like a
+       new problem each night. results.json's `leaked` (records a row's cleanup left on the tenant) goes
+       into --report's `leaked`, so the PR names them.
 It never changes a row's expected, setup or action.
 """
 import argparse
@@ -212,16 +218,34 @@ def add_finding(work, part, date, pid, row, report_path):
     return True
 
 
+SCREEN_LINE = re.compile(r"^screen rows: (\d+) ran · (\d+) wait for a Test Studio case$", re.M)
+
+
+def nights_without_screen(folder, date):
+    """(nights, first date): the earlier reports in a row, newest first, where no screen row ran and some waited."""
+    names = sorted((n for n in os.listdir(folder) if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.md", n) and n[:10] < date),
+                   reverse=True) if os.path.isdir(folder) else []
+    nights, first = 0, date
+    for name in names:
+        with open(os.path.join(folder, name), encoding="utf-8") as fh:
+            m = SCREEN_LINE.search(fh.read())
+        if not m or m.group(1) != "0" or m.group(2) == "0":
+            break
+        nights, first = nights + 1, name[:10]
+    return nights, first
+
+
 def record(book, work, date, executions_json=None, results_json=None, report_json=None, root="."):
     B = parse(os.path.abspath(book))
     page = os.path.join(book, "proofs.md")
     rows = read_book_rows(page)
     executions = rows_of(load(executions_json)) if executions_json else []
-    results = load(results_json).get("results", []) if results_json else []
+    run_tests_json = load(results_json) if results_json else {}
+    results = run_tests_json.get("results", [])
     report_path = os.path.relpath(os.path.join(os.path.realpath(work), "proof-runs", f"{date}.md"),
                                   os.path.realpath(root))
     table, cells, findings, counts = [], {}, 0, {"rows_pass": 0, "rows_fail": 0, "rows_not_run": 0,
-                                                    "rows_waiting": 0}
+                                                    "rows_waiting": 0, "screen_rows_run": 0, "screen_rows_no_case": 0}
     for pid, r in sorted(rows.items()):
         if r.get("status", "").strip() != AGREED:
             counts["rows_waiting"] += 1
@@ -230,6 +254,10 @@ def record(book, work, date, executions_json=None, results_json=None, report_jso
         screen, backend = needs(r)
         parts = ([screen_result(r, executions)] if screen else []) + \
                 ([backend_result(B, r, results)] if backend else [])
+        if screen and parts[0][0] in ("pass", "fail"):
+            counts["screen_rows_run"] += 1
+        elif screen and not case_of(r):
+            counts["screen_rows_no_case"] += 1
         result = combine(parts)
         counts[{"pass": "rows_pass", "fail": "rows_fail"}.get(result, "rows_not_run")] += 1
         table.append((pid, result, " / ".join(w for _, w in parts)))
@@ -242,21 +270,36 @@ def record(book, work, date, executions_json=None, results_json=None, report_jso
     with open(full, "w", encoding="utf-8") as fh:
         fh.write(f"---\ndate: {date}\nkind: proof-run\n---\n\n# Proof rows run on {date}\n\n"
                  f"pass {counts['rows_pass']} · fail {counts['rows_fail']} · not run {counts['rows_not_run']} · "
-                 f"waiting {counts['rows_waiting']}\n\n| proof | result | what was seen |\n|---|---|---|\n")
+                 f"waiting {counts['rows_waiting']}\n\nscreen rows: {counts['screen_rows_run']} ran · "
+                 f"{counts['screen_rows_no_case']} wait for a Test Studio case\n\n"
+                 f"| proof | result | what was seen |\n|---|---|---|\n")
         for pid, result, what in table:
             fh.write(f"| {pid} | {result} | {what.replace('|', '/')} |\n")
     if cells:
         set_cells(page, cells)
     counts["findings_from_rows"] = findings
     if report_json:
-        set_counts(report_json, counts)
+        failure = None
+        if counts["screen_rows_run"] == 0 and counts["screen_rows_no_case"]:
+            before, first = nights_without_screen(os.path.dirname(full), date)
+            failure = {"step": "N4", "what": (
+                f"no screen row ran, night {before + 1} in a row (since {first}): {counts['screen_rows_no_case']} "
+                f"agreed rows wait for a Test Studio case. The usual cause is no run contract: run "
+                f"/ua:app-test-create-loop once by hand, so it writes tests/<app slug>/run-contract.md")}
+        set_counts(report_json, counts, failure, run_tests_json.get("leaked") or [])
     return counts, report_path
 
 
-def set_counts(path, counts):
-    """Set (not add) the night's row counts in report.json, so a second record of one night counts once."""
+def set_counts(path, counts, failure=None, leaked=()):
+    """Set (not add) the night's row counts and leaked records in report.json, so a second record of one
+    night counts once. The failure is added once."""
     rep = load(path) if os.path.exists(path) else {}
     rep.setdefault("counts", {}).update(counts)
+    rep["leaked"] = list(leaked)
+    failures = rep.setdefault("failures", [])
+    failures[:] = [f for f in failures if not (f.get("step") == "N4" and "no screen row ran" in f.get("what", ""))]
+    if failure:
+        failures.append(failure)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(rep, fh, indent=1)

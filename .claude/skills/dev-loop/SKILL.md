@@ -264,8 +264,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     and its own guide in `<backend>/CLAUDE.md`); a worktree's own `<backend>/` copy is not
     automatically bound to a UnifyApps Headless session (its `.nebula/` cache is copied, but the CLI's session
     registry is keyed by exact folder path) — bind it once with
-    `node "$NEBULA_SCRIPTS/nebula.mjs" solution open --tenant <tenant> --id <solutionId>` run
-    from inside `<backend>/`, confirmed by `solution context` before any builder agent runs.
+    `python3 <plugin>/scripts/nebula_cli.py` (Part 2: sign-in, "Backend") before any builder agent runs.
     A "UnifyApps Headless tools not available" error usually comes from running at the repo
     root, or from an unbound worktree `<backend>/`, not from UnifyApps Headless being unset up.
   - Short path: a builder agent edits the live automation/object/page directly, test-runs it
@@ -629,21 +628,22 @@ treated that refusal as a hard stop and shipped a PR with no browser check.
 `<backend>/CLAUDE.md`). Every UnifyApps Headless command and builder agent runs with `<backend>/` as the working
 folder. A fresh worktree's copy of `<backend>/` carries the `.nebula/` cache (committed) but is
 **not** automatically a bound CLI session — the UnifyApps Headless session registry
-keys on the exact folder path, so a different worktree path needs its own bind. Check with
-`solution context --json` run from inside `<backend>/`; `{"error":{"code":"NOT_STARTED",...}}` means
-bind it once:
+keys on the exact folder path, so a different worktree path needs its own bind. Check and bind it
+once, from the repo root:
 
 ```
-node "$NEBULA_SCRIPTS/nebula.mjs" solution open --tenant <tenant from <backend>/.nebula/sync.json> \
-  --id <solutionId from <backend>/.nebula/sync.json> --json
+python3 <plugin>/scripts/nebula_cli.py
 ```
 
-(`<backend>/.nebula/sync.json` has `tenant` and `solutionId` already, from the last `solution-refresh`.)
-This registers this folder's path against the same solution and starts a background sync of the
-folder's copy, so `<backend>/` can show changed files (626 in one run on 2026-11-07). Do not commit
-them with the ticket's work. The main checkout can have a bound session while a fresh worktree has none; `solution open`
-with the existing tenant and id binds it in under a second with no new sign-in. If `solution open` itself fails (no credential, tenant unreachable), *that* is "UnifyApps Headless not
-set up" — stop and tell the owner to run `/ua:setup`.
+It finds UnifyApps Headless's `nebula.mjs` the one way every script does (`$NEBULA_SCRIPTS`, the
+`nebula.scripts` setting, else the newest version installed), runs `solution context` in
+`<backend>/`, and when no solution is open there, opens the one `<backend>/.nebula/sync.json` names.
+It prints `ready`, or `not ready:` and the one step the owner must run (for example `/ua:setup`
+or `/ua:privacy-check`), and exits 1. Then stop and tell the owner that step. Opening registers this
+folder's path against the same solution and starts a background sync of the folder's copy, so
+`<backend>/` can show changed files (626 in one run on 2026-11-07). Do not commit them with the
+ticket's work. The main checkout can have a bound session while a fresh worktree has none; the open
+binds it in under a second with no new sign-in.
 
 ## Writes (short path)
 

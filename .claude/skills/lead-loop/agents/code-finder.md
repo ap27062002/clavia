@@ -51,6 +51,8 @@ disagree, a run that cannot recover when it stops half way.
 "slice": "...", "target_says": "...", "code_does": "...", "severity": "...",
 "source": "<alias>:<path> \"<words on one line of the file>\"", "why": "...",
 "fix_size": "small | medium | large", "touches": ["<file or feature>", ...], "user_impact": "..."}`.
+- `source` names no line number: `fe:pages/tasks.tsx "deleteTask(task.id)"`, never
+  `fe:pages/tasks.tsx:40 "..."`. Lines move; the words are what the check finds again.
 - `route: gap` only when a book rule says what the code must do and you name that rule's id.
 - `route: book-error` when the book has no rule for it. Add `missed_by`: the write-prd or
   scan-gaps step that should have caught it.
@@ -70,6 +72,9 @@ disagree, a run that cannot recover when it stops half way.
     ("every time a list has 0 items").
 - List every finding, most severe first. There is no cap: a big fix is a finding like any other.
   Never split one problem into many small findings, and never leave one out because it is hard.
+- A helper file of your own (a script, a list) goes only in a new folder you make with `mktemp -d`.
+  The 5 finders run at once. Never write one in a shared scratch folder, and never run a file you
+  did not write.
 
 ## 5. Judged by
 - The code judge (`agents/code-judge.md`) keeps a finding only when the code proves it.

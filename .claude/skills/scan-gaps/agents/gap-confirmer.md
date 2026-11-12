@@ -120,6 +120,7 @@ Two cases agents judged differently, so say them here:
 ## 5. Writes
 - `<work>/gaps/done/<part>.json`: a JSON list of rows, every key of the gap row shape. One row per candidate in your list, plus any you added.
 - `<work>/gaps/notes/<your name>.md`: book work (target pages missing or wrong), gaps of other parts, and ids you could not place.
+- A helper file of your own (a script, a list) goes only in a new folder you make with `mktemp -d`. Many confirmers run at once, and 19 in one shared folder once ran each other's scripts. Never write one in a shared scratch folder, and never run a file you did not write.
 - Nothing else. Never edit `candidates.json`, `gaps.json`, `gaps.md`, the book, or the code.
 
 ## 6. Judged by

@@ -62,7 +62,7 @@ All in `<work>/gaps/`:
 
 | File | Who writes it | What it holds |
 |---|---|---|
-| `candidates.json` | `find.py` | every lead, status `candidate` |
+| `candidates.json` | `find.py` | every lead, status `candidate`, and `old_inventory`: one line per item whose inventory names an older version than a file on disk (also printed as a warning; a script reads this list, never the warning) |
 | `todo/<part>.json` | `find.py` | the candidates of one part, for its agent |
 | `done/<part>.json` | the confirm agent of that part | its rows, each `confirmed` or `dropped` |
 | `gaps.json` | `join.py` | every row: candidates, then the agents' rows on top |

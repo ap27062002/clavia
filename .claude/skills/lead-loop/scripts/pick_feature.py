@@ -18,14 +18,23 @@ Then it:
   and still counts. A second run the same night finds it and keeps tonight's feature;
 - writes report.json: date, feature, part (the folder of the feature page), pages (the feature
   page, its action pages, their thing pages and the screen pages whose controls call its
-  actions, from the book folder), and empty counts, failures and not_written. A key the report
-  already has is kept;
+  actions, from the book folder), borrowed (see below), rules (how many rules those pages hold,
+  for the PR body), and empty counts, failures and not_written. A key the report already has is kept;
 - prints the feature id.
+
+A feature's own actions are the ones homed in it. A feature may also run on actions homed in
+other features: its "How a user does it" and "Work with no screen" rows name them, or a rule on
+their page names this feature in its `feature:` key. These are its borrowed actions. Their pages
+are in `pages` too, so the night's readers follow every step, and N1 scans them (new_candidates.py
+keeps only the rows homed in tonight's feature, so no row is scanned on two nights).
+A feature built only from other features' actions still has its work read and scanned.
 
 Refused (exit 1), each with what to do: not in a git repo; the branch is not nightly/<date> (the
 night runs in a fresh worktree of the default branch, never in a person's checkout);
-origin/nightly/<date> exists (tonight already ran); git does not ignore <work>/nightly/; no
-feature page, or --feature names none; a bad date; a report that is not a JSON object.
+origin/nightly/<date> exists (tonight already ran); git does not ignore <work>/nightly/; the
+worktree has changed or new files before tonight's review commit (another run's leftovers, which
+the night would commit); no feature page, or --feature names none; a bad date; a report that is
+not a JSON object. A second run the same night skips the clean check: tonight's own steps wrote files.
 """
 import argparse
 import datetime
@@ -40,9 +49,10 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "write-prd", "book", "scripts"))
 import levels  # noqa: E402  (write-prd: a block's one home feature)
 import md  # noqa: E402
-from ids import thing_of  # noqa: E402
+from ids import action_of, thing_of  # noqa: E402
 import parse  # noqa: E402
 
+STEP_SECTIONS = ("3. How a user does it", "4. Work with no screen")
 REVIEWED = re.compile(r"^Nightly review: (\S+), (\d{4}-\d{2}-\d{2})\b")
 ACTION_ID = re.compile(r"[a-z0-9][a-z0-9-]*\.[a-z0-9][a-z0-9-]*")
 
@@ -113,14 +123,31 @@ def feature_actions(B, feature):
                   if v.get("status") != "removed" and levels.feature_of_block(B, a) == feature)
 
 
+def borrowed_actions(B, feature):
+    """The live actions homed in another feature that this feature runs on: the ones its step and work
+    rows name, and the ones with a rule whose own `feature:` key names this feature."""
+    rel = next((r for r, v in B["pages"].items() if v.get("id") == feature and v.get("kind") == "feature"), None)
+    named = set()
+    if rel:
+        with open(os.path.join(B["root"], rel), encoding="utf-8") as fh:
+            for tb in md.tables(fh.read()):
+                if tb["heading"].get(2) in STEP_SECTIONS:
+                    named |= {a for r in tb["rows"] for a in ACTION_ID.findall(r.get("action") or "")}
+    named |= {action_of(r) for r in B["rules"] if ".".join(levels.own_feature(B, r).split(".")[:2]) == feature}
+    home = set(feature_actions(B, feature))
+    return sorted(a for a in named - home
+                  if a in B["actions"] and B["actions"][a].get("status") != "removed")
+
+
 def feature_things(B, feature):
-    """The things of the feature's actions, and the things whose own rows fall to it."""
-    return sorted({B["actions"][a].get("thing") for a in feature_actions(B, feature)}
+    """The things of the feature's actions (its own and borrowed), and the things whose own rows fall to it."""
+    acts = feature_actions(B, feature) + borrowed_actions(B, feature)
+    return sorted({B["actions"][a].get("thing") for a in acts}
                   | {t for t, home in thing_homes(B).items() if home == feature})
 
 
 def feature_pages(B, feature, page):
-    acts = set(feature_actions(B, feature))
+    acts = set(feature_actions(B, feature)) | set(borrowed_actions(B, feature))
     out = {page} | {B["actions"][a]["rel"] for a in acts}
     out |= {B["things"][t]["rel"] for t in feature_things(B, feature) if t in B["things"]}
     out |= {c["_file"] for c in B["controls"].values() if acts & set(ACTION_ID.findall(c.get("action") or ""))}
@@ -151,7 +178,7 @@ def refusal(cwd, date, report):
         return f"origin/nightly/{date} exists: tonight already ran"
     line = unignored_scratch_line(report, root)
     if line:
-        return f"git does not ignore the night's scratch folder. Add this line to .gitignore: {line}"
+        return f"git does not ignore the night's scratch folder. Add this line to .gitignore on the default branch, and commit it: {line}"
     return None
 
 
@@ -190,13 +217,20 @@ def main():
         return f"{a.book} has no feature page (feature-*.md with kind: feature)"
     last = last_reviewed(os.getcwd())
     tonight = [f for f, d in last.items() if d == a.date and f in ids]
+    left = [] if tonight else git(os.getcwd(), "status", "--porcelain").stdout.splitlines()
+    if left:
+        return (f"the worktree has {len(left)} changed or new files ({', '.join(l[3:] for l in left[:3])}). "
+                f"The night starts clean, so it never commits another run's files: make a fresh worktree")
     feature = a.feature or (tonight[0] if tonight else pick(ids, last))
     if feature not in ids:
         return f"--feature {feature} is not a live feature page. The features are: {', '.join(ids)}"
     _, part, page = found[ids.index(feature)]
-    pages = feature_pages(parse.parse(a.book), feature, page)
+    B = parse.parse(a.book)
+    pages, borrowed = feature_pages(B, feature, page), borrowed_actions(B, feature)
+    rules = sum(1 for r in B["rules"].values() if r.get("_file") in pages)
     try:
-        start_report(a.report, {"date": a.date, "feature": feature, "part": part, "pages": pages})
+        start_report(a.report, {"date": a.date, "feature": feature, "part": part, "pages": pages, "borrowed": borrowed,
+                                "rules": rules})
     except (OSError, ValueError) as e:
         return f"cannot write the report {a.report}: {e}"
     if last.get(feature) != a.date:

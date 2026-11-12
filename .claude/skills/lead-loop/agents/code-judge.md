@@ -19,7 +19,9 @@ For each finding:
 4. `kind: not-in-book`: do the 40 lines really do what `code_does` says, for a person or for
    stored data? Then search the whole book (not only the feature's pages) for its words, its number and its
    field. A row that already says it: dropped, "the book has <id>". A row that says something
-   else: dropped, "a gap on <id>, for N1". Keep `route: book-error`.
+   else: the code differs from a rule, so it is a gap. Keep it with `route: gap`, `kind:
+   rule-differs`, `book_id` that row's id, `target_says` its words and a `slice`, as "4. Write" says for a gap. Never drop it "for N1": N1 already ran tonight, and the
+   gap would be lost. Otherwise keep `route: book-error`.
 5. Two findings about the same line and the same problem: keep one.
 6. Check `fix_size`, `touches` and `user_impact` against the code you read. Fix a wrong one
    (a fix that changes the data shape or other features is `large`); never drop for it.

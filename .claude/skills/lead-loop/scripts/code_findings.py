@@ -8,7 +8,8 @@ The date and the part (the folder of tonight's feature page) come from report.js
 
 A kept finding must quote a line that holds its words (scan-gaps' quote_found), or it is refused.
 A source quote holds no double quote: one that does is cut to its longest plain piece first,
-the same rule write-prd's tidy.py uses on a book.
+the same rule write-prd's tidy.py uses on a book. A source names no line: a line number after
+its path (`fe:pages/tasks.tsx:12 "words"`) is dropped first, so the quote is checked, not refused.
 route gap          -> one gap row in <work>/gaps/done/<part>-nightly-<date>.json (join.py reads it).
                       The row must pass scan-gaps' own row checks (row_problems), or it is refused
                       with the check's id. A one-way-door gap needs "reason": "cannot undo: ...".
@@ -34,6 +35,9 @@ import re
 HERE = os.path.dirname(os.path.realpath(__file__))
 SCAN = os.path.join(HERE, "..", "..", "scan-gaps", "scripts", "common.py")
 QUOTED = re.compile(r'([a-z]+:[^\s:"]+) "(.*)"', re.S)
+LINE_NUMBER = re.compile(r'^([a-z]+:[^\s:"]+):\d+(?:-\d+)?( ")')
+# A source inside a line of text, such as a findings bullet: `alias:path "words"`, maybe with a line number.
+SOURCE_IN_TEXT = re.compile(r'(?<![\w.:/-])[a-z]+:[^\s:",;]+(?::\d+(?:-\d+)?)? "[^"]+"')
 ROUTE_ORDER = {"gap": 0, "book-error": 1, "code-quality": 2}
 NOT_IN_BOOK = "not-in-book"
 FIX_SIZES = ("large", "medium", "small")
@@ -83,13 +87,29 @@ def _new_id(findings_dir, date, word, what):
     return ADD_FINDING.new_id(date, word, what, ADD_FINDING.folder_text(findings_dir))
 
 
-def plain_quote(source):
-    """A source whose quote holds a double quote, cut to the quote's longest plain piece."""
-    m = QUOTED.fullmatch((source or "").strip())
+def plain_source(source):
+    """A source in the one shape scan-gaps reads, `alias:path "words"`. A line number after the path
+    (`alias:path:12 "words"`) is dropped: sources name no line, because lines move. A quote that holds
+    a double quote is cut to the quote's longest plain piece."""
+    source = LINE_NUMBER.sub(r"\1\2", (source or "").strip())
+    m = QUOTED.fullmatch(source)
     if not m or '"' not in m.group(2):
         return source
     piece = max((x.strip(" ,:{}()") for x in m.group(2).split('"')), key=len)
     return f'{m.group(1)} "{piece}"'
+
+
+def source_in(text):
+    """The first source in a line of text, in the one shape scan-gaps reads (plain_source), or ""."""
+    m = SOURCE_IN_TEXT.search(text or "")
+    return plain_source(m.group(0)) if m else ""
+
+
+def alias_map(work):
+    """alias -> folder, from <work>/inventory.json and the book's alias table (scan-gaps' aliases)."""
+    inv_path = os.path.join(work, "inventory.json")
+    inv = json.load(open(inv_path, encoding="utf-8")) if os.path.exists(inv_path) else {}
+    return _scan_common().aliases(inv, [str(_settings().folder("book"))], work)
 
 
 def slice_homes_on_list(work, sc):
@@ -168,7 +188,7 @@ def route(judged, work, part, date, alias_map, B):
         if not f.get("id"):
             out["refused"].append(refused(f, "?", "missing id"))
             continue
-        f = dict(f, source=plain_quote(f.get("source")))
+        f = dict(f, source=plain_source(f.get("source")))
         problem = _missing(f, sc)
         if not problem and f["route"] == "gap":
             f["feature"] = (sc.slice_home(B, f["slice"]) or homes.get(f["slice"]) or f.get("feature")
@@ -243,16 +263,13 @@ if __name__ == "__main__":
         raise SystemExit(1)
     sc = _scan_common()
     book = str(_settings().folder("book"))
-    inv_path = os.path.join(a.work, "inventory.json")
-    inv = json.load(open(inv_path, encoding="utf-8")) if os.path.exists(inv_path) else {}
-    alias_map = sc.aliases(inv, [book], a.work)
     done = os.path.join(a.work, "gaps", "done", f"{part}-nightly-{date}.json")
     had = set()
     if os.path.exists(done):
         with open(done, encoding="utf-8") as fh:
             had = {r.get("id") for r in (json.load(fh).get("rows") or [])}
     with open(a.judged, encoding="utf-8") as fh:
-        got = route(json.load(fh), a.work, part, date, alias_map, sc.parse(book))
+        got = route(json.load(fh), a.work, part, date, alias_map(a.work), sc.parse(book))
     report.setdefault("counts", {})
     report.setdefault("failures", [])
     report.setdefault("not_written", [])
@@ -260,6 +277,8 @@ if __name__ == "__main__":
     # only what this run newly wrote: a re-run for the same night adds nothing
     report["counts"]["gap_rows"] = report["counts"].get("gap_rows", 0) + len({r["id"] for r in new_rows})
     report["counts"]["not_in_book"] = report["counts"].get("not_in_book", 0) + sum(1 for f in got["not_in_book"] if f["new"])
+    for key in ("book_errors", "code_quality"):
+        report["counts"][key] = report["counts"].get(key, 0) + len(got[key])
     report.setdefault("findings", [])
     report["findings"] += [summary(dict(r, route="gap"), r["id"]) for r in new_rows]
     report["findings"] += [summary(f, f["finding_id"]) for f in got["book_errors"] + got["code_quality"]]

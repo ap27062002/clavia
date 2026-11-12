@@ -1744,7 +1744,9 @@ def main():
     head = {"made_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "book": book, "as_built": as_built, "inventory": os.path.abspath(args.inventory) if inv else None,
             "seed": os.path.abspath(args.seed) if args.seed else None, "only": sorted(set(args.only))}
-    save_json(os.path.join(out, "candidates.json"), dict(head, rows=rows))
+    # The same lines are printed as warnings below. A script reads this list, never the warning text.
+    old = old_versions(inv, alias_map)
+    save_json(os.path.join(out, "candidates.json"), dict(head, old_inventory=old, rows=rows))
 
     todo = os.path.join(out, "todo")
     os.makedirs(todo, exist_ok=True)
@@ -1775,7 +1777,7 @@ def main():
         # a scoped run drops every seeded finding that names no prefix; say how many (the second run dropped
         # 692 with no word)
         print(f"--only dropped {dropped_seeded} of {len(seeded)} seeded findings rows (they name no --only prefix)")
-    for w in old_versions(inv, alias_map) + unread:
+    for w in old + unread:
         print("warning:", w)
     for p in problems:
         print("problem:", p)

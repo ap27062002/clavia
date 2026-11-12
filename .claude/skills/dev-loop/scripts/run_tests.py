@@ -75,6 +75,17 @@ Steps run in order, one after another; only rows run at the same time. So a row 
 it passes without testing the race. A row marked "concurrent": true is refused (exit 2), never run.
 Name that rule "proved by code read" instead.
 
+A cleanup step runs even when an earlier step fails, a call times out, or the run stops. A cleanup
+step that fails, or that cannot run, leaves a record on the tenant: results.json lists it in
+`leaked`, with the row and the values the row saved (the record ids), so a later step can remove
+it by hand. A declared leak is listed there too.
+
+The run checks what every row needs before the first row: the solution the backend folder's records
+name is open (the plugin's scripts/nebula_cli.py, the same check lead-loop's after_merge.py makes).
+When a call shows that no row can run (the sign-in ran out, no test tenant is set, UnifyApps
+Headless's scripts are not found), the run stops: no new row starts, each row not started is
+`not run: <why>`, and the run exits 2 with that one line.
+
 Sign-in check, before any browser step or deployed run:
     python3 <plugin>/skills/dev-loop/scripts/run_tests.py --check-sign-in
 Exit 0: `<frontend>/.env` has APP_AUTH_TOKEN, and `<frontend>/.env.local` has TEST_SESSION_HOST (a test
@@ -94,6 +105,7 @@ import urllib.error
 import urllib.request
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
+import nebula_cli  # noqa: E402  (the one lookup of UnifyApps Headless's scripts, and the solution check)
 import settings  # noqa: E402
 
 _S = settings.load()
@@ -107,6 +119,10 @@ OPERATORS = ("contains", "exists", "one_of", "length")
 
 class StepError(Exception):
     """The call itself failed (refused, timed out, the run crashed): not a wrong answer."""
+
+
+class StopRun(Exception):
+    """No row can run: the sign-in ran out, no test tenant is set, or the scripts are not found."""
 
 
 # ---------------------------------------------------------------- values and checks
@@ -192,12 +208,21 @@ def check(answer, expect):
 # ---------------------------------------------------------------- the two ways to call
 
 def nebula_scripts():
-    """The folder with UnifyApps Headless's `tool-calls.mjs`: $NEBULA_SCRIPTS, else the `nebula.scripts` setting."""
-    found = os.environ.get("NEBULA_SCRIPTS") or _S.get("nebula.scripts")
+    """The folder with UnifyApps Headless's `tool-calls.mjs`, found the one way every script finds it."""
+    found = nebula_cli.scripts_folder(_S)
     if not found:
-        raise SystemExit("run_tests: UnifyApps Headless's tool-calls.mjs not found; set NEBULA_SCRIPTS "
-                         "or `nebula.scripts` in product-book.json to the folder that holds it")
-    return os.path.expanduser(found)
+        raise StopRun("UnifyApps Headless's tool-calls.mjs not found; set NEBULA_SCRIPTS or `nebula.scripts` "
+                      "in product-book.json to the folder that holds it, or install the plugin")
+    return found
+
+
+def tool_call(args, cwd, timeout):
+    """One `tool-calls.mjs` run. A call that times out is a failed step, like any other refused call."""
+    try:
+        return subprocess.run(["node", os.path.join(nebula_scripts(), "tool-calls.mjs"), *args],
+                              cwd=cwd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise StepError(f"{args[1]}: no answer within {timeout} seconds")
 
 
 def nebula_call(tool, args, backend=BACKEND, tries=2):
@@ -212,8 +237,7 @@ def nebula_call(tool, args, backend=BACKEND, tries=2):
 
 
 def nebula_call_once(tool, args, backend):
-    res = subprocess.run(["node", os.path.join(nebula_scripts(), "tool-calls.mjs"), "automation-code", tool, json.dumps(args)],
-                         cwd=backend, capture_output=True, text=True, timeout=200)
+    res = tool_call(["automation-code", tool, json.dumps(args)], backend, 200)
     try:
         return json.loads(res.stdout)
     except ValueError:
@@ -305,8 +329,7 @@ def read_record(spec, backend=BACKEND):
         args = {"host": f"https://{tenant}", "objectId": spec["object"], "recordIds": [spec["id"]]}
     else:
         args = {"host": f"https://{tenant}", "objectId": spec["object"], "filters": spec["filters"], "limit": 1}
-    res = subprocess.run(["node", os.path.join(nebula_scripts(), "tool-calls.mjs"), "object", "get_records",
-                          json.dumps(args)], cwd=backend, capture_output=True, text=True, timeout=120)
+    res = tool_call(["object", "get_records", json.dumps(args)], backend, 120)
     try:
         got = json.loads(res.stdout)
     except ValueError:
@@ -397,9 +420,9 @@ def call_deployed(automation, inputs, data_source):
     env = read_env(*[os.path.join(root, _S.get("folders.frontend"), name) for root in sign_in_roots() for name in (".env", ".env.local")])
     host, cookie = env.get("TEST_SESSION_HOST", ""), env.get("TEST_SESSION_COOKIE", "")
     if not host or not cookie:
-        raise SystemExit("run_tests: <frontend>/.env.local needs TEST_SESSION_HOST and TEST_SESSION_COOKIE (see <frontend>/.env.sample)")
+        raise StopRun("<frontend>/.env.local needs TEST_SESSION_HOST and TEST_SESSION_COOKIE (see <frontend>/.env.sample)")
     if not is_test_host(host):
-        raise SystemExit(f"run_tests: {host} does not look like a test tenant; refusing")
+        raise StopRun(f"{host} does not look like a test tenant; refusing")
     app = env.get("VITE_APPLICATION_ID", "")
     body = {"id": data_source["id"],
             "context": {"appName": "callables", "resourceName": "callables_call_automation",
@@ -418,8 +441,8 @@ def call_deployed(automation, inputs, data_source):
                 return json.loads(res.read()).get("response")
         except urllib.error.HTTPError as e:
             if e.code == 401:
-                raise SystemExit(f"run_tests: the test sign-in expired (401); copy a fresh _at cookie into "
-                                 f"{_S.get('folders.frontend')}/.env.local")
+                raise StopRun(f"the test sign-in expired (401); copy a fresh _at cookie into "
+                              f"{_S.get('folders.frontend')}/.env.local")
             raise StepError(f"HTTP {e.code}: {e.read()[:300]!r}")
         except (urllib.error.URLError, OSError) as e:
             # A dropped connection is one row's error, never the whole run's; one retry, then report it.
@@ -450,7 +473,7 @@ def expand(steps, setups, depth=0):
 def run_row(row, suite, call, names, read=read_record, setups=None):
     """One row: every step in order, then every cleanup step. Returns the row's result."""
     names = {**names, "row": row["id"]}  # a setup used by two rows at once needs names of its own
-    log, wrong = [], []
+    log, wrong, saved = [], [], {}
 
     def do(step, is_cleanup):
         if "let" in step:
@@ -488,9 +511,9 @@ def run_row(row, suite, call, names, read=read_record, setups=None):
             got = get_path(answer, path)
             if got is MISSING:
                 raise StepError(f"save {name}: {path} is not in the answer")
-            names[name] = got
+            names[name] = saved[name] = got
 
-    error = None
+    error = stopped = None
     steps, setup_cleanup = row.get("steps") or [], []
     try:
         steps, setup_cleanup = expand(steps, setups or {})
@@ -500,16 +523,34 @@ def run_row(row, suite, call, names, read=read_record, setups=None):
                 break
     except StepError as e:
         error = str(e)
-    for step in (row.get("cleanup") or []) + setup_cleanup:
+    except StopRun as e:
+        error = stopped = str(e)
+    except Exception as e:  # a fault of any kind still lets the cleanup run, so nothing is left behind unnamed
+        error = f"{type(e).__name__}: {e}"
+    left = []
+    for n, step in enumerate((row.get("cleanup") or []) + setup_cleanup, 1):
+        had = len(wrong)
         try:
             do(step, True)
-        except StepError as e:
+        except Exception as e:
             log.append({"cleanup_error": str(e)})
+            left.append(f"cleanup step {n} did not run to the end: {e}")
+            continue
+        if len(wrong) > had:
+            left.append(f"cleanup step {n} did not do what it expects: {'; '.join(wrong[had:])}")
     if not row.get("steps"):
         error = "the row has no steps"
     status = "error" if error else ("fail" if wrong else "pass")
-    return {"id": row["id"], "rule": row.get("rule", ""), "ticket": row.get("ticket", ""), "status": status,
-            "why": error or "; ".join(wrong), "calls": log, "leaks": row.get("leaks") or []}
+    out = {"id": row["id"], "rule": row.get("rule", ""), "ticket": row.get("ticket", ""), "status": status,
+           "why": error or "; ".join(wrong), "calls": log, "leaks": row.get("leaks") or [],
+           "left": [f"{why}; saved: {json.dumps(saved, sort_keys=True)}" for why in left]}
+    return dict(out, stopped=stopped) if stopped else out
+
+
+def not_run(row, why):
+    """A row the run did not start, because an earlier row showed that no row can run."""
+    return {"id": row["id"], "rule": row.get("rule", ""), "ticket": row.get("ticket", ""), "status": "error",
+            "why": f"not run: {why}", "calls": [], "leaks": row.get("leaks") or [], "left": []}
 
 
 def load_suites(folder, automations):
@@ -603,8 +644,18 @@ def run(suites, call, shared_vars, rule=None, ticket=None, workers=4, read=read_
     tag = tag or time.strftime("%m%d-%H%M%S")
     jobs = [(row, suite, {**shared_vars, **suite.get("vars", {}), "run": tag})
             for row, suite in chosen_rows(suites, rule, ticket)]
+    stop = []  # the reason, once one row showed that no row can run
+
+    def one(job):
+        if stop:
+            return not_run(job[0], stop[0])
+        got = run_row(job[0], job[1], call, job[2], read, setups)
+        if got.get("stopped"):
+            stop.append(got["stopped"])
+        return got
+
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        return list(pool.map(lambda j: run_row(j[0], j[1], call, j[2], read, setups), jobs))
+        return list(pool.map(one, jobs))
 
 
 def setup_suite(name):
@@ -680,6 +731,11 @@ def main(argv=None, call=None, read=read_record):
               "steps one after another, so a race test passes without testing the race. Name the rule "
               "\"proved by code read\" instead.", file=sys.stderr)
         return 2
+    if call is None:
+        step = nebula_cli.solution_step(_S, out=lambda line: print(f"run_tests: {line}", file=sys.stderr))
+        if step:
+            print(f"run_tests: the solution is not ready, so no row ran: {step}", file=sys.stderr)
+            return 2
     if call is None and a.mode == "draft":
         call = lambda aid, inputs, ds, node=None: call_draft(aid, inputs, node)
     elif call is None:
@@ -693,7 +749,8 @@ def main(argv=None, call=None, read=read_record):
     results = run(suites, call, shared_vars, a.rule, a.ticket, read=read, setups=setups)
 
     leaked = [{"row": r["id"], "ticket": r["ticket"], "leak": leak}
-              for r in results for leak in r["leaks"]]
+              for r in results for leak in r["leaks"] + r.get("left", [])]
+    stopped = next((r["stopped"] for r in results if r.get("stopped")), None)
 
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "results.json"), "w", encoding="utf-8") as fh:
@@ -706,9 +763,12 @@ def main(argv=None, call=None, read=read_record):
     if leaked:
         # Never silent: a row that cannot remove what it made must say so, and the run must
         # keep saying so until a person reads this and acts.
-        print(f"{len(leaked)} declared leak(s) this run left behind on purpose:")
+        print(f"{len(leaked)} record(s) this run left on the tenant (declared leaks and failed cleanups):")
         for l in leaked:
             print(f"  - {l['row']} ({l['ticket'] or 'no ticket'}): {l['leak']}")
+    if stopped:
+        print(f"run_tests: the run stopped, so the rows after it did not run: {stopped}", file=sys.stderr)
+        return 2
     if not results:
         print("run_tests: 0 rows ran; a run that checks nothing never passes", file=sys.stderr)
         return 2
