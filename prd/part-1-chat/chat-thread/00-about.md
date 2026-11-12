@@ -713,6 +713,29 @@ There is no hole here to close **yet**, because there is nothing to reach: the l
 reader's own page and holds only what they themselves put there. That is the only thing protecting
 it, and it stops protecting anything the moment a conversation is kept.
 
+#### chat-thread.r.the-screens-follow-the-persons-own-access · The screens show a person only what their own account was given
+**The system shall** draw every screen for the signed-in person from the teams and access their own platform account was given, and from nothing else; the rail **shall** have no switch that makes the screens treat a person as a legal admin, or as anybody they are not.
+
+```rule
+id: chat-thread.r.the-screens-follow-the-persons-own-access
+ears: ubiquitous
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-thread-no-legal-admin-switch]
+examples: [chat-thread.x.a-lawyer-sees-no-legal-admin-switch]
+proofs: []
+sources:
+  - pm:answers.md "Please remove this toggle and keep permissions according to assigned user role as was done before."
+```
+
+Until Atlas LB-622 the rail's foot carried a Legal admin switch, a developer's convenience that made
+the screens draw a legal admin's controls for whoever turned it on, in that tab (it had the row
+screen.rail.legal-admin). The server never trusted it, but the screens did, so a lawyer or a
+requester saw controls their role does not give them. The switch is gone; its row stays, saying so.
+
 ```example
 id: chat-thread.x.nothing-is-stored
 rules: [chat-thread.r.nothing-is-stored]
@@ -1038,6 +1061,21 @@ then:
 proof: none
 ```
 
+```example
+id: chat-thread.x.a-lawyer-sees-no-legal-admin-switch
+rules: [chat-thread.r.the-screens-follow-the-persons-own-access]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana is a lawyer: she is on the Legal team and does not hold the Admin role
+when: Ana opens the app and looks at the foot of the rail, and then opens a request
+then:
+  - the rail's foot shows her name and no Legal admin switch
+  - the request shows a lawyer's controls, and no Assign, which only a legal admin may use
+  - read back: reloading the page shows the same; nothing in the tab can widen what she sees
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
@@ -1253,4 +1291,18 @@ door: two-way
 who: QA for the PM, Hitansh Chandra
 status: answered
 answer: the recommended option — pm:answers.md "please make sure that this is consistent"
+```
+
+```question
+id: q.chat-thread-no-legal-admin-switch
+blocks: [chat-thread.r.the-screens-follow-the-persons-own-access]
+ask: The rail's foot has a Legal admin switch, On or Off, that makes the screens treat whoever turns it on as a legal admin in that tab; the server still checks the real session. Should it stay?
+options: [remove it, and draw every screen from the roles and teams the person was given (recommended); keep it as a developer's switch]
+recommended: remove it, and draw every screen from the roles and teams the person was given
+default_if_no_answer: remove it, and draw every screen from the roles and teams the person was given
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: remove it, the recommended option — pm:answers.md "Please remove this toggle and keep permissions according to assigned user role as was done before." Atlas LB-622 (QA, 12 Nov 2026), urgent.
 ```

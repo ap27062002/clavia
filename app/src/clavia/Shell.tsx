@@ -8,7 +8,7 @@ import { ClaviaQuill } from '@/clavia/Quill'
 import { MoreDots, NavIcon } from '@/clavia/icons'
 import { NAV } from '@/clavia/railNav'
 import { RailUser } from '@/clavia/RailUser'
-import { useMimicLegalAdmin, useSignedInUser } from '@/data'
+import { useSignedInUser } from '@/data'
 import { useSignedInName } from '@/data/signedInName'
 import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
 import { useChatStore } from '@/clavia/chat/chatStore'
@@ -96,9 +96,6 @@ export default function Shell() {
   const artifactW = useArtifactStore((s) => s.width)
   const railHidden = railHiddenFor(artifact, expanded)
   const me = useSignedInUser()
-  // the dev switch: mimic the legal admin on the UI layer (data/mimicLegalAdmin)
-  const mimicOn = useMimicLegalAdmin((s) => s.on)
-  const toggleMimic = useMimicLegalAdmin((s) => s.toggle)
   // this one mount is what keeps the prototype stores in step: the plain modules behind them
   // (requestDraft, intakeStore) cannot hold a hook, and read whatever this publishes.
   useSignedInName()
@@ -224,23 +221,6 @@ export default function Shell() {
             failure — 20 of the 24 member rows carry no platform user id, so resolving to no
             member row is ordinary, and naming somebody else would be far worse than naming
             nobody. */}
-        {/* MIMIC THE LEGAL ADMIN — a dev switch, not a product control. On, the UI layer
-            treats the signed-in person as a legal admin everywhere (useSignedInUser widens
-            the session's roles and teams); the flag rides in sessionStorage, so a reload
-            keeps it and closing the tab forgets it. The server is not fooled: automations
-            still refuse what the real session may not do. */}
-        <button
-          className="rail-admin"
-          type="button"
-          aria-pressed={mimicOn}
-          title={mimicOn ? 'Acting as the legal admin — click to stop' : 'Mimic the legal admin (UI only)'}
-          onClick={toggleMimic}
-        >
-          <NavIcon name="shield" />
-          <span className="rail-item-label">Legal admin</span>
-          <span className="rail-admin-pill">{mimicOn ? 'On' : 'Off'}</span>
-        </button>
-
         <RailUser name={signedInName} />
       </nav>
       {rowMenu.ui}

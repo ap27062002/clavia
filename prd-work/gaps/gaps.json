@@ -766,6 +766,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:chat-thread.r.the-screens-follow-the-persons-own-access.a-switch-widens-the-screens",
+   "kind": "rule-differs",
+   "book_id": "chat-thread.r.the-screens-follow-the-persons-own-access",
+   "part": "part-1-chat",
+   "target_says": "every screen is drawn from the teams and access the person's own account was given; the rail has no switch to act as a legal admin",
+   "code_does": "the rail's foot has a Legal admin switch that widens the session's teams and access with the Legal team and the Admin ones, so the screens draw a legal admin's controls for whoever turns it on",
+   "source": "fe:clavia/Shell.tsx \"const toggleMimic = useMimicLegalAdmin((s) => s.toggle)\"",
+   "severity": "normal",
+   "slice": "slice.lb-622-no-legal-admin-switch",
+   "feature": "feat.chat-threads.scope.the-list",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-622 (12 Nov): remove the toggle; the screens follow the person's assigned access",
+   "found_by": "check-today-lb-622",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:chat-turn.f.steps.thoughts-above-the-reply",
    "kind": "rule-differs",
    "book_id": "chat-turn.f.steps",
