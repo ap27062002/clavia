@@ -22,6 +22,18 @@ function slotOrder(label: string | undefined): number {
 }
 
 /**
+ * LB-608: a suggestion card opens on the playbook's Starting Position, not on the wording the
+ * analysis suggested (a Fallback 1 or 2, at times). The suggested wording stays in the picker, one
+ * click away. A wording the person picked themselves (`optionPicked`) is kept. A clause with no
+ * Starting Position on offer opens as it did.
+ */
+export function openOnStartingPosition(clause: ReviewClause): ReviewClause {
+  if (clause.optionPicked) return clause
+  const start = clause.options.find((option) => option.position === 'preferred')
+  return start && start.id !== clause.optionId ? { ...clause, optionId: start.id } : clause
+}
+
+/**
  * The clause with the playbook's drafted wordings on offer, when it is yellow or red.
  *
  * With no wording of its own (LB-247) it takes them all, starting position first. With one or
@@ -33,6 +45,11 @@ function slotOrder(label: string | undefined): number {
  * clause comes back as it was.
  */
 export function withPlaybookOptions(clause: ReviewClause, playbookClauses: PlaybookClause[]): ReviewClause {
+  const isOffWording = clause.position === 'fallback' || clause.position === 'unacceptable'
+  return isOffWording ? openOnStartingPosition(offeringPlaybookWordings(clause, playbookClauses)) : clause
+}
+
+function offeringPlaybookWordings(clause: ReviewClause, playbookClauses: PlaybookClause[]): ReviewClause {
   const isOffWording = clause.position === 'fallback' || clause.position === 'unacceptable'
   if (!isOffWording) return clause
   const playbookClause = matchPlaybookClause(playbookClauses, clause)
@@ -84,6 +101,9 @@ export function withPlaybookOptionsAll(
   clauses: ReviewClause[] | undefined,
   playbookClauses: PlaybookClause[],
 ): ReviewClause[] | undefined {
-  if (!clauses || playbookClauses.length === 0) return clauses
-  return clauses.map((clause) => withPlaybookOptions(clause, playbookClauses))
+  if (!clauses) return clauses
+  // with no playbook read yet, a card still opens on the analysis's own Starting Position (LB-608)
+  const next = clauses.map((clause) => withPlaybookOptions(clause, playbookClauses))
+  // the same list back when no clause changed, so nothing downstream draws again for nothing
+  return next.every((clause, index) => clause === clauses[index]) ? clauses : next
 }

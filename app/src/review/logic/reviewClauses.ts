@@ -46,6 +46,8 @@ export interface ReviewClause {
   reasons?: ClauseReason[]
   options: WordingOption[]
   optionId?: string
+  /** The person picked `optionId` themselves; until then the card opens on Starting Position (LB-608). */
+  optionPicked?: boolean
   /** accept, counter, reject or not_available, read from the position (see `reviewClauseRows`). */
   recommendation?: string
   /** No proposal to show: the clause already matches, or no wording can be written. */
@@ -61,7 +63,7 @@ export function updateClause(
 }
 
 export function chooseOption(clause: ReviewClause, optionId: string): ReviewClause {
-  return clause.options.some((option) => option.id === optionId) ? { ...clause, optionId } : clause
+  return clause.options.some((option) => option.id === optionId) ? { ...clause, optionId, optionPicked: true } : clause
 }
 
 /**

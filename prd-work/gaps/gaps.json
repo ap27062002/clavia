@@ -3787,6 +3787,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position.opens-on-the-suggestion",
+   "kind": "rule-differs",
+   "book_id": "legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position",
+   "part": "part-4-requests",
+   "target_says": "a suggestion card opens on the playbook's Starting Position; the wording Clavia suggested stays in the list, and a person's pick is kept",
+   "code_does": "the card opens on the analysis's first wording, a Fallback 1 or 2 at times, so Apply with nothing picked puts in a fallback",
+   "source": "fe:review/logic/reviewClauseRows.ts \"...(options[0] ? { optionId: options[0].id } : {}),\"",
+   "severity": "normal",
+   "slice": "slice.lb-608-card-opens-on-starting-position",
+   "feature": "feat.request-doc-playbook-ask.scope.apply",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-608 (12 Nov): option A, every card opens on Starting Position",
+   "found_by": "check-today-lb-608",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.duplicated-sentence",
    "kind": "rule-differs",
    "book_id": "legal-document.apply-suggestion.r.apply-writes-into-the-live-document",

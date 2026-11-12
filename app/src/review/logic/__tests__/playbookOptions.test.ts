@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import type { Clause } from '@/clavia/data/playbooks';
 import type { ReviewClauseRow } from '@/data/contracts';
 
-import { withPlaybookOptions, withPlaybookOptionsAll } from '../playbookOptions';
-import { type ReviewClause, toReviewedClause } from '../reviewClauses';
+import { openOnStartingPosition, withPlaybookOptions, withPlaybookOptionsAll } from '../playbookOptions';
+import { chooseOption, type ReviewClause, toReviewedClause } from '../reviewClauses';
 import { toReviewClausesFromRows } from '../reviewClauseRows';
 import { toPlaybookClause } from '../storedPlaybook';
 import review from './fixtures/wordReviewClauses.json';
@@ -149,7 +149,9 @@ describe("a clause with a wording of its own, given the playbook's beside it", (
       own({ options: [{ id: 'f', key: 'fallback', position: 'fallback', label: 'Fallback', wording: 'Within fifty (50) days.' }], optionId: 'f' }),
       [playbookClause()],
     );
-    expect(filled.optionId).toBe('f');
+    // LB-608: the card opens on the playbook's Starting Position; the analysis's fallback stays on offer
+    expect(filled.options.find((option) => option.id === filled.optionId)?.position).toBe('preferred');
+    expect(filled.options.some((option) => option.id === 'f')).toBe(true);
     expect(toReviewedClause(filled).detail?.suggestion?.positions?.map((option) => option.label)).toEqual([
       'Starting Position',
       'Fallback 1',
@@ -246,8 +248,8 @@ describe('a playbook with positions but no drafted language', () => {
       'Fallback 1',
       'Fallback 2',
     ]);
-    // the analysis's own wording is still the one shown, in its own place
-    expect(suggestion?.optionId).toBe('option-0');
+    // LB-608: the card opens on Starting Position; the analysis's own wording keeps its place
+    expect(suggestion?.positions?.find((option) => option.id === suggestion.optionId)?.label).toBe('Starting Position');
     expect(suggestion?.positions?.find((option) => option.id === 'option-0')?.label).toBe('Fallback 1');
   });
 
@@ -264,5 +266,43 @@ describe('a playbook with positions but no drafted language', () => {
   it('leaves a clause with no wording of its own as it was: only drafted language fills an empty card (LB-247)', () => {
     const empty: ReviewClause = { ...analysed('Fallback'), options: [], hideSuggestion: true };
     expect(withPlaybookOptions(empty, [undrafted()])).toBe(empty);
+  });
+});
+
+// LB-608: every card opens on Starting Position, and the wording Clavia suggested stays one click away
+describe('a suggestion card opens on the starting position (LB-608)', () => {
+  const fallbackFirst = (extra: Partial<ReviewClause> = {}): ReviewClause => ({
+    id: 'term',
+    title: 'Term',
+    position: 'fallback',
+    clauseText: 'This Agreement lasts ten years.',
+    options: [
+      { id: 'f1', position: 'fallback', label: 'Fallback 1', wording: 'This Agreement lasts three years.' },
+      { id: 'sp', position: 'preferred', label: 'Starting Position', wording: 'This Agreement lasts two years.' },
+    ],
+    optionId: 'f1',
+    hideSuggestion: false,
+    ...extra,
+  });
+
+  it("opens on the analysis's own Starting Position when the analysis put a fallback first", () => {
+    expect(openOnStartingPosition(fallbackFirst()).optionId).toBe('sp');
+    expect(withPlaybookOptions(fallbackFirst(), []).optionId).toBe('sp');
+  });
+
+  it('keeps the wording the person picked', () => {
+    const picked = chooseOption(withPlaybookOptions(fallbackFirst(), []), 'f1');
+    expect(picked.optionPicked).toBe(true);
+    expect(withPlaybookOptions(picked, []).optionId).toBe('f1');
+  });
+
+  it('opens as before when no Starting Position is on offer', () => {
+    const noStart = fallbackFirst({ options: [fallbackFirst().options[0]!] });
+    expect(withPlaybookOptions(noStart, [])).toBe(noStart);
+  });
+
+  it('leaves a green clause alone', () => {
+    const green = fallbackFirst({ position: 'preferred', hideSuggestion: true });
+    expect(withPlaybookOptions(green, [])).toBe(green);
   });
 });

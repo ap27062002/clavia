@@ -212,6 +212,24 @@ sources:
   - pm:answers.md "a run writes nothing; an apply or an undo is an edit of the document and writes what typing writes, one Activity line per burst naming the editor, with no clause words copied"
 ```
 
+#### legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position · A suggestion card opens on the playbook's Starting Position
+**When** a playbook run lists a clause with a suggestion card, **the system shall** open the card on the playbook's Starting Position wording, so Apply with nothing picked puts that wording in; the wording Clavia suggested (a Fallback 1 or 2, at times) **shall** stay in the card's position list, one click away; **when** the person picks another position, the card **shall** keep their pick; a card with no Starting Position on offer **shall** open on the wording Clavia suggested.
+
+```rule
+id: legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position
+ears: event
+uses: []
+cases: [empty]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-apply-suggestion-card-opens-on]
+examples: [legal-document.apply-suggestion.x.ana-sees-the-starting-position-first]
+proofs: []
+sources:
+  - pm:answers.md "open every card on Starting Position. The suggested wording stays in the list"
+```
+
 ## 3. Examples
 
 ```example
@@ -370,6 +388,18 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.apply-suggestion.x.ana-sees-the-starting-position-first
+rules: [legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position]
+given: Ana runs the NDA playbook on RQ-2048's Mutual NDA, and Clavia suggests the playbook's Fallback 1 for the Term clause
+when: the run lists the Term clause, and Ana opens its card
+then:
+  - the card's position reads Starting Position, and its redline shows the Starting Position wording
+  - Fallback 1, the wording Clavia suggested, is in the position list
+  - read back: Ana picks Fallback 1, closes the card and opens it again; it still reads Fallback 1
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -512,4 +542,18 @@ level: edge
 who: [product]
 status: answered
 answer: Apply is off on every card, with the page's reason, and the server refuses it, the recommended option — pm:answers.md "Apply is off on every card, with the page's reason". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af30fec2a78505607cfce8f, "2A"). Recorded as dec.2026-11-10.no-apply-on-a-document-added-before-editing.
+```
+
+```question
+id: q.legal-document-apply-suggestion-card-opens-on
+blocks: [legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position]
+ask: Which wording should a playbook suggestion card open on: the playbook's Starting Position, or the wording Clavia suggested (a Fallback 1 or 2, at times)?
+options: [open every card on Starting Position, the suggested wording one click away in the list (recommended); keep opening on the wording Clavia suggested]
+recommended: open every card on Starting Position, the suggested wording one click away in the list
+default_if_no_answer: open every card on Starting Position, the suggested wording one click away in the list
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: option A, the recommended one — pm:answers.md "open every card on Starting Position. The suggested wording stays in the list". Asked of Apoorva Ankit on Atlas LB-608 (skip means A); Sujal Aggarwal, in chat, 2026-11-12: "make option A works".
 ```
