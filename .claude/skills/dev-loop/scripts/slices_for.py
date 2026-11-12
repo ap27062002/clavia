@@ -128,8 +128,10 @@ def main():
     ap.add_argument("--slice", help="comma-separated slice ids")
     ap.add_argument("--atlas-titles", help="path to a {key: title} JSON file")
     ap.add_argument("--book", help="the book, so an edge ticket of a feature still at depth small waits, a ticket "
-                                   "on too many rules is too big, and a ticket on an unanswered one-way question waits")
+                                   "on too many rules is too big, and a ticket on an unanswered one-way question waits; "
+                                   "default: folders.book in product-book.json")
     args = ap.parse_args()
+    args.book = args.book or common.book_folder()
 
     if sum(bool(x) for x in (args.module, args.slice, args.atlas_titles)) != 1:
         sys.exit("pass exactly one of --module, --slice, --atlas-titles")

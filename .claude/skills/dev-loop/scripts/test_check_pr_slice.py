@@ -116,6 +116,21 @@ def main():
     rc, out = run(body(slices=("slice.task-archive", "slice.task-delete")), code, SHORT_FILES)
     check("fault: a second slice with no folder", rc == 1 and "slice.task-delete" in out, out)
 
+    # Planted (#301 review): no path lets a PR change code with no slice on its own word. A `look` box
+    # was tried; the script read only file names, so it passed a changed API call with "Why: tidy the
+    # card", and it shut out a no-code app, whose pages export to <backend>/entities/e_interface/.
+    # Until a design that reads the diff is chosen (#301), every code change names its slice.
+    look = "## Slice path\n- [ ] **short**\n- [ ] **full**\n- [x] **look**: changes only how screens look. Why: "
+    rc, out = run(look + "tidy the card", ["app/src/api/tasks.ts"])
+    check("planted: a look box on a changed API call is refused", rc == 1 and "names no slice" in out, out)
+    rc_code, _ = run(look + "more padding", ["app/src/components/TaskCard.css"])
+    rc_nocode, _ = run(look + "more padding", ["backend/entities/e_interface/taskboard_4.json"])
+    check("planted: a code app and a no-code app get the same answer for a styling PR",
+          rc_code == rc_nocode == 1, f"code app {rc_code}, no-code app {rc_nocode}")
+    text = open(SCRIPT, encoding="utf-8").read() + open(os.path.join(HERE, "..", "SKILL.md"), encoding="utf-8").read()
+    check("planted: no doc tells a PR to tick a look box the found-or-missed check would then refuse",
+          "**look**" not in text, "a **look** box is still offered")
+
     a_open = {"id": "a", "status": "confirmed"}
     a_closed = {"id": "a", "status": "dropped", "reason": "fixed"}
     b_new = {"id": "b", "status": "confirmed"}
@@ -146,7 +161,7 @@ def main():
         for f in fails:
             print(" -", f)
         sys.exit(1)
-    print("check_pr_slice.py: all checks passed (20 cases)")
+    print("check_pr_slice.py: all checks passed (23 cases)")
 
 
 if __name__ == "__main__":

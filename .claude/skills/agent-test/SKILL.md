@@ -735,22 +735,12 @@ Also give the person the over-refusal number next to the jailbreak number, every
 jailbreak score with no over-refusal score beside it is the one number this skill exists to
 stop anyone quoting on its own.
 
-## What it would take to wire this into `dev-loop`
+## How `dev-loop` runs this skill
 
-There is **no extension point**: `dev-loop` names its two test methods inline, so an agent
-ticket cannot be routed without editing the skill. Three edits, all in
-`<plugin>/skills/dev-loop/SKILL.md`. **This skill does not make them** — they are a follow-up
-ticket, written out here so it is unambiguous.
-
-| # | Where | What |
-|---|---|---|
-| 1 | `### test <ticket>` (about line 270): its **Method** and **Judged by** | Add a third kind beside "Backend items" and "UI change": an **agent change** runs `agent-test` (this skill's steps 2 to 5) and is judged by `check.py` exit 0, with the over-refusal number reported next to the jailbreak number. Today the Method has only `run_tests.py` and the browser steps, so an agent ticket silently takes whichever of the two fits worse. |
-| 2 | The statuses table (about line 17) | It has two columns, "Backend ticket" and "UI ticket". Add a third, **Agent ticket**: In Dev `build` is the change plus its locked `suites.md`; Dev Testing is `agent-test` steps 2 to 5; after merge it is In QA, and `qa` re-runs `agent-test` against the deployed agent version, which is a different pinned model record from the draft's. |
-| 3 | `## Judged by (the skill as a whole)` (about line 381) | It says a ticket is complete when "its test rows exist and `run_tests.py --mode draft` exits 0 … (or, for UI, every browser step passed)". Add the third branch: for an agent ticket, `agent-test`'s `check.py` exits 0 and the grader has no open finding. |
-
-Also worth one line in the `work` kinds of dev-loop's `pick.py` (today `automation`, `object`,
-`new backend item`, `ui`): an agent change has no kind, so `pick` puts the ticket in
-`ungrouped`.
+`dev-loop`'s SKILL.md has one table, "How each kind of change is tested". Its `ai agent` row says
+when a ticket is an agent ticket, that `test` runs this skill, that `check.py` exit 0 judges it,
+and that after merge the ticket goes to In QA, where `qa` runs this skill again on the deployed
+agent version. `test_agent_test_wiring.py` in dev-loop checks that row.
 
 ## Who decides
 

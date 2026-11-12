@@ -137,8 +137,11 @@ HOLDING_ROW_STATUSES = ("confirmed", "dropped")
 # matter what its source line says (it is typically `fe:`, the caller, since the thing being
 # called is exactly what is missing).
 BACKEND_ITEM_KINDS = {"missing-action", "missing-automation-file"}
-# the order groups print and sort in
-WORK_ORDER = {"automation": 0, "object": 1, "new backend item": 2, "ui": 3}
+# Every kind of work a row can be. Each kind has one row in SKILL.md's table "How each kind of change
+# is tested" (test_pick.py checks the two agree). A row of a kind not listed here is not placed, so a
+# new kind never falls back on the test of the kind nearest to it. This order is the order groups print in.
+WORK_KINDS = ("automation", "object", "new backend item", "ui")
+WORK_ORDER = {w: i for i, w in enumerate(WORK_KINDS)}
 
 
 def _load_module(name, path):
@@ -563,6 +566,10 @@ def build_batch(tickets, work, actions_by_id, automations_by_id, book_text, test
             w, gkey = work_for_row(row, automation, callables)
             if w is None:
                 stuck.append(f"{row.get('book_id', '')} ({_unplaced_reason(row)})")
+                continue
+            if w not in WORK_KINDS:
+                stuck.append(f"{row.get('book_id', '')} (work '{w}' has no way to be tested: add it to WORK_KINDS "
+                             "and its row to SKILL.md's table \"How each kind of change is tested\")")
                 continue
             item = item_of(w, gkey)
             busy = [t for t in in_progress.get(item or row.get("id"), []) if t not in this_batch]

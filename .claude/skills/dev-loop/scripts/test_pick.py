@@ -974,6 +974,32 @@ def main():
         rc = subprocess.run(no_filed + ["--in-progress", nothing_path], capture_output=True, text=True)
         ok("a run that does not say which tickets are on file is refused", rc.returncode == 2 and "--filed" in rc.stderr)
 
+    # ------------------------------------------- each kind of work has one way to be tested, in one table
+    skill = open(os.path.join(HERE, "..", "SKILL.md"), encoding="utf-8").read()
+    table = skill.split("### How each kind of change is tested", 1)[1].split("\n## ", 1)[0]
+    by_work = [line.split("|")[1].strip().strip("`") for line in table.splitlines()
+               if line.startswith("| `") and "| `work` in `batch.json` |" in line]
+    ok(f"SKILL.md's test table has one row per kind in WORK_KINDS (got {by_work})",
+       sorted(by_work) == sorted(pick.WORK_KINDS) and len(by_work) == len(set(by_work)))
+
+    # planted: a new kind of work (an AI prompt) that no row of the table names. Its ticket is not
+    # placed, and the reason names the kind, so it never takes the test of the nearest kind.
+    work_new = gaps_dir_with([gap("slice.widget-move", "screen.widgets.c.move", source='fe:app/src/widgets.tsx "move"')])
+    real_work_for_row = pick.work_for_row
+    pick.work_for_row = lambda row, automation, callables=None: ("ai prompt", "widget-helper")
+    try:
+        groups_new, ungrouped_new = pick.build_batch([{"ticket": "W-NEW", "slice": "slice.widget-move"}], work_new,
+                                                     actions_by_id, automations_by_id, BOOK_TEXT, tests_dir, {},
+                                                     ("confirmed",))
+    finally:
+        pick.work_for_row = real_work_for_row
+    ok(f"planted: a row of a kind with no test way holds its ticket back, naming the kind (got {ungrouped_new})",
+       not groups_new and [u["ticket"] for u in ungrouped_new] == ["W-NEW"]
+       and "work 'ai prompt' has no way to be tested" in ungrouped_new[0]["reason"])
+    groups_ok, ungrouped_ok = pick.build_batch([{"ticket": "W-NEW", "slice": "slice.widget-move"}], work_new,
+                                               actions_by_id, automations_by_id, BOOK_TEXT, tests_dir, {}, ("confirmed",))
+    ok("the same row as a listed kind (ui) is placed", not ungrouped_ok and [g["work"] for g in groups_ok] == ["ui"])
+
     print(f"all pick tests passed ({checks} checks)")
 
 

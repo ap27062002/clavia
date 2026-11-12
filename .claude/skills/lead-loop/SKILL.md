@@ -84,10 +84,12 @@ gap list must never reach Atlas.
 4. Send the calls in order. Before each call, `sync_atlas.py fill --call <call.json> --results
    <earlier replies...>` swaps each `{{key:...}}` parent for the key Atlas gave it.
 
-By module (the older shape): For a module not yet in Atlas: `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py plan --module <name> --existing
-<existing.json> --live-fields <live-fields.json>` prints `create_issues` and `update_issues` batch calls (one parent, one
+By module (the older shape): For a module not yet in Atlas: `python3 <plugin>/skills/dev-loop/scripts/slices_for.py --work <work> --module <name> > <slices.json>`, then
+`python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py plan --work <work> --module <name> --slices-json <slices.json>
+--project-id <id> --existing <existing.json> --live-fields <live-fields.json>` prints `create_issues` and `update_issues` batch calls (one parent, one
 sub-issue per slice, with `Book id`, `Severity`, `Dev Category` and `Area` custom fields set —
-never only in the title). A slice sits under one module only: the thing most of its confirmed rows name (a
+never only in the title). Both scripts read the book from `folders.book` when no `--book` is given. So a too big
+slice is held back, and each ticket's Book line names the page that defines each of its ids. A slice sits under one module only: the thing most of its confirmed rows name (a
 `screen.` row names no thing), as a slice sits under one feature. Filing, `pick.py` and `reconcile.py` all place it with dev-loop's one function, `slice_module`. `--existing` is the project's tickets as `list_issues` returns them,
 with fields description, customFields and project. `--live-fields` is the team's custom fields as `fetch_custom_fields` returns them (every page); `plan` refuses while a name in `product-book.json` is not live there. Idempotent: a ticket already there is never
 created again, an unchanged ticket gets no update, and its stderr lists text changes as in step 3 above. Every lead-loop script reads a ticket

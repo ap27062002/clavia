@@ -1256,6 +1256,24 @@ def main():
                                          book=dev_todo_book)
     check("a ticket that waits on nothing has no Waits on the PM section", "Waits on the PM" not in plain)
 
+    # planted: a keep row and a history row have no page of their own. Both live on the thing's
+    # 00-about.md. A path guessed from the id (`task/keep.md`, `task/history.md`) names a file that is not there.
+    for book_id in ("task.keep.with-project", "task.history.events"):
+        res_k, row_k, book_k = taskboard_slice([], book_id)
+        body_k = sync_atlas.slice_description("taskboard", res_k["slices"][0], {row_k["id"]: row_k}, book=book_k)
+        book_line = body_k.split("**Book**", 1)[1].splitlines()[1]
+        check(f"planted: the Book line of a {book_id} ticket names the page that holds it ({book_line})",
+              "`part-1-work/task/00-about.md`" in book_line and "keep.md" not in book_line
+              and "history.md" not in book_line)
+        made_k = item_for(sync_atlas.plan_calls("taskboard", res_k, [], "proj-1", "test", {row_k["id"]: row_k},
+                                                book=book_k)["creates"], slice_book_id)
+        linked_k = [l["url"] for l in made_k.get("links", [])]
+        check(f"planted: a {book_id} ticket links its thing's about page ({linked_k})",
+              linked_k == ["https://example.test/taskboard/blob/main/book/part-1-work/task/00-about.md"])
+    no_book = sync_atlas.slice_description("taskboard", res_k["slices"][0], {row_k["id"]: row_k})
+    check("with no book to read, the Book line names no page it did not read",
+          no_book.split("**Book**", 1)[1].splitlines()[1].endswith("`unknown`"))
+
     big_rows = {"10 main rules": tb.more_main_rules(8), "11 main rules": tb.more_main_rules(9)}
     res10, _row, _book = taskboard_slice(big_rows["10 main rules"], "task.remind", kind="missing-action")
     check("a missing-action row on an action with 10 main rules is filed", res10["too_big"] == []
@@ -1289,6 +1307,33 @@ def main():
         check("the plan command tells the person why a too big slice has no ticket, and files no slice",
               plan.returncode == 0 and "slice.taskboard-one: too big: reaches 11 book rules, at most 10." in plan.stderr
               and "slice.taskboard-one" not in plan.stdout)
+
+    # planted (#296 review): lead-loop's by-module commands pass no --book. The book is still read, from
+    # folders.book in product-book.json, so an action rule and a keep row each name the page that
+    # defines them. Before, every Book line of that command said `unknown`.
+    for book_id, page in (("task.remind.r.mail-fails", "part-1-work/task/remind.md"),
+                          ("task.keep.with-project", "part-1-work/task/00-about.md")):
+        _res, row_n, book_n = taskboard_slice([], book_id)
+        with tempfile.TemporaryDirectory() as td:
+            app_settings = json.load(open(os.environ["PRODUCT_BOOK_SETTINGS"], encoding="utf-8"))
+            app_settings["folders"].update(book="book", work="work")
+            settings_path = os.path.join(td, "product-book.json")
+            json.dump(app_settings, open(settings_path, "w", encoding="utf-8"))
+            shutil.copytree(book_n, os.path.join(td, "book"))
+            work_n = os.path.join(td, "work")
+            os.makedirs(os.path.join(work_n, "gaps"))
+            json.dump({"rows": [row_n]}, open(os.path.join(work_n, "gaps", "gaps.json"), "w", encoding="utf-8"))
+            env = dict(os.environ, PRODUCT_BOOK_SETTINGS=settings_path)
+            go = lambda *args: subprocess.run([sys.executable, os.path.join(HERE, args[0])] + list(args[1:]),
+                                              capture_output=True, text=True, env=env, cwd=td)
+            slices_n = os.path.join(td, "slices.json")
+            open(slices_n, "w", encoding="utf-8").write(go("slices_for.py", "--work", work_n,
+                                                           "--slice", "slice.taskboard-one").stdout)
+            plan_n = go("sync_atlas.py", "plan", "--work", work_n, "--module", "taskboard", "--slices-json", slices_n,
+                        "--project-id", "proj-1",
+                        "--live-fields", os.path.join(os.path.dirname(FIXTURE_WORK), "live-fields.json"))
+            check(f"planted: plan with no --book names the page that defines {book_id} ({page})",
+                  plan_n.returncode == 0 and f"`{page}`" in plan_n.stdout and "`unknown`" not in plan_n.stdout)
 
     # ---- plan-feature: a slice whose rows name no feature is refused or filed, never skipped ----
     # Planted fault: the old plan-feature visited one feature's slices and dropped this one in silence.

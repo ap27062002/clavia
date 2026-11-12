@@ -450,7 +450,7 @@ def slice_description(module, s, gaps_by_id, book=None, plain=False):
     lines.append("")
 
     lines.append("**Book**")
-    paths = sorted({common.book_path_for_row(r) for r in rows})
+    paths = sorted({common.book_page_of(book, r["book_id"]) or "unknown" for r in rows})
     lines.append(f"`{s['slice']}` · " + ", ".join(f"`{p}`" for p in paths))
     if plain:
         lines.append("Rules: " + ", ".join(f"`{r['book_id']}`" for r in rows))
@@ -742,7 +742,7 @@ def plan_calls(module, result, existing_rows, project_id, idempotency_prefix, ga
             want["customFields"] += _fields(
                 ATLAS_DEV_CATEGORY_FIELD=dev_category_for(s),
                 ATLAS_CATEGORY_FIELD=common.ATLAS_CATEGORY_OPTION[common.category_for(slice_rows)])
-            links = common.book_links(sorted({common.book_path_for_row(r) for r in slice_rows}), book)
+            links = common.book_links(sorted({common.book_page_of(book, r["book_id"]) or "unknown" for r in slice_rows}), book)
             if links:
                 want["links"] = links
             creates.append(dict(want, description=with_notes(want["description"]), team=common.ATLAS_TEAM_ID, parent=parent_ref,
@@ -993,7 +993,7 @@ def plan_feature_calls(feature, result, existing_rows, project_id, idempotency_p
             want["customFields"] += _fields(
                 ATLAS_DEV_CATEGORY_FIELD=dev_category_for(s),
                 ATLAS_CATEGORY_FIELD=common.ATLAS_CATEGORY_OPTION[common.category_for(rows)])
-            links = common.book_links(sorted({common.book_path_for_row(r) for r in rows}), book)
+            links = common.book_links(sorted({common.book_page_of(book, r["book_id"]) or "unknown" for r in rows}), book)
             if links:
                 want["links"] = links
         file(want, book_id, feature_ref, common.assignees_for(rows))
@@ -1185,13 +1185,6 @@ def ticket_body(t):
     return "\n".join(lines)
 
 
-def book_page_of(book, book_id):
-    """The page that defines `book_id`, relative to `book` (parse.py's reader, as `book_id_status`);
-    None when the book does not hold it."""
-    pages = common.parsed_book(book)["defs"].get(book_id)
-    return sorted(pages)[0] if pages else None
-
-
 # ticket.json key -> the settings map its value must be a key of
 TICKET_CHOICES = {
     "type": "ATLAS_CATEGORY_OPTION",
@@ -1260,7 +1253,7 @@ def ticket_call(t, book=None, row=None, rewrite=(), changes=None):
     assignees = common.assignees_for([{"feature": t["feature"]}]) if t.get("feature") else []
     item.update(people_fields(assignees, common.atlas_setting("ATLAS_WATCHERS")))
     if book and t.get("book"):
-        pages = sorted({p for p in (book_page_of(book, b) for b in t["book"]) if p})
+        pages = sorted({p for p in (common.book_page_of(book, b) for b in t["book"]) if p})
         links = common.book_links(pages, book)
         if links:
             item["links"] = links
@@ -1378,6 +1371,9 @@ def keys_named(rewrite):
 
 
 def cmd_plan(args):
+    # The book is always read. A caller that names no --book gets the app's own, so every Book line
+    # names the page that defines its id, read from the book (#296), and never `unknown`.
+    args.book = args.book or common.book_folder()
     result = read_json(args.slices_json) if args.slices_json else None
     if result is None:
         sys.exit("pass --slices-json (output of slices_for.py)")
@@ -1637,12 +1633,11 @@ def main():
     p = sub.add_parser("plan", help="book -> Atlas: print the calls to create/update issues")
     p.add_argument("--work", required=True)
     p.add_argument("--book",
-                    help="the book path (not <work>). When given, a PM question's "
-                         "'book's answer' option reads the live decision file instead of the "
-                         "gap row's own paraphrase, and labels it as decided by a named "
-                         "person or by an automated step (#841, #845). Omit only when no book "
-                         "is available to read; the option is then printed exactly as before, "
-                         "unlabeled.")
+                    help="the book path (not <work>); default: folders.book in product-book.json. "
+                         "Each ticket's Book line and links name the page that defines each id, and a PM "
+                         "question's 'book's answer' option reads the live decision file (#841, #845). "
+                         "With no book at all, the Book line says `unknown` and the option is the gap "
+                         "row's own words, unlabeled.")
     p.add_argument("--module")
     p.add_argument("--slices-json", required=True, help="output of slices_for.py")
     p.add_argument("--project-id", required=True)

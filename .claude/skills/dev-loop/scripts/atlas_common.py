@@ -298,6 +298,12 @@ def book_folder_name():
     return _settings.load().get("folders.book") or "prd"
 
 
+def book_folder():
+    """The book's folder from product-book.json (`folders.book`), or None when the app has no book yet."""
+    path = _settings.load().folder("book")
+    return str(path) if path and path.is_dir() else None
+
+
 def area_option_for(gap_rows):
     """The Area option name for a slice, from its gaps' own book `part`.
 
@@ -608,14 +614,11 @@ def book_links(paths, book=None):
             for p in paths if p != "unknown" and os.path.isfile(os.path.join(book, p))]
 
 
-def book_path_for_row(r):
-    """The action page path a gap row's own fields point at, e.g. `part-2-tasks/task/clone.md`
-    for book id `task.clone.r.name-unique` found in `part-2-tasks` -- "unknown" when the row
-    carries no part, so a ticket never claims a path nobody checked."""
-    part = r.get("part") or "unknown"
-    bid = r.get("book_id", "")
-    segs = bid.split(".")
-    if part == "unknown" or len(segs) < 2:
-        return "unknown"
-    thing, verb = segs[0], segs[1]
-    return f"{part}/{thing}/{verb}.md"
+def book_page_of(book, book_id):
+    """The page that defines `book_id`, relative to `book`, read by parse.py: a rule on its action's
+    page, a field, state, link, history or keep row on its thing's `00-about.md`. None with no book,
+    or when the book does not hold the id. A page is never guessed from the id's shape."""
+    if not book or not book_id or not os.path.isdir(book):
+        return None
+    pages = parsed_book(book)["defs"].get(book_id)
+    return sorted(pages)[0] if pages else None

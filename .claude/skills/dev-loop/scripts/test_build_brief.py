@@ -39,6 +39,19 @@ ok("the review blocks a report that set a stored field directly",
    "set a stored field directly" in " ".join(review.split()))
 
 
+# A delete that named each history table in its own call, and a step that read one fixed key for
+# every type, both skip a new member with no error. The brief asks for one list; the review blocks the rest.
+member = [body for _, name, body in lines if name.strip().lower() == "every member"]
+ok("the edge-case checklist has an 'Every member' line", len(member) == 1)
+member = " ".join(member[0].split()) if member else ""
+ok("it asks for one list the code loops over, never one call or one fixed key per member",
+   "one list and loop over it" in member and "one call or one fixed key per member" in member)
+ok("it asks to check the list against the book's own list, and to loop past one call's limit",
+   "against the book's own list" in member and "loop until none are left" in member)
+ok("the review blocks code that names each member in its own call or by one fixed key",
+   "naming each member in its own call or by one fixed key" in " ".join(review.split()))
+
+
 # A run sees only the state it started in. The script checks the answers; these rules make the runs happen.
 empty = [body for _, name, body in lines if name.strip().lower() == "empty and top level"]
 ok("the edge-case checklist has an 'Empty and top level' line", len(empty) == 1)
@@ -66,7 +79,7 @@ ok("--in-progress asks for customFields on its rows, and for every status that h
 ok("a ticket holds its items until In QA, and a wait lasts as long",
    "**A ticket holds its backend items until In QA,**" in pick_stage and "have reached In QA" in pick_stage)
 ok("a backend ticket moves to In QA only once its change is deployed",
-   "moves to **In QA** once its change is deployed" in " ".join(review.split()))
+   "A move to **In QA** waits until the change is deployed" in " ".join(review.split()))
 ok("the re-check of a Done ticket passes --done",
    "`check_ui_evidence.py` with `--done`" in " ".join(text.split("## Judged by (the skill as a whole)", 1)[-1].split()))
 

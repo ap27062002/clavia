@@ -15,25 +15,41 @@ check; a script count decides pass, never an agent's word (`<plugin>/skills/LINE
 
 ## Statuses
 
-| Atlas status | Backend ticket (automations, objects) | UI ticket (a change in `<frontend>/`) |
-|---|---|---|
-| In Dev | `build`: the change, plus its test rows in `tests/automations/<automation id>.json` | `build`: the change |
-| Dev Testing | `test`: `run_tests.py --mode draft` runs every row of each changed automation | `test`: the book rows with a `screen:` part, in a browser (plus `run_tests.py` for a backend item) |
-| Dev Review | `review`: the PR is open and reviewed. **The loop's work on this ticket ends here.** | same |
-| after merge | **In QA**: picked up later, many at once, by `qa` | **Done**: its browser check already ran in Dev Testing |
-| Done | `qa` passed: `run_tests.py --mode deployed` and the ticket's screen check, if it names one | — |
+| Atlas status | What happens |
+|---|---|
+| In Dev | `build`: the change, plus its test rows in `tests/automations/<automation id>.json` for a backend change |
+| Dev Testing | `test`: each kind of change the ticket holds is tested its own way (the table below) |
+| Dev Review | `review`: the PR is open and reviewed. **The loop's work on this ticket ends here.** |
+| after merge | each kind's "after merge" cell in the table below. A ticket of two kinds goes to **In QA** when either kind's cell says so |
+| Done | `qa` passed every In QA check of the ticket's kinds, or a `ui`-only PR merged |
 
-Why: an agent running tests by hand was the slowest and costliest part of a ticket (one trace:
+### How each kind of change is tested
+
+This table is the one place that says which kind of change is tested how, before and after merge.
+The Statuses table, the `test` stage, its "Judged by", the review's "After merge", `qa` and the skill's
+own "Judged by" all point here. A ticket of two kinds runs both ways,
+and both must pass. A kind is the `work` of a group in `batch.json`, and `pick.py`'s `WORK_KINDS`
+lists them. A gap row of a kind with no row here is not placed: its ticket goes to `ungrouped` with the
+kind named. So a new kind of change gets its row here first, and never quietly takes the test of the
+kind nearest to it.
+
+| kind | how it is known | `test` runs | judged by | after merge |
+|---|---|---|---|---|
+| `automation` | `work` in `batch.json` | `run_tests.py --mode draft --automation <id>`: every row of the automation, not only this ticket's | exit 0 (exit 2, nothing ran, is a fail) | **In QA** once deployed; `qa` runs `run_tests.py --mode deployed` |
+| `new backend item` | `work` in `batch.json` | as `automation`. Before that, each row ran once on a planted wrong version and failed (`build`) | exit 0; a row never shown failing is "proved by code read", not a pass | as `automation` |
+| `object` | `work` in `batch.json` | `run_tests.py --mode draft --ticket <key>`: the ticket's rows, which read the object | exit 0 | as `automation` |
+| `ui` | `work` in `batch.json` | each book row with a `screen:` part, in a real browser | `check_ui_evidence.py --book <book> --slice-dir <dir>` exit 0 | **Done**: its browser check already ran in Dev Testing. In a ticket that goes to In QA, `qa` runs the ticket's screen check too, if "How to check it" names one |
+| `ai agent` | the ticket's parent is the ticket in `atlas.ai_agent_parent` | the `agent-test` skill | `python3 <plugin>/skills/agent-test/scripts/check.py <slice-dir>` exit 0 | **In QA** once deployed; `qa` runs `agent-test` again on the deployed agent version, a different pinned model record from the draft's |
+
+Why test rows and a script: an agent running tests by hand was the slowest and costliest part of a ticket (one trace:
 57 test runs, 1.7M characters of run output re-read on every later turn). A test row is
 written once and a script runs it in seconds, every time the automation changes again.
 
-**A third kind of ticket: an AI agent change.** A ticket whose parent is the AI assistant epic
-(the ticket in `atlas.ai_agent_parent`) has neither column's test. Its output is non-deterministic -- the same question can
-produce different wording, a different number of tool calls or a different field choice -- so a
-pass/fail on exact output is either flaky or vacuous. Its `test` stage runs the `agent-test` skill
-instead, which asserts what IS deterministic: the tools offered, the arguments they were called
-with, and the rendered evidence. Everything else in this skill is unchanged for it, and unchanged
-for every other ticket.
+Why `ai agent` has its own way: its output is not the same each time. The same question can
+produce different wording, a different number of tool calls or a different field choice, so a
+pass or fail on exact output is either flaky or empty. `agent-test` checks what does not change:
+the tools offered, the arguments they were called with, and the evidence shown. Everything else
+in this skill is the same for it.
 
 ## The main thread only hands out work; scripts do the lookups
 
@@ -58,7 +74,7 @@ not a separate `claude -p` process):
 | `<plugin>/skills/dev-loop/scripts/sync_items.py --only <kind:id>,...` (`automation:<id>`, `object:<name>`) | pulls only these items from the tenant (`entity read`), then runs `one_version.py --fix` and `repoint_quotes.py --fix`. Never `solution refresh` in a batch: it can pull hundreds of files, many of them other people's. The export holds only the deployed version, so an automation's line also names a saved version that is not deployed: "entities +0" then does not mean nothing was built. | `build`, before the briefs and after each save |
 | `<plugin>/skills/dev-loop/scripts/backend_age.py` | the PR check: fails when the last committed whole refresh (`<backend>/.nebula/sync.json`) is older than `backend_copy.max_age_days`, did not finish, or failed on any item. A ticket's own commit never counts. Off with no limit set | every PR |
 | `<plugin>/skills/dev-loop/scripts/action_steps.py <automation id> --action <value>` | prints only the steps one action uses: the common start, the gate, and its branch, with shared steps marked. 2.5k-7k characters instead of the whole 110k-540k export. Prints only when a gate or switch case names that value (EQUAL or IN); inside the branch it keeps both paths of every other test, so no step is missing. Exits 2 otherwise: an action handled only by an else branch, a value no gate names, or an automation with no input action field (most of them). On exit 2 the builder reads the automation with `open_workflow`, as before. | `build`, in each brief |
-| `<plugin>/skills/dev-loop/scripts/check_pr_slice.py --body-file body.md --files-file files.txt` | the PR check's "slice path" job: a PR that changes code or test rows, or closes a gap row, names its slices, ticks short or full, and commits that path's files in each slice folder (the app's `.gitignore` must keep them) | CI, on every PR |
+| `<plugin>/skills/dev-loop/scripts/check_pr_slice.py --body-file body.md --files-file files.txt` | the PR check's "slice path" job: a PR that changes code or test rows, or closes a gap row, names its slices, ticks short or full, and commits that path's files in each slice folder (the app's `.gitignore` must keep them). | CI, on every PR |
 | `<plugin>/skills/dev-loop/scripts/write_short_slice.py --batch batch.json` | writes `chg.md` for each short-path slice in the batch, so write-back can read it. Writes no proof file: the tests are the book's rows. Never overwrites a file. | `pick`, after `pick.py` |
 | `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir>` (`--before-build` before the build) | reads the ticket's agreed rows from `<book>/proofs.md`. Refuses a row still `draft` and a rule with no agreed row. Also refuses a screen row with no run in `evidence.md`, and a run with no address or no text seen. A pass whose text does not hold the row's `screen:` part fails too. A row whose browser check could not run is `blocked` and exits 3; a result that is not pass, fail or blocked is refused. So does a state table with no answer on the page's selector and on first use, or a named state run only one way. `--done` is for the later re-check of a Done ticket, which may have no such table. | `build`, before it starts; `test`, after the browser check |
 | `<plugin>/skills/prove/scripts/record_runs.py <book> <slice-dir> --results <work>/test-runs/latest/results.json --check` | the one done rule. Writes each row's `last run` and `test case` in `<book>/proofs.md` from `evidence.md` and the test rows' results. Exits 0 only when every row of the ticket has a pass with evidence that exists. A `draft` row, or a rule with no row, also stops it. | `test`, last; batch step 5 |
@@ -267,7 +283,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     ```
     Commit that path's files in each slice folder. The PR check (`check_pr_slice.py`, job "slice
     path") refuses a PR that changes code, test rows or gap rows and names no slice, ticks no path
-    or both, ticks short where `size.json` says full, or lacks a file of the ticked path. The file
+    or two, ticks short where `size.json` says full, or lacks a file of the ticked path. The file
     list is `FILES_BY_PATH` in `size_slice.py`. Full on a short-sized slice is allowed; short on a
     full-sized one never is.
   - **Deploys follow UnifyApps Headless's own rules.** An automation change only reaches callers after a deploy. When to
@@ -354,6 +370,15 @@ door-word list exists exactly to catch "this looks small but touches someone alr
        report it: that is the finding, and the task does not go on. A builder once set a
        task's `reminder_status` by hand; no writer ever writes it (the read joins it in), so 10
        test runs passed and the live screen answered zero.
+    9. *Every member*: if the change does the same job for each member of a set (each table a
+       delete clears, each type of record a step reads), keep the members in one list and loop
+       over it. Never write one call or one fixed key per member. What differs per member (the
+       field that holds its value) is a cell of that list, not an `if` or a fixed name. Check the
+       list against the book's own list (its kind table or its links table), and name any member
+       the book has and the list lacks. If one call can take fewer records than there may be,
+       loop until none are left. A delete once cleared 3 history tables with 3 calls, so a 4th
+       table would be skipped with no error. A step once blanked a value by one fixed key, so a
+       new type that keeps it under another name would never be blanked.
   - **One builder per automation at a time, and re-open before save.** Two builds of
     Project CRUD from different versions both saved; the later one silently dropped the other's
     deployed fix. Inside a batch, `pick.py` makes one group per automation,
@@ -399,11 +424,12 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 ### `test <ticket>` — Atlas status Dev Testing
 - **Reads:** the ticket's side (backend, UI or both); its test rows; the ticket's agreed rows in
   `<book>/proofs.md` (the Atlas "How to check it" steps point to them; the stage runs the rows).
-- **Method:**
-  - **Backend items:** `run_tests.py --mode draft --automation <each changed automation>`. All rows
-    of those automations run, not only this ticket's, so an older rule this change broke shows up
-    here. Any FAIL or ERROR goes back to `build`, same branch.
-  - **UI change:** first run `run_tests.py --check-sign-in`; exit 2 stops the stage with its named
+- **Method:** for each kind of change the ticket holds (its groups' `work` in `batch.json`, and `ai agent`
+  when its parent is the ticket in `atlas.ai_agent_parent`), run that kind's row of "How each kind of change is tested". The notes below say how to
+  run each way well; they never decide which way a kind gets.
+  - **Backend kinds:** all rows of each changed automation run, not only this ticket's, so an older rule
+    this change broke shows up here. Any FAIL or ERROR goes back to `build`, same branch.
+  - **`ui`:** first run `run_tests.py --check-sign-in`; exit 2 stops the stage with its named
     reason (Part 2). It also confirms the target host is the test tenant, never production. Sign the
     browser in with `sign_in_browser.py` (Part 2). Then run
     each book row that has a `screen:` part for real in a browser (Claude in Chrome or Chrome DevTools MCP).
@@ -430,11 +456,9 @@ door-word list exists exactly to catch "this looks small but touches someone alr
       Blocked** with that reason, and review refuses the PR until the row runs.
   - **A backend guard keyed on an id** has no browser run, so it gets two test rows: one that calls it before
     that id exists, and one after. Name both in `evidence.md`'s `first use` row, as `row <id>`.
-  - **An AI agent change** (the ticket's parent is the ticket in `atlas.ai_agent_parent`): run the `agent-test` skill, not
-    `run_tests.py` -- the agent is not an automation with test rows, and its answers are not
-    comparable by equality. The skill writes its results in the shape `prove` already uses, so
-    `evidence.md` and `write-back` consume them unchanged. A ticket that changes BOTH an agent and
-    an automation runs both, and both must pass.
+  - **`ai agent`:** the agent is not an automation with test rows, and its answers cannot be compared
+    word for word. `agent-test` writes its results in the shape `prove` already uses, so `evidence.md`
+    and `write-back` read them unchanged.
   - Write `<work>/slices/<slice-id>/evidence.md`: the `run_tests.py` table lines and, for UI, one
     table `| row | address | expected | seen | result | attachment |` with a line per screen row.
     `row` is the proof id from the book. `seen` is the text the page showed, copied from the page
@@ -446,12 +470,11 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     no result lines here: `check_review.py` reads `agent-test-results.md`. A state
     that does not apply says why: `none: <why>` in `what`.
 - **Writes:** `evidence.md` (and, through `record_runs.py`, the `last run` and `test case` cells of the ticket's rows); Atlas status -> **Dev Testing** while it runs.
-- **Judged by:** `run_tests.py` exit 0 for every changed automation (exit 2, nothing ran, is a
-  fail); for UI, `<plugin>/skills/dev-loop/scripts/check_ui_evidence.py --book <book> --slice-dir <dir>` exit 0:
-  every screen row has a run with its start address and the text seen, and a pass whose seen text
-  does not hold the row's `screen:` part is a FAIL. A state table with no row for a state, or a named
-  state run only one way, is a FAIL too. A fresh reviewer checks each `none:` against the page and the diff;
-  for an AI agent change, `python3 <plugin>/skills/agent-test/scripts/check.py <slice-dir>` exit 0 -- it
+- **Judged by:** the "judged by" cell of each kind the ticket holds, in "How each kind of change is
+  tested". What those checks refuse: `check_ui_evidence.py` wants every screen row to have a run with
+  its start address and the text seen, and a pass whose seen text does not hold the row's `screen:`
+  part is a FAIL. A state table with no row for a state, or a named state run only one way, is a FAIL
+  too. A fresh reviewer checks each `none:` against the page and the diff. `agent-test`'s check.py
   re-reads the evidence rather than trusting the results file, and its A07 and A13 are the agent
   equivalents of the exit-2 rule above: A07 fails a pass recorded against an empty result (an agent
   offered no tools answers every question with no tool call, so every "it did not do the forbidden
@@ -474,6 +497,8 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   touched rule, is a blocking finding. So is a diff that removes a line a gap row's `keep_near` names
   (in `batch.json`), and a builder report that does not answer each edge-case line, hazards included.
   A report whose test data set a stored field directly, instead of calling its writer, is blocking too.
+  So is code that does one job for each member of a set by naming each member in its own call or
+  by one fixed key, where the checklist's *Every member* line asks for one list it loops over.
   So is a `none:` in `evidence.md`'s state table that the page, the diff or the test rows contradict: a script can see
   that the answer is there, but only a reader can see that it is true.
   **Words must match the code.** A test title, a PR description or a code comment that says how the
@@ -531,16 +556,17 @@ door-word list exists exactly to catch "this looks small but touches someone alr
 - **Judged by:** zero blocking findings from the fresh reviewer; `check_review.py` and
   `check_rule_sources.py` exit 0; CI green on the current head.
 - **Must ask:** a blocking finding routes back to `build`, never silently fixed by the reviewer.
-- **After merge** (a person merges): a backend ticket moves to **In QA** once its change is deployed, and
-  not before, because this move is what lets the next ticket build on its items. `sync_items.py`'s line for
-  each item must name no saved version that is not deployed. A UI-only ticket moves to
-  **Done**, since its browser check already ran in Dev Testing.
+- **After merge** (a person merges): the ticket moves as each kind's "after merge" cell of "How each
+  kind of change is tested" says. A move to **In QA** waits until the change is deployed, because this
+  move is what lets the next ticket build on its items. `sync_items.py`'s line for each item must name
+  no saved version that is not deployed.
 
 ### `qa` — bulk, for tickets in In QA
 - **Reads:** every In QA ticket of the team (or a module: `qa --module <name>`); their test rows.
-- **Method:** once per run, not per ticket: `run_tests.py --mode deployed` for every automation
-  those tickets touched, in one call. Then one browser session for the tickets whose "How to check
-  it" names a screen, each ticket's own steps in turn. Pass: Atlas -> **Done** with the table lines.
+- **Method:** each kind's "after merge" cell of "How each kind of change is tested". Once per run,
+  not per ticket: `run_tests.py --mode deployed` for every automation those tickets touched, in one
+  call. Then `agent-test` for each `ai agent` ticket. Then one browser session for the tickets whose
+  "How to check it" names a screen, each ticket's own steps in turn. Pass: Atlas -> **Done** with the table lines.
   Fail: the ticket goes back to **Dev Todo** with the failing row named; the rest still close.
 - **Judged by:** each ticket closes only on its own rows passing, never on the batch's.
 - **Decides alone:** nothing; this stage only checks and records.
@@ -641,13 +667,12 @@ In the 2026-10-20 batch (#787) no change note was there, so an agent edited the 
 
 ## Judged by (the skill as a whole)
 
-The loop's work on a ticket is complete at Dev Review when: its test rows exist and
-`run_tests.py --mode draft` exits 0 for every changed automation (or, for UI, every browser step
-passed with evidence; or, for an AI agent change, `agent-test`'s own check exits 0), and `record_runs.py --check` exits 0
+The loop's work on a ticket is complete at Dev Review when: the check in the "judged by" cell of
+each kind it holds ("How each kind of change is tested") exits 0, and `record_runs.py --check` exits 0
 for its slice (every book row it proves has a pass with evidence); the PR has a
 review with no blocking finding and green CI; `write-back`
-closed the gap row; the book's `check.py` is 0 blocking. A ticket is Done when `qa` (backend) passed
-on the deployed version, or when its UI-only PR merged. A fresh agent re-checks 1 in 10 Done tickets, re-running `test`'s steps against the saved evidence. It runs
+closed the gap row; the book's `check.py` is 0 blocking. A ticket is Done as the "after merge" cells of
+its kinds say: `qa` passed on the deployed version, or its `ui`-only PR merged. A fresh agent re-checks 1 in 10 Done tickets, re-running `test`'s steps against the saved evidence. It runs
 `check_ui_evidence.py` with `--done`: a ticket that closed before the state table was asked for has none, and a
 missing table is then no fault.
 
@@ -788,7 +813,7 @@ rule says for the pilot report below.
 A batch is reviewed and tested together, but **closed one ticket at a time**:
 - pass → that ticket's Atlas status moves to Dev Review, with a comment linking the shared PR and
   the evidence it already uploaded (the comment names the file, the image lives in Atlas, never git);
-  after merge it moves to In QA (backend) or Done (UI only), as in "Statuses" above;
+  after merge it moves as each kind's "after merge" cell of "How each kind of change is tested" says;
 - fail → that ticket's part of the diff is split out to its own branch and PR (`git diff` of just
   that ticket's files, applied fresh — never the whole batch's branch renamed), and it stays in
   **Dev Testing**; the rest of the batch is not held up waiting for it.
