@@ -12,7 +12,7 @@
 // payload carries the case-list call's parameters, among them the agent and the chat source
 // the pane passes to `<CopilotProvider>`. So the history's two queries (the list and the
 // starred list) are the ones whose key holds a part with both of those parameters. The shape
-// was read from @unifyapps/app-builder-sdk 0.9.0 (CopilotHistory chunk, the case-list and
+// was read from @unifyapps/app-builder-sdk 0.9.0 and checked against 0.10.3 (CopilotHistory chunk, the case-list and
 // starred-cases queries). The SDK has no public refetch for the history; if it adds one, use it
 // and drop this match.
 

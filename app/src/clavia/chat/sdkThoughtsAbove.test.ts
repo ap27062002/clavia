@@ -2,10 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-// LB-587. The copilot orders a turn's messages by time, then groups them into replies. SDK 0.9.0 put
+// LB-587. The copilot orders a turn's messages by time, then groups them into replies. The SDK puts
 // the steps (thought messages) that come after a reply under it as loose `intermediateThoughts`
 // lines, so a turn whose answer was saved before its tool steps showed the answer, then "Let's make
-// use of the tool Update Draft." below it, unfolded. patches/@unifyapps%2Fapp-builder-sdk@0.9.0.patch
+// use of the tool Update Draft." below it, unfolded. patches/@unifyapps%2Fapp-builder-sdk@0.10.3.patch
 // folds every step of the turn into one collapsible "Thoughts" block above its replies, so a turn with
 // two bot messages does not get a second Thoughts header either.
 // This reads the grouping function out of the installed SDK and runs it, so it fails when the patch
@@ -30,12 +30,15 @@ type GroupFn = (args: { messages: Msg[]; isGeneratingResponse?: boolean }) => Gr
 function groupReplies(): GroupFn {
   for (const file of readdirSync(dist).filter((name) => name.endsWith('.js'))) {
     const source = readFileSync(join(dist, file), 'utf8')
-    const start = source.indexOf('const $G = (e) => {')
-    const end = source.indexOf('}, qke = (e) =>', start)
+    // SDK 0.10.3's minified names: `im` adds the conclusion step, `wl` closes a reply group and `lm`
+    // groups the turn; `Ge`, `et`, `Oe` and `We` are the message-type enums, the message helper and
+    // the shared empty array. A new SDK renames them: find the function that reads
+    // `intermediateThoughts` and update these.
+    const start = source.indexOf('const im = (e) => {')
+    const end = source.indexOf('}, dM = (e) =>', start)
     if (start === -1 || end === -1) continue
     const body = source.slice(start, end + 1)
-    // `lt` is the SDK's shared empty array
-    return new Function('Kt', 'wt', 'pt', 'lt', `${body};\nreturn WG;`)(Kt, wt, pt, []) as GroupFn
+    return new Function('Ge', 'et', 'Oe', 'We', `${body};\nreturn lm;`)(Kt, wt, pt, []) as GroupFn
   }
   throw new Error('the SDK no longer has the reply grouping this test reads')
 }

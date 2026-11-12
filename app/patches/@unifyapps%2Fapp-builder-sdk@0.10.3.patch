@@ -1,0 +1,39 @@
+diff --git a/dist/Copilot-CUdSB2kt.js b/dist/Copilot-CUdSB2kt.js
+index ba386e2c2865678b72b4b9ffb76a81415623d7ca..73d26bffac4b488a7af5a6ef4ab6ef16da29c404 100644
+--- a/dist/Copilot-CUdSB2kt.js
++++ b/dist/Copilot-CUdSB2kt.js
+@@ -4609,19 +4609,11 @@ const im = (e) => {
+     if (i.messageType === et.Bot) {
+       if (t && i.additional?.internalMessageType === Ge.Citation)
+         continue;
+-      const c = a.filter(
+-        (l) => l.additional?.internalMessageType !== Ge.Citation
+-      );
+-      if (c.length > 0 && n.length > 0) {
+-        const l = cm(a);
+-        s.push({
+-          type: Ge.Response,
+-          messages: c,
+-          thoughts: im(o),
+-          citations: l,
+-          intermediateThoughts: n
+-        }), a = [], o = [], n = [];
+-      }
++      /**
++       * A turn's replies stay one group, and every step of the turn, saved before, between or after
++       * them, folds into that group's one collapsible Thoughts block above them: never a second
++       * Thoughts header per reply, never loose lines under a reply.
++       */
+       a.push(i), o.push(...n), n = [];
+       continue;
+     }
+@@ -4631,7 +4623,8 @@ const im = (e) => {
+       thoughts: []
+     });
+   }
+-  if (a.length > 0 && wl(s, a, o), n.length > 0) {
++  /** Steps saved after the last reply (ordered by time) join that reply's thoughts, above it. */
++  if (a.length > 0 && (o.push(...n), n = [], wl(s, a, o)), n.length > 0) {
+     const i = s.at(-1);
+     i?.type === Ge.Response && i.messages[0]?.messageType === et.Bot ? i.intermediateThoughts = n : s.push({
+       type: Ge.Thought,

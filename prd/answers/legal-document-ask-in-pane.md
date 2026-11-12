@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "the composer, sent with Send or Enter" on Ask Clavia tab of a request document's side pane (target, no code yet: the foot of the Ask Clavia tab).
 - **Where the code starts it:** `screen.request-doc-ask.send`.
-- **Its own rules:** 7 (7 decided).
+- **Its own rules:** 8 (8 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -62,6 +62,11 @@ It is not the same as legal-document.propose-edits-by-chat, where Clavia, asked 
 **When** Clavia's answer in the Ask Clavia tab names a clause of the open document that it redrafted, analysed or flagged in that turn, **the system shall** draw the clause's heading as a small blue chip with an arrow ("Indemnification ↗"), and a click on the chip **shall** select that clause in the document; a chip whose clause is no longer in the document **shall** say so when clicked and select nothing.
 - Status: decided; answered: q.legal-document-ask-in-pane-clause-chip.
 - Example legal-document.ask-in-pane.x.ana-clicks-the-term-chip: Given the Mutual NDA on RQ-2048 is open, and Ana asks Clavia to flag the risks in its Term and Remedies clauses. When Clavia answers, and Ana clicks the "5. Term ↗" chip in the answer. Then the Term clause, "This Agreement starts on the date above and continues for ten (10) years…", is selected in the document; read back: Ana clicks "7. Remedies ↗"; the Remedies clause is selected instead, and the page does not move away from the chat.
+
+#### legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in · Clavia's steps fold under one line that says how long it thought and what it did
+**When** Clavia answers in the Ask Clavia tab, **the system shall** head the reply's steps with one line that says how long it thought and what it did, the way the UnifyApps Word add-in shows it, for example "Thought for 59s, ran a tool" or "Thought for 45s, read a skill, ran 3 tools"; while Clavia is still working the line **shall** count the seconds ("Thinking… 5s"), and the steps **shall** stay folded under that one line until the person opens it.
+- Status: decided; answered: q.legal-document-ask-in-pane-thoughts-summary.
+- Example legal-document.ask-in-pane.x.ana-sees-how-long-clavia-thought: Given Ana has the Term clause of the Mutual NDA on RQ-2048 selected, with its chip in the Ask Clavia composer. When Ana sends "explain this text", and Clavia reads the document once before it answers. Then while Clavia works, the line over its steps counts up: "Thinking… 5s"; once the answer is in, the same line reads "Thought for 59s, ran a tool", folded, with the answer under it; read back: Ana opens the line; the step "Get doc overview" shows under it, and no second line of steps shows anywhere in the reply.
 
 ## 3. What happens to linked things
 
@@ -110,5 +115,6 @@ None.
 - [q.legal-document-ask-in-pane-clause-chip](../part-4-requests/legal-document/ask-in-pane.md) (two-way door, answered): When Clavia's answer names a clause of the open document it redrafted or analysed, how does the answer show it? If no answer: a small blue chip with the clause's heading, which selects the clause in the document when clicked.
 - [q.legal-document-ask-in-pane-selection-chip](../part-4-requests/legal-document/ask-in-pane.md) (two-way door, answered): Words selected in a request document show as a chip in the Ask Clavia composer and go with the next question. When does the chip go? If no answer: once nothing in the document is selected, kept only while the person types in the composer.
 - [q.legal-document-ask-in-pane-tab-for-non-legal](../part-4-requests/legal-document/ask-in-pane.md) (two-way door, answered): Two of Apoorva Ankit's LB-542 answers meet here. Only the legal side may ask Clavia in a document's side pane (dec.2026-11-10.only-legal-asks-clavia-in-the-pane), and for a person who is not legal the pane shows Ask Clavia and Comments (dec.2026-11-10.no-playbook-tab-for-non-legal). So what does the Ask Clavia tab show a person who is not legal? If no answer: drawn turned off, with a line saying only the legal team asks Clavia about a document.
+- [q.legal-document-ask-in-pane-thoughts-summary](../part-4-requests/legal-document/ask-in-pane.md) (two-way door, answered): While Clavia answers in the Ask Clavia tab, what heads the steps it took (reading the document, loading a skill, running a tool)? If no answer: one line, the UnifyApps Word add-in's, "Thought for 59s, read a skill, ran 3 tools", counting "Thinking… 5s" while it works.
 
 See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

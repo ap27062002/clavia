@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**153 confirmed, 0 still to check, 242 dropped.**
+**154 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 149 |
+| normal | 150 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 115 |
+| rule-differs | 116 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -31,6 +31,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | slice.apply-suggestion-late-comment | 1 |
 | slice.ask-clavia-clause-chip | 1 |
+| slice.ask-clavia-thoughts-summary | 1 |
 | slice.canvas-building-card-layout | 1 |
 | slice.canvas-open-request-card | 1 |
 | slice.canvas-request-card-fits-narrow | 2 |
@@ -134,7 +135,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 21 |
 | part-2-playbooks | 58 |
-| part-4-requests | 71 |
+| part-4-requests | 72 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -146,7 +147,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (149)
+## Confirmed: normal (150)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -247,6 +248,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.apply-suggestion.r.the-comment-is-a-thread.late-comment-not-added | rule-differs | legal-document.apply-suggestion.r.the-comment-is-a-thread | a comment on an applied card is a comment thread on the new words | Add comment on a card already applied ran the apply again in tracked+comment mode, which finds the clause by its old wording; after a big change of wording it answered low-match and after an untracked apply no-change, so no comment was written (LB-607) | fe:review/session/useWordActions.ts "mode: 'tracked+comment'," | slice.apply-suggestion-late-comment |
 | rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.clause-is-plain-text | rule-differs | legal-document.ask-in-pane.r.a-named-clause-is-a-chip | a clause Clavia redrafts, analyses or flags in its answer is a blue chip ("Indemnification ↗") that selects the clause in the document when clicked | on main the Ask tab draws the agent's #clause: link as a plain same-page link; a click selects nothing in the document | fe:ask/AskScreen.tsx "const runtimeContext = useMemo" | slice.ask-clavia-clause-chip |
 | rule-differs:legal-document.ask-in-pane.r.the-selection-rides-as-a-chip.stays-after-deselect | rule-differs | legal-document.ask-in-pane.r.the-selection-rides-as-a-chip | the selected-text chip in the Ask Clavia composer goes once nothing in the document is selected, and stays only while the person types in the composer | the chip stayed after a click outside the page that was not the composer (the grey margin, the pane), because the web host read any selection outside the page as the composer's and kept the chip (LB-541) | fe:documentHost/web/webHost.ts "outside the document (the chat's composer): the reader's selection there stands" | slice.legal-document-ask-selection-chip |
+| rule-differs:legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in.header-says-thoughts | rule-differs | legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | the reply's steps fold under one line that says how long Clavia thought and what it did ("Thought for 59s, ran a tool"), counting "Thinking… 5s" while it works, as the UnifyApps Word add-in shows it | the copilot of @unifyapps/app-builder-sdk 0.9.0 heads the steps with a plain "Thoughts" header, with no time and no count; the add-in's line ships in the SDK from 0.10.x | fe:ask/copilotSettings.ts "thoughtsVariant: 'inline'," | slice.ask-clavia-thoughts-summary |
 | rule-differs:legal-document.edit-in-place.r.others-saved-words-reach-the-page.upload-echo-rereads | rule-differs | legal-document.edit-in-place.r.others-saved-words-reach-the-page | others' saved changes reach the open page within seconds; the document row is read again for its clashes and Word line | each sync round that took the page's own upload's words reported a remote change and re-read the documents: with the page's own read, 3 List Documents runs per upload | fe:clavia/intake/RequestPage.tsx "onRemoteChange={() => refresh(ENTITY.legalDocument)}" | slice.request-page-documents-open-and-upload-speed |
 | rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout | rule-differs | legal-document.edit-in-place.r.the-page-follows-the-files-layout | the newest version is drawn close to its Word file while it stays editable: clauses numbered as in the file, each paragraph and heading in the file's alignment and indents, and a paragraph keeps its alignment and indents when its words are typed into | a block drawn from its file line's runs dropped the clause number its markdown starts with (Word draws numbering itself, so the line lacks it); a Word "Heading N" clause, saved as a markdown heading, was drawn whole-bold at heading size by the page's .rqp-live h2/h3 style; a block saved with sizes after an edit skipped matching and lost its line's alignment and indents (QA reopened LB-506 on 2026-11-10: Zero Electric MNDA, Elite Semiconductor NDA, MSA_v2) | fe:data/liveDocMd.ts "const fileLook = (html: string) => html.replace(/^<(h[1-6]) ([^>]*)>/, '<$1 $2 data-file-look>')" | slice.legal-document-edit-in-place-file-look |
 | rule-differs:legal-document.edit-in-place.r.the-page-follows-the-files-layout.applied-clause-loses-look | rule-differs | legal-document.edit-in-place.r.the-page-follows-the-files-layout | each paragraph and heading is drawn in the uploaded Word file's look, numbered as in the file, and keeps it when its words change | after Apply as tracked change, the clause was drawn in the editor's own look: no clause number, no bold title, a paragraph instead of a heading, the default size (LB-541) | fe:clavia/intake/LiveDocEditor.tsx "t.innerHTML = blockToHtml(id, md)" | slice.legal-document-applied-clause-keeps-look |

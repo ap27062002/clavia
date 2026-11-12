@@ -10,7 +10,7 @@ const AGENT = 'agent-1'
 const SOURCE = 'EXTENSION'
 
 /** The key the SDK's case-list query uses: the workflow-execute key with the call's payload.
- * Copied from @unifyapps/app-builder-sdk 0.9.0 (CopilotHistory chunk); re-check on an SDK upgrade. */
+ * Copied from @unifyapps/app-builder-sdk (CopilotHistory chunk), checked against 0.10.3; re-check on an SDK upgrade. */
 const caseListKey = (aiAgentId: string, chatSource: string, isBookmarked = false) => [
   '/api/workflow/execute/node',
   {

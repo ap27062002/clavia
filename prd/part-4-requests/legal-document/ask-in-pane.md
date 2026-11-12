@@ -165,6 +165,24 @@ sources:
   - pm:answers.md "on clicking such a chip the section / clause is highlighted inside the document"
 ```
 
+#### legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in · Clavia's steps fold under one line that says how long it thought and what it did
+**When** Clavia answers in the Ask Clavia tab, **the system shall** head the reply's steps with one line that says how long it thought and what it did, the way the UnifyApps Word add-in shows it, for example "Thought for 59s, ran a tool" or "Thought for 45s, read a skill, ran 3 tools"; while Clavia is still working the line **shall** count the seconds ("Thinking… 5s"), and the steps **shall** stay folded under that one line until the person opens it.
+
+```rule
+id: legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-ask-in-pane-thoughts-summary]
+examples: [legal-document.ask-in-pane.x.ana-sees-how-long-clavia-thought]
+proofs: []
+sources:
+  - pm:answers.md "the reply's steps fold under one line that says how long Clavia thought and what it did"
+```
+
 ## 3. Examples
 
 ```example
@@ -255,6 +273,18 @@ when: Clavia answers, and Ana clicks the "5. Term ↗" chip in the answer
 then:
   - the Term clause, "This Agreement starts on the date above and continues for ten (10) years…", is selected in the document
   - read back: Ana clicks "7. Remedies ↗"; the Remedies clause is selected instead, and the page does not move away from the chat
+proof: none
+```
+
+```example
+id: legal-document.ask-in-pane.x.ana-sees-how-long-clavia-thought
+rules: [legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in]
+given: Ana has the Term clause of the Mutual NDA on RQ-2048 selected, with its chip in the Ask Clavia composer
+when: Ana sends "explain this text", and Clavia reads the document once before it answers
+then:
+  - while Clavia works, the line over its steps counts up: "Thinking… 5s"
+  - once the answer is in, the same line reads "Thought for 59s, ran a tool", folded, with the answer under it
+  - read back: Ana opens the line; the step "Get doc overview" shows under it, and no second line of steps shows anywhere in the reply
 proof: none
 ```
 
@@ -366,4 +396,18 @@ level: edge
 who: [product]
 status: answered
 answer: the chip, the recommended option — pm:answers.md "on clicking such a chip the section / clause is highlighted inside the document". Apoorva Ankit, Atlas LB-530, 2026-11-07 (comment e_6aef5fca2a78505607b599c7).
+```
+
+```question
+id: q.legal-document-ask-in-pane-thoughts-summary
+blocks: [legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in]
+ask: While Clavia answers in the Ask Clavia tab, what heads the steps it took (reading the document, loading a skill, running a tool)?
+options: [one line, the UnifyApps Word add-in's, "Thought for 59s, read a skill, ran 3 tools", counting "Thinking… 5s" while it works (recommended); the plain "Thoughts" header the tab draws today]
+recommended: one line, the UnifyApps Word add-in's, "Thought for 59s, read a skill, ran 3 tools", counting "Thinking… 5s" while it works
+default_if_no_answer: one line, the UnifyApps Word add-in's, "Thought for 59s, read a skill, ran 3 tools", counting "Thinking… 5s" while it works
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the add-in's line, the recommended option — pm:answers.md "the reply's steps fold under one line that says how long Clavia thought and what it did". Sujal Aggarwal, in chat, 2026-11-12.
 ```

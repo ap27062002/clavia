@@ -3877,6 +3877,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in.header-says-thoughts",
+   "kind": "rule-differs",
+   "book_id": "legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in",
+   "part": "part-4-requests",
+   "target_says": "the reply's steps fold under one line that says how long Clavia thought and what it did (\"Thought for 59s, ran a tool\"), counting \"Thinking… 5s\" while it works, as the UnifyApps Word add-in shows it",
+   "code_does": "the copilot of @unifyapps/app-builder-sdk 0.9.0 heads the steps with a plain \"Thoughts\" header, with no time and no count; the add-in's line ships in the SDK from 0.10.x",
+   "source": "fe:ask/copilotSettings.ts \"thoughtsVariant: 'inline',\"",
+   "severity": "normal",
+   "slice": "slice.ask-clavia-thoughts-summary",
+   "feature": "feat.request-doc-playbook-ask.scope.ask-tab",
+   "level": "",
+   "status": "confirmed",
+   "reason": "Sujal Aggarwal's request (12 Nov): the reply's thoughts line must read as the UnifyApps Word add-in's; PR #515 moves the SDK to 0.10.3, which draws it",
+   "found_by": "check-today-ask-clavia-thoughts-summary",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.edit-in-place.r.others-saved-words-reach-the-page.upload-echo-rereads",
    "kind": "rule-differs",
    "book_id": "legal-document.edit-in-place.r.others-saved-words-reach-the-page",
