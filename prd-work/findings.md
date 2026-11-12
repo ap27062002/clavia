@@ -723,3 +723,10 @@ Built in the app: the Signatures tab and its envelope card, Remind, Void with a 
 | id | kind | what | evidence | what it blocks |
 |---|---|---|---|---|
 | f.2026-11-12-no-row-for-a-failed-word-preview | book | **No book row says what the request page shows when a .docx version's Word preview cannot be fetched or drawn.** The page fell back to the words the documents list sent; once `Legal Intake \| List Documents (gated)` stopped sending a .docx version's words (LB-580 backend, QA v4), that fallback was "Download it to read it". The app now reads the version's words then, from its named revision of the live doc (`GET /api/doc/<id>?atRev=<n>`), keeping the old behaviour. A row should say it | fe:clavia/intake/RequestPage.tsx "const wordsWanted = !!docxUrl && docxState === 'failed'" · fe:clavia/intake/versionWords.ts "path: `/api/doc/${artifactId}?atRev=${revision}`" | nothing now. The book: a screen row for the document pane's fallback, through write-prd |
+
+## From the DocuSign handoff (the PM's ruling of 2026-11-11)
+
+| id | kind | what | evidence | what it blocks |
+|---|---|---|---|---|
+| f.2026-11-11-the-send-dialog-still-collects-signers | code | **The Send dialog still asks for signers in the app.** It carries a signer block with our side and the counterparty, and refuses the send when nobody is set to sign for us. Under the ruling it picks documents and versions alone and asks for nobody | fe:clavia/intake/SendForSignatureDialog.tsx "Nobody is set to sign for {company} yet." | legal-request.r.the-send-dialog-picks-documents-alone |
+| f.2026-11-11-the-signing-run-sends-the-envelope-itself | code | **The signing run builds the envelope with its signer levels and sends it.** Under the ruling it hands the documents over, keeps the envelope id and takes the person to DocuSign's prepare page, where they name the signers and send | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "def levelDone = { Map e, int i -> List xs = asList(e.signers).findAll { lvl(it) == i }" | legal-request.r.the-send-hands-the-documents-to-docusign |

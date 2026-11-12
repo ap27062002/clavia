@@ -179,3 +179,15 @@ column is the decided rule that carries the answer.
 | S-44 | q.legal-request-signing-the-envelope-locks-the-documents | legal-request.r.an-envelope-out-blocks-delete-and-new-versions |
 | S-45 | q.legal-request-signing-cancel-voids | legal-request.r.cancelling-asks-first-then-voids-every-live-envelope |
 | S-46 | q.legal-request-signing-docusign-account | legal-request.r.one-company-docusign-account-connected-by-admins |
+
+## Overruled in part on 2026-11-11
+
+The DocuSign handoff (prd-work/pm/request-2026-11-11-docusign-handoff.md) withdrew the answers of
+this sheet that put signers in the app: S-01 and S-38 (our signers, picked from Members), S-02 and
+S-37 in part (Settings › Signing keeps the service, reminders and link expiry; the default signers,
+the signing order and the seeded dummy signers go), S-03 (the send blocked while nobody signs for
+us), S-04 (our side locked in the dialog), S-05 (the company name from Settings › General), S-12
+(signature fields at anchor text), S-16 and S-17 (no signing order, every signer must sign), and
+S-39's half about envelopes keeping their signers. The table above is left as it was answered on
+2026-11-03; what holds now is q.legal-request-docusign-prepares-and-sends. Everything else on this
+sheet stands — asked directly, she answered "rest all the flows remain same".

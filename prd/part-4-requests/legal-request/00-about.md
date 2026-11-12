@@ -1296,8 +1296,8 @@ ears: event
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: none
 questions: []
 examples: [legal-request.x.the-remembered-signer-comes-back]
 proofs: []
@@ -1306,6 +1306,8 @@ sources:
   - pm:answers.md "fetch it against the counterparty next time and show that selected state"
   - pm:answers.md "if not present show a free form for the user to enter"
 ```
+
+**Withdrawn with the DocuSign handoff.** There is no signer field in the Send dialog any more, so there is nothing to remember: the person names the counterparty's signer on DocuSign's own prepare page each time. The PM withdrew this, her own ruling of 2026-11-03, on 2026-11-11. What holds now is legal-request.r.the-send-hands-the-documents-to-docusign; this rule is kept as the record of what stood before it.
 
 **None of it exists in either build.** The artifact's Edit opens the free form and remembers nothing
 across requests; the repo app has no Send dialog at all (`f.the-app-has-no-signing-surface`). This
@@ -1339,8 +1341,8 @@ ears: ubiquitous
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: none
 questions: []
 examples: [legal-request.x.the-default-signer-rides-on-every-send]
 proofs: []
@@ -1349,6 +1351,8 @@ sources:
   - pm:answers.md "picked by admins from Members"
   - pm:answers.md "only the counterparty signs is not in Part 1"
 ```
+
+**Withdrawn with the DocuSign handoff.** Our side is named on DocuSign's prepare page with everyone else, so the app holds no default signer to pick from. Withdrawn by the PM on 2026-11-11. What holds now is legal-request.r.the-send-hands-the-documents-to-docusign; this rule is kept as the record of what stood before it.
 
 ```example
 id: legal-request.x.the-default-signer-rides-on-every-send
@@ -1379,7 +1383,7 @@ answer: the recommended option — pm:answers.md "one default signer, or a few, 
 ```
 
 #### legal-request.r.settings-signing-is-admin-only-in-part-1 · Settings › Signing is legal admins' alone, holds the Part-1 set, and the devs seed dummy signers until it exists
-**The system shall** let legal admins alone change Settings › Signing, which in Part 1 holds the default signers, the signing order, the service, reminders and link expiry — the §17 rule editor comes later — and until that screen is built the developers seed dummy signers so the signing flow can run end to end without it.
+**The system shall** let legal admins alone change Settings › Signing, which in Part 1 holds the service, reminders and link expiry — the §17 rule editor comes later. The default signers and the signing order it used to hold went with the DocuSign handoff of 2026-11-11, and so did the seeded dummy signers: nobody is named in the app any more (legal-request.r.the-send-dialog-picks-documents-alone).
 
 ```rule
 id: legal-request.r.settings-signing-is-admin-only-in-part-1
@@ -1437,14 +1441,16 @@ ears: unwanted
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: none
 questions: []
 examples: [legal-request.x.a-send-with-no-default-signer]
 proofs: []
 sources:
   - pm:answers.md "block Send and say why, with a pointer to Settings"
 ```
+
+**Withdrawn with the DocuSign handoff.** Nothing in the app knows who signs, so nothing blocks the send on it; DocuSign's own page refuses an envelope with no signer. Withdrawn by the PM on 2026-11-11. What holds now is legal-request.r.the-send-hands-the-documents-to-docusign; this rule is kept as the record of what stood before it.
 
 ```example
 id: legal-request.x.a-send-with-no-default-signer
@@ -1483,8 +1489,8 @@ ears: state
 uses: [legal-request.f.assignee, legal-request.f.envelopes]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: none
 questions: []
 examples: [legal-request.x.only-the-assignee-edits-our-side]
 proofs: []
@@ -1492,6 +1498,8 @@ sources:
   - pm:answers.md "our side stays locked in the Send dialog for everyone except the request's assignee"
   - pm:request-2026-11-03-signing-46-answers.md "A but only assignee"
 ```
+
+**Withdrawn with the DocuSign handoff.** The dialog shows no side at all now, so there is nothing in it to lock or unlock. Withdrawn by the PM on 2026-11-11. What holds now is legal-request.r.the-send-hands-the-documents-to-docusign; this rule is kept as the record of what stood before it.
 
 **What she did not say, kept visible.** Her whole answer was the four words quoted above, and they name no second actor. The plain reading — locked for everyone but the assignee — is what this rule carries. If she meant the artifact's option A unchanged, with S-15's circle, the difference shows only for a legal admin who is not the assignee; a developer who hits that corner asks rather than guessing.
 
@@ -1532,8 +1540,8 @@ ears: ubiquitous
 uses: []
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: none
 questions: []
 examples: [legal-request.x.the-company-name-on-an-envelope]
 proofs: []
@@ -1541,6 +1549,8 @@ sources:
   - pm:answers.md "Settings › General, editable by legal admins"
   - pm:request-2026-11-03-signing-46-answers.md "should not block the v1 rollout"
 ```
+
+**Withdrawn with the DocuSign handoff.** The envelope is sent from DocuSign by the person, under the company account's own name, so no name travels from the app. Withdrawn by the PM on 2026-11-11. What holds now is legal-request.r.the-send-hands-the-documents-to-docusign; this rule is kept as the record of what stood before it.
 
 ```example
 id: legal-request.x.the-company-name-on-an-envelope
@@ -1579,8 +1589,8 @@ ears: ubiquitous
 uses: [legal-request.f.envelopes]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: none
 questions: []
 examples: [legal-request.x.a-removed-signer-and-the-envelope-out]
 proofs: []
@@ -1588,6 +1598,8 @@ sources:
   - pm:answers.md "envelopes already out keep their signers"
   - pm:answers.md "Settings flags them and Send is blocked until they are replaced"
 ```
+
+**Withdrawn with the DocuSign handoff.** Clavia never holds a signer, so a change behind an envelope cannot reach one: an envelope out carries on in DocuSign under the rules that survive. Withdrawn by the PM on 2026-11-11. What holds now is legal-request.r.the-send-hands-the-documents-to-docusign; this rule is kept as the record of what stood before it.
 
 ```example
 id: legal-request.x.a-removed-signer-and-the-envelope-out
@@ -1760,6 +1772,181 @@ status: answered
 answer: the recommended option — the confirm's words end pm:answers.md "Clavia stops seeing updates until you reconnect"
 ```
 
+#### legal-request.r.the-send-dialog-picks-documents-alone · The Send dialog picks documents and versions, and names nobody
+**While** the Send for signature dialog is open, **the system shall** offer the request's documents and, on each, its versions (legal-request.r.a-send-offers-every-version), and **shall not** ask for a signer of any kind: not the counterparty's, not our own, and none seeded for the flow to run on. Who signs is settled on DocuSign's own page after the handoff.
+
+```rule
+id: legal-request.r.the-send-dialog-picks-documents-alone
+ears: state
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-request-docusign-prepares-and-sends]
+examples: [legal-request.x.the-dialog-asks-for-no-signer]
+proofs: []
+sources:
+  - pm:request-2026-11-11-docusign-handoff.md "we do not have to give option to input signers or dummy signers inside the app"
+  - pm:answers.md "the Send for signature dialog picks documents and versions and nothing else"
+```
+
+Eight rules went with this, every one of them the PM's own answer of 2026-11-03 or later; each is
+kept at `status: removed` as the record of what stood before, with the day it was withdrawn. The
+built dialog still collects signers and our-side levels, which is the gap and not the rule
+(f.2026-11-11-the-send-dialog-still-collects-signers in `prd-work/findings.md`).
+
+```example
+id: legal-request.x.the-dialog-asks-for-no-signer
+rules: [legal-request.r.the-send-dialog-picks-documents-alone]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1056 has two documents, one of them at v3
+when: Grace opens Send for signature
+then:
+  - she picks the documents and the version of each, and the dialog asks her for nobody
+  - no field names a counterparty signer, none names our side, and nothing is filled in for her
+  - today the dialog shows a signer block with our side and the counterparty, which is the gap and not the rule
+proof: none
+```
+
+#### legal-request.r.the-send-hands-the-documents-to-docusign · The send hands the documents to DocuSign and sends the person there to prepare them
+**When** a person sends the picked documents from the dialog, **the system shall** hand those documents to DocuSign, which makes a draft envelope for them, and **shall** take the person to DocuSign's own prepare-and-send page for that envelope — a page addressed like `https://apps.docusign.com/send/prepare/<envelopeId>?isNew=true` — where they name the signers, place the fields and press send; **and** the app **shall** keep the envelope's id, so it can follow what happens to it afterwards.
+
+```rule
+id: legal-request.r.the-send-hands-the-documents-to-docusign
+ears: event
+uses: [legal-request.f.envelopes]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-request-docusign-prepares-and-sends]
+examples: [legal-request.x.the-handoff-opens-docusigns-page]
+proofs: []
+sources:
+  - pm:request-2026-11-11-docusign-handoff.md "we just have to handoff the doc selected by the user in the modal to docusign and redirect the user to https://apps.docusign.com/send/prepare/9d19711f-56e5-8af7-8134-d140eead0efa?isNew=true a page like this where user would want to input their details and send for signature"
+```
+
+Nothing is out until the person presses send on that page, so the plain reading is that the status
+moves when DocuSign reports the envelope sent and not at the handoff — the PM did not say it in
+those words. Whether the page opens in the same tab or a new one is the developers'. The deployed
+run builds the envelope with its signer levels and sends it itself
+(f.2026-11-11-the-signing-run-sends-the-envelope-itself).
+
+```example
+id: legal-request.x.the-handoff-opens-docusigns-page
+rules: [legal-request.r.the-send-hands-the-documents-to-docusign]
+case: outside
+states: []
+given:
+  - Grace has picked the Order Form at v3 and the MSA at v4 in the dialog
+when: Grace presses the dialog's send
+then:
+  - the two documents reach DocuSign, which makes one draft envelope of them
+  - Grace lands on DocuSign's prepare page for that envelope, where she names the signers and places the fields herself
+  - Clavia holds that envelope's id, and follows it once Grace sends from there
+  - read back: nothing on the request says the documents are out until DocuSign reports them sent
+proof: none
+```
+
+#### legal-request.r.after-docusign-sends-nothing-changes · Once the person sends from DocuSign, every signing rule stands as it did
+**While** an envelope the person sent from DocuSign is out, **the system shall** behave exactly as the book already has it: the status moves (legal-request.r.the-status-moves-when-all-documents-are-out), a decline ends it (legal-request.r.a-decline-unlocks-and-goes-back-to-negotiation), a bounce tells the assignee (legal-request.r.a-bounce-tells-the-assignee-and-offers-change-signer), Remind, Change signer and Void stay with the assignee and legal admins (legal-request.r.the-assignee-and-legal-admins-send-and-manage, legal-request.r.void-needs-a-reason-signers-see), only DocuSign marks anyone signed (legal-request.r.only-docusign-marks-anyone-signed), the certificate sits beside the signed copy (legal-request.r.the-certificate-stays-beside-the-signed-copy), and legal closes the request by hand (legal-request.r.legal-closes-a-signed-request-by-hand).
+
+```rule
+id: legal-request.r.after-docusign-sends-nothing-changes
+ears: state
+uses: [legal-request.f.envelopes]
+cases: []
+states: [legal-request.s.signature]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-request-docusign-prepares-and-sends]
+examples: [legal-request.x.a-declined-envelope-behaves-as-before]
+proofs: []
+sources:
+  - pm:request-2026-11-11-docusign-handoff.md "rest all the flows remain same"
+```
+
+Asked directly whether the app still follows and manages the envelope after the handoff, the PM
+answered in those four words on 2026-11-11. This rule carries that answer by naming the rules it
+leaves standing rather than saying any of them again.
+
+```example
+id: legal-request.x.a-declined-envelope-behaves-as-before
+rules: [legal-request.r.after-docusign-sends-nothing-changes]
+case: n/a: an always-true rule, not a case
+states: [legal-request.s.signature]
+given:
+  - Grace sent the Order Form from DocuSign's prepare page, and RQ-1056 reads Out for signature
+when: the counterparty declines in DocuSign, with a reason
+then:
+  - the envelope ends with that reason and the documents unlock, as legal-request.r.a-decline-unlocks-and-goes-back-to-negotiation has it
+  - the request goes back to Negotiation, and the assignee and the requester are told in the bell and by email
+  - read back: nothing about the handoff changed any of this
+proof: none
+```
+
+#### legal-request.r.a-handoff-not-yet-sent · What the request shows while a handed-off envelope has not been sent
+**While** documents have been handed to DocuSign but the person has not pressed send on DocuSign's page, **the system shall** — it is not settled what, and the question is with the PM: nothing is out, so the plain reading is that the request shows no sign of it and nothing locks, but she has not said so, nor whether a draft nobody sends is ever cleared.
+
+```rule
+id: legal-request.r.a-handoff-not-yet-sent
+ears: state
+uses: [legal-request.f.envelopes]
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.legal-request-a-handoff-that-is-never-sent]
+examples: [legal-request.x.a-handoff-nobody-sent]
+proofs: []
+sources:
+  - pm:request-2026-11-11-docusign-handoff.md "redirect the user to https://apps.docusign.com/send/prepare/9d19711f-56e5-8af7-8134-d140eead0efa?isNew=true"
+```
+
+```example
+id: legal-request.x.a-handoff-nobody-sent
+rules: [legal-request.r.a-handoff-not-yet-sent]
+case: n/a: not settled yet, so nothing is promised
+states: []
+given:
+  - Grace handed the Order Form to DocuSign and landed on its prepare page
+when: Grace closes the tab without pressing send there
+then:
+  - not settled: whether RQ-1056 shows anything of the handoff, and whether the draft envelope is ever cleared
+  - the plain reading is that nothing is out, so no status moves and nothing locks, but the PM has not said it
+proof: none
+```
+
+```question
+id: q.legal-request-docusign-prepares-and-sends
+blocks: [legal-request.r.the-send-dialog-picks-documents-alone]
+ask: Does the Send dialog still ask for signers in the app, or does it hand the documents to DocuSign and send the person to DocuSign's own page to name the signers and send?
+options: [the app collects the signers and sends the envelope itself, as the book had it until now; the dialog picks documents alone, hands them to DocuSign, and the person names the signers and sends on DocuSign's prepare page]
+recommended: the app collects the signers and sends the envelope itself, as the book had it until now
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the handoff — pm:request-2026-11-11-docusign-handoff.md "we do not have to give option to input signers or dummy signers inside the app" and pm:answers.md "the Send for signature dialog picks documents and versions and nothing else". Apoorva Ankit, in chat, 2026-11-11. Asked what survives it, she answered pm:request-2026-11-11-docusign-handoff.md "rest all the flows remain same", so every rule after the send stands. Eight of her own earlier answers went with it, each kept at status: removed as the record
+```
+
+```question
+id: q.legal-request-a-handoff-that-is-never-sent
+blocks: [legal-request.r.a-handoff-not-yet-sent]
+ask: The handoff makes a draft envelope at DocuSign and the app keeps its id, but the person may close that page without ever sending. Should the request show anything meanwhile, and should anything ever clear a draft nobody sent?
+options: [nothing: the request shows no sign of it, and an abandoned draft is left at DocuSign; the request shows the documents as waiting to be sent, with a way back to the DocuSign page; the request shows nothing, and a draft nobody sent is cleared after some time]
+recommended: nothing: the request shows no sign of it, and an abandoned draft is left at DocuSign
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
+
 #### legal-request.r.signature-fields-go-at-anchor-text · Signature fields land at anchor text, else on a signature page at the end
 **When** an envelope is prepared, **the system shall** place each signer's signature fields at the document's anchor text — "Signed by", "Signature" — and, when a document has no anchors, **shall** append a signature page at the end and place them there, so no envelope ever goes out with nowhere to sign.
 
@@ -1769,8 +1956,8 @@ ears: event
 uses: [legal-request.f.envelopes, legal-request.f.document-count]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: none
 questions: []
 examples: [legal-request.x.a-document-with-no-anchors]
 proofs: []
@@ -1778,6 +1965,8 @@ sources:
   - pm:answers.md "at anchor text (Signed by, Signature), else a signature page at the end"
   - pm:request-2026-11-03-signing-46-answers.md "identify where the signature blocks are and then configure it accordingly"
 ```
+
+**Withdrawn with the DocuSign handoff.** The person places every field on DocuSign's prepare page before they send, so the app places none. Withdrawn by the PM on 2026-11-11. What holds now is legal-request.r.the-send-hands-the-documents-to-docusign; this rule is kept as the record of what stood before it.
 
 ```example
 id: legal-request.x.a-document-with-no-anchors
@@ -2030,8 +2219,8 @@ ears: ubiquitous
 uses: [legal-request.f.envelopes, legal-request.f.signed-count]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: none
 questions: []
 examples: [legal-request.x.two-signers-and-no-promised-order]
 proofs: []
@@ -2040,6 +2229,8 @@ sources:
   - pm:answers.md "all of them must sign"
   - pm:request-2026-11-03-signing-46-answers.md "there is no restriction or rule for this"
 ```
+
+**Withdrawn with the DocuSign handoff.** Who signs, in what order, and whether all must sign are settled on DocuSign's prepare page, and the app promises nothing about them. Withdrawn by the PM on 2026-11-11. What holds now is legal-request.r.the-send-hands-the-documents-to-docusign; this rule is kept as the record of what stood before it.
 
 ```example
 id: legal-request.x.two-signers-and-no-promised-order
