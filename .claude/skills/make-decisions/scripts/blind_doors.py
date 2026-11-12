@@ -7,13 +7,39 @@ Writes <slice-dir>/blind-doors/<decision id>.md: the page without its door, door
 and with every "one-way" or "two-way" word replaced by "[door hidden]". The reviewer answers the 7 door tests
 on these copies first, in decisions-review.md "## Blind door tests", and only then reads the maker's tests.
 The second run's reviewer could not do this: the tests sat in the same block as the choice (e2e2.34).
+
+Every fresh review starts here (step 5), so this is where a passed review is closed. When decisions-review.md left
+no blocking finding open (it passed, or its last round handed them to the person), the outcomes it judged were
+done. A new review then judges changed outcomes (a carried-in answer, the D27 re-run), so it starts at round 1:
+the passed review and its earlier rounds move into <slice>/agreed/ (the plugin's scripts/review_rounds.py close,
+as write-proofs' agree does). A review with a blocking finding still open is part way: the next round goes on
+from it, and the round cap holds (#244). The passed review stays in place until then, because review-pack reads
+its Open findings and dev-loop expects the file.
 """
 import argparse
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import BLIND_DIR, blind_text, read_cases, read_decisions, slice_id_of  # noqa: E402
+from common import (BLIND_DIR, LAST_ROUND, REVIEW, blind_text, md, open_blocking, read, read_cases,  # noqa: E402
+                    read_decisions, review_findings, slice_id_of)
+import review_rounds  # noqa: E402  (the plugin's scripts/, on the path common.py sets)
+
+
+def close_passed_review(slice_dir):
+    """Move a passed decisions-review.md and its earlier rounds into <slice>/agreed/, so the new review starts at
+    round 1. Returns the folder it moved to, or None when there is no review or it still has a blocking finding
+    open (review_rounds.round_faults says so)."""
+    p = os.path.join(slice_dir, REVIEW)
+    if not os.path.isfile(p):
+        return None
+    t = read(p)
+    rnd, bad = review_rounds.round_of(md.front_matter(t).get("round"))
+    findings, handed = review_findings(t)
+    faults, _ = review_rounds.round_faults(p, rnd, LAST_ROUND, open_blocking(findings), handed, "")
+    if bad or faults:
+        return None
+    return review_rounds.close(p, rnd)
 
 
 def write_blind(slice_dir, dec_dir):
@@ -39,6 +65,9 @@ def main():
     ap.add_argument("--book", required=True)
     ap.add_argument("--decisions")
     a = ap.parse_args()
+    closed = close_passed_review(a.slice_dir)
+    if closed:
+        print(f"the last review passed, so it is closed: moved to {closed}; this review is round 1")
     wrote = write_blind(a.slice_dir, a.decisions or os.path.join(a.book, "decisions"))
     print(f"wrote {len(wrote)} blind copies in {os.path.join(a.slice_dir, BLIND_DIR)}")
 

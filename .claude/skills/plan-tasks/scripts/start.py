@@ -37,7 +37,8 @@ def main(argv=None):
                  "(P05)"] + waiting
     if stops:
         sys.exit("The slice's proofs are not ready, so every plan would fail P20 or P05. Run /next-step's proofs "
-                 "step (write-proofs) for the feature first, then start again. Wrote nothing.\n  "
+                 f"step (write-proofs) for the feature first, with --slice {a.slice_dir} so it asks only this "
+                 "slice's rules, then start again. Wrote nothing.\n  "
                  + "\n  ".join(stops))
     sid = os.path.basename(os.path.abspath(a.slice_dir).rstrip(os.sep))
     t = read(os.path.join(SKILL, "templates", "tasks.md"))

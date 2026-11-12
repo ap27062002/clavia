@@ -201,15 +201,20 @@ def proof_stops(B, S, feature="the feature"):
     the slice now (slice_proofs' "not_needed") is in neither list: it stops nothing. Each stop names the feature
     whose proofs step writes the row (slice_proofs' "feature_of"), not the slice's (#239)."""
     step = S.get("feature_of", {})
-    stops = [f"{pid}: {S['stale'].get(pid, 'still draft')}; run the proofs step for {step.get(pid) or feature}"
-             for pid in S["draft"]]
+
+    def run_step(i):
+        """What to do for one row or rule: run its feature's proofs step, or give a rule with no feature a home."""
+        home = step.get(i, feature)
+        return f"run the proofs step for {home}" if home else prove_reader.NO_HOME
+
+    stops = [f"{pid}: {S['stale'].get(pid, 'still draft')}; {run_step(pid)}" for pid in S["draft"]]
     waiting = []
     for rule in S["no_proof"]:
         d = B["rules"].get(rule) or {}
         if (d.get("status") or "").strip() == "unknown":
             waiting.append(f"{rule}: waiting on {', '.join(md.as_list(d.get('questions'))) or 'an open question'}")
         else:
-            stops.append(f"{rule}: no agreed row; run the proofs step for {step.get(rule) or feature}")
+            stops.append(f"{rule}: no agreed row; {run_step(rule)}")
     return stops, waiting
 
 

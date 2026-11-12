@@ -101,7 +101,7 @@ def test_count_book():
     check("feature: tasks gaps by severity", tasks["gaps"] == {"one-way-door": 1, "privacy": 1})
     check("feature: tasks tickets from open and closed slices", tasks["tickets_done"] == 1 and tasks["tickets_open"] == 1)
     check("feature: tasks slices are open or closed ones", tasks["slices"] == 3)
-    check("feature: tasks proofs", (tasks["proofs_pass"], tasks["proofs_fail"], tasks["proofs_not_run"]) == (1, 0, 0))
+    check("feature: tasks proofs", (tasks["proofs_pass"], tasks["proofs_fail"], tasks["proofs_not_run"]) == (1, 0, 1))
     labels = [f for f in out["features"] if f["id"] == "feat.labels"][0]
     check("feature: labels has no slices and no proofs", labels["slices"] == 0 and labels["proofs_pass"] == 0
           and labels["proofs_not_run"] == 0)
@@ -126,7 +126,7 @@ def test_count_work():
                 "| q.today | the PM | 2026-10-30 | yes |\n| q.future | the PM | 2026-11-02 | yes |\n")
     check("pm answers: today counts, future does not", cw.pm_answers_7_days(tmp, TODAY) == 1)
     shutil.rmtree(tmp)
-    check("proofs: 1 pass, 1 not run", (out["proofs"]["pass"], out["proofs"]["not_run"]) == (1, 1))
+    check("proofs: 1 pass, 2 not run", (out["proofs"]["pass"], out["proofs"]["not_run"]) == (1, 2))
     check("skill-todo open lines", out["skill_todo_open"] == 1)
     stale = {s["file"]: s for s in out["stale_files"]}
     check("STATUS.md is out of date (planted)", stale.get("prd-work/STATUS.md", {}).get("commits_since") == 1)
@@ -212,6 +212,7 @@ def test_make_health():
     check("lookup walks lists", mh.lookup(h, "features.0.things") == 1)
     check("first run has no last", h["last"] == {})
     check("book: no action is too big for one ticket, so the split step has nothing", h["book"]["too_big_actions"] == [])
+    # task.r.has-title is a rule on the task thing page with no action; it needs its row too (#282)
     check("proofs: a feature whose rules all have a proof row is not listed to write",
           h["proofs"]["features_to_write"] == [] and h["pm"]["features_ready_for_edge"] == [])
     page = os.path.join(root, "prd", "proofs.md")

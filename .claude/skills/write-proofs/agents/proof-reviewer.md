@@ -27,8 +27,12 @@ Do the passes in this order. Every row gets a line in section 2. Each problem ge
    - the row counts shared data with a number, so it fails a right build once someone else adds a row;
    - the rule says where things show (together, in one column, in order), and the row checks only stored data, so a build that draws them in two sections passes;
    - the row hands an output out of the app (a snippet, an email, a file, an address) and checks only that it went, so an output that holds an internal host, a code comment, a fallback branch or a test value passes;
-   - the screen is read with short names and few items, or at one width, so a time cut off in a fixed-width cell passes.
+   - the screen is read with short names and few items, or at one width, so a time cut off in a fixed-width cell passes;
+   - the setup crosses a cap by one, or expects "at most N", so a build with another fixed number passes;
+   - a race row gives a delay or says "at the same time", and no step makes both reads happen before either write, so it passes by luck;
+   - the caller sends a value the server also knows (who they are, a role, a price), and no row sends a wrong one, so a build that trusts the caller passes.
    If the wrong build passes, the finding is `wrong-build-passes` or `seeded-wrong`, blocking.
+   Then walk the rule with the row's own setup values. If the expected does not follow, or the setup reaches its state a way no rule says, a right build fails: `wrong-answer`, blocking. Write in section 2, for every row, how its setup forces the condition it claims.
 2. **Every brother of a fault, this round.** When you find a blocking fault, look for the same fault in every other row of the feature now, and write a finding for each. A run once found one new fault per round and ran 6 rounds; the review has 3.
 3. **Rules against rows.** For each rule in `proves`, does the expected really show the rule's sentence and its examples (given, when, then)? For a journey step, does it show the `must be seen` cell and its `wait`?
 4. **People part way through.** For each part-way row in `proves`, check a person is seeded in that state, and one person who must not change.
@@ -66,7 +70,7 @@ Do the passes in this order. Every row gets a line in section 2. Each problem ge
 ## 5. Writes
 `<work>/proofs/<feature>-review.md`, in the template's shape, with `slice:` holding the feature id and `round:` its number. From round 2 on, first rename the last `<feature>-review.md` to `<feature>-review-round-<n - 1>.md`; `agree` refuses a round whose earlier rounds are missing. After `agree`, the files move to `<work>/proofs/agreed/`, so a new review starts at round 1:
 - Section 1: the counts.
-- Section 2: one line per row, with the wrong build you tried. "none found" only after you tried.
+- Section 2: one line per row, with the wrong build you tried and how the setup forces the condition the row claims (the cap crossed by how much, the order of a race, the caller's wrong value, the rule walked with the setup's values). "none found" only after you tried.
 - Section 3: one line per finding: id, proof, kind, what is wrong, what to change, blocking.
 - Kinds: `weak-expected`, `wrong-build-passes`, `missing-state`, `missing-person`, `seeded-wrong`, `not-runnable`, `wrong-answer`, `missing-proof`.
 - Blocking is `yes` when a wrong build passes, a rule is not shown, or a row cannot be run. `no` for wording only.
@@ -74,7 +78,8 @@ Do the passes in this order. Every row gets a line in section 2. Each problem ge
 
 ## 6. Judged by
 - `python3 <plugin>/skills/write-proofs/scripts/feature_proofs.py agree <book> --feature feat.<page> --review <your file>` refuses your file unless it is `kind: proof-review`, `status: done`, names this feature and `reviewed_by`, and has no blocking finding.
-- Section 2 has a line for 100% of rows, each with a wrong build tried.
+- `agree` also refuses a review whose section 2 leaves out a row, or leaves its wrong build or its "how the setup forces it" cell blank: empty, `n/a`, `none` or `<...>`. "none found" fills the wrong build cell; it never fills the other one. `agree` checks only that each cell is filled, not that the words are right. The S8 line below judges the words.
+- A review written before the "how the setup forces it" column: write the same round again with the column, and keep its `round:`. It is not a new round.
 - Section 1 counts match sections 2 and 3.
 - In S8, a wrong build that passed a row you marked `pass` counts against this review.
 

@@ -2,22 +2,30 @@
 """The proof rows of one feature, written into the book's proofs page from the book alone (rules, examples,
 journeys), before any code.
 
-    python3 feature_proofs.py list <book> --feature feat.<page>
-    python3 feature_proofs.py check <book> --feature feat.<page>      exit 1 when a blocking check fires
+    python3 feature_proofs.py list <book> --feature feat.<page> [--slice <slice dir>]
+    python3 feature_proofs.py check <book> --feature feat.<page> [--slice <slice dir>]
+                                                                      exit 1 when a blocking check fires
     python3 feature_proofs.py check <book> --all                      JSON: rules and targets with no row, per feature
     python3 feature_proofs.py agree <book> --feature feat.<page> --review <review file> [--slice <slice dir>]
                                                                       draft rows become agreed, once check passes
+
+--slice asks only the rules of the feature that one slice touches (prove's slice_ids: its chg.md, its cases.md
+rows and the rules they reach) and the rows that prove them. A feature with 200 rules and no rows once stopped
+every slice of 2 rules (#268). The slice's rows are agreed alone; the rest of the feature waits for its own run.
+--slice never asks more than the whole-feature check: a press in any row of the feature counts for P29. It refuses
+a folder with no chg.md, and a slice that touches no rule of the feature, so it never passes on nothing.
 
 `list` prints what the proof writer writes from: every rule of the feature that needs a row, with its sentence
 and its examples (given, when, then), every target the feature page names under "5. Targets", with its number
 and how it is measured, and every journey step that runs one of the feature's actions (must be seen). It never
 writes a row: an agent judges the setup, the action and the expected.
 
-A rule needs a row when its feature is this feature, its action page is live, the rule's status is today or
+A rule needs a row when its feature is this feature, its page is not removed, the rule's status is today or
 decided (an unknown or conflict rule waits for its question), and the rule's level is open for the feature
-(levels.py: main always; edge once the feature's depth is not small). A rule's feature is the one its block
-names (`feature:`, when a feature adds the rule on an action page homed in another feature), else its action
-page's home feature (K78). levels.feature_of_block holds this; every step reads it there.
+(levels.py: main always; edge once the feature's depth is not small). prove's needs_row holds this test. A rule's
+feature is the one its block names (`feature:`, when a feature adds the rule on an action page homed in another
+feature), else its action page's home feature (K78), else, for a rule on a thing page (project.r.who-may), the
+home of that thing's actions. levels.feature_of_block holds this; every step reads it there.
 
 A target needs a row when the feature page names it under "5. Targets" and the book's Targets table defines it.
 A target names no rule, so its row proves the target alone, or the target with the rules it rests on.
@@ -54,7 +62,9 @@ Every command needs <book>/proofs.md. write-prd's build.py makes the empty page 
 page lists it (write-prd K36); rows never change the build. So the writer only adds rows, and `list` only lists.
 
 `agree` needs the fresh reviewer's file (--review): kind proof-review, status done, slice: this feature, a
-reviewed_by, and rounds as the plugin's scripts/review_rounds.py says (the one rule for a review's rounds): a
+reviewed_by, a section 2 row for every row it agrees (the wrong build tried, and how the setup forces the
+condition the row claims; agree checks only that both cells are filled, not that the words are right), and
+rounds as the plugin's scripts/review_rounds.py says (the one rule for a review's rounds): a
 round from 1 to LAST_ROUND with the earlier rounds kept beside it, and no blocking finding. In the last round, a
 blocking finding the main session handed to the person under "Open findings" (with the id add_finding.py gave
 it) does not block: agree names it. It runs every check but P24 (a review is how a stale row
@@ -101,6 +111,10 @@ review_rounds = _load("review_rounds", os.path.join(PLUGIN_SCRIPTS, "review_roun
 FINDING_ID = re.compile(r"\bF-\d{4}-\d{2}-\d{2}-\w+\b")
 LAST_ROUND = 3   # the proof review runs at most 3 rounds; then an open blocking finding goes to the person
 HAND_HOW = "hand it to the person under 'Open findings', with the id add_finding.py gave it"
+# the review's section 2 column that says how each row's setup reaches the exact condition it claims (#280)
+FORCES = "how the setup forces it"
+# words that leave a section 2 cell blank; agree can check only that a cell is filled, never that its words are right
+BLANK = ("", "n/a", "na", "-", "none", "todo", "tbd", "?")
 
 ROW_STATUSES = ("draft", "agreed")
 STATES = ("normal", "empty", "error", "deleted-item")
@@ -143,14 +157,15 @@ def rule_title(d):
     return m.group(1).strip() if m else ""
 
 
-def rules_needing_rows(B, feature):
-    """{rule id: rule block} of this feature that need a row (prove's rules_needing_row). A rule's feature is
-    levels.feature_of_block: the rule's own `feature:`, else its action's home. So a rule a feature adds on an
-    action page homed in another feature is this feature's to prove."""
-    mine = feature_rules(B, feature)
-    live = live_actions(B)
-    return {rid: B["rules"][rid] for a in sorted({action_of(r) for r in mine} & set(live))
-            for rid in prove.rules_needing_row(B, a) if rid in mine}
+def rules_needing_rows(B, feature, only=None):
+    """{rule id: rule block} of this feature that need a row (prove's needs_row). A rule's feature is
+    levels.feature_of_block: the rule's own `feature:`, else its action's home, else, for a thing rule with no
+    action, the home of its thing's actions. So a rule a feature adds on an action page homed in another feature
+    is this feature's to prove, and so is a rule on a thing page (#282). `only`: the ids one slice touches
+    (--slice); then only the rules among them."""
+    pages = levels.feature_pages(B)
+    return {rid: B["rules"][rid] for rid in sorted(feature_rules(B, feature))
+            if (only is None or rid in only) and prove.needs_row(B, rid, pages)}
 
 
 def targets_needing_rows(B, feature):
@@ -162,18 +177,22 @@ rules_of_row = prove.rules_of_row
 rule_sentence = prove.rule_sentence
 
 
-def rows_of_feature(B, rows, feature):
-    """{proof id: row} whose proves maps to this feature, or names a target the feature page names."""
+def rows_of_feature(B, rows, feature, only=None):
+    """{proof id: row} whose proves maps to this feature, or names a target the feature page names. `only`: the
+    ids one slice touches (--slice); then only the rows whose proves names one of them, or a rule one reaches."""
     pages = levels.feature_pages(B)
     mine = set(B["feature_targets"].get(feature, []))
-    return {pid: r for pid, r in rows.items()
-            if any(i in mine or levels.feature_of_block(B, i, pages) == feature for i in as_list(r.get("proves")))}
+    out = {pid: r for pid, r in rows.items()
+           if any(i in mine or levels.feature_of_block(B, i, pages) == feature for i in as_list(r.get("proves")))}
+    if only is None:
+        return out
+    return {pid: r for pid, r in out.items() if (set(as_list(r.get("proves"))) | set(rules_of_row(B, r))) & set(only)}
 
 
-def missing_rules(B, rows, feature):
+def missing_rules(B, rows, feature, only=None):
     """The rule ids of the feature that need a row and have none (P20)."""
     have = {rid for r in rows_of_feature(B, rows, feature).values() for rid in rules_of_row(B, r)}
-    return sorted(rid for rid in rules_needing_rows(B, feature) if rid not in have)
+    return sorted(rid for rid in rules_needing_rows(B, feature, only) if rid not in have)
 
 
 def listed(v):
@@ -244,7 +263,7 @@ def reads_as_reader(B, row):
             and any(p.startswith("fail if:") and p[len("fail if:"):].strip() for p in ps))
 
 
-def unseen_rules(B, rows, feature):
+def unseen_rules(B, rows, feature, only=None):
     """P27: a rule of the feature whose result the book says is seen somewhere (where_seen), with rows that never
     look there. A screen rule needs a row whose action opens that screen (its screen. id) and whose expected has a
     screen: part, so a prover can run it. An outside rule needs a row that reads the output as its reader gets
@@ -252,7 +271,7 @@ def unseen_rules(B, rows, feature):
     mine = rows_of_feature(B, rows, feature)
     seen = where_seen(B)
     out = []
-    for rid in sorted(set(rules_needing_rows(B, feature)) & set(seen)):
+    for rid in sorted(set(rules_needing_rows(B, feature, only)) & set(seen)):
         proving = [r for r in mine.values() if rid in rules_of_row(B, r)]
         if not proving:
             continue
@@ -272,8 +291,11 @@ def unseen_rules(B, rows, feature):
     return out
 
 
-def missing_targets(B, rows, feature):
-    """The target ids the feature page names that no row proves (P26)."""
+def missing_targets(B, rows, feature, only=None):
+    """The target ids the feature page names that no row proves (P26). A slice (`only`) touches no target, so
+    with --slice none is asked."""
+    if only is not None:
+        return []
     have = {i for r in rows.values() for i in as_list(r.get("proves"))}
     return sorted(t for t in targets_needing_rows(B, feature) if t not in have)
 
@@ -299,12 +321,18 @@ def presses(text, cid, screen, words):
     return bool(re.search(PRESS + r"(?:the\s+)?[\"'“]?" + re.escape(words) + r"(?![\w-])", text, re.I))
 
 
-def unpressed_controls(B, mine, feature):
-    """P29: the controls in started_from of the feature's actions that no row of the feature presses (presses)."""
+def unpressed_controls(B, rows, feature, only=None):
+    """P29: the controls in started_from of the feature's actions that no row of the feature presses (presses).
+    With --slice (`only`), only the actions of the slice's rules are asked, but a press in any row of the feature
+    counts: a control another row already presses needs no second row, so --slice never asks more than the
+    whole-feature check."""
     out = []
     actions = live_actions(B)
-    texts = [unquoted(r.get("action")) for r in mine.values()]
-    for a in feature_actions(B, feature):
+    texts = [unquoted(r.get("action")) for r in rows_of_feature(B, rows, feature).values()]
+    acts = feature_actions(B, feature)
+    if only is not None:
+        acts = [a for a in acts if a in {action_of(r) for r in rules_needing_rows(B, feature, only)}]
+    for a in acts:
         if not prove.rules_needing_row(B, a):
             continue    # every rule of the action waits on a question, so no row can press its controls yet
         for cid in actions[a].get("started_from", []):
@@ -359,10 +387,12 @@ def state_faults(rows, mine, states, wanted=STATES):
     return out
 
 
-def run(B, rows, feature, states=None, skip=()):
-    """{check id: {name, blocking, items}} for one feature. `skip` names checks to leave empty."""
-    mine = rows_of_feature(B, rows, feature)
-    p20 = missing_rules(B, rows, feature)
+def run(B, rows, feature, states=None, skip=(), only=None, sentences=None):
+    """{check id: {name, blocking, items}} for one feature. `skip` names checks to leave empty. `only`: the ids one
+    slice touches (--slice, prove's slice_ids); then every check asks only the feature's rules among them and the
+    rows that prove them (#268). `sentences`: that slice's new rule sentences (chg.md section 3), for P24."""
+    mine = rows_of_feature(B, rows, feature, only)
+    p20 = missing_rules(B, rows, feature, only)
     p21, p22, p23, p24 = [], [], [], []
     for pid, r in mine.items():
         status = r.get("status", "").strip()
@@ -379,19 +409,19 @@ def run(B, rows, feature, states=None, skip=()):
             m = prove.AGREED_HASH.search(r.get("source") or "")
             if not m:
                 p24.append(f"{pid}: agreed, but source holds no agreed hash; review it and run agree again")
-            elif m.group(1) != prove.agreed_hash(B, r):
+            elif m.group(1) != prove.agreed_hash(B, r, sentences):
                 p24.append(f"{pid}: stale: the row or a rule it proves changed since it was agreed; re-read it, "
                            "review, and run agree again")
     items = {"P20": p20, "P21": p21, "P22": p22, "P23": p23, "P24": p24,
-             "P25": state_faults(rows, mine, states or {}), "P26": missing_targets(B, rows, feature),
-             "P27": unseen_rules(B, rows, feature), "P28": state_faults(rows, mine, states or {}, (LONG,)),
-             "P29": unpressed_controls(B, mine, feature)}
+             "P25": state_faults(rows, mine, states or {}), "P26": missing_targets(B, rows, feature, only),
+             "P27": unseen_rules(B, rows, feature, only), "P28": state_faults(rows, mine, states or {}, (LONG,)),
+             "P29": unpressed_controls(B, rows, feature, only)}
     return {cid: {"name": name, "blocking": True, "items": [] if cid in skip else items[cid]}
             for cid, name in FEATURE_CHECKS}
 
 
-def show_list(B, rows, feature):
-    rules = rules_needing_rows(B, feature)
+def show_list(B, rows, feature, only=None):
+    rules = rules_needing_rows(B, feature, only)
     have = {rid for r in rows_of_feature(B, rows, feature).values() for rid in rules_of_row(B, r)}
     print(f"{feature}: {len(rules)} rules need a row, {len(rules) - len(set(rules) & have)} have none; "
           f"levels open: {', '.join(levels.open_levels(B, feature))}")
@@ -408,14 +438,14 @@ def show_list(B, rows, feature):
                 for line in (x.get(k) or "").split("\n"):
                     if line.strip():
                         print(f"    {k}: {line.strip()}")
-    targets = targets_needing_rows(B, feature)
+    targets = targets_needing_rows(B, feature) if only is None else {}
     proven = {i for r in rows.values() for i in as_list(r.get("proves"))}
     print(f"\ntargets this feature names: {len(targets)}, {len(set(targets) - proven)} with no row")
     for tid, t in sorted(targets.items()):
         print(f"\n{tid} [{'has a row' if tid in proven else 'no row'}]")
         for k in ("target", "number and unit", "measured how"):
             print(f"  {k}: {(t.get(k) or '').strip()}")
-    acts = set(feature_actions(B, feature))
+    acts = set(feature_actions(B, feature)) if only is None else {action_of(r) for r in rules}
     steps = [(j["id"], s) for j in B["journeys"] for s in j["steps"] if s["action"] in acts]
     print(f"\njourney steps that run this feature's actions: {len(steps)}")
     for jid, s in steps:
@@ -431,7 +461,39 @@ def handed_findings(t):
             for r in tb["rows"] if r["finding"].strip()}
 
 
-def review_faults(path, feature):
+def filled(cell, blank=BLANK):
+    """True when a section 2 cell holds something other than a blank word (BLANK) or a <placeholder>."""
+    c = (cell or "").strip().strip("`").strip().lower()
+    return c not in blank and not c.startswith("<")
+
+
+def every_proof_faults(t, path, proof_ids, rnd):
+    """Section 2 of a review: one row per proof of the feature, each with the wrong build tried and how the setup
+    forces the condition the row claims, both filled. A row the reviewer never read is never reviewed (#280).
+    This judges only that each row is there and each cell is filled; it cannot judge if the words are right.
+    "none found" fills the wrong build cell, as the card allows after the reviewer tried. It never fills the
+    other cell: a setup always reaches its condition some way, and the reviewer says which.
+    A review written before the column has a way out that keeps the round cap: a fresh reviewer writes the same
+    round again with the column, so it never needs a round past the last."""
+    tables = [tb for tb in md.tables(t) if tb["header"][:1] == ["proof"] and "wrong build tried" in tb["header"]]
+    if not tables:
+        return [f"{path}: no '2. Every proof' table (proof | wrong build tried | {FORCES} | ...)"]
+    if not any(FORCES in tb["header"] for tb in tables):
+        return [f"{path}: section 2 has no '{FORCES}' column, so it was written before the column. Start a fresh "
+                f"reviewer for the same round {rnd}: it writes this file again with the template's columns and keeps "
+                f"round: {rnd}. The column is not a new round, so the {LAST_ROUND}-round cap holds"]
+    got = {r["proof"].strip().strip("`"): r for tb in tables for r in tb["rows"]}
+    out = [f"{path}: section 2 has no row for {pid}; every proof of the feature gets one" for pid in sorted(proof_ids)
+           if pid not in got]
+    for pid in sorted(set(proof_ids) & set(got)):
+        for col, blank in (("wrong build tried", BLANK), (FORCES, BLANK + ("none found",))):
+            if not filled(got[pid].get(col), blank):
+                out.append(f"{path}: section 2, {pid}: '{col}' is blank; fill it (agree checks only that it is "
+                           "filled, not that it is right)")
+    return out
+
+
+def review_faults(path, feature, proofs=()):
     """(why a review file cannot stand for a fresh review of this feature, the findings it hands to the person).
     Its rounds follow review_rounds.py, the one rule for a review's rounds: at most LAST_ROUND, earlier rounds
     kept beside it, and a blocking finding blocks unless the last round hands it to the person under "Open
@@ -453,7 +515,7 @@ def review_faults(path, feature):
     blocking = [r.get("id", "").strip() for tb in md.tables(t) if "blocking" in tb["header"] and "proof" in tb["header"]
                 for r in tb["rows"] if r["blocking"].strip().lower() == "yes"]
     faults, passed = review_rounds.round_faults(path, rnd, LAST_ROUND, blocking, handed_findings(t), HAND_HOW)
-    out += faults
+    out += faults + every_proof_faults(t, path, proofs, rnd)
     found = folder_text(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))), "findings"))
     to_person = []
     for fid, h in passed.items():
@@ -487,7 +549,8 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true",
                     help="check: the rules and targets with no row of every live feature, as JSON")
     ap.add_argument("--review", help="agree: the fresh reviewer's file for this feature")
-    ap.add_argument("--slice", help="agree: a slice folder whose chg.md section 3 changes rule sentences")
+    ap.add_argument("--slice", help="list, check, agree: only the rules of the feature this slice folder touches, "
+                    "and their rows; their hash uses the new rule sentences of its chg.md section 3")
     a = ap.parse_args(argv)
     if not os.path.isdir(a.book):
         print(f"no such folder: {a.book}", file=sys.stderr)
@@ -508,10 +571,25 @@ def main(argv=None):
         print(f"no {page}: write-prd's build.py makes the empty page. Run "
               f"python3 <plugin>/skills/write-prd/book/scripts/build.py {a.book}, then this again", file=sys.stderr)
         return 2
+    only, sentences = None, {}
+    if a.slice:
+        if not os.path.isdir(a.slice):
+            print(f"no such slice folder: {a.slice}", file=sys.stderr)
+            return 2
+        if not os.path.isfile(os.path.join(a.slice, "chg.md")):
+            print(f"no chg.md in {a.slice}: --slice reads the rules a slice touches from its chg.md (check-today, "
+                  "S1). Name the slice folder, or finish S1 first", file=sys.stderr)
+            return 2
+        only, sentences = prove.slice_ids(B, a.slice)[0], prove.new_sentences(a.slice)
+        if not only & feature_rules(B, a.feature):
+            print(f"{a.slice} touches no rule of {a.feature}, so --slice would check and agree nothing. Name a slice "
+                  f"of this feature, or the feature its rules belong to", file=sys.stderr)
+            return 2
     if a.command == "list":
-        show_list(B, rows, a.feature)
+        show_list(B, rows, a.feature, only)
         return 0
-    res = run(B, rows, a.feature, read_states(page), skip=("P24",) if a.command == "agree" else ())
+    res = run(B, rows, a.feature, read_states(page), skip=("P24",) if a.command == "agree" else (), only=only,
+              sentences=sentences)
     for cid, r in res.items():
         print(f"{cid} block {len(r['items'])} {' '.join(str(i).split()[0] for i in r['items'][:5])}".rstrip())
         for it in r["items"]:
@@ -519,13 +597,13 @@ def main(argv=None):
     if any(r["items"] for r in res.values()):
         return 1
     if a.command == "agree":
-        bad, to_person = review_faults(a.review, a.feature)
+        mine = rows_of_feature(B, rows, a.feature, only)
+        bad, to_person = review_faults(a.review, a.feature, mine)
         if bad:
             print("Not agreed. A fresh review with no blocking finding comes first:")
             print("\n".join(bad))
             return 1
-        sentences = prove.new_sentences(a.slice) if a.slice else {}
-        cells = {pid: agreed_cells(B, r, sentences) for pid, r in rows_of_feature(B, rows, a.feature).items()}
+        cells = {pid: agreed_cells(B, r, sentences) for pid, r in mine.items()}
         n = set_cells(page, cells)
         print(f"agreed {n} rows of {a.feature}")
         for pid in sorted(p for p, c in cells.items() if "last run" in c and rows[p].get("last run", "").strip() != "not run"):

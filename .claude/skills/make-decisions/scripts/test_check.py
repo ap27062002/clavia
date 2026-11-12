@@ -570,6 +570,35 @@ def main():
                                       and "sends to real people:" not in x and "chosen:" in x for x in texts)
         print(f"blind copies {'ok' if hit else 'WRONG'}: blind_doors.py hides the door of {len(wrote)} two-way pages")
         ok &= hit
+        # #244: a slice whose review passed in round 2 needs a fresh review (the D27 re-run, a carried-in answer).
+        # The new one was round 3 and D16 refused it. Step 5 (blind_doors.py) now closes a passed review first.
+        root = os.path.join(tmp, "passed")
+        shutil.copytree(FIX, root)
+        s = os.path.join(root, SLICE)
+        first = open(os.path.join(root, REVIEW)).read()
+        last_round(root, open_status="fixed")
+        script = [sys.executable, os.path.join(HERE, "blind_doors.py"), s, "--book", os.path.join(root, "book"),
+                  "--decisions", os.path.join(s, "decisions")]
+        out = subprocess.run(script, capture_output=True, text=True).stdout
+        agreed = os.path.join(s, "agreed")
+        moved = [os.path.join(agreed, d) for d in os.listdir(agreed)] if os.path.isdir(agreed) else []
+        hit = (not os.path.exists(os.path.join(root, REVIEW)) and len(moved) == 1
+               and sorted(os.listdir(moved[0])) == ["decisions-review-round-1.md", "decisions-review.md"]
+               and "round 1" in out)
+        open(os.path.join(root, REVIEW), "w").write(first)   # the fresh review, written as round 1
+        hit = hit and not run_on(root).get("D16")
+        print(f"passed review {'closed' if hit else 'KEPT'}: step 5 moves a review that passed in round 2 into agreed/, "
+              "so the fresh review is round 1 and D16 takes it")
+        ok &= hit
+        root = os.path.join(tmp, "part-way")
+        shutil.copytree(FIX, root)
+        s = os.path.join(root, SLICE)
+        edit(root, REVIEW, "| yes | fixed |", "| yes | open |")
+        subprocess.run(script[:2] + [s] + script[3:], capture_output=True, text=True)
+        hit = os.path.isfile(os.path.join(root, REVIEW)) and not os.path.isdir(os.path.join(s, "agreed"))
+        print(f"part-way review {'kept' if hit else 'CLOSED'}: a round with a blocking finding open is not closed, "
+              "so the round cap holds")
+        ok &= hit
         # e2e2.36: a book decision the slice uses but did not make, two-way, whose text makes a privacy call
         root = os.path.join(tmp, "book-door")
         shutil.copytree(FIX, root)

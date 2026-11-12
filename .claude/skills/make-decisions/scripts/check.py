@@ -20,8 +20,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "..", "scripts"))
 from judged import judged_fault  # noqa: E402
+import review_rounds  # noqa: E402  (the one rule for a review's rounds: cap, hand-off in the last round, start again)
 from common import (answers_not_written, book_check, DEC_ID, DOOR_TESTS, LAST_ROUND, LAW, MY_DEC_KEYS, OPEN_HEADER, OPEN_SECTION, PERSON, REVIEW, Q_ID, Q_KEYS, SRC, STEPS, as_options,  # noqa: E402
-                    candidate_pages, default_ref_alias, door_tests, door_word_faults, permanence_faults, find_quote, ids_in, lines_of, md, norm, open_work, parse,
+                    candidate_pages, default_ref_alias, open_blocking, review_findings, door_tests, door_word_faults, permanence_faults, find_quote, ids_in, lines_of, md, norm, open_work, parse,
                     read, read_cases, read_hard_parts, read_questions, read_standing, slice_decisions,
                     ref_path_of, reference_root, rule_texts_not_written, sections, shape_of_page, slice_id_of, steps_in,
                     topic_words, BLIND_DIR, BLIND_SECTION, read_blind)
@@ -462,25 +463,9 @@ def review_faults(slice_dir, outs, judged_files):
     stale = judged_fault(md.front_matter(t).get("judged"), judged_files)
     if stale:
         faults.append(stale)
-    try:
-        rnd = int(md.front_matter(t).get("round", "").strip())
-    except ValueError:
-        rnd = 0
-        faults.append("front matter round is not a number")
-    if rnd > LAST_ROUND:
-        faults.append(f"round {rnd}: at most {LAST_ROUND} rounds")
-    for n in range(1, rnd):
-        if not os.path.exists(os.path.join(slice_dir, f"decisions-review-round-{n}.md")):
-            faults.append(f"round {rnd}, but decisions-review-round-{n}.md is missing: the round {n + 1} reviewer "
-                          f"renames round {n} to it before it writes its own")
-    handed = {}
-    for h, body in sections(t):
-        if h.strip().lower() == OPEN_SECTION.lower():
-            for tb in md.tables(body):
-                if tb["header"] == OPEN_HEADER:
-                    for r in tb["rows"]:
-                        handed[r["finding"].strip()] = r
-    findings = {}
+    rnd, bad_round = review_rounds.round_of(md.front_matter(t).get("round"))
+    faults += bad_round
+    findings, handed = review_findings(t)
     for tb in md.tables(t):
         if tb["header"] == ["measure", "count"]:
             for r in tb["rows"]:
@@ -488,31 +473,14 @@ def review_faults(slice_dir, outs, judged_files):
                     counts[r["measure"].strip()] = int(r["count"].strip())
                 except ValueError:
                     faults.append(f"count for '{r['measure']}' is not a number")
-        if tb["header"][:1] == ["id"] and "blocking" in tb["header"]:
-            for r in tb["rows"]:
-                fid, status = r["id"].strip(), r.get("status", "").strip()
-                findings[fid] = r
-                if status not in ("open", "fixed"):
-                    faults.append(f"{fid}: status '{status}' is not open or fixed")
-                if r.get("blocking", "").strip() != "yes" or status == "fixed":
-                    continue
-                h = handed.get(fid)
-                if not h:
-                    faults.append(f"{fid}: blocking finding is still {status or 'open'}"
-                                  + (f"; after round {LAST_ROUND}, hand it to the person with scripts/open_finding.py"
-                                     if rnd >= LAST_ROUND else ""))
-                elif rnd < LAST_ROUND:
-                    faults.append(f"{fid}: handed to the person in round {rnd}; only round {LAST_ROUND} may do that. "
-                                  "Fix it and run the next round")
-                else:
-                    to_person.append(f"{fid}: {h.get('why left open', '').strip()}")
-    for fid, h in handed.items():
-        if fid not in findings:
-            faults.append(f"{OPEN_SECTION}: {fid} is not a finding in this round")
-        elif findings[fid].get("status", "").strip() == "fixed":
-            faults.append(f"{OPEN_SECTION}: {fid} is fixed; take it out")
-        if not h.get("what", "").strip() or not h.get("why left open", "").strip():
-            faults.append(f"{OPEN_SECTION}: {fid} needs a what and a why left open")
+    faults += [f"{fid}: status '{r.get('status', '').strip()}' is not open or fixed" for fid, r in findings.items()
+               if r.get("status", "").strip() not in ("open", "fixed")]
+    blocking = open_blocking(findings)
+    # the cap, the earlier rounds kept, and the hand-off to the person in the last round: review_rounds.py (#244)
+    round_faults, passed = review_rounds.round_faults(p, rnd, LAST_ROUND, blocking, handed,
+                                                      "hand it to the person with scripts/open_finding.py")
+    faults += round_faults
+    to_person = [f"{fid}: {h.get('why left open', '').strip()}" for fid, h in passed.items()]
     # blind door tests (e2e2.34): the reviewer answered the 7 tests on blind_doors.py's copy, before it read the
     # maker's. A blind 'yes' the maker wrote 'no' needs a wrong-door finding on that outcome.
     blind = read_blind(t)

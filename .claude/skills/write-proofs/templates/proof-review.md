@@ -8,9 +8,14 @@ status: done
 ---
 <!-- TEMPLATE for <work>/proofs/<feature>-review.md (round 2 and later: <feature>-review-round-<n>.md).
      The fresh proof reviewer writes it. It never edits <book>/proofs.md. feature_proofs.py agree reads it:
-     status done, slice: the feature id, a reviewed_by, and no blocking finding.
+     status done, slice: the feature id, a reviewed_by, a section 2 row per proof, and no blocking finding.
      Section 1: the counts. Section 2: one row per proof, all of them.
      wrong build: one bad build you tried to imagine that would still pass this proof. "none found" only after you tried.
+     how the setup forces it: how the setup reaches the exact condition the row claims: a cap crossed by how much,
+       the order that makes both reads of a race come before either write, the caller's wrong value, the rule walked
+       with the setup's own values. agree refuses a row of the feature with no line here, or a blank cell
+       (empty, n/a, none, or <...>). "none found" fills the wrong build cell only. agree checks only that a cell is
+       filled, never that its words are right.
      verdict: pass, or fix. A proof with any blocking finding is fix.
      Section 3: one row per finding. kind: weak-expected, wrong-build-passes, missing-state, missing-person,
        seeded-wrong, not-runnable, wrong-answer, missing-proof.
@@ -32,9 +37,9 @@ status: done
 
 ## 2. Every proof
 <!-- EXAMPLE ROW below. -->
-| proof | wrong build tried | does it still pass? | verdict |
-|---|---|---|---|
-| proof.archive-cancels-waiting-reminder | archive hides the reminder on the screen but leaves the row waiting, so the email still goes | no: the stored check of the reminder row catches it | pass |
+| proof | wrong build tried | how the setup forces it | does it still pass? | verdict |
+|---|---|---|---|---|
+| proof.archive-cancels-waiting-reminder | archive hides the reminder on the screen but leaves the row waiting, so the email still goes | Ana's reminder waits for 09:00 and the archive runs at 08:55, so the rule's "still waits" holds when it runs | no: the stored check of the reminder row catches it | pass |
 
 ## 3. Findings
 <!-- EXAMPLE ROW below. -->

@@ -7,9 +7,11 @@ person, as a row under "## Open findings" with a what and a why left open, does 
 it. After the step passes, close() moves the review and its rounds into agreed/, so the next review starts
 again at round 1.
 
-write-proofs' `agree` reads this. make-decisions' D16 still holds its own copy of the same rule; it moves
-here next (#244). Standard library only, like judged.py: each caller reads its own review file and passes
-the round, its open blocking findings and its Open findings rows.
+write-proofs' `agree` and make-decisions' D16 read this. Each step closes a passed review, so the next one starts
+at round 1: write-proofs' `agree` right after it agrees the rows, and make-decisions' `blind_doors.py` (step 5)
+when the next review starts, because review-pack still reads the passed review's Open findings (#244). Standard
+library only, like judged.py: each caller reads its own review file and passes the round, its open blocking
+findings and its Open findings rows.
 """
 import datetime
 import os

@@ -17,6 +17,11 @@ Run:  python3 test_feature_proofs.py
    review so the next one starts at round 1 (#244; the rule itself is the plugin's scripts/review_rounds.py).
 10. Other skills name only checks write-proofs still has, and every page that lists a screen's states names
    long-content too.
+11. A rule on a thing page needs a row like a rule on an action page (#282).
+12. --slice agrees one slice's rows while the rest of the feature has none (#268).
+13. The review has a filled section 2 row for every row; a review from before the column has a way out (#280).
+14. --slice never asks more than the whole feature, and refuses a slice that touches nothing of it.
+15. A thing rule with no home feature: the gate's stop says how to give it one.
 Exit code 1 if any test fails.
 """
 import io
@@ -48,7 +53,12 @@ STATES = ("\n## Screen states\n\n| screen | state | rows |\n|---|---|---|\n"
           "| screen.label-admin | deleted-item | proof.label-delete-untags |\n"
           "| screen.label-admin | long-content | n/a: each label row shows one short name and no fixed-size box |\n")
 REVIEW = ("---\nid: proof-review.labels.round-1\nkind: proof-review\nslice: feat.labels\nreviewed_by: rev-1\nround: 1\n"
-          "status: done\n---\n\n# Proof review: feat.labels, round 1\n\n## 3. Findings\n\n"
+          "status: done\n---\n\n# Proof review: feat.labels, round 1\n\n"
+          "## 2. Every proof\n\n| proof | wrong build tried | how the setup forces it | does it still pass? | verdict |\n"
+          "|---|---|---|---|---|\n"
+          "| proof.label-delete-untags | delete removes Urgent from the list but leaves it on T1 | T1 and T2 carry Urgent "
+          "and T3 only Later, so a build that untags every label or none fails | caught: the board shows Urgent | pass |\n\n"
+          "## 3. Findings\n\n"
           "| id | proof | kind | what is wrong | what to change | blocking |\n|---|---|---|---|---|---|\n"
           "| pr1.01 | proof.label-delete-untags | weak-expected | wording | none | no |\n")
 fails = []
@@ -311,7 +321,8 @@ sdir = os.path.join(os.path.dirname(b), "slice.label-delete")
 os.makedirs(sdir)
 NEW = "Deleting a label keeps it on closed tasks."
 with open(os.path.join(sdir, "chg.md"), "w") as fh:
-    fh.write(f"## 3. New and changed rows in full\n\n#### label.delete.r.untag · Keep on closed tasks\n{NEW}\n")
+    fh.write("```change\nid: chg.2026-11-12.label-keep\nadded: []\nchanged: [label.delete.r.untag]\nremoved: []\n```\n\n"
+             f"## 3. New and changed rows in full\n\n#### label.delete.r.untag · Keep on closed tasks\n{NEW}\n")
 code, out = cli("agree", b, "--feature", "feat.labels", "--review", review_file(b), "--slice", sdir)
 B = parse(b)
 row = read_book_rows(page)["proof.label-delete-untags"]
@@ -652,6 +663,183 @@ for r, ds, ns in os.walk(SKILLS_DIR):
             if "deleted-item" in text and fp.LONG not in text:
                 stale.append(os.path.relpath(os.path.join(r, n), SKILLS_DIR))
 ok("planted: every page that lists a screen's states names long-content too (P28)", stale == [], stale)
+
+# ---- 11. a rule on a thing page needs a row like a rule on an action page (#282)
+# todo.333380: project.r.who-may lives on the project thing page with no action, so it was never listed, while
+# prove's build gate asked a row for it
+b = fresh()
+B = parse(b)
+ok("planted: a thing rule with no action needs a row in its thing's home feature (P20)",
+   "project.r.who-may" in fp.missing_rules(B, {}, "feat.tasks")
+   and "project.r.who-may" not in fp.rules_needing_rows(B, "feat.labels"), fp.missing_rules(B, {}, "feat.tasks"))
+ok("planted: list prints the thing rule with its example", "project.r.who-may" in cli("list", b, "--feature", "feat.tasks")[1]
+   and "example project.x.outsider-refused" in cli("list", b, "--feature", "feat.tasks")[1])
+ok("prove's needs_row asks a thing rule the same as an action rule",
+   fp.prove.needs_row(B, "project.r.who-may") and not fp.prove.level_not_open(B, "project.r.who-may"))
+edit(b, os.path.join("part-1-work", "project", "00-about.md"), "id: project.r.who-may\nears: ubiquitous\n",
+     "id: project.r.who-may\nears: ubiquitous\nlevel: edge\nfeature: feat.labels.scope.labels\n")
+B = parse(b)
+ok("planted: an edge thing rule in a feature at depth small waits, and prove calls it level_not_open",
+   "project.r.who-may" not in fp.rules_needing_rows(B, "feat.labels") and fp.prove.level_not_open(B, "project.r.who-may"))
+
+# ---- 12. a slice is agreed on its own rules, not the whole feature (#268)
+# todo.625347: a feature with hundreds of rules and no rows could not agree one slice's 2 rules
+b = fresh()
+own_feature(b)      # label.delete.r.untag is feat.tasks' rule; feat.tasks has many other rules with no row
+add_row(b, GOOD)
+add_states(b)
+sdir = os.path.join(os.path.dirname(b), "work", "slices", "slice.label-delete")
+os.makedirs(sdir)
+open(os.path.join(sdir, "chg.md"), "w").write("```change\nid: chg.2026-11-12.label-delete\nadded: []\n"
+                                              "changed: [label.delete.r.untag]\nremoved: []\n```\n")
+B = parse(b)
+ok("the rest of feat.tasks has rules with no row", len(fp.missing_rules(B, read_book_rows(os.path.join(b, "proofs.md")),
+                                                                         "feat.tasks")) >= 3)
+code, out = cli("check", b, "--feature", "feat.tasks")
+ok("check on the whole feature still blocks on the other rules", code == 1 and "P20 block 0" not in out, out)
+code, out = cli("check", b, "--feature", "feat.tasks", "--slice", sdir)
+ok("planted: check --slice asks only the slice's rule and its row, so it passes", code == 0, out)
+code, out = cli("list", b, "--feature", "feat.tasks", "--slice", sdir)
+ok("list --slice prints only the slice's rule", "label.delete.r.untag" in out and "task.create.r" not in out, out)
+review = review_file(b, REVIEW.replace("slice: feat.labels", "slice: feat.tasks"), "tasks-review.md")
+code, out = cli("agree", b, "--feature", "feat.tasks", "--review", review, "--slice", sdir)
+ok("planted: agree --slice agrees the slice's row while the feature's other rules have none",
+   code == 0 and "agreed 1 rows" in out
+   and read_book_rows(os.path.join(b, "proofs.md"))["proof.label-delete-untags"]["status"] == "agreed", out)
+ok("the feature still shows in the proofs step for its other rules",
+   fp.features_to_write(parse(b), read_book_rows(os.path.join(b, "proofs.md")), ["feat.tasks"]) == ["feat.tasks"])
+
+# ---- 13. the review reads every row, and says how its setup forces the condition it claims (#280)
+# todo.17, todo.621930: a cap test one past the cap, a race by rough timing, a state the writer guessed; only a
+# reviewer that walked each row's setup caught them, and nothing made it say so for every row
+b = fresh()
+add_row(b, GOOD)
+add_states(b)
+code, out = agree(b, text=re.sub(r"\| proof\.label-delete-untags \| delete removes.*\n", "", REVIEW))
+ok("planted: a review whose section 2 leaves out a row is refused", code == 1 and "no row for proof.label-delete-untags" in out, out)
+code, out = agree(b, text=REVIEW.replace("| T1 and T2 carry Urgent and T3 only Later, so a build that untags every label or none fails |",
+                                         "| n/a |"))
+ok("planted: a section 2 row with no word on how the setup forces it is refused",
+   code == 1 and "'how the setup forces it' is blank" in out, out)
+OLD_REVIEW = (REVIEW.replace("| how the setup forces it ", "")
+              .replace("| T1 and T2 carry Urgent and T3 only Later, so a build that untags every label or none fails ", "")
+              .replace("|---|---|---|---|---|", "|---|---|---|---|"))
+code, out = agree(b, text=OLD_REVIEW)
+ok("a review written before the column is refused", code == 1 and f"no '{fp.FORCES}' column" in out, out)
+# the card and template allow "none found" in the wrong build cell after the reviewer tried; agree once refused it
+# because it counted words (LINE.md lesson 15: a card and its check say one thing)
+code, out = agree(b, text=REVIEW.replace("| delete removes Urgent from the list but leaves it on T1 |", "| none found |"))
+ok("planted: 'none found' in the wrong build cell, as the card allows, is agreed", code == 0 and "agreed 1 rows" in out, out)
+b = fresh()
+add_row(b, GOOD)
+add_states(b)
+code, out = agree(b, text=REVIEW.replace("| T1 and T2 carry Urgent and T3 only Later, so a build that untags every label or none fails |",
+                                         "| none found |"))
+ok("'none found' never fills the how-the-setup-forces-it cell", code == 1 and "'how the setup forces it' is blank" in out, out)
+code, out = agree(b, text=REVIEW.replace("| T1 and T2 carry Urgent and T3 only Later, so a build that untags every label or none fails |",
+                                         "| <how the setup forces it> |"))
+ok("a cell left as the template's <placeholder> is blank", code == 1 and "'how the setup forces it' is blank" in out, out)
+# a review written before the column, already at round 3: "run one more round" asked for round 4, which the round
+# cap refuses, so the review had no way out (LINE.md lesson 6)
+b = fresh()
+add_row(b, GOOD)
+add_states(b)
+for k in (1, 2):
+    review_file(b, OLD_REVIEW.replace("round: 1", f"round: {k}"), f"labels-review-round-{k}.md")
+code, out = cli("agree", b, "--feature", "feat.labels", "--review", review_file(b, OLD_REVIEW.replace("round: 1", "round: 3")))
+ok("planted: an old review at round 3 is told to write round 3 again, not to run a round 4",
+   code == 1 and "same round 3" in out and "keeps round: 3" in out and "one more round" not in out, out)
+code, out = cli("agree", b, "--feature", "feat.labels", "--review", review_file(b, REVIEW.replace("round: 1", "round: 3")))
+ok("round 3 written again with the column is agreed: the way out keeps the round cap", code == 0 and "agreed 1 rows" in out, out)
+for card in ("proof-writer.md", "proof-reviewer.md"):
+    text = open(os.path.join(os.path.dirname(HERE), "agents", card)).read()
+    ok(f"the {card} card asks the setup to force the condition: a cap well past, a race by order, the caller's claim, "
+       "the rule walked with the setup's values",
+       all(w in text for w in ("cap", "both reads", "caller", "walk")), card)
+template = open(os.path.join(os.path.dirname(HERE), "templates", "proof-review.md")).read()
+ok("the review template has the column agree reads", f"| {fp.FORCES} |" in template)
+
+# ---- 14. --slice never asks more than the whole feature, and never passes on nothing (#268)
+# label.delete starts from 2 controls. Row A proves untag and presses Delete; row B proves another rule and presses
+# Remove label. A slice that changes only untag once failed P29 for Remove label, while the whole feature passed.
+b = fresh()
+t2 = open(os.path.join(b, DELETE)).read()
+t2 = t2.replace("started_from: [screen.label-admin.delete]",
+                "started_from: [screen.label-admin.delete, screen.task-board.remove-label]")
+t2 = t2.replace("## 3. Examples", "\n#### label.delete.r.keep-name · A removed label keeps its name in the task history\n"
+                "**When** a label is removed from a task, **the system shall** keep its name in that task's history.\n\n"
+                "```rule\nid: label.delete.r.keep-name\nears: event\nuses: [task.l.labels]\ncases: [link]\nstates: []\n"
+                "status: today\ndecision: none\nquestions: []\nexamples: [label.delete.x.untag]\nproofs: []\nsources:\n"
+                "  - app:server/labels.py \"db.delete(\"\n```\n\n## 3. Examples", 1)
+open(os.path.join(b, DELETE), "w").write(t2)
+CONTROL = '| screen.label-admin.delete | Delete | each label row | label.delete | actor.member | app:web/LabelAdmin.tsx "Delete" |'
+edit(b, os.path.join("screens", "index.md"), CONTROL, CONTROL + "\n| screen.task-board.remove-label | Remove label | each task "
+     'card\'s label menu | label.delete | actor.member | app:web/TaskBoard.tsx "Remove label" |')
+add_row(b, GOOD)
+add_row(b, GOOD.replace("proof.label-delete-untags", "proof.label-keep-name")
+        .replace("label.delete.r.untag, label.delete~task.l.labels", "label.delete.r.keep-name")
+        .replace("opens screen.label-admin and presses Delete on Urgent",
+                 "opens screen.task-board and presses Remove label on T1's Urgent"))
+add_states(b)
+with open(os.path.join(b, "proofs.md"), "a") as fh:
+    fh.write("".join(f"| screen.task-board | {s} | proof.label-keep-name |\n" for s in fp.STATES)
+             + "| screen.task-board | long-content | n/a: each card shows one short name and no fixed-size box |\n")
+slices = os.path.join(os.path.dirname(b), "work", "slices")
+sdir = os.path.join(slices, "slice.label-delete")
+os.makedirs(sdir)
+open(os.path.join(sdir, "chg.md"), "w").write("```change\nid: chg.2026-11-12.label-delete\nadded: []\n"
+                                              "changed: [label.delete.r.untag]\nremoved: []\n```\n")
+code, out = cli("check", b, "--feature", "feat.labels")
+ok("the whole feature passes: row B presses Remove label", code == 0, out)
+code, out = cli("check", b, "--feature", "feat.labels", "--slice", sdir)
+ok("planted: --slice counts a press in any row of the feature, so it passes where the whole feature passes",
+   code == 0 and "P29 block 0" in out, out)
+# an empty folder, or a slice of another feature, once checked nothing and passed; agree then agreed 0 rows and
+# closed the feature's review
+empty = os.path.join(slices, "slice.typo")
+os.makedirs(empty)
+code, out = cli("check", b, "--feature", "feat.labels", "--slice", empty)
+ok("planted: --slice on a folder with no chg.md is refused", code == 2 and "no chg.md" in out, out)
+code, out = cli("agree", b, "--feature", "feat.labels", "--slice", empty, "--review", review_file(b))
+ok("agree --slice on a folder with no chg.md agrees nothing and keeps the review",
+   code == 2 and "agreed" not in out and os.path.isfile(os.path.join(slices, "..", "proofs", "labels-review.md")), out)
+other = os.path.join(slices, "slice.task-create")
+os.makedirs(other)
+open(os.path.join(other, "chg.md"), "w").write("```change\nid: chg.2026-11-12.task-create\nadded: []\n"
+                                               "changed: [task.create.r.needs-project]\nremoved: []\n```\n")
+code, out = cli("agree", b, "--feature", "feat.labels", "--slice", other, "--review", review_file(b))
+ok("planted: a slice that touches no rule of the feature is refused", code == 2 and "touches no rule of feat.labels" in out, out)
+
+# ---- 15. a thing rule on a thing no action touches has no home feature (#282)
+# workspace.r.who-may: needs_row says yes, but no action names a feature, so no feature's proofs step lists it.
+# The gate's stop once said "run the proofs step for the feature", which nobody could do.
+b = fresh()
+about = open(os.path.join(b, "part-1-work", "project", "00-about.md")).read()
+os.makedirs(os.path.join(b, "part-1-work", "workspace"))
+open(os.path.join(b, "part-1-work", "workspace", "00-about.md"), "w").write(
+    about.replace("project", "workspace").replace("Project", "Workspace"))
+B = parse(b)
+RID = "workspace.r.who-may"
+ok("the thing rule needs a row and has no home feature",
+   fp.prove.needs_row(B, RID) and fp.levels.feature_of_block(B, RID) is None
+   and not any(RID in fp.rules_needing_rows(B, f) for f in fp.levels.feature_pages(B)))
+sdir = os.path.join(os.path.dirname(b), "work", "slices", "slice.ws")
+os.makedirs(sdir)
+open(os.path.join(sdir, "chg.md"), "w").write(f"```change\nid: chg.2026-11-12.ws\nadded: []\nchanged: [{RID}]\nremoved: []\n```\n")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "plan-tasks", "scripts"))
+import importlib.util  # noqa: E402
+_spec = importlib.util.spec_from_file_location("plan_tasks_common", os.path.join(
+    os.path.dirname(os.path.dirname(HERE)), "plan-tasks", "scripts", "common.py"))
+plan_common = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(plan_common)
+stops, _ = plan_common.proof_stops(B, fp.prove.slice_proofs(B, b, sdir))
+ok("planted: the gate's stop says how to give the rule a home, not 'run the proofs step for the feature'",
+   len(stops) == 1 and "feature: feat.<page>.scope.<row>" in stops[0] and "for the feature" not in stops[0], stops)
+edit(b, os.path.join("part-1-work", "workspace", "00-about.md"), "id: workspace.r.who-may\n",
+     "id: workspace.r.who-may\nfeature: feat.tasks.scope.tasks\n")
+B = parse(b)
+ok("with its own feature: key the rule has a home, and that feature lists it (P20)",
+   RID in fp.missing_rules(B, {}, "feat.tasks"), fp.missing_rules(B, {}, "feat.tasks"))
 
 print("all feature_proofs tests passed" if not fails else f"{len(fails)} failed: {fails}")
 sys.exit(1 if fails else 0)

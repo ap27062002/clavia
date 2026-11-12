@@ -22,7 +22,7 @@ sys.path.insert(0, BOOK_SCRIPTS)
 import levels  # noqa: E402  (write-prd)
 import md  # noqa: E402  (write-prd)
 from ids import action_of, shape  # noqa: E402  (write-prd)
-from parse import NO_CASE_YET, PROOFS_COLS, ids_in, parse, sections  # noqa: E402,F401  (write-prd)
+from parse import NO_CASE_YET, PROOFS_COLS, ids_in, is_removed, parse, sections  # noqa: E402,F401  (write-prd)
 from proofs_page import read_rows as read_book_rows, set_cells  # noqa: E402,F401  (write-prd)
 
 RESULT_HEADER = ["proof", "round", "result", "evidence", "kind", "rule", "bug"]
@@ -283,6 +283,12 @@ NOT_RUN = "not run"
 RUN = re.compile(r"^(pass|fail)\s+(\d{4}-\d{2}-\d{2})\s+(\S.*)$")
 PROVEN_SHAPES = ("rule", "ripple", "partway")
 NEEDS_ROW = ("today", "decided")   # a rule with another status waits on its question and has no row yet
+# a rule that needs a row and has no home feature (levels.feature_of_block is None): most often a thing rule on a
+# thing no action names a feature for; an action with no live home feature too (write-prd K78 blocks that in a
+# book). No feature's proofs step lists it, so a stop names how to give it a home (#282)
+NO_HOME = ("it has no home feature, so no feature's proofs step lists it: its rule block names none, and no action "
+           "it goes by (its own, or for a thing rule its thing's) names a live one. Write "
+           "'feature: feat.<page>.scope.<row>' in its rule block (write-prd), then run the proofs step for that feature")
 
 
 def run_of(cell):
@@ -329,22 +335,31 @@ def rules_of_row(B, row):
     return out
 
 
+def needs_row(B, rid, pages=None):
+    """True for a book rule that needs a proof row now: status today or decided, on a page that is not removed
+    (parse.is_removed), at a level open for the rule's feature (levels.feature_of_block: its own `feature:`, else
+    its action's home; a thing rule with no action, like project.r.who-may, goes through the home of its thing's
+    actions). main is always open, edge once the feature's depth is not small. The one test for every rule, so a
+    thing rule is asked a row like an action rule (#282)."""
+    d = B["rules"].get(rid)
+    if not d or (d.get("status") or "").strip() not in NEEDS_ROW or is_removed(B, d):
+        return False
+    pages = pages if pages is not None else levels.feature_pages(B)
+    return (d.get("level") or "main").strip() in levels.open_levels(B, levels.feature_of_block(B, rid, pages), pages)
+
+
 def rules_needing_row(B, action):
-    """The rules of one action that need a proof row: status today or decided, at a level open for the rule's
-    feature (levels.feature_of_block: its own `feature:`, else the action's home; main always, edge once the
-    feature's depth is not small)."""
+    """The rules of one action that need a proof row (needs_row)."""
     pages = levels.feature_pages(B)
-    return {rid for rid, d in B["rules"].items() if action_of(rid) == action
-            and (d.get("status") or "").strip() in NEEDS_ROW
-            and (d.get("level") or "main").strip() in levels.open_levels(B, levels.feature_of_block(B, rid, pages), pages)}
+    return {rid for rid in B["rules"] if action_of(rid) == action and needs_row(B, rid, pages)}
 
 
 def level_not_open(B, rule):
     """True for a book rule whose status needs a row, at a level its feature has not opened (an edge rule at depth
-    small). The proofs step writes no row for it yet: rules_needing_row, which write-proofs uses, leaves it out."""
-    d, action = B["rules"].get(rule), action_of(rule)
-    return bool(d and action) and (d.get("status") or "").strip() in NEEDS_ROW \
-        and rule not in rules_needing_row(B, action)
+    small). The proofs step writes no row for it yet: needs_row, which write-proofs uses, says no."""
+    d = B["rules"].get(rule)
+    return bool(d) and (d.get("status") or "").strip() in NEEDS_ROW and not is_removed(B, d) \
+        and not needs_row(B, rule)
 
 
 def feature_of_row(B, row, pages=None):
@@ -414,7 +429,8 @@ def slice_proofs(B, book, slice_dir):
      whose row the proofs step does not write for it now, so they stop nothing (#239): a rule of another feature the
      slice only cites (context_rules), or one at a level its feature has not opened (level_not_open). Their agreed
      rows still run as old proofs, and a draft row that proves only such rules is not in "draft".
-     "feature_of": {draft proof id or no_proof rule: the feature whose proofs step writes its row}, "ids": the ids
+     "feature_of": {draft proof id or no_proof rule: the feature whose proofs step writes its row, or None for a
+     rule with no home feature (NO_HOME)}, "ids": the ids
      the slice touches,
      "counts_from": the first day a pass counts for the slice (pass_counts_from),
      "added_after_prove": {proof id: row} a row write-back (S9) added after prove ran: not in write-back-start.json

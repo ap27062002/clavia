@@ -15,7 +15,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import (CHECKER_HEADER, EVIDENCE_DIR, RESULT_HEADER, TODO, cell, chg_ids, evidence_path,  # noqa: E402
+from common import (CHECKER_HEADER, EVIDENCE_DIR, NO_HOME, RESULT_HEADER, TODO, cell, chg_ids, evidence_path,  # noqa: E402
                     md, parse, read, read_results, rules_of_row, slice_proofs, split_list)
 
 
@@ -57,7 +57,8 @@ def main():
                 waits = ", ".join(md.as_list(rule_block.get("questions"))) or "its open question"
                 print(f"  waiting on {waits}: {rule} has no row until the question is answered", file=sys.stderr)
             else:
-                print(f"  no proof row: {rule}", file=sys.stderr)
+                home = "" if S["feature_of"].get(rule) else f"; {NO_HOME}"
+                print(f"  no proof row: {rule}{home}", file=sys.stderr)
         print("Run the proofs step for the feature first. Nothing was run and nothing was written.", file=sys.stderr)
         return 1
 

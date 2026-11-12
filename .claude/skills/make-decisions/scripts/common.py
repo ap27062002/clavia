@@ -223,6 +223,29 @@ def read_blind(review_text):
                     out[r["outcome"].strip()] = {t: (r.get(t) or "").strip().split(",")[0].strip().lower()
                                                  for t in DOOR_TESTS}
     return out
+
+
+def review_findings(review_text):
+    """(findings, handed) of a decision review: {finding id: its row} from the findings table (id ... blocking),
+    and {finding id: its row} under "## Open findings", the findings handed to the person after the last round."""
+    handed = {}
+    for h, body in sections(review_text):
+        if h.strip().lower() == OPEN_SECTION.lower():
+            for tb in md.tables(body):
+                if tb["header"] == OPEN_HEADER:
+                    for r in tb["rows"]:
+                        handed[r["finding"].strip()] = r
+    findings = {r["id"].strip(): r for tb in md.tables(review_text)
+                if tb["header"][:1] == ["id"] and "blocking" in tb["header"] for r in tb["rows"]}
+    return findings, handed
+
+
+def open_blocking(findings):
+    """The ids of the blocking findings not fixed yet."""
+    return [fid for fid, r in findings.items()
+            if r.get("blocking", "").strip() == "yes" and r.get("status", "").strip() != "fixed"]
+
+
 STOP = {"a", "an", "the", "to", "of", "in", "on", "for", "and", "or", "is", "by", "it", "at", "be", "as",
         "hp", "q", "dec", "slice", "kind", "f", "s", "l", "c", "r", "x", "k", "t", "reach", "with", "from",
         "md", "new", "all", "one", "not", "no"}
