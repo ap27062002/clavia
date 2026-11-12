@@ -157,7 +157,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Ask Clavia for other wording on a playbook suggestion (Edit with AI)](part-4-requests/legal-document/refine-suggestion.md) | legal-document.refine-suggestion | action | draft | 2 | 0 | 0 |
 | [Run a playbook on a request's document from its side pane](part-4-requests/legal-document/run-playbook.md) | legal-document.run-playbook | action | draft | 13 | 1 | 9 |
 | [Save a document's live doc as its next version](part-4-requests/legal-document/save-version.md) | legal-document.save-version | action | removed | 7 | 0 | 4 |
-| [Track the changes typed into a request's document](part-4-requests/legal-document/track-changes.md) | legal-document.track-changes | action | draft | 4 | 0 | 5 |
+| [Track the changes typed into a request's document](part-4-requests/legal-document/track-changes.md) | legal-document.track-changes | action | draft | 4 | 0 | 6 |
 | [Undo an applied suggestion on a request's document](part-4-requests/legal-document/undo-suggestion.md) | legal-document.undo-suggestion | action | draft | 3 | 0 | 0 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 3 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |

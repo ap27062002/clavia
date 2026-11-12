@@ -1,19 +1,19 @@
 [
  {
-  "id": "rule-differs:legal-request.r.a-send-offers-every-version.only-the-latest",
+  "id": "rule-differs:legal-document.track-changes.r.every-edit-is-marked.colour",
   "kind": "rule-differs",
-  "book_id": "legal-request.r.a-send-offers-every-version",
+  "book_id": "legal-document.track-changes.r.every-edit-is-marked",
   "part": "part-4-requests",
-  "target_says": "the Send dialog offers every version of a document on its version pill, the older ones and the comparisons as well as the latest, and sends the version picked",
-  "code_does": "the dialog offered one version only, the latest that is not a comparison, so an older version or a comparison could not be sent, and a document whose only version is a comparison could not be sent at all",
-  "source": "fe:clavia/intake/sendSignature.ts \"The one version that may go: the latest that isn't a comparison\"",
+  "target_says": "each person's mark is drawn green when inserted and red, struck through, when deleted, naming the person and the moment",
+  "code_does": "each person's mark was drawn in one blue, inserted and deleted alike, while Clavia's were green and red; a comparison's differences, written as people's marks, showed blue",
+  "source": "fe:clavia/clavia.css \".rqp-live ins.tc { color: #1F6E46;\"",
   "severity": "normal",
-  "slice": "slice.legal-request-send-offers-every-version",
-  "feature": "feat.intake-work.scope.prototype-controls",
+  "slice": "slice.legal-document-people-marks-red-green",
+  "feature": "feat.intake-documents.scope.track-changes",
   "level": "",
   "status": "confirmed",
-  "reason": "LB-595 (Harshal Kotti): only one version could be sent; Apoorva Ankit answered on the ticket that every version should be sendable, as the decided rule already says; a code error, f.2026-11-09-the-send-dialog-offers-only-the-latest",
-  "found_by": "check-today-send-offers-every-version",
+  "reason": "Apoorva Ankit's answer on a call with Vinay Khatri, 2026-11-12 (LB-581; prd-work/pm/request-2026-11-12-people-marks-red-green.md): people's tracked changes red and green, like Clavia's",
+  "found_by": "check-today-people-marks-colour",
   "hint": "",
   "keep_near": ""
  }

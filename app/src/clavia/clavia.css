@@ -3159,8 +3159,9 @@ body[data-bare] .br-pane { display: none; }
 /* the clash and failure lines sit under the toolbar, not hidden behind it */
 .rqp-tb ~ .rqp-live-bar { top: calc(var(--rqp-tb-h, 46px) - 12px); }
 /* tracked changes: a person's in blue, Clavia's in green (the reference's .chg marks) */
-.rqp-live ins.tc { color: #3D5FA8; text-decoration: underline; text-decoration-color: rgba(61,95,168,.55); text-underline-offset: 3px; background: #EDF1F9; border-radius: 2px; }
-.rqp-live del.tc { color: #3D5FA8; text-decoration: line-through; text-decoration-color: rgba(61,95,168,.75); }
+/* PREVIEW (needs PM): people's tracked changes in the comparison's red/green, as Clavia's are, instead of blue */
+.rqp-live ins.tc { color: #1F6E46; text-decoration: underline; text-decoration-color: rgba(31,110,70,.45); text-underline-offset: 3px; background: #E8F2EC; border-radius: 2px; }
+.rqp-live del.tc { color: #B4483C; text-decoration: line-through; text-decoration-color: rgba(180,72,60,.6); }
 .rqp-live ins.tc[data-kind="clavia"] { color: #1F6E46; text-decoration-color: rgba(31,110,70,.45); background: #E8F2EC; }
 .rqp-live del.tc[data-kind="clavia"] { color: #B4483C; text-decoration-color: rgba(180,72,60,.6); }
 .rqp-live.is-clean del.tc { display: none; }
@@ -3206,8 +3207,8 @@ body[data-bare] .br-pane { display: none; }
 .rqp-tc-text { margin: 0; font-size: 13px; line-height: 1.55; color: #3B3A36; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .rqp-tc.is-active .rqp-tc-text { display: block; -webkit-line-clamp: unset; }
 .rqp-tc-text del + ins { margin-left: .25em; }
-.rqp-tc-text del { color: #3D5FA8; text-decoration: line-through; text-decoration-color: rgba(61,95,168,.75); }
-.rqp-tc-text ins { color: #3D5FA8; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(61,95,168,.55); background: #EDF1F9; }
+.rqp-tc-text del { color: #B4483C; text-decoration: line-through; text-decoration-color: rgba(180,72,60,.6); }
+.rqp-tc-text ins { color: #1F6E46; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(31,110,70,.45); background: #E8F2EC; }
 .rqp-tc.is-clavia .rqp-tc-text del { color: #B4483C; text-decoration-color: rgba(180,72,60,.75); }
 .rqp-tc.is-clavia .rqp-tc-text ins { color: #1F6E46; text-decoration-color: rgba(31,110,70,.5); background: #E8F2EC; }
 /* Reject and Accept show on the card that is picked, pointed at, or holds the keyboard */

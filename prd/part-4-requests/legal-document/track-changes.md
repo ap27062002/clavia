@@ -27,7 +27,7 @@ old_ids: []
 ## 1. What it does
 Track changes is a button on the toolbar over a request's document, on by default. While it is on,
 every word a lawyer or a legal admin types in place is marked as inserted, and every word they remove
-is marked as deleted and stays on the page struck through, each mark in blue and naming who made it
+is marked as deleted and stays on the page struck through, each mark in green (inserted) or red (struck through, deleted) and naming who made it
 and when. The marks are saved with the document, through the same saves as the words
 (legal-document.edit-in-place). Turned off, typing goes in plain, and people's marks are not drawn:
 inserted words read as plain text and deleted words are hidden, though every mark stays stored.
@@ -40,7 +40,7 @@ legal side (legal-document.accept-reject-change).
 ## 2. Rules
 
 #### legal-document.track-changes.r.every-edit-is-marked · While Track changes is on, every edit is marked with who made it and when
-**While** Track changes is on, **the system shall** mark every word a person types, pastes or drops into the document as inserted, and every word they delete as deleted, leaving it on the page struck through, each mark drawn in blue and naming the person and the moment, and **shall** save the marks with the words; a person's own inserted words deleted again **shall** simply go.
+**While** Track changes is on, **the system shall** mark every word a person types, pastes or drops into the document as inserted, and every word they delete as deleted, leaving it on the page struck through, each mark drawn green when inserted and red, struck through, when deleted, and naming the person and the moment, and **shall** save the marks with the words; a person's own inserted words deleted again **shall** simply go.
 
 ```rule
 id: legal-document.track-changes.r.every-edit-is-marked
@@ -55,6 +55,7 @@ examples: [legal-document.track-changes.x.ana-changes-a-term]
 proofs: []
 sources:
   - pm:answers.md "track changes will track our manual changes when on"
+  - pm:answers.md "people's tracked changes are shown red and green, like Clavia's"
 ```
 
 #### legal-document.track-changes.r.on-by-default · Track changes is on by default; off, typing goes in plain and people's marks disappear
@@ -125,8 +126,8 @@ given:
   - Ana has the Legal app role and opens the Northwind NDA's newest version; Track changes is on
 when: Ana selects "two years" and types "three years"
 then:
-  - "two years" stays on the page struck through in blue, marked as deleted by Ana
-  - "three years" shows in blue, marked as inserted by Ana, with the time
+  - "two years" stays on the page struck through in red, marked as deleted by Ana
+  - "three years" shows in green, marked as inserted by Ana, with the time
   - read back: after a reload both marks are still there, and Show changes does not list them
 proof: none
 ```
@@ -140,7 +141,7 @@ given:
   - Ana's change of "two years" to "three years" is marked; Track changes shows as pressed
 when: Ana presses Track changes and types "Late fees" under the payment clause
 then:
-  - the blue marks disappear: the clause reads "three years" as plain text, "two years" hidden
+  - the red and green marks disappear: the clause reads "three years" as plain text, "two years" hidden
   - "Late fees" goes in plain, with no mark
   - read back: pressing Track changes again draws the "two years" to "three years" marks again
 proof: none
@@ -170,7 +171,7 @@ given:
   - the Northwind NDA has v1 and v3, both added after every version became editable; Track changes is on
 when: Ana changes "one year" to "two years" in v1, then opens v3, which still reads "one year", and deletes "Confidential" from its title
 then:
-  - v1 shows "one year" struck through and "two years" inserted, in blue, as Ana's
+  - v1 shows "one year" struck through and "two years" inserted, in red and green, as Ana's
   - v3 shows only "Confidential" struck through, and none of v1's marks
   - read back: after a reload v1 and v3 each show their own mark and not the other's
 proof: none
@@ -199,9 +200,23 @@ legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-document.track-changes.t.button | screen.request-page.live-doc-track-changes | Track changes, pressed when on | on, every edit of a person's is marked in blue with who and when; off, typing goes in plain and people's marks are not drawn, though kept | legal-document.track-changes.r.on-by-default | no |
+| legal-document.track-changes.t.button | screen.request-page.live-doc-track-changes | Track changes, pressed when on | on, every edit of a person's is marked green (inserted) or red (deleted) with who and when; off, typing goes in plain and people's marks are not drawn, though kept | legal-document.track-changes.r.on-by-default | no |
 
 ## 8. Open questions
+
+```question
+id: q.legal-document-people-marks-colour
+blocks: [legal-document.track-changes.r.every-edit-is-marked]
+ask: People's tracked changes are drawn blue, one colour for inserted and deleted words, while Clavia's are green and red. A comparison's differences, written as people's marks, show blue too. Should people's tracked changes be red and green like Clavia's?
+options: [red and green like Clavia's: inserted green and underlined, deleted red and struck through; keep blue]
+recommended: red and green like Clavia's: inserted green and underlined, deleted red and struck through
+default_if_no_answer: keep blue
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: red and green like Clavia's — pm:answers.md "people's tracked changes are shown red and green, like Clavia's". Apoorva Ankit, on a call with Vinay Khatri, 2026-11-12 (LB-581). Track changes off still hides people's marks, unchanged (dec.2026-11-04.show-changes-is-clavias-and-off-hides-marks).
+```
 
 ```question
 id: q.legal-document-track-changes
