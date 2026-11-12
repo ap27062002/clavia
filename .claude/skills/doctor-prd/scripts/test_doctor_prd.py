@@ -516,6 +516,25 @@ def test_progress_and_next_step_numbers():
     check("sync: a failed tracker read makes by_status not checked", h2["sync"]["by_status"] == "not checked")
 
 
+def test_one_answer_counts_once():
+    """One question id held by 2 slices, answered once (#246, the review of PR 257): one PM row, and an
+    older version's copy of the same answer in both slices' questions.md. Answered again after it came
+    back: a second row. It is one question asked."""
+    cw = _load("doctor_prd_count_work", os.path.join(HERE, "count_work.py"))
+    work = tempfile.mkdtemp()
+    os.makedirs(os.path.join(work, "pm"))
+    with open(os.path.join(work, "pm", "answers.md"), "w") as fh:
+        fh.write("| question | who | date | answer |\n|---|---|---|---|\n"
+                 "| q.task-reminder | Ann | 2026-10-29 | cancel |\n| q.task-reminder | Ann | 2026-10-30 | send |\n")
+    for s in ("slice.task-create", "slice.task-move"):
+        os.makedirs(os.path.join(work, "slices", s))
+        with open(os.path.join(work, "slices", s, "questions.md"), "w") as fh:
+            fh.write("```question\nid: q.task-reminder\nstatus: answered\nanswer: cancel (person: Ann, 2026-10-29)\n```\n")
+    check("progress: one question answered once, held by 2 slices and answered again, counts once (planted)",
+          cw.questions_asked(work) == 1)
+    shutil.rmtree(work)
+
+
 def main():
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

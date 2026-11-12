@@ -36,23 +36,23 @@ def options(q):
 
 
 def find(book, pm, qid, B):
-    """(question block, slice id or None): the book's question first, else a slice question."""
+    """(question block, [slice id]): the book's question first, else a slice question with every
+    slice that holds it (two slices may hold the same id)."""
     if qid in B["questions"]:
-        return B["questions"][qid], None
-    for i in next_questions.slice_items(book, pm) if pm else []:
-        if i["id"] == qid:
-            return i["q"], i["slice"]
-    return None, None
+        return B["questions"][qid], []
+    item = next((i for i in next_questions.slice_items(book, pm, B) if i["id"] == qid), None) if pm else None
+    return (item["q"], item["slices"]) if item else (None, [])
 
 
 def card(book, qid, B=None, pm=None):
     B = B or parse(book)
-    q, sid = find(book, pm, qid, B)
+    q, sids = find(book, pm, qid, B)
     if not q:
         raise SystemExit(f"no question {qid} in the book or a slice's questions.md")
     titles = pm_questions.rule_titles(B)
     door = "one-way" if q.get("door", "").strip() == "one-way" else "two-way"
-    lines = [f"**{qid}**" + (f" (slice {sid})" if sid else ""), "", f"Question: {q.get('ask', '').strip()}", ""]
+    where = f" (slice {sids[0]})" if len(sids) == 1 else f" (slices {', '.join(sorted(sids))})" if sids else ""
+    lines = [f"**{qid}**" + where, "", f"Question: {q.get('ask', '').strip()}", ""]
     lines += [f"{letter}. {shown}" for letter, shown, _ in options(q)]
     lines += ["",
               f"If you say nothing: {pm_questions.default_text(q)}",

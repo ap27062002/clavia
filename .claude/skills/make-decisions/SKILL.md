@@ -58,7 +58,7 @@ Also new: the decision key **`rule_text`**, the new sentence of each rule the de
 - A kept hard part is open when its `becomes` names a `q.` id, or a cases.md row that is open.
 - A kept hard part that becomes `proof: ...` or `out of slice: ...` goes to another step. It is listed, not answered here.
 - One outcome per open question id. The outcome's `cases` names every row and hard part of that question.
-- **A person's book decision can be the outcome.** A book decision with no `slice:` key, `status: agreed` and the question in `answers:` already settles that question when a person's PM answer row backs it: the page quotes a row of the PM's answer file (`pm:answers.md "<words>"`), that row answers the question, and its `who` is in the page's `decided_by` (`common.pm_answered`). Only `save_answer.py` writes those rows, from the person's card, so the row proves a person answered; nothing an agent writes on the page can. Write nothing new for it. The ten steps and the door tests are not asked of it. `list_open.py` prints it; `name_decisions.py` names it in `chg.md` and writes it into the question's rows. If the rows still say `unknown`, add `row_answer:` to the page, the one key S3 adds there. A page with no slice key and no such row is checked as this slice's own page, so D4 and D8 still block it on a one-way door.
+- **A person's book decision can be the outcome.** A book decision with no `slice:` key, `status: agreed` and the question in `answers:` already settles that question when a person's PM answer row backs it: the page quotes a row of the PM's answer file (`pm:answers.md "<words>"`), that row answers the question, and its `who` is in the page's `decided_by` (`common.pm_answered`). Only `save_answer.py` writes those rows, from the person's card, so the row proves a person answered; nothing an agent writes on the page can. Write nothing new for it. The ten steps and the door tests are not asked of it. `list_open.py` prints it; `name_decisions.py` names it in `chg.md`, writes it into the question's rows, and sets the question `status: answered` in `questions.md` when the slice asked it there. If the rows still say `unknown`, add `row_answer:` to the page, the one key S3 adds there. A page with no slice key and no such row is checked as this slice's own page, so D4 and D8 still block it on a one-way door.
 
 ## Outputs
 
@@ -68,6 +68,7 @@ Also new: the decision key **`rule_text`**, the new sentence of each rule the de
 | `<slice>/questions.md` | always written. One-way doors only, as book `question` blocks with `status: open` or `answered`, in batches of at most 5. With none, the line `None: no one-way doors` (review-pack needs the file). Blocks with `asked_by: release-to-test` belong to S7 and are skipped |
 | `<slice>/chg.md` | its `decisions:` line; the `what` cell of each row a decision `changes` (plus a `changed` row for a book id it did not list); in section 3, the new sentence of each rule it changes, from the decision's `rule_text` (by script). A changed table row in section 3 is still rewritten by the maker |
 | `<slice>/cases.md` | each decided row gets the decision's `row_answer` word (also over an older answer) and names the decision in its reason; each answered question gets `status: answered` |
+| `<slice>/questions.md` | a question a person's book decision answers gets `status: answered`, `answer: <chosen> (<dec id>)` (`name_decisions.py`) |
 | `<slice>/decisions-review.md` | the newest review round: the fresh reviewer's counts, findings and pre-mortems. After the last round, `## Open findings` (`finding \| what \| why left open`) holds the findings handed to the person (by `open_finding.py`) |
 | `<slice>/decisions-review-round-<n>.md` | an earlier round, kept as it was. The next round's reviewer renames it before it writes |
 
@@ -103,7 +104,7 @@ Decision pages may name the slice id, `hp.` ids and the `q.` ids of `cases.md`; 
 **Time.** A decision maker: about 10 minutes per open question. A reviewer: about 20 minutes per round; it writes `decisions-review.md` first, with only its front matter and `status: started`. If a script may hang: `perl -e 'alarm shift; exec @ARGV' 300 python3 <plugin>/skills/make-decisions/scripts/<script>.py ...` (macOS has no `timeout`).
 
 Keep `questions.md` for the person. When they answer, set the block's `status: answered` and `answer:`. Then run step 2 for that question only: the maker writes the decision page with `decided_by: person: <name>, <date>`.
-pm-loop's `session` does this for many answers at once: it saves each answer in the block, then one background run does step 2, step 3 and step 4 once per slice for the whole batch.
+pm-loop's `session` does this for many answers at once, a different way: it saves each answer once, as the person's PM answer row. Then one background run writes one person's book decision per question (no `slice:` key), and runs `name_decisions.py` and `check.py` once per slice that holds the question. Every slice with that question id reuses the page, a slice made later too.
 
 ## Done
 

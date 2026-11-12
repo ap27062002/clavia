@@ -21,10 +21,15 @@ It checks, and exits 1 on any miss:
 4. Planted faults are caught: a forgotten answer, a one-way door decided by `agent`, a rule left
    unknown, and each refusal of `save_answer.py` and `carry_in.py`.
 5. Slice questions (make-decisions' `questions.md`) mixed with book questions, on make-decisions' own
-   fixture book and 2 copies of its slice: the card names the slice, the save sets the block's
-   `status: answered` and `answer:`, the brief runs `check.py` and `name_decisions.py` once per slice,
-   and both slices pass `check.py` after. A one-way door decided by `agent` goes back to the PM, open
-   again. Answering the 5 questions one at a time ends with the same files as one batch of 5.
+   fixture book and 2 copies of its slice: the card names the slice, the save writes one answers.md
+   row and leaves `questions.md` alone, the run writes one page per question with no `slice:` key,
+   the brief runs `name_decisions.py` and `check.py` once per slice, and both slices pass `check.py`
+   after. A one-way door decided by `agent` goes back to the PM. Answering the 5 questions one at a
+   time ends with the same files as one batch of 5.
+6. One question id in 2 slices (#246, the review of PR 257): the PM sees it once, the answer is one
+   row and counts once, one batch carries it, one page answers it for both slices, and a slice made
+   later does not ask it. Sent back, it is answered again, and every slice reads the new answer only.
+   Planted: a page per slice, and a page that still quotes the old answer, both go back.
 
 Times. `PM_MINUTES`: the PM reads one card and answers. `CARRY_MINUTES`: carrying in one answer;
 3 minutes, from the 15 minutes the PM waits today after a batch of 5. These are the inputs of the
@@ -346,16 +351,19 @@ def copy_slice(src, dst, book, renames):
         open(os.path.join(book, "decisions", name), "w").write(text)
 
 
-def make_slice_book():
+def make_slice_book(renames_b=None):
     root = tempfile.mkdtemp()
     book = os.path.join(root, "book")
     shutil.copytree(os.path.join(MD_FIX, "book"), book)
+    readme = os.path.join(book, "README.md")    # the book's pm alias is the PM folder (write-prd step 4)
+    text = open(readme).read().replace("| mk | ../reference |", "| mk | ../reference |\n| pm | ../book-work/pm |")
+    open(readme, "w").write(text)
     shutil.copytree(os.path.join(MD_FIX, "reference"), os.path.join(root, "reference"))
     os.makedirs(os.path.join(book, "decisions"), exist_ok=True)
     slices = os.path.join(root, "book-work", "slices")
     sa, sb = os.path.join(slices, SLICE), os.path.join(slices, SLICE_B)
     copy_slice(os.path.join(MD_FIX, SLICE), sa, book, [])
-    copy_slice(os.path.join(MD_FIX, SLICE), sb, book, RENAME_B)
+    copy_slice(os.path.join(MD_FIX, SLICE), sb, book, RENAME_B if renames_b is None else renames_b)
     return root, book, os.path.join(root, "book-work", "pm"), {SLICE_Q: sa, SLICE_Q_B: sb}
 
 
@@ -382,27 +390,26 @@ def carry_book_question(book, qid, row):
     open(path, "w").write(t)
 
 
-def write_slice_decision(book, sdir, qid, fault=None):
-    """The decision maker's page for an answered slice question (make-decisions step 2, this question only)."""
+def write_book_decision(book, pm, qid, fault=None):
+    """The carry-in run's one page for an answered slice question: a person's book decision, no slice: key,
+    that quotes the PM's answers.md row. Faults: decided by agent; one page per slice, each with its slice key."""
     mdc, _ = next_questions.make_decisions()
-    path = os.path.join(sdir, "questions.md")
-    text = mdc.read(path)
-    b = block_of(path, qid)
-    row = next_questions.slice_answer(b.get("answer"))
-    sid = mdc.slice_id_of(sdir, next_questions.md.front_matter(text))
-    did = f"dec.{DATE}.{qid[2:]}"
+    rows = {r["question"]: r for r in pm_questions.answer_rows(os.path.join(pm, "answers.md"))}
+    row = rows[qid]
+    dirs = next_questions.slice_folders(pm)[qid]
+    b = block_of(os.path.join(dirs[0], "questions.md"), qid)
     who = "agent" if fault == ("agent-decides", qid) else f"person: {row['who']}, {row['date']}"
-    why = dict(mdc.sections(text))[qid]
-    why = why[why.index("### 1."):]
-    tests = "\n".join(f"- {x}" for x in mdc.lines_of(b.get("door_tests")))
-    page = (f"---\nid: {did}\nkind: decision\ntitle: {b['ask']}\nstatus: agreed\n"
-            f"skill_version: git:0000000 files:00000000\n---\n\n# {b['ask']}\n\n## 1. Question\n{b['ask']}\n\n"
-            f"## 2. Choice\n\n```decision\nid: {did}\nslice: {sid}\nquestion: {b['ask']}\noptions: {b['options']}\n"
-            f"chosen: {row['answer']}\nreason: the person picked it\ndoor: one-way\ndecided_by: {who}\ndate: {DATE}\n"
-            f"answers: [{qid}]\ncases: {b['cases']}\nrow_answer: clear\nchanges: []\n"
-            f"keeps_today: the book already cancels waiting reminders\nreference: {b['reference']}\n"
-            f"reference_option: {b['reference_option']}\ndoor_tests:\n{tests}\n```\n\n## 3. Why\n\n{why}\n")
-    open(os.path.join(book, "decisions", did + ".md"), "w").write(page)
+    pages = [("", f"dec.{DATE}.{qid[2:]}")]
+    if fault == ("page-per-slice", qid):
+        sids = [mdc.slice_id_of(d, next_questions.md.front_matter(mdc.read(os.path.join(d, "questions.md")))) for d in dirs]
+        pages = [(f"slice: {sid}\n", f"dec.{DATE}.{qid[2:]}-{i}") for i, sid in enumerate(sids)]
+    for slice_line, did in pages:
+        page = (f"---\nid: {did}\nkind: decision\ntitle: {b['ask']}\nstatus: agreed\n---\n\n# {b['ask']}\n\n"
+                f"## 1. Question\n{b['ask']}\n\n## 2. Choice\n\n```decision\nid: {did}\n{slice_line}question: {b['ask']}\n"
+                f"options: {b['options']}\nchosen: {row['answer']}\nreason: pm:answers.md \"{row['answer']}\"\n"
+                f"door: one-way\ndecided_by: {who}\ndate: {row['date']}\nanswers: [{qid}]\nchanges: []\n"
+                f"may_change_if: the person answers it again\n```\n\n## 3. Why\nThe person answered it on the session card.\n")
+        open(os.path.join(book, "decisions", did + ".md"), "w").write(page)
 
 
 def run_scripts(*cmd):
@@ -414,18 +421,19 @@ def run_slice_background(book, pm, fault=None):
     run = next_questions.read_state(pm)["running"]
     items, _ = next_questions.all_items(book, pm)
     rows = {i["id"]: i["row"] for i in items if i["row"]}
-    groups = {}
+    holders = next_questions.slice_folders(pm)
+    dirs = set()
     for qid in run["ids"]:
-        if qid in run.get("slices", {}):
-            groups.setdefault(run["slices"][qid], []).append(qid)
+        if qid in holders:
+            if fault != ("old-quote", qid):     # planted: the page of the first answer is left as it was
+                write_book_decision(book, pm, qid, fault)
+            dirs |= set(holders[qid])
         else:
             carry_book_question(book, qid, rows[qid])
-    for sdir, qids in groups.items():       # one maker, one check.py, one name_decisions.py per slice
-        for qid in qids:
-            write_slice_decision(book, sdir, qid, fault)
-        run_scripts(os.path.join(next_questions.MD_SCRIPTS, "check.py"), sdir, "--book", book)
+    for sdir in sorted(dirs) if fault != ("skip-steps", None) else []:   # once per slice: name_decisions.py, check.py
         run_scripts(os.path.join(next_questions.MD_SCRIPTS, "name_decisions.py"), sdir, "--book", book)
-    return carry_in.check(book, pm), sorted(groups)
+        run_scripts(os.path.join(next_questions.MD_SCRIPTS, "check.py"), sdir, "--book", book)
+    return carry_in.check(book, pm), sorted(dirs)
 
 
 def tree(root):
@@ -453,7 +461,7 @@ def slice_questions():
     ready = {r["id"]: r for r in nxt["ready"]}
     check("slice questions are ready with book questions",
           set(BOOK_QS + [SLICE_Q, SLICE_Q_B]) <= set(ready), str(sorted(ready)))
-    check("a ready slice question names its slice", ready.get(SLICE_Q, {}).get("slice") == SLICE, str(ready.get(SLICE_Q)))
+    check("a ready slice question names its slice", ready.get(SLICE_Q, {}).get("slices") == [SLICE], str(ready.get(SLICE_Q)))
     check("one-way slice questions come before two-way book questions",
           {r["id"] for r in nxt["ready"][:2]} == {SLICE_Q, SLICE_Q_B}, str(nxt["ready"][:3]))
     c = question_card.card(book, SLICE_Q, pm=pm)
@@ -462,17 +470,11 @@ def slice_questions():
     order = [SLICE_Q] + BOOK_QS[:2] + [SLICE_Q_B] + BOOK_QS[2:]
     answer_in_order(book, pm, order)
     b = block_of(os.path.join(sdirs[SLICE_Q], "questions.md"), SLICE_Q)
-    check("a slice answer sets the block's status and answer",
-          b.get("status") == "answered" and b.get("answer") == f"cancel waiting reminders (person: {WHO}, {DATE})", str(b))
+    check("a slice answer leaves questions.md alone", b.get("status") == "open" and b.get("answer") == "none", str(b))
     rows = pm_questions.answer_rows(os.path.join(pm, "answers.md"))
-    check("a slice answer writes no answers.md row", [r["question"] for r in rows] == BOOK_QS, str(rows))
+    check("a slice answer is one answers.md row, like a book answer", [r["question"] for r in rows] == order, str(rows))
     check("the slice answers wait with the book answers",
           set(next_questions.pick(book, pm)["waiting"]) == set(order), str(next_questions.pick(book, pm)["waiting"]))
-    try:
-        save_answer.save(book, pm, SLICE_Q, WHO, DATE, pick="B")
-        check("save refuses a slice question already answered", False)
-    except save_answer.Refused:
-        check("save refuses a slice question already answered", True)
     batch = carry_in.start(book, pm, size=BATCH)
     text = carry_in.brief(book, pm, batch)
     check("one batch holds the 3 book and 2 slice answers", sorted(i["id"] for i in batch) == sorted(order))
@@ -488,7 +490,15 @@ def slice_questions():
           str(slice_blocking(book, sdirs[SLICE_Q])[:3]))
     cases = open(os.path.join(sdirs[SLICE_Q], "cases.md")).read()
     check("name_decisions.py wrote the answer into cases.md", f"Decided: dec.{DATE}.{SLICE_Q[2:]}" in cases)
+    b = block_of(os.path.join(sdirs[SLICE_Q], "questions.md"), SLICE_Q)
+    check("name_decisions.py wrote the answer into questions.md",
+          b.get("status") == "answered" and b.get("answer") == f"cancel waiting reminders (dec.{DATE}.{SLICE_Q[2:]})", str(b))
     check("nothing is left to ask", not next_questions.pick(book, pm)["ready"] and not next_questions.pick(book, pm)["waiting"])
+    try:
+        save_answer.save(book, pm, SLICE_Q, WHO, DATE, pick="B")
+        check("save refuses a slice question already carried in", False)
+    except save_answer.Refused:
+        check("save refuses a slice question already carried in", True)
     batch_tree = tree(root)
 
     root1, book1, pm1, _ = make_slice_book()
@@ -505,9 +515,9 @@ def slice_questions():
     carry_in.start(book2, pm2, size=BATCH)
     res, _ = run_slice_background(book2, pm2, fault=("agent-decides", SLICE_Q))
     check("fault agent-decides on a slice question: it goes back to the PM",
-          SLICE_Q in res["returned"] and "decided by a person" in res["returned"][SLICE_Q]["reason"], str(res["returned"]))
+          SLICE_Q in res["returned"] and "person's book decision" in res["returned"][SLICE_Q]["reason"], str(res["returned"]))
     check("fault agent-decides on a slice question: the other 4 are carried in", len(res["carried"]) == 4, str(res))
-    check("a returned slice question is open again in questions.md",
+    check("a returned slice question is still open in questions.md",
           block_of(os.path.join(sdirs2[SLICE_Q], "questions.md"), SLICE_Q).get("status") == "open")
     check("a returned slice question is not a new question", SLICE_Q not in res["new_questions"], str(res))
     first = next_questions.pick(book2, pm2)["ready"][0]
@@ -519,6 +529,148 @@ def slice_questions():
     check("the new slice answer is carried in", res["carried"] == [SLICE_Q] and not res["returned"], str(res))
     for r in (root, root1, root2):
         shutil.rmtree(r)
+
+
+def statuses(sdirs, qid):
+    return [(block_of(os.path.join(d, "questions.md"), qid).get("status"),
+             block_of(os.path.join(d, "questions.md"), qid).get("answer")) for d in sdirs]
+
+
+def pages_for(book, qid):
+    """The decision pages in the book that answer the question."""
+    out = []
+    for n in sorted(os.listdir(os.path.join(book, "decisions"))):
+        blocks = list(next_questions.md.fenced(open(os.path.join(book, "decisions", n)).read(), "decision"))
+        if blocks and qid in next_questions.md.as_list(blocks[0][0].get("answers")):
+            out.append(n)
+    return out
+
+
+def count_work():
+    import importlib.util
+    path = os.path.join(HERE, "..", "..", "doctor-prd", "scripts", "count_work.py")
+    spec = importlib.util.spec_from_file_location("doctor_prd_count_work", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def book_blocking(book):
+    """write-prd's blocking check lines for the book, with --done."""
+    r = run_scripts(os.path.join(HERE, "..", "..", "write-prd", "book", "scripts", "check.py"), book, "--done")
+    return {x.split(" ")[0] + " " + x.split(" ", 3)[-1] for x in (r.stdout + r.stderr).splitlines()
+            if " block " in x and " block 0 " not in x}
+
+
+def same_id_in_two_slices():
+    """Two Taskboard slices hold the same question id (ids are q.<thing>-<slug>). The answer is one PM row
+    and one page with no slice: key, and every slice that holds the id reads it, a slice made later too.
+    On PR 257 before this fix: the save wrote the answer into both copies (counted twice), a sent-back
+    copy could get a second answer, and a slice made later asked it again."""
+    keep_q = [(a, b) for a, b in RENAME_B if a != SLICE_Q]
+    root, book, pm, _ = make_slice_book(keep_q)
+    sa, sb = (os.path.join(root, "book-work", "slices", s) for s in (SLICE, SLICE_B))
+    book_before = book_blocking(book)
+    ready = [r["id"] for r in next_questions.pick(book, pm)["ready"]]
+    check("same id in two slices: the PM sees it once", ready.count(SLICE_Q) == 1, str(ready))
+    check("same id in two slices: its card names both slices",
+          f"slices {SLICE}, {SLICE_B}" in question_card.card(book, SLICE_Q, pm=pm))
+    save_answer.save(book, pm, SLICE_Q, WHO, DATE, pick="A")
+    rows = [r["question"] for r in pm_questions.answer_rows(os.path.join(pm, "answers.md"))]
+    check("same id in two slices: one answer is one answers.md row, and no copy in questions.md",
+          rows == [SLICE_Q] and statuses((sa, sb), SLICE_Q) == [("open", "none")] * 2, str(rows))
+    check("same id in two slices: one answer counts once in questions asked (planted)",
+          count_work().questions_asked(os.path.join(root, "book-work")) == 1,
+          str(count_work().questions_asked(os.path.join(root, "book-work"))))
+    nxt = next_questions.pick(book, pm)
+    check("same id in two slices: it is not asked again", SLICE_Q not in [r["id"] for r in nxt["ready"]], str(nxt["ready"]))
+    check("same id in two slices: it waits once, and is never held behind itself",
+          nxt["waiting"].count(SLICE_Q) == 1 and SLICE_Q not in [h["id"] for h in nxt["held"]], str(nxt))
+    batch = carry_in.start(book, pm, size=1)
+    run = next_questions.read_state(pm)["running"]
+    check("same id in two slices: one answer fills a batch of 1", batch is not None and run["ids"] == [SLICE_Q], str(run))
+    text = carry_in.brief(book, pm, batch)
+    check("same id in two slices: the brief names both slices and runs each slice's steps once",
+          f"Slices that hold it: {SLICE}, {SLICE_B}" in text
+          and all(text.count(f"check.py {d} ") == 1 and text.count(f"name_decisions.py {d} ") == 1 for d in (sa, sb)), text)
+    res, ran = run_slice_background(book, pm)
+    did = f"dec.{DATE}.{SLICE_Q[2:]}"
+    check("same id in two slices: one page answers it, and the answer is carried in",
+          res["carried"] == [SLICE_Q] and not res["returned"] and ran == [sa, sb] and pages_for(book, SLICE_Q) == [did + ".md"],
+          str(res) + str(pages_for(book, SLICE_Q)))
+    check("same id in two slices: both slices read the one answer",
+          statuses((sa, sb), SLICE_Q) == [("answered", f"cancel waiting reminders ({did})")] * 2, str(statuses((sa, sb), SLICE_Q)))
+    check("same id in two slices: both slices pass check.py", not slice_blocking(book, sa) and not slice_blocking(book, sb),
+          str(slice_blocking(book, sa)[:2] + slice_blocking(book, sb)[:2]))
+    check("same id in two slices: nothing waits after", SLICE_Q not in next_questions.pick(book, pm)["waiting"])
+    new = sorted(x for x in book_blocking(book) - book_before if x.split(" ")[0] in ("K47", "D3"))
+    check("same id in two slices: write-prd's book check takes the PM row and the page (K47, D3)", not new, str(new))
+
+    sc = os.path.join(root, "book-work", "slices", SLICE + "-c")       # a slice made later, with the same id
+    copy_slice(os.path.join(MD_FIX, SLICE), sc, book, [(SLICE, SLICE + "-c"), ("dec.2026-10-18.archive-", "dec.2026-10-18.c-archive-"),
+                                                       ("q.archive-while-sending", "q.archive-while-sending-c"),
+                                                       ("q.project-archive-dialog", "q.project-archive-dialog-c")])
+    nxt = next_questions.pick(book, pm)
+    check("a slice made later with the same id: it is not asked (planted)",
+          SLICE_Q not in [r["id"] for r in nxt["ready"]] + nxt["waiting"] + nxt["returned"], str(nxt))
+    try:
+        save_answer.save(book, pm, SLICE_Q, WHO, DATE, pick="B")
+        check("a slice made later with the same id: save refuses a second answer", False)
+    except save_answer.Refused:
+        check("a slice made later with the same id: save refuses a second answer", True)
+    run_scripts(os.path.join(next_questions.MD_SCRIPTS, "name_decisions.py"), sc, "--book", book)
+    check("a slice made later with the same id: its make-decisions run reuses the one page",
+          statuses((sc,), SLICE_Q) == [("answered", f"cancel waiting reminders ({did})")] and not slice_blocking(book, sc),
+          str(statuses((sc,), SLICE_Q)) + str(slice_blocking(book, sc)[:3]))
+    shutil.rmtree(root)
+
+    root, book, pm, _ = make_slice_book(keep_q)
+    sa, sb = (os.path.join(root, "book-work", "slices", s) for s in (SLICE, SLICE_B))
+    save_answer.save(book, pm, SLICE_Q, WHO, DATE, pick="A")
+    carry_in.start(book, pm, size=1)
+    res, _ = run_slice_background(book, pm, fault=("skip-steps", None))
+    check("sent back: the one answer goes back, and no copy in questions.md holds an answer",
+          SLICE_Q in res["returned"] and statuses((sa, sb), SLICE_Q) == [("open", "none")] * 2, str(res))
+    first = next_questions.pick(book, pm)["ready"][0]
+    check("sent back: it is asked again once, with its reason", first["id"] == SLICE_Q and first.get("reason")
+          and [r["id"] for r in next_questions.pick(book, pm)["ready"]].count(SLICE_Q) == 1, str(first))
+    save_answer.save(book, pm, SLICE_Q, WHO, DATE, pick="B")
+    carry_in.start(book, pm, size=1)
+    res, _ = run_slice_background(book, pm, fault=("old-quote", SLICE_Q))
+    check("fault: the page still quotes the first answer: it goes back (planted)",
+          SLICE_Q in res["returned"] and "quotes its answers.md row" in res["returned"][SLICE_Q]["reason"], str(res))
+    save_answer.save(book, pm, SLICE_Q, WHO, DATE, pick="B")
+    carry_in.start(book, pm, size=1)
+    res, _ = run_slice_background(book, pm)
+    did = f"dec.{DATE}.{SLICE_Q[2:]}"
+    check("sent back and answered again: it is carried in, with one page", res["carried"] == [SLICE_Q]
+          and pages_for(book, SLICE_Q) == [did + ".md"], str(res) + str(pages_for(book, SLICE_Q)))
+    check("sent back and answered again: every slice reads the new answer only, never two (planted)",
+          statuses((sa, sb), SLICE_Q) == [("answered", f"still send waiting reminders ({did})")] * 2,
+          str(statuses((sa, sb), SLICE_Q)))
+    check("sent back and answered again: it counts once in questions asked",
+          count_work().questions_asked(os.path.join(root, "book-work")) == 1)
+    shutil.rmtree(root)
+
+    root, book, pm, _ = make_slice_book(keep_q)
+    save_answer.save(book, pm, SLICE_Q, WHO, DATE, pick="A")
+    carry_in.start(book, pm, size=1)
+    res, _ = run_slice_background(book, pm, fault=("page-per-slice", SLICE_Q))
+    check("fault: one page per slice, each with its slice key: it goes back (planted)",
+          SLICE_Q in res["returned"] and "person's book decision" in res["returned"][SLICE_Q]["reason"], str(res))
+    shutil.rmtree(root)
+
+    for old in ("one folder", "a list of folders"):    # a batch file an older version started
+        root, book, pm, _ = make_slice_book(keep_q)
+        sa, sb = (os.path.join(root, "book-work", "slices", s) for s in (SLICE, SLICE_B))
+        next_questions.write_state(pm, {"returned": {}, "running": {
+            "ids": [SLICE_Q], "lines": {}, "answers": {}, "slices": {SLICE_Q: sa if old == "one folder" else [sa, sb]},
+            "open_before": [SLICE_Q], "started": "2026-10-29T10:00:00"}})
+        res = carry_in.check(book, pm)
+        check(f"a batch an older version started still reads (slices: {old}); with no page it goes back",
+              res["returned"].get(SLICE_Q, {}).get("reason", "").count("person's book decision") == 2
+              and next_questions.read_state(pm)["running"] is None, str(res))
+        shutil.rmtree(root)
 
 
 def main():
@@ -552,6 +704,7 @@ def main():
     check("each save plus next card is under 1 second", max(new["script_seconds"]) < 1.0)
     faults()
     slice_questions()
+    same_id_in_two_slices()
     print(f"\n{len(FAILS)} failed" if FAILS else "\nall passed")
     return 1 if FAILS else 0
 

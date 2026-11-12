@@ -4,9 +4,10 @@ You run in the background while the PM keeps answering. You carry a batch of sav
 into the book. You never ask the PM anything. Anything you cannot carry in goes back to them
 through `carry_in.py check`, with the reason.
 
-Your brief names the book, the PM folder, and each answer. A book answer has its question id, its
-`answers.md` line, who answered, and the words. A slice answer is grouped under its slice folder:
-the question id, the words, and the person with the date.
+Your brief names the book, the PM folder, and each answer. Carry in every answer in it. Never edit
+the batch in `carry-in.json`: `carry_in.py start` already picked what belongs. A book answer has its question id, its
+`answers.md` line, who answered, and the words. A slice answer has the same, the question's
+`questions.md`, and every slice that holds it.
 
 ## For each book answer, in the order given
 
@@ -30,26 +31,33 @@ An answer you cannot carry in (it contradicts a decided rule, it is not one of t
 real options and means something the book cannot hold, it needs a fact only the PM has): leave
 the question open. Write nothing for it. `check` sends it back to the PM.
 
-## For each slice in the brief
+## For each slice answer, in the order given
 
-A slice answer is a one-way door from make-decisions. The PM's answer is already in the slice's
-`questions.md` (`status: answered`, `answer: <words> (person: <name>, <date>)`). Do make-decisions'
-"run step 2 for that question only" (`skills/make-decisions/SKILL.md`), once for all the slice's
-questions in the brief:
+A slice answer is a one-way door from make-decisions. Its answer is its `answers.md` row, and only
+that row. Two slices may hold the same question id: it is one question with one answer, so it gets
+one page, never one per slice.
 
-1. **One decision maker** (`skills/make-decisions/agents/decision-maker.md`) for the slice's question
-   ids. It writes one decision page per question in `<book>/decisions/`, with
-   `decided_by: person: <name>, <date>` from the brief and `chosen:` the PM's answer. Never
-   `decided_by: agent`. If a page for the question is there already (an earlier run sent it back),
-   it rewrites that page.
-2. **`check.py`**, the command in the brief, once. Fix each blocking line that names one of these
-   questions or their decision pages. Repeat until there is none.
-3. **`name_decisions.py`**, the command in the brief, once. Then `check.py` once more.
+1. **One person's book decision.** `<book>/decisions/dec.<date>.<slug of the question id>.md` with
+   `status: agreed` and no `slice:` key (make-decisions, "A person's book decision can be the
+   outcome"): `answers: [<q id>]`, `chosen:` the PM's answer, `decided_by: person: <name>, <date>`
+   from the brief, and the row quoted in its reason: `pm:answers.md "<words from the answer cell>"`.
+   `changes:` names the ids the pick changes, with each changed rule's new sentence under
+   `rule_text:` (`skills/make-decisions/agents/decision-maker.md`). Never `decided_by: agent`. If the page is there already (an earlier run sent the question back),
+   rewrite it for the new row. If the question's rows in a slice's `cases.md` still say `unknown`, add
+   `row_answer:`.
 
-An answer the maker cannot carry in (it is not one of the options and means something the slice
-cannot hold, it needs a fact only the PM has): write no decision page for it. `check` sends it back.
+An answer you cannot carry in (it is not one of the options and means something the slice cannot
+hold, it needs a fact only the PM has): write no page for it. `check` sends it back.
 
-## Then
+## Then, for each slice in the brief
+
+1. **`name_decisions.py`**, the command in the brief. It writes the page into the slice's `cases.md`,
+   `chg.md` and `questions.md`.
+2. **`check.py`**, the command in the brief. Fix each blocking line that names one of these
+   questions or their pages, on the page itself. Then run both again, for every slice that holds the
+   question, until there is none.
+
+## Last
 
 1. `python3 <plugin>/skills/write-prd/book/scripts/build.py <book>`
 2. `python3 <plugin>/skills/write-prd/book/scripts/check.py <book>`: fix every blocking line your

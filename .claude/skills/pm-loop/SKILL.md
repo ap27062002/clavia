@@ -76,18 +76,22 @@ run carries saved answers into the book while the PM keeps going. In three sente
    shows it as a card with lettered options. The order: `main` questions before `edge` ones, one-way
    doors first, and features take turns. An `edge` question of a feature still at depth small waits
    in `later` (write-prd CONTRACT.md K79).
-2. `save_answer.py` saves the answer and prints the next card: a book answer as a row in
-   `<work>/pm/answers.md` (write-prd Way 2 step 4's own file), a slice answer in its block in
-   `questions.md` (`status: answered`, `answer: <words> (person: <name>, <date>)`). No agent runs
+2. `save_answer.py` saves the answer and prints the next card: every answer is one row in
+   `<work>/pm/answers.md` (write-prd Way 2 step 4's own file), a slice answer too. No agent runs
    between two questions.
 3. `carry_in.py` hands each batch of saved answers to one background run, then checks the run
    carried each one in; an answer it could not carry in comes back to the PM with the reason.
 
-For slice answers the background run does make-decisions' "run step 2 for that question only" once
-per slice in the batch: one decision maker for the slice's questions, then `check.py`, then
-`name_decisions.py`. `carry_in.py check` runs make-decisions' `check.py` once per slice too. A slice
-answer it sends back is set to `status: open` again in `questions.md`. `<work>` is the folder that
-holds `pm/`; slice questions are read with make-decisions' own `read_questions`.
+One slice question has one answer, kept in one place, even when two slices hold its id
+(`q.<thing>-<slug>`): its answers.md row. The background run writes one person's book decision for it:
+a page with no `slice:` key, `status: agreed`, that quotes the row (make-decisions' "A person's book
+decision can be the outcome"). Then it runs `name_decisions.py` and `check.py` once per slice that
+holds the question; `name_decisions.py` writes the answer into each slice's `cases.md`, `chg.md` and
+`questions.md`. That one page answers the question for every slice, a slice made later too, so the PM
+is never asked it again. An answer `carry_in.py check` sends back is the question's only answer: the
+PM's next row for it is the new one. A batch spans every slice with a saved answer: that is its job,
+so never edit the batch by hand. `<work>` is the folder that holds `pm/`; slice questions are read
+with make-decisions' own `read_questions` and `slice_decisions`.
 
 1. **Start.** Ask the person once: carry in `as I go` (every 5 answers) or `after the session`
    (once, when they say done). Find their groups in `product-book.json` `people` (`groups.py`); a
@@ -181,7 +185,7 @@ sends back a one-way door whose decision page is not decided by a person.
 | File | Where |
 |---|---|
 | `<book>/decisions/dec.<date>.<slug>.md` | by `sync_atlas.py decision`, called from `answer.py record`'s printed command (the carry-in run); `decided_by` is always the PM's real name; refused rather than written if it would be missing a key check.py's K05 treats as blocking |
-| the PM's own words | `<work>/pm/answers.md` or the slice's `questions.md`, by `save_answer.py`; then `<work>/slices/<slice-id>/<TICKET>-answer.md`, by `answer.py record` |
+| the PM's own words | `<work>/pm/answers.md`, by `save_answer.py`; then `<work>/slices/<slice-id>/<TICKET>-answer.md`, by `answer.py record` |
 | an Atlas comment, status move, cleared assignee and fixed Dev Category | by the agent, from `answer.py record`'s / `review_done`'s printed text -- this skill prints the call, it never calls Atlas itself (same rule as `sync_atlas.py`) |
 | the ticket file every later step reads | `read_ticket.py`'s own `--out` path (Stage 0); never Atlas, never the book |
 | `<work>/notes/skills-todo.md` | one line per run that stops (a missing question, a failed `is-ready` point, a ticket with no `review.md`), same shape every line skill uses (LINE.md rule 8) |
@@ -199,7 +203,9 @@ questions answered, the same new questions found, the same rules decided, the sa
 pages. It plants a forgotten answer, a one-way door decided by `agent`, a rule left unknown, and
 every refusal. On make-decisions' fixture book and 2 copies of its slice, it mixes 2 slice questions
 with 3 book questions in one batch, sends back a slice one-way door decided by `agent`, and checks
-that answering the 5 one at a time ends with the same files as one batch. dev-loop's `scripts/test_sync_atlas.py` still passes unchanged after this skill's edits,
+that answering the 5 one at a time ends with the same files as one batch. One question id in 2 slices
+is asked once, counted once, carried in with one page, and not asked by a slice made later; sent back
+and answered again, every slice reads the new answer only. dev-loop's `scripts/test_sync_atlas.py` still passes unchanged after this skill's edits,
 and adds its own planted fault for a decision page missing a required key.
 
 ## Decides alone

@@ -17,6 +17,7 @@ FINDING_RE = re.compile(r"^- \*\*([a-z-]+)\*\*", re.M)
 QUESTION_BLOCK_RE = re.compile(r"^```question\n(.*?)^```", re.M | re.S)
 ANSWERED_RE = re.compile(r"^status:\s*answered\s*$", re.M)
 BY_PERSON_RE = re.compile(r"^answer:.*\(person: ", re.M)
+ID_RE = re.compile(r"^id:\s*(\S+)\s*$", re.M)
 NEXT_STEP_LOG = os.path.join("next-step", "log.jsonl")
 # Summary files and the folder each one describes.
 SUMMARY_FILES = [("STATUS.md", ""), ("HANDOFF.md", ""), ("gaps/summary.md", "gaps"), ("team/*-index.md", "")]
@@ -114,13 +115,18 @@ def person_steps(work):
 
 
 def questions_asked(work):
-    """Questions a person answered on a session card: rows of <work>/pm/answers.md, and slice
-    questions answered with `(person: <name>, <date>)`."""
-    book_rows = common.md_table(common.read_text(os.path.join(work, "pm", "answers.md")), "question")
-    n = sum(1 for r in book_rows if r.get("question"))
+    """Questions a person answered on a session card, one per question id: the questions of the rows of
+    <work>/pm/answers.md (book and slice questions alike), and slice questions an older version saved in
+    questions.md, answered with `(person: <name>, <date>)`. A question answered again, or held by two
+    slices, counts once."""
+    rows = common.md_table(common.read_text(os.path.join(work, "pm", "answers.md")), "question")
+    ids = {r["question"].strip("` ") for r in rows if r.get("question")}
     for path in glob.glob(os.path.join(work, "slices", "*", "questions.md")):
-        n += sum(1 for b in QUESTION_BLOCK_RE.findall(common.read_text(path)) if ANSWERED_RE.search(b) and BY_PERSON_RE.search(b))
-    return n
+        for b in QUESTION_BLOCK_RE.findall(common.read_text(path)):
+            m = ID_RE.search(b)
+            if m and ANSWERED_RE.search(b) and BY_PERSON_RE.search(b):
+                ids.add(m.group(1))
+    return len(ids)
 
 
 def first_time_proofs(work):

@@ -16,6 +16,8 @@
    - chg.md: every row in the decision's changes: gets "decided: <dec id>: <chosen>" in its what cell.
      An older "decided: <dec id>: ..." part (a pick changed in a fix round) is replaced.
      A book id it changes that chg.md does not list is added as a changed row.
+   - questions.md: a question a person's book decision answers gets status: answered and
+     answer: <chosen> (<dec id>), so no slice asks it again.
 3. It writes the new full text of each rule the decision changes into chg.md section 3, from the decision's
    rule_text: "#### <id> · <title>" with the sentence on the next line. It replaces the old sentence, or adds the
    block (title from rule_text, else from the book). check.py D20 and D21 show what is not written back yet.

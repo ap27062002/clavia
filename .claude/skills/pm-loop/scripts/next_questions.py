@@ -7,8 +7,10 @@ A question is one of two kinds:
 - a book question: an open `question` block in the book. Its answer is a row in `<pm>/answers.md`
   (write-prd step 4's file). It waits until the background run gives the question `status: answered`.
 - a slice question: a one-way door in `<work>/slices/<slice-id>/questions.md` (make-decisions), where
-  `<work>` is the folder that holds `<pm>`. Its answer goes in the block itself (`status: answered`,
-  `answer: <words> (person: <name>, <date>)`). It waits until a decision page answers it, decided by a person.
+  `<work>` is the folder that holds `<pm>`. Its answer is a row in `<pm>/answers.md` too. It waits until
+  a person's book decision answers it: a decision page with no `slice:` key that quotes that row
+  (make-decisions' `slice_decisions`, "reused"). Such a page answers it for every slice that holds it,
+  so a slice made later never asks it again.
 
 It prints JSON:
 - `returned`: questions the background run could not carry in, with the reason. Asked again first.
@@ -24,18 +26,21 @@ It prints JSON:
   them, so they wait until it is carried in.
 - `waiting`: answers saved and not yet carried in. `running`: the batch the background run has now.
 
+One question id is one question for the PM, even when two slices' questions.md hold it (ids are
+`q.<thing>-<slug>`, so two slices of one thing can raise the same one). It is one item, with every
+slice that holds it, one answer row and one decision page.
+
 Two questions touch when their `blocks:` lists share an id. Questions on different rows go on:
 the old flow already let the PM answer 5 at once before any was carried in, and an answer that
 clashes with one carried in first comes back to the PM (`carry_in.py check`).
 
 Reads the book with write-prd's own readers (`parse.py`, `pm_questions.py`), and questions.md
-with make-decisions' own (`read_questions`, `read_decisions`), never a second one.
+with make-decisions' own (`read_questions`, `slice_decisions`), never a second one.
 """
 import argparse
 import glob
 import importlib.util
 import json
-import re
 import os
 import sys
 
@@ -52,7 +57,6 @@ import groups  # noqa: E402
 
 MD_SCRIPTS = os.path.normpath(os.path.join(HERE, "..", "..", "make-decisions", "scripts"))
 STATE_FILE = "carry-in.json"   # the one run in progress, and the answers it returned
-SLICE_ANSWER = re.compile(r"^(.*) \(person: (.+), (\d{4}-\d{2}-\d{2})\)$")
 _MD = {}
 
 
@@ -81,47 +85,54 @@ def work_of(pm):
     return os.path.dirname(os.path.abspath(pm))
 
 
-def slice_answer(text):
-    """{answer, who, date} from a slice question's `answer:`, as save_answer.py writes it."""
-    m = SLICE_ANSWER.match((text or "").strip())
-    if not m:
-        return {"answer": (text or "").strip(), "who": "", "date": ""}
-    return {"answer": m.group(1).strip(), "who": m.group(2).strip(), "date": m.group(3)}
+def slice_folders(pm):
+    """{q id: [slice folder]}: every slice whose questions.md holds the question, any status."""
+    mdc, _ = make_decisions()
+    out = {}
+    for path in sorted(glob.glob(os.path.join(work_of(pm), "slices", "*", "questions.md")), key=os.path.dirname):
+        for qid in mdc.read_questions(path):
+            out.setdefault(qid, []).append(os.path.dirname(path))
+    return out
 
 
-def person_decided(decs, qid, mdc):
-    return any(qid in md.as_list(d["block"].get("answers")) and mdc.PERSON.match(d["block"].get("decided_by", "").strip())
-               for d in decs)
+def answered_by_person(decs, qid, sid, mdc):
+    """A page of the slice's list answers the question for a person: a person's book decision (reused),
+    or, from before one page per question, the slice's own page decided by a person."""
+    return any(qid in md.as_list(d["block"].get("answers")) and (
+        d["reused"] or (d["block"].get("slice", "").strip() == sid
+                        and mdc.PERSON.match(d["block"].get("decided_by", "").strip())))
+        for d in decs)
 
 
 def slice_items(book, pm, B=None):
-    """The slice questions not carried in yet: open, or answered with no decision page by a person.
-    Same shape as `pm_questions.collect`'s items, plus `slice` and `slice_dir`."""
+    """The slice questions not carried in yet, one item per question id: those no person's decision
+    answers yet, and those the background run sent back. Same shape as `pm_questions.collect`'s items,
+    plus `slices` and `slice_dirs` (every slice that holds it). `row` is its last answers.md row."""
     mdc, _ = make_decisions()
     B = B if B is not None else parse(book)
     pages = levels.feature_pages(B)
-    items = []
-    for path in sorted(glob.glob(os.path.join(work_of(pm), "slices", "*", "questions.md"))):
-        sdir = os.path.dirname(path)
-        qs = mdc.read_questions(path)
-        if not qs:
-            continue
-        sid = mdc.slice_id_of(sdir, md.front_matter(mdc.read(path)))
-        decs = None
-        for qid, q in qs.items():
-            b, status = dict(q["block"]), q["block"].get("status", "").strip()
-            if status == "answered":
-                decs = decs if decs is not None else mdc.read_decisions(os.path.join(book, "decisions"), sid)
-                if person_decided(decs, qid, mdc):
-                    continue
-            elif status != "open":
+    rows = {r["question"]: r for r in pm_questions.answer_rows(os.path.join(pm, "answers.md"))}   # the last row wins
+    returned = read_state(pm)["returned"]
+    dec_dir = os.path.join(book, "decisions")
+    items, decs = {}, {}
+    for qid, dirs in slice_folders(pm).items():
+        for sdir in dirs:
+            path = os.path.join(sdir, "questions.md")
+            b = dict(mdc.read_questions(path)[qid]["block"])
+            if b.get("status", "").strip() not in ("open", "answered"):
                 continue
-            b["_file"] = path
-            items.append({"id": qid, "q": b, "door": "one-way" if b.get("door", "").strip() == "one-way" else "two-way",
-                          "slice": sid, "slice_dir": sdir,
-                          "row": slice_answer(b.get("answer")) if status == "answered" else None,
-                          **pm_questions.level_keys(B, b, pages)})
-    return items
+            sid = mdc.slice_id_of(sdir, md.front_matter(mdc.read(path)))
+            if sdir not in decs:
+                decs[sdir] = mdc.slice_decisions(sdir, dec_dir, pm)
+            if qid not in returned and answered_by_person(decs[sdir], qid, sid, mdc):
+                continue
+            if qid not in items:
+                b["_file"] = path
+                items[qid] = {"id": qid, "q": b, "door": "one-way" if b.get("door", "").strip() == "one-way" else "two-way",
+                              "slices": [], "slice_dirs": [], "row": rows.get(qid), **pm_questions.level_keys(B, b, pages)}
+            items[qid]["slices"].append(sid)
+            items[qid]["slice_dirs"].append(sdir)
+    return list(items.values())
 
 
 def all_items(book, pm):
@@ -156,13 +167,11 @@ def blocked_ids(q):
 
 def is_returned(item, state):
     """A returned question stays returned until the PM saves a new answer after it: a new row in
-    answers.md, or for a slice question (sent back to `status: open`), a new answer in its block."""
+    answers.md. (A batch an older version returned may have no line: any row is then new.)"""
     r = state["returned"].get(item["id"])
     if not r:
         return False
-    if item.get("slice"):
-        return not item["row"]
-    return not item["row"] or item["row"]["line"] <= r["after_line"]
+    return not item["row"] or item["row"]["line"] <= (r.get("after_line") or 0)
 
 
 def ask_order(ready):
@@ -175,7 +184,7 @@ def ask_order(ready):
             turns = {}
             for i in ready:
                 if i["level"] == level and i["door"] == door:
-                    turns.setdefault(i.get("feature") or i.get("thing") or i.get("slice") or "", []).append(i)
+                    turns.setdefault(i.get("feature") or i.get("thing") or (i.get("slices") or [""])[0], []).append(i)
             queues = list(turns.values())
             while queues:
                 out += [q.pop(0) for q in queues]
@@ -227,7 +236,7 @@ def pick(book, pm, skip=(), limit=None, only=None):
         ready = [i for i in ready if i["group"] in only]
     shown = [{"id": i["id"], "group": i["group"], "reason": state["returned"][i["id"]]["reason"]} for i in returned]
     shown += [dict({"id": i["id"], "door": i["door"], "level": i["level"], "group": i["group"]},
-                   **({"slice": i["slice"]} if i.get("slice") else {}))
+                   **({"slices": i["slices"]} if i.get("slices") else {}))
               for i in ready]
     return {
         "returned": [r["id"] for r in returned],

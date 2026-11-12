@@ -4,14 +4,15 @@
     python3 save_answer.py --book <book> --pm <work>/pm --id q.<id> (--pick A | --own-words "...")
                            --who "<pm name>" --date <yyyy-mm-dd> [--skip q.a,q.b] [--show-next]
 
-A book question's answer becomes one row in `<pm>/answers.md`, write-prd step 4's own file:
-`| q.<id> | <who> | <date> | <answer> |`. The book is not touched.
-A slice question's answer goes in its block in `<work>/slices/<slice-id>/questions.md`, the way
-make-decisions says: `status: answered`, `answer: <answer> (person: <who>, <date>)`.
-The background run (`carry_in.py`) carries either in later.
+Every answer becomes one row in `<pm>/answers.md`, write-prd step 4's own file:
+`| q.<id> | <who> | <date> | <answer> |`. A book question's and a slice question's alike (a slice
+question is a one-way door in a slice's `questions.md`). Nothing else is touched: no book page and no
+`questions.md`. So one question has one answer, in one place, even when two slices hold its id.
+The background run (`carry_in.py`) carries it in later. A later row for the same question wins.
 
 Refuses, and writes nothing, when:
-- neither the book nor a slice's questions.md has an open question with that id;
+- neither the book nor a slice's questions.md has an open question with that id (a slice question
+  a person's decision already answers is not open);
 - the question is in the batch the background run has now (its answer is being carried in);
 - `--pick` names no option, or both or neither of `--pick` and `--own-words` are given;
 - `--who` is empty or the word `agent`: a person answers, never an agent;
@@ -46,20 +47,14 @@ def answer_text(q, pick, own_words):
     raise Refused(f"{pick} is not one of the options")
 
 
-def open_slice_question(book, pm, qid):
-    for i in next_questions.slice_items(book, pm):
-        if i["id"] == qid and not i["row"]:
-            return i
-    return None
-
-
 def save(book, pm, qid, who, date, pick=None, own_words=None, B=None):
     B = B or parse(book)
     q = B["questions"].get(qid)
-    item = None if q else open_slice_question(book, pm, qid)
-    if item:
-        q = item["q"]
-    elif not q or q.get("status", "").strip() != "open":
+    if not q:
+        q = next((i["q"] for i in next_questions.slice_items(book, pm, B) if i["id"] == qid), None)
+    elif q.get("status", "").strip() != "open":
+        q = None
+    if not q:
         raise Refused(f"{qid} is not an open question in the book or a slice's questions.md")
     if not who.strip() or who.strip().lower() == "agent":
         raise Refused("--who must name the person who answered")
@@ -70,15 +65,6 @@ def save(book, pm, qid, who, date, pick=None, own_words=None, B=None):
     if qid in running:
         raise Refused(f"{qid} is being carried in now; answer it again after that run")
     text = answer_text(q, pick, own_words)
-    if item:
-        mdc, _ = next_questions.make_decisions()
-        path = item["q"]["_file"]
-        with open(path) as f:
-            body = f.read()
-        words = text.replace("\n", " ")
-        with open(path, "w") as f:
-            f.write(mdc.set_question(body, qid, "answered", f"{words} (person: {who.strip()}, {date})"))
-        return text
     os.makedirs(pm, exist_ok=True)
     path = os.path.join(pm, "answers.md")
     if not os.path.exists(path):

@@ -299,7 +299,7 @@ Then one fresh reviewer. With no code, it checks pages against the request, the 
 It looks hardest for actions no journey step, frame control or timer starts, for features marked `in` with no actions, and for rules that say more than their PM quote.
 
 Done means, by script:
-- `check.py <book> --done` exit code 0. With `--done`, three more lines block: D1 every one-way door answered by a person (a decision by a person, or a `pm:` answer row); D2 every decision changes at least one row; D3 every PM answer row is carried into the book.
+- `check.py <book> --done` exit code 0. With `--done`, three more lines block: D1 every one-way door answered by a person (a decision by a person, or a `pm:` answer row); D2 every decision changes at least one row; D3 every PM answer row is carried into the book (a slice question's row: a book decision answers it, written by pm-loop's carry-in).
 - 0 blocking review findings, and every `in` feature has at least one action page.
 - Report R20 (rules not yet confirmed) to the person as a number, with the two-way doors that run on their default.
 

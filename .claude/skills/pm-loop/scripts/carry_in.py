@@ -5,8 +5,8 @@
     python3 carry_in.py check --book <book> --pm <work>/pm
 
 `start` takes the saved answers not yet carried in: rows in `<pm>/answers.md` whose question is
-still open, oldest first, then slice questions answered in their questions.md with no decision page
-by a person yet. It starts a batch only when there are `--size` of them, or with `--all`
+still open, in the book or in a slice's questions.md, oldest first. One question is one answer, even
+when two slices hold its id. It starts a batch only when there are `--size` of them, or with `--all`
 (the PM said "done"). Only one run at a time: it refuses while a batch is running. It writes the
 batch to `<pm>/carry-in.json` and prints the brief for the run (`agents/carry-in.md`).
 
@@ -14,11 +14,13 @@ batch to `<pm>/carry-in.json` and prints the brief for the run (`agents/carry-in
 1. the question is `status: answered`, and its `answer` quotes its row, `pm:answers.md`;
 2. no rule or row still waits on it (write-prd's K50, for this question only);
 3. a one-way door has a decision page that `answers:` it, decided by a person, never `agent`.
-For a slice question it checks the block is still answered, a decision page of the slice answers it,
-decided by a person, and make-decisions' `check.py` has no blocking line that names the question or
-its decision. `check.py` runs once per slice in the batch. A slice question that fails is set back
-to `status: open`, `answer: none`, so the PM answers it again.
-An answer that fails goes back to the PM with the reason (`next_questions.py` shows it first).
+For a slice question it checks there is one person's book decision for it: a page with no `slice:`
+key, `status: agreed`, that quotes the batch's row (`pm:answers.md "<words>"`, make-decisions'
+`pm_answered`). Every slice that holds the question reuses that page, so for each one it checks
+make-decisions' `check.py` has no blocking line that names the question or the page. `check.py` runs
+once per slice in the batch.
+An answer that fails goes back to the PM with the reason (`next_questions.py` shows it first). Nothing
+is written back into a file: the PM's next row for the question is the new answer.
 It also lists every question that is open now and was not open when the batch started: the new
 questions the run found. Then the batch is closed, so the next one can start.
 """
@@ -55,16 +57,15 @@ def start(book, pm, size=5, all_=False):
         raise Refused(f"a batch is running: {state['running']['ids']}. Run `carry_in.py check` first")
     items, _ = next_questions.all_items(book, pm)
     waiting = [i for i in items if i["row"] and not next_questions.is_returned(i, state)]
-    waiting.sort(key=lambda i: (bool(i.get("slice")), i["row"].get("line", 0)))   # book rows by line, then slices
+    waiting.sort(key=lambda i: i["row"]["line"])
     if not waiting or (len(waiting) < size and not all_):
         return None
     batch = waiting if all_ else waiting[:size]
     B = parse(book)
     state["running"] = {
         "ids": [i["id"] for i in batch],
-        "lines": {i["id"]: i["row"]["line"] for i in batch if not i.get("slice")},
-        "answers": {i["id"]: i["row"]["answer"] for i in batch if not i.get("slice")},
-        "slices": {i["id"]: i["slice_dir"] for i in batch if i.get("slice")},
+        "lines": {i["id"]: i["row"]["line"] for i in batch},
+        "answers": {i["id"]: i["row"]["answer"] for i in batch},
         "open_before": open_ids(book, pm, B),
         "started": datetime.datetime.now().isoformat(timespec="seconds"),
     }
@@ -74,25 +75,26 @@ def start(book, pm, size=5, all_=False):
 
 def brief(book, pm, batch):
     lines = [f"Read {CARD} and follow it exactly.", f"Book: {book}. PM folder: {pm}."]
-    in_book = [i for i in batch if not i.get("slice")]
+    in_book = [i for i in batch if not i.get("slices")]
     if in_book:
         lines.append("Book answers to carry in:")
     for i in in_book:
         r = i["row"]
         lines.append(f"- {i['id']} ({i['door']}), answers.md line {r['line']}, {r['who']}, {r['date']}: "
                      f"\"{r['answer']}\". Question in {i['q']['_file']}.")
-    slices = {}
-    for i in batch:
-        if i.get("slice"):
-            slices.setdefault(i["slice_dir"], []).append(i)
-    if slices:
-        lines.append("Slice answers to carry in (make-decisions step 2 for these questions only, once per slice):")
-    for sdir, qs in slices.items():
-        ids = ", ".join(i["id"] for i in qs)
-        lines.append(f"- slice {qs[0]['slice']}, folder {sdir}: {ids}")
-        lines += [f"  - {i['id']}: \"{i['row']['answer']}\", person: {i['row']['who']}, {i['row']['date']}" for i in qs]
-        lines.append(f"  - then: python3 {os.path.join(next_questions.MD_SCRIPTS, 'check.py')} {sdir} --book {book}")
-        lines.append(f"  - then: python3 {os.path.join(next_questions.MD_SCRIPTS, 'name_decisions.py')} {sdir} --book {book}")
+    in_slices = [i for i in batch if i.get("slices")]
+    if in_slices:
+        lines.append("Slice answers to carry in (one person's book decision per question, no slice: key):")
+    for i in in_slices:
+        r = i["row"]
+        lines.append(f"- {i['id']} (one-way), answers.md line {r['line']}, person: {r['who']}, {r['date']}: "
+                     f"\"{r['answer']}\". Question in {i['q']['_file']}. Slices that hold it: {', '.join(i['slices'])}.")
+    dirs = sorted({d for i in in_slices for d in i["slice_dirs"]})
+    if dirs:
+        lines.append("Then, once per slice:")
+    for sdir in dirs:
+        lines.append(f"- python3 {os.path.join(next_questions.MD_SCRIPTS, 'name_decisions.py')} {sdir} --book {book}")
+        lines.append(f"  then: python3 {os.path.join(next_questions.MD_SCRIPTS, 'check.py')} {sdir} --book {book}")
     lines.append(f"When done, run: python3 {os.path.join(HERE, 'carry_in.py')} check --book {book} --pm {pm}")
     return "\n".join(lines)
 
@@ -120,41 +122,43 @@ def problems(B, qid, row_answer):
     return out
 
 
-def slice_problems(book, sdir, qids):
-    """{q id: [problem]} for the slice questions of one batch. make-decisions' check.py runs once."""
+def quotes(d, words):
+    """The page quotes the PM row whose answer cell is words: pm:<file> "<part of words>"."""
+    return any(m["alias"] == "pm" and m["quote"] in words for m in SRC.finditer(d["text"]))
+
+
+def slice_problems(book, pm, run, qids):
+    """{q id: [problem]} for the slice questions of one batch. make-decisions' check.py runs once per slice."""
     mdc, mdcheck = next_questions.make_decisions()
-    qs = mdc.read_questions(os.path.join(sdir, "questions.md"))
-    sid = mdc.slice_id_of(sdir, md.front_matter(mdc.read(os.path.join(sdir, "questions.md"))))
     dec_dir = os.path.join(book, "decisions")
-    decs = mdc.read_decisions(dec_dir, sid)
-    standing = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(sdir))), "notes", "defaults-used.md")
-    lines = [x for _cid, blocking, _n, items in mdcheck.run(sdir, book, dec_dir,
-                                                            standing_path=standing if os.path.exists(standing) else None)
-             if blocking for x in items]
+    holders = next_questions.slice_folders(pm)
+    lines, decs = {}, {}
+    for sdir in sorted({d for q in qids for d in holders.get(q, [])}):
+        standing = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(sdir))), "notes", "defaults-used.md")
+        lines[sdir] = [x for _cid, blocking, _n, items in mdcheck.run(sdir, book, dec_dir,
+                                                                      standing_path=standing if os.path.exists(standing) else None)
+                       if blocking for x in items]
+        decs[sdir] = mdc.slice_decisions(sdir, dec_dir, pm)
     out = {}
     for qid in qids:
-        b = qs.get(qid, {}).get("block", {})
-        if b.get("status", "").strip() != "answered":
-            out[qid] = ["the answer is no longer in questions.md"]
-            continue
-        mine = [d for d in decs if qid in md.as_list(d["block"].get("answers"))]
-        bad = [] if mine else ["no decision page of the slice answers it"]
-        if mine and not next_questions.person_decided(mine, qid, mdc):
-            bad.append("a one-way door needs a decision page decided by a person")
-        names = [qid] + [d["fm"].get("id") or d["block"].get("id", "") for d in mine]
-        bad += [f"check.py: {x}" for x in lines if any(re.search(rf"(?<![\w.-]){re.escape(n)}(?![\w-])", x) for n in names if n)]
+        bad = [] if holders.get(qid) else ["no slice's questions.md holds it now"]
+        row = run.get("answers", {}).get(qid)
+        for sdir in holders.get(qid, []):
+            mine = [d for d in decs[sdir] if qid in md.as_list(d["block"].get("answers"))]
+            if row is None:   # a batch an older version started: its run wrote one page per slice
+                sid = mdc.slice_id_of(sdir, md.front_matter(mdc.read(os.path.join(sdir, "questions.md"))))
+                ok = next_questions.answered_by_person(mine, qid, sid, mdc)
+            else:
+                ok = any(d["reused"] and quotes(d, row) for d in mine)
+            if not ok:
+                bad.append(f"{os.path.basename(sdir)}: no person's book decision (no slice: key, status: agreed) "
+                           "quotes its answers.md row")
+            names = [qid] + [d["fm"].get("id") or d["block"].get("id", "") for d in mine]
+            bad += [f"{os.path.basename(sdir)}: check.py: {x}" for x in lines[sdir]
+                    if any(re.search(rf"(?<![\w.-]){re.escape(n)}(?![\w-])", x) for n in names if n)]
         if bad:
             out[qid] = bad
     return out
-
-
-def send_back(sdir, qid):
-    mdc, _ = next_questions.make_decisions()
-    path = os.path.join(sdir, "questions.md")
-    with open(path) as f:
-        t = f.read()
-    with open(path, "w") as f:
-        f.write(mdc.set_question(t, qid, "open", "none"))
 
 
 def check(book, pm):
@@ -163,17 +167,17 @@ def check(book, pm):
     if not run:
         raise Refused("no batch is running")
     B = parse(book)
-    slices = run.get("slices", {})
-    in_slice = {}
-    for sdir in sorted(set(slices.values())):
-        in_slice.update(slice_problems(book, sdir, [q for q in run["ids"] if slices.get(q) == sdir]))
+    # a question the book does not hold is a slice question (a batch an older version started also
+    # names its slice folders under "slices"; the folders are found again from the question id)
+    in_slice = slice_problems(book, pm, run, [q for q in run["ids"] if q not in B["questions"]])
     carried, returned = [], {}
     for qid in run["ids"]:
-        bad = in_slice.get(qid, []) if qid in slices else problems(B, qid, run.get("answers", {}).get(qid, ""))
+        if qid in B["questions"]:
+            bad = problems(B, qid, run.get("answers", {}).get(qid, ""))
+        else:
+            bad = in_slice.get(qid, [])
         if bad:
             returned[qid] = {"reason": "; ".join(bad), "after_line": run["lines"].get(qid)}
-            if qid in slices:
-                send_back(slices[qid], qid)
         else:
             carried.append(qid)
             state["returned"].pop(qid, None)

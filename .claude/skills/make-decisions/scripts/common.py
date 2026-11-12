@@ -629,8 +629,7 @@ def _set_key(block_text, key, value):
 
 def set_question(text, qid, status, answer):
     """The text with the status: and answer: of question block qid set. Unchanged when no block has that id.
-    name_decisions.py uses it on cases.md; pm-loop's answer session uses it on questions.md, where the
-    person's answer goes (status: answered, answer: <words> (person: <name>, <date>))."""
+    name_decisions.py uses it on cases.md, and on questions.md for a person's book decision."""
     m = re.search(rf"```question\n((?:(?!```)[\s\S])*?^id: {re.escape(qid)}\s*$(?:(?!```)[\s\S])*?)```", text, re.M)
     if not m:
         return text
@@ -646,7 +645,9 @@ def write_answers(slice_dir, decs, book_defs=None):
       each question it answers gets status: answered and answer: <chosen> (<dec id>).
     - chg.md: each row the decision changes (changes:) gets 'decided: <dec id>: <chosen>' in its what cell.
       An older 'decided: <dec id>: ...' part is replaced with the chosen text of today. A book id it
-      changes that chg.md does not list yet is added as a changed row."""
+      changes that chg.md does not list yet is added as a changed row.
+    - questions.md: each question a person's book decision (reused) answers gets status: answered and
+      answer: <chosen> (<dec id>). Never for the slice's own pages: the person answers those there."""
     done, book_defs = [], book_defs or {}
     cases_p = os.path.join(slice_dir, "cases.md")
     chg_p = os.path.join(slice_dir, "chg.md")
@@ -719,6 +720,23 @@ def write_answers(slice_dir, decs, book_defs=None):
     if gt:
         with open(chg_p, "w") as fh:
             fh.write(gt)
+    # questions.md: a question a person's book decision answers is answered there too, so the slice
+    # never asks the person again what one PM answer row already settled for every slice
+    qs_p = os.path.join(slice_dir, "questions.md")
+    qt = read(qs_p) if os.path.exists(qs_p) else ""
+    nq = qt
+    for d in decs:
+        if not d.get("reused"):
+            continue
+        did = d["fm"].get("id") or d["block"].get("id", "")
+        for q in md.as_list(d["block"].get("answers")):
+            t2 = set_question(nq, q, "answered", f"{(d['block'].get('chosen') or '').strip()} ({did})")
+            if t2 != nq:
+                nq = t2
+                done.append(f"questions.md {q}: answered")
+    if nq != qt:
+        with open(qs_p, "w") as fh:
+            fh.write(nq)
     return done
 
 

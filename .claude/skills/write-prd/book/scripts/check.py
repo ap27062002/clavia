@@ -58,7 +58,7 @@ DONE_CHECKS = [("D1", "every one-way door at a level open for its feature is ans
                        "(not an agent, not a delegated pick), "
                        "or a pm: answer row (levels.py: a feature at depth small opens main only)"),
                ("D2", "every decision changes at least one row (a floor decision with 'reference:' is carried by its rules)"),
-               ("D3", "every PM answer row names a question of the book, and that question is answered"),
+               ("D3", "every PM answer row names a question of the book, and that question is answered (a slice's one-way door: a book decision answers it)"),
                ("D4", "the book has at least one thing page and one action page, so an empty book is never done"),
                ("D5", "every PM answer reaches a live part of the book: some page or rule that is not removed names its "
                       "question, besides the question's own block")]
@@ -377,6 +377,9 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     history, keeps, verb_rows = B["history"], B["keeps"], B["verb_rows"]
     partway_states, decisions, notes = B["partway_states"], B["decisions"], B["notes"]
     live = live_actions(B)
+    # questions a PM answer row may answer: the book's, and a slice's one-way door that a book decision
+    # answers (pm-loop writes one person's decision per slice question, quoting its row; make-decisions reuses it)
+    pm_row_questions = set(questions) | {q for d in decisions.values() for q in md.as_list(d.get("answers"))}
     # a decision another decision replaces (`replaces: [<id>]`) is history: its rows moved to the newer one (#215)
     replaced = {o for x in decisions.values() for o in md.as_list(x.get("replaces"))}
 
@@ -1202,7 +1205,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             if not base:
                 bad.append(f"{where}: a pm: source, and the README alias table has no pm row")
                 continue
-            e = pm_line_bad(os.path.join(base, m["path"]), m["quote"], questions)
+            e = pm_line_bad(os.path.join(base, m["path"]), m["quote"], pm_row_questions)
             if e:
                 bad.append(f"{where}: pm:{m['path']} {e}")
         return bad
@@ -2554,8 +2557,10 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         for path in pm_files(base):
             for row in answer_rows(path):
                 q = row["question"]
-                if q not in questions:
+                if q not in pm_row_questions:
                     bad.append(f"{q} has a PM answer ({os.path.basename(path)}:{row['line']}), and no question in the book")
+                elif q not in questions:
+                    continue    # a slice's one-way door, and a book decision answers it
                 elif not answered(q):
                     bad.append(f"{q} has a PM answer ({os.path.basename(path)}:{row['line']}), and is still open in the book")
         return bad
