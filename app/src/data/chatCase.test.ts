@@ -22,6 +22,7 @@ import {
   deleteParameters,
   pinParameters,
   playbookKeysOf,
+  requestIdsOf,
   renameParameters,
 } from '@/data/chatCase'
 import { getExecuteWorkflowNodeQueryKey } from '@unifyapps/app-builder-sdk/hooks/workflow'
@@ -136,6 +137,22 @@ describe('playbookKeysOf', () => {
       ],
     }
     expect(playbookKeysOf(found)).toEqual({ e_1: 'playbook-abc', e_4: 'new' })
+  })
+})
+
+describe('requestIdsOf', () => {
+  it('maps each case to the request its runtime context names, and leaves the rest out (LB-604)', () => {
+    const found = {
+      response: {
+        object: {
+          e_1: { id: 'e_1', properties: { additional: { runtimeContext: { playbookId: 'playbook-abc' } } } },
+          e_2: { id: 'e_2', properties: { additional: { runtimeContext: { legalRequestId: 'e_9' } } } },
+          e_3: { id: 'e_3', properties: {} },
+        },
+      },
+    }
+    expect(requestIdsOf(found)).toEqual({ e_2: 'e_9' })
+    expect(requestIdsOf(undefined)).toEqual({})
   })
 })
 

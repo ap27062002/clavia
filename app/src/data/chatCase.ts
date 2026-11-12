@@ -453,6 +453,21 @@ export function playbookKeysOf(found: unknown): Record<string, string> {
   return out
 }
 
+/**
+ * Which request each case is about, from the runtime context a request's "Ask about RQ-…" bar
+ * gives its conversation (`legalRequestId`, the request's ROW id). Any other case is not in it.
+ */
+export function requestIdsOf(found: unknown): Record<string, string> {
+  const out: Record<string, string> = {}
+  type Found = { id?: string; properties?: { additional?: { runtimeContext?: { legalRequestId?: unknown } } } }
+  const f = found as { objects?: Found[]; response?: { object?: Record<string, Found> } } | undefined
+  for (const o of f?.objects ?? Object.values(f?.response?.object ?? {})) {
+    const id = o.properties?.additional?.runtimeContext?.legalRequestId
+    if (o.id && typeof id === 'string' && id) out[o.id] = id
+  }
+  return out
+}
+
 /** The home chat's address for one conversation. */
 export const caseChatPath = (caseId: string) => `/chat/c/${caseId}`
 
@@ -487,7 +502,14 @@ export function usePlaybookKeys(caseIds: string[], ready = true) {
     query: { enabled: ready && ids.length > 0 && !!automationId, placeholderData: keepPreviousData },
   })
   const keys = useMemo(() => playbookKeysOf(data), [data])
-  return { keys, isLoading: ids.length > 0 && !!automationId && isLoading }
+  const requests = useMemo(() => requestIdsOf(data), [data])
+  return { keys, requests, isLoading: ids.length > 0 && !!automationId && isLoading }
+}
+
+/** The request one conversation is about (its ROW id), from the same lookup; none for any other. */
+export function useCaseRequestId(caseId: string | undefined): string | undefined {
+  const ids = useMemo(() => (caseId ? [caseId] : []), [caseId])
+  return usePlaybookKeys(ids).requests[caseId ?? '']
 }
 
 /**

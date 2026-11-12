@@ -5,7 +5,7 @@
 //
 // A chat the platform will not show the person (no VIEW) quietly becomes a new chat, as the
 // enterprise chat's does: no message, no request for access.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { toast } from 'sonner'
@@ -25,12 +25,15 @@ export default function CaseChatHeader({
   onCanSend,
   onGone,
   outputs,
+  back,
 }: {
   onCanSend: (canSend: boolean) => void
   /** where to go once the conversation is deleted; Home when left out */
   onGone?: () => void
   /** what the chat has made, when it has a header button for them (LB-229); none, no button */
   outputs?: ChatOutput[]
+  /** the way back to what the chat is about, before its title (LB-604); none, nothing */
+  back?: ReactNode
 }) {
   const { chatId, isGenerating } = useCopilotStatus()
   const navigate = useNavigate()
@@ -64,6 +67,7 @@ export default function CaseChatHeader({
   return (
     <>
       <header className="thread-head cv-case-head">
+        {back}
         <button
           className="thread-title"
           type="button"

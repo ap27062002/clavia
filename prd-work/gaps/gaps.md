@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**142 confirmed, 0 still to check, 242 dropped.**
+**143 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 138 |
+| normal | 139 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 104 |
+| rule-differs | 105 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -35,6 +35,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.canvas-width-default | 1 |
 | slice.chat-thread-comments-delete-icon | 1 |
 | slice.chat-thread-edit-with-chat-opening | 2 |
+| slice.chat-thread-request-back-link | 1 |
 | slice.chat-thread-word-pane-history-refetch | 1 |
 | slice.chat-turn-thoughts-above-reply | 1 |
 | slice.chat-turn-word-selection-chip-kept | 1 |
@@ -123,7 +124,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 19 |
+| part-1-chat | 20 |
 | part-2-playbooks | 58 |
 | part-4-requests | 62 |
 | part-9-settings | 3 |
@@ -137,7 +138,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (138)
+## Confirmed: normal (139)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -160,6 +161,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.request-artifact.edit-row.value-wraps | rule-differs | screen.request-artifact.edit-row | every row of the request card beside a Submit with AI chat shows the row's own value inside the card (Atlas LB-588, under LB-270 Intake QA: a long Purpose ran past the card's edge when the panel was narrowed) | a text value's button kept the status pill's one-line style, so a long Purpose or address held one line wider than the value column and ran past the card's edge on a narrow canvas | fe:clavia/clavia.css ".mx-st-text { min-width: 0; max-width: 100%; white-space: normal;" | slice.canvas-request-card-fits-narrow |
 | rule-differs:screen.thread-screen.comment.delete-icon | rule-differs | screen.thread-screen.comment | the Comment control opens the chat's Comments panel beside the conversation; the panel is drawn as the app's other comment panes are (Atlas LB-589, under LB-270 Intake QA: a comment's own delete is the playbook comments' trash icon, not a word) | each of the signed-in person's own comments in the chat's Comments panel carried the word Delete as plain grey text, where the playbook comments pane shows a trash icon button | fe:clavia/chat/ChatComments.tsx "import { TRASH_ICON } from '@/clavia/intake/CommentsPane'" | slice.chat-thread-comments-delete-icon |
 | rule-differs:screen.thread-screen.k.before-first-answer.circular-loader | rule-differs | screen.thread-screen.k.before-first-answer | a playbook's conversation shows one circular loader until its thread has loaded | an empty block | fe:clavia/chat/ThreadScreen.tsx "<Suspense fallback={<div className=" | slice.playbook-details-page-loading |
+| rule-differs:screen.title.menu.back-to-request | rule-differs | screen.title.menu | a conversation started from a request's Ask about <request key> bar shows the way back to the request above it (screen.request-page.ask-clavia: "under the way back to the request"); Atlas LB-604 asks for the same way back when that conversation is reopened from History or the rail | reopened from History or the rail, the conversation opens in the home chat at /chat/c/<case>, whose header shows the name menu, Share and Comment but no way back to the request it was started from | fe:clavia/chat/RequestBackLink.tsx "export function CaseRequestBackLink() {" | slice.chat-thread-request-back-link |
 | access:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | access | obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | Only someone on the Legal team may copy a playbook; anyone else is refused and nothing is written. | Duplicate v2 checks no Legal role. Anyone may copy a published playbook, and its owner any version. | live:playbook.duplicate.v2.ts "Duplicates a playbook (anyone may;" | slice.obj-lb-playbook-lb-playbook-duplicate |
 | access:obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | access | obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | The owner or an editor may restore a version; anyone else is refused. | Restore v2 refuses anyone but the owner, so an editor who is not the owner cannot restore. Such an editor can exist today: a playbook's chat has a Share button (fe:clavia/chat/CaseChatHeader.tsx ShareButton, used by PlaybookAgentThread.tsx). | live:playbook.restore_version.v2.ts "can restore one of its versions" | slice.obj-lb-playbook-lb-playbook-restore-version |
 | missing-action:obj-lb-playbook-clause.add | access | obj-lb-playbook-clause.add | Add a clause or a section to a playbook. An editor adds a blank clause to the playbook sheet: after a clause, at the end of a section, or as the first clause of a new section. The Undo after a delete also comes here, because it writes the deleted clauses again. Marked `ours: no-code-yet`: the new row is to be made by an automation that first checks the person is an editor (obj-lb-playbook.r.every-write-checks-the-editor). Today the browser makes it, unchecked (obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself). Where the new clause lands and what it holds stay as written here. Started from: screen.playbook-view.add-clause-after, screen.playbook-view.section-add-clause, screen.playbook-view.add-section, screen.playbook-view.empty-add-clause, screen.playbook-view.empty-add-section, screen.playbook-view.undo-delete. | The browser creates the new clause row itself, straight on the store. No automation checks that the person may edit the playbook (obj-lb-playbook.r.every-write-checks-the-editor is decided). | fe:clavia/playbooks/usePlaybookEditor.ts "const created = await createClause(want)" | slice.obj-lb-playbook-clause-add |

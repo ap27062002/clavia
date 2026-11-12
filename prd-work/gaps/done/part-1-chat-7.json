@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.title.menu.back-to-request",
+  "kind": "rule-differs",
+  "book_id": "screen.title.menu",
+  "part": "part-1-chat",
+  "target_says": "a conversation started from a request's Ask about <request key> bar shows the way back to the request above it (screen.request-page.ask-clavia: \"under the way back to the request\"); Atlas LB-604 asks for the same way back when that conversation is reopened from History or the rail",
+  "code_does": "reopened from History or the rail, the conversation opens in the home chat at /chat/c/<case>, whose header shows the name menu, Share and Comment but no way back to the request it was started from",
+  "source": "fe:clavia/chat/RequestBackLink.tsx \"export function CaseRequestBackLink() {\"",
+  "severity": "normal",
+  "slice": "slice.chat-thread-request-back-link",
+  "feature": "feat.chat-threads.scope.the-list",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-604: read on origin/main 6551845f; a book error: the book says the request's own ask screen shows the way back and is silent on a reopened conversation's header",
+  "found_by": "dev-loop LB-604",
+  "hint": "",
+  "keep_near": ""
+ }
+]

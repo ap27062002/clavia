@@ -10,6 +10,7 @@ import '@unifyapps/app-builder-sdk/copilot.css'
 import { useEffect, useRef, useState } from 'react'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
+import { CaseRequestBackLink } from '@/clavia/chat/RequestBackLink'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import CopilotDock from '@/clavia/chat/CopilotDock'
@@ -78,7 +79,8 @@ export default function ClaviaCopilot({
         {/* Clavia's proposed edits open the request's own document beside the chat (LB-512) */}
         <ProposedEditPanel />
         {onStart && !chatId ? <ReportStart onStart={onStart} /> : null}
-        {header ? <CaseChatHeader onCanSend={setCanSend} /> : null}
+        {/* a conversation about a request keeps its way back to it, as on the request's own chat (LB-604) */}
+        {header ? <CaseChatHeader onCanSend={setCanSend} back={<CaseRequestBackLink />} /> : null}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />

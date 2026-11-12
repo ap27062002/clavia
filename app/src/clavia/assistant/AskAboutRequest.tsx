@@ -25,6 +25,7 @@ import {
 // separate export AssistantScreen imports — see its note.
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { useRequest, useStartRequestChat } from '@/data'
+import { BackToRequest } from '@/clavia/chat/RequestBackLink'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import CopilotDock from '@/clavia/chat/CopilotDock'
@@ -130,9 +131,7 @@ export default function AskAboutRequest() {
 
   const header = (
     <div className="flex items-center gap-2 px-6 pt-5">
-      <Link className="mx-link" to={`/intake/${r?.request_key ?? requestId ?? ''}`}>
-        ← {r?.request_key ?? requestId}
-      </Link>
+      <BackToRequest requestKey={r?.request_key ?? requestId ?? ''} />
       {r && (
         <>
           <span className="mt-sep">·</span>
@@ -265,9 +264,7 @@ export default function AskAboutRequest() {
   return (
     <Frame>
       <Column>
-        <Link className="mx-link" to={`/intake/${r.request_key}`}>
-          ← {r.request_key}
-        </Link>
+        <BackToRequest requestKey={r.request_key} />
         <h1 className="rqb-title mt-3">{r.title ?? 'Untitled request'}</h1>
         <p className="rqcv-note">
           Clavia answers from this request — what was asked for, its documents and its
