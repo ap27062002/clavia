@@ -71,6 +71,16 @@ FAULTS = [
      door_row("only people with write rights on the label may change its kind")),
     ("a changed row loses history but is two-way", "C09",
      door_row("the label's change history is lost")),
+    # #279: a word that says something stays as it is ("already", "unchanged", "as today") never makes a door
+    # part of a reason silent. Each of these is a real one-way door
+    ("a data move rewrites ids already stored, but the row is two-way", "C09",
+     door_row("a data move rewrites the label ids already stored on old tasks")),
+    ("history is lost while the rest is unchanged, but the row is two-way", "C09",
+     door_row("the label's change history is lost, while the rest is unchanged")),
+    ("a new write right, next to what any member can do today, but the row is two-way", "C09",
+     door_row("only people with write rights on the label may change its kind, as today any member can")),
+    ("history already lost after 30 days is now deleted at once, but the row is two-way", "C09",
+     door_row("the label's change history is already lost after 30 days, so the new purge deletes it at once")),
     # e2e2.28: sends that leave the app are one-way too
     ("a changed row makes the reminder send the email again to people part way through, but is two-way", "C09",
      door_row("the task reminder sends the email again to people part way through")),
@@ -220,6 +230,22 @@ def main():
             fails.append(f"a row with two questions, or a hard part with a row and a proof, fails {sorted(got)}")
         else:
             print("ok      a row may name two questions; a hard part may become a row and a proof")
+        # #279: with no --findings, the alias findings is the findings folder, the way the finder card quotes it
+        root = os.path.join(tmp, "no-findings-flag")
+        shutil.copytree(FX, root)
+        shutil.copytree(FINDINGS, os.path.join(root, "book-work", "findings"))
+        d = os.path.join(root, SLICE)
+        if "H03" in failing(check.run(os.path.join(root, "book"), d, None, [f"docs={os.path.join(root, 'ref')}"])):
+            fails.append("with no --findings, 'findings:for-the-owner.md' must be found in <work>/findings (H03)")
+        else:
+            print("ok      with no --findings, a findings quote is read from <work>/findings")
+        # #279: a slice with fewer required rows than sources starts one finder, which writes all five files
+        from common import finder_agents
+        if [finder_agents(n) for n in (1, 4, 5, 7)] != [1, 1, 5, 5] or "finder agents to start: 5" not in buf.getvalue():
+            fails.append(f"finder agents for 1, 4, 5, 7 rows: {[finder_agents(n) for n in (1, 4, 5, 7)]}, want "
+                         f"[1, 1, 5, 5]; list_rows printed: {buf.getvalue()}")
+        else:
+            print("ok      a slice with fewer than 5 required rows starts 1 finder; 7 rows start 5")
         # a changed link row touches only the actions of the columns that change
         B = check.parse(BOOK)
         from common import touched_from_change

@@ -33,6 +33,9 @@ status: draft
        waits on: q. ids of a person's answer the task waits for, or "none".
        A task that makes a new helper, function, hook or component says in its task cell
        "searched: <pattern> in <folders>": the search you ran for one that already does the job.
+       A task on an object names each automation that writes the object and has no task of its own:
+       "writers: <automation id> no change, <why>". A code app task says "callers: <pattern> in <folders>: <callers>",
+       the search you ran for every caller of the code it changes (P22).
      Section 4: rows the code already does as cases.md answers. source: alias:path "quote", or "see <book row id>".
        input that makes it run: the record, route or test that makes that code run. Code read alone is not proof.
        test task: the test task that re-checks the row.

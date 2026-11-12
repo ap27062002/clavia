@@ -20,7 +20,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import (CASES_HEADINGS, REQUIRED_FINDERS, ROW_HEADER, SECTION_OF, SKILL, TODO, TOUCHED_HEADER,  # noqa: E402
+from common import (CASES_HEADINGS, REQUIRED_FINDERS, finder_agents, ROW_HEADER, SECTION_OF, SKILL, TODO, TOUCHED_HEADER,  # noqa: E402
                     all_touched, json_rows, load_inventory, parse, read, read_cases, read_change, read_prompts,
                     required_rows, work_dir, write_row)
 
@@ -128,6 +128,9 @@ def main(argv=None):
     print(f"actions touched: {len(touched)} ({', '.join(touched)})")
     print(f"required rows: {len(req)}  by kind: {kinds}")
     print(f"rows still todo: {todo}")
+    n = finder_agents(len(req))
+    print(f"finder agents to start: {n}" + (" (one finder reads all five sources in turn and writes each file)"
+                                           if n == 1 else " (one per source)"))
     print(f"wrote {cases_path}")
     new_verbs = [x for x, t in touched.items() if t['facts']['verb'] == TODO]
     if new_verbs:

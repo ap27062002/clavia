@@ -108,12 +108,13 @@ It prints the touched actions and the count of required rows by kind. A new row'
 Start, all in one message:
 - **One case decider** per touched action with more than 40 rows, else one for all. Card: `agents/case-decider.md`.
 - **Five finders**, one per source: `book`, `code`, `reference`, `findings`, `scale`. Card: `agents/hard-part-finder.md`. They must not see each other's files or the decider's answers.
+  `list_rows.py` prints `finder agents to start`. A slice with fewer than 5 required rows gets 1 finder: it reads the five sources one after another and writes each source's file. Four more agents would only read a slice that small four more times. H01 still asks for the five files.
 
 Brief:
 ```
 Read <skill-folder>/agents/<card>.md and follow it exactly.
 Book: <book>. Slice folder: <slice-dir>. Your source (finders only): <source>.
-Aliases for quotes: <alias = path, from the book README, plus findings = <work> and each alias in `reference.aliases` = <reference docs>>.
+Aliases for quotes: <alias = path, from the book README, plus findings = <work>/findings (so a quote is `findings:<file>.md`) and each alias in `reference.aliases` = <reference docs>>.
 Write only: <the file the card names>.
 Return: counts, and every row you could not answer.
 ```
@@ -152,7 +153,7 @@ Repeat until every `block` count is 0. Only C14 waits for step 5: it blocks unti
 | C12 | yes | every open point `today.md` marks one-way door `yes` is named (`o.<nn>`) in the reason or question of a one-way row, or `cases.md` has a line `o.<nn> is two-way: <why>` |
 | C07 (added) | yes | an open one-way question marks a recommended option (`recommended:`, or an option ending `(recommended)`), the same as write-prd K49. Its default is the safe option: `wait`, or keep today |
 | C13 | yes | S1 is done (check-today `bugs.py check --stage start`): the slice says bug or feature; every bug has a class; a book bug has its book fix, its why-missed line, its stop-repeat and a judged similar-misses list; a feature adds no row the book lacks. No case work starts before this |
-| H01 | yes | 5 finders listed; each file is `done`; row counts match; every file has front matter `slice: <slice-id>` |
+| H01 | yes | 5 finder files listed (one finder writes all five on a slice with fewer than 5 required rows); each file is `done`; row counts match; every file has front matter `slice: <slice-id>` |
 | C14 | yes | `review-cases.md` (step 5) is `done`; its front matter `checked:` names every one-way row and every 5th other row (number 1 when there are fewer than 5). Round 1 fixes that sample: a later round must name round 1's `checked:` rows that `cases.md` still has, so a door the decider changes never moves it; earlier rounds are kept as `review-cases-round-<n>.md`; no blocking finding is `open`. After round 3, an open finding may say `question: <q id>`, a question in `cases.md` for make-decisions. Waits under `--judge` |
 | H02 | yes | every finder row is in exactly one hard part: the kept part's `found by` lists every finder row of its fault (an older merged row counts with its kept part) |
 | H03 | yes | every kept hard part has evidence: a quote found again, or a book id; findings quotes are found in the findings file; every finder quote uses a known alias (one of `reference.aliases` for the reference docs, as the book does) |

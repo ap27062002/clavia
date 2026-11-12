@@ -237,6 +237,18 @@ FAULTS = [
      lambda b, s: ai_agent(s, iid="ai")),
     ("one row built twice in one file of a code app, when one task also names a second file", "P09",
      lambda b, s: code_app(s, second="Projects.tsx and <frontend>/src/pages/Board.tsx")),
+    # #287: a stored lower-case name had a writer on one path only; the other writer of the table had no task
+    ("an object change names no task for another automation that writes it", "P22", lambda b, s: task_key(s)),
+    # P22 once passed when the writer's id was only mentioned in passing, with no 'writers:' part and no reason
+    ("an object task only mentions the other writer, with no 'writers: <id> no change, <why>'", "P22",
+     lambda b, s: task_key(s, "every task's name is kept in lower case too, for a unique key on lower-case name; "
+                              "the task-import keeps working as it is")),
+    ("an object task names the other writer as 'no change' with no why", "P22",
+     lambda b, s: task_key(s, "every task's name is kept in lower case too, for a unique key on lower-case name; "
+                              "writers: task-import no change")),
+    # #287: a shared frontend function changed for one page broke an unrelated caller
+    ("a code app task names no search for the callers of the code it changes", "P22",
+     lambda b, s: code_app(s, callers="")),
     # #239: a rule of another feature the slice changes is not context: its draft row stops the step
     ("a draft row of another feature's rule the slice changes", "P20",
      lambda b, s: (draft_row(b), edit(os.path.join(s, "chg.md"), "changed: [project.archive.r.stop-reminders]",
@@ -277,14 +289,28 @@ def ai_agent(s, source='app:entities/ai_agent/agt-helper_3.json "stop when"', ii
                "proof.archive-stops-reminder | none | ai agent | ua:agent-builder | none: one instruction text | none |"])
 
 
-def code_app(s, second="Board.tsx"):
-    """Two tasks build one row in two files of one code app."""
+def code_app(s, second="Board.tsx", callers="; callers: TaskList in <frontend>/src: 2, both in this slice"):
+    """Two tasks build one row in two files of one code app. Each names the search it ran for its callers (P22)."""
     add_build(s, '| code-app: Taskboard app | page | the list and the board show only the first 200 tasks | '
                  'app:server/projects.py "limit=200" | app |',
               [f"| task:{name.split('.')[0].lower()}-{i}-shows-every-task | in <frontend>/src/pages/{name}, every "
-               f"task of the project shows | frontend | code-app: Taskboard app | project.archive.r.stop-reminders | "
+               f"task of the project shows{callers} | frontend | code-app: Taskboard app | project.archive.r.stop-reminders | "
                f"proof.archive-stops-reminder | none | page | ua:code-app-agent | paging: 200 a page | none |"
                for i, name in enumerate(("Projects.tsx", second))])
+
+
+def task_key(s, cell="every task's name is kept in lower case too, for a unique key on lower-case name"):
+    """#287: the object task adds a stored lower-case name. Project CRUD writes tasks and is in section 2.
+    A second writer, Task import, is in the inventory only."""
+    inv_p = os.path.join(os.path.dirname(os.path.dirname(s)), "inventory.json")
+    inv = json.load(open(inv_p))
+    inv["automations"].append({"id": "task-import", "name": "Task import", "version": 1, "writes": ["tasks"],
+                               "reads": [], "source": 'app:server/projects.py "def create_project("'})
+    json.dump(inv, open(inv_p, "w"), indent=1)
+    add_build(s, '| object: task | object | a unique key on lower-case name needs a stored lower-case name | '
+                 'app:server/projects.py "open tasks keep their project_id" | task |',
+              [f"| task:task-keeps-lower-name | {cell} | backend | object: task | project.archive.r.stop-reminders "
+               f"| proof.archive-stops-reminder | none | object | ua:fde-agent | none: one field | none |"])
 
 
 def draft_row(b):
@@ -659,6 +685,20 @@ def main():
         fails.append("a rule with status unknown must be reported by R04, and must not fire P20:\n" + out)
     else:
         print("ok: a rule waiting on a question is reported by R04, not blocked by P20")
+    # 28. #287: an object change that names its other writer, and a code app task that names its callers' search,
+    #     pass P22; the same plans without them fail it (planted faults above)
+    b, s = copy()
+    task_key(s, "every task's name is kept in lower case too, for a unique key on lower-case name; "
+                "writers: task-import no change, it only sets done on the tasks it finds, never the name")
+    code, out = run("check.py", b, s)
+    b2, s2 = copy()
+    code_app(s2)
+    code2, out2 = run("check.py", b2, s2)
+    if fired(out, "P22") or fired(out2, "P22") or "P22 block 0" not in out:
+        fails.append("an object change that names its other writer, and code app tasks that name their callers' "
+                     "search, must pass P22:\n" + out + out2)
+    else:
+        print("ok: an object change naming its other writers, and code app tasks naming their callers, pass P22")
     # 11. every planted fault is caught
     for name, cid, plant in FAULTS:
         b, s = copy()

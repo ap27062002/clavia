@@ -132,6 +132,14 @@ REVIEW_VERDICTS = ["pass", "send-back"]
 MAKES_HELPER = re.compile(r"(?i)\b(?:new|adds?|makes?|writes?|creates?)\s+(?:an?\s+)?(?:new\s+)?(?:shared\s+)?"
                           r"(?:helper|function|util\w*|hook|component)s?\b")
 SEARCHED = re.compile(r"(?i)\bsearched:\s*\S.*?\s+in\s+\S")
+# a code app task cell that names the search it ran for every caller of the code it changes (#287)
+CALLERS = re.compile(r"(?i)\bcallers:\s*\S.*?\s+in\s+\S")
+
+
+def names_writer(cell, writer_id):
+    """True when a task cell says 'writers: <writer id> no change, <why>', with a why: the planner checked that
+    writer and says why it needs no task (#287). A bare mention of the id is not that check."""
+    return bool(re.search(rf"(?i)\bwriters:\s*{re.escape(writer_id)}\s+no change,\s*[^\s;|]", cell or ""))
 # numbers in a rule sentence that say a read stops: "reads at most 500", "the first 200"
 RULE_LIMIT = re.compile(r"(?i)\b(?:at most|only|first|up to)\s+(?:the\s+)?(?:first\s+)?(\d{1,3}(?:,\d{3})*|\d{2,6})\b")
 
@@ -353,6 +361,16 @@ def names_saved_file(source, iid):
     m = SRC.fullmatch((source or "").strip())
     whole = re.compile(re.escape(iid) + r"(?:_\d+)?(?:\.[A-Za-z]+)?")
     return bool(m and iid) and any(whole.fullmatch(part) for part in m.group("path").split("/"))
+
+
+def writers_of(inv, thing_id):
+    """{automation id: name} of every automation the inventory says writes the table of this thing (#287).
+    A change to the thing reaches each one: a new field it must fill, a key it must keep."""
+    table = next((r.get("table") for r in inv.get("things", []) if r.get("id") == thing_id), None)
+    if not table:
+        return {}
+    return {a["id"]: a.get("name", a["id"]) for a in inv.get("automations", [])
+            if a.get("id") and table in (a.get("writes") or [])}
 
 
 def names_of_kind(inv, kind):

@@ -46,6 +46,13 @@ HARD_HEADER = ["id", "hard part", "why it is hard for this change", "found by", 
 PROMPT_HEADER = ["prompt", "hard parts it led to, or why it does not apply"]
 HARD_HEADINGS = ["1. Finders", "2. Hard parts", "3. Prompt list"]
 REQUIRED_FINDERS = ["book", "code", "reference", "findings", "scale"]
+
+
+def finder_agents(required_rows):
+    """How many finder agents step 2 starts. A slice with fewer required rows than there are sources gets one
+    finder, which reads every source in turn and writes one file per source; else one finder per source (#279).
+    H01 asks for the same five files either way."""
+    return 1 if required_rows < len(REQUIRED_FINDERS) else len(REQUIRED_FINDERS)
 HARD_STATUSES = ["kept", "merged", "dropped"]
 HP_ID = re.compile(r"^hp\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 FINDER_ROW_ID = re.compile(r"^([a-z]+)\.(\d+)$")

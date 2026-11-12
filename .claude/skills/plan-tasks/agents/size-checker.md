@@ -16,7 +16,7 @@ You must not be the planner. Do not read the planner's notes before your own pas
 ## 3. Method
 1. **Count without trusting the size table.** Count the rows in `cases.md` and the rule ids in `chg.md`. Count the proof rows. Count the items each build row really reaches. Work out the range with the size sum in `SKILL.md`. Write each number in section 1.
 2. **Compare the count.** Is the task count inside the range? Then ask the two questions a script cannot:
-   - **Too few?** Is there an item the rows reach that no task touches? Look for: an automation that must change for the row to be true, a stored field the row needs, old data the change leaves wrong.
+   - **Too few?** Is there an item the rows reach that no task touches? Look for: an automation that must change for the row to be true, a stored field the row needs, old data the change leaves wrong. Open each `writers: <id> no change` and `callers:` part (P22): does that writer really leave the new field right, and does each caller still work after the change?
    - **Too many?** Are tasks cut smaller than one row on one item? Are there "write" and "check" tasks for one change? Are re-check tasks of 1 row each?
 3. **Open a sample.** At least 1 in 5 rows to cover, and at least 5. Every no-build row whose source is not a book row with status `today`. Every task that waits on a `q.` id. For each, open the code. Does the task's change make the row true? Does the no-build reason hold at the highest version?
 4. **Check the scale.** For each limit marked `left out`, is the reason true? A limit the slice's rows depend on can never be left out.

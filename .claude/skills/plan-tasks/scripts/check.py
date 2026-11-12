@@ -18,9 +18,9 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "..", "scripts"))
 from judged import judged_fault  # noqa: E402
 from common import (AGENT_OF_KIND, BACKEND_PARTS, BACKEND_SETUP_WORDS, BACKEND_TEST_AGENT, KINDS,  # noqa: E402
-                    MAKES_HELPER, ORACLE_PARTS, SCREEN_TEST_AGENT, SEARCHED, SIDE, entity_kind, BUILD_LAYERS, CAP,
+                    CALLERS, MAKES_HELPER, ORACLE_PARTS, SCREEN_TEST_AGENT, SEARCHED, SIDE, entity_kind, BUILD_LAYERS, CAP,
                     LAYERS, Q_ID, SRC, TASK_ID, TASKS_HEADINGS, blank, cell_list, ids_of_kind, inventory_path,
-                    names_of_kind, names_saved_file,
+                    names_of_kind, names_saved_file, names_writer, writers_of,
                     load_json, md, number, parse, quote_found, range_of, read, read_limits, read_tasks,
                     proof_stops, rows_to_cover, rule_limits, shape, size_from, size_value, source_aliases,
                     ANSWER_COUNT, FIGURE, OVERHEAD, OWN_TIME, READING_ID, readings)
@@ -285,6 +285,25 @@ def run(book, slice_dir, final=False, inventory=None):
             bad.append(f"section 2: {name} is new but names no search; write 'new, searched: <pattern> in <folders>'")
     add("P18", True, "every task or build item that makes something new names the search it ran for one "
         "that exists", bad)
+
+    # P22 a change to a shared thing reaches its other users, not only the ones the book's rows name (#287).
+    #     An object's other writers come from the inventory; a code app's callers only from a search of the code.
+    bad = []
+    built_ids = {it["inventory id"] for it in items.values()}
+    for name, it in items.items():
+        if entity_kind(name) != "object" or inv is None:
+            continue
+        cells = " ".join(t["task"] for t in tasks if t["entity"] == name)
+        for wid, wname in sorted(writers_of(inv, it["inventory id"]).items()):
+            if wid not in built_ids and not names_writer(cells, wid):
+                bad.append(f"{name}: automation {wid} ({wname}) also writes it, and no task names it; add it to "
+                           f"section 2 with a task, or write 'writers: {wid} no change, <why>' in the task cell")
+    for t in build_like:
+        if entity_kind(t["entity"]) == "code-app" and not CALLERS.search(t["task"]):
+            bad.append(f"{t['id']}: changes code in a code app but names no search for its callers; add "
+                       f"'callers: <pattern> in <folders>' to the task cell, with each caller outside the slice")
+    add("P22", True, "a change to an object names every automation that writes it, and a code app task names "
+        "the search it ran for every caller of the code it changes", bad)
 
     # P12 feature and depth
     bad = list(size_faults)

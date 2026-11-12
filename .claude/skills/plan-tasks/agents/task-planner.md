@@ -25,6 +25,7 @@ Do the steps in this order. Steps 1 to 4 come before any task is written. That o
    - A build task names at most the rows the depth allows (small 8, medium 5, full 3).
    - Never cut a task smaller than one row on one item to reach the range. Never split one change into "write" and "check" tasks.
    - A task that makes a new helper, function, hook or component first searches for one that exists. Its task cell says `searched: <pattern> in <folders>`. P18 blocks a task without it.
+   - **Find every user of what a task changes, in the code, not in the book (P22).** The book's rows name only the users the book knows. A stored field you add (a lower-case copy of a name, for a unique key) must be filled by every automation that writes that object. `<work>/inventory.json` lists them: each automation whose own `writes` holds the object's table. An automation that only calls one of them writes through it, so it needs nothing. Each writer gets a build item and a task, or the object task says `writers: <id> no change, <why>`. A bare mention of its id is not enough. A code app task changes code that other places may call. Search for every caller first, and write `callers: <pattern> in <folders>: <callers>` in the task cell. A caller outside the slice that the change would break gets its own task, or a test that runs it.
    - A task is on one side only: backend, frontend or test. A change that needs both a backend and a page change is two tasks.
    - Every task names at least one proof, and that proof proves one of its rows. Every proof gets one test task (`test: <scenario>`), or two when it needs both test agents. A UI test author cannot write rows, start a rebuild or put people part way through a flow. So split the proof's `oracle` cell on commas, read its setup and action, and pick by these 3 lines:
      1. Only a `screen` part, and a setup a person can make on the screen: `ua:test-author-agent`.
@@ -71,6 +72,14 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 - **Checked:** this needs a stored name per task (object), a rename that keeps old names (automation), a read that uses the task's name (automation), and a data move that stamps the current name on every open task. Each state row needs its own proof.
 - **Weighed:** depth full, 10 build rows, 3 items over 2 layers, 1 data move, 8 proofs. The range is 12 to 28. A plan of 4 tasks would be far below it, so the plan is wrong, not the range.
 - **Wrote:** the object task first, then the rename and read tasks, then the data move. It waits on the person, because it changes what open tasks get.
+
+### Taskboard: label names are unique, ignoring case (P22)
+- **Read:** the rule `label.r.unique-name` says two labels may not have the same name in any case. The slice's rows name the label create.
+- **First plan:** one object task, "a unique key on lower-case name", and one create task that fills the lower-case name.
+- **Checked:** `inventory.json` lists 2 more automations whose own `writes` holds the label table: label rename and label archive. Neither fills the new field. A renamed label would keep its old lower-case name, and the key would refuse a good name.
+- **Wrote:** label rename gets a build item and a task. Label archive writes only `archived_at`, never the name, so the object task says `writers: label-archive no change, it writes only archived_at, never the name`.
+- **Not asked:** label import calls the create. The inventory lists that under its `calls`, not its `writes`, so P22 does not ask for it: its labels go through the create, which this plan changes.
+- **Also checked:** the page task changes `formatLabel` in `<frontend>/src/labels.ts`. A search found 3 callers. The report page also calls it, and it is not in the slice. Its task says `callers: formatLabel in <frontend>/src: Labels.tsx, Board.tsx, Report.tsx`, and the change keeps the old output for the report.
 
 ### Taskboard: a label delete slice with 30 test tasks
 - **Read:** the plan has 30 test tasks, one per proof. Nearly every `oracle` cell is joined, such as `screen, stored` or `api, stored, screen`.

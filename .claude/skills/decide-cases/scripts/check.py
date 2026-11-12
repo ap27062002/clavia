@@ -10,7 +10,8 @@ Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing i
 Exit code 1 when any blocking check counts more than 0.
 
 Aliases for evidence quotes: the book's alias table, plus "findings" (the findings folder, or the folder of the findings file;
-default <book>-work) and any --alias you pass (for example docs=<reference-docs>).
+default <work>/findings) and any --alias you pass (for example docs=<reference-docs>). A findings quote is a path inside the
+findings folder: findings:<file>.md, the way the finder card quotes it.
 """
 import argparse
 import os
@@ -78,7 +79,7 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
     elif findings:
         aliases["findings"] = os.path.dirname(os.path.abspath(findings))
     else:
-        aliases["findings"] = work_dir(book)
+        aliases["findings"] = os.path.join(work_dir(book), "findings")   # one meaning, with or without --findings (#279)
     for kv in extra_aliases:
         k, v = kv.split("=", 1)
         aliases[k] = os.path.abspath(os.path.expanduser(v))

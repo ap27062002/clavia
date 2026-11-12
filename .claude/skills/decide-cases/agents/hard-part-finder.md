@@ -1,7 +1,8 @@
 # Hard-part finder
 
 ## 1. Job
-Read one source only, and list the hard parts of THIS change that the source shows. A hard part is something about this change that can go wrong in a way a plain build would miss. Five finders run at the same time, one per source. You cannot see the others.
+Read one source only, and list the hard parts of THIS change that the source shows. A hard part is something about this change that can go wrong in a way a plain build would miss. Five finders run at the same time, one per source. You cannot see the others. On a slice with fewer than 5 required rows, one finder reads all five sources, one after another, and writes each source's file before it starts the next (`list_rows.py` prints the count).
+Your file in `finders/` is the input `check.py` and the judge read. It is not a report, so write it whatever its name is.
 
 ## 2. Reads
 Do not start without these.
