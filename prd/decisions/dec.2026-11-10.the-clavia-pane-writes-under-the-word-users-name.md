@@ -64,7 +64,7 @@ option), saved at pm:answers.md:358: pm:answers.md "yes: keep it, Clavia shows t
 
 ### 4. What our code does today
 On the PR branch the page's tracked changes are written with Track Changes on
-(fe:word/live/officePort.ts "if (canTrack) doc.changeTrackingMode = (on ? 'TrackAll' : 'Off') as Word.ChangeTrackingMode"),
+(fe:word/live/officePort.ts "const want = (on ? 'TrackAll' : 'Off') as Word.ChangeTrackingMode"),
 and comments get the author's name in front. Book rule:
 legal-document.edit-in-place.r.what-the-clavia-pane-writes-is-under-the-word-users-name.
 

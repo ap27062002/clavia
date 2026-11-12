@@ -336,7 +336,7 @@ the merged paragraphs in place within seconds and is no longer drawn again when 
 no starting revision, so its text still replaces the live doc as before.
 
 #### legal-document.edit-in-place.r.others-saved-words-reach-the-page · Other people's saved words and Word's merged text reach the open page within seconds
-**While** a document is open on the request page and its browser tab is in view, **the system shall** about every 5 seconds take in each paragraph someone else saved since (another person on the page, Clavia, or Word's text merged in) where it stands, without drawing the page again; it **shall not** write over the paragraph the reader's caret is in, nor one they typed into and have not saved: those keep the reader's words, and their save then meets the clash of legal-document.edit-in-place.r.a-clash-asks-whose-words-stay. When the service cannot say which paragraphs moved, the page **shall** be read again whole, keeping the caret, once nothing typed is unsaved.
+**While** a document is open on the request page and its browser tab is in view, **the system shall** about every 5 seconds take in each paragraph someone else saved since (another person on the page, Clavia, or Word's text merged in) where it stands, without drawing the page again; it **shall not** write over the paragraph the reader's caret is in while they are typing (they typed on the page in the last 2 seconds), nor one they typed into and have not saved: those keep the reader's words, and their save then meets the clash of legal-document.edit-in-place.r.a-clash-asks-whose-words-stay. A caret that only rests in a changed paragraph **shall** stay at the same place in its new words. When the service cannot say which paragraphs moved, the page **shall** be read again whole, keeping the caret, once nothing typed is unsaved.
 
 ```rule
 id: legal-document.edit-in-place.r.others-saved-words-reach-the-page
@@ -353,6 +353,7 @@ sources:
   - pm:answers.md "Recommended: this plus names on paragraphs."
   - pm:answers.md "Inside the app, other people's saved changes will show within a few seconds."
   - fe:data/liveSync.ts "export const SYNC_EVERY_MS = 5000"
+  - fe:data/liveSync.ts "export const CARET_TYPING_MS = 2000"
   - fe:data/liveSync.ts "export function planRemote(page: SyncPage, read: ReadBlock[], removed: string[], order: string[] = []): RemotePlan {"
   - fe:clavia/intake/RequestPage.tsx "key={`${doc.id}:${doc.versions.length}`}"
 ```
@@ -390,7 +391,7 @@ Look at it again, then choose."), and the line stays. Until the automation has a
 app, both choices say "This is not connected in this app yet."
 
 #### legal-document.edit-in-place.r.with-the-clavia-pane-open-word-and-the-page-meet-in-seconds · With the Clavia pane open in Word, Word and the page meet in seconds
-**While** a request's document is open in Word with the Clavia pane open and in view, **the system shall** send Word's words to Clavia about a second after the typing stops, so they show on the request page within about 6 to 8 seconds, and **shall** every 2 seconds write the page's saved changes into the open document as tracked changes, so they show in Word within about 2 to 4 seconds. It **shall not** write into a paragraph the Word user's cursor is in, nor one whose neighbours Word no longer has: that change waits for the next round. **While** the pane is closed or hidden, Word's words reach the page in about a minute, when Word for the web saves the file, and the page's changes reach Word the next time the document is opened in Word.
+**While** a request's document is open in Word with the Clavia pane open and in view, **the system shall** send Word's words to Clavia about a second after the typing stops, so they show on the request page within about 6 to 8 seconds, and **shall** every 2 seconds write the page's saved changes into the open document as tracked changes, so they show in Word within about 2 to 4 seconds. It **shall not** write into the paragraph the Word user's cursor is in while they are typing (a Word edit in the last 2 seconds), nor one whose neighbours Word no longer has: that change waits for the next round. A cursor that only rests in the paragraph **shall** not hold the change back, and **shall** be put at the start of the written paragraph. The words written **shall** take the font name, size and colour of the paragraph they replace. **While** the pane is closed or hidden, Word's words reach the page in about a minute, when Word for the web saves the file, and the page's changes reach Word the next time the document is opened in Word.
 
 ```rule
 id: legal-document.edit-in-place.r.with-the-clavia-pane-open-word-and-the-page-meet-in-seconds
@@ -408,6 +409,7 @@ sources:
   - pm:request-2026-11-10-lb-535-lb-433-sync-under-10-seconds.md "need to find a way to reduce this sync otherwise the functionality seems broken"
   - fe:word/live/loop.ts "export const POLL_EVERY_MS = 2000"
   - fe:word/live/loop.ts "export const EDIT_SETTLE_MS = 1000"
+  - fe:word/live/loop.ts "export const TYPING_QUIET_MS = 2000"
 ```
 
 **How it is built.** The pane (`app/src/word/live`, run by `WordPane`) talks to

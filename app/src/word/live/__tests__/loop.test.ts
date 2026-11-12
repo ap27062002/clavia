@@ -169,6 +169,39 @@ describe('the add-in’s live sync loop', () => {
     loop.stop()
   })
 
+  it('with Word untouched, an edit is written even where the cursor rests (not typing)', async () => {
+    const port = fakeWord()
+    port.comments = null
+    const auto = automation({ changes: [{ ok: true, edits: [edit] }] })
+    const { loop } = start(port, auto)
+    await vi.advanceTimersByTimeAsync(2500)
+    expect(port.writeEdit).toHaveBeenCalledWith(expect.anything(), { typing: false })
+    loop.stop()
+  })
+
+  it('while Word is typed into, the edit is written as typing; ~2 s after the typing stops, not', async () => {
+    const port = fakeWord()
+    port.comments = null
+    const auto = automation({
+      changes: [
+        { ok: true, edits: [edit] },
+        { ok: true, edits: [edit] },
+      ],
+    })
+    const { loop } = start(port, auto)
+    await vi.advanceTimersByTimeAsync(500)
+    // Word typed into just before the first poll: its file goes, then the poll after writes as typing
+    port.text = 'Hello there'
+    port.onEdit?.()
+    port.writeAnswer = 'skipped'
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(port.writeEdit).toHaveBeenNthCalledWith(1, expect.anything(), { typing: true })
+    port.writeAnswer = 'written'
+    await vi.advanceTimersByTimeAsync(2500)
+    expect(port.writeEdit).toHaveBeenLastCalledWith(expect.anything(), { typing: false })
+    loop.stop()
+  })
+
   it('needApply: Word’s file goes first', async () => {
     const port = fakeWord()
     port.comments = null

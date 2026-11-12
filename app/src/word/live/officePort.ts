@@ -9,6 +9,10 @@
 //                   tracked changes, by turning Track Changes on while they are written; they are
 //                   credited to the person who has Word open, since Office.js cannot name another
 //                   author. Everything else is written untracked, and Track Changes is put back.
+//                   Track Changes is switched only when a run needs the other setting, since each
+//                   switch takes Word for the web to its Review tab. The new words take the font
+//                   (name, size, colour) of the paragraph they replace. A paragraph the cursor is in
+//                   is held back only while the person types; else the cursor is put back after.
 //   readComments,   WordApi 1.4: Word's comments, and the resolve, reopen, reply, delete and add
 //   applyCommentOps the page asks for. A reply or a comment written here is by the Word user.
 //   watchEdits      WordApi 1.6: onParagraphChanged, onParagraphAdded, onParagraphDeleted
@@ -124,13 +128,24 @@ function setLook(paragraph: Word.Paragraph, look: AddinParagraph) {
   if (look.align && ALIGNMENTS.has(look.align)) paragraph.alignment = look.align as Word.Alignment
 }
 
-function writeEdit(edit: AddinEdit): Promise<'written' | 'skipped'> {
+/** The font a written paragraph takes: the one it replaces, else a neighbour in the same style. */
+type FontLook = { name: string | null; size: number | null; color: string | null }
+
+function setFont(range: Word.Range, font: FontLook | undefined) {
+  if (!font) return
+  // a paragraph in more than one font reads as null: that part is left as Word has it
+  if (font.name) range.font.name = font.name
+  if (font.size) range.font.size = font.size
+  if (font.color) range.font.color = font.color
+}
+
+function writeEdit(edit: AddinEdit, { typing }: { typing: boolean }): Promise<'written' | 'skipped'> {
   return runWord(async (context) => {
     const doc = context.document
     const canTrack = isApiSupported('1.4')
     if (canTrack) doc.load('changeTrackingMode')
     const paragraphs = doc.body.paragraphs
-    paragraphs.load('items/text')
+    paragraphs.load('items/text,items/styleBuiltIn')
     await context.sync()
     const items = paragraphs.items
     const place = placeEdit(
@@ -139,18 +154,33 @@ function writeEdit(edit: AddinEdit): Promise<'written' | 'skipped'> {
     )
     if (!place) return 'skipped'
     const old = place.replace.map((i) => items[i])
+    const near = [items[place.after], items[place.before]].filter((p): p is Word.Paragraph => !!p)
+    const fonts = [...old, ...near].map((p) => {
+      p.font.load('name,size,color')
+      return p.font
+    })
 
-    // never under the person typing: the cursor in a paragraph this edit replaces waits for the next poll
-    if (old.length) {
-      const selection = doc.getSelection()
-      const where = old.map((p) => p.getRange('Whole').compareLocationWith(selection))
-      await context.sync()
-      if (where.some((w) => !APART.has(String(w.value)))) return 'skipped'
+    // never under the person typing: the cursor in a paragraph this edit replaces waits for the
+    // next poll while Word is being typed into; a cursor that only rests there is put back after
+    const selection = doc.getSelection()
+    const where = old.map((p) => p.getRange('Whole').compareLocationWith(selection))
+    await context.sync()
+    const cursorIn = where.findIndex((w) => !APART.has(String(w.value)))
+    if (cursorIn >= 0 && typing) return 'skipped'
+    const lookAt = (i: number): FontLook => ({ name: fonts[i].name, size: fonts[i].size, color: fonts[i].color })
+    const fontFor = (k: number, style: string): FontLook | undefined => {
+      if (old.length) return lookAt(Math.min(k, old.length - 1))
+      const i = near.findIndex((p) => p.styleBuiltIn === style)
+      return i < 0 ? undefined : lookAt(old.length + i)
     }
 
     const mode = canTrack ? doc.changeTrackingMode : undefined
+    let tracking = mode
     const track = (on: boolean) => {
-      if (canTrack) doc.changeTrackingMode = (on ? 'TrackAll' : 'Off') as Word.ChangeTrackingMode
+      const want = (on ? 'TrackAll' : 'Off') as Word.ChangeTrackingMode
+      if (!canTrack || tracking === want) return
+      doc.changeTrackingMode = want
+      tracking = want
     }
     // the new paragraphs go where the old ones start, else after the neighbour before, else before
     // the neighbour after, else at the end of an empty document
@@ -161,12 +191,15 @@ function writeEdit(edit: AddinEdit): Promise<'written' | 'skipped'> {
     else if (place.before < items.length) [anchor, at] = [items[place.before], 'Before']
     else [anchor, at] = [doc.body, 'End']
 
-    for (const look of edit.paragraphs) {
+    const written: Word.Paragraph[] = []
+    for (const [k, look] of edit.paragraphs.entries()) {
       track(false)
       // a Body takes only 'End' here, and a Paragraph 'Before' or 'After': one signature for both
       const paragraph = (anchor as unknown as { insertParagraph(text: string, at: string): Word.Paragraph }).insertParagraph('', at)
       if (at === 'After') anchor = paragraph
+      written.push(paragraph)
       setLook(paragraph, look)
+      const font = fontFor(k, look.style)
       for (const run of look.runs) {
         // without tracked changes, words the page has as deleted are left out rather than shown as kept
         if (run.mark === 'del' && !canTrack) continue
@@ -175,6 +208,7 @@ function writeEdit(edit: AddinEdit): Promise<'written' | 'skipped'> {
         range.font.bold = !!run.b
         range.font.italic = !!run.i
         range.font.underline = (run.u ? 'Single' : 'None') as Word.UnderlineType
+        setFont(range, font)
         // deleted at once, tracked: the next run is written after it, so a range that grows with
         // text added at its end never takes in the next run's words
         if (run.mark === 'del') {
@@ -185,7 +219,10 @@ function writeEdit(edit: AddinEdit): Promise<'written' | 'skipped'> {
     }
     track(false)
     for (const p of old) p.delete()
-    if (mode !== undefined) doc.changeTrackingMode = mode
+    if (mode !== undefined && tracking !== mode) doc.changeTrackingMode = mode
+    // the cursor was in a paragraph this edit took out: it goes to the start of the one in its place
+    const home = cursorIn >= 0 ? written[Math.min(cursorIn, written.length - 1)] : undefined
+    home?.getRange('Start').select()
     try {
       await context.sync()
     } catch (failure) {

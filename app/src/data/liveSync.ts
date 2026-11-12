@@ -42,6 +42,12 @@ export const WORD_LIVE_SYNC_EVERY_MS = 2000
 
 /** The wait before the next round: 2 s while Word is live, else the usual 5 s. */
 export const syncEvery = (wordLive: boolean) => (wordLive ? WORD_LIVE_SYNC_EVERY_MS : SYNC_EVERY_MS)
+/**
+ * The page's typing this recent means the reader is typing: the paragraph their caret is in keeps
+ * their words. A caret that only rests in a paragraph no longer holds Word's or anyone's saved
+ * words back (LB-535).
+ */
+export const CARET_TYPING_MS = 2000
 
 /**
  * What one Sync Now answer means for the page: `done` (it ran), `busy` (another sync of the
@@ -125,7 +131,7 @@ export interface SyncPage {
   els: { id: string; md: string }[]
   /** each block as last read or written: its hash and what it said */
   base: Map<string, { hash: string; md: string }>
-  /** the paragraph the caret is in: never written under the person typing */
+  /** the paragraph the caret is in while the reader is typing: never written under them */
   caretId?: string
   /** paragraphs in a clash the reader has not settled */
   held: ReadonlySet<string>

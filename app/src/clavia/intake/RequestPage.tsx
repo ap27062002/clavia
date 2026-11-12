@@ -1489,17 +1489,29 @@ export default function RequestPage() {
   // WHILE A DOCUMENT IS OPEN IN WORD, Word's edits and comments come back on their own (the
   // SharePoint sync, every minute: comments at once, the text once the file has been idle). The
   // text lands on the newest version's live doc and adds no version (LB-493,
-  // legal-document.reclaim-as-version). Re-read the documents and comments when the window gets
-  // focus again and once a minute, so they show without a reload.
+  // legal-document.reclaim-as-version). Re-read the documents and comments once a minute, so they
+  // show without a reload. Whenever the window gets focus or the tab comes back into view they are
+  // read too, Word session or not: a session that closed while Word stayed open (its tab hidden)
+  // opens again from Word, and the page must see it open without a reload (LB-535).
   const editingInWord = docs.some((d) => d.editor)
   useEffect(() => {
-    if (!editingInWord) return
-    const again = () => refresh(ENTITY.legalDocument, ENTITY.legalComment)
-    const timer = setInterval(again, 60_000)
+    let last = 0
+    // a tab switch fires both focus and visibilitychange: one read for the two
+    const again = () => {
+      if (Date.now() - last < 1000) return
+      last = Date.now()
+      refresh(ENTITY.legalDocument, ENTITY.legalComment)
+    }
+    const onView = () => {
+      if (document.visibilityState === 'visible') again()
+    }
+    const timer = editingInWord ? setInterval(again, 60_000) : undefined
     window.addEventListener('focus', again)
+    document.addEventListener('visibilitychange', onView)
     return () => {
       clearInterval(timer)
       window.removeEventListener('focus', again)
+      document.removeEventListener('visibilitychange', onView)
     }
   }, [editingInWord, refresh])
 

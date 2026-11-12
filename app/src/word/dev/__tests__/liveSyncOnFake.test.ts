@@ -43,7 +43,7 @@ describe('officePort.writeEdit', () => {
 
   it('puts the page’s paragraph between its neighbours, its marks as tracked changes', async () => {
     doc.setSelection({ start: 0, end: 0 })
-    expect(await officePort.writeEdit(edit)).toBe('written')
+    expect(await officePort.writeEdit(edit, { typing: false })).toBe('written')
     const paragraphs = currentParagraphs(doc)
     const i = paragraphs.indexOf('1. Purpose')
     expect(paragraphs[i + 1]).toBe('The Parties wish to discuss a joint arrangement.')
@@ -57,19 +57,52 @@ describe('officePort.writeEdit', () => {
     expect(doc.trackingMode).toBe('Off')
   })
 
-  it('waits while the cursor is in a paragraph it would replace', async () => {
+  it('waits while the person types in a paragraph it would replace', async () => {
     const inside = where(doc, 'wish to discuss')
     doc.setSelection({ start: inside, end: inside })
-    expect(await officePort.writeEdit(edit)).toBe('skipped')
+    expect(await officePort.writeEdit(edit, { typing: true })).toBe('skipped')
     expect(currentParagraphs(doc)).toContain(PURPOSE)
   })
 
+  it('writes where a cursor only rests (LB-535), and puts the cursor at the start of the new paragraph', async () => {
+    const inside = where(doc, 'wish to discuss')
+    doc.setSelection({ start: inside, end: inside })
+    expect(await officePort.writeEdit(edit, { typing: false })).toBe('written')
+    expect(currentParagraphs(doc)).toContain('The Parties wish to discuss a joint arrangement.')
+    expect(doc.selection.start).toBe(where(doc, 'The Parties wish to discuss'))
+  })
+
+  it('a typing cursor elsewhere does not hold the edit back', async () => {
+    doc.setSelection({ start: 0, end: 0 })
+    expect(await officePort.writeEdit(edit, { typing: true })).toBe('written')
+  })
+
+  it('switches Track Changes only for the runs that need it', async () => {
+    let switches = 0
+    let mode = doc.trackingMode
+    Object.defineProperty(doc, 'trackingMode', {
+      configurable: true,
+      get: () => mode,
+      set: (v) => {
+        switches++
+        mode = v
+      },
+    })
+    const plain: AddinEdit = { ...edit, paragraphs: [{ style: 'Normal', runs: [{ t: 'Plain words.' }] }] }
+    expect(await officePort.writeEdit(plain, { typing: false })).toBe('written')
+    expect(switches).toBe(0)
+    expect(await officePort.writeEdit({ ...edit, wordWas: ['Plain words.'] }, { typing: false })).toBe('written')
+    // on for the insert and the delete, off again for the rest: never once per run
+    expect(switches).toBeLessThanOrEqual(4)
+    expect(mode).toBe('Off')
+  })
+
   it('waits when a neighbour is gone', async () => {
-    expect(await officePort.writeEdit({ ...edit, after: at('1. A heading Word does not have') })).toBe('skipped')
+    expect(await officePort.writeEdit({ ...edit, after: at('1. A heading Word does not have') }, { typing: false })).toBe('skipped')
   })
 
   it('a delete takes the paragraphs out, untracked', async () => {
-    expect(await officePort.writeEdit({ ...edit, kind: 'delete', paragraphs: [] })).toBe('written')
+    expect(await officePort.writeEdit({ ...edit, kind: 'delete', paragraphs: [] }, { typing: false })).toBe('written')
     const paragraphs = currentParagraphs(doc)
     expect(paragraphs[paragraphs.indexOf('1. Purpose') + 1]).toBe('2. Confidential Information')
   })

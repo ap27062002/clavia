@@ -31,6 +31,7 @@ import {
   readOthers,
   readSince,
   revisionAfter,
+  CARET_TYPING_MS,
   PRESENCE_TAB,
   syncEvery,
   syncNowOutcome,
@@ -274,6 +275,8 @@ export default function LiveDocEditor({
   const revision = useRef(0)
   // blocks in a clash: left out of every save until the reader picks whose words stay
   const held = useRef<Set<string>>(new Set())
+  // when the reader last typed or formatted here: their caret's paragraph is held only that soon after (LB-535)
+  const typedAt = useRef(0)
   // the held paragraphs someone else removed: their words cannot be kept over a paragraph that is gone
   const gone = useRef<Set<string>>(new Set())
   const dirty = useRef(false)
@@ -754,8 +757,8 @@ export default function LiveDocEditor({
   /**
    * One round of keeping the page in step (LB-507, legal-document.edit-in-place.r.others-saved-words-reach-the-page):
    * what changed since this page's revision is read, and each changed paragraph the person is not
-   * in, and has not typed into, takes its new words in place (`planRemote`). Nothing is redrawn
-   * around the caret. A round that meets a save, or a page drawn again, under it stops and
+   * typing in, and has not typed into unsaved, takes its new words in place (`planRemote`). A
+   * caret that only rests in a paragraph keeps its place in the new words (LB-535). A round that meets a save, or a page drawn again, under it stops and
    * leaves its work to the next round.
    */
   const syncRound = useCallback(async (): Promise<void> => {
@@ -814,7 +817,7 @@ export default function LiveDocEditor({
       {
         els: page.flatMap((p) => (p.id ? [{ id: p.id, md: p.md }] : [])),
         base: new Map(base.current.map((b) => [b.id, { hash: b.hash, md: b.md }])),
-        caretId: caretBlock(),
+        caretId: Date.now() - typedAt.current < CARET_TYPING_MS ? caretBlock() : undefined,
         held: held.current,
         force: force.current,
       },
@@ -824,6 +827,8 @@ export default function LiveDocEditor({
     )
     const elOf = new Map(els.flatMap((e) => (e.dataset.id ? [[e.dataset.id, e] as const] : [])))
     const caretWas = caretBlock()
+    const caretEl = caretWas ? elOf.get(caretWas) : undefined
+    const caretAt = caretEl ? caretOf(caretEl) : -1
     const make = (id: string, md: string): HTMLElement | null => {
       // `drawBlock` escapes the tenant's words (`blockToHtml`): only its own handful of tags reach the page
       const t = document.createElement('template')
@@ -846,7 +851,7 @@ export default function LiveDocEditor({
       }
       old.replaceWith(next)
       setBase(b.id, b.hash, elementToMd(next as unknown as MiniNode))
-      if (b.id === caretWas) setCaret(next, 0)
+      if (b.id === caretWas) placeCaret(next, Math.max(caretAt, 0))
       took++
     }
     for (const b of plan.insert) {
@@ -1065,6 +1070,7 @@ export default function LiveDocEditor({
 
   const changed = () => {
     if (readOnly) return
+    typedAt.current = Date.now()
     dirty.current = true
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => void save(), SAVE_AFTER_MS)

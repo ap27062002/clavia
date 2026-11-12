@@ -8,7 +8,9 @@
 //               Each poll also compares Word's text with what was last sent, so an edit is never
 //               missed where Word has no paragraph events, or while one of ours was being written.
 //   app → Word  every 2 s: `changes`; each edit is written where its two unchanged neighbours are,
-//               then Word's file is sent so the page knows Word has it.
+//               then Word's file is sent so the page knows Word has it. The paragraph Word's cursor
+//               is in is held back only while the person is typing (a Word edit in the last ~2 s),
+//               so an edit to the paragraph a cursor merely rests in is not stuck there (LB-535).
 //   comments  every 2 s: Word's comments are read (Word for the web has no comment events). When
 //             they differ from the last ones sent, Word's file goes with `comments: true`; else
 //             `comments` answers the changes Word lacks, which are made, then the file is sent.
@@ -27,8 +29,11 @@ export interface WordPort {
   readFile(): Promise<string>
   /** Word's comments, or null where this Word cannot list them */
   readComments(): Promise<WordAddinComment[] | null>
-  /** writes one edit; `skipped` when a neighbour is missing or the cursor is in it */
-  writeEdit(edit: AddinEdit): Promise<'written' | 'skipped'>
+  /**
+   * writes one edit; `skipped` when a neighbour is missing, or when `typing` and the cursor is in
+   * a paragraph it replaces
+   */
+  writeEdit(edit: AddinEdit, options: { typing: boolean }): Promise<'written' | 'skipped'>
   /** makes the comment ops it can; answers how many were made */
   applyCommentOps(ops: CommentOp[]): Promise<number>
   /** calls `onEdit` when a paragraph changes, is added or is deleted; answers how to stop */
@@ -66,6 +71,8 @@ export const BUSY_RETRY_MS = 1000
 export const BUSY_TRIES = 10
 /** Paragraph events this soon after the add-in's own write are its own. */
 export const OWN_WRITE_QUIET_MS = 3000
+/** A Word edit this recent means the person is typing: the paragraph their cursor is in waits. */
+export const TYPING_QUIET_MS = 2000
 
 export interface LiveSync {
   start(): Promise<void>
@@ -96,6 +103,8 @@ export function createLiveSync(deps: LiveSyncDeps): LiveSync {
   let sentComments: string | null = null
   let writing = false
   let wroteAt = Number.NEGATIVE_INFINITY
+  /** when the person last changed Word, as the paragraph events or the text check saw it */
+  let typedAt = Number.NEGATIVE_INFINITY
 
   const wait = (ms: number) => new Promise<void>((resolve) => setTimer(resolve, ms))
 
@@ -156,6 +165,7 @@ export function createLiveSync(deps: LiveSyncDeps): LiveSync {
   async function poll(): Promise<void> {
     // Word → app first: nothing from the page is written over a Word edit not yet sent
     if (editAt || (await port.readText()) !== sentText) {
+      if (!editAt) typedAt = now()
       await apply(false)
       return
     }
@@ -175,7 +185,8 @@ export function createLiveSync(deps: LiveSyncDeps): LiveSync {
     if (edits.length) {
       let wrote = 0
       await ownWrite(async () => {
-        for (const edit of edits) if ((await port.writeEdit(edit)) === 'written') wrote++
+        const typing = now() - typedAt < TYPING_QUIET_MS
+        for (const edit of edits) if ((await port.writeEdit(edit, { typing })) === 'written') wrote++
       })
       if (wrote) await apply(false)
     }
@@ -215,6 +226,7 @@ export function createLiveSync(deps: LiveSyncDeps): LiveSync {
 
   function onEdit() {
     if (stopped || writing || now() - wroteAt < OWN_WRITE_QUIET_MS) return
+    typedAt = now()
     if (!editAt) editAt = now()
     clearTimer(settleTimer)
     settleTimer = setTimer(() => void settle(), EDIT_SETTLE_MS)
