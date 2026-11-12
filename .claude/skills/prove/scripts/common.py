@@ -82,8 +82,13 @@ def work_dir(book):
     return os.path.abspath(book).rstrip(os.sep) + "-work"
 
 
+def one_line(v):
+    """Text on one line: a test's why may hold a whole traceback, and a table row or a bullet is one line."""
+    return re.sub(r"\s+", " ", str(v or "")).strip()
+
+
 def cell(v):
-    return (v or "").replace("|", "\\|").replace("\n", " ").strip()
+    return one_line(v).replace("|", "\\|")
 
 
 def split_list(v):

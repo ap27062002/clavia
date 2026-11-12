@@ -250,6 +250,12 @@ dev-loop's backend test rows. plan-tasks' `test_agents` decides which (LINE.md l
    `<work>/proof-runs/<date>.md`, each run row's `last run` with that report as evidence, and one `bug`
    line per failed row in `<work>/findings/<part>.md`. Commit these with the night's PR. It copies
    `leaked` into `report.json`, and the PR lists each record under "Left on the test tenant".
+   `record` makes the plan again from the book, so it knows what should have run. When the plan has case
+   ids or backend rows and their file is left out, the night was planned but did not run. The report says
+   so at the top, `report.json` gets an N4 failure (so the PR is a draft), and `record` exits 1. Commit the
+   report anyway. A run with nothing planned may be left out: the report says there was nothing to run.
+   Each failed row keeps what was seen (the case's error, or the test row's why) on one line, in the report
+   and in its `bug` line.
 
 A failed row is not a failed step, and the PR stays ready. It is a bug, and it comes in the one way
 (LINE.md): N1 seeds its `bug` line on the night that reviews its rule's feature, a confirmer checks the code, the gap row goes

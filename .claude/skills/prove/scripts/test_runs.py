@@ -199,5 +199,12 @@ code, out = run(root, book, sdir, "--check")
 ok("planted: a slice with no run file leaves last run as it is, and is not done here (old evidence is gone)",
    read_book_rows(os.path.join(book, "proofs.md"))["proof.untag"]["last run"] == "pass 2026-10-01 old.md" and code == 1, out)
 
+# #281: a named results file that is not there is a run that did not happen, never a run that found nothing
+root, book, sdir = fresh([ROW.format(pid="proof.untag", status="agreed", last="not run", case="none yet")])
+code, out = run(root, book, sdir, "--results", os.path.join(root, "no-such-results.json"))
+ok("planted: --results naming a missing file stops record_runs.py and writes nothing",
+   code == 2 and "is not a file" in out and read_book_rows(os.path.join(book, "proofs.md"))["proof.untag"]["last run"]
+   == "not run", out)
+
 print("all record_runs tests passed" if not fails else f"{len(fails)} failed: {fails}")
 sys.exit(1 if fails else 0)

@@ -6,8 +6,10 @@ once as plain JSON and once as the raw MCP reply (one text item).
 Run:  python3 test_all_rows.py
 Exit code 1 if any test fails.
 """
+import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -15,7 +17,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
-from common import done, read_book_rows, run_of  # noqa: E402
+from common import done, read_book_rows, run_of, set_cells  # noqa: E402
 
 FIX = os.path.join(HERE, "fixtures")
 SEED = os.path.join(os.path.dirname(os.path.dirname(HERE)), "scan-gaps", "scripts", "seed.py")
@@ -125,7 +127,7 @@ def test_record():
         execution("tc-2", "FAILED", ex="ex-2", why="no text L1 on the page")]})
     results = dump(root, "results.json", {"results": [
         {"id": "t1", "rule": "label.delete.r.in-use", "status": "pass"},
-        {"id": "t2", "rule": "task.r.labels-kept", "status": "fail"}]})
+        {"id": "t2", "rule": "task.r.labels-kept", "status": "fail", "why": "T1 names no label after the save"}]})
     report = os.path.join(work, "nightly", DATE, "report.json")
     code, text = run("record", "--book", book, "--work", work, "--date", DATE, "--executions", executions,
                      "--results", results, "--report", report, "--root", root)
@@ -147,6 +149,10 @@ def test_record():
     rep = open(os.path.join(root, evidence)).read()
     ok("record: the report names the Test Studio run and execution of each case",
        "run run-1 execution ex-1 PASSED" in rep and "no text L1 on the page" in rep, rep)
+    ok("planted (#281): a failed backend test row keeps its why in the report",
+       "t2 fail (T1 names no label after the save)" in rep, rep)
+    ok("record (#281): the report says what ran tonight",
+       "Test Studio: 2 executions read · backend: 2 test rows read" in rep, rep)
     counts = json.load(open(report))["counts"]
     ok("record: counts go into report.json", counts.get("rows_pass") == 2 and counts.get("rows_fail") == 2
        and counts.get("rows_not_run") == 2 and counts.get("rows_waiting") == 1, counts)
@@ -154,6 +160,9 @@ def test_record():
     text1 = open(findings).read() if os.path.exists(findings) else ""
     ok("record: each failed row gets one bug line in its part's findings file",
        text1.count("failed in the nightly run") == 2 and "proof.task-labels-kept failed" in text1, text1)
+    ok("planted (#281): a bug line keeps what was seen, so its reviewer knows why the row failed",
+       "seen 0 of 1 backend test rows passed: t2 fail (T1 names no label after the save)" in text1
+       and "no text L1 on the page" in text1, text1)
     run("record", "--book", book, "--work", work, "--date", DATE, "--executions", executions,
         "--results", results, "--report", report, "--root", root)
     ok("planted: a second record of the same night adds no bug line",
@@ -175,8 +184,95 @@ def test_record_unsettled():
     r = rows(book)
     ok("planted: a case still running is not a pass", r["proof.label-delete-names-tasks"]["last run"] == "not run", r)
     ok("planted: a case missing from the run is not a pass", r["proof.task-board-shows-label"]["last run"] == "not run")
-    code, text = run("record", "--book", book, "--work", work, "--date", DATE, "--root", root)
-    ok("planted: record with no reply at all refuses", code != 0, text)
+    ok("planted (#281): with no backend results, a backend row says it was planned but did not run",
+       "planned but did not run (record got no --results)" in open(os.path.join(work, "proof-runs", f"{DATE}.md")).read())
+    ok("planted (#281): a backend run the plan holds and record did not get makes record exit 1",
+       code == 1 and "backend: planned but did not run" in text, text)
+
+
+def pr_body_of(report):
+    spec = importlib.util.spec_from_file_location(
+        "pr_body", os.path.join(os.path.dirname(os.path.dirname(HERE)), "lead-loop", "scripts", "pr_body.py"))
+    pb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pb)
+    rep = json.load(open(report))
+    rep.update(date=DATE, feature="label")
+    _, text, draft = pb.body(rep)
+    return text, draft
+
+
+def test_record_planned_but_did_not_run():
+    """#281: a crash night. The plan holds 2 case ids and 4 backend rows, and record got no run file.
+    That is a night that was planned but did not run, never a night with nothing to run."""
+    root, book, work = test_cases()
+    report = os.path.join(work, "nightly", DATE, "report.json")
+    code, text = run("record", "--book", book, "--work", work, "--date", DATE, "--report", report, "--root", root)
+    path = os.path.join(work, "proof-runs", f"{DATE}.md")
+    rep = open(path).read() if os.path.exists(path) else ""
+    ok("planted: a crash night still writes the night's report", bool(rep), text)
+    ok("planted: the report says at the top that the plan was not run",
+       rep.index("**Test Studio: planned but did not run: the plan has 2 case ids to run") < rep.index("pass 0")
+       if "**Test Studio: planned but did not run" in rep else False, rep)
+    ok("planted: the report names the backend run as planned but not run",
+       "**backend: planned but did not run: the plan has 4 rows with a backend part" in rep, rep)
+    ok("planted: a crash night never prints the words of a night with nothing to run",
+       "nothing to run tonight" not in rep and "nothing to run tonight" not in text, rep)
+    ok("planted: each row says why it did not run",
+       "case tc-1: planned but did not run (record got no --executions)" in rep, rep)
+    ok("planted: record exits 1 and prints each missed run",
+       code == 1 and "Test Studio: planned but did not run" in text and "backend: planned but did not run" in text, text)
+    failures = json.load(open(report)).get("failures") if os.path.exists(report) else None
+    ok("planted: report.json gets an N4 failure for each missed run",
+       [f["step"] for f in failures or [] if "planned but did not run" in f["what"]] == ["N4", "N4"], failures)
+    body, draft = pr_body_of(report)
+    ok("planted: the nightly PR is a draft, and its body says the night did not run",
+       draft and "**Failed steps**" in body and "step N4: Test Studio: planned but did not run" in body, body)
+    executions = dump(root, "executions.json", [execution("tc-1", "PASSED"), execution("tc-2", "PASSED", ex="ex-2")])
+    results = dump(root, "results.json", {"results": []})
+    run("record", "--book", book, "--work", work, "--date", DATE, "--executions", executions, "--results", results,
+        "--report", report, "--root", root)
+    ok("planted: a second record that got both runs drops the failures",
+       json.load(open(report)).get("failures") == [], json.load(open(report)))
+
+
+def test_record_nothing_planned():
+    """#281: a night with nothing planned stays clean: no failure, and the report says there was nothing to run."""
+    root, book, work = fresh()
+    set_cells(os.path.join(book, "proofs.md"), {pid: {"status": "draft"} for pid in rows(book)})
+    report = os.path.join(work, "nightly", DATE, "report.json")
+    code, text = run("record", "--book", book, "--work", work, "--date", DATE, "--report", report, "--root", root)
+    rep = open(os.path.join(work, "proof-runs", f"{DATE}.md")).read()
+    ok("record: a night with nothing planned exits 0", code == 0, text)
+    ok("record: its report says there was nothing to run, for both runs",
+       "Test Studio: nothing to run tonight · backend: nothing to run tonight" in rep, rep)
+    rep_json = json.load(open(report))
+    ok("record: a night with nothing planned adds no failure", not rep_json.get("failures"), rep_json)
+    body, draft = pr_body_of(report)
+    ok("record: a night with nothing planned leaves the PR ready", not draft, body)
+
+
+def test_record_why_on_one_line():
+    """#281: a backend test row's why may be a whole traceback. The report row and the bug line stay one line each."""
+    root, book, work = test_cases()
+    executions = dump(root, "executions.json", [execution("tc-1", "PASSED"), execution("tc-2", "PASSED", ex="ex-2")])
+    results = dump(root, "results.json", {"results": [
+        {"id": "t2", "rule": "task.r.labels-kept", "status": "fail",
+         "why": "Traceback (most recent call last):\n  File x\n| KeyError: 'labels'"}]})
+    run("record", "--book", book, "--work", work, "--date", DATE, "--executions", executions, "--results", results,
+        "--root", root)
+    rep = open(os.path.join(work, "proof-runs", f"{DATE}.md")).read()
+    line = [ln for ln in rep.splitlines() if ln.startswith("| proof.task-labels-kept |")]
+    ok("planted: a multi-line why stays on the row's one report line",
+       len(line) == 1 and len(re.split(r"(?<!\\)\|", line[0])) == 5
+       and "Traceback (most recent call last): File x \\| KeyError: 'labels'" in line[0], line or rep)
+    ok("planted: no report line starts with the why's later lines",
+       not any(ln.startswith(("  File x", "| KeyError")) for ln in rep.splitlines()), rep)
+    findings = open(os.path.join(work, "findings", "part-1-work.md")).read()
+    bug = [ln for ln in findings.splitlines() if "proof.task-labels-kept failed" in ln]
+    ok("planted: the bug line keeps the whole why on its one line",
+       len(bug) == 1 and "Traceback (most recent call last): File x | KeyError: 'labels'" in bug[0], bug or findings)
+    ok("planted: no findings line starts with the why's later lines",
+       not any(ln.startswith(("  File x", "| KeyError")) for ln in findings.splitlines()), findings)
 
 
 def test_no_screen_case_for_nights():
@@ -223,6 +319,9 @@ if __name__ == "__main__":
     test_plan()
     test_record()
     test_record_unsettled()
+    test_record_planned_but_did_not_run()
+    test_record_nothing_planned()
+    test_record_why_on_one_line()
     test_no_screen_case_for_nights()
     test_skill_names_the_step()
     print(f"\n{len(fails)} failed" if fails else "\nall passed")

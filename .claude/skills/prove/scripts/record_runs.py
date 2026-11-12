@@ -110,6 +110,11 @@ def main(argv=None):
     ap.add_argument("--date", default=datetime.date.today().isoformat())
     ap.add_argument("--check", action="store_true", help="exit 1 when the slice is not done")
     a = ap.parse_args(argv)
+    if a.results and not os.path.isfile(a.results):
+        # a named run that is not there did not happen; never read it as a run that found nothing (#281)
+        print(f"--results {a.results} is not a file: the backend run did not happen, or its file is elsewhere",
+              file=sys.stderr)
+        return 2
     B = parse(os.path.abspath(a.book))
     S = slice_proofs(B, a.book, a.slice_dir)
     page = os.path.join(a.book, "proofs.md")

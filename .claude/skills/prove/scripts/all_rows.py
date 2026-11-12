@@ -22,6 +22,13 @@ record reads run_test_cases' executions (fetch_run_executions, failedOnly false)
        results.json. It writes the night's report, <work>/proof-runs/<date>.md (committed, so the evidence
        exists on any machine), and each run row's `last run` as `<pass or fail> <date> <report path>`.
        A row passes only when every part it needs passed. A not-run row keeps its `last run`.
+       It makes the plan again from the book, the way `plan` made plan.json, so it knows what should have
+       run. A plan with case ids to run and no --executions, or rows with a backend part and no --results,
+       is a night that was planned but did not run: the report says so at the top, each row it would have
+       run says why it did not run, report.json gets an N4 failure (so the PR is a draft), and record exits
+       1. A run with nothing planned may be left out: the report says there was nothing to run.
+       A failed row's report line and bug line keep what was seen (the case's error, or the test row's
+       why), each on one line.
        Each failed row gets one `bug` line in <work>/findings/<part>.md (LINE.md rule 12), once: scan-gaps
        seeds it, a confirmer checks the code, and it becomes a gap row and a ticket the normal way.
        The report also says how many screen rows ran and how many wait for a Test Studio case. When no
@@ -41,8 +48,8 @@ import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
-from common import (AGREED, NO_CASE_YET, parse, read_book_rows, rules_of_row, set_cells,  # noqa: E402
-                    slice_proofs, split_list)
+from common import (AGREED, NO_CASE_YET, cell, one_line, parse, read_book_rows, rules_of_row,  # noqa: E402
+                    set_cells, slice_proofs, split_list)
 
 SKILLS = os.path.dirname(os.path.dirname(HERE))
 
@@ -60,6 +67,11 @@ FINDINGS = _load("lead_loop_code_findings", os.path.join(SKILLS, "lead-loop", "s
 PASSED = {"PASSED", "SUCCESS"}
 FAILED = {"FAILED", "ERROR", "TIMED_OUT", "CANCELLED"}
 FAILED_TEXT = "failed in the nightly run"
+DID_NOT_RUN = "planned but did not run"
+NO_SCREEN_RUN = f"{DID_NOT_RUN} (record got no --executions)"
+NO_BACKEND_RUN = f"{DID_NOT_RUN} (record got no --results)"
+NOTHING_TO_RUN = "nothing to run tonight"
+NO_SCREEN_ROW = "no screen row ran"
 PROOF_IN_NAME = re.compile(r"\bproof\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
 
 
@@ -157,10 +169,13 @@ def write_cases(book, cases_json):
 # ---------------------------------------------------------------- record
 
 def screen_result(row, executions):
-    """(result, what) of a row's Test Studio case in tonight's run."""
+    """(result, what) of a row's Test Studio case in tonight's run. executions is None when record got no
+    Test Studio run at all. A row with a case is in the plan, so it was planned but did not run (#281)."""
     cid = case_of(row)
     if not cid:
         return "not-run", "no Test Studio case yet"
+    if executions is None:
+        return "not-run", f"case {cid}: {NO_SCREEN_RUN}"
     mine = [e for e in executions if str(e.get("TEST_CASE_ID") or "") == cid]
     if not mine:
         return "not-run", f"case {cid} is not in tonight's run"
@@ -176,7 +191,11 @@ def screen_result(row, executions):
 
 
 def backend_result(B, row, results):
-    """(result, what) of the backend test rows that name one of the row's rules."""
+    """(result, what) of the backend test rows that name one of the row's rules. results is None when record got
+    no backend run at all. A row with a backend part is in the plan, so it was planned but did not run.
+    A failed test row keeps its own why, so a reviewer knows why it failed (#281)."""
+    if results is None:
+        return "not-run", NO_BACKEND_RUN
     rules = set(rules_of_row(B, row)) | set(split_list(row.get("proves")))
     mine = [r for r in results if r.get("rule") in rules]
     if not mine:
@@ -184,8 +203,32 @@ def backend_result(B, row, results):
     bad = [r for r in mine if r.get("status") != "pass"]
     what = f"{len(mine) - len(bad)} of {len(mine)} backend test rows passed"
     if bad:
-        return "fail", what + ": " + "; ".join(f"{r.get('id')} {r.get('status')}" for r in bad)[:300]
+        return "fail", what + ": " + "; ".join(f"{r.get('id')} {r.get('status')}" +
+                                                (f" ({str(r['why'])[:200]})" if r.get("why") else "") for r in bad)
     return "pass", what
+
+
+def missed_runs(planned, executions, results):
+    """Each run the plan holds work for that record was not given: a night that was planned but did not
+    run. A run with nothing planned is not missed (#281)."""
+    out = []
+    if planned["run"] and executions is None:
+        out.append(f"Test Studio: {DID_NOT_RUN}: the plan has {len(planned['run'])} case ids to run, "
+                   "and record got no --executions")
+    if planned["backend"] and results is None:
+        out.append(f"backend: {DID_NOT_RUN}: the plan has {len(planned['backend'])} rows with a backend part, "
+                   "and record got no --results")
+    return out
+
+
+def runs_line(planned, executions, results):
+    """What the night ran, so a report of 0 rows run says why (#281)."""
+    def one(name, got, what, todo, missing):
+        if got is not None:
+            return f"{name}: {len(got)} {what} read"
+        return f"{name}: {missing}" if todo else f"{name}: {NOTHING_TO_RUN}"
+    return (one("Test Studio", executions, "executions", planned["run"], NO_SCREEN_RUN) + " · " +
+            one("backend", results, "test rows", planned["backend"], NO_BACKEND_RUN))
 
 
 def combine(parts):
@@ -203,7 +246,7 @@ def part_of(B, row):
     return "proofs"
 
 
-def add_finding(work, part, date, pid, row, report_path):
+def add_finding(work, part, date, pid, row, report_path, seen=""):
     """One bug line per failed row, once while it is open. Returns True when it wrote one."""
     findings = os.path.join(work, "findings")
     os.makedirs(findings, exist_ok=True)
@@ -211,9 +254,10 @@ def add_finding(work, part, date, pid, row, report_path):
     key = f"{pid} {FAILED_TEXT}"
     if os.path.exists(path) and key in open(path, encoding="utf-8").read():
         return False
-    expected = re.sub(r"\s+", " ", (row.get("expected") or "").strip().strip('"'))
+    expected = one_line((row.get("expected") or "").strip().strip('"'))
     line = (f"- **bug** {FINDINGS._new_id(findings, date, 'bug', key)} · {key} of {date}; proves "
-            f"{row.get('proves', '').strip()}; expected {expected} ({report_path})")
+            f"{one_line(row.get('proves'))}; expected {expected}; seen {one_line(seen) or 'no reason given'} "
+            f"({report_path})")
     FINDINGS._append(path, line)
     return True
 
@@ -239,9 +283,12 @@ def record(book, work, date, executions_json=None, results_json=None, report_jso
     B = parse(os.path.abspath(book))
     page = os.path.join(book, "proofs.md")
     rows = read_book_rows(page)
-    executions = rows_of(load(executions_json)) if executions_json else []
+    # None, not []: a run that was not given did not happen, which is not a run that found nothing (#281)
+    executions = rows_of(load(executions_json)) if executions_json else None
     run_tests_json = load(results_json) if results_json else {}
-    results = run_tests_json.get("results", [])
+    results = run_tests_json.get("results", []) if results_json else None
+    planned = plan(book)
+    missed = missed_runs(planned, executions, results)
     report_path = os.path.relpath(os.path.join(os.path.realpath(work), "proof-runs", f"{date}.md"),
                                   os.path.realpath(root))
     table, cells, findings, counts = [], {}, 0, {"rows_pass": 0, "rows_fail": 0, "rows_not_run": 0,
@@ -264,42 +311,45 @@ def record(book, work, date, executions_json=None, results_json=None, report_jso
         if result in ("pass", "fail"):
             cells[pid] = {"last run": f"{result} {date} {report_path}"}
         if result == "fail":
-            findings += add_finding(work, part_of(B, r), date, pid, r, report_path)
+            findings += add_finding(work, part_of(B, r), date, pid, r, report_path,
+                                    " / ".join(w for res, w in parts if res == "fail"))
     full = os.path.join(root, report_path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8") as fh:
-        fh.write(f"---\ndate: {date}\nkind: proof-run\n---\n\n# Proof rows run on {date}\n\n"
-                 f"pass {counts['rows_pass']} · fail {counts['rows_fail']} · not run {counts['rows_not_run']} · "
-                 f"waiting {counts['rows_waiting']}\n\nscreen rows: {counts['screen_rows_run']} ran · "
+        fh.write(f"---\ndate: {date}\nkind: proof-run\n---\n\n# Proof rows run on {date}\n\n")
+        for m in missed:
+            fh.write(f"**{m}.** The rows it holds did not run tonight.\n\n")
+        fh.write(f"pass {counts['rows_pass']} · fail {counts['rows_fail']} · not run {counts['rows_not_run']} · "
+                 f"waiting {counts['rows_waiting']}\n\n{runs_line(planned, executions, results)}\n\n"
+                 f"screen rows: {counts['screen_rows_run']} ran · "
                  f"{counts['screen_rows_no_case']} wait for a Test Studio case\n\n"
                  f"| proof | result | what was seen |\n|---|---|---|\n")
         for pid, result, what in table:
-            fh.write(f"| {pid} | {result} | {what.replace('|', '/')} |\n")
+            fh.write(f"| {pid} | {result} | {cell(what)} |\n")
     if cells:
         set_cells(page, cells)
     counts["findings_from_rows"] = findings
     if report_json:
-        failure = None
+        failures = [{"step": "N4", "what": m} for m in missed]
         if counts["screen_rows_run"] == 0 and counts["screen_rows_no_case"]:
             before, first = nights_without_screen(os.path.dirname(full), date)
-            failure = {"step": "N4", "what": (
-                f"no screen row ran, night {before + 1} in a row (since {first}): {counts['screen_rows_no_case']} "
+            failures.append({"step": "N4", "what": (
+                f"{NO_SCREEN_ROW}, night {before + 1} in a row (since {first}): {counts['screen_rows_no_case']} "
                 f"agreed rows wait for a Test Studio case. The usual cause is no run contract: run "
-                f"/ua:app-test-create-loop once by hand, so it writes tests/<app slug>/run-contract.md")}
-        set_counts(report_json, counts, failure, run_tests_json.get("leaked") or [])
-    return counts, report_path
+                f"/ua:app-test-create-loop once by hand, so it writes tests/<app slug>/run-contract.md")})
+        set_counts(report_json, counts, failures, run_tests_json.get("leaked") or [])
+    return counts, report_path, missed
 
 
-def set_counts(path, counts, failure=None, leaked=()):
-    """Set (not add) the night's row counts and leaked records in report.json, so a second record of one
-    night counts once. The failure is added once."""
+def set_counts(path, counts, failures=(), leaked=()):
+    """Set (not add) the night's row counts, leaked records and N4 failures in report.json, so a second
+    record of one night counts once. The N4 failures record writes (a run planned but not run, no screen
+    row run) are set too: a later record that got the run drops them."""
     rep = load(path) if os.path.exists(path) else {}
     rep.setdefault("counts", {}).update(counts)
     rep["leaked"] = list(leaked)
-    failures = rep.setdefault("failures", [])
-    failures[:] = [f for f in failures if not (f.get("step") == "N4" and "no screen row ran" in f.get("what", ""))]
-    if failure:
-        failures.append(failure)
+    mine = lambda f: f.get("step") == "N4" and any(w in str(f.get("what", "")) for w in (DID_NOT_RUN, NO_SCREEN_ROW))  # noqa: E731
+    rep["failures"] = [f for f in rep.get("failures") or [] if not mine(f)] + list(failures)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(rep, fh, indent=1)
@@ -337,12 +387,12 @@ def main(argv=None):
         for pid, cid in sorted(got.items()):
             print(f"  {pid}: {cid}")
         return 0
-    if not a.executions and not a.results:
-        ap.error("record needs --executions, --results, or both")
-    counts, path = record(a.book, a.work, a.date, a.executions, a.results, a.report, a.root)
+    counts, path, missed = record(a.book, a.work, a.date, a.executions, a.results, a.report, a.root)
     print(f"pass {counts['rows_pass']} · fail {counts['rows_fail']} · not run {counts['rows_not_run']} · "
           f"waiting {counts['rows_waiting']} · new findings {counts['findings_from_rows']} · report {path}")
-    return 0
+    for m in missed:
+        print(m)
+    return 1 if missed else 0
 
 
 if __name__ == "__main__":
