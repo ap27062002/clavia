@@ -1487,9 +1487,20 @@ export default function RequestPage() {
           locked: doc.locked,
         })
       : null
-  // "v<n> with edits" (LB-459): the words typed into this version before the next was uploaded,
-  // read only, from the snapshot `Legal Document | Add` kept (v=3e in the address)
-  const snapEdits = at0.edits && ver?.edits && doc?.artifactId ? ver.edits : undefined
+  // A VERSION TYPED INTO BEFORE THE NEXT UPLOAD (LB-459, LB-590): it is shown with the words typed
+  // into it, read only, from the snapshot `Legal Document | Add` kept. Only an upload makes a
+  // version (pm:answers.md "a new version comes only from a user's own act"), so those words are
+  // that version, not a second v<n> beside it.
+  // "Show as uploaded" in the version's banner reads the file as it came in, for this document and
+  // version only; any other version opens with its typed words again
+  const [asUploadedAt, setAsUploadedAt] = useState<string | null>(null)
+  const verKey = doc ? `${doc.id}:${at}` : ''
+  const asUploaded = !!verKey && asUploadedAt === verKey
+  // leaving the version forgets the choice: coming back opens it with its typed words again
+  useEffect(() => {
+    if (asUploadedAt && asUploadedAt !== verKey) setAsUploadedAt(null)
+  }, [verKey, asUploadedAt])
+  const snapEdits = ver?.edits && doc?.artifactId && !asUploaded ? ver.edits : undefined
   // v=<n>e on a version with no edits (an old link, a removed snapshot): the address drops the e
   useEffect(() => {
     if (at0.edits && !docsLoading && docRows && ver && !ver.edits) go({ edits: undefined }, true)
@@ -3289,7 +3300,7 @@ export default function RequestPage() {
                 </Tip>
                 <Tip label={[ver.name, ver.by].filter(Boolean).join(' · ') || `Version ${at + 1}`}>
                   <button className="rqp-ver" type="button" aria-haspopup="listbox" onClick={(e) => setMenu({ anchor: e.currentTarget, kind: 'ver' })}>
-                    {snapEdits ? `v${at + 1} with edits · read only` : `v${at + 1}`}
+                    {snapEdits ? `v${at + 1} · edited in place · read only` : `v${at + 1}`}
                     <span className="rqp-ver-c">
                       <S d={CHEV_D} />
                     </span>
@@ -3394,9 +3405,17 @@ export default function RequestPage() {
                     {snapEdits ? (
                       <span>
                         This is what v{at + 1} said after edits{snapEdits.byName ? ` by ${snapEdits.byName}` : ''}, before v{at + 2} was uploaded.
+                        {/* the file was not changed by the typing: these read the file as it came in (LB-590 review) */}{' '}
+                        Download, Open in Word and Compare use v{at + 1} as uploaded.
                       </span>
                     ) : (
                       <span>{lookingAt(at + 1, ver.name)}</span>
+                    )}
+                    {/* the typed words and the file as uploaded are one version, read two ways (LB-590) */}
+                    {ver.edits && doc.artifactId && (
+                      <button className="mx-link" type="button" onClick={() => setAsUploadedAt(snapEdits ? verKey : null)}>
+                        {snapEdits ? 'Show as uploaded' : 'Show with edits'}
+                      </button>
                     )}
                     {/* a new history entry, as other version moves are: Back returns to this version */}
                     <button className="mx-link" type="button" onClick={() => moveTo({ v: undefined })}>
@@ -3736,11 +3755,11 @@ export default function RequestPage() {
             .flatMap((v, i) => {
               const row = {
                 key: String(i),
-                on: i === mAt && !(cur && snapEdits),
+                on: i === mAt,
                 lead: <span className="rqp-ver-v">v{i + 1}</span>,
                 name: `${v.name}${i === mLatest ? ' · Latest' : ''}`,
                 sub: `${pbWhen(v.when)} · ${v.by}${cur ? commentCount(openByVersion.get(i + 1) ?? 0) : ''}`,
-                // typed into in place before the next was uploaded (LB-459): said, and offered as its own entry below
+                // typed into in place before the next was uploaded (LB-459): said here, and it opens with those words (LB-590)
                 note: v.edits ? `Edited in place by ${v.edits.byName ?? 'someone'}` : undefined,
                 run: () => {
                   if (!cur) return openDoc(md.id, i === mLatest ? undefined : i + 1)
@@ -3748,20 +3767,8 @@ export default function RequestPage() {
                   showDoc()
                 },
               }
-              if (!v.edits || !md.artifactId) return [row]
-              const withEdits = {
-                key: `${i}e`,
-                on: cur && i === mAt && !!snapEdits,
-                lead: <span className="rqp-ver-v">v{i + 1}</span>,
-                name: `v${i + 1} with edits`,
-                sub: `${v.edits.at ? `${pbWhen(new Date(v.edits.at).toISOString())} · ` : ''}read only`,
-                run: () => {
-                  moveTo({ doc: md.id, v: i + 1, edits: true })
-                  showDoc()
-                },
-              }
-              // reversed below, newest first: the version, then its edited words under it
-              return [withEdits, row]
+              // one row per version: its typed words are that version, not a second v<n> (LB-590)
+              return [row]
             })
             .reverse()}
           // the prototype's version menu (modules-work.js, docRow): under the versions, a rule,

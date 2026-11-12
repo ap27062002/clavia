@@ -3823,6 +3823,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.edit-in-place.r.typed-text-stays-on-its-version.one-row",
+   "kind": "rule-differs",
+   "book_id": "legal-document.edit-in-place.r.typed-text-stays-on-its-version",
+   "part": "part-4-requests",
+   "target_says": "a version typed into before the next upload keeps one row in the version menu, noting Edited in place by <name>, and opens read only with the words typed into it; its typed words are not listed as a second v<n>",
+   "code_does": "the version menu listed the typed words as their own row, v<n> with edits, beside v<n>, so a document showed two v1 rows; opening v<n> showed the text as uploaded",
+   "source": "fe:clavia/intake/RequestPage.tsx \"// one row per version: its typed words are that version, not a second v<n> (LB-590)\"",
+   "severity": "normal",
+   "slice": "slice.legal-document-one-row-per-version",
+   "feature": "feat.intake-documents.scope.edit-in-place",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-590 and Vinay Khatri's request (prd-work/pm/request-2026-11-12-lb-590-one-v1.md), with the PM's answer that only an upload makes a version; the rule showed the typed words as their own menu entry, so the book missed it; the rule is changed in this PR and the code follows it",
+   "found_by": "check-today-lb-590",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later.no-band",
    "kind": "rule-differs",
    "book_id": "legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later",

@@ -504,7 +504,7 @@ editor closes. When it cannot be read, no names are shown. Live typing with othe
 is not built (pm:answers.md "Live typing with cursors (like Google Docs) is not planned.").
 
 #### legal-document.edit-in-place.r.typed-text-stays-on-its-version · Words typed into a version stay on it when an upload replaces the text
-**When** a new version is uploaded to a document whose live doc holds words typed in place since the version before, **the system shall**, before the upload replaces the live doc's text, keep those words on the version they were typed into, with who typed them last and when, and **shall not** make a version of them or change any version's number; that version **shall** then show "Edited in place by <name>" in the version menu and **shall** open, read only, as "v<n> with edits". Not built yet: the planned shape is a platform version snapshot of the live doc, taken by the upload before it replaces the text, kept on that version as `edits` (`docVersion`, `revision`, `by` with `userId` and `name`, `at`).
+**When** a new version is uploaded to a document whose live doc holds words typed in place since the version before, **the system shall**, before the upload replaces the live doc's text, keep those words on the version they were typed into, with who typed them last and when, and **shall not** make a version of them or change any version's number; that version **shall** then show "Edited in place by <name>" on that version's one row in the version menu, and that row **shall** open it, read only, with the words typed into it; the menu **shall not** list them as a second v<n>; the version's line **shall** say that Download, Open in Word and Compare use it as uploaded, and offer Show as uploaded and back (LB-590). Not built yet: the planned shape is a platform version snapshot of the live doc, taken by the upload before it replaces the text, kept on that version as `edits` (`docVersion`, `revision`, `by` with `userId` and `name`, `at`).
 
 ```rule
 id: legal-document.edit-in-place.r.typed-text-stays-on-its-version
@@ -520,6 +520,8 @@ proofs: []
 sources:
   - pm:answers.md "no new version for the edit but it should save it for that edit"
   - pm:answers.md "the typed text is stored on the version it was typed into, no new version"
+  - pm:answers.md "a new version comes only from a user's own act"
+  - pm:request-2026-11-12-lb-590-one-v1.md "the inline edit is made that is the new v1 and only that should be shown"
 ```
 
 Once every version is editable (feat.every-version-editable), a version added since keeps its own
