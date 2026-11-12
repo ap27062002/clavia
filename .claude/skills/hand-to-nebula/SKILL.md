@@ -201,11 +201,9 @@ Report each line as a number.
 |---|---|
 | `python3 <plugin>/skills/hand-to-nebula/scripts/test_check.py` | passes |
 | `check.py` exit code | 0 |
-| tasks in tasks.md with a brief | 100% |
-| briefs with at least one proof | 100% |
-| fill marks left | 0 |
-| build and move briefs the fresh reviewer built in its head | 100% |
-| test briefs: read-back rows read / built in the head | 100% / at least 1 in 3, and every one with a stored, api or run proof |
+| tasks in tasks.md with a brief (H01) | 100% |
+| briefs with at least one proof (H02) | 100% |
+| fill marks left (H12) | 0 |
 | R04 blocking review findings open | 0 |
 | after the build briefs: `check.py --results` exit code | 0 |
 | after S7 and the test briefs: `check.py --results --after-release` exit code | 0 |

@@ -48,3 +48,6 @@ It writes every kept finding; there is no cap.
 
 ## 5. You may not
 Write a finding of your own. Keep a finding you could not open. Change a book page.
+
+## 6. Judged by
+- `python3 <plugin>/skills/lead-loop/scripts/code_findings.py --work <work> --judged <file> --report <report>`: it refuses a kept finding with a missing or bad key, and lists it in `report.json` with the reason. 0 refused.

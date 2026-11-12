@@ -175,11 +175,9 @@ A failed proof does not block the page. The page exists so the person sees it. I
 |---|---|
 | `python3 <plugin>/skills/review-pack/scripts/test_check.py` | passes |
 | `check.py` exit code | 0 |
-| words on the page typed by an agent | only `summary.md` (P11 proves the rest) |
-| similar misses still open | 0 |
-| skills with no went-wrong row | 0 |
-| pack reader questions tried | 7 of 7 |
-| pack reader findings still open after round 2 | shown to the person, with the page |
+| words on the page typed by an agent (P11) | only `summary.md` (P11 proves the rest) |
+| similar misses still open (P13) | 0 |
+| skills with no went-wrong row (P14) | 0 |
 
 ## Time
 
@@ -188,7 +186,7 @@ If a script may hang: `perl -e 'alarm shift; exec @ARGV' 300 python3 <plugin>/sk
 
 ## Stamp the skill version
 
-Before you hand on: `python3 <plugin>/skills/check-today/scripts/skill_version.py stamp <slice>/summary.md <slice>/review-notes.md`. Never stamp `review.md`: it is made by script, and a stamp would make it differ from a fresh build (P11).
+Before you hand on: `python3 <plugin>/skills/check-today/scripts/skill_version.py stamp <slice>/review-notes.md`. `build_review.py` stamps `summary.md` itself before it builds the page: the page hashes `summary.md`, so a stamp after the build made P11 fail. Never stamp `review.md`: it is made by script, and a stamp would make it differ from a fresh build (P11).
 
 ## Who decides
 

@@ -65,7 +65,7 @@ Do not start without these.
 - `notes/<your name>.md`: ids you need from other owners, rule ids your link rows name on other pages, conflicts, things you could not find.
 
 ## 6. Judged by
-- `check.py`: ids defined once, no blank cells, every `unknown` names a question, every `today` row has a source, every `json_id_paths` row has a link row.
+- `python3 <plugin>/skills/write-prd/book/scripts/check.py`: ids defined once, no blank cells, every `unknown` names a question, every `today` row has a source, every `json_id_paths` row has a link row.
 - The reviewer: picks `today` rows and opens their source. It checks the quote says what the row says, and that it is the newest version.
 
 ## 7. Decides alone

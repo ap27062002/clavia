@@ -370,5 +370,16 @@ code, merged, out = run_merge_step(None)
 check("PLANTED FAULT caught: a gh error stops the merge step at once and shows gh's own words",
       code == 1 and not merged and "HTTP 403" in out and "Actions permission" in out)
 
+# The copy lists a new check as a warning only for write-prd's book check (BOOK_SCRIPTS). README once said every
+# new check id warns first in an app book; decide-cases C14 and write-proofs P29 block at once. The README must
+# name each skill whose check.py the app's PR check runs, and say a new check of any other skill blocks at once.
+pr_check = (HERE.parent / "templates" / "pr-check.yml").read_text()
+ran = sorted(set(re.findall(r"\.claude/skills/([\w-]+)/(?:[\w-]+/)*check\.py", pr_check)))
+changing = (HERE.parent / "README.md").read_text().split("## Changing a skill", 1)[1].split("\n## ", 1)[0]
+check("the app's PR check runs write-prd's and scan-gaps' check.py, and no other skill's",
+      ran == ["scan-gaps", "write-prd"] and copy_to_app.BOOK_SCRIPTS.startswith("skills/write-prd/"))
+check("PLANTED FAULT caught: README says a new check of another skill blocks at once, and names each skill the PR "
+      "check runs", "blocks at once" in changing and all(s in changing for s in ran))
+
 print("\nall copy_to_app tests passed" if not errs else "\nFAILED: %s" % errs)
 sys.exit(1 if errs else 0)

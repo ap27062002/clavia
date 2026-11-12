@@ -118,8 +118,8 @@ Report each as a number.
 | outcomes with a reference quote not found again, or a silent claim with an unread page (D6) | 0 |
 | one-way doors decided without the person (D8) | 0 |
 | `test_check.py` | passes |
-| reference quotes the reviewer opened | 100% |
-| two-way doors the reviewer re-tested | 100% |
+| reference quotes the reviewer opened (D16) | 100% |
+| two-way doors the reviewer re-tested (D16) | 100% |
 | blocking findings open and not handed to the person (D16) | 0 |
 | blocking findings handed to the person (R8) | a number; each is in `## Open findings` |
 

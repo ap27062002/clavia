@@ -71,7 +71,11 @@ disagree, a run that cannot recover when it stops half way.
 - List every finding, most severe first. There is no cap: a big fix is a finding like any other.
   Never split one problem into many small findings, and never leave one out because it is hard.
 
-## 5. Thinking example (Taskboard)
+## 5. Judged by
+- The code judge (`agents/code-judge.md`) keeps a finding only when the code proves it.
+- `python3 <plugin>/skills/lead-loop/scripts/code_findings.py --work <work> --judged <file> --report <report>`: it refuses a kept finding with a missing or bad key (a gap row also passes scan-gaps' row checks).
+
+## 6. Thinking example (Taskboard)
 - **Read:** `report.json` names `feat.tasks`; its page `part-2-tasks/task/task-delete.md` cites `fe:pages/tasks.tsx:2`.
 - **Noticed:** line 5, in `ProjectRow`, calls `deleteTask(project.id)`.
 - **Checked:** no book rule says what a project row's Delete does.

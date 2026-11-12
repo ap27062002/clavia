@@ -61,6 +61,7 @@ For each proof on the list:
 - Nothing in section 2. A disagreed pass is redone by the prover as a new round.
 
 ## 6. Judged by
+- `python3 <plugin>/skills/prove/scripts/check.py <book-dir> <slice-dir>` R04 and P12 at 0: every fail and not-run has a row of yours, and no pass has your `disagree` as its newest row.
 - 100% of the listed proofs have a row.
 - Each row names the read you made again, with what it showed.
 - In the line's tests: how many planted false passes you catch.

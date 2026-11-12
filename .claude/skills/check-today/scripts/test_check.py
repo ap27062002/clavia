@@ -132,13 +132,97 @@ PASSES = {
 }
 
 
-def run_check(slice_dir):
-    cmd = [sys.executable, os.path.join(HERE, "check.py"), slice_dir, "--book", BOOK, "--inventory", INV, "--final",
+def run_check(slice_dir, book=BOOK):
+    cmd = [sys.executable, os.path.join(HERE, "check.py"), slice_dir, "--book", book, "--inventory", INV, "--final",
            "--work", WORK]
     r = subprocess.run(cmd, capture_output=True, text=True)
     fired = {ln.split()[0] for ln in r.stdout.splitlines()
              if len(ln.split()) > 2 and ln.split()[1] == "block" and ln.split()[2] != "0"}
     return r.returncode, fired, r.stdout + r.stderr
+
+
+def block_count(out, cid):
+    """The count a blocking check printed, or None when it printed no line."""
+    for ln in out.splitlines():
+        p = ln.split()
+        if len(p) > 2 and p[0] == cid and p[1] == "block":
+            return int(p[2])
+    return None
+
+
+def report_count(out, cid):
+    """The count a report check printed, or None when it printed no line."""
+    for ln in out.splitlines():
+        p = ln.split()
+        if len(p) > 2 and p[0] == cid and p[1] == "report":
+            return int(p[2])
+    return None
+
+
+DOOR_ON_DONE = ("| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n",
+                "| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n"
+                "| o.04 | Should Done stop being the final state? | yes | t.05 |\n")
+DECISION = os.path.join("decisions", "dec.2026-01-20.task-stays-done.md")
+BOOK_CHANGE = os.path.join("changes", "done", "chg.2026-01-20.task-reopen-book.md")
+
+
+def own_slice_cases(tmp, bad):
+    """#233: S3's decision for this slice settles S1's own open point. Re-running S1's check must not block on it.
+    A decision of another slice still blocks (T13)."""
+    cases = [  # (name, decision edit or None, chg.md edit or None, must T13 fire)
+        ("a decision of this slice (its slice: key) settles the slice's own open point",
+         ("door: one-way\n", "door: one-way\nslice: slice.task-reopen\n"), None, False),
+        ("a decision chg.md names under decisions: settles the slice's own open point",
+         None, ("decisions: []", "decisions: [dec.2026-01-20.task-stays-done]"), False),
+        ("a decision of another slice still settles the row",
+         ("door: one-way\n", "door: one-way\nslice: slice.label-delete\n"), None, True),
+    ]
+    for n, (name, dec_edit, chg_edit, must_fire) in enumerate(cases):
+        book = os.path.join(tmp, f"book-own-{n}")
+        shutil.copytree(BOOK, book)
+        d = os.path.join(tmp, f"slice-own-{n}")
+        shutil.copytree(os.path.join(FIX, "slice"), d)
+        sub(os.path.join(d, "today.md"), *DOOR_ON_DONE)
+        if dec_edit:
+            sub(os.path.join(book, DECISION), *dec_edit)
+        if chg_edit:
+            sub(os.path.join(d, "chg.md"), *chg_edit)
+        code, fired, out = run_check(d, book)
+        ok = ("T13" in fired) == must_fire
+        print(f"{'ok' if ok else 'WRONG'}  T13  {name}  (fired: {', '.join(sorted(fired))})")
+        if not ok:
+            bad.append(f"{name}: T13 {'did not fire' if must_fire else 'should pass'}\n{out}")
+
+
+def feature_rows_cases(tmp, bad):
+    """#237: a feature slice's chg.md lists every touched row its book change names. C10 blocks a row left out,
+    unless the touched row's why says another slice builds it. A report alone left the Done count on the reader's word."""
+    left_out = ("changed: [task.s.done]", "changed: [task.s.done, task.s.open]")
+    other = ("| reads | reopen enters Open |", "| reads | reopen enters Open; built by slice.task-open-state |")
+    own = ("| reads | reopen enters Open |", "| reads | reopen enters Open; built by slice.task-reopen |")
+    cases = [  # (name, book change edit or None, touched row edit or None, C10 count)
+        ("a feature slice lists every touched row its book change names", None, None, 0),
+        ("PLANTED: a feature slice's chg.md leaves out a touched row its book change changes", left_out, None, 1),
+        ("a row another slice builds may stay out, when its touched row says built by that slice", left_out, other, 0),
+        ("PLANTED: 'built by' naming this slice itself is no way out", left_out, own, 1),
+    ]
+    for n, (name, note_edit, why_edit, want) in enumerate(cases):
+        book = os.path.join(tmp, f"book-feature-{n}")
+        shutil.copytree(BOOK, book)
+        d = os.path.join(tmp, f"slice-feature-{n}")
+        shutil.copytree(os.path.join(FIX, "slice"), d)
+        sub(os.path.join(d, "today.md"), "slice_kind: bug\n",
+            "slice_kind: feature\nbook_change: chg.2026-01-20.task-reopen-book\n")
+        if note_edit:
+            sub(os.path.join(book, BOOK_CHANGE), *note_edit)
+        if why_edit:
+            sub(os.path.join(d, "today.md"), *why_edit)
+        _code, fired, out = run_check(d, book)
+        got = block_count(out, "C10")
+        ok = got == want and ("C10" in fired) == bool(want) and (want == 0 or "task.s.open" in out)
+        print(f"{'ok' if ok else 'WRONG'}  C10  {name}  (C10 {got})")
+        if not ok:
+            bad.append(f"{name}: C10 is {got}, want {want}\n{out}")
 
 
 def main():
@@ -327,6 +411,10 @@ def main():
             print(f"{'ok' if ok else 'WRONG'}  T14  {name}  (fired: {', '.join(sorted(fired))})")
             if not ok:
                 bad.append(f"{name}: T14 {'did not fire' if must_fire else 'should pass'}\n{out}")
+
+        # 3g. #233 and #237
+        own_slice_cases(tmp, bad)
+        feature_rows_cases(tmp, bad)
 
         # 4. every planted fault is caught
         for n, (name, (fname, old_t, new_t, cid)) in enumerate(FAULTS.items()):

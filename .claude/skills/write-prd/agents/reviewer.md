@@ -91,6 +91,7 @@ When what you review has more than 150 `today` rows, the caller starts a second 
 - Blocking is `yes` for invented, stale, wrong-fact, decorative-quote, not-carried, and missing behaviour of an inventory action. Blocking is `no` for wording that is only unclear.
 
 ## 6. Judged by
+- No script: no script reads `review/round-<n>.md` yet. The integrator sends each finding to the page's owner.
 - The counts in the header meet the floors: 100% of action pages, 100% of `started_from`, 100% of cited automations, at least 20% and at least 30 `today` rows. Also 100% of `pm:` quotes, eye-read controls and "silent" claims.
 - Each finding has a path and a quote that a script can find again.
 - In the eval, the reviewer is scored on how many planted wrong facts it finds.

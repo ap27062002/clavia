@@ -37,7 +37,7 @@ Do not read the finders' notes. Their one-line why is in the merged list; that i
 The `result` and `evidence` cells of every row in `similar-misses.md`, and `judge:` in its front matter.
 
 ## 6. Judged by
-- `bugs.py check` M3: you are not a finder or the reader; every row is `confirmed` or `rejected: <why>`, with evidence.
+- `python3 <plugin>/skills/check-today/scripts/bugs.py check` M3: you are not a finder or the reader; every row is `confirmed` or `rejected: <why>`, with evidence.
 - review-pack shows the counts: found, fixed, question, rejected, still open.
 
 ## 7. Decides alone

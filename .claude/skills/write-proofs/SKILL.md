@@ -11,7 +11,7 @@ The owner's goal: tests live in one store per feature, written from the book bef
 In three sentences:
 1. `/next-step`'s `proofs` step names each feature whose main questions are all answered and that has a rule or a target with no row. Nobody runs this skill by name.
 2. A proof writer that will build nothing reads the feature's rules, targets, examples and journey steps, and writes one row per rule and one per target into `<book>/proofs.md`. A fresh reviewer tries to picture a wrong build that still passes each row.
-3. `feature_proofs.py check` counts the rules and targets with no row and the faults in each row (P20 to P28). `agree` marks the rows `agreed` only once the check is at 0 and a review file with no blocking finding exists; after the last round, a finding handed to the person does not block.
+3. `feature_proofs.py check` counts the rules and targets with no row and the faults in each row (P20 and up). `agree` marks the rows `agreed` only once the check is at 0 and a review file with no blocking finding exists; after the last round, a finding handed to the person does not block.
 
 Run every command from the app repo root. `<plugin>` is this plugin's folder. `<book>` and `<work>` are the folders named in the app's `product-book.json` (see `SETTINGS.md`).
 
@@ -29,7 +29,7 @@ Run every command from the app repo root. `<plugin>` is this plugin's folder. `<
 | `agents/proof-writer.md` | card for the agent that writes the rows |
 | `agents/proof-reviewer.md` | card for the fresh agent that tries to break them |
 | `templates/proof-review.md` | the reviewer's file |
-| `scripts/feature_proofs.py` | `list` what to write from, `check` P20 to P28, `agree` the rows |
+| `scripts/feature_proofs.py` | `list` what to write from, `check` P20 and up, `agree` the rows |
 | `scripts/common.py` | reads the book's proofs page; the checks on one row's expected cell |
 | `scripts/test_feature_proofs.py` | the Taskboard sample book, with planted faults; must pass |
 
@@ -64,14 +64,15 @@ Which targets need a row. Each target the feature page names under "5. Targets",
 
 ## Steps
 
-1. `python3 <plugin>/skills/write-proofs/scripts/feature_proofs.py list <book> --feature feat.<page>`.
+1. `python3 <plugin>/skills/write-proofs/scripts/feature_proofs.py list <book> --feature feat.<page>`. write-prd's `build.py` makes the empty `proofs.md` when a book has none, so the contents page lists it (K36); rows never change the build. With no page, every command stops and names `build.py`.
 2. Start one proof writer with `agents/proof-writer.md`. Brief:
    ```
    Read <skill>/agents/proof-writer.md and <skill>/SKILL.md.
    Book: <book>. Feature: feat.<page>. Your name: <proof-writer-name>. You will never build this feature.
-   Write the rows into <book>/proofs.md and run feature_proofs.py check until P20 to P28 are 0.
+   Write the rows into <book>/proofs.md and run feature_proofs.py check until every P check (P20 and up) is 0.
    Return: the row count by oracle, and every rule you could not turn into a result you can see.
    ```
+   A rule the writer could not turn into a result you can see is a gap in the book. It gets no row. Send it to write-prd: a change note sets the rule to `unknown` and adds its question. P20 blocks until then, and skips the rule after.
 3. Start one fresh proof reviewer with `agents/proof-reviewer.md`. It writes `<work>/proofs/<feature>-review.md` in the shape of `templates/proof-review.md`. The writer fixes each blocking finding, then a fresh reviewer runs the next round. At most 3 rounds. After round 3, each blocking finding still open goes to the person: write it with `<plugin>/scripts/add_finding.py` into `<work>/findings/<part>.md` (LINE.md rule 12), and add a row under `## Open findings` in the round 3 file: `| <finding> | <the F- id it printed>: <what> | <why left open> |`. `agree` passes such a finding in round 3 only, and names it. The rounds rule (cap, hand-off in the last round, start again after `agree`) lives in one place, `<plugin>/scripts/review_rounds.py`.
 4. `python3 <plugin>/skills/write-proofs/scripts/feature_proofs.py agree <book> --feature feat.<page> --review <work>/proofs/<feature>-review.md`, then commit `<book>/proofs.md`. `agree` then moves the review and its rounds into `<work>/proofs/agreed/`, so the next review of the feature (a rule changed, a slice sent it back) starts again at round 1. When plan-tasks sent a slice here because its decision changed a rule's sentence (the row is stale for that slice), write the row for the new sentence in the slice's `chg.md` section 3, and add `--slice <slice dir>` so the hash uses that sentence.
 
@@ -90,13 +91,14 @@ Which targets need a row. Each target the feature page names under "5. Targets",
 | P26 | yes | every target the feature page names under "5. Targets" has a row: its id in a row's `proves` |
 | P27 | yes | a rule the book's links say is seen on a screen has a row whose action opens that screen, with a `screen:` part; a rule whose value leaves the app has a row with a part that names its reader by an actor id, and a `fail if:` part (see "Where a rule's result is seen") |
 | P28 | yes | every `screen.` id a row's action names has a `long-content` states row, naming proof rows of the page or `n/a: <why>`; those rows read the screen at 2 widths in px |
+| P29 | yes | every screen control that starts an action of the feature (a control id in the action page's `started_from`) is pressed by a row: the row's action names the control id as a whole id (not part of a longer one), or its screen id and a press verb (presses, clicks, taps, picks, chooses) right before the control's words. A row that only sees a deleted label presses nothing. Only an action with a rule that needs a row now is asked. A Delete button nobody pressed once passed P20 |
 
 ## Done
 
 | Measure | Must be |
 |---|---|
-| `check` exit code | 0 (P20 to P28 at 0) |
-| blocking findings in the last review round, not handed to the person | 0 |
+| `feature_proofs.py check` exit code | 0 (every P check, P20 and up, at 0) |
+| blocking findings in the last review round, not handed to the person (`feature_proofs.py agree`) | 0 |
 | `test_feature_proofs.py` | passes |
 
 ## Who decides

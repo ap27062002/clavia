@@ -72,7 +72,7 @@ kind_of_miss: <the one plain line, exactly as given>
 ```
 
 ## 6. Judged by
-- `bugs.py check` M1 (3+ finders, 3+ angles, one kind-of-miss line), M2 (your places are in the merged list), M5 (each place is a book id), M6 (one finder walks the code).
+- `python3 <plugin>/skills/check-today/scripts/bugs.py check` M1 (3+ finders, 3+ angles, one kind-of-miss line), M2 (your places are in the merged list), M5 (each place is a book id), M6 (one finder walks the code).
 - The fresh judge confirms or rejects each place against the book and the code.
 - A similar miss found later that sat in your angle is a miss on your card.
 

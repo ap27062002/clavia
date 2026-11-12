@@ -10,7 +10,8 @@ status: draft
      Section 2: id hp.<slug>. found by: finder row ids (book.1, scale.2). Every finder row appears here once.
      becomes: one or more targets split by "; ". Each is a row id in cases.md, a q. id, "proof: <what to prove>", or "out of slice: <slice id>" (a risk left for later: the slice that will take it).
      Example: "label.delete~task.l.labels; proof: a label on task 501 is gone after the delete". check.py H05 checks each target.
-     status: kept, merged ("same as hp.<id>" in becomes), dropped (reason in becomes).
+     status: kept, or dropped (reason in becomes). Two finder rows of one fault go in one kept row's found by.
+     (Older files may have a merged row, "same as hp.<id>" in becomes; H02 counts it with its kept row.)
      Section 3: every prompt, with the hard parts it led to, or "does not apply: <reason>". -->
 
 # Hard parts: <slice-id>

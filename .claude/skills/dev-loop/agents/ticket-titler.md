@@ -29,3 +29,7 @@ For each slice in the todo list:
 Add each title to `<work>/gaps/titles.json`, an object of slice id to title, sorted by slice id.
 Then run `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py titles --work <work> --check`
 and the todo command again. Both must be empty: fix every title they list.
+
+## 5. Judged by
+- `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py titles --work <work> --check`: lists no title. It refuses a title over 70 characters, square brackets, and a word the plain word check refuses.
+- The todo command, `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py titles --work <work> --book <book> --feature <feature id>`, lists no slice.

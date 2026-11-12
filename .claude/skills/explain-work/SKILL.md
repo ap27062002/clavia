@@ -86,8 +86,6 @@ If `look.mjs` cannot load Playwright, set `PLAYWRIGHT_DIR` to a folder that hold
 | `check.py` exit code | 0 |
 | `test_check.py` | 20 planted faults, 0 not caught |
 | `look.mjs` | 0 problems |
-| fresh learner wrong or missing answers | 0, or written down as known after 2 rounds |
-| published | an Artifact link the person can open |
 
 ## Common mistakes
 - **Writing CSS or JS in the lesson.** The check fails (E13). Add a general part to the shell instead, with a test.

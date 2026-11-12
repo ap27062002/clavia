@@ -92,7 +92,7 @@ All in `<work>/slices/<slice-id>/` unless said.
 | `cases.md` | decide-cases (S2) | yes |
 | `chg.md`, with `decisions:` in its change block | check-today (S1) | yes |
 | decisions named in `chg.md` | make-decisions (S3), in `<book>/decisions/` | yes, when named |
-| `<book>/proofs.md`: the agreed rows that prove an id the slice touches (found by `slice_proofs` in prove's `common.py`) | write-proofs, in `/next-step`'s `proofs` step | yes; P20 blocks without them |
+| `<book>/proofs.md`: the agreed rows that prove an id the slice touches (found by `slice_proofs` in prove's `common.py`) | write-proofs, in `/next-step`'s `proofs` step | yes; `start.py` stops without them, and P20 blocks |
 | `limits.md` | decide-cases `scripts/find_limits.py` | yes; `check.py` blocks without it |
 | `today.md`, `hard-parts.md` | S1, S2 | read by the planner, not by scripts |
 | the book, with `part-0-front/features.md` | write-prd | yes |
@@ -135,7 +135,7 @@ The first 7 columns are the line's shape (`<plugin>/skills/LINE.md`, S5). The la
 python3 <plugin>/skills/plan-tasks/scripts/start.py <book> <slice-dir> --planner <agent name>
 ```
 
-It prints the counts of rows, proofs, decisions and read limits. If `limits.md` is missing, run decide-cases first:
+It prints the counts of rows, proofs, decisions and read limits. While the slice's proofs are not agreed (a rule with a draft row or no row, or no agreed row at all), it writes nothing, exits 1 and names the proofs step: a plan made then could never pass P20 or P05. Run `/next-step`'s `proofs` step for the feature, then start again. If `limits.md` is missing, run decide-cases first:
 `python3 <plugin>/skills/decide-cases/scripts/find_limits.py <book> <slice-dir> [--alias be=<backend>]`.
 
 ## Step 2. Weigh, then plan
@@ -209,13 +209,11 @@ Report each line as a number.
 |---|---|
 | `python3 <plugin>/skills/plan-tasks/scripts/test_check.py` | passes |
 | `check.py --final` exit code | 0 |
-| rows to cover with no task | 0 |
-| tasks with no row and no proof | 0 |
-| tasks with no UnifyApps Headless agent for their layer | 0 |
-| task count | inside the range |
-| read limits with `todo` | 0 |
-| rows the size checker opened | at least 1 in 5 rows to cover, and at least 5 |
-| size check rounds | at most 3 |
+| rows to cover with no task (P02) | 0 |
+| tasks with no row and no proof (P03) | 0 |
+| tasks with no UnifyApps Headless agent for their layer (P04) | 0 |
+| task count (P07) | inside the range |
+| read limits with `todo` (P11) | 0 |
 
 Also give the person:
 - the range and the task count, and the first range if it changed, with why;

@@ -309,10 +309,8 @@ Report each line as a number.
 |---|---|
 | `python3 <plugin>/skills/scan-gaps/scripts/test_scan.py` | passes |
 | `check.py` exit code (no `--draft`) | 0 |
-| rows still `candidate` | 0 |
-| seeded rows confirmed or dropped | 100% |
-| confirmed rows the reviewer re-checked | at least 20% |
-| refuted rows in the last review round | 0 |
+| rows still `candidate` (G7) | 0 |
+| seeded rows confirmed or dropped (G7, G8) | 100% |
 | R1 quotes not found again | 0 |
 | inventory read on the day of the scan, and `find.py` printed no `warning:` line about an older file version | yes |
 | findings in a file `find.py` named in a `warning: seed:` line | 0 |

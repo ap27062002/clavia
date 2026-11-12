@@ -63,7 +63,7 @@ It also holds `judged:`, the hash of the plan you judged. Run `python3 <plugin>/
 If you send the plan back, the planner fixes it, and a new size checker reviews the new plan.
 
 ## 6. Judged by
-- `check.py --final` needs your verdict `pass`, with a task count, range and `judged:` hash equal to `tasks.md` now.
+- `python3 <plugin>/skills/plan-tasks/scripts/check.py --final` needs your verdict `pass`, with a task count, range and `judged:` hash equal to `tasks.md` now.
 - Each fault you write has a task or row id and evidence a person can open.
 - Later: if `prove` (S8) or `write-back` (S9) finds a row that no task built, the miss counts against this review.
 

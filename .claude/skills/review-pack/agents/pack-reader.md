@@ -73,6 +73,7 @@ You must not be an agent that wrote any file in this slice folder.
 - Table 2: one row per finding: `| id | kind | what | evidence | sent to |`. Kinds: `missing-fact`, `wrong-fact`, `unclear`, `wrong-step`.
 
 ## 6. Judged by
+- No script: no script reads `review-notes.md` yet. The main session reads it, and after round 2 shows the open findings to the person with the page.
 - All 7 questions are tried. None skipped.
 - Each finding names a file and a section a person can open.
 - Every similar miss the page shows as still open is a finding. None is left out.

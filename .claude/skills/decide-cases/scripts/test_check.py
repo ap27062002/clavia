@@ -144,6 +144,28 @@ FAULTS = [
                 edit(f"{d}/cases.md", "## 2. Actions", "o.02 is two-way: yes\n\n## 2. Actions"))),
     ("a finder quotes the reference docs with alias ref, not docs", "H03",
      lambda d: edit(f"{d}/finders/reference.md", "docs:delete-a-label.md", "ref:delete-a-label.md")),
+    # todo.737261: one finder row in two different faults is still a double count
+    ("a finder row is in two kept hard parts", "H02",
+     lambda d: edit(f"{d}/hard-parts.md", "| hp.tag-during-untag | a task tagged during the untag pass keeps the dead label "
+                    "| read and delete are not held together | code.1 |",
+                    "| hp.tag-during-untag | a task tagged during the untag pass keeps the dead label "
+                    "| read and delete are not held together | code.1, scale.2 |")),
+    # todo.891355: no script read review-cases.md, so the Done rows on the review rested on an agent's word
+    ("the fresh case review never ran", "C14", lambda d: os.remove(f"{d}/review-cases.md")),
+    ("the case review is still started", "C14",
+     lambda d: edit(f"{d}/review-cases.md", "status: done", "status: started")),
+    ("the case review skipped a one-way row", "C14",
+     lambda d: edit(f"{d}/review-cases.md", "project.edit-steps~kind.reminder-step.email, ", "")),
+    ("the case review's every-5th sample is empty", "C14",
+     lambda d: edit(f"{d}/review-cases.md", ", task.complete~task.history.events]", "]")),
+    ("the case review leaves a blocking finding open", "C14",
+     lambda d: edit(f"{d}/review-cases.md", "| unclear | app:server.py \"history.write\" | no | open |",
+                    "| wrong-answer | app:server.py \"history.write\" | yes | open |")),
+    ("a round 2 case review lost round 1's file", "C14",
+     lambda d: edit(f"{d}/review-cases.md", "round: 1", "round: 2")),
+    ("a blocking finding is sent to a question before the last round", "C14",
+     lambda d: edit(f"{d}/review-cases.md", "| unclear | app:server.py \"history.write\" | no | open |",
+                    "| wrong-answer | app:server.py \"history.write\" | yes | question: q.project-steps-for-started |")),
     ("a prompt is left unanswered", "H06",
      lambda d: edit(f"{d}/hard-parts.md", "| Abuse | does not apply: no outside caller can reach label delete in this app |", "| Abuse | todo |")),
 ]
@@ -257,6 +279,62 @@ def main():
             fails.append("without --judge, a todo row must block C05")
         else:
             print("ok      --judge lets the judge's new rows wait; without it they block")
+        # todo.204509: the judge's new row may leave its door todo too; the decider's second pass sets it
+        d = copy_slice(tmp, "judge-door")
+        edit(f"{d}/cases.md", "| label.delete.k.same-time | other | label.delete | none | block | a task tagged during "
+             "the untag pass must not keep a dead label | none | two-way |",
+             "| label.delete.k.same-time | other | label.delete | none | todo | a task tagged during "
+             "the untag pass must not keep a dead label | none | todo |")
+        got = failing(check.run(BOOK, d, FINDINGS, ALIAS, None, True)) & {"C05", "C06", "C09"}
+        if got:
+            fails.append(f"--judge: a judge-added row with answer and door todo blocks {sorted(got)}")
+        elif not {"C05", "C09"} <= failing(run_check(d)):
+            fails.append("without --judge, a row with door todo must block C09")
+        else:
+            print("ok      --judge lets the judge's new row leave its door todo; without it C09 blocks")
+        # todo.737261: an older file wrote the merge both ways (kept found by lists scale.2, and a merged row
+        # names it too); that is one fault, so H02 must not count it twice
+        d = copy_slice(tmp, "merged-both-ways")
+        edit(f"{d}/hard-parts.md", "| hp.tag-during-untag |",
+             "| hp.untag-reads-500 | label delete reads only 500 tasks | same bug seen twice | scale.2 | "
+             "app:server.py \"limit=500\" | same as hp.untag-past-500 | merged |\n| hp.tag-during-untag |")
+        if "H02" in failing(run_check(d)):
+            fails.append("H02 counts a finder row twice when its merged row names the same kept part")
+        else:
+            print("ok      a merge written in the kept row and in a merged row is one hard part (H02)")
+        # todo.891355: after the last round, an open finding goes to make-decisions as a question
+        d = copy_slice(tmp, "review-round-3")
+        edit(f"{d}/review-cases.md", "round: 1", "round: 3")
+        edit(f"{d}/review-cases.md", "| unclear | app:server.py \"history.write\" | no | open |",
+             "| wrong-answer | app:server.py \"history.write\" | yes | question: q.project-steps-for-started |")
+        for n in (1, 2):
+            shutil.copy(f"{d}/review-cases.md", f"{d}/review-cases-round-{n}.md")
+        if "C14" in failing(run_check(d)):
+            fails.append(f"C14: a round 3 finding sent to a question still blocks: {run_check(d)['C14']['items']}")
+        elif os.remove(f"{d}/review-cases.md") or "C14" in failing(check.run(BOOK, d, FINDINGS, ALIAS, None, True)):
+            fails.append("--judge: a missing review-cases.md must wait, the review runs after the judge")
+        elif check.review_sample({f"r{i}": {"door": "two-way"} for i in range(3)})[1] != ["r0"]:
+            fails.append("with fewer than 5 other rows, the sample must still hold one row")
+        else:
+            print("ok      C14: a round 3 finding may go to a question; --judge waits; a short sample keeps one row")
+        # The case-reviewer card: round 2 checks round 1's rows again, plus every row the decider changed. When the
+        # decider makes a row one-way, a sample worked out from today's cases.md moves, so round 2 could never pass.
+        d = copy_slice(tmp, "review-round-2-door-changed")
+        edit(f"{d}/cases.md", "| every task loses the label, with paging past 500 | none | two-way |",
+             "| every task loses the label, with paging past 500 | q.project-steps-for-started | one-way |")
+        shutil.copy(f"{d}/review-cases.md", f"{d}/review-cases-round-1.md")
+        edit(f"{d}/review-cases.md", "round: 1", "round: 2")
+        edit(f"{d}/review-cases.md", "task.complete~task.history.events]",
+             "task.complete~task.history.events, label.delete~task.l.labels]")
+        if "C14" in failing(run_check(d)):
+            fails.append(f"C14: round 2 written as the card says still blocks: {run_check(d)['C14']['items']}")
+        else:
+            edit(f"{d}/review-cases.md", "task.complete~task.history.events, ", "")
+            items = run_check(d)["C14"]["items"]
+            if not any(i.startswith("task.complete~task.history.events: in the sample round 1 fixed") for i in items):
+                fails.append(f"C14: round 2 dropped a row round 1 sampled, and C14 did not name it: {items}")
+            else:
+                print("ok      C14: round 2 checks round 1's sample, so a door the decider changes never moves it")
         # planted faults
         for i, (name, cid, plant) in enumerate(FAULTS):
             d = copy_slice(tmp, f"fault{i}")

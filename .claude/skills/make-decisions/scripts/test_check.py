@@ -544,6 +544,21 @@ def main():
             bad = {k: v for k, v in run_on(root).items() if v}
             print(f"pass {i:2} {'ok' if not bad else 'BLOCKED ' + str(bad)}: {name}")
             ok &= not bad
+        # #233: step 9 stamps the skill version on the reviewed files after the last review; the stamp alone
+        # must not make D16 say the shipped version was never reviewed
+        root = os.path.join(tmp, "stamped")
+        shutil.copytree(FIX, root)
+        stamp(root)
+        s = os.path.join(root, SLICE)
+        sys.path.append(os.path.join(os.path.dirname(os.path.dirname(HERE)), "check-today", "scripts"))
+        import common
+        import skill_version
+        for p in check.judged_paths(s, common.read_decisions(os.path.join(s, "decisions"), SLICE)):
+            skill_version.stamp(p, "git:1234567 files:89abcdef")
+        hit = not run_on(root).get("D16")
+        print(f"stamp after review {'ok' if hit else 'BLOCKED by D16'}: step 9's skill_version stamp on questions.md "
+              "and the decision pages after the last review")
+        ok &= hit
         # e2e2.34: blind_doors.py writes each two-way page with no door, door test or door word
         root = os.path.join(tmp, "blind")
         shutil.copytree(FIX, root)

@@ -113,7 +113,7 @@ An email, an SMS, a call to an outside web address or a write to another system 
 - **A `no` that names the words.** The pick is "never send it again", so the same people get the same reminders as today. The sends test says `no` and names "send it again", because only the turned-down option sends. That passes D8.
 
 ## 6. Judged by
-- `scripts/check.py`: every open question has one outcome; all 10 steps; a reference quote found again in the file, or `silent` after opening every page the search finds; 7 door tests that match the door; no one-way door decided by an agent; options, pick and reference option; step 4 cites code or a book id; step 8 names a law; step 10 is Given / When / Then; questions.md is written (D19); each decision is written back into cases.md and chg.md (D20).
+- `python3 <plugin>/skills/make-decisions/scripts/check.py`: every open question has one outcome; all 10 steps; a reference quote found again in the file, or `silent` after opening every page the search finds; 7 door tests that match the door; no one-way door decided by an agent; options, pick and reference option; step 4 cites code or a book id; step 8 names a law; step 10 is Given / When / Then; questions.md is written (D19); each decision is written back into cases.md and chg.md (D20).
 - The decision reviewer (`agents/decision-reviewer.md`): opens every quote, re-runs the door tests, writes a pre-mortem per outcome.
 
 ## 7. Decides alone

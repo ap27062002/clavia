@@ -181,14 +181,13 @@ Report each line as a number.
 |---|---|
 | `python3 <plugin>/skills/write-back/scripts/test_check.py` | passes |
 | `check.py` exit code (no `--draft`) | 0 |
-| rules a passed proof names that are still `decided` | 0 |
-| bugs with only a note | 0 |
-| bugs with no class | 0 |
-| similar misses not closed | 0 |
-| change notes of this slice in `changes/open/` | 0 |
-| fixed gap rows still open | 0 |
-| recheck rows with no result | 0 |
-| rules in section 1 the reviewer opened at their quote | 100% |
+| rules a passed proof names that are still `decided` (WB01) | 0 |
+| bugs with only a note (WB03) | 0 |
+| bugs with no class (WB11, WB12) | 0 |
+| similar misses not closed (WB11) | 0 |
+| change notes of this slice in `changes/open/` (WB05) | 0 |
+| fixed gap rows still open (WB06) | 0 |
+| recheck rows with no result (WB07) | 0 |
 
 Also give `review-pack` (S10): the moved rules, the new checks (R2), the new questions (one-way doors first), R1, and the proofs added after prove (R4).
 

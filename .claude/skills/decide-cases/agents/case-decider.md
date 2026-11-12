@@ -68,7 +68,7 @@ Do not start without these.
 - Nothing else. Never edit the book or `chg.md`.
 
 ## 6. Judged by
-- `check.py`: C02 to C11 at 0. No `todo` left.
+- `python3 <plugin>/skills/decide-cases/scripts/check.py`: C02 to C11 at 0. No `todo` left.
 - The case reviewer re-checks every one-way row and every 5th row.
 
 ## 7. Decides alone

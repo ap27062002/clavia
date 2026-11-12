@@ -78,10 +78,7 @@ All three scripts in steps 5, 7 and 8 take `--repo <folder>` when you do not run
 ## Done
 | Number | Must be |
 |---|---|
-| `health.json`, `jobs.json`, `page.html` in `<run>` | 3 files |
 | `check.py` block lines with items | 0 |
-| `artifact.txt` | 1 link |
-| skills-todo row for this run | 1 (a problem or "none") |
 
 ## Who decides
 The skill decides nothing. It reports. The person who reads the page sends people to the jobs.

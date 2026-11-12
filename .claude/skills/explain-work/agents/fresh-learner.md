@@ -30,6 +30,7 @@ Never read the notes, the sources or the lesson plan's answers.
 `<work>/explain/learner-check.md`: one row per question, `| question | answer | quote | on the page |`, then the 5-sentence explain-back, then the list of words met too early.
 
 ## 6. Judged by
+- No script: no script reads `learner-check.md`. The planner judges your answers.
 - The planner compares the answers with the plan's answers. Each wrong or missing answer sends its chapter back to the writer. At most 2 rounds.
 
 ## 7. Decides alone

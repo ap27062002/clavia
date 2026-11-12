@@ -183,13 +183,14 @@ If section 7 says `Answer: yes`, stop the slice. Tell the person in one line, wi
 | T10 | yes | "Already true?" answers yes, no or part and names claims |
 | T11 | yes | open points have ids and say yes or no to one-way door |
 | T12 | yes | every `t.`, `h.`, `d.`, `o.` id used is defined |
-| T13 | yes | an open point's own row is never one an answered question or an agreed decision already names |
+| T13 | yes | an open point's own row is never one an answered question or an agreed decision already names, with no exception (the code disagreeing is a section 6 disagreement; an ask to change the answer goes to write-prd). A decision of this slice (its `slice:`, or `chg.md` `decisions:`) and the questions it answers are left out: S3 made them after S1 |
 | T14 | yes | a claim that the platform or an outside API cannot do something cites one saved real call, `call:calls/<name>.md "<words from the answer>"` (a file in the slice folder with a `request:` line and an `answer:` line). A type, a schema or a doc alone is not proof: such a claim starts `unproven:` and an open point names it. A team once built weeks of workaround on a type that had no field for X; the call took X all along |
 | C1 | yes | `chg.md` has the change-note shape, front matter `slice:`, one `change` block with `decisions:` (decision ids only), and the block matches its rows |
 | C2 | yes | changed and removed ids exist in the book; added ids are new, well shaped, on a thing that exists |
 | C3 | yes | every row's `what` ends with `why:` and names a claim, hidden link, disagreement, gap id or `request` |
 | C4 | yes | every row names the page that defines the id (added: a part that exists) |
 | C5 | yes | every touched row with role `changes` is a row in `chg.md` |
+| C10 | yes | a feature slice: every row its `book_change` note adds, changes or removes, and that the slice touches, is a row in `chg.md`. The note says what the slice builds, so the reader does not choose it. The one way out: another slice builds the row, and its touched row's `why` says `built by <slice id>`. As a report, the count rested on the reader's word |
 | C6 | yes | every disagreement of kind wrong-fact, source-stale, missing-in-book, version-stale or unknown-settled (the book says unknown, and the code settles it) is named by a `chg.md` row |
 | C7 | yes | every added action has a `page` block (id, thing, verb, touches, writes_fields, writes_history, edits_kinds), which decide-cases needs to list its rows |
 | C8 | yes | every added or changed rule is written `#### <id> · <title>` with its sentence on the next line; every added or changed table row is written in full under the book's own table header; every `### <page>, <section>` line names a real section of that page (for example `6. Links it stores`, not `5. Links`), and each row sits under the line of its own page (LINE.md; hand-to-nebula reads them) |
@@ -220,19 +221,19 @@ Report each line as a number.
 |---|---|
 | `python3 <plugin>/skills/check-today/scripts/test_check.py` | passes |
 | `check.py --final` exit code | 0 |
-| rows of `touched.json` not in the touched table | 0 |
-| code files of `touched.json` not in the code table | 0 |
-| cited files that are not the highest version | 0 |
-| hidden-link kinds not searched | 0 |
-| claims re-opened by the checker | every disagreeing claim, and at least 1 in 5 of the rest |
-| re-opened claims left with found or holds `no` | 0 |
-| inventory made on the day of the run | yes |
-| skill-todo lines open and unfiled from earlier runs | 0 |
-| bugs with no class | 0 |
-| book bugs with no book change, why-missed line or stop-repeat | 0 |
-| book bugs with fewer than 3 finders | 0 |
-| similar-miss places not judged | 0 |
-| rows a feature slice adds in `chg.md` | 0 |
+| rows of `touched.json` not in the touched table (T6) | 0 |
+| code files of `touched.json` not in the code table (T7) | 0 |
+| cited files that are not the highest version (T5) | 0 |
+| hidden-link kinds not searched (T8) | 0 |
+| claims re-opened by the checker (K2) | every disagreeing claim, and at least 1 in 5 of the rest |
+| re-opened claims left with found or holds `no` (K3) | 0 |
+| skill-todo lines open and unfiled from earlier runs (W1) | 0 |
+| bugs with no class (B3) | 0 |
+| book bugs with no book change, why-missed line or stop-repeat (B5, B6, B7) | 0 |
+| book bugs with fewer than 3 finders (M1) | 0 |
+| similar-miss places not judged (M3) | 0 |
+| rows a feature slice adds in `chg.md` (F2) | 0 |
+| touched rows of a feature's book change that `chg.md` leaves out, with no `built by <slice id>` (C10) | 0 |
 
 Also give the person, in this order:
 - each bug's class, and for a book bug its why-missed line and similar misses found;

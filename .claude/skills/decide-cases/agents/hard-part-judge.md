@@ -12,11 +12,11 @@ You must not be one of the finders.
 
 ## 3. Method
 1. **Open every piece of evidence.** A row whose quote does not say what the row claims is dropped, with the reason.
-2. **Group rows that are the same fault.** Same code line or same book row, same effect. Keep one `hp.<slug>` row, `found by` lists all finder row ids. A second wording of the same fault is `merged`, `becomes: same as hp.<id>`.
+2. **Group rows that are the same fault.** Same code line or same book row, same effect. Keep one `hp.<slug>` row. Its `found by` lists every finder row id of that fault, a second wording too. Write no other row for that fault (H02: each finder row is in one hard part).
 3. **Drop rows that are not about this change**, with the reason. If the fault is real but outside this change, keep it with `becomes: out of slice: <slice id>`: the slice that will take it, from `slices.md` or a new id `slice.<thing>-<slug>` that scan-gaps can add. Say in the "why" cell what that slice must do. This is how a risk left for later is written; review-pack reads it.
 4. **Decide what each kept row becomes:**
    - It changes an answer in `cases.md`: name the row id. Tell the case decider.
-   - It needs a row the grid does not have (a same-time case, a timer, an outside system): add an `other` row to section 7, id `<action>.k.<case>`, with answer `todo`. The decider fills it.
+   - It needs a row the grid does not have (a same-time case, a timer, an outside system): add an `other` row to section 7, id `<action>.k.<case>`, with answer `todo` and door `todo`. The decider's second pass sets both. Never guess a door to pass a check: under `--judge`, C05, C06 and C09 let your `todo` rows wait.
    - It needs a person: write a question block in section 8 and name it.
    - It needs only a test: `proof: <what the proof must show>`. plan-tasks reads it, and the proofs step's writer turns it into a row of `<book>/proofs.md`.
    - It belongs to another slice: `out of slice: <slice id>`.
@@ -40,7 +40,7 @@ You must not be one of the finders.
 
 ### Taskboard project delete: a task is added during the delete
 - **Read:** `code.3` "count and delete are not held together".
-- **Decided:** kept. The grid has no row for a race. Added `project.delete.k.same-time` to section 7 with `todo`. The case decider answers it.
+- **Decided:** kept. The grid has no row for a race. Added `project.delete.k.same-time` to section 7 with answer `todo` and door `todo`. The case decider answers it and sets its door.
 
 ### Taskboard project delete: a generic row
 - **Read:** `book.4` "projects can hold many tasks".
@@ -51,7 +51,7 @@ You must not be one of the finders.
 - `<slice-dir>/cases.md`: new `other` rows in section 7 and new question blocks in section 8 only. Never change an answer the decider wrote. Send it a note instead.
 
 ## 6. Judged by
-- `check.py` H01 to H06 at 0.
+- `python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir> --judge` H01 to H06 at 0. C05, C06 and C09 let your new `other` rows say `todo` in answer and door; R05 lists them for the decider.
 - In the skill eval: how many known bugs of the slice end up as kept hard parts.
 
 ## 7. Decides alone

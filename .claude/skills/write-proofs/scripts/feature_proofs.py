@@ -45,6 +45,13 @@ Checks:
        a part, with a fail if: part (reads_as_reader)
   P28  every screen. id a row's action names has a long-content states row, and its proof rows read the screen
        at 2 widths at least, in px. Its own id, apart from P25, so a book written before it fails P28 only
+  P29  every screen control that starts an action of the feature (a control id in the action page's started_from)
+       is pressed by a row: the row's action names the control id as a whole id, or the control's screen id and a
+       press verb (presses, clicks, taps, picks, chooses) right before the control's words. Only an action with a
+       rule that needs a row now is asked
+
+Every command needs <book>/proofs.md. write-prd's build.py makes the empty page when a book has none, so the contents
+page lists it (write-prd K36); rows never change the build. So the writer only adds rows, and `list` only lists.
 
 `agree` needs the fresh reviewer's file (--review): kind proof-review, status done, slice: this feature, a
 reviewed_by, and rounds as the plugin's scripts/review_rounds.py says (the one rule for a review's rounds): a
@@ -112,7 +119,8 @@ FEATURE_CHECKS = [("P20", "every rule of the feature that needs a row has one"),
                   ("P25", "every screen a row names has its normal, empty, error and deleted-item states rows"),
                   ("P26", "every target the feature page names has a row"),
                   ("P27", "a rule whose result is seen on a screen or outside the app has a row that looks there"),
-                  ("P28", "every screen a row names has its long-content states row, read at 2 widths")]
+                  ("P28", "every screen a row names has its long-content states row, read at 2 widths"),
+                  ("P29", "every screen control that starts an action of the feature is pressed by a row")]
 
 
 def feature_rules(B, feature):
@@ -277,6 +285,38 @@ def features_to_write(B, rows, features):
             or unseen_rules(B, rows, f)]
 
 
+PRESS = r"\b(?:press|presses|pressed|click|clicks|clicked|tap|taps|tapped|pick|picks|picked|choose|chooses|chose)\s+"
+
+
+def presses(text, cid, screen, words):
+    """True when a row's action presses the control: it names the control id as a whole id (not the start of a
+    longer one, like ...delete-all), or it names the control's screen id and a press verb right before the control's
+    words, as whole words ("presses Delete", not "sees that a deleted label is gone")."""
+    if re.search(rf"(?<![\w.-]){re.escape(cid)}(?![\w-]|\.\w)", text):
+        return True
+    if not words or screen not in SCREEN_ID.findall(text):
+        return False
+    return bool(re.search(PRESS + r"(?:the\s+)?[\"'“]?" + re.escape(words) + r"(?![\w-])", text, re.I))
+
+
+def unpressed_controls(B, mine, feature):
+    """P29: the controls in started_from of the feature's actions that no row of the feature presses (presses)."""
+    out = []
+    actions = live_actions(B)
+    texts = [unquoted(r.get("action")) for r in mine.values()]
+    for a in feature_actions(B, feature):
+        if not prove.rules_needing_row(B, a):
+            continue    # every rule of the action waits on a question, so no row can press its controls yet
+        for cid in actions[a].get("started_from", []):
+            c = B["controls"].get(cid)
+            if c is None:
+                continue    # a timer, an automation or another start, not a control a person presses
+            screen, words = cid.rsplit(".", 1)[0], (c.get("control (words shown)") or "").strip()
+            if not any(presses(t, cid, screen, words) for t in texts):
+                out.append(f"{cid} ('{words}') starts {a}, and no row's action presses it on {screen}")
+    return out
+
+
 def read_states(path):
     """The page's states table: {(screen id, state): rows cell}. {} with no page or no table."""
     if not os.path.isfile(path):
@@ -344,7 +384,8 @@ def run(B, rows, feature, states=None, skip=()):
                            "review, and run agree again")
     items = {"P20": p20, "P21": p21, "P22": p22, "P23": p23, "P24": p24,
              "P25": state_faults(rows, mine, states or {}), "P26": missing_targets(B, rows, feature),
-             "P27": unseen_rules(B, rows, feature), "P28": state_faults(rows, mine, states or {}, (LONG,))}
+             "P27": unseen_rules(B, rows, feature), "P28": state_faults(rows, mine, states or {}, (LONG,)),
+             "P29": unpressed_controls(B, mine, feature)}
     return {cid: {"name": name, "blocking": True, "items": [] if cid in skip else items[cid]}
             for cid, name in FEATURE_CHECKS}
 
@@ -462,6 +503,10 @@ def main(argv=None):
         return 0
     if a.feature not in levels.feature_pages(B):
         print(f"no live feature page has id {a.feature}", file=sys.stderr)
+        return 2
+    if not os.path.isfile(page):
+        print(f"no {page}: write-prd's build.py makes the empty page. Run "
+              f"python3 <plugin>/skills/write-prd/book/scripts/build.py {a.book}, then this again", file=sys.stderr)
         return 2
     if a.command == "list":
         show_list(B, rows, a.feature)

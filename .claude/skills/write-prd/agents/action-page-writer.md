@@ -132,7 +132,7 @@ Do not start without these.
 - `notes/<your name>.md`: missing ids, actions you think the inventory missed (with source), questions.
 
 ## 6. Judged by
-- `check.py --inventory`: every page has a `started_from` that is in the inventory; every page names one home feature that is an `in` scope row (K78); every inventory action has a page or a `not-written` reason; every required ripple and part-way row exists; every rule has an example; no rule text appears on 2 pages; K46 to K51 on sources, answers and one-way doors.
+- `python3 <plugin>/skills/write-prd/book/scripts/check.py --inventory`: every page has a `started_from` that is in the inventory; every page names one home feature that is an `in` scope row (K78); every inventory action has a page or a `not-written` reason; every required ripple and part-way row exists; every rule has an example; no rule text appears on 2 pages; K46 to K51 on sources, answers and one-way doors.
 - The reviewer: opens 100% of your `started_from` sources, samples `today` rules, and tries to write an example your rules do not answer.
 
 ## 7. Decides alone

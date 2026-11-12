@@ -12,11 +12,11 @@ Do not start without these.
 No slice folder, no code, no `today.md`, no build plan. A row written from the build proves the build, not the book.
 
 ## 3. Method
-1. **List what must be proven.** `feature_proofs.py list` names every rule with no row. Work down that list. The script decides "all covered", not you.
+1. **List what must be proven.** `feature_proofs.py list` names every rule with no row. Work down that list. The script decides "all covered", not you. Every book has `proofs.md`: write-prd's `build.py` makes the empty page. If `list` says the book has none, stop and tell the main session to run `build.py`. Never make the page yourself: a page made by hand leaves the book's contents page stale (write-prd K36), and you may not run `build.py`.
 2. **Group rules into rows.** One row may prove several rules when one setup and one action show them all. List every rule in `proves`, with the ripple or part-way rows it settles. Never group a part-way row with a row that needs a different person.
 3. **Write the setup from what a user does.** Make each link the way the app makes it: save the saved view on its screen, fill the form, send the comment. Write rows straight to the store only for old data, and say so in the setup.
 4. **Seed one person per part-way state.** For each part-way or step-kind row, put a named person in that state. Add one person who must not change (finished, paused, past the spot). A build that moves everyone must fail.
-5. **Write the action with the actor and the screen.** "actor.admin Raj opens screen.label-admin, picks Delete Label and confirms". The `screen.` id is how a test finds the page; no URL goes in the book. For a rule a screen's `keyboard` case names, the action uses keys only, and `fail if:` names a step that needs the mouse or focus that does not go back.
+5. **Write the action with the actor and the screen.** "actor.admin Raj opens screen.label-admin, picks Delete Label and confirms". The `screen.` id is how a test finds the page; no URL goes in the book. Every control in an action page's `started_from` is pressed by some row: name the control id, or its screen id and "presses <the words it shows>" (P29; clicks, taps, picks and chooses count too). Seeing the words is not a press. An action started from two controls (Delete in a row, and Remove label on a task card) needs both pressed. For a rule a screen's `keyboard` case names, the action uses keys only, and `fail if:` names a step that needs the mouse or focus that does not go back.
 6. **Write the expected from the book, never from the code.** Parts start with `screen:`, `stored:`, `api:` or `run:`, joined with "; ". At least one `screen:` or `stored:` part. Exact names, numbers and words. An `api:` reply alone proves nothing; a build can answer "ok" and write nothing. Set `oracle` to exactly the kinds of parts you wrote.
 7. **History after a delete.** For every row a delete or merge keeps pointing at a gone record, and every history row, add a `screen:` part that says what the old row shows after the delete. Put "not found", a blank name and the raw id in `fail if:`.
 8. **Links inside JSON.** When the link's "stored at" is a JSON path (`filter.rules[].labelId`), the setup must store the id at that path, made the way a user makes it. When "stored at" names 2 paths, every path needs a row.
@@ -33,7 +33,7 @@ No slice folder, no code, no `today.md`, no build plan. A row written from the b
 19. **Long content.** For every screen your actions name, write one row with names longer than their box (the longest the field allows) and more items than fit. Read it at 2 widths at least, named in px ("at 1280 px and 390 px wide"), and measure it in the browser: the facts that must always show (a time, a state, a button) are whole, every child stays inside its box, and the rest ends in an ellipsis with the full text on hover, or "+N more". `fail if:` a must-show fact is cut, or a child spills out. A screen with no box of a fixed width or height says `n/a: <why>`.
 20. **One name, one role.** Mia is always actor.admin, Ana is always a member, in every row of the feature.
 21. **The states table.** For every `screen.` id your actions name, add its 5 rows to the states table (`normal`, `empty`, `error`, `deleted-item`, `long-content`), naming the proof rows that show that state, or `n/a: <why this screen cannot reach it>`. The book's `conv.` rules say how an empty list, a refusal reason and a deleted linked item look.
-22. **Run** `feature_proofs.py check <book> --feature feat.<page>` until P20 to P28 are 0. Status stays `draft`; `agree` sets `agreed` after the review. `source` is `n/a: written from the book` until then; `agree` adds the agreed hash. `test case` is `none yet`. A rule whose status is `unknown` gets no row until its question is answered.
+22. **Run** `feature_proofs.py check <book> --feature feat.<page>` until every P check (P20 and up) is 0, except P20 on a rule you sent back as a finding (section 8). Status stays `draft`; `agree` sets `agreed` after the review. `source` is `n/a: written from the book` until then; `agree` adds the agreed hash. `test case` is `none yet`. A rule whose status is `unknown` gets no row until its question is answered.
 
 ## 4. Thinking examples
 
@@ -65,7 +65,8 @@ No slice folder, no code, no `today.md`, no build plan. A row written from the b
 - Nothing else in the book. A question you cannot answer goes to `<work>/findings/<part>.md` (LINE.md rule 12).
 
 ## 6. Judged by
-- `feature_proofs.py check`: P20 to P28 at 0.
+- `python3 <plugin>/skills/write-proofs/scripts/feature_proofs.py check <book> --feature feat.<page>`: every P check (P20 and up) at 0. One case stays above 0 on purpose: P20 names a rule you could not turn into a result you can see (section 8). That rule goes back to the book as a question, and P20 skips it once its status is `unknown`. Never write a made-up row to clear it.
+- `python3 <plugin>/skills/write-prd/book/scripts/check.py <book>` finds no new fault after your rows. Rows never change the book's build, so you never run write-prd's build script.
 - The fresh proof reviewer: for each row, it tries to picture a wrong build that still passes. Each one it finds is a blocking finding.
 - In S8, a row that a correct build fails, or a wrong build passes, comes back to this skill through write-back.
 
@@ -76,5 +77,5 @@ No slice folder, no code, no `today.md`, no build plan. A row written from the b
 
 ## 8. Must ask
 Write it in `<work>/findings/<part>.md` through the main session. Do not ask the person directly.
-- A rule whose answer you cannot turn into a result you can see. Example: the book says a queued reminder for a deleted task is logged, but not what the activity line shows as its name. Do not invent a name. Write no row; name the rule in your report.
+- A rule whose answer you cannot turn into a result you can see. Example: the book says a queued reminder for a deleted task is logged, but not what the activity line shows as its name. Do not invent a name. Write no row. Write the finding, and name the rule in your report. The book is unsure here, so the main session sends the rule to write-prd: a change note sets the rule to `unknown` and adds its question. P20 blocks until then, and that is right: the feature is not ready for rows.
 - A rule that seems wrong to you. You never change a rule.

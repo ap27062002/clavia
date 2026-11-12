@@ -8,6 +8,8 @@ Writes <slice-dir>/tasks.md from templates/tasks.md, with the counts filled in, 
 listed in a note above the tasks table, the layers, kinds and agents in a note above the build items
 (common.kinds_note), and one row per read limit in section 5.
 It never overwrites a tasks.md that exists.
+It writes nothing, and exits 1 naming the proofs step, while the slice's proofs are not agreed: a rule
+with a draft row or no row, or no agreed row at all. Every plan would fail P20 or P05 then (#233).
 """
 import argparse
 import os
@@ -15,7 +17,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import SKILL, kinds_note, parse, read, read_limits, rows_to_cover, rule_limits, slice_slug  # noqa: E402
+from common import SKILL, kinds_note, parse, proof_stops, read, read_limits, rows_to_cover, rule_limits, slice_slug  # noqa: E402
 
 
 def main(argv=None):
@@ -29,6 +31,14 @@ def main(argv=None):
         sys.exit(f"{out_path} exists. Edit it, or delete it to start again.")
     B = parse(a.book)
     R = rows_to_cover(B, a.book, a.slice_dir)
+    stops, waiting = proof_stops(B, R["slice_proofs"], "its feature")
+    if not stops and not R["proofs"]:
+        stops = ["no agreed row of <book>/proofs.md proves a row this slice touches, and every task names one "
+                 "(P05)"] + waiting
+    if stops:
+        sys.exit("The slice's proofs are not ready, so every plan would fail P20 or P05. Run /next-step's proofs "
+                 "step (write-proofs) for the feature first, then start again. Wrote nothing.\n  "
+                 + "\n  ".join(stops))
     sid = os.path.basename(os.path.abspath(a.slice_dir).rstrip(os.sep))
     t = read(os.path.join(SKILL, "templates", "tasks.md"))
     # front matter

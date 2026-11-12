@@ -70,8 +70,8 @@ Do not start without these.
 - New app: `<work>/pm/request-<date>.md`, and the `pm` row in the README alias table. Copy with no docs: the `shot` and `web` alias rows.
 
 ## 6. Judged by
-- `check.py`: front matter and headings, ids defined once, every journey step names an action that exists, prose counts match their lists.
-- Script numbers: every `in` feature has a depth set by the person, or `unknown` with a question. The out list is not empty. Every target has a number and a unit (`check.py` K81). Every feature in says its load and cost (`check.py` K86).
+- `python3 <plugin>/skills/write-prd/book/scripts/check.py`: front matter and headings, ids defined once, every journey step names an action that exists, prose counts match their lists.
+- Script numbers: every `in` feature has a depth set by the person, or `unknown` with a question. The out list is not empty. Every target has a number and a unit (`python3 <plugin>/skills/write-prd/book/scripts/check.py` K81). Every feature in says its load and cost (`python3 <plugin>/skills/write-prd/book/scripts/check.py` K86).
 - The reviewer: reads only `overview.md` and `features.md`, lists what it thinks is in, and compares with the parts. Differences are findings.
 
 ## 7. Decides alone

@@ -26,6 +26,9 @@ sys.path.append(os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", 
 import bugs  # noqa: E402  (check-today: the bug and feature gate)
 
 CHANGE_ANSWERS = {"part-way", "step-kind"}   # rows about people part way through
+REVIEW_FILE = "review-cases.md"              # the fresh case reviewer's file (Step 5)
+REVIEW_HEADER = ["id", "row id", "kind", "evidence", "blocking", "status"]
+REVIEW_LAST_ROUND = 3
 
 
 def qs_of(cell):
@@ -210,6 +213,8 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
     for rid, r in rows.items():
         k, a, says = r["row kind"].strip(), r["answer"].strip(), r["book says"].strip()
         door, qs = r["door"].strip(), qs_of(r["question"])
+        if door == TODO and rid in judge_todo:
+            continue    # the judge's new row: the decider's second pass sets its door with its answer
         if door not in DOORS:
             bad.append(f"{rid} door '{door}'")
             continue
@@ -337,7 +342,12 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
                 if fr not in finder_rows:
                     bad.append(f"{hid} found by {fr}, which no finder file has")
     bad += [f"{fr} is not in any hard part's found by" for fr in finder_rows if fr not in used]
-    bad += [f"{fr} is in {len(h)} hard parts: {h}" for fr, h in used.items() if len(h) > 1]
+    # a merged part is the same fault as its kept part, so a finder row in both is in one hard part.
+    # The judge lists every finder row in the kept part's found by; older files also have a merged row.
+    def fault_of(hid):
+        m = re.match(r"same as (hp\.[\w-]+)", parts[hid]["becomes"].strip())
+        return m.group(1) if parts[hid]["status"].strip() == "merged" and m else hid
+    bad += [f"{fr} is in {len(h)} hard parts: {h}" for fr, h in used.items() if len({fault_of(x) for x in h}) > 1]
     add("H02", "every finder row is in exactly one hard part (kept, merged or dropped)", bad)
 
     bad = []
@@ -415,6 +425,10 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
         bad.append(f"prompt '{p}': '{v[:50]}'")
     add("H06", "every prompt names hard parts that exist, or says why it does not apply", bad)
 
+    # ---------------------------------------------------------------- the fresh review (Step 5)
+    add("C14", "review-cases.md is done, checked every one-way row and the every-5th sample (at least one other "
+        "row), and leaves no blocking finding open", review_faults(slice_dir, rows, known_q, judge))
+
     # ---------------------------------------------------------------- reports
     add("R01", "rows for actions not in the table", [rid for rid in rows if rid.split("~")[0].split(".k.")[0]
                                                      not in table and rows[rid]["row kind"].strip() != "other"], False)
@@ -430,6 +444,60 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
     kept = [h for h, r in parts.items() if r["status"].strip() == "kept"]
     add("R04", "kept hard parts", kept, False)
     return out
+
+
+def review_sample(rows, slice_dir=None):
+    """The rows the case reviewer must check (case-reviewer.md step 1): every one-way row, and a sample of the
+    others. Round 1 takes the other rows numbered 5, 10, 15 in file order from section 3 to section 7 (number 1
+    when there are fewer than 5). Every later round checks round 1's rows again: the `checked:` list of
+    review-cases-round-1.md, less any row cases.md no longer has. So a door the decider changes never moves
+    the sample."""
+    one = [rid for rid, r in rows.items() if r["door"].strip() == "one-way"]
+    first = os.path.join(slice_dir, "review-cases-round-1.md") if slice_dir else None
+    if first and os.path.exists(first):
+        kept = md.as_list(md.front_matter(open(first).read()).get("checked"))
+        return one, [rid for rid in kept if rid in rows and rid not in one]
+    others = [rid for rid in rows if rid not in one]
+    return one, others[4::5] or others[:1]
+
+
+def review_faults(slice_dir, rows, known_q, judge=False):
+    """C14: what review-cases.md must show. With --judge (before the review) a missing file waits."""
+    p = os.path.join(slice_dir, REVIEW_FILE)
+    if not os.path.exists(p):
+        return [] if judge else [f"no {REVIEW_FILE}: run the fresh case reviewer (Step 5, agents/case-reviewer.md)"]
+    t = open(p).read()
+    fm = md.front_matter(t)
+    bad = []
+    if fm.get("status") != "done":
+        bad.append(f"status is '{fm.get('status')}', not done")
+    try:
+        rnd = int(fm.get("round", "").strip())
+    except ValueError:
+        rnd = 0
+        bad.append("front matter round is not a number")
+    for n in range(1, rnd):
+        if not os.path.exists(os.path.join(slice_dir, f"review-cases-round-{n}.md")):
+            bad.append(f"round {rnd}, but review-cases-round-{n}.md is missing: the round {n + 1} reviewer renames "
+                       f"round {n} to it first")
+    checked = set(md.as_list(fm.get("checked")))
+    one, sample = review_sample(rows, slice_dir)
+    bad += [f"{rid}: a one-way row the review did not check (front matter checked:)" for rid in one if rid not in checked]
+    bad += [f"{rid}: in the sample round 1 fixed, and the review did not check it" for rid in sample if rid not in checked]
+    bad += [f"checked: names {rid}, which is not a row of cases.md" for rid in sorted(checked) if rid not in rows]
+    for tb in md.tables(t):
+        if tb["header"] != REVIEW_HEADER:
+            continue
+        for r in tb["rows"]:
+            st = r["status"].strip()
+            if r["blocking"].strip() != "yes" or st == "fixed":
+                continue
+            m = re.match(r"question: (q\.[\w-]+)$", st)
+            if m and rnd >= REVIEW_LAST_ROUND and m.group(1) in known_q:
+                continue    # after the last round, an open finding goes to make-decisions as a question
+            bad.append(f"{r['id']}: blocking finding on {r['row id']} is '{st}'; fix it and review again, or after "
+                       f"round {REVIEW_LAST_ROUND} write 'question: <q id>' with that question in cases.md")
+    return bad
 
 
 def show(res, full=False, stream=sys.stdout):

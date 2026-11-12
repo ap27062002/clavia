@@ -63,7 +63,7 @@ The check ids below (`ID-UNDEFINED`, `STARTED-FROM`) are examples. Use the ids `
 - New app: the counts `pm_questions.py` prints after each round, in the final report.
 
 ## 6. Judged by
-- `check.py` exit code 0, and every `block` count 0. At the end, `check.py --done` exit code 0 too.
+- `python3 <plugin>/skills/write-prd/book/scripts/check.py` exit code 0, and every `block` count 0. At the end, `python3 <plugin>/skills/write-prd/book/scripts/check.py --done` exit code 0 too.
 - The difference between the last reader run and the inventory the pages cite is 0.
 - No fact on any page was changed by you. The reviewer can compare your edits with the routing file.
 

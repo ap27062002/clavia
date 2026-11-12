@@ -1,4 +1,5 @@
-"""Builds 00-contents.md, generated/, answers/ and the marked blocks in hand pages.
+"""Builds 00-contents.md, generated/, answers/ and the marked blocks in hand pages. A book with no proofs.md
+gets the empty page from the template first (proofs_page.make_empty_page).
 
 It never touches hand-written text: a block it writes into a hand page sits between the
 "made by build.py" marks, and check.py strips those blocks before it reads the page.
@@ -17,6 +18,7 @@ import md  # noqa: E402
 from ids import shape, thing_of  # noqa: E402
 from parse import parse, ids_in, thing_parts  # noqa: E402
 import answers  # noqa: E402
+import proofs_page  # noqa: E402
 
 
 def head(pid, title):
@@ -232,6 +234,8 @@ def build(root, dest=None, missing=None):
     An id a row names that no page defines never stops the build: it is written as missing on the
     answer page, and added to the list `missing` as (id, page) when one is given."""
     dest = dest or root
+    if dest == root:   # every book has its proofs page, so write-proofs only adds rows (K36 stays clean)
+        proofs_page.make_empty_page(root)
     B = parse(root)
     out = views(B)
     out.update(answers.pages_with_blocks(B, root))

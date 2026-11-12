@@ -25,7 +25,7 @@ Do not start without these.
 3. **Go through the prompt list once.** For each prompt, ask "does my source show this for this change?" Most prompts will have nothing. That is fine.
 4. **Then look past the list.** Ask what is special about this feature: its timers, its outside systems, what a person sees, what old rows exist.
 5. **Write one row per hard part.** "hard part" says what goes wrong, with the thing and the number. "why it is hard for this change" says why this change meets it. Evidence is a quote `alias:path "3 to 8 words"` or a book id. Use alias `findings` for the findings file and an alias from `reference.aliases` for the reference docs.
-6. **A row with no evidence is not a row.** A word from the prompt list alone ("scale", "permissions") is not a row; `check.py` H04 drops it.
+6. **A row with no evidence is not a row.** A word from the prompt list alone ("scale", "permissions") is not a row; the judge drops it, and H04 blocks it if the judge keeps it.
 7. **Set `status: done`** in the front matter when you finish, even with 0 rows.
 
 ## 4. Thinking examples
@@ -57,7 +57,7 @@ Do not start without these.
 `<slice-dir>/finders/<source>.md`, in the finder template: front matter `slice: <slice-id>` and `status: done`, then one row per hard part, ids `<source>.1`, `<source>.2`.
 
 ## 6. Judged by
-- `check.py` H01 (file done, row count), H03 (findings quotes found again), H04 (not a prompt word).
+- `python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir> --judge`, run after the judge. On your file: H01 (front matter `slice:` and `status: done`, row ids `<source>.<n>`, and your row count matches the judge's table) and H03 (each quote uses a known alias, and a `findings` quote is found again in the findings file). On the judge's file, from your rows: H02 (each of your rows is in one hard part) and H04 (a kept row is more than a prompt word).
 - The judge: how many of your rows are kept, and whether a known bug of this slice was found by you.
 
 ## 7. Decides alone

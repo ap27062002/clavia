@@ -83,7 +83,7 @@ You must not have written any UnifyApps Headless brief, task or build of this sl
 - Test data on the test tenant, named with the run.
 
 ## 6. Judged by
-- `check.py` exits 0.
+- `python3 <plugin>/skills/prove/scripts/check.py` exits 0.
 - Every pass has evidence of each oracle its proof names, read in this round.
 - Every reading a pass rests on has a control block that saw something else (P14).
 - The result checker agrees with every fail and every sampled pass.

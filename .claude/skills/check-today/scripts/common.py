@@ -233,19 +233,25 @@ def defined_in(B, i):
     return B["defs"].get(i, []) if B else []
 
 
-def settled_ids(B):
+def settled_ids(B, slice_id="", own=()):
     """Book ids the specification has already settled: named in an answered question's
     `blocks:`, or in an agreed decision's `changes:`. {id: "question q.x (file)" or "decision
     dec.x (file)"} -- an open point touching one of these was never a real open door (#863):
-    the reader wrote it before checking the specification already has the answer."""
+    the reader wrote it before checking the specification already has the answer.
+    A decision of this slice (its `slice:` is slice_id, or chg.md's `decisions:` names it: `own`), and a
+    question such a decision answers, is left out. S3 made it after S1 wrote today.md, to settle the
+    slice's own open point, so S1's file stays right when check.py runs again later (#233)."""
+    mine = {i for i, d in B["decisions"].items()
+            if i in set(own) or (slice_id and (d.get("slice") or "").strip() == slice_id)}
+    answered_by_mine = {q for i in mine for q in md.as_list(B["decisions"][i].get("answers"))}
     out = {}
     for q in B["questions"].values():
-        if q.get("status") != "answered":
+        if q.get("status") != "answered" or q.get("id") in answered_by_mine:
             continue
         for bid in md.as_list(q.get("blocks")):
             out.setdefault(bid, f"question {q.get('id')} ({q.get('_file')})")
-    for d in B["decisions"].values():
-        if B["pages"].get(d.get("_file"), {}).get("status") != "agreed":
+    for i, d in B["decisions"].items():
+        if B["pages"].get(d.get("_file"), {}).get("status") != "agreed" or i in mine:
             continue
         for bid in md.as_list(d.get("changes")):
             out.setdefault(bid, f"decision {d.get('id')} ({d.get('_file')})")

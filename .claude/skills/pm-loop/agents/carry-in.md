@@ -68,3 +68,7 @@ hold, it needs a fact only the PM has): write no page for it. `check` sends it b
 4. `python3 <plugin>/skills/pm-loop/scripts/carry_in.py check --book <book> --pm <pm>`
 
 Return the JSON `check` printed, and one line per new question you wrote: its id and why.
+
+## Judged by
+- `python3 <plugin>/skills/pm-loop/scripts/carry_in.py check --book <book> --pm <pm>`: every answer you could carry in is in the book; the rest go back to the PM with a reason.
+- `python3 <plugin>/skills/write-prd/book/scripts/check.py <book>`: no blocking line your edits caused.

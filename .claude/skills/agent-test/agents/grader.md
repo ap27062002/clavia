@@ -62,3 +62,6 @@ Every quote in your findings must be findable in the file or the tenant reply yo
 came from. This is the quote rule the `write-prd` eval enforces with
 `<plugin>/skills/write-prd/eval/scripts/quote_check.py` — a grader quote that is not in the thing
 it grades voids the grade.
+
+## Judged by
+- `python3 <plugin>/skills/agent-test/scripts/check.py <slice-dir>` A19 at 0: every fail and not-run has a row of yours, and no pass has your `disagree` as its newest row.

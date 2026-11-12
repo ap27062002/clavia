@@ -35,7 +35,7 @@ tracker. You never create, change or comment on a ticket.
 When the lead split the work, write `tracker-<n>.json` and no `tracker.json`. `make_health.py` joins them.
 
 ## 6. Judged by
-`make_health.py` reads the file. Check D4 makes sure a failed read shows "not checked".
+`python3 <plugin>/skills/doctor-prd/scripts/make_health.py` reads the file. Check D4 makes sure a failed read shows "not checked".
 
 ## 7. Decides alone
 How to page through the list, and when two failures mean stop.

@@ -6,6 +6,7 @@
 Reads every file in the slice folder (SKILL.md lists them) and the decisions the slice names.
 The only words an agent writes are in summary.md. Every other line is copied by this script,
 so no fact on the page is typed by hand. Run it again after any slice file changes.
+It stamps summary.md with the skill version first, so the page is built from the stamped file.
 """
 import argparse
 import os
@@ -13,9 +14,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import (ADDED_AFTER_PROVE, BUGS, FIRST_SECTION, REVIEW, SLICE_FILES, UNDO_SECTION, WAITS_ON_PROOFS,  # noqa: E402
-                    WENT, answering_decision, bugs, cell, inputs_hash, load_slice, md, open_one_way, prove,
-                    skills_todo, waiting_on)
+from common import (ADDED_AFTER_PROVE, BUGS, FIRST_SECTION, REVIEW, SLICE_FILES, SUMMARY, UNDO_SECTION,  # noqa: E402
+                    WAITS_ON_PROOFS, WENT, answering_decision, bugs, cell, inputs_hash, load_slice, md, open_one_way,
+                    prove, skill_version, skills_todo, waiting_on)
 
 VERSIONS_SECTION = "11. Skill versions"
 
@@ -347,6 +348,10 @@ def main():
     ap.add_argument("--decisions")
     ap.add_argument("--stdout", action="store_true")
     a = ap.parse_args()
+    summary = os.path.join(a.slice_dir, SUMMARY)
+    if not a.stdout and os.path.isfile(summary):
+        # the page shows summary.md's words and hashes them; a stamp written after the build made P11 fail (#233)
+        skill_version.stamp(summary, skill_version.now())
     S = load_slice(a.slice_dir, a.decisions, a.book)
     if not S["book"]:
         print(f"book not found for {a.slice_dir}: pass --book <book-dir>. "

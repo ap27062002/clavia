@@ -14,6 +14,7 @@ Exit code 1 when any blocking check counts more than 0.
 """
 import argparse
 from datetime import datetime
+import glob
 import hashlib
 import math
 import os
@@ -63,6 +64,32 @@ def book_header(B, book, i):
 
 def rows(text, key):
     return tables_by_header(text).get(TODAY_TABLES[key], [])
+
+
+OTHER_SLICE = re.compile(r"\bbuilt by (slice\.[a-z0-9][\w-]*)")
+
+
+def feature_rows_left_out(book, fm, touched_ids, chg_ids, whys=None):
+    """C10's items. A feature slice builds the rows its book change put in the book, so which rows chg.md
+    lists is not the reader's choice (#237): every row the change note named as book_change adds,
+    changes or removes, and that this slice touches, is a row in chg.md. The one way out: another slice
+    builds it, and the row's `why` cell in the touched table says `built by <that slice id>`.
+    Empty for a bug slice."""
+    if fm.get("slice_kind") != "feature" or not fm.get("book_change"):
+        return []
+    whys = whys or {}
+    elsewhere = {i for i, w in whys.items()
+                 if any(s != fm.get("slice") for s in OTHER_SLICE.findall(w or ""))}
+    named = []
+    for p in glob.glob(os.path.join(book, "changes", "*", "*.md")):
+        t = read(p)
+        if md.front_matter(t).get("id") != fm["book_change"]:
+            continue
+        for blk, _ in md.fenced(t, "change"):
+            for key in ("added", "changed", "removed"):
+                named += md.as_list(blk.get(key))
+    return [f"{i}: {fm['book_change']} names it and the slice touches it" for i in dict.fromkeys(named)
+            if i in touched_ids and i not in chg_ids and i not in elsewhere]
 
 
 def claims_of(today):
@@ -343,21 +370,23 @@ def run(d, book, as_built, inventory, gaps, final):
     # NOT flag a row merely at status decided/today -- that is the normal state of almost every
     # built row and says nothing about whether THIS candidate point is already answered; only a
     # question or decision that explicitly names the row is good enough evidence to block on.
-    # Testing a point's stated consequence against a decided rule's own words is a judgement
-    # call today-reader.md now asks the reader to make before writing a door (see its "Must
-    # ask" section); a script cannot reliably tell contradiction from restatement, so that part
-    # stays advisory rather than blocking, matching how #841 scoped its own reference check.
+    # The card says the same (today-reader.md "Must ask", #236): no open point over a settled row,
+    # even one the code or the ask contradicts. The code disagreeing is a section 6 disagreement;
+    # an ask that wants the settled answer changed is a book change through write-prd.
+    # A decision of this slice is left out: S3 made it after S1, to answer this slice's own point (#233).
     t13 = []
     claim_book_id = {c["id"]: c.get("book id", "") for c in claims}
-    settled = settled_ids(B)
+    own = [x for blk, _ in md.fenced(chg, "change") for x in md.as_list(blk.get("decisions"))]
+    settled = settled_ids(B, slice_id, own)
     for r in rows(today, "open"):
         for cid in as_ids(r.get("claims")):
             if not CLAIM_ID.match(cid):
                 continue
             bid = claim_book_id.get(cid)
             if bid and bid in settled:
-                t13.append(f"{r['id']}: touches {bid}, already settled by {settled[bid]} -- "
-                           "not a real open door; record it as settled and name that page instead")
+                t13.append(f"{r['id']}: touches {bid}, already settled by {settled[bid]} -- not an open point: "
+                           "name that page in the claim; if the code disagrees, write a section 6 "
+                           "disagreement; if the ask wants the answer changed, send it to write-prd")
     add("T13", True, "an open point is never written as a door over a row an answered question "
         "or an agreed decision already names", t13)
 
@@ -505,6 +534,10 @@ def run(d, book, as_built, inventory, gaps, final):
     chg_ids = {r["id"] for r in crows}
     add("C5", True, "every touched row with role changes is a row in chg.md",
         [r["id"] for r in trows if r.get("role") == "changes" and r["id"] not in chg_ids])
+    add("C10", True, "a feature slice: every row its book change (book_change) adds, changes or removes, that the "
+        "slice touches, is a row in chg.md, unless its touched row's why says 'built by <another slice id>'",
+        feature_rows_left_out(book, fm, {r["id"] for r in trows} | {r["id"] for r in (touched or {}).get("rows", [])},
+                              chg_ids, {r["id"]: r.get("why", "") for r in trows}))
     whys = " ".join(r.get("what", "") for r in crows)
     add("C6", True, "every disagreement the book must fix is named by a chg.md row",
         [r["id"] for r in dis if r.get("kind") in FIX_KINDS and not re.search(rf"\b{re.escape(r['id'])}\b", whys)])

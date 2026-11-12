@@ -59,7 +59,7 @@ Do not read the build code or the UnifyApps Headless briefs. The person reads wh
 `<work>/slices/<slice-id>/summary.md`, from the template. Only the `summary` block: `plain_title` and `what_changed`.
 
 ## 6. Judged by
-- `check.py` P10 is 0: at most 12 words in the title, 6 sentences and 120 words in the paragraph, every number and id found in a slice file or the book.
+- `python3 <plugin>/skills/review-pack/scripts/check.py` P10 is 0: at most 12 words in the title, 6 sentences and 120 words in the paragraph, every number and id found in a slice file or the book.
 - The pack reader (`agents/pack-reader.md`) finds no sentence that a slice file contradicts.
 - The worst thing still true is in the paragraph whenever R01 or R04 is above 0, or a similar miss is still open.
 - Each bug's class is said in plain words. An open similar miss is never left out.

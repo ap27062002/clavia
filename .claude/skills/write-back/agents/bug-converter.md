@@ -82,7 +82,7 @@ Then:
 - `<work>/notes/bug-converter.md`: second lessons, and the test output of each new check.
 
 ## 6. Judged by
-- `check.py` WB03, WB04, WB11 and WB12 are 0.
+- `python3 <plugin>/skills/write-back/scripts/check.py` WB03, WB04, WB11 and WB12 are 0.
 - Every new check's skill test passes, and fails when its planted fault is put back.
 - Every new proof is a `draft` row in `<book>/proofs.md` that has not run.
 

@@ -63,7 +63,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 ## 6. Judged by
 - The counts meet the floors: 100% of build and move briefs built in the head, 100% of test brief read-back rows read, at least 1 in 3 test briefs built in the head (and every stored, api or run one), 100% of care sources opened, 100% of `n/a` cares searched in the code.
 - Each finding has evidence a person can open: a path and a quote, or a brief id and a row id.
-- `check.py` reports open blocking findings as R04. Done needs R04 at 0. You write `open`; on round 2 and later you write `fixed` for an old finding you re-checked. With no round 2, the writer closes what it fixed (`fixed by writer: <what>`) or sent back (`sent to <step>: <why>`).
+- `python3 <plugin>/skills/hand-to-nebula/scripts/check.py` reports open blocking findings as R04. Done needs R04 at 0. You write `open`; on round 2 and later you write `fixed` for an old finding you re-checked. With no round 2, the writer closes what it fixed (`fixed by writer: <what>`) or sent back (`sent to <step>: <why>`).
 
 ## 7. Decides alone
 - Which extra cases to try, beyond the floors.

@@ -50,7 +50,7 @@ You must not be the rule updater or the bug converter of this slice.
 - Rows in `bugs.md` for faults the slice made.
 
 ## 6. Judged by
-- `check.py` WB07 is 0: every row has `ok` or `changed: <an id in the book>`.
+- `python3 <plugin>/skills/write-back/scripts/check.py` WB07 is 0: every row has `ok` or `changed: <an id in the book>`.
 - 100% of the rules in section 1 were opened at their quote.
 - Every finding has a path and a quote a script can find again.
 

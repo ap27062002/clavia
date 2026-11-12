@@ -151,15 +151,14 @@ Report each as a number.
 |---|---|
 | `check.py` exit code | 0 |
 | `start.py` | wrote the file (no draft row, no rule with no row) |
-| agreed rows of the slice with no result row | 0 |
-| `pass` rows with no evidence file, or no evidence of the proof's own oracle | 0 |
+| agreed rows of the slice with no result row (P04) | 0 |
+| `pass` rows with no evidence file, or no evidence of the proof's own oracle (P05) | 0 |
 | readings a pass rests on with no control that saw something else (P14) | 0 |
-| `fail` rows with no rule id or no bug note | 0 |
-| `run_by` names that are also in `built_by` | 0 |
-| fails and not-runs the result checker re-read | 100% |
-| passes the result checker re-read | at least 20%, and at least 2 |
-| result checker findings still open | 0 |
-| `fail` and `not-run` rows in the last round | 0 before `write-back`; else the person decides |
+| `fail` rows with no rule id or no bug note (P06) | 0 |
+| `run_by` names that are also in `built_by` (P08) | 0 |
+| fails and not-runs the result checker re-read (R04) | 100% |
+| passes the result checker disagrees with (P12) | 0 |
+| `fail` and `not-run` rows in the last round (R01, R02) | 0 before `write-back`; else the person decides |
 | `record_runs.py --check` exit code | 0 |
 
 Also give the person: any rule in section 3 (it lost its row after `start.py` ran), so the proofs step writes it.

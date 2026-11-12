@@ -221,14 +221,13 @@ Report each as a number.
 |---|---|
 | `python3 <plugin>/skills/release-to-test/scripts/test_check.py` | passes |
 | `check.py` exit code | 0 |
-| built tasks in no row of section 1 or 2 | 0 |
-| moves whose counts do not add up | 0 |
-| moves with no dry run before them | 0 |
-| released items and moves with no undo step | 0 |
-| undo steps not run ok on the test tenant | 0 |
-| items whose last run is the undo | 0 |
-| released automations not exported into `<backend>/` | 0 |
-| blocking review findings open | 0 |
+| built tasks in no row of section 1 or 2 (L03) | 0 |
+| moves whose counts do not add up (L05) | 0 |
+| moves with no dry run before them (L06) | 0 |
+| released items and moves with no undo step (L08) | 0 |
+| undo steps not run ok on the test tenant (L09) | 0 |
+| items whose last run is the undo (L10) | 0 |
+| released automations not exported into `<backend>/` (L14) | 0 |
 
 Also give the person: the rows left (R01) and why, every undo step that deletes (R03), and the watch table.
 

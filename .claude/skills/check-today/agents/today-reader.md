@@ -33,6 +33,7 @@ Do not start without these.
 8. **List each disagreement once** in section 6, with its kind. Every claim marked `no` or `not-in-book` must appear there. When the book row says `unknown` (or waits on a question) and the code shows what happens today, the kind is `unknown-settled`, with that row's id; `chg.md` must name it (C6).
 9. **Say if it is already true.** `yes` stops the slice. Say it plainly, with claims.
 10. **Write `chg.md`.** One row for every touched row with role `changes`, every disagreement the book must fix, and every new row the change needs. Every `what` cell ends with `why:` and the claim, hidden-link, disagreement or gap ids, or `request`. Do not decide the answers that need a person. Write "decided in decide-cases" and the open point id. For every action you add, write a ```page block (id, thing, verb, touches, writes_fields, writes_history, edits_kinds); decide-cases cannot list its rows without it. Leave `decisions: []`; make-decisions fills it. In section 3, write every added or changed row in full: a rule as `#### <id> · <title>` with its sentence on the next line; a table row under the book's own header for that section.
+   - **A feature slice lists what its book change named.** Every row the `book_change` note adds, changes or removes, and that this slice touches, is a row of `chg.md`: `changed` for a row it added or changed, `removed` for a row it removed. Which rows go in is not your choice; `check.py` C10 blocks each one you leave out. Leave one out only when another slice builds it: then its touched row's `why` says `built by <slice id>`.
    - **When the target book already has the rows** (a gap-driven slice: the target says X, the code does Y), `chg.md` still lists each row the slice must build, as `changed`, and section 3 copies the target row unchanged. Its `what` cell says `target text kept; the code must follow it; why: <gap id>`. Later steps (S2 to S5) read this one list of rows to build. A row whose target text you do change says what changed, as usual.
 11. **Run `check.py` without `--final`.** Fix until every blocking count is 0. Then run `check.py --sample` and give the list to the checker.
 
@@ -89,7 +90,7 @@ In `<work>/slices/<slice-id>/`:
 - Notes for others go in `notes/<your name>.md` in the same folder.
 
 ## 6. Judged by
-- `check.py` without `--final`: every blocking count is 0.
+- `python3 <plugin>/skills/check-today/scripts/check.py` without `--final`: every blocking count is 0.
 - The fresh checker re-opens every claim that does not agree with the book, plus 1 in 5 of the rest. Any "holds: no" comes back to you.
 - decide-cases (S2) reads your files. A row it needs and you missed is a miss on your card.
 
@@ -107,19 +108,14 @@ Write it as an open point (section 8), not a question to the person. decide-case
 - Code that cannot be settled by reading: a race, a filter whose empty-list result you cannot see, a joined claim that needs a run on the test tenant.
 - Never edit the book. Never edit code. Never answer an open point yourself.
 
-**Before you write any point as a door, check the specification already has the answer.**
-A door you raise costs the decider a whole round; raising one the book already settled costs two. For
-each row the candidate point touches:
-- Does the row's own rule block already say `status: decided` or `status: today`? Read its words. If the
-  point's stated consequence agrees with or is already covered by that rule, it is not an open point at
-  all -- note it as settled in your claim, not as a door.
-- Is there a question (`status: answered`) whose `blocks:` names this row, or a decision page
-  (`status: agreed`) whose `changes:` names it? If so, the point is settled -- cite that question or
-  decision by id in the row instead of writing a door for it.
-- Only write a door when none of the above holds, or when the candidate's consequence genuinely
-  contradicts what the settled rule says (write the contradiction, point at the rule, and let
-  decide-cases sort it out rather than silently dropping either).
-`check.py`'s T13 re-checks the question/decision half of this mechanically and blocks the slice when a
-door touches a row an answered question or an agreed decision already names -- treat a T13 failure as
-"re-read the row before arguing with the script." The rule-contradiction half above is yours to judge;
-the script cannot reliably tell a restatement from a contradiction.
+**Never write an open point over a row the book already settled.**
+A row is settled when an answered question's `blocks:` names it, or an agreed decision's `changes:` names it.
+T13 blocks an open point whose claim names such a row, with no exception. For each row a candidate point touches:
+- The row is settled, and the code does what it says: the point is not open. Name the question or decision in the claim.
+- The row is settled, and the code does something else: write a disagreement in section 6 that names the row.
+  `chg.md` fixes the code or the book through it. Do not write an open point.
+- The row is settled, and the ask wants the settled answer changed: that is a book change.
+  Stop and send it to write-prd (a feature) or class it `book` (a bug). Do not write an open point.
+- The row's rule says `status: decided` or `status: today`, and no question or decision names it: read its words.
+  If the point only says the same thing again, note it as settled in your claim. If it says something else, write the open point.
+A decision this slice makes later (S3) is not counted: T13 leaves out the slice's own decisions and the questions they answer.

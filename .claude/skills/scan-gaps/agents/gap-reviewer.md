@@ -49,6 +49,7 @@ For each row in your sample:
 - `refuted: yes` for every kind except `upheld`. A refuted row goes back to the confirm agent of its part.
 
 ## 6. Judged by
+- No script: no script reads `review/round-<n>.md` yet. `python3 <plugin>/skills/scan-gaps/scripts/pick_sample.py` only picks the rows; the main session reads your findings.
 - Every row of the sample is checked. None skipped.
 - Each finding has a path and a quote that a script can find again.
 - In the test, the reviewer is scored on how many planted wrong rows it catches.

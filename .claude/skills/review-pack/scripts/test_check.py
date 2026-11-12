@@ -301,6 +301,19 @@ def main():
             failures.append("clean fixture: only the rows that prove rules the slice reaches belong in section 6")
         else:
             print("ok    a row that proves only a rule the slice reaches shows in section 6")
+        # #233: the build stamps summary.md itself, so the card's last stamp (review-notes.md) leaves P11 at 0
+        st = fresh(tmp, "stamped")
+        run("build_review.py", st)
+        write(os.path.join(st, "review-notes.md"), f"---\nslice: {SID}\nstatus: done\n---\n\n# Review notes\n")
+        sys.path.append(os.path.join(os.path.dirname(os.path.dirname(HERE)), "check-today", "scripts"))
+        import skill_version
+        skill_version.stamp(os.path.join(st, "review-notes.md"), skill_version.now())
+        code, out = run("check.py", st)
+        if not skill_version.read_stamp(os.path.join(st, "summary.md")) or counts(out).get("P11"):
+            failures.append("build_review.py must stamp summary.md, and the card's stamp of review-notes.md "
+                            "after the build must leave P11 at 0:\n" + out)
+        else:
+            print("ok    build_review.py stamps summary.md; a stamp after the build leaves P11 at 0")
         # e2e2.16: no book next to the slice and no --book: stop, never build from 0 decisions
         lone = os.path.join(tmp, "lone", SID)
         shutil.copytree(d, lone)

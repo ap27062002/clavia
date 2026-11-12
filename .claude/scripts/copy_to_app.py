@@ -25,8 +25,10 @@ Writing the copy also brings the app's book up to the new skills, so no person h
 1. write-prd's upgrade_book.py rewrites the book and work folder in the shapes the new skills read,
    then build.py makes the book's built pages again (generated/, 00-contents.md), so a skill that
    changes what a built page shows does not leave the old page behind.
-2. A check that is new to this book (the old copy's check.py did not print it) and fails it is listed
-   in the book's known-faults.json with its count. It warns until its count reaches 0, then blocks.
+2. A check of write-prd's book check that is new to this book (the old copy's check.py did not print it)
+   and fails it is listed in the book's known-faults.json with its count. It warns until its count
+   reaches 0, then blocks. Other skills' checks judge one slice's or feature's file when their step
+   runs; the app's PR check never runs them, so they need no list.
 A check that already existed and now fails more items is not listed: the app's PR check
 (--no-worse-than) refuses the copy. Give the stricter part its own check id, or put a fix in
 upgrade_book.py.

@@ -77,7 +77,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 Never edit `tasks.md`, `<book>/proofs.md`, the build reports, the book, or a report in `release/`.
 
 ## 6. Judged by
-- `check.py` exit code 0.
+- `python3 <plugin>/skills/release-to-test/scripts/check.py` exit code 0.
 - The release reviewer finds no undo gap, no `[live]` gap and no count that does not add up.
 - Every count in section 2 and 5 is a number in a saved read-back. None is typed from memory.
 

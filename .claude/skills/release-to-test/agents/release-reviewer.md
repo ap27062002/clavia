@@ -62,6 +62,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 - Blocking is `yes` for every kind but `unclear`. `goes to` is the step that made the fault: S7 for this skill, S6 for a build fault, S3 for a decision the move needs.
 
 ## 6. Judged by
+- No script: no script reads `release-review.md` yet. The release writer reads it, and sets `status: ready` only when no blocking finding is open.
 - Section 1 shows 100% of released items and moves checked, and 100% of the reports opened.
 - Every finding has evidence a script can find again: a section and line of `release.md`, or a report path and run id.
 - In the skill's test, the reviewer is scored on the planted gaps it finds.

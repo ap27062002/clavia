@@ -55,7 +55,7 @@ Do not start without these.
 - A row in `bugs.md` for each weak proof you find.
 
 ## 6. Judged by
-- `check.py` WB01 and WB02 are 0.
+- `python3 <plugin>/skills/write-back/scripts/check.py` WB01 and WB02 are 0.
 - The recheck reviewer opens every quote you wrote and finds the code does what the rule says.
 - No rule heading or sentence changed. A diff of the page shows only the 3 keys.
 

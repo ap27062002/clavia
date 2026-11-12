@@ -118,7 +118,7 @@ Two cases agents judged differently, so say them here:
 - Nothing else. Never edit `candidates.json`, `gaps.json`, `gaps.md`, the book, or the code.
 
 ## 6. Judged by
-- `check.py` passes on your rows: book id, source quote, kind, severity, slice, home feature, reason for every drop.
+- `python3 <plugin>/skills/scan-gaps/scripts/check.py` passes on your rows: book id, source quote, kind, severity, slice, home feature, reason for every drop.
 - No row of your list is left as `candidate`.
 - The fresh reviewer re-checks a random 20% of confirmed rows. A row it refutes counts against you.
 - Every quote is found again in its file (R1 is 0 for your rows).

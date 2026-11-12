@@ -500,7 +500,7 @@ Other skills quote these names in bug rows ("why the book missed it": `write-prd
 - Card names: the file names in `agents/` without `.md` (`planner`, `thing-page-writer`, `action-page-writer`, `front-pages-writer`, `journey-writer`, `reviewer`, `integrator`).
 - Steps: `Way <n> step <m>`.
 - Check ids: `K..`, `F..`, `INV..`, `D..`, `J..`, `R..`. A retired id is never given to a new check.
-- The `proofs.md` header: `id | proves | setup | action | expected | oracle | status | last run | test case | source` (`PROOFS_COLS` in `book/scripts/parse.py`).
+- The `proofs.md` header: `id | proves | setup | action | expected | oracle | status | last run | test case | source` (`PROOFS_COLS` in `book/scripts/parse.py`). `build.py` makes the empty page from `book/templates/proofs.md` when the book has none, so write-proofs only adds rows.
 - Planted fault names in `book/scripts/test_checks.py` are plain strings: the check id for `FAULTS`, the quoted text for `EXTRA_FAULTS`, `REPORT_FAULTS` and `PASSES`. A fixed skill-todo line names one of them (`fixed: <fault name>`).
 
 ## Last step. What went wrong in this run

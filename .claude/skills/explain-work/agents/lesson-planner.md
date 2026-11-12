@@ -38,7 +38,7 @@ Turn the fact notes into `lesson-plan.md`: the key ideas in order, one chapter e
 
 ## 6. Judged by
 - The fresh learner (see `fresh-learner.md`) answers from the page alone. A chapter they fail is planned again.
-- `check.py` E03 to E05: every chapter has a recap, a picture and a check; one guess per two chapters.
+- `python3 <plugin>/skills/explain-work/scripts/check.py` E03 to E05: every chapter has a recap, a picture and a check; one guess per two chapters.
 
 ## 7. Decides alone
 - Order, chapter cuts, pictures, questions, words.

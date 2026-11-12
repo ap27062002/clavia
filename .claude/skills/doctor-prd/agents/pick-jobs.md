@@ -33,7 +33,7 @@ Each job names the number that shows the need. You change nothing else.
 "skill": "<skill or loop name>", "owner": "<name or no owner>", "why_first": "<one sentence>"}]}`
 
 ## 6. Judged by
-Check D3: each job has a number and an owner, its key must exist in `health.json` with the same value, and there are at most 10.
+`python3 <plugin>/skills/doctor-prd/scripts/check.py` D3: each job has a number and an owner, its key must exist in `health.json` with the same value, and there are at most 10.
 
 ## 7. Decides alone
 Which jobs, their order, and their wording.

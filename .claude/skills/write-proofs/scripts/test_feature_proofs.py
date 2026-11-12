@@ -125,8 +125,44 @@ ok("list prints the journey step that runs the feature's action",
 ok("list writes no row", "proof.label" not in open(os.path.join(book, "proofs.md")).read())
 ok("a feature the book does not have is refused", cli("list", book, "--feature", "feat.nothing")[0] == 2)
 
+# todo.387998: the first writer of a book made proofs.md by hand, so 00-contents.md went stale (K36), and only
+# build.py, which the writer may not run, could fix it. write-prd's build.py makes the empty page; list only lists.
+def book_files(b):
+    """{relative path: text} of every file in the book but .git."""
+    out = {}
+    for root, dirs, names in os.walk(b):
+        dirs[:] = [x for x in dirs if x != ".git"]
+        for n in names:
+            out[os.path.relpath(os.path.join(root, n), b)] = open(os.path.join(root, n), errors="replace").read()
+    return out
+
+
+b = fresh()
+os.remove(os.path.join(b, "proofs.md"))
+before = book_files(b)
+code, out = cli("list", b, "--feature", "feat.labels")
+ok("planted: list on a book with no proofs page writes no book file, and names build.py",
+   code == 2 and "build.py" in out and book_files(b) == before, out)
+subprocess.run([sys.executable, os.path.join(WP, "build.py"), b], capture_output=True, text=True)
+k36 = subprocess.run([sys.executable, os.path.join(WP, "check.py"), b, "--only", "K36"], capture_output=True, text=True).stdout
+made = open(os.path.join(b, "proofs.md")).read() if os.path.isfile(os.path.join(b, "proofs.md")) else ""
+ok("planted: write-prd's build.py makes the empty proofs page, and the book's K36 stays at 0",
+   made and "K36 block 0" in k36, k36)
+ok("the made page has the columns and the states table, and no template comment or example row",
+   "| id | proves | setup |" in made and "| screen | state | rows |" in made and "TEMPLATE" not in made
+   and "proof.remind-once" not in made and read_book_rows(os.path.join(b, "proofs.md")) == {})
+before = book_files(b)
+code, out = cli("list", b, "--feature", "feat.labels")
+ok("planted: list writes no book file (00-contents.md, answers/, part pages)", code == 0 and book_files(b) == before,
+   sorted(k for k in set(before) | set(book_files(b)) if before.get(k) != book_files(b).get(k)))
+add_row(b, GOOD)
+k36 = subprocess.run([sys.executable, os.path.join(WP, "check.py"), b, "--only", "K36"], capture_output=True, text=True).stdout
+ok("a row the writer adds to the page leaves K36 at 0 with no build", "K36 block 0" in k36, k36)
+
 # ---- 2. a good row
-ok("planted: with no row, P20 names the rule", firing(book) == {"P20": ["label.delete.r.untag"]}, firing(book))
+ok("planted: with no row, P20 names the rule", firing(book).get("P20") == ["label.delete.r.untag"], firing(book))
+ok("planted: with no row, P29 names the Delete control that starts label.delete",
+   [i.split()[0] for i in firing(book).get("P29", [])] == ["screen.label-admin.delete"], firing(book))
 code0, before = book_check(book)
 add_row(book, GOOD)
 ok("planted: a screen with no states rows fires P25 for its 4 states and P28 for long-content",
@@ -137,7 +173,7 @@ code1, after = book_check(book)
 ok("write-prd's check.py finds no new fault in the book with the feature row", code1 == code0 and after == before,
    sorted(set(after) - set(before)))
 code, out = cli("check", book, "--feature", "feat.labels")
-ok("check exits 0 and prints P20 to P28 at 0", code == 0 and out.count(" block 0") == 9, out)
+ok("check exits 0 and prints P20 and up at 0", code == 0 and out.count(" block 0") == len(fp.FEATURE_CHECKS) == 10, out)
 code, out = cli("check", book, "--all")
 ok("check --all lists every feature's missing rules as JSON",
    code == 0 and '"feat.labels": []' in out and "project.create.r.name-required" in out, out)
@@ -156,6 +192,15 @@ PLANTS = [
     ("P20", "a row that proves another feature's rule only", "label.delete.r.untag, label.delete~task.l.labels", "task.create.r.project-active"),
     ("P23", "a locked status (the old slice lock)", "| draft | not run |", "| locked | not run |"),
     ("P24", "agreed with no agreed hash in source", "| draft | not run |", "| agreed | not run |"),
+    # todo.478729: the row reaches the delete another way, so the Delete control nobody presses passed P20
+    ("P29", "no row presses the control that starts the action", "opens screen.label-admin and presses Delete on Urgent",
+     "calls the label delete for Urgent from the API"),
+    # the control's words inside another word, with no press: "deleted" held "delete", so the row passed
+    ("P29", "a row that only sees a deleted label, and presses nothing", "presses Delete on Urgent",
+     "sees that a deleted label is gone"),
+    # a longer control id held the control id, so a press on Delete all passed for Delete
+    ("P29", "a row that presses a longer control id", "opens screen.label-admin and presses Delete on Urgent",
+     "presses screen.label-admin.delete-all"),
 ]
 for cid, name, old, new in PLANTS:
     b = fresh()
@@ -167,6 +212,25 @@ for cid, name, old, new in PLANTS:
     if cid == "P21":
         code, out = agree(b)
         ok(f"agree refuses while {cid} fires ({name})", code == 1 and "agreed" not in out, out)
+# todo.478729: an action started from two controls (Undo on one card kind); the rows press only one of them
+b = fresh()
+act = os.path.join(b, "part-2-labels", "label", "delete.md")
+text = open(act).read()
+assert "started_from: [screen.label-admin.delete]" in text
+open(act, "w").write(text.replace("started_from: [screen.label-admin.delete]",
+                                  "started_from: [screen.label-admin.delete, screen.task-board.remove-label]"))
+scr = os.path.join(b, "screens", "index.md")
+row = '| screen.label-admin.delete | Delete | each label row | label.delete | actor.member | app:web/LabelAdmin.tsx "Delete" |'
+text = open(scr).read()
+assert row in text
+open(scr, "w").write(text.replace(row, row + "\n| screen.task-board.remove-label | Remove label | each task card's "
+                                  'label menu | label.delete | actor.member | app:web/TaskBoard.tsx "Remove label" |'))
+add_row(b, GOOD)
+add_states(b)
+got = firing(b)
+ok("planted: a second control that starts the action, pressed by no row, fires P29 and names only it",
+   [i.split()[0] for i in got.get("P29", [])] == ["screen.task-board.remove-label"], got)
+
 STATE_PLANTS = [
     ("a state row naming no proof row", "| screen.label-admin | normal | proof.label-delete-untags |", "| screen.label-admin | normal | proof.nothing |"),
     ("n/a with no reason", "n/a: no rule of this feature refuses on this screen", "n/a"),

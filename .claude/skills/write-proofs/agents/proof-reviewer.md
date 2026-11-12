@@ -73,6 +73,7 @@ Do the passes in this order. Every row gets a line in section 2. Each problem ge
 - Write the file first with only its front matter and `status: started`; set `status: done` at the end. `agree` reads only a done file.
 
 ## 6. Judged by
+- `python3 <plugin>/skills/write-proofs/scripts/feature_proofs.py agree <book> --feature feat.<page> --review <your file>` refuses your file unless it is `kind: proof-review`, `status: done`, names this feature and `reviewed_by`, and has no blocking finding.
 - Section 2 has a line for 100% of rows, each with a wrong build tried.
 - Section 1 counts match sections 2 and 3.
 - In S8, a wrong build that passed a row you marked `pass` counts against this review.

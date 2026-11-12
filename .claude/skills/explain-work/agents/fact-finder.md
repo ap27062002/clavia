@@ -41,7 +41,7 @@ Only the sources named in your brief. Typical sets:
 
 ## 6. Judged by
 - The lesson planner uses only facts that have a file.
-- `check.py` E10 fails any number on the page with no `data-src`, and with `--root`, a `data-src` file that does not exist.
+- `python3 <plugin>/skills/explain-work/scripts/check.py` E10 fails any number on the page with no `data-src`, and with `--root`, a `data-src` file that does not exist.
 
 ## 7. Decides alone
 - Which facts matter for teaching. Which examples are best.

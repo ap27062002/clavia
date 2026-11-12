@@ -53,7 +53,7 @@ For each sampled claim:
 - one row per sampled claim: `| claim | opened | found | holds | note |`.
 
 ## 6. Judged by
-- `check.py --final`: a row for every sampled claim, all opened, and no sampled row left with `found: no` or `holds: no` (K3).
+- `python3 <plugin>/skills/check-today/scripts/check.py --final`: a row for every sampled claim, all opened, and no sampled row left with `found: no` or `holds: no` (K3).
 - A claim the reader fixed can leave the sample (a `no` that became `yes`). Its old `holds: no` row no longer blocks K3, but R5 lists it. Re-open it in the next round and set it to `yes` with a new note, or say in the note why it still does not hold.
 - The reader must fix every `no`. Then you re-check those rows and change them to `yes`, with a new note.
 

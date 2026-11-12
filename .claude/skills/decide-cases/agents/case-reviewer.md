@@ -12,7 +12,7 @@ Do not start without these.
 You must not be the case decider or the judge.
 
 ## 3. Method
-1. **List your rows.** First every row with door `one-way`. Then take the rows that are not one-way, in file order from section 3 to section 7, and number them 1, 2, 3. Check numbers 5, 10, 15 and so on. Write the ids you picked in the header, so the next round can see the sample.
+1. **List your rows.** First every row with door `one-way`. Then take the rows that are not one-way, in file order from section 3 to section 7, and number them 1, 2, 3. Check numbers 5, 10, 15 and so on. With fewer than 5 such rows, check number 1. Write every row id you check (the one-way rows and the sample) in the front matter as `checked: [<ids>]`, so a script and the next round can see the sample. Round 2 and later: do not number again. The sample is fixed in round 1: check every row in the `checked:` list of `review-cases-round-1.md` that `cases.md` still has, every row that is one-way now, and every row the decider changed.
 2. **For each row, read the source.** Does it say what the reason says? Watch for a missed condition (an `&&`, a limit, an early return).
 3. **Ask "after the change?"** A reason that only describes today's code, when the change reaches this row, is wrong.
 4. **Try one Given/When/Then** the answer does not cover. A person paused. The linked record already gone. Two calls at once. If you find one, the row is wrong or needs a question.
@@ -39,15 +39,15 @@ You must not be the case decider or the judge.
 
 ## 5. Writes
 `<slice-dir>/review-cases.md`. Write it first, with only its front matter and `status: started`, so a restart does not lose it. Then fill it:
-- Front matter `slice: <slice-id>`, `round: <n>`, `status: done`.
-- A header with counts (rows checked, one-way rows checked) and the ids of the sampled rows.
-- One row per finding: `| id | row id | kind | evidence | blocking | status |`. `id` is `r<round>.<nn>`. Kinds: `wrong-answer`, `wrong-fact`, `wrong-door`, `should-be-unknown`, `unclear`. Evidence is a code quote `alias:path "quote"`, or a book or slice file as `book:<path> "quote"` or `slice:<file> "quote"`. `status` is `open` or `fixed`.
+- Front matter `slice: <slice-id>`, `round: <n>`, `status: done`, `checked: [<every row id you checked>]`.
+- A line with counts (rows checked, one-way rows checked).
+- One row per finding: `| id | row id | kind | evidence | blocking | status |`. `id` is `r<round>.<nn>`. Kinds: `wrong-answer`, `wrong-fact`, `wrong-door`, `should-be-unknown`, `unclear`. Evidence is a code quote `alias:path "quote"`, or a book or slice file as `book:<path> "quote"` or `slice:<file> "quote"`. `blocking` is `yes` or `no`. `status` is `open` or `fixed`. After round 3, the main session writes an open finding's question in `cases.md` and sets its status to `question: <q id>`.
 
-Round 2 and later: rename the last `review-cases.md` to `review-cases-round-<n-1>.md` first. Then write a new `review-cases.md` with `round: <n>`. Copy every earlier finding with the status you see now (`fixed` only when you re-read the row and it holds), then add your new findings. Check the same sampled rows again, plus every row the decider changed.
+Round 2 and later: rename the last `review-cases.md` to `review-cases-round-<n-1>.md` first. Then write a new `review-cases.md` with `round: <n>`. Copy every earlier finding with the status you see now (`fixed` only when you re-read the row and it holds), then add your new findings. Check the rows step 1 names for round 2 and later.
 
 ## 6. Judged by
-- 100% of one-way rows and every 5th other row (numbered as in step 1) checked.
-- Round 2 and later: every earlier finding is copied with a status; the earlier file is kept as `review-cases-round-<n>.md`.
+- `python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir>` C14 at 0: `status: done`; `checked:` names 100% of one-way rows and the sample (round 1: every 5th other row, numbered as in step 1, at least one; later rounds: round 1's `checked:` rows); the earlier file is kept as `review-cases-round-<n>.md`; no blocking finding is `open`.
+- Round 2 and later: every earlier finding is copied with a status.
 - Each finding has a quote a script can find again.
 
 ## 7. Decides alone

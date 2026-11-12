@@ -76,7 +76,7 @@ Each step's cells:
 - `notes/journey-writer.md`: actions whose `reads` look wrong or missing, and steps you could not judge. The owner of that action page fixes `reads`, not you.
 
 ## 6. Judged by
-- `journeys.py check` and `check.py`: J1 every step is a live action page; J2 every step has `must be seen` and `wait`; J3 every important reader with a build and a change input is interrupted; J4 every start pair runs back to back; J7 at least one journey runs an action from every part; J8 every read action runs after one of its inputs; J9 every action runs in at least one journey. K03 checks the `also check` ids.
+- `python3 <plugin>/skills/write-prd/book/scripts/journeys.py check` and `python3 <plugin>/skills/write-prd/book/scripts/check.py`: J1 every step is a live action page; J2 every step has `must be seen` and `wait`; J3 every important reader with a build and a change input is interrupted; J4 every start pair runs back to back; J7 at least one journey runs an action from every part; J8 every read action runs after one of its inputs; J9 every action runs in at least one journey. K03 checks the `also check` ids.
 - The reviewer reads the stories and asks of each interruption: is this the change most likely to go wrong?
 
 ## 7. Decides alone

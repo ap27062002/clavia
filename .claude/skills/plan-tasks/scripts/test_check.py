@@ -343,6 +343,18 @@ def main():
     code, out = run("start.py", b, s, "--planner", "p1")
     if code == 0:
         fails.append("start.py overwrote a tasks.md that exists")
+    # 2b. #233: with no proofs page, or a draft row, start.py writes nothing and names the proofs step,
+    #     instead of a tasks.md that P05 and P20 then block
+    for name, plant in (("no proofs page", lambda b: os.remove(book_page(b))),
+                        ("a draft row", lambda b: edit(book_page(b), "| stored | agreed |", "| stored | draft |"))):
+        b, s = copy()
+        os.remove(os.path.join(s, T))
+        plant(b)
+        code, out = run("start.py", b, s, "--planner", "p1")
+        if code == 0 or "proofs step" not in out or os.path.exists(os.path.join(s, T)):
+            fails.append(f"start.py with {name} must write nothing and name the proofs step:\n" + out)
+        else:
+            print(f"ok: start.py stops with {name} and names the proofs step")
     # 3. weigh.py works out the range, and keeps the first range
     b, s = copy()
     os.remove(os.path.join(s, "size-first.json"))
@@ -375,6 +387,17 @@ def main():
     code, out = run("check.py", b, s, "--final")
     if code == 0 or not fired(out, "P15") or "changed after the review" not in out:
         fails.append("P15 did not fire on a tasks.md edited after its review:\n" + out)
+    # 5c. #233: the skill_version stamp the card writes last, after the size check, is not a change the
+    #     review missed
+    b, s = copy()
+    sys.path.append(os.path.join(os.path.dirname(os.path.dirname(HERE)), "check-today", "scripts"))
+    import skill_version
+    skill_version.stamp(os.path.join(s, T), "git:1234567 files:89abcdef")
+    code, out = run("check.py", b, s, "--final")
+    if code != 0:
+        fails.append("the skill_version stamp on tasks.md after the review must not make P15 fire:\n" + out)
+    else:
+        print("ok: a stamp on tasks.md after the review passes P15")
     # 6. a ripple proof locks an old rule that is not a row of the slice; the test task that names
     #    the proof may name that rule (P03), and P05 then finds the rule in the task's rows
     b, s = copy()

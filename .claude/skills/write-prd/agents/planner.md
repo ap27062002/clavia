@@ -75,7 +75,7 @@ Do not start without these.
 
 ## 6. Judged by
 - Script: the counts in table 9 add up. Every inventory id appears once. No folder has two owners.
-- The integrator runs `check.py --inventory` after wave 3. A coverage failure there traces back to this plan.
+- The integrator runs `python3 <plugin>/skills/write-prd/book/scripts/check.py --inventory` after wave 3. A coverage failure there traces back to this plan.
 - The person reads the "Not written" list.
 
 ## 7. Decides alone

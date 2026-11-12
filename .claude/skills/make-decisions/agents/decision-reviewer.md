@@ -72,7 +72,7 @@ Do the passes in this order. Each problem gets one finding row.
 - `judged:` in the front matter: the hash of the outcomes you judged. When you finish, run `python3 <plugin>/scripts/judged.py <slice>/questions.md <each decision page of the slice>` and copy its line. If an outcome changes after that, `check.py --final` blocks: the version that ships was never reviewed. A revision that answers your round needs one more round.
 
 ## 6. Judged by
-- `scripts/check.py --final`: `judged:` matches the outcomes now; each count is at least the number it must cover; earlier rounds are kept as `decisions-review-round-<n>.md`; no blocking finding is still open, except one named under `## Open findings` after round 2.
+- `python3 <plugin>/skills/make-decisions/scripts/check.py --final`: `judged:` matches the outcomes now; each count is at least the number it must cover; earlier rounds are kept as `decisions-review-round-<n>.md`; no blocking finding is still open, except one named under `## Open findings` after round 2.
 - In tests: how many planted wrong doors and wrong quotes it finds.
 
 ## 7. Decides alone

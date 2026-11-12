@@ -76,9 +76,9 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 - `notes/brief-writer.md`: tasks split wrong, facts you could not find, copied text that looks wrong, questions.
 
 ## 6. Judged by
-- `check.py`: H01 to H14 and H16 to H18 at 0. Fill marks at 0. Every care line has a source.
+- `python3 <plugin>/skills/hand-to-nebula/scripts/check.py`: H01 to H14 and H16 to H18 at 0. Fill marks at 0. Every care line has a source.
 - The brief reviewer: builds each brief in its head and reports what a builder would get wrong. Each blocking finding comes back to you.
-- After the build: `check.py --results`. A read-back line you asked for that no builder could quote is your fault, not the builder's.
+- After the build: `python3 <plugin>/skills/hand-to-nebula/scripts/check.py --results`. A read-back line you asked for that no builder could quote is your fault, not the builder's.
 
 ## 7. Decides alone
 - Titles, "done when", what each row means for this build, the sentences, the cares and their sources, what not to touch, the read-back to ask for.

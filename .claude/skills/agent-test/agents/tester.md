@@ -141,3 +141,6 @@ returned; it proves nothing about a stored row or a screen.
 - You decide: which read shows a value; pass or fail from the evidence; the bug note.
 - You never decide: to change a case, to drop one, to widen a bar, or to call a check a
   pass with no number behind it.
+
+## Judged by
+- `python3 <plugin>/skills/agent-test/scripts/check.py <slice-dir>`: every blocking count is 0, except A19, which only the grader clears.

@@ -84,7 +84,7 @@ These use Taskboard, a sample app with projects, tasks, comments, people and lab
 Notes and questions go to `<slice-dir>/notes/<your name>.md`.
 
 ## 6. Judged by
-- `check.py`: every row has a task, every task has a row, every task has a UnifyApps Headless agent for its layer, the count sits inside the range, every limit is handled.
+- `python3 <plugin>/skills/plan-tasks/scripts/check.py`: every row has a task, every task has a row, every task has a UnifyApps Headless agent for its layer, the count sits inside the range, every limit is handled.
 - A fresh size checker (`agents/size-checker.md`) opens your rows and tasks and may send the plan back.
 - Later: `hand-to-nebula` turns each task into a brief. A task it cannot brief, because what it touches is vague, comes back to you.
 

@@ -125,14 +125,16 @@ If the app has no code yet, the code and scale finders write 0 rows and say "no 
 
 Start one judge with `agents/hard-part-judge.md`. It must not be a finder.
 It writes `hard-parts.md`, adds `other` rows and questions to `cases.md`, and tells the decider which answers a hard part changes.
-Check the judge's work with `python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir> --judge ...`: its new `other` rows may still say `todo` (R05 lists them). Without `--judge` the judge could never pass C05 on its own rows.
-Then run `list_rows.py` once more and start the decider's **second pass**, after the judge: it reads `hard-parts.md` and fills the new `todo` rows, and changes any answer a hard part changes. In the second run the decider ran beside the finders and never saw the hard parts, so 3 of its answers were wrong.
+Check the judge's work with `python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir> --judge ...`: its new `other` rows may still say `todo` in answer and door (R05 lists them). Without `--judge` the judge could never pass C05 and C09 on its own rows, and would guess a door.
+Then run `list_rows.py` once more and start the decider's **second pass**, after the judge: it reads `hard-parts.md` and fills the new `todo` rows (answer and door), and changes any answer a hard part changes. In the second run the decider ran beside the finders and never saw the hard parts, so 3 of its answers were wrong.
 
 ## Step 4. Check
 
 ```
 python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir> --findings <work>/findings/ --alias <reference alias>=<reference docs>
 ```
+
+Repeat until every `block` count is 0. Only C14 waits for step 5: it blocks until the fresh review is written and holds.
 
 | Check | Blocks | What it asks |
 |---|---|---|
@@ -144,14 +146,15 @@ python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir> --findi
 | C06 | yes | `unknown` names a question; any other answer has a reason or a question |
 | C07 | yes | every question named exists (a row may name more than one, split by `; `); every question block has ask, 2+ options, default, door, who, blocks |
 | C08 | yes | "book says" matches the book |
-| C09 | yes | a row that changes what people part way through get, a new cascade, a personal field copied into history, or a changed row whose reason names a door word (stored data rewritten, a data move, personal or private data, a right or role, lost history, a send that leaves the app (email, SMS, an app that sends again, a webhook call, a write to an outside system): `DOOR_WORDS` in `../make-decisions/scripts/common.py`) is one-way; every one-way row names a question; rows that share a question share a door |
+| C09 | yes | a row that changes what people part way through get, a new cascade, a personal field copied into history, or a changed row whose reason names a door word (stored data rewritten, a data move, personal or private data, a right or role, lost history, a send that leaves the app (email, SMS, an app that sends again, a webhook call, a write to an outside system): `DOOR_WORDS` in `../make-decisions/scripts/common.py`) is one-way; every one-way row names a question; rows that share a question share a door. Under `--judge`, the judge's new `todo` rows may say door `todo` |
 | C10 | yes | every row has a code quote, or `see <id>` with an id the book or `cases.md` has (its own id only when the answer is what the book says); every rule, condition, link, field, question, decision or grid row id named in a reason exists |
 | C11 | yes | every other end is a book id or an id chg.md adds |
 | C12 | yes | every open point `today.md` marks one-way door `yes` is named (`o.<nn>`) in the reason or question of a one-way row, or `cases.md` has a line `o.<nn> is two-way: <why>` |
 | C07 (added) | yes | an open one-way question marks a recommended option (`recommended:`, or an option ending `(recommended)`), the same as write-prd K49. Its default is the safe option: `wait`, or keep today |
 | C13 | yes | S1 is done (check-today `bugs.py check --stage start`): the slice says bug or feature; every bug has a class; a book bug has its book fix, its why-missed line, its stop-repeat and a judged similar-misses list; a feature adds no row the book lacks. No case work starts before this |
 | H01 | yes | 5 finders listed; each file is `done`; row counts match; every file has front matter `slice: <slice-id>` |
-| H02 | yes | every finder row is in exactly one hard part |
+| C14 | yes | `review-cases.md` (step 5) is `done`; its front matter `checked:` names every one-way row and every 5th other row (number 1 when there are fewer than 5). Round 1 fixes that sample: a later round must name round 1's `checked:` rows that `cases.md` still has, so a door the decider changes never moves it; earlier rounds are kept as `review-cases-round-<n>.md`; no blocking finding is `open`. After round 3, an open finding may say `question: <q id>`, a question in `cases.md` for make-decisions. Waits under `--judge` |
+| H02 | yes | every finder row is in exactly one hard part: the kept part's `found by` lists every finder row of its fault (an older merged row counts with its kept part) |
 | H03 | yes | every kept hard part has evidence: a quote found again, or a book id; findings quotes are found in the findings file; every finder quote uses a known alias (one of `reference.aliases` for the reference docs, as the book does) |
 | H04 | yes | no kept hard part is only a word from the prompt list |
 | H05 | yes | every hard part becomes a row, a question, a proof, or `out of slice: <slice id>`, or more than one of these split by `; `, each checked; merged and dropped say why |
@@ -168,7 +171,7 @@ python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir> --findi
 Start one reviewer with `agents/case-reviewer.md`. It answered no row and judged nothing.
 It checks every one-way row and every 5th other row, and writes `review-cases.md`.
 It writes `review-cases.md` first, with only its front matter and `status: started`. Round 2 renames round 1's file to `review-cases-round-1.md`.
-Send blocking findings to the decider, then run step 4 again. At most 3 rounds. After round 3, open findings go to make-decisions (S3) as questions.
+Send blocking findings to the decider, then run step 4 again. At most 3 rounds. After round 3, open findings go to make-decisions (S3) as questions: write the question in `cases.md` section 8, and set the finding's status to `question: <q id>`. C14 counts all of this by script.
 
 Before you hand on: `python3 <plugin>/skills/check-today/scripts/skill_version.py stamp <slice-dir>/cases.md <slice-dir>/hard-parts.md <slice-dir>/review-cases.md`.
 
@@ -180,13 +183,14 @@ Report each line as a number.
 |---|---|
 | `python3 <plugin>/skills/decide-cases/scripts/test_check.py` | passes |
 | `check.py` exit code | 0 |
-| required rows with a row | 100% |
-| rows still `todo` | 0 |
-| one-way rows with a question | 100% |
-| finder files `done` | 5 of 5 |
-| finder rows in the merged list | 100% |
-| one-way rows the reviewer checked | 100% |
-| blocking review findings open | 0 |
+| required rows with a row (C03) | 100% |
+| rows still `todo` (C05) | 0 |
+| one-way rows with a question (C09) | 100% |
+| finder files `done` (H01) | 5 of 5 |
+| finder rows in the merged list (H02) | 100% |
+| one-way rows the reviewer checked (C14) | 100% |
+| sampled other rows the reviewer checked, fixed in round 1 (C14) | 100%, at least 1 |
+| blocking review findings open (C14) | 0 |
 
 Also give the next step (make-decisions) and the person:
 - the one-way rows first (check.py R03), with their questions;
