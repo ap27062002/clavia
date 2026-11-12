@@ -13,6 +13,8 @@ and blocks when gaps.json or gaps.md is not what join.py writes. A row closed by
 close a row in its done/<part>.json and run join.py.
 
 Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing ids>
+A row's id is a key, not a label: it keeps the kind find.py first gave it, so no check compares the id with
+`kind`. A confirmer changes `kind` and keeps the id; a renamed id leaves its candidate open, and G7 blocks it.
 --draft turns G7 (rows still to check) into a report, for use between steps.
 --full prints every failing item under its line.
 Exit code 1 when any blocking check counts more than 0.

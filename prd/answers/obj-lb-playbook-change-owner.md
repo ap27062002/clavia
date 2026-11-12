@@ -37,42 +37,42 @@ not built.
 
 #### obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over · The owner, or a Legal Admin, may hand a playbook to a new owner
 **When** the owner or an Admin on the Legal team picks a new owner, **the system shall** make that person the playbook's owner, checking at the moment of the write that the one who asks is the owner then, or an Admin; **if** anyone else asks, **then it shall** refuse and write nothing.
-- Status: decided; open: q.obj-lb-playbook-owner-can-change.
+- Status: decided; answered: q.obj-lb-playbook-owner-can-change.
 - Example obj-lb-playbook.change-owner.x.ana-hands-it-to-ben: Given Ana owns the draft "Vendor MSA"; Ben is a Junior on the Legal team. When Ana chooses Change owner in its title menu and picks Ben. Then Ben is the owner, and one history row of kind owner-changed holds Ana's id, Ana's id as old owner, Ben's id as new owner, the key and the time; Ana no longer sees the draft; read back: Ben's Playbooks list, read again, shows "Vendor MSA" under Yours with Ben as Owner; Ana's list has no "Vendor MSA".
 - Example obj-lb-playbook.change-owner.x.two-hand-overs-at-once: Given Ana owns "NDA" and has it open in two tabs. When Ana hands it to Ben in one tab, and a moment later to Chen in the other. Then the first hand-over makes Ben the owner; the second is refused, because Ana is no longer the owner, and Ben stays the owner.
 
 #### obj-lb-playbook.change-owner.r.the-old-owner-keeps-no-special-rights · The old owner keeps no special rights
 **When** a playbook has been handed over, **the system shall** treat the old owner like anyone else: they see it only as its audience lets them, and a draft or an archived one is no longer theirs to see.
-- Status: decided; open: q.obj-lb-playbook-owner-can-change.
+- Status: decided; answered: q.obj-lb-playbook-owner-can-change.
 - Uses the test [obj-lb-playbook.c.may-see](../part-2-playbooks/obj-lb-playbook/00-about.md) (may see this playbook): the person is signed in, and one of these holds: they own it; they may edit it (obj-lb-playbook.c.may-edit), in every state; they are an Admin on the Legal team; or the playbook is published and its audience takes them in (`workspace` takes in everyone signed in, `restricted` takes in the people in `shared_with`). A draft and an archived playbook are seen by the owner, by anyone who may edit it, and by an Admin. The audience only adds viewers and never takes an editor away. An Admin who is not an editor reads only (obj-lb-playbook.r.an-admin-reads-drafts-too). The server checks it (decided). Today the screens check it without the Admin case, and the server checks nothing
 - Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor
 - Example obj-lb-playbook.change-owner.x.ana-hands-it-to-ben: Given Ana owns the draft "Vendor MSA"; Ben is a Junior on the Legal team. When Ana chooses Change owner in its title menu and picks Ben. Then Ben is the owner, and one history row of kind owner-changed holds Ana's id, Ana's id as old owner, Ben's id as new owner, the key and the time; Ana no longer sees the draft; read back: Ben's Playbooks list, read again, shows "Vendor MSA" under Yours with Ben as Owner; Ana's list has no "Vendor MSA".
 
 #### obj-lb-playbook.change-owner.r.a-hand-over-writes-one-history-row · A hand-over writes one history row of ids
 **When** a playbook is handed over, **the system shall** write one history row of kind kind.playbook-history.owner-changed that holds who did it, the old owner and the new owner, as platform user ids, which playbook, and when.
-- Status: decided; open: q.obj-lb-playbook-owner-can-change.
+- Status: decided; answered: q.obj-lb-playbook-owner-can-change.
 - Example obj-lb-playbook.change-owner.x.ana-hands-it-to-ben: Given Ana owns the draft "Vendor MSA"; Ben is a Junior on the Legal team. When Ana chooses Change owner in its title menu and picks Ben. Then Ben is the owner, and one history row of kind owner-changed holds Ana's id, Ana's id as old owner, Ben's id as new owner, the key and the time; Ana no longer sees the draft; read back: Ben's Playbooks list, read again, shows "Vendor MSA" under Yours with Ben as Owner; Ana's list has no "Vendor MSA".
 
 #### obj-lb-playbook.change-owner.r.change-owner-sits-in-the-title-menu · Change owner is an item in the playbook's title menu
 **When** the owner or an Admin on the Legal team opens the playbook's title menu, **the system shall** offer Change owner.
-- Status: decided; open: q.obj-lb-playbook-new-controls-place, q.obj-lb-playbook-owner-can-change.
+- Status: decided; answered: q.obj-lb-playbook-new-controls-place, q.obj-lb-playbook-owner-can-change.
 - Example obj-lb-playbook.change-owner.x.ana-hands-it-to-ben: Given Ana owns the draft "Vendor MSA"; Ben is a Junior on the Legal team. When Ana chooses Change owner in its title menu and picks Ben. Then Ben is the owner, and one history row of kind owner-changed holds Ana's id, Ana's id as old owner, Ben's id as new owner, the key and the time; Ana no longer sees the draft; read back: Ben's Playbooks list, read again, shows "Vendor MSA" under Yours with Ben as Owner; Ana's list has no "Vendor MSA".
 
 #### obj-lb-playbook.change-owner.r.who-may-be-the-new-owner · The new owner must hold a Legal role
 **If** the person picked as the new owner holds no Legal role (Admin, Senior or Junior), **then the system shall** refuse the hand-over and write nothing.
-- Status: decided; open: q.obj-lb-playbook-new-owner-who.
+- Status: decided; answered: q.obj-lb-playbook-new-owner-who.
 - Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The Playbooks list draws New Playbook only for a person the create automation lets in: the Legal app role or a workspace Admin role (`mayCreatePlaybook`)
 - Example obj-lb-playbook.change-owner.x.a-requester-picked: Given Raj works in Sales and holds no Legal role. When Ana picks Raj as the new owner of "Vendor MSA". Then the hand-over is refused, and Ana stays the owner.
 
 #### obj-lb-playbook.change-owner.r.the-chat-after-a-hand-over · A hand-over resets the playbook's chat
 **When** a playbook is handed over, **the system shall** clear its chat id, so the old chat no longer edits the playbook, and the new owner's first Edit with chat starts a new chat.
-- Status: decided; open: q.obj-lb-playbook-hand-over-and-the-chat.
+- Status: decided; answered: q.obj-lb-playbook-hand-over-and-the-chat.
 - Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor
 - Example obj-lb-playbook.change-owner.x.the-old-chat: Given Ana worked on "Vendor MSA" in its chat, then handed it to Ben. When Ana opens that chat again. Then the chat opens as part of Ana's history, and no longer edits "Vendor MSA"; read back: Ben presses Edit with chat on "Vendor MSA" and a new, empty chat opens.
 
 #### obj-lb-playbook.change-owner.r.where-the-new-owner-is-kept · A hand-over changes the platform's owner stamp, or, if that cannot be done, a stored owner field
 **When** a playbook is handed over, **the system shall** write the new owner into the platform's `ownerUserId` stamp, if a developer's test proves an automation may change it; **if** the test proves it may not, **then** an owner field is added to the playbook, every row's stamp is copied into it, and every screen and check reads that field, and a hand-over writes it.
-- Status: decided; open: q.obj-lb-playbook-owner-stamp-cannot-be-set.
+- Status: decided; answered: q.obj-lb-playbook-owner-stamp-cannot-be-set.
 - Example obj-lb-playbook.change-owner.x.the-stamp-is-tested: Given a test playbook "Owner test" made by Ana, so its ownerUserId is Ana's user id. When a developer runs an automation, as Priya, a Legal Admin, that sets the ownerUserId of "Owner test" to Ben's user id. Then the test records whether the platform took the write or refused it; read back: "Owner test", read again, has ownerUserId Ben (the stamp can be changed) or still Ana (it cannot).
 - Example obj-lb-playbook.change-owner.x.the-stamp-is-fixed: Given the test proved an automation may not change ownerUserId; the owner field was added, and every row's stamp copied into it. When Ana hands "Vendor MSA" to Ben. Then the owner field of "Vendor MSA" holds Ben's user id, and the stamp still holds Ana's; read back: Ben's Playbooks list, read again, shows "Vendor MSA" under Yours with Ben as Owner.
 
@@ -107,14 +107,14 @@ History types it writes, and the triggers that listen to them:
 
 ## 7. Other cases
 
-- **changed-while-open**: [obj-lb-playbook.change-owner.r.the-old-owner-keeps-no-special-rights](../part-2-playbooks/obj-lb-playbook/change-owner.md) · The old owner keeps no special rights (decided; open: q.obj-lb-playbook-owner-can-change).
+- **changed-while-open**: [obj-lb-playbook.change-owner.r.the-old-owner-keeps-no-special-rights](../part-2-playbooks/obj-lb-playbook/change-owner.md) · The old owner keeps no special rights (decided; answered: q.obj-lb-playbook-owner-can-change).
 - **copy**: n/a, a copy is owned by whoever made it (obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries).
-- **deleted-link**: [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; open: q.obj-lb-playbook-version-publish-history-row).
+- **deleted-link**: [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; answered: q.obj-lb-playbook-version-publish-history-row).
 - **empty-input**: n/a, the new owner is picked from a list of people, and with no one picked there is nothing to send.
 - **outside**: n/a, the new owner is not sent a message; nothing leaves Legal Brain.
 - **same-time**: [obj-lb-playbook.change-owner.x.two-hand-overs-at-once](../part-2-playbooks/obj-lb-playbook/change-owner.md). Given Ana owns "NDA" and has it open in two tabs. When Ana hands it to Ben in one tab, and a moment later to Chen in the other. Then the first hand-over makes Ben the owner; the second is refused, because Ana is no longer the owner, and Ben stays the owner.
 - **time**: n/a, the hand-over takes effect at once.
-- **who-may**: [obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over](../part-2-playbooks/obj-lb-playbook/change-owner.md) · The owner, or a Legal Admin, may hand a playbook to a new owner (decided; open: q.obj-lb-playbook-owner-can-change).
+- **who-may**: [obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over](../part-2-playbooks/obj-lb-playbook/change-owner.md) · The owner, or a Legal Admin, may hand a playbook to a new owner (decided; answered: q.obj-lb-playbook-owner-can-change).
 
 ## 8. Where the screen says something else
 
@@ -122,7 +122,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 9. Rules on other pages that decide part of this
 
-- [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; open: q.obj-lb-playbook-version-publish-history-row).
+- [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; answered: q.obj-lb-playbook-version-publish-history-row).
 - [obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · The copy carries the name, the description, what it applies to and the clauses, and nothing about who sees it (today).
 
 ## 10. Open questions on the way

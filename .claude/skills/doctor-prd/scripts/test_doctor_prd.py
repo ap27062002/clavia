@@ -342,6 +342,29 @@ def test_status_names():
 
 
 
+def test_old_settings_name_their_fix():
+    """PLANTED: settings from before names replaced ids. The health step stops, and the stop names every
+    setting to change and the tracker read that finds each name, so the person fixes them in one pass."""
+    root, tracker = make_repo()
+    mh = _load("doctor_prd_make_health", os.path.join(HERE, "make_health.py"))
+    path = os.environ["PRODUCT_BOOK_SETTINGS"]
+    with open(path) as fh:
+        s = json.load(fh)
+    s["atlas"]["statuses"]["done"] = "e_0123456789abcdef01234567"
+    s["atlas"]["fields"]["severity"] = "e_1111222233334444aaaabbbb"
+    with open(path, "w") as fh:
+        json.dump(s, fh)
+    try:
+        mh.make_health(root, FOLDERS, TODAY, tracker, "K01 block 0\n", "git:abc")
+        said = "no stop"
+    except SystemExit as stop:
+        said = str(stop)
+    check(f"old settings: the stop names both settings, how to find each name, and the command that moves them "
+          f"({said[:80]}...)",
+          "atlas.statuses.done" in said and "atlas.fields.severity" in said
+          and "fetch_statuses" in said and "fetch_custom_fields" in said and "sync_atlas.py names --reads" in said)
+
+
 def test_no_origin_main():
     root, tracker = make_repo()
     _git(root, "update-ref", "-d", "refs/remotes/origin/main")

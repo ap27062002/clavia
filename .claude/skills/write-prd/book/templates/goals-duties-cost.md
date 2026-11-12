@@ -33,7 +33,7 @@ Laws and platform rules the app must follow.
 
 ## Open questions
 
-<!-- EXAMPLE question below. options are split by ";". door is one-way (hard to undo) or two-way. -->
+<!-- EXAMPLE question below. options are split by ";", or by " | " when an option holds a ";". door is one-way (hard to undo) or two-way. -->
 ```question
 id: q.erase-law
 blocks: [duty.erase-on-request]

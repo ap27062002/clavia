@@ -87,7 +87,8 @@ gap list must never reach Atlas.
 By module (the older shape): For a module not yet in Atlas: `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py plan --module <name> --existing
 <existing.json> --live-fields <live-fields.json>` prints `create_issues` and `update_issues` batch calls (one parent, one
 sub-issue per slice, with `Book id`, `Severity`, `Dev Category` and `Area` custom fields set —
-never only in the title). `--existing` is the project's tickets as `list_issues` returns them,
+never only in the title). A slice sits under one module only: the thing most of its confirmed rows name (a
+`screen.` row names no thing), as a slice sits under one feature. Filing, `pick.py` and `reconcile.py` all place it with dev-loop's one function, `slice_module`. `--existing` is the project's tickets as `list_issues` returns them,
 with fields description, customFields and project. `--live-fields` is the team's custom fields as `fetch_custom_fields` returns them (every page); `plan` refuses while a name in `product-book.json` is not live there. Idempotent: a ticket already there is never
 created again, an unchanged ticket gets no update, and its stderr lists text changes as in step 3 above. Every lead-loop script reads a ticket
 row the same way, through dev-loop's `ticket_status_key` and `ticket_book_id`.

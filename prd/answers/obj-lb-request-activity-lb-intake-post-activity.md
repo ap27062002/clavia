@@ -112,7 +112,7 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.portal-comes-from-the-kind · One flag decides who may read it
 **When** the row is written, **the system shall** mark it for the requester only when the kind is reply, and shall leave a comment and a note unmarked, so that one stored flag is the whole of the line between what legal says to itself and what the person who asked can read.
-- Status: removed; open: q.obj-lb-request-activity-portal-is-the-only-boundary.
+- Status: removed; answered: q.obj-lb-request-activity-portal-is-the-only-boundary.
 - Uses the test [obj-lb-request-activity.c.requester-may-see](../part-4-requests/obj-lb-request-activity/00-about.md) (the requester may see the row): the row's `portal` is true, which on the layer the screens read is the stored `internal` mark being exactly false. It is still the one value that decides, and since LB-85 it is asked twice: once by the requester view's own read, which narrows on it at the server, and once by the filter in the browser behind that clause. A row whose mark is missing fails both, as it did the browser filter alone
 - Example obj-lb-request-activity.lb-intake-post-activity.x.portal-comes-from-the-kind: Given Ana has RQ-1052 open. When Ana posts one internal note and then one reply. Then the note's row is not marked for the requester, and the confirmation says it stays inside legal; the reply's row is marked for the requester, and the confirmation says the requester can see it; what the confirmation says comes from the row that was written, not from the mode the composer was in.
 
@@ -124,7 +124,7 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.requester-view-reads-only-marked-rows · The requester view asks the server for the marked rows only
 **While** the requester view of a request is open, **the system shall** ask the store for that request's rows whose internal mark is exactly false — the rows marked for the requester — and for no others, so the requester view's own read never brings a comment or an internal note to the page, and **shall** keep the browser's own filter behind that clause as a second line of defence and not as the boundary.
-- Status: removed; open: q.obj-lb-request-activity-portal-is-the-only-boundary.
+- Status: removed; answered: q.obj-lb-request-activity-portal-is-the-only-boundary.
 - Uses the test [obj-lb-request-activity.c.requester-may-see](../part-4-requests/obj-lb-request-activity/00-about.md) (the requester may see the row): the row's `portal` is true, which on the layer the screens read is the stored `internal` mark being exactly false. It is still the one value that decides, and since LB-85 it is asked twice: once by the requester view's own read, which narrows on it at the server, and once by the filter in the browser behind that clause. A row whose mark is missing fails both, as it did the browser filter alone
 - Example obj-lb-request-activity.lb-intake-post-activity.x.requester-view-reads-only-marked-rows: Given RQ-1052 has one reply and one internal note on it; Roger submitted RQ-1052 and opens its requester view. When the page loads. Then the Messages area shows the reply and not the note; the read that filled the page came back with the reply alone, so the note's words were never in Roger's browser; a third row whose internal mark was never written is held back as well, with the note; the browser still drops anything unmarked that reached it, and on this load there is nothing for it to drop.
 
@@ -136,7 +136,7 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one · The order number was read and then added to, so two posts could collide — superseded
 **When** the row is numbered, **the system shall** read the highest order number on that request and add one, which means two posts landing together can be given the same number and the order of those two rows then rests on the clock alone. The code's own comment named ticket LB-52 as the open fix; nothing that ran named it, so the ticket was the comment's word, not the code's. What made the collision harmless here and not elsewhere was the key: this automation puts the clock in it, so two rows that share an order number still get two keys — which was not true of every writer of the table (obj-lb-request-activity.r.key-is-built-three-ways).
-- Status: removed; open: q.obj-lb-request-activity-seq-collides.
+- Status: removed; answered: q.obj-lb-request-activity-seq-collides.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.seq-is-max-plus-one: Given RQ-1052's highest order number is 7; Ana and Ben both have RQ-1052 open. When Ana and Ben each press send in the same instant. Then both rows are written, and both carry order number 8; the timeline puts them in clock order, and the numbers no longer say which came first.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.the-store-issues-the-order-number · The store issues the number, so two posts can never share one
@@ -146,7 +146,7 @@ The deployment note beside it is still worth reading, because it says what the l
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward · A reply is written, not sent
 **When** a reply is posted, **the system shall** write it on the request and send nothing to the channel the ask arrived on, so the person who asked learns of it only by opening their own view of the request.
-- Status: removed; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread.
+- Status: removed; answered: q.obj-lb-request-activity-reply-goes-back-to-the-thread.
 - Example obj-lb-request-activity.lb-intake-post-activity.x.sends-nothing-outward: Given RQ-1052 came in on Outlook, and Roger asked for it there. When Ana posts a reply on RQ-1052. Then the row is on the timeline and marked for the requester; no mail leaves the app, and the Outlook thread Roger asked in is untouched; Roger sees it only if he opens the link he was given.
 
 #### obj-lb-request-activity.lb-intake-post-activity.r.a-reply-goes-back-to-the-thread · A reply is sent back to where the person asked; a comment and a note never are
@@ -224,9 +224,9 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - **call-fails**: [obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A failed stamp never takes a post back (decided).
 - **copy**: n/a, an activity row is never copied, and the request it sits on is never copied either.
 - **input-while-busy**: n/a, settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-activity-input-while-a-call-runs.
-- **outside**: [obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A reply is written, not sent (removed; open: q.obj-lb-request-activity-reply-goes-back-to-the-thread).
+- **outside**: [obj-lb-request-activity.lb-intake-post-activity.r.sends-nothing-outward](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A reply is written, not sent (removed; answered: q.obj-lb-request-activity-reply-goes-back-to-the-thread).
 - **part-done**: [obj-lb-request-activity.lb-intake-post-activity.r.a-half-written-run-keeps-the-row](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · A failed stamp never takes a post back (decided).
-- **same-time**: [obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · The order number was read and then added to, so two posts could collide — superseded (removed; open: q.obj-lb-request-activity-seq-collides).
+- **same-time**: [obj-lb-request-activity.lb-intake-post-activity.r.seq-is-max-plus-one](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · The order number was read and then added to, so two posts could collide — superseded (removed; answered: q.obj-lb-request-activity-seq-collides).
 - **time**: [obj-lb-request-activity.lb-intake-post-activity.x.writes-one-row](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md). Given request RQ-1052 has three activity rows, the highest order number being 3; Ana is a lawyer, signed in, and RQ-1052 is hers. When Ana picks Comment, types "chasing Northwind for the signatory" and presses the send button. Then one new activity row sits on RQ-1052 with order number 4; its message holds the words Ana typed, and its line reads that she commented; the moment on it is the server's clock, not the browser's; RQ-1052 now counts as updated at that same moment.
 - **who-may**: [obj-lb-request-activity.lb-intake-post-activity.r.only-people-on-the-request-may-post](../part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) · Only the people on a request may post to it (removed).
 

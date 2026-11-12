@@ -2,7 +2,8 @@
   "id": "reminder-sweep",
   "description": "Sends one reminder for every task whose due date has passed, and never a second one.",
   "version": 3,
-  "deployedVersion": 2,
+  "deployedVersion": 7,
+  "deploymentState": {"workflowVersion": 2},
   "schedule": "0 * * * *",
   "steps": [
     {

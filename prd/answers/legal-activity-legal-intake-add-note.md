@@ -127,12 +127,12 @@ which legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-rea
 
 #### legal-activity.legal-intake-add-note.r.legal-posts-a-note-from-the-box · Legal's post from the Activity box is always an internal note
 **When** a lawyer or a legal admin posts from the Activity tab's box on the request page, **the system shall** store the post as an internal note held inside legal, offer no choice between a reply and a note above the box, and show no line under the box saying who will read it.
-- Status: decided; open: q.legal-activity-the-box-posts-a-note-only.
+- Status: decided; answered: q.legal-activity-the-box-posts-a-note-only.
 - Example legal-activity.legal-intake-add-note.x.legal-posts-a-note-from-the-box: Given Ana, a lawyer, has RQ-1052 open on the Activity tab. When Ana types "chasing Northwind for the signatory" and presses the send button. Then there is no Reply / Internal note switch above the box, and no line under it; the line is stored as a note held inside legal, and the toast reads Posted. This stays inside legal.; the person who asked does not see it in their own view; read back: RQ-1052 reopened shows the note at the top of its Activity tab, marked as internal, and the box below it still has no switch.
 
 #### legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names · A note that names the requester or a non-legal stakeholder reaches that person
 **When** an internal note names the person who asked or a stakeholder who holds no Legal role, **the system shall** show that note to that person, and to nobody else outside legal, in the requester view of the request under Messages, and **shall** let them reply to it there; a person outside legal whom the note does not name **shall not** be shown it.
-- Status: decided; open: q.legal-activity-the-box-posts-a-note-only.
+- Status: decided; answered: q.legal-activity-the-box-posts-a-note-only.
 - Uses the test [legal-activity.c.requester-may-see](../part-4-requests/legal-activity/00-about.md) (the person who asked may see the line): the line's `internal` is exactly `false`. There is no second test: a line that leaves the field unset is not shown, and no code asks who is reading
 - Example legal-activity.legal-intake-add-note.x.a-note-reaches-the-people-it-names: Given Roger asked for RQ-1052; Priya is a stakeholder on it with no Legal role, and so is Tom. When Ana posts "@Roger can you send the signed copy?". Then Ana's toast reads Posted. Roger can see this.; Roger sees the note in his requester view under Messages, with a Reply under it; his reply is drawn under the note and stays inside legal and him; Priya and Tom, who are not named, never see it; Send Reply does nothing while Roger's reply box is empty; a refused reply keeps his words and shows why; read back: Roger's requester view of RQ-1052, opened next, shows the note under Messages; Tom's shows no new message.
 

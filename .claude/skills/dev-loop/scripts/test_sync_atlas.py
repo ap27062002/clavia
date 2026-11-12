@@ -1026,11 +1026,26 @@ def main():
 
     with tempfile.TemporaryDirectory() as book:
         with open(os.path.join(book, "page.md"), "w", encoding="utf-8") as fh:
-            fh.write("```rule\nid: widget.delete.r.gone\nstatus: removed\n```\n"
+            fh.write("---\nid: widget.delete\nkind: action\nstatus: decided\n---\n\n"
+                     "```rule\nid: widget.delete.r.gone\nstatus: removed\n```\n"
                      "```rule\nid: widget.delete.r.live\nstatus: decided\n```\n")
         check("a book id the book has removed is refused", "removed" in refused(dict(good, book=["widget.delete.r.gone"]), book=book))
         check("a book id the book does not hold is refused", "missing" in refused(dict(good, book=["widget.delete.r.never"]), book=book))
         check("a live book id passes", not refused(dict(good, book=["widget.delete.r.live"]), book=book))
+    # planted: a screen control and a screen text are rows of a table, not blocks. check.py's K03 reads them as
+    # defined, so a ticket naming them passes, and it links the page that holds each one.
+    sample = tb.copy_book()
+    row_ids = ["screen.task-board.mark-done", "label.delete.t.no-warning"]
+    check(f"planted: a ticket naming table-row ids is not refused ({refused(dict(good, book=row_ids), book=sample)})",
+          not refused(dict(good, book=row_ids), book=sample))
+    linked = {l["url"] for l in sync_atlas.ticket_call(dict(good, book=row_ids), book=sample)["args"]["issues"][0].get("links", [])}
+    check(f"a ticket links the pages that define its table-row ids ({sorted(linked)})",
+          any(u.endswith("screens/index.md") for u in linked) and any(u.endswith("label/delete.md") for u in linked))
+    with tempfile.TemporaryDirectory() as book:
+        with open(os.path.join(book, "page.md"), "w", encoding="utf-8") as fh:
+            fh.write("---\nid: widget.delete\nkind: action\nstatus: decided\n---\n\n"
+                     "```rule\nid: widget.delete.r.gone\nstatus: removed\n```\n"
+                     "```rule\nid: widget.delete.r.live\nstatus: decided\n```\n")
 
         rows = [
             {"key": "TB-1", "statusCategory": "started", "project": {"id": "fake-project-1"},
@@ -1100,26 +1115,100 @@ def main():
               msgs[2].startswith("stop: ") and "atlas.options.area_by_part.part-2-tasks" in msgs[2])
         check("a setting that is an id by design (atlas.team_id) is still read",
               msgs[3] == repr("fake-team-1"))
+        check("PLANTED: the first stop names every setting that still holds an id, and the read that finds each "
+              "name, so one pass fixes them all (not one stop per setting)",
+              all(k in msgs[0] for k in ("atlas.statuses.done", "atlas.fields.severity",
+                                         "atlas.options.area_by_part.part-2-tasks"))
+              and "fetch_statuses" in msgs[0] and "fetch_custom_fields" in msgs[0])
+        check("the stop names the command that moves every id to its name", "sync_atlas.py names --reads" in msgs[0])
 
-    # ---- one slice over two modules: both module runs build the same body ----------------
+        # PLANTED: `names` takes the saved tracker reads and puts each name in the settings, as plan takes
+        # --live-fields. First with the status read only: it moves what it can and names what is left.
+        reads = {"statuses.json": {"statuses": [{"id": "e_0123456789abcdef01234567", "name": "Done"}]},
+                 "fields.json": [{"fields": [
+                     {"id": "e_1111222233334444aaaabbbb", "name": "Severity", "options": []},
+                     {"id": "e_area", "name": "Area", "options": [
+                         {"id": "e_aaaabbbbccccdddd00001111", "label": "Tasks"}]}]}]}
+        for name, data in reads.items():
+            with open(os.path.join(td, name), "w") as fh:
+                json.dump(data, fh)
+        before = open(path).read()
+
+        def names(*files):
+            return subprocess.run([sys.executable, os.path.join(HERE, "sync_atlas.py"), "names", "--reads",
+                                   *[os.path.join(td, f) for f in files]], capture_output=True, text=True,
+                                  env=dict(os.environ, PRODUCT_BOOK_SETTINGS=path))
+        r = names("statuses.json")
+        moved = common.read_json(path)
+        check(f"PLANTED: names with only the status read moves the status and names the 2 ids left (exit {r.returncode})",
+              r.returncode == 1 and moved["atlas"]["statuses"]["done"] == "Done"
+              and "atlas.fields.severity" in r.stderr and "atlas.options.area_by_part.part-2-tasks" in r.stderr
+              and "fetch_custom_fields" in r.stderr)
+        r = names("statuses.json", "fields.json")
+        moved = common.read_json(path)
+        check(f"PLANTED: names with both reads moves every id to its name (exit {r.returncode}: {r.stderr.strip()})",
+              r.returncode == 0 and moved["atlas"]["fields"]["severity"] == "Severity"
+              and moved["atlas"]["options"]["area_by_part"]["part-2-tasks"] == "Tasks")
+        check("names changes only those values: the rest of the file is as it was",
+              open(path).read() == before.replace('"e_0123456789abcdef01234567"', '"Done"')
+              .replace('"e_1111222233334444aaaabbbb"', '"Severity"').replace('"e_aaaabbbbccccdddd00001111"', '"Tasks"'))
+        os.environ["PRODUCT_BOOK_SETTINGS"] = path
+        try:
+            check("after names, the settings reader reads the field again", common.ATLAS_SEVERITY_FIELD == "Severity")
+        finally:
+            os.environ["PRODUCT_BOOK_SETTINGS"] = saved
+
+    # ---- one slice, one module: no two module runs file the same slice ----------------------
+    def modules_filing(extra_rows):
+        """{module: the create items its plan makes for slice.widget-clone}, with these rows added to it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "gaps"))
+            data = common.read_json(os.path.join(FIXTURE_WORK, "gaps", "gaps.json"))
+            clone_row = next(r for r in data["rows"] if r["slice"] == "slice.widget-clone")
+            data["rows"] += [dict(clone_row, id=f"rule-differs:{b}", book_id=b) for b in extra_rows]
+            with open(os.path.join(tmp, "gaps", "gaps.json"), "w", encoding="utf-8") as fh:
+                json.dump(data, fh)
+            by_id = {r["id"]: r for r in common.gaps_rows(tmp)}
+            out = {}
+            for mod in ("widget", "gadget", "screen"):
+                res = slices_for.to_result(mod, common.slices_in_module(tmp, mod))
+                made = sync_atlas.plan_calls(mod, res, [], "proj-1", "test", by_id)
+                out[mod] = [i for i in made["creates"] if field(i, "ATLAS_BOOK_ID_FIELD") == "slice.widget-clone"]
+            return out
+
+    filed = modules_filing(["screen.widget-list.clone-button", "screen.widget-list.k.clone-shown"])
+    check("planted: a slice with screen control rows is filed once, under its thing's module, never under 'screen' "
+          f"(got {[m for m, items in filed.items() if items]})",
+          [m for m, items in filed.items() if items] == ["widget"])
+    filed = modules_filing(["gadget.delete.r.clone-link"])
+    owners = [m for m, items in filed.items() if items]
+    check(f"a slice over two modules is filed by one module's run only (got {owners})", len(owners) == 1)
+    body = filed[owners[0]][0]["description"] if owners else ""
+    check("that ticket's body lists the row from the other module too",
+          "gadget.delete.r.clone-link" in body and "widget.clone.r.name-unique" in body)
+    check("slice_module: the thing most rows name wins; a screen control row names no thing",
+          common.slice_module([{"book_id": "screen.a.b"}, {"book_id": "screen.a.c"}, {"book_id": "task.add.r.x"}]) == "task")
+    check("slice_module: a slice of screen control rows only keeps the first word, so it is still filed",
+          common.slice_module([{"book_id": "screen.a.b"}]) == "screen")
+
+    # planted: one rule places a slice, whatever rows a script reads. Filing reads confirmed rows; pick.py reads
+    # confirmed and dropped ones. A slice of 1 confirmed widget row and 2 dropped gadget rows is widget's for both.
     with tempfile.TemporaryDirectory() as tmp:
         os.makedirs(os.path.join(tmp, "gaps"))
         data = common.read_json(os.path.join(FIXTURE_WORK, "gaps", "gaps.json"))
         clone_row = next(r for r in data["rows"] if r["slice"] == "slice.widget-clone")
-        data["rows"].append(dict(clone_row, id="rule-differs:gadget.delete.r.clone-link",
-                                 book_id="gadget.delete.r.clone-link"))
+        data["rows"] = [r for r in data["rows"] if r["slice"] != "slice.widget-clone"] + [clone_row] + [
+            dict(clone_row, id=f"rule-differs:{b}", book_id=b, status="dropped")
+            for b in ("gadget.delete.r.a", "gadget.delete.r.b")]
         with open(os.path.join(tmp, "gaps", "gaps.json"), "w", encoding="utf-8") as fh:
             json.dump(data, fh)
-        by_id = {r["id"]: r for r in common.gaps_rows(tmp)}
-        bodies = []
-        for mod in ("widget", "gadget"):
-            res = slices_for.to_result(mod, common.slices_in_module(tmp, mod))
-            made = sync_atlas.plan_calls(mod, res, [], "proj-1", "test", by_id)
-            bodies.append(item_for(made["creates"], "slice.widget-clone")["description"])
-        check("a slice over two modules gets the same ticket body from either module's run",
-              bodies[0] == bodies[1])
-        check("that body lists the row from the other module too",
-              "gadget.delete.r.clone-link" in bodies[0] and "widget.clone.r.name-unique" in bodies[0])
+        held = ("confirmed", "dropped")
+        on = {m: "slice.widget-clone" in common.slices_in_module(tmp, m, held) for m in ("widget", "gadget")}
+        check(f"planted: a slice is in the module filing files it under, also for pick.py's statuses (got {on})",
+              on == {"widget": True, "gadget": False}
+              and "slice.widget-clone" in common.slices_in_module(tmp, "widget"))
+        check("slices_for --slice names the module of the whole slice",
+              slices_for.module_of_tickets(tmp, slices_for.slices_from_ids(tmp, ["slice.widget-clone"])) == "widget")
 
     # ---- the book holds a ticket back: a waiting one-way question, or too many rules (levels.py) ----
     base_row = next(r for r in common.gaps_rows(FIXTURE_WORK) if r["slice"] == "slice.widget-clone")

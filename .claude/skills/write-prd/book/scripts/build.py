@@ -120,8 +120,10 @@ def views(B):
                 full_total += 1
                 if f"{a}~{lid}" not in ripple and not (col and r["to"] == x["thing"]) and not (x["verb"] == "copy" and thing_of(lid) == x["thing"]):
                     full_open += 1
+    listed = {(a, lid) for a, lid, _, _ in req}
     for k, r in sorted(ripple.items()):
-        req.append((k.split("~")[0], r["link"], "touches", f"{r['answer']} {r['rule']}"))
+        if (k.split("~")[0], r["link"]) not in listed:   # an end-of-life pair is one pair, listed once (#212)
+            req.append((k.split("~")[0], r["link"], "touches", f"{r['answer']} {r['rule']}"))
     for k, r in sorted(partway.items()):
         req.append((k.split("~")[0], k.split("~")[1], "part-way", f"{r['answer']} {r['rule']}"))
     out["generated/grid.md"] = head("book.gen-grid", "Grid") + \

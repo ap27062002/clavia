@@ -19,6 +19,7 @@ Run: python3 test_scan.py      Exit code 1 when anything is wrong.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -112,6 +113,13 @@ def ids(gaps_dir, status=None):
 def cand(gaps_dir):
     with open(os.path.join(gaps_dir, "candidates.json")) as fh:
         return {r["id"]: r for r in json.load(fh)["rows"]}
+
+
+def only(gaps, *prefixes):
+    """The folder a scoped run (--only) writes to, inside the main gaps folder (#227)."""
+    sys.path.insert(0, HERE)
+    from common import scope_folder
+    return os.path.join(gaps, scope_folder(prefixes))
 
 
 def check_line(out, cid):
@@ -348,9 +356,9 @@ def main():
 
         # 6. --only keeps a scoped run to its rows; nobody edits candidates.json by hand
         code, out = run(*find, "--only", "invoice.void")
-        expect(set(cand(gaps)) == {"missing-action:invoice.void"}, f"--only invoice.void keeps 1 row (got {sorted(cand(gaps))})", out)
+        expect(set(cand(only(gaps, "invoice.void"))) == {"missing-action:invoice.void"}, f"--only invoice.void keeps 1 row (got {sorted(cand(only(gaps, 'invoice.void')))})", out)
         code, out = run(*find, "--only", "slice.customer-merge")
-        expect(set(cand(gaps)) == {"stale-code:customer.merge"}, f"--only <slice id> keeps that slice's row (got {sorted(cand(gaps))})", out)
+        expect(set(cand(only(gaps, "slice.customer-merge"))) == {"stale-code:customer.merge"}, f"--only <slice id> keeps that slice's row (got {sorted(cand(only(gaps, 'slice.customer-merge')))})", out)
 
         # 7. an unknown rule whose question has a default is a candidate, with the default as target
         page = os.path.join(book, "part-1-billing", "invoice", "create.md")
@@ -361,13 +369,13 @@ def main():
              "asks: How many days until an invoice is due?\nwhy_it_matters: customers pay late\n"
              "default_if_no_answer: due in 14 days\nwho_answers: finance\nstatus: open\n```")
         code, out = run(*find, "--only", "invoice.create")
-        got = cand(gaps)
+        got = cand(only(gaps, "invoice.create"))
         r = got.get("rule-differs:invoice.create.r.due-in-30") or {}
         expect("due in 14 days" in r.get("target_says", ""),
                f"an unknown rule with a question default is listed, default as target (got {r.get('target_says')})", out)
         edit(page, "default_if_no_answer: due in 14 days", "default_if_no_answer: none: nobody knows")
         code, out = run(*find, "--only", "invoice.create")
-        expect("rule-differs:invoice.create.r.due-in-30" not in cand(gaps),
+        expect("rule-differs:invoice.create.r.due-in-30" not in cand(only(gaps, "invoice.create")),
                "an unknown rule whose question has no default is not listed", out)
 
         # 6. a decided rule we add beyond the reference (ours: yes) is still a gap when the code lacks it
@@ -375,7 +383,7 @@ def main():
         cpage = os.path.join(book, "part-1-billing", "customer", "create.md")
         edit(cpage, "status: today\ndecision: none", "status: decided\nours: yes\ndecision: none")
         code, out = run(*find, "--only", "customer.create")
-        expect("rule-differs:customer.create.r.email-needed" in cand(gaps),
+        expect("rule-differs:customer.create.r.email-needed" in cand(only(gaps, "customer.create")),
                "a decided rule marked ours: yes that the as-built book has as today is listed", out)
 
         # 8. --only says how many seeded findings rows it dropped (the second run dropped 692 with no word)
@@ -388,8 +396,8 @@ def main():
         edit(page, "| block | a missing customer refuses the invoice | n/a: no rule block yet | today |",
              "| block | a missing customer refuses the invoice and names the customer id | n/a: no rule block yet | decided |")
         code, out = run(*find, "--only", "invoice.create~")
-        expect(any(k.endswith("invoice.create~invoice.l.customer") for k in cand(gaps)),
-               f"a decided ripple row with the same answer but another case is listed (got {sorted(cand(gaps))})", out)
+        expect(any(k.endswith("invoice.create~invoice.l.customer") for k in cand(only(gaps, "invoice.create~"))),
+               f"a decided ripple row with the same answer but another case is listed (got {sorted(cand(only(gaps, 'invoice.create~')))})", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -424,6 +432,13 @@ def main():
     test_slice_feature()
     test_no_code()
     test_list_matches_join()
+    test_no_false_leads()
+    test_no_silent_skip()
+    test_two_scopes()
+    test_scope_reaches_full_list()
+    test_kind_change_keeps_id()
+    test_mapped_twice()
+    test_near_copy_reads()
 
     print()
     print("ok" if not failures else f"{len(failures)} failed")
@@ -478,7 +493,7 @@ def test_more_fixes():
         page = os.path.join(book, "part-1-billing", "customer", "create.md")
         edit(page, "status: today\ndecision: none", "status: decided\ndecision: none")
         code, out = run(*find, "--only", "customer.create.r.email-needed")
-        expect("rule-differs:customer.create.r.email-needed" not in cand(gaps),
+        expect("rule-differs:customer.create.r.email-needed" not in cand(only(gaps, "customer.create.r.email-needed")),
                "todo.4: a status-only difference with the same rule text is not a candidate", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -491,13 +506,13 @@ def test_more_fixes():
         edit(page, "**the system shall** set it due 30 days later.", "**the system shall** set it due 14 days later.")
         edit(page, "status: today\ndecision: none", "status: decided\ndecision: none")
         code, out = run(*find, "--only", "invoice.create.r.due-in-30")
-        r = cand(gaps).get("rule-differs:invoice.create.r.due-in-30") or {}
+        r = cand(only(gaps, "invoice.create.r.due-in-30")).get("rule-differs:invoice.create.r.due-in-30") or {}
         expect(r.get("severity") == "normal",
                f"todo.5: a thing with runs: no gets severity normal (got {r.get('severity')!r})", out)
         about = os.path.join(book, "part-1-billing", "invoice", "00-about.md")
         edit(about, "runs: no", "runs: yes")
         code, out = run(*find, "--only", "invoice.create.r.due-in-30")
-        r = cand(gaps).get("rule-differs:invoice.create.r.due-in-30") or {}
+        r = cand(only(gaps, "invoice.create.r.due-in-30")).get("rule-differs:invoice.create.r.due-in-30") or {}
         expect(r.get("severity") == "part-way",
                f"todo.5: a thing with runs: yes gets severity part-way (got {r.get('severity')!r})", out)
     finally:
@@ -512,7 +527,7 @@ def test_more_fixes():
         edit(os.path.join(built, "part-1-billing", "invoice", "00-about.md"),
              "Invoices are kept forever.", "Invoices are kept for 7 years, then erased.")
         code, out = run(*find, "--only", "customer.keep", "--only", "invoice.keep")
-        got = cand(gaps)
+        got = cand(only(gaps, "customer.keep", "invoice.keep"))
         expect(any(k.startswith("privacy:customer.keep") for k in got),
                f"todo.6: a keep row of a thing with a personal field is a candidate (got {sorted(got)})", out)
         expect(not any(k.startswith("privacy:invoice.keep") for k in got),
@@ -536,7 +551,7 @@ def test_more_fixes():
              'that follows the same rule | invoice.create.r.due-in-30 | decided | '
              'app:server/billing.py "due_days = 30" |')
         code, out = run(*find, "--only", "invoice.create")
-        got = cand(gaps)
+        got = cand(only(gaps, "invoice.create"))
         expect("rule-differs:invoice.create.r.due-in-30" in got, "the rule itself is still a candidate", out)
         expect("ripple-differs:invoice.create~invoice.l.customer-extra" not in got,
                f"todo.7: a ripple row citing the same rule folds into it, not a row of its own (got {sorted(got)})", out)
@@ -561,7 +576,7 @@ def test_more_fixes():
              'the invoice | n/a: no rule block yet | today | app:server/billing.py "no such customer" |\n',
              '')  # the as-built book never had a row for this link
         code, out = run(*find, "--only", "invoice.create~invoice.l.customer")
-        expect("ripple-differs:invoice.create~invoice.l.customer" not in cand(gaps),
+        expect("ripple-differs:invoice.create~invoice.l.customer" not in cand(only(gaps, "invoice.create~invoice.l.customer")),
                "todo.8: a keep row the as-built book lacks is not a gap when the action never writes "
                "the linked table (invoice.create never writes customers)", out)
     finally:
@@ -579,7 +594,7 @@ def test_more_fixes():
         with open(inv, "w") as fh:
             json.dump(data, fh, indent=1)
         code, out = run(*find, "--only", "invoice")
-        got = cand(gaps)
+        got = cand(only(gaps, "invoice"))
         expect("missing-action:invoice.create" in got, "the missing action itself is still listed", out)
         expect("rule-differs:invoice.r.always-numbered" not in got,
                f"todo.9: a thing-level rule on a thing with zero code is folded, not its own row "
@@ -594,7 +609,7 @@ def test_more_fixes():
         edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
              "## 9. Always-true rules\nNone: every rule belongs to an action.", ALWAYS_RULE)
         code, out = run(*find, "--only", "invoice.r.always-numbered")
-        r = cand(gaps).get("rule-differs:invoice.r.always-numbered") or {}
+        r = cand(only(gaps, "invoice.r.always-numbered")).get("rule-differs:invoice.r.always-numbered") or {}
         expect(r.get("slice") == "slice.invoice-rules",
                f"todo.15: a thing-level rule's slice names the thing, not the gap kind (got {r.get('slice')!r})", out)
     finally:
@@ -614,7 +629,7 @@ def test_more_fixes():
              '| screen.invoice-list.ghost-button | Ghost button | top of the list | invoice.create | '
              'actor.clerk | app:web/InvoiceList.tsx "This text is not in the file" |')
         code, out = run(*find, "--only", "screen.invoice-list")
-        got = cand(gaps)
+        got = cand(only(gaps, "screen.invoice-list"))
         expect("missing-screen-control:screen.invoice-list.new-invoice-2" not in got,
                f"todo.10: a quote still found in its file is not a missing control (got {sorted(got)})", out)
         expect("missing-screen-control:screen.invoice-list.ghost-button" in got,
@@ -678,7 +693,7 @@ def test_more_fixes():
              f"**the system shall** set it due 30 days later, and also: {long_tail}.")
         edit(page, "status: today\ndecision: none", "status: decided\ndecision: none")
         code, out = run(*find, "--only", "invoice.create.r.due-in-30")
-        r = cand(gaps).get("rule-differs:invoice.create.r.due-in-30") or {}
+        r = cand(only(gaps, "invoice.create.r.due-in-30")).get("rule-differs:invoice.create.r.due-in-30") or {}
         expect("word59" in r.get("target_says", ""),
                f"todo.13: the full rule sentence is kept, not cut at 300 characters (len {len(r.get('target_says', ''))})", out)
     finally:
@@ -696,7 +711,7 @@ def test_more_fixes():
              "| invoice.create.t.confirm | screen.invoice-list.new-invoice | New invoice | "
              "the invoice is due in 30 days, which the button does not say | n/a: no rule cited | no |")
         code, out = run(*find, "--only", "invoice.create.t")
-        expect("rule-differs:invoice.create.t.confirm" in cand(gaps),
+        expect("rule-differs:invoice.create.t.confirm" in cand(only(gaps, "invoice.create.t")),
                "todo.14: a screen-text row marked match: no is a candidate", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -728,7 +743,7 @@ def test_more_fixes():
              "| invoice.create.t.uncited | screen.invoice-list.new-invoice | "
              "Nothing happens until you confirm it | n/a | n/a: no rule cited | yes |")
         code, out = run(*find, "--only", "invoice.create.t")
-        got = cand(gaps)
+        got = cand(only(gaps, "invoice.create.t"))
         expect("rule-differs:invoice.create.t.visible" in got,
                "#832: a DEFERRED screen-text claim against a rule that claims IMMEDIATE is a "
                "candidate, even though match says yes (planted fault)", out)
@@ -757,7 +772,7 @@ def test_more_fixes():
         with open(inv, "w") as fh:
             json.dump(data, fh, indent=1)
         code, out = run(*find, "--only", "invoice.void")
-        expect("missing-action:invoice.void" in cand(gaps),
+        expect("missing-action:invoice.void" in cand(only(gaps, "invoice.void")),
                "#833a: a no-code-yet page is still a candidate even though the inventory has "
                "an entry under the same id (planted fault)", out)
     finally:
@@ -784,7 +799,7 @@ def test_more_fixes():
         with open(inv, "w") as fh:
             json.dump(data, fh, indent=1)
         code, out = run(*find, "--only", "kind.step")
-        got = cand(gaps)
+        got = cand(only(gaps, "kind.step"))
         expect("missing-catalogue-entry:kind.step.delay" in got,
                "#833b: a catalogue entry with no book row of its own is a candidate, even "
                "though its id is quoted inside another page's table cell (planted fault)", out)
@@ -2417,6 +2432,364 @@ def test_no_code():
                "with code too, a missing action's edge rule is a row of its own, for a confirm agent", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def rule_block(rid, title, sentence, status, uses):
+    """One rule of the sample book, in the shape write-prd reads."""
+    return (f"#### {rid} · {title}\n{sentence}\n\n```rule\nid: {rid}\nears: event\nuses: [{uses}]\ncases: []\n"
+            f"states: []\nstatus: {status}\ndecision: dec.2026-01-20.reference-is-the-floor\nquestions: []\nexamples: []\n"
+            f"proofs: []\nsources:\n  - ref:billing-guide.md \"{title}\"\n```\n\n")
+
+
+CONTROL_ROWS = (
+    '| screen.invoice-list.export | Export | top of the list | no action: a file the browser saves | actor.clerk | '
+    'ref:billing-guide.md "Export all invoices" · app:web/InvoiceList.tsx "Export" |\n'
+    '| screen.invoice-list.print | Print | top of the list | no action: the browser prints the list | actor.clerk | '
+    'ref:billing-guide.md "Print the list" |\n'
+    '| screen.invoice-list.new-invoice-5 | New invoice | top of the list | invoice.create | actor.clerk | '
+    'ref:billing-guide.md "New invoice" |\n'
+    '| screen.invoice-list.ghost | Ghost | top of the list | no action: not built | actor.clerk | '
+    'ref:billing-guide.md "Ghost" |\n')
+REMOVED_MERGE = VOID_PAGE.replace("id: invoice.void", "id: customer.merge", 1).replace("thing: invoice", "thing: customer") \
+    .replace("feature: feat.billing.scope.invoices", "feature: feat.billing.scope.customers") \
+    .replace("status: draft", "status: removed").replace("invoice.void.r.only-open", "customer.merge.r.only-open")
+
+
+def test_no_false_leads():
+    """#226: find.py raised leads it had the data to clear."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        index = os.path.join(book, "screens", "index.md")
+        edit(index, "| screen.invoice-list.new-invoice | New invoice |",
+             CONTROL_ROWS + "| screen.invoice-list.new-invoice | New invoice |")
+        edit(os.path.join(tmp, "sample-src", "web", "InvoiceList.tsx"), "New invoice</Button>",
+             "New invoice</Button><Button onClick={save}>Export</Button><Button onClick={print}>Print</Button>")
+        with open(os.path.join(book, "part-1-billing", "customer", "merge.md"), "w") as fh:
+            fh.write(REMOVED_MERGE)
+        edit_inventory(inv, lambda d: d["actions"].append(
+            {"id": "customer.merge", "thing": "customer", "verb": "merge", "started_from": [],
+             "source": "app:server/billing.py \"def merge_customers(keep_id, drop_id):\""}))
+        _, out = run(*find)
+        got = cand(gaps)
+        missing = sorted(i for i in got if i.startswith("missing-screen-control:"))
+        expect(missing == ["missing-screen-control:screen.invoice-list.ghost"],
+               "#226: a control whose code quote follows a reference quote, one whose words are in its screen's file, and "
+               f"one the inventory names under another id are not missing; one with no code is (got {missing})", out)
+        r = got.get("stale-code:customer.merge") or {}
+        expect("is removed" in r.get("target_says", "") and "no page" not in r.get("target_says", ""),
+               f"#226: a stale-code row on a removed page says the page is removed (got {r.get('target_says')!r})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    for prose, want, what in (("A clerk signs in with a token before making an invoice.", False,
+                               "a page that says token in prose makes no injection lead"),
+                              ("The amount is escaped before the clerk sees it.", True,
+                               "a page that settles escaping still makes the lead for its silent sibling")):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            edit(os.path.join(book, "part-1-billing", "invoice", "create.md"),
+                 "The invoice starts open.", "The invoice starts open. " + prose)
+            _, out = run(*find)
+            got = "sibling-differs:customer.create.injection" in cand(gaps)
+            expect(got == want, f"#226: {what} (got {got})", out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    # the words a control shows clear it whatever their case or spaces, in the inventory and in the code alike
+    print_row = ('| screen.invoice-list.print | Print list | top of the list | no action: the browser prints the list | '
+                 'actor.clerk | ref:billing-guide.md "Print the list" |\n')
+    for code, label, want, what in (
+            ("<Button onClick={print}>Print List</Button>", None, False, "code words in another case"),
+            ("<Button onClick={print}><Icon />  Print   list </Button>", None, False, "code words with more spaces"),
+            ("", "PRINT LIST", False, "an inventory label in another case"),
+            ("<Button onClick={print}>Print</Button>", None, True, "other words")):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            index = os.path.join(book, "screens", "index.md")
+            edit(index, "| screen.invoice-list.new-invoice | New invoice |", print_row + "| screen.invoice-list.new-invoice | New invoice |")
+            if code:
+                edit(os.path.join(tmp, "sample-src", "web", "InvoiceList.tsx"), "New invoice</Button>", "New invoice</Button>" + code)
+            if label:
+                edit_inventory(inv, lambda d: d["screen_controls"].append(
+                    {"id": "screen.invoice-list.print-2", "label": label, "calls": "", "source": "app:web/InvoiceList.tsx \"New invoice\""}))
+            _, out = run(*find)
+            got = "missing-screen-control:screen.invoice-list.print" in cand(gaps)
+            expect(got == want, f"#226: a control whose words differ from the book's only by {what} is "
+                                f"{'missing' if want else 'found'} (got {got})", out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_no_silent_skip():
+    """#228: an input find.py or seed.py cannot use is named, never skipped with no word."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "## 3. Examples", rule_block(
+            "invoice.create.r.starts-draft", "A new invoice starts as a draft",
+            "**When** an invoice is made, **the system shall** set its status to draft.", "decided", "invoice.f.status")
+            + rule_block("invoice.create.r.names-clerk", "An invoice names its clerk",
+                         "**When** an invoice is made, **the system shall** keep who made it.", "decided",
+                         "invoice.f.customer") + "## 3. Examples")
+        rule_rows = lambda rows: {i for i in rows if re.fullmatch(r"rule-differs:[\w-]+\.[\w-]+\.r\.[\w-]+", i)}
+        _, out = run(*find)
+        with_book = rule_rows(cand(gaps))
+        code, out = run("find.py", book, "--inventory", inv)
+        got = cand(gaps)
+        expect(rule_rows(got) == with_book == {"rule-differs:invoice.create.r.starts-draft",
+                                               "rule-differs:invoice.create.r.names-clerk"},
+               f"#228: with no as-built book, the target's today rules stand in for it, so the rule rows are the same "
+               f"as with an as-built book that lacks the two decided rules, one beside a today rule or not "
+               f"(got {sorted(rule_rows(got))}, with the book {sorted(with_book)})", out)
+        r = got.get("rule-differs:invoice.create.r.names-clerk") or {}
+        expect("no today rule says it" in r.get("code_does", ""),
+               f"#228: the row says no today rule says it (got {r.get('code_does')!r})", out)
+        expect("today rules stand in for its rules" in out, "#228: the run says what it compared", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    tmp = tempfile.mkdtemp(prefix="scan-gaps-seed-")
+    try:
+        table = os.path.join(tmp, "part-1-billing.md")
+        with open(table, "w") as fh:
+            fh.write("# Findings\n\n| id | kind | what |\n|---|---|---|\n"
+                     "| F-2026-01-02-111111 | bug | An invoice for a deleted customer can still be paid. |\n"
+                     "| F-2026-01-02-222222 | privacy | The send log copies the email. |\n")
+        code, out = run("seed.py", tmp)
+        expect("0 findings would be seeded" in out and "holds 2 table rows, and they are not seeded" in out,
+               f"#228: a findings file written as a table is named, with its row count (got {out.strip()!r})", out)
+        tmp2, book, built, inv, gaps, find = fresh_book()
+        try:
+            _, out = run(*find, "--seed", tmp)
+            expect("warning: seed:" in out and "2 table rows" in out, "#228: find.py --seed prints the same warning", out)
+        finally:
+            shutil.rmtree(tmp2, ignore_errors=True)
+        code, out = run("seed.py", os.path.join(FIX, "findings-sample"))
+        expect("warning" not in out, f"#228: a findings folder of bullets gives no warning (got {out.strip()!r})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_two_scopes():
+    """#227: two scoped runs over one gaps folder. Each scope gets its own folder, so the second never writes
+    over the first's candidates, done or review files, and a sample of one scope holds only its rows."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        add_void_page(book)
+        run(*find)
+        full = set(cand(gaps))
+        a, b = only(gaps, "customer.create"), only(gaps, "invoice.void")
+        run(*find, "--only", "customer.create")
+        mine = cand(a)
+        done_a = os.path.join(a, "done", "part-1-billing.json")
+        os.makedirs(os.path.dirname(done_a))
+        with open(done_a, "w") as fh:
+            json.dump([dict(r, status="dropped", reason="checked: fine (test)") for r in mine.values()], fh)
+        code, out = run(*find, "--only", "invoice.void")
+        expect(code == 0 and set(cand(b)) == {"missing-action:invoice.void"} and set(cand(gaps)) == full
+               and set(cand(a)) == set(mine) and os.path.isfile(done_a),
+               "#227: a second scope writes to its own folder; the full list and the first scope keep their files", out)
+        code, out = run(*find, "--only", "invoice.void", "--out", a)
+        expect(code != 0 and "holds the scope customer.create" in out and set(cand(a)) == set(mine),
+               "#227: a scope is refused in a folder whose other scope has done rows", out)
+        code, out = run(*find, "--only", "invoice.void", "--out", gaps)
+        expect(code != 0 and "holds the full gap list" in out and set(cand(gaps)) == full,
+               "#227: a scope is refused in the full list's folder", out)
+        code, out = run(*find, "--only", "customer.create")
+        expect(code == 0, "#227: the same scope runs again in its own folder", out)
+        rows = {r["id"]: r for r in json.load(open(os.path.join(b, "candidates.json")))["rows"]}
+        os.makedirs(os.path.join(b, "done"))
+        with open(os.path.join(b, "done", "part-1-billing.json"), "w") as fh:
+            json.dump([dict(r, status="confirmed", source='app:server/billing.py "INVOICE_STATUSES"')
+                       for r in rows.values()], fh)
+        run("join.py", b)
+        code, out = run("pick_sample.py", b, "--round", "1")
+        picked = {r["id"] for r in json.load(open(os.path.join(b, "review", "sample-round-1.json")))}
+        expect(code == 0 and picked == {"missing-action:invoice.void"} and not os.path.isdir(os.path.join(gaps, "review")),
+               f"#227: a scope's sample holds only its rows, in its own folder (got {picked})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def confirm_scope(folder, status="confirmed"):
+    """A confirmer of a scoped run checks every row of its folder, then join.py runs on that folder."""
+    rows = json.load(open(os.path.join(folder, "candidates.json")))["rows"]
+    os.makedirs(os.path.join(folder, "done"), exist_ok=True)
+    with open(os.path.join(folder, "done", "part-1-billing.json"), "w") as fh:
+        json.dump([dict(r, status=status, source='app:server/billing.py "INVOICE_STATUSES"',
+                        reason="" if status == "confirmed" else "checked: fine (test)") for r in rows], fh)
+    return run("join.py", folder)
+
+
+def gap_rows(gaps):
+    """What every reader of the gap list reads: <gaps>/gaps.json (check-today, dev-loop, lead-loop)."""
+    return {r["id"]: r for r in json.load(open(os.path.join(gaps, "gaps.json")))["rows"]}
+
+
+def test_scope_reaches_full_list():
+    """#227: a scoped run writes to its own folder, but every reader of the gap list reads <gaps>/gaps.json.
+    The scope's checked rows must reach it, with no file of another run written over."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        add_void_page(book)
+        run(*find)
+        void, cust = only(gaps, "invoice.void"), only(gaps, "customer.create")
+        run(*find, "--only", "invoice.void")
+        code, out = confirm_scope(void)
+        r = gap_rows(gaps).get("missing-action:invoice.void") or {}
+        expect(code == 0 and r.get("status") == "confirmed",
+               f"#227: a row a scoped run confirmed is confirmed in <gaps>/gaps.json (got {r.get('status')!r})", out)
+        code, out = run("check.py", gaps, "--draft")
+        expect(check_line(out, "G14") == 0, "#227: the full list is what join.py builds from its own done/ files", out)
+        held = os.path.join(gaps, "done", os.path.basename(void) + ".json")
+        rows = json.load(open(held))
+        with open(held, "w") as fh:
+            json.dump([dict(x, status="dropped", reason="fixed: proof.invoice-void (chg.1)") for x in rows], fh)
+        run(*find, "--only", "customer.create")
+        code, out = confirm_scope(cust, "dropped")
+        code2, out2 = run("join.py", void)
+        got = gap_rows(gaps)
+        expect(got["missing-action:invoice.void"]["status"] == "dropped"
+               and all(got[i]["status"] == "dropped" for i in cand(cust)),
+               "#227: a second scope's rows reach the full list too, and a row closed in the full list stays closed "
+               "when the first scope is joined again", out + out2)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        add_void_page(book)
+        run(*find, "--only", "invoice.void")
+        code, out = confirm_scope(only(gaps, "invoice.void"))
+        r = gap_rows(gaps).get("missing-action:invoice.void") if os.path.isfile(os.path.join(gaps, "gaps.json")) else None
+        expect(code == 0 and (r or {}).get("status") == "confirmed",
+               "#227: with no full run yet, a scoped run's confirmed row still reaches <gaps>/gaps.json", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_kind_change_keeps_id():
+    """#229: a confirmer that changes a row's kind keeps its id, so join.py still matches the row to its
+    candidate. check.py allows that on purpose."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        add_void_page(book)
+        run(*find)
+        void = cand(gaps)["missing-action:invoice.void"]
+        done = os.path.join(gaps, "done", "part-1-billing.json")
+        os.makedirs(os.path.dirname(done))
+        rows = [dict(r, status="dropped", reason="checked: fine (test). " + SCREEN_ANSWERS)
+                for r in cand(gaps).values() if r["id"] != void["id"]]
+        with open(done, "w") as fh:
+            json.dump(rows + [dict(void, kind="rule-differs", status="confirmed",
+                                   source='app:server/billing.py "INVOICE_STATUSES"')], fh)
+        code, out = run("check.py", done)
+        expect(code == 0, "#229: a confirmed row whose id names its old kind passes its done-file check", out)
+        run("join.py", gaps)
+        code, out = run("check.py", gaps)
+        joined = {r["id"]: r for r in json.load(open(os.path.join(gaps, "gaps.json")))["rows"]}
+        expect(code == 0 and joined["missing-action:invoice.void"]["kind"] == "rule-differs",
+               "#229: join.py matches it to its candidate, and the full check passes with no candidate left", out)
+        with open(done, "w") as fh:
+            json.dump(rows + [dict(void, id="rule-differs:invoice.void", kind="rule-differs", status="confirmed",
+                                   source='app:server/billing.py "INVOICE_STATUSES"')], fh)
+        run("join.py", gaps)
+        code, out = run("check.py", gaps)
+        expect(code == 1 and check_line(out, "G7") == 1,
+               "#229: a renamed id leaves its candidate open, and G7 blocks it", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+STATUS_CHOICE = ("| invoice.f.status | status | `status` | choice |", "| invoice.f.status | status | `status` | choice: open, paid, void |")
+EDITOR_WORDS = "export const STATUS_WORDS = { open: 'Open', paid: 'Paid' }\n"
+
+
+def test_mapped_twice():
+    """#154: a read-only view built its own map from a field's values to the words it shows, beside the editor's,
+    so the two drifted. One map that every screen uses cannot drift."""
+    rid = "rule-differs:invoice.f.status.mapped-twice"
+    for files, want, what in (
+            ({"web/Editor.tsx": EDITOR_WORDS, "web/Summary.tsx": "const words = { 'open': 'Not paid', 'paid': 'Paid' }\n"}, True,
+             "a summary with its own label map raises one row"),
+            ({"web/Editor.tsx": EDITOR_WORDS, "web/Summary.tsx": "function word(s) {\n  switch (s) {\n    case 'open': return 'Due'\n"
+              "    case 'paid': return 'Paid'\n  }\n}\n"}, True, "a switch with a case for each value is a map too"),
+            ({"web/Editor.tsx": EDITOR_WORDS, "web/Summary.tsx": "import { STATUS_WORDS } from './Editor'\n"}, False,
+             "a summary that uses the editor's map raises nothing"),
+            ({"web/Editor.tsx": EDITOR_WORDS, "web/Counts.ts": "type Counts = { open: number; paid: number }\n"}, False,
+             "a type keyed by the values is not a map"),
+            ({"web/Editor.tsx": EDITOR_WORDS, "web/Editor.test.tsx": EDITOR_WORDS}, False, "a test file is not read"),
+            # a map of another job is not compared with the words (the review found each one raised a row)
+            ({"web/Editor.tsx": EDITOR_WORDS, "web/Badge.tsx": "const COLOURS = { open: 'blue', paid: 'green' }\n"}, False,
+             "a colour map is another job"),
+            ({"web/Editor.tsx": EDITOR_WORDS, "web/Totals.tsx": "const [counts, setCounts] = useState({ open: 0, paid: 0 })\n"},
+             False, "a count that starts at 0 per value is another job"),
+            ({"web/Editor.tsx": EDITOR_WORDS, "server/moves.py": "NEXT = {'open': ['paid'], 'paid': []}\n"}, False,
+             "a backend map of the next state is another job, in a file that draws no screen"),
+            ({"web/Editor.tsx": EDITOR_WORDS, "web/Summary.tsx": "const STATUS_WORDS = { open: 'Open', paid: 'Paid' }\n"}, False,
+             "two maps that give the same words raise nothing"),
+            ({"web/Editor.tsx": EDITOR_WORDS, "web/Summary.tsx": "const words = { open: 'open', paid: 'paid' }\n"}, False,
+             "a map to the stored words in small letters shows no words of its own"),
+            ({"web/Editor.tsx": "export const STATUS_WORDS = { open: 'Open', paid: 'Paid', void: 'Void' }\n",
+              "web/Summary.tsx": "const words = { open: 'Open', paid: 'Paid' }\n"}, True,
+             "a view that lacks a value shows its raw key, so the words differ")):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"), *STATUS_CHOICE)
+            for rel, text in files.items():
+                plant(tmp, rel, text)
+            _, out = run(*find)
+            rows = cand(gaps)
+            got = [i for i in rows if i.endswith(".mapped-twice")]
+            expect(got == ([rid] if want else []), f"#154: {what} (got {got})", out)
+            if want and rid in rows:
+                expect("web/Summary.tsx" in rows[rid]["code_does"] and "web/Editor.tsx" in rows[rid]["code_does"],
+                       f"#154: the row names both maps (got {rows[rid]['code_does']})")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+HIDDEN_FIELD = ('| invoice.f.hidden | hidden | `hidden` | yes or no | no | no | n/a: not an id | a hidden invoice is left '
+                'out of pickers | app:server/billing.py "status" |\n')
+FULL_READ = ("export const INVOICE_FIELDS = ['customer_id', 'amount', 'status', 'hidden']\n"
+             "export const listInvoices = () => fetchInvoices({ fields: INVOICE_FIELDS })\n"
+             "export const show = (invoice) => !invoice.hidden\n")
+
+
+def test_near_copy_reads():
+    """#108: a list's items gained a field and screens act on it, but one read feeding a picker is a joined copy
+    of the list that never names the new field. The scan must raise one row for that read."""
+    rid = "reader-misses-shape:invoice.f.hidden.near-copy@app:web/InvoicePicker.tsx"
+    for picker, want, what in (
+            ("const rows = fetchInvoices({ fields: ['customer_id', 'amount', 'status'] })\n", True,
+             "a read that lacks the new field its near copy names raises one row"),
+            ("const rows = fetchInvoices({ fields: ['customer_id', 'amount', 'status', 'hidden'] })\n", False,
+             "a read that names the field raises nothing"),
+            ("const rows = db.query(`select customer_id, amount, status from invoices`)\n", True,
+             "a SQL select that lacks the field raises the row too"),
+            ("const rows = fetchInvoices({ fields: ['customer_id', 'amount'] })\n", False,
+             "a short read of 2 fields is not a copy of the list"),
+            # a list no read gets says nothing about what a screen is fed (the review found each one raised a row)
+            ("const REQUIRED = ['customer_id', 'amount', 'status']\n", False, "a list of required fields is not a read"),
+            ("const SORTABLE = ['customer_id', 'amount', 'status']\nconst rows = fetchInvoices({ sort: 'amount' })\n",
+             False, "a list of sortable columns is not a read"),
+            ("const tip = 'Sort by amount, status or customer_id'\n", False, "a help text is not a read"),
+            ("const rows = fetchInvoices({ fields: ['customer_id', 'amount', 'status', 'hidden'] })\n"
+             "const REQUIRED = ['customer_id', 'amount', 'status']\n", False,
+             "a required list beside a full read in one file is not a read"),
+            ("const SHOWN = ['customer_id', 'amount', 'status']\nconst rows = fetchInvoices({ fields: SHOWN })\n", True,
+             "a list whose name a read gets is a read")):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"), "| invoice.f.status |",
+                 HIDDEN_FIELD + "| invoice.f.status |")
+            plant(tmp, "web/invoiceApi.ts", FULL_READ)
+            plant(tmp, "web/InvoicePicker.tsx", "// picks an invoice\n" + picker)
+            _, out = run(*find)
+            got = [i for i in cand(gaps) if ".near-copy@" in i]
+            expect(got == ([rid] if want else []), f"#108: {what} (got {got})", out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 def test_list_matches_join():

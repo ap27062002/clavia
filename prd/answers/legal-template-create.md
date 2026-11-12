@@ -42,7 +42,7 @@ offered then withdrawn.
 
 #### legal-template.create.r.who-may · Only a legal admin may create a template
 **The system shall** offer New Template to a legal admin only, the one role the PM's own answer named.
-- Status: decided; open: q.legal-template-create-who-else-may.
+- Status: decided; answered: q.legal-template-create-who-else-may.
 - Example legal-template.create.x.a-lawyer-does-not-see-the-control: Given Ana is a lawyer, not a legal admin. When Ana opens the Templates screen. Then she sees the library, but no New Template control on it.
 
 ## 3. What happens to linked things
@@ -71,7 +71,7 @@ None: no history rule names this action.
 - **outside**: [legal-template.create.x.a-duplicate-title-is-refused](../part-3-templates/legal-template/create.md). Given a template already exists with key mutual-nda. When Grace tries to create another one titled "Mutual NDA". Then the create is refused, naming the key already in use.
 - **same-time**: [legal-template.create.r.a-key-already-in-use-is-refused](../part-3-templates/legal-template/create.md) · A key already in use is refused (decided).
 - **time**: n/a, it takes effect the moment the call runs.
-- **who-may**: [legal-template.create.r.who-may](../part-3-templates/legal-template/create.md) · Only a legal admin may create a template (decided; open: q.legal-template-create-who-else-may).
+- **who-may**: [legal-template.create.r.who-may](../part-3-templates/legal-template/create.md) · Only a legal admin may create a template (decided; answered: q.legal-template-create-who-else-may).
 
 ## 8. Where the screen says something else
 

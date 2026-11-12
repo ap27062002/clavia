@@ -45,7 +45,7 @@ the same one way only, and only on a playbook.
 
 #### canvas.set-expanded.r.escape-leaves-full-screen-on-a-playbook · Escape is the one other way out of full screen, and only on a playbook
 **While** a playbook is in the canvas, full screen and not opened from a list, **when** Escape is pressed outside a text box, with no menu or question open and the Publish dialog not open, **the system shall** put the canvas back beside the conversation rather than closing it, so the first Escape gives the conversation back and only a second one closes the canvas.
-- Status: today; open: q.canvas-escape-is-playbook-only.
+- Status: today; answered: q.canvas-escape-is-playbook-only.
 - Example canvas.set-expanded.x.escape-leaves-full-screen-on-a-playbook: Given Priya has playbook PB-1 full screen beside conversation C1, opened from a card in C1 and not from a list. When Priya presses Escape once, with no menu open and nothing focused. Then the canvas is beside C1 again and C1 is readable; the canvas is still open on PB-1; a second Escape then closes it; read back: after the first Escape, the full-screen control on PB-1's header reads Full screen again.
 
 #### canvas.set-expanded.r.each-press-flips-what-is-on-screen · Two presses in a row end where they started, and another tab keeps its own
@@ -87,7 +87,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 9. Rules on other pages that decide part of this
 
-- [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
+- [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; answered: q.canvas-playbook-panel-and-the-chat-read-two-stores).
 - [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · The frame opens for anyone, and the playbook viewer checks who is looking (today).
 
 ## 10. Open questions on the way

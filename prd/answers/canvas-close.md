@@ -48,12 +48,12 @@ That is part-2-playbooks' behaviour, named here because it is what makes closing
 
 #### canvas.close.r.escape-closes-only-a-playbook · Escape closes a playbook canvas and does nothing to a request one
 **While** a playbook is in the canvas, **when** Escape is pressed outside a text box, with no menu or question open and the Publish dialog not open, **the system shall** leave full screen if the canvas is full screen and was not opened from a list, and otherwise close the canvas; **while** a request is in the canvas, **the system shall** do nothing at all with the key, because the handler that answers it is part of the playbook half of the panel and is not on the screen.
-- Status: today; open: q.canvas-escape-is-playbook-only.
+- Status: today; answered: q.canvas-escape-is-playbook-only.
 - Example canvas.close.x.escape-closes-only-a-playbook: Given Priya has playbook PB-1 beside conversation C1, full screen, not opened from a list; Ana has request draft D1 beside conversation `rq-ses-D1`, beside the conversation. When each of them presses Escape, with no menu open and no box focused. Then Priya's canvas leaves full screen, and a second Escape closes it; Ana's canvas does not change at all, and nothing tells her why; had Priya been typing in a clause, the first Escape would have gone to the box and the canvas would not have moved; read back: after Priya's second Escape, C1 has the whole main area and no canvas, and Ana's D1 is still beside her conversation.
 
 #### canvas.close.r.closing-records-nothing-and-asks-nothing · Closing writes no record and leaves no trace
 **When** the canvas closes, however it was closed, **the system shall** clear what is open and put full screen off, and **shall not** ask, warn, log or record anything — so nothing afterwards can say that a canvas was open, what was in it, or who closed it.
-- Status: today; open: q.chat-is-not-stored.
+- Status: today; answered: q.chat-is-not-stored.
 - Example canvas.close.x.closing-records-nothing-and-asks-nothing: Given playbook PB-1 is in the canvas, full screen, with a clause typed into a moment ago. When Priya presses Close. Then the canvas is empty and full screen is off; no question was asked and no message shown; the clause text she typed is saved anyway, by the playbook editor's own flush as it comes off the screen; nothing anywhere records that PB-1 was ever in the canvas.
 
 #### canvas.close.r.a-second-close-changes-nothing · A second close, or a close in another tab, changes nothing here
@@ -104,7 +104,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 9. Rules on other pages that decide part of this
 
-- [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
+- [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; answered: q.canvas-playbook-panel-and-the-chat-read-two-stores).
 - [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · The frame opens for anyone, and the playbook viewer checks who is looking (today).
 
 ## 10. Open questions on the way

@@ -45,7 +45,7 @@ then applies to every canvas afterwards until it is dragged again or the page is
 
 #### canvas.set-width.r.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it · The line can be tabbed to and cannot be moved from the keyboard
 **If** the line is reached by the keyboard, **then the system shall** take the focus, announce itself as a separator that resizes the canvas, and answer no key at all — so a person who does not use a pointer is told there is a resize and given no way to do it.
-- Status: today; open: q.canvas-the-resize-line-answers-no-key.
+- Status: today; answered: q.canvas-the-resize-line-answers-no-key.
 - Example canvas.set-width.x.the-line-can-be-reached-by-the-keyboard-and-not-used-by-it: Given Priya has a canvas open beside a conversation and is working without a pointer. When Priya tabs to the line and presses the left and right arrows, Home, End, Page Up and Page Down. Then the line takes the focus and is announced as a separator for resizing the canvas; not one of the keys moves it, and no width is written; the canvas stays at whatever width the last pointer drag left it at, which may be a width Priya never chose.
 
 #### canvas.set-width.r.the-keyboard-moves-the-line · The arrow keys move the line, and Home and End take it to each limit
@@ -91,7 +91,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 9. Rules on other pages that decide part of this
 
-- [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
+- [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; answered: q.canvas-playbook-panel-and-the-chat-read-two-stores).
 - [canvas.r.the-width-and-the-hidden-clause-list-outlive-it](../part-1-chat/canvas/00-about.md) · Closing a canvas puts back what is open and nothing else (today).
 
 ## 10. Open questions on the way

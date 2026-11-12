@@ -179,10 +179,12 @@ def _walk_schema(node, path, out, depth=0):
 
 
 def backend_kinds(objects, thing_of, cfg):
-    """Pick lists on fields whose name says kind or type, and the `const`
-    values that tell the shapes of a one-of apart."""
+    """Pick lists on every single-select field (an enum, or a one-of of consts), and the `const`
+    values that tell the shapes of a one-of apart. A field is a pick list by its schema, not by its
+    name: a `status` or `priority` list is as closed as a `type` one (#214). The config may still
+    narrow it with kinds.backend_field_pattern."""
     kc = cfg.get("kinds") or {}
-    field_re = re.compile(kc.get("backend_field_pattern", r"(^|_)(type|kind|op|operator|step|trigger|source)s?$"))
+    field_re = re.compile(kc.get("backend_field_pattern", ""))
     rows = []
     seen_lists = {}
     for table, info in sorted(objects.items()):

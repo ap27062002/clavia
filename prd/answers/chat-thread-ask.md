@@ -107,12 +107,12 @@ section 4 has no rows.
 
 #### chat-thread.ask.r.the-model-choice-never-reaches-the-turn · Picking a model changes the button and nothing else
 **When** somebody picks one of the six models offered beside the box, **the system shall** change the words on the button and **shall** carry the choice no further, because the code that sends a message does not read it and no turn records which model answered.
-- Status: today; open: q.chat-model-picker-does-nothing.
+- Status: today; answered: q.chat-model-picker-does-nothing.
 - Example chat-thread.ask.x.the-model-choice-never-reaches-the-turn: Given Ana picks Qwen 3 in the box, which the menu describes as staying inside her own network. When Ana sends a message, reads the reply, and opens a different conversation. Then the reply is the same written one she would have got on any other choice; nothing on the turn says which model answered; the button in the other conversation reads Auto again, because the choice went with the box; read back: back on the first conversation from History, the reply under her message is the written one, and nothing on it names Qwen 3.
 
 #### chat-thread.ask.r.the-apps-menu-connects-nothing · Ticking an app in the box connects nothing and scopes nothing
 **When** somebody ticks or unticks one of the five apps in the box's Apps menu, **the system shall** change the tick and the count of connected apps beside it and nothing else — the tick is read by nothing outside that menu, it reaches no message, and it is forgotten when the box is thrown away.
-- Status: today; open: q.chat-apps-toggles-connect-nothing.
+- Status: today; answered: q.chat-apps-toggles-connect-nothing.
 - Example chat-thread.ask.x.the-apps-menu-connects-nothing: Given the Apps menu shows four of its five apps ticked and reads 4 connected. When Ana unticks SharePoint, sends a message, and opens the menu again in another conversation. Then the menu read 3 connected while she was there; her message and its reply are the same as they would have been with SharePoint ticked; the menu in the other conversation reads 4 connected again; nothing in Settings changed, and no system was ever connected or disconnected; read back: Settings lists the same connections it listed before she touched the menu.
 
 #### chat-thread.ask.r.a-create-pill-only-changes-the-words · Choosing something to create adds words and a prompt, and makes nothing
@@ -157,7 +157,7 @@ None: no history rule names this action.
 - **part-done**: [chat-thread.ask.r.the-intake-flow-renames-the-conversation](../part-1-chat/chat-thread/ask.md) · The intake flow writes the draft's own title over the conversation's name (today).
 - **same-time**: [chat-thread.ask.r.a-suggestion-is-not-refused-while-a-reply-runs](../part-1-chat/chat-thread/ask.md) · A suggestion under an older reply is taken even while a newer one runs (today).
 - **time**: [chat-thread.ask.r.the-pace-is-a-display-decision](../part-1-chat/chat-thread/ask.md) · The reply is spread out on a clock that starts nothing (today).
-- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).
+- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
 
 ## 8. Where the screen says something else
 
@@ -168,8 +168,8 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).
-- [chat-thread.r.nothing-is-stored](../part-1-chat/chat-thread/00-about.md) · Every conversation lives in the browser and nowhere else (today; open: q.chat-is-not-stored).
+- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
+- [chat-thread.r.nothing-is-stored](../part-1-chat/chat-thread/00-about.md) · Every conversation lives in the browser and nowhere else (today; answered: q.chat-is-not-stored).
 
 ## 10. Open questions on the way
 

@@ -68,7 +68,7 @@
     "auto_min_members": 3,
     "auto_min_refs": 2,
     "auto_skip_files": "^lib/demoData\\.ts$",
-    "backend_field_pattern": "(^|_)(type|kind|op|operator|step|trigger|source)s?$",
-    "_backend_field_pattern": "Pick-list fields of saved objects whose name matches are kinds too. One-of shapes told apart by a const field are always read."
+    "backend_field_pattern": "",
+    "_backend_field_pattern": "Every pick-list field of a saved object (an enum, or a one-of of consts) gives kind rows. Leave this empty; a pattern reads only the fields whose name matches. One-of shapes told apart by a const field are always read."
   }
 }

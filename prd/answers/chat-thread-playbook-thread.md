@@ -54,7 +54,7 @@ The agent's edits to the playbook belong to part-2-playbooks.
 
 #### chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat · The chat id the playbook keeps decides which chat opens
 **When** somebody presses Edit with chat on a playbook, **the system shall** open the chat named by the chat id the playbook keeps; whoever presses it, and on whichever device, gets that same chat. **If** the playbook keeps no chat id, **then the system shall** start a new chat; obj-lb-playbook.save-chat-id keeps that chat's id once it exists. A playbook keeps no chat id when it is new, when it is a copy, when it was just handed over, and when its chat was deleted.
-- Status: decided; open: q.obj-lb-playbook-chat-id-stored.
+- Status: decided; answered: q.obj-lb-playbook-chat-id-stored.
 - Example chat-thread.playbook-thread.x.the-kept-chat-opens-on-every-device: Given the DPA playbook keeps the id of Ana's chat; Ben may edit the DPA playbook. When Ben presses Edit with chat on the DPA playbook on his own laptop. Then Ana's chat opens, with her messages in it; read back: History does not gain a second chat about the DPA playbook.
 - Example chat-thread.playbook-thread.x.after-a-hand-over-a-new-chat: Given the DPA playbook keeps the id of Ana's chat; an Admin hands the DPA playbook to Ben. When Ben presses Edit with chat on the DPA playbook. Then a new, empty chat opens; Ben's first message stores the new chat's id on the DPA playbook; read back: Ana's old chat is still in her History, and it no longer edits the DPA playbook.
 
@@ -103,13 +103,13 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **copy**: [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (today; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
-- **deleted-link**: [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
+- **copy**: [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (today; answered: q.obj-lb-playbook-chat-id-when-copied-or-gone).
+- **deleted-link**: [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; answered: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - **empty-input**: n/a, Edit with chat takes no typed input; the first message is typed in the chat's own composer, which is chat-thread.ask.
 - **outside**: n/a, nothing leaves the app. The chat is the platform's own record in the same tenant.
-- **same-time**: [obj-lb-playbook.save-chat-id.r.two-first-chats-at-once](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When two editors start a chat at once, the first one stored stays (decided; open: q.obj-lb-playbook-two-first-chats).
+- **same-time**: [obj-lb-playbook.save-chat-id.r.two-first-chats-at-once](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When two editors start a chat at once, the first one stored stays (decided; answered: q.obj-lb-playbook-two-first-chats).
 - **time**: n/a, the chat opens the moment the control is pressed, and nothing waits for a time.
-- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).
+- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
 
 ## 8. Where the screen says something else
 
@@ -117,10 +117,10 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (today; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
-- [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
-- [obj-lb-playbook.save-chat-id.r.two-first-chats-at-once](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When two editors start a chat at once, the first one stored stays (decided; open: q.obj-lb-playbook-two-first-chats).
-- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).
+- [obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · A copy starts with no chat of its own (today; answered: q.obj-lb-playbook-chat-id-when-copied-or-gone).
+- [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; answered: q.obj-lb-playbook-chat-id-when-copied-or-gone).
+- [obj-lb-playbook.save-chat-id.r.two-first-chats-at-once](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When two editors start a chat at once, the first one stored stays (decided; answered: q.obj-lb-playbook-two-first-chats).
+- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
 
 ## 10. Open questions on the way
 

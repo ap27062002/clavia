@@ -111,6 +111,24 @@ def test_code_findings_home_feature():
     check(f"planted: a feature that is not a live row is refused ({why.get('c3')})", "G12" in why.get("c3", ""))
 
 
+def test_slice_home_is_where_filing_places_it():
+    """PLANTED: a night row takes its slice's feature from the list. The list's first row of the slice is a rejected
+    one that names another feature, so the old reader (first row not dropped) gave the night row a second feature,
+    and G12 refused the slice. The feature is the one filing places the slice by: its confirmed rows'."""
+    cf = load("code_findings")
+    work = nightly_work()
+
+    def row(rid, status, feature):
+        return {"id": rid, "slice": "slice.task-add", "status": status, "feature": feature, "book_id": "task.add.r." + rid}
+    rows = [row("a", "rejected", "feat.labels.scope.edit"), row("b", "confirmed", "feat.tasks.scope.add"),
+            row("c", "confirmed", "feat.tasks.scope.add"), row("d", "dropped", "feat.labels.scope.edit")]
+    with open(os.path.join(work, "gaps", "gaps.json"), "w") as fh:
+        json.dump({"rows": rows}, fh)
+    homes = cf.slice_homes_on_list(work, cf._scan_common())
+    check(f"planted: a slice's home on the list is its confirmed rows' feature, not its first row's ({homes})",
+          homes == {"slice.task-add": "feat.tasks.scope.add"})
+
+
 def test_code_findings_one_home_per_slice():
     """A night row took its home from its book id, and a slice's other rows from the slice's trigger. So the list
     named 2 features for one slice, and G12 stopped the next run. The whole path: route, join.py, check.py."""

@@ -93,7 +93,8 @@ AUTOMATIONS = {
 OBJECTS = {
     "acme_order": {"name": {"type": "string"}},
     "acme_run": {"state": {"type": "string"}},
-    "acme_task": {"title": {"type": "string"}},
+    "acme_task": {"title": {"type": "string"}, "priority": {"type": "string", "enum": ["low", "high"]},
+                  "status": {"type": "string", "oneOf": [{"const": "open"}, {"const": "done"}]}},
     "acme_list_member": {"list_id": {"type": "string"}},
     "acme_sync": {"state": {"type": "string"}},
     "acme_note": {"body": {"type": "string"}},
@@ -310,6 +311,13 @@ function Tree({ onMoveInto }: { onMoveInto: (d: { id: string }) => void }) { ret
     "lib/newOrder.ts": """
 export async function newOrder(where: string, { run }: { run: (w: object) => Promise<unknown> }) {
   await run({ action: "create", name: where })
+}
+""",
+    "lib/legacy.ts": """
+export const LEGACY = {
+  archive: {
+    automation: "a0000000000000000000ffff",
+  },
 }
 """,
     "lib/catalogue.ts": """
@@ -616,8 +624,10 @@ class ReaderTest(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp(prefix="reader-test-")
         be, fe = build_app(cls.tmp)
         out = os.path.join(cls.tmp, "out")
-        subprocess.run([sys.executable, os.path.join(HERE, "read.py"), be, "--out", out, "--frontend", fe,
-                        "--config", os.path.join(cls.tmp, "config.json")], check=True, capture_output=True)
+        # -W error: a pattern Python 3.11 and later refuse only warns on older ones, so make the warning stop the run
+        subprocess.run([sys.executable, "-W", "error::DeprecationWarning", os.path.join(HERE, "read.py"), be,
+                        "--out", out, "--frontend", fe, "--config", os.path.join(cls.tmp, "config.json")],
+                       check=True, capture_output=True)
         with open(os.path.join(out, "inventory.json")) as fh:
             cls.inv = json.load(fh)
         cls.actions = {a["id"]: a for a in cls.inv["actions"]}
@@ -712,6 +722,14 @@ class ReaderTest(unittest.TestCase):
         steps = {k["value"]: k for k in kinds if k["list"] == "flow-step"}
         self.assertIn("appendField", steps)
         self.assertTrue(steps["appendField"]["source"].startswith("be:"))
+
+    # #214: every single-select field of an object is a pick list, whatever its name
+    def test_every_single_select_field_has_kind_rows(self):
+        lists = {}
+        for k in self.inv["kinds"]:
+            lists.setdefault(k["list"], set()).add(k["value"])
+        self.assertEqual(lists.get("task-priority"), {"low", "high"}, sorted(lists))
+        self.assertEqual(lists.get("task-status"), {"open", "done"}, sorted(lists))
 
     # 2. query.refetch handed to a button runs the query again
     def test_refetch_is_a_call(self):
@@ -868,6 +886,13 @@ class ReaderTest(unittest.TestCase):
         self.assertNotIn("moved_out", report)
         outside = self.inv["gaps"]["json_ids_outside"]
         self.assertIn('dynamic-list rule_tree.children[].crm_project_id: fe:lib/ruleTree.ts "leaf.crm_project_id = ids;"', outside)
+
+    # #238: an automation id the backend has no file for, held inside a named object, is listed with its key.
+    # The pattern that finds the key once put a flag mid-pattern, which Python 3.11 and later refuse.
+    def test_unknown_id_inside_an_object_is_listed(self):
+        rows = {r["automation_id"]: r for r in self.inv["gaps"]["frontend_ids_with_no_automation"]}
+        self.assertIn("a0000000000000000000ffff", rows)
+        self.assertTrue(rows["a0000000000000000000ffff"]["binding"].startswith("LEGACY."))
 
 
 class PreviousIdsTest(unittest.TestCase):

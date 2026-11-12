@@ -290,18 +290,18 @@ def blocking_report(check_report_path, book=None):
 
 
 def slices_in_scope(rows, module, feature):
-    """The slice ids a run covers, chosen the way filing chooses them for that shape."""
+    """The slice ids a run covers, chosen the way filing chooses them for that shape. Pass every row,
+    whatever its status: dev-loop's `placing_rows` picks the rows that place a slice."""
     if feature:
         return common.slices_on_feature(rows, feature)
     if module:
-        return {r["slice"] for r in rows if r.get("slice") and common.module_of(r.get("book_id", "")) == module}
+        return common.slices_on_module(rows, module)
     return {r["slice"] for r in rows if r.get("slice")}
 
 
 def tickets_to_file(rows, module, feature, book):
     """Filing's own answer for this run: slices_for's result for the confirmed rows in scope."""
-    confirmed = [r for r in rows if r.get("status") == "confirmed" and r.get("slice")]
-    mine = slices_in_scope(confirmed, module, feature)
+    mine = slices_in_scope(rows, module, feature)
     grouped = common.levels.ticket_slices([r for r in rows if r.get("slice") in mine], ("confirmed",))
     return common.slices_for.to_result(module or feature, grouped, book)
 

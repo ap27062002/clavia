@@ -68,13 +68,13 @@ own download tool is not a request document and keeps its own card, which she sa
 
 #### legal-document.propose-edits-by-chat.r.clavia-proposes-from-both-chats · Clavia's edits from either chat arrive as tracked changes in its name
 **When** a person asks Clavia, in the request page's Ask chat or in the main New Chat, to change a request's document, **the system shall** write Clavia's change into the newest version's live doc as tracked inserts and deletes marked as Clavia's, with the time, and **shall not** change any word unmarked; Clavia **shall** say in the chat which changes it proposed; **if** the document cannot be edited (legal-document.edit-in-place.r.a-read-only-document-says-why), **then** Clavia **shall** say why and write nothing.
-- Status: decided; open: q.legal-document-chat-edits-which-chats.
+- Status: decided; answered: q.legal-document-chat-edits-which-chats.
 - Example legal-document.propose-edits-by-chat.x.ana-asks-for-three-years: Given RQ-1750's Northwind NDA says "two years" in its term clause; Ana has the Legal app role. When Ana asks Clavia in Ask about RQ-1750 "make the term three years". Then the clause shows "two years" struck through and "three years" inserted, both marked as Clavia's; Clavia answers in the chat that it proposed one change to the term clause; read back: Show changes lists Clavia's change with Accept and Reject.
 - Example legal-document.propose-edits-by-chat.x.a-signed-document: Given the Northwind NDA is signed. When Ana asks Clavia in New Chat to change its term. Then Clavia says the document is out for signature or signed, so it is read only, and writes nothing.
 
 #### legal-document.propose-edits-by-chat.r.who-may-ask · Who may ask Clavia to propose an edit
 **When** a person who is not on the legal side asks Clavia to change a request's document, **the system shall** write nothing, and Clavia **shall** say that only the legal team edits this document.
-- Status: decided; open: q.legal-document-chat-edits-who-may-ask.
+- Status: decided; answered: q.legal-document-chat-edits-who-may-ask.
 - Example legal-document.propose-edits-by-chat.x.a-requester-asks: Given Priya asked for RQ-1750 and has no Legal role. When Priya asks Clavia in New Chat to change the Northwind NDA's term to three years. Then Clavia says only the legal team edits this document, and the document is unchanged.
 
 #### legal-document.propose-edits-by-chat.r.words-inside-a-pending-change · Words inside a change nobody has accepted or rejected yet
@@ -85,13 +85,13 @@ own download tool is not a request document and keeps its own card, which she sa
 
 #### legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat · The request's own document opens beside the chat
 **When** Clavia's proposal from New Chat or the request page's Ask chat writes changes into a request's document, **the system shall** open that document's newest version beside the chat in the request page's own editor, with Show changes on so each change can be accepted or rejected (legal-document.accept-reject-change), with Download, with Email with Outlook for the request's assignee or a legal admin (legal-email.create), with Open in Word for the legal side (legal-document.open-in-editor), and with Open <request number>, which goes to the request with that document on show; **if** the proposal wrote nothing, **then** the system **shall** open nothing, and Clavia says why in the chat (legal-document.propose-edits-by-chat.r.clavia-proposes-from-both-chats).
-- Status: decided; open: q.legal-document-chat-edits-the-panel-is-the-request-editor.
+- Status: decided; answered: q.legal-document-chat-edits-the-panel-is-the-request-editor.
 - Example legal-document.propose-edits-by-chat.x.the-panel-opens-the-nda: Given Ana has the Legal app role and is the assignee of RQ-1750, whose Northwind NDA says "two years". When Ana asks Clavia in New Chat "change the Northwind NDA's term on RQ-1750 to three years", and the reply ends. Then beside the chat, the Northwind NDA opens in the request page's editor, v<n> of RQ-1750, with Show changes on and Clavia's change listed with Accept and Reject; the panel's toolbar has Download, Email with Outlook, Open in Word and Open RQ-1750; read back: Open RQ-1750 opens the request with the Northwind NDA on show.
 - Example legal-document.propose-edits-by-chat.x.a-refusal-opens-nothing: Given the Northwind NDA is signed. When Ana asks Clavia in the Ask chat of RQ-1750 to change its term, and the reply ends. Then no panel opens, and Clavia says in the chat that the document is out for signature or signed, so it is read only.
 
 #### legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat · A document or comparison Clavia adds from a chat opens beside it
 **When** Clavia, asked in New Chat or the request page's Ask chat to draft, fill a template or compare versions, adds a document or a comparison to a request, **the system shall** open that document's newest version beside the chat in the same request editor and toolbar as legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat, read after the add so the new document is there; **if** nothing was added (the person said Not now, or the add was refused), **then** the system **shall** open nothing.
-- Status: decided; open: q.legal-document-chat-adds-open-the-editor.
+- Status: decided; answered: q.legal-document-chat-adds-open-the-editor.
 - Example legal-document.propose-edits-by-chat.x.a-comparison-opens-beside-the-chat: Given Ana has the Legal app role and is the assignee of RQ-1750, whose Northwind NDA has v1 and v2. When Ana asks Clavia in RQ-1750's Ask chat to compare v1 with v2, answers Add it, and the reply ends. Then beside the chat, the new comparison opens in the request page's editor with Download, Email with Outlook, Open in Word and Open RQ-1750; read back: the request page's Documents list has the comparison too; had Ana answered Not now, no panel would open.
 
 #### legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel · What the panel shows once the document is gone
@@ -134,7 +134,7 @@ None: no history rule names this action.
 - **outside**: [legal-document.propose-edits-by-chat.x.a-signed-document](../part-4-requests/legal-document/propose-edits-by-chat.md). Given the Northwind NDA is signed. When Ana asks Clavia in New Chat to change its term. Then Clavia says the document is out for signature or signed, so it is read only, and writes nothing.
 - **same-time**: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (decided).
 - **time**: n/a, a proposal waits for legal with no limit.
-- **who-may**: [q.legal-document-chat-edits-who-may-ask](../part-4-requests/legal-document/propose-edits-by-chat.md). Open question: Who may ask Clavia to propose an edit to a request's document? Its words are only tracked changes until legal accepts them.
+- **who-may**: [q.legal-document-chat-edits-who-may-ask](../part-4-requests/legal-document/propose-edits-by-chat.md). Answered question: Who may ask Clavia to propose an edit to a request's document? Its words are only tracked changes until legal accepts them.
 
 ## 8. Where the screen says something else
 

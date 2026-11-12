@@ -8,6 +8,9 @@ Reads <gaps-dir>/candidates.json and every <gaps-dir>/done/<part>.json.
 "same as" a row of the main gap list; that row is looked up in this file too.
 A row in done/ replaces the candidate with the same id. A done row with a new id is a gap
 the agent found by itself, and is added. Run it again any time; it rebuilds both files.
+A scoped run's own folder (<gaps>/only-<scope>/, from find.py --only) is joined the same way, with
+<gaps>/gaps.json as --also. Then its checked rows are sent to the full list (to_full_list), because
+every reader of the gap list reads <gaps>/gaps.json.
 """
 import argparse
 import glob
@@ -16,7 +19,7 @@ import re
 import sys
 from collections import Counter
 
-from common import KINDS, ROW_KEYS, SEVERITIES, cell, load_json, save_json
+from common import KINDS, ROW_KEYS, SEVERITIES, cell, load_json, save_json, scope_folder
 
 SAME_AS = re.compile(r"^\s*same[\s-]as\s+(\S+)", re.IGNORECASE)
 
@@ -26,16 +29,50 @@ def chunk_base(part_name):
     return re.sub(r"-\d+$", "", part_name)
 
 
-def join(gaps_dir, also=None):
-    cand = load_json(os.path.join(gaps_dir, "candidates.json"))
+def done_rows(path):
+    """The rows of one done/<part>.json: a list, or {"rows": [...]}."""
+    got = load_json(path)
+    return got.get("rows", []) if isinstance(got, dict) else got
+
+
+def full_list(gaps_dir, cand):
+    """The full list's folder when this is a scoped run's own folder (<gaps>/only-<scope>/), else None. A scoped
+    run in a scratch folder (--out) is joined alone; whoever made it sends its rows on (lead-loop does)."""
+    only = cand.get("only") or []
+    return os.path.dirname(gaps_dir) if only and os.path.basename(gaps_dir) == scope_folder(only) else None
+
+
+def to_full_list(gaps_dir, main, rows, head):
+    """Sends a scoped run's checked rows to the full list, and joins it again (#227). Every reader of the gap list
+    (check-today, dev-loop, lead-loop) reads <gaps>/gaps.json, so a row checked only in the scope's folder reached
+    none of them. The rows go in <gaps>/done/<scope folder>.json, a file of this scope's own, so no other run's
+    file is written over. A row a done file of the full list already holds keeps its home there: change it there.
+    So a row closed there (`fixed: ...`) stays closed when the scope is joined again."""
+    name = os.path.basename(gaps_dir) + ".json"
+    path = os.path.join(main, "done", name)
+    held = {r.get("id") for other in glob.glob(os.path.join(main, "done", "*.json")) for r in done_rows(other)}
+    mine = done_rows(path) if os.path.exists(path) else []
+    new = [r for r in rows if r.get("status") in ("confirmed", "dropped") and r["id"] not in held]
+    if new:
+        save_json(path, mine + new)
+    if not new and not os.path.isfile(os.path.join(main, "gaps.json")):
+        return []
+    return [f"full list: {p}" for p in join(main, head={k: v for k, v in head.items() if k != "only"})]
+
+
+def join(gaps_dir, also=None, head=None):
+    """`head` is for a full list with no candidates.json yet: only scoped runs fed it, so it takes their head."""
+    path = os.path.join(gaps_dir, "candidates.json")
+    cand = load_json(path) if os.path.exists(path) or head is None else dict(head, rows=[])
+    main = full_list(gaps_dir, cand)
+    if main and also is None and os.path.isfile(os.path.join(main, "gaps.json")):
+        also = os.path.join(main, "gaps.json")
     also_rows = {r["id"]: r for r in load_json(also)["rows"]} if also else {}
     rows = {r["id"]: r for r in cand["rows"]}
     problems, owner = [], {}
     for path in sorted(glob.glob(os.path.join(gaps_dir, "done", "*.json"))):
         name = os.path.basename(path)
-        got = load_json(path)
-        got = got.get("rows", []) if isinstance(got, dict) else got
-        for r in got:
+        for r in done_rows(path):
             rid = r.get("id")
             if not rid:
                 problems.append(f"{name}: a row has no id")
@@ -72,6 +109,8 @@ def join(gaps_dir, also=None):
     save_json(os.path.join(gaps_dir, "gaps.json"), dict(head, rows=out))
     with open(os.path.join(gaps_dir, "gaps.md"), "w") as fh:
         fh.write(markdown(head, out))
+    if main:
+        problems += to_full_list(gaps_dir, main, out, head)
     return problems
 
 

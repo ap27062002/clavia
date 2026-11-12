@@ -42,7 +42,7 @@ updated time. Undo is obj-lb-playbook-clause.add.r.undo-writes-the-deleted-claus
 
 #### obj-lb-playbook-clause.remove.r.a-clause-delete-asks-first · Deleting a clause asks first
 **When** an editor presses Delete Clause, **the system shall** ask first, naming the clause, and delete nothing until the person presses Delete in that question; Cancel, Escape or a click outside the question leaves the clause as it is.
-- Status: decided; open: q.obj-lb-playbook-clause-delete-confirms.
+- Status: decided; answered: q.obj-lb-playbook-clause-delete-confirms.
 - Example obj-lb-playbook-clause.remove.x.ana-is-asked-before-liability-goes: Given Ana owns the draft "Vendor MSA"; its section "Risk" holds "Liability" (1.1) and "Indemnity" (1.2). When Ana presses Delete Clause on "Liability", then Delete in the question. Then before she presses Delete, "Liability" is still on the sheet; after it, "Liability" is gone, "Indemnity" is 1.1, and a message says Deleted “Liability” with Undo; read back: Ana reopens "Vendor MSA" from the Playbooks list; "Liability" is not there and the Clauses column says 1 less.
 
 #### obj-lb-playbook-clause.remove.r.the-clause-question-words · The words of the clause delete question
@@ -52,23 +52,23 @@ updated time. Undo is obj-lb-playbook-clause.add.r.undo-writes-the-deleted-claus
 
 #### obj-lb-playbook-clause.remove.r.a-section-delete-asks-first · Deleting a section asks first and says how many clauses go
 **When** an editor presses Delete Section, **the system shall** ask first, saying the section's name and how many clauses go with it, and delete nothing until the person presses Delete; Cancel, Escape or a click outside the question leaves the section as it is.
-- Status: decided; open: q.obj-lb-playbook-clause-delete-confirms.
+- Status: decided; answered: q.obj-lb-playbook-clause-delete-confirms.
 - Example obj-lb-playbook-clause.remove.x.the-payment-section-goes: Given "Vendor MSA" has the sections "Risk" (2 clauses) and "Payment" (3 clauses). When Ana presses Delete Section on "Payment". Then the question says This will delete “Payment” and the 3 clauses in it.; Cancel leaves all 3 clauses; Delete takes all 3 off and the message says Deleted “Payment” and its 3 clauses; read back: after Delete, reopening "Vendor MSA" shows only the section "Risk".
 
 #### obj-lb-playbook-clause.remove.r.a-confirmed-delete-removes-the-rows · A confirmed delete removes the rows at once and offers Undo
 **When** an editor confirms a delete, **the system shall** take the clause, or every clause of the section, off the sheet, delete each row with the next save, number the clauses after it again, and show "Deleted “<title>”", or "Deleted “<section>” and its <n> clauses", with Undo.
-- Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook-clause.remove.x.ana-is-asked-before-liability-goes: Given Ana owns the draft "Vendor MSA"; its section "Risk" holds "Liability" (1.1) and "Indemnity" (1.2). When Ana presses Delete Clause on "Liability", then Delete in the question. Then before she presses Delete, "Liability" is still on the sheet; after it, "Liability" is gone, "Indemnity" is 1.1, and a message says Deleted “Liability” with Undo; read back: Ana reopens "Vendor MSA" from the Playbooks list; "Liability" is not there and the Clauses column says 1 less.
 - Example obj-lb-playbook-clause.remove.x.the-payment-section-goes: Given "Vendor MSA" has the sections "Risk" (2 clauses) and "Payment" (3 clauses). When Ana presses Delete Section on "Payment". Then the question says This will delete “Payment” and the 3 clauses in it.; Cancel leaves all 3 clauses; Delete takes all 3 off and the message says Deleted “Payment” and its 3 clauses; read back: after Delete, reopening "Vendor MSA" shows only the section "Risk".
 
 #### obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause · Every version keeps a deleted clause as it was
 **When** a clause is deleted, **the system shall** leave every version of the playbook as it was, so each version that held the clause still shows it with its wording, and restoring such a version writes the clause again under the same clause key.
-- Status: decided; open: q.obj-lb-playbook-version-when-made.
+- Status: decided; answered: q.obj-lb-playbook-version-when-made.
 - Example obj-lb-playbook-clause.remove.x.v1-still-holds-liability: Given "Vendor MSA" is published as v1, which holds "Liability". When Ana deletes "Liability" from the draft. Then the v1 row is unchanged; read back: Ana opens v1 from Versions and reads "Liability" with its wording; restoring v1 brings "Liability" back under its old key.
 
 #### obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too · A clause a contract review cites is removed like any other; the review reads its pinned version
 **When** an editor deletes a clause that a contract review cites, **the system shall** delete it like any other clause, and leave the review clause with its key; the review keeps working, because it reads the clause from the version it pinned, and a screen that looks the clause up shows it as deleted.
-- Status: decided; open: q.obj-lb-playbook-clause-remove-a-cited-clause.
+- Status: decided; answered: q.obj-lb-playbook-clause-remove-a-cited-clause.
 - Example obj-lb-playbook-clause.remove.x.a-cited-clause-goes: Given "Vendor MSA" is published as v1, and a review of contract C1 pinned v1 and cites "Liability". When Ana deletes "Liability" from the draft and confirms. Then the clause row is gone; the review clause still holds its key; read back: Ana opens the review of C1, and it still grades "Liability" against v1's wording.
 
 ## 3. What happens to linked things
@@ -107,14 +107,14 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **call-fails**: [obj-lb-playbook-clause.x.a-save-fails](../part-2-playbooks/obj-lb-playbook-clause/00-about.md). Given Ana's connection drops. When Ana types a new Not acceptable line and stops. Then the banner says the save failed and that her changes are still on screen; the new line is still on the sheet; her next edit saves both.
 - **changed-while-open**: [obj-lb-playbook-clause.r.another-writer-shows-once-nothing-is-unsaved](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A change another writer makes shows on the open sheet once nothing here is unsaved (today).
 - **copy**: n/a, a delete never copies a clause.
-- **deleted-link**: [obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too](../part-2-playbooks/obj-lb-playbook-clause/remove.md) · A clause a contract review cites is removed like any other; the review reads its pinned version (decided; open: q.obj-lb-playbook-clause-remove-a-cited-clause).
+- **deleted-link**: [obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too](../part-2-playbooks/obj-lb-playbook-clause/remove.md) · A clause a contract review cites is removed like any other; the review reads its pinned version (decided; answered: q.obj-lb-playbook-clause-remove-a-cited-clause).
 - **empty-input**: [obj-lb-playbook-clause.r.a-section-is-the-name-its-clauses-share](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A section is the name its clauses share (today).
 - **input-while-busy**: [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
 - **outside**: n/a, nothing leaves the app.
-- **part-done**: [obj-lb-playbook-clause.r.a-save-of-many-rows-stops-where-it-fails](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A save that writes many clause rows stops at the first one that fails (decided; open: q.obj-lb-playbook-clause-many-row-write-fails).
+- **part-done**: [obj-lb-playbook-clause.r.a-save-of-many-rows-stops-where-it-fails](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A save that writes many clause rows stops at the first one that fails (decided; answered: q.obj-lb-playbook-clause-many-row-write-fails).
 - **same-time**: [obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Today the screens write clause rows through the edit automation, and the store's own writes stay open (today).
 - **time**: n/a, the delete is written with the next save, 700 ms later, and Undo after that writes the clauses again rather than holding the delete back.
-- **who-may**: [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
+- **who-may**: [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; answered: q.obj-lb-playbook-server-refuses-non-editor-writes).
 
 ## 8. Where the screen says something else
 
@@ -125,9 +125,9 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - [obj-lb-playbook-clause.r.another-writer-shows-once-nothing-is-unsaved](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A change another writer makes shows on the open sheet once nothing here is unsaved (today).
 - [obj-lb-playbook-clause.r.a-section-is-the-name-its-clauses-share](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A section is the name its clauses share (today).
 - [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
-- [obj-lb-playbook-clause.r.a-save-of-many-rows-stops-where-it-fails](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A save that writes many clause rows stops at the first one that fails (decided; open: q.obj-lb-playbook-clause-many-row-write-fails).
+- [obj-lb-playbook-clause.r.a-save-of-many-rows-stops-where-it-fails](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A save that writes many clause rows stops at the first one that fails (decided; answered: q.obj-lb-playbook-clause-many-row-write-fails).
 - [obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Today the screens write clause rows through the edit automation, and the store's own writes stay open (today).
-- [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
+- [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; answered: q.obj-lb-playbook-server-refuses-non-editor-writes).
 
 ## 10. Open questions on the way
 

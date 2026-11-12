@@ -39,6 +39,33 @@ def as_list(v):
     return [v] if v and v != "none" else []
 
 
+def split_options(v):
+    """The options of a question or a decision, split on the list's own separator: ' | ' when the list uses it,
+    else ';'. A separator inside brackets, like '(recommended; ours)', does not split.
+    The one reader of an options cell: every check and script imports it, so no two read one cell two ways."""
+    v = (v or "").strip()
+    if v.startswith("[") and v.endswith("]"):
+        v = v[1:-1]
+    out, depth, buf, top = [], 0, "", ""
+    for ch in v:    # the text outside brackets picks the separator, as it alone splits
+        depth += {"(": 1, ")": -1 if depth else 0}.get(ch, 0)
+        top += ch if depth == 0 and ch != ")" else ""
+    sep = "|" if " | " in top else ";"
+    depth = 0
+    for ch in v:
+        if ch == "(":
+            depth += 1
+        elif ch == ")" and depth > 0:
+            depth -= 1
+        if ch == sep and depth == 0:
+            out.append(buf.strip())
+            buf = ""
+        else:
+            buf += ch
+    out.append(buf.strip())
+    return [o for o in out if o]
+
+
 def split_row(line):
     # honour \| as an escaped pipe inside a cell
     line = line.strip()

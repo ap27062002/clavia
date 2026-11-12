@@ -39,39 +39,39 @@ so renaming one renames it for the agent at once
 
 #### obj-lb-playbook.rename.r.rename-writes-the-name · Rename writes the new name and the last change, and nothing else
 **When** an editor renames a playbook, **the system shall** write the new name, with spaces at the ends taken off, and stamp the last change, and keep every other field as it is stored at that moment.
-- Status: today; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: today; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor
 - Example obj-lb-playbook.rename.x.ana-renames-from-the-list: Given Ana owns the draft "NDA". When Ana opens Rename Playbook from its row, types "Mutual NDA " and presses Rename. Then the name is "Mutual NDA", and the row glows; "Renamed to “Mutual NDA”" shows with Undo; read back: the Playbooks list, read again, shows "Mutual NDA", last updated now.
 - Example obj-lb-playbook.rename.x.the-agent-renamed-it-meanwhile: Given Ana has "NDA" open on its sheet, and is typing in a clause. When the agent renames it "NDA (mutual)" from the chat, and Ana's clause edit saves after. Then Ana's save keeps the name "NDA (mutual)", because she did not edit the name; read back: the playbook, opened again, is named "NDA (mutual)" and has Ana's clause edit.
 
 #### obj-lb-playbook.rename.r.an-unchanged-name-writes-nothing · Rename with the same name writes nothing
 **If** the new name is the same as the stored one, **then the system shall** write nothing; the dialog's Rename stays greyed until the name is new.
-- Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.rename.x.the-same-name: Given Ana owns the draft "NDA". When Ana opens Rename Playbook and leaves the name as "NDA". Then Rename stays greyed, and nothing is written.
 
 #### obj-lb-playbook.rename.r.a-blank-name · An emptied name keeps the old name, everywhere
 **If** a person empties the name and confirms, in any rename control, **then the system shall** keep the old name and write nothing.
-- Status: decided; open: q.obj-lb-playbook-rename-blank.
+- Status: decided; answered: q.obj-lb-playbook-rename-blank.
 - Example obj-lb-playbook.rename.x.the-sheet-title-is-emptied: Given Ana owns the draft "NDA", open on its sheet. When Ana deletes every letter of the sheet's title and waits. Then the old name "NDA" is kept, and nothing is written; read back: the Playbooks list, read again, still shows "NDA".
 
 #### obj-lb-playbook.rename.r.how-a-live-name-is-compared · Two published names are the same when they match with case and outer spaces ignored
 **If** a published playbook is renamed to a name another published playbook has, comparing the two with case and spaces at the ends ignored, **then the system shall** refuse it, as obj-lb-playbook.r.live-names-are-unique says, keep the old name, and say "Another live playbook already has this name."
-- Status: decided; open: q.obj-lb-playbook-live-name-compare.
+- Status: decided; answered: q.obj-lb-playbook-live-name-compare.
 - Example obj-lb-playbook.rename.x.a-taken-live-name: Given two published playbooks exist, "NDA" and Ana's "Vendor MSA". When Ana renames "Vendor MSA" to "nda". Then "nda" counts as "NDA", so the rename is refused, and "Vendor MSA" keeps its name; the screen says "Another live playbook already has this name.".
 
 #### obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed · An archived playbook cannot be renamed
 **While** a playbook is archived, **the system shall** offer no rename control on it, and turn down a rename that still arrives, keeping its name, with words that point to Restore to drafts.
-- Status: decided; open: q.obj-lb-playbook-archived-name-is-read-only.
+- Status: decided; answered: q.obj-lb-playbook-archived-name-is-read-only.
 - Example obj-lb-playbook.rename.x.an-archived-one: Given Ana's "Vendor MSA" is archived. When Ana's direct call runs obj-lb-playbook.rename with the name "Old MSA". Then the call is refused with words that say to restore it to a draft first; "Vendor MSA" keeps its name.
 
 #### obj-lb-playbook.rename.r.the-dialog-offers-undo · The Rename dialog offers Undo, which writes the old name back
 **When** a rename from the dialog is written, **the system shall** close the dialog, make the row glow and say "Renamed to “<name>”" with Undo; Undo writes the old name back, and says "The old name could not be put back." when it fails.
-- Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.rename.x.ana-renames-from-the-list: Given Ana owns the draft "NDA". When Ana opens Rename Playbook from its row, types "Mutual NDA " and presses Rename. Then the name is "Mutual NDA", and the row glows; "Renamed to “Mutual NDA”" shows with Undo; read back: the Playbooks list, read again, shows "Mutual NDA", last updated now.
 
 #### obj-lb-playbook.rename.r.a-failed-rename-says-so · A rename that fails keeps the old name and says so
 **If** the rename write fails, **then the system shall** keep the stored name and say "Couldn't rename this playbook. Try again." in the dialog, or "Couldn't rename this artifact. Try again." with Retry in the header.
-- Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.rename.x.the-network-drops: Given Ana renames "NDA" in its header, and the network drops. When the write fails. Then "Couldn't rename this artifact. Try again." shows with Retry; read back: the Playbooks list, read again, still shows "NDA".
 
 ## 3. What happens to linked things
@@ -96,12 +96,12 @@ None: no history rule names this action.
 
 - **changed-while-open**: [obj-lb-playbook.rename.x.the-agent-renamed-it-meanwhile](../part-2-playbooks/obj-lb-playbook/rename.md). Given Ana has "NDA" open on its sheet, and is typing in a clause. When the agent renames it "NDA (mutual)" from the chat, and Ana's clause edit saves after. Then Ana's save keeps the name "NDA (mutual)", because she did not edit the name; read back: the playbook, opened again, is named "NDA (mutual)" and has Ana's clause edit.
 - **copy**: n/a, a rename never copies; a copy takes "<name> copy" (obj-lb-playbook.lb-playbook-duplicate).
-- **deleted-link**: [obj-lb-playbook.rename.r.a-failed-rename-says-so](../part-2-playbooks/obj-lb-playbook/rename.md) · A rename that fails keeps the old name and says so (decided; open: q.obj-lb-playbook-server-keeps-todays-details).
-- **empty-input**: [obj-lb-playbook.rename.r.a-blank-name](../part-2-playbooks/obj-lb-playbook/rename.md) · An emptied name keeps the old name, everywhere (decided; open: q.obj-lb-playbook-rename-blank).
+- **deleted-link**: [obj-lb-playbook.rename.r.a-failed-rename-says-so](../part-2-playbooks/obj-lb-playbook/rename.md) · A rename that fails keeps the old name and says so (decided; answered: q.obj-lb-playbook-server-keeps-todays-details).
+- **empty-input**: [obj-lb-playbook.rename.r.a-blank-name](../part-2-playbooks/obj-lb-playbook/rename.md) · An emptied name keeps the old name, everywhere (decided; answered: q.obj-lb-playbook-rename-blank).
 - **outside**: n/a, nothing leaves Legal Brain.
 - **same-time**: [obj-lb-playbook.x.two-renames-the-last-one-stands](../part-2-playbooks/obj-lb-playbook/00-about.md). Given the playbook "NDA" is open in two tabs of the owner. When one tab renames it "NDA mutual" and, a moment later, the other renames it "NDA one-way". Then the row is named "NDA one-way"; nothing tells the first tab its name was lost.
 - **time**: n/a, the dialog and the header write at once; the sheet's 700 ms is obj-lb-playbook-clause.r.typing-saves-after-700-ms.
-- **who-may**: [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
+- **who-may**: [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; answered: q.obj-lb-playbook-server-refuses-non-editor-writes).
 
 ## 8. Where the screen says something else
 
@@ -111,7 +111,7 @@ None: no history rule names this action.
 ## 9. Rules on other pages that decide part of this
 
 - [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
-- [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
+- [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; answered: q.obj-lb-playbook-server-refuses-non-editor-writes).
 
 ## 10. Open questions on the way
 

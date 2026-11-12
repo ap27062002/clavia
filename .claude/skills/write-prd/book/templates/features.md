@@ -8,7 +8,9 @@ status: draft
      depth: small (the happy path), medium (plus refusals and links), full (every case answered for every action), or unknown (q.<id>).
      The book is written whole at every depth. Depth says which questions are asked: small asks only main ones, medium and full ask edge ones too (CONTRACT.md K79).
      The "Not written" table is the one home for things and actions the code has and the book leaves out.
-     The build copies it into generated/coverage.md. Each reason starts with "not-written: ". -->
+     The build copies it into generated/coverage.md. Each reason starts with "not-written: ".
+     Code the app has and nothing calls is no scope choice: write "not-written: no caller: <why>". Report R41 lists
+     each one every run, as code to wire up or take out. -->
 
 # Features
 

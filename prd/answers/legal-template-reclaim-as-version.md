@@ -40,7 +40,7 @@ edited paragraphs still contain.
 
 #### legal-template.reclaim-as-version.r.field-list-is-re-derived-from-the-edited-paragraphs · The field list is rebuilt from whatever blanks the edited wording still names
 **When** a session is reclaimed, **the system shall** scan the new version's paragraphs for every `{{key}}` token and rewrite `field-list` to match — keeping the label and the request-fact binding for a key that already existed, and adding a new entry with no binding, left as its own label in square brackets, for a key that does not — and **shall** drop any `field-list` entry whose key no longer appears anywhere in the paragraphs.
-- Status: decided; open: q.legal-template-reclaim-field-list-rederivation-ambiguity.
+- Status: decided; answered: q.legal-template-reclaim-field-list-rederivation-ambiguity.
 - Example legal-template.reclaim-as-version.x.a-blank-is-renamed-in-word: Given "Mutual NDA v2" has one blank, {{counterparty_name}}, bound to the counterparty's name; in Word, Grace renames every occurrence to {{counterparty_full_name}} and adds a new {{effective_date}}. When the session is reclaimed as a new version. Then field-list now has counterparty_full_name, with no binding this book's four known facts match, left as its own label in square brackets; field-list also gains effective_date, the same way; the old counterparty_name entry is dropped, since no paragraph names it any more; read back: reopening the template afterward shows field-list with counterparty_full_name and effective_date, and no counterparty_name entry at all.
 
 ## 3. What happens to linked things

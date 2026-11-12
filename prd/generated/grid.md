@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 160. Full grid (every action x every link of its thing, in or out): 557 pairs, 462 not answered anywhere. The full grid is only counted.
+Required pairs: 131. Full grid (every action x every link of its thing, in or out): 557 pairs, 462 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -49,7 +49,6 @@ Required pairs: 160. Full grid (every action x every link of its thing, in or ou
 | canvas.set-version | canvas.l.playbook | touches | keep canvas.set-version.r.an-older-version-is-read-only |
 | chat-thread.playbook-thread | chat-thread.l.playbook | touches | new-for-all chat-thread.playbook-thread.r.the-address-names-the-playbook |
 | chat-thread.playbook-thread | obj-lb-playbook.l.chat | touches | keep chat-thread.playbook-thread.r.the-playbooks-chat-id-picks-the-chat |
-| chat-thread.remove | chat-turn.l.artifact-thread | touches | cascade chat-thread.remove.r.takes-its-turns |
 | chat-thread.remove | obj-lb-playbook.l.chat | touches | clear obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id |
 | chat-thread.request-thread | chat-thread.l.draft | touches | new-for-all chat-thread.request-thread.r.the-draft-comes-first-and-names-the-conversation |
 | legal-activity.legal-intake-add-note | legal-activity.l.document | touches | keep legal-activity.legal-intake-add-note.r.a-mention-a-document-and-a-file-reach-no-screen |
@@ -68,11 +67,7 @@ Required pairs: 160. Full grid (every action x every link of its thing, in or ou
 | legal-document.add | legal-activity.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 | legal-document.add | legal-document.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 | legal-document.apply-suggestion | legal-document.l.artifact | touches | keep legal-document.apply-suggestion.r.apply-writes-into-the-live-document |
-| legal-document.delete | legal-comment.l.document | touches | cascade legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-document.delete | legal-document.l.artifact | touches | cascade legal-document.delete.r.a-delete-erases-every-versions-editable-doc |
-| legal-document.delete | legal-email.l.attachment-document | touches | keep legal-email.r.an-email-outlives-its-document |
-| legal-document.delete | legal-email.l.document | touches | keep legal-email.r.an-email-outlives-its-document |
-| legal-document.delete | legal-request.l.main-document | touches | clear legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-document.download | legal-document.l.request | touches | keep legal-document.download.r.a-word-copy-made-for-the-person-who-pressed |
 | legal-document.edit-in-place | legal-activity.l.request | touches | keep legal-document.edit-in-place.r.each-save-records-its-editor |
 | legal-document.edit-in-place | legal-document.l.artifact | touches | keep legal-document.edit-in-place.r.typing-makes-no-version |
@@ -95,10 +90,6 @@ Required pairs: 160. Full grid (every action x every link of its thing, in or ou
 | legal-intake-settings.legal-intake-create-request | legal-activity.l.who | touches | copy legal-intake-settings.legal-intake-create-request.r.writes-two-lines |
 | legal-intake-settings.legal-intake-create-request | legal-request.l.submitter | touches | keep n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
 | legal-intake-settings.legal-intake-create-request | legal-request.l.templates | touches | keep n/a: the template row itself is not touched |
-| legal-request.delete | legal-activity.l.request | touches | cascade legal-request.delete.r.takes-the-thread |
-| legal-request.delete | legal-comment.l.request | touches | cascade legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract |
-| legal-request.delete | legal-document.l.request | touches | cascade legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract |
-| legal-request.delete | legal-email.l.request | touches | keep legal-email.r.an-email-survives-its-request |
 | legal-request.legal-intake-update-draft | legal-request.l.contact-crm | touches | keep legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
 | legal-request.legal-intake-update-draft | legal-request.l.deal-crm | touches | keep legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
 | legal-request.legal-intake-update-draft | legal-request.l.draft-case | touches | keep legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft |
@@ -106,34 +97,15 @@ Required pairs: 160. Full grid (every action x every link of its thing, in or ou
 | legal-request.legal-intake-update-draft | legal-request.l.templates | touches | keep legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
 | obj-lb-document-version.finish-review | obj-lb-document-version.l.document | touches | unknown q.obj-lb-contract-review-clause-where-redline-work-is-saved |
 | obj-lb-playbook-clause.add | obj-lb-playbook-clause.l.playbook | touches | keep obj-lb-playbook-clause.add.r.a-new-clause-lands-where-asked |
-| obj-lb-playbook-clause.remove | obj-lb-contract-review-clause.l.playbook-clause | touches | keep obj-lb-playbook-clause.remove.r.a-clause-a-review-cites-is-removed-too |
-| obj-lb-playbook-clause.remove | obj-lb-playbook-version.l.snapshot-clauses | touches | keep obj-lb-playbook-clause.remove.r.versions-keep-a-removed-clause |
 | obj-lb-playbook-version.lb-playbook-publish | obj-lb-playbook-version.l.author | touches | keep obj-lb-playbook-version.r.the-author-is-the-platform-stamp |
 | obj-lb-playbook-version.lb-playbook-publish | obj-lb-playbook-version.l.playbook | touches | keep obj-lb-playbook-version.lb-playbook-publish.r.publish-writes-a-version-and-sets-it-live |
 | obj-lb-playbook-version.lb-playbook-publish | obj-lb-playbook-version.l.snapshot-clauses | touches | copy obj-lb-playbook-version.lb-playbook-publish.r.publish-writes-a-version-and-sets-it-live |
 | obj-lb-playbook.change-owner | obj-lb-playbook.l.chat | touches | clear obj-lb-playbook.change-owner.r.the-chat-after-a-hand-over |
 | obj-lb-playbook.change-owner | obj-lb-playbook.l.owner | touches | clear obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over |
-| obj-lb-playbook.lb-playbook-archive-archive | canvas.l.playbook | touches | keep obj-lb-playbook.r.who-may-see-a-playbook |
-| obj-lb-playbook.lb-playbook-archive-archive | chat-thread.l.playbook | touches | keep obj-lb-playbook.r.editors-are-the-owner-and-chat-openers |
-| obj-lb-playbook.lb-playbook-archive-archive | legal-request.l.playbook | touches | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
 | obj-lb-playbook.lb-playbook-archive-archive | obj-lb-contract-review-clause.l.playbook-clause | touches | keep obj-lb-playbook.lb-playbook-archive-archive.r.a-review-under-way-keeps-its-version |
-| obj-lb-playbook.lb-playbook-archive-archive | obj-lb-playbook-clause.l.playbook | touches | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
-| obj-lb-playbook.lb-playbook-archive-archive | obj-lb-playbook-version.l.playbook | touches | keep obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions |
-| obj-lb-playbook.lb-playbook-archive-delete | canvas.l.playbook | touches | keep canvas.r.the-frame-never-checks-what-it-points-at |
-| obj-lb-playbook.lb-playbook-archive-delete | chat-thread.l.playbook | touches | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted |
-| obj-lb-playbook.lb-playbook-archive-delete | legal-request.l.playbook | touches | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted |
 | obj-lb-playbook.lb-playbook-archive-delete | obj-lb-contract-review-clause.l.playbook-clause | touches | keep obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete |
-| obj-lb-playbook.lb-playbook-archive-delete | obj-lb-playbook-clause.l.playbook | touches | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions |
-| obj-lb-playbook.lb-playbook-archive-delete | obj-lb-playbook-version.l.playbook | touches | cascade obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-takes-clauses-and-versions |
 | obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook-clause.l.playbook | touches | copy obj-lb-playbook.lb-playbook-duplicate.r.the-clauses-are-copied-under-new-keys |
 | obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook-version.l.playbook | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.the-copy-gets-version-1 |
-| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.chat | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat |
-| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.last-editor | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
-| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.old-member-owner | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
-| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.owner | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
-| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.shared-with | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
-| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.source-eb-artifact | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
-| obj-lb-playbook.lb-playbook-duplicate | obj-lb-playbook.l.source-eb-playbook | touches | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries |
 | obj-lb-playbook.lb-playbook-import-from-eb | obj-lb-contract-review-clause.l.playbook-clause | touches | keep obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed |
 | obj-lb-playbook.lb-playbook-import-from-eb | obj-lb-playbook-clause.l.playbook | touches | cascade obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed |
 | obj-lb-playbook.lb-playbook-import-from-eb | obj-lb-playbook.l.source-eb-playbook | touches | keep obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook |
@@ -145,7 +117,6 @@ Required pairs: 160. Full grid (every action x every link of its thing, in or ou
 | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.request | touches | keep obj-lb-request-activity.lb-intake-post-activity.r.writes-one-row |
 | obj-lb-request-activity.lb-intake-post-activity | obj-lb-request-activity.l.who | touches | copy obj-lb-request-activity.lb-intake-post-activity.r.author-is-the-signed-in-member |
 | obj-lb-request.assign | obj-lb-request.l.assignee | touches | new-for-all obj-lb-request.assign.r.points-it-at-the-person-picked |
-| obj-lb-request.delete | obj-lb-request-activity.l.request | touches | cascade obj-lb-request.delete.r.takes-the-thread |
 | obj-lb-request.lb-intake-check-details | obj-lb-request.l.deal | touches | keep obj-lb-request.lb-intake-check-details.r.stores-what-is-still-missing |
 | obj-lb-request.lb-intake-create-request | obj-lb-request.l.counterparty | touches | keep n/a: the counterparty row itself is not touched |
 | obj-lb-request.lb-intake-create-request | obj-lb-request.l.deal | touches | keep n/a: the deal row itself is not touched |

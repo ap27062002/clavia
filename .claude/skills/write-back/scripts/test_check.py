@@ -244,8 +244,8 @@ def plant_book_bug(t, open_row=False):
           f"|---|---|---|---|---|---|---|---|\n{rows}")
     # section 2 needs a row for the new bug (WB03)
     replace(os.path.join(t, WB), "| fail:proof.remind-once |",
-            f"| {BOOK_BUG} | deleting a label left its id in the task's tags list | check | S9X1 | "
-            "skills/fixture-skill/scripts/check.py | skills/fixture-skill/scripts/test_check.py |\n| fail:proof.remind-once |")
+            f"| {BOOK_BUG} | deleting a label left its id in the task's tags list | check | WB03 | "
+            "skills/write-back/scripts/check.py | skills/write-back/scripts/test_check.py |\n| fail:proof.remind-once |")
 
 
 TASK_EDIT = "sample-book/changes/open/chg.2026-01-20.task-edit.md"
@@ -254,8 +254,8 @@ TASK_EDIT = "sample-book/changes/open/chg.2026-01-20.task-edit.md"
 def book_bug_becomes_rule(t, in_note=True):
     """The book bug becomes a rule that was in the book at start. Allowed only when its own book change added it."""
     plant_book_bug(t)
-    replace(os.path.join(t, WB), f"| {BOOK_BUG} | deleting a label left its id in the task's tags list | check | S9X1 | "
-            "skills/fixture-skill/scripts/check.py | skills/fixture-skill/scripts/test_check.py |",
+    replace(os.path.join(t, WB), f"| {BOOK_BUG} | deleting a label left its id in the task's tags list | check | WB03 | "
+            "skills/write-back/scripts/check.py | skills/write-back/scripts/test_check.py |",
             f"| {BOOK_BUG} | deleting a label left its id in the task's tags list | rule | task.remind.r.send-once | "
             "part-1-work/task/remind.md | n/a: proof.remind-once proves it |")
     if in_note:
@@ -313,7 +313,7 @@ def made_up_right(t):
             "| task.remind.r.send-once | proof.remind-once | decided | not moved: made up run |")
 
 
-PROPOSED_OLD = "| check | S9X1 | skills/fixture-skill/scripts/check.py | skills/fixture-skill/scripts/test_check.py |"
+PROPOSED_OLD = "| check | WB03 | skills/write-back/scripts/check.py | skills/write-back/scripts/test_check.py |"
 
 
 # check id -> (what the fault is, how to plant it[, text one failing item must hold])
@@ -325,7 +325,7 @@ FAULTS = {
     "WB02": ("the rule cites an older automation version",
              lambda t: replace(os.path.join(t, REMIND), "send-reminders_3.json \"", "send-reminders_2.json \"")),
     "WB03": ("a bug becomes only a note",
-             lambda t: replace(os.path.join(t, WB), "| check | S9X1 |", "| note | S9X1 |")),
+             lambda t: replace(os.path.join(t, WB), "| check | WB03 |", "| note | WB03 |")),
     "WB04": ("a bug's proof is the old proof, not a new one", old_proof_reused),
     "WB02c": ("a rule the PM confirmed became today and lost its pm: quote", pm_confirmed),
     "WB05": ("the change note is still in changes/open/", note_back_to_open),
@@ -365,7 +365,7 @@ FAULTS = {
              lambda t: drop_line(os.path.join(t, BUGS), "| bug.remind-sent-twice-round-1 |"), "bug.remind-sent-twice-round-1"),
     "WB01b": ("a made-up run moved a book rule to today", made_up_moved, "made-up run moved it"),
     "WB03b": ("a check proposed for a skill that does not exist",
-              lambda t: replace(os.path.join(t, WB), PROPOSED_OLD, "| check | S9X1 | proposed: no-such-skill | proposed: no-such-skill |"),
+              lambda t: replace(os.path.join(t, WB), PROPOSED_OLD, "| check | WB03 | proposed: no-such-skill | proposed: no-such-skill |"),
               "names no skill"),
     "WB06b": ("the gap's reason cell was never written by finish.py",
               lambda t: replace(os.path.join(t, WB), "| fixed: proof.remind-once (chg.2026-01-21.remind-once) |",
@@ -480,6 +480,10 @@ def main():
         n, res = counts(good)
         dirty = {k: v for k, v in n.items() if v}
         say(not dirty, f"the good state passes every blocking check {dirty if dirty else ''}")
+        # an app repo: the book's folder has no skills/, and finish.py passes no --repo
+        say(not os.path.exists(os.path.join(good, "skills")) and n.get("WB03") == 0,
+            "PLANTED FAULT: a check row's paths start at <plugin> (the folder that holds skills/), "
+            "not at the book's folder, so a book with no skills/ beside it passes WB03")
         if dirty:
             check.show({k: res[k] for k in dirty}, full=True)
         say(os.path.isfile(os.path.join(good, SLICE, START_FILE)), "start.py kept the start snapshot")

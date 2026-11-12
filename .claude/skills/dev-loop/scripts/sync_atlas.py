@@ -110,6 +110,10 @@ ticket outside the app's project, not in the ticket shape, pointing at a book id
 removed, or a parent left open after all its children closed. It prints the update_issues
 calls that move tickets into the project, and nothing else.
 
+Old settings (`names --reads <file> [<file> ...]`): the team's fetch_statuses and fetch_custom_fields
+replies, saved as files. Each status, field or option setting that still holds an id gets the name
+the reads give that id, in product-book.json. An id no read names is listed, and the run exits 1.
+
 `plan --update` also moves an existing ticket's status, but only while its own status is still
 one `plan` sets on its own (Dev Todo or Awaiting Customer), and only when that status means
 another step. A ticket a person moved on is never moved back.
@@ -1090,22 +1094,17 @@ def plain_problems(where, text):
 
 
 def book_id_status(book, book_id):
-    """The `status:` a book id carries in the book, "missing" when the book does not hold it."""
-    needle = f"id: {book_id}\n"
-    for root, _dirs, files in os.walk(book):
-        for name in files:
-            if not name.endswith(".md"):
-                continue
-            path = os.path.join(root, name)
-            with open(path, encoding="utf-8", errors="replace") as fh:
-                text = fh.read()
-            idx = text.find(needle)
-            if idx == -1:
-                continue
-            end = text.find("\n```", idx)
-            status = re.search(r"^status:\s*(\S+)", text[idx:end if end != -1 else idx + 2000], re.M)
-            return status.group(1) if status else "present"
-    return "missing"
+    """The `status:` a book id carries in the book, "missing" when the book does not hold it.
+    The book is read by write-prd's parse.py, the reader check.py's K03 uses, so an id a table row
+    defines (a screen control, a screen text) is found as well as a page or a block."""
+    B = common.parsed_book(book)
+    if book_id not in B["defs"]:
+        return "missing"
+    for store in ("rules", "examples", "questions", "decisions", "proofs"):
+        if book_id in B[store]:
+            return B[store][book_id].get("status") or "present"
+    page = B["pages"].get(B["defs"][book_id][0]) or {}
+    return (page.get("status") if page.get("id") == book_id else None) or "present"
 
 
 def check_ticket(t, book=None):
@@ -1187,16 +1186,10 @@ def ticket_body(t):
 
 
 def book_page_of(book, book_id):
-    """The page that holds `id: <book_id>`, relative to `book`; None when the book does not hold it."""
-    needle = f"id: {book_id}\n"
-    for root, _dirs, files in os.walk(book):
-        for name in sorted(files):
-            if name.endswith(".md"):
-                path = os.path.join(root, name)
-                with open(path, encoding="utf-8", errors="replace") as fh:
-                    if needle in fh.read():
-                        return os.path.relpath(path, book)
-    return None
+    """The page that defines `book_id`, relative to `book` (parse.py's reader, as `book_id_status`);
+    None when the book does not hold it."""
+    pages = common.parsed_book(book)["defs"].get(book_id)
+    return sorted(pages)[0] if pages else None
 
 
 # ticket.json key -> the settings map its value must be a key of
@@ -1622,6 +1615,21 @@ def cmd_fill(args):
         sys.exit(f"refused: {e}")
 
 
+def cmd_names(args):
+    path = common._settings.find()
+    if path is None:
+        sys.exit("no product-book.json found in this folder or above it")
+    with open(path, encoding="utf-8") as fh:
+        text = fh.read()
+    new, left = common.ids_to_names(text, [read_json(r) for r in args.reads])
+    if new != text:
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(new)
+    print(f"{path}: {'ids moved to names' if new != text else 'no id had a name in the reads'}")
+    if left:
+        sys.exit("still ids, so save the read that names each one and run again:\n" + "\n".join("  - " + x for x in left))
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1718,6 +1726,11 @@ def main():
     d.add_argument("--date", required=True)
     d.add_argument("--force", action="store_true")
     d.set_defaults(func=cmd_decision)
+
+    n = sub.add_parser("names", help="put the board's names in product-book.json where a setting still holds an id")
+    n.add_argument("--reads", nargs="+", required=True,
+                   help="the team's fetch_statuses and fetch_custom_fields replies, saved as files (every page)")
+    n.set_defaults(func=cmd_names)
 
     args = ap.parse_args()
     args.func(args)

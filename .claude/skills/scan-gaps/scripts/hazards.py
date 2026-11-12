@@ -91,6 +91,11 @@ def is_test_file(path):
     return bool(_TEST_PATH.search(path))
 
 
+def is_screen_file(path):
+    """True for a code file that can draw a screen, and is not a test."""
+    return path.endswith(_SCREEN_EXTS) and not is_test_file(path)
+
+
 def _found(pattern, text):
     return re.search(pattern, text, re.I)
 

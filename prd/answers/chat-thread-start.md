@@ -47,7 +47,7 @@ no flow prefix, so every conversation it makes is answered by the written planne
 
 #### chat-thread.start.r.the-handle-counts-up-and-starts-again · The handle is a number that starts again every time the app loads
 **When** a conversation is started this way, **the system shall** name it `live-` and the next number from a counter that begins at zero each time the app is loaded, so the first conversation of every visit is `live-1` and the address of a conversation from an earlier visit names a different one.
-- Status: today; open: q.chat-is-not-stored.
+- Status: today; answered: q.chat-is-not-stored.
 - Example chat-thread.start.x.the-handle-counts-up-and-starts-again: Given Ana has started two conversations this visit, so they are live-1 and live-2; she copies the address of live-2 and sends it to Roger. When Ana reloads the page, starts one conversation, and Roger opens the address she sent. Then Ana's new conversation is live-1 again, and it is not the one she had before; Roger's page says there is no conversation there; if Roger had started one conversation of his own first, the address would have opened his, under the same name; read back: the address bar of Ana's new conversation reads /chat/live-1.
 
 #### chat-thread.start.r.title-is-cut-at-38 · The name is the message, shortened on a word
@@ -92,9 +92,9 @@ None: no history rule names this action.
 - **copy**: n/a, a conversation is never copied, so there is nothing to carry over.
 - **input-while-busy**: n/a, the start writes the new conversation into the browser store and navigates in the same tick, so it has no call of its own to be busy during. The reply that then runs inside the new conversation is chat-thread.ask's, and what a second message meets while it runs is that action's input-while-busy row.
 - **outside**: [chat-thread.start.x.puts-the-message-first-and-then-runs](../part-1-chat/chat-thread/start.md). Given Ana is on the Acme Corp vault, and has not asked it anything this visit. When Ana presses Ask Clavia in the vault's header. Then a new conversation is made, and the rail's History does not list it; its only turn is in Ana's own bubble, asking for a summary of what is in the Acme Corp vault; the browser is on that conversation and its reply has already started; nothing left the browser, and no record anywhere outside the page changed; read back: Ana goes back to the vault and presses Ask Clavia again, and the same conversation opens with her turn and its reply.
-- **same-time**: [chat-thread.start.r.the-handle-counts-up-and-starts-again](../part-1-chat/chat-thread/start.md) · The handle is a number that starts again every time the app loads (today; open: q.chat-is-not-stored).
+- **same-time**: [chat-thread.start.r.the-handle-counts-up-and-starts-again](../part-1-chat/chat-thread/start.md) · The handle is a number that starts again every time the app loads (today; answered: q.chat-is-not-stored).
 - **time**: n/a, the conversation exists the moment the message is sent; what takes time afterwards is the reply, which is chat-thread.ask.r.the-pace-is-a-display-decision.
-- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).
+- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
 
 ## 8. Where the screen says something else
 
@@ -103,7 +103,7 @@ None: no history rule names this action.
 ## 9. Rules on other pages that decide part of this
 
 - [chat-thread.ask.r.the-pace-is-a-display-decision](../part-1-chat/chat-thread/ask.md) · The reply is spread out on a clock that starts nothing (today).
-- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).
+- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
 
 ## 10. Open questions on the way
 

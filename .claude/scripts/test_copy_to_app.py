@@ -44,6 +44,20 @@ with tempfile.TemporaryDirectory() as tmp:
                        env=dict(os.environ, PRODUCT_BOOK_SETTINGS=str(HERE.parent / "examples/new-app.product-book.json")))
     check("a copied skill's script imports settings from .claude/scripts", r.stdout.strip() == "ok")
 
+    # PLANTED FAULT: an app repo in git, with its copy in .claude/skills and no skills/ at the root.
+    # The version stamp must hash the copy, not an empty <app>/skills (e3b0c442 is the hash of no files).
+    git = ["git", "-C", str(app), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run(git + ["init", "-q"], check=True)
+    subprocess.run(git + ["add", "-A"], check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "copy"], check=True)
+    r = subprocess.run([sys.executable, str(app / ".claude/skills/check-today/scripts/skill_version.py"), "now"],
+                       cwd=app, capture_output=True, text=True)
+    sys.path.insert(0, str(HERE.parent / "skills/check-today/scripts"))
+    import skill_version  # noqa: E402
+    want = skill_version.files_hash(str(app / ".claude/skills"))
+    check("PLANTED FAULT caught: a copy's version stamp hashes .claude/skills and names its commit",
+          r.stdout.strip().endswith(f"files:{want}") and want != "e3b0c442" and "git:none" not in r.stdout)
+
     target = app / ".claude/skills/write-prd/SKILL.md"
     target.write_text(target.read_text() + "\nhand edit\n")
     check("PLANTED FAULT caught: a hand edit", any("edited by hand" in p for p in copy_to_app.check_copy(app)))

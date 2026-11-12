@@ -102,7 +102,7 @@ None: no history rule names this action.
 - **outside**: n/a, for a conversation of the chat store nothing leaves the browser, and nothing outside the page is told the name changed.
 - **same-time**: n/a, one person, one dialog. The dialog is the only way in, and only one can be open at a time, because it dims the page behind it.
 - **time**: n/a, the name changes at once, in the header.
-- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).
+- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
 
 ## 8. Where the screen says something else
 
@@ -110,7 +110,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).
+- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
 
 ## 10. Open questions on the way
 

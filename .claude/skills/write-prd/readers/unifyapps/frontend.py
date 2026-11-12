@@ -283,7 +283,8 @@ class Frontend:
         top = fi.top_at(offset)
         name = top[0] if top else ""
         if top:
-            keys = re.findall(r"(?m)^\s*([A-Za-z_$][\w$]*)\s*:\s*[\[{(]?\s*$|(?m)^\s*([A-Za-z_$][\w$]*)\s*:\s*\{", fi.masked[top[1]:offset])
+            keys = re.findall(r"^\s*([A-Za-z_$][\w$]*)\s*:\s*[\[{(]?\s*$|^\s*([A-Za-z_$][\w$]*)\s*:\s*\{",
+                              fi.masked[top[1]:offset], re.M)
             if keys:
                 k = keys[-1][0] or keys[-1][1]
                 if k != name:

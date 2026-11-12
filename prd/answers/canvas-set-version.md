@@ -71,7 +71,7 @@ playbook is, and what restoring one does to its clauses, is part-2-playbooks and
 
 #### canvas.set-version.r.the-chat-puts-it-back-to-the-latest · A turn in a playbook's conversation puts the canvas back to the latest, where its change is
 **When** a turn in a playbook's own conversation works out a clause change, **the system shall** write the change through the playbook editor open in the canvas beside it, mark the changed clause, and put the canvas back to reading the latest — so a person who was reading an older version sees the change on the screen, and the turn makes no version and says the change is saved and not yet published.
-- Status: today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores.
+- Status: today; answered: q.canvas-playbook-panel-and-the-chat-read-two-stores.
 - Example canvas.set-version.x.the-chat-puts-it-back-to-the-latest: Given playbook PB-1 is in the canvas beside its own conversation, read-only, showing version 3 of five. When Priya asks the conversation to tighten a clause. Then the canvas goes back to reading the latest and is editable again, with the changed clause marked; the turn says the change is saved in the playbook and that reviews keep using the published version until Publish is pressed; no version is made: the version tag still reads v5; read back: closing PB-1 and opening it again from the Playbooks list shows the tightened clause, because it was written to the stored clause rows.
 
 ## 3. What happens to linked things
@@ -98,11 +98,11 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 7. Other cases
 
-- **changed-while-open**: [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
+- **changed-while-open**: [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; answered: q.canvas-playbook-panel-and-the-chat-read-two-stores).
 - **copy**: n/a, a canvas is never copied.
 - **input-while-busy**: n/a, a version pick calls nothing, so there is no call to be busy during. The versions come in with the playbook, and the pick only reads what is already loaded (`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "The versions come in with the playbook"`). The restore that was this page's one real call went on 2026-10-31.
 - **outside**: [canvas.set-version.x.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md). Given playbook PB-1 is in the canvas beside its own conversation, read-only, showing version 3 of five. When Priya asks the conversation to tighten a clause. Then the canvas goes back to reading the latest and is editable again, with the changed clause marked; the turn says the change is saved in the playbook and that reviews keep using the published version until Publish is pressed; no version is made: the version tag still reads v5; read back: closing PB-1 and opening it again from the Playbooks list shows the tightened clause, because it was written to the stored clause rows.
-- **same-time**: [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; open: q.canvas-playbook-panel-and-the-chat-read-two-stores).
+- **same-time**: [canvas.set-version.r.the-chat-puts-it-back-to-the-latest](../part-1-chat/canvas/set-version.md) · A turn in a playbook's conversation puts the canvas back to the latest, where its change is (today; answered: q.canvas-playbook-panel-and-the-chat-read-two-stores).
 - **time**: n/a, the canvas changes version at once. The display pace a chat turn plays out at delays the turn, not this: by the time the turn calls it, the pause is over.
 - **who-may**: [canvas.r.who-may](../part-1-chat/canvas/00-about.md) · The frame opens for anyone, and the playbook viewer checks who is looking (today).
 

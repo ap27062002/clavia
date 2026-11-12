@@ -46,6 +46,18 @@ def _scan_common():
     return mod
 
 
+def _lead_common():
+    """lead-loop's common.py, loaded by path under the name the other lead-loop scripts use (scan-gaps has a
+    common.py too). Loaded when first needed, since it loads dev-loop's scripts."""
+    import sys
+    if "lead_loop_common" not in sys.modules:
+        spec = importlib.util.spec_from_file_location("lead_loop_common", os.path.join(HERE, "common.py"))
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["lead_loop_common"] = mod
+        spec.loader.exec_module(mod)
+    return sys.modules["lead_loop_common"]
+
+
 def _settings():
     path = os.path.join(HERE, "..", "..", "..", "scripts", "settings.py")
     spec = importlib.util.spec_from_file_location("pb_settings", path)
@@ -81,10 +93,16 @@ def plain_quote(source):
 
 
 def slice_homes_on_list(work, sc):
-    """{slice: feature} of the rows the gap list holds, so a new row of a slice names the same feature."""
+    """{slice: feature} of the slices the gap list holds, so a new row of a slice names the same feature.
+    A slice's feature is dev-loop's `slice_scope_row`, the one rule filing places it by."""
     path = os.path.join(work, "gaps", "gaps.json")
     rows = sc.load_json(path).get("rows", []) if os.path.exists(path) else []
-    return {r["slice"]: r["feature"] for r in reversed(rows) if r.get("slice") and r.get("feature") and r.get("status") != "dropped"}
+    by_slice = {}
+    for r in rows:
+        if r.get("slice"):
+            by_slice.setdefault(r["slice"], []).append(r)
+    homes = {sid: _lead_common().slice_scope_row(rs) for sid, rs in by_slice.items()}
+    return {sid: f for sid, f in homes.items() if f}
 
 
 def gap_row(f, part, date, sc, B):

@@ -80,7 +80,7 @@ History types it writes, and the triggers that listen to them:
 - **copy**: n/a, renaming copies nothing.
 - **input-while-busy**: n/a, the rename popover has no busy state of its own to block input against; a second rename simply overwrites the first, same as any other field update.
 - **outside**: [legal-document.update.x.bad-version-number](../part-4-requests/legal-document/update.md). Given the Northwind NDA has 3 versions. When a caller asks to rename version 7. Then it refuses with "no version 7".
-- **same-time**: [q.legal-document-update-rename-race](../part-4-requests/legal-document/update.md). Open question: Renaming a version reads the whole `versions` array, changes one entry's name in memory, and writes the whole array back. If two people rename two different versions of the same document at the same moment, the second write can overwrite the first's change with a stale copy of the array it read before the first write landed. Is that race acceptable, or does it need a guard?
+- **same-time**: [q.legal-document-update-rename-race](../part-4-requests/legal-document/update.md). Answered question: Renaming a version reads the whole `versions` array, changes one entry's name in memory, and writes the whole array back. If two people rename two different versions of the same document at the same moment, the second write can overwrite the first's change with a stale copy of the array it read before the first write landed. Is that race acceptable, or does it need a guard?
 - **time**: n/a, it takes effect the moment the call runs.
 - **who-may**: n/a, the automation itself tests nobody — see legal-document.conflict.change-tests-nobody; the screen gates both rename controls to a lawyer or a legal admin.
 

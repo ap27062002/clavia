@@ -50,7 +50,7 @@ template has no request to group under.
 
 #### legal-template.open-in-editor.r.who-may · Only a legal admin may open a template in an editor
 **The system shall** offer Open in Word or Open in Google Docs to a legal admin only, the same role [create](../part-3-templates/legal-template/create.md) and [update](../part-3-templates/legal-template/update.md) are gated to.
-- Status: decided; open: q.legal-template-create-who-else-may.
+- Status: decided; answered: q.legal-template-create-who-else-may.
 - Example legal-template.open-in-editor.x.a-lawyer-does-not-see-the-control: Given Ana is a lawyer, not a legal admin. When Ana opens a template's own screen. Then she can read the template, but sees no Open in Word or Open in Google Docs control on it.
 
 ## 3. What happens to linked things
@@ -75,15 +75,15 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **call-fails**: [q.legal-template-open-in-editor-folder-made-then-file-fails](../part-3-templates/legal-template/open-in-editor.md). Open question: Opening a template can write two things in one run: the shared library folder, when this is the workspace's first ever template open, and the template's own editor-file. If the folder is made but creating the file inside it then fails, is the half-made folder kept for the next attempt to reuse, or rolled back? legal-document.open-in-editor asked the same question of its own per-request folder and left it to the developers.
+- **call-fails**: [q.legal-template-open-in-editor-folder-made-then-file-fails](../part-3-templates/legal-template/open-in-editor.md). Answered question: Opening a template can write two things in one run: the shared library folder, when this is the workspace's first ever template open, and the template's own editor-file. If the folder is made but creating the file inside it then fails, is the half-made folder kept for the next attempt to reuse, or rolled back? legal-document.open-in-editor asked the same question of its own per-request folder and left it to the developers.
 - **changed-while-open**: n/a, not built yet; the Templates screen's own reload behaviour after a write is not asked here.
 - **copy**: n/a, opening a template creates no copy of the template row; the outside file is the only new thing, and legal-template.f.versions is untouched until somebody reclaims it.
 - **input-while-busy**: n/a, the outside case above is a refusal to allow edits inside the editor, not a refusal of the Open control itself.
 - **outside**: [legal-template.open-in-editor.x.no-editor-connected-falls-back-to-download](../part-3-templates/legal-template/open-in-editor.md). Given the workspace has connected neither SharePoint nor Google Docs in Settings › Connectors. When Grace presses Open in Word on "Mutual NDA v2". Then the control downloads a .doc copy instead, exactly as it does today; no library folder and no editor-file are made, because there is nowhere to put either one; read back: reopening the template afterward still shows no editor-file and no library folder on it, and the download the browser kept is a plain, unsynced copy.
-- **part-done**: [q.legal-template-open-in-editor-folder-made-then-file-fails](../part-3-templates/legal-template/open-in-editor.md). Open question: Opening a template can write two things in one run: the shared library folder, when this is the workspace's first ever template open, and the template's own editor-file. If the folder is made but creating the file inside it then fails, is the half-made folder kept for the next attempt to reuse, or rolled back? legal-document.open-in-editor asked the same question of its own per-request folder and left it to the developers.
+- **part-done**: [q.legal-template-open-in-editor-folder-made-then-file-fails](../part-3-templates/legal-template/open-in-editor.md). Answered question: Opening a template can write two things in one run: the shared library folder, when this is the workspace's first ever template open, and the template's own editor-file. If the folder is made but creating the file inside it then fails, is the half-made folder kept for the next attempt to reuse, or rolled back? legal-document.open-in-editor asked the same question of its own per-request folder and left it to the developers.
 - **same-time**: [legal-template.open-in-editor.x.second-open-joins-the-first](../part-3-templates/legal-template/open-in-editor.md). Given Grace already has "Mutual NDA v2" open in Word, inside the library folder. When Tom, also a legal admin, presses Open in Word on the same template. Then Tom opens the same file Grace has open, not a second copy; read back: reopening the library folder in SharePoint afterward still shows exactly one file for "Mutual NDA v2", open to both Grace and Tom.
 - **time**: n/a, the open takes effect at once; nothing about it depends on when it happens.
-- **who-may**: [legal-template.open-in-editor.r.who-may](../part-3-templates/legal-template/open-in-editor.md) · Only a legal admin may open a template in an editor (decided; open: q.legal-template-create-who-else-may).
+- **who-may**: [legal-template.open-in-editor.r.who-may](../part-3-templates/legal-template/open-in-editor.md) · Only a legal admin may open a template in an editor (decided; answered: q.legal-template-create-who-else-may).
 
 ## 8. Where the screen says something else
 

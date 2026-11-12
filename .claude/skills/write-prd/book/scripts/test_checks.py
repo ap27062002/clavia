@@ -231,6 +231,18 @@ def mode_values(values="none, due, sent"):
             (T + "00-about.md", "| `assignee_email` | text | yes |", "| `assignee_email` | text | when task.f.reminder-state = sent |")]
 
 # check id -> list of (file in the book, or "INVENTORY", old text, new text)
+# #211: a rule kept for its history. Its sentence has no EARS word, it has no example, and its quote names code
+# that is gone. K21, K22 and K24 must let it be; K42 must not call a live sentence a copy of it.
+OLD_UNDO = ("Mark done once had an undo button beside each card, and the code took it out when the board "
+            "moved to the new task list.")
+REMOVED_RULE = (T + "complete.md", "## 3. Examples\n\n",
+                "#### task.complete.r.old-undo · Undo, kept for its history\n" + OLD_UNDO + "\n\n"
+                "```rule\nid: task.complete.r.old-undo\nears: state\nuses: [task.f.done]\ncases: []\nstates: []\n"
+                "status: removed\ndecision: none\nquestions: []\nexamples: []\nproofs: []\nsources:\n"
+                "  - app:server/tasks.py \"def undo_done(task):\"\n```\n\n## 3. Examples\n\n")
+COPIES_REMOVED = ("part-0-front/overview.md", "## The main flow", OLD_UNDO + "\n\n## The main flow")
+
+
 FAULTS = {
     "K01": [(T + "00-about.md", "| task.f.done | done |", "| task.f.Done | done |")],
     "K02": [(L + "00-about.md", "| label.f.color | color |", "| label.f.name | color |")],
@@ -392,6 +404,10 @@ FAULTS.update({
            (P + "archive.md", 'answer: yes, one email may still go (pm:answers.md "yes, one email may still go")',
             "answer: yes, one email may still go")],
     "D4": [DONE, ("EMPTY-BOOK", None, None)],
+    # #211: the archive page is removed, so its rules are only history; the PM's answer to q.archive-while-sending
+    # now reaches no live text
+    "D5": [DONE, (P + "archive.md", "status: draft\nold_ids: []", "status: removed\nold_ids: []")],
+    # #215: a decision with no rows blocks D2, unless a newer decision replaces it (test_replaced_decision_needs_no_rows)
     "D2": [DONE, (DEC_PATH, "changes: [task.remind.r.send-once]", "changes: []")],
     "D3": [DONE, (ANSWERS_FILE, "it is rare and harmless |", "it is rare and harmless |\n"
                   "| q.remind-retry | Priya (product manager) | 2026-01-21 | give up and mark the reminder failed |")],
@@ -435,6 +451,9 @@ FAULTS.update({
     "K58": [("part-0-front/overview.md", "## The main flow",
              "Whether one email may still go is open (q.archive-while-sending is open).\n\n## The main flow")],
     "K59": [(P + "00-about.md", "one log row per change;", "one audit row per change;")],
+    # #220: a feature step still pairs Mark done with an action that control does not start
+    "K95": [("part-1-work/feature-tasks.md", "| screen.task-board.mark-done | task.complete |",
+             "| screen.task-board.mark-done | task.create |")],
     "K60": [(T + "remind.md", "decision: dec.2026-01-15.reminder-once", "decision: none")],
     # K66: a specification asks for something the scope list records as out, on a row
     # that names no decision. The sample book's overview excludes "chat or comments".
@@ -532,6 +551,10 @@ FAULTS.update({
 })
 
 EXTRA_FAULTS = [
+    ("K65", "a done change note whose later rows never moved (#215)",
+     [(CHANGE_NOTE, "added: [task.edit, task.edit.r.due-moves-reminder]",
+       "added: [task.f.title, task.edit, task.edit.r.due-moves-reminder]\nlater: [task.edit, task.edit.r.due-moves-reminder]"),
+      ("MOVE:" + CHANGE_NOTE, "changes/done/chg.2026-01-20.task-edit.md", None)]),
     ("K86", "a feature's load names an edge question, so a feature at depth small never asks it",
      [(FEATURE_TASKS, TASKS_LOAD, "load: [q.remind-retry]\n")]),
     ("K86", "a feature's load names a target its own '5. Targets' does not list, so no proof row is asked",
@@ -587,6 +610,10 @@ EXTRA_FAULTS = [
      [(LABEL, SOURCE_ROW, "| n/a: not known | n/a: not known | n/a: not known |")]),
     ("K03", "an action page names a hard part id (hp.) that only a decision page may name",
      [(P + "archive.md", ARCHIVE_TOUCHES, "touches: [task.l.project, label.l.scope-project, hp.ghost-part]")]),
+    ("K42", "a live page copies a sentence of a live rule, while a removed rule sits on the same page (#211)",
+     [REMOVED_RULE, ("part-0-front/overview.md", "## The main flow",
+                     "When a project is archived, the system shall cancel the reminder of every task in it that still "
+                     "waits for one, so no reminder email goes out.\n\n## The main flow")]),
     ("K42", "a decision page copies a sentence from an action page (only decision to decision is allowed)",
      [(DEC, "## 3. Why\n", "## 3. Why\nWhen a project is archived, the system shall cancel the reminder of every task in it that still waits for one, so no reminder email goes out.\n")]),
     ("K05", "a thing's fields table has a column in place of 'personal'; the check reports the header and never crashes",
@@ -653,8 +680,8 @@ EXTRA_FAULTS = [
        "| keep | each task keeps its project; see q.project-history-personal | project.archive.r.tasks-stay | decided |")]),
     ("INV1", "a page marked ours: no-code-yet, but the inventory has the action with a start, and the page names another",
      [REMIND_NO_CODE, (T + "remind.md", "started_from: [send-reminders]", "started_from: [ghost-job]")]),
-    ("INV1", "no started_from, and started_by names something that is not an action",
-     [(T + "remind.md", "started_from: [send-reminders]\n", "started_from: []\nstarted_by: [task.f.done]\n")]),
+    ("INV1", "no started_from, no actor starts it, and started_by names something that is not an action",
+     [NO_REMIND_START, (T + "remind.md", "started_from: [send-reminders]\n", "started_from: []\nstarted_by: [task.f.done]\n")]),
     ("K05", "a change note's bug key is not a bug id",
      [(CHANGE_NOTE, "removed: []\n", "removed: []\nbug: the reminder bug\n")]),
     ("D1", "a one-way door answered by a decision an agent made alone",
@@ -758,6 +785,27 @@ def extra_rules(n, level=""):
 
 # report checks that must list a planted case: (check id, what is planted, faults). The clean book lists none.
 REPORT_FAULTS = [
+    ("R46", "the inventory has controls on a screen that has no screen row (#224)",
+     [("INVENTORY", "screen_controls", {"id": "screen.history-pane.open", "label": "History", "calls": "openHistory",
+                                        "source": "app:web/HistoryPane.tsx \"History\""})]),
+    ("R45", "an open question holds an answer seen on a ticket, not saved yet (#225)",
+     [(T + "remind.md", "options: [try again at the next run, a few times;",
+       "seen: ticket TB-12 comment \"give up and mark it failed\"\noptions: [try again at the next run, a few times;")]),
+    ("R44", "a keep row of a thing with a personal field names only the delete of the whole record (#217)",
+     [PERSON_PAGE, PERSON_DELETE, ("part-1-work/project/00-about.md",
+       "| project.keep.forever | Projects and their log rows are kept with no time limit. |",
+       "| project.keep.forever | Projects and their log rows are kept until project.delete removes them. |"),
+      ("NEW:part-1-work/project/delete.md", "---\nid: project.delete\nkind: action\nthing: project\nverb: delete\n"
+       "title: Delete a project\nstatus: draft\nwrites_fields: []\n---\n\n# Delete a project\n", None)]),
+    ("R42", "a not-written row names an id the inventory does not have (#220)",
+     [("part-0-front/features.md", "| label.create | make labels |", "| label.make | make labels |")]),
+    ("R43", "a change note moved to done names no row (#220)",
+     [(CHANGE_NOTE, "added: [task.edit, task.edit.r.due-moves-reminder]\nchanged: [task.f.due-at]",
+       "added: []\nchanged: []"),
+      ("MOVE:" + CHANGE_NOTE, "changes/done/chg.2026-01-20.task-edit.md", None)]),
+    ("R41", "a not-written row for code that nothing calls",
+     [("part-0-front/features.md", "| comment | comments on tasks | not-written: the table exists in the code but no screen uses it yet |",
+       "| comment | comments on tasks | not-written: no caller: the table exists in the code but no screen uses it yet |")]),
     ("R39", "an action with 11 main rules, one more than a ticket may reach", extra_rules(9)),
     ("R35", "an action page with no reads key", [(T + "remind.md", "reads: [project]\n", "")]),
     ("R36", "an important reader whose inputs are all changes",
@@ -812,6 +860,43 @@ REPORT_FAULTS = [
 
 # changes the checks must accept: (what changes, faults, report checks that must also stay 0)
 PASSES = [
+    ("#215: an open change note applies its rows in planned parts; the rows of the later part wait (K65)",
+     [(CHANGE_NOTE, "added: [task.edit, task.edit.r.due-moves-reminder]",
+       "added: [task.f.title, task.edit, task.edit.r.due-moves-reminder]\nlater: [task.edit, task.edit.r.due-moves-reminder]")],
+     []),
+    ("#212: a link points at a thing the book leaves out on purpose (a not-written row): K03 and INV3 both pass",
+     [(T + "00-about.md", "| task.l.labels | label |",
+       "| task.l.comments | comment | `comment_ids` | many | nothing | id only | n/a: comments are not written yet | "
+       "n/a: comments are not written yet | n/a: comments are not written yet | n/a: comments are not written yet | "
+       "app:server/tasks.py \"title\" |\n| task.l.labels | label |")], []),
+    ("#212: an action that creates a task is named on its project's update row too (K12)",
+     [("part-1-work/project/00-about.md",
+       "| update | n/a: a project's name cannot be changed in this app | app:server/projects.py \"Projects: create and archive.\" |",
+       "| update | task.create | app:web/TaskBoard.tsx \"Add task\" |")], []),
+    ("#212: an action only an actor starts names no started_from; K13 and INV1 both pass",
+     [(T + "remind.md", "started_from: [send-reminders]", "started_from: []")], []),
+    ("#216: a decision page's table lists the rows it is about by id; it names them, it does not define them again (K02)",
+     [(DEC_PATH, "## 3. Why\n", "## 3. Why\n| id | what changes |\n|---|---|\n| task.f.done | read once by the "
+                                 "reminder job |\n\n")], []),
+    ("#213: a question splits its options with ' | ', the shape a decision's options may take (K28)",
+     [(T + "remind.md", "options: [try again at the next run, a few times; give up and mark the reminder failed; "
+                        "keep it due forever (today, by accident)]",
+       "options: [try again at the next run, a few times | give up and mark the reminder failed | "
+       "keep it due forever (today, by accident)]")], []),
+    ("#213: a ' | ' inside brackets does not pick the separator; the options still split on ';' (K28)",
+     [(T + "remind.md", "keep it due forever (today, by accident)]", "keep it due forever (today | by accident)]")], []),
+    ("#211: a removed rule keeps its old words, no example and a quote of gone code (K21, K22, K24)",
+     [REMOVED_RULE], []),
+    ("#211: a removed rule under the floor decision quotes no pm: source (K46)",
+     [(REMOVED_RULE[0], REMOVED_RULE[1], REMOVED_RULE[2].replace("decision: none", "decision: dec.2026-01-20.pm-is-the-reference"))],
+     []),
+    ("#211: a live sentence that repeats a removed rule's sentence is not a copy (K42)",
+     [REMOVED_RULE, COPIES_REMOVED], []),
+    ("#243: two pages share a short status tail after a semicolon (K42)",
+     [("part-0-front/overview.md", "## The main flow",
+       "Labels show beside each task title on the board; reminder email not built yet, waits on mail provider setup.\n\n## The main flow"),
+      ("part-0-front/actors.md", "\n\n| id | name | type |", "\nProjects are listed in the side panel for every team "
+       "member; reminder email not built yet, waits on mail provider setup.\n\n| id | name | type |")], []),
     ("K90: a where cell says the place and names the answered question that settled it",
      [(SC, "| Mark done | each task card |", "| Mark done | each task card, as q.archive-while-sending settled |")], []),
     ("K86: a feature's load names a target listed under its own '5. Targets'",
@@ -1307,6 +1392,10 @@ def apply(cid, book, inv, faults):
             with open(p, "w") as f:
                 f.write(old)
             continue
+        if where.startswith("MOVE:"):
+            os.makedirs(os.path.dirname(os.path.join(book, old)), exist_ok=True)
+            shutil.move(os.path.join(book, where[5:]), os.path.join(book, old))
+            continue
         if where.startswith("DELETE:"):
             os.remove(os.path.join(book, where[7:]))
             continue
@@ -1416,9 +1505,182 @@ def test_narrow():
             errs.append(f"narrow run reports K02 from an untouched page: {narrow['K02']['items']}")
         print(f"narrow {'ok' if not errs else 'FAILED'}   --changed task/remind.md keeps K28, drops K02 "
               "(an untouched, unlinked page)")
+    finally:
+        shutil.rmtree(tmp)
+    # #219: a changed page that copies a sentence of a page the change never touched is still reported by K42
+    tmp, book, inv = copy_book()
+    try:
+        err = apply("narrow K42", book, inv, FAULTS["K42"])
+        if err:
+            return errs + [err]
+        narrow = check.run(book, inv, build_check=False, changed_pages=["part-0-front/overview.md"])
+        ok = bool(narrow["K42"]["items"])
+        print(f"narrow {'ok' if ok else 'FAILED'}   --changed overview.md: K42 lists its copy of an unchanged page")
+        if not ok:
+            errs.append("narrow run to overview.md does not list its K42 copy of an unchanged page")
         return errs
     finally:
         shutil.rmtree(tmp)
+
+
+def test_show_every_blocking_item():
+    """#219: a check that blocks prints every item, even without --full, so a CI log hides none of them.
+    A report still prints one line."""
+    import io
+    items = [f"task.f.x{i} has a blank cell" for i in range(7)]
+    res = {"K06": {"name": "n", "blocking": True, "items": items},
+           "R99": {"name": "n", "blocking": False, "items": list(items)}}
+    out = io.StringIO()
+    check.show(res, stream=out)
+    text = out.getvalue()
+    errs = [f"show() hides blocking item {i!r}" for i in items if f"    {i}" not in text]
+    if len(text.splitlines()) != 1 + len(items) + 1:
+        errs.append(f"show() should print the K06 line, its 7 items, and one R99 line: {text!r}")
+    print(f"show  {'ok' if not errs else 'FAILED'}   a blocking check prints all 7 items; a report prints one line")
+    return errs
+
+
+def test_answer_pages_never_call_an_answered_question_open():
+    """#216: build.py wrote 'open: q.x' and 'Open question:' for every question a rule names, answered or not,
+    so the answer pages said an answered question was open. They now say answered."""
+    tmp, book, inv = copy_book()
+    errs = []
+    try:
+        build.build(book)
+        B = parse(book)
+        done = [q for q, d in B["questions"].items() if d.get("status") == "answered"]
+        for name in sorted(os.listdir(os.path.join(book, "answers"))):
+            with open(os.path.join(book, "answers", name)) as f:
+                text = f.read()
+            for q in done:
+                ask = B["questions"][q].get("ask", "")
+                if re.search(r"open: [^.\n]*" + re.escape(q), text) or ("Open question: " + ask) in text \
+                        or f"Not decided: [{q}]" in text:
+                    errs.append(f"answers/{name} calls {q} open, and it is answered")
+        if not done:
+            errs.append("the sample book has no answered question to test with")
+    finally:
+        shutil.rmtree(tmp)
+    print(f"build {'ok' if not errs else 'FAILED'}   answer pages call an answered question answered, never open")
+    return errs
+
+
+def test_grid_lists_each_pair_once():
+    """#212: an end-of-life action that changes a link into its thing has a ripple row too. grid.md listed that
+    pair twice, once as 'end-of-life, link in' and once as 'touches', so its count of required pairs was high."""
+    tmp, book, inv = copy_book()
+    try:
+        with open(os.path.join(book, "generated", "grid.md")) as f:
+            rows = [md.split_row(ln) for ln in f.read().splitlines() if ln.startswith("| ") and not ln.startswith("| action ")]
+    finally:
+        shutil.rmtree(tmp)
+    pairs = [(r[0], r[1]) for r in rows if len(r) > 1]
+    twice = sorted({p for p in pairs if pairs.count(p) > 1})
+    print(f"build {'ok' if pairs and not twice else 'FAILED'}   grid.md lists each action and link pair once")
+    return [f"grid.md lists these pairs twice: {twice}"] if twice else ([] if pairs else ["grid.md has no pairs"])
+
+
+def test_pipe_in_a_quote_is_named():
+    """#216: a quote that holds a raw | splits its cell. K06 said only 'wrong number of cells'; it now names the pipe."""
+    tmp, book, inv = copy_book()
+    try:
+        err = apply("pipe", book, inv, [(T + "00-about.md", 'app:server/tasks.py "Tasks live in one project."',
+                                         'app:server/tasks.py "a | b"')])
+        items = check.run(book, inv, build_check=False, only={"K06"})["K06"]["items"]
+    finally:
+        shutil.rmtree(tmp)
+    ok = not err and any("quoted source holds a |" in i for i in items)
+    print(f"pipe  {'ok' if ok else 'FAILED'}   K06 names the raw | inside a quote")
+    return [] if ok else [f"K06 does not name the raw | inside a quote: {err or items}"]
+
+
+def test_r34_reads_the_deployed_definition():
+    """#218: R34 read deployedVersion, a count of deployments, as the deployed definition. An export whose
+    deploymentState.workflowVersion equals its version is not ahead, whatever deployedVersion says.
+    deployedVersion 1 is below version 3, so the old reading reports this export as ahead."""
+    tmp, book, inv = copy_book()
+    try:
+        err = apply("R34", book, inv, [(T + "remind.md", 'app:server/reminders.py "sent"',
+                                        'app:server/reminder_job.json "store.mark_reminded"'),
+                                       ("../sample-src/server/reminder_job.json",
+                                        '"deployedVersion": 7,\n  "deploymentState": {"workflowVersion": 2}',
+                                        '"deployedVersion": 1,\n  "deploymentState": {"workflowVersion": 3}')])
+        items = check.run(book, inv, build_check=False, only={"R34"})["R34"]["items"]
+    finally:
+        shutil.rmtree(tmp)
+    ok = not err and not items
+    print(f"R34   {'ok' if ok else 'FAILED'}   deployedVersion 1 is a count; workflowVersion 3 = version 3 is not ahead")
+    return [] if ok else [f"R34 on an export that is not ahead: {err or items}"]
+
+
+# #218: a thing no link joins to the label: its `name` column is a number, the label's is text
+REPORT_PAGE = ("NEW:part-3-reports/report/00-about.md",
+               "---\nid: report\nkind: thing\ntitle: Report\nstatus: draft\n---\n\n# Report\n\n## 2. Fields\n"
+               "| id | name | stored as | type | required | personal | holds ids of | meaning | source |\n"
+               "|---|---|---|---|---|---|---|---|---|\n"
+               "| report.f.name | name | `name` | number | yes | no | n/a: not an id | the report's number | "
+               "app:server/tasks.py \"title\" |\n", None)
+
+
+def test_unlinked_things_share_a_column_name():
+    """#218: K62 read a shared column name as one stored value. Two things no link joins hold 2 values that
+    happen to share a name: K62 lets them differ. Once a link joins them, K62 asks them to agree."""
+    errs = []
+    for name, faults, want in [("no link joins report and label", [REPORT_PAGE], 0),
+                               ("a link joins report and label",
+                                [REPORT_PAGE, (L + "00-about.md", "| label.f.color | color |",
+                                               "| label.f.color | color |")], None)]:
+        tmp, book, inv = copy_book()
+        try:
+            err = apply("K62", book, inv, faults)
+            if want is None:   # join them: the report stores a label id
+                with open(os.path.join(book, "part-3-reports/report/00-about.md"), "a") as f:
+                    f.write("\n## 6. Links it stores\n| id | to | stored at | how many | enforced by | depends on | "
+                            "if target deleted | if target archived | if target merged | if holder copied | source |\n"
+                            "|---|---|---|---|---|---|---|---|---|---|---|\n| report.l.label | label | `label_id` | one | "
+                            "nothing | id only | keep | keep | keep | keep | app:server/tasks.py \"title\" |\n")
+            items = check.run(book, inv, build_check=False, only={"K62"})["K62"]["items"]
+        finally:
+            shutil.rmtree(tmp)
+        got = [i for i in items if "`name`" in i]
+        ok = not err and (not got if want == 0 else bool(got))
+        print(f"K62   {'ok' if ok else 'FAILED'}   {name}: {'passes' if want == 0 else 'blocks'}")
+        if not ok:
+            errs.append(f"K62 {name}: {err or got}")
+    return errs
+
+
+def test_quote_into_an_older_saved_version_is_moved():
+    """#218: a re-export raised a file's version number (sweep_1.json -> sweep_2.json), and K24 called every quote
+    into the old file stale. It names the newest saved version and the script that moves the quotes."""
+    tmp, book, inv = copy_book()
+    try:
+        err = apply("K24", book, inv, [("NEW:../sample-src/server/sweep_2.json", '{"code": "store.mark_reminded"}\n', None),
+                                       (T + "remind.md", 'app:server/reminders.py "sent"',
+                                        'app:server/sweep_1.json "store.mark_reminded"')])
+        items = check.run(book, inv, build_check=False, only={"K24"})["K24"]["items"]
+    finally:
+        shutil.rmtree(tmp)
+    ok = not err and any("moved to app:server/sweep_2.json" in i for i in items)
+    print(f"K24   {'ok' if ok else 'FAILED'}   a quote into sweep_1.json, when only sweep_2.json is saved, is reported moved")
+    return [] if ok else [f"K24 does not say the quote moved: {err or items}"]
+
+
+def test_replaced_decision_needs_no_rows():
+    """#215: a decision a newer one replaces keeps no rows of its own. D2 blocked --done on it for ever, and R16
+    listed it; both skip it now."""
+    tmp, book, inv = copy_book()
+    try:
+        err = apply("replaced", book, inv, [DEC_REPLACES, RULE_TO_NEW,
+                                            (DEC_PATH, "changes: [task.remind.r.send-once]", "changes: []")])
+        build.build(book)
+        res = check.run(book, inv, build_check=False, done=True, only={"D2", "R16"})
+    finally:
+        shutil.rmtree(tmp)
+    got = res["D2"]["items"] + res["R16"]["items"]
+    ok = not err and not got
+    print(f"D2    {'ok' if ok else 'FAILED'}   a replaced decision with no rows of its own passes D2 and R16")
+    return [] if ok else [f"a replaced decision: {err or got}"]
 
 
 def test_narrow_page_with_no_id():
@@ -1807,6 +2069,14 @@ def main():
     errs += test_build_missing()
     errs += test_narrow()
     errs += test_narrow_page_with_no_id()
+    errs += test_show_every_blocking_item()
+    errs += test_replaced_decision_needs_no_rows()
+    errs += test_quote_into_an_older_saved_version_is_moved()
+    errs += test_unlinked_things_share_a_column_name()
+    errs += test_r34_reads_the_deployed_definition()
+    errs += test_pipe_in_a_quote_is_named()
+    errs += test_answer_pages_never_call_an_answered_question_open()
+    errs += test_grid_lists_each_pair_once()
     errs += test_narrow_code_change()
     errs += test_only()
     errs += test_levels()

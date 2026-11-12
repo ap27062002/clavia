@@ -116,8 +116,8 @@ None: no history rule names this action.
 
 - **copy**: n/a, closing a session copies nothing; it stamps a time on the one row the session was on.
 - **outside**: n/a, the close writes no version since q.legal-document-a-word-session-makes-no-version, so there is nothing outside it to disturb; the pending-approval rule it once carried is removed above.
-- **part-done**: [q.legal-document-editor-idle-is-30-seconds](../part-4-requests/legal-document/reclaim-as-version.md). Open question: q.legal-document-reclaim-idle-minutes settled the idle at 10 minutes on 31 Oct, the spec's own number. Does that stand?
-- **same-time**: [q.legal-document-reclaim-while-locking](../part-4-requests/legal-document/reclaim-as-version.md). Open question: A document can be sent for signature while somebody still has it open for editing — legal-document.open-in-editor.r.a-locked-document-opens-read-only only covers opening it locked, not a session that was already open when the lock landed. If Ana is mid-edit in Word when Roger sends the document for signature, what happens to her open session?
+- **part-done**: [q.legal-document-editor-idle-is-30-seconds](../part-4-requests/legal-document/reclaim-as-version.md). Answered question: q.legal-document-reclaim-idle-minutes settled the idle at 10 minutes on 31 Oct, the spec's own number. Does that stand?
+- **same-time**: [q.legal-document-reclaim-while-locking](../part-4-requests/legal-document/reclaim-as-version.md). Answered question: A document can be sent for signature while somebody still has it open for editing — legal-document.open-in-editor.r.a-locked-document-opens-read-only only covers opening it locked, not a session that was already open when the lock landed. If Ana is mid-edit in Word when Roger sends the document for signature, what happens to her open session?
 - **time**: n/a, it takes effect the moment the connector or the timer fires; nothing about the stamp itself depends on when that is.
 - **who-may**: n/a, no person calls this directly; it runs off the editor connector's own webhook or the idle timer, under actor.editor-connector and timer.editor-idle, not a person's own control.
 

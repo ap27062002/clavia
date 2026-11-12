@@ -43,22 +43,22 @@ delete never archives any more
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions · Archiving changes only the status; clauses and versions stay
 **When** a playbook is archived, **the system shall** set its status to archived and stamp its last change, and shall leave its clauses, its versions, its published version, its link name and who can view it as they were.
-- Status: decided; open: q.obj-lb-playbook-archive-control.
+- Status: decided; answered: q.obj-lb-playbook-archive-control.
 - Example obj-lb-playbook.lb-playbook-archive-archive.x.ana-archives-vendor-msa: Given Ana owns "Vendor MSA", published as v3 to the workspace, with 12 clauses and link name vendor-msa-a1b2c3. When Ana opens its title menu and chooses Archive. Then its status is archived; its 12 clauses, its 3 versions, its published version 3, its link name and its audience are unchanged; read back: the Playbooks list, read again, shows "Vendor MSA" as Archived, and the Archived status filter lists it.
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.reviews-stop-using-an-archived-playbook · A new review never picks an archived playbook
 **While** a playbook is archived, **the system shall** leave it out when a contract review picks a playbook, by hand or by type, and shall leave it out of the agent's playbook tools.
-- Status: decided; open: q.obj-lb-playbook-archive-control.
+- Status: decided; answered: q.obj-lb-playbook-archive-control.
 - Example obj-lb-playbook.lb-playbook-archive-archive.x.a-new-review-skips-it: Given "Vendor MSA" is archived, and it was the only playbook whose applies_to holds contract_review. When a new contract review asks the match to pick a playbook by type. Then "Vendor MSA" is not picked; the agent's playbook tools do not return "Vendor MSA"; read back: the contract's review shows no playbook picked.
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.a-review-under-way-keeps-its-version · A review already started finishes against the version it pinned
 **While** a contract's review already uses a playbook that is then archived, **the system shall** let that review finish against the version it pinned, and change nothing on the contract or its review clauses.
-- Status: decided; open: q.obj-lb-playbook-archive-reviews-under-way.
+- Status: decided; answered: q.obj-lb-playbook-archive-reviews-under-way.
 - Example obj-lb-playbook.lb-playbook-archive-archive.x.a-review-under-way: Given a contract is under review against "Vendor MSA" version 3, with 4 of 12 clauses decided. When Ana archives "Vendor MSA". Then the review goes on against version 3, and its 4 decisions stay; read back: the contract's review, opened again, still shows version 3 and its 4 decisions.
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives · The owner, or an Admin on the Legal team, archives a playbook
 **When** the asker is the playbook's owner, or an Admin on the Legal team, **the system shall** archive it; **if** the asker is neither, **then it shall** refuse it, with nothing written.
-- Status: decided; open: q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely.
+- Status: decided; answered: q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely.
 - Example obj-lb-playbook.lb-playbook-archive-archive.x.ben-cannot-archive: Given Ana owns "Vendor MSA", published to the workspace; Ben may see it, is not an Admin, and is not its owner. When Ben calls the archive automation for "Vendor MSA", going round the screens. Then the call is refused, and nothing is written; "Vendor MSA" stays published.
 - Example obj-lb-playbook.lb-playbook-archive-archive.x.an-admin-archives-anothers-playbook: Given Ana owns "Vendor MSA", published to the workspace; Priya is an Admin on the Legal team and is not its owner. When Priya archives "Vendor MSA". Then its status is archived, and nothing else on it changes; today the deployed automation refuses Priya, which is the gap and not the rule; read back: the Playbooks list, read again, shows "Vendor MSA" as Archived.
 
@@ -69,12 +69,12 @@ delete never archives any more
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu · Archive is an item in the playbook's title menu
 **When** the owner opens the title menu of a playbook that is not archived, **the system shall** offer Archive, and on its press archive the playbook and say so.
-- Status: today; open: q.obj-lb-playbook-archive-control.
+- Status: today; answered: q.obj-lb-playbook-archive-control.
 - Example obj-lb-playbook.lb-playbook-archive-archive.x.ana-archives-vendor-msa: Given Ana owns "Vendor MSA", published as v3 to the workspace, with 12 clauses and link name vendor-msa-a1b2c3. When Ana opens its title menu and chooses Archive. Then its status is archived; its 12 clauses, its 3 versions, its published version 3, its link name and its audience are unchanged; read back: the Playbooks list, read again, shows "Vendor MSA" as Archived, and the Archived status filter lists it.
 
 #### obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook · Archiving an archived playbook is refused
 **If** a call asks to archive a playbook that is already archived, **then the system shall** refuse it, write nothing, and say it is already archived.
-- Status: decided; open: q.obj-lb-playbook-archive-an-archived-one.
+- Status: decided; answered: q.obj-lb-playbook-archive-an-archived-one.
 - Example obj-lb-playbook.lb-playbook-archive-archive.x.archive-twice: Given "Vendor MSA" was archived yesterday. When a direct call archives it again. Then the call is refused with words that say it is already archived, and nothing is written; read back: "Vendor MSA" is still archived, and its last change is still yesterday.
 
 ## 3. What happens to linked things
@@ -84,7 +84,7 @@ delete never archives any more
 - **canvas.l.playbook** (canvas → obj-lb-playbook): **keep**. A canvas open on it keeps its key; the owner, its editors and an Admin still see it, and anyone else gets the no-access page on the next read.
   - Rule [obj-lb-playbook.r.who-may-see-a-playbook](../part-2-playbooks/obj-lb-playbook/00-about.md) (unknown; open: q.playbook-sharing-who-else-sees): **The system shall** show a playbook, in the list, on its page, on its link page and to any direct call, only to a person who may see it (obj-lb-playbook.c.may-see), and shall check this on the server: publishing grants the viewers on the platform, the list returns only what this person may see, anyone who may edit it sees it in every state whoever the audience is, and an Admin on the Legal team sees every playbook whoever it is shared with.
 - **chat-thread.l.playbook** (chat-thread → obj-lb-playbook): **keep**. The playbook's chat keeps its address and still opens for an editor.
-  - Rule [obj-lb-playbook.r.editors-are-the-owner-and-chat-openers](../part-2-playbooks/obj-lb-playbook/00-about.md) (decided; open: q.playbook-publish-who-edits): **The system shall** let a playbook's owner, and anyone who may open the chat behind it, edit the playbook: its clauses, sections, name and description; and shall let anyone else who may see it only read it, and clone it only when they hold a Legal role (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
+  - Rule [obj-lb-playbook.r.editors-are-the-owner-and-chat-openers](../part-2-playbooks/obj-lb-playbook/00-about.md) (decided; answered: q.playbook-publish-who-edits): **The system shall** let a playbook's owner, and anyone who may open the chat behind it, edit the playbook: its clauses, sections, name and description; and shall let anyone else who may see it only read it, and clone it only when they hold a Legal role (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
 - **legal-request.l.playbook** (legal-request → obj-lb-playbook): **keep**. A request keeps the playbook id it holds; no request run writes one today.
   - Rule [obj-lb-playbook.lb-playbook-archive-archive.r.archive-keeps-clauses-and-versions](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) · Archiving changes only the status; clauses and versions stay (its words are above).
 - **obj-lb-contract-review-clause.l.playbook-clause** (obj-lb-contract-review-clause → obj-lb-playbook-clause): **keep**. A review clause keeps the clause it cites, and its review finishes against the version it pinned.
@@ -127,14 +127,14 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **changed-while-open**: [obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · The clauses of an archived playbook cannot be changed; restore it to a draft first (decided; open: q.obj-lb-playbook-clause-archived-is-read-only).
+- **changed-while-open**: [obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · The clauses of an archived playbook cannot be changed; restore it to a draft first (decided; answered: q.obj-lb-playbook-clause-archived-is-read-only).
 - **copy**: n/a, a copy is its own draft and archiving the source does not touch it.
 - **deleted-link**: [obj-lb-playbook.r.a-link-opens-one-playbook](../part-2-playbooks/obj-lb-playbook/00-about.md) · A playbook's own address and its link page open it, or say why not (today).
 - **empty-input**: n/a, the archive takes only the playbook's key, from the menu of the playbook on screen; nothing is typed.
 - **outside**: n/a, nothing leaves Legal Brain.
-- **same-time**: [obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) · Archiving an archived playbook is refused (decided; open: q.obj-lb-playbook-archive-an-archived-one).
+- **same-time**: [obj-lb-playbook.lb-playbook-archive-archive.r.archiving-an-archived-playbook](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) · Archiving an archived playbook is refused (decided; answered: q.obj-lb-playbook-archive-an-archived-one).
 - **time**: n/a, the archive takes effect at once.
-- **who-may**: [obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) · The owner, or an Admin on the Legal team, archives a playbook (decided; open: q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely).
+- **who-may**: [obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) · The owner, or an Admin on the Legal team, archives a playbook (decided; answered: q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely).
 
 ## 8. Where the screen says something else
 
@@ -143,8 +143,8 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [obj-lb-playbook.r.who-may-see-a-playbook](../part-2-playbooks/obj-lb-playbook/00-about.md) · The server shows a playbook only to those who may see it, and an Admin sees every one (unknown; open: q.playbook-sharing-who-else-sees).
-- [obj-lb-playbook.r.editors-are-the-owner-and-chat-openers](../part-2-playbooks/obj-lb-playbook/00-about.md) · The owner, and anyone who may open the playbook's chat, may edit it (decided; open: q.playbook-publish-who-edits).
-- [obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · The clauses of an archived playbook cannot be changed; restore it to a draft first (decided; open: q.obj-lb-playbook-clause-archived-is-read-only).
+- [obj-lb-playbook.r.editors-are-the-owner-and-chat-openers](../part-2-playbooks/obj-lb-playbook/00-about.md) · The owner, and anyone who may open the playbook's chat, may edit it (decided; answered: q.playbook-publish-who-edits).
+- [obj-lb-playbook-clause.r.an-archived-playbooks-clauses-are-read-only](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · The clauses of an archived playbook cannot be changed; restore it to a draft first (decided; answered: q.obj-lb-playbook-clause-archived-is-read-only).
 - [obj-lb-playbook.r.a-link-opens-one-playbook](../part-2-playbooks/obj-lb-playbook/00-about.md) · A playbook's own address and its link page open it, or say why not (today).
 
 ## 10. Open questions on the way

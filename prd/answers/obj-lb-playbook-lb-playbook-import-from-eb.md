@@ -44,7 +44,7 @@ writes our row itself to tag it, with no server check
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning · The agent's playbook is brought in only when it is newer, and then it wins with no warning
 **When** a reply ends and its canvas names an agent playbook, **the system shall** bring it in only when its canvas is newer than our playbook's last change, and then write it over our playbook with no warning.
-- Status: decided; open: q.e-playbook-import-wins-when-newer.
+- Status: decided; answered: q.e-playbook-import-wins-when-newer.
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause: Given Ana's draft "Vendor MSA" has 12 clauses and was built by hand, so it holds no agent id. When in its chat Ana asks the agent to add a clause on audit rights, and the reply ends. Then the browser writes "Vendor MSA" with the agent playbook's id, then calls the import; "Vendor MSA" now has 13 clauses, the new one on audit rights, and is still a draft at version 1; no warning is shown; read back: the sheet beside the chat, read again, shows the audit rights clause.
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.an-older-canvas-is-left: Given the agent's last canvas for "Vendor MSA" is from 10:00; Ana edited a clause on the sheet at 10:05. When Ana opens the chat again at 10:10. Then nothing is brought in, and Ana's edit of 10:05 stays.
 
@@ -65,12 +65,12 @@ writes our row itself to tag it, with no server check
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.an-archived-playbook-takes-no-import · An archived playbook takes no import
 **If** a later import would write into a playbook that is archived, **then the system shall** skip it, write nothing for it, and give the reason that it must be restored to a draft first.
-- Status: decided; open: q.obj-lb-playbook-clause-archived-is-read-only.
+- Status: decided; answered: q.obj-lb-playbook-clause-archived-is-read-only.
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.an-archived-playbook-is-skipped: Given Ana's "SaaS Reseller" is archived, and its chat is still open. When the agent replies with a change, which runs obj-lb-playbook.lb-playbook-import-from-eb. Then the import is skipped with the reason that it must be restored to a draft first; read back: the sheet, read again, is unchanged.
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-taken-live-name-is-not-brought-in · A name another published playbook holds is not brought in
 **If** a later import into a published playbook carries a name that another published playbook already has, **then the system shall** bring in the clauses and the description, keep our playbook's own name, and say that the agent's name is taken.
-- Status: decided; open: q.obj-lb-playbook-import-taken-name.
+- Status: decided; answered: q.obj-lb-playbook-import-taken-name.
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-picks-a-taken-name: Given "NDA" and Ana's "SaaS Reseller" are both published. When the agent renames its copy of "SaaS Reseller" to "NDA" and changes a clause, and the reply ends. Then the clause change is brought in, and the name stays "SaaS Reseller"; the screen says the name "NDA" is taken by another published playbook; read back: the Playbooks list, read again, still shows "SaaS Reseller".
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-first-import-with-a-taken-name · What a first import does when another playbook already has the agent's name
@@ -80,12 +80,12 @@ writes our row itself to tag it, with no server check
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.clauses-the-agent-dropped-are-removed · Clauses the agent's copy no longer holds are removed, even one a review cites
 **When** a later import runs, **the system shall** delete every clause row of our playbook that the agent's copy no longer holds, even one a contract review cites, since that review goes on reading the clause's pinned wording.
-- Status: decided; open: q.obj-lb-playbook-replaced-clause-a-review-cites.
+- Status: decided; answered: q.obj-lb-playbook-replaced-clause-a-review-cites.
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.a-cited-clause-is-dropped: Given "SaaS Reseller" is published, and a contract review cites its clause "Liability cap". When Ana asks the agent to drop "Liability cap", and the reply ends. Then the clause row "Liability cap" is deleted; the review goes on, and shows "Liability cap" as worded in the version it pinned; read back: the sheet, read again, has no "Liability cap".
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook · Anyone who may edit the playbook may bring the agent's changes into it
 **When** a person who may edit the playbook (obj-lb-playbook.c.may-edit) runs a later import, **the system shall** write the agent's copy into that playbook; **if** the person may not edit it, **then it shall** skip it, write nothing for it, and give the reason.
-- Status: decided; open: q.playbook-publish-who-edits.
+- Status: decided; answered: q.playbook-publish-who-edits.
 - Uses the test [obj-lb-playbook.c.may-edit](../part-2-playbooks/obj-lb-playbook/00-about.md) (may edit this playbook): the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.an-editor-is-skipped: Given "SaaS Reseller" is Ana's, made by an import; Ben may open its chat, so he may edit it; Sam may see it and may not open its chat. When Ben asks the agent for a change and the reply ends; then Sam's direct call runs the import. Then Ben's change is brought into "SaaS Reseller"; Sam's import is skipped with a reason, and Sam sees "Clavia's playbook could not be brought in" with it; read back: the sheet, read again, has Ben's change and nothing from Sam.
 
@@ -134,8 +134,8 @@ None: no history rule names this action.
 - **outside**: n/a, the agent's playbook is read inside the same tenant, and nothing is sent anywhere.
 - **part-done**: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-failed-step-leaves-a-part-import](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) · A step that fails after the first write leaves a part import (today).
 - **same-time**: [obj-lb-playbook.lb-playbook-import-from-eb.x.an-older-canvas-is-left](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md). Given the agent's last canvas for "Vendor MSA" is from 10:00; Ana edited a clause on the sheet at 10:05. When Ana opens the chat again at 10:10. Then nothing is brought in, and Ana's edit of 10:05 stays.
-- **time**: [obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) · The agent's playbook is brought in only when it is newer, and then it wins with no warning (decided; open: q.e-playbook-import-wins-when-newer).
-- **who-may**: [obj-lb-playbook.create.r.only-the-legal-team-creates](../part-2-playbooks/obj-lb-playbook/create.md) · Only someone on the Legal team may create a playbook (decided; open: q.obj-lb-playbook-who-may-create).
+- **time**: [obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) · The agent's playbook is brought in only when it is newer, and then it wins with no warning (decided; answered: q.e-playbook-import-wins-when-newer).
+- **who-may**: [obj-lb-playbook.create.r.only-the-legal-team-creates](../part-2-playbooks/obj-lb-playbook/create.md) · Only someone on the Legal team may create a playbook (decided; answered: q.obj-lb-playbook-who-may-create).
 
 ## 8. Where the screen says something else
 
@@ -144,7 +144,7 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [e-playbook.r.a-gone-agent-playbook-is-skipped](../part-2-playbooks/e-playbook/00-about.md) · An agent's playbook that is gone, empty or has no clause ids is skipped with a reason (today).
-- [obj-lb-playbook.create.r.only-the-legal-team-creates](../part-2-playbooks/obj-lb-playbook/create.md) · Only someone on the Legal team may create a playbook (decided; open: q.obj-lb-playbook-who-may-create).
+- [obj-lb-playbook.create.r.only-the-legal-team-creates](../part-2-playbooks/obj-lb-playbook/create.md) · Only someone on the Legal team may create a playbook (decided; answered: q.obj-lb-playbook-who-may-create).
 
 ## 10. Open questions on the way
 

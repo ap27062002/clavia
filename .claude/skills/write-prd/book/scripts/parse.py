@@ -378,6 +378,44 @@ def is_write(x):
     return x["verb"] in CORE_VERBS or (x["verb"] == "domain" and bool(x["writes_fields"]))
 
 
+def is_removed(B, d):
+    """True when a block or row is kept only for its history: its own status is removed, or its page's is.
+    The one test every check uses, so no check holds a removed rule to the rules of a live one."""
+    return d.get("status") == "removed" or B["pages"].get(d.get("_file"), {}).get("status") == "removed"
+
+
+def removed_lines(B, rel):
+    """The 1-based line numbers of page rel that are kept only for their history: every line of a page
+    whose status is removed, and each removed rule from its '#### <id> · ' heading to the end of its fence."""
+    t = B["files"][rel]
+    n = t.count("\n") + 1
+    if B["pages"].get(rel, {}).get("status") == "removed":
+        return set(range(1, n + 1))
+    out = set()
+    for rid, d in B["rules"].items():
+        if d["_file"] != rel or d.get("status") != "removed":
+            continue
+        first = t.count("\n", 0, d["_off"]) + 1
+        head = t.rfind(f"#### {rid} · ", 0, d["_off"])
+        if head != -1 and "```" not in t[head:d["_off"]]:
+            first = t.count("\n", 0, head) + 1
+        end = t.find("```", t.find("\n", d["_off"]) + 1)
+        last = t.count("\n", 0, end if end != -1 else len(t)) + 1
+        out.update(range(first, last + 1))
+    return out
+
+
+def live_text(B, rel):
+    """Page rel with its removed lines left blank (removed_lines), so line numbers stay the same.
+    A check on prose or quotes reads this, never the raw page."""
+    cache = B.setdefault("_live_text", {})
+    if rel not in cache:
+        gone = removed_lines(B, rel)
+        lines = B["files"][rel].split("\n")
+        cache[rel] = "\n".join("" if i in gone else ln for i, ln in enumerate(lines, 1))
+    return cache[rel]
+
+
 def live_actions(B):
     """The action pages that still describe the app: every one whose status is not removed.
     A removed page is the historical record; nothing in today's code starts it."""
@@ -412,6 +450,7 @@ def parse(root):
     code_words = set()                  # dotted words the book writes as code (`asset.write`): names, not ids
     blank, unknown_noq, src_cells, block_sources, shape_bad = [], [], [], [], []
     aliases = {}
+    decision_ids = []                    # (id, page) from tables on decision pages: names, unless nothing else defines it
     old_ids = defaultdict(list)          # old id -> the pages that list it under old_ids
     live_id_of = {}                      # old id -> the live id that replaced it ("<old> -> <live>")
 
@@ -506,7 +545,9 @@ def parse(root):
                     aliases[r["alias"]] = p if os.path.isabs(p) else os.path.normpath(os.path.join(root, p))
                 continue
             for line, raw in tb["bad"]:
-                blank.append(f"{rel}:{line} row has the wrong number of cells")
+                # a quote that holds a raw | splits its cell; say so, not only that the count is off (#216)
+                why = ": a quoted source holds a | (write it as \\|)" if re.search(r'"[^"|]*(?<!\\)\|[^"]*"', raw) else ""
+                blank.append(f"{rel}:{line} row has the wrong number of cells{why}")
             # A table with the wrong header still gives every row the columns its template expects,
             # left blank, so each check reports a blank cell (and K05 the header) instead of crashing.
             want = (T.get(fm.get("kind"), {}) or {}).get(sec)
@@ -517,7 +558,13 @@ def parse(root):
                 if fm.get("kind") == "feature" and sec == "5. Targets":
                     feature_targets[pid] += [i for i in ids_in(r.get("target", "")) if shape(i) == "target"]
                 rid = r.get("id", "") if h[0] == "id" else ""
-                if rid:
+                if rid and fm.get("kind") == "decision":
+                    # a decision page's table tells about rows that live on other pages: it names them. An id no
+                    # other page defines stays defined here, as before (decision_ids below), so no check gets stricter
+                    decision_ids.append((rid, rel))
+                    refs[rid].add(rel)
+                    rid = ""
+                elif rid:
                     defs[rid].append(rel)
                 for k, v in r.items():
                     if k == "_line":
@@ -583,6 +630,10 @@ def parse(root):
                     screen_texts[rid] = dict(r, _file=rel)
                 elif s == "feature-row" and ".scope." in rid:
                     scope_rows[rid] = dict(r, _file=rel)
+
+    for rid, rel in decision_ids:
+        if rid not in defs:
+            defs[rid].append(rel)
 
     # change notes: read for their shape only; the ids they add do not exist yet
     changes = load_changes(root)

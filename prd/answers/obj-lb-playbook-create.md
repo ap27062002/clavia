@@ -44,29 +44,29 @@ is still the developers' to settle (obj-lb-playbook.create.r.only-the-legal-team
 
 #### obj-lb-playbook.create.r.build-manually-makes-a-blank-draft · Build manually makes a blank draft with one empty clause under General
 **When** a person on the Legal team chooses Build manually, **the system shall** make a draft at version 1 with a new key `playbook-` and six letters, no name and no description, and one empty clause in the section General, and open it with the cursor in its title.
-- Status: today; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: today; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.create.x.ana-builds-by-hand: Given Ana is a Senior on the Legal team. When Ana presses New Playbook and chooses Build manually. Then a draft owned by Ana exists, at version 1, with one empty clause under General; it opens with the cursor in its title, which reads "Untitled playbook"; read back: the Playbooks list, read again, shows "Untitled playbook" under Yours as a Draft with 1 clause.
 
 #### obj-lb-playbook.create.r.only-the-legal-team-creates · Only someone on the Legal team may create a playbook
 **If** the person who asks to create a playbook holds no Legal role (Admin, Senior or Junior), **then the system shall** refuse and write nothing; a Non-Legal person may only view the playbooks shared with them.
-- Status: decided; open: q.obj-lb-playbook-who-may-create.
+- Status: decided; answered: q.obj-lb-playbook-who-may-create.
 - Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The Playbooks list draws New Playbook only for a person the create automation lets in: the Legal app role or a workspace Admin role (`mayCreatePlaybook`)
 - Example obj-lb-playbook.create.x.a-requester-is-refused: Given Raj works in Sales and holds no Legal role. When Raj calls the create automation directly. Then the call is refused, and no playbook is made.
 
 #### obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook · A Non-Legal person is not offered New Playbook
 **While** the signed-in person holds no Legal role, **the system shall** not show New Playbook, nor its Build with AI and Build manually ways, on the Playbooks list; a direct call is still refused (obj-lb-playbook.create.r.only-the-legal-team-creates).
-- Status: decided; open: q.obj-lb-playbook-new-playbook-hidden-for-non-legal.
+- Status: decided; answered: q.obj-lb-playbook-new-playbook-hidden-for-non-legal.
 - Uses the test [obj-lb-playbook.c.may-create](../part-2-playbooks/obj-lb-playbook/00-about.md) (may create a playbook): the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The Playbooks list draws New Playbook only for a person the create automation lets in: the Legal app role or a workspace Admin role (`mayCreatePlaybook`)
 - Example obj-lb-playbook.create.x.nora-sees-no-new-playbook: Given Nora works in Sales and holds no Legal role. When Nora opens the Playbooks list. Then there is no New Playbook button, and the empty list offers none.
 
 #### obj-lb-playbook.create.r.a-second-press-does-nothing · A second press while a create runs makes nothing more
 **If** the person presses Build manually again while a create still runs, **then the system shall** make nothing more.
-- Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.create.x.a-double-click: Given Ana's network is slow. When Ana presses Build manually twice in one second. Then one draft is made; read back: the Playbooks list, read again, shows one new "Untitled playbook".
 
 #### obj-lb-playbook.create.r.a-create-that-stops-half-way · A create that stops after the playbook row leaves the draft with no clause
 **If** the playbook row is made and the clause is not, **then the system shall** leave the draft with no clause, say "This playbook could not be created.", and let its sheet offer Add Clause.
-- Status: decided; open: q.obj-lb-playbook-create-half-done.
+- Status: decided; answered: q.obj-lb-playbook-create-half-done.
 - Example obj-lb-playbook.create.x.the-clause-fails: Given Ana chooses Build manually, and the network drops after the playbook row is made. When the clause write fails. Then a draft with no clause is left, and the screen says "This playbook could not be created."; read back: the draft, opened from the list, shows its empty state with Add Clause.
 
 ## 3. What happens to linked things
@@ -92,12 +92,12 @@ None: no history rule names this action.
 - **call-fails**: [obj-lb-playbook.create.x.the-clause-fails](../part-2-playbooks/obj-lb-playbook/create.md). Given Ana chooses Build manually, and the network drops after the playbook row is made. When the clause write fails. Then a draft with no clause is left, and the screen says "This playbook could not be created."; read back: the draft, opened from the list, shows its empty state with Add Clause.
 - **copy**: n/a, a blank playbook is not copied from anything; copying is obj-lb-playbook.lb-playbook-duplicate.
 - **deleted-link**: n/a, a new playbook links to nothing yet, and its one clause is made with it.
-- **empty-input**: [obj-lb-playbook.create.r.build-manually-makes-a-blank-draft](../part-2-playbooks/obj-lb-playbook/create.md) · Build manually makes a blank draft with one empty clause under General (today; open: q.obj-lb-playbook-server-keeps-todays-details).
+- **empty-input**: [obj-lb-playbook.create.r.build-manually-makes-a-blank-draft](../part-2-playbooks/obj-lb-playbook/create.md) · Build manually makes a blank draft with one empty clause under General (today; answered: q.obj-lb-playbook-server-keeps-todays-details).
 - **outside**: n/a, nothing leaves Legal Brain.
-- **part-done**: [obj-lb-playbook.create.r.a-create-that-stops-half-way](../part-2-playbooks/obj-lb-playbook/create.md) · A create that stops after the playbook row leaves the draft with no clause (decided; open: q.obj-lb-playbook-create-half-done).
-- **same-time**: [obj-lb-playbook.create.r.a-second-press-does-nothing](../part-2-playbooks/obj-lb-playbook/create.md) · A second press while a create runs makes nothing more (decided; open: q.obj-lb-playbook-server-keeps-todays-details).
+- **part-done**: [obj-lb-playbook.create.r.a-create-that-stops-half-way](../part-2-playbooks/obj-lb-playbook/create.md) · A create that stops after the playbook row leaves the draft with no clause (decided; answered: q.obj-lb-playbook-create-half-done).
+- **same-time**: [obj-lb-playbook.create.r.a-second-press-does-nothing](../part-2-playbooks/obj-lb-playbook/create.md) · A second press while a create runs makes nothing more (decided; answered: q.obj-lb-playbook-server-keeps-todays-details).
 - **time**: n/a, the draft is made at once.
-- **who-may**: [obj-lb-playbook.create.r.only-the-legal-team-creates](../part-2-playbooks/obj-lb-playbook/create.md) · Only someone on the Legal team may create a playbook (decided; open: q.obj-lb-playbook-who-may-create).
+- **who-may**: [obj-lb-playbook.create.r.only-the-legal-team-creates](../part-2-playbooks/obj-lb-playbook/create.md) · Only someone on the Legal team may create a playbook (decided; answered: q.obj-lb-playbook-who-may-create).
 
 ## 8. Where the screen says something else
 

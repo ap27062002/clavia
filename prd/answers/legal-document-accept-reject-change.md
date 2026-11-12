@@ -38,23 +38,23 @@ rejects; everyone else sees the list without the buttons. The result is saved li
 
 #### legal-document.accept-reject-change.r.legal-accepts-or-rejects-one-change · Show changes lists Clavia's proposed changes; legal accepts or rejects each one
 **When** a person presses Show changes, **the system shall** list only the open changes Clavia proposed, in the order they stand, each with when; for a lawyer or a legal admin each **shall** have Accept, which keeps the inserted words and drops the deleted ones, and Reject, which drops the inserted words and keeps the deleted ones, and either **shall** remove the mark and save the document; for anyone else the list **shall** show no Accept or Reject; with no open change from Clavia it **shall** say "No changes to review."
-- Status: decided; open: q.legal-document-show-changes, q.legal-document-show-changes-lists-clavias-only.
+- Status: decided; answered: q.legal-document-show-changes, q.legal-document-show-changes-lists-clavias-only.
 - Example legal-document.accept-reject-change.x.ana-accepts-clavias-change: Given the Northwind NDA has Clavia's proposed "three years" for "two years", and Roger's own tracked "Late fees" line. When Ana presses Show changes and Accept on Clavia's change. Then the list showed only Clavia's change, never Roger's; the term clause reads "three years" with no mark, and the list says "No changes to review."; read back: after a reload the clause reads "three years" and Roger's "Late fees" line is still marked as his.
 - Example legal-document.accept-reject-change.x.nothing-to-review: Given the Northwind NDA has Ana's own tracked edit and no change from Clavia. When Ana presses Show changes. Then the list says "No changes to review.".
 
 #### legal-document.accept-reject-change.r.accept-all-and-reject-all · Accept all and Reject all Clavia changes settle Clavia's open changes at once
 **When** a lawyer or a legal admin picks Accept all Clavia changes or Reject all Clavia changes in the toolbar's ⋯ menu, **the system shall** accept, or reject, every open change Clavia proposed in the document as one edit and save it, leaving people's tracked edits as they are; the items **shall** be greyed out when Clavia has no open change, and **shall** not be offered to anyone else.
-- Status: decided; open: q.legal-document-show-changes-lists-clavias-only, q.legal-document-manual-marks-settled-from-the-menu.
+- Status: decided; answered: q.legal-document-show-changes-lists-clavias-only, q.legal-document-manual-marks-settled-from-the-menu.
 - Example legal-document.accept-reject-change.x.reject-all: Given the Northwind NDA has three open changes from Clavia and one tracked edit of Roger's; Priya, with no Legal role, also has it open. When Ana picks Reject all Clavia changes in the ⋯ menu. Then Clavia's inserted words go, its deleted words come back unmarked, and Roger's edit is still marked; Priya's ⋯ menu never offered Accept all or Reject all; read back: after a reload only Roger's marks are left.
 
 #### legal-document.accept-reject-change.r.accept-or-reject-all-tracked-edits · Accept all and Reject all tracked edits settle people's marks at once
 **When** a lawyer or a legal admin picks Accept all tracked edits or Reject all tracked edits in the toolbar's ⋯ menu, **the system shall** accept, or reject, every mark people made with Track changes on, as one edit, and save it: Accept keeps their inserted words and drops their deleted ones, Reject does the opposite, and the marks go; Clavia's changes **shall** stay as they are; the items **shall** be greyed out when there is no tracked edit, and **shall** not be offered to anyone else.
-- Status: decided; open: q.legal-document-manual-marks-settled-from-the-menu.
+- Status: decided; answered: q.legal-document-manual-marks-settled-from-the-menu.
 - Example legal-document.accept-reject-change.x.accept-all-tracked-edits: Given Ana and Roger made tracked edits to the Northwind NDA, and Clavia has one open change. When Ana picks Accept all tracked edits in the ⋯ menu. Then Ana's and Roger's inserted words stay as plain text, their deleted words go, and none of their marks is left; Clavia's change is still open in Show changes; Accept all tracked edits is now greyed out; read back: after a reload no person's mark is left, and Clavia's change is still marked.
 
 #### legal-document.accept-reject-change.r.show-clean-copy · Show clean copy hides the marks without settling them
 **When** a person picks Show clean copy in the More menu, **the system shall** draw the document as if every open change were accepted, with no marks, and **shall** change nothing stored; the item **shall** then read Show all markup and bring the marks back.
-- Status: decided; open: q.legal-document-show-changes.
+- Status: decided; answered: q.legal-document-show-changes.
 - Example legal-document.accept-reject-change.x.a-clean-copy: Given the Northwind NDA has Ana's open change of "two years" to "three years". When Priya picks Show clean copy. Then the clause reads "three years" with no marks, on Priya's page only; read back: Ana still sees the change marked, and Show all markup brings Priya's marks back.
 
 #### legal-document.accept-reject-change.r.settles-only-the-version-on-show · Show changes, Accept, Reject and the More menu act on the version on show alone
@@ -85,13 +85,13 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **copy**: [legal-document.accept-reject-change.r.show-clean-copy](../part-4-requests/legal-document/accept-reject-change.md) · Show clean copy hides the marks without settling them (decided; open: q.legal-document-show-changes).
+- **copy**: [legal-document.accept-reject-change.r.show-clean-copy](../part-4-requests/legal-document/accept-reject-change.md) · Show clean copy hides the marks without settling them (decided; answered: q.legal-document-show-changes).
 - **deleted-link**: [legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost](../part-4-requests/legal-document/edit-in-place.md) · Words a save can never take are lost, and the page says so (decided).
 - **empty-input**: [legal-document.accept-reject-change.x.nothing-to-review](../part-4-requests/legal-document/accept-reject-change.md). Given the Northwind NDA has Ana's own tracked edit and no change from Clavia. When Ana presses Show changes. Then the list says "No changes to review.".
 - **outside**: n/a, the result is saved by the same saves as typed words, legal-document.edit-in-place.
 - **same-time**: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (decided).
 - **time**: n/a, a change waits for legal with no limit; nothing settles it by itself.
-- **who-may**: [legal-document.accept-reject-change.r.legal-accepts-or-rejects-one-change](../part-4-requests/legal-document/accept-reject-change.md) · Show changes lists Clavia's proposed changes; legal accepts or rejects each one (decided; open: q.legal-document-show-changes, q.legal-document-show-changes-lists-clavias-only).
+- **who-may**: [legal-document.accept-reject-change.r.legal-accepts-or-rejects-one-change](../part-4-requests/legal-document/accept-reject-change.md) · Show changes lists Clavia's proposed changes; legal accepts or rejects each one (decided; answered: q.legal-document-show-changes, q.legal-document-show-changes-lists-clavias-only).
 
 ## 8. Where the screen says something else
 

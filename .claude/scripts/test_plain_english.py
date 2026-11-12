@@ -34,7 +34,14 @@ check("a long average over two sentences is not flagged", not any("averages" in 
 
 check("PLANTED FAULT caught: an uncommon word", pe.rare_words("The owner can leverage it.", COMMON) == ["leverage"])
 check("word endings are matched to the common word", pe.rare_words("The owners changed lists, deleting tasks.", COMMON) == [])
-check("a name inside a sentence is left alone", pe.rare_words("The owner on Taskboard can delete it.", COMMON) == [])
+check("PLANTED FAULT caught: an uncommon word given a capital letter mid-sentence is still judged",
+      pe.rare_words("The owner can Leverage it.", COMMON) == ["leverage"]
+      and pe.problems("why", "The owner can Leverage it.", COMMON, set()) != [])
+check("the app's name (app.name) passes inside a sentence", pe.rare_words("The owner on Taskboard can delete it.", COMMON,
+                                                                          pe.allowed_words()) == [])
+check("a name the settings allow passes inside a sentence, with or without a capital",
+      pe.rare_words("The owner and Priya can delete it, and priya can see it.", COMMON, {"priya"}) == [])
+check("a name no setting lists is judged like any word", pe.rare_words("The owner and Priya can delete it.", COMMON, set()) == ["priya"])
 check("a compound word passes when each part is common", pe.rare_words("The task-list owner can't delete it.", COMMON) == [])
 check("PLANTED FAULT caught: a compound with an uncommon part", pe.rare_words("The owner can hard-leverage it.", COMMON) == ["hard-leverage"])
 check("an app's own word is allowed", pe.rare_words("The assignee can delete it.", COMMON, {"assignee"}) == [])
@@ -43,6 +50,10 @@ check("an app's own word counts with an ending too", pe.rare_words("The assignee
 check("an unknown word with 's is still rare", pe.rare_words("The assignee's task list.", COMMON, set()) == ["assignee's"])
 check("with no word list, only sentence length is checked", pe.problems("why", "We leverage synergies.", None, set()) == []
       if pe.load_common_words() is None else True)
+said = " ".join(pe.problems("why", "The owner can leverage it.", COMMON, set()))
+check("the refusal names the fix: the setting and the file it lives in, that a name goes there too, and that a "
+      "capital letter is not the way", "plain.allowed_words" in said and "product-book.json" in said
+      and "name" in said and "capital" in said)
 
 print("\nall plain_english tests passed" if not errs else "\nFAILED: %s" % errs)
 sys.exit(1 if errs else 0)

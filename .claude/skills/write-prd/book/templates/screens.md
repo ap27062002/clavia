@@ -8,6 +8,8 @@ status: draft
      The action cell is one action id, or "no action: <reason>" (check K14). Behaviour is never written here.
      A control that calls one of 2 actions, by state or by row kind, says "<a> or <b>" (task.pause or task.resume).
      A control that runs 2 actions one after the other says "<a>, <b>".
+     A control the code took out keeps its row and its id, because an id is never used again. Its action cell says
+     "no action: gone: <what took it out>", and its source quotes what shows it is gone. Never drop the row.
      Screen cases: what each screen works out for itself from what it reads, one row per screen and case.
      Each names a rule, an example, a question, or "n/a: <reason>" (check K72). The rule lives on the page
      of the thing it reads. Always: figures (every number or total it shows: which rows it counts, which it

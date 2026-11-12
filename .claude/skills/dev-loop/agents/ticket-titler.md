@@ -22,7 +22,8 @@ For each slice in the todo list:
 4. At most 70 characters. No ids, no file names, no code, no square brackets, no full stop at the end.
 5. Never invent a fact the rows do not say. If the rows are unclear, say the smaller true thing.
 6. Use the product's own words: "merge" or "archive" when the book says them. When the word check
-   refuses one, add it to `plain.allowed_words`. Never rename the thing to pass the check.
+   refuses one, add it to `plain.allowed_words` in `product-book.json`. A name (a product, a person)
+   goes there too. Never rename the thing to pass the check. A capital letter does not pass it.
 
 ## 4. Write
 Add each title to `<work>/gaps/titles.json`, an object of slice id to title, sorted by slice id.

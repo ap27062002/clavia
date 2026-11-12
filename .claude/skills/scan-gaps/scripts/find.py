@@ -24,7 +24,7 @@ import sys
 from collections import Counter
 
 from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, home_feature, is_edge_rule, is_slice_id, kind_id, load_json, md,
-                    parse, quote_found, row, save_json, sections, settings, thing_of, work_dir)
+                    parse, quote_found, row, save_json, scope_folder, sections, settings, thing_of, work_dir)
 import hazards
 import join
 import seed
@@ -80,8 +80,9 @@ SIBLING_CONCERNS = {
         "another partition", "outside its workspace", "cross-workspace")},
     "allowed-list": {"text_or_send": True, "words": (
         "allowed list", "allow list", "allowlist", "allowed address", "allowed recipient")},
+    # not "token": a page says it for a sign-in token or a cost, and every sibling got a false lead (#226)
     "injection": {"text_or_send": True, "words": (
-        "token", "escaped", "sanitis", "sanitiz", "script tag", "raw html")},
+        "escaped", "escaping", "unescaped", "sanitis", "sanitiz", "script tag", "raw html", "injection")},
     # #52: one writer of a list showed its new item at once, the others only after a reload
     "shows-at-once": {"words": (
         "in the list at once", "shows at once", "show at once", "appears at once", "appear at once",
@@ -201,6 +202,113 @@ def line_quote(line, name):
     """Words of one code line for a source quote: the line, or the key when the line holds a double quote."""
     plain = line.strip()
     return plain[:60] if plain and '"' not in plain else name
+
+
+# a key and the text it maps to: `open: 'Open'`, `"paid": "Paid"`, and a switch case that returns a text
+_WORD_PAIR = re.compile(r"(?<![\w$.])[\"']?([\w$-]+)[\"']?\s*:(?!:)\s*([\"'`])([^\"'`\n]{1,80})\2")
+_CASE_WORDS = re.compile(r"\bcase\s+[\"']([\w-]+)[\"']\s*:\s*(?:return\s+)?([\"'`])([^\"'`\n]{1,80})\2")
+# Words a screen shows start with a capital letter. A colour (`blue`, `#0a0`), a class (`bg-green-100`) or a key
+# (`paid_at`) does not, so a map of another job is not read as words.
+_SHOWN = re.compile(r"^[A-Z][^#_{}<>$]*$")
+
+
+def word_maps(text):
+    """[{key: (place, words)}] for each map this code holds from stored values to the words a screen shows: an
+    object or dict (`{ open: 'Open', paid: 'Paid' }`), and one for the switch cases of the file. A map to a
+    colour, a number, a list or the next state holds no shown words, so it is no map here. Read once per file."""
+    blocks = [(m.start(1), m.group(1)) for m in re.finditer(r"\{([^{}]{0,400})\}", text)]
+    out = []
+    for at, body, pattern in [(at, body, _WORD_PAIR) for at, body in blocks] + [(0, text, _CASE_WORDS)]:
+        words = {}
+        for k in pattern.finditer(body):
+            if _SHOWN.match(k.group(3).strip()):
+                words.setdefault(k.group(1), (at + k.start(), k.group(3).strip()))
+        if len(words) >= 2:
+            out.append(words)
+    return out
+
+
+def same_map(a, b):
+    """True when two maps give each value the same words. A value one map lacks shows as its raw key there."""
+    return all(k in a and k in b and same_words(a[k][1], b[k][1]) for k in set(a) | set(b))
+
+
+def map_differs(a, b):
+    """The values two maps show differently, as `<value>: <words> or <words>`."""
+    out = []
+    for k in sorted(set(a) | set(b)):
+        x, y = (a.get(k) or (0, "no words"))[1], (b.get(k) or (0, "no words"))[1]
+        if not same_words(x, y):
+            out.append(f"{k}: {x} or {y}")
+    return out
+
+
+def _quote_at(text, at):
+    """Words of the line at this place, for a source quote: no double quote, at most 60 characters."""
+    start = text.rfind("\n", 0, at) + 1
+    line = text[start:].split("\n", 1)[0]
+    if '"' not in line:
+        return line.strip()[:60]
+    words = [w.strip() for w in line[at - start:].split('"') + line.split('"')]
+    return next((w[:60].strip() for w in words if len(w) >= 3), re.findall(r"[\w$-]+", line)[0])
+
+
+_SQL_SELECT = re.compile(r"\bselect\s+([^;]{0,400}?)\s+from\b", re.I)
+_STRING = re.compile(r"`([^`]{0,400})`|\"([^\"\n]{0,400})\"|'([^'\n]{0,400})'")
+
+
+# a call that reads rows: fetchInvoices(...), db.query(...), .select(...), findMany(...), getRows(...), loadList(...)
+# (the verb starts a part of the name, so widget(...) and setTarget(...) are not reads)
+_READ_CALL = re.compile(r"(?:^|_)(?:fetch|query|select|find|get|load|read)|(?<![A-Z])(?:Fetch|Query|Select|Find|Get|Load|Read)")
+_LIST_NAME = re.compile(r"(?<![\w$.])([A-Za-z_$][\w$]*)\s*(?::[^=\n]{0,40})?=\s*\[")
+_OPEN, _CLOSE = "([{", ")]}"
+
+
+def in_read_call(text, at):
+    """True when this place sits inside the brackets of a call that reads rows, at most 400 characters back."""
+    depth = 0
+    for i in range(at - 1, max(at - 400, 0) - 1, -1):
+        ch = text[i]
+        if ch in _CLOSE:
+            depth += 1
+        elif ch in _OPEN and depth:
+            depth -= 1
+        elif ch == "(":
+            name = re.search(r"[\w$]+\s*$", text[:i])
+            return bool(name and _READ_CALL.search(name.group(0).strip()))
+    return False
+
+
+def data_lists(text):
+    """[(place, words)] for each list of names this code gives to a read (#108): a list of strings or one string
+    of names inside a read call's brackets (`fetchInvoices({ fields: ['id', 'amount'] })`, `.select('id, amount')`),
+    a list whose name a read call gets in the same file, or a SQL select. A list no read gets (the required
+    fields, the sortable columns, a help text) says nothing about what a screen is fed, so it is left out. Read
+    once per file; field_lists picks the lists of one thing."""
+    named = {m.group(1): m.end() - 1 for m in _LIST_NAME.finditer(text)}
+    given = {name for name in named
+             if any(in_read_call(text, m.start()) for m in re.finditer(rf"(?<![\w$.]){re.escape(name)}(?![\w$])", text))}
+    out = []
+    for m in re.finditer(r"\[([^\[\]]{0,400})\]", text):
+        if in_read_call(text, m.start()) or m.start() in {named[n] for n in given}:
+            out.append((m.start(), [s.group(1) or s.group(2) or s.group(3) for s in _STRING.finditer(m.group(1))]))
+    for m in _STRING.finditer(text):
+        body = m.group(1) or m.group(2) or m.group(3) or ""
+        if re.search(r"[\s,]", body) and in_read_call(text, m.start()) and not _SQL_SELECT.search(body):
+            out.append((m.start(), re.findall(r"[\w$]+", body)))
+    out += [(m.start(), re.findall(r"[\w$]+", m.group(1))) for m in _SQL_SELECT.finditer(text)]
+    return [(at, frozenset(words)) for at, words in out if len(words) >= 3]
+
+
+def field_lists(text, lists, keys):
+    """[(line, frozenset of keys)] for each data list of this code that names 3 or more of a thing's stored keys."""
+    out = []
+    for at, words in lists:
+        got = frozenset(words & set(keys))
+        item = (_quote_at(text, at), got)
+        if len(got) >= 3 and item not in out:
+            out.append(item)
+    return out
 
 
 def _value_word(v):
@@ -521,6 +629,38 @@ class Finder:
                      f"{entry.get('value', kid)} (inventory list: {entry.get('list', '?')})",
                      f"the inventory lists {kid} with no book row of its own")
 
+    def code_aliases(self):
+        """The aliases of the code the reader read. A quote under any other alias (a reference product's docs,
+        a frame) says what that source shows, never that our code has it."""
+        return {s.get("alias") for s in self.inv.get("sources", []) if s.get("alias")}
+
+    def control_in_code(self, cid, c):
+        """Where the code shows this control, as `alias:path`, or "" (#226). The inventory may name it under a
+        shifted id (-2 vs -5), or miss a control that calls nothing, so its id alone is not enough:
+        - a code quote in its source cell is found again in its file (a cell may hold more than one source);
+        - an inventory control on the same screen has the same words;
+        - its words are a string or a text in the screen's own code file."""
+        code = self.code_aliases()
+        for m in SRC.finditer(c.get("source") or ""):
+            if m.group("alias") in code and quote_found(m.group(0), self.alias_map) is None:
+                return f"{m.group('alias')}:{m.group('path')}"
+        words = c.get("control (words shown)") or ""
+        if not text_words(words):
+            return ""
+        screen = ".".join(cid.split(".")[:2]) + "."
+        for other in self.inv_controls.values():
+            if other["id"].startswith(screen) and same_words(other.get("label"), words):
+                return (other.get("source") or other["id"]).split(' "')[0]
+        m = SRC.search((self.T["screens"].get(screen[:-1]) or {}).get("source") or "")
+        base = self.alias_map.get(m.group("alias")) if m and m.group("alias") in code else None
+        path = os.path.join(base, m.group("path")) if base else ""
+        if os.path.isfile(path):
+            with open(path, errors="ignore") as fh:
+                text = fh.read()
+            if any(same_words(shown, words) for shown in screen_texts(text)):
+                return f"{m.group('alias')}:{m.group('path')}"
+        return ""
+
     def missing_controls(self):
         for cid, c in self.T["controls"].items():
             if cid in self.inv_controls:
@@ -528,14 +668,11 @@ class Finder:
             acts = re.findall(r"[a-z][\w-]*\.[\w-]+", c.get("action", ""))
             if acts and all(a in self.missing for a in acts):
                 continue                    # the missing-action row covers its button
-            # the control's own quote may still be in its file, under a shifted
-            # inventory id (-2 vs -5) or in a file the reader misses; that is not a
-            # missing control, only an id mismatch (todo.10)
-            if quote_found(c.get("source", ""), self.alias_map) is None:
-                continue
+            if self.control_in_code(cid, c):
+                continue                    # an id the inventory names another way, not a missing control (todo.10)
             self.new("missing-screen-control", cid,
                      f"control \"{c.get('control (words shown)', '')}\" on {c.get('where', '')} calls {c.get('action', '')}",
-                     f"the inventory has no screen control {cid}")
+                     f"the inventory has no screen control {cid}, and its words are not in the screen's code file")
 
     def stale_actions(self):
         not_written = set(self.T["not_written"])
@@ -544,7 +681,11 @@ class Finder:
                 continue
             was = " The as-built book has it, so the target dropped it." if self.A and aid in self.A["actions"] else ""
             auto = f" ({a['automation_name']} v{a.get('version')})" if a.get("automation_name") else ""
-            self.new("stale-code", aid, f"the target book has no page for {aid}.{was}",
+            # a removed page keeps its id for good (write-prd), so "no page" would send the confirmer to look for one (#226)
+            removed = self.T["actions"].get(aid)
+            says = (f"the target book's page for {aid} is removed ({removed['rel']}), so the target does not want it."
+                    if removed else f"the target book has no page for {aid}.{was}")
+            self.new("stale-code", aid, says,
                      f"the code has action {aid}, verb {a.get('verb')}{auto}", source=a.get("source", ""))
         for aid in (self.inv.get("gaps") or {}).get("actions_with_no_start", []):
             if aid in self.target_actions and aid not in not_written:
@@ -613,8 +754,17 @@ class Finder:
         thing = thing_of(rid)
         return thing not in {thing_of(a) for a in self.inv_actions}
 
+    def built_rules(self):
+        """The rules the code follows now. The as-built book holds them. With none (#228), the target book's own
+        `today` rules say what the code does now, so they are its as-built copy, and rules() gives the same rows
+        on both paths: a `decided` rule the copy lacks is a lead, whether or not a today rule sits beside it."""
+        if self.A:
+            return self.A["rules"]
+        return {rid: d for rid, d in self.T["rules"].items() if d.get("status") == "today"}
+
     def rules(self):
-        T, A = self.T, self.A
+        T, built = self.T, self.built_rules()
+        lacks = "the as-built book has no such rule" if self.A else "no as-built book, and no today rule says it"
         for rid, d in T["rules"].items():
             if self.thing_has_no_code(rid):
                 continue
@@ -622,9 +772,8 @@ class Finder:
             if st == "unknown" and d.get("ours") != "yes" and action_of(rid) not in self.missing:
                 qd = self.question_default(rid, str(d.get("questions", "")))
                 if qd:                      # an unknown rule with a default: the default is the target
-                    a = A["rules"].get(rid)
-                    does = (f"as-built [{a.get('status')}] {self.rule_says(a)}" if a is not None
-                            else "the as-built book has no such rule")
+                    a = built.get(rid)
+                    does = f"as-built [{a.get('status')}] {self.rule_says(a)}" if a is not None else lacks
                     self.new("rule-differs", rid, f"[unknown, default of {qd[0]}] {qd[1]}", does,
                              source=self.first_source(a) if a is not None else "")
                 continue
@@ -632,10 +781,9 @@ class Finder:
             # only unknown and conflict rules have no target to compare
             if st in ("unknown", "conflict") or action_of(rid) in self.missing:
                 continue
-            a = A["rules"].get(rid)
+            a = built.get(rid)
             if a is None and st == "decided":
-                self.new("rule-differs", rid, f"[{st}] {self.rule_says(d)}",
-                         "the as-built book has no such rule, so the code does not do it")
+                self.new("rule-differs", rid, f"[{st}] {self.rule_says(d)}", f"{lacks}, so the code does not do it")
             elif a is not None and a.get("status") != st and (d.get("ours") == "yes" or self.rule_says(d) != self.rule_says(a)):
                 # when only the status word differs and the rule's own sentence is the
                 # same word for word, it is not a gap worth a confirmer's time (todo.4).
@@ -643,7 +791,7 @@ class Finder:
                 # add beyond the reference, so its status (decided or not) is the point.
                 self.new("rule-differs", rid, f"[{st}] {self.rule_says(d)}",
                          f"as-built [{a.get('status')}] {self.rule_says(a)}", source=self.first_source(a))
-        for rid, a in A["rules"].items():
+        for rid, a in built.items():
             act = action_of(rid)
             if rid in T["rules"] or rid in T["old_ids"] or a.get("status") != "today":
                 continue
@@ -898,8 +1046,7 @@ class Finder:
         """(alias, path, lines) for every code file under the code roots, saved automation files
         (.json) too: a formula layer often lives there. Read once."""
         if self._all_code is None:
-            code_aliases = {s.get("alias") for s in self.inv.get("sources", []) if s.get("alias")}
-            self._all_code = list(code_files(self.alias_map, code_aliases, _CODE_EXTS + (".json",)))
+            self._all_code = list(code_files(self.alias_map, self.code_aliases(), _CODE_EXTS + (".json",)))
         return self._all_code
 
     def hazard_lines(self):
@@ -1010,6 +1157,89 @@ class Finder:
                          f"{', '.join(sorted(s2))}, so the two disagree on a value only one of them names",
                          source=f'{a1}:{p1} "{line_quote(tests[(a1, p1)][s1], name)}"',
                          rid=f"rule-differs:{fid}.decided-differently")
+
+    def field_values(self, fid):
+        """The stored values the book lists for a field: its `choice:` cell, and its thing's states stored as
+        `<key> = <value>`."""
+        name = stored_name(self.T["fields"].get(fid) or {})
+        out = set((self.T["choices"].get(fid) or {}).get("values", ()))
+        for sid, s in self.T.get("states", {}).items():
+            m = re.match(rf"^\s*`?{re.escape(name)}\s*=\s*`?([\w-]+)", s.get("stored as") or "") if name else None
+            if m and thing_of(sid) == thing_of(fid):
+                out.add(m.group(1))
+        return out
+
+    def mapped_twice(self):
+        """Two screen files that each map a field's stored values to the words they show, and the words differ
+        (#154). A read-only view built its own label map beside the editor's, so its words drifted from the
+        editor's. Only maps of one job are compared: words a screen shows, in a file that can draw a screen. A
+        colour, a count or the next state is another job, and a file that imports the map holds none."""
+        values_of = {fid: self.field_values(fid) for fid in sorted(self.T.get("fields", {}))}
+        values_of = {fid: v for fid, v in values_of.items() if len(v) >= 2}
+        files = {}                             # field id -> {(alias, path): (text, [map])}
+        for alias, path, lines in self.all_code() if values_of else []:
+            if not hazards.is_screen_file(path):
+                continue
+            text = "\n".join(lines)
+            found = word_maps(text)
+            for fid, values in values_of.items():
+                mine = [{k: v for k, v in m.items() if k in values} for m in found]
+                mine = [m for m in mine if len(m) >= 2]
+                if mine:
+                    files.setdefault(fid, {})[(alias, path)] = (text, mine)
+        for fid, where in sorted(files.items()):
+            pairs = [(w1, w2) for i, w1 in enumerate(sorted(where)) for w2 in sorted(where)[i + 1:]
+                     if not any(same_map(m1, m2) for m1 in where[w1][1] for m2 in where[w2][1])]
+            if not pairs:
+                continue
+            ((a1, p1), (a2, p2)) = pairs[0]
+            (text, (m1, *_)), (_t, (m2, *_)) = where[(a1, p1)], where[(a2, p2)]
+            more = f" Other files that differ: {len(pairs) - 1}." if len(pairs) > 1 else ""
+            self.new("rule-differs", fid,
+                     f"{fid}'s stored values have one map to the words a screen shows, and every screen that shows "
+                     f"them uses it, a read-only view too.",
+                     f"{a1}:{p1} and {a2}:{p2} each map {fid}'s values to words, and the words differ: "
+                     f"{'; '.join(map_differs(m1, m2))}.{more}",
+                     source=f'{a1}:{p1} "{_quote_at(text, min(at for at, _w in m1.values()))}"',
+                     rid=f"rule-differs:{fid}.mapped-twice")
+
+    def near_copy_reads(self):
+        """Two reads of one thing's rows name almost the same fields, and one lacks a field the other names
+        (#108). A list's items gained a field and screens were told to act on it, but one read that fed them
+        was a joined copy of the list that never carried the new field. Only the fields given to a read count
+        (data_lists): a list that no fetch, query or select gets is not what a screen is fed."""
+        text_of = {(a, p): "\n".join(lines) for a, p, lines in self.all_code()
+                   if not p.endswith(".json") and not hazards.is_test_file(p)}
+        lists_of = {where: data_lists(text) for where, text in text_of.items()}
+        reads = {name for name, uses in self.stored_key_lines().items()
+                 if any(field_uses(line, name) == "read" for _a, _p, line in uses)}
+        for thing in sorted(self.T["things"]):
+            keys = {stored_name(f): fid for fid, f in sorted(self.T["fields"].items()) if thing_of(fid) == thing}
+            keys.pop("", None)
+            if len(keys) < 4:
+                continue
+            stores = [s for s in (thing, self.thing_tables.get(thing)) if s]
+            lists = []                         # (alias, path, line, frozenset of keys)
+            for (alias, path), text in sorted(text_of.items()):
+                if lists_of[(alias, path)] and names_store(text, stores):
+                    lists += [(alias, path, line, got) for line, got in field_lists(text, lists_of[(alias, path)], keys)]
+            seen = set()
+            for a1, p1, _l1, full in lists:
+                for a2, p2, line, part in lists:
+                    left = full - part
+                    if not part < full or len(left) > 2 or len(part) < 3:
+                        continue
+                    for name in sorted(left & reads):
+                        rid = f"reader-misses-shape:{keys[name]}.near-copy@{a2}:{p2}"
+                        if rid in seen:
+                            continue
+                        seen.add(rid)
+                        self.new("reader-misses-shape", keys[name],
+                                 f"every read of {thing} rows that feeds a screen carries {keys[name]}, so a screen "
+                                 f"that acts on it sees it whichever read fed it",
+                                 f"{a2}:{p2} reads {thing} with {', '.join(sorted(part))} but not {name}, and "
+                                 f"{a1}:{p1} reads the same fields with {name}. A screen fed by the first sees no {name}",
+                                 source=f'{a2}:{p2} "{line}"', rid=rid)
 
     def uneven_pre_checks(self):
         """A screen that checks some of an action's same-shaped refusal rules before the call, and
@@ -1196,8 +1426,7 @@ class Finder:
         groups = {k: v for k, v in groups.items() if len(v) >= 2}
         if not groups:
             return
-        code_aliases = {s.get("alias") for s in self.inv.get("sources", []) if s.get("alias")}
-        files = list(code_files(self.alias_map, code_aliases))
+        files = list(code_files(self.alias_map, self.code_aliases()))
         for mode_fid, shapes in sorted(groups.items()):
             reads, writes = {}, {}             # file -> {field id: first line number}
             for alias, path, lines in files:
@@ -1250,8 +1479,10 @@ class Finder:
         self.reads_no_writer()
         self.decided_differently()
         self.uneven_pre_checks()
+        self.mapped_twice()
+        self.near_copy_reads()
+        self.rules()
         if self.A:
-            self.rules()
             self.table_rows("ripple", "ripple-differs")
             self.table_rows("partway", "part-way-differs")
             self.access()
@@ -1279,6 +1510,17 @@ def text_words(text):
     matches any word."""
     text = re.sub(r"<[^>]*>|\$\{[^}]*\}|\{[^}]*\}", " * ", text or "")
     return re.findall(r"[a-z0-9']+|\*", text.lower())
+
+
+def same_words(a, b):
+    """True when two texts shown to a person have the same words, whatever the case or the spaces. Every clear
+    and compare of shown words uses it, so "Print list" and "Print List" never get two answers."""
+    return text_words(a) == text_words(b)
+
+
+def screen_texts(text):
+    """Each string, and each text between two tags, in a code file: what a screen may show."""
+    return [m.group(1) for m in re.finditer(r"(?=[\"'`>]([^\"'`<>\n]{1,200})[\"'`<])", text)]
 
 
 def words_match(want, got):
@@ -1383,6 +1625,23 @@ def in_scope(r, prefixes):
     return False
 
 
+def scope_clash(out, prefixes, own):
+    """Why this scoped run may not write into `out`, or None. A gaps folder holds one run: the full list, or
+    one scope. A scoped run in the full list's folder would shrink gaps.json to its scope, and later steps read
+    gaps.json. A second scope in a folder whose confirmers already wrote done/ files would write over them,
+    since a done file is named after its part only. `own` is the folder this scope gets by default."""
+    path = os.path.join(out, "candidates.json")
+    if not prefixes or not os.path.isfile(path):
+        return None
+    had = sorted(load_json(path).get("only") or [])
+    done = os.path.join(out, "done")
+    done_files = [f for f in (os.listdir(done) if os.path.isdir(done) else []) if f.endswith(".json")]
+    if had == sorted(set(prefixes)) or (had and not done_files):
+        return None
+    holds = f"the scope {', '.join(had)}, with rows in done/" if had else "the full gap list"
+    return f"{out} holds {holds}. Leave out --out: this scope then writes to its own folder, {own}"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("book")
@@ -1398,7 +1657,12 @@ def main():
     as_built = os.path.abspath(args.as_built) if args.as_built else None
     if as_built and not os.path.isdir(as_built):
         sys.exit(f"no as-built book at {as_built}")
-    out = os.path.abspath(args.out) if args.out else os.path.join(work_dir(book), "gaps")
+    main_gaps = os.path.join(work_dir(book), "gaps")
+    own = os.path.join(main_gaps, scope_folder(args.only)) if args.only else main_gaps
+    out = os.path.abspath(args.out) if args.out else own
+    clash = scope_clash(out, args.only, own)
+    if clash:
+        sys.exit(clash)
     inv = read_inventory(args.inventory)
     no_code = reads_no_code(inv)
     inv_dir = os.path.dirname(os.path.abspath(args.inventory))
@@ -1408,6 +1672,7 @@ def main():
     rows = finder.run(no_code)
     known_ids = {r["book_id"] for r in rows if r.get("book_id")} | finder.pointer_ids()
     seeded = seed.rows(args.seed, known_ids) if args.seed else []
+    unread = seed.unread(args.seed) if args.seed else []
     rows += seeded
     dropped_seeded = 0
     if args.only:
@@ -1417,7 +1682,7 @@ def main():
         rows = keep
     head = {"made_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "book": book, "as_built": as_built, "inventory": os.path.abspath(args.inventory) if inv else None,
-            "seed": os.path.abspath(args.seed) if args.seed else None}
+            "seed": os.path.abspath(args.seed) if args.seed else None, "only": sorted(set(args.only))}
     save_json(os.path.join(out, "candidates.json"), dict(head, rows=rows))
 
     todo = os.path.join(out, "todo")
@@ -1434,7 +1699,9 @@ def main():
         save_json(os.path.join(todo, f"{part}.json"), rs)
 
     problems = join.join(out)
-    print(f"candidates: {len(rows)}" + (f"  (only {', '.join(args.only)})" if args.only else "") + ("" if as_built else "  (no --as-built: rule, ripple, part-way, access and privacy joins skipped)"))
+    print(f"candidates: {len(rows)}" + (f"  (only {', '.join(args.only)})" if args.only else "") + (
+        "" if as_built else "  (no --as-built: the target book's today rules stand in for its rules; "
+                            "ripple, part-way, access and privacy joins skipped)"))
     for k, n in sorted(Counter(r["kind"] for r in rows).items()):
         print(f"  kind {k}: {n}")
     for p, rs in sorted(by_part.items()):
@@ -1447,7 +1714,7 @@ def main():
         # a scoped run drops every seeded finding that names no prefix; say how many (the second run dropped
         # 692 with no word)
         print(f"--only dropped {dropped_seeded} of {len(seeded)} seeded findings rows (they name no --only prefix)")
-    for w in old_versions(inv, alias_map):
+    for w in old_versions(inv, alias_map) + unread:
         print("warning:", w)
     for p in problems:
         print("problem:", p)

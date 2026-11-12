@@ -18,8 +18,9 @@ if os.path.isdir(BOOK_SCRIPTS) and BOOK_SCRIPTS not in sys.path:
 
 try:
     from ids import shape as _id_shape  # noqa: E402  (write-prd's id grammar)
+    from ids import RESERVED as _NOT_THINGS  # noqa: E402  (first words that start an id that names no thing)
 except ImportError:  # pragma: no cover -- write-prd not beside this skill
-    _id_shape = None
+    _id_shape, _NOT_THINGS = None, ()
 import levels  # noqa: E402  (write-prd's levels.py: a gap's level and the ticket each row goes to)
 import parse as book_parse  # noqa: E402  (write-prd's parse.py: the book's targets)
 
@@ -155,15 +156,62 @@ class AtlasSettingIsId(SystemExit):
     """Stops the run when a setting that holds a board name still holds an id (the old form)."""
 
 
-def _refuse_ids(key, how, value):
+def _ids_in(key, value):
+    """[(setting, value)] for each value of one setting that looks like an id."""
     pairs = value.items() if isinstance(value, dict) else [(None, value)]
-    for k, v in pairs:
-        if isinstance(v, str) and _ID_SHAPE.match(v.strip()):
-            where = key if k is None else "%s.%s" % (key, k)
-            raise AtlasSettingIsId(
-                "Setting '%s' in product-book.json holds '%s', which looks like an id. This setting "
-                "now holds the name the board shows, not the id, so an id matches no ticket. Put the "
-                "name there: %s in the tracker. SETTINGS.md says what the key means." % (where, v, how))
+    return [(key if k is None else "%s.%s" % (key, k), v) for k, v in pairs
+            if isinstance(v, str) and _ID_SHAPE.match(v.strip())]
+
+
+def _refuse_ids(key, value, s):
+    """Stops when this setting holds an id. The stop names every setting that still does, each
+    with the read that finds its name, so one pass fixes them all."""
+    here = _ids_in(key, value)
+    if not here:
+        return
+    every = [(where, v, how) for c, (k, how, _) in _ATLAS_KEYS.items() if c in _HOLDS_NAMES
+             for where, v in _ids_in(k, s.get(k))]
+    raise AtlasSettingIsId(
+        "Setting '%s' in product-book.json holds '%s', which looks like an id. These settings now hold "
+        "the name the board shows, not the id, so an id matches no ticket. Put the name in each one that "
+        "still holds an id:\n%s\nTo do it in one step, save those reads to files and run "
+        "`python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py names --reads <file> [<file> ...]`. "
+        "SETTINGS.md says what each key means."
+        % (here[0][0], here[0][1], "\n".join("  - %s holds '%s': %s in the tracker" % e for e in every)))
+
+
+def names_of_ids(reads):
+    """{id: name} from saved tracker reads (fetch_statuses and fetch_custom_fields replies, any number
+    of pages): every object in them with an id and a name, or an option's label."""
+    out = {}
+
+    def walk(n):
+        if isinstance(n, dict):
+            name = n.get("name") or n.get("label")
+            if isinstance(n.get("id"), str) and isinstance(name, str):
+                out[n["id"]] = name
+            for v in n.values():
+                walk(v)
+        elif isinstance(n, list):
+            for v in n:
+                walk(v)
+    walk(reads)
+    return out
+
+
+def ids_to_names(text, reads):
+    """(the settings text with each id a name setting holds swapped for its name in the reads, [each
+    setting whose id the reads do not hold]). Only those values change, so the file keeps its shape."""
+    held = _settings.Settings(json.loads(text), None)
+    names, left = names_of_ids(reads), []
+    for c in sorted(_HOLDS_NAMES):
+        key = _ATLAS_KEYS[c][0]
+        for where, v in _ids_in(key, held.get(key)):
+            if v in names:
+                text = text.replace(json.dumps(v), json.dumps(names[v]))
+            else:
+                left.append("%s holds '%s', which no read names: %s in the tracker" % (where, v, _ATLAS_KEYS[c][1]))
+    return text, left
 
 
 def atlas_setting(constant):
@@ -178,7 +226,7 @@ def atlas_setting(constant):
     if kind != "optional map" and value in (None, "", {}, []):
         raise AtlasKeyMissing(missing_message(key, how))
     if constant in _HOLDS_NAMES:
-        _refuse_ids(key, how, value)
+        _refuse_ids(key, value, s)
     return _AtlasMap(value, key, how) if kind in ("map", "optional map") else value
 
 
@@ -311,22 +359,43 @@ def feature_of(gap_rows):
     return max(sorted(counts), key=counts.get) if counts else None
 
 
-def slices_on_feature(rows, feature):
-    """The slice ids whose own scope row (`feature_of`) is on this feature page. A slice sits under
-    one feature only. Its confirmed rows place it, because filing reads those; a slice with none
-    left is placed by all its rows. A slice whose rows name no feature is on `NO_FEATURE`."""
+def placing_rows(slice_rows):
+    """The rows that place one slice under a feature or a module: its confirmed rows, because filing
+    reads those. A slice with none confirmed is placed by all its rows. Pass every row of the slice,
+    whatever its status, so every script places it in the same place."""
+    return [r for r in slice_rows if r.get("status") == "confirmed"] or slice_rows
+
+
+def _slices_placed(rows, place, where):
+    """The slice ids that `place` (over each slice's `placing_rows`) puts at `where`."""
     by_slice = {}
     for r in rows:
         if r.get("slice"):
             by_slice.setdefault(r["slice"], []).append(r)
-    return {sid for sid, rs in by_slice.items()
-            if (feature_page(feature_of([r for r in rs if r.get("status") == "confirmed"] or rs)) or NO_FEATURE) == feature}
+    return {sid for sid, rs in by_slice.items() if place(rs) == where}
+
+
+def slice_scope_row(slice_rows):
+    """The one scope row a slice sits under: the one most of its `placing_rows` name, or None."""
+    return feature_of(placing_rows(slice_rows))
+
+
+def slice_feature(slice_rows):
+    """The one feature page a slice is filed under: the page of its `slice_scope_row`.
+    A slice whose rows name no feature is on `NO_FEATURE`."""
+    return feature_page(slice_scope_row(slice_rows)) or NO_FEATURE
+
+
+def slices_on_feature(rows, feature):
+    """The slice ids whose own feature (`slice_feature`) is this feature page. A slice sits under
+    one feature only."""
+    return _slices_placed(rows, slice_feature, feature)
 
 
 def slices_in_feature(work, feature, statuses=("confirmed",)):
     """{slice_id: [gap_row, ...]} for the slices on this feature page. A slice keeps all its rows,
     so two feature runs never file the same slice twice."""
-    mine = slices_on_feature(gaps_rows(work, statuses), feature)
+    mine = slices_on_feature(gaps_rows(work, None), feature)
     return levels.ticket_slices([r for r in gaps_rows(work, None) if r.get("slice") in mine], statuses)
 
 
@@ -372,16 +441,31 @@ def module_of(book_id):
     return book_id.split(".")[0]
 
 
+def slice_module(slice_rows):
+    """The one module a slice is filed under: the thing most of its `placing_rows` name. A row whose
+    id starts with a word that names no thing (`screen.` for a screen control, `conv.`, `feat.`)
+    does not count, unless no row names a thing. A tie goes to the first in sorted order, so
+    two runs agree. A slice sits under one module only, as it sits under one feature."""
+    heads = [module_of(r.get("book_id", "")) for r in placing_rows(slice_rows)]
+    counts = {}
+    for h in [h for h in heads if h not in _NOT_THINGS] or heads:
+        counts[h] = counts.get(h, 0) + 1
+    return max(sorted(counts), key=counts.get) if counts else None
+
+
+def slices_on_module(rows, module):
+    """The slice ids whose own module (`slice_module`) is this module."""
+    return _slices_placed(rows, slice_module, module)
+
+
 def slices_in_module(work, module, statuses=("confirmed",)):
-    """Group the confirmed gap rows of this module's slices by slice id.
+    """Group the rows with these statuses of this module's slices by slice id.
 
     Returns {slice_id: [gap_row, ...]}, in the order the rows are first seen. A slice is this
-    module's when any of its rows has a `book_id` starting with `<module>.` or equal to
-    `<module>` (a thing-level rule counts, a different thing with the same prefix text does
-    not). The slice then keeps ALL its rows, even one whose book id names another module, so
-    two module runs build the same ticket body for the same slice.
+    module's when `slice_module` places it here. The slice then keeps ALL its rows, even one whose
+    book id names another module, so no two module runs file the same slice.
     """
-    mine = {r["slice"] for r in gaps_rows(work, statuses) if module_of(r.get("book_id", "")) == module}
+    mine = slices_on_module(gaps_rows(work, None), module)
     return levels.ticket_slices([r for r in gaps_rows(work, None) if r.get("slice") in mine], statuses)
 
 

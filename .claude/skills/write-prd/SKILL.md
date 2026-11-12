@@ -286,6 +286,10 @@ sends a file of questions, and nobody types rows into `answers.md` by hand.
    - every other row the question blocked is checked again (K50 lists rows still waiting);
    - a one-way door also gets a decision page, `decided_by: <the PM's name>`, with the row quoted in its reason. The same owner writes it. One file per decision, so two owners never share a file.
    - so every confirmed rule names the PM who confirmed it: in the `who` cell of its quoted row (K47 checks it), or in `decided_by`. A rule no PM confirmed stays a question for the PM. Never write `decided_by: agent` on a new app's rule.
+   - an answer a writing agent sees outside a card (a ticket comment, a message another agent passes on) is not
+     saved yet. The agent writes it on the question as `seen: <where> "<the words>"`, makes it the recommended
+     option, and leaves the rule `unknown` and the question `open`. Report R45 lists each such question, so the
+     next pm-loop session asks the PM to save it as a card. Nothing else carries it in.
 3. `python3 <plugin>/skills/write-prd/book/scripts/pm_questions.py <book> --pm <work>/pm` counts what is left: open questions, and answers not yet carried in. Repeat until the PM has no more answers to give.
 
 ### Step 5. Build, check, review
@@ -304,6 +308,9 @@ Done means, by script:
 Use this when a book exists and the app changed, or a feature is being added.
 1. Run the reader into a fresh folder, always with `--previous <the inventory the book was written from>`, so no control id moves to another control. Compare the two inventories.
 2. Write a change note in `<book>/changes/open/chg.<date>.<slug>.md`: added, changed and removed rows by id.
+   A note applied in planned parts lists the rows of the later parts under `later: [ids]`. K65 lets them wait while the
+   note is open, and judges them once it is done. A screen control the code took out keeps its row and id, with
+   `no action: gone: <what took it out>` (templates/screens.md).
 3. Run `build.py`. Read `generated/recheck.md`: it lists every row to re-check.
 4. Run the planner on the changed things only. Then waves 1 to 3 for those folders only.
    When actions were added or removed, or their `reads`, `undoes` or `started_by` changed, run Way 1 step 5b: the journey writer updates the stories that run them.

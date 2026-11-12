@@ -32,7 +32,7 @@ template's own screen and approve through Publish (and its reverse, Unpublish).
 
 #### legal-template.update.r.editing-does-not-touch-live · Editing a template's wording never changes whether it is live
 **When** a legal admin edits a template's title, kind, request type, description, blocks or field list, **the system shall** write only the fields given and **shall not** change `live`, so a live template's current words can be corrected without first taking it out of use and putting it back.
-- Status: decided; open: q.legal-template-update-editing-a-live-template.
+- Status: decided; answered: q.legal-template-update-editing-a-live-template.
 - Example legal-template.update.x.editing-a-live-template: Given "Mutual NDA v2" is live and offered today. When Grace fixes a typo in one paragraph and saves. Then only blocks is written; the template stays live throughout, and is offered with the fixed wording the moment the save lands.
 
 #### legal-template.update.r.approve-sets-live-and-nothing-else · Approve sets live true or false, and writes nothing else
@@ -42,7 +42,7 @@ template's own screen and approve through Publish (and its reverse, Unpublish).
 
 #### legal-template.update.r.who-may · Only a legal admin may edit or approve a template
 **The system shall** offer editing and Publish/Unpublish to a legal admin only, the same role [create](../part-3-templates/legal-template/create.md) is gated to.
-- Status: decided; open: q.legal-template-create-who-else-may.
+- Status: decided; answered: q.legal-template-create-who-else-may.
 - Example legal-template.update.x.a-lawyer-does-not-see-publish: Given Ana is a lawyer, not a legal admin. When Ana opens a template's own screen. Then she can read it, but sees no field she can edit and no Publish or Unpublish control.
 
 ## 3. What happens to linked things
@@ -69,9 +69,9 @@ None: no history rule names this action.
 - **copy**: n/a, editing copies nothing.
 - **input-while-busy**: n/a, not built yet; the busy shape for Publish and for saving an edit is not asked here.
 - **outside**: [legal-template.update.x.editing-a-live-template](../part-3-templates/legal-template/update.md). Given "Mutual NDA v2" is live and offered today. When Grace fixes a typo in one paragraph and saves. Then only blocks is written; the template stays live throughout, and is offered with the fixed wording the moment the save lands.
-- **same-time**: [q.legal-template-update-same-time](../part-3-templates/legal-template/update.md). Open question: Two legal admins editing the same template at the same moment can each write a version of the fields that leaves out the other's change — the same shape of race legal-document.update already accepts for a document's rename. Is that acceptable here too, or does a template's own edit need a guard?
+- **same-time**: [q.legal-template-update-same-time](../part-3-templates/legal-template/update.md). Answered question: Two legal admins editing the same template at the same moment can each write a version of the fields that leaves out the other's change — the same shape of race legal-document.update already accepts for a document's rename. Is that acceptable here too, or does a template's own edit need a guard?
 - **time**: n/a, it takes effect the moment the call runs.
-- **who-may**: [legal-template.update.r.who-may](../part-3-templates/legal-template/update.md) · Only a legal admin may edit or approve a template (decided; open: q.legal-template-create-who-else-may).
+- **who-may**: [legal-template.update.r.who-may](../part-3-templates/legal-template/update.md) · Only a legal admin may edit or approve a template (decided; answered: q.legal-template-create-who-else-may).
 
 ## 8. Where the screen says something else
 

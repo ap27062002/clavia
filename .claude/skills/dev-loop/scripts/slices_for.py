@@ -78,6 +78,15 @@ def slices_from_atlas_titles(work, titles_path):
     return slices_from_ids(work, slice_ids)
 
 
+def module_of_tickets(work, grouped):
+    """The one module these tickets' slices sit under, or None when they sit under two. Each slice is
+    placed by all its rows (`slice_module`), as filing places it, never by one ticket's rows."""
+    rows = common.gaps_rows(work, None)
+    slices = {r["slice"] for mine in grouped.values() for r in mine}
+    modules = {common.slice_module([r for r in rows if r.get("slice") == sid]) for sid in slices}
+    return modules.pop() if len(modules) == 1 else None
+
+
 def to_result(module, grouped, book=None):
     """One entry per ticket: a slice's main rows, and '<slice>-edge' for its edge rows (write-prd's
     levels.py). With the book, an edge ticket whose feature is still at depth small waits in `later`;
@@ -131,12 +140,10 @@ def main():
     elif args.slice:
         ids = [s.strip() for s in args.slice.split(",") if s.strip()]
         grouped = slices_from_ids(args.work, ids)
-        modules = {common.module_of(r["book_id"]) for rows in grouped.values() for r in rows}
-        module = modules.pop() if len(modules) == 1 else None
+        module = module_of_tickets(args.work, grouped)
     else:
         grouped = slices_from_atlas_titles(args.work, args.atlas_titles)
-        modules = {common.module_of(r["book_id"]) for rows in grouped.values() for r in rows}
-        module = modules.pop() if len(modules) == 1 else None
+        module = module_of_tickets(args.work, grouped)
 
     print(json.dumps(to_result(module, grouped, args.book), indent=2))
 

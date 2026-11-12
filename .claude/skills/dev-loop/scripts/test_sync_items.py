@@ -137,6 +137,17 @@ assert code == 2, f"expected exit 2 when node is missing, got {code}"
 assert fake.calls == [], f"expected no calls at all, got {fake.calls}"
 print("ok: node missing -> exit 2, 0 calls, no fix-up ran")
 
+print("-- the fix-ups are found beside sync_items.py, not under <root>/skills (an app repo's copy is in .claude/skills)")
+root = make_root()  # an app repo: no skills/ folder at its root
+assert not os.path.exists(os.path.join(root, "skills"))
+fake = FakeCall()
+for name in ("one_version.py", "repoint_quotes.py"):
+    sync_items.run_fixup(fake, root, name, scope_ids=["auto1"])
+ran = [c[0][1] for c in fake.calls]
+assert all(os.path.isfile(p) for p in ran), f"a fix-up script path does not exist: {ran}"
+assert [os.path.basename(p) for p in ran] == ["one_version.py", "repoint_quotes.py"], ran
+print("ok: root with no skills/ folder -> both fix-up scripts still found")
+
 print("-- repoint_quotes CHANGED lines exit non-zero and are reprinted at the end")
 root = make_root(entities=[("WORKFLOW_DEFINITION", "auto1_1.json", "{}")])
 changed_line = ('CHANGED (code no longer has these words; a person or write-back must look): '
@@ -361,4 +372,4 @@ code, out, fake = sync_with(None, only="obj1")
 assert code == 0 and "not checked" not in out and not [c for c in fake.calls if "open_workflow" in c[0]], out
 print("ok: an object is not asked about a draft")
 
-print("all 22 tests passed")
+print("all 23 tests passed")

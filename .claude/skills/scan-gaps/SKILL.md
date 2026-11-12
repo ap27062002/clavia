@@ -51,7 +51,7 @@ One new thing: the **gap row**. write-prd's review findings judge the book. A ga
 |---|---|---|
 | target book | `<book>/` (write-prd Way 4) | yes |
 | inventory | `<work>/inventory.json`, from a fresh run of the code reader | yes |
-| as-built book | `<as-built>/` (write-prd Way 4 step 1) | no, but without it the rule, ripple, part-way, access and privacy joins are skipped |
+| as-built book | `<as-built>/` (write-prd Way 4 step 1) | no, but without it the ripple, part-way, access and privacy joins are skipped, and the target book's `today` rules stand in for its rules |
 | findings file | any markdown list of bugs, one bullet per bug that starts with a bold word | no |
 
 Run the code reader again before you start. A gap list made from an old inventory lists gaps that are already fixed. `find.py` prints a `warning:` line for each inventory row that names a lower version of its file than one on disk.
@@ -68,6 +68,8 @@ All in `<work>/gaps/`:
 | `gaps.json` | `join.py` | every row: candidates, then the agents' rows on top |
 | `gaps.md` | `join.py` | the same rows for people, worst first, with counts by severity, kind, slice and part |
 | `review/sample-round-<n>.json` | `pick_sample.py` | the rows the reviewer must re-check |
+| `only-<scope>/` | `find.py --only` | a scoped run: the same files, for that scope alone |
+| `done/only-<scope>.json` | `join.py` on `only-<scope>/` | that scope's checked rows, so they reach `gaps.json` |
 | `review/round-<n>.md` | the reviewer | what it found |
 
 Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<part>.json` and run `join.py`.
@@ -96,7 +98,7 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
 }
 ```
 
-- `id` is `<kind>:<book id>`. A seeded row starts as `seed:<first words>` and keeps that id.
+- `id` is `<kind>:<book id>` when `find.py` makes the row. The id keeps the kind find.py first gave it, even when a confirmer changes `kind`. It is the key `join.py` matches a done row to its candidate by, so a renamed id leaves the candidate open (G7). Read a row's kind from `kind`, never from its id. A seeded row starts as `seed:<first words>` and keeps that id.
 - `book_id` is a row id from the target book (action, rule, ripple row, part-way row, control, history row, keep row), or an id the inventory has when the target book has no page for it.
 - `source` is what the code does, as `alias:path "3 to 8 words from one line of the file"`. For a gap where something is missing, quote the nearest code that shows it is missing: the list of statuses, the menu items, the job switch. With no code at all, it is the book's own source for the row: its rule's, else its home feature row's.
 - `slice` is a slice id from the target book's `slices.md`. If no slice there holds the row, or the book has no `slices.md` yet, `find.py` suggests one: `slice.<thing>-<action>` (for example `slice.invoice-void`). The next step of the line picks gap rows by slice.
@@ -120,7 +122,7 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
 | `stale-code` | code that nothing starts, or that the target does not want |
 | `missing-automation-file` | the frontend calls an automation that has no saved file |
 | `marked-not-built` | the book marks an action `ours: no-code-yet`, but the code starts it, or one of its rules is `today` |
-| `reader-misses-shape` | a stored value has more than one shape, a writer makes one, and a reader handles only another; or a reader reads a stored field no writer sets any more |
+| `reader-misses-shape` | a stored value has more than one shape, a writer makes one, and a reader handles only another; or a reader reads a stored field no writer sets any more; or one read of a thing's rows lacks a field that a near copy of the read names |
 
 ### Severity (worst first)
 
@@ -155,6 +157,7 @@ Pass the file to `find.py` with `--seed`. Each bullet that starts with a bold wo
 The bold word picks the kind (`bug` and `mismatch` become `rule-differs`, `gap` becomes `missing-action`, `stale` becomes `stale-code`; an unknown word becomes `rule-differs` and is kept in the hint).
 The words in brackets at the end go in the hint. They usually name the notes file that holds the quote.
 A seeded row has no book id and no source yet. Its part is `unplaced`. The confirm agent fills both, or drops it.
+Every step that reads findings reads this one shape. A file that holds findings as a table, or holds text and no such bullet, gets a `warning: seed:` line from `seed.py` and `find.py`, with its row count. Write each one as a bullet with `add_finding.py` (`templates/findings-README.md`), then run again.
 
 A bullet that names a rule, ripple, part-way, question or decision id `find.py` already made a candidate for (directly, or through a question's `blocks` or a rule's `decision`) is not seeded again. A bullet naming 2 or more such ids holds more than one gap; it is split into one row per id, so a confirmer does not have to untangle several gaps hiding in one bullet.
 
@@ -181,6 +184,7 @@ python3 <plugin>/skills/scan-gaps/scripts/find.py <book> --as-built <as-built> -
 ```
 
 For a scoped run (one bug, one slice), pass `--only` with a book id prefix or a slice id, once or more: `--only task.task-delete --only flow.l.step-remind`. Never hand-filter `candidates.json`.
+A scoped run writes to its own folder, `<work>/gaps/only-<scope>/`, so it never shrinks the full list and a second scope never writes over the first one's `done/` or `review/` files. Run steps 2 to 4 in that folder. Every reader of the gap list reads `<work>/gaps/gaps.json`, so `join.py` on that folder also copies its confirmed and dropped rows into `<work>/gaps/done/only-<scope>.json` and joins the full list again. A row a done file of the full list already holds keeps its home there: change it there, so a row closed there stays closed. `find.py` refuses `--out` on the full list's folder, or on another scope's folder once its confirmers wrote `done/` files.
 `--only` drops every seeded findings row that names no prefix, and prints how many. A ripple or part-way row whose answer word is the same in both books, but whose case text differs, is a candidate when the target row is `decided` (the second run missed the A/B test row that way); the confirmer drops wording-only ones. A rule marked `ours: yes` is a candidate like any other unless it is `unknown` or `conflict`.
 
 It prints the count by kind and by part. What it joins:
@@ -190,22 +194,25 @@ It prints the count by kind and by part. What it joins:
 | target action with no inventory action | `missing-action` (its main rules, ripple rows and button are folded into this one row; each edge rule gets a `missing-action` row of its own, so its ticket waits until the feature opens edge) |
 | target action marked `ours: no-code-yet` whose inventory entry under that exact id has no start (something else sharing the name is not this action's own code) | `missing-action` |
 | target action marked `ours: no-code-yet` that the code starts (the inventory action's `started_from`, or a control whose `actions` name it), or that has a `today` rule: the mark is wrong. Its rules are compared like any other page's | `marked-not-built` |
-| target screen control with no inventory control, whose own `source` quote is also not found again in its file | `missing-screen-control` (a quote still found means a shifted inventory id, not a missing control) |
-| inventory action with no target page and no not-written row | `stale-code` |
+| target screen control with no inventory control, unless the code shows it: a code quote in its `source` cell is found again (a cell may hold a reference quote too), an inventory control on the same screen has its words, or its words are a string or a text in the screen's own code file. Case and spaces do not count, in both | `missing-screen-control` (a control the code shows is a shifted inventory id, not a missing control) |
+| inventory action with no target page and no not-written row, or whose page is `removed` (the row then says the page is removed) | `stale-code` |
 | inventory action that nothing starts (`gaps.actions_with_no_start`) | `stale-code` |
 | button that asks for a job the automation does not do (`gaps.controls_with_unmatched_job`), unless the job was sent as a variable (unknown, not missing) or the control already joined to a real action | `missing-action` |
 | automation id the frontend calls with no saved file (`gaps.frontend_ids_with_no_automation`), or an automation called only by another automation that has no saved file either | `missing-automation-file` |
 | inventory catalogue entry (`inv.kinds`: a filter, trigger or step kind) with no target `kind.*` row of its own -- a mention of its id inside some other page's table cell does not count | `missing-catalogue-entry` |
 | rule whose target status differs from its as-built status (and whose own sentence is not word for word the same text), a `decided` rule the as-built book lacks, or a `today` rule the target dropped | `rule-differs` |
+| with no as-built book, the same join, with the target book's `today` rules as the as-built copy: a `today` rule says what the code does now. So every `decided` rule is a row, as it is when an as-built book lacks it | `rule-differs` |
 | a target `.t.` screen-text row marked `match: no` (the screen's own text does not match what the action really does) | `rule-differs` |
 | a target `.t.` screen-text row whose own text claims WHEN its effect happens ("applies after", "until you", "right away", ...), checked against the rule it cites -- found even when `match` was never set to `no`, and even with no rule cited at all | `rule-differs` |
 | ripple row whose answer differs, or a `decided` row the as-built book lacks (a `keep` row the as-built book lacks is not a candidate when the action never writes the linked table) | `ripple-differs` |
 | part-way row whose answer differs, or a `decided` row the as-built book lacks | `part-way-differs` |
-| a cross-cutting concern (rollback of a half-finished write, duplicate or repeated call, reach outside the caller's workspace, an allowed-list gate, token or HTML escaping, a write that shows in its list at once, nothing changed means nothing written, an item crossing between two areas) settled on one action of a verb and never mentioned on a sibling action of the same verb. One row per silent sibling. A sibling is cleared by: one mention in its own page (one line of prose saying why it does not apply is enough) or in a shared rule it follows (its thing's own rules, or another page's rule it names); its other-cases row that answers the concern (`same-time` answers duplicate, `part-done` answers rollback); or, for allowed-list and escaping, an action that writes no text field and sends nothing | `sibling-differs` |
+| a cross-cutting concern (rollback of a half-finished write, duplicate or repeated call, reach outside the caller's workspace, an allowed-list gate, HTML escaping, a write that shows in its list at once, nothing changed means nothing written, an item crossing between two areas) settled on one action of a verb and never mentioned on a sibling action of the same verb. One row per silent sibling. A sibling is cleared by: one mention in its own page (one line of prose saying why it does not apply is enough) or in a shared rule it follows (its thing's own rules, or another page's rule it names); its other-cases row that answers the concern (`same-time` answers duplicate, `part-done` answers rollback); or, for allowed-list and escaping, an action that writes no text field and sends nothing | `sibling-differs` |
 | a field whose `required` cell is `when <mode field id> = <value>` (a mode field picks which field holds the content): a code file that reads some of that mode's fields but not one that some code file writes | `reader-misses-shape` |
 | every built action whose `outside` case is answered (one row per action, always): where each value it sends comes from. The value may sit in a helper, a constant or an argument, so a script cannot find it. The row holds the question, and quotes the book's `outside-value` case | `rule-differs` (id `rule-differs:<action>.outside-values`) |
 | a field some code reads and no code writes, saved automation files read too. A write counts only in a file that names the field's thing or its table, and a key that holds an object in a JSON file is no write: a schema, or a call to an outside system, must not hide the fault. A field whose `meaning` says something else fills it (`outside`, `filled by`, `set by the`, `the platform`, `the database`) is left alone | `reader-misses-shape` (id `reader-misses-shape:<field>.no-writer`) |
 | two tests of one field's stored key that differ on a stand-in value: both ask if it is empty and one also counts a fixed word as empty (`parent_id == null` here, `parent_id == null \|\| parent_id === 'root'` or `[null, 'root'].includes(parent_id)` there), or one names a word outside the values the book's `choice:` cell lists. One test may run over lines, and may hold other calls between its parts. Any other two tests may ask two different things (edit and delete), so they are left alone | `rule-differs` (id `rule-differs:<field>.decided-differently`) |
+| two screen files (`.tsx`, `.jsx`, `.ts`, `.js`, not a test) that each map 2 or more of a field's stored values (its `choice:` cell, or its states' `stored as`) to the words a screen shows, in an object or dict keyed by them or a switch with a case for each, and no map of one gives each value the same words as a map of the other (a value one map lacks counts as different). Words shown start with a capital letter, so a map to a colour, a count, a list or the next state is not compared. A file that imports the map holds none. Case and spaces do not count | `rule-differs` (id `rule-differs:<field>.mapped-twice`) |
+| two reads of one thing's rows that each give 3 or more of its stored keys to a read: a list of strings or one string of names inside a fetch, query, select, find, get, load or read call, a list whose name such a call gets in the same file, or a SQL select. The files name the thing or its table; one read names every field of the other and 1 or 2 more, and code reads a field the shorter one lacks. A list no read gets (required fields, sortable columns, a help text) is not counted | `reader-misses-shape` (id `reader-misses-shape:<field>.near-copy@<alias>:<path>`) |
 | an action with 2 or more refusal rules that each need one field, where a screen file of the action checks some of those fields before the call and not the others. A rule that says `server only`, `only the server` or `not checked on the screen` is not counted | `rule-differs` (id `rule-differs:<action>.uneven-pre-check`) |
 | every screen with a control that calls something (one row per screen, always): what it shows when an answer is not a plain success. A script cannot see a screen, so the row holds 5 questions for the confirmer: `refused:`, `failed:`, `no status:`, `new scope:`, `dialog input:` | `rule-differs` (id `rule-differs:<screen>.not-ok-answer`) |
 | every screen, always, less any `where` cell that names an open question: where it opens and where each control sits, from the `where` cells. The confirmer reads the code against them | `rule-differs` (id `rule-differs:<screen>.where-actions-sit`) |
@@ -226,6 +233,8 @@ It prints the count by kind and by part. What it joins:
 - the confirmer drops it when one fill step makes the value whole before any reader runs (it fills the missing field or the missing nested part), with that step's quote as the reason;
 - the confirmer also lists, by hand, the readers of every field marked `required: no` that holds a nested part (a `json` field, or `stored as` with a `.`): a reader that uses the nested part with no check for a missing part is a confirmed `reader-misses-shape` row. The script does not find these; the confirmer reads the code for them;
 - automation code inside saved automation files is not read by the script; the confirmer reads it with `show_code.py`.
+
+`mapped-twice` and `near-copy` put two readers of one thing side by side, as `decided-differently` does for two tests. A view that shows what an editor shows builds its own words for a field's values, or reads a joined copy of a list that never got the list's new field. Each page is fine on its own, and the screens disagree. Both are text guesses, so each row is only a lead: the confirmer drops two maps that do different jobs, a list that is not a read, and a read whose rows no screen that uses the field ever shows.
 
 It skips rules with status `conflict`: those are book questions, not code gaps.
 A rule with `ours: yes` (ours, beyond the reference) is still compared, status and all, even when its sentence did not change. The second run lost `email.delete.r.check-again` because it was skipped.
@@ -257,7 +266,7 @@ python3 <plugin>/skills/scan-gaps/scripts/join.py <work>/gaps
 python3 <plugin>/skills/scan-gaps/scripts/check.py <work>/gaps --draft
 ```
 
-A scoped run in a scratch folder (`find.py --out <scratch>`) is joined alone, but its confirmers may drop a row as `same as` a row of the main gap list. Join it with `join.py <scratch> --also <work>/gaps/gaps.json`, so that target is looked up in the main list too, and only a target in neither list, or not confirmed, is a problem.
+A scoped run is joined alone, but its confirmers may drop a row as `same as` a row of the main gap list. In its own folder, `join.py` looks that target up in `<work>/gaps/gaps.json` too. In a scratch folder (`find.py --out <scratch>`), join it with `join.py <scratch> --also <work>/gaps/gaps.json`. Only a target in neither list, or not confirmed, is a problem. A scratch folder's rows reach the full list only when its maker copies them (lead-loop does).
 
 `check.py <work>/gaps/done/<part>.json` checks one agent's rows alone, before the join: it takes the book and inventory from `candidates.json`. Send each failing row back to the agent of its part. When no candidate is left, run `check.py` without `--draft`. It must exit 0.
 
@@ -306,6 +315,7 @@ Report each line as a number.
 | refuted rows in the last review round | 0 |
 | R1 quotes not found again | 0 |
 | inventory read on the day of the scan, and `find.py` printed no `warning:` line about an older file version | yes |
+| findings in a file `find.py` named in a `warning: seed:` line | 0 |
 
 Also give the person:
 - every `one-way-door` row first, then `money`, `privacy`, `law`, `part-way`;

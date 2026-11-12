@@ -19,6 +19,7 @@ The confirm agents then give each one a book id and a code quote, or drop it wit
 `check.py` fails while any seeded row is still a candidate, so none is forgotten.
 
 The folder is usually `<work>/findings/`. Every finding in it must seed: none may be left out.
+A finding written as a table row is not read. `seed.py` and `find.py` name each such file in a `warning: seed:` line.
 
 ## Commands
 

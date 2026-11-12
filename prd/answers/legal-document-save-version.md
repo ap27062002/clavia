@@ -61,17 +61,17 @@ the same people again on the new version.
 
 #### legal-document.save-version.r.the-saved-version-has-no-file · A saved version has no file of its own
 **When** a version is saved from the live doc, **the system shall** store it as a doc version with no file, so it is read from the live doc while it is the newest, and an older such version has no Word preview or stored text of its own.
-- Status: removed; open: q.legal-document-save-version-has-no-file.
+- Status: removed; answered: q.legal-document-save-version-has-no-file.
 - Example legal-document.save-version.x.ana-saves-v3: Given the Northwind NDA on RQ-1750 has v1 and v2, and Ana has typed "three years" into v2 in place. When Ana opens the version menu and picks Save as Version. Then her last words are saved first, then a toast reads "Saved as v3 of Northwind NDA"; the version menu shows v3, Our revision · Latest, by Ana; read back: the request's Activity has a line "added v3 of Northwind NDA: Our revision".
 
 #### legal-document.save-version.r.skips-when-nothing-changed · A save with nothing new is skipped
 **If** the live doc's revision is the one the newest version already froze, **then the system shall** make no version and say "Nothing has changed since v<n>, so no new version was made."
-- Status: removed; open: q.legal-document-save-version-skips-no-change.
+- Status: removed; answered: q.legal-document-save-version-skips-no-change.
 - Example legal-document.save-version.x.saved-twice-with-no-change: Given Ana has just saved the Northwind NDA as v3, and typed nothing since. When Ana picks Save as Version again. Then a toast reads "Nothing has changed since v3, so no new version was made."; read back: the version menu still ends at v3, and the thread has no second Version line.
 
 #### legal-document.save-version.r.asks-to-restart-a-waiting-approval · After the version is saved, the person is asked whether to ask for a waiting approval again
 **When** a version is saved and an approval was waiting on the version before it, **the system shall** ask "v<from> was waiting for approval from <names>. You edited the document: ask them again on v<n>?" with Restart approval, which stops the ask on v<from> and asks the same people, level by level and with the same number of days, on v<n>, and Keep it on v<from>, which changes nothing; typing in place never touches an approval.
-- Status: removed; open: q.legal-document-edit-restarts-approval.
+- Status: removed; answered: q.legal-document-edit-restarts-approval.
 - Example legal-document.save-version.x.an-approval-is-asked-again: Given v3 of the Northwind NDA is waiting for approval from Asha; Ana edits the payment clause in place. When Ana picks Save as Version, then Restart approval on the question that follows. Then v4 is saved, and the toast asks "v3 was waiting for approval from Asha. You edited the document: ask them again on v4?"; after Restart approval, Asha is asked to approve v4, and the ask on v3 is stopped; read back: the thread reads "stopped asking for approval of v3 of Northwind NDA: v4 replaced it" and "asked Asha to approve v4 of Northwind NDA".
 
 ## 3. What happens to linked things
@@ -109,7 +109,7 @@ History types it writes, and the triggers that listen to them:
 - **copy**: n/a, a version is never copied; the doc version is a frozen copy the service keeps, not a new document.
 - **deleted-link**: [legal-document.save-version.r.refuses-what-cannot-take-a-version](../part-4-requests/legal-document/save-version.md) · A document that cannot take a version is refused and nothing is written (removed).
 - **empty-input**: n/a, it takes no input from the person; with no name given the version is named "Our revision" (legal-document.save-version.r.save-as-version-freezes-the-live-doc).
-- **input-while-busy**: [legal-document.save-version.r.skips-when-nothing-changed](../part-4-requests/legal-document/save-version.md) · A save with nothing new is skipped (removed; open: q.legal-document-save-version-skips-no-change).
+- **input-while-busy**: [legal-document.save-version.r.skips-when-nothing-changed](../part-4-requests/legal-document/save-version.md) · A save with nothing new is skipped (removed; answered: q.legal-document-save-version-skips-no-change).
 - **outside**: [legal-document.save-version.x.a-signed-document-is-not-offered](../part-4-requests/legal-document/save-version.md). Given the Northwind NDA is signed. When Ana opens its version menu. Then Save as Version is not in the menu; called directly, Legal Document | Save Version answers "Northwind NDA is locked while it is out for signature" and writes nothing.
 - **part-done**: n/a, the doc version is frozen before the row is written; if the row write then fails, the service holds a doc version no row names, which the next save does not reuse.
 - **same-time**: [legal-document.save-version.x.two-saves-at-once](../part-4-requests/legal-document/save-version.md). Given the Northwind NDA ends at v3, and Ana and Roger both have it open. When Ana and Roger pick Save as Version at the same moment. Then each press makes one version, one after the other, v4 and v5, numbered from what the document holds when each runs; a second press by Ana while hers still runs does nothing; read back: the version menu lists v4 and v5, and the thread has two Version lines.

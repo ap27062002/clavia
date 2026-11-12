@@ -5,15 +5,16 @@ The second end-to-end run changed the skills in the middle of a slice: S1 to S6 
 skills and S7 to S10 on the new ones. Nothing in the slice said so. Now every step stamps the
 files it makes with one front matter line:
 
-    skill_version: git:<short hash of the last commit that touched skills/> files:<8 hex of the skill files>
+    skill_version: git:<short hash of the last commit that touched the skills> files:<8 hex of the skill files>
 
-`files:` is a hash of every file under skills/ (not fixtures, examples or eval), so a change that
-is not committed yet still shows. review-pack shows one row per file and says when two steps ran
-on different skills.
+The skills are the folder that holds this script: `skills/` in this repo, `.claude/skills/` in an
+app repo's copy. `files:` is a hash of every file in it (not fixtures, examples or eval), so a
+change that is not committed yet still shows. `git:` is `none` outside git. review-pack shows one
+row per file and says when two steps ran on different skills.
 
-    python3 skill_version.py now   [--repo <repo root>]           # print the version line value
-    python3 skill_version.py stamp <file> [<file> ...] [--repo ..] # add or update the line in each file
-    python3 skill_version.py show  <slice-dir>                     # one row per stamped file; report only
+    python3 skill_version.py now                          # print the version line value
+    python3 skill_version.py stamp <file> [<file> ...]    # add or update the line in each file
+    python3 skill_version.py show  <slice-dir>            # one row per stamped file; report only
 
 `show` always exits 0. A missing stamp is a note, never a block (older slices have none).
 """
@@ -31,13 +32,6 @@ KEY = "skill_version"
 SKIP_DIRS = {"fixtures", "examples", "eval", "__pycache__"}
 
 
-def repo_root(start=None):
-    """The git root above `start` (default: this file). None when not in git."""
-    start = start or HERE
-    r = subprocess.run(["git", "-C", start, "rev-parse", "--show-toplevel"], capture_output=True, text=True)
-    return r.stdout.strip() if r.returncode == 0 else None
-
-
 def files_hash(skills_dir):
     h = hashlib.sha256()
     for root, dirs, files in os.walk(skills_dir):
@@ -52,15 +46,12 @@ def files_hash(skills_dir):
     return h.hexdigest()[:8]
 
 
-def now(repo=None):
-    repo = repo or repo_root()
-    skills_dir = os.path.join(repo, "skills") if repo else SKILLS_DIR
-    git = "none"
-    if repo:
-        r = subprocess.run(["git", "-C", repo, "log", "-1", "--format=%h", "--", "skills"],
-                           capture_output=True, text=True)
-        git = r.stdout.strip() or "none"
-    return f"git:{git} files:{files_hash(skills_dir)}"
+def now():
+    """The version of the skills that run now: the folder this script is in, wherever a repo keeps it."""
+    r = subprocess.run(["git", "-C", SKILLS_DIR, "log", "-1", "--format=%h", "--", "."],
+                       capture_output=True, text=True)
+    git = (r.stdout.strip() if r.returncode == 0 else "") or "none"
+    return f"git:{git} files:{files_hash(SKILLS_DIR)}"
 
 
 def read_stamp(path):
@@ -112,18 +103,16 @@ def changed(rows):
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    a = sub.add_parser("now")
-    a.add_argument("--repo")
+    sub.add_parser("now")
     a = sub.add_parser("stamp")
     a.add_argument("files", nargs="+")
-    a.add_argument("--repo")
     a = sub.add_parser("show")
     a.add_argument("slice_dir")
     args = ap.parse_args()
     if args.cmd == "now":
-        print(now(args.repo))
+        print(now())
     elif args.cmd == "stamp":
-        value = now(args.repo)
+        value = now()
         for f in args.files:
             stamp(f, value)
             print(f"{f}: {KEY}: {value}")

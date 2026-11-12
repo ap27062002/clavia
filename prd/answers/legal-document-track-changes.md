@@ -39,17 +39,17 @@ legal side (legal-document.accept-reject-change).
 
 #### legal-document.track-changes.r.every-edit-is-marked · While Track changes is on, every edit is marked with who made it and when
 **While** Track changes is on, **the system shall** mark every word a person types, pastes or drops into the document as inserted, and every word they delete as deleted, leaving it on the page struck through, each mark drawn green when inserted and red, struck through, when deleted, and naming the person and the moment, and **shall** save the marks with the words; a person's own inserted words deleted again **shall** simply go.
-- Status: decided; open: q.legal-document-track-changes-marks-manual-edits.
+- Status: decided; answered: q.legal-document-track-changes-marks-manual-edits.
 - Example legal-document.track-changes.x.ana-changes-a-term: Given Ana has the Legal app role and opens the Northwind NDA's newest version; Track changes is on. When Ana selects "two years" and types "three years". Then "two years" stays on the page struck through in red, marked as deleted by Ana; "three years" shows in green, marked as inserted by Ana, with the time; read back: after a reload both marks are still there, and Show changes does not list them.
 
 #### legal-document.track-changes.r.on-by-default · Track changes is on by default; off, typing goes in plain and people's marks disappear
 **The system shall** open every document with Track changes on, shown as pressed; pressing it **shall** turn it off, so typing goes in plain and people's marks are no longer drawn (inserted words read as plain text, deleted words are hidden) while staying stored; pressing it again **shall** draw them again; Clavia's marks **shall** always be drawn.
-- Status: decided; open: q.legal-document-track-changes-marks-manual-edits.
+- Status: decided; answered: q.legal-document-track-changes-marks-manual-edits.
 - Example legal-document.track-changes.x.turned-off: Given Ana's change of "two years" to "three years" is marked; Track changes shows as pressed. When Ana presses Track changes and types "Late fees" under the payment clause. Then the red and green marks disappear: the clause reads "three years" as plain text, "two years" hidden; "Late fees" goes in plain, with no mark; read back: pressing Track changes again draws the "two years" to "three years" marks again.
 
 #### legal-document.track-changes.r.marks-are-saved-with-the-document · The marks are saved with the document; a reader sees only Clavia's drawn
 **When** words with marks are saved, **the system shall** keep the marks in the document's live doc with the words, so they are there after a reload; a person who may not edit **shall not** change them and **shall** see people's marks not drawn (inserted words as plain text, deleted words hidden) and Clavia's marks drawn.
-- Status: decided; open: q.legal-document-track-changes-marks-manual-edits.
+- Status: decided; answered: q.legal-document-track-changes-marks-manual-edits.
 - Example legal-document.track-changes.x.ana-changes-a-term: Given Ana has the Legal app role and opens the Northwind NDA's newest version; Track changes is on. When Ana selects "two years" and types "three years". Then "two years" stays on the page struck through in red, marked as deleted by Ana; "three years" shows in green, marked as inserted by Ana, with the time; read back: after a reload both marks are still there, and Show changes does not list them.
 - Example legal-document.track-changes.x.a-requester-sees-the-marks: Given Ana's change of "two years" to "three years" is saved as tracked, and Clavia proposed a liability cap. When Priya, who asked for the request and has no Legal role, opens the document. Then Priya reads "three years" as plain text, with "two years" hidden; Clavia's liability cap is drawn as Clavia's marked change; Priya can neither type nor accept or reject.
 
@@ -83,7 +83,7 @@ None: no history rule names this action.
 
 - **copy**: n/a, marking copies nothing.
 - **deleted-link**: [legal-document.edit-in-place.r.words-a-save-cannot-take-are-lost](../part-4-requests/legal-document/edit-in-place.md) · Words a save can never take are lost, and the page says so (decided).
-- **empty-input**: [legal-document.track-changes.r.every-edit-is-marked](../part-4-requests/legal-document/track-changes.md) · While Track changes is on, every edit is marked with who made it and when (decided; open: q.legal-document-track-changes-marks-manual-edits).
+- **empty-input**: [legal-document.track-changes.r.every-edit-is-marked](../part-4-requests/legal-document/track-changes.md) · While Track changes is on, every edit is marked with who made it and when (decided; answered: q.legal-document-track-changes-marks-manual-edits).
 - **outside**: n/a, the marks are saved by the same saves as the words, legal-document.edit-in-place.
 - **same-time**: [legal-document.edit-in-place.r.a-clash-asks-whose-words-stay](../part-4-requests/legal-document/edit-in-place.md) · Two people changing one paragraph are asked whose words stay (decided).
 - **time**: n/a, a mark is made as the person types and saved with the words a moment later.

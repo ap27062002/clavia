@@ -27,27 +27,7 @@ RULE_HEADING = re.compile(r"^#### (\S+) · (.+?)\s*$", re.M)
 REC = "(recommended)"
 
 
-def split_options(v):
-    """The options of a question, split on the list's own separator: ' | ' when the list uses it,
-    else ';'. A separator inside brackets, like '(recommended; ours)', does not split.
-    Same logic as split_options in check.py."""
-    v = (v or "").strip()
-    if v.startswith("[") and v.endswith("]"):
-        v = v[1:-1]
-    sep = "|" if " | " in v else ";"
-    out, depth, buf = [], 0, ""
-    for ch in v:
-        if ch == "(":
-            depth += 1
-        elif ch == ")" and depth > 0:
-            depth -= 1
-        if ch == sep and depth == 0:
-            out.append(buf.strip())
-            buf = ""
-        else:
-            buf += ch
-    out.append(buf.strip())
-    return [o for o in out if o]
+split_options = md.split_options   # the one options reader lives in md.py
 
 
 def bare(o):

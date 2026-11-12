@@ -44,7 +44,7 @@ The list also sorts by it and shows it as Last updated.
 
 #### obj-lb-playbook.lb-playbook-on-clause-change.r.a-gone-playbook-is-not-stamped · A clause change of a playbook that is gone writes nothing and ends without an error
 **If** the playbook a changed clause row names no longer exists, as during a real delete, **then the system shall** write nothing, leave no playbook row behind, and end the run without an error.
-- Status: decided; open: q.obj-lb-playbook-stamp-when-playbook-gone.
+- Status: decided; answered: q.obj-lb-playbook-stamp-when-playbook-gone.
 - Example obj-lb-playbook.lb-playbook-on-clause-change.x.a-real-delete: Given Ana's draft "Old NDA" has 5 clauses and is never published or used. When a real delete removes its clause rows and then its playbook row, and the trigger runs for each clause. Then no stamp is written, and no run ends in an error; read back: the Playbooks list, read again, has no "Old NDA" and no row in its place.
 
 #### obj-lb-playbook.lb-playbook-on-clause-change.r.a-bulk-write-stamps-once-per-row · A write of many clauses stamps once per row, and the stamps agree
@@ -73,7 +73,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **copy**: n/a, a copy's clause rows name the copy, so the copy is stamped, never the source.
-- **deleted-link**: [obj-lb-playbook.lb-playbook-on-clause-change.r.a-gone-playbook-is-not-stamped](../part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md) · A clause change of a playbook that is gone writes nothing and ends without an error (decided; open: q.obj-lb-playbook-stamp-when-playbook-gone).
+- **deleted-link**: [obj-lb-playbook.lb-playbook-on-clause-change.r.a-gone-playbook-is-not-stamped](../part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md) · A clause change of a playbook that is gone writes nothing and ends without an error (decided; answered: q.obj-lb-playbook-stamp-when-playbook-gone).
 - **empty-input**: [obj-lb-playbook.lb-playbook-on-clause-change.r.a-row-with-no-playbook-is-skipped](../part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md) · A clause change that names no playbook writes nothing (today).
 - **outside**: n/a, nothing leaves Legal Brain.
 - **same-time**: [obj-lb-playbook.lb-playbook-on-clause-change.r.a-bulk-write-stamps-once-per-row](../part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md) · A write of many clauses stamps once per row, and the stamps agree (today).

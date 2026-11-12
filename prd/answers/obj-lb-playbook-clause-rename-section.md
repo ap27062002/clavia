@@ -39,18 +39,18 @@ last updated time.
 
 #### obj-lb-playbook-clause.rename-section.r.typing-renames-every-clause-in-it · The new name is written onto every clause of the section, as it is typed
 **When** an editor types a new section name, **the system shall** take the name without spaces at its ends, write it onto every clause of that section while it is typed, and save those clauses 700 ms after typing stops; the section keeps its place and its clauses keep their order.
-- Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook-clause.rename-section.x.risk-becomes-liability-and-risk: Given "Vendor MSA" has the section "Risk" with 3 clauses, and a section "Payment". When Ana types " Liability and risk " over "Risk" on its heading and stops typing. Then the heading and the clause list both read "Liability and risk", with no spaces at the ends; all 3 clauses carry the name "Liability and risk", and "Payment" is unchanged; read back: Ana reopens "Vendor MSA" from the Playbooks list and the section reads "Liability and risk", still first.
 
 #### obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved · A blank name, or one another section has, is not saved
 **If** the typed name is blank, or is the name of another section of the playbook, **then the system shall** not write it; on leaving the field a taken name says "A section with that name already exists.", and the section goes back to the name it had when the field was entered, as Escape does.
-- Status: decided; open: q.obj-lb-playbook-clause-section-name-left-after-a-refusal.
+- Status: decided; answered: q.obj-lb-playbook-clause-section-name-left-after-a-refusal.
 - Example obj-lb-playbook-clause.rename-section.x.payment-is-taken: Given "Vendor MSA" has the sections "Risk" and "Payment". When Ana types "Payment" over "Risk", key by key, and clicks away. Then a message says A section with that name already exists.; no clause is named "Payment" twice over; there are still two sections; the first section is "Risk" again, not "Paymen".
 - Example obj-lb-playbook-clause.rename-section.x.risk-is-emptied: Given "Vendor MSA" has the section "Risk". When Ana deletes the name "Risk" key by key and clicks away. Then no clause is saved with a blank section name; the section is "Risk" again, not "R".
 
 #### obj-lb-playbook-clause.rename-section.r.escape-puts-the-name-back · Escape puts back the name the section had when the field was entered
 **When** an editor presses Escape in a section's name, **the system shall** put back the name the section had when the field was entered, on every clause of it, and leave the field.
-- Status: decided; open: q.obj-lb-playbook-server-keeps-todays-details.
+- Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook-clause.rename-section.x.escape-brings-risk-back: Given "Vendor MSA" has the section "Risk". When Ana types "Liab" over "Risk" and presses Escape. Then the heading reads "Risk" again, and the field is left; read back: reopening "Vendor MSA" shows the section "Risk".
 
 ## 3. What happens to linked things
@@ -75,14 +75,14 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **call-fails**: [obj-lb-playbook-clause.x.a-save-fails](../part-2-playbooks/obj-lb-playbook-clause/00-about.md). Given Ana's connection drops. When Ana types a new Not acceptable line and stops. Then the banner says the save failed and that her changes are still on screen; the new line is still on the sheet; her next edit saves both.
 - **changed-while-open**: [obj-lb-playbook-clause.r.another-writer-shows-once-nothing-is-unsaved](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A change another writer makes shows on the open sheet once nothing here is unsaved (today).
 - **copy**: n/a, a rename never copies a clause.
-- **deleted-link**: [obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) · A save from a screen still open on a really deleted playbook is refused (decided; open: q.obj-lb-playbook-save-after-a-real-delete).
-- **empty-input**: [obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved](../part-2-playbooks/obj-lb-playbook-clause/rename-section.md) · A blank name, or one another section has, is not saved (decided; open: q.obj-lb-playbook-clause-section-name-left-after-a-refusal).
+- **deleted-link**: [obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) · A save from a screen still open on a really deleted playbook is refused (decided; answered: q.obj-lb-playbook-save-after-a-real-delete).
+- **empty-input**: [obj-lb-playbook-clause.rename-section.r.a-blank-or-taken-name-is-not-saved](../part-2-playbooks/obj-lb-playbook-clause/rename-section.md) · A blank name, or one another section has, is not saved (decided; answered: q.obj-lb-playbook-clause-section-name-left-after-a-refusal).
 - **input-while-busy**: [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
 - **outside**: n/a, nothing leaves the app.
-- **part-done**: [obj-lb-playbook-clause.r.a-save-of-many-rows-stops-where-it-fails](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A save that writes many clause rows stops at the first one that fails (decided; open: q.obj-lb-playbook-clause-many-row-write-fails).
+- **part-done**: [obj-lb-playbook-clause.r.a-save-of-many-rows-stops-where-it-fails](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A save that writes many clause rows stops at the first one that fails (decided; answered: q.obj-lb-playbook-clause-many-row-write-fails).
 - **same-time**: [obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Today the screens write clause rows through the edit automation, and the store's own writes stay open (today).
 - **time**: [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
-- **who-may**: [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
+- **who-may**: [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; answered: q.obj-lb-playbook-server-refuses-non-editor-writes).
 
 ## 8. Where the screen says something else
 
@@ -91,11 +91,11 @@ None: no row on its page says the screen and the system disagree.
 ## 9. Rules on other pages that decide part of this
 
 - [obj-lb-playbook-clause.r.another-writer-shows-once-nothing-is-unsaved](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A change another writer makes shows on the open sheet once nothing here is unsaved (today).
-- [obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) · A save from a screen still open on a really deleted playbook is refused (decided; open: q.obj-lb-playbook-save-after-a-real-delete).
+- [obj-lb-playbook.lb-playbook-archive-delete.r.a-save-after-a-real-delete-is-refused](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) · A save from a screen still open on a really deleted playbook is refused (decided; answered: q.obj-lb-playbook-save-after-a-real-delete).
 - [obj-lb-playbook-clause.r.typing-saves-after-700-ms](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Typing on the sheet is saved 700 ms after it stops (today).
-- [obj-lb-playbook-clause.r.a-save-of-many-rows-stops-where-it-fails](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A save that writes many clause rows stops at the first one that fails (decided; open: q.obj-lb-playbook-clause-many-row-write-fails).
+- [obj-lb-playbook-clause.r.a-save-of-many-rows-stops-where-it-fails](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · A save that writes many clause rows stops at the first one that fails (decided; answered: q.obj-lb-playbook-clause-many-row-write-fails).
 - [obj-lb-playbook-clause.r.the-browser-writes-clause-rows-itself](../part-2-playbooks/obj-lb-playbook-clause/00-about.md) · Today the screens write clause rows through the edit automation, and the store's own writes stay open (today).
-- [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; open: q.obj-lb-playbook-server-refuses-non-editor-writes).
+- [obj-lb-playbook.r.every-write-checks-the-editor](../part-2-playbooks/obj-lb-playbook/00-about.md) · Every playbook write goes through an automation that checks the person may edit (decided; answered: q.obj-lb-playbook-server-refuses-non-editor-writes).
 
 ## 10. Open questions on the way
 

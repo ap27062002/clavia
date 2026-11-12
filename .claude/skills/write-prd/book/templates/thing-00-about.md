@@ -168,7 +168,7 @@ proof: none
 
 ## 14. Open questions
 
-<!-- EXAMPLE question below. options are split by ";". door: one-way (hard to undo) or two-way.
+<!-- EXAMPLE question below. options are split by ";", or by " | " when an option holds a ";". door: one-way (hard to undo) or two-way.
      default_if_no_answer may be "wait" only for a one-way door. -->
 ```question
 id: q.reminder-time

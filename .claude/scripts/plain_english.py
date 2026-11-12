@@ -66,8 +66,10 @@ def load_common_words():
 
 
 def allowed_words():
-    """The app's own words that may be used though they are not common, such as its name."""
-    return {w.lower() for w in (_settings.load().get("plain.allowed_words") or [])}
+    """The app's own words and names that may be used though they are not common: the words of
+    `app.name` and of `plain.allowed_words`."""
+    s = _settings.load()
+    return {w.lower() for w in (s.get("plain.allowed_words") or []) + words(s.get("app.name") or "")}
 
 
 def is_common(word, common):
@@ -85,13 +87,12 @@ def is_common(word, common):
 
 
 def rare_words(text, common, allowed=frozenset()):
-    """The words in text that are not common, in order, each once. A capital letter inside a
-    sentence marks a name, which is left alone."""
+    """The words in text that are not common, in order, each once. Every word is judged by its
+    letters. A capital letter is no proof of a name, since a writer can give any word one. A name
+    passes when the settings list it (`allowed_words`)."""
     found = []
     for s in sentences(text):
-        for i, w in enumerate(words(s)):
-            if i > 0 and w[0].isupper():
-                continue
+        for w in words(s):
             low = w.lower()
             # an app word counts in every form a common word does: "archived", "snippet's"
             if low in found or is_common(w, common) or (allowed and is_common(w, allowed)):
@@ -120,7 +121,8 @@ def problems(where, text, common=None, allowed=None):
         if rare:
             out.append(f"{where} uses words that are not common: {', '.join(rare[:RARE_WORDS_SHOWN])}"
                        f"{' and %d more' % (len(rare) - RARE_WORDS_SHOWN) if len(rare) > RARE_WORDS_SHOWN else ''}; "
-                       "use a plainer word, or add the app's own words to plain.allowed_words")
+                       "use a plainer word. If it is the app's own word or a name (a product, a person), add it to "
+                       "plain.allowed_words in product-book.json. A capital letter does not make a word pass")
     return out
 
 

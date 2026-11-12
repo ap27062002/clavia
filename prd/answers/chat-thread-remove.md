@@ -48,7 +48,7 @@ reload, so deleting a seeded conversation hides it for the rest of the visit and
 
 #### chat-thread.remove.r.a-seeded-conversation-comes-back · A deleted seed is back at the next reload
 **When** one of the five written conversations is deleted, **the system shall** take it out of the list for as long as the tab is open, and **shall** have it there again the next time the page loads, because the list is built from the written seeds every time.
-- Status: today; open: q.chat-is-not-stored.
+- Status: today; answered: q.chat-is-not-stored.
 - Example chat-thread.remove.x.a-seeded-conversation-comes-back: Given History holds the five written conversations and one Ana started this visit. When Ana deletes one written conversation and her own one, and then reloads the page. Then both were gone from History, and both said they had been deleted; after the reload the written one is back, exactly as it was; her own one is not back, and neither is anything else she did this visit; read back: the rail's History after the reload holds the five written conversations and nothing else.
 
 ## 3. What happens to linked things
@@ -58,7 +58,7 @@ reload, so deleting a seeded conversation hides it for the rest of the visit and
 - **chat-turn.l.artifact-thread** (chat-turn → chat-thread): **cascade**. A turn whose card points back at this conversation is inside this conversation, so it goes with it: the card and the turn are deleted together and no card is left pointing at a conversation that has gone. The only card of this shape is the one the intake flow puts on its own replies, whose address is its own conversation.
   - Rule [chat-thread.remove.r.takes-its-turns](../part-1-chat/chat-thread/remove.md) · Every turn goes with it, including one still running (its words are above).
 - **obj-lb-playbook.l.chat** (obj-lb-playbook → n/a: the platform's own chat case `service_hub_case`, with no page; see the Not written table on part-0-front/features.md): **clear**. When the deleted chat is the one a playbook keeps the id of, the playbook's chat id is cleared, so the next Edit with chat on it starts a new chat. This holds for every Delete of that chat: the one in its title menu and the one in a History row's menu (chat-thread.r.a-row-menu-pins-renames-and-deletes). Not built yet: the playbook keeps no chat id today (obj-lb-playbook.f.chat-id).
-  - Rule [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone): **When** the chat whose id a playbook keeps is deleted, **the system shall** clear the id on the playbook, so the next Edit with chat starts a new chat.
+  - Rule [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) (decided; answered: q.obj-lb-playbook-chat-id-when-copied-or-gone): **When** the chat whose id a playbook keeps is deleted, **the system shall** clear the id on the playbook, so the next Edit with chat starts a new chat.
   - Rule [chat-thread.r.a-row-menu-pins-renames-and-deletes](../part-1-chat/chat-thread/00-about.md) (today): **When** somebody opens the menu of a listed conversation — the ⋯ that shows on hover on a rail row, or the ⋮ on a History page row — **the system shall** offer Pin, or Unpin on a pinned one, on the rail only; then Rename; then, under a rule, Delete. Pin and Unpin **shall** write the conversation's case at once and say `Chat pinned.` or `Chat unpinned.`; Rename **shall** open the Rename Chat dialog; Delete **shall** ask first. While one write from these menus is running, another **shall** do nothing.
 
 ### Things that point at this chat-thread, when it is deleted
@@ -90,7 +90,7 @@ None: no history rule names this action.
 - **outside**: n/a, nothing leaves the browser. Nothing outside the page is told the conversation was deleted, because nothing outside the page knew it existed.
 - **part-done**: [chat-thread.remove.r.takes-its-turns](../part-1-chat/chat-thread/remove.md) · Every turn goes with it, including one still running (today).
 - **same-time**: n/a, one person, one menu, and the menu is on the conversation being read. Two deletes of the same conversation cannot happen, because the second press is on a page that has already gone to the home screen.
-- **time**: [chat-thread.remove.r.a-seeded-conversation-comes-back](../part-1-chat/chat-thread/remove.md) · A deleted seed is back at the next reload (today; open: q.chat-is-not-stored).
+- **time**: [chat-thread.remove.r.a-seeded-conversation-comes-back](../part-1-chat/chat-thread/remove.md) · A deleted seed is back at the next reload (today; answered: q.chat-is-not-stored).
 - **who-may**: [chat-thread.remove.r.nothing-asks-first](../part-1-chat/chat-thread/remove.md) · Nobody is asked, and nothing is offered back (today).
 
 ## 8. Where the screen says something else
@@ -99,7 +99,7 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; open: q.obj-lb-playbook-chat-id-when-copied-or-gone).
+- [obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id](../part-2-playbooks/obj-lb-playbook/save-chat-id.md) · When the chat is deleted, the id is cleared (decided; answered: q.obj-lb-playbook-chat-id-when-copied-or-gone).
 - [chat-thread.r.a-row-menu-pins-renames-and-deletes](../part-1-chat/chat-thread/00-about.md) · A listed conversation's menu pins, renames and deletes it (today).
 
 ## 10. Open questions on the way

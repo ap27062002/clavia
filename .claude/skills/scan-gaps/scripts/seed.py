@@ -121,10 +121,41 @@ def rows(path, known_ids=None):
     return out
 
 
+TABLE_ROW = re.compile(r"^\s*\|(?!\s*:?-{3}).*\|\s*$")    # a table row that is not the |---| line
+
+
+def unread(path):
+    """One line per findings file whose findings seed.py cannot read (#228). Every step that reads findings
+    (seed.py, close_findings.py, the id check) reads one bullet per finding, so a table of findings is seen
+    by none of them. A table's first row is its header; every other row is counted."""
+    out = []
+    for file in finding_files(os.path.abspath(path)):
+        with open(file) as fh:
+            lines = fh.read().splitlines()
+        table, rows_in_tables, bullets = False, 0, 0
+        for ln in lines:
+            if TABLE_ROW.match(ln):
+                rows_in_tables += table      # the first row of a table is its header
+                table = True
+            else:
+                table = table and bool(re.match(r"^\s*\|", ln))
+            bullets += bool(BULLET.match(ln))
+        if rows_in_tables:
+            out.append(f"seed: {file} holds {rows_in_tables} table rows, and they are not seeded: a finding is one "
+                       f"bullet that starts with a bold word. Write each row as a bullet with add_finding.py "
+                       f"(templates/findings-README.md), then run again")
+        elif not bullets and any(ln.strip() and not ln.startswith("#") for ln in lines):
+            out.append(f"seed: {file} holds text but no bullet that starts with a bold word, so nothing in it is "
+                       f"seeded (templates/findings-README.md)")
+    return out
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     got = rows(sys.argv[1])
     for r in got:
         print(f"{r['id']}  [{r['kind']}]  {r['code_does'][:90]}")
+    for line in unread(sys.argv[1]):
+        print("warning:", line)
     print(f"{len(got)} findings would be seeded")

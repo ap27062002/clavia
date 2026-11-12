@@ -35,7 +35,7 @@ Its open tasks stay where they are, and their waiting reminders stop.
 
 #### project.archive.r.stop-reminders · Archiving cancels waiting reminders
 **When** a project is archived, **the system shall** cancel the reminder of every task in it that still waits for one, so no reminder email goes out.
-- Status: decided; open: q.archive-while-sending.
+- Status: decided; answered: q.archive-while-sending.
 - Example project.archive.x.reminder-cancelled: Given task T1 in project P1 is due tomorrow and waits for its reminder. When a member archives P1 today. Then the reminder of T1 is cancelled; Ana, who owns T1, gets no email tomorrow; read back: the reminder job's run tomorrow finds no reminder due for T1.
 
 ## 3. What happens to linked things
@@ -79,7 +79,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **outside**: [project.archive.x.reminder-cancelled](../part-1-work/project/archive.md). Given task T1 in project P1 is due tomorrow and waits for its reminder. When a member archives P1 today. Then the reminder of T1 is cancelled; Ana, who owns T1, gets no email tomorrow; read back: the reminder job's run tomorrow finds no reminder due for T1.
 - **outside-value**: n/a, the archive cancels reminders and sends no value out.
 - **read-cap**: n/a, the archive cancels reminders with one update over the project's tasks; no read returns rows.
-- **same-time**: [q.archive-while-sending](../part-1-work/project/archive.md). Open question: If the reminder job is sending for a task at the moment its project is archived, may that one email still go?
+- **same-time**: [q.archive-while-sending](../part-1-work/project/archive.md). Answered question: If the reminder job is sending for a task at the moment its project is archived, may that one email still go?
 - **server-check**: [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).
 - **time**: n/a, the archive takes effect at once.
 - **who-may**: [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).

@@ -4,11 +4,11 @@ Run:  python3 check.py <book-dir> [--inventory <inventory.json>] [--done] [--ful
       python3 check.py <book-dir> --only <ids> [--changed <paths> | --changed-since <git ref>]
 
 Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing ids>
---full also prints every failing item under its line.
+A check that blocks also prints every failing item under its line. --full does that for every check.
 Exit code 1 when any blocking check counts more than 0.
 
 Without --inventory the inventory checks (INV1 to INV4, R10 to R12) print "skipped".
-Without --done the done checks (D1 to D4) print "skipped". Run with --done before you call a book done.
+Without --done the done checks (D1 to D5) print "skipped". Run with --done before you call a book done.
 J1 to J7 check journeys.md and the reads and undoes keys (journeys.py). A book with no journeys.md
 gets report R37, not a block, even with --done.
 
@@ -45,7 +45,7 @@ import md  # noqa: E402
 import prose  # noqa: E402
 from ids import FIND, FULL, shape, thing_of, action_of, kind_id  # noqa: E402
 from pm_questions import answer_rows  # noqa: E402
-from parse import (parse, live_actions, live_features, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
+from parse import (parse, is_removed, removed_lines, live_text, live_actions, live_features, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
                    ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES, EVERY_PAGE_CASES,
                    READ_CAP_CASES, SERVER_CHECK_CASES, OUTSIDE_VALUE_CASES,
                    SCREEN_CASE_KINDS, PIECES_ONLY_CASES, SPEED_CASES, RECORD_CASES, KEYBOARD_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
@@ -59,7 +59,9 @@ DONE_CHECKS = [("D1", "every one-way door at a level open for its feature is ans
                        "or a pm: answer row (levels.py: a feature at depth small opens main only)"),
                ("D2", "every decision changes at least one row (a floor decision with 'reference:' is carried by its rules)"),
                ("D3", "every PM answer row names a question of the book, and that question is answered"),
-               ("D4", "the book has at least one thing page and one action page, so an empty book is never done")]
+               ("D4", "the book has at least one thing page and one action page, so an empty book is never done"),
+               ("D5", "every PM answer reaches a live part of the book: some page or rule that is not removed names its "
+                      "question, besides the question's own block")]
 # alias names whose files say what should be, not what runs: a PM answer, a design frame, a screen seen in another
 # product, a saved help page (SKILL.md, "Where facts come from")
 NOT_CODE = {"pm", "fig", "proto", "shot", "web"}
@@ -92,7 +94,10 @@ CLICK = re.compile(r"^\s*(?:navigate|click|select|go to|drag|open|make sure|note
 INV_REPORTS = [("R10", "book actions the inventory does not have"),
                ("R11", "inventory kinds with no kind row"),
                ("R12", "inventory screen controls with no control row"),
-               ("R23", "action pages marked 'ours: no-code-yet' that INV1 skips (the code has no start for them)")]
+               ("R23", "action pages marked 'ours: no-code-yet' that INV1 skips (the code has no start for them)"),
+               ("R42", "not-written rows whose id the inventory no longer has (renamed or gone from the code)"),
+               ("R46", "screens the inventory's controls sit on that have no screen row (a screen built under "
+                       "a code root the screen step did not read)")]
 
 # A few checks read a list another check fills while it runs (K19 fills `used`, which K20 reads; and so on).
 # --only must keep both ends of a pair, or the reader sees an empty list and wrongly says "no fault" (NOT that
@@ -337,7 +342,7 @@ def scope_phrases(phrase):
 def run(root, inventory=None, build_check=True, done=False, only=None, changed_pages=None,
         specs=None):
     """Run every check. Returns {check id: {name, blocking, items}} in print order.
-    done=True also runs the done checks (D1 to D4), which block only at the end of a run.
+    done=True also runs the done checks (D1 to D5), which block only at the end of a run.
     only: a set of check ids to actually run (already closed over DEPENDS; see expand_only), or None
     for every check, as today.
     changed_pages: an iterable of page paths relative to root that changed, or None for a full,
@@ -372,6 +377,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     history, keeps, verb_rows = B["history"], B["keeps"], B["verb_rows"]
     partway_states, decisions, notes = B["partway_states"], B["decisions"], B["notes"]
     live = live_actions(B)
+    # a decision another decision replaces (`replaces: [<id>]`) is history: its rows moved to the newer one (#215)
+    replaced = {o for x in decisions.values() for o in md.as_list(x.get("replaces"))}
 
     # ---- ids and shape
     add("K01", "every id matches the grammar", lambda: [k for k in defs if not FULL.match(k)])
@@ -385,8 +392,10 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     def k03():
         missing = sorted(f"{k} (in {sorted(v)[0]})" for k, v in refs.items()
                          if k not in defs and k not in B["old_ids"] and not slice_id_ok(k, v) and not name_not_id(k))
+        # a link may point at a thing the book leaves out on purpose: its not-written row stands in for its page,
+        # as INV2 and INV4 accept (#212)
         missing += [f"{t_} (in {rel})" for rel, t_ in B["bare_refs"]
-                    if t_ not in things and not is_na(t_) and t_ != "unknown"]
+                    if t_ not in things and not is_na(t_) and t_ != "unknown" and t_ not in B["not_written"]]
         # a link whose target the code does not show says "to: unknown" and names the question that asks it
         for lid, r in links.items():
             if r.get("to", "").strip() == "unknown" and \
@@ -452,8 +461,11 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                     bad.append(f"{rel}: '{i}' is in changed, but is not in the book at all -- "
                                "changed can only name a row that already exists")
 
-            added = md.as_list(d.get("added"))
-            removed = md.as_list(d.get("removed"))
+            # `later: [ids]`: rows a note applies in a planned later part. While the note is open they may wait;
+            # once it is done they are judged like every other row (#215)
+            later = set(md.as_list(d.get("later"))) if rel.split(os.sep)[:2] == ["changes", "open"] else set()
+            added = [i for i in md.as_list(d.get("added")) if i not in later]
+            removed = [i for i in md.as_list(d.get("removed")) if i not in later]
             added_present = [i for i in added if i in defs]
             added_missing = [i for i in added if i not in defs]
             removed_gone = [i for i in removed if i not in defs]
@@ -487,6 +499,16 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     cache = {}
     book_dir = os.path.realpath(root) + os.sep
 
+    def newest_saved_version(full):
+        """<dir>/<id>_<m>.json with the highest m, when full is <dir>/<id>_<n>.json and is gone; else None."""
+        m = re.fullmatch(r"(.+)_(\d+)(\.json)", os.path.basename(full))
+        d = os.path.dirname(full)
+        if not m or not os.path.isdir(d):
+            return None
+        got = [(int(x.group(1)), n) for n in os.listdir(d)
+               for x in [re.fullmatch(re.escape(m.group(1)) + r"_(\d+)" + re.escape(m.group(3)), n)] if x]
+        return os.path.join(d, max(got)[1]) if got else None
+
     def check_src(where, s):
         m = SRC.fullmatch(s.strip())
         if not m:
@@ -499,6 +521,11 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         if os.path.realpath(full).startswith(book_dir):
             return f"{where}: {alias}:{path} is a page of this book; a source is code or docs, never the book itself"
         if not os.path.isfile(full):
+            newer = newest_saved_version(full)
+            if newer:
+                # a re-export raised the file's version number: the quote moved, the code may not have (#218)
+                return (f"{where}: {alias}:{path} moved to {alias}:{os.path.relpath(newer, base)}, its newest saved "
+                        f"version: run dev-loop/scripts/repoint_quotes.py --fix")
             return f"{where}: no file {alias}:{path}"
         if full not in cache:
             with open(full, errors="ignore") as f:
@@ -530,12 +557,17 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     def k24():
         bad = []
+        # a removed page or rule keeps the quotes of code that may be gone: it is history, not a claim about today
         for rel, rid, s in B["block_sources"]:
+            if is_removed(B, rules.get(rid, {"_file": rel})):
+                continue
             e = check_src(f"{rel} {rid}", s)
             if e:
                 bad.append(e)
         for rel, line, rid, v in B["src_cells"]:
             v = v.strip()
+            if line in removed_lines(B, rel):
+                continue
             if is_na(v) or re.fullmatch(r"(see )?[a-z][\w.~-]*", v) and FULL.match(v.replace("see ", "")):
                 continue
             for part in [p for p in v.split(" · ") if p.strip()]:
@@ -546,8 +578,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         # is checked the same way: its file exists, and its quote is on one of its lines
         done = {(rel, s.strip()) for rel, _, s in B["block_sources"]}
         done |= {(rel, p.strip()) for rel, _, _, v in B["src_cells"] for p in v.split(" · ")}
-        for rel, t_ in B["files"].items():
-            for n, ln in enumerate(t_.replace("\\|", "|").splitlines(), 1):
+        for rel in B["files"]:
+            for n, ln in enumerate(live_text(B, rel).replace("\\|", "|").splitlines(), 1):
                 for m in SRC.finditer(ln):
                     if (rel, m.group(0)) not in done and B["aliases"].get(m.group(1)):
                         done.add((rel, m.group(0)))
@@ -668,7 +700,9 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                     else:
                         named.add(a)
                         want = v if v in VERBS else "domain"
-                        if actions[a]["verb"] != want:
+                        # on its own thing an action's row is its verb; another thing's row says what it does
+                        # to that thing (a create of a task that updates its project), so any verb holds (#212)
+                        if actions[a]["thing"] == tid and actions[a]["verb"] != want:
                             bad.append(f"{tid} verb row {v} names {a}, whose verb is {actions[a]['verb']}")
                 if len(rs) > 1:
                     # 2 or more actions with one verb: each must be started from its own places
@@ -699,32 +733,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K12", "every thing answers the 8 core verbs; every verb row and action file match; "
         "2 or more actions with one verb share no started_from", k12)
 
-    # who starts each action: a screen control, a kind, or an actor (timer, program, outside)
-    starters = defaultdict(list)
-    for cid, r in controls.items():
-        if is_na(r.get("action", "")) or r.get("action", "").startswith("no action: "):
-            continue
-        for a in [i for i in ids_in(r.get("action", "")) if shape(i) == "action"]:
-            starters[a].append(cid)
-    for kid, r in kinds.items():
-        for a in ids_in(r.get("calls actions", "")):
-            starters[a].append(kid)
-    for aid, r in actors.items():
-        for a in ids_in(r.get("starts actions", "")):
-            starters[a].append(aid)
-    for a, x in actions.items():          # "started_by: [<action id>]": another action starts this one
-        for b in x["started_by"]:
-            if b in actions and b != a:
-                starters[a].append(b)
-    by_automation = {}                     # automation id -> the book action it is (from the inventory)
-    for ia in (inventory or {}).get("actions", []):
-        if ia.get("automation") and ia["id"] in actions:
-            by_automation.setdefault(ia["automation"], ia["id"])
-    for a, x in actions.items():          # a started_from that is another action's automation
-        for ref in x["started_from"]:
-            b = by_automation.get(ref)
-            if b and b != a:
-                starters[a].append(b)
+    starters = starters_of(B, inventory)
     add("K13", "every action is started by a screen control, a kind, an actor, or another action "
                "(a page with status removed is skipped)",
         lambda: [a for a in live if not starters.get(a)])
@@ -741,6 +750,28 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             elif len(set(parts)) < len(parts):
                 bad.append(f"{cid} names one action twice: '{v}'")
         return bad
+    # K95 (#220): a feature step pairs a screen control with an action. When the action's start moves, the step
+    # stayed as it was and nothing read it. The pair holds when the action's started_from names the control, or
+    # the control's row names the action. Its own id, so an app's copy lists what it newly finds as a warning.
+    def k95():
+        bad = []
+        for rel, fm in sorted(B["pages"].items()):
+            if fm.get("kind") != "feature" or fm.get("status") == "removed":
+                continue
+            for tb in md.tables(B["files"][rel]):
+                if tb["header"] != ["id", "step", "screen control", "action"]:
+                    continue
+                for r in tb["rows"]:
+                    c = r.get("screen control", "").strip()
+                    if is_na(c) or c not in controls:
+                        continue
+                    for a in [i for i in ids_in(r.get("action", "")) if i in actions]:
+                        if c not in actions[a]["started_from"] and a not in ids_in(controls[c].get("action", "")):
+                            bad.append(f"{rel}: {r.get('id')} pairs {c} with {a}, but {a}'s started_from does not name "
+                                       f"{c} and {c} calls {controls[c].get('action', '').strip() or 'nothing'}")
+        return bad
+    add("K95", "every feature step pairs a screen control with an action that control starts", k95)
+
     add("K14", "every screen control names one action, or 2 or more ('a or b', 'a, b'), or 'no action: reason'", k14)
 
     # ---- ripple
@@ -842,7 +873,9 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             want = EARS.get(d.get("ears"))
             before = d["_text"][: d["_off"]].rstrip().splitlines()
             sentence = rule_sentence(d)
-            if not want:
+            if is_removed(B, d):
+                pass   # a removed rule keeps the words it had; only its heading is asked, so it can be found
+            elif not want:
                 bad.append(f"{rid} ears '{d.get('ears')}'")
             elif not any(sentence.startswith(f"**{w}") for w in want):
                 bad.append(f"{rid} sentence does not start with {want}: '{sentence[:50]}'")
@@ -857,7 +890,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         bad = []
         for rid, d in rules.items():
             exs = md.as_list(d.get("examples"))
-            if not exs:
+            if not exs and not is_removed(B, d):   # a removed rule needs no example made up for its history
                 bad.append(f"{rid} has no example")
             for e in exs:
                 if e not in examples or rid not in md.as_list(examples[e].get("rules")):
@@ -1084,8 +1117,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 bad.append(f"{qid} door '{q.get('door')}'")
             if q.get("default_if_no_answer") == "wait" and q.get("door") != "one-way":
                 bad.append(f"{qid} 'wait' is only for a one-way door")
-            if len([o for o in re.split(r";", q.get("options", "").strip("[]")) if o.strip()]) < 2:
-                bad.append(f"{qid} has fewer than 2 options (split options with ';')")
+            if len(md.split_options(q.get("options", ""))) < 2:
+                bad.append(f"{qid} has fewer than 2 options (split options with ';', or with ' | ' when one holds a ';')")
         return bad
     add("K28", "every question has ask, 2+ options, a default, a door, who, and the rows it blocks", k28)
 
@@ -1117,6 +1150,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     def k46():
         bad = []
         for rid, d in sorted(rules.items()):
+            if is_removed(B, d):    # kept only for its history: no rule of today must quote the floor (#211)
+                continue
             dec = decisions.get(d.get("decision", "").strip())
             want = floor_aliases(dec) if dec else []
             if want and not [s for s in rule_srcs(d) if alias_of(s) in want]:
@@ -1964,8 +1999,28 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         for fid, r in sorted(fields.items()):
             key = re.sub(r"[`\s]", "", r["stored as"]).split(".")[-1].split("[")[0]
             by_key[key].append(fid)
+        # The same column name on 2 things that no link joins is 2 values, not one stored twice (#218): compare
+        # the fields of each group of things that links join, never 2 unrelated tables that share a name.
+        joined = defaultdict(set)
+        for lid, r in links.items():
+            a, b = thing_of(lid), r.get("to", "").strip()
+            joined[a].add(b)
+            joined[b].add(a)
+
+        def groups(fs):
+            left, out_ = {thing_of(f) for f in fs}, []
+            while left:
+                seen, todo = set(), [left.pop()]
+                while todo:
+                    x = todo.pop()
+                    seen.add(x)
+                    todo += [y for y in joined[x] & left if y not in seen]
+                    left -= joined[x]
+                out_.append([f for f in fs if thing_of(f) in seen])
+            return out_
+
         bad = []
-        for key, fs in sorted(by_key.items()):
+        for key, fs in sorted((k, g) for k, all_fs in by_key.items() for g in groups(all_fs)):
             if len({thing_of(f) for f in fs}) < 2 or any(conflict_names(f, key) for f in fs):
                 continue
             if any(fields[f]["type"] == "json" for f in fs):
@@ -2009,6 +2064,25 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         return bad
     add("K63", "a keep row of a thing with a personal field never says 'nothing erases them' without naming an erase", k63)
 
+    # #217: K63 passes a keep row that names any erase. When the only erase it names deletes the whole record, a
+    # person who asks to be erased can be honoured only by deleting shared work. The test is on the data: which
+    # actions the row names, and whether any of them writes a personal field of the thing.
+    def r44():
+        out_ = []
+        for rel, r in sorted(keeps, key=lambda x: x[1]["id"]):
+            t_ = thing_of(r["id"])
+            mine = set(personal_of.get(t_, []))
+            named = [a for a in ids_in(" ".join((r.get("rule", ""), r.get("duty", "")))) if a in actions]
+            if not mine or not named:
+                continue
+            if all(actions[a]["thing"] == t_ and actions[a]["verb"] == "delete" for a in named) \
+                    and not any(mine & set(actions[a]["writes_fields"]) for a in named):
+                out_.append(f"{r['id']}: the only erase it names is {', '.join(named)}, which deletes the whole "
+                            f"{t_}; nothing erases {sorted(mine)[0]} alone")
+        return out_
+    add("R44", "keep rows whose only erase deletes the whole record, so a person's own data cannot be erased alone",
+        r44, blocking=False)
+
     STAY = re.compile(r"\bno time limit\b|\bkept forever\b|\bnever deleted\b|\bstays? forever\b|\bnothing erases\b|"
                       r"\bkept with no (?:limit|end)\b", re.I)
 
@@ -2045,7 +2119,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     # ---- prose: one home per sentence, and counts that match their lists
     add("K42", "no sentence (a rule or any other) is written, or nearly copied, as prose on two pages",
-        lambda: prose.copies(B["files"], skip_pair=lambda a, b: a.startswith("decisions/") and b.startswith("decisions/")))
+        lambda: prose.copies({rel: live_text(B, rel) for rel in B["files"]}, skip_pair=lambda a, b: a.startswith("decisions/") and b.startswith("decisions/")))
     add("K43", "every count in prose matches the list it names", lambda: prose.counts(B["files"], B["pages"]))
 
     if build_check:
@@ -2100,9 +2174,26 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         lambda: sorted(f"{k} (in {sorted(v)[0]})" + (f"; use {B['live_id_of'][k]}" if k in B["live_id_of"] else "")
                        for k, v in refs.items() if k not in defs and k in B["old_ids"]),
         blocking=False)
-    add("R16", "decisions with an empty changes list (a choice no row carries)",
+    # #215: code the app has and nothing calls is not a scope choice. Its not-written reason says so in one shape,
+    # `not-written: no caller: <why>`, and this list shows each one every run: code to wire up or to take out.
+    # #220: a change note moved to done that names no row changed nothing in the book. When its part had no pages
+    # yet, the feature it was about may have no row at all.
+    add("R43", "done change notes that name no added, changed or removed row",
+        lambda: sorted(rel for rel, t_ in B["changes"].items() if rel.split(os.sep)[:2] == ["changes", "done"]
+                       for d, _ in list(md.fenced(t_, "change"))[:1]
+                       if not any(md.as_list(d.get(k)) for k in ("added", "changed", "removed"))), blocking=False)
+    # #225: an answer seen outside the one save path (a ticket comment, a message) waits on its question as
+    # `seen: <where> "<words>"`. Until pm-loop saves it, the rule stays unknown, so this list says what to save.
+    add("R45", "open questions holding an answer seen outside pm-loop (`seen:`), not saved yet",
+        lambda: sorted(f"{q} ({d['_file']}): seen {d['seen'].strip()}" for q, d in questions.items()
+                       if d.get("seen", "").strip() and d.get("status") != "answered"), blocking=False)
+    add("R41", "not-written rows for code that nothing calls (`not-written: no caller: <why>`)",
+        lambda: sorted(f"{i} ({r['_file']}): {r['reason'].strip()}" for i, r in B["not_written"].items()
+                       if re.match(r"^not-written:\s*no caller:", r["reason"].strip())), blocking=False)
+    add("R16", "decisions with an empty changes list (a choice no row carries; a decision another one replaces is skipped)",
         lambda: sorted(d for d, x in decisions.items()
-                       if not md.as_list(x.get("changes")) and not md.as_list(x.get("reference"))), blocking=False)
+                       if not md.as_list(x.get("changes")) and not md.as_list(x.get("reference")) and d not in replaced),
+        blocking=False)
 
     def r17():
         rows = {}
@@ -2252,7 +2343,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             pages = [rel for rel in B["files"] if rel.split("/")[-2:-1] and rel.split("/")[-2] in changed]
             if scope is not None:   # this check reads every page of every thing a decision changes, book-wide;
                 pages = [rel for rel in pages if rel in scope]   # a narrow run only needs the ones in scope
-            for o in split_options(x.get("options", "")):
+            for o in md.split_options(x.get("options", "")):
                 o = re.sub(r"\s*\([^()]*\)\s*$", "", o).strip().lower()
                 if len(o.split()) < 4 or o in chosen:
                     continue
@@ -2352,22 +2443,25 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     # saved draft as of the live thing. A rule marked `today` on such a line claims the code does
     # this now, and the code that is running may do something else. Report, not blocking: a saved
     # change ahead of a deploy is ordinary mid-work, and the list is who to ask before trusting a row.
-    VER_KEY = re.compile(r'^\s*"(version|definitionVersion)"\s*:\s*(\d+)')
-    DEPLOYED_KEY = re.compile(r'^\s*"(deployedVersion|deployedDefinitionVersion)"\s*:\s*(\d+)')
-
+    # The deployed definition is deploymentState.workflowVersion. deployedVersion counts deployments: it is no
+    # version of the definition, and reading it as one reported drafts that were not ahead (#218).
     def version_gap(full):
-        """(own, deployed) when the file declares both and its own is the higher; else None."""
+        """(own, deployed) when the export declares both and its own is the higher; else None."""
         if full not in cache:
-            with open(full, errors="ignore") as f:
-                cache[full] = f.read().splitlines()
+            try:
+                with open(full, errors="ignore") as f:
+                    data = json.load(f)
+            except ValueError:
+                data = None
+            cache[full] = data if isinstance(data, dict) else {}
         own = dep = None
-        for ln in cache[full][:400]:          # these sit in the header of an export, never deep
-            m = VER_KEY.match(ln)
-            if m and own is None:
-                own = int(m.group(2))
-            m = DEPLOYED_KEY.match(ln)
-            if m and dep is None:
-                dep = int(m.group(2))
+        for d in (cache[full], cache[full].get("entity") if isinstance(cache[full].get("entity"), dict) else {}):
+            v = d.get("definitionVersion", d.get("version"))
+            if own is None and isinstance(v, int):
+                own = v
+            st = d.get("deploymentState")
+            if dep is None and isinstance(st, dict) and isinstance(st.get("workflowVersion"), int):
+                dep = st["workflowVersion"]
         if own is None or dep is None or own <= dep:
             return None
         return own, dep
@@ -2379,7 +2473,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 for m in SRC.finditer(ln):
                     alias, path = m.group(1), m.group(2)
                     base = B["aliases"].get(alias)
-                    if not base or not path.lower().endswith((".json", ".yaml", ".yml")):
+                    if not base or not path.lower().endswith(".json"):
                         continue
                     full = os.path.join(base, path)
                     if not os.path.isfile(full):
@@ -2426,7 +2520,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     def d2():
         return sorted(f"{d} changes no row" for d, x in decisions.items()
-                      if not md.as_list(x.get("changes")) and not md.as_list(x.get("reference")))
+                      if not md.as_list(x.get("changes")) and not md.as_list(x.get("reference")) and d not in replaced)
 
     def d3():
         bad = []
@@ -2439,6 +2533,33 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 elif not answered(q):
                     bad.append(f"{q} has a PM answer ({os.path.basename(path)}:{row['line']}), and is still open in the book")
         return bad
+    def d5():
+        bad = []
+        base = B["aliases"].get("pm")
+        for path in pm_files(base):
+            for row in answer_rows(path):
+                q = row["question"]
+                if q not in questions:
+                    continue   # D3 names it
+                own = questions[q]
+                own_first = own["_text"].count("\n", 0, own["_off"]) + 1
+                own_last = own_first + own["_text"][own["_off"]:].split("```", 2)[1].count("\n") + 1
+                live, gone = [], []
+                for rel in sorted(B["files"]):
+                    raw = B["files"][rel].split("\n")
+                    lines = live_text(B, rel).split("\n")
+                    for n, (ln, was) in enumerate(zip(lines, raw), 1):
+                        if rel == own["_file"] and own_first <= n <= own_last:
+                            continue
+                        if q in ids_in(ln):
+                            live.append(rel)
+                        elif q in ids_in(was):
+                            gone.append(rel)
+                if gone and not live:
+                    bad.append(f"{q} has a PM answer ({os.path.basename(path)}:{row['line']}), and only removed text "
+                               f"names it ({sorted(set(gone))[0]}): carry the answer into a live rule")
+        return bad
+
     def d4():
         bad = []
         if not things:
@@ -2447,7 +2568,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             bad.append("the book has no action pages: write one page per action before calling it done")
         return bad
     for cid, name, fn in (("D1", DONE_CHECKS[0][1], d1), ("D2", DONE_CHECKS[1][1], d2), ("D3", DONE_CHECKS[2][1], d3),
-                          ("D4", DONE_CHECKS[3][1], d4)):
+                          ("D4", DONE_CHECKS[3][1], d4), ("D5", DONE_CHECKS[4][1], d5)):
         if done:
             add(cid, name, fn)
         else:
@@ -2471,7 +2592,7 @@ def recommended_of(q):
     """The option a question recommends: its 'recommended:' key, or the option that ends with '(recommended)'."""
     if q.get("recommended", "").strip():
         return q["recommended"].strip()
-    return next((o for o in split_options(q.get("options", "")) if o.rstrip().endswith("(recommended)")), "")
+    return next((o for o in md.split_options(q.get("options", "")) if o.rstrip().endswith("(recommended)")), "")
 
 
 def pm_files(base):
@@ -2523,34 +2644,12 @@ def answer_row_bad(ln, quote, questions):
     return None
 
 
-def split_options(v):
-    """The options of a decision or question, split on the list's own separator: ' | ' when the list uses it,
-    else ';'. A separator inside brackets, like '(recommended; ours)', does not split."""
-    v = v.strip()
-    if v.startswith("[") and v.endswith("]"):
-        v = v[1:-1]
-    sep = "|" if " | " in v else ";"
-    out, depth, buf = [], 0, ""
-    for ch in v:
-        if ch == "(":
-            depth += 1
-        elif ch == ")" and depth > 0:
-            depth -= 1
-        if ch == sep and depth == 0:
-            out.append(buf.strip())
-            buf = ""
-        else:
-            buf += ch
-    out.append(buf.strip())
-    return [o for o in out if o]
-
-
 def chosen_is_option(chosen, options):
     """chosen is one whole option, with or without the option's last note in brackets ('(recommended)')."""
     def bare(o):
         return re.sub(r"\s*\([^()]*\)\s*$", "", o.strip()).strip()
     c = chosen.strip()
-    return any(c == o or bare(c) == bare(o) for o in split_options(options))
+    return any(c == o or bare(c) == bare(o) for o in md.split_options(options))
 
 
 def _reference_step():
@@ -2630,6 +2729,38 @@ def fresh_build_diff(root):
     return sorted(diff)
 
 
+def starters_of(B, inventory):
+    """What starts each action: a screen control, a kind, an actor (timer, program, agent, outside), or another
+    action. K13 and INV1 both read this one answer, so no start passes one of them and fails the other (#212)."""
+    actions = B["actions"]
+    starters = defaultdict(list)
+    for cid, r in B["controls"].items():
+        if is_na(r.get("action", "")) or r.get("action", "").startswith("no action: "):
+            continue
+        for a in [i for i in ids_in(r.get("action", "")) if shape(i) == "action"]:
+            starters[a].append(cid)
+    for kid, r in B["kinds"].items():
+        for a in ids_in(r.get("calls actions", "")):
+            starters[a].append(kid)
+    for aid, r in B["actors"].items():
+        for a in ids_in(r.get("starts actions", "")):
+            starters[a].append(aid)
+    for a, x in actions.items():          # "started_by: [<action id>]": another action starts this one
+        for b in x["started_by"]:
+            if b in actions and b != a:
+                starters[a].append(b)
+    by_automation = {}                     # automation id -> the book action it is (from the inventory)
+    for ia in (inventory or {}).get("actions", []):
+        if ia.get("automation") and ia["id"] in actions:
+            by_automation.setdefault(ia["automation"], ia["id"])
+    for a, x in actions.items():          # a started_from that is another action's automation
+        for ref in x["started_from"]:
+            b = by_automation.get(ref)
+            if b and b != a:
+                starters[a].append(b)
+    return starters
+
+
 def no_code_yet_actions(B, inv):
     """Action pages marked 'ours: no-code-yet' that the code cannot start: the inventory lacks the action,
     or its inventory row lists no start (the automation exists, and nothing calls it yet)."""
@@ -2643,6 +2774,7 @@ def inv_checks(add, B, inv):
     actions, things, links, nw = B["actions"], B["things"], B["links"], B["not_written"]
     inv_actions = {a["id"]: a for a in inv.get("actions", [])}
     skipped = no_code_yet_actions(B, inv)
+    starts = starters_of(B, inv)
 
     def no_code_yet(a, x):
         return a in skipped
@@ -2655,8 +2787,8 @@ def inv_checks(add, B, inv):
         for a, x in sorted(live_actions(B).items()):
             if no_code_yet(a, x):
                 continue    # the code does not have this action, so nothing in the code can start it (R23 lists it)
-            if not x["started_from"] and [b for b in x["started_by"] if b in actions and b != a]:
-                continue    # another action starts it, as K13 accepts
+            if not x["started_from"] and [s for s in starts.get(a, []) if s in actions or s in B["actors"]]:
+                continue    # an actor or another action starts it, as K13 accepts: no screen or code ref to match
             dropped = dict(x.get("not_started_from", []))
             if a in inv_actions:
                 given = {s.get("ref") for s in inv_actions[a].get("started_from", [])}
@@ -2730,6 +2862,14 @@ def inv_reports(add, B, inv):
         lambda: sorted({kind_id(k["list"], k["value"]) for k in inv.get("kinds", [])} - set(B["kinds"])), blocking=False)
     add("R12", INV_REPORTS[2][1], lambda: sorted(c for c in control_ids if c not in B["controls"]), blocking=False)
     add("R23", INV_REPORTS[3][1], lambda: sorted(no_code_yet_actions(B, inv)), blocking=False)
+    in_inv = inv_actions | {x.get("id") for x in inv.get("things", [])}
+    # #224: the screen step listed screens from the prototype and one code root. Every control the reader found
+    # sits on a screen, so a screen with controls and no screen row was built where the step did not look.
+    inv_screens = {".".join(c["id"].split(".")[:2]) for c in inv.get("screen_controls", [])
+                   if shape(c.get("id", "")) == "control"}
+    add("R46", INV_REPORTS[5][1], lambda: sorted(s for s in inv_screens if s not in B["screens"]), blocking=False)
+    add("R42", INV_REPORTS[4][1],
+        lambda: sorted(f"{i} ({r['_file']})" for i, r in B["not_written"].items() if i not in in_inv), blocking=False)
 
 
 def first_id(item):
@@ -2823,7 +2963,8 @@ def show(res, full=False, stream=sys.stdout):
         # above its listed count, a check blocks on the extra items only: the listed ones stay old faults
         count = len(items) - r.get("listed", 0) if kind == "block" else len(items)
         print(f"{cid} {kind} {count} {ids}".rstrip(), file=stream)
-        if full:
+        # a check that blocks prints every item, so a CI log shows each one to fix, not the first 5 (#219)
+        if full or (kind == "block" and count):
             for it in items:
                 print(f"    {it}", file=stream)
         if "listed" in r:
@@ -2876,7 +3017,7 @@ def main(argv=None):
                                     "scope list (K61). Default: <book>-work/pm")
     ap.add_argument("--full", action="store_true", help="print every failing item under its line")
     ap.add_argument("--done", action="store_true",
-                    help="also run the done checks D1 to D4: run it before you call the book done")
+                    help="also run the done checks D1 to D5: run it before you call the book done")
     ap.add_argument("--only", help="comma list of check ids to run (for example K24,K08); every other "
                                    "check is skipped (see check.py's module docstring)")
     ap.add_argument("--changed", help="comma list of pages that changed, relative to the book folder; "

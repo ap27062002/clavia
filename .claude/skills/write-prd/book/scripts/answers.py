@@ -107,7 +107,9 @@ class Book:
             title, sentence = self.rule_head[i]
             return sentence
         if i in self.questions:
-            return "Open question: " + self.questions[i].get("ask", "")
+            # the question's own status says if it is open; an answered one is never called open (#216)
+            q = self.questions[i]
+            return ("Open question: " if q.get("status") != "answered" else "Answered question: ") + q.get("ask", "")
         if i in self.examples:
             e = self.examples[i]
             return f"Given {e.get('given', '').replace(chr(10), '; ')}. When {e.get('when', '')}. Then {e.get('then', '').replace(chr(10), '; ')}."
@@ -120,7 +122,10 @@ class Book:
         if not d:
             return ""
         qs = md.as_list(d.get("questions"))
-        return d.get("status", "") + (f"; open: {', '.join(qs)}" if qs else "")
+        done = [q for q in qs if self.questions.get(q, {}).get("status") == "answered"]
+        still = [q for q in qs if q not in done]
+        return d.get("status", "") + (f"; open: {', '.join(still)}" if still else "") + \
+            (f"; answered: {', '.join(done)}" if done else "")
 
     def answer_cell(self, v):
         """'keep label.delete.r.untag' -> ('keep', 'label.delete.r.untag'); 'n/a: why' -> ('n/a', 'why')."""
@@ -302,7 +307,8 @@ def answer_page(bk, aid):
                     shown.add(i)
                     lines.append(f"{pad}  - Rule {bk.ref(rel, i)} ({bk.rule_status(i)}): {relink(bk.say(i), bk.home(i), rel)}")
             elif i in bk.questions:
-                lines.append(f"{pad}  - Not decided: {bk.ref(rel, i)}. {bk.say(i)}")
+                lead = "Decided" if bk.questions[i].get("status") == "answered" else "Not decided"
+                lines.append(f"{pad}  - {lead}: {bk.ref(rel, i)}. {bk.say(i)}")
         return lines
 
     # 3 linked things

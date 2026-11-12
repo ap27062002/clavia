@@ -4,6 +4,7 @@ It finds write-prd's book reader and uses it. It does not read books itself.
 It holds the gap kinds, the severities, and the shape of one gap row.
 """
 import functools
+import hashlib
 import importlib.util
 import json
 import os
@@ -66,7 +67,8 @@ KINDS = {
                         "concern differently: one page settles it and the other never mentions it",
     "reader-misses-shape": "a stored value has more than one shape (a mode field picks which field "
                            "holds the content), a writer makes one shape, and a reader handles only another; "
-                           "or a reader reads a stored field no writer sets any more",
+                           "or a reader reads a stored field no writer sets any more; or one read of a thing's rows "
+                           "lacks a field that a near copy of the read names",
 }
 # worst first; gaps.md lists rows in this order
 SEVERITIES = ["one-way-door", "money", "privacy", "law", "part-way", "normal"]
@@ -188,6 +190,15 @@ def slice_home(T, slice_id):
             if r.get("id") == slice_id:
                 return home_feature(T, r.get("trigger", "").strip())
     return ""
+
+
+def scope_folder(prefixes):
+    """The folder name of a scoped run: only-<its prefixes>. One scope, one folder, so a second scope never
+    writes over the first one's todo, done or review files (#227)."""
+    name = re.sub(r"[^a-z0-9.~-]+", "-", "+".join(sorted(set(prefixes))).lower()).strip("-")
+    if len(name) > 80:
+        name = name[:70] + "-" + hashlib.sha1(name.encode()).hexdigest()[:8]
+    return "only-" + name
 
 
 def load_json(path):

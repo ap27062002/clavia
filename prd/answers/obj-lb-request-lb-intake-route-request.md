@@ -94,7 +94,7 @@ Every rule that is switched on is read in its own order, and the first whose con
 
 #### obj-lb-request.lb-intake-route-request.r.deal-value-needs-a-deal · A value condition needs a deal with an amount on it
 **If** a rule's condition tests the deal value and the request names no deal, or the deal it names carries no amount, or the condition names no threshold, or either the amount or the threshold cannot be read as a number, **then the system shall** treat that condition as not fitting; the last two are silent, because the message names only a condition field it did not recognise and never a value it could not read, so a rule written with a threshold such as fifty thousand spelled in words looks switched on and never fits anything.
-- Status: removed; open: q.obj-lb-request-route-value-threshold-unreadable.
+- Status: removed; answered: q.obj-lb-request-route-value-threshold-unreadable.
 - Example obj-lb-request.lb-intake-route-request.x.no-deal-no-value: Given rule 1 asks for a deal value of fifty thousand or more; RQ-1052 came in from Slack and names no deal. When the routing rules are run over RQ-1052. Then rule 1 does not fit, and the run moves on; RQ-1052 is not routed by a value rule merely because its value is blank.
 - Example obj-lb-request.lb-intake-route-request.x.threshold-that-is-not-a-number: Given rule 1 tests the deal value against a threshold written as fifty thousand in words; RQ-1052 names a deal worth ninety thousand. When the routing rules are run over RQ-1052. Then rule 1 does not fit, although the deal is well over the threshold somebody meant; the message says nothing about it, because only an unrecognised condition field is reported and never an unreadable value; on the Routing rules page rule 1 still reads as switched on.
 

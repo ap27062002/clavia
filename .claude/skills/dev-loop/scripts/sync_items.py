@@ -76,7 +76,8 @@ import sys
 import tempfile
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, HERE)
 from repoint_quotes import SOURCE  # noqa: E402  (dev-loop)
 
 from pathlib import Path  # noqa: E402
@@ -308,6 +309,8 @@ def undeployed_draft_note(call, nebula_mjs, backend_dir, item_id):
 
 def run_fixup(call, root, script_name, scope_ids=None):
     """Run one fix-up script's --fix from repo root. Returns (code, stdout, stderr).
+    The script is the one beside this file. An app repo keeps its copy of the skills under
+    `.claude/skills`, so `<root>/skills/...` is not there.
 
     scope_ids, when given, is passed as repoint_quotes.py's --scope: a citation for an item
     this run did not just sync is left untouched, even if its old export file happens to be
@@ -316,7 +319,7 @@ def run_fixup(call, root, script_name, scope_ids=None):
     ahead) copy of that item happens to be -- and a second batch, with a different local copy,
     rewrites the same shared page's citation to a different answer. Two batches running at once
     then conflict on a page neither of them actually changed (dev-loop batch 25, 2026-10-20)."""
-    args = [sys.executable, os.path.join(root, "skills", "dev-loop", "scripts", script_name), "--fix"]
+    args = [sys.executable, os.path.join(HERE, script_name), "--fix"]
     if scope_ids and script_name == "repoint_quotes.py":
         args += ["--scope", ",".join(scope_ids)]
     if script_name == "one_version.py":

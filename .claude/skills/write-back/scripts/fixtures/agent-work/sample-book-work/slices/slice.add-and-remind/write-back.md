@@ -19,7 +19,7 @@ status: open
 | bug | what | becomes | new id | where | test |
 |---|---|---|---|---|---|
 | bug.remind-retry-twice | a failed send was retried a minute later and a second reminder went out | proof | proof.remind-retry-once | proofs.md | n/a: a proof is its own test |
-| fail:proof.remind-once | proof.remind-once failed in a round before it passed | check | S9X1 | skills/fixture-skill/scripts/check.py | skills/fixture-skill/scripts/test_check.py |
+| fail:proof.remind-once | proof.remind-once failed in a round before it passed | check | WB03 | skills/write-back/scripts/check.py | skills/write-back/scripts/test_check.py |
 
 ## 3. Gaps closed
 | gap | book id | proof | reason written |

@@ -29,17 +29,17 @@ After a suggestion or one of Clavia's clause cards was applied (legal-document.a
 
 #### legal-document.undo-suggestion.r.undo-takes-the-apply-back · Undo puts the clause back as it was before the apply
 **When** a person who may apply presses Undo on an applied card, **the system shall** take that apply back out of the live doc of the version it was applied to (dec.2026-11-10.the-side-pane-works-on-the-version-on-show; for an older version not built yet, as legal-document.run-playbook §1 says) (the tracked change, the plain words or the words and their comment, whichever it wrote), put the clause's words back as they were before it, and show the card open again, as the Word add-in's Undo does.
-- Status: decided; open: q.legal-document-apply-suggestion-writes-the-document, q.legal-document-run-playbook-same-as-word.
+- Status: decided; answered: q.legal-document-apply-suggestion-writes-the-document, q.legal-document-run-playbook-same-as-word.
 - Example legal-document.undo-suggestion.x.ana-undoes-fallback-1: Given Ana applied Fallback 1 to the Northwind NDA's Term clause as a tracked change. When Ana presses Undo on that card. Then the Term clause reads as it did before, with no tracked change of Ana's on it, and the card is open again; read back: the reopened document shows the Term clause with its old words.
 
 #### legal-document.undo-suggestion.r.only-legal-undoes · Only the legal side undoes
 **If** a person without the Legal or Admin app role asks to undo an apply, **then the system shall** refuse it on the server for every call, and the document **shall** stay as it is.
-- Status: decided; open: q.legal-document-playbook-who-may-run-and-apply.
+- Status: decided; answered: q.legal-document-playbook-who-may-run-and-apply.
 - Example legal-document.undo-suggestion.x.priya-cannot-undo: Given Priya created RQ-1750 and is not legal. When a call to undo Ana's apply on the Northwind NDA is made as Priya, straight to the server. Then it is refused and the Term clause keeps Ana's change.
 
 #### legal-document.undo-suggestion.r.a-changed-clause-is-not-undone · Words changed since the apply are not overwritten by Undo
 **If** the applied words changed after the apply (someone typed in them, or accepted or rejected the tracked change), **then the system shall** refuse the undo with the Doc API's paragraph guard, overwrite nothing, and the card **shall** say the clause changed since and offer Re-run.
-- Status: decided; open: q.legal-document-apply-suggestion-clause-changed-since.
+- Status: decided; answered: q.legal-document-apply-suggestion-clause-changed-since.
 - Example legal-document.undo-suggestion.x.ben-accepted-it-first: Given Ana applied Fallback 1 to the Term clause as a tracked change, and Ben accepted it in Show changes. When Ana presses Undo on the card. Then the accepted words stay, and Ana's card says the clause changed since, with Re-run.
 
 ## 3. What happens to linked things
@@ -65,15 +65,15 @@ None: no history rule names this action.
 
 ## 7. Other cases
 
-- **changed-while-open**: [legal-document.undo-suggestion.r.a-changed-clause-is-not-undone](../part-4-requests/legal-document/undo-suggestion.md) · Words changed since the apply are not overwritten by Undo (decided; open: q.legal-document-apply-suggestion-clause-changed-since).
+- **changed-while-open**: [legal-document.undo-suggestion.r.a-changed-clause-is-not-undone](../part-4-requests/legal-document/undo-suggestion.md) · Words changed since the apply are not overwritten by Undo (decided; answered: q.legal-document-apply-suggestion-clause-changed-since).
 - **copy**: n/a, an undo copies nothing.
-- **deleted-link**: [legal-document.apply-suggestion.r.a-read-only-document-is-refused](../part-4-requests/legal-document/apply-suggestion.md) · A document out for signature or signed cannot take an apply (decided; open: q.legal-document-apply-suggestion-read-only-document, q.legal-document-apply-suggestion-locked-server-refuses).
+- **deleted-link**: [legal-document.apply-suggestion.r.a-read-only-document-is-refused](../part-4-requests/legal-document/apply-suggestion.md) · A document out for signature or signed cannot take an apply (decided; answered: q.legal-document-apply-suggestion-read-only-document, q.legal-document-apply-suggestion-locked-server-refuses).
 - **empty-input**: n/a, Undo takes no input; it acts on one applied card.
 - **outside**: n/a, the words are taken out of the platform's own live doc; nothing goes outside the workspace.
-- **same-time**: [legal-document.undo-suggestion.r.a-changed-clause-is-not-undone](../part-4-requests/legal-document/undo-suggestion.md) · Words changed since the apply are not overwritten by Undo (decided; open: q.legal-document-apply-suggestion-clause-changed-since).
-- **server-check**: [legal-document.undo-suggestion.r.only-legal-undoes](../part-4-requests/legal-document/undo-suggestion.md) · Only the legal side undoes (decided; open: q.legal-document-playbook-who-may-run-and-apply).
+- **same-time**: [legal-document.undo-suggestion.r.a-changed-clause-is-not-undone](../part-4-requests/legal-document/undo-suggestion.md) · Words changed since the apply are not overwritten by Undo (decided; answered: q.legal-document-apply-suggestion-clause-changed-since).
+- **server-check**: [legal-document.undo-suggestion.r.only-legal-undoes](../part-4-requests/legal-document/undo-suggestion.md) · Only the legal side undoes (decided; answered: q.legal-document-playbook-who-may-run-and-apply).
 - **time**: n/a, Undo shows on an applied card while the pane holds its run, legal-document.run-playbook.r.the-list-lasts-for-the-pane.
-- **who-may**: [legal-document.undo-suggestion.r.only-legal-undoes](../part-4-requests/legal-document/undo-suggestion.md) · Only the legal side undoes (decided; open: q.legal-document-playbook-who-may-run-and-apply).
+- **who-may**: [legal-document.undo-suggestion.r.only-legal-undoes](../part-4-requests/legal-document/undo-suggestion.md) · Only the legal side undoes (decided; answered: q.legal-document-playbook-who-may-run-and-apply).
 
 ## 8. Where the screen says something else
 
@@ -81,8 +81,8 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-document.apply-suggestion.r.a-read-only-document-is-refused](../part-4-requests/legal-document/apply-suggestion.md) · A document out for signature or signed cannot take an apply (decided; open: q.legal-document-apply-suggestion-read-only-document, q.legal-document-apply-suggestion-locked-server-refuses).
-- [legal-document.run-playbook.r.the-list-lasts-for-the-pane](../part-4-requests/legal-document/run-playbook.md) · A run's list lasts while the pane does, as in Word (decided; open: q.legal-document-run-playbook-same-as-word).
+- [legal-document.apply-suggestion.r.a-read-only-document-is-refused](../part-4-requests/legal-document/apply-suggestion.md) · A document out for signature or signed cannot take an apply (decided; answered: q.legal-document-apply-suggestion-read-only-document, q.legal-document-apply-suggestion-locked-server-refuses).
+- [legal-document.run-playbook.r.the-list-lasts-for-the-pane](../part-4-requests/legal-document/run-playbook.md) · A run's list lasts while the pane does, as in Word (decided; answered: q.legal-document-run-playbook-same-as-word).
 
 ## 10. Open questions on the way
 

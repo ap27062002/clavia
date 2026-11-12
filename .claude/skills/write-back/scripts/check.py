@@ -7,8 +7,8 @@
 Prints one line per check:  <CHECK-ID> <block|report> <count> <first 5 failing ids>
 --draft turns WB05 (change note moved, CHANGES.md line) and the "status done" test into reports,
 for use before finish.py. --full prints every failing item under its line.
---repo is where skill paths in section 2 start (default: the git root that holds the book; outside git,
-the folder that holds the book). WB03 says so when that folder has no skills/.
+--repo is where skill paths in section 2 start (default: <plugin>, the folder that holds this skill's
+skills/ folder: the plugin root here, `.claude` in an app repo's copy).
 --root is where the evidence paths in the book rows' `last run` start (default: the current folder).
 A slice's proofs are its agreed rows in <book>/proofs.md (prove's slice_proofs); a proof passed when its `last run`
 is a pass with evidence that exists.
@@ -16,7 +16,6 @@ Exit code 1 when any blocking check counts more than 0.
 """
 import argparse
 import os
-import subprocess
 import sys
 
 from common import (BECOMES, START_FILE, WB_FILE, WB_HEADERS, WB_KEYS, WB_SECTIONS, book_check, book_rows,
@@ -28,12 +27,6 @@ from common import (BECOMES, START_FILE, WB_FILE, WB_HEADERS, WB_KEYS, WB_SECTIO
 from recheck import listed, touched
 import apply_rules
 from common import settings
-
-
-def repo_of(book):
-    """The git root above the book, or the folder that holds the book when it is not in git (e2e2.16)."""
-    r = subprocess.run(["git", "-C", book, "rev-parse", "--show-toplevel"], capture_output=True, text=True)
-    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else os.path.dirname(book)
 
 
 def wb_shape(wb, draft):
@@ -66,7 +59,7 @@ def wb_shape(wb, draft):
 
 def run(book, sdir, inventory=None, repo=None, draft=False, root="."):
     book, sdir = os.path.abspath(book), os.path.abspath(sdir)
-    repo = os.path.abspath(repo or repo_of(book))
+    repo = os.path.abspath(repo or os.path.dirname(SKILLS))
     out = {}
 
     def add(cid, name, fn, blocking=True):
@@ -199,13 +192,10 @@ def run(book, sdir, inventory=None, repo=None, draft=False, root="."):
                 elif not new or new.lower() in ("todo", "n/a"):
                     bad.append(f"{bid}: a proposed check needs the check id it proposes")
             elif kind == "check":
-                if not os.path.isdir(os.path.join(repo, "skills")):
-                    bad.append(f"{bid}: --repo {repo} has no skills/ folder; pass --repo <the repo root>")
-                    continue
                 for col in ("where", "test"):
                     p = os.path.join(repo, r[col].strip())
                     if not os.path.isfile(p):
-                        bad.append(f"{bid}: {col} {r[col]} is not a file")
+                        bad.append(f"{bid}: {col} {r[col]} is not a file under --repo {repo}")
                     elif new not in read(p):
                         bad.append(f"{bid}: check id {new} is not in {r[col]}")
         for bid in sorted(set(rows2) - set(bugs)):

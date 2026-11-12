@@ -385,6 +385,7 @@ def main():
           and all(r["slice"] for r in no_slice_report["rows"]))
 
     test_reconcile_by_feature()
+    test_reconcile_places_a_slice_as_filing_does()
     test_edge_ticket_with_no_book()
     test_not_filed_yet_has_no_ticket()
     test_ticket_holds_what_filing_gave_it()
@@ -462,6 +463,25 @@ def small_book(td):
     with open(os.path.join(book, "part-1-work", "feature-tasks.md"), "w", encoding="utf-8") as fh:
         fh.write("---\nid: feat.tasks\nkind: feature\ntitle: Tasks\ndepth: small\nstatus: draft\n---\n")
     return book
+
+
+def test_reconcile_places_a_slice_as_filing_does():
+    """PLANTED: a slice with 1 confirmed task row and 2 rejected label rows. Filing reads confirmed rows, so it
+    files the slice under task. Reconcile must place it there too, by the same rule, not by every row."""
+    def row(rid, book_id, status):
+        return {"id": rid, "kind": "rule-differs", "book_id": book_id, "slice": "slice.task-add", "status": status,
+                "severity": "normal", "part": "part-1-work", "feature": "feat.tasks.scope.add", "level": "main"}
+    rows = [row("a", "task.add.r.one", "confirmed"),
+            row("b", "label.delete.r.a", "rejected"), row("c", "label.delete.r.b", "rejected")]
+    task, label = (reconcile.build_report(m, rows, [], {}) for m in ("task", "label"))
+    check(f"planted: a task run lists the slice it must file as one of its rows "
+          f"(got missing {task['missing_in_atlas']}, rows {[r['slice'] for r in task['rows']]})",
+          task["missing_in_atlas"] == ["slice.task-add"] and [r["slice"] for r in task["rows"]] == ["slice.task-add"])
+    check(f"planted: a label run does not show a slice it never files (got {[r['slice'] for r in label['rows']]})",
+          label["rows"] == [] and label["missing_in_atlas"] == [])
+    confirmed = [r for r in rows if r["status"] == "confirmed"]
+    check("a slice's module is the same whether a script passes every row or only the confirmed ones",
+          common.slices_on_module(rows, "task") == common.slices_on_module(confirmed, "task") == {"slice.task-add"})
 
 
 def test_edge_ticket_with_no_book():

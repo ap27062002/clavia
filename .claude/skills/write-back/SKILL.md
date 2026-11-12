@@ -145,12 +145,12 @@ Start both in one message.
 ## Step 5. Check, then finish
 
 ```
-python3 <plugin>/skills/write-back/scripts/check.py <book> <work>/slices/<slice-id> --draft --repo <plugin>
+python3 <plugin>/skills/write-back/scripts/check.py <book> <work>/slices/<slice-id> --draft
 python3 <plugin>/skills/write-back/scripts/finish.py <book> <work>/slices/<slice-id> --inventory <work>/inventory.json
 ```
 
 `--draft` shows every fault except the ones `finish.py` fixes (the note's place, the `CHANGES.md` line, `status: done`, the gap list).
-`--repo` is the folder that holds `skills/`: the plugin folder, `<plugin>`. Without it, check.py uses the git root of the book. If the work folder is not that repo, check.py looks for `skills/` in the wrong place.
+A check's `where` and `test` paths in section 2 start at `<plugin>`, the folder that holds `skills/` (`.claude` in an app repo).
 `finish.py` refuses while any cell says `todo` or the book's own check has a blocking fault. It fills section 3's `reason written` cells itself. Then it closes the gaps, moves the note to `changes/done/` with `status: agreed`, adds one line to `CHANGES.md`, builds again, and runs `check.py`. It must exit 0.
 
 | Check | Blocks | What it asks |

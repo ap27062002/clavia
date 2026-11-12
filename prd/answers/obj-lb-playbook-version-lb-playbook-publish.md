@@ -75,27 +75,27 @@ gap is a findings row.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused · A playbook with a clause that has no Starting Position is not published
 **If** any clause of the playbook has no Starting Position, **then the system shall** refuse the publish, write nothing, and list those clauses, so the owner can fill them in first.
-- Status: decided; open: q.obj-lb-playbook-version-publish-refuses-empty.
+- Status: decided; answered: q.obj-lb-playbook-version-publish-refuses-empty.
 - Example obj-lb-playbook-version.lb-playbook-publish.x.audit-has-no-starting-position: Given "Vendor MSA" has 12 clauses; "Audit" has no Starting Position, and "Notices" has only spaces in it. When Ana presses Publish Changes. Then nothing is published, and the dialog says Finish these 2 clauses, naming them by title: "Audit" and "Notices"; no version row is written, and the playbook stays at v1.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused · A playbook with no clauses is not published
 **If** the playbook has no clauses at all, **then the system shall** refuse the publish, write nothing, and say to add a clause first.
-- Status: decided; open: q.obj-lb-playbook-version-publish-no-clauses.
+- Status: decided; answered: q.obj-lb-playbook-version-publish-no-clauses.
 - Example obj-lb-playbook-version.lb-playbook-publish.x.nda-has-no-clauses: Given Ana's draft "NDA" has no clauses. When Ana presses Publish. Then the publish is refused with words that say to add at least one clause first; no version row is written, and "NDA" stays a draft.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.the-refusal-names-clauses-by-title · Spaces count as no Starting Position, and the refusal names each clause by its title
 **If** a publish is refused for clauses with no Starting Position, **then the system shall** count words of only spaces as none, and list each refused clause by its title, or "Untitled clause" when it has none, never by its key.
-- Status: decided; open: q.obj-lb-playbook-version-publish-empty-details.
+- Status: decided; answered: q.obj-lb-playbook-version-publish-empty-details.
 - Example obj-lb-playbook-version.lb-playbook-publish.x.audit-has-no-starting-position: Given "Vendor MSA" has 12 clauses; "Audit" has no Starting Position, and "Notices" has only spaces in it. When Ana presses Publish Changes. Then nothing is published, and the dialog says Finish these 2 clauses, naming them by title: "Audit" and "Notices"; no version row is written, and the playbook stays at v1.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.each-publish-writes-one-history-row · Each publish writes one history row, with ids only
 **When** a publish writes a version, **the system shall** write one playbook history row with the publisher's platform user id, the playbook, the version number and the time, and no name or email.
-- Status: decided; open: q.obj-lb-playbook-version-publish-history-row.
+- Status: decided; answered: q.obj-lb-playbook-version-publish-history-row.
 - Example obj-lb-playbook-version.lb-playbook-publish.x.ana-publishes-v2: Given Ana owns "Vendor MSA" (key vendor-msa), published as v1; she has since changed its Liability clause. When Ana opens Publish and presses Publish Changes. Then a version row vendor-msa-v2, "Version 2", holds the clauses with the new Liability wording; "Vendor MSA" is live with version 2 and published version 2; one history row holds Ana's user id, vendor-msa, 2 and the time, and no name; read back: Ana closes the dialog and opens Versions; v2 is at the top, marked Latest, and the Playbooks list shows "Vendor MSA" as Published, v2.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.there-is-no-unpublish · Nothing takes a published playbook back to unpublished
 **The system shall** offer no way to unpublish a playbook: once published it stays live until it is archived, or until a new publish moves it to the next version.
-- Status: decided; open: q.playbook-publish-and-share.
+- Status: decided; answered: q.playbook-publish-and-share.
 - Example obj-lb-playbook-version.lb-playbook-publish.x.no-way-back-to-draft: Given "Vendor MSA" is published as v2. When Ana looks for a way to take it back to unpublished, in the Publish dialog and in the title menu. Then there is none; the menu offers Archive, not Unpublish; read back: the Playbooks list still shows "Vendor MSA" as Published, v2.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.nothing-new-holds-publish-changes-back · Publish Changes waits until there is something new to publish
@@ -155,7 +155,7 @@ History types it writes, and the triggers that listen to them:
 - **changed-while-open**: [obj-lb-playbook-version.lb-playbook-publish.r.the-typing-is-saved-first](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) · What is still being typed is saved before the snapshot is taken (today).
 - **copy**: n/a, a publish copies no playbook; a copy writes its own version 1 (obj-lb-playbook.lb-playbook-duplicate).
 - **deleted-link**: [obj-lb-playbook-version.lb-playbook-publish.x.deleted-while-the-dialog-was-open](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md). Given Ana has the Publish dialog open on "NDA", and in another tab she deletes "NDA" for real. When Ana presses Publish in the first tab. Then the publish is refused with No playbook found with key nda.; the dialog stays open with that message, and no version row is written.
-- **empty-input**: [obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) · A playbook with no clauses is not published (decided; open: q.obj-lb-playbook-version-publish-no-clauses).
+- **empty-input**: [obj-lb-playbook-version.lb-playbook-publish.r.a-playbook-with-no-clauses-is-refused](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) · A playbook with no clauses is not published (decided; answered: q.obj-lb-playbook-version-publish-no-clauses).
 - **input-while-busy**: [obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) · The dialog waits while a publish runs (today).
 - **outside**: n/a, nothing leaves the app; the agent's tools read the new version on their next call.
 - **part-done**: [obj-lb-playbook-version.lb-playbook-publish.r.the-playbook-is-set-live-by-its-key](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) · The last step finds the playbook row by its key (today).
@@ -171,9 +171,9 @@ History types it writes, and the triggers that listen to them:
 ## 9. Rules on other pages that decide part of this
 
 - [obj-lb-playbook-version.r.the-author-is-the-platform-stamp](../part-2-playbooks/obj-lb-playbook-version/00-about.md) · A version's author is the platform user whose run wrote it (today).
-- [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; open: q.obj-lb-playbook-version-publish-history-row).
+- [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; answered: q.obj-lb-playbook-version-publish-history-row).
 - [obj-lb-playbook-version.r.numbers-are-unique-per-playbook](../part-2-playbooks/obj-lb-playbook-version/00-about.md) · Two versions of one playbook never share a number (today).
-- [obj-lb-playbook.r.publish-from-archived](../part-2-playbooks/obj-lb-playbook/00-about.md) · Publish refuses an archived playbook (decided; open: q.obj-lb-playbook-publish-from-archived).
+- [obj-lb-playbook.r.publish-from-archived](../part-2-playbooks/obj-lb-playbook/00-about.md) · Publish refuses an archived playbook (decided; answered: q.obj-lb-playbook-publish-from-archived).
 - [obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the screens hide what a person may not see, and the server returns every playbook (today).
 
 ## 10. Open questions on the way

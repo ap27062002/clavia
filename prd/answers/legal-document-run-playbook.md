@@ -33,54 +33,54 @@ The code does not do this yet. Today the pane draws the Playbook tab turned off,
 
 #### legal-document.run-playbook.r.a-run-checks-the-document-as-word-does · A run checks each clause and lists them worst first, as the Word add-in does
 **When** a person who may run picks a playbook in the Playbook tab of a request document's side pane and presses Run, **the system shall** check the version of that document on show against the playbook (the newest, or an older one the person went back to, dec.2026-11-10.the-side-pane-works-on-the-version-on-show; an older one is not built yet, legal-document.run-playbook §1), as the Word add-in's Playbook tab does: the clause list shows each clause's position, worst first, then the clauses missing from the document, then the ones the playbook does not cover, and each clause opens to its suggestion card.
-- Status: decided; open: q.legal-document-run-playbook-same-as-word.
+- Status: decided; answered: q.legal-document-run-playbook-same-as-word.
 - Example legal-document.run-playbook.x.ana-runs-the-nda-playbook: Given RQ-1750 has the Northwind NDA at v2; Ana has the Legal app role; the NDA playbook is live and Ana may see it. When Ana opens the NDA's Playbook tab, picks the NDA playbook and presses Run. Then a note at the foot of the list counts the clauses done while the run goes; the list shows the NDA's clauses worst first, then those missing, then those the playbook does not cover, and the risk bar counts each position; read back: Ana goes to the Comments tab and back to Playbook, and the same list is there; read back: one OBJ_lb_contract for Ana, the Northwind NDA and the NDA playbook names v2, with a review clause row per clause, and the request's Activity has no line for the run.
 
 #### legal-document.run-playbook.r.the-pane-shows-words-states · The pane's states are the Word add-in's
 **While** a request document's Playbook tab is open, **the system shall** show the Word add-in's states and no others: before a run, the chosen playbook's clauses with the line "These are the playbook’s clauses. Run it to check your document against them." and Run; while a run goes, the list with a note at its foot that counts about how many clauses are done; after a run that failed, "Couldn't run the playbook" with the reason, Re-run playbook and Run another playbook; and a search or filter with nothing in it says so, with a way back to all clauses.
-- Status: decided; open: q.legal-document-run-playbook-same-as-word.
+- Status: decided; answered: q.legal-document-run-playbook-same-as-word.
 - Example legal-document.run-playbook.x.a-run-that-fails: Given the analysis does not finish in time. When Ana runs the NDA playbook on the Northwind NDA. Then the pane says "Couldn't run the playbook" with the reason, Re-run playbook and Run another playbook; read back: Re-run playbook runs the same playbook again.
 - Example legal-document.run-playbook.x.before-the-first-run: Given nobody has run a playbook on the Northwind NDA in Ana's pane. When Ana picks the NDA playbook in the Playbook tab. Then the pane lists the playbook's clauses with "These are the playbook’s clauses. Run it to check your document against them." and Run; read back: nothing is written until Ana presses Run.
 
 #### legal-document.run-playbook.r.the-risk-bar-counts-the-last-run · The risk bar counts the clauses of the run on show
 **While** a run's list is on show, **the system shall** draw the risk bar as the Word add-in does: one part per position, each as wide as its share of the run's clauses with its count, pressing a part filters the list to that position and pressing it again shows all; while a run goes and nothing is scored yet, each position shows 0.
-- Status: decided; open: q.legal-document-run-playbook-same-as-word.
+- Status: decided; answered: q.legal-document-run-playbook-same-as-word.
 - Example legal-document.run-playbook.x.ana-runs-the-nda-playbook: Given RQ-1750 has the Northwind NDA at v2; Ana has the Legal app role; the NDA playbook is live and Ana may see it. When Ana opens the NDA's Playbook tab, picks the NDA playbook and presses Run. Then a note at the foot of the list counts the clauses done while the run goes; the list shows the NDA's clauses worst first, then those missing, then those the playbook does not cover, and the risk bar counts each position; read back: Ana goes to the Comments tab and back to Playbook, and the same list is there; read back: one OBJ_lb_contract for Ana, the Northwind NDA and the NDA playbook names v2, with a review clause row per clause, and the request's Activity has no line for the run.
 
 #### legal-document.run-playbook.r.only-legal-runs · Only the legal side runs a playbook on a request's document
 **If** a person without the Legal or Admin app role asks to run a playbook on a request's document, **then the system shall** refuse it on the server for every call, not only by hiding Run, and run nothing.
-- Status: decided; open: q.legal-document-playbook-who-may-run-and-apply.
+- Status: decided; answered: q.legal-document-playbook-who-may-run-and-apply.
 - Example legal-document.run-playbook.x.priya-cannot-run: Given Priya created RQ-1750 and has no Legal or Admin app role. When a call to run the NDA playbook on the Northwind NDA is made as Priya, from the screen or straight to the server. Then it is refused and nothing runs.
 
 #### legal-document.run-playbook.r.no-results-for-non-legal · A person who is not legal sees no playbook results
 **If** a person without the Legal or Admin app role opens a request document's side pane, **then the system shall** show them no playbook result of that document, and the server **shall** refuse them any read of one.
-- Status: decided; open: q.legal-document-playbook-others-see-results.
+- Status: decided; answered: q.legal-document-playbook-others-see-results.
 - Example legal-document.run-playbook.x.priya-sees-no-results: Given Ana ran the NDA playbook on the Northwind NDA; Priya created RQ-1750 and is not legal. When Priya opens the Northwind NDA on RQ-1750's Documents tab. Then Priya sees no clause list, no risk bar and no suggestion card of Ana's run.
 
 #### legal-document.run-playbook.r.the-tab-for-non-legal · How the Playbook tab is drawn for a person who is not legal
 **While** a person without the Legal or Admin app role has a request document's side pane open, **the system shall not** draw its Playbook tab, and **shall** show them no result of any run.
-- Status: decided; open: q.legal-document-run-playbook-tab-for-non-legal.
+- Status: decided; answered: q.legal-document-run-playbook-tab-for-non-legal.
 - Example legal-document.run-playbook.x.priya-opens-the-pane: Given Ana ran the NDA playbook on the Northwind NDA; Priya created RQ-1750 and is not legal. When Priya opens the Northwind NDA's side pane on RQ-1750's Documents tab. Then the pane has no Playbook tab, and shows nothing of Ana's run.
 
 #### legal-document.run-playbook.r.the-keyboard-is-words · The keyboard ways of both tabs are the Word add-in's
 **While** a request document's Playbook or Ask Clavia tab is open, **the system shall** offer the Word add-in's keyboard ways with no change: moving through the clause list, opening and closing the Apply menu and the sheets, and where focus goes back when one closes.
-- Status: decided; open: q.legal-document-run-playbook-same-as-word.
+- Status: decided; answered: q.legal-document-run-playbook-same-as-word.
 - Example legal-document.run-playbook.x.ana-uses-the-keyboard: Given Ana ran the NDA playbook on the Northwind NDA. When Ana moves through the clause list, opens a card's Apply menu and closes it, using the keyboard only. Then each key does what it does in the Word add-in's Playbook tab, and focus goes back where the Word add-in puts it.
 
 #### legal-document.run-playbook.r.the-list-lasts-for-the-pane · A run's list lasts while the pane does, as in Word
 **When** a person leaves the Playbook tab and comes back, **the system shall** show the same run's list, with what they applied; **when** the page is reloaded, **the system shall** start the pane clean, as the Word add-in's pane does.
-- Status: decided; open: q.legal-document-run-playbook-same-as-word.
+- Status: decided; answered: q.legal-document-run-playbook-same-as-word.
 - Example legal-document.run-playbook.x.ana-reloads: Given Ana ran the NDA playbook and applied one card. When Ana reloads the request page and opens the Playbook tab again. Then the pane starts clean, with no list on show; the words she applied stay in the document; read back: the document on the page still shows her applied change.
 
 #### legal-document.run-playbook.r.where-a-run-is-kept · Where a run on a request's document is stored
 **When** a run finishes, **the system shall** keep it as the Word add-in keeps one: the same analysis automation writes one `OBJ_lb_contract` per reader, document and playbook, its source the request, naming the document and the version it read, with its review clause rows, and a later run by the same reader of the same playbook on the same document updates that contract; the pane **shall not** reopen it after a reload; **when** the document is deleted, its runs' contracts and their review clause rows **shall** be deleted with it.
-- Status: decided; open: q.legal-document-run-playbook-where-a-run-is-kept.
+- Status: decided; answered: q.legal-document-run-playbook-where-a-run-is-kept.
 - Example legal-document.run-playbook.x.ana-runs-the-nda-playbook: Given RQ-1750 has the Northwind NDA at v2; Ana has the Legal app role; the NDA playbook is live and Ana may see it. When Ana opens the NDA's Playbook tab, picks the NDA playbook and presses Run. Then a note at the foot of the list counts the clauses done while the run goes; the list shows the NDA's clauses worst first, then those missing, then those the playbook does not cover, and the risk bar counts each position; read back: Ana goes to the Comments tab and back to Playbook, and the same list is there; read back: one OBJ_lb_contract for Ana, the Northwind NDA and the NDA playbook names v2, with a review clause row per clause, and the request's Activity has no line for the run.
 - Example legal-document.run-playbook.x.the-nda-is-deleted: Given Ana ran the NDA playbook on the Northwind NDA, so one OBJ_lb_contract with its review clause rows names it. When Ben deletes the Northwind NDA from RQ-1750. Then the contract of Ana's run and its review clause rows are deleted with the document; read back: no OBJ_lb_contract names the Northwind NDA.
 
 #### legal-document.run-playbook.r.a-new-version-after-a-run · What a new version does to a run on show
 **When** a new version is added to a document whose Playbook tab shows a run, **the system shall** keep that run on show, as the Word add-in keeps its list while the document changes; a run still going **shall** finish on the version it read, and Re-run **shall** check the version on show (dec.2026-11-10.the-side-pane-works-on-the-version-on-show), which is the newest unless the person went back to an older one. Re-run on an older version is not built yet.
-- Status: decided; open: q.legal-document-run-playbook-a-new-version.
+- Status: decided; answered: q.legal-document-run-playbook-a-new-version.
 - Example legal-document.run-playbook.x.a-new-version-lands: Given Ana's Playbook tab shows a run of the NDA playbook on v2 of the Northwind NDA. When Ben uploads v3 of the Northwind NDA. Then Ana's pane keeps the run of v2 on show; read back: Ana presses Re-run and the run checks v3.
 
 #### legal-document.run-playbook.r.switching-the-version-on-show · What the Playbook tab shows when the person switches versions
@@ -90,12 +90,12 @@ The code does not do this yet. Today the pane draws the Playbook tab turned off,
 
 #### legal-document.run-playbook.r.one-run-at-a-time · A second Run while one goes
 **While** a run of a document is going in a person's pane, **the system shall** keep Run and Re-run off in that pane; another legal person's run of the same document **shall** be their own, and **shall not** touch this pane.
-- Status: decided; open: q.legal-document-run-playbook-two-at-once.
+- Status: decided; answered: q.legal-document-run-playbook-two-at-once.
 - Example legal-document.run-playbook.x.ben-runs-while-ana-does: Given Ana's run of the NDA playbook on the Northwind NDA is still going. When Ana presses Re-run, or Ben runs the same playbook on the same document. Then Ana's Run and Re-run are off until her run finishes; Ben's run is his own: Ana's pane shows only her run.
 
 #### legal-document.run-playbook.r.history · What a run writes to the request's Activity
 **When** a run finishes, **the system shall** write nothing to the request's Activity.
-- Status: decided; open: q.legal-document-playbook-history.
+- Status: decided; answered: q.legal-document-playbook-history.
 - Example legal-document.run-playbook.x.ana-runs-the-nda-playbook: Given RQ-1750 has the Northwind NDA at v2; Ana has the Legal app role; the NDA playbook is live and Ana may see it. When Ana opens the NDA's Playbook tab, picks the NDA playbook and presses Run. Then a note at the foot of the list counts the clauses done while the run goes; the list shows the NDA's clauses worst first, then those missing, then those the playbook does not cover, and the risk bar counts each position; read back: Ana goes to the Comments tab and back to Playbook, and the same list is there; read back: one OBJ_lb_contract for Ana, the Northwind NDA and the NDA playbook names v2, with a review clause row per clause, and the request's Activity has no line for the run.
 
 ## 3. What happens to linked things
@@ -122,19 +122,19 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **call-fails**: [legal-document.run-playbook.x.a-run-that-fails](../part-4-requests/legal-document/run-playbook.md). Given the analysis does not finish in time. When Ana runs the NDA playbook on the Northwind NDA. Then the pane says "Couldn't run the playbook" with the reason, Re-run playbook and Run another playbook; read back: Re-run playbook runs the same playbook again.
-- **changed-while-open**: [legal-document.run-playbook.r.a-new-version-after-a-run](../part-4-requests/legal-document/run-playbook.md) · What a new version does to a run on show (decided; open: q.legal-document-run-playbook-a-new-version).
+- **changed-while-open**: [legal-document.run-playbook.r.a-new-version-after-a-run](../part-4-requests/legal-document/run-playbook.md) · What a new version does to a run on show (decided; answered: q.legal-document-run-playbook-a-new-version).
 - **copy**: n/a, a run copies nothing, and a document is never copied.
 - **deleted-link**: [legal-document.run-playbook.x.the-nda-is-deleted](../part-4-requests/legal-document/run-playbook.md). Given Ana ran the NDA playbook on the Northwind NDA, so one OBJ_lb_contract with its review clause rows names it. When Ben deletes the Northwind NDA from RQ-1750. Then the contract of Ana's run and its review clause rows are deleted with the document; read back: no OBJ_lb_contract names the Northwind NDA.
 - **empty-input**: [legal-document.run-playbook.x.before-the-first-run](../part-4-requests/legal-document/run-playbook.md). Given nobody has run a playbook on the Northwind NDA in Ana's pane. When Ana picks the NDA playbook in the Playbook tab. Then the pane lists the playbook's clauses with "These are the playbook’s clauses. Run it to check your document against them." and Run; read back: nothing is written until Ana presses Run.
-- **input-while-busy**: [legal-document.run-playbook.r.one-run-at-a-time](../part-4-requests/legal-document/run-playbook.md) · A second Run while one goes (decided; open: q.legal-document-run-playbook-two-at-once).
+- **input-while-busy**: [legal-document.run-playbook.r.one-run-at-a-time](../part-4-requests/legal-document/run-playbook.md) · A second Run while one goes (decided; answered: q.legal-document-run-playbook-two-at-once).
 - **outside**: n/a, the run calls the platform's own analysis automation; nothing goes to a person or a system outside the workspace.
 - **outside-value**: n/a, nothing is sent outside the workspace.
-- **part-done**: [legal-document.run-playbook.r.where-a-run-is-kept](../part-4-requests/legal-document/run-playbook.md) · Where a run on a request's document is stored (decided; open: q.legal-document-run-playbook-where-a-run-is-kept).
+- **part-done**: [legal-document.run-playbook.r.where-a-run-is-kept](../part-4-requests/legal-document/run-playbook.md) · Where a run on a request's document is stored (decided; answered: q.legal-document-run-playbook-where-a-run-is-kept).
 - **read-cap**: n/a, the playbook picker lists the live playbooks this person may see, read as the app's Playbooks list reads them, so it stops where that list stops.
-- **same-time**: [legal-document.run-playbook.r.one-run-at-a-time](../part-4-requests/legal-document/run-playbook.md) · A second Run while one goes (decided; open: q.legal-document-run-playbook-two-at-once).
-- **server-check**: [legal-document.run-playbook.r.only-legal-runs](../part-4-requests/legal-document/run-playbook.md) · Only the legal side runs a playbook on a request's document (decided; open: q.legal-document-playbook-who-may-run-and-apply).
-- **time**: [legal-document.run-playbook.r.the-list-lasts-for-the-pane](../part-4-requests/legal-document/run-playbook.md) · A run's list lasts while the pane does, as in Word (decided; open: q.legal-document-run-playbook-same-as-word).
-- **who-may**: [legal-document.run-playbook.r.only-legal-runs](../part-4-requests/legal-document/run-playbook.md) · Only the legal side runs a playbook on a request's document (decided; open: q.legal-document-playbook-who-may-run-and-apply).
+- **same-time**: [legal-document.run-playbook.r.one-run-at-a-time](../part-4-requests/legal-document/run-playbook.md) · A second Run while one goes (decided; answered: q.legal-document-run-playbook-two-at-once).
+- **server-check**: [legal-document.run-playbook.r.only-legal-runs](../part-4-requests/legal-document/run-playbook.md) · Only the legal side runs a playbook on a request's document (decided; answered: q.legal-document-playbook-who-may-run-and-apply).
+- **time**: [legal-document.run-playbook.r.the-list-lasts-for-the-pane](../part-4-requests/legal-document/run-playbook.md) · A run's list lasts while the pane does, as in Word (decided; answered: q.legal-document-run-playbook-same-as-word).
+- **who-may**: [legal-document.run-playbook.r.only-legal-runs](../part-4-requests/legal-document/run-playbook.md) · Only the legal side runs a playbook on a request's document (decided; answered: q.legal-document-playbook-who-may-run-and-apply).
 
 ## 8. Where the screen says something else
 

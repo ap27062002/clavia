@@ -71,7 +71,7 @@ None: no history rule names this action.
 - **outside**: n/a, nothing reaches outside the browser. Taking a conversation in writes one list in the page and tells nothing else.
 - **same-time**: [chat-thread.seed.r.a-handle-already-in-the-list-is-left-alone](../part-1-chat/chat-thread/seed.md) · A conversation already there is returned untouched (today).
 - **time**: n/a, it takes effect at once, and starts nothing that has to be waited for.
-- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).
+- **who-may**: [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
 
 ## 8. Where the screen says something else
 
@@ -79,7 +79,7 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; open: q.chat-conversation-ownership).
+- [chat-thread.r.who-may](../part-1-chat/chat-thread/00-about.md) · Anyone with the app open may read, rename and delete any conversation (today; answered: q.chat-conversation-ownership).
 
 ## 10. Open questions on the way
 

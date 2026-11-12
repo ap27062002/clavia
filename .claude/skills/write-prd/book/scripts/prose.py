@@ -11,6 +11,9 @@ import re
 from collections import defaultdict
 
 MIN_WORDS = 8        # shorter sentences are too plain to call a copy
+# A clause cut off at ';' is judged alone only when it has this many plain words. A short status tail
+# ('; the email is not built yet') rightly repeats on many pages (#243). A whole sentence needs only MIN_WORDS.
+MIN_CLAUSE = 12
 NEAR = 0.7           # share of the shorter sentence's 3-word runs found in the longer one
 NUMBERS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve "
                                       "thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
@@ -37,9 +40,14 @@ def prose_lines(text):
 
 
 def sentences(line):
+    """(text, cut) for each part of the line judged alone: a whole sentence, or a clause cut at ';' (cut True)."""
     line = re.sub(r"\*\*", "", line)
     line = re.sub(r"^\s*(?:[-*]|\d+\.)\s+", "", line)
-    return [s for s in re.split(r"(?<=[.!?;])\s+", line) if s.strip()]
+    out = []
+    for s in re.split(r"(?<=[.!?])\s+", line):
+        parts = [c for c in re.split(r"(?<=;)\s+", s) if c.strip()]
+        out += [(c, len(parts) > 1) for c in parts]
+    return out
 
 
 def words(s):
@@ -48,6 +56,13 @@ def words(s):
     s = re.sub(r"[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:~[a-z0-9.-]+)?", " ", s.lower())  # ids are pointers, not words
     # small words and endings carry no meaning here; dropping them finds a copy with a few words changed
     return [re.sub(r"(?<=[a-z]{3})(?:es|s|ed|ing|e)$", "", w) for w in re.findall(r"[a-z0-9]+", s) if w not in SMALL]
+
+
+def plain_count(s):
+    """The words of a sentence as a person reads them: small words count; code, ids, paths and link targets do not."""
+    s = re.sub(r"`[^`]*`", " ", s)
+    s = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s)
+    return len([w for w in s.split() if re.search(r"[A-Za-z0-9]", w) and not re.search(r"\w[./]\w", w)])
 
 
 def runs(w):
@@ -59,9 +74,9 @@ def copies(files, skip_pair=None):
     items = []
     for rel, t in files.items():
         for n, ln in prose_lines(t):
-            for s in sentences(ln):
+            for s, cut in sentences(ln):
                 w = words(s)
-                if len(w) >= MIN_WORDS:
+                if len(w) >= MIN_WORDS and (not cut or plain_count(s) >= MIN_CLAUSE):
                     items.append((rel, n, s.strip(), runs(w)))
     index = defaultdict(set)
     for i, it in enumerate(items):
@@ -90,7 +105,12 @@ def _close(text, i):
     return len(text)
 
 
-def _split(items):
+CLAUSE = r"(?:which|who|whose|where)\s+\w"
+
+
+def _split(items, cut_clauses=True):
+    """The items of a list. With cut_clauses, a ', which ...' clause (or who, whose, where) tells about the
+    item before it and is no item of its own (#216); the items after it are kept."""
     parts, depth, cur = [], 0, ""
     sep = ";" if ";" in re.sub(r"\([^()]*\)", "", items) else ","
     for ch in items:
@@ -101,6 +121,8 @@ def _split(items):
         else:
             cur += ch
     parts.append(cur)
+    if cut_clauses:
+        parts = [re.split(r",\s+" + CLAUSE, p)[0] for p in parts if not re.match(r"\s*" + CLAUSE, p)]
     parts = [re.sub(r"^\s*(?:and|or)\s+", "", p).strip() for p in parts if p.strip()]
     if len(parts) == 1:
         parts = [p for p in re.split(r"\s+(?:and|or)\s+", parts[0]) if p.strip()]
@@ -130,7 +152,9 @@ def counts(files, pages):
                 want = _value(m.group(1))
                 if len(items) < 2 or want < 2:   # 'one' is mostly 'a'; a single item is an aside
                     continue
-                if want != len(items):
+                # a count that matched when a clause was read as an item passed before #216; it still passes,
+                # so no old book gets a new block
+                if want != len(items) and want != len(_split(inside, cut_clauses=False)):
                     bad.append(f"{rel}:{n} says {m.group(1)} {m.group(2)} and lists {len(items)}: {items}")
             # a thing page's 'N things' is the things that hold it (front matter held_by)
             if held:
@@ -163,11 +187,30 @@ if __name__ == "__main__":
                  "The palette has 57 filters (9 hidden).\n**When** a list is deleted, **the system shall** refuse the delete and name the project.\n",
          "b.md": "---\nid: b\nkind: front\n---\n\nWhen a list is deleted, the system shall refuse the delete and name the project that uses it.\n"
                  "When a list is deleted, the system shall refuse it.\n",
-         "c.md": "---\nid: c\nkind: front\n---\n\nWhen lists are deleted, the system refuses the deletes and names the project.\n"}
-    pg = {"a.md": {"kind": "front"}, "b.md": {"kind": "front"}, "c.md": {"kind": "front"}}
+         "c.md": "---\nid: c\nkind: front\n---\n\nWhen lists are deleted, the system refuses the deletes and names the project.\n",
+         # a status tail of 10 words after a semicolon, on 2 pages: too short to call a copy
+         "d.md": "---\nid: d\nkind: front\n---\n\nLabels show beside each task title on the board; reminder "
+                 "email not built yet, waits on mail provider setup.\n",
+         "e.md": "---\nid: e\nkind: front\n---\n\nProjects are listed in the side panel for each team; reminder "
+                 "email not built yet, waits on mail provider setup.\n"}
+    pg = {k: {"kind": "front"} for k in f}
     c = counts(f, pg)
     d = copies(f)
     print(c, d, sep="\n")
+    # 'three kinds: a, b and c, which ...' lists three; the which clause is no fourth item
+    assert not counts({"w.md": "Tasks have three kinds: bugs, chores, and stories, which come from the import.\n"},
+                      {"w.md": {"kind": "front"}}), "a ', which' clause is counted as an item"
+    # a clause in the middle: the items after it still count
+    assert not counts({"w.md": "Tasks have three kinds: bug; chore, which is the default; story.\n"},
+                      {"w.md": {"kind": "front"}}), "the items after a ', which' clause are lost"
+    assert counts({"w.md": "Tasks have four kinds: bug; chore, which is the default; story.\n"},
+                  {"w.md": {"kind": "front"}}), "a wrong count around a ', which' clause passes"
+    # a whole sentence copied onto 2 pages is a copy, however few plain words it has: one word added
+    # or taken away does not change the answer (#243)
+    for rule in ("**When** members archive projects, **the system shall** cancel waiting reminder emails.",
+                 "**When** members archive projects, **the system shall** cancel all waiting reminder emails."):
+        two = {r: f"---\nid: {r[0]}\nkind: front\n---\n\n{rule}\n" for r in ("g.md", "h.md")}
+        assert copies(two), f"a whole sentence on 2 pages is no copy: {rule}"
     assert len(c) == 1 and "Nine" in c[0], c
     # b.md:6 is a copy; c.md:6 is a near copy with words changed; b.md:7 is too short to judge
     assert len(d) == 3 and "a.md:10 and b.md:6" in d[0] and "a.md:10 and c.md:6" in d[1] and "b.md:6 and c.md:6" in d[2], d
