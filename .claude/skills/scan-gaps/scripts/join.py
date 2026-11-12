@@ -19,7 +19,7 @@ import re
 import sys
 from collections import Counter
 
-from common import KINDS, ROW_KEYS, SEVERITIES, cell, load_json, save_json, scope_folder
+from common import HAZARD_ID, KINDS, ROW_KEYS, SEVERITIES, cell, load_json, save_json, scope_folder
 
 SAME_AS = re.compile(r"^\s*same[\s-]as\s+(\S+)", re.IGNORECASE)
 
@@ -27,6 +27,13 @@ SAME_AS = re.compile(r"^\s*same[\s-]as\s+(\S+)", re.IGNORECASE)
 def chunk_base(part_name):
     """todo.19: part-1-billing-3 -> part-1-billing: chunk.py's own chunks of one part."""
     return re.sub(r"-\d+$", "", part_name)
+
+
+def no_reader(rows):
+    """A trap's harm depends on what reads the value next, so a confirmed trap row must say (#208)."""
+    return [f"{r['id']}: a confirmed trap row names no reader: say what reads the value next and what it does with it"
+            for r in rows if r["id"].startswith(HAZARD_ID) and r.get("status") == "confirmed"
+            and not str(r.get("reader") or "").strip()]
 
 
 def done_rows(path):
@@ -87,6 +94,8 @@ def join(gaps_dir, also=None, head=None):
             rows[rid] = {k: r.get(k, old.get(k, "")) for k in ROW_KEYS}
             if "feature" not in r and "feature" not in old:
                 del rows[rid]["feature"]    # confirmed before rows named a feature: check.py R3 lists it
+            if not rows[rid]["reader"]:
+                del rows[rid]["reader"]     # only a trap row names one
     # a gap two confirmers both found can get dropped twice, each "same as" the
     # other, so neither is ever confirmed; list that instead of losing it (todo.19)
     same_as_unconfirmed = []
@@ -103,6 +112,7 @@ def join(gaps_dir, also=None, head=None):
         elif target.get("status") != "confirmed":
             same_as_unconfirmed.append(f"{r['id']}: dropped as same as {ref}, which is '{target.get('status')}', not confirmed")
     problems += sorted(same_as_unconfirmed)
+    problems += sorted(no_reader(rows.values()))
     head = {k: v for k, v in cand.items() if k != "rows"}
     out = sorted(rows.values(), key=lambda r: (SEVERITIES.index(r["severity"]) if r["severity"] in SEVERITIES else 99,
                                                r["part"], r["kind"], r["id"]))

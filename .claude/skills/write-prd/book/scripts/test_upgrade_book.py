@@ -94,7 +94,7 @@ try:
 
     import io
     from contextlib import redirect_stderr
-    from upgrade_book import proof_rows_to_draft, proofs_with_new_columns
+    from upgrade_book import OLD_READER, proof_rows_to_draft, proofs_with_new_columns
     head = "| " + " | ".join(OLD_PROOFS_COLS) + " |"
     new, n = proofs_with_new_columns("# Proofs\n\n" + head)
     check(n == 0 and new.endswith("|---|---|---|---|---|---|---|---|---|---|"),
@@ -115,6 +115,38 @@ try:
     code, out = run(book, work)
     check(code == 0 and "changed 0 files" in out and all(read(p) == t for p, t in before.items()),
           "a second run changes nothing")
+
+    # #208: join.py refuses a confirmed trap row with no reader, so old rows get a plain mark, and only they do
+    gaps_dir = os.path.join(tmp, "app-work", "gaps")
+    trap_old = {"id": "seed:hazard-empty-test@app:a.py", "status": "confirmed", "keep_near": ""}
+    trap_dropped = {"id": "seed:hazard-empty-test@app:b.py", "status": "dropped", "reason": "guarded"}
+    trap_named = {"id": "seed:hazard-empty-test@app:c.py", "status": "confirmed", "reader": "a filter: matches empty rows"}
+    plain = {"id": "rule-differs:task.list.r.limit", "status": "confirmed"}
+    done_file = os.path.join(gaps_dir, "done", "part-1.json")
+    write(done_file, json.dumps([trap_old, trap_dropped, trap_named, plain]))
+    list_file = os.path.join(gaps_dir, "gaps.json")
+    write(list_file, json.dumps({"made_at": "x", "rows": [trap_old, trap_dropped, trap_named, plain]}))
+    notes_file = os.path.join(gaps_dir, "notes", "a.json")
+    write(notes_file, json.dumps([trap_old]))
+    only_named = os.path.join(gaps_dir, "done", "part-2.json")
+    write(only_named, json.dumps([plain]) + "\n")
+    before_named = read(only_named)
+    code, out = run(os.path.join(tmp, "app-work"))
+    done_rows = json.loads(read(done_file))
+    list_rows = json.loads(read(list_file))
+    check(code == 0 and "2 trap rows" in out, f"old trap rows are counted, in a done file and in gaps.json: {out.strip()}")
+    check(done_rows[0]["reader"] == list_rows["rows"][0]["reader"] == OLD_READER,
+          "planted: an old confirmed trap row gets the same mark in its done file and in gaps.json")
+    check(list(list_rows["rows"][0])[-1] == "reader", "the mark goes last, where join.py puts it")
+    check("reader" not in done_rows[1] and "reader" not in done_rows[3],
+          "a dropped trap row and a row that is not a trap get no mark")
+    check(done_rows[2]["reader"] == trap_named["reader"], "a reader already written is kept")
+    check(list_rows["made_at"] == "x", "the rest of gaps.json is kept")
+    check("reader" not in read(notes_file), "a JSON file that is not a gap list is left alone")
+    check(read(only_named) == before_named, "a done file with no old trap row is not rewritten")
+    before = read(done_file)
+    code, out = run(os.path.join(tmp, "app-work"))
+    check("changed 0 files" in out and read(done_file) == before, "a second run marks nothing")
 
     code, out = run(os.path.join(tmp, "no-such-folder"))
     check(code == 2, "a folder that does not exist is refused")

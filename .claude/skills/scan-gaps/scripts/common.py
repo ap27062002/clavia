@@ -78,8 +78,9 @@ STATUSES = ["candidate", "confirmed", "dropped"]
 # level: main, edge or blank, copied from the rule the row's book id names (write-prd K79).
 # Blank, or no key on an old row: write-prd's levels.gap_level decides from the row's kind and id.
 ROW_KEYS = ["id", "kind", "book_id", "part", "target_says", "code_does", "source", "severity",
-            "slice", "feature", "level", "status", "reason", "found_by", "hint", "keep_near"]
+            "slice", "feature", "level", "status", "reason", "found_by", "hint", "keep_near", "reader"]
 UNPLACED = "unplaced"
+HAZARD_ID = "seed:hazard-"   # a row for a known trap: a confirmed one names its reader (join.py)
 
 
 def work_dir(book):

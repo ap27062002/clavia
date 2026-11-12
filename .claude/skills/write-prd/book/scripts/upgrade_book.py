@@ -4,7 +4,7 @@
     python3 upgrade_book.py <folder> [<folder> ...]              rewrite in place
     python3 upgrade_book.py <folder> [<folder> ...] --dry-run    count only, write nothing
 
-It changes three things, and a second run changes nothing:
+It changes five things, and a second run changes nothing:
 1. A source loses its line number: `be:a.json:12 "words"` becomes `be:a.json "words"` (parse.SRC).
    Code moves all the time, and the number made people repoint thousands of quotes by hand.
 2. `known-faults.json` keeps one count per check, not a list of items (check.py read_known).
@@ -13,6 +13,8 @@ It changes three things, and a second run changes nothing:
    that sat in `last run` moves to the new column. Nothing is dropped.
 4. A proof row with status `locked` or `changed` (the old slice lock) becomes `draft`: its expected lived in a
    slice file that no longer exists, so the feature's proof writer rewrites it and a review agrees it again.
+5. A confirmed trap row with no reader gets a mark that says nobody read it (scan-gaps join.py refuses a row with
+   none). Its done file and gaps.json get the same mark, so the gap list stays what join.py builds.
 
 scripts/copy_to_app.py runs it on every app's book and work folder, so no person has to.
 A new check that old books fail may ship its fix here: the next copy brings every book up to it.
@@ -33,6 +35,8 @@ PROOFS_FILE = "proofs.md"
 OLD_EXPECTED = "n/a: in the slice file named in source"
 OLD_STATUSES = ("locked", "changed")   # slice lock statuses, before 2026-11
 TEST_CASE = re.compile(r";?\s*test case:\s*(.+?)\s*$")
+HAZARD_ID = "seed:hazard-"             # scan-gaps' row id for a known trap
+OLD_READER = "not read: confirmed before rows named a reader"
 
 
 def drop_lines(text):
@@ -101,8 +105,26 @@ def proof_rows_to_draft(text):
     return "\n".join(lines), n
 
 
+def mark_old_readers(text):
+    """A gap list with every confirmed trap row that has no reader marked, and how many were marked.
+    (text, 0), not one byte changed, when no row needs it."""
+    if HAZARD_ID not in text:
+        return text, 0
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return text, 0
+    n = 0
+    for r in data.get("rows", []) if isinstance(data, dict) else data:
+        if (isinstance(r, dict) and str(r.get("id", "")).startswith(HAZARD_ID) and r.get("status") == "confirmed"
+                and not str(r.get("reader") or "").strip()):
+            r["reader"] = OLD_READER
+            n += 1
+    return (json.dumps(data, indent=1, ensure_ascii=False) + "\n", n) if n else (text, 0)
+
+
 def upgrade(folders, write=True):
-    files = sources = known = proof_rows = 0
+    files = sources = known = proof_rows = readers = 0
     for folder in folders:
         for root, dirs, names in os.walk(folder):
             dirs[:] = [d for d in dirs if not d.startswith(".")]
@@ -122,13 +144,16 @@ def upgrade(folders, write=True):
                     new, widened = proofs_with_new_columns(new)
                     new, drafted = proof_rows_to_draft(new)
                     proof_rows += widened + drafted
+                if name == "gaps.json" or (name.endswith(".json") and os.path.basename(root) == "done"):
+                    new, marked = mark_old_readers(new)
+                    readers += marked
                 if new != text:
                     files += 1
                     sources += n
                     if write:
                         with open(path, "w", encoding="utf-8", errors="surrogateescape") as f:
                             f.write(new)
-    return files, sources, known, proof_rows
+    return files, sources, known, proof_rows, readers
 
 
 def main():
@@ -139,10 +164,11 @@ def main():
     missing = [f for f in a.folders if not os.path.isdir(f)]
     if missing:
         ap.error(f"no folder: {', '.join(missing)}")
-    files, sources, known, proof_rows = upgrade(a.folders, write=not a.dry_run)
+    files, sources, known, proof_rows, readers = upgrade(a.folders, write=not a.dry_run)
     verb = "would change" if a.dry_run else "changed"
     print(f"upgrade_book: {verb} {files} files: {sources} sources lost their line number, "
-          f"{known} known-faults.json now keep counts, {proof_rows} proof rows got the expected and test case columns")
+          f"{known} known-faults.json now keep counts, {proof_rows} proof rows got the expected and test case columns, "
+          f"{readers} trap rows got a reader mark")
     return 0
 
 

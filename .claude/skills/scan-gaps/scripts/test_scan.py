@@ -425,6 +425,7 @@ def main():
     test_home_feature()
     test_uneven_pre_checks()
     test_join_also()
+    test_hazard_reader()
     test_old_versions()
     test_id_gone()
     test_not_ok_answers()
@@ -2176,6 +2177,42 @@ def test_join_also():
         code, out = run("join.py", scratch, "--also", os.path.join(main_dir, "gaps.json"))
         expect(code == 0 and "problem:" not in out,
                "#75: with --also, a drop pointing at a row confirmed in the main list is no problem", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_hazard_reader():
+    """Issue #208: a trap was judged at the line that holds it. The same empty value can do nothing
+    in one reader and match stored empty rows in another, so a confirmed trap row must name its reader."""
+    tmp = tempfile.mkdtemp(prefix="scan-gaps-reader-test-")
+    try:
+        trap = gap_row("seed:hazard-empty-test@app:server/tasks.py", "task.list", "slice.task-list")
+        other = gap_row("rule-differs:task.list.r.limit", "task.list.r.limit", "slice.task-list")
+        os.makedirs(os.path.join(tmp, "done"))
+        with open(os.path.join(tmp, "candidates.json"), "w") as fh:
+            json.dump({"made_at": "2026-01-01T00:00:00Z", "book": "x", "as_built": None, "inventory": "x",
+                       "seed": None, "rows": [trap, other]}, fh)
+
+        def join_with(trap_row):
+            with open(os.path.join(tmp, "done", "part-1.json"), "w") as fh:
+                json.dump([trap_row, dict(other, status="confirmed")], fh)
+            code, out = run("join.py", tmp)
+            with open(os.path.join(tmp, "gaps.json")) as fh:
+                return code, out, {r["id"]: r for r in json.load(fh)["rows"]}
+
+        for words, row in (("no reader field", dict(trap, status="confirmed")),
+                           ("a blank reader", dict(trap, status="confirmed", reader="  "))):
+            code, out, _ = join_with(row)
+            expect(code == 1 and f"problem: {trap['id']}" in out and "reader" in out,
+                   f"PLANTED FAULT caught: #208: join refuses a confirmed trap row with {words}", out)
+        reader = "task list filter: an empty value matches every task with no project"
+        code, out, rows = join_with(dict(trap, status="confirmed", reader=reader))
+        expect(code == 0 and "problem:" not in out and rows[trap["id"]].get("reader") == reader,
+               "#208: the same row with a reader passes, and gaps.json keeps the reader", out)
+        expect("reader" not in rows[other["id"]], "#208: a row that is not a trap gets no reader key",
+               rows[other["id"]])
+        code, out, _ = join_with(dict(trap, status="dropped", reason="the line is guarded at app:server/tasks.py"))
+        expect(code == 0 and "problem:" not in out, "#208: a dropped trap row needs no reader", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

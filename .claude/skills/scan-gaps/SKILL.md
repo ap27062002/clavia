@@ -107,6 +107,7 @@ Nobody edits `gaps.json`, `gaps.md` or `candidates.json` by hand. Change `done/<
 - `reason` is needed when `status` is `dropped`, and on a confirmed `one-way-door` row as `cannot undo: <what is sent or lost for good>` (G10).
 - `hint` is where a seeded row came from, and where its evidence may be.
 - `keep_near` (optional) is a list, one line per guard, early return or why-comment the confirmer saw in its 20-line read around the quoted line, as `alias:path "quote"`. A fix of the gap must keep each one, or say why not. dev-loop's `pick.py` copies it into the group's gaps, the build brief lists it, and the review checks the diff does not remove it.
+- `reader` is on a confirmed `seed:hazard-...` row only: `<what reads the value next>: <what it does with the value>`, or `n/a: <why>` when the trap hands on no value. The same value can be harmless in one reader and harmful in another, so `join.py` lists a confirmed row with no `reader` as a problem and exits 1. `not read: confirmed before rows named a reader` is the mark `upgrade_book.py` gave a row confirmed before this field. A confirmer who reads that row again replaces it.
 
 ### Kinds
 
