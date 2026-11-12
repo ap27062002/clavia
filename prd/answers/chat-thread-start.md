@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-chat
 - **Who may:** Lawyer (`actor.lawyer`), Requester (`actor.requester`).
 - **Started from:** "Ask Clavia" on screen.vault-file.ask-clavia (other part: part-6-vault. One file's row menu, and the same control is drawn a second time in the quick-look footer at fe:clavia/vault/VaultPage.tsx "Ask Clavia"); "Ask Clavia" on screen.vault-page.ask-clavia (other part: part-6-vault. The header of one vault's page).
 - **Where the code starts it:** `screen.vault-page.ask-clavia`, `screen.vault-file.ask-clavia`.
-- **Its own rules:** 6 (6 today).
+- **Its own rules:** 7 (1 decided, 6 today).
 - **Linked things it reaches:** 0 rows. **People part way through:** 1 rows.
 - **At a glance:** people in chat-turn.s.running → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -39,6 +39,11 @@ no flow prefix, so every conversation it makes is answered by the written planne
 (from [part-1-chat/chat-thread/start.md](../part-1-chat/chat-thread/start.md))
 
 ## 2. Rules it follows
+
+#### chat-thread.start.r.a-hidden-section-address-opens-new-chat · An address in a section hidden this phase opens New Chat
+**When** the browser opens an address in a section hidden this phase (Templates, Agents, Vault, Contracts or Projects: the section's own page or any page under it), typed, bookmarked or returned to after sign-in, **the system shall** open New Chat at `/` in its place, so nobody lands on a page the menu hides; the sections not hidden (New Chat, a conversation, History, Playbooks, Intake and a request, Review, Settings) **shall** open as addressed, including after sign-in. Sign-in's return to the address someone started from is unchanged. A section that comes back into scope opens as addressed again.
+- Status: decided; answered: q.chat-thread-start-hidden-section-address.
+- Example chat-thread.start.x.nishtha-signs-in-on-a-contracts-address: Given Nishtha's session has ended, and the last address she had open was Contracts' New Request page, `/requests/new`. When she opens the app at that address and signs in. Then New Chat opens, at `/`, and not the Contracts page; read back: the address bar reads `/`; opening `/intake/RQ-1` or `/playbooks` the same way opens that page as addressed.
 
 #### chat-thread.start.r.puts-the-message-first-and-then-runs · The message becomes the first turn, and the turn begins at once
 **When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** put a new conversation at the front of the store's list with the message that control composes as its only turn, hand its handle back so the screen can open it, and begin the assistant's turn on it without waiting for anything else.
@@ -109,5 +114,6 @@ None: no history rule names this action.
 
 - [q.chat-conversation-ownership](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): Once a conversation is kept at all, who does it belong to, and who may read, rename and delete one? Nothing records whose a conversation is today — the record has a handle, a name, a line of text and the turns, and no field for a person — and nothing is checked, because the list is in the reader's own page. A conversation in this surface can hold a counterparty's redline, what a lawyer thinks of it, and a request before anybody outside legal has seen it. If no answer: wait.
 - [q.chat-is-not-stored](../part-1-chat/chat-thread/00-about.md) (one-way door, answered): The master chat keeps nothing: reload the page and every conversation held in it is gone. Where should a conversation live, and in what shape? Two things turn on the answer and are worth holding apart while reading the options — whether a conversation survives a reload at all, and whether anybody other than the person who held it can ever reach one. Only the last three options buy the second. If no answer: wait.
+- [q.chat-thread-start-hidden-section-address](../part-1-chat/chat-thread/start.md) (two-way door, answered): Signing in returns a person to the address they started from, and the sections hidden this phase (Templates, Agents, Vault, Contracts, Projects) still open by address, so a person can land on a page the menu hides. What should such an address open? If no answer: an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in.
 
 See also: [the chat-thread page](../part-1-chat/chat-thread/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

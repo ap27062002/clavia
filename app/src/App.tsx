@@ -1,11 +1,12 @@
-import { Suspense } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { installStaleChunkReload, lazyWithReload } from '@/lib/lazyWithReload'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { I18nProvider } from '@/lib/i18n'
 import Login from '@/routes/Login'
 import ForgotPassword from '@/routes/ForgotPassword'
 import UpdatePassword from '@/routes/UpdatePassword'
 import Shell from '@/clavia/Shell'
+import { inHiddenSection } from '@/clavia/railNav'
 import PlaybooksScreen from '@/clavia/screens/PlaybooksScreen'
 import TemplatesScreen from '@/clavia/screens/TemplatesScreen'
 import RequestsScreen from '@/clavia/screens/RequestsScreen'
@@ -58,6 +59,13 @@ installStaleChunkReload()
 
 const basename = appBase() || undefined
 
+// LB-623: an address in a section out of this phase (railNav's HIDDEN_THIS_PHASE) opens New
+// Chat, so sign-in's return to where someone started never lands on a page the menu hides.
+function ThisPhaseOnly({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  return inHiddenSection(pathname) ? <Navigate to="/" replace /> : children
+}
+
 // I18nProvider wraps the router, not main.tsx: main.tsx is engine-owned. It stays mounted
 // whether or not this app is translated, because it owns <html lang/dir> (what makes the
 // `ltr:`/`rtl:` Tailwind variants work at all), Radix's direction context, and the locale
@@ -100,7 +108,13 @@ export default function App() {
             />
           )}
           <Route path="/word/*" element={<WordPane />} />
-          <Route element={<Shell />}>
+          <Route
+            element={
+              <ThisPhaseOnly>
+                <Shell />
+              </ThisPhaseOnly>
+            }
+          >
             <Route index element={<HomeScreen />} />
             {/* one conversation with the agent that is about no playbook, in the home chat:
                 where History opens it (rail and page). A playbook's opens beside it instead. */}

@@ -22,10 +22,18 @@ const ALL_NAV: NavItem[] = [
 ]
 
 /**
- * Sections out of this phase (LB-573). Only their menu entries go: their routes stay, because
- * other screens still link in, a request's form reads the templates, and a chat card opens one.
- * A section comes back by leaving this list.
+ * Sections out of this phase (LB-573). Their menu entries go, and since LB-623 so do their
+ * addresses: one typed, bookmarked or returned to after sign-in opens New Chat (App.tsx). A
+ * request's form still reads the templates' data. A section comes back by leaving this list.
  */
 export const HIDDEN_THIS_PHASE: ReadonlySet<string> = new Set(['/templates', '/agents', '/vault', '/requests', '/projects'])
+
+/** Whether an address is in a section out of this phase: the section's own page or any under it. */
+export function inHiddenSection(pathname: string): boolean {
+  // lower case, as the router matches a path whatever its case
+  const path = pathname.toLowerCase()
+  for (const to of HIDDEN_THIS_PHASE) if (path === to || path.startsWith(`${to}/`)) return true
+  return false
+}
 
 export const NAV: NavItem[] = ALL_NAV.filter((item) => !HIDDEN_THIS_PHASE.has(item.to))

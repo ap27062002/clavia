@@ -802,6 +802,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:chat-thread.start.r.a-hidden-section-address-opens-new-chat.hidden-page-opens",
+   "kind": "rule-differs",
+   "book_id": "chat-thread.start.r.a-hidden-section-address-opens-new-chat",
+   "part": "part-1-chat",
+   "target_says": "an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in",
+   "code_does": "a hidden section's routes still open by address, so sign-in's return to /requests/new lands on Contracts' New Request page",
+   "source": "fe:App.tsx \"element={<RequestsScreen />}\"",
+   "severity": "normal",
+   "slice": "slice.lb-623-hidden-sections-open-new-chat",
+   "feature": "feat.chat-flows.scope.one-surface",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-623 (12 Nov): Sujal chose Hidden sections go to New Chat",
+   "found_by": "check-today-lb-623",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:chat-turn.f.steps.thoughts-above-the-reply",
    "kind": "rule-differs",
    "book_id": "chat-turn.f.steps",

@@ -9,14 +9,14 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 80. Rules: 793 (decided 393, removed 116, today 247, unknown 37). Ripple rows: 113. Part-way rows: 18. Questions: 479.
+Things: 19. Actions: 80. Rules: 794 (decided 394, removed 116, today 247, unknown 37). Ripple rows: 113. Part-way rows: 18. Questions: 480.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
 | part-0-front | 0 | 0 | 27 |
-| part-1-chat | 117 | 1 | 19 |
+| part-1-chat | 118 | 1 | 20 |
 | part-2-playbooks | 186 | 11 | 83 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 428 | 12 | 321 |
@@ -45,7 +45,7 @@ Things: 19. Actions: 80. Rules: 793 (decided 393, removed 116, today 247, unknow
 | part-1-chat/chat-thread/rename.md | 7 | 0 | 0 |
 | part-1-chat/chat-thread/request-thread.md | 2 | 0 | 0 |
 | part-1-chat/chat-thread/seed.md | 3 | 0 | 0 |
-| part-1-chat/chat-thread/start.md | 6 | 0 | 0 |
+| part-1-chat/chat-thread/start.md | 7 | 0 | 1 |
 | part-1-chat/chat-turn/00-about.md | 5 | 0 | 2 |
 | part-2-playbooks/e-playbook/00-about.md | 2 | 0 | 0 |
 | part-2-playbooks/obj-lb-playbook/00-about.md | 25 | 2 | 25 |

@@ -44,6 +44,24 @@ no flow prefix, so every conversation it makes is answered by the written planne
 
 ## 2. Rules
 
+#### chat-thread.start.r.a-hidden-section-address-opens-new-chat · An address in a section hidden this phase opens New Chat
+**When** the browser opens an address in a section hidden this phase (Templates, Agents, Vault, Contracts or Projects: the section's own page or any page under it), typed, bookmarked or returned to after sign-in, **the system shall** open New Chat at `/` in its place, so nobody lands on a page the menu hides; the sections not hidden (New Chat, a conversation, History, Playbooks, Intake and a request, Review, Settings) **shall** open as addressed, including after sign-in. Sign-in's return to the address someone started from is unchanged. A section that comes back into scope opens as addressed again.
+
+```rule
+id: chat-thread.start.r.a-hidden-section-address-opens-new-chat
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-thread-start-hidden-section-address]
+examples: [chat-thread.start.x.nishtha-signs-in-on-a-contracts-address]
+proofs: []
+sources:
+  - pm:answers.md "an address in a section hidden this phase opens New Chat"
+```
+
 #### chat-thread.start.r.puts-the-message-first-and-then-runs · The message becomes the first turn, and the turn begins at once
 **When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** put a new conversation at the front of the store's list with the message that control composes as its only turn, hand its handle back so the screen can open it, and begin the assistant's turn on it without waiting for anything else.
 
@@ -309,6 +327,20 @@ then:
 proof: none
 ```
 
+```example
+id: chat-thread.start.x.nishtha-signs-in-on-a-contracts-address
+rules: [chat-thread.start.r.a-hidden-section-address-opens-new-chat]
+case: n/a: a plain behaviour, not a case
+states: []
+given:
+  - Nishtha's session has ended, and the last address she had open was Contracts' New Request page, `/requests/new`
+when: she opens the app at that address and signs in
+then:
+  - New Chat opens, at `/`, and not the Contracts page
+  - read back: the address bar reads `/`; opening `/intake/RQ-1` or `/playbooks` the same way opens that page as addressed
+proof: none
+```
+
 ## 4. Ripple
 None: this action changes no link. A conversation it makes stores no id of any other record, and
 nothing else points at it until a reply in it produces a card.
@@ -339,3 +371,17 @@ through the home screen's box; neither Ask Clavia has a box, so it reaches it no
 that still reaches it is settled rather than open:
 chat-thread.r.a-conversation-is-kept requires the handle this action hands out to mean something
 after the visit, which the counter it uses today cannot do.
+
+```question
+id: q.chat-thread-start-hidden-section-address
+blocks: [chat-thread.start.r.a-hidden-section-address-opens-new-chat]
+ask: Signing in returns a person to the address they started from, and the sections hidden this phase (Templates, Agents, Vault, Contracts, Projects) still open by address, so a person can land on a page the menu hides. What should such an address open?
+options: [an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in (recommended); always open New Chat after sign-in, whatever the address; keep opening the hidden page]
+recommended: an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in
+default_if_no_answer: an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "an address in a section hidden this phase opens New Chat". Sujal Aggarwal, in chat, 2026-11-12, chose "Hidden sections go to New Chat" for Atlas LB-623, whose words are "First Page should open new chat … Expected : New chat opened".
+```

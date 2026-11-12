@@ -59,7 +59,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Rename a conversation](part-1-chat/chat-thread/rename.md) | chat-thread.rename | action | draft | 7 | 0 | 0 |
 | [Start Submit with AI](part-1-chat/chat-thread/request-thread.md) | chat-thread.request-thread | action | removed | 2 | 0 | 0 |
 | [Take in a conversation another screen wrote](part-1-chat/chat-thread/seed.md) | chat-thread.seed | action | draft | 3 | 0 | 0 |
-| [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | draft | 6 | 0 | 0 |
+| [Start a conversation from a message](part-1-chat/chat-thread/start.md) | chat-thread.start | action | draft | 7 | 0 | 1 |
 | [Turn](part-1-chat/chat-turn/00-about.md) | chat-turn | thing | draft | 5 | 0 | 2 |
 | [Chat message](part-1-chat/service-hub-message/00-about.md) | service-hub-message | thing | planned | 0 | 0 | 0 |
 
