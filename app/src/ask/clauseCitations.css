@@ -1,0 +1,39 @@
+/* A clause Clavia names in a reply, as a chip (LB-530): small, blue, with an arrow; a click
+   selects the clause in the document (./clauseCitations.ts). Imported by AskScreen, so the Word
+   pane and a request document's Ask tab draw it the same. */
+.word-copilot a[href^="#clause"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #eef4ff;
+  color: #1d4ed8;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+.word-copilot a[href^="#clause"]::after {
+  content: '\2197';
+  font-size: 0.85em;
+}
+.word-copilot a[href^="#clause"]:hover {
+  background: #dfe9ff;
+  text-decoration: none;
+}
+.word-copilot a[href^="#clause"]:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 1px;
+}
+.word-copilot a[href^="#clause"][data-busy='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+/* the clause is not in the document: muted, and its title says so */
+.word-copilot a[href^="#clause"][data-missing='true'] {
+  background: #f2f0ee;
+  color: #6b6763;
+  cursor: help;
+}

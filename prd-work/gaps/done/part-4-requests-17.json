@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.clause-is-plain-text",
+  "kind": "rule-differs",
+  "book_id": "legal-document.ask-in-pane.r.a-named-clause-is-a-chip",
+  "part": "part-4-requests",
+  "target_says": "a clause Clavia redrafts, analyses or flags in its answer is a blue chip (\"Indemnification ↗\") that selects the clause in the document when clicked",
+  "code_does": "on main the Ask tab draws the agent's #clause: link as a plain same-page link; a click selects nothing in the document",
+  "source": "fe:ask/AskScreen.tsx \"const runtimeContext = useMemo\"",
+  "severity": "normal",
+  "slice": "slice.ask-clavia-clause-chip",
+  "feature": "feat.request-doc-playbook-ask.scope.ask-tab",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-530 (Apoorva Ankit, 2026-11-07): the agent writes the #clause: link on QA (uacode#60928); the chip and the click are PR #518",
+  "found_by": "check-today-ask-clavia-clause-chip",
+  "hint": "",
+  "keep_near": ""
+ }
+]

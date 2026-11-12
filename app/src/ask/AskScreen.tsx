@@ -30,6 +30,8 @@ import { WORD_ASK_TEXT, useWordAskSettings } from '@/data/wordAsk'
 import { useDocumentHost } from '@/documentHost/context'
 import AskClauseCards from './clauseCard/AskClauseCards'
 import { WordGreeting } from './WordGreeting'
+import { watchClauseCitations } from './clauseCitations'
+import './clauseCitations.css'
 import { ClockIcon, MessagePlusSquareIcon, XCloseIcon } from './icons'
 import { WORD_COPILOT_SETTINGS, wordCopilotAddOns } from './copilotSettings'
 import { refreshCopilotHistory } from './historyRefresh'
@@ -183,6 +185,13 @@ function AskLayout({
     setHistoryMount((n) => n + 1)
     setHistoryOpen(true)
   }
+
+  // a clause Clavia names in a reply is a chip; clicking it selects the clause (LB-530)
+  useEffect(() => {
+    const root = chatRoot.current
+    if (!root) return
+    return watchClauseCitations(root, (text) => host.goto(text), () => host.available)
+  }, [host])
 
   useEffect(() => {
     saveChatId(chatId, place.chatIdKey)

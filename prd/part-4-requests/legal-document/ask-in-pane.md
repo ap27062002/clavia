@@ -147,6 +147,24 @@ sources:
   - pm:answers.md "the chip goes once the words are no longer selected"
 ```
 
+#### legal-document.ask-in-pane.r.a-named-clause-is-a-chip · A clause Clavia names in its answer is a chip that selects it in the document
+**When** Clavia's answer in the Ask Clavia tab names a clause of the open document that it redrafted, analysed or flagged in that turn, **the system shall** draw the clause's heading as a small blue chip with an arrow ("Indemnification ↗"), and a click on the chip **shall** select that clause in the document; a chip whose clause is no longer in the document **shall** say so when clicked and select nothing.
+
+```rule
+id: legal-document.ask-in-pane.r.a-named-clause-is-a-chip
+ears: event
+uses: []
+cases: [not-found]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-ask-in-pane-clause-chip]
+examples: [legal-document.ask-in-pane.x.ana-clicks-the-term-chip]
+proofs: []
+sources:
+  - pm:answers.md "on clicking such a chip the section / clause is highlighted inside the document"
+```
+
 ## 3. Examples
 
 ```example
@@ -226,6 +244,17 @@ when: Ana clicks the grey margin beside the page
 then:
   - the chip leaves the composer
   - read back: Ana selects the paragraph again and types a question in the composer; the chip stays while she types
+proof: none
+```
+
+```example
+id: legal-document.ask-in-pane.x.ana-clicks-the-term-chip
+rules: [legal-document.ask-in-pane.r.a-named-clause-is-a-chip]
+given: the Mutual NDA on RQ-2048 is open, and Ana asks Clavia to flag the risks in its Term and Remedies clauses
+when: Clavia answers, and Ana clicks the "5. Term ↗" chip in the answer
+then:
+  - the Term clause, "This Agreement starts on the date above and continues for ten (10) years…", is selected in the document
+  - read back: Ana clicks "7. Remedies ↗"; the Remedies clause is selected instead, and the page does not move away from the chat
 proof: none
 ```
 
@@ -323,4 +352,18 @@ level: edge
 who: [product]
 status: answered
 answer: once nothing is selected, the recommended option — pm:answers.md "the chip goes once the words are no longer selected". Apoorva Ankit, Atlas LB-541, 2026-11-11 (comment e_6af375a22a78505607d4fa1f).
+```
+
+```question
+id: q.legal-document-ask-in-pane-clause-chip
+blocks: [legal-document.ask-in-pane.r.a-named-clause-is-a-chip]
+ask: When Clavia's answer names a clause of the open document it redrafted or analysed, how does the answer show it?
+options: [a small blue chip with the clause's heading, which selects the clause in the document when clicked (recommended); plain text, as today]
+recommended: a small blue chip with the clause's heading, which selects the clause in the document when clicked
+default_if_no_answer: a small blue chip with the clause's heading, which selects the clause in the document when clicked
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the chip, the recommended option — pm:answers.md "on clicking such a chip the section / clause is highlighted inside the document". Apoorva Ankit, Atlas LB-530, 2026-11-07 (comment e_6aef5fca2a78505607b599c7).
 ```
