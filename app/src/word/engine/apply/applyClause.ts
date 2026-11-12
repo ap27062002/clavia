@@ -61,25 +61,41 @@ export async function applyClause({
   trace.add('src', inputs.source);
   const refused = refuseEarly(clause, inputs);
   if (refused) return finish(refused);
-  let settled: ApplyResult | undefined;
-  try {
-    const result = await runWord(async (context) => {
-      settled = await runApply({
-        context,
-        clause,
-        records,
-        inputs,
-        mode: flags,
-        state,
-        canReview: isApiSupported('1.4'),
-        canListChanges: isApiSupported('1.6'),
-        userTrackMode: null,
+  const attempt = async (runInputs: typeof inputs, runFlags: typeof flags): Promise<ApplyResult> => {
+    let settled: ApplyResult | undefined;
+    try {
+      return await runWord(async (context) => {
+        settled = await runApply({
+          context,
+          clause,
+          records,
+          inputs: runInputs,
+          mode: runFlags,
+          state,
+          canReview: isApiSupported('1.4'),
+          canListChanges: isApiSupported('1.6'),
+          userTrackMode: null,
+        });
+        return settled;
       });
-      return settled;
-    });
-    return finish(result);
-  } catch (error) {
-    if (settled && SETTLED_RE.test(settled.status)) return finish(settled);
-    return finish({ status: 'error', reason: errorWithCode(error) });
+    } catch (error) {
+      if (settled && SETTLED_RE.test(settled.status)) return settled;
+      return { status: 'error', reason: errorWithCode(error) };
+    }
+  };
+  // [LB-607] a comment on a clause whose last apply went in: the clause now reads as the apply
+  // wrote it, so it is found by that wording and only the comment is added. The old wording
+  // matched only while the change was small, so after a rewrite the comment was refused
+  // (`low-match`), and after an untracked apply it answered `no-change`. A clause changed since,
+  // and not found by the applied wording, goes the usual way, as before.
+  if (flags.wantComment && records[clause.id]?.level === 'success' && inputs.updatedText) {
+    trace.add('commentOnApplied', 'yes');
+    const onApplied = await attempt(
+      { ...inputs, originalText: inputs.updatedText },
+      { ...flags, commentOnly: true },
+    );
+    if (onApplied.status === 'verified') return finish(onApplied);
+    trace.add('commentOnApplied', onApplied.status);
   }
+  return finish(await attempt(inputs, flags));
 }

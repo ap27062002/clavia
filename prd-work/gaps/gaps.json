@@ -3805,6 +3805,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.apply-suggestion.r.the-comment-is-a-thread.late-comment-not-added",
+   "kind": "rule-differs",
+   "book_id": "legal-document.apply-suggestion.r.the-comment-is-a-thread",
+   "part": "part-4-requests",
+   "target_says": "a comment on an applied card is a comment thread on the new words",
+   "code_does": "Add comment on a card already applied ran the apply again in tracked+comment mode, which finds the clause by its old wording; after a big change of wording it answered low-match and after an untracked apply no-change, so no comment was written (LB-607)",
+   "source": "fe:review/session/useWordActions.ts \"mode: 'tracked+comment',\"",
+   "severity": "normal",
+   "slice": "slice.apply-suggestion-late-comment",
+   "feature": "feat.request-doc-playbook-ask.scope.apply",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-607: Nishtha Sharma found a comment added after Apply did not get published; reproduced on the fake Word with a reworded Remedies clause, applied tracked and untracked: low-match both times; the book's rule is right, the Word engine looked the clause up by its old words",
+   "found_by": "dev-loop LB-607",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.clause-is-plain-text",
    "kind": "rule-differs",
    "book_id": "legal-document.ask-in-pane.r.a-named-clause-is-a-chip",

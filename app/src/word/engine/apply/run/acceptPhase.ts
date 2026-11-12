@@ -70,6 +70,33 @@ export async function commentIfWanted(
 }
 
 /**
+ * A comment on a clause applied already (LB-607). The clause was found by the wording the apply
+ * put in, so the old wording plays no part: no edit, no accept, only the comment on the clause.
+ * Before this, the comment went through the apply again, which looks for the clause by its OLD
+ * wording: after a rewrite that no longer matched, and the comment was refused (`low-match`).
+ */
+export async function commentOnClause(run: RunContext, located: LocatedClause): Promise<ApplyResult> {
+  await restoreUserTrackMode(run);
+  const paragraphIndex = located.span.region[0].index;
+  const lastParagraph = located.region[located.region.length - 1];
+  const outcome = await commentIfWanted(run, located, { anchor: null, last: lastParagraph });
+  if (outcome === true || outcome === 'exists') {
+    return {
+      status: 'verified',
+      code: 'comment-only',
+      paragraphIndex,
+      tracked: run.mode.track,
+      reason: `comment on the applied clause ${outcome === true ? 'added' : 'already present'}`,
+    };
+  }
+  return {
+    status: 'skipped',
+    paragraphIndex,
+    reason: `comment on the applied clause not added: ${String(outcome)}`,
+  };
+}
+
+/**
  * Nothing to write: the wording already matches. Agreed counterparty changes may still be
  * accepted, and a comment is added only when there IS a revision, never a 'Revised ...' comment
  * on a clause that never needed one.

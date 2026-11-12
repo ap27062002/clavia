@@ -1,7 +1,7 @@
 /// <reference types="office-js" />
 import type { ApplyResult } from '../types';
 import { documentMode } from '../word/readDocument';
-import { acceptPhase, finishWithoutEdits } from './acceptPhase';
+import { acceptPhase, commentOnClause, finishWithoutEdits } from './acceptPhase';
 import { isWordEdits, planWordEdits } from './editPlan';
 import { isLocated, locateClause } from './locatePhase';
 import { planEdits } from './planPhase';
@@ -25,6 +25,8 @@ export async function runApply(run: RunContext): Promise<ApplyResult> {
   }
   const located = await locateClause(run);
   if (!isLocated(located)) return located;
+  // a comment on a clause applied already: the comment, and nothing else (LB-607)
+  if (run.mode.commentOnly) return commentOnClause(run, located);
   const edits = planEdits({
     lines: located.lines,
     span: located.span,

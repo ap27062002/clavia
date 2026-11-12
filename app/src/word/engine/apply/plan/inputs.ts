@@ -40,6 +40,11 @@ export interface ModeFlags {
   track: boolean;
   wantComment: boolean;
   commentText: string;
+  /**
+   * Only the comment: the clause was applied already and is found by the wording put in, so
+   * nothing is edited or accepted (LB-607). Set by applyClause, never by a mode string.
+   */
+  commentOnly?: boolean;
 }
 
 export function cleanComment(value: string | undefined): string {
