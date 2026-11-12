@@ -3908,6 +3908,8 @@ body[data-bare] .br-pane { display: none; }
 .rqp-dc-spin { display: grid; place-items: center; width: 26px; height: 32px; flex: none; border-radius: 6px; background: #F6F5F2; box-shadow: inset 0 0 0 1px #ECE9E3; }
 .rqp-dc-q { width: 16px; height: 16px; }
 .rqp-dc.is-pending .rqp-pc-r { color: #A26C12; }
+/* a comparison being made as this document's next version: its line says so, in the pending row's colour */
+.rqp-dc.is-busy .rqp-pc-r { color: #A26C12; }
 .mx-cmp-pop .rqp-vers-h { padding: 8px 10px 4px; font-size: 11.5px; font-weight: 600; color: var(--text-faint); }
 .rqp-dc.is-pending .rqp-pc-n { color: var(--text-soft); }
 .rqp-dc-shim { display: block; width: 120px; height: 8px; margin-top: 6px; border-radius: 4px; background: linear-gradient(90deg, #F1EEE9 0%, #E6E2DB 40%, #F1EEE9 80%); background-size: 240px 100%; animation: rqp-shim 1.3s linear infinite; }

@@ -20,7 +20,7 @@
 //     unknown, not the default.
 import UploadVersionDialog from '@/clavia/intake/UploadVersionDialog'
 import CompareDialog, { comparableVersions, isComparisonDoc, isRedlineVersion, type Side } from '@/clavia/intake/CompareDialog'
-import { compareInput, compareWork, type CompareWork } from '@/clavia/intake/compareRun'
+import { compareBusyLine, compareInput, compareWork, showsPendingRow, type CompareWork } from '@/clavia/intake/compareRun'
 import { ComparePendingRow, CompareWorkCard, PaneWorkCard } from '@/clavia/intake/CompareWork'
 import { ReadingCard } from '@/clavia/intake/ReadingCard'
 import { WAIT, pickedFor, readWork, uploadDocWork, uploadWhy, type Work } from '@/clavia/shared/waitCards'
@@ -594,6 +594,7 @@ function DocRow({
   onMore,
   signing,
   onChangeSigner,
+  busy = null,
 }: {
   d: IntakeDocument
   cpName: string | null
@@ -611,15 +612,18 @@ function DocRow({
   signing: DocSigning | null
   /** Change signer for a bounced signer, by their place in the envelope; absent for anyone else */
   onChangeSigner?: (signer: number) => void
+  /** a comparison being made as its next version: the line says so, with the ring turning */
+  busy?: string | null
 }) {
   const v = d.versions[d.versions.length - 1]
   const when = v ? pbWhen(v.when) : null
   return (
     <div
-      className={`rqp-dc${on ? ' is-on' : ''}`}
+      className={`rqp-dc${on ? ' is-on' : ''}${busy ? ' is-busy' : ''}`}
       role="button"
       tabIndex={0}
       data-doc={d.id}
+      aria-busy={busy ? true : undefined}
       onClick={onOpen}
       onKeyDown={(e) => {
         // the row's own key only: Enter on a button inside it (comments, version, ⋯) is that
@@ -635,7 +639,9 @@ function DocRow({
       <span className="rqp-person-t" title={titleOf(d)}>
         <span className="rqp-pc-n">{shortTitle(d, cpName)}</span>
         <span className="rqp-pc-r" title={d.editor?.error}>
-          {d.editor
+          {busy
+            ? busy
+            : d.editor
             ? // Open in Word's SharePoint file is live: Word's changes come back on their own, unless
               // the sync says they cannot (LB-493: its reason is the tooltip)
               `Editing in Word${d.editor.since ? ` since ${pbWhen(new Date(d.editor.since).toISOString())}` : ''}${d.editor.by.length ? ` by ${d.editor.by.join(', ')}` : ''}${d.editor.error ? ' · Word’s edits are not coming back' : ''}`
@@ -675,6 +681,8 @@ function DocRow({
           </span>
         </Tip>
       )}
+      {/* the row is a button, so its line already says it to a screen reader; the ring is only seen */}
+      {busy && <span className="rqp-dc-ring" aria-hidden="true" />}
       {/* its open comments, left of the version, as the prototype's docRow draws them (LB-439);
           a click opens the document with them beside it */}
       {openComments > 0 && (
@@ -2563,7 +2571,14 @@ export default function RequestPage() {
 
   // the documents most recently worked on, newest version first
   const latestAt = (d: IntakeDocument) => d.versions[d.versions.length - 1]?.when ?? ''
-  const recentDocs = [...docs].sort((x, y) => (latestAt(y) > latestAt(x) ? 1 : latestAt(y) < latestAt(x) ? -1 : 0)).slice(0, 3)
+  const byLatest = [...docs].sort((x, y) => (latestAt(y) > latestAt(x) ? 1 : latestAt(y) < latestAt(x) ? -1 : 0))
+  // a document getting a comparison as its next version is being worked on now, so it is among them
+  // (its row says so), even when its last version is older than the three newest
+  const busyId = comparing && comparing.requestId === r.id && !comparing.run.failed && !comparing.run.done && comparing.work.asVersion ? comparing.work.docId : null
+  const busyDoc = busyId ? byLatest.find((d) => d.id === busyId) : undefined
+  const top = byLatest.slice(0, 3)
+  // rows already shown keep their place; the busy one takes the last place only when it is not among them
+  const recentDocs = busyDoc && !top.includes(busyDoc) ? [...top.slice(0, 2), busyDoc] : top
   // This visit's answer if it came back for THIS request, else the stored line Request
   // Summary gave. The id check and the fallback are both in `gistToShow`, where they are tested.
   const gistLine = summary ? gistToShow(r.id, { gist: summary.gist ?? undefined, gist_at: summary.gistAt ?? undefined }, gist) : null
@@ -2607,10 +2622,12 @@ export default function RequestPage() {
   // a new document's card, in the pane while it is open (LB-559)
   const addingHere = adding && adding.requestId === r.id && doc && !docHidden && !workHere ? adding : null
   addingShown.current = !!addingHere
+  const compareRunning = pendingCompare && !pendingCompare.run.failed && !pendingCompare.run.done ? pendingCompare : null
   const docList = (list: IntakeDocument[]) => (
     <div className="rqp-docs rqp-docs--flat">
       {/* the row goes with a failure, and in the moment the redline is already in the list */}
-      {pendingCompare && !pendingCompare.run.failed && !pendingCompare.run.done && <ComparePendingRow work={pendingCompare.work} />}
+      {/* a row of its own only for a new document; a new version is said on its document's row */}
+      {compareRunning && showsPendingRow(compareRunning.work) && <ComparePendingRow work={compareRunning.work} />}
       {list.map((d) => {
         const shown = doc?.id === d.id ? at : d.versions.length - 1
         return (
@@ -2627,6 +2644,7 @@ export default function RequestPage() {
             setCmtPane(true)
           }}
           shown={shown}
+          busy={compareRunning ? compareBusyLine(compareRunning.work, d.id) : null}
           onVersions={(anchor) => setMenu({ anchor, kind: 'ver', d })}
           onMore={(anchor) => setMenu({ anchor, kind: 'docdots', d })}
           signing={docSigning(r.envelopes, d.id, cpName ?? 'the other side', mayManageSigning)}

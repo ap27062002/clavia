@@ -4365,6 +4365,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.request-page.compare-pending.version-adds-no-row",
+   "kind": "rule-differs",
+   "book_id": "screen.request-page.compare-pending",
+   "part": "part-4-requests",
+   "target_says": "a comparison kept as a new document shows a pending row first in the lists while Compare runs; one kept as the next version adds no row: its document's row reads Making v<n> · redline of v<a> and v<b>, with the ring",
+   "code_does": "the pending row, greyed with a ring, was drawn first in the lists for every compare, so a comparison kept as the next version looked like a new document being made",
+   "source": "fe:clavia/intake/RequestPage.tsx \"<ComparePendingRow work={compareRunning.work} />\"",
+   "severity": "normal",
+   "slice": "slice.request-page-compare-version-pending",
+   "feature": "feat.intake-documents.scope.compare",
+   "level": "",
+   "status": "confirmed",
+   "reason": "Vinay Khatri's report (prd-work/pm/request-2026-11-11-compare-version-pending-row.md); the book row described one pending row for both ways a comparison is kept, so the book missed it; the row is changed in this PR and the code follows it",
+   "found_by": "check-today-compare-version-pending",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.request-page.compare-pending.working-card",
    "kind": "rule-differs",
    "book_id": "screen.request-page.compare-pending",

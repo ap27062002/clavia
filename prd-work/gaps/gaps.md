@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**138 confirmed, 0 still to check, 242 dropped.**
+**139 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 134 |
+| normal | 135 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 100 |
+| rule-differs | 101 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -112,6 +112,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.rail-sign-out-and-phase-menu | 2 |
 | slice.request-form-documents-row | 3 |
 | slice.request-page-ask-clavia-stale-chunk-reload | 1 |
+| slice.request-page-compare-version-pending | 1 |
 | slice.request-page-compare-working-card | 1 |
 | slice.request-page-not-ok-answer | 1 |
 | slice.requester-portal-status-words | 1 |
@@ -121,7 +122,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 19 |
 | part-2-playbooks | 58 |
-| part-4-requests | 58 |
+| part-4-requests | 59 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -133,7 +134,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (134)
+## Confirmed: normal (135)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -250,6 +251,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.request-page.ask-clavia.ask-screen-circular-loader | rule-differs | screen.request-page.ask-clavia | the ask screen shows one circular loader while its code and the request are read | a blank page while the code loads, then only the way back while the request is read | fe:clavia/assistant/AskAboutRequest.tsx "return <Frame>{header}</Frame>" | slice.playbook-details-page-loading |
 | rule-differs:screen.request-page.ask-clavia.stale-chunk-after-publish | rule-differs | screen.request-page.ask-clavia | Ask about <request key> navigates, on Enter, to this request's own ask screen, carrying the typed words in the address (screen.request-page.ask-clavia, feat.intake-work.step.ask-clavia) | a request page left open across a publish still names the old build's hashed chunk of the ask screen; that file is gone, so the import behind lazy() fails ('Failed to fetch dynamically imported module .../AskAboutRequest-H5ObT85f.js') and the page shows the app's error screen instead of the ask screen until the person presses Reload (Atlas LB-462) | fe:App.tsx "const AskAboutRequest = lazyWithReload(() =>" | slice.request-page-ask-clavia-stale-chunk-reload |
 | rule-differs:screen.request-page.compare-pending.fails-red-and-counts | rule-differs | screen.request-page.compare-pending | on a failure the card on show turns its running step red with Try again and Close; Still working. Long contracts can take up to a minute. after 8 s; the clause and change steps tick with dummy counts | the card went at once on a failure with only a toast, had no Still working line, and ticked the clause step with no count and never showed the change count | fe:clavia/intake/CompareWork.tsx "onRetry={onRetry} onClose={onClose} />" | slice.legal-request-working-card-every-wait |
+| rule-differs:screen.request-page.compare-pending.version-adds-no-row | rule-differs | screen.request-page.compare-pending | a comparison kept as a new document shows a pending row first in the lists while Compare runs; one kept as the next version adds no row: its document's row reads Making v<n> · redline of v<a> and v<b>, with the ring | the pending row, greyed with a ring, was drawn first in the lists for every compare, so a comparison kept as the next version looked like a new document being made | fe:clavia/intake/RequestPage.tsx "<ComparePendingRow work={compareRunning.work} />" | slice.request-page-compare-version-pending |
 | rule-differs:screen.request-page.compare-pending.working-card | rule-differs | screen.request-page.compare-pending | while a compare runs, the document pane shows the working card in place of the version: Comparing <side> with <side> (the two versions of one document read Comparing v<a> with v<b> of <document>), the document (or both) under it, and four steps, Reading each side, Lining up the clauses and Marking every change, each ticked with its result as the next one starts, moving on about every second as the prototype's working card does | the pane drew LB-481's own compare card (rqp-work), not the prototype's working card: the title read Comparing v<a> with v<b> for two documents as for one, so two v1s read Comparing v1 with v1; the Reading steps carried the version name from the start instead of as a result once ticked; and the steps moved every 1.6 s, not about every second (LB-559, LB-520) | fe:clavia/intake/CompareWork.tsx "<WorkingCard title={work.head} sub={work.sub} steps={work.steps} at={at} />" | slice.request-page-compare-working-card |
 | rule-differs:screen.request-page.live-doc-more.own-surface | rule-differs | screen.request-page.live-doc-more | the end of the live doc's toolbar has a ⋯ menu with Accept all and Reject all for Clavia's changes and for tracked edits, and Show clean copy (Atlas LB-583: the menu drew with no background over the page, and was cut off) | the ⋯ menu was drawn into the nearest .cv-app with no border of its own and z-index 30, so it could draw see-through over the document, be clipped by a pane, or run past the window's edge | fe:clavia/intake/LiveDocEditor.tsx "export function moreMenuBox(" | slice.legal-document-toolbar-more-menu |
 | rule-differs:screen.request-page.not-ok-answer | rule-differs | screen.request-page | for every call this screen makes (6ae6e719bb03e47586493e1c, 6ae7293a2d67f044dba61625, none: browser only), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: the request read shows This request could not be loaded, not the reason; a refused documents read shows No documents yet, because the screen never reads that read's error. failed: the same, a failed documents read draws No documents yet as if true; the activity read shows an error box or a line over the kept rows. no status: an answer with no success field is taken as success, so a post with no status says Posted. This stays inside legal. new scope: n/a, the page reads one request, and a new address loads it from the start behind a loader. dialog input: the Upload a new version dialog closes before the upload answers (setVersionUp(null) then void uploadVersion), so a failed upload loses the typed version name and comment; the Message composer keeps its words. | fe:clavia/intake/RequestPage.tsx "const { data: docRows, loading: docsLoading } = useRequestDocuments(r?.id)" | slice.request-page-not-ok-answer |

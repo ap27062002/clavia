@@ -44,6 +44,14 @@ export function compareInput(
 export interface CompareWork {
   /** the pending row's name: the typed name of a new document, else the reference's own */
   name: string
+  /** kept as the next version of `docId` (no row of its own), or as a new document */
+  asVersion: boolean
+  /** the document the newer side belongs to: the one a version is added to */
+  docId: string
+  /** the next version's number on that document, for its row's line while the redline is made */
+  nextV: number
+  /** the two versions compared, as v<a> and v<b> */
+  pair: [number, number]
   /** the card's title: Comparing <side> with <side>, or v<a> with v<b> of <document> */
   head: string
   /** under it: the one document, or both */
@@ -75,6 +83,10 @@ export function compareWork(
   return {
     // a version's name is the version's, not the row's: the reference shows its own there too
     name: (!asVersion && name.trim()) || auto,
+    asVersion,
+    docId: to.id,
+    nextV: to.versions.length + 1,
+    pair: [a.k + 1, b.k + 1],
     head: two ? `Comparing ${sideA} with ${sideB}` : `Comparing v${a.k + 1} with v${b.k + 1} of ${bare(to)}`,
     sub: two ? `${short(from)} and ${short(to)}` : short(to),
     // `Legal Document | Compare` answers with no clause or change counts, so these two are
@@ -87,3 +99,11 @@ export function compareWork(
     ],
   }
 }
+
+/** A pending row of its own only for a comparison kept as a new document: a comparison kept as
+ *  the next version is no new document, so it adds no row (LB-492 QA, 2026-11-11). */
+export const showsPendingRow = (w: CompareWork) => !w.asVersion
+
+/** The line a document's row shows while a comparison is being made as its next version, or null. */
+export const compareBusyLine = (w: CompareWork, docId: string) =>
+  w.asVersion && w.docId === docId ? `Making v${w.nextV} · redline of v${w.pair[0]} and v${w.pair[1]}` : null

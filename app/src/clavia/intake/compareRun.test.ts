@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
-import { compareInput, compareWork } from './compareRun'
+import { compareBusyLine, compareInput, compareWork, showsPendingRow } from './compareRun'
 
 const v = (name: string, n?: number) => ({ name, by: 'Ana', when: '2026-11-01', ...(n != null ? { n } : {}) })
 const docs: IntakeDocument[] = [
@@ -96,5 +96,23 @@ describe('compareWork', () => {
 
   it('answers null when a side is gone', () => {
     expect(compareWork(docs, { di: 0, k: 9 }, { di: 1, k: 0 }, false, 'x', short)).toBeNull()
+  })
+})
+
+describe('where a compare in progress shows', () => {
+  const short = (d: IntakeDocument) => d.title
+  it('a comparison kept as a new document is a pending row of its own, first in the lists', () => {
+    const w = compareWork(docs, { di: 0, k: 0 }, { di: 1, k: 0 }, false, 'MSA against DPA', short)!
+    expect(w).toMatchObject({ asVersion: false, docId: 'doc-b', name: 'MSA against DPA' })
+    expect(showsPendingRow(w)).toBe(true)
+    expect(compareBusyLine(w, 'doc-b')).toBeNull()
+  })
+
+  it('a comparison kept as the next version adds no row: the document row says it is being made', () => {
+    const w = compareWork(docs, { di: 0, k: 0 }, { di: 0, k: 2 }, true, 'Redline of v1 and v3', short)!
+    expect(w).toMatchObject({ asVersion: true, docId: 'doc-a' })
+    expect(showsPendingRow(w)).toBe(false)
+    expect(compareBusyLine(w, 'doc-a')).toBe('Making v4 · redline of v1 and v3')
+    expect(compareBusyLine(w, 'doc-b')).toBeNull()
   })
 })
