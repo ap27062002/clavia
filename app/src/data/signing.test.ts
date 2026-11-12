@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { EnvelopeAlreadyOut, envelopeParameters, handoffParameters, prepareUrlOf, sendFailure, sendParameters, type SendForSignatureInput } from './signing'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { EnvelopeAlreadyOut, envelopeParameters, handoffParameters, openDocuSign, prepareUrlOf, sendFailure, sendParameters, type SendForSignatureInput } from './signing'
 
 const send = (over: Partial<SendForSignatureInput> = {}): SendForSignatureInput => ({
   requestId: 'e_r',
@@ -65,5 +65,24 @@ describe('LB-616: the handoff to DocuSign', () => {
     expect(prepareUrlOf({ ok: true, prepareUrl: 'http://apps.docusign.com/send/prepare/x' })).toBeNull()
     expect(prepareUrlOf({ ok: true, prepareUrl: 'https://docusign.com.evil.example/x' })).toBeNull()
     expect(prepareUrlOf({ ok: true, prepareUrl: 'javascript:alert(1)' })).toBeNull()
+  })
+})
+
+describe('openDocuSign (LB-616): DocuSign opens only once the draft exists', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const url = 'https://apps.docusign.com/send/prepare/abc?isNew=true'
+
+  it('opens the draft in a new tab and gives it no handle back to the page', () => {
+    const tab = { opener: {} as unknown }
+    const open = vi.fn(() => tab)
+    vi.stubGlobal('window', { open })
+    expect(openDocuSign(url)).toBe(true)
+    expect(open).toHaveBeenCalledWith(url, '_blank')
+    expect(tab.opener).toBeNull()
+  })
+
+  it('answers false when the browser refuses the tab, so the toast offers the link', () => {
+    vi.stubGlobal('window', { open: vi.fn(() => null) })
+    expect(openDocuSign(url)).toBe(false)
   })
 })

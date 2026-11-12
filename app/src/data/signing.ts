@@ -161,33 +161,21 @@ export function useEnvelopeSync() {
 }
 
 /**
- * LB-616: a tab for DocuSign, opened while the click is still the browser's gesture — a tab
- * opened after the draft comes back is one a pop-up blocker refuses. It shows a line of its own
- * until `go` points it at the draft; `drop` closes it when there is no draft to show. Null `tab`
- * when the browser refused it: the caller offers the link instead.
+ * LB-616: opens the draft's prepare page in a new tab, once DocuSign has made the draft. Nothing
+ * opens before that, so a handoff that fails leaves the person on the request page with the reason
+ * and no stray tab. A browser that refuses a tab opened this long after the click answers false:
+ * the caller offers the link instead, which the person's own click always opens.
  */
-export function tabForDocuSign(): { go: (url: string) => boolean; drop: () => void } {
-  const tab = typeof window !== 'undefined' ? window.open('', '_blank') : null
-  if (tab) {
-    try {
-      tab.document.title = 'DocuSign'
-      tab.document.body.textContent = 'Making the DocuSign draft…'
-    } catch {
-      // a tab the page cannot write to still takes the address
-    }
+export function openDocuSign(url: string): boolean {
+  const tab = typeof window !== 'undefined' ? window.open(url, '_blank') : null
+  if (!tab) return false
+  try {
+    // the draft's page is DocuSign's: it gets no handle back to this one
+    tab.opener = null
+  } catch {
+    // a tab that already left this origin has no handle to drop
   }
-  return {
-    go: (url) => {
-      if (!tab || tab.closed) return false
-      // the draft's page is DocuSign's: it gets no handle back to this one
-      tab.opener = null
-      tab.location.href = url
-      return true
-    },
-    drop: () => {
-      if (tab && !tab.closed) tab.close()
-    },
-  }
+  return true
 }
 
 export function useSendForSignature() {

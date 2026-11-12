@@ -16,7 +16,7 @@ import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { RunCard } from '@/clavia/shared/WorkingCard'
 import { WAIT, draftWork, samePicks, type Work } from '@/clavia/shared/waitCards'
 import { toast } from 'sonner'
-import { EnvelopeAlreadyOut, tabForDocuSign } from '@/data/signing'
+import { EnvelopeAlreadyOut, openDocuSign } from '@/data/signing'
 import { FINISH_HOLD_MS, runWork, type WorkRun } from '@/clavia/shared/workingSteps'
 import { ListFrom } from '@/clavia/shared/Menus'
 import { Tile, extOf } from '@/clavia/shared/cells'
@@ -116,9 +116,7 @@ export default function SendForSignatureDialog({
       setAlreadyOut(false)
       setWork(draftWork(picked.map((p) => ({ name: byId.get(p.docId) ? short(byId.get(p.docId)!) : '', v: shownNumber(byId.get(p.docId)!, p.v) }))))
     }
-    // opened now, while the press is still the browser's gesture, and pointed at the draft once
-    // DocuSign has made it (tabForDocuSign)
-    const tab = tabForDocuSign()
+    // the person stays on this page while the draft is made; DocuSign opens only once it exists
     let url = ''
     const end = await runWork(
       async () => {
@@ -135,12 +133,9 @@ export default function SendForSignatureDialog({
         },
       },
     )
-    if (!end.done) {
-      tab.drop()
-      return
-    }
+    if (!end.done) return
     // the browser refused the tab: the toast carries the link instead
-    if (tab.go(url)) toast.success(draftSaid)
+    if (openDocuSign(url)) toast.success(draftSaid)
     else toast.success(draftReadySaid, { duration: Infinity, action: { label: 'Open DocuSign', onClick: () => window.open(url, '_blank', 'noopener') } })
     hold.current = setTimeout(close, FINISH_HOLD_MS)
   }

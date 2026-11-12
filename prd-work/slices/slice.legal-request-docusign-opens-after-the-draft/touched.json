@@ -1,0 +1,29 @@
+{
+ "slice": "slice.legal-request-docusign-opens-after-the-draft",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-12T17:58:36Z",
+ "seeds": [
+  "legal-request.r.the-send-hands-the-documents-to-docusign"
+ ],
+ "rows": [
+  {
+   "id": "legal-request",
+   "kind": "thing",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "thing of legal-request.r.the-send-hands-the-documents-to-docusign"
+   ]
+  },
+  {
+   "id": "legal-request.r.the-send-hands-the-documents-to-docusign",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

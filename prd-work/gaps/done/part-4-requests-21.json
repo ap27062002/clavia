@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.opens-a-tab-before-the-draft",
+  "kind": "rule-differs",
+  "book_id": "legal-request.r.the-send-hands-the-documents-to-docusign",
+  "part": "part-4-requests",
+  "target_says": "the send hands the picked documents to DocuSign, which makes a draft envelope, and then takes the person to DocuSign's prepare page for that envelope",
+  "code_does": "the press opened a blank tab at once, before any draft existed, and closed it again when the handoff failed, so the person was moved to an empty page and back to the request page before the error showed",
+  "source": "fe:clavia/intake/SendForSignatureDialog.tsx \"const tab = tabForDocuSign()\"",
+  "severity": "normal",
+  "slice": "slice.legal-request-docusign-opens-after-the-draft",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "confirmed",
+  "reason": "QA of LB-616 on 2026-11-12 (Harshal Kotti, RQ-1564 on QA): a handoff that failed took the person to a new tab and back before its error showed; the book leaves which tab to the developers, so the tab opens only once the draft exists",
+  "found_by": "check-today-lb-616-qa",
+  "hint": "",
+  "keep_near": ""
+ }
+]

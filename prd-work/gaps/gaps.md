@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**154 confirmed, 0 still to check, 242 dropped.**
+**155 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 150 |
+| normal | 151 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 116 |
+| rule-differs | 117 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -76,6 +76,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-email-mark-sent | 3 |
 | slice.legal-intake-settings-legal-intake-create-request | 3 |
 | slice.legal-request-delete-dialog-words | 1 |
+| slice.legal-request-docusign-opens-after-the-draft | 1 |
 | slice.legal-request-legal-intake-update-draft | 1 |
 | slice.legal-request-read-gate | 1 |
 | slice.legal-request-send-hands-off-to-docusign | 2 |
@@ -135,7 +136,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 21 |
 | part-2-playbooks | 58 |
-| part-4-requests | 72 |
+| part-4-requests | 73 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -147,7 +148,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (150)
+## Confirmed: normal (151)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -269,6 +270,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.every-wait-shows-the-working-card | rule-differs | legal-request.r.every-wait-shows-the-working-card | every wait shows one working card, Still working after 8 s, a red step with Try again on a failure, and goes once the answer comes | only Compare used the working card, with no Still working line and no Try again | fe:clavia/shared/WorkingCard.tsx "export function RunCard({" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.the-first-read-shows-the-working-card | rule-differs | legal-request.r.the-first-read-shows-the-working-card | the AI summary's first read, an email into a request included, shows the working card in the AI Summary block, red with Try again on a failure | the AI Summary block was simply missing until the first read answered, and a failed read showed nothing | fe:clavia/intake/ReadingCard.tsx "export function ReadingCard({" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.the-send-dialog-picks-documents-alone.collects-signers | rule-differs | legal-request.r.the-send-dialog-picks-documents-alone | the Send for signature dialog offers the documents and their versions and asks for no signer of any kind | the dialog drew a signer block, the other side editable and our side from Settings › Signing, and refused the send until every signer had a name and an email | fe:clavia/intake/SendForSignatureDialog.tsx "Nobody is set to sign for {company} yet." | slice.legal-request-send-hands-off-to-docusign |
+| rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.opens-a-tab-before-the-draft | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the send hands the picked documents to DocuSign, which makes a draft envelope, and then takes the person to DocuSign's prepare page for that envelope | the press opened a blank tab at once, before any draft existed, and closed it again when the handoff failed, so the person was moved to an empty page and back to the request page before the error showed | fe:clavia/intake/SendForSignatureDialog.tsx "const tab = tabForDocuSign()" | slice.legal-request-docusign-opens-after-the-draft |
 | rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.sends-itself | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the send hands the picked documents to DocuSign as a draft envelope and takes the person to DocuSign's prepare page to name the signers and send | the dialog called Legal Intake \| DocuSign with op send and the signers, and DocuSign emailed them at once; nobody was taken to DocuSign | fe:clavia/intake/RequestPage.tsx "order: signing?.order === 'parallel' ? 'parallel' : 'sequential'," | slice.legal-request-send-hands-off-to-docusign |
 | rule-differs:obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card | rule-differs | obj-lb-request.lb-intake-create-request.r.submit-with-ai-shows-the-working-card | Submit on the card beside a Submit with AI chat shows the working card in the card's place, red with Try again on a failure | Submit went disabled with no word of what was happening, and a failure was the toast The request was not submitted. Try again. | fe:clavia/artifact/viewers/ChatRequestArtifact.tsx "onRetry={() => void submit(submitting)}" | slice.legal-request-working-card-every-wait |
 | rule-differs:screen.request-form.add-more.once-a-document-is-listed | rule-differs | screen.request-form.add-more | once a template or a file is listed, a small Add under the list stands in place of the two tiles, and the Documents label has no line beside it | the two tiles stay under the list however many documents are listed, and a line beside Documents says whose paper it starts from | fe:clavia/intake/RequestForm.tsx "{tpls.length ? 'Add a template' : 'Our templates'}" | slice.request-form-documents-row |
