@@ -19,10 +19,12 @@ Folder names in angle brackets come from `product-book.json` at the app repo roo
 |---|---|---|
 | `STRUCTURE.md` | the agreed book structure | nobody edits |
 | `CONTRACT.md` | shared shapes: commands, `inventory.json`, front matter | nobody edits |
+| `CASES.md` | the one list of case kinds a page answers, read by `check.py` | book builder |
 | `book/templates/` | one template per page kind | book builder |
 | `book/scripts/build.py`, `check.py`, `test_checks.py` | build the joined pages, run the checks | book builder |
 | `book/scripts/pm_questions.py` | read and count the open questions and the PM's saved answers | book builder |
 | `book/scripts/drop_out_rows.py` | drop the open gap rows of a feature a decision takes out | book builder |
+| `book/scripts/rename_ids.py` | give moved rows the id of their new page, in the book and the gap rows (Way 3 split) | book builder |
 | `book/scripts/journeys.py` | list the readers journeys must test, and check `journeys.md` | book builder |
 | `readers/<stack>/read.py` | read an app's code into `inventory.json` | reader builder |
 | `readers/frames/read.py` | read Figma frames (or frames read by eye from images) into `inventory.json` | reader builder |
@@ -331,10 +333,12 @@ A rule the feature adds on an action page homed in another feature names the fea
 
 **A too-big action is split here,** with one change note per action. Check R39 lists it, and /next-step's split step starts this way for it.
 The old action gets `status: removed`. Each trigger gets its own action page with the rules it needs, and the note names every row it moves. The fresh reviewer (step 5) checks that no rule was lost.
+A row that moves gets the new action's id, because an id names the page it lives on. Move each rule, example, ripple, part-way and case row to its new page under its old id first. Then run `python3 <plugin>/skills/write-prd/book/scripts/rename_ids.py <book> --to <new action> <old id> ...` once per new action. It writes the new id on every page, adds `<old> -> <new>` to the new page's `old_ids`, and repoints the gap rows of `<work>/gaps` (K74). Never rename rows by hand.
+The removed page keeps its start, its writes and its history for the record. It owes no verb row, no case rows and no part-way rows, and its old start is no shared control: K12, K15, K18, K26, F1, F3 and F4 read only live pages.
 
 **A book bug from the line is fixed here first,** with one change note. Its change block carries `bug: bug.<slug>`, the id of the bug row, so the line can link both ways. check-today B6 waits for that note before S2.
 
-A removed action keeps its page with `status: removed`. Its id is never reused. Check K13 does not ask what starts a removed page. Its rules get `status: removed` too, or move to the page that now holds them.
+A removed action keeps its page with `status: removed`. Its id is never reused. Check K13 does not ask what starts a removed page. Its rules get `status: removed` too, or move to the page that now holds them, with that page's ids (`rename_ids.py`, above).
 
 ## Way 4: the target book, from a reference product
 

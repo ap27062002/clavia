@@ -67,6 +67,23 @@ sources:
   - pm:answers.md "yes, one email may still go"
 ```
 
+#### project.archive.r.asks-first · Archive asks before it acts
+**When** a member chooses Archive on a project, **the system shall** ask "Archive this project?" first, and archive it only after the member confirms; Cancel leaves the project as it was.
+
+```rule
+id: project.archive.r.asks-first
+ears: event
+uses: [project.f.status]
+cases: [confirm-first]
+states: []
+status: today
+decision: none
+questions: []
+examples: [project.archive.x.asks-first]
+sources:
+  - app:web/ProjectList.tsx "confirm: "
+```
+
 ## 3. Examples
 
 ```example
@@ -98,6 +115,21 @@ then:
 proof: none
 ```
 
+```example
+id: project.archive.x.asks-first
+rules: [project.archive.r.asks-first]
+case: confirm-first
+states: []
+given:
+  - project P1 is active
+when: a member chooses Archive on P1, then Cancel
+then:
+  - the screen asked "Archive this project?" first
+  - P1 is still active
+  - read back: the project list, opened again, shows P1 as active
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -124,6 +156,7 @@ proof: none
 | project.archive.k.read-cap | read-cap | n/a: the archive cancels reminders with one update over the project's tasks; no read returns rows |
 | project.archive.k.server-check | server-check | project.r.who-may |
 | project.archive.k.outside-value | outside-value | n/a: the archive cancels reminders and sends no value out |
+| project.archive.k.confirm-first | confirm-first | project.archive.r.asks-first |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |

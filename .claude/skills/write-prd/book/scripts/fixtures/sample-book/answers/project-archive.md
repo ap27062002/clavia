@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-work
 - **Who may:** Member (`actor.member`).
 - **Started from:** "Archive" on Project list (each project's menu).
 - **Where the code starts it:** `screen.project-list.archive`.
-- **Its own rules:** 2 (1 decided, 1 today).
+- **Its own rules:** 3 (1 decided, 2 today).
 - **Linked things it reaches:** 4 rows. **People part way through:** 1 rows.
 - **At a glance:** label.l.scope-project → unknown; task.l.project → keep; label.l.scope-project → unknown; task.l.project → keep; people in task.s.reminder-due → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -37,6 +37,11 @@ Its open tasks stay where they are, and their waiting reminders stop.
 **When** a project is archived, **the system shall** cancel the reminder of every task in it that still waits for one, so no reminder email goes out.
 - Status: decided; answered: q.archive-while-sending.
 - Example project.archive.x.reminder-cancelled: Given task T1 in project P1 is due tomorrow and waits for its reminder. When a member archives P1 today. Then the reminder of T1 is cancelled; Ana, who owns T1, gets no email tomorrow; read back: the reminder job's run tomorrow finds no reminder due for T1.
+
+#### project.archive.r.asks-first · Archive asks before it acts
+**When** a member chooses Archive on a project, **the system shall** ask "Archive this project?" first, and archive it only after the member confirms; Cancel leaves the project as it was.
+- Status: today.
+- Example project.archive.x.asks-first: Given project P1 is active. When a member chooses Archive on P1, then Cancel. Then the screen asked "Archive this project?" first; P1 is still active; read back: the project list, opened again, shows P1 as active.
 
 ## 3. What happens to linked things
 
@@ -72,6 +77,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 ## 7. Other cases
 
 - **changed-while-open**: n/a, the project list reloads the row after any write, and the row has no edits to lose.
+- **confirm-first**: [project.archive.r.asks-first](../part-1-work/project/archive.md) · Archive asks before it acts (today).
 - **copy**: n/a, projects cannot be copied.
 - **deleted-link**: n/a, a task deleted before the archive has no reminder left to cancel.
 - **empty-input**: n/a, Archive takes no input; it acts on the open project.

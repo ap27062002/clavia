@@ -5,7 +5,7 @@ As a fresh agent that wrote no page, try to break the book: check facts against 
 
 ## 2. Reads
 Do not start without these.
-- `STRUCTURE.md` and `CONTRACT.md`.
+- `STRUCTURE.md`, `CONTRACT.md` and `CASES.md` (every case kind a page answers).
 - The book, after a clean build. Start from `answers/` and the thing pages.
 - `<work>/inventory.json` and `plan.md`.
 - The app's code, at the source roots in the inventory.
@@ -22,9 +22,10 @@ Do the passes in this order. Each finding gets one row.
 2. **Absent actions (every thing page).** For each `n/a` row in a thing's actions table, check the code really has no such action. For each inventory action, check it has a page or a `not-written` reason.
 3. **Old versions (every cited automation).** For each automation a page cites, list the version files on disk. If the page cites any version that is not the highest saved one, it is stale. Open the highest one and check the rule still holds.
 4. **Facts against sources (a sample).** Take at least 20% of `today` rows, and at least 30 (every row when there are fewer). Pick them across every part. Pick every rule with a refusal or a number. For each: open the path, find the quote, read 20 lines around it. Does the code do what the rule says? Watch for a missed condition (an `&&`, an override, an early return).
-5. **Try to break each answer page.** For each action, write one Given/When/Then the rules do not answer. Good places to look: two people at once; a person part way through; the linked record already deleted; the user without permission calling the backend directly; a timer firing twice; history erased or expired.
-6. **Screens against behaviour.** For each screen text row marked `match: yes`, check the screen words really match what the code does.
+5. **Try to break each answer page.** For each action, write one Given/When/Then the rules do not answer. Start from the kinds in `CASES.md`: a case row that answers too little is `missing`. Then look past them: two people at once; a person part way through; the linked record already deleted; the user without permission calling the backend directly; a timer firing twice; history erased or expired. Name a missing case by its `CASES.md` kind. A case no kind asks gets a new kind name in plain words; the writer adds a row with it, on the action or the screen, and the checks accept it.
+6. **Screens against behaviour.** For each screen text row marked `match: yes`, check the screen words really match what the code does. A text that tells the person to do something ("clear it first", "cancel the run") needs a control that does it, on a screen the person can reach. Open that control's code. None, or one that does something else, is `screen-text`.
 7. **Re-check old findings** (round 2 and later). Each one is fixed, or still open.
+7b. **Writers of one field, side by side (every field 2 or more actions write).** List each writer and the refusals it makes on the value it writes (an email format, an empty name, a range). A refusal on one writer that another writer of the same value lacks, with no rule saying why, is `missing`. A refusal on the record's state ("already done") is no check of the value, so it needs no twin. No check can tell the two apart from the page, so this pass is the only one that asks.
 8. **PM quotes (every `pm:` source).** Open the answer row or request line. The rule must say what the PM said, and no more. An added detail is `wrong-fact`.
 9. **Eye-read controls (every one in `gaps.read_by_eye`).** Open the control's image. Check its label and its screen. A control read wrong is `wrong-fact`.
 10. **"Silent" claims (every decision that says the reference is silent).** Search 2 more terms of your own: a synonym, the field name, the screen label. A hit is `wrong-fact`.
@@ -34,6 +35,7 @@ Do the passes in this order. Each finding gets one row.
 11d. **Questions before they are sent (every open question).** A question is fit to send only when what its ask says is true. Read each sentence of the ask that says what the code or the reference does, and open its source. A false sentence is `wrong-fact`, even when every block of the question is there. A rule that says how many of a reference control there are, or what each applies to (one per item, one for all), needs a reading of the reference screen, not a docs line that only says what the control does.
 11e. **Keep rows (every keep row of a thing with a personal field).** Start from report line R44. An erase that deletes the whole record does not erase one person's data. Name the erase that reaches each personal field, or write `wrong-fact`.
 12. **Decisions carried (every one-way door, a sample of the rest).** Open each row in `changes`. Does it say the choice? Then search the book for the old words. A row that still says the old thing is `not-carried`.
+12b. **Decisions a builder can build (every decided rule).** A builder must not be the first to read a decision closely. A rule that deletes or cascades names the stored states or the filter of the rows it removes, not a word like "old ones". A rule that says "never drop" or "every item is handled" names the bound on each retry it makes. An example or a `today` rule on another page that names the same thing and state gives the same outcome, or the decision says it replaces it. A rule that keeps a value for later (a time, a count, the last value seen) has `remembers: <what holds it>, until <when>`, and a holder in the stored record is a field its thing page has. Each fault is `missing`, and blocking.
 
 When what you review has more than 150 `today` rows, the caller starts a second fresh reviewer for pass 4 alone. One agent doing every pass read 31 of 310 rows, half its floor. If you are that pass 4 agent, do only pass 4 and write its rows and the sample line to the file the caller names.
 
@@ -103,4 +105,4 @@ When what you review has more than 150 `today` rows, the caller starts a second 
 ## 8. Must ask
 - Nothing during the pass. Write findings only.
 - After round 3, the integrator sends any blocking finding still open to the person, with your evidence.
-- Never fix a page yourself. A reviewer who fixes is no longer fresh.
+- Never fix a page yourself. A reviewer who fixes is no longer fresh. This holds for every caller, lead-loop's nightly review too: you write findings only, and the caller gives them to a writer after your pass.

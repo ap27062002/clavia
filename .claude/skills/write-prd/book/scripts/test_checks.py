@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 import md  # noqa: E402
 import build  # noqa: E402
 import check  # noqa: E402
+import parse as parse_py  # noqa: E402
 from parse import parse, shape_of_page, ids_in  # noqa: E402
 
 FIX = os.path.join(HERE, "fixtures")
@@ -241,6 +242,56 @@ REMOVED_RULE = (T + "complete.md", "## 3. Examples\n\n",
                 "status: removed\ndecision: none\nquestions: []\nexamples: []\nproofs: []\nsources:\n"
                 "  - app:server/tasks.py \"def undo_done(task):\"\n```\n\n## 3. Examples\n\n")
 COPIES_REMOVED = ("part-0-front/overview.md", "## The main flow", OLD_UNDO + "\n\n## The main flow")
+
+
+# #290: a too-big action split in two. The old page stays, marked removed, for its history. It keeps its old
+# start (the control the new action now has), its writes and its history row, and has no case or part-way rows.
+REMOVED_FINISH = """---
+id: task.finish
+kind: action
+thing: task
+verb: domain
+title: Finish a task (split into Mark done)
+feature: feat.tasks.scope.tasks
+who_may: [actor.member]
+started_from: [screen.task-board.mark-done]
+touches: []
+writes_fields: [task.f.done, task.f.reminder-state]
+writes_history: [kind.task-event.done]
+edits_kinds: []
+reads: []
+status: removed
+old_ids: []
+---
+
+# Finish a task (split into Mark done)
+
+## 1. What it does
+Kept for its history. Mark done (task.complete) does this work now.
+
+## 2. Rules
+None: the rules moved to task.complete.
+
+## 3. Examples
+None: the examples moved to task.complete.
+
+## 4. Ripple
+None: it changed no link.
+
+## 5. People part way through
+None: the rows moved to task.complete.
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| task.finish.k.copy | copy | n/a: tasks are never copied |
+
+## 7. Screen text that must match
+None: the screen text moved to task.complete.
+
+## 8. Open questions
+None: the questions moved to task.complete.
+"""
 
 
 FAULTS = {
@@ -785,6 +836,8 @@ def extra_rules(n, level=""):
 
 # report checks that must list a planted case: (check id, what is planted, faults). The clean book lists none.
 REPORT_FAULTS = [
+    ("R48", "the code took out the Export button, and its control row still reads as live (#215)",
+     [("INVENTORY-DEL", "screen_controls", "screen.task-board.export")]),
     ("R46", "the inventory has controls on a screen that has no screen row (#224)",
      [("INVENTORY", "screen_controls", {"id": "screen.history-pane.open", "label": "History", "calls": "openHistory",
                                         "source": "app:web/HistoryPane.tsx \"History\""})]),
@@ -892,6 +945,25 @@ PASSES = [
      []),
     ("#211: a live sentence that repeats a removed rule's sentence is not a copy (K42)",
      [REMOVED_RULE, COPIES_REMOVED], []),
+    ("#290: a removed action, split into a new one, keeps its old start; it owes no verb row and no case rows, "
+     "and its old start is no shared control (K12, K26)",
+     [("NEW:" + T + "finish.md", REMOVED_FINISH, None),
+      (T + "00-about.md", "| complete | task.complete | app:web/TaskBoard.tsx \"Mark done\" |",
+       "| complete | task.complete | app:web/TaskBoard.tsx \"Mark done\" |\n"
+       "| complete | task.finish | app:web/TaskBoard.tsx \"Mark done\" |")], []),
+    ("#275: a section's table is followed by a table that only explains it (K05)",
+     [(T + "00-about.md", "| none, due, sent or cancelled | app:server/tasks.py \"reminder_state\" |\n",
+       "| none, due, sent or cancelled | app:server/tasks.py \"reminder_state\" |\n\nHow the reminder state reads on "
+       "the board:\n\n| reminder state | the board shows |\n|---|---|\n| due | a bell |\n| sent | a grey bell |\n")], []),
+    ("#275: a cell holds a word that only starts with 'unknown', like a mark or an id part (K06)",
+     [(T + "00-about.md", "| where the reminder goes |",
+       "| where the reminder goes; an import with no email writes the mark unknown-sender |")], []),
+    ("#275: a thing's actions table goes on in a second table with the same header, under a ### heading (K12)",
+     [(T + "00-about.md", "\n| complete | task.complete | app:web/TaskBoard.tsx \"Mark done\" |",
+       "\n\n### Domain verbs\n\n| verb | action | source |\n|---|---|---|\n"
+       "| complete | task.complete | app:web/TaskBoard.tsx \"Mark done\" |")], []),
+    ("#290: the same removed action, with no row in its thing's actions table (K12)",
+     [("NEW:" + T + "finish.md", REMOVED_FINISH, None)], []),
     ("#243: two pages share a short status tail after a semicolon (K42)",
      [("part-0-front/overview.md", "## The main flow",
        "Labels show beside each task title on the board; reminder email not built yet, waits on mail provider setup.\n\n## The main flow"),
@@ -1056,6 +1128,57 @@ EXTRA_FAULTS += [
     ("K90", "a where cell names 2 answered questions and no place",
      [(SC, "| Mark done | each task card |", f"| Mark done | {ANSWERED_Q}, {ANSWERED_Q} |")]),
 ]
+# #265: three case kinds CASES.md adds, each asked from facts of the page. K96 is a new id, so an app's copy
+# lists it as a warning (README, "Changing a skill").
+FAULTS["K96"] = [(L + "delete.md", "| label.delete.k.confirm-first | confirm-first | n/a: Delete asks nothing first; "
+                                   "it deletes at once (label.delete.t.no-warning) |\n", "")]
+EXTRA_FAULTS += [
+    ("K96", "an action writes a number field and does not say its lowest and highest values (numeric-range)",
+     [(T + "00-about.md", "| task.f.title | title | `title` | text |", "| task.f.title | title | `title` | number |")]),
+    ("K96", "a copy action does not say which copied ids point at the original (copied-ids)",
+     [(P + "create.md", "verb: create", "verb: copy")]),
+]
+# #283: no check judges two writers of one field. A rule's `uses` says a field is read, not that the value written
+# is checked, so a check could not tell a refusal on "already done" from a check of the value. A create writes
+# task.f.done too (the code writes done: False), and can never be "already done": nothing blocks.
+PASSES.append(("#283: one writer of a field refuses on the record's state, and another writer has no such rule",
+               [(T + "create.md", "writes_fields: [task.f.title,", "writes_fields: [task.f.done, task.f.title,"),
+                (T + "complete.md", "## 3. Examples\n",
+                 "#### task.complete.r.already-done · A done task is not marked done again\n**If** the task is already "
+                 "done, **the system shall** refuse, and the card stays in the done column.\n\n```rule\n"
+                 "id: task.complete.r.already-done\nears: unwanted\nuses: [task.f.done]\ncases: [in-progress]\n"
+                 "states: []\nstatus: today\ndecision: none\nquestions: []\n"
+                 "examples: [task.complete.x.reminder-cancelled]\nsources:\n  - app:server/tasks.py \"def complete_task\"\n"
+                 "```\n\n## 3. Examples\n"),
+                (T + "complete.md", "rules: [task.complete.r.cancel-reminder]",
+                 "rules: [task.complete.r.cancel-reminder, task.complete.r.already-done]")], []))
+# #297: a card title written as a bare label: its row only says the title again. K98 is a new id, so an app's
+# copy lists it as a warning.
+FAULTS["K98"] = [(L + "delete.md", "| Delete | the label also leaves every task, with no warning |",
+                  "| Delete | Delete |")]
+PASSES.append(("#297: a short screen text row that says what really happens (K98)",
+               [(L + "delete.md", "| Delete | the label also leaves every task, with no warning |",
+                 "| Delete | deletes immediately |")], []))
+# #276: no check guesses from a rule's words that it keeps a value. "Notes the" and "row" sit in rules that keep
+# nothing, or keep a value in a screen part, which the writer card names as a right holder.
+PASSES += [
+    ("#276: a rule that says 'the notes the member wrote' keeps nothing for later",
+     [(T + "complete.md", "so its person gets no email about finished work.",
+       "so its person gets no email about finished work, and the card still shows the notes the member wrote.")], []),
+    ("#276: a rule remembers a value in a screen part, whose words name a row",
+     [(T + "complete.md", "ears: event\nuses: [task.f.reminder-state]",
+       "ears: event\nremembers: the highlighted row on the board, until the board reloads\nuses: [task.f.reminder-state]")],
+     []),
+]
+# #215: the same gone control, kept the way templates/screens.md says
+PASSES.append(("#215: a control the code took out keeps its row and id, marked gone (R48)",
+               [("INVENTORY-DEL", "screen_controls", "screen.task-board.export"),
+                ("screens/index.md", "| no action: the button is always off |",
+                 "| no action: gone: the board no longer draws the Export button |")], ["R48"]))
+# #288: a reviewer may find a screen case no kind of CASES.md asks yet; the writer keeps it on the screen (K72)
+PASSES.append(("#288: a screen case row holds a kind CASES.md does not list yet (K72)",
+               [(SC, OPENS_BOARD + "\n", OPENS_BOARD + "\n| screen.task-board.k.empty-board | empty-board | "
+                 "n/a: a project with no task shows the empty column headings only |\n")], []))
 CODE_ONLY = 'app:server/tasks.py "Tasks live in one project."'
 
 # #251: a rule sets a choice field to a value the field does not list, so every write with it is refused.
@@ -1763,6 +1886,41 @@ def test_replaced_decision_needs_no_rows():
     return [] if ok else [f"a replaced decision: {err or got}"]
 
 
+def test_r01_reads_the_proofs_page():
+    """#286: a rule is proved by a row of proofs.md, never by a key of its own block. R01 read the rule block's
+    `proofs: []`, which nothing fills, so it listed every rule, proved or not, and a decided rule with no proof row
+    looked like every other one."""
+    tmp, book, inv = copy_book()
+    try:
+        build.build(book)
+        got = check.run(book, inv, build_check=False, only={"R01"})["R01"]["items"]
+    finally:
+        shutil.rmtree(tmp)
+    errs = []
+    if "task.remind.r.send-once" in got:
+        errs.append("R01 lists task.remind.r.send-once, which proof.remind-once proves")
+    if "task.complete.r.cancel-reminder" not in got:
+        errs.append("R01 does not list task.complete.r.cancel-reminder, which no proof row proves")
+    print(f"R01   {'ok' if not errs else 'FAILED'}   R01 lists the rules no proofs.md row proves, and only those")
+    return errs
+
+
+def test_cases_table_and_code_agree():
+    """#265: CASES.md is the one list of case kinds. A kind asked always needs only its row there; a kind asked on a
+    condition needs code too. parse.py refuses to load when the table names a condition no code reads."""
+    errs = []
+    if parse_py.cases_disagree(parse_py.CASES):
+        errs.append(f"CASES.md and parse.py disagree on {parse_py.cases_disagree(parse_py.CASES)}")
+    planted = parse_py.CASES + [("undo-window", "action", "it can be undone", "K26")]
+    if parse_py.cases_disagree(planted) != ["undo-window (K26)"]:
+        errs.append(f"a kind asked on a condition with no code: {parse_py.cases_disagree(planted)}")
+    moved = [(c, of, when, "K77" if c == "read-cap" else chk) for c, of, when, chk in parse_py.CASES]
+    if parse_py.cases_disagree(moved) != ["read-cap (K82)"]:
+        errs.append(f"a kind whose row names another check than its code: {parse_py.cases_disagree(moved)}")
+    print(f"cases {'ok' if not errs else 'FAILED'}   CASES.md and the code that asks each kind agree")
+    return errs
+
+
 def test_narrow_page_with_no_id():
     """A fault whose text names an out-of-scope page but no id (a prose source fault:
     "<page>:<line> : quote not in ...") is dropped from a narrow run; one on an in-scope page is kept,
@@ -2152,6 +2310,8 @@ def main():
     errs += test_narrow_page_with_no_id()
     errs += test_show_every_blocking_item()
     errs += test_replaced_decision_needs_no_rows()
+    errs += test_r01_reads_the_proofs_page()
+    errs += test_cases_table_and_code_agree()
     errs += test_quote_into_an_older_saved_version_is_moved()
     errs += test_unlinked_things_share_a_column_name()
     errs += test_r34_reads_the_deployed_definition()

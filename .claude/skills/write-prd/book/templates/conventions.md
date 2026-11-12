@@ -35,7 +35,6 @@ status: decided
 decision: dec.2026-01-15.deleted-names
 questions: []
 examples: [conv.screens.x.deleted-label]
-proofs: []
 sources:
   - pm:answers.md "show the last name, marked deleted"
 ```

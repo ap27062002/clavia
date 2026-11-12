@@ -109,7 +109,6 @@ status: today
 decision: none
 questions: []
 examples: [project.x.outsider-refused]
-proofs: []
 sources:
   - app:server/store.py "Every write checks the caller's permission on the server."
 ```

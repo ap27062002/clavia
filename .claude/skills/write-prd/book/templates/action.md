@@ -71,7 +71,6 @@ status: today
 decision: none
 questions: []
 examples: [project.archive.x.reminder-cancelled]
-proofs: []
 sources:
   - app:server/projects.py "cancelled"
 ```
@@ -113,30 +112,10 @@ proof: none
 | project.archive~task.s.reminder-due | task.s.reminder-due | clear | the reminder is cancelled; no email goes | project.archive.r.stop-reminders | today | see project.archive.r.stop-reminders |
 
 ## 6. Other cases
-<!-- Seven cases, always: same-time, copy, outside, who-may, time, empty-input, deleted-link.
-     empty-input: what happens when an input is empty, blank or missing (check K77).
-     deleted-link: what happens when an item this action links to or reads is gone by the time it runs
-     (check K77). same-time may not be n/a when
-     outside is answered: a second call at once can send twice. Two more, part-done (a later step
-     is refused) and call-fails (a later step throws or never answers), are required when
-     writes_fields names fields on more than one thing (this one, plus at least one other): what
-     state a half-finished run leaves, and what version the record it already wrote now stands at.
-     A read (verb: read) also answers scope: which caller scope it reads in, and which value when
-     the scope field holds many (check K26). When the read starts from a control on a list that
-     loads in pieces or has a filter, the scope rule also says which search, filters and sort it
-     follows, and how much it reads: the page in hand, or the whole result up to N rows. When started_from names a screen control, also: changed-while-open
-     if another action writes fields of this thing (what the open screen shows after that write,
-     with and without unsaved edits), and input-while-busy if the outside case is not n/a (what
-     the screen does with new input while the call still runs).
-     read-cap, when the verb is read or `reads` names a thing (check K82): the read behind this list or
-     picker stops at N rows; what the person sees past N ("load more", "500+", a search that reaches the rest),
-     or n/a with why it never reaches N.
-     server-check, when who-may is answered (check K82): who-may is checked on the server for every call, not
-     only by hiding a control in the browser. outside-value, when outside is answered (check K91): where each
-     value sent out comes from: read from that system, a setting, or fixed on every install.
-     Each names a rule, an example, a question, or "n/a: <reason>". Add
-     "<action>.k.fires-again" when a trigger listens to a history row this action writes (check
-     F1). EXAMPLE ROWS below. -->
+<!-- One row per case write-prd's CASES.md asks of an action, when its 'asked when' cell fits this page.
+     CASES.md is the one list of kinds and questions (checks K26, K77, K82, K91, K96, F1). Each names a rule,
+     an example, a question, or "n/a: <reason>". A case no kind asks may get its own row, with a new kind name.
+     EXAMPLE ROWS below. -->
 | id | case | rule, example or reason |
 |---|---|---|
 | project.archive.k.same-time | same-time | q.archive-while-sending |
@@ -151,6 +130,7 @@ proof: none
 | project.archive.k.read-cap | read-cap | n/a: the archive cancels reminders with one update over the project's tasks; no read returns rows |
 | project.archive.k.server-check | server-check | project.r.who-may |
 | project.archive.k.outside-value | outside-value | n/a: the archive cancels reminders and sends no value out |
+| project.archive.k.confirm-first | confirm-first | project.archive.r.asks-first |
 
 ## 7. Screen text that must match
 <!-- Every place the screen says something about this action. match: yes or no. EXAMPLE ROW below. -->
@@ -162,6 +142,7 @@ proof: none
 
 <!-- EXAMPLE question below. Mark your best guess as recommended (a one-way door must: check K49).
      Default: the guess for a two-way door; "wait" for a one-way door.
+     Options split on "; ", or on " | " when an option holds a ";" (K28).
      Level: main for the happy path, what the person sees first, law or privacy; edge for the rest (CONTRACT.md K79).
      When the PM answers: status answered, and answer quotes the row, like
      answer: yes, one email may still go (pm:answers.md "yes, one email may still go") -->

@@ -20,70 +20,67 @@ END_COLS = {"delete": "if target deleted", "archive": "if target archived", "mer
 ANSWERS = {"block", "cascade", "clear", "keep", "copy", "old-for-started", "new-for-all", "unknown"}
 STATUSES = {"today", "decided", "unknown", "conflict"}
 RULE_STATUSES = STATUSES | {"removed"}   # a rule kept for its history; no live row may name it
-CASE_KINDS = ["same-time", "copy", "outside", "who-may", "time", "part-done", "call-fails",
-              "changed-while-open", "input-while-busy", "scope", "empty-input", "deleted-link",
-              "read-cap", "server-check", "outside-value"]
-# Two cases asked of every live action page (check.py's K77, not K26, so a book that already lists
-# K26 faults as known can list these on their own):
-# "empty-input": what happens when an input is empty, blank or missing (no title, no file, no choice).
-# "deleted-link": what happens when an item this action links to or reads is gone by the time it runs
-#   (the project was deleted, the person left, the channel was removed).
-EVERY_PAGE_CASES = {"empty-input", "deleted-link"}
-# Two cases about a run that stops half way, asked of an action whose writes reach more than one
-# stored thing (check.py's K26 decides that from writes_fields), because only then can a half-finished
-# run leave two things in different states:
-# "part-done": a later step is refused. "call-fails": a later step throws, times out or never answers.
+
+
+def read_cases(path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "CASES.md")):
+    """The case kinds a page must answer: the one table in write-prd's CASES.md (#265, #288).
+    Returns [(case, asked of, asked when, check)] in the table's order."""
+    with open(path) as f:
+        rows = next(md.tables(f.read()))["rows"]
+    return [(r["case"], r["asked of"], r["asked when"], r["check"]) for r in rows]
+
+
+CASES = read_cases()
+CASE_CHECK = {c: chk for c, _, _, chk in CASES}
+# An action's kinds, and a screen's kinds, in the table's order.
+CASE_KINDS = [c for c, of, _, _ in CASES if of == "action"]
+SCREEN_CASE_KINDS = [c for c, of, _, _ in CASES if of == "screen"]
+
+
+def asked_always(check_id, of):
+    """The kinds of one page kind that CASES.md gives check_id and asks always: the check asks each of every page."""
+    return [c for c, o, when, chk in CASES if o == of and when == "always" and chk == check_id]
+
+
+ALWAYS_CASES = asked_always("K26", "action")
+EVERY_PAGE_CASES = set(asked_always("K77", "action"))
+SPEED_CASES = set(asked_always("K83", "screen"))
+RECORD_CASES = set(asked_always("K87", "screen"))
+KEYBOARD_CASES = set(asked_always("K92", "screen"))
+# The `asked when` cell of a kind asked on a condition is for people. The condition itself is code in check.py,
+# because only code can read a page's front matter and its other rows. Each set names the kinds one condition asks.
 MULTI_WRITE_ONLY_CASES = {"part-done", "call-fails"}
-# Two cases about a screen that stays open while things change (check.py's K26 decides when):
-# "changed-while-open": what the open screen shows after another writer changes the record on it,
-#   with and without unsaved edits. Needed when the action starts from a screen, is not a create,
-#   and some other action also writes fields of the same thing (so a second writer exists).
-# "input-while-busy": what the screen does with new input while this action's call still runs
-#   (block it, hold and send it, or refuse with a reason). Needed when the action starts from a
-#   screen and its own "outside" case is answered (not n/a): a call that leaves the app takes time.
-# "same-time" is two calls at once in storage; these two are what the person sees on the screen.
 OPEN_SCREEN_CASES = {"changed-while-open", "input-while-busy"}
-# "scope": which caller scope a read reads in (a workspace, a team, an account), and which value
-# when the scope field holds many. Asked of every action whose verb is read.
 READ_ONLY_CASES = {"scope"}
-# Two cases check.py's K82 asks (its own id, not K26, so an app's copy lists them as a new check that warns):
-# "read-cap": the read behind a list or a picker stops at N rows; what the person sees past N (a "load more",
-#   a count that says "500+", a search that reaches the rest), or n/a with why it never reaches N. Asked of an
-#   action whose verb is read, or whose front matter `reads` names a thing. A read that silently stops at a
-#   fixed row count once hid every row past it, and the screen looked complete.
-# "server-check": the who-may answer is checked on the server, not only by hiding a button in the browser.
-#   Asked of an action whose who-may case is answered (not n/a). A call made without the screen skips the browser.
 READ_CAP_CASES = {"read-cap"}
 SERVER_CHECK_CASES = {"server-check"}
-# "outside-value" (check.py's K91, its own id): where each value this action sends out comes from: read from
-#   that system, a setting, or fixed on every install. Asked of an action whose outside case is answered. A
-#   status label proved on one install and written as a fixed value is wrong on every other install.
 OUTSIDE_VALUE_CASES = {"outside-value"}
-# What a screen works out for itself from what it reads, one row per screen and case (check.py's K72):
-# "figures": every number or total it shows: which rows it counts, which it leaves out, its cap,
-#   and what it shows when a value or its default is missing.
-# "before-first-answer": what shows before the first read answers: the same layout, or a named placeholder.
-# "loads-in-pieces": the order the pieces come in, and what it shows before the last one.
-# When loads-in-pieces is answered (not n/a), also "direct-link" (what is open and loaded when the screen
-# is opened from a link to one item), "filter-cleared" (what comes back when a filter is cleared),
-# "partly-loaded" (what the loading sign does once some rows are drawn and more are still coming) and
-# "piece-fails" (what each piece shows when its read fails or is refused).
-# "speed" (check.py's K83, its own id): what one load of the screen may cost, as the targets it must meet
-#   (`target.<slug>`, split by ", "), or n/a with why. A screen that only reads has no action page, so its
-#   screen row is the one place in the book that is about it. The target holds the number, so a proof row can
-#   fail it; a count (calls, rows or bytes per load) beats a clock.
-# "how-records-open" (check.py's K87, its own id, so an app's copy lists it as a new check that warns): each record
-#   the screen names, and how a person opens it. A right name with no way to open the record is a dead end, and a
-#   check on the name never sees it.
-# Where a thing sits on a screen is no case: each screen and control row has a `where` cell for it.
-# "keyboard" (check.py's K92, its own id): the keyboard way to use the screen's menus, popovers, grids and lists:
-#   open, move, pick, close, and where focus goes back. A rule, so it gets a proof row like any other, or n/a with why.
-SCREEN_CASE_KINDS = ["figures", "before-first-answer", "loads-in-pieces", "direct-link", "filter-cleared",
-                     "partly-loaded", "piece-fails", "speed", "how-records-open", "keyboard"]
+NUMBER_CASES = {"numeric-range"}
+COPY_CASES = {"copied-ids"}
+CONFIRM_CASES = {"confirm-first"}
 PIECES_ONLY_CASES = {"direct-link", "filter-cleared", "partly-loaded", "piece-fails"}
-SPEED_CASES = {"speed"}
-RECORD_CASES = {"how-records-open"}
-KEYBOARD_CASES = {"keyboard"}
+# the check whose code asks each set. CASES.md and the code must agree, or the import fails: every kind asked on a
+# condition is in one set, of the check its row names. So a new kind asked always needs only its row in CASES.md; a
+# new kind asked on a condition needs its row, a set here and the code in its check.
+ON_A_CONDITION = {"K26": MULTI_WRITE_ONLY_CASES | OPEN_SCREEN_CASES | READ_ONLY_CASES,
+                  "K82": READ_CAP_CASES | SERVER_CHECK_CASES, "K91": OUTSIDE_VALUE_CASES,
+                  "K96": NUMBER_CASES | COPY_CASES | CONFIRM_CASES, "F1": {"fires-again"}, "K72": PIECES_ONLY_CASES}
+ASKS_ALWAYS = {"action": {"K26", "K77"}, "screen": {"K72", "K83", "K87", "K92"}}
+
+
+def cases_disagree(cases):
+    """The kinds where CASES.md rows `cases` and the code above disagree: a set's kind with another check, or asked
+    always; a kind asked on a condition that no set holds; a kind asked always by a check that asks no kind always."""
+    check_of = {c: chk for c, _, _, chk in cases}
+    always = {c for c, _, when, _ in cases if when == "always"}
+    coded = set().union(*ON_A_CONDITION.values())
+    return (sorted(f"{c} ({chk})" for chk, kinds in ON_A_CONDITION.items() for c in kinds
+                   if check_of.get(c) != chk or c in always)
+            + sorted(f"{c} ({chk})" for c, _, when, chk in cases if when != "always" and c not in coded)
+            + sorted(f"{c} ({chk})" for c, of, when, chk in cases if when == "always" and chk not in ASKS_ALWAYS.get(of, ())))
+
+
+assert not cases_disagree(CASES), f"CASES.md and parse.py disagree on: {cases_disagree(CASES)}"
 EARS = {"event": ["When"], "state": ["While"], "unwanted": ["If"], "optional": ["Where"],
         "ubiquitous": ["The system shall"], "complex": ["While", "When", "If", "Where"]}
 # A field's required cell `when <mode field id> = <value>`: a choice field picks this field to hold the content.
@@ -94,6 +91,8 @@ SRC = re.compile(r'(?<![\w.:/-])(?P<alias>[a-z]+):(?P<path>[^\s:",;]+) "(?P<quot
 # The shape before 2026-11: `<alias>:<path>:<line> "<quote>"`. upgrade_book.py drops the line; K24 names any left.
 OLD_SRC = re.compile(r'(?<![\w.:/-])([a-z][\w-]*):([^\s:"]+):\d+ (?=\\?")')
 NOT_WRITTEN_HEADER = ["inventory id", "what", "reason"]
+# The word 'unknown' in a cell, as a word: not inside an id (task.edit.r.unknown-owner) or a longer word.
+UNKNOWN_WORD = re.compile(r"(?<![\w.-])unknown(?![\w-]|\.\w)")
 
 T = {  # exact table headers, by page kind and section
     "thing": {
@@ -272,6 +271,13 @@ def not_started_from(v):
     return out
 
 
+def only_explains(header, want):
+    """A section's first table is its table. A later table only explains it (#275), and has its own shape, when it
+    has neither the section's header (`want`) nor id as its first column. A later table with the section's header
+    holds more of its rows, as when a long table is split under ### headings."""
+    return header != [c.strip() for c in want.split("|")] and header[:1] != ["id"]
+
+
 def shape_of_page(rel, t, fm, kind, shape_bad):
     """Headings in order and exact table headers, for the page kinds that have a fixed shape."""
     pk = "planned" if kind == "thing" and fm.get("status") == "planned" else kind
@@ -284,7 +290,8 @@ def shape_of_page(rel, t, fm, kind, shape_bad):
         for h, body in sections(t):
             want = T.get("thing" if pk == "planned" else pk, {}).get(h)
             heads = [" | ".join(tb["header"]) for tb in md.tables(body)]
-            if want and heads and any(x != want for x in heads):
+            own = heads[:1] + [x for x in heads[1:] if want and not only_explains(x.split(" | "), want)]
+            if want and own and any(x != want for x in own):
                 shape_bad.append(f"{rel} [{h}]: table header is not '{want}'")
             if h in NEEDS_TABLE.get(pk, []) and not heads:
                 shape_bad.append(f"{rel} [{h}]: needs its table")
@@ -536,9 +543,21 @@ def parse(root):
                             block_sources.append((rel, bid, s))
 
         # tables
+        seen_sections = set()
         for tb in md.tables(t):
             h = tb["header"]
             sec = tb["heading"].get(2, "")
+            # a table that only explains the section's own table defines no rows and owes no cells (#275)
+            sec_want = (T.get(fm.get("kind"), {}) or {}).get(sec)
+            later = sec in seen_sections
+            seen_sections.add(sec)
+            if later and sec_want and only_explains(h, sec_want):
+                for r in tb["rows"]:
+                    for k, v in r.items():
+                        if k != "_line" and k not in NO_REF_COLS:
+                            for i in ids_in(v):
+                                refs[i].add(rel)
+                continue
             if h == ["alias", "path"]:
                 for r in tb["rows"]:
                     p = r["path"].replace("~", HOME)
@@ -576,7 +595,8 @@ def parse(root):
                             refs[i].add(rel)
                     if k == "source":
                         src_cells.append((rel, r["_line"], rid, v))
-                if any(re.search(r"\bunknown\b", v) for k, v in r.items() if k != "_line") and \
+                # the word unknown, never a part of an id like task.edit.r.unknown-owner (#275)
+                if any(UNKNOWN_WORD.search(v) for k, v in r.items() if k != "_line") and \
                         not any(re.search(r"(?<![\w.])q\.[a-z]", strip_code(v)) for k, v in r.items() if k != "_line"):
                     unknown_noq.append(f"{rel}:{r['_line']} {rid}")
                 if h == NOT_WRITTEN_HEADER:

@@ -47,7 +47,8 @@ from ids import FIND, FULL, shape, thing_of, action_of, kind_id  # noqa: E402
 from pm_questions import answer_rows  # noqa: E402
 from parse import (parse, is_removed, removed_lines, live_text, live_actions, live_features, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
                    ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES, EVERY_PAGE_CASES,
-                   READ_CAP_CASES, SERVER_CHECK_CASES, OUTSIDE_VALUE_CASES,
+                   READ_CAP_CASES, SERVER_CHECK_CASES, OUTSIDE_VALUE_CASES, ALWAYS_CASES, NUMBER_CASES, COPY_CASES, CONFIRM_CASES,
+                   asked_always,
                    SCREEN_CASE_KINDS, PIECES_ONLY_CASES, SPEED_CASES, RECORD_CASES, KEYBOARD_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
 
 INV_CHECKS = [("INV1", "every action page names a started_from that the inventory has (a page with status removed is skipped)"),
@@ -99,7 +100,9 @@ INV_REPORTS = [("R10", "book actions the inventory does not have"),
                ("R46", "screens the inventory's controls sit on that have no screen row (a screen built under "
                        "a code root the screen step did not read)"),
                ("R40", "read-only items that others call, with no page and no not-written row (what they do with an "
-                       "empty input is no rule yet; once one has a page, K77 asks)")]
+                       "empty input is no rule yet; once one has a page, K77 asks)"),
+               ("R48", "control rows the inventory does not have, whose action cell does not say 'no action: gone: "
+                       "<what took it out>' and whose where cell does not start 'ours:' (templates/screens.md)")]
 
 # A few checks read a list another check fills while it runs (K19 fills `used`, which K20 reads; and so on).
 # --only must keep both ends of a pair, or the reader sees an empty list and wrongly says "no fault" (NOT that
@@ -764,7 +767,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                         bad.append(f"{tid} verb {v} has an n/a row and another row")
                     if len(set(acts)) < len(acts):
                         bad.append(f"{tid} verb {v} names one action twice")
-                    known = [a for a in dict.fromkeys(acts) if a in actions]
+                    known = [a for a in dict.fromkeys(acts) if a in live]
                     for i, a in enumerate(known):
                         sa = set(actions[a]["started_from"])
                         if not sa:
@@ -773,7 +776,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                             both = sa & set(actions[b]["started_from"])
                             if both:
                                 bad.append(f"{tid} verb {v}: {a} and {b} share started_from {sorted(both)}")
-            for a, x in actions.items():
+            for a, x in live.items():
                 if x["thing"] == tid and a not in named:
                     bad.append(f"{a} has a file but no row in {tid}'s actions table")
         for a, x in actions.items():
@@ -831,7 +834,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     # ---- ripple
     def k15():
         bad = []
-        for a, x in actions.items():
+        for a, x in live.items():
             need = {l for l in x["touches"] if shape(l) == "link"}
             have = {r["link"] for k, r in ripple.items() if k.split("~")[0] == a}
             bad += [f"{a} x {l}" for l in sorted(need - have)]
@@ -846,7 +849,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     def k15b():
         bad = []
-        for a, x in actions.items():
+        for a, x in live.items():
             col = END_COLS.get(x["verb"])
             if col:
                 for lid, r in links.items():
@@ -881,7 +884,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     def k18():
         bad = []
-        for a, x in actions.items():
+        for a, x in live.items():
             if x["verb"] == "read":
                 continue
             need = set()
@@ -1000,7 +1003,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     def own_thing_writers():
         """thing -> the actions whose writes_fields name a field of that thing."""
         out = {}
-        for a, x in actions.items():
+        for a, x in live.items():
             for f in x["writes_fields"]:
                 if shape(f) == "field":
                     out.setdefault(thing_of(f), set()).add(a)
@@ -1058,10 +1061,8 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     def k26():
         bad = []
         writers = own_thing_writers()
-        for a, x in actions.items():
-            needed = [c for c in CASE_KINDS
-                      if c not in OPEN_SCREEN_CASES | MULTI_WRITE_ONLY_CASES | READ_ONLY_CASES | EVERY_PAGE_CASES
-                      | READ_CAP_CASES | SERVER_CHECK_CASES | OUTSIDE_VALUE_CASES]
+        for a, x in live.items():
+            needed = list(ALWAYS_CASES)
             if len(stored_things_written(a, x)) > 1:
                 needed += sorted(MULTI_WRITE_ONLY_CASES)
             if x["verb"] == "read":
@@ -1128,6 +1129,38 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         return bad
     add("K91", "a live action whose outside case is answered answers outside-value: where each value it sends out "
                "comes from (read from that system, a setting, or fixed on every install)", k91)
+
+    def k96():
+        # #265: three more kinds CASES.md asks, each decided from facts of the page alone
+        bad = []
+        for a, x in sorted(live.items()):
+            needed = []
+            if any(fields.get(f, {}).get("type", "").strip() == "number" for f in x["writes_fields"]):
+                needed += sorted(NUMBER_CASES)
+            if x["verb"] == "copy":
+                needed += sorted(COPY_CASES)
+            if x["verb"] in END_COLS and any(s0.startswith("screen.") for s0 in x["started_from"]):
+                needed += sorted(CONFIRM_CASES)
+            bad += [f"{a}.k.{c} missing" for c in needed if f"{a}.k.{c}" not in cases]
+        return bad
+    add("K96", "a live action answers numeric-range when it writes a number field, copied-ids when its verb is copy, "
+               "and confirm-first when it deletes, archives or merges from a screen control (CASES.md)", k96)
+
+    def k98():
+        # #297: a title shown alone ("Reach", "Health") tells a reader nothing; its row says what the card holds.
+        # A short true row ("deletes at once") is fine: the one sign a check can read is the words shown again
+        bad = []
+        for k, r in sorted(B["screen_texts"].items()):
+            if is_removed(B, r):
+                continue
+            shown = re.sub(r"[^\w ]", "", r.get("text shown", "")).strip().lower()
+            means = re.sub(r"[^\w ]", "", r.get("what really happens", "")).strip().lower()
+            if means and means == shown:
+                bad.append(f"{k}: 'what really happens' is '{r['what really happens'].strip()}'; say in a plain "
+                           f"sentence what the person gets, not the words shown again")
+        return bad
+    add("K98", "no screen text row's 'what really happens' only says the words shown again (for a title, say what "
+               "its card holds)", k98)
 
     def k78():
         homes, bad = live_features(B), []
@@ -1355,7 +1388,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     def f1():
         bad = []
-        for a, x in actions.items():
+        for a, x in live.items():
             for h in x["writes_history"]:
                 if h not in kinds:
                     bad.append(f"{a} writes {h}, which is not a kind")
@@ -1468,7 +1501,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             dep = r["depends on"].strip()
             if shape(dep) != "field":
                 continue
-            writers = [a for a, x in actions.items() if dep in x["writes_fields"]]
+            writers = [a for a, x in live.items() if dep in x["writes_fields"]]
             if not writers:
                 notes.append(f"F3 note: {lid} depends on {dep}, and no action file writes it yet")
             for a in writers:
@@ -1483,7 +1516,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
 
     def f4():
         bad = []
-        for a, x in actions.items():
+        for a, x in live.items():
             for kl in x["edits_kinds"]:
                 ks = [k for k, r in kinds.items() if r["_list"] == kl]
                 if not ks:
@@ -1615,7 +1648,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         bad = []
         sc = B["screen_cases"]
         for sid in sorted(B["screens"]):
-            needed = [c for c in SCREEN_CASE_KINDS if c not in PIECES_ONLY_CASES | SPEED_CASES | RECORD_CASES | KEYBOARD_CASES]
+            needed = asked_always("K72", "screen")
             pieces = sc.get(f"{sid}.k.loads-in-pieces")
             if pieces and not is_na(pieces["rule, example or reason"].strip()):
                 needed += [c for c in SCREEN_CASE_KINDS if c in PIECES_ONLY_CASES]
@@ -1623,7 +1656,7 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         for k, r in sorted(sc.items()):
             v = r["rule, example or reason"].strip()
             sid, case = k.split(".k.")
-            if r["case"] != case or case not in SCREEN_CASE_KINDS:
+            if r["case"] != case or not re.fullmatch(r"[a-z][a-z0-9-]*", case):
                 bad.append(f"{k} case column '{r['case']}'")
             if sid not in B["screens"]:
                 bad.append(f"{k} names a screen the screens table does not have")
@@ -2214,7 +2247,25 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         inv_checks(add, B, inventory)
 
     # ---- report only
-    add("R01", "rules with no proof", lambda: [k for k, d in rules.items() if not md.as_list(d.get("proofs"))], blocking=False)
+    def r01():
+        """Today and decided rules of live pages that no row of the proofs page proves yet. A row proves a rule by
+        its id in `proves`, or by a ripple or part-way row there that names it. The rule block has no proofs key
+        to read: proofs.md is the one test store (#286). write-proofs' P20 blocks the rule's feature on it."""
+        proved = set()
+        for rel, page in B["pages"].items():
+            if page.get("kind") != "proofs":
+                continue
+            for tb in md.tables(B["files"][rel]):
+                for r in tb["rows"] if "proves" in tb["header"] else []:
+                    for i in ids_in(r["proves"]):
+                        proved.add(i)
+                        row = ripple.get(i) or partway.get(i)
+                        if row:
+                            proved.add(row["rule"].strip())
+        return [k for k, d in sorted(rules.items())
+                if d.get("status") in ("today", "decided") and not is_removed(B, d) and k not in proved]
+    add("R01", "today and decided rules that no proofs.md row proves yet (write-proofs P20 blocks the feature "
+               "on each one)", r01, blocking=False)
 
     def r03():
         texts = defaultdict(list)
@@ -2951,6 +3002,11 @@ def inv_reports(add, B, inv):
     inv_screens = {".".join(c["id"].split(".")[:2]) for c in inv.get("screen_controls", [])
                    if shape(c.get("id", "")) == "control"}
     add("R46", INV_REPORTS[5][1], lambda: sorted(s for s in inv_screens if s not in B["screens"]), blocking=False)
+    # #215: a control the code took out keeps its row and id, marked gone, so no reader takes it for a live one
+    add("R48", INV_REPORTS[7][1],
+        lambda: sorted(c for c, r in B["controls"].items() if c not in control_ids
+                       and not r.get("action", "").strip().startswith("no action: gone:")
+                       and not r.get("where", "").strip().startswith("ours:")), blocking=False)
     add("R42", INV_REPORTS[4][1],
         lambda: sorted(f"{i} ({r['_file']})" for i, r in B["not_written"].items() if i not in in_inv), blocking=False)
 
