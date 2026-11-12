@@ -103,8 +103,8 @@ ears: ubiquitous
 uses: [legal-email.f.to]
 cases: [empty, bad-input]
 states: []
-status: decided
-decision: dec.2026-11-01.email-with-outlook-is-the-spec
+status: removed
+decision: none
 questions: []
 examples: [legal-email.create.x.to-is-typed-on-review, legal-email.create.x.a-typed-to-that-is-not-an-address]
 proofs: []
@@ -112,6 +112,8 @@ sources:
   - pm:request-2026-11-02-email-outlook-no-to.md "I don't want to show from and to here, only subject attachment and remaining thing should be shown"
   - pm:request-2026-11-02-email-outlook-no-to.md "I would like two to be free-falling input for now. And later will be an drop-down"
 ```
+
+**Addressing moved to Outlook on 2026-11-11.** Nothing in the app asks for a sender or a recipient, and nothing waits on an address; the record of what stood before is kept here, and legal-email.create.r.the-handoff-opens-a-draft-in-outlook is what holds.
 
 **Replaces the recipient picker, for now.** The 2026-11-01 spec drew a To picker of the deal team
 and the contact (pm:answers.md:156). Harshal Kotti asked on 2026-11-02 for From and To to leave
@@ -235,14 +237,16 @@ ears: complex
 uses: [legal-email.f.message, legal-email.f.attachments]
 cases: [outside]
 states: []
-status: decided
-decision: dec.2026-11-01.email-with-outlook-is-the-spec
+status: removed
+decision: none
 questions: []
 examples: [legal-email.create.x.redraft-banner-blocks-a-stale-review]
 proofs: []
 sources:
   - pm:request-2026-11-01-email-with-outlook.md "The most serious issue: once the message is edited, it stops tracking attachments, so the email can describe versions it does not attach."
 ```
+
+**There is no typed message to go stale, and no Review step to block.** The PM took both away on 2026-11-11; this is kept only as the record of the banner that used to appear.
 
 **The gap this closes.** The prototype's own testing found the Review step showing "Mutual NDA, v2"
 and Schedule 1 in the body while v3 alone was attached
@@ -267,6 +271,139 @@ then:
 proof: none
 ```
 
+#### legal-email.create.r.the-modal-picks-documents-and-a-summary · The modal picks documents and an AI summary, and asks for nothing else
+**While** the Email with Outlook modal is open, **the system shall** offer the request's documents with their versions (legal-email.create.r.any-version-may-be-attached) and let the person choose an AI summary to carry in the body as text, and **shall not** ask for a recipient, a sender, a subject or a typed message: all of those are the person's to add in Outlook.
+
+```rule
+id: legal-email.create.r.the-modal-picks-documents-and-a-summary
+ears: state
+uses: [legal-email.f.attachments, legal-email.f.message]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-email-outlook-prepares-and-sends]
+examples: [legal-email.create.x.the-modal-asks-for-no-address]
+proofs: []
+sources:
+  - pm:request-2026-11-11-outlook-handoff.md "the outlook flow also opens a modal where user can select the documents and choose an ai summary to be attached in the body as text"
+  - pm:answers.md "the Email with Outlook modal picks the documents and an AI summary to carry in the body as text"
+```
+
+Three rules went with this, each the PM's own: the From and To on Review, the redraft banner and
+its block, and the subject and message the app drafted. Each is kept at `status: removed` as the
+record. The built modal still composes and addresses in the app, which is the gap and not the rule
+(f.2026-11-11-the-email-modal-still-composes-and-addresses in `prd-work/findings.md`).
+
+```example
+id: legal-email.create.x.the-modal-asks-for-no-address
+rules: [legal-email.create.r.the-modal-picks-documents-and-a-summary]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1056 has two documents and an AI summary on the request
+when: Roger opens Email with Outlook
+then:
+  - he ticks the documents and the version of each, and chooses the summary to carry in the body
+  - the modal asks him for no To, no From, no subject and no message
+  - today the modal composes a subject and a message and takes a typed To on a Review step, which is the gap and not the rule
+proof: none
+```
+
+#### legal-email.create.r.the-handoff-opens-a-draft-in-outlook · The handoff opens an Outlook draft the person addresses, formats and sends
+**When** a person hands the picked documents off, **the system shall** open a draft in Outlook with those documents attached and the chosen AI summary in the body as text, and **shall** leave the rest to the person there: they add To, From and Subject, format the mail as they wish, and send it from Outlook. Clavia writes its draft-created line as before (legal-email.create.r.writes-the-draft-created-line) and never sees what was finally sent.
+
+```rule
+id: legal-email.create.r.the-handoff-opens-a-draft-in-outlook
+ears: event
+uses: [legal-email.f.attachments, legal-email.f.message]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-email-outlook-prepares-and-sends]
+examples: [legal-email.create.x.the-draft-opens-in-outlook]
+proofs: []
+sources:
+  - pm:request-2026-11-11-outlook-handoff.md "the handoff is directly done to outlook where we open a draft where user will add to from subject do formatting and then send from outlook itseklf"
+```
+
+```example
+id: legal-email.create.x.the-draft-opens-in-outlook
+rules: [legal-email.create.r.the-handoff-opens-a-draft-in-outlook]
+case: outside
+states: []
+given:
+  - Roger picked the MSA at v4 and chose the request's AI summary
+when: Roger hands it off
+then:
+  - a draft opens in Outlook with the MSA v4 attached and the summary in the body as text
+  - Roger types the address, the sender and the subject there, formats the mail and sends it himself
+  - the request's thread gets its draft-created line, as it did before, and nothing records what Roger finally sent
+  - read back: reopening the request shows that one line on the thread, and the documents unchanged
+proof: none
+```
+
+#### legal-email.create.r.what-the-body-carries · What else the handed-off body carries
+**When** a draft opens in Outlook, **the system shall** put the chosen AI summary in the body as text — and whether anything opens above it is not settled: the wording the app used to draft went with the subject, and the PM has not said whether the body is the summary alone.
+
+```rule
+id: legal-email.create.r.what-the-body-carries
+ears: event
+uses: [legal-email.f.message]
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.legal-email-what-the-handed-off-body-carries]
+examples: [legal-email.create.x.the-body-above-the-summary]
+proofs: []
+sources:
+  - pm:request-2026-11-11-outlook-handoff.md "choose an ai summary to be attached in the body as text"
+```
+
+```example
+id: legal-email.create.x.the-body-above-the-summary
+rules: [legal-email.create.r.what-the-body-carries]
+case: n/a: not settled yet, so nothing is promised
+states: []
+given:
+  - Roger chose the request's AI summary in the modal
+when: the draft opens in Outlook
+then:
+  - the summary is in the body as text
+  - not settled: whether anything opens above it, or whether the body is the summary alone
+  - read back: whatever opens there, Outlook holds it as the draft's body and the app shows none of it again
+proof: none
+```
+
+```question
+id: q.legal-email-outlook-prepares-and-sends
+blocks: [legal-email.create.r.the-modal-picks-documents-and-a-summary]
+ask: Does the app still compose and address the mail — a drafted subject and message, and a To typed on a Review step — or does the modal pick documents and an AI summary and hand a draft to Outlook for the person to address and send?
+options: [the app composes and addresses it, as the book had it until now; the modal picks documents and a summary, and the person addresses, formats and sends the draft in Outlook]
+recommended: the app composes and addresses it, as the book had it until now
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the handoff — pm:request-2026-11-11-outlook-handoff.md "the handoff is directly done to outlook where we open a draft where user will add to from subject do formatting and then send from outlook itseklf" and pm:answers.md "the Email with Outlook modal picks the documents and an AI summary to carry in the body as text". Apoorva Ankit, in chat, 2026-11-11, the same shape as the DocuSign handoff she ruled that day. Three of her own earlier rules went with it, each kept at status: removed as the record
+```
+
+```question
+id: q.legal-email-what-the-handed-off-body-carries
+blocks: [legal-email.create.r.what-the-body-carries]
+ask: The body carries the AI summary the person chose. Does it also open with the wording the app used to draft — "Hi," and the please-find-attached line with the documents in bullets — or is the body the summary alone?
+options: [the summary alone, in the body as text; the old drafted wording above the summary, as the app composed it until now; the old wording above the summary, but only when no summary is chosen]
+recommended: the summary alone, in the body as text
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
+
 #### legal-email.create.r.the-draft-wording · The subject and message Clavia drafts
 **While** the person has not typed in the subject or the message, **the system shall** draft the subject as "<counterparty>: <Doc> v<n>, … for review [RQ-n]", with the counterparty's full name and with the name left out when the request has none, **and shall** draft the message as "Hi,", then "Please find attached v<n> of the <Doc> (our ref RQ-n)." (or "our latest versions" when several documents go), then one "What changed since v<k>:" block of bullets for each document that has bullets, named by document when several go and left out when it has none, then "Happy to discuss any of this on a call.", then "Best," and the sender's first name.
 
@@ -276,8 +413,8 @@ ears: state
 uses: [legal-email.f.subject, legal-email.f.message, legal-email.f.attachments]
 cases: [outside, empty]
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: none
 questions: [q.legal-email-the-draft-wording]
 examples: [legal-email.create.x.the-draft-for-one-document, legal-email.create.x.the-draft-with-no-counterparty-and-no-bullets, legal-email.create.x.the-draft-for-several-documents]
 proofs: []
@@ -286,6 +423,8 @@ sources:
   - pm:answers.md "all these are fine but the changes need to be in bullet points and the tone needs to be formal"
   - pm:answers.md "With several documents, there is one"
 ```
+
+**Withdrawn with the Outlook handoff.** The subject goes to Outlook with the addressing, and the body carries the AI summary the person chose rather than wording the app composed. Withdrawn by the PM on 2026-11-11; kept as the record, and what the body does carry is legal-email.create.r.the-modal-picks-documents-and-a-summary and the open q.legal-email-what-the-handed-off-body-carries.
 
 **What she left out, and what is not the app's.** The PM said no to a reply-by line
 (pm:answers.md "should the reply date be the request's needed-by date?  no"), so the message

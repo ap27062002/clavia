@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Email with Outlook (aria-label)" on A request's document beside a chat (the panel's header, drawn only for the request's assignee or a legal admin (the Admin app role)); "Open in Outlook" on Request page (target, no code yet: the footer of the modal's Review step).
 - **Where the code starts it:** `screen.request-page.email-review-open-in-outlook`.
-- **Its own rules:** 9 (8 decided, 1 removed).
+- **Its own rules:** 12 (7 decided, 4 removed, 1 unknown).
 - **Linked things it reaches:** 4 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-email.l.attachment-document → keep; legal-email.l.created-by → keep; legal-email.l.document → keep; legal-email.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -44,7 +44,7 @@ anything itself — see legal-email.r.never-sends-only-drafts on [00-about.md](.
 
 #### legal-email.create.r.to-is-typed-on-review · From and To are not on compose; To is typed on Review
 **The system shall** show neither From nor To on the compose step, **shall** let the person move to Review with nobody addressed, **shall** show From and a typed To field, empty at first, on the Review step, and **shall** let Open in Outlook run only once To holds at least one address and nothing in it that is not an address.
-- Status: decided.
+- Status: removed.
 - Example legal-email.create.x.to-is-typed-on-review: Given Roger opens Email with Outlook on the Mutual NDA for RQ-1050. When Roger ticks Mutual NDA v3, presses Review, types omar@acme.com in To, then presses Open in Outlook. Then the compose step shows Subject, Attach, What changed and Message, and no From or To; Review is enabled with nobody addressed; the Review step shows From as the connected mailbox and an empty To; Open in Outlook is off until an address is typed; the draft opens in Outlook to omar@acme.com with v3 attached; the toast reads "Opened in Outlook as a draft to omar@acme.com"; read back: RQ-1050's Activity tab shows "Draft created: Mutual NDA v3".
 - Example legal-email.create.x.a-typed-to-that-is-not-an-address: Given Roger is on the Review step for RQ-1050. When Roger types "omar@acme.com, Layla" in To. Then an inline error reads "Layla is not an email address."; Open in Outlook stays off until it is fixed.
 
@@ -60,12 +60,27 @@ anything itself — see legal-email.r.never-sends-only-drafts on [00-about.md](.
 
 #### legal-email.create.r.a-stale-edited-message-blocks-review · Review is blocked while the edited message names a document or version that is not attached
 **When** a person has typed in the message and then changes which documents or versions are ticked, **the system shall** stop re-drafting the message, **shall** show a banner offering to redraft it or keep it as typed, and **shall** refuse to move to Review while the message's own words name a document or a version that the current tick list does not attach.
-- Status: decided.
+- Status: removed.
 - Example legal-email.create.x.redraft-banner-blocks-a-stale-review: Given Roger has rewritten the message by hand, naming "the Mutual NDA v2"; Roger then unticks Schedule 1 and the attach list now reads v3 of the Mutual NDA only. When Roger presses Review. Then a banner reads "Attachments changed — Redraft / Keep mine"; Review is refused while the typed message still names v2 and Schedule 1; pressing Redraft rewrites the message from the current attachments and clears the block.
+
+#### legal-email.create.r.the-modal-picks-documents-and-a-summary · The modal picks documents and an AI summary, and asks for nothing else
+**While** the Email with Outlook modal is open, **the system shall** offer the request's documents with their versions (legal-email.create.r.any-version-may-be-attached) and let the person choose an AI summary to carry in the body as text, and **shall not** ask for a recipient, a sender, a subject or a typed message: all of those are the person's to add in Outlook.
+- Status: decided; answered: q.legal-email-outlook-prepares-and-sends.
+- Example legal-email.create.x.the-modal-asks-for-no-address: Given RQ-1056 has two documents and an AI summary on the request. When Roger opens Email with Outlook. Then he ticks the documents and the version of each, and chooses the summary to carry in the body; the modal asks him for no To, no From, no subject and no message; today the modal composes a subject and a message and takes a typed To on a Review step, which is the gap and not the rule.
+
+#### legal-email.create.r.the-handoff-opens-a-draft-in-outlook · The handoff opens an Outlook draft the person addresses, formats and sends
+**When** a person hands the picked documents off, **the system shall** open a draft in Outlook with those documents attached and the chosen AI summary in the body as text, and **shall** leave the rest to the person there: they add To, From and Subject, format the mail as they wish, and send it from Outlook. Clavia writes its draft-created line as before (legal-email.create.r.writes-the-draft-created-line) and never sees what was finally sent.
+- Status: decided; answered: q.legal-email-outlook-prepares-and-sends.
+- Example legal-email.create.x.the-draft-opens-in-outlook: Given Roger picked the MSA at v4 and chose the request's AI summary. When Roger hands it off. Then a draft opens in Outlook with the MSA v4 attached and the summary in the body as text; Roger types the address, the sender and the subject there, formats the mail and sends it himself; the request's thread gets its draft-created line, as it did before, and nothing records what Roger finally sent; read back: reopening the request shows that one line on the thread, and the documents unchanged.
+
+#### legal-email.create.r.what-the-body-carries · What else the handed-off body carries
+**When** a draft opens in Outlook, **the system shall** put the chosen AI summary in the body as text — and whether anything opens above it is not settled: the wording the app used to draft went with the subject, and the PM has not said whether the body is the summary alone.
+- Status: unknown; open: q.legal-email-what-the-handed-off-body-carries.
+- Example legal-email.create.x.the-body-above-the-summary: Given Roger chose the request's AI summary in the modal. When the draft opens in Outlook. Then the summary is in the body as text; not settled: whether anything opens above it, or whether the body is the summary alone; read back: whatever opens there, Outlook holds it as the draft's body and the app shows none of it again.
 
 #### legal-email.create.r.the-draft-wording · The subject and message Clavia drafts
 **While** the person has not typed in the subject or the message, **the system shall** draft the subject as "<counterparty>: <Doc> v<n>, … for review [RQ-n]", with the counterparty's full name and with the name left out when the request has none, **and shall** draft the message as "Hi,", then "Please find attached v<n> of the <Doc> (our ref RQ-n)." (or "our latest versions" when several documents go), then one "What changed since v<k>:" block of bullets for each document that has bullets, named by document when several go and left out when it has none, then "Happy to discuss any of this on a call.", then "Best," and the sender's first name.
-- Status: decided; answered: q.legal-email-the-draft-wording.
+- Status: removed; answered: q.legal-email-the-draft-wording.
 - Example legal-email.create.x.the-draft-for-one-document: Given RQ-1050's counterparty is The Gulf Company, and Roger Smith opens Email with Outlook on v3 of the Mutual NDA; What changed for v3 says, since v2, "we accept your change to the confidentiality period" and "we have kept our wording on governing law". When Roger reads the draft before typing anything. Then the subject reads "The Gulf Company: Mutual NDA v3 for review [RQ-1050]"; the message reads "Hi," / "Please find attached v3 of the Mutual NDA (our ref RQ-1050)." / "What changed since v2:" / "- we accept your change to the confidentiality period" / "- we have kept our wording on governing law" / "Happy to discuss any of this on a call." / "Best," / "Roger"; nothing in the message asks for a reply by a date.
 - Example legal-email.create.x.the-draft-with-no-counterparty-and-no-bullets: Given RQ-1050 has no counterparty, and What changed for v3 of the Mutual NDA has no bullets. When Roger reads the draft before typing anything. Then the subject reads "Mutual NDA v3 for review [RQ-1050]", with no name and no "Them"; the message has no "What changed" block: "Hi," / "Please find attached v3 of the Mutual NDA (our ref RQ-1050)." / "Happy to discuss any of this on a call." / "Best," / "Roger".
 - Example legal-email.create.x.the-draft-for-several-documents: Given Roger ticks v3 of the Mutual NDA, whose What changed since v2 says "kept our cap", and v1 of Schedule 1, which has no bullets. When Roger reads the draft before typing anything. Then the subject reads "The Gulf Company: Mutual NDA v3, Schedule 1 v1 for review [RQ-1050]"; the message reads "Please find attached our latest versions (our ref RQ-1050)." and then one block, "What changed in Mutual NDA v3 since v2:" with "- kept our cap"; Schedule 1 has no block of its own.
@@ -116,11 +131,11 @@ History types it writes, and the triggers that listen to them:
 
 ## 7. Other cases
 
-- **bad-input**: [legal-email.create.r.to-is-typed-on-review](../part-4-requests/legal-email/create.md) · From and To are not on compose; To is typed on Review (decided).
+- **bad-input**: [legal-email.create.r.to-is-typed-on-review](../part-4-requests/legal-email/create.md) · From and To are not on compose; To is typed on Review (removed).
 - **call-fails**: [legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft](../part-4-requests/legal-email/create.md) · A failure after the draft is created deletes it rather than leaving it half-built (decided).
 - **changed-while-open**: n/a, every open is a fresh draft that discards earlier edits (legal-email.create.k's own modal-state rule, 1.3), so there is no open session to go stale under a write elsewhere.
 - **copy**: n/a, an email is never copied; a second handoff from the same request and documents is a second, separate row.
-- **empty**: [legal-email.create.r.to-is-typed-on-review](../part-4-requests/legal-email/create.md) · From and To are not on compose; To is typed on Review (decided).
+- **empty**: [legal-email.create.r.to-is-typed-on-review](../part-4-requests/legal-email/create.md) · From and To are not on compose; To is typed on Review (removed).
 - **input-while-busy**: n/a, Open in Outlook turns off once pressed, the same as every other document control's single-flight guard.
 - **outside**: [legal-email.create.r.writes-the-draft-created-line](../part-4-requests/legal-email/create.md) · A successful handoff writes one row and one activity line, never a sent line (decided).
 - **part-done**: [legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft](../part-4-requests/legal-email/create.md) · A failure after the draft is created deletes it rather than leaving it half-built (decided).
@@ -139,7 +154,9 @@ None.
 
 ## 10. Open questions on the way
 
+- [q.legal-email-outlook-prepares-and-sends](../part-4-requests/legal-email/create.md) (one-way door, answered): Does the app still compose and address the mail — a drafted subject and message, and a To typed on a Review step — or does the modal pick documents and an AI summary and hand a draft to Outlook for the person to address and send? If no answer: wait.
 - [q.legal-email-the-draft-wording](../part-4-requests/legal-email/create.md) (one-way door, answered): The draft's subject is "<first word of the counterparty>: <Doc> v<n>" and its message "Hi, Please find attached v<n> of <Doc>. In short: <bullets>. Happy to take any of these on a call. <first name>" (LB-519 asks to improve them). Is the proposed wording the one you want: the subject "<full counterparty>: <Doc> v<n> for review [RQ-n]", the message with "(our ref RQ-n)", "What changed since v<k>:" and its bullets, a reply-by line, "Happy to discuss any of this on a call." and "Best,"? And should the reply date be the request's needed-by date? If no answer: keep today's wording.
+- [q.legal-email-what-the-handed-off-body-carries](../part-4-requests/legal-email/create.md) (one-way door, open): The body carries the AI summary the person chose. Does it also open with the wording the app used to draft — "Hi," and the please-find-attached line with the documents in bullets — or is the body the summary alone? If no answer: wait.
 - [q.legal-email-create-two-drafts-at-once](../part-4-requests/legal-email/create.md) (two-way door, answered): Two people with access to the same request could each open Email with Outlook on the same document at the same moment and both press Open in Outlook. Nothing in the spec says whether that is refused, allowed as two separate drafts, or guarded some other way. What should happen? If no answer: allowed: two separate legal-email rows and two separate Outlook drafts, one in each person's own mailbox, since each draft is created in the pressing person's own mailbox and the two can never collide.
 - [q.legal-email-who-may](../part-4-requests/legal-email/create.md) (two-way door, answered): Email with Outlook is not named in the spec's own who-may-ask question; it is carried here from the same answer every other document control on this screen reads. Should it be the same two roles, or does sending a document out to a counterparty warrant a narrower one (for example, only the person assigned the request)? If no answer: the same two roles every document control is gated to: a lawyer or a legal admin.
 
