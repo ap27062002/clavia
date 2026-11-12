@@ -250,8 +250,9 @@ def main():
         print(f"good fixture: exit {code}")
 
         # 3. allowed changes still pass
-        for name, edits in PASSES.items():
-            d = os.path.join(tmp, "pass-" + str(abs(hash(name)) % 1000))
+        # one folder per case by its place in the list: hash() changes each run, and 2 names could share a folder
+        for n, (name, edits) in enumerate(PASSES.items()):
+            d = os.path.join(tmp, f"pass-{n}")
             shutil.copytree(os.path.join(FIX, "slice"), d)
             for fname, old_t, new_t in ([edits] if isinstance(edits, tuple) else edits):
                 sub(os.path.join(d, fname), old_t, new_t)

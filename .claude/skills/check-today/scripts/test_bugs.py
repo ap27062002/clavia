@@ -323,8 +323,8 @@ def main():
         if not ok:
             bad.append(f"W0 did not fire for a missing work folder\n{out}")
 
-        for name, (old, new, cid) in TODO_FAULTS.items():
-            w2 = os.path.join(tmp, "w" + cid + "-" + str(abs(hash(name)) % 10 ** 6))
+        for n, (name, (old, new, cid)) in enumerate(TODO_FAULTS.items()):
+            w2 = os.path.join(tmp, f"w{cid}-{n}")
             shutil.copytree(work, w2)
             sub(os.path.join(w2, "notes", "skills-todo.md"), old, new)
             code, got, out = fired(todo_cmd("check", "--work", w2))

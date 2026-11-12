@@ -639,6 +639,55 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K73", "a choice field that picks another field's shape lists its values, and every value says "
                "which field holds the content, or that none does (none), or has an open question", k73)
 
+    # A rule that sets a choice field to a fixed value ("a new task starts at status Waiting") must name a
+    # value the field lists. Nothing compared the two, so a default outside the list was refused on every write.
+    # Only a field whose type cell lists its values ('choice: a, b, c') can be checked.
+    SET_VERB = re.compile(r"\b(?:starts?|started|set|sets|put|puts|change[sd]?|move[sd]?|marks?|marked)\b")
+    AFTER_NAME = re.compile(r"\s+(?:of\s+(?:the\s+|a\s+)?[\w-]+\s+)?(?:(is|to|as|becomes|=)\s+)?(.*)", re.S)
+    NOT_A_VALUE = {"a", "an", "the", "its", "their", "this", "that", "it", "not", "no", "still", "and", "or", "so",
+                   "when", "if", "from", "by", "for", "with", "in", "on", "of", "one", "any", "each", "every",
+                   "what", "which", "shown", "set", "kept", "unchanged", "changed", "empty", "blank", "read",
+                   "written", "saved", "cleared", "left", "same", "new", "old", "field", "value", "list"}
+
+    def fixed_values(text, name, values):
+        """Each word the text sets the field called `name` to, that is not one of `values`."""
+        t = re.sub(r"[*`'\"]", "", text.lower())
+        out = []
+        for m in re.finditer(r"(?<![\w-])" + re.escape(name.lower()) + r"(?![\w-])", t):
+            a = AFTER_NAME.match(t, m.end())
+            if not a:
+                continue
+            clause = re.split(r"[,;.]", t[:m.start()])[-1]
+            if not a.group(1) and not SET_VERB.search(clause):
+                continue
+            rest = a.group(2)
+            if any(re.match(re.escape(v.lower()) + r"(?![\w-])", rest) for v in values):
+                continue
+            w = re.match(r"[\w-]+", rest)
+            if w and w.group(0) not in NOT_A_VALUE:
+                out.append(w.group(0))
+        return out
+
+    def k93():
+        bad = []
+
+        def ask(where, text, fids):
+            for fid in fids:
+                vals = B["choices"].get(fid, {}).get("values")
+                if not vals or fid not in fields:
+                    continue
+                for w in fixed_values(text, fields[fid].get("name", ""), vals):
+                    bad.append(f"{where} sets {fid} to '{w}', and {fid} allows only {', '.join(vals)}")
+        for rid, d in sorted(rules.items()):
+            if d.get("status") != "removed":
+                ask(rid, rule_sentence(d), md.as_list(d.get("uses")))
+        for xid, e in sorted(examples.items()):
+            fids = sorted({f for r in md.as_list(e.get("rules")) for f in md.as_list(rules.get(r, {}).get("uses"))})
+            ask(xid, str(e.get("then", "")), fids)
+        return bad
+    add("K93", "every fixed value a rule or example sets a choice field to is one of the values its type cell "
+               "lists ('choice: a, b, c')", k93)
+
     def cell_ok(v):
         """An answer cell: n/a: reason, or <answer> <rule or question id>.
         An old id (in an old_ids list) is accepted too; R15 lists it so it gets renamed."""

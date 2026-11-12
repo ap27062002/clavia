@@ -402,6 +402,7 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | A rule says "only when X changes" and never says what remembers the old X, or for how long; it acts again on every reload | 1, found after merge | K80 asks `remembers: ..., until ...` |
 | A status label proved on one install of an outside system was sent as a fixed word | 1 PR, would have failed on the first other install | K91 asks `outside-value` of an action whose `outside` case is answered |
 | Screen rows say only the mouse way, so no proof asks about focus, arrows, Tab or Escape | 2 PRs, each found after a person or a browser check saw it | K92 asks `keyboard` of every screen |
+| A rule sets a choice field to a default the field does not list, so every write with it is refused | 1 PR, found after a person hit it | K93 asks each fixed value against the field's `choice: a, b, c` list |
 | A feature reaches design and nobody asked how many people use it at once, how many times a day it runs, or what one call may cost | 22 of 22 features in one app book | K86 asks `load:` and `cost:` of each feature: targets, a main question, or n/a |
 | A click step or a picker tip written as a refusal ("Navigate to your inactive campaign" became "refuse delete") | 5 | R21 lists them |
 | A quote that decorates: the rule's number or detail is in none of its quotes | about 25 | R22 lists numbers; the reviewer reads the rest |

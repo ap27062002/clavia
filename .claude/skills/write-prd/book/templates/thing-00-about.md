@@ -33,6 +33,7 @@ old_ids: []
      required: yes, no, or `when <mode field id> = <value>` when a mode field picks this field to hold the content.
      A mode field lists every value in its type cell, `choice: <a>, <b>, <c>`, and marks a value that picks
      no field `<c> (none)`. Every value names its field, says (none), or has an open question (check K73).
+     A field a rule sets to a fixed value lists its values the same way; every value a rule sets is in the list (check K93).
      A nested part the store may leave out is `no`. scan-gaps checks every reader handles every shape. -->
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|

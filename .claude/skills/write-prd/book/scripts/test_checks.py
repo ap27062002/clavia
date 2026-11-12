@@ -1058,6 +1058,28 @@ EXTRA_FAULTS += [
 ]
 CODE_ONLY = 'app:server/tasks.py "Tasks live in one project."'
 
+# #251: a rule sets a choice field to a value the field does not list, so every write with it is refused.
+# The task gets a status field that allows only Open and Done, and Add a task sets it.
+STATUS_FIELD = ("| task.f.status | status | `status` | choice: Open, Done | yes | no | n/a: not an id | "
+                "whether the work is finished | app:server/tasks.py \"done\" |\n")
+REMINDER_SET = "set its reminder state to due, so the reminder job picks it up."
+
+
+def task_starts_at(value):
+    return [(T + "00-about.md", "| task.f.reminder-state |", STATUS_FIELD + "| task.f.reminder-state |"),
+            (T + "create.md", "task.f.labels, task.f.reminder-state]", "task.f.labels, task.f.reminder-state, task.f.status]"),
+            (T + "create.md", "uses: [task.f.due-at, task.f.reminder-state]", "uses: [task.f.due-at, task.f.reminder-state, task.f.status]"),
+            (T + "create.md", REMINDER_SET, "set its reminder state to due. A new task starts at status " + value + ".")]
+
+
+FAULTS["K93"] = task_starts_at("Waiting")
+EXTRA_FAULTS.append(("K93", "an example says a new task's status is a value the field does not list",
+                     task_starts_at("Open") + [(T + "create.md", "  - the reminder state of T1 is due\n",
+                                                 "  - the reminder state of T1 is due\n  - the status of T1 is Waiting\n")]))
+PASSES.append(("K93: a rule and its example set the status to a value the field lists",
+               task_starts_at("Open") + [(T + "create.md", "  - the reminder state of T1 is due\n",
+                                          "  - the reminder state of T1 is due\n  - the status of T1 is Open\n")], []))
+
 
 def rule_on_complete(slug, title, sentence, source=CODE_ONLY, status="today", questions="[]", more=""):
     """One whole rule and its example on the Mark done page."""
