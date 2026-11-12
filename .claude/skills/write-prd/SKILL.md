@@ -203,7 +203,7 @@ Done means every line below is true. Report each as a number.
 | `test_checks.py` | passes |
 | action pages whose id is not an inventory action | 0 |
 | action pages with no `started_from` from the inventory | 0 |
-| inventory things and actions with no page and no `not-written` reason | 0 |
+| inventory things and actions with no page and no `not-written` reason, leaving out `only_reads` rows | 0 |
 | report line "source quotes not found again" | 0 |
 | blocking findings in the last review round | 0 |
 | `today` rows the reviewers checked against the source | at least 20%, and at least 30 rows |
@@ -213,6 +213,7 @@ Done means every line below is true. Report each as a number.
 
 Also give the person:
 - every `not-written` reason, in one list;
+- every read-only item that others call, with no page and no `not-written` reason (report line R40), by name. It does not stop done. A page for it or a reason takes it off the line. A read-only item with no known caller is not named;
 - every open question that is a one-way door, first;
 - every history row that copies a personal field (report line R14), with its question;
 - the count of pages by kind, and of rules by status (`today`, `decided`, `unknown`, `conflict`, `removed`).

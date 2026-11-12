@@ -1495,6 +1495,64 @@ def test_reports(clean):
     return errs
 
 
+# A read-only item that 2 others call, as the reader writes it: it has no page yet.
+CALLED_READ = {"id": "task.overdue", "thing": "task", "verb": "read", "only_reads": True, "automation": "overdue-check",
+               "automation_name": "Overdue check", "source": "app:server/reminders.py \"def overdue\"",
+               "started_from": [{"kind": "automation", "ref": "send-reminders"}, {"kind": "automation", "ref": "project-digest"}]}
+
+
+def test_called_reads():
+    """#207: a called read-only item with no page is named and blocks nothing. One with a not-written reason or
+    no known caller is not named. Once it has a page, K77 asks that page's empty-input case."""
+    errs = []
+
+    def run(faults):
+        tmp, book, inv = copy_book()
+        try:
+            err = apply("called-read", book, inv, faults)
+            if err:
+                errs.append(err)
+                return {}
+            build.build(book)
+            return check.run(book, inv)
+        finally:
+            shutil.rmtree(tmp)
+
+    def expect(ok, what):
+        print(f"R40   {'ok' if ok else 'WRONG'}   {what}")
+        if not ok:
+            errs.append(f"#207: {what}")
+
+    add_row = ("INVENTORY", "actions", CALLED_READ)
+    res = run([add_row])
+    expect(res["R40"]["items"] == ["task.overdue"], "a called read-only item with no page is named")
+    expect(not [k for k, v in blocking_counts(res).items() if v], "naming it blocks nothing")
+
+    not_written = ("part-0-front/features.md", "| label.create | make labels |",
+                   "| task.overdue | see overdue tasks | not-written: only a helper for reminders |\n| label.create | make labels |")
+    expect(not run([add_row, not_written])["R40"]["items"], "one with a not-written reason is not named")
+    no_caller = ("INVENTORY", "actions", dict(CALLED_READ, id="task.unused", started_from=[]))
+    expect(not run([no_caller])["R40"]["items"], "one with no known caller is not named")
+
+    with open(os.path.join(BOOK, T + "remind.md")) as f:
+        page = f.read()
+    page = page.replace("task.remind", "task.overdue").replace("verb: domain", "verb: read")
+    page = re.sub(r"^\| task\.overdue\.k\.empty-input \|.*\n", "", page, flags=re.M)
+    res = run([add_row, ("NEW:" + T + "overdue.md", page, None)])
+    expect("task.overdue" not in res["R40"]["items"], "once it has a page it is not named")
+    expect("task.overdue.k.empty-input missing" in res["K77"]["items"], "K77 asks the new page's empty-input case")
+
+    no_table = {"automation": "blank-rule", "name": "Blank rule"}
+    tmp, book, inv = copy_book()
+    try:
+        inv["gaps"] = {"called_reads_with_no_thing": [no_table]}
+        items = check.run(book, inv)["R40"]["items"]
+        expect(len(items) == 1 and "Blank rule" in items[0], "a called read-only item with no table to hold its row is named")
+    finally:
+        shutil.rmtree(tmp)
+    return errs
+
+
 def check_is_blocking(cid):
     return not cid.startswith("R")
 
@@ -2086,6 +2144,7 @@ def main():
         if not ok:
             errs.append(f"{cid} did not fire on: {name}")
     errs += test_reports(clean)
+    errs += test_called_reads()
     errs += test_passes()
     errs += test_reference_book()
     errs += test_build_missing()

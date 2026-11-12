@@ -57,7 +57,7 @@ Rules: each `sources[].root` is relative to the folder inventory.json is in (`re
 
 ## What check.py must enforce with an inventory (new, on top of the pilot's checks)
 - Every action page names at least one `started_from` that exists in the inventory. An action with none fails (the pilot invented a label Archive action).
-- Every inventory action has an action page, or a row in `generated/coverage.md` marked `not-written: <reason>`.
+- Every inventory action has an action page, or a row in `generated/coverage.md` marked `not-written: <reason>`. A row with `only_reads: true` does not block: report line R40 names it until it has one of the two.
 - Every inventory `json_id_paths` row has a link row on its holder's thing page.
 - Every inventory thing has a folder or a `not-written` reason.
 

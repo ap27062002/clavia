@@ -185,6 +185,8 @@ class Reader:
             self.fe.writers = {i for i in self.autos if backend.all_writes(self.autos, i)}
             found = self.fe.controls()
         self.default_used = self.callers_without_job(found)
+        self.called = self.called_automations(found)
+        self.no_thing = []
         self.actions, self.action_of = self.read_actions()
         if self.fe:
             self.controls = self.read_controls(found)
@@ -251,6 +253,12 @@ class Reader:
         for aid in sorted(self.autos, key=lambda i: (self.autos[i].name, i)):
             a = self.autos[aid]
             trans = backend.all_writes(self.autos, aid)
+            if not trans:
+                row = self.read_only_row(a) if aid in self.called else None
+                if row:
+                    rows.append(row)
+                    action_of[(aid, None)] = row
+                continue
             if a.writes:
                 table, match = self.primary_table(a, a.writes)
             else:
@@ -259,12 +267,7 @@ class Reader:
                     continue  # writes only through others and names none of it
             if table is None:
                 continue
-            words = [w for w in re.split(r"[^a-z0-9]+", self.short_name(a.name).lower()) if w]
-            rest = list(words)
-            if match:
-                tw = match[1]
-                del rest[match[2]:match[2] + tw]
-            rest = [w for w in rest if w not in ("crud",)]
+            rest = self.name_words(a, match)
             filler = set(cfg["filler_words"])
             key, jobs = a.dispatch_values(cfg["dispatch_inputs"])
             default = len(jobs) >= 2 and key not in a.required and (aid in self.default_used or a.has_default_job(key))
@@ -303,10 +306,31 @@ class Reader:
         for rid, group in seen.items():
             if len(group) < 2:
                 continue
-            for n, r in enumerate(sorted(group, key=lambda r: (r["automation_name"], r["automation"])), 1):
+            # a read-only row never takes an id from a writer, so a writer's id stays as it was
+            for n, r in enumerate(sorted(group, key=lambda r: (bool(r.get("only_reads")), r["automation_name"], r["automation"])), 1):
                 if n > 1:
                     r["id"] = f"{rid}-{n}"
         return rows, action_of
+
+    def name_words(self, a, match):
+        """The words of an automation's name, without the table the name holds."""
+        rest = [w for w in re.split(r"[^a-z0-9]+", self.short_name(a.name).lower()) if w]
+        if match:
+            del rest[match[2]:match[2] + match[1]]
+        return [w for w in rest if w != "crud"]
+
+    def read_only_row(self, a):
+        """One row for an automation that writes nothing, itself or through calls, and that someone
+        calls. It covers every job the automation has. Its page holds what the automation does with
+        an empty input. A table it only reads holds the row; with no table, gaps names it."""
+        table, match = self.primary_table(a, a.reads)
+        if table not in self.things:
+            self.no_thing.append({"automation": a.id, "name": a.name})
+            return None
+        words = self.name_words(a, match) or ["read"]
+        row = self._action(self.things[table]["id"], words, words, [], a, None, None, a.source(), set(), table, verb="read")
+        row["only_reads"] = True
+        return row
 
     def job_only_reads(self, words):
         """archive_check, project_status and list read; set_status writes."""
@@ -315,9 +339,9 @@ class Reader:
             return True
         return words[-1] in reads and words[0] not in self.cfg["write_first_words"]
 
-    def _action(self, thing, slug_words, verb_words, ops, a, job, key, src, trans, table=None):
+    def _action(self, thing, slug_words, verb_words, ops, a, job, key, src, trans, table=None, verb=None):
         own = [op for _n, op in a.writes.get(table, [])] if table else ops
-        verb = self.verb_of(verb_words, own or ops)
+        verb = verb or self.verb_of(verb_words, own or ops)
         word = slug("-".join(slug_words), fallback=verb) if slug_words else verb
         if word.split("-")[0] in RESERVED_ACTION:
             word = f"{verb}-{word}"
@@ -345,6 +369,20 @@ class Reader:
                 if not any(k in (params or {}) for k in keys):
                     used.add(callee)
         return used
+
+    def called_automations(self, found):
+        """Automations another automation calls, or a control a person uses calls. Not counted: a
+        screen that calls one as it opens (a load that only reads starts nothing), and a control
+        that also writes (its reads are on the way to the write)."""
+        called = set()
+        for a in self.autos.values():
+            called |= {c for _n, c, _p in a.calls if c != a.id}
+            called |= {c for c, _l in a.listed_calls(self.autos, self.id_pattern)}
+        for c in found:
+            hits = {aid for aid, _job in c["hits"]}
+            if c["event"] not in ("load", "auto") and not any(backend.all_writes(self.autos, h) for h in hits):
+                called |= hits
+        return called
 
     def read_controls(self, found):
         rows = []
@@ -391,6 +429,8 @@ class Reader:
             else:
                 main = (writing or saved)[0]
                 name = self.autos[main[0]].name
+            if writing or c["event"] in ("load", "auto"):
+                acts = [x for x in acts if not x.get("only_reads")]
             if c["event"] in ("load", "auto"):
                 if not acts:
                     continue  # a load that only reads starts nothing
@@ -1171,6 +1211,8 @@ class Reader:
         out["browser_only_controls"] = sorted(c["id"] for c in self.controls if c.get("browser_only"))
         if self.previous is not None:
             out["control_ids_kept_apart"] = sorted(self.kept_apart)
+        if self.no_thing:
+            out["called_reads_with_no_thing"] = self.no_thing
         if getattr(self, "outside_ids", None):
             out["json_ids_outside"] = self.outside_ids
         return out

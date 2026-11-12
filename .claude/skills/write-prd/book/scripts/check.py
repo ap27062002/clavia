@@ -97,7 +97,9 @@ INV_REPORTS = [("R10", "book actions the inventory does not have"),
                ("R23", "action pages marked 'ours: no-code-yet' that INV1 skips (the code has no start for them)"),
                ("R42", "not-written rows whose id the inventory no longer has (renamed or gone from the code)"),
                ("R46", "screens the inventory's controls sit on that have no screen row (a screen built under "
-                       "a code root the screen step did not read)")]
+                       "a code root the screen step did not read)"),
+               ("R40", "read-only items that others call, with no page and no not-written row (what they do with an "
+                       "empty input is no rule yet; once one has a page, K77 asks)")]
 
 # A few checks read a list another check fills while it runs (K19 fills `used`, which K20 reads; and so on).
 # --only must keep both ends of a pair, or the reader sees an empty list and wrongly says "no fault" (NOT that
@@ -2844,7 +2846,7 @@ def starters_of(B, inventory):
 def no_code_yet_actions(B, inv):
     """Action pages marked 'ours: no-code-yet' that the code cannot start: the inventory lacks the action,
     or its inventory row lists no start (the automation exists, and nothing calls it yet)."""
-    rows = {a["id"]: a for a in inv.get("actions", [])}
+    rows = {a["id"]: a for a in inv.get("actions", []) if not a.get("only_reads")}
     return {a for a, x in B["actions"].items() if x.get("ours") == "no-code-yet"
             and (a not in rows or not rows[a].get("started_from"))}
 
@@ -2852,7 +2854,8 @@ def no_code_yet_actions(B, inv):
 def inv_checks(add, B, inv):
     """The checks that compare the book with what a code reader found in the code."""
     actions, things, links, nw = B["actions"], B["things"], B["links"], B["not_written"]
-    inv_actions = {a["id"]: a for a in inv.get("actions", [])}
+    # A read-only row is R40's to name, so it adds nothing to these blocking checks (#207).
+    inv_actions = {a["id"]: a for a in inv.get("actions", []) if not a.get("only_reads")}
     skipped = no_code_yet_actions(B, inv)
     starts = starters_of(B, inv)
 
@@ -2950,6 +2953,15 @@ def inv_reports(add, B, inv):
     add("R46", INV_REPORTS[5][1], lambda: sorted(s for s in inv_screens if s not in B["screens"]), blocking=False)
     add("R42", INV_REPORTS[4][1],
         lambda: sorted(f"{i} ({r['_file']})" for i, r in B["not_written"].items() if i not in in_inv), blocking=False)
+
+    def r40():
+        nw = B["not_written"]
+        bad = sorted(a["id"] for a in inv.get("actions", []) if a.get("only_reads") and a.get("started_from")
+                     and a["id"] not in B["actions"] and a["id"] not in nw)
+        no_thing = (inv.get("gaps") or {}).get("called_reads_with_no_thing", [])
+        return bad + sorted(f"{r['automation']} ({r['name']}): it reads no table of this app, so no thing holds its row"
+                            for r in no_thing if r["automation"] not in nw)
+    add("R40", INV_REPORTS[6][1], r40, blocking=False)
 
 
 def first_id(item):

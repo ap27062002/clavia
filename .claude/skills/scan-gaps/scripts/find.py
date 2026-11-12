@@ -697,7 +697,8 @@ class Finder:
     def stale_actions(self):
         not_written = set(self.T["not_written"])
         for aid, a in sorted(self.inv_actions.items()):
-            if aid in self.target_actions or aid in not_written:
+            # a read-only item is named by write-prd's done count (R40), not made into work here
+            if aid in self.target_actions or aid in not_written or a.get("only_reads"):
                 continue
             was = " The as-built book has it, so the target dropped it." if self.A and aid in self.A["actions"] else ""
             auto = f" ({a['automation_name']} v{a.get('version')})" if a.get("automation_name") else ""

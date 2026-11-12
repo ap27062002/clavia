@@ -33,6 +33,15 @@ REPORT_RUN = "a0000000000000000000000c"
 WIDGET_CRUD = "a0000000000000000000000d"
 TREE_MOVE = "a0000000000000000000000e"
 FLOW_SAVE = "a0000000000000000000000f"
+STOCK_LOOKUP = "a00000000000000000000010"
+STOCK_REPORT = "a00000000000000000000011"
+BLANK_RULE = "a00000000000000000000012"
+STOCK_ADD = "a00000000000000000000013"
+STOCK_SELL = "a00000000000000000000014"
+STOCK_SEARCH = "a00000000000000000000015"
+STOCK_PRICE = "a00000000000000000000016"
+STOCK_FIND_READ = "a00000000000000000000017"
+STOCK_FIND_WRITE = "a00000000000000000000018"
 
 
 def start(props, enum=None, title=None):
@@ -49,6 +58,15 @@ def start(props, enum=None, title=None):
 def write(table, op="update_record", nid="n_w"):
     return {"id": nid, "type": "ACTION", "context": {"resourceName": "storage_by_unifyapps_" + op},
             "inputs": {"object_type": table}}
+
+
+def read(table, nid="n_r"):
+    return {"id": nid, "type": "ACTION", "context": {"resourceName": "storage_by_unifyapps_fetch_records"},
+            "inputs": {"object_type": table}}
+
+
+def call(aid, nid="n_c"):
+    return {"id": nid, "type": "CALL_WORKFLOW", "inputs": {"automationId": aid, "parameters": {}}}
 
 
 def code(text, nid="n_code"):
@@ -87,11 +105,26 @@ AUTOMATIONS = {
     FLOW_SAVE: ("Acme | Flow save", [start(["flow_id"]), write("acme_flow"),
                                      {"id": "n_keys", "type": "ACTION", "context": {"resourceName": "code_by_unifyapps"},
                                       "inputs": {"code": FLOW_SAVE_CODE, "parameters": {"steps": "{{ n_start.outputs.steps }}"}}}]),
+    # only reads, and 2 others call it
+    STOCK_LOOKUP: ("Acme | Stock lookup", [start(["sku"]), read("acme_stock")]),
+    STOCK_ADD: ("Acme | Stock add", [start(["sku"]), call(STOCK_LOOKUP), call(BLANK_RULE, "n_c2"), write("acme_stock", "create_record")]),
+    STOCK_SELL: ("Acme | Stock sell", [start(["sku"]), call(STOCK_LOOKUP), call(STOCK_FIND_READ, "n_c2"), write("acme_stock")]),
+    # a read-only automation and a writer whose names give the same id; the reader's name sorts first
+    STOCK_FIND_READ: ("Acme | Stock find", [start(["sku"]), read("acme_stock")]),
+    STOCK_FIND_WRITE: ("Acme | Stock-find", [start(["sku"]), write("acme_stock")]),
+    # only reads, and nothing calls it but itself
+    STOCK_REPORT: ("Acme | Stock report", [start(["sku"]), read("acme_stock"), call(STOCK_REPORT)]),
+    # only works out a value: it reads no table, so no thing can hold its row
+    BLANK_RULE: ("Acme | Blank rule", [start(["value"]), code("return value == null")]),
+    # only reads: a button calls one, and a screen opening calls the other
+    STOCK_SEARCH: ("Acme | Stock search", [start(["sku"]), read("acme_stock")]),
+    STOCK_PRICE: ("Acme | Stock price", [start(["sku"]), read("acme_stock")]),
     STATIC_CRUD: ("Acme | Static list CRUD", [start(["action", "static_list_id"], enum=["clone", "archive", "delete"]), write("acme_static_list")]),
 }
 
 OBJECTS = {
     "acme_order": {"name": {"type": "string"}},
+    "acme_stock": {"sku": {"type": "string"}},
     "acme_run": {"state": {"type": "string"}},
     "acme_task": {"title": {"type": "string"}, "priority": {"type": "string", "enum": ["low", "high"]},
                   "status": {"type": "string", "oneOf": [{"const": "open"}, {"const": "done"}]}},
@@ -328,6 +361,15 @@ export const TRIGGER_CODES: Record<string, number> = {
 }
 export type StepKind =
   | "email" | "wait" | "alert" | "score" | "data" | "stamp" | "webhook" | "task";
+""",
+    "pages/stock.tsx": f"""
+import {{ useEffect }} from 'react'
+import {{ callAutomation }} from '../data/callables'
+
+export function StockPage() {{
+  useEffect(() => {{ void callAutomation('{STOCK_PRICE}', {{}}) }}, [])
+  return <button onClick={{() => void callAutomation('{STOCK_SEARCH}', {{}})}}>Search stock</button>
+}}
 """,
     "pages/orders.tsx": """
 import { useOrder, useQueueActions, useTaskSave, useListMembers, useSync, useNoteDetail, useListWrite, useReportRun, useOrderWrite } from '../data/hooks'
@@ -644,6 +686,36 @@ class ReaderTest(unittest.TestCase):
 
     def starts(self, action_id):
         return {s["ref"] for s in self.actions[action_id]["started_from"]}
+
+    # A read-only automation someone calls gets an action row, so its page can be written and K77 can
+    # ask what it does with an empty input.
+    def test_called_read_only_automation_gets_a_row(self):
+        row = self.actions.get("stock.lookup")
+        self.assertIsNotNone(row, "2 automations call Stock lookup, so it needs a row")
+        self.assertEqual(row["verb"], "read")
+        self.assertTrue(row["only_reads"])
+        self.assertEqual(self.starts("stock.lookup"), {STOCK_ADD, STOCK_SELL})
+        self.assertNotIn("stock.lookup", self.inv["gaps"]["actions_with_no_start"])
+
+    def test_read_only_automation_called_from_a_button_gets_a_row(self):
+        self.assertIn("stock.search", self.actions)
+        self.assertEqual(self.control("Search stock")["actions"], ["stock.search"])
+        self.assertEqual(self.starts("stock.search"), {self.control("Search stock")["id"]})
+
+    def test_read_only_automation_with_no_caller_gets_no_row(self):
+        self.assertNotIn("stock.report", self.actions, "only calling itself is not a known caller")
+
+    def test_read_only_automation_a_screen_opens_with_gets_no_row(self):
+        self.assertNotIn("stock.price", self.actions)
+        self.assertFalse([c for c in self.controls if c["calls"] == STOCK_PRICE], "a load that only reads starts nothing")
+
+    def test_called_read_only_automation_with_no_table_is_named_as_a_gap(self):
+        self.assertEqual(self.inv["gaps"]["called_reads_with_no_thing"],
+                         [{"automation": BLANK_RULE, "name": "Acme | Blank rule"}])
+
+    def test_a_writer_keeps_its_id_when_a_read_only_row_wants_it(self):
+        self.assertEqual(self.actions["stock.find"]["automation"], STOCK_FIND_WRITE)
+        self.assertEqual(self.actions["stock.find-2"]["automation"], STOCK_FIND_READ)
 
     # 1. one control, two actions by state: both actions list the control
     def test_control_by_state_starts_both_actions(self):

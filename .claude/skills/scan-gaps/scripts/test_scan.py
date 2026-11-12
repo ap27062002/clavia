@@ -154,6 +154,10 @@ def main():
             data = json.load(fh)
         data["actions"].append({"id": "customer.merge", "thing": "customer", "verb": "merge", "started_from": [],
                                 "source": "app:server/billing.py \"def merge_customers(keep_id, drop_id):\""})
+        # #207: a read-only item with no page is named by the book's done count, so it makes no work row here
+        data["actions"].append({"id": "customer.lookup", "thing": "customer", "verb": "read", "only_reads": True,
+                                "started_from": [{"kind": "automation", "ref": "send-reminders"}],
+                                "source": "app:server/billing.py \"def merge_customers(keep_id, drop_id):\""})
         with open(inv, "w") as fh:
             json.dump(data, fh, indent=1)
         page = os.path.join(book, "part-1-billing", "invoice", "create.md")

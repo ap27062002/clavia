@@ -48,8 +48,9 @@ The shape is in `CONTRACT.md`. On top of it:
 - **Same input, same output.** Sort every list. Two runs differ only in `made_at`.
   The integrator compares two runs to find what changed.
 - **Only the highest saved version** of anything that has versions.
-- **An action exists only if a writer exists.** Here, that is an automation that writes a table, or one job of it.
+- **An action exists only if a writer exists, or a read-only unit that someone calls.** Here, a writer is an automation that writes a table, or one job of it.
   A button labelled "Archive" that calls an update is a screen control on the update action. It is not an archive action.
+  A unit that writes nothing, itself or through calls, gets one row when another unit or a control a person uses calls it. Many callers can depend on what it does with an empty input, so that needs a page. With no known caller it gets no row. A screen that calls it as it opens is not a known caller, and neither is a control that also writes (its reads are on the way to the write).
 
 ## Keys the UnifyApps reader adds
 
@@ -62,6 +63,8 @@ These are extra. A tool that does not know them can skip them.
 | `actions` | `automation`, `automation_name`, `version` | the automation that does the write, and its highest saved version |
 | `actions` | `job`, `job_input` | for a many-job automation: the job (`rename`) and the input that picks it (`action`) |
 | `actions` | `writes`, `writes_through_calls` | tables it writes itself, and tables the automations it calls write |
+| `actions` | `only_reads: true` | the automation writes nothing, and another automation or a control calls it (verb `read`, one row for all its jobs). `check.py` report line R40 names it until it has a page or a not-written row |
+| `gaps` | `called_reads_with_no_thing` | an automation that writes nothing and is called, but reads no table of the app, so no thing can hold its row. R40 names it. A not-written row uses its automation id |
 | `actions` | `job_default: true` | the job a many-job automation does when its job input is left out (job `""`) |
 | `actions[].started_from` | `kind: timer`, `kind: api`, `name`, `how` | started by a schedule, or by an outside API call; `name` is the calling automation's name; `how` says when the job is passed in a variable or the automation comes from a list of ids |
 | `things` | `stored_as: json:<table>.<field>` | a thing kept as a JSON list inside another table (config `json_things`) |
@@ -139,7 +142,7 @@ Gaps: `controls_no_action`, `things_guessed`, `frames_no_thing`, `read_by_eye`, 
 3. Put every app-specific word in a config file. Write `config.example.json` beside the reader.
 4. Fill the six sections. Map your stack's words to them:
    - **things**: stored tables (a Prisma model, a Django model, a SQL table).
-   - **actions**: each server entry point that writes a table (a route, a mutation, a job). Name it `<thing>.<verb-words>`.
+   - **actions**: each server entry point that writes a table (a route, a mutation, a job), and each that only reads and that other code or a control calls (`only_reads: true`). Name it `<thing>.<verb-words>`.
    - **started_from**: the screen controls that call it, the other server code that calls it, and its timers.
    - **screen_controls**: buttons, menu items and row actions, with the call each makes.
    - **automations**: the server units, with what each reads and writes. Leave it empty if the stack has none.
