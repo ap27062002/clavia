@@ -39,23 +39,11 @@ BACKEND_SETUP_WORDS = plan_tasks.BACKEND_SETUP_WORDS
 # ---------------------------------------------------------------- UnifyApps Headless facts
 # From the UnifyApps Headless plugin (3.57.0): skills/ua-change/references/task-kinds.md.
 # Entity kind in tasks.md -> (UnifyApps Headless agent, the UnifyApps Headless task kind it gets by default).
-AGENT_FOR_ENTITY = {
-    "object": ("ua:fde-agent", "object"),
-    "record": ("ua:fde-agent", "record"),
-    "env-variable": ("ua:fde-agent", "env-variable"),
-    "api": ("ua:fde-agent", "api"),
-    "connector": ("ua:fde-agent", "connector"),
-    "governance": ("ua:fde-agent", "governance"),
-    "automation": ("ua:automation-agent", "automation"),
-    "ai-agent": ("ua:agent-builder", "ai-agent"),
-    "dataset": ("ua:agent-builder", "dataset"),
-    "metric": ("ua:agent-builder", "metric"),
-    "experiment": ("ua:agent-builder", "experiment"),
-    "code-app": ("ua:code-app-agent", "code-app"),
-    "app": ("ua:app-agent", "app"),
-    "page": ("ua:app-agent", "page-bind"),
-    "test": ("ua:test-author-agent", "test-scenario"),
-}
+# The agent comes from plan-tasks' AGENT_OF_KIND, the one home of the kind -> agent pairs. Only the task kind
+# is this skill's own: it is the same word as the entity kind, except for these two.
+TASK_KIND_OF_ENTITY = {"page": "page-bind", "test": "test-scenario"}
+AGENT_FOR_ENTITY = {kind: (agent, TASK_KIND_OF_ENTITY.get(kind, kind))
+                    for kind, agent in plan_tasks.AGENT_OF_KIND.items()}
 # Every UnifyApps Headless task kind each agent may get in a hand-to-nebula brief.
 KINDS_OF_AGENT = {
     "ua:fde-agent": {"object", "record", "env-variable", "api", "connector", "governance"},

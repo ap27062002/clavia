@@ -464,7 +464,20 @@ def stamp(root):
         fh.write(re.sub(r"(?m)^judged: .*$", line, t, count=1))
 
 # changes that must NOT block (name, action, args)
+def row_waits_on_open_question(root):
+    """#239: the dialog row also names the open one-way question, so the dialog decision gives it no row_answer
+    and it stays unknown. The person's question names the row too (D3)."""
+    edit(root, f"{SLICE}/cases.md", "| no | keep | the dialog does not say reminders are cancelled. Decided: "
+         "dec.2026-10-18.archive-dialog-count. | q.project-archive-dialog |",
+         "| no | unknown | the dialog does not say reminders are cancelled. Decided: "
+         "dec.2026-10-18.archive-dialog-count. | q.project-archive-dialog; q.task-reminder-after-archive |")
+    edit(root, DIALOG, "row_answer: keep\n", "")
+    edit(root, QUESTIONS, "cases: [project.archive~task.s.reminder-due]",
+         "cases: [project.archive~task.s.reminder-due, project.archive.t.confirm]")
+
+
 MUST_PASS = [
+    ("a decided row that also names a question still open stays unknown (#239)", row_waits_on_open_question, ()),
     # #235: a person settled the one-way question in a plain book decision with no slice key, backed by a PM row
     ("a person's plain book decision answers a one-way question; name_decisions.py writes it back",
      person_page_answers, ("person: product owner, 2026-10-12", PM_ROW, True)),

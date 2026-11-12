@@ -20,12 +20,19 @@ from judged import judged_fault  # noqa: E402
 from common import (AGENT_OF_KIND, BACKEND_PARTS, BACKEND_SETUP_WORDS, BACKEND_TEST_AGENT, KINDS,  # noqa: E402
                     MAKES_HELPER, ORACLE_PARTS, SCREEN_TEST_AGENT, SEARCHED, SIDE, entity_kind, BUILD_LAYERS, CAP,
                     LAYERS, Q_ID, SRC, TASK_ID, TASKS_HEADINGS, blank, cell_list, ids_of_kind, inventory_path,
+                    names_of_kind, names_saved_file,
                     load_json, md, number, parse, quote_found, range_of, read, read_limits, read_tasks,
                     proof_stops, rows_to_cover, rule_limits, shape, size_from, size_value, source_aliases,
                     ANSWER_COUNT, FIGURE, OVERHEAD, OWN_TIME, READING_ID, readings)
 # P04 checks the test agent rule from the book row's cells itself. It never calls test_agents,
 # the code that picks the agent (LINE.md, lesson 9: a check never calls the code it checks).
 
+# a file path in a task cell: "in <frontend>/src/pages/Projects.tsx, ..."
+FILE_IN_TASK = re.compile(r"[\w<>.-]*/[\w<>./-]*\.[A-Za-z]{1,5}\b")
+# what P06 tells the planner when an item may be missing from the backend copy (SKILL.md "Sync before quoting")
+SYNC_FIRST = ("If it runs on the tenant, pull it first as plan-tasks' SKILL.md 'Sync before quoting' says for its "
+              "kind (dev-loop's sync_items.py for a kind it reads, the whole refresh for the rest), then run the "
+              "code reader again")
 SCALE_WORDS = re.compile(r"(?i)\b(paging|page|pages|tree|count query|cursor|keyset|\d+)\b")
 
 
@@ -243,13 +250,29 @@ def run(book, slice_dir, final=False, inventory=None):
             bad.append(f"section 2: {name} has a blank source or reason")
         elif why := quote_found(it["source"], alias_map):
             bad.append(f"section 2: {name} source does not resolve: {why}")
-        iid = it["inventory id"]
-        if inv is not None and not iid.lower().startswith("new") and iid not in ids_of_kind(inv, entity_kind(name)):
+        iid, kind = it["inventory id"], entity_kind(name)
+        if inv is None or iid.lower().startswith("new"):
+            continue
+        known = ids_of_kind(inv, kind)
+        if known is None:
+            if not names_saved_file(it["source"], iid):
+                bad.append(f"section 2: {name} names inventory id '{iid}', but no part of its source's path is that "
+                           f"id; quote the item's saved file ({iid}_<version>.json) in the backend copy. {SYNC_FIRST}")
+        elif iid not in known:
             bad.append(f"section 2: {name} names inventory id '{iid}', which inventory.json has no "
-                       f"{entity_kind(name) or 'such'} entry for; copy the id from inventory.json, or write 'new, "
-                       f"searched: <pattern> in <folders>'")
+                       f"{kind or 'such'} entry for. Copy the id from inventory.json, or write 'new, searched: "
+                       f"<pattern> in <folders>'. {SYNC_FIRST}")
     add("P06", True, "every task names its entity; every build item in section 2 has a task, an inventory id "
         "that resolves and a source quote found in its file", bad)
+
+    # P21 an item that runs on the tenant is never new: once synced, the inventory lists it by name (#240)
+    bad = []
+    for name, it in items.items():
+        same = names_of_kind(inv, entity_kind(name)).get(name.split(":", 1)[1].strip().replace("\\|", "|")) \
+            if inv is not None and ":" in name and it["inventory id"].lower().startswith("new") else None
+        if same:
+            bad.append(f"section 2: {name} is marked new, but inventory.json has it as '{same}'; write that id")
+    add("P21", True, "no section 2 item is marked new when the inventory has it by name", bad)
 
     # P18 a new helper or item names the search for one that exists
     bad = []
@@ -319,15 +342,18 @@ def run(book, slice_dir, final=False, inventory=None):
             bad.append(f"{t['id']}: re-checks {n} rows; at most {2 * cap}")
     add("P08", True, "no task is too big for the feature's depth", bad)
 
-    # P09 the same row twice on the same item
+    # P09 the same row twice on the same item. The tasks of one code app share its entity and name their file in
+    # the task cell, so for a code app the item is the entity and that file (#240)
     bad, pairs = [], {}
     for t in build_like:
+        files = set(FILE_IN_TASK.findall(t["task"])) if entity_kind(t["entity"]) == "code-app" else set()
         for r in named[t["id"]]:
-            key = (t["entity"], r)
-            if key in pairs:
-                bad.append(f"{r} on {t['entity']}: {pairs[key]} and {t['id']}")
-            pairs[key] = t["id"]
-    add("P09", True, "no two tasks build the same row on the same item", bad)
+            for f in sorted(files) or [""]:
+                key = (t["entity"], f, r)
+                if key in pairs:
+                    bad.append(f"{r} on {t['entity']}{' in ' + f if f else ''}: {pairs[key]} and {t['id']}")
+                pairs[key] = t["id"]
+    add("P09", True, "no two tasks build the same row on the same item (for a code app, the same file)", bad)
 
     # P10 order
     bad = []
@@ -509,6 +535,8 @@ def run(book, slice_dir, final=False, inventory=None):
     add("R03", False, "tasks that wait on a person's answer",
         [f"{t['id']} waits on {x}" for t in tasks for x in cell_list(t["waits on"])])
     add("R04", False, "rules with no proof row yet, waiting on an open question", waiting)
+    add("R05", False, "rules the slice touches whose row the proofs step does not write for it now: they stop nothing",
+        [f"{r}: {why}" for r, why in R["slice_proofs"]["not_needed"].items()])
     return checks, len(tasks), size
 
 

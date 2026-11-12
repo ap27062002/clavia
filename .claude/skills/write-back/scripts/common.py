@@ -45,6 +45,7 @@ book_check = load_module("book_check", os.path.join(BOOK_SCRIPTS, "check.py"))
 prove = load_module("prove_common", os.path.join(SKILLS, "prove", "scripts", "common.py"))
 slice_proofs = prove.slice_proofs
 book_rows = prove.read_book_rows
+feature_of_row = prove.feature_of_row  # (B, book row) -> the feature whose proofs step writes it
 
 # bugs.md has one home for its shape and its checks: check-today's bugs.py. Appended, never put first:
 # check-today also has a common.py and a check.py, and ours must win.
@@ -156,11 +157,6 @@ def proof_results(S, root="."):
         result, _, evidence = prove.run_of(r.get("last run"))
         out[pid] = "no evidence" if result == "pass" and not prove.evidence_ok(evidence, root) else result
     return out
-
-
-def feature_of_row(B, row):
-    """The home feature page id (feat.<page>) of the first rule a book row proves, or None."""
-    return next((f for f in (feature_of_block(B, rule) for rule in prove.rules_of_row(B, row)) if f), None)
 
 
 def row_info(B, rid):

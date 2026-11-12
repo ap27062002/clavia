@@ -151,11 +151,13 @@ def cases_rows(path):
     return out
 
 
-def reached_rules(B, rows):
-    """{rule id: [row ids]}: rules named by each cases.md row, by the book's row of the same id, or by its source."""
+def reached_rules(B, rows, cited=True):
+    """{rule id: [row ids]}: rules named by the book's row of the same id as each cases.md row, and (cited=True)
+    the rules the cases.md row cites in its source or reason."""
     out = {}
     for rid, r in rows.items():
-        found = [i for i in ids_in(r.get("source", "")) + ids_in(r.get("reason", "")) if shape(i) == "rule"]
+        found = [i for i in ids_in(r.get("source", "")) + ids_in(r.get("reason", "")) if shape(i) == "rule"] \
+            if cited else []
         for store in ("ripple", "partway", "cases"):
             br = B[store].get(rid)
             if br:
@@ -164,6 +166,23 @@ def reached_rules(B, rows):
             out.setdefault(i, [])
             if rid not in out[i]:
                 out[i].append(rid)
+    return out
+
+
+def context_rules(B, slice_dir, named):
+    """The rules of another feature that the slice only cites: a cases.md row names it in its source or reason
+    ("the change does not touch this; see <rule>"), and chg.md, the slice's rows and their book rows do not.
+    The slice changes none of them, and only that feature's proofs step writes their rows. So their agreed rows
+    are re-checked, and a missing row stops nothing (#239). A rule whose feature is not known is not context."""
+    rows = cases_rows(os.path.join(slice_dir, "cases.md"))
+    own = set(named) | set(rows) | set(reached_rules(B, rows, cited=False))
+    pages = levels.feature_pages(B)
+    mine = {levels.feature_of_block(B, i, pages) for i in own} - {None}
+    out = set()
+    for rule in set(reached_rules(B, rows)) - own:
+        home = levels.feature_of_block(B, rule, pages)
+        if mine and home and home not in mine:
+            out.add(rule)
     return out
 
 
@@ -320,17 +339,34 @@ def rules_needing_row(B, action):
             and (d.get("level") or "main").strip() in levels.open_levels(B, levels.feature_of_block(B, rid, pages), pages)}
 
 
+def level_not_open(B, rule):
+    """True for a book rule whose status needs a row, at a level its feature has not opened (an edge rule at depth
+    small). The proofs step writes no row for it yet: rules_needing_row, which write-proofs uses, leaves it out."""
+    d, action = B["rules"].get(rule), action_of(rule)
+    return bool(d and action) and (d.get("status") or "").strip() in NEEDS_ROW \
+        and rule not in rules_needing_row(B, action)
+
+
+def feature_of_row(B, row, pages=None):
+    """The home feature page id (feat.<page>) of the first rule a book row proves, or None. Its proofs step writes
+    and agrees the row."""
+    pages = pages if pages is not None else levels.feature_pages(B)
+    return next((f for f in (levels.feature_of_block(B, rule, pages) for rule in rules_of_row(B, row)) if f), None)
+
+
 def slice_ids(B, slice_dir):
-    """The book ids a slice touches: chg.md's added and changed ids, its cases.md rows, and the rules they reach.
+    """(ids, reached, named): the book ids a slice touches: chg.md's added and changed ids, its cases.md rows, and the
+    rules they reach; the rules reached, with the rows that reach each; and the ids before the reached rules.
     An action id in chg.md (a dev-loop gap may name one) stands for the rules of that action that need a row."""
     rows = cases_rows(os.path.join(slice_dir, "cases.md"))
     named = chg_ids(os.path.join(slice_dir, "chg.md"))
     ids = {i for i in named if shape(i) in PROVEN_SHAPES}
     ids |= {rid for i in named if shape(i) == "action" for rid in rules_needing_row(B, i)}
     ids |= {rid for rid in rows if shape(rid) in PROVEN_SHAPES}
+    named_ids = set(ids)
     reached = reached_rules(B, rows)
     ids |= set(reached)
-    return ids, reached
+    return ids, reached, named_ids
 
 
 def new_sentences(slice_dir):
@@ -374,11 +410,17 @@ def slice_proofs(B, book, slice_dir):
     {"proofs": {proof id: row} whose status is agreed and whose proves names an id the slice touches,
      "draft": [proof ids of the slice not agreed yet, or stale], "stale": {proof id: why} for agreed rows whose rule
      this slice's decision changes and that were not agreed again for it (stale_rows), "no_proof": {rule: [row ids]}
-     for rules the slice touches that no agreed row proves, "ids": the ids the slice touches,
+     for rules the slice touches that no agreed row proves, "not_needed": {rule: why} for rules the slice touches
+     whose row the proofs step does not write for it now, so they stop nothing (#239): a rule of another feature the
+     slice only cites (context_rules), or one at a level its feature has not opened (level_not_open). Their agreed
+     rows still run as old proofs, and a draft row that proves only such rules is not in "draft".
+     "feature_of": {draft proof id or no_proof rule: the feature whose proofs step writes its row}, "ids": the ids
+     the slice touches,
      "counts_from": the first day a pass counts for the slice (pass_counts_from),
      "added_after_prove": {proof id: row} a row write-back (S9) added after prove ran: not in write-back-start.json
-     and not run yet. It runs in the next slice, so it is in none of the lists above and done never waits on it}."""
-    ids, reached = slice_ids(B, slice_dir)
+     and not run yet. It runs in the next slice, so it is in none of the lists above and done never waits on it}.
+     A rule waiting on an open question (status unknown) stays in no_proof: each step says it waits."""
+    ids, reached, named = slice_ids(B, slice_dir)
     mine = {pid: r for pid, r in read_book_rows(os.path.join(book, "proofs.md")).items()
             if set(split_list(r.get("proves"))) & ids}
     at_start = proofs_at_write_back(slice_dir)
@@ -392,9 +434,20 @@ def slice_proofs(B, book, slice_dir):
                                                                                for i in split_list(r.get("proves"))}
     removed = chg_ids(os.path.join(slice_dir, "chg.md"), ("removed",))
     rules = {i for i in ids if shape(i) == "rule"}
-    no_proof = {r: reached.get(r, []) for r in sorted(rules) if r not in covered and r not in removed}
-    return {"proofs": agreed, "draft": sorted(set(mine) - set(agreed)), "stale": stale, "no_proof": no_proof, "ids": ids,
-            "counts_from": pass_counts_from(slice_dir), "added_after_prove": late}
+    # the one question for each rule: does the proofs step write its row for this slice now? (#239)
+    pages = levels.feature_pages(B)
+    why = {r: f"a rule of {levels.feature_of_block(B, r, pages)}, which the slice only cites"
+           for r in context_rules(B, slice_dir, named)}
+    why.update({r: f"level {B['rules'][r].get('level')}, which {levels.feature_of_block(B, r, pages)} has not "
+                   "opened at its depth" for r in rules - set(why) if level_not_open(B, r)})
+    needed = ids - set(why)
+    draft = sorted(pid for pid in set(mine) - set(agreed) if set(split_list(mine[pid].get("proves"))) & needed)
+    no_proof = {r: reached.get(r, []) for r in sorted(rules & needed) if r not in covered and r not in removed}
+    feature_of = {pid: feature_of_row(B, mine[pid], pages) for pid in draft}
+    feature_of.update({r: levels.feature_of_block(B, r, pages) for r in no_proof})
+    return {"proofs": agreed, "draft": draft, "stale": stale, "no_proof": no_proof,
+            "not_needed": {r: w for r, w in sorted(why.items()) if r not in covered}, "feature_of": feature_of,
+            "ids": ids, "counts_from": pass_counts_from(slice_dir), "added_after_prove": late}
 
 
 def when(v):

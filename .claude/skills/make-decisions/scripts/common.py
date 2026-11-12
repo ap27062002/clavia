@@ -760,6 +760,13 @@ def answers_not_written(slice_dir, decs):
             if "id" in tb["header"] and "what" in tb["header"]:
                 for r in tb["rows"]:
                     chg_rows[r["id"].strip()] = r
+    # a question is still open when no decision of the slice answers it and cases.md does not mark it answered
+    decided = {q for d in decs for q in md.as_list(d["block"].get("answers"))}
+
+    def still_open(r):
+        return [q for q in q_ids(r.get("question", "")) if q not in decided
+                and (C["questions"].get(q) or {}).get("status", "").strip() != "answered"]
+
     for d in decs:
         b = d["block"]
         did = d["fm"].get("id") or b.get("id", "")
@@ -777,7 +784,8 @@ def answers_not_written(slice_dir, decs):
             elif words.get(rid) and r.get("answer", "").strip() != words[rid]:
                 bad.append(f"cases.md {rid}: answer is '{r.get('answer', '').strip()}', but {did} says row_answer "
                            f"'{words[rid]}'; run name_decisions.py")
-            elif r.get("answer", "").strip() == "unknown":
+            elif r.get("answer", "").strip() == "unknown" and not still_open(r):
+                # a row that also names a question still open stays unknown: an answer would decide that one too
                 bad.append(f"cases.md {rid}: answer still unknown after {did}; give row_answer: <{'|'.join(ROW_WORDS)}> "
                            "in the decision, then run name_decisions.py")
         for q in md.as_list(b.get("answers")):

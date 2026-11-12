@@ -63,18 +63,40 @@ OWN_TIME = re.compile(r"\bown (?:time|cost)\b", re.I)
 # the row shapes that are work: each one needs a task
 ROW_SHAPES = {"rule", "ripple", "partway", "field", "link", "state", "condition", "history", "keep",
               "case", "screen-text", "reach"}
-BUILD_LAYERS = ["object", "automation", "page"]
+BUILD_LAYERS = ["object", "automation", "ai agent", "page"]
 LAYERS = BUILD_LAYERS + ["data move", "test"]
 # side, by layer (LINE.md, S5 tasks.md): backend, frontend, test or move, never two.
 # A data move has its own side: S6 builds the one-off but never runs it; only S7 runs it (e2e2.21).
-SIDE = {"object": "backend", "automation": "backend", "data move": "move", "page": "frontend", "test": "test"}
-# entity kinds each layer may use, and the UnifyApps Headless agent of each kind.
-# The kind -> agent pairs match hand-to-nebula's scripts/common.py, so its briefs go to the same agent.
-KINDS = {"object": ["object"], "automation": ["automation"], "page": ["code-app", "app", "page"],
+SIDE = {"object": "backend", "automation": "backend", "ai agent": "backend", "data move": "move",
+        "page": "frontend", "test": "test"}
+# The one home of the entity kinds and the UnifyApps Headless agent that builds each one
+# (UnifyApps Headless's ua-change/references/task-kinds.md). hand-to-nebula imports it, so its briefs go to the
+# same agent. The object layer is what fde-agent sets up for the rest to use: objects, environment values,
+# APIs, connectors, people and roles. The ai agent layer is an AI agent (its instructions, tools, model,
+# knowledge) and the datasets, metrics and experiments that grade it.
+AGENT_OF_KIND = {"object": "ua:fde-agent", "record": "ua:fde-agent", "env-variable": "ua:fde-agent",
+                 "api": "ua:fde-agent", "connector": "ua:fde-agent", "governance": "ua:fde-agent",
+                 "automation": "ua:automation-agent",
+                 "ai-agent": "ua:agent-builder", "dataset": "ua:agent-builder", "metric": "ua:agent-builder",
+                 "experiment": "ua:agent-builder",
+                 "code-app": "ua:code-app-agent", "app": "ua:app-agent", "page": "ua:app-agent",
+                 "test": "ua:test-author-agent"}
+# entity kinds each layer may use
+KINDS = {"object": ["object", "env-variable", "api", "connector", "governance"], "automation": ["automation"],
+         "ai agent": ["ai-agent", "dataset", "metric", "experiment"], "page": ["code-app", "app", "page"],
          "data move": ["record", "automation"], "test": ["test"]}
-AGENT_OF_KIND = {"object": "ua:fde-agent", "record": "ua:fde-agent",
-                 "automation": "ua:automation-agent", "code-app": "ua:code-app-agent",
-                 "app": "ua:app-agent", "page": "ua:app-agent", "test": "ua:test-author-agent"}
+
+
+def kinds_note():
+    """The note start.py writes into tasks.md: each layer, its side, and each entity kind it may use with that
+    kind's agent, made from SIDE, KINDS and AGENT_OF_KIND. No page types these pairs by hand (#240)."""
+    lines = ["<!-- LAYERS, KINDS AND AGENTS (start.py, from scripts/common.py). A task's layer, side, entity kind",
+             "     and agent come from one line here: <layer> (<side>): <kind> <agent>, ..."]
+    for layer in LAYERS:
+        pairs = ("test: the agent \"Which agent runs a test\" in SKILL.md picks" if layer == "test" else
+                 ", ".join(f"{k} {AGENT_OF_KIND[k]}" for k in KINDS[layer]))
+        lines.append(f"     {layer} ({SIDE[layer]}): {pairs}")
+    return "\n".join(lines + ["-->"])
 # Which agent runs a proof's test (test_agents below). This is the one home of the rule.
 # hand-to-nebula imports it. The UI test author drives the screen; the automation agent does a test run.
 SCREEN_TEST_AGENT = "ua:test-author-agent"
@@ -175,15 +197,19 @@ def proof_rows(S):
 def proof_stops(B, S, feature="the feature"):
     """(stops, waiting) from slice_proofs: the lines that stop a step, and the rules that wait on an open question.
     A row still draft stops it; so does a rule with no agreed row. A rule with status unknown has no row until
-    its question is answered, so it waits and blocks nothing."""
-    stops = [f"{pid}: {S['stale'].get(pid, 'still draft')}; run the proofs step for {feature}" for pid in S["draft"]]
+    its question is answered, so it waits and blocks nothing. A rule whose row the proofs step does not write for
+    the slice now (slice_proofs' "not_needed") is in neither list: it stops nothing. Each stop names the feature
+    whose proofs step writes the row (slice_proofs' "feature_of"), not the slice's (#239)."""
+    step = S.get("feature_of", {})
+    stops = [f"{pid}: {S['stale'].get(pid, 'still draft')}; run the proofs step for {step.get(pid) or feature}"
+             for pid in S["draft"]]
     waiting = []
     for rule in S["no_proof"]:
         d = B["rules"].get(rule) or {}
         if (d.get("status") or "").strip() == "unknown":
             waiting.append(f"{rule}: waiting on {', '.join(md.as_list(d.get('questions'))) or 'an open question'}")
         else:
-            stops.append(f"{rule}: no agreed row; run the proofs step for {feature}")
+            stops.append(f"{rule}: no agreed row; run the proofs step for {step.get(rule) or feature}")
     return stops, waiting
 
 
@@ -242,10 +268,14 @@ def rows_to_cover(B, book, slice_dir):
     named = change_decisions(slice_dir)
     decs = slice_decisions(B, cases, chg, named)
     qs = set(cases["questions"]) | {q for r in cases["rows"].values() for q in cell_list(r.get("question"))}
+    sid = os.path.basename(os.path.abspath(slice_dir).rstrip(os.sep))
     for did, d in decs.items():
-        # a decision of this slice (named in chg.md, or answering its question) brings all the rows it changes;
-        # a book decision that only shares a row brings none of its other rows (e2e2.22: 10 report rows came in)
-        own = did in named or set(md.as_list(d.get("answers"))) & qs
+        # a decision of this slice (its slice: key, or one that answers its question) brings all the rows it changes.
+        # A book decision that only shares a row brings none of its other rows (e2e2.22: 10 report rows came in), and
+        # nor does an older slice's decision chg.md names because the change reuses it (#239). An old decision with
+        # no slice: key counts as the slice's own when chg.md names it.
+        home = (d.get("slice") or "").strip()
+        own = home == sid or (not home and did in named) or set(md.as_list(d.get("answers"))) & qs
         for rid in md.as_list(d.get("changes")):
             if shape(rid) in ROW_SHAPES and (own or rid in rows):
                 rows.setdefault(rid, did)
@@ -306,7 +336,25 @@ def ids_of_kind(inv, kind):
         return controls | {".".join(c.split(".")[:2]) for c in controls}
     if kind == "code-app":
         return {s["alias"] for s in inv.get("sources", []) if s.get("alias")}
-    return set()
+    # the code reader does not list this kind (an AI agent, an environment value, ...): the item's saved file
+    # in the backend copy is the proof it exists, so P06 looks for the id in the source's path (names_saved_file)
+    return None
+
+
+def names_saved_file(source, iid):
+    """True when the source's path has a part that is the item's id: a folder named <id>, or the saved file
+    <id>_<version>.json (the name a tenant read writes). A piece of a part is not enough: id 'ai' is not in
+    entities/ai_agent/agt-helper_3.json."""
+    m = SRC.fullmatch((source or "").strip())
+    whole = re.compile(re.escape(iid) + r"(?:_\d+)?(?:\.[A-Za-z]+)?")
+    return bool(m and iid) and any(whole.fullmatch(part) for part in m.group("path").split("/"))
+
+
+def names_of_kind(inv, kind):
+    """{name: inventory id} of the items of this kind the inventory lists by name. Only automations have names."""
+    if kind == "automation":
+        return {r["name"]: r["id"] for r in inv.get("automations", []) if r.get("name") and r.get("id")}
+    return {}
 
 
 # ---------------------------------------------------------------- features.md

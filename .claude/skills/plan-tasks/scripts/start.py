@@ -5,7 +5,8 @@
 
 Reads <slice-dir>/cases.md, chg.md and limits.md, and the book (its proofs.md is where the slice's proofs are).
 Writes <slice-dir>/tasks.md from templates/tasks.md, with the counts filled in, the rows to cover
-listed in a note above the tasks table, and one row per read limit in section 5.
+listed in a note above the tasks table, the layers, kinds and agents in a note above the build items
+(common.kinds_note), and one row per read limit in section 5.
 It never overwrites a tasks.md that exists.
 """
 import argparse
@@ -14,7 +15,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import SKILL, parse, read, read_limits, rows_to_cover, rule_limits, slice_slug  # noqa: E402
+from common import SKILL, kinds_note, parse, read, read_limits, rows_to_cover, rule_limits, slice_slug  # noqa: E402
 
 
 def main(argv=None):
@@ -55,6 +56,7 @@ def main(argv=None):
             *[f"     {pid}  proves: {', '.join(ids)}" for pid, ids in R["proofs"].items()],
             "-->"]
     t = t.replace("## 3. Tasks\n", "## 3. Tasks\n" + "\n".join(note) + "\n")
+    t = t.replace("## 2. Build items\n", "## 2. Build items\n" + kinds_note() + "\n")
     limits = read_limits(a.slice_dir)
     lim_rows = []
     for n, where, reads in (limits or []):

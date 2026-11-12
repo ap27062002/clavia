@@ -19,7 +19,7 @@ In three sentences:
 ## What it reuses
 
 - **write-prd's book reader.** `<plugin>/skills/hand-to-nebula/scripts/common.py` imports `parse.py`, `ids.py` and `md.py` from `<plugin>/skills/write-prd/book/scripts/`. Rule text is read the way write-prd's answer pages read it: the sentence just above the rule block.
-- **UnifyApps Headless's own task kinds and read-backs.** The agent for each kind, and the read each agent may use to prove its work, come from the UnifyApps Headless plugin (3.57.0): `skills/ua-change/references/task-kinds.md`. If UnifyApps Headless changes them, change `AGENT_FOR_ENTITY`, `KINDS_OF_AGENT` and `READS_OF_AGENT` in `scripts/common.py`.
+- **UnifyApps Headless's own task kinds and read-backs.** The agent for each kind, and the read each agent may use to prove its work, come from the UnifyApps Headless plugin (3.57.0): `skills/ua-change/references/task-kinds.md`. The agent of each entity kind lives in one place, `AGENT_OF_KIND` in plan-tasks' `scripts/common.py`; this skill imports it. If UnifyApps Headless changes them, change that table, and `KINDS_OF_AGENT` and `READS_OF_AGENT` in this skill's `scripts/common.py`.
 - **UnifyApps Headless's builder report.** UnifyApps Headless builders already return `{"tasks":[{"id","status","readBack",...}]}`. This skill saves those reports and checks them. It invents no second report shape.
 - **Agent cards in 8 parts**, and a fresh reviewer who wrote nothing, as in write-prd and scan-gaps.
 

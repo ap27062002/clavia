@@ -30,8 +30,8 @@ A fixed task count per size does not work: an agent can hit any count by cutting
 | cap | most rows one build task may name: small 8, medium 5, full 3 | fixed |
 | rows to build | rows to cover minus rows that need no build | `start.py`, `weigh.py` |
 | rows that need no build | section 4 of `tasks.md`; they ride on test tasks as re-checks | the planner, with a source each |
-| build items | objects, automations and pages that must change (section 2) | the planner |
-| layers | how many of object, automation, page the items cover | `weigh.py` |
+| build items | objects, automations, AI agents and pages that must change (section 2) | the planner |
+| layers | how many of the build layers (`BUILD_LAYERS` in `scripts/common.py`) the items cover | `weigh.py` |
 | data moves | data move items (section 2) | the planner |
 | proofs | agreed rows of `<book>/proofs.md` that prove an id the slice touches | `start.py` |
 
@@ -61,7 +61,8 @@ The rule lives in one function, `test_agents` in `scripts/common.py`. hand-to-ne
 - **decide-cases' reader** (`read_cases`, `read_change`) for `cases.md` and `chg.md`, and its `find_limits.py` output `limits.md`. If decide-cases changes its shapes, plan-tasks follows.
 - **prove's `slice_proofs`** (`prove/scripts/common.py`) for the slice's proofs: the agreed rows of `<book>/proofs.md`, the draft ones, and the rules with no agreed row. plan-tasks never reads a proofs page itself.
 - **scan-gaps' source reader** (`aliases`, `quote_found`) to find each code alias and look for each quote in its file.
-- **UnifyApps Headless's builder agents and kinds** (`ua-change/references/task-kinds.md`), in the same kind-to-agent pairs as hand-to-nebula: `object` and `record` to `fde-agent`, `automation` to `automation-agent`, `code-app` to `code-app-agent`, `app` and `page` to `app-agent`. A `test` goes by "Which agent runs a test" above (a UI test author cannot make rows, rebuild runs or people part way through a flow).
+- **dev-loop's `sync_items.py`** to pull the items section 2 names from the tenant before they are quoted.
+- **UnifyApps Headless's builder agents and kinds** (`ua-change/references/task-kinds.md`). The layers, their sides, the kinds each layer may use and the agent of each kind live in one place, `SIDE`, `KINDS` and `AGENT_OF_KIND` in `scripts/common.py`. hand-to-nebula imports them. `start.py` writes them into `tasks.md` as a note above section 2, so no page types them by hand. A `test` goes by "Which agent runs a test" above (a UI test author cannot make rows, rebuild runs or people part way through a flow).
 - **prove's `evidence` block** as the one record of a reading. A figure that drops work cites one by its `ev.` id; plan-tasks adds one line to it, `counts:`, which says what was counted. `readings` in prove's `common.py` reads them.
 - **The line's task shape** (`<plugin>/skills/LINE.md`, S5): the first 7 columns of the task table are `id | task | side | entity | rows | proofs | needs`. hand-to-nebula reads them.
 - **write-prd's way of working:** 8-part agent cards, scripts count, a fresh checker that wrote nothing.
@@ -97,7 +98,7 @@ All in `<work>/slices/<slice-id>/` unless said.
 | the book, with `part-0-front/features.md` | write-prd | yes |
 | `<work>/inventory.json` | write-prd's code reader | yes; P06 blocks without it (`--inventory <path>` points elsewhere) |
 
-**Rows to cover** are counted by `start.py`, never typed: every row of `cases.md` sections 3 to 7, every row id in `chg.md` (added, changed, removed) that is a rule, ripple, part-way, field, link, state, condition, history, keep, case or screen-text row, and the same from the `changes` of the slice's decisions.
+**Rows to cover** are counted by `start.py`, never typed: every row of `cases.md` sections 3 to 7, every row id in `chg.md` (added, changed, removed) that is a rule, ripple, part-way, field, link, state, condition, history, keep, case or screen-text row, and the same from the `changes` of the slice's own decisions (see "Which rows a decision brings").
 
 ## Outputs
 
@@ -119,11 +120,12 @@ The first 7 columns are the line's shape (`<plugin>/skills/LINE.md`, S5). The la
 
 - `id` is `task:<plain words>`. The colon keeps it apart from book ids (a book can have a thing called `task`).
 - `task`: what must be true when it is done, in one sentence. A test task says what its proof's `expected` says, in the row's own words.
-- `side`: `backend` (object, automation), `frontend` (page), `test`, or `move` (data move). Never two: a change on both sides is two tasks. A data move has its own side because hand-to-nebula (S6) builds the one-off but never runs it; only release-to-test (S7) runs it, after the person's answer (a move put in a build brief would run in S6, before S7).
-- `entity`: `<kind>: <name>`. Kinds: `object`, `record`, `automation`, `code-app`, `app`, `page`, `test`. A build or data move task uses an entity from section 2, word for word. Several tasks on one code app all use the same entity (`code-app: Taskboard app`); name each task's file in its `task` cell ("in `<frontend>/src/pages/Projects.tsx`, ..."), never in the entity. hand-to-nebula puts the tasks of one code app in one brief by this entity.
+- `side`, `layer`, the kind in `entity`, and `agent` come from one line of the note `start.py` writes above section 2 (made from `SIDE`, `KINDS` and `AGENT_OF_KIND` in `scripts/common.py`). P04 holds each task to it.
+- `side`: one side only. A change on both sides is two tasks. A data move has its own side because hand-to-nebula (S6) builds the one-off but never runs it; only release-to-test (S7) runs it, after the person's answer (a move put in a build brief would run in S6, before S7).
+- `entity`: `<kind>: <name>`, with a kind from the note. A build or data move task uses an entity from section 2, word for word. Several tasks on one code app all use the same entity (`code-app: Taskboard app`); name each task's file in its `task` cell ("in `<frontend>/src/pages/Projects.tsx`, ..."), never in the entity. hand-to-nebula puts the tasks of one code app in one brief by this entity.
 - `rows`, `proofs`, `needs`: ids split by `, `, or `none`. **Every task names at least one proof**, and that proof proves one of the task's rows. `needs` holds task ids only.
-- `layer`: object, automation, page, data move, test. A task that moves or fixes old rows is layer `data move`, even when its entity is an automation (section 2 names it as `data move`, and P06 holds the task to it).
-- `agent`, by entity kind: `object` and `record` `ua:fde-agent`; `automation` `ua:automation-agent`; `code-app` `ua:code-app-agent` (the code under `<frontend>/src`); `app` and `page` `ua:app-agent`; `test` by "Which agent runs a test": `ua:test-author-agent` for the screen, `ua:automation-agent` for a test run on the test tenant. hand-to-nebula sends each test task to the agent this cell names.
+- `layer`: a task that moves or fixes old rows is layer `data move`, even when its entity is an automation (section 2 names it as `data move`, and P06 holds the task to it).
+- `agent`: the agent of the entity kind, from the note. A `code-app` task changes the code under `<frontend>/src`. A `test` goes by "Which agent runs a test": `ua:test-author-agent` for the screen, `ua:automation-agent` for a test run on the test tenant. hand-to-nebula sends each test task to the agent this cell names.
 - `scale`: paging, a tree read, a limit number and what replaces it, or `none: <reason>`.
 - `waits on`: `q.` ids of a person's answer the task waits for, or `none`. They stay out of `needs`, so hand-to-nebula's order sees task ids only.
 
@@ -139,6 +141,12 @@ It prints the counts of rows, proofs, decisions and read limits. If `limits.md` 
 ## Step 2. Weigh, then plan
 
 Start one planner with `agents/task-planner.md`. It fills section 1 (feature), section 4, section 2, runs `weigh.py`, and only then section 3, section 5 and section 6.
+
+**Sync before quoting.** Before section 2, the planner pulls the items it will name from the tenant, then runs write-prd's code reader again. The backend copy can be behind the tenant, with an older version of an automation, or none at all for one that runs there. Quoting that copy plans against old code, and calls an item that exists `new`.
+
+- An item of a kind dev-loop's `sync_items.py` reads (the top of the script lists them, and it refuses any other kind): `python3 <plugin>/skills/dev-loop/scripts/sync_items.py --only <kind>:<id>,...`.
+- A `record`: sync the object whose rows it holds (`object:<id>`).
+- A kind `sync_items.py` refuses (an environment value, a connector, a dataset): run the whole refresh in the backend folder, `node "<nebula plugin>/scripts/nebula.mjs" solution refresh` (the path is in that folder's `CLAUDE.md`). It reads every item the solution links.
 
 ```
 Read <skill-folder>/agents/task-planner.md and follow it exactly.
@@ -164,24 +172,26 @@ python3 <plugin>/skills/plan-tasks/scripts/check.py <book> <slice-dir>
 | P03 | yes | every task names at least one row or proof, and only rows of this slice and its agreed proof rows. A proof row may prove an old rule that is not a row to cover; a task that names the proof may also name that rule |
 | P04 | yes | every task has a layer, the side of that layer, an entity kind that layer may use, and the UnifyApps Headless agent of that kind; each proof's test tasks go to the agents "Which agent runs a test" needs, read from the book row's cells |
 | P05 | yes | every task names a proof that proves one of its rows; every proof has one test task, or two when it needs both test agents; a test task proves one proof |
-| P06 | yes | every entity is `<kind>: <name>`; a build or data move task's entity is in section 2; every section 2 entity has a task. Each section 2 `inventory id` is an id of that kind in `<work>/inventory.json` (or `new`), and each source quote is found in its file. A name typed from memory fails here, not at build time |
+| P06 | yes | every entity is `<kind>: <name>`; a build or data move task's entity is in section 2; every section 2 entity has a task. Each section 2 `inventory id` is an id of that kind in `<work>/inventory.json` (or `new`), and each source quote is found in its file. A kind the code reader does not list (an AI agent, an environment value) names its id as a whole part of its source's path: the item's saved file `<id>_<version>.json`, or a folder named `<id>`. A name typed from memory fails here, not at build time |
 | P07 | yes | the task count is inside the range; the size table matches what the script counts |
 | P08 | yes | no build task names more rows than the depth allows; no re-check more than twice that |
-| P09 | yes | no two tasks build the same row on the same item |
+| P09 | yes | no two tasks build the same row on the same item. For a code app, the item is the entity and the file its `task` cell names, so one row may be built in two files of one code app |
 | P10 | yes | `needs` has no loop and names only tasks; object tasks come before tasks that share their rows; tests come after the tasks that build their rows; every `waits on` id is a question; every data move task waits on a one-way question (a data move rewrites stored rows: always a one-way door). With none, the slice goes to make-decisions (S3): the planner cannot add a question |
 | P11 | yes | every task has a scale need; every limit in `limits.md` and in the covered rules' sentences has a row in section 5, handled by a task whose scale names the number, or left out with a reason |
 | P12 | yes | the feature exists, its depth is known (chosen or proposed), and its part holds the slice's rows |
 | P13 | yes | every section 4 row says why, with a code quote found in its file or `see <book id>`, and the input that makes that code run (a record, a route or a test). Code read alone is not proof |
 | P14 | yes | `size-first.json` exists; every row in its `moves` list has a why (`weigh.py --why`); an older file with no `moves` needs `range changed: <why>` in section 6 |
+| P21 | yes | no section 2 item is marked `new` when `<work>/inventory.json` has an item of that kind with that name: it exists, so sync it and write its id |
 | P18 | yes | a task that makes a new helper, function, hook or component, and a section 2 item marked `new`, says `searched: <pattern> in <folders>` |
 | P19 | yes | every number in a `none:` scale, a `left out:` reason or a section 4 why cites a reading `ev.<id>` in `<slice>/evidence/` (prove's `evidence` block, with `counts:` saying what it counted); for a cost, the reading counts what the operation reads, not what it returns; an overhead is a step's own time, not its total |
 | P16 | yes | every row from `chg.md` and the decisions is in the book or added by `chg.md`; every decision `chg.md` names exists |
-| P20 | yes | every rule the slice touches has an agreed row in `<book>/proofs.md`. A `draft` row, or a rule with no row, stops the step. Run the proofs step for the feature first. A rule with an open question needs no row yet, and R04 reports it |
+| P20 | yes | every rule the slice touches has an agreed row in `<book>/proofs.md`. A `draft` row, or a rule with no row, stops the step. Run the proofs step for the feature it names: the feature of the rule, or of the row's rules. A rule with an open question needs no row yet, and R04 reports it. A rule whose row the proofs step does not write for this slice now stops nothing, and R05 reports it: a rule of another feature that a `cases.md` row only cites in its source or reason, or a rule at a level its feature has not opened (an `edge` rule at depth `small`). Its agreed row, if it has one, still runs. prove's `slice_proofs` makes this choice for every step that reads the slice's proofs |
 | P15 | with `--final` | `tasks-review.md` says pass, by an agent that is not the planner, for this task count and range, with its `cost:`; in every round's file, a send-back line that rests on a number cites its reading |
 | R01 | report | rules to build that no proof proves |
 | R02 | report | depth only proposed |
 | R03 | report | tasks that wait on a person's answer |
 | R04 | report | rules that wait on an open question and so have no proof row yet |
+| R05 | report | rules the slice touches whose row the proofs step does not write for it now, and why |
 
 The planner fixes every blocking line, up to 5 rounds.
 
@@ -232,7 +242,7 @@ The size checker writes `goes_to: <decide-cases | make-decisions | write-proofs>
 
 ## Which rows a decision brings
 
-`start.py` pulls in every row a decision changes only when the decision is this slice's (named in `chg.md`, or answering one of its questions). A book decision that only shares a row with the slice brings none of its other rows (pulling those in adds rows the slice does not own).
+`start.py` pulls in every row a decision changes only when the decision is this slice's: its `slice:` key names the slice, or it answers one of the slice's questions. An old decision with no `slice:` key counts as the slice's when `chg.md` names it. A book decision that only shares a row with the slice brings none of its other rows, and nor does an older slice's decision that `chg.md` names because the change reuses it (pulling those in adds rows the slice does not own).
 
 ## Time and the skill version
 

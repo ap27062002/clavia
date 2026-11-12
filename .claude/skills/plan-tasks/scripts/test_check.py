@@ -223,7 +223,88 @@ FAULTS = [
                        "project.archive.k.time |") or edit(os.path.join(s, T), "project.archive~task.s.reminder-due, "
                        "project.archive.r.stop-reminders | proof", "project.archive~task.s.reminder-due, "
                        "project.archive.r.stop-reminders, project.archive.k.same-time, project.archive.k.time | proof")),
+    # #240: a tenant-only automation was marked new; once synced, the inventory has it by name
+    ("an item is marked new, but the inventory has it by name", "P21",
+     lambda b, s: edit(os.path.join(s, T), "| project-crud |", "| new, searched: archive_project in app:server/ |")),
+    ("an AI agent item whose source is not its saved file", "P06",
+     lambda b, s: ai_agent(s, source='app:server/projects.py "limit=200"')),
+    ("an AI agent task given the automation agent", "P04",
+     lambda b, s: (ai_agent(s), edit(os.path.join(s, T), "| ai agent | ua:agent-builder |",
+                                     "| ai agent | ua:automation-agent |"))),
+    ("two tasks build one row in the same file of one code app", "P09",
+     lambda b, s: code_app(s, second="Projects.tsx")),
+    ("an AI agent id that is only a piece of a path part ('ai' in ai_agent/agt-helper_3.json)", "P06",
+     lambda b, s: ai_agent(s, iid="ai")),
+    ("one row built twice in one file of a code app, when one task also names a second file", "P09",
+     lambda b, s: code_app(s, second="Projects.tsx and <frontend>/src/pages/Board.tsx")),
+    # #239: a rule of another feature the slice changes is not context: its draft row stops the step
+    ("a draft row of another feature's rule the slice changes", "P20",
+     lambda b, s: (draft_row(b), edit(os.path.join(s, "chg.md"), "changed: [project.archive.r.stop-reminders]",
+                                      "changed: [project.archive.r.stop-reminders, label.delete.r.untag]"))),
+    # #239: a rule the slice only cites still stops it when it is of the slice's own feature: that proofs step writes it
+    ("a cited rule of the slice's own feature has no agreed row", "P20",
+     lambda b, s: cite_rule(s, "task.create.r.project-active")),
 ]
+
+
+# ---------------------------------------------------------------- #240 and #239: shapes real work has
+
+ITEMS_HEAD = "| entity | layer | why it is touched | source | inventory id |\n|---|---|---|---|---|\n"
+TEST_NEEDS = "| proof.archive-stops-reminder | task:archive-cancels-every-reminder | test |"
+
+
+def add_build(s, item, tasks):
+    """Adds one section 2 item and its build tasks, makes the stop-reminders test wait for them, and weighs again."""
+    edit(os.path.join(s, T), ITEMS_HEAD, ITEMS_HEAD + item + "\n")
+    edit(os.path.join(s, T), "\n\n## 4. Rows that need no build",
+         "\n" + "\n".join(tasks) + "\n\n## 4. Rows that need no build")
+    ids = ", ".join(["task:archive-cancels-every-reminder"] + [ln.split(" | ")[0][2:] for ln in tasks])
+    edit(os.path.join(s, T), TEST_NEEDS, f"| proof.archive-stops-reminder | {ids} | test |")
+    os.remove(os.path.join(s, "size-first.json"))
+    run("weigh.py", os.path.join(os.path.dirname(os.path.dirname(s)), "sample-book"), s)
+
+
+def ai_agent(s, source='app:entities/ai_agent/agt-helper_3.json "stop when"', iid="agt-helper"):
+    """An AI agent whose instructions must say an archive stops reminders: kind ai-agent, layer ai agent."""
+    folder = os.path.join(os.path.dirname(os.path.dirname(s)), "sample-src", "entities", "ai_agent")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "agt-helper_3.json"), "w") as fh:
+        fh.write('{"instructions": "Reminders go out every day. They stop when a task is done."}\n')
+    add_build(s, f"| ai-agent: Taskboard helper | ai agent | its instructions do not say an archive stops reminders | "
+                 f"{source} | {iid} |",
+              ["| task:helper-says-archive-stops-reminders | the helper's instructions say an archive stops every "
+               "reminder of the project | backend | ai-agent: Taskboard helper | project.archive.r.stop-reminders | "
+               "proof.archive-stops-reminder | none | ai agent | ua:agent-builder | none: one instruction text | none |"])
+
+
+def code_app(s, second="Board.tsx"):
+    """Two tasks build one row in two files of one code app."""
+    add_build(s, '| code-app: Taskboard app | page | the list and the board show only the first 200 tasks | '
+                 'app:server/projects.py "limit=200" | app |',
+              [f"| task:{name.split('.')[0].lower()}-{i}-shows-every-task | in <frontend>/src/pages/{name}, every "
+               f"task of the project shows | frontend | code-app: Taskboard app | project.archive.r.stop-reminders | "
+               f"proof.archive-stops-reminder | none | page | ua:code-app-agent | paging: 200 a page | none |"
+               for i, name in enumerate(("Projects.tsx", second))])
+
+
+def draft_row(b):
+    """A draft proof row for label.delete.r.untag, a rule of feat.labels."""
+    edit(os.path.join(b, "proofs.md"), "\n\n## Screen states",
+         '\n| proof.untag-clears | label.delete.r.untag | "task T1 has label L1" | "actor.member deletes L1" | '
+         '"screen: T1 shows no label; fail if: T1 still shows L1" | screen | draft | not run | none yet | '
+         'n/a: written from the book |\n\n## Screen states')
+
+
+def edge_at_small(b, rule="task.create.r.project-active"):
+    """The rule is at level edge, and its feature feat.tasks is built at depth small: edge is not open."""
+    edit(os.path.join(b, "part-1-work", "feature-tasks.md"), "depth: full", "depth: small")
+    edit(os.path.join(b, "part-1-work", "task", "create.md"), f"id: {rule}\n", f"id: {rule}\nlevel: edge\n")
+
+
+def cite_rule(s, rule):
+    """The ripple row cites a rule it does not change, as context: 'see <rule>' in its reason."""
+    edit(os.path.join(s, "cases.md"), "| tasks keep their project after an archive |",
+         f"| tasks keep their project after an archive; the same holds for labels, see {rule} |")
 
 
 MOVE_FROM = "| automation | ua:automation-agent | paging"
@@ -422,6 +503,10 @@ def main():
     edit(os.path.join(s, T), "not only the first 200 |", "not only the first 200, through a new helper that pages "
          "the tasks (searched: def page_ in app:server/) |")
     edit(os.path.join(s, T), "| project-crud |", "| new, searched: archive_project in app:server/ |")
+    inv_p = os.path.join(os.path.dirname(b), "inventory.json")
+    inv = json.load(open(inv_p))
+    inv["automations"] = []
+    json.dump(inv, open(inv_p, "w"))
     code, out = run("check.py", b, s)
     if code != 0:
         fails.append("a resolving code quote, and a new helper and item that name their search, must pass:\n" + out)
@@ -439,6 +524,108 @@ def main():
             fails.append(f"a figure with a reading that counts '{counts}' must pass:\n" + out)
         else:
             print(f"ok: a figure whose reading counts '{counts}' passes")
+    # 19. #240: an AI agent's instructions are a task (kind ai-agent, layer ai agent, ua:agent-builder), and
+    #     two tasks may build one row in two files of one code app
+    for name, plant in [("an AI agent task", ai_agent), ("one row built in two files of one code app", code_app)]:
+        b, s = copy()
+        plant(s)
+        code, out = run("check.py", b, s)
+        if code != 0:
+            fails.append(f"{name} must pass:\n" + out)
+        else:
+            print(f"ok: {name} passes")
+    # 20. #239: a rule of another feature the slice only cites is context: no proof row needed, R05 reports it
+    b, s = copy()
+    cite_rule(s, "label.delete.r.untag")
+    code, out = run("check.py", b, s)
+    if code != 0 or "R05 report 1 label.delete.r.untag: a rule of feat.labels, which the slice only cites" not in out:
+        fails.append("another feature's rule cited as context must pass P20, and R05 must report it:\n" + out)
+    else:
+        print("ok: another feature's rule cited as context passes P20; R05 reports it")
+    # 21. #239: P20 names the feature that owns a rule with no row, not the slice's feature
+    b, s = copy()
+    edit(os.path.join(s, "chg.md"), "changed: [project.archive.r.stop-reminders]",
+         "changed: [project.archive.r.stop-reminders, label.delete.r.untag]")
+    code, out = run("check.py", b, s)
+    if "label.delete.r.untag: no agreed row; run the proofs step for feat.labels" not in out:
+        fails.append("P20 must name feat.labels, the feature of label.delete.r.untag:\n" + out)
+    else:
+        print("ok: P20 names the feature that owns the rule")
+    # 22. #239: a decision chg.md names but another slice made brings none of its other rows; an old one with no
+    #     slice: key still counts as the slice's own
+    for home, want in [("slice: slice.other\n", False), ("", True)]:
+        b, s = copy()
+        dp = os.path.join(b, "decisions", "dec.2026-01-15.reminder-once.md")
+        edit(dp, "answers: []", f"{home}answers: []")
+        edit(os.path.join(s, "chg.md"), "decisions: []", "decisions: [dec.2026-01-15.reminder-once]")
+        got = "task.remind.r.send-once" in rows_to_cover(parse(b), b, s)["rows"]
+        if got != want:
+            fails.append(f"a named decision with '{home.strip() or 'no slice key'}' brought task.remind.r.send-once: "
+                         f"{got}, want {want}")
+        else:
+            print(f"ok: a named decision with {home.strip() or 'no slice key'} "
+                  f"{'brings' if want else 'brings none of'} its rows")
+    # 23. #239: a draft row of another feature's rule the slice only cites stops nothing; R05 reports the rule
+    b, s = copy()
+    cite_rule(s, "label.delete.r.untag")
+    draft_row(b)
+    code, out = run("check.py", b, s)
+    if code != 0 or "R05 report 1 label.delete.r.untag: a rule of feat.labels, which the slice only cites" not in out:
+        fails.append("a draft row of another feature's cited rule must not stop P20, and R05 must report it:\n" + out)
+    else:
+        print("ok: a draft row of another feature's cited rule stops nothing; R05 reports the rule")
+    # 24. #239: that draft row stops P20 once the slice changes the rule, and P20 names the rule's own feature
+    b, s = copy()
+    draft_row(b)
+    edit(os.path.join(s, "chg.md"), "changed: [project.archive.r.stop-reminders]",
+         "changed: [project.archive.r.stop-reminders, label.delete.r.untag]")
+    code, out = run("check.py", b, s)
+    if "proof.untag-clears: still draft; run the proofs step for feat.labels" not in out:
+        fails.append("P20 must name feat.labels for the draft row of label.delete.r.untag:\n" + out)
+    else:
+        print("ok: P20 names the feature of a draft row's rule")
+    # 25. #239: a rule at a level its feature has not opened gets no row from the proofs step, so P20 does not
+    #     stop; R05 reports it. The same rule at an open level stops P20 (planted fault above).
+    b, s = copy()
+    cite_rule(s, "task.create.r.project-active")
+    edge_at_small(b)
+    code, out = run("check.py", b, s)
+    if fired(out, "P20") or ("R05 report 1 task.create.r.project-active: level edge, which feat.tasks has not "
+                             "opened at its depth") not in out:
+        fails.append("an edge rule at depth small must not stop P20, and R05 must report it:\n" + out)
+    else:
+        print("ok: a rule at a level not open yet stops nothing; R05 reports it")
+    # 26. #240: P06 never tells the planner to run sync_items.py for a kind sync_items.py refuses (a record)
+    sync_dir = os.path.join(os.path.dirname(os.path.dirname(HERE)), "dev-loop", "scripts")
+    reads = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import sync_items; "
+                            "print(' '.join(sorted(sync_items.VALID_KINDS)))", sync_dir],
+                           capture_output=True, text=True).stdout.split()
+    b, s = copy()
+    add_build(s, '| record: old reminders | data move | old reminders must be cancelled | '
+                 'app:server/projects.py "limit=200" | reminder-rows |',
+              ["| task:move-old-reminders | old reminders of archived projects are cancelled | move | "
+               "record: old reminders | project.archive.r.stop-reminders | proof.archive-stops-reminder | none | "
+               "data move | ua:fde-agent | none: one-off | none |"])
+    code, out = run("check.py", b, s)
+    p06 = "\n".join(ln for ln in out.splitlines() if "record: old reminders names inventory id" in ln)
+    if not reads or "record" in reads or not p06 or "--only record:" in p06 or "Sync before quoting" not in p06:
+        fails.append(f"P06 must point a record (sync_items.py reads {reads}) to 'Sync before quoting', "
+                     f"not to sync_items.py --only record:\n" + out)
+    else:
+        print("ok: P06 points to 'Sync before quoting', never to sync_items.py for a kind it refuses")
+    # 27. #240: the layers, kinds and agents are typed in one place, common.py. start.py writes them into
+    #     tasks.md; SKILL.md, the agent cards and the template only point to them
+    b, s = copy()
+    os.remove(os.path.join(s, T))
+    run("start.py", b, s, "--planner", "p1")
+    t = open(os.path.join(s, T)).read() if os.path.exists(os.path.join(s, T)) else ""
+    copies = [f for f in [os.path.join("..", "SKILL.md"), os.path.join("..", "templates", "tasks.md")] +
+              [os.path.join("..", "agents", a) for a in os.listdir(os.path.join(HERE, "..", "agents"))]
+              if re.search(r"ua:(?:fde-agent|agent-builder|app-agent)\b", open(os.path.join(HERE, f)).read())]
+    if "ai agent (backend): ai-agent ua:agent-builder" not in t or copies:
+        fails.append(f"start.py must write the kinds note, and no page may type the pairs (typed in {copies})")
+    else:
+        print("ok: start.py writes the layers, kinds and agents; no page types them by hand")
     # 11a. a rule with an open question has no row yet: R04 reports it as waiting, P20 does not block
     b, s = copy()
     edit(os.path.join(b, "part-1-work", "project", "archive.md"), "states: [task.s.reminder-due]\nstatus: today",

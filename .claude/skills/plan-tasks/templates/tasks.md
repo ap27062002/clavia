@@ -9,22 +9,23 @@ status: draft
 <!-- TEMPLATE for <work>/slices/<slice-id>/tasks.md. start.py writes it; the task planner fills it.
      Fill it in this order: section 1 feature, section 4, section 2, then run weigh.py. Only then section 3.
      Section 1: weigh.py writes every value except feature. Do not type numbers by hand.
-     Section 2: one row per object, automation, page or data move that must change.
-       entity: <kind>: <name>. kind: object, automation, code-app, app, page, record.
-       layer: object, automation, page, data move.
+     Layers, kinds and agents: start.py writes them as a note above section 2, made from SIDE, KINDS and
+       AGENT_OF_KIND in scripts/common.py. Take each layer, side, kind and agent from that note.
+     Section 2: one row per item that must change, or per data move.
+       entity: <kind>: <name>, with a kind from the note. layer: the note's layer that holds that kind.
        source: alias:path "quote", copied from the file. P06 opens the file and looks for the quote.
        inventory id: the item's id, copied from <work>/inventory.json, never typed from memory: a thing id for
        object or record, an automation id, a screen or control id for page or app, a source alias for code-app.
+       A kind inventory.json does not list (an AI agent): the id its saved file <id>_<version>.json is named by,
+       and its source quotes that file.
        An item that does not exist yet: "new, searched: <pattern> in <folders>".
      Section 3: the first 7 columns are the line's shape (LINE.md, S5); hand-to-nebula reads them.
        id: task:<plain-words>. task: what must be true when it is done, in one sentence.
-       side: backend (object, automation, data move), frontend (page), test (test). Never both.
+       side: the side of the task's layer, from the note. Never two.
        entity: <kind>: <name>. A build or data move task uses an entity from section 2. A test uses test: <scenario>.
        rows, proofs, needs: ids split by ", ", or "none". Every task names at least one proof: a row of
        <book>/proofs.md whose proves cell names one of the task's rows. needs: task ids only.
-       layer: object, automation, page, data move, test.
-       agent, by entity kind: object and record ua:fde-agent; automation ua:automation-agent;
-       code-app ua:code-app-agent (the code under <frontend>/src); app and page ua:app-agent;
+       layer and agent: from the note, by the entity's kind.
        test: split the proof's oracle cell on commas. Only screen: ua:test-author-agent.
          A stored, api or run part, or a setup needing the engine, a timer or a worker: ua:automation-agent (a test run).
          Both: two test tasks, one per agent; or one automation-agent task when the screen only reads what the API returns.
