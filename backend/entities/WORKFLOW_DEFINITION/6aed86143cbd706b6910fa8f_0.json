@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6aed86143cbd706b6910fa8f",
   "version": 0,
-  "cachedAt": "2026-11-06T07:49:23.000Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "LB-507 export",
   "ref": {
     "kind": "automation",
@@ -13,22 +13,22 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793951252868,
+    "createdTime": 1794322906013,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793951253389,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6aed86151c0b6c07bfe1c14f",
-      "deploymentNotes": "LB-507: who is editing which paragraph (platform presence store)",
+      "deployedAt": 1794390845877,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6af43b3dfdb3ab719c90c7c1",
+      "deploymentNotes": "who counts as legal from Settings legalAccess (uacode #60653), QA end-to-end",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 3,
+      "workflowVersion": 3
     },
     "description": "LB-507: who is editing which paragraph of a request document, on the platform presence store (/api/collaborators, 15 s per session). op here {documentId, tab, blockId, prevBlockId} or leave; answers others [{userId, blockId}]. Legal only.",
     "edges": [
       {
-        "fromNodeId": "n_start",
+        "fromNodeId": "n_lgAcc",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_doc",
@@ -137,14 +137,33 @@
         "skip": false,
         "toNodeId": "n_stopOk",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6aed86143cbd706b6910fa8f",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793951253390,
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794330950529,
     "lcName": "legal document | presence",
-    "modifiedTime": 1793951253390,
+    "modifiedTime": 1794390851079,
     "name": "Legal Document | Presence",
     "nodes": [
       {
@@ -161,54 +180,54 @@
         "index": 1,
         "inputs": {
           "result": {
-            "type": "object",
             "additionalProperties": false,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
-              },
               "error": {
                 "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
               },
               "others": {
                 "type": "array"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "setup": {
-            "type": "object",
             "additionalProperties": false,
+            "properties": {
+              "blockId": {
+                "description": "the paragraph the cursor is in (empty: in the document, no paragraph)",
+                "title": "Paragraph",
+                "type": "string"
+              },
+              "documentId": {
+                "title": "Document",
+                "type": "string"
+              },
+              "op": {
+                "description": "here (default): this tab is in blockId; leave: this tab closed the editor",
+                "title": "Op",
+                "type": "string"
+              },
+              "prevBlockId": {
+                "description": "the paragraph this tab reported last, when it moved",
+                "title": "Previous paragraph",
+                "type": "string"
+              },
+              "tab": {
+                "description": "this browser tab's own id, the same on every call from it",
+                "title": "Tab",
+                "type": "string"
+              }
+            },
             "required": [
               "documentId",
               "tab"
             ],
-            "properties": {
-              "documentId": {
-                "type": "string",
-                "title": "Document"
-              },
-              "op": {
-                "type": "string",
-                "title": "Op",
-                "description": "here (default): this tab is in blockId; leave: this tab closed the editor"
-              },
-              "tab": {
-                "type": "string",
-                "title": "Tab",
-                "description": "this browser tab's own id, the same on every call from it"
-              },
-              "blockId": {
-                "type": "string",
-                "title": "Paragraph",
-                "description": "the paragraph the cursor is in (empty: in the document, no paragraph)"
-              },
-              "prevBlockId": {
-                "type": "string",
-                "title": "Previous paragraph",
-                "description": "the paragraph this tab reported last, when it moved"
-              }
-            }
+            "type": "object"
           }
         },
         "skip": false,
@@ -258,7 +277,7 @@
         "id": "n_roles",
         "index": 3,
         "inputs": {
-          "applicationId": "app-7d0745e1e831",
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
           "user": "{{ __RUN__.outputs.userId }}"
         },
         "skip": false,
@@ -281,20 +300,39 @@
         "index": 4,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "ok": {
+              "baseUrl": {
+                "type": "string"
+              },
+              "drop": {
                 "type": "boolean"
+              },
+              "dropBody": {
+                "type": "object"
               },
               "error": {
                 "type": "string"
               },
+              "here": {
+                "type": "boolean"
+              },
+              "hereBody": {
+                "type": "object"
+              },
+              "leave": {
+                "type": "boolean"
+              },
+              "listBody": {
+                "type": "object"
+              },
+              "ok": {
+                "type": "boolean"
+              },
               "op": {
                 "type": "string"
               },
-              "baseUrl": {
+              "prevSession": {
                 "type": "string"
               },
               "resourceKey": {
@@ -302,63 +340,49 @@
               },
               "session": {
                 "type": "string"
-              },
-              "prevSession": {
-                "type": "string"
-              },
-              "here": {
-                "type": "boolean"
-              },
-              "leave": {
-                "type": "boolean"
-              },
-              "drop": {
-                "type": "boolean"
-              },
-              "hereBody": {
-                "type": "object"
-              },
-              "dropBody": {
-                "type": "object"
-              },
-              "listBody": {
-                "type": "object"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "doc": {},
-              "caller": {},
-              "roles": {},
-              "op": {},
-              "tab": {},
               "blockId": {},
-              "prevBlockId": {},
+              "caller": {},
+              "doc": {},
               "docApiBaseUrl": {},
-              "platformBaseUrl": {}
-            }
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "op": {},
+              "platformBaseUrl": {},
+              "prevBlockId": {},
+              "roles": {},
+              "tab": {}
+            },
+            "required": [],
+            "type": "object"
           },
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nSet LEGAL_ROLES = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'] as Set\nMap rec = asMap(given('doc'))\nMap d = [id: str(rec.id)] + asMap(rec.properties)\nString me = str(given('caller'))\nList myRoles = asList(given('roles')).collect { str(it) }\nString op = str(given('op')).toLowerCase() ?: 'here'\nString tab = str(given('tab')), blk = str(given('blockId')), prev = str(given('prevBlockId'))\nString base = (str(given('docApiBaseUrl')) ?: str(given('platformBaseUrl'))).replaceAll('/+$', '')\nMap out = [ok: false, error: '', op: op, baseUrl: base, resourceKey: '', session: '', prevSession: '', here: false, leave: false]\nif (!d.id || d.removed == true) { out.error = 'That document is not on the request any more.'; return out }\nif (!(me && me != '-1' && myRoles.any { it in LEGAL_ROLES })) { out.error = 'Only the legal team edits this document.'; return out }\nif (!(op in ['here', 'leave'])) { out.error = 'op is here or leave.'; return out }\n// the platform keys a session as <userId>/<sessionId>: no slash, and nothing that is not an id\nif (!(tab ==~ /[A-Za-z0-9_-]{1,64}/)) { out.error = 'tab is this browser tab\\'s own id (letters, digits, - and _).'; return out }\nif (blk && !(blk ==~ /[A-Za-z0-9_.-]{1,80}/)) { out.error = 'blockId is a paragraph id of the document.'; return out }\nif (prev && !(prev ==~ /[A-Za-z0-9_.-]{1,80}/)) prev = ''\nif (!base) { out.error = 'set EB_DOC_API_BASE_URL (or base_URL) to this platform\\'s own URL'; return out }\nout.ok = true\nout.resourceKey = 'legal-doc/' + d.id\nout.session = tab + '~' + blk\nout.prevSession = prev && prev != blk ? (tab + '~' + prev) : ''\nout.here = op == 'here'\nout.leave = op == 'leave'\nout.hereBody = [resourceKey: out.resourceKey, sessionId: out.session]\nout.dropBody = [resourceKey: out.resourceKey, sessionId: op == 'leave' ? out.session : out.prevSession]\nout.drop = op == 'leave' || out.prevSession != ''\nout.listBody = [resourceKey: out.resourceKey]\nreturn out",
+          "code": "// who counts as legal on this tenant: legal_intake_settings.legalAccess, else Orbit's ids\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nLEGAL_ROLE_IDS_T = (LEGAL_ACCESS_T.legalRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.legalRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.legalRoleIds).collect { String.valueOf(it) } : ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nADMIN_ROLE_IDS_T = (LEGAL_ACCESS_T.adminRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.adminRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.adminRoleIds).collect { String.valueOf(it) } : ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nLEGAL_TEAM_T = LEGAL_ACCESS_T.legalTeamId ? String.valueOf(LEGAL_ACCESS_T.legalTeamId) : '6ae6e719bb03e47586493e1c'\nTEAM_ADMIN_T = LEGAL_ACCESS_T.teamAdminRoleId ? String.valueOf(LEGAL_ACCESS_T.teamAdminRoleId) : '6ae6e7c19bb47a32e2e9219a'\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nSet LEGAL_ROLES = LEGAL_ROLE_IDS_T as Set\nMap rec = asMap(given('doc'))\nMap d = [id: str(rec.id)] + asMap(rec.properties)\nString me = str(given('caller'))\nList myRoles = asList(given('roles')).collect { str(it) }\nString op = str(given('op')).toLowerCase() ?: 'here'\nString tab = str(given('tab')), blk = str(given('blockId')), prev = str(given('prevBlockId'))\nString base = (str(given('docApiBaseUrl')) ?: str(given('platformBaseUrl'))).replaceAll('/+$', '')\nMap out = [ok: false, error: '', op: op, baseUrl: base, resourceKey: '', session: '', prevSession: '', here: false, leave: false]\nif (!d.id || d.removed == true) { out.error = 'That document is not on the request any more.'; return out }\nif (!(me && me != '-1' && myRoles.any { it in LEGAL_ROLES })) { out.error = 'Only the legal team edits this document.'; return out }\nif (!(op in ['here', 'leave'])) { out.error = 'op is here or leave.'; return out }\n// the platform keys a session as <userId>/<sessionId>: no slash, and nothing that is not an id\nif (!(tab ==~ /[A-Za-z0-9_-]{1,64}/)) { out.error = 'tab is this browser tab\\'s own id (letters, digits, - and _).'; return out }\nif (blk && !(blk ==~ /[A-Za-z0-9_.-]{1,80}/)) { out.error = 'blockId is a paragraph id of the document.'; return out }\nif (prev && !(prev ==~ /[A-Za-z0-9_.-]{1,80}/)) prev = ''\nif (!base) { out.error = 'set EB_DOC_API_BASE_URL (or base_URL) to this platform\\'s own URL'; return out }\nout.ok = true\nout.resourceKey = 'legal-doc/' + d.id\nout.session = tab + '~' + blk\nout.prevSession = prev && prev != blk ? (tab + '~' + prev) : ''\nout.here = op == 'here'\nout.leave = op == 'leave'\nout.hereBody = [resourceKey: out.resourceKey, sessionId: out.session]\nout.dropBody = [resourceKey: out.resourceKey, sessionId: op == 'leave' ? out.session : out.prevSession]\nout.drop = op == 'leave' || out.prevSession != ''\nout.listBody = [resourceKey: out.resourceKey]\nreturn out",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "doc": "{{ n_doc.outputs }}",
-            "caller": "{{ __RUN__.outputs.userId }}",
-            "roles": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_roles.outputs.userRoles }}",
-              "items": "{{ n_roles.outputs.userRoles[0] }}"
-            },
-            "op": "{{ n_start.outputs.op }}",
-            "tab": "{{ n_start.outputs.tab }}",
             "blockId": "{{ n_start.outputs.blockId }}",
-            "prevBlockId": "{{ n_start.outputs.prevBlockId }}",
+            "caller": "{{ __RUN__.outputs.userId }}",
+            "doc": "{{ n_doc.outputs }}",
             "docApiBaseUrl": "{{ __ENV__.outputs.EB_DOC_API_BASE_URL }}",
-            "platformBaseUrl": "{{ __ENV__.outputs.base_URL }}"
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
+            "op": "{{ n_start.outputs.op }}",
+            "platformBaseUrl": "{{ __ENV__.outputs.base_URL }}",
+            "prevBlockId": "{{ n_start.outputs.prevBlockId }}",
+            "roles": {
+              "items": "{{ n_roles.outputs.userRoles[0] }}",
+              "source": "{{ n_roles.outputs.userRoles }}",
+              "ua:type": "mappedArray"
+            },
+            "tab": "{{ n_start.outputs.tab }}"
           }
         },
         "skip": false,
@@ -687,41 +711,41 @@
         "index": 12,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
-              },
               "error": {
                 "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
               },
               "others": {
                 "type": "array"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "check": {},
-              "list": {},
-              "here": {},
               "drop": {},
+              "here": {},
+              "list": {},
               "tab": {}
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nMap chk = asMap(given('check'))\nMap ls = asMap(given('list'))\nString tab = str(given('tab'))\ndef failed = { Map r -> r.containsKey('status_code') || r.containsKey('errorMessage') || r.containsKey('rootCauseMessage') }\nMap body = asMap(ls.result) ?: ls\nString err = ''\n[given('here'), given('drop')].each { Object r -> if (!err && r instanceof Map && failed((Map) r)) err = 'the presence store did not answer: ' + str(((Map) r).status_code ?: ((Map) r).errorMessage ?: ((Map) r).rootCauseMessage) }\nif (!err && failed(ls)) err = 'the presence store did not answer: ' + str(ls.status_code ?: ls.errorMessage ?: ls.rootCauseMessage)\nList others = []\nSet seen = [] as Set\nasList(body.activeSessions).collect { asMap(it) }.each { Map s ->\n    String sid = str(s.sessionId)\n    int k = sid.indexOf('~')\n    if (k < 0 || sid.startsWith(tab + '~')) return\n    String key = str(s.userId) + '|' + sid.substring(k + 1)\n    if (seen.add(key)) others << [userId: str(s.userId), blockId: sid.substring(k + 1)]\n}\nreturn [ok: !err, error: err, others: others]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "check": "{{ n_check.outputs.result }}",
-            "list": "{{ n_list.outputs }}",
-            "here": "{{ n_here.outputs }}",
             "drop": "{{ n_drop.outputs }}",
+            "here": "{{ n_here.outputs }}",
+            "list": "{{ n_list.outputs }}",
             "tab": "{{ n_start.outputs.tab }}"
           }
         },
@@ -745,8 +769,8 @@
         "index": 13,
         "inputs": {
           "result": {
-            "ok": "{{ n_out.outputs.result.ok }}",
             "error": "{{ n_out.outputs.result.error }}",
+            "ok": "{{ n_out.outputs.result.ok }}",
             "others": "{{ n_out.outputs.result.others }}"
           }
         },
@@ -770,8 +794,8 @@
         "index": 14,
         "inputs": {
           "result": {
-            "ok": false,
             "error": "{{ n_check.outputs.result.error }}",
+            "ok": false,
             "others": []
           }
         },
@@ -779,9 +803,61 @@
         "subTitle": "Callable",
         "title": "Respond to automation",
         "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_lgAcc",
+        "index": 15,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": -1,
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -791,7 +867,7 @@
         "tierName": "global"
       }
     },
-    "standard": false,
-    "version": 0
+    "standard": true,
+    "version": 4
   }
 }

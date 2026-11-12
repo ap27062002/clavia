@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6af2b44dbee3263b44ea6eed",
   "version": 7,
-  "cachedAt": "2026-11-10T12:42:06.690Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "LB-433/LB-535 data sources",
   "ref": {
     "kind": "automation",
@@ -12,17 +12,17 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1794290765790,
+    "createdTime": 1794335678072,
     "deleted": false,
-    "deployedVersion": 7,
+    "deployedVersion": 6,
     "deploymentState": {
-      "deployedAt": 1794312587145,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6af3098bd62f033dee959565",
-      "deploymentNotes": "LB-433: source addin with withComments also reads Word's comments (Word Comments read) under the lease",
+      "deployedAt": 1794390844437,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6af43b3cfdb3ab719c90c7a3",
+      "deploymentNotes": "Orbit's 10 Nov changes (LB-535/433 Word live sync, LB-550/552/553 request-document review, DocuSign Settings connection used as is), made generic: Settings legalAccess, shipped-id fallbacks",
       "status": "DEPLOYED",
-      "version": 7,
-      "workflowVersion": 7
+      "version": 6,
+      "workflowVersion": 5
     },
     "description": "LB-535: the one way into Legal Document | SharePoint's op sync (the request page every few seconds while Word is open, Editor Sync, Open in Word). One sync of a document at a time, by a lease taken with a version-checked write and given back by its token; a page's call also waits 1.5 s after the last sync of the document. Source addin: Word's current file from the Clavia Word add-in goes to Legal Document | Add under the same lease. With withComments, Word's comments in the add-in's file are read too (LB-433), under the same lease.",
     "edges": [
@@ -246,12 +246,24 @@
         "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6af2b44dbee3263b44ea6eed",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1794312587147,
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794377200212,
     "lcName": "legal document | sync now",
-    "modifiedTime": 1794312587147,
+    "modifiedTime": 1794390850980,
     "name": "Legal Document | Sync Now",
     "nodes": [
       {
@@ -268,64 +280,64 @@
         "index": 1,
         "inputs": {
           "result": {
-            "type": "object",
             "additionalProperties": false,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
-              },
-              "error": {
-                "type": "string"
-              },
               "action": {
                 "type": "string"
+              },
+              "busy": {
+                "description": "another sync of this document is running, or one ran under 1.5 s ago (page): nothing was done",
+                "type": "boolean"
               },
               "code": {
                 "type": "string"
               },
-              "busy": {
-                "type": "boolean",
-                "description": "another sync of this document is running, or one ran under 1.5 s ago (page): nothing was done"
-              },
               "comments": {
-                "type": "object",
-                "additionalProperties": true
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "setup": {
-            "type": "object",
             "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "title": "Document",
+                "type": "string"
+              },
+              "fileB64": {
+                "description": "source addin: the open document as a .docx, base64 (Office getFileAsync)",
+                "title": "Word file",
+                "type": "string"
+              },
+              "mergeEveryChange": {
+                "description": "take Word's text in on this sync without waiting for the file to be idle (needs the app that puts other people's words in place without redrawing)",
+                "title": "Merge every change",
+                "type": "boolean"
+              },
+              "source": {
+                "description": "page (default): the open request page, every few seconds while a Word session is live | timer: Editor Sync | open: Open in Word, before it decides whether to remake the file | addin: the Clavia Word add-in, with Word's current file (fileB64)",
+                "title": "Source",
+                "type": "string"
+              },
+              "withComments": {
+                "description": "source addin: also read the comments in fileB64 (LB-433)",
+                "title": "Word comments too",
+                "type": "boolean"
+              }
+            },
             "required": [
               "documentId"
             ],
-            "properties": {
-              "documentId": {
-                "type": "string",
-                "title": "Document"
-              },
-              "source": {
-                "type": "string",
-                "title": "Source",
-                "description": "page (default): the open request page, every few seconds while a Word session is live | timer: Editor Sync | open: Open in Word, before it decides whether to remake the file | addin: the Clavia Word add-in, with Word's current file (fileB64)"
-              },
-              "mergeEveryChange": {
-                "type": "boolean",
-                "title": "Merge every change",
-                "description": "take Word's text in on this sync without waiting for the file to be idle (needs the app that puts other people's words in place without redrawing)"
-              },
-              "fileB64": {
-                "type": "string",
-                "title": "Word file",
-                "description": "source addin: the open document as a .docx, base64 (Office getFileAsync)"
-              },
-              "withComments": {
-                "type": "boolean",
-                "title": "Word comments too",
-                "description": "source addin: also read the comments in fileB64 (LB-433)"
-              }
-            }
+            "type": "object"
           }
         },
         "skip": false,
@@ -382,41 +394,41 @@
         "index": 3,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
+              "doneBefore": {
+                "type": "integer"
+              },
               "have": {
                 "type": "boolean"
               },
               "now": {
                 "type": "integer"
               },
-              "until": {
-                "type": "integer"
-              },
-              "token": {
+              "nowIso": {
                 "type": "string"
-              },
-              "doneBefore": {
-                "type": "integer"
               },
               "source": {
                 "type": "string"
               },
-              "nowIso": {
+              "token": {
                 "type": "string"
+              },
+              "until": {
+                "type": "integer"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "doc": {},
               "source": {}
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// LB-535: one sync of a document at a time. The lease (editorFile.syncLease, epoch ms, with syncToken) is taken by a write\n// that only lands while it is free; it is given back when the sync answers, and runs out after 60000 ms if this run dies\nMap doc = asMap(binding.hasVariable('doc') ? doc : null)\nMap ef = asMap(asMap(doc.properties).editorFile)\nString source = str(binding.hasVariable('source') ? source : null).toLowerCase() ?: 'page'\nlong now = System.currentTimeMillis()\nboolean have = str(doc.id) != '' && str(ef.uniqueId) != '' && str(ef.gone).toLowerCase() != 'true'\n// a page asks every few seconds from each open tab: it waits 1500 ms after the last sync of the document, whoever ran it\n// (the timer and Open in Word do not wait: a sync that gives the lease back while Open in Word waits stamps a later time)\nlong doneBefore = source == 'page' ? now - 1500 : now + 86400000L\nreturn [nowIso: java.time.Instant.ofEpochMilli(now).toString(), have: have, now: now, until: now + 60000, token: UUID.randomUUID().toString(), doneBefore: doneBefore, source: source]\n",
           "compile_static": false,
@@ -447,11 +459,11 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_plan.outputs.result.have }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              }
+              },
+              "property": "{{ n_plan.outputs.result.have }}"
             }
           ],
           "operator": "AND"
@@ -477,71 +489,71 @@
         "inputs": {
           "numberOfRecordsToUpdate": "MULTIPLE",
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_start.outputs.documentId }}"
-                }
+                },
+                "property": "id"
               },
               {
-                "operator": "OR",
                 "filters": [
                   {
-                    "property": "properties.editorFile.syncLease",
                     "filter": {
                       "operator": "MISSING"
-                    }
+                    },
+                    "property": "properties.editorFile.syncLease"
                   },
                   {
-                    "property": "properties.editorFile.syncLease",
                     "filter": {
                       "operator": "LT",
                       "value": "{{ n_plan.outputs.result.now }}"
-                    }
+                    },
+                    "property": "properties.editorFile.syncLease"
                   }
-                ]
+                ],
+                "operator": "OR"
               },
               {
-                "operator": "OR",
                 "filters": [
                   {
-                    "property": "properties.editorFile.syncDoneAt",
                     "filter": {
                       "operator": "MISSING"
-                    }
+                    },
+                    "property": "properties.editorFile.syncDoneAt"
                   },
                   {
-                    "property": "properties.editorFile.syncDoneAt",
                     "filter": {
                       "operator": "LT",
                       "value": "{{ n_plan.outputs.result.doneBefore }}"
-                    }
+                    },
+                    "property": "properties.editorFile.syncDoneAt"
                   }
-                ]
+                ],
+                "operator": "OR"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "object_type": "legal_document",
           "skipIfBlank": false,
           "skipVersionCapture": true,
           "updateFields": [
             {
-              "fieldName": "properties.editorFile.syncLease",
               "actionType": "SET",
+              "fieldName": "properties.editorFile.syncLease",
               "setValue": "{{ n_plan.outputs.result.until }}"
             },
             {
-              "fieldName": "properties.editorFile.syncToken",
               "actionType": "SET",
+              "fieldName": "properties.editorFile.syncToken",
               "setValue": "{{ n_plan.outputs.result.token }}"
             }
           ],
           "page": {
-            "offset": 0,
-            "limit": 1
+            "limit": 1,
+            "offset": 0
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -571,22 +583,22 @@
         "index": 6,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "claimed": {
                 "type": "boolean"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "claim": {}
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n// the update-records answer: one record written is the lease taken; a failed step has no count\nMap c = asMap(binding.hasVariable('claim') ? claim : null)\nreturn [claimed: c.count != null && c.count.toString() == '1']\n",
           "compile_static": false,
@@ -635,30 +647,30 @@
         "index": 8,
         "inputs": {
           "condition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "{{ n_vars.outputs.claimed }}",
                 "filter": {
                   "operator": "EQUAL",
                   "value": false
-                }
+                },
+                "property": "{{ n_vars.outputs.claimed }}"
               },
               {
-                "property": "{{ n_vars.outputs.tries }}",
                 "filter": {
                   "operator": "LT",
                   "value": 8
-                }
+                },
+                "property": "{{ n_vars.outputs.tries }}"
               },
               {
-                "property": "{{ n_plan.outputs.result.source }}",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "open"
-                }
+                },
+                "property": "{{ n_plan.outputs.result.source }}"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "captureIterations": false
         },
@@ -682,9 +694,7 @@
         "index": 9,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "now": {
                 "type": "integer"
@@ -692,13 +702,15 @@
               "until": {
                 "type": "integer"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
+            "properties": {},
             "required": [],
-            "properties": {}
+            "type": "object"
           },
           "code": "// LB-535: Open in Word waits for the sync that holds the lease (a page's or the timer's, which takes Word's text in) instead of\n// opening the old file: 1500L ms, then the lease is asked for again\nThread.sleep(1500L)\nlong now = System.currentTimeMillis()\nreturn [now: now, until: now + 60000]\n",
           "compile_static": false,
@@ -726,71 +738,71 @@
         "inputs": {
           "numberOfRecordsToUpdate": "MULTIPLE",
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_start.outputs.documentId }}"
-                }
+                },
+                "property": "id"
               },
               {
-                "operator": "OR",
                 "filters": [
                   {
-                    "property": "properties.editorFile.syncLease",
                     "filter": {
                       "operator": "MISSING"
-                    }
+                    },
+                    "property": "properties.editorFile.syncLease"
                   },
                   {
-                    "property": "properties.editorFile.syncLease",
                     "filter": {
                       "operator": "LT",
                       "value": "{{ n_sleep.outputs.result.now }}"
-                    }
+                    },
+                    "property": "properties.editorFile.syncLease"
                   }
-                ]
+                ],
+                "operator": "OR"
               },
               {
-                "operator": "OR",
                 "filters": [
                   {
-                    "property": "properties.editorFile.syncDoneAt",
                     "filter": {
                       "operator": "MISSING"
-                    }
+                    },
+                    "property": "properties.editorFile.syncDoneAt"
                   },
                   {
-                    "property": "properties.editorFile.syncDoneAt",
                     "filter": {
                       "operator": "LT",
                       "value": "{{ n_plan.outputs.result.doneBefore }}"
-                    }
+                    },
+                    "property": "properties.editorFile.syncDoneAt"
                   }
-                ]
+                ],
+                "operator": "OR"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "object_type": "legal_document",
           "skipIfBlank": false,
           "skipVersionCapture": true,
           "updateFields": [
             {
-              "fieldName": "properties.editorFile.syncLease",
               "actionType": "SET",
+              "fieldName": "properties.editorFile.syncLease",
               "setValue": "{{ n_sleep.outputs.result.until }}"
             },
             {
-              "fieldName": "properties.editorFile.syncToken",
               "actionType": "SET",
+              "fieldName": "properties.editorFile.syncToken",
               "setValue": "{{ n_plan.outputs.result.token }}"
             }
           ],
           "page": {
-            "offset": 0,
-            "limit": 1
+            "limit": 1,
+            "offset": 0
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -820,22 +832,22 @@
         "index": 11,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "claimed": {
                 "type": "boolean"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "claim": {}
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\n// the update-records answer: one record written is the lease taken; a failed step has no count\nMap c = asMap(binding.hasVariable('claim') ? claim : null)\nreturn [claimed: c.count != null && c.count.toString() == '1']\n",
           "compile_static": false,
@@ -894,11 +906,11 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_vars.outputs.claimed }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": true
-              }
+              },
+              "property": "{{ n_vars.outputs.claimed }}"
             }
           ],
           "operator": "AND"
@@ -924,11 +936,11 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_plan.outputs.result.source }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "addin"
-              }
+              },
+              "property": "{{ n_plan.outputs.result.source }}"
             }
           ],
           "operator": "AND"
@@ -953,16 +965,16 @@
         "index": 15,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_key",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "default"
-                }
+                },
+                "property": "properties_key"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_intake_settings",
@@ -973,8 +985,8 @@
             "limit": 1,
             "paginateBy": "OFFSET"
           },
-          "numberOfRecordsToFetch": "MULTIPLE",
           "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false
         },
         "skip": false,
@@ -995,24 +1007,24 @@
         "id": "n_addin",
         "index": 16,
         "inputs": {
-          "automationId": "{{ n_aset.outputs.objects[0].properties.automationIds.add_doc }}",
+          "automationId": "=IF(ISBLANK({{ n_aset.outputs.objects[0].properties.automationIds.add_doc }}), \"6add049cf14ba609d4f92000\", {{ n_aset.outputs.objects[0].properties.automationIds.add_doc }})",
           "runtimeConnections": {},
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "documentId": "{{ n_start.outputs.documentId }}",
-            "fileB64": "{{ n_start.outputs.fileB64 }}",
-            "whose": "ours",
-            "fromEditor": true,
-            "intoLiveDoc": true,
             "editedAt": "{{ n_plan.outputs.result.nowIso }}",
             "file": {
-              "name": "word-addin.docx",
-              "source": "word-addin",
               "fileType": "docx",
-              "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            }
+              "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "name": "word-addin.docx",
+              "source": "word-addin"
+            },
+            "fileB64": "{{ n_start.outputs.fileB64 }}",
+            "fromEditor": true,
+            "intoLiveDoc": true,
+            "whose": "ours"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -1040,38 +1052,38 @@
         "index": 17,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
-              },
-              "error": {
+              "action": {
                 "type": "string"
               },
               "code": {
                 "type": "string"
               },
-              "action": {
+              "error": {
                 "type": "string"
               },
+              "ok": {
+                "type": "boolean"
+              },
               "updates": {
-                "type": "array",
                 "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "added": {}
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> v instanceof Number ? ((Number) v).longValue() : (str(v) ==~ /\\d+/ ? (str(v) as long) : null) }\ndef F = { String k, Object v -> [actionType: 'SET', fieldName: 'properties.editorFile.' + k, setValue: v] }\n// Add's answer for the add-in's file: on a merge the document is in step with Add's revision (liveRev, as the SharePoint sync\n// records it), behind when the page kept words Word does not have\nMap a = asMap(binding.hasVariable('added') ? added : null)\nboolean ok = a.ok == true || str(a.ok) == 'true'\nLong rev = num(a.revision)\nMap mg = asMap(a.merge)\nboolean merged = mg.merged == true || str(mg.merged) == 'true'\nList ups = (ok && rev != null) ? [F('liveRev', rev), F('behind', merged ? !(mg.inStep == true || str(mg.inStep) == 'true') : false),\n                                  F('addinAt', System.currentTimeMillis())] : []\nreturn [ok: ok, error: ok ? '' : (str(a.error) ?: str(mg.error) ?: 'Word\\'s text could not be taken in'), code: str(a.code),\n        action: ok ? (merged ? 'merged from Word (add-in)' : 'none') : 'failed', updates: ups]\n",
           "compile_static": false,
@@ -1105,13 +1117,13 @@
           "skipIfBlank": false,
           "skipPermissionCheck": false,
           "updateFields": {
-            "ua:type": "mappedArray",
-            "source": "{{ n_adone.outputs.result.updates }}",
             "items": {
-              "fieldName": "{{ n_adone.outputs.result.updates[0].fieldName }}",
               "actionType": "{{ n_adone.outputs.result.updates[0].actionType }}",
+              "fieldName": "{{ n_adone.outputs.result.updates[0].fieldName }}",
               "setValue": "{{ n_adone.outputs.result.updates[0].setValue }}"
-            }
+            },
+            "source": "{{ n_adone.outputs.result.updates }}",
+            "ua:type": "mappedArray"
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -1142,11 +1154,11 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_start.outputs.withComments }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              }
+              },
+              "property": "{{ n_start.outputs.withComments }}"
             }
           ],
           "operator": "AND"
@@ -1198,17 +1210,17 @@
         "id": "n_acom",
         "index": 21,
         "inputs": {
-          "automationId": "{{ n_aset.outputs.objects[0].properties.automationIds.word_comments }}",
+          "automationId": "=IF(ISBLANK({{ n_aset.outputs.objects[0].properties.automationIds.word_comments }}), \"6ae5dd923687116aedc93336\", {{ n_aset.outputs.objects[0].properties.automationIds.word_comments }})",
           "runtimeConnections": {},
           "synchronous": true,
-          "version": "-1",
           "parameters": {
-            "op": "read",
             "documentId": "{{ n_start.outputs.documentId }}",
-            "version": "{{ n_doc.outputs.properties.editorFile.version }}",
             "file": "{{ n_acup.outputs.fileDetails }}",
-            "live": true
+            "live": true,
+            "op": "read",
+            "version": "{{ n_doc.outputs.properties.editorFile.version }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -1237,12 +1249,12 @@
           "automationId": "6ae5fdc8bd879d1920878b09",
           "runtimeConnections": {},
           "synchronous": true,
-          "version": "-1",
           "parameters": {
-            "op": "sync",
             "documentId": "{{ n_start.outputs.documentId }}",
-            "mergeEveryChange": "{{ n_start.outputs.mergeEveryChange }}"
+            "mergeEveryChange": "{{ n_start.outputs.mergeEveryChange }}",
+            "op": "sync"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -1270,51 +1282,51 @@
         "index": 23,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
-              },
-              "error": {
-                "type": "string"
-              },
               "action": {
-                "type": "string"
-              },
-              "code": {
                 "type": "string"
               },
               "busy": {
                 "type": "boolean"
               },
+              "code": {
+                "type": "string"
+              },
+              "comments": {
+                "additionalProperties": true,
+                "type": "object"
+              },
               "doneAt": {
                 "type": "integer"
               },
-              "comments": {
-                "type": "object",
-                "additionalProperties": true
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "sync": {},
               "addin": {},
-              "cm": {}
-            }
+              "cm": {},
+              "sync": {}
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// the answer of whichever ran: the add-in's merge, else the SharePoint sync; a call that failed or did not answer is an\n// error, and the lease is still given back\nMap ad = asMap(binding.hasVariable('addin') ? addin : null)\n// LB-433: the add-in's comments read, when it ran: what it brought in, or why it could not\nMap cm = asMap(binding.hasVariable('cm') ? cm : null)\nMap comments = cm.containsKey('ok') ? [ok: cm.ok == true || str(cm.ok) == 'true', error: str(cm.error), imported: cm.imported, updated: cm.updated, removed: cm.removed, reopened: cm.reopened] : [:]\nif (ad.containsKey('ok')) return [ok: ad.ok == true, error: str(ad.error), action: str(ad.action), code: str(ad.code), busy: false, doneAt: System.currentTimeMillis(), comments: comments]\nMap r = asMap(binding.hasVariable('sync') ? sync : null)\nboolean answered = r.containsKey('ok')\nboolean ok = answered && (r.ok == true || str(r.ok) == 'true')\nString error = answered ? str(r.error) : 'the sync did not answer'\nreturn [ok: ok, error: error, action: str(r.action), code: str(r.code), busy: false, doneAt: System.currentTimeMillis()]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "sync": "{{ n_sync.outputs }}",
             "addin": "{{ n_adone.outputs.result }}",
-            "cm": "{{ n_acom.outputs }}"
+            "cm": "{{ n_acom.outputs }}",
+            "sync": "{{ n_sync.outputs }}"
           }
         },
         "skip": false,
@@ -1338,42 +1350,42 @@
         "inputs": {
           "numberOfRecordsToUpdate": "MULTIPLE",
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_start.outputs.documentId }}"
-                }
+                },
+                "property": "id"
               },
               {
-                "property": "properties.editorFile.syncToken",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_plan.outputs.result.token }}"
-                }
+                },
+                "property": "properties.editorFile.syncToken"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "object_type": "legal_document",
           "skipIfBlank": false,
           "skipVersionCapture": true,
           "updateFields": [
             {
-              "fieldName": "properties.editorFile.syncLease",
               "actionType": "UNSET",
+              "fieldName": "properties.editorFile.syncLease",
               "setValue": ""
             },
             {
-              "fieldName": "properties.editorFile.syncDoneAt",
               "actionType": "SET",
+              "fieldName": "properties.editorFile.syncDoneAt",
               "setValue": "{{ n_done.outputs.result.doneAt }}"
             }
           ],
           "page": {
-            "offset": 0,
-            "limit": 1
+            "limit": 1,
+            "offset": 0
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -1403,12 +1415,12 @@
         "index": 25,
         "inputs": {
           "result": {
-            "ok": "{{ n_done.outputs.result.ok }}",
-            "error": "{{ n_done.outputs.result.error }}",
             "action": "{{ n_done.outputs.result.action }}",
-            "code": "{{ n_done.outputs.result.code }}",
             "busy": false,
-            "comments": "{{ n_done.outputs.result.comments }}"
+            "code": "{{ n_done.outputs.result.code }}",
+            "comments": "{{ n_done.outputs.result.comments }}",
+            "error": "{{ n_done.outputs.result.error }}",
+            "ok": "{{ n_done.outputs.result.ok }}"
           }
         },
         "skip": false,
@@ -1431,39 +1443,39 @@
         "index": 26,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
+              "action": {
+                "type": "string"
               },
               "busy": {
                 "type": "boolean"
               },
-              "action": {
-                "type": "string"
-              },
               "error": {
                 "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "plan": {},
-              "claim": {}
-            }
+              "claim": {},
+              "plan": {}
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// another sync of this document holds the lease, or one ran under 1500 ms ago (a page's call): nothing is done now. Open in Word\n// must not go on to rebuild the file while another sync is taking Word's text in, so for it this is not ok\nMap pl = asMap(binding.hasVariable('plan') ? plan : null)\nMap cl = asMap(binding.hasVariable('claim') ? claim : null)\nboolean claimFailed = !cl.containsKey('count')\nboolean open = str(pl.source) == 'open'\nreturn [ok: !claimFailed && !open, busy: !claimFailed, action: claimFailed ? '' : 'busy',\n        error: claimFailed ? 'the document could not be claimed for a sync' : (open ? 'another sync of this document is running' : '')]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "plan": "{{ n_plan.outputs.result }}",
-            "claim": "{{ n_claim.outputs }}"
+            "claim": "{{ n_claim.outputs }}",
+            "plan": "{{ n_plan.outputs.result }}"
           }
         },
         "skip": false,
@@ -1486,10 +1498,10 @@
         "index": 27,
         "inputs": {
           "result": {
-            "ok": "{{ n_busy.outputs.result.ok }}",
-            "error": "{{ n_busy.outputs.result.error }}",
             "action": "{{ n_busy.outputs.result.action }}",
-            "busy": "{{ n_busy.outputs.result.busy }}"
+            "busy": "{{ n_busy.outputs.result.busy }}",
+            "error": "{{ n_busy.outputs.result.error }}",
+            "ok": "{{ n_busy.outputs.result.ok }}"
           }
         },
         "skip": false,
@@ -1512,10 +1524,10 @@
         "index": 28,
         "inputs": {
           "result": {
-            "ok": true,
-            "error": "",
             "action": "none",
-            "busy": false
+            "busy": false,
+            "error": "",
+            "ok": true
           }
         },
         "skip": false,
@@ -1524,7 +1536,7 @@
         "type": "STOP"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": 197426,
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -1534,8 +1546,7 @@
         "tierName": "global"
       }
     },
-    "standard": false,
-    "version": 7,
-    "entityType": "WORKFLOW_DEFINITION"
+    "standard": true,
+    "version": 6
   }
 }

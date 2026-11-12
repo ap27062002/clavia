@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae729e2bd879d1920d2a8e5",
   "version": 0,
-  "cachedAt": "2026-11-01T13:46:59.730Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -12,17 +12,17 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793534434186,
+    "createdTime": 1794322902098,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793534463344,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6ae729ff2d67f044dba62754",
-      "deploymentNotes": "First deploy: a draft's send (internetMessageId) and a sent email's replies (conversationId) onto the thread.",
+      "deployedAt": 1794390841783,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6af43b39fdb3ab719c90c777",
+      "deploymentNotes": "calls between shipped Clavia automations fall back to the shipped id when Settings lacks the key; Signing trusts DocuSign actions",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 3,
+      "workflowVersion": 3
     },
     "description": "One email: a draft is looked for in the sender's mailbox by its internetMessageId and, once sent, becomes 'sent' with one 'emailed v<n> of <document>' line per attachment; a sent email's replies (same conversation, not from the sender) become one 'replied' line each, never twice.",
     "edges": [
@@ -127,12 +127,24 @@
         "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6ae729e2bd879d1920d2a8e5",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793534463345,
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794331925161,
     "lcName": "legal email | check",
-    "modifiedTime": 1793534463345,
+    "modifiedTime": 1794390850880,
     "name": "Legal Email | Check",
     "nodes": [
       {
@@ -149,36 +161,36 @@
         "index": 1,
         "inputs": {
           "result": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
-              "ok": {
-                "type": "boolean"
-              },
-              "error": {
-                "type": "string"
-              },
               "action": {
                 "type": "string"
               },
               "count": {
                 "type": "integer"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "setup": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
               "emailId": {
-                "type": "string",
-                "title": "Email"
+                "title": "Email",
+                "type": "string"
               }
             },
             "required": [
               "emailId"
-            ]
+            ],
+            "type": "object"
           }
         },
         "skip": false,
@@ -204,16 +216,16 @@
         "index": 2,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_key",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "default"
-                }
+                },
+                "property": "properties_key"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_intake_settings",
@@ -224,8 +236,8 @@
             "limit": 1,
             "paginateBy": "OFFSET"
           },
-          "numberOfRecordsToFetch": "MULTIPLE",
           "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false
         },
         "skip": false,
@@ -274,43 +286,43 @@
         "index": 4,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
-              "go": {
-                "type": "boolean"
-              },
-              "why": {
-                "type": "string"
-              },
-              "mode": {
+              "conn": {
                 "type": "string"
               },
               "filter": {
                 "type": "string"
               },
-              "conn": {
-                "type": "string"
+              "go": {
+                "type": "boolean"
               },
               "mailbox": {
                 "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
               "email": {
-                "type": "object",
-                "additionalProperties": true
+                "additionalProperties": true,
+                "type": "object"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
-          "compile_static": false,
           "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// what to look for: a draft's sent copy (same internetMessageId), or a sent email's replies (same conversation)\nMap em = row(binding.hasVariable('email') ? email : null)\nlong now = nowMs()\ndef esc = { String s -> s.replace(\"'\", \"''\") }\nlong age = now - ((num(em.createdAt) ?: now) as long)\nlong sentAge = now - ((num(em.sentAt) ?: now) as long)\nif (!em.id || !str(em.connectionId)) return [go: false, why: 'no such email']\nif (str(em.status) == 'draft') {\n    if (age > 30L * 86400000L) return [go: false, why: 'a draft older than 30 days is no longer watched']\n    if (!str(em.internetMessageId)) return [go: false, why: 'no message id to look for']\n    return [go: true, mode: 'sent', filter: \"internetMessageId eq '\" + esc(str(em.internetMessageId)) + \"'\", conn: str(em.connectionId), mailbox: str(em.mailbox)]\n}\nif (str(em.status) == 'sent') {\n    if (sentAge > 30L * 86400000L) return [go: false, why: 'replies are watched for 30 days after sending']\n    if (!str(em.conversationId)) return [go: false, why: 'no conversation to look in']\n    return [go: true, mode: 'replies', filter: \"conversationId eq '\" + esc(str(em.conversationId)) + \"'\", conn: str(em.connectionId), mailbox: str(em.mailbox)]\n}\nreturn [go: false, why: 'nothing to watch (' + str(em.status) + ')']",
+          "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "email": "{{ n_em.outputs }}"
@@ -337,11 +349,11 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_plan.outputs.result.go }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              }
+              },
+              "property": "{{ n_plan.outputs.result.go }}"
             }
           ],
           "operator": "AND"
@@ -366,9 +378,9 @@
         "index": 6,
         "inputs": {
           "result": {
-            "ok": true,
+            "action": "{{ n_plan.outputs.result.why }}",
             "error": "",
-            "action": "{{ n_plan.outputs.result.why }}"
+            "ok": true
           }
         },
         "skip": false,
@@ -390,16 +402,16 @@
         "id": "n_find",
         "index": 7,
         "inputs": {
-          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.email_outlook }}",
+          "automationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.automationIds.email_outlook }}), \"6ae729e0bd879d1920d2a88d\", {{ n_settings.outputs.objects[0].properties.automationIds.email_outlook }})",
           "runtimeConnections": {
             "microsoft_outlook": "{{ n_plan.outputs.result.conn }}"
           },
           "synchronous": true,
           "parameters": {
-            "op": "find",
-            "mailbox": "{{ n_plan.outputs.result.mailbox }}",
+            "count": 25,
             "filter": "{{ n_plan.outputs.result.filter }}",
-            "count": 25
+            "mailbox": "{{ n_plan.outputs.result.mailbox }}",
+            "op": "find"
           },
           "version": "-1",
           "executeOnSameVM": false
@@ -429,67 +441,67 @@
         "index": 8,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
-              "ok": {
-                "type": "boolean"
-              },
-              "error": {
+              "action": {
                 "type": "string"
               },
-              "updates": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              },
               "activities": {
-                "type": "array",
                 "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
               },
               "any": {
                 "type": "boolean"
               },
-              "action": {
-                "type": "string"
-              },
               "count": {
                 "type": "integer"
+              },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "updates": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
               "email": {
-                "type": "object",
-                "additionalProperties": true
-              },
-              "plan": {
-                "type": "object",
-                "additionalProperties": true
+                "additionalProperties": true,
+                "type": "object"
               },
               "found": {
-                "type": "object",
-                "additionalProperties": true
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "plan": {
+                "additionalProperties": true,
+                "type": "object"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
-          "compile_static": false,
           "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n\n// what Outlook shows: the email went (its \"emailed\" lines, one per attachment), or people replied (one line each)\nMap em = row(binding.hasVariable('email') ? email : null)\nMap pl = asMap(binding.hasVariable('plan') ? plan : null)\nMap f = asMap(binding.hasVariable('found') ? found : null)\nlong now = nowMs()\ndef set = { String k, Object v -> [actionType: 'SET', fieldName: 'properties.' + k, setValue: v] }\ndef isoMs = { Object s -> try { java.time.Instant.parse(str(s)).toEpochMilli() } catch (Exception e) { 0L } }\nif (f.ok != true) return [ok: false, error: str(f.error) ?: 'Outlook did not answer', updates: [set('lastCheckedAt', now)], activities: [], any: false, action: 'error']\nList ms = asList(f.messages).collect { asMap(it) }\nString mailbox = str(em.mailbox).toLowerCase()\nMap who = asMap(em.createdBy)\nList acts = []\nList ups = [set('lastCheckedAt', now)]\nString action = 'none'\nif (pl.mode == 'sent') {\n    Map s = ms.find { it.isDraft != true && str(it.internetMessageId) == str(em.internetMessageId) }\n    if (s) {\n        List to = asList(s.to).collect { asMap(it) }\n        String names = to ? (str(to[0].name) ?: str(to[0].email)) + (to.size() > 1 ? (' and ' + (to.size() - 1) + ' other' + (to.size() > 2 ? 's' : '')) : '') : 'them'\n        long at = isoMs(s.sentDateTime) ?: now\n        ups += [set('status', 'sent'), set('sentAt', at), set('sentTo', to), set('conversationId', str(s.conversationId) ?: str(em.conversationId)), set('outlookId', str(s.id))]\n        asList(em.attachments).each { Map a = asMap(it)\n            acts << [requestId: str(em.requestId), who: who, ev: 'email', via: 'outlook', at: at,\n                     what: 'emailed v' + a.version + ' of ' + str(a.title) + ' to ' + names,\n                     ref: [emailId: em.id, docId: str(a.docId), v: a.version, messageId: str(s.id)]] }\n        action = 'sent'\n    }\n} else {\n    Set seen = asList(em.replyIds).collect { str(it) } as Set\n    long since = (num(em.sentAt) ?: 0) as long\n    List rs = ms.findAll { it.isDraft != true && str(asMap(it.from).email) && str(asMap(it.from).email) != mailbox && !seen.contains(str(it.id))\n                           && isoMs(it.receivedDateTime) >= since }\n        .sort { isoMs(it.receivedDateTime) }\n    rs.each { Map m -> Map fr = asMap(m.from)\n        acts << [requestId: str(em.requestId), who: [name: str(fr.name) ?: str(fr.email), email: str(fr.email), external: true], ev: 'email', via: 'outlook',\n                 at: isoMs(m.receivedDateTime) ?: now, what: 'replied: ' + str(m.bodyPreview).take(400),\n                 ref: [emailId: em.id, messageId: str(m.id), subject: str(m.subject), hasAttachments: m.hasAttachments == true,\n                       docIds: asList(em.attachments).collect { str(asMap(it).docId) }.unique()]] }\n    if (rs) { ups << set('replyIds', (seen + rs.collect { str(it.id) }).toList()); action = 'replies' }\n}\nreturn [ok: true, error: '', updates: ups, activities: acts, any: acts.size() > 0, action: action, count: acts.size()]",
+          "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "email": "{{ n_em.outputs }}",
-            "plan": "{{ n_plan.outputs.result }}",
-            "found": "{{ n_find.outputs }}"
+            "found": "{{ n_find.outputs }}",
+            "plan": "{{ n_plan.outputs.result }}"
           }
         },
         "skip": false,
@@ -513,11 +525,11 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_res.outputs.result.any }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              }
+              },
+              "property": "{{ n_res.outputs.result.any }}"
             }
           ],
           "operator": "AND"
@@ -543,9 +555,9 @@
         "inputs": {
           "object_type": "legal_activity",
           "records": {
-            "ua:type": "mappedArray",
+            "items": "{{ n_res.outputs.result.activities[0] }}",
             "source": "{{ n_res.outputs.result.activities }}",
-            "items": "{{ n_res.outputs.result.activities[0] }}"
+            "ua:type": "mappedArray"
           }
         },
         "skip": false,
@@ -596,10 +608,10 @@
         "index": 12,
         "inputs": {
           "result": {
-            "ok": "{{ n_res.outputs.result.ok }}",
-            "error": "{{ n_res.outputs.result.error }}",
             "action": "{{ n_res.outputs.result.action }}",
-            "count": "{{ n_res.outputs.result.count }}"
+            "count": "{{ n_res.outputs.result.count }}",
+            "error": "{{ n_res.outputs.result.error }}",
+            "ok": "{{ n_res.outputs.result.ok }}"
           }
         },
         "skip": false,
@@ -608,7 +620,7 @@
         "type": "STOP"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": -1,
     "schemaReferences": [],
     "settings": {
       "enableNodeLevelLogging": true,
@@ -619,8 +631,7 @@
         "tierName": "global"
       }
     },
-    "standard": false,
-    "version": 0,
-    "entityType": "WORKFLOW_DEFINITION"
+    "standard": true,
+    "version": 4
   }
 }

@@ -4,7 +4,7 @@
   "entityType": "ENTITY_TYPE",
   "id": "legal_intake_settings",
   "version": 2,
-  "cachedAt": "2026-10-31T23:39:30.533Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "solution-refresh",
   "ref": {
     "id": "legal_intake_settings",
@@ -12,10 +12,20 @@
     "state": "COMPLETED"
   },
   "entity": {
-    "columnCounts": 24,
-    "createdTime": 1793182180554,
+    "columnCounts": 26,
+    "createdTime": 1792844385761,
     "deleted": false,
     "description": "The one settings record: acknowledgement, what Clavia does with an ask, working days, signing.",
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "legal_intake_settings",
     "input": {
       "type": "SCHEMA_AND_LAYOUT",
@@ -51,180 +61,217 @@
         "additionalProperties": false,
         "type": "object",
         "properties": {
-          "automationIds": {
-            "type": "object",
-            "title": "Automation ids",
-            "additionalProperties": true
+          "ack": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Acknowledge",
+            "type": "boolean"
           },
-          "key": {
-            "type": "string",
-            "title": "Key",
+          "ackText": {
+            "format": "textarea",
+            "searchable": true,
+            "title": "Acknowledgement text",
+            "type": "string"
+          },
+          "ask": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Ask for missing details",
+            "type": "boolean"
+          },
+          "automationIds": {
+            "additionalProperties": true,
+            "title": "Automation ids",
+            "type": "object"
+          },
+          "channels": {
+            "additionalProperties": true,
+            "title": "Channels",
+            "type": "object"
+          },
+          "company": {
             "filterable": true,
             "searchable": true,
             "sortable": true,
-            "uniqueKey": true
+            "title": "Company name",
+            "type": "string"
           },
-          "ack": {
-            "type": "boolean",
-            "title": "Acknowledge",
+          "currency": {
             "filterable": true,
-            "sortable": true
+            "searchable": true,
+            "sortable": true,
+            "title": "Currency",
+            "type": "string"
           },
-          "ackText": {
-            "type": "string",
-            "title": "Acknowledgement text",
-            "format": "textarea",
-            "searchable": true
-          },
-          "split": {
-            "type": "boolean",
-            "title": "Split asks",
+          "cutoff": {
             "filterable": true,
-            "sortable": true
+            "searchable": true,
+            "sortable": true,
+            "title": "Cutoff (HH:MM)",
+            "type": "string"
+          },
+          "defaultDueIn": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Default due in working days",
+            "type": "integer"
+          },
+          "design": {
+            "additionalProperties": true,
+            "title": "Settings window",
+            "type": "object"
+          },
+          "detailsByType": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "fields": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "type": "string"
+                }
+              },
+              "title": "Type details",
+              "type": "object"
+            },
+            "title": "Details per type",
+            "type": "array"
+          },
+          "holidays": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Holidays",
+            "type": "array"
           },
           "ignore": {
-            "type": "boolean",
+            "filterable": true,
+            "sortable": true,
             "title": "Ignore non-asks",
-            "filterable": true,
-            "sortable": true
+            "type": "boolean"
           },
-          "ask": {
-            "type": "boolean",
-            "title": "Ask for missing details",
+          "key": {
             "filterable": true,
-            "sortable": true
+            "searchable": true,
+            "sortable": true,
+            "title": "Key",
+            "type": "string",
+            "uniqueKey": true
+          },
+          "legalAccess": {
+            "additionalProperties": true,
+            "description": "Who counts as legal on this tenant. Unset fields fall back to Orbit's ids.",
+            "properties": {
+              "adminRoleIds": {
+                "description": "App roles that count as a legal admin",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Admin roles",
+                "type": "array"
+              },
+              "applicationId": {
+                "description": "The Clavia app the roles below belong to",
+                "title": "Clavia app",
+                "type": "string"
+              },
+              "legalRoleIds": {
+                "description": "App roles that count as legal (the Legal role and the Admin roles)",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Legal roles",
+                "type": "array"
+              },
+              "legalTeamId": {
+                "description": "The team whose members are the legal team",
+                "title": "Legal team",
+                "type": "string"
+              },
+              "teamAdminRoleId": {
+                "description": "The app role that, with the Legal team, makes someone a legal admin (assign, delete)",
+                "title": "Team admin role",
+                "type": "string"
+              }
+            },
+            "title": "Legal access",
+            "type": "object"
+          },
+          "nextNumber": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Next request number",
+            "type": "integer"
+          },
+          "portalBaseUrl": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Portal base URL",
+            "type": "string"
+          },
+          "signing": {
+            "additionalProperties": true,
+            "title": "Signing",
+            "type": "object"
+          },
+          "split": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Split asks",
+            "type": "boolean"
+          },
+          "summaryModelId": {
+            "description": "The model id Legal Intake | Refresh Summary calls for the request gist: a small, fast model row on this tenant.",
+            "title": "Summary model",
+            "type": "string"
+          },
+          "timezone": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Timezone",
+            "type": "string"
           },
           "updates": {
-            "type": "object",
-            "title": "Status updates",
             "additionalProperties": true,
             "properties": {
+              "done": {
+                "type": "boolean"
+              },
               "picked": {
                 "type": "boolean"
               },
               "waiting": {
                 "type": "boolean"
-              },
-              "done": {
-                "type": "boolean"
               }
-            }
+            },
+            "title": "Status updates",
+            "type": "object"
           },
           "whoMayAsk": {
-            "type": "string",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
             "title": "Who may ask",
-            "filterable": true,
-            "searchable": true,
-            "sortable": true
-          },
-          "cutoff": {
-            "type": "string",
-            "title": "Cutoff (HH:MM)",
-            "filterable": true,
-            "searchable": true,
-            "sortable": true
-          },
-          "timezone": {
-            "type": "string",
-            "title": "Timezone",
-            "filterable": true,
-            "searchable": true,
-            "sortable": true
+            "type": "string"
           },
           "workingDays": {
-            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "title": "Working days",
-            "items": {
-              "type": "string"
-            }
-          },
-          "holidays": {
-            "type": "array",
-            "title": "Holidays",
-            "items": {
-              "type": "string"
-            }
-          },
-          "currency": {
-            "type": "string",
-            "title": "Currency",
-            "filterable": true,
-            "searchable": true,
-            "sortable": true
-          },
-          "nextNumber": {
-            "type": "integer",
-            "title": "Next request number",
-            "filterable": true,
-            "sortable": true
-          },
-          "defaultDueIn": {
-            "type": "integer",
-            "title": "Default due in working days",
-            "filterable": true,
-            "sortable": true
-          },
-          "detailsByType": {
-            "type": "array",
-            "title": "Details per type",
-            "items": {
-              "type": "object",
-              "title": "Type details",
-              "additionalProperties": true,
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "fields": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          },
-          "signing": {
-            "type": "object",
-            "title": "Signing",
-            "additionalProperties": true
-          },
-          "channels": {
-            "type": "object",
-            "title": "Channels",
-            "additionalProperties": true
-          },
-          "company": {
-            "type": "string",
-            "title": "Company name",
-            "filterable": true,
-            "searchable": true,
-            "sortable": true
-          },
-          "portalBaseUrl": {
-            "type": "string",
-            "title": "Portal base URL",
-            "filterable": true,
-            "searchable": true,
-            "sortable": true
-          },
-          "design": {
-            "type": "object",
-            "title": "Settings window",
-            "additionalProperties": true
-          },
-          "summaryModelId": {
-            "type": "string",
-            "title": "Summary model",
-            "description": "The model id Legal Intake | Refresh Summary calls for the request gist: a small, fast model row on this tenant."
+            "type": "array"
           }
         },
         "required": []
       }
     },
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793457295984,
+    "lastModifiedBy": -1,
     "lcName": "legal | intake settings",
     "metadata": {
       "additionalSearchStoreEnabled": false,
@@ -241,38 +288,45 @@
       "encryptedFields": [],
       "external": false,
       "filterableFields": [
-        "automationIds",
-        "key",
         "ack",
         "ackText",
-        "split",
-        "ignore",
         "ask",
+        "automationIds",
+        "channels",
+        "company",
+        "currency",
+        "cutoff",
+        "defaultDueIn",
+        "design",
+        "detailsByType",
+        "detailsByType.fields",
+        "detailsByType.type",
+        "holidays",
+        "ignore",
+        "key",
+        "legalAccess",
+        "legalAccess.adminRoleIds",
+        "legalAccess.legalTeamId",
+        "legalAccess.legalRoleIds",
+        "legalAccess.applicationId",
+        "legalAccess.teamAdminRoleId",
+        "nextNumber",
+        "outlook",
+        "portalBaseUrl",
+        "sharepoint",
+        "sharepoint.site",
+        "sharepoint.library",
+        "sharepoint.host",
+        "signing",
+        "split",
+        "summaryModelId",
+        "timezone",
         "updates",
         "updates.waiting",
         "updates.picked",
         "updates.done",
         "whoMayAsk",
-        "cutoff",
-        "timezone",
-        "workingDays",
-        "holidays",
-        "currency",
-        "nextNumber",
-        "defaultDueIn",
-        "detailsByType",
-        "detailsByType.type",
-        "detailsByType.fields",
-        "signing",
-        "channels",
-        "company",
-        "portalBaseUrl",
-        "design",
-        "summaryModelId",
-        "sharepoint",
-        "sharepoint.site",
-        "sharepoint.library",
-        "sharepoint.host"
+        "workingDays"
       ],
       "graphType": "LEGACY_MDM",
       "hasTimeSeriesRecords": true,
@@ -287,14 +341,14 @@
       "scdType2Enabled": false,
       "schemaValidationEnabled": true,
       "searchableFields": [
-        "key",
         "ackText",
-        "whoMayAsk",
-        "cutoff",
-        "timezone",
-        "currency",
         "company",
-        "portalBaseUrl"
+        "currency",
+        "cutoff",
+        "key",
+        "portalBaseUrl",
+        "timezone",
+        "whoMayAsk"
       ],
       "sessionBackedStorageEnabled": false,
       "skipConfigSyncIfModified": false,
@@ -314,6 +368,7 @@
       "supportsDistinctValues": false,
       "supportsWebhook": false,
       "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
       "translationsEnabled": false,
       "uniqueKeyFields": [
         "key"
@@ -324,10 +379,10 @@
       "vectorFields": [],
       "versioningEnabled": false
     },
-    "modifiedTime": 1793457295984,
+    "modifiedTime": 1794390850809,
     "name": "Legal | Intake settings",
-    "ownerUserId": 86073,
-    "packaged": false,
+    "ownerUserId": 195542,
+    "packaged": true,
     "pluralName": "Legal | Intake settings",
     "schema": {
       "type": "SCHEMA",
@@ -336,189 +391,234 @@
         "additionalProperties": false,
         "type": "object",
         "properties": {
-          "automationIds": {
-            "type": "object",
-            "title": "Automation ids",
-            "additionalProperties": true
+          "ack": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Acknowledge",
+            "type": "boolean"
           },
-          "key": {
-            "type": "string",
-            "title": "Key",
+          "ackText": {
+            "format": "textarea",
+            "searchable": true,
+            "title": "Acknowledgement text",
+            "type": "string"
+          },
+          "ask": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Ask for missing details",
+            "type": "boolean"
+          },
+          "automationIds": {
+            "additionalProperties": true,
+            "title": "Automation ids",
+            "type": "object"
+          },
+          "channels": {
+            "additionalProperties": true,
+            "title": "Channels",
+            "type": "object"
+          },
+          "company": {
             "filterable": true,
             "searchable": true,
             "sortable": true,
-            "uniqueKey": true
-          },
-          "ack": {
-            "type": "boolean",
-            "title": "Acknowledge",
-            "filterable": true,
-            "sortable": true
-          },
-          "ackText": {
-            "type": "string",
-            "title": "Acknowledgement text",
-            "format": "textarea",
-            "searchable": true
-          },
-          "split": {
-            "type": "boolean",
-            "title": "Split asks",
-            "filterable": true,
-            "sortable": true
-          },
-          "ignore": {
-            "type": "boolean",
-            "title": "Ignore non-asks",
-            "filterable": true,
-            "sortable": true
-          },
-          "ask": {
-            "type": "boolean",
-            "title": "Ask for missing details",
-            "filterable": true,
-            "sortable": true
-          },
-          "updates": {
-            "type": "object",
-            "title": "Status updates",
-            "additionalProperties": true,
-            "properties": {
-              "picked": {
-                "type": "boolean"
-              },
-              "waiting": {
-                "type": "boolean"
-              },
-              "done": {
-                "type": "boolean"
-              }
-            }
-          },
-          "whoMayAsk": {
-            "type": "string",
-            "title": "Who may ask",
-            "filterable": true,
-            "searchable": true,
-            "sortable": true
-          },
-          "cutoff": {
-            "type": "string",
-            "title": "Cutoff (HH:MM)",
-            "filterable": true,
-            "searchable": true,
-            "sortable": true
-          },
-          "timezone": {
-            "type": "string",
-            "title": "Timezone",
-            "filterable": true,
-            "searchable": true,
-            "sortable": true
-          },
-          "workingDays": {
-            "type": "array",
-            "title": "Working days",
-            "items": {
-              "type": "string"
-            }
-          },
-          "holidays": {
-            "type": "array",
-            "title": "Holidays",
-            "items": {
-              "type": "string"
-            }
+            "title": "Company name",
+            "type": "string"
           },
           "currency": {
-            "type": "string",
-            "title": "Currency",
             "filterable": true,
             "searchable": true,
-            "sortable": true
+            "sortable": true,
+            "title": "Currency",
+            "type": "string"
           },
-          "nextNumber": {
-            "type": "integer",
-            "title": "Next request number",
+          "cutoff": {
             "filterable": true,
-            "sortable": true
+            "searchable": true,
+            "sortable": true,
+            "title": "Cutoff (HH:MM)",
+            "type": "string"
           },
           "defaultDueIn": {
-            "type": "integer",
+            "filterable": true,
+            "sortable": true,
             "title": "Default due in working days",
-            "filterable": true,
-            "sortable": true
-          },
-          "detailsByType": {
-            "type": "array",
-            "title": "Details per type",
-            "items": {
-              "type": "object",
-              "title": "Type details",
-              "additionalProperties": true,
-              "properties": {
-                "type": {
-                  "type": "string"
-                },
-                "fields": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          },
-          "signing": {
-            "type": "object",
-            "title": "Signing",
-            "additionalProperties": true
-          },
-          "channels": {
-            "type": "object",
-            "title": "Channels",
-            "additionalProperties": true
-          },
-          "company": {
-            "type": "string",
-            "title": "Company name",
-            "filterable": true,
-            "searchable": true,
-            "sortable": true
-          },
-          "portalBaseUrl": {
-            "type": "string",
-            "title": "Portal base URL",
-            "filterable": true,
-            "searchable": true,
-            "sortable": true
+            "type": "integer"
           },
           "design": {
-            "type": "object",
+            "additionalProperties": true,
             "title": "Settings window",
-            "additionalProperties": true
+            "type": "object"
           },
-          "summaryModelId": {
+          "detailsByType": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "fields": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": {
+                  "type": "string"
+                }
+              },
+              "title": "Type details",
+              "type": "object"
+            },
+            "title": "Details per type",
+            "type": "array"
+          },
+          "holidays": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Holidays",
+            "type": "array"
+          },
+          "ignore": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Ignore non-asks",
+            "type": "boolean"
+          },
+          "key": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Key",
             "type": "string",
-            "title": "Summary model",
-            "description": "The model id Legal Intake | Refresh Summary calls for the request gist: a small, fast model row on this tenant."
+            "uniqueKey": true
+          },
+          "legalAccess": {
+            "additionalProperties": true,
+            "description": "Who counts as legal on this tenant. Unset fields fall back to Orbit's ids.",
+            "properties": {
+              "adminRoleIds": {
+                "description": "App roles that count as a legal admin",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Admin roles",
+                "type": "array"
+              },
+              "applicationId": {
+                "description": "The Clavia app the roles below belong to",
+                "title": "Clavia app",
+                "type": "string"
+              },
+              "legalRoleIds": {
+                "description": "App roles that count as legal (the Legal role and the Admin roles)",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Legal roles",
+                "type": "array"
+              },
+              "legalTeamId": {
+                "description": "The team whose members are the legal team",
+                "title": "Legal team",
+                "type": "string"
+              },
+              "teamAdminRoleId": {
+                "description": "The app role that, with the Legal team, makes someone a legal admin (assign, delete)",
+                "title": "Team admin role",
+                "type": "string"
+              }
+            },
+            "title": "Legal access",
+            "type": "object"
+          },
+          "nextNumber": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Next request number",
+            "type": "integer"
+          },
+          "outlook": {
+            "additionalProperties": true,
+            "description": "The Outlook connection Email with Outlook uses until each person connects their own in Settings › Connectors: connectionId, mailbox, name",
+            "title": "Outlook",
+            "type": "object"
+          },
+          "portalBaseUrl": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Portal base URL",
+            "type": "string"
           },
           "sharepoint": {
-            "type": "object",
-            "title": "SharePoint",
             "additionalProperties": true,
             "description": "Where Open in Word keeps a request's documents: {host, site, library}",
             "properties": {
               "host": {
                 "type": "string"
               },
-              "site": {
-                "type": "string"
-              },
               "library": {
                 "type": "string"
+              },
+              "site": {
+                "type": "string"
               }
-            }
+            },
+            "title": "SharePoint",
+            "type": "object"
+          },
+          "signing": {
+            "additionalProperties": true,
+            "title": "Signing",
+            "type": "object"
+          },
+          "split": {
+            "filterable": true,
+            "sortable": true,
+            "title": "Split asks",
+            "type": "boolean"
+          },
+          "summaryModelId": {
+            "description": "The model id Legal Intake | Refresh Summary calls for the request gist: a small, fast model row on this tenant.",
+            "title": "Summary model",
+            "type": "string"
+          },
+          "timezone": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Timezone",
+            "type": "string"
+          },
+          "updates": {
+            "additionalProperties": true,
+            "properties": {
+              "done": {
+                "type": "boolean"
+              },
+              "picked": {
+                "type": "boolean"
+              },
+              "waiting": {
+                "type": "boolean"
+              }
+            },
+            "title": "Status updates",
+            "type": "object"
+          },
+          "whoMayAsk": {
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "title": "Who may ask",
+            "type": "string"
+          },
+          "workingDays": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Working days",
+            "type": "array"
           }
         },
         "required": []
@@ -529,7 +629,6 @@
       "legal",
       "intake"
     ],
-    "version": 2,
-    "entityType": "ENTITY_TYPE"
+    "version": 10
   }
 }

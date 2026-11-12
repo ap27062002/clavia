@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6aed7e12a3092015b2a682ee",
   "version": 0,
-  "cachedAt": "2026-11-06T07:49:23.000Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "LB-507 export",
   "ref": {
     "kind": "automation",
@@ -13,22 +13,22 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793949202328,
+    "createdTime": 1794322910799,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793949202917,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6aed7e12a3092015b2a682fe",
-      "deploymentNotes": "LB-507: settle a paragraph Word and the page both changed",
+      "deployedAt": 1794390850046,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6af43b42fdb3ab719c90c810",
+      "deploymentNotes": "who counts as legal from Settings legalAccess (uacode #60653), QA end-to-end",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 3,
+      "workflowVersion": 3
     },
     "description": "LB-507: settles a paragraph Word and the request page both changed. keep word puts Word's words on it, keep page leaves the page's; the clash leaves editorFile.clashes. Legal only.",
     "edges": [
       {
-        "fromNodeId": "n_start",
+        "fromNodeId": "n_lgAcc",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_doc",
@@ -121,14 +121,33 @@
         "skip": false,
         "toNodeId": "n_stopOk",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6aed7e12a3092015b2a682ee",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793949202918,
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794330947736,
     "lcName": "legal document | word clash",
-    "modifiedTime": 1793949202918,
+    "modifiedTime": 1794390851174,
     "name": "Legal Document | Word Clash",
     "nodes": [
       {
@@ -145,48 +164,48 @@
         "index": 1,
         "inputs": {
           "result": {
-            "type": "object",
             "additionalProperties": false,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
+              "clashes": {
+                "type": "array"
               },
               "error": {
                 "type": "string"
               },
+              "ok": {
+                "type": "boolean"
+              },
               "revision": {
                 "type": "integer"
-              },
-              "clashes": {
-                "type": "array"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "setup": {
-            "type": "object",
             "additionalProperties": false,
+            "properties": {
+              "blockId": {
+                "description": "The clash's blockId, from editorFile.clashes",
+                "title": "Paragraph",
+                "type": "string"
+              },
+              "documentId": {
+                "title": "Document",
+                "type": "string"
+              },
+              "keep": {
+                "description": "word: Word's words go onto the paragraph; page: the page's words stay",
+                "title": "Keep",
+                "type": "string"
+              }
+            },
             "required": [
               "documentId",
               "blockId",
               "keep"
             ],
-            "properties": {
-              "documentId": {
-                "type": "string",
-                "title": "Document"
-              },
-              "blockId": {
-                "type": "string",
-                "title": "Paragraph",
-                "description": "The clash's blockId, from editorFile.clashes"
-              },
-              "keep": {
-                "type": "string",
-                "title": "Keep",
-                "description": "word: Word's words go onto the paragraph; page: the page's words stay"
-              }
-            }
+            "type": "object"
           }
         },
         "skip": false,
@@ -236,7 +255,7 @@
         "id": "n_roles",
         "index": 3,
         "inputs": {
-          "applicationId": "app-7d0745e1e831",
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
           "user": "{{ __RUN__.outputs.userId }}"
         },
         "skip": false,
@@ -259,17 +278,24 @@
         "index": 4,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
+              "artifactId": {
+                "type": "string"
               },
               "error": {
                 "type": "string"
               },
-              "artifactId": {
+              "left": {
+                "type": "array"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "readBody": {
+                "type": "object"
+              },
+              "readPath": {
                 "type": "string"
               },
               "useWord": {
@@ -278,45 +304,43 @@
               "word": {
                 "type": "string"
               },
-              "left": {
-                "type": "array"
-              },
-              "readPath": {
-                "type": "string"
-              },
               "writePath": {
                 "type": "string"
-              },
-              "readBody": {
-                "type": "object"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "doc": {},
-              "caller": {},
-              "roles": {},
               "blockId": {},
-              "keep": {}
-            }
+              "caller": {},
+              "doc": {},
+              "keep": {},
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "roles": {}
+            },
+            "required": [],
+            "type": "object"
           },
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nSet LEGAL_ROLES = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'] as Set\nMap rec = asMap(given('doc'))\nMap d = [id: str(rec.id)] + asMap(rec.properties)\nString me = str(given('caller'))\nList myRoles = asList(given('roles')).collect { str(it) }\nString bid = str(given('blockId')), keep = str(given('keep')).toLowerCase()\nMap ef = asMap(d.editorFile)\nList clashes = asList(ef.clashes).collect { asMap(it) }\nMap out = [ok: false, error: '', artifactId: str(d.artifactId), useWord: false, word: '', left: clashes]\nif (!d.id || d.removed == true) { out.error = 'That document is not on the request any more.'; return out }\nif (!(me && me != '-1' && myRoles.any { it in LEGAL_ROLES })) { out.error = 'Only the legal team edits this document.'; return out }\nif (!(keep in ['word', 'page'])) { out.error = 'Say which words stay: keep is word or page.'; return out }\nMap c = clashes.find { str(it.blockId) == bid }\nif (!c) { out.error = 'That paragraph has no change from Word waiting.'; return out }\nout.left = clashes.findAll { str(it.blockId) != bid }\nif (keep == 'word') {\n    String sg = str(asMap(d.signing).state)\n    if (d.locked == true || sg in ['signed', 'out', 'expired']) { out.error = 'Out for signature or signed, so it is read only.'; out.left = clashes; return out }\n    if (!out.artifactId) { out.error = 'This document has no live doc to write into.'; out.left = clashes; return out }\n    out.useWord = true\n    out.word = str(c.word)\n    out.readPath = '/api/doc/' + out.artifactId + '/read'\n    out.writePath = '/api/doc/' + out.artifactId + '/ops'\n    out.readBody = [mode: 'blocks', ids: [bid]]\n}\nout.ok = true\nreturn out",
+          "code": "// who counts as legal on this tenant: legal_intake_settings.legalAccess, else Orbit's ids\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nLEGAL_ROLE_IDS_T = (LEGAL_ACCESS_T.legalRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.legalRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.legalRoleIds).collect { String.valueOf(it) } : ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nADMIN_ROLE_IDS_T = (LEGAL_ACCESS_T.adminRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.adminRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.adminRoleIds).collect { String.valueOf(it) } : ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nLEGAL_TEAM_T = LEGAL_ACCESS_T.legalTeamId ? String.valueOf(LEGAL_ACCESS_T.legalTeamId) : '6ae6e719bb03e47586493e1c'\nTEAM_ADMIN_T = LEGAL_ACCESS_T.teamAdminRoleId ? String.valueOf(LEGAL_ACCESS_T.teamAdminRoleId) : '6ae6e7c19bb47a32e2e9219a'\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nSet LEGAL_ROLES = LEGAL_ROLE_IDS_T as Set\nMap rec = asMap(given('doc'))\nMap d = [id: str(rec.id)] + asMap(rec.properties)\nString me = str(given('caller'))\nList myRoles = asList(given('roles')).collect { str(it) }\nString bid = str(given('blockId')), keep = str(given('keep')).toLowerCase()\nMap ef = asMap(d.editorFile)\nList clashes = asList(ef.clashes).collect { asMap(it) }\nMap out = [ok: false, error: '', artifactId: str(d.artifactId), useWord: false, word: '', left: clashes]\nif (!d.id || d.removed == true) { out.error = 'That document is not on the request any more.'; return out }\nif (!(me && me != '-1' && myRoles.any { it in LEGAL_ROLES })) { out.error = 'Only the legal team edits this document.'; return out }\nif (!(keep in ['word', 'page'])) { out.error = 'Say which words stay: keep is word or page.'; return out }\nMap c = clashes.find { str(it.blockId) == bid }\nif (!c) { out.error = 'That paragraph has no change from Word waiting.'; return out }\nout.left = clashes.findAll { str(it.blockId) != bid }\nif (keep == 'word') {\n    String sg = str(asMap(d.signing).state)\n    if (d.locked == true || sg in ['signed', 'out', 'expired']) { out.error = 'Out for signature or signed, so it is read only.'; out.left = clashes; return out }\n    if (!out.artifactId) { out.error = 'This document has no live doc to write into.'; out.left = clashes; return out }\n    out.useWord = true\n    out.word = str(c.word)\n    out.readPath = '/api/doc/' + out.artifactId + '/read'\n    out.writePath = '/api/doc/' + out.artifactId + '/ops'\n    out.readBody = [mode: 'blocks', ids: [bid]]\n}\nout.ok = true\nreturn out",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "doc": "{{ n_doc.outputs }}",
-            "caller": "{{ __RUN__.outputs.userId }}",
-            "roles": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_roles.outputs.userRoles }}",
-              "items": "{{ n_roles.outputs.userRoles[0] }}"
-            },
             "blockId": "{{ n_start.outputs.blockId }}",
-            "keep": "{{ n_start.outputs.keep }}"
+            "caller": "{{ __RUN__.outputs.userId }}",
+            "doc": "{{ n_doc.outputs }}",
+            "keep": "{{ n_start.outputs.keep }}",
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
+            "roles": {
+              "items": "{{ n_roles.outputs.userRoles[0] }}",
+              "source": "{{ n_roles.outputs.userRoles }}",
+              "ua:type": "mappedArray"
+            }
           }
         },
         "skip": false,
@@ -400,12 +424,12 @@
           "automationId": "6adf4d01dc9159704c386e3d",
           "runtimeConnections": {},
           "synchronous": true,
-          "version": "-1",
           "parameters": {
+            "body": "{{ n_check.outputs.result.readBody }}",
             "method": "POST",
-            "path": "{{ n_check.outputs.result.readPath }}",
-            "body": "{{ n_check.outputs.result.readBody }}"
+            "path": "{{ n_check.outputs.result.readPath }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -433,38 +457,38 @@
         "index": 8,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
+              "body": {
+                "type": "object"
               },
               "error": {
                 "type": "string"
               },
-              "body": {
-                "type": "object"
+              "ok": {
+                "type": "boolean"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
+              "blockId": {},
               "check": {},
-              "read": {},
-              "blockId": {}
-            }
+              "read": {}
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nMap chk = asMap(given('check'))\nMap rb = asMap(asMap(given('read')).body)\nString bid = str(given('blockId'))\nMap blk = asList(rb.blocks).collect { asMap(it) }.find { str(it.id) == bid }\nif (!blk) return [ok: false, error: 'That paragraph is not in the document any more.', body: [readRevision: 0, ops: []]]\nObject rv = rb.revision\nlong rev = rv instanceof Number ? ((Number) rv).longValue() : (str(rv) ==~ /\\d+/ ? (str(rv) as long) : 0L)\nString w = str(chk.word)\n// Word took the paragraph out: Use Word's takes it out too\nMap op = w ? [op: 'replace', target: [ids: [bid]], with: [kind: 'markdown', content: w], ifRev: rev, ifHash: str(blk.hash)]\n           : [op: 'delete', target: [ids: [bid]], ifRev: rev, ifHash: str(blk.hash)]\nreturn [ok: true, error: '', body: [readRevision: rev, ops: [op]]]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
+            "blockId": "{{ n_start.outputs.blockId }}",
             "check": "{{ n_check.outputs.result }}",
-            "read": "{{ n_read.outputs }}",
-            "blockId": "{{ n_start.outputs.blockId }}"
+            "read": "{{ n_read.outputs }}"
           }
         },
         "skip": false,
@@ -488,12 +512,12 @@
           "automationId": "6adf4d01dc9159704c386e3d",
           "runtimeConnections": {},
           "synchronous": true,
-          "version": "-1",
           "parameters": {
+            "body": "{{ n_ops.outputs.result.body }}",
             "method": "POST",
-            "path": "{{ n_check.outputs.result.writePath }}",
-            "body": "{{ n_ops.outputs.result.body }}"
+            "path": "{{ n_check.outputs.result.writePath }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -521,46 +545,46 @@
         "index": 10,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
+              "clashes": {
+                "type": "array"
               },
               "error": {
                 "type": "string"
               },
+              "ok": {
+                "type": "boolean"
+              },
               "revision": {
                 "type": "integer"
-              },
-              "clashes": {
-                "type": "array"
               },
               "updates": {
                 "type": "array"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "check": {},
+              "doc": {},
               "ops": {},
-              "write": {},
-              "doc": {}
-            }
+              "write": {}
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef given = { String name -> binding.hasVariable(name) && !(binding.getVariable(name) instanceof String && str(binding.getVariable(name)).startsWith('{{')) ? binding.getVariable(name) : null }\n\nMap chk = asMap(given('check'))\nMap ops = asMap(given('ops'))\nMap wr = asMap(given('write'))\nboolean wrote = chk.useWord == true\nString err = ''\nif (wrote) {\n    Map r = asList(asMap(wr.body).results).collect { asMap(it) }.find { true } ?: [:]\n    err = str(ops.error) ?: (wr.ok != true ? ('the document did not take it: ' + str(wr.error)) :\n          (r.ok == true ? '' : (str(r.refused).contains('guard') ? 'Someone changed this paragraph a moment ago. Look at it again, then choose.' :\n          'the document did not take it' + (str(r.refused) ? ' (' + str(r.refused) + ')' : ''))))\n}\n// a write that did not land leaves the clash as it was, so the page can offer it again\nList left = err ? asList(asMap(asMap(asMap(given('doc')).properties).editorFile).clashes) : asList(chk.left)\nObject rv = asMap(wr.body).revision\nreturn [ok: !err, error: err, revision: rv instanceof Number ? ((Number) rv).longValue() : null, clashes: left,\n        updates: [[actionType: 'SET', fieldName: 'properties.editorFile.clashes', setValue: left]]]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "check": "{{ n_check.outputs.result }}",
+            "doc": "{{ n_doc.outputs }}",
             "ops": "{{ n_ops.outputs.result }}",
-            "write": "{{ n_write.outputs }}",
-            "doc": "{{ n_doc.outputs }}"
+            "write": "{{ n_write.outputs }}"
           }
         },
         "skip": false,
@@ -588,13 +612,13 @@
           "skipIfBlank": false,
           "skipPermissionCheck": false,
           "updateFields": {
-            "ua:type": "mappedArray",
-            "source": "{{ n_fin.outputs.result.updates }}",
             "items": {
-              "fieldName": "{{ n_fin.outputs.result.updates[0].fieldName }}",
               "actionType": "{{ n_fin.outputs.result.updates[0].actionType }}",
+              "fieldName": "{{ n_fin.outputs.result.updates[0].fieldName }}",
               "setValue": "{{ n_fin.outputs.result.updates[0].setValue }}"
-            }
+            },
+            "source": "{{ n_fin.outputs.result.updates }}",
+            "ua:type": "mappedArray"
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -619,10 +643,10 @@
         "index": 12,
         "inputs": {
           "result": {
-            "ok": "{{ n_fin.outputs.result.ok }}",
+            "clashes": "{{ n_fin.outputs.result.clashes }}",
             "error": "{{ n_fin.outputs.result.error }}",
-            "revision": "{{ n_fin.outputs.result.revision }}",
-            "clashes": "{{ n_fin.outputs.result.clashes }}"
+            "ok": "{{ n_fin.outputs.result.ok }}",
+            "revision": "{{ n_fin.outputs.result.revision }}"
           }
         },
         "skip": false,
@@ -645,18 +669,70 @@
         "index": 13,
         "inputs": {
           "result": {
-            "ok": false,
+            "clashes": "{{ n_check.outputs.result.left }}",
             "error": "{{ n_check.outputs.result.error }}",
-            "clashes": "{{ n_check.outputs.result.left }}"
+            "ok": false
           }
         },
         "skip": false,
         "subTitle": "Callable",
         "title": "Respond to automation",
         "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_lgAcc",
+        "index": 14,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": -1,
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -666,7 +742,7 @@
         "tierName": "global"
       }
     },
-    "standard": false,
-    "version": 0
+    "standard": true,
+    "version": 4
   }
 }

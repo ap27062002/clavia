@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6adf4d01dc9159704c386e3d",
   "version": 0,
-  "cachedAt": "2026-10-29T12:42:44.408Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -12,22 +12,29 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793182453624,
+    "createdTime": 1793019137990,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 7,
     "deploymentState": {
-      "deployedAt": 1793182454149,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6ae1caf5dd4a2e2af47eef90",
+      "deployedAt": 1794390844998,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6af43b3cfdb3ab719c90c7af",
+      "deploymentNotes": "Orbit's 10 Nov changes (LB-535/433 Word live sync, LB-550/552/553 request-document review, DocuSign Settings connection used as is), made generic: Settings legalAccess, shipped-id fallbacks",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 7,
+      "workflowVersion": 7
     },
     "description": "Calls the platform's editable-docs API (/api/doc only) as the person running it, as Doc | Create, Read, Edit and Finish do; a refusal comes back as ok false with its status and body.",
     "edges": [
       {
         "fromNodeId": "n_start",
-        "id": "next@n_start@n_url",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tt2kj",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_url",
@@ -35,7 +42,82 @@
       },
       {
         "fromNodeId": "n_url",
-        "id": "next@n_url@n_sess",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_syp2p",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_syp2p",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_o6utc",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_syp2p",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z1rfy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_o6utc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_z1rfy",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_z1rfy",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_roruj",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_z1rfy",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sess",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_roruj",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_n8pc6",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_n8pc6",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_uo4cd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_uo4cd",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_u3sgc",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_uo4cd",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_sess",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_u3sgc",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_sess",
@@ -43,7 +125,6 @@
       },
       {
         "fromNodeId": "n_sess",
-        "id": "next@n_sess@n_http",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_http",
@@ -51,7 +132,6 @@
       },
       {
         "fromNodeId": "n_http",
-        "id": "next@n_http@n_stop",
         "name": "success",
         "priority": 0,
         "skip": false,
@@ -60,7 +140,6 @@
       },
       {
         "fromNodeId": "n_http",
-        "id": "error@n_http@n_err",
         "name": "error",
         "priority": 0,
         "skip": false,
@@ -69,19 +148,37 @@
       },
       {
         "fromNodeId": "n_err",
-        "id": "next@n_err@n_stopE",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_stopE",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_lgAcc",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tt2kj",
+        "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6adf4d01dc9159704c386e3d",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793182454150,
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794335613460,
     "lcName": "legal document | doc api",
-    "modifiedTime": 1793182454150,
+    "modifiedTime": 1794390851153,
     "name": "Legal Document | Doc API",
     "nodes": [
       {
@@ -142,6 +239,11 @@
             "type": "object"
           }
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Callable",
         "title": "Trigger via automation",
@@ -149,6 +251,84 @@
           "type": "CALLABLE"
         },
         "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_lgAcc",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "standard_entities",
+          "resourceName": "standard_entities_fetch_users_roles",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_tt2kj",
+        "index": 3,
+        "inputs": {
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
+          "user": "{{ __RUN__.outputs.userId }}"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the caller's roles in the Clavia Legal App (LB-552: a write is legal's only; a failed read counts as not legal)",
+        "title": "Fetch users roles",
+        "type": "ACTION"
       },
       {
         "context": {
@@ -162,11 +342,14 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_url",
-        "index": 2,
+        "index": 4,
         "inputs": {
           "output": {
             "additionalProperties": false,
             "properties": {
+              "artifactId": {
+                "type": "string"
+              },
               "baseUrl": {
                 "type": "string"
               },
@@ -178,6 +361,12 @@
                 "type": "string"
               },
               "path": {
+                "type": "string"
+              },
+              "refused": {
+                "type": "string"
+              },
+              "writes": {
                 "type": "string"
               }
             },
@@ -194,6 +383,10 @@
               "docApiBaseUrl": {
                 "type": "string"
               },
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
               "method": {
                 "type": "string"
               },
@@ -202,26 +395,315 @@
               },
               "platformBaseUrl": {
                 "type": "string"
+              },
+              "roles": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "userId": {
+                "type": "string"
               }
             },
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nString method = (str(binding.hasVariable('method') ? method : null) ?: 'GET').toUpperCase()\nString path = str(binding.hasVariable('path') ? path : null)\nString base = (str(binding.hasVariable('docApiBaseUrl') ? docApiBaseUrl : null) ?: str(binding.hasVariable('platformBaseUrl') ? platformBaseUrl : null)).replaceAll('/+$', '')\n// a session as the person is a key to everything they may do: this call opens /api/doc and nothing else\nif (!(path ==~ /^\\/api\\/doc(\\/[A-Za-z0-9_]+(\\/(outline|blocks|search|read|ops|versions|restore|snapshot))?)?(\\?[A-Za-z0-9_=&,.%-]*)?$/)) throw new IllegalArgumentException('not a /api/doc path: ' + path)\nif (!(method in ['GET', 'POST', 'PUT'])) throw new IllegalArgumentException('method must be GET, POST or PUT')\nif (!base) throw new IllegalStateException('set EB_DOC_API_BASE_URL (or base_URL) to this platform\\'s own URL')\nObject b = binding.hasVariable('body') ? body : null\nreturn [baseUrl: base, path: path, method: method, body: method == 'GET' ? null : (b instanceof Map ? b : [:])]",
+          "code": "// who counts as legal on this tenant: legal_intake_settings.legalAccess, else Orbit's ids\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nLEGAL_ROLE_IDS_T = (LEGAL_ACCESS_T.legalRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.legalRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.legalRoleIds).collect { String.valueOf(it) } : ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nimport java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nString method = (str(binding.hasVariable('method') ? method : null) ?: 'GET').toUpperCase()\nString path = str(binding.hasVariable('path') ? path : null)\nString base = (str(binding.hasVariable('docApiBaseUrl') ? docApiBaseUrl : null) ?: str(binding.hasVariable('platformBaseUrl') ? platformBaseUrl : null)).replaceAll('/+$', '')\n// a session as the person is a key to everything they may do: this call opens /api/doc and nothing else\nif (!(path ==~ /^\\/api\\/doc(\\/[A-Za-z0-9_]+(\\/(outline|blocks|search|read|ops|versions|restore|snapshot))?)?(\\?[A-Za-z0-9_=&,.%-]*)?$/)) throw new IllegalArgumentException('not a /api/doc path: ' + path)\nif (!(method in ['GET', 'POST', 'PUT'])) throw new IllegalArgumentException('method must be GET, POST or PUT')\nif (!base) throw new IllegalStateException('set EB_DOC_API_BASE_URL (or base_URL) to this platform\\'s own URL')\nObject b = binding.hasVariable('body') ? body : null\n// LB-552 (legal-document.edit-in-place: only the legal team edits; legal-document.apply-suggestion.r.who-may): a write to a\n// document (its ops, a restore, a saved version) is legal's only, checked here on the server; reads stay open\nString meId = str(binding.hasVariable('userId') ? userId : null)\nString roleText = ''\ntry { Object rr = binding.hasVariable('roles') ? roles : null; Object ur = rr instanceof Map ? ((Map) rr).get('userRoles') : null; roleText = ur == null ? '' : String.valueOf(ur) } catch (Exception e) { roleText = '' }\nboolean legal = meId != '' && LEGAL_ROLE_IDS_T.any { roleText.contains(it) }\nboolean writes = method != 'GET' && (path ==~ /^\\/api\\/doc\\/[A-Za-z0-9_]+\\/(ops|restore|versions)(\\?.*)?$/)\nString refused = (writes && !legal) ? 'Only the legal team edits this document.' : ''\nString artifactId = ((path =~ /^\\/api\\/doc\\/([A-Za-z0-9_]+)/) ? (path =~ /^\\/api\\/doc\\/([A-Za-z0-9_]+)/)[0][1] : '')\nreturn [baseUrl: base, path: path, method: method, body: method == 'GET' ? null : (b instanceof Map ? b : [:]), refused: refused, artifactId: artifactId, writes: writes ? 'yes' : 'no']",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "body": "{{ n_start.outputs.body }}",
             "docApiBaseUrl": "{{ __ENV__.outputs.EB_DOC_API_BASE_URL }}",
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
             "method": "{{ n_start.outputs.method }}",
             "path": "{{ n_start.outputs.path }}",
-            "platformBaseUrl": "{{ __ENV__.outputs.base_URL }}"
+            "platformBaseUrl": "{{ __ENV__.outputs.base_URL }}",
+            "roles": {
+              "userRoles": "{{ n_tt2kj.outputs.userRoles }}"
+            },
+            "userId": "{{ __RUN__.outputs.userId }}"
           }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Groovy",
         "title": "The call",
         "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_syp2p",
+        "index": 5,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "=\"\""
+              },
+              "property": "{{ n_url.outputs.result.refused }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "A write by someone not legal is refused here, before any session is made",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_syp2p@_rr-1@y",
+        "id": "n_o6utc",
+        "index": 6,
+        "inputs": {
+          "result": {
+            "body": {},
+            "error": "{{ n_url.outputs.result.refused }}",
+            "ok": false,
+            "status": 403
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "_rr-1",
+        "id": "n_z1rfy",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "yes"
+              },
+              "property": "{{ n_url.outputs.result.writes }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "A live doc no request document owns (a draft not filed yet) is not locked by this check.",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "n_z1rfy@_rr-1@y",
+        "id": "n_roruj",
+        "index": 8,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "{{ n_url.outputs.result.artifactId }}"
+                },
+                "property": "properties_artifactId"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_document",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.locked",
+            "properties.signing"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the request document this live doc belongs to",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_z1rfy@_rr-1@y",
+        "id": "n_n8pc6",
+        "index": 9,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "refused": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "rows": {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def rows = (binding.hasVariable('rows') && rows instanceof List) ? rows : []\ndef p = rows.isEmpty() ? [:] : ((rows[0] instanceof Map && rows[0]['properties'] instanceof Map) ? rows[0]['properties'] : [:])\ndef sg = p['signing']\nString signing = ((sg instanceof Map ? sg['state'] : sg) ?: '').toString().toLowerCase()\nboolean locked = p['locked'] == true || p['locked'].toString() == 'true' || signing == 'out' || signing == 'signed'\nreturn [refused: locked ? 'Out for signature or signed, so it is read only.' : '']",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "rows": {
+              "items": "{{ n_roruj.outputs.objects[0] }}",
+              "source": "{{ n_roruj.outputs.objects }}",
+              "ua:type": "mappedArray"
+            }
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Is it out for signature or signed?",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_z1rfy@_rr-1@y",
+        "id": "n_uo4cd",
+        "index": 10,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "NOT_EQUAL",
+                "value": "=\"\""
+              },
+              "property": "{{ n_n8pc6.outputs.result.refused }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_uo4cd@n_z1rfy@_rr-1@y@y",
+        "id": "n_u3sgc",
+        "index": 11,
+        "inputs": {
+          "result": {
+            "body": {},
+            "error": "{{ n_n8pc6.outputs.result.refused }}",
+            "ok": false,
+            "status": 423
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
       },
       {
         "context": {
@@ -235,9 +717,14 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_sess",
-        "index": 3,
+        "index": 12,
         "inputs": {
           "sessionDuration": 600000
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Auth",
@@ -256,7 +743,7 @@
         "fallbackMode": "MANUAL",
         "groupId": "_rr-1",
         "id": "n_http",
-        "index": 4,
+        "index": 13,
         "inputs": {
           "isAsync": false,
           "enableProxy": false,
@@ -321,14 +808,19 @@
         "fallbackMode": "STOP",
         "groupId": "n_http@_rr-1@success",
         "id": "n_stop",
-        "index": 5,
+        "index": 14,
         "inputs": {
           "result": {
             "body": "{{ n_http.outputs.result }}",
-            "error": "",
+            "error": "=\"\"",
             "ok": true,
             "status": 200
           }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Callable",
@@ -347,7 +839,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_http@_rr-1@error",
         "id": "n_err",
-        "index": 6,
+        "index": 15,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -384,6 +876,11 @@
             "error": "{{ n_http.outputs }}"
           }
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Groovy",
         "title": "What went wrong",
@@ -401,7 +898,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_http@_rr-1@error",
         "id": "n_stopE",
-        "index": 7,
+        "index": 16,
         "inputs": {
           "result": {
             "body": "{{ n_err.outputs.result.body }}",
@@ -410,13 +907,18 @@
             "status": "{{ n_err.outputs.result.status }}"
           }
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Callable",
         "title": "Respond to automation",
         "type": "STOP"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": 195542,
     "schemaReferences": [],
     "settings": {
       "enableNodeLevelLogging": true,
@@ -428,7 +930,6 @@
       }
     },
     "standard": false,
-    "version": 0,
-    "entityType": "WORKFLOW_DEFINITION"
+    "version": 8
   }
 }

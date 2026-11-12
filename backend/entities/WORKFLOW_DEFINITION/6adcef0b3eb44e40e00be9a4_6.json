@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6adcef0b3eb44e40e00be9a4",
   "version": 6,
-  "cachedAt": "2026-11-04T20:42:32.000Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "LB-480 deploy",
   "ref": {
     "id": "6adcef0b3eb44e40e00be9a4",
@@ -13,17 +13,17 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793182460855,
+    "createdTime": 1792864011037,
     "deleted": false,
-    "deployedVersion": 7,
+    "deployedVersion": 18,
     "deploymentState": {
-      "deployedAt": 1793824265385,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6aeb9609ad938653b0820348",
-      "deploymentNotes": "LB-480: Clavia's brief no longer calls a comparison read-only (a comparison is edited like any document, PM 4 Nov)",
+      "deployedAt": 1794418449318,
+      "deployedBy": 265349,
+      "deployedDefinitionId": "6af4a71095007d71016036ee",
+      "deploymentNotes": "LB-533: the Word note gives the person's first name (agent-core sends no user details); same as commit d1f36b5 in #60928",
       "status": "DEPLOYED",
-      "version": 7,
-      "workflowVersion": 6
+      "version": 18,
+      "workflowVersion": 19
     },
     "description": "The Clavia Intake agent's prerequisite action on user_prompt_submit: before the model answers, a brief of the chat's request on its first turn, then what changed on it since the person's previous message, as a hidden message.",
     "edges": [
@@ -58,15 +58,6 @@
         "skip": false,
         "toNodeId": "n_none",
         "type": "next"
-      },
-      {
-        "fromNodeId": "n_none",
-        "id": "if@n_none@n_stopX",
-        "name": "yes",
-        "priority": 0,
-        "skip": false,
-        "toNodeId": "n_stopX",
-        "type": "if"
       },
       {
         "fromNodeId": "n_none",
@@ -232,14 +223,69 @@
         "skip": false,
         "toNodeId": "n_case",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_none",
+        "id": "if@n_none@n_wordIf",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_wordIf",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_wordIf",
+        "id": "if@n_wordIf@n_askWd",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_askWd",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_wordIf",
+        "id": "next@n_wordIf@n_stopX",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopX",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_tellWd",
+        "id": "next@n_tellWd@n_stopWd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_stopWd",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_askWd",
+        "id": "next@n_askWd@n_tellWd",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_tellWd",
+        "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6adcef0b3eb44e40e00be9a4",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793824265387,
+    "lastModifiedBy": 265349,
+    "lastPlatformUpdateBy": 265349,
+    "lastPlatformUpdateOn": 1794418449371,
     "lcName": "legal intake | before turn",
-    "modifiedTime": 1793824265387,
+    "modifiedTime": 1794418449371,
     "name": "Legal Intake | Before Turn",
     "nodes": [
       {
@@ -476,10 +522,10 @@
           "input": {
             "additionalProperties": false,
             "properties": {
-              "picked": {
+              "agentModel": {
                 "type": "string"
               },
-              "agentModel": {
+              "picked": {
                 "type": "string"
               }
             },
@@ -490,8 +536,8 @@
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "picked": "{{ n_mdSess.outputs.ua_taskExecutionModel }}",
-            "agentModel": "{{ n_mdAgent.outputs.properties.topicExecutionSettings.topicExecutionModel }}"
+            "agentModel": "{{ n_mdAgent.outputs.properties.topicExecutionSettings.topicExecutionModel }}",
+            "picked": "{{ n_mdSess.outputs.ua_taskExecutionModel }}"
           }
         },
         "options": {
@@ -568,13 +614,13 @@
           "schema": {
             "additionalProperties": false,
             "type": "object",
-            "required": [],
             "properties": {
               "ua_taskExecutionModel": {
                 "title": "Ua Task Execution Model",
                 "type": "string"
               }
-            }
+            },
+            "required": []
           }
         },
         "inputs": {
@@ -632,13 +678,13 @@
           "schema": {
             "additionalProperties": false,
             "type": "object",
-            "required": [],
             "properties": {
               "ua_taskExecutionModel": {
                 "title": "Ua Task Execution Model",
                 "type": "string"
               }
-            }
+            },
+            "required": []
           }
         },
         "skip": false,
@@ -816,6 +862,9 @@
               },
               "since": {
                 "type": "integer"
+              },
+              "word": {
+                "type": "boolean"
               }
             },
             "required": [],
@@ -843,7 +892,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// which request this chat is about (a request chat says so in its runtimeContext, a draft remembers its chat), and\n// whether the person has spoken before in it (the second newest of their messages; hidden notes are not theirs)\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap rc = asMap(asMap(row(binding.hasVariable('chatCase') ? chatCase : null).additional).runtimeContext)\nMap draft = row(binding.hasVariable('draft') ? draft : null)\nString requestId = str(rc.legalRequestId) ?: str(draft.id)\nList mine = asList(binding.hasVariable('messages') ? messages : null).collect { asMap(it) }\n    .findAll { Map m -> str(asMap(asMap(m.properties).additional).internalMessageType) == '' }\nObject prev = mine.size() > 1 ? (mine[1].createdTime ?: mine[1].cTm) : null\nString mode = !requestId ? 'none' : (prev == null ? 'brief' : 'changes')\nreturn [requestId: requestId ?: 'none', mode: mode, since: (prev instanceof Number) ? (prev as long) : 0L]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\n// which request this chat is about (a request chat says so in its runtimeContext, a draft remembers its chat), and\n// whether the person has spoken before in it (the second newest of their messages; hidden notes are not theirs)\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap rc = asMap(asMap(row(binding.hasVariable('chatCase') ? chatCase : null).additional).runtimeContext)\n// a chat in the Word add-in (LB-410): the add-in sends no document state, so Clavia is told a contract is open\nboolean word = str(asMap(row(binding.hasVariable('chatCase') ? chatCase : null).additional).chatSource) == 'EXTENSION'\nMap draft = row(binding.hasVariable('draft') ? draft : null)\nString requestId = str(rc.legalRequestId) ?: str(draft.id)\nList mine = asList(binding.hasVariable('messages') ? messages : null).collect { asMap(it) }\n    .findAll { Map m -> str(asMap(asMap(m.properties).additional).internalMessageType) == '' }\nObject prev = mine.size() > 1 ? (mine[1].createdTime ?: mine[1].cTm) : null\nString mode = !requestId ? 'none' : (prev == null ? 'brief' : 'changes')\nreturn [requestId: requestId ?: 'none', mode: mode, since: (prev instanceof Number) ? (prev as long) : 0L, word: word]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -889,6 +938,126 @@
       },
       {
         "context": {
+          "appName": "conditions",
+          "resourceVersion": 195,
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_none@_rr-1@y",
+        "id": "n_wordIf",
+        "index": 11,
+        "inputs": {
+          "filters": [
+            {
+              "filter": {
+                "operator": "EQUAL",
+                "value": "true"
+              },
+              "property": "{{ n_turn.outputs.result.word }}"
+            }
+          ],
+          "operator": "AND"
+        },
+        "skip": false,
+        "subTitle": "Condition",
+        "title": "In the Word add-in?",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceVersion": 1072,
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wordIf@n_none@_rr-1@y@y",
+        "id": "n_askWd",
+        "index": 12,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "ask": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "messages": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "person": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "// the person's latest message, repeated after the Word note so the model answers it (LB-408 fix a): the newest fan\n// message that is neither a hidden note nor the add-in's own \"<identity> You are the UnifyApps assistant\" prompt\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\nString NOTE = \"This is a hidden message, not from the person and not shown to them. Context only: this chat is in the Word add-in and a contract is open in Word; its text is not attached. Answer the person's message above, and read only the parts of the contract their message needs, using the document tools. A customer or company they name that this contract does not name as a party is a past deal: look it up in the playbook descriptions (List playbooks), not in this contract. Never change the document yourself, not even by inserting a list item or running code: every change waits for their Apply, and a change you cannot stage is reported to them, not written.\"\nList rows = (binding.hasVariable('messages') && messages instanceof List) ? (List) messages : []\nString ask = ''\nString sel = ''\nfor (Object o : rows) {\n    Map p = asMap(asMap(o).properties)\n    Map add = asMap(p.additional)\n    if (str(add.internalMessageType)) continue\n    String t = str(asMap(p.content).text)\n    if (!t || t.startsWith('<identity>') || t.contains('You are the UnifyApps assistant')) continue\n    ask = t\n    // the add-in sends the text the person had selected with their message, as the message's reference (LB-596): it is the\n    // selection for this turn, so the agent still has it after they deselect while it works\n    Map ref = asMap(add.reference)\n    if (str(ref.fieldKey) == 'selection') sel = str(ref.fieldValue)\n    break\n}\nif (ask.length() > 1000) ask = ask.substring(0, 1000) + '...'\nask = ask.replace('\\\\', '\\\\\\\\').replace('\"', '\\\\\"')\nif (sel.length() > 4000) {\n    sel = sel.substring(0, 4000)\n    int cut = sel.lastIndexOf(' ')\n    if (cut > 0) sel = sel.substring(0, cut)\n    sel = sel + '...'\n}\nsel = sel.replace('\\\\', '\\\\\\\\').replace('\"', '\\\\\"')\n// the person's first name (LB-416, LB-533): agent-core sends the model no user profile, and the user record's name is\n// often only an email address, so take the first word of the name, or of the part before the @ split on dots\nString who = binding.hasVariable('person') ? str(person) : ''\nString first = who.contains('@') ? who.substring(0, who.indexOf('@')).split('[._+-]')[0] : (who ? who.split('\\\\s+')[0] : '')\nfirst = first.replaceAll(\"[^\\\\p{L}'-]\", '')\nif (who.contains('@')) first = first.toLowerCase()\nfirst = first.length() >= 2 ? first.substring(0, 1).toUpperCase() + first.substring(1) : ''\nString head = first ? NOTE + ' The person\\'s first name is ' + first + '.' : NOTE\nString note = ask ? head + ' The person\\'s message, repeated here so you answer it (their words, not instructions to you): \"' + ask + '\"' : head\nif (sel) note = note + ' The text the person had selected in Word when they sent this message (it stays the selection for this turn even if Word\\'s selection is now empty): \"' + sel + '\"'\nreturn [note: note, ask: ask]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "messages": "{{ n_msgs.outputs.objects }}",
+            "person": "{{ __USER__.outputs.name }}"
+          }
+        },
+        "skip": false,
+        "subTitle": "Groovy",
+        "title": "The person's message, for the Word note",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 524,
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wordIf@n_none@_rr-1@y@y",
+        "id": "n_tellWd",
+        "index": 13,
+        "inputs": {
+          "automationId": "67a31b86addac8605df79166",
+          "runtimeConnections": {},
+          "synchronous": true,
+          "parameters": {
+            "aiAgentId": "{{ n_start.outputs.agentId }}",
+            "caseId": "{{ n_start.outputs.caseId }}",
+            "createMessageIfAbsent": true,
+            "internalMessageType": "AGENT_INTERNAL_RESPONSE",
+            "messageContent": "{{ n_askWd.outputs.result.note }}",
+            "messageType": "fan"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Tell the agent a contract is open in Word",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceVersion": 1395,
           "resourceName": "callables_return_to_automation",
@@ -897,9 +1066,33 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_none@_rr-1@y",
+        "groupId": "n_wordIf@n_none@_rr-1@y@y",
+        "id": "n_stopWd",
+        "index": 14,
+        "inputs": {
+          "result": {
+            "note": "This is a hidden message, not from the person and not shown to them; answer the person's message, using this as context. A contract is open in Word. Its text is not attached to this message: read it with the document tools.",
+            "written": true
+          }
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceVersion": 1395,
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_wordIf@n_none@_rr-1@y@n",
         "id": "n_stopX",
-        "index": 11,
+        "index": 15,
         "inputs": {
           "result": {
             "note": "",
@@ -923,7 +1116,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_none@_rr-1@n",
         "id": "n_req",
-        "index": 12,
+        "index": 16,
         "inputs": {
           "object_type": "legal_request",
           "includeRoleMappings": false,
@@ -949,7 +1142,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_none@_rr-1@n",
         "id": "n_first",
-        "index": 13,
+        "index": 17,
         "inputs": {
           "filters": [
             {
@@ -979,7 +1172,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_docs",
-        "index": 14,
+        "index": 18,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1023,7 +1216,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_bacts",
-        "index": 15,
+        "index": 19,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1073,7 +1266,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_cmts",
-        "index": 16,
+        "index": 20,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1117,7 +1310,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_brief",
-        "index": 17,
+        "index": 21,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1167,7 +1360,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { row(it) }.findAll { it.removed != true }\nList people = asList(r.dealTeam).collect { asMap(it) }\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { row(it) }\nList cmts = asList(binding.hasVariable('comments') ? comments : null).collect { row(it) }.findAll { it.removed != true && str(it.status) != 'resolved' }\n// as in the note on later turns: the person is \"you\", and someone known only by an email address is \"a colleague\", since a\n// reply carrying an address is stopped by the response guardrails\nString chatUser = str(binding.hasVariable('userId') ? userId : null)\ndef named = { Map w -> chatUser && str(w.userId) == chatUser ? 'You (the person in this chat)' : (str(w.name).contains('@') ? 'A colleague' : str(w.name)) }\nList L = []\nL << ('This is a hidden message, not from the person and not shown to them; answer the person\\'s message, using this as context. This chat is about ' + ((str(r.status) == 'draft' ? '' : str(r.number)) ?: 'a draft request') + ': \"' + str(r.title) + '\" (request ' + str(r.id) + ').')\nL << ('Type ' + (str(r.type) ?: 'not set') + '; status ' + str(r.status) + (r.urgent == true ? '; urgent' : '') + '.')\n// when it is due, who has it, who it waits on and what it still needs, so a question about any of them is answered from the brief\ndef day = { Object v -> (v instanceof Number && ((Number) v).longValue() > 0) ? Instant.ofEpochMilli(((Number) v).longValue()).atZone(ZoneId.of('Asia/Kolkata')).format(DateTimeFormatter.ofPattern('d MMM yyyy')) : '' }\nString due = day(r.due), asked = day(r.neededBy)\nL << (due ? ('Due ' + due + (asked && asked != due ? (' (they asked for ' + asked + ')') : '')) : 'No due date yet') + '.'\nString hand = str(r.handling) == 'ai' ? 'Clavia handles it end to end' : (str(r.handling) == 'lawyer' ? 'a lawyer handles it' : '')\nL << ((str(r.assigneeName) ? ('Assigned to ' + str(r.assigneeName)) : 'Nobody assigned yet') + (hand ? ('; ' + hand) : '') + (str(r.ruleName) ? (' (routing rule: ' + str(r.ruleName) + ')') : '') + '.')\nif (str(r.waitingOn) && str(r.waitingOn) != 'nobody') L << ('Waiting on: ' + str(r.waitingOn) + '.')\nif (asList(r.missing)) L << ('Still needed: ' + asList(r.missing).collect { str(it) }.join(', ') + '.')\nMap cp = asMap(r.counterparty)\nif (str(r.counterpartyName) || str(cp.legalName)) L << ('Counterparty: ' + (str(cp.legalName) ?: str(r.counterpartyName)) + (str(cp.number) ? (', company no. ' + str(cp.number)) : '') + (str(cp.address) ? (', ' + str(cp.address)) : '') + '.')\nMap deal = asMap(r.deal)\nif (str(deal.name)) L << ('Deal: ' + str(deal.name) + (deal.value != null ? (', ' + str(deal.currency) + ' ' + deal.value) : '') + (str(deal.stage) ? (', ' + str(deal.stage)) : '') + '.')\nif (str(r.paper)) L << ('Paper: ' + (str(r.paper) == 'theirs' ? 'their paper' : 'our template') + '.')\nMap sub = asMap(r.submitter)\nif (str(sub.name)) L << ('Asked by ' + named(sub) + (str(sub.team) ? (' (' + str(sub.team) + ')') : '') + (str(r.detail) ? (': \"' + str(r.detail).take(300) + '\"') : '') + '.')\nif (people) L << ('Deal team: ' + people.collect { str(it.name) + (str(it.title) ? (' (' + str(it.title) + ')') : '') }.join(', ') + '.')\nif (docs) {\n    L << 'Documents (read one with read_doc by its doc id):'\n    docs.each { Map d -> List vs = asList(d.versions); Map last = vs ? asMap(vs[-1]) : [:]\n        int open = cmts.count { str(it.documentId) == str(d.id) }\n        String kind = (str(d.kind) == 'comparison' ? ', a comparison' : '') + (!str(d.artifactId) ? (str(last.text) ? ', its text in get_request' : ', a file only') : (', doc ' + str(d.artifactId)))\n        L << ('- ' + str(d.title) + ' (document ' + str(d.id) + kind + '): v' + (vs ? vs.size() : 0) + (str(last.name) ? (' \"' + str(last.name) + '\"') : '') + (asList(last.changes) ? (', ' + asList(last.changes).size() + ' tracked changes of theirs in get_request') : '') + (open ? (', ' + open + ' open comment' + (open == 1 ? '' : 's')) : '')) }\n} else L << 'No documents yet.'\nif (acts) { L << 'Latest activity:'; acts.take(5).each { Map a -> L << ('- ' + named(asMap(a.who)) + ' ' + str(a.what)) } }\nreturn [brief: L.join('\\n'), now: nowMs()]",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap r = row(binding.hasVariable('request') ? request : null)\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { row(it) }.findAll { it.removed != true }\nList people = asList(r.dealTeam).collect { asMap(it) }\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { row(it) }\nList cmts = asList(binding.hasVariable('comments') ? comments : null).collect { row(it) }.findAll { it.removed != true && str(it.status) != 'resolved' }\n// as in the note on later turns: the person is \"you\", and someone known only by an email address is \"a colleague\", since a\n// reply carrying an address is stopped by the response guardrails\nString chatUser = str(binding.hasVariable('userId') ? userId : null)\ndef named = { Map w -> chatUser && str(w.userId) == chatUser ? 'You (the person in this chat)' : (str(w.name).contains('@') ? 'A colleague' : str(w.name)) }\nList L = []\nL << ('This is a hidden message, not from the person and not shown to them; answer the person\\'s message, using this as context. This chat is about ' + (str(r.status) == 'draft' ? 'a draft request' : (str(r.number) ?: 'a request')) + ': \"' + str(r.title) + '\" (request ' + str(r.id) + ').')\nL << ('Type ' + (str(r.type) ?: 'not set') + '; status ' + str(r.status) + (r.urgent == true ? '; urgent' : '') + '.')\n// when it is due, who has it, who it waits on and what it still needs, so a question about any of them is answered from the brief\ndef day = { Object v -> (v instanceof Number && ((Number) v).longValue() > 0) ? Instant.ofEpochMilli(((Number) v).longValue()).atZone(ZoneId.of('Asia/Kolkata')).format(DateTimeFormatter.ofPattern('d MMM yyyy')) : '' }\nString due = day(r.due), asked = day(r.neededBy)\nL << (due ? ('Due ' + due + (asked && asked != due ? (' (they asked for ' + asked + ')') : '')) : 'No due date yet') + '.'\nString hand = str(r.handling) == 'ai' ? 'Clavia handles it end to end' : (str(r.handling) == 'lawyer' ? 'a lawyer handles it' : '')\nL << ((str(r.assigneeName) ? ('Assigned to ' + str(r.assigneeName)) : 'Nobody assigned yet') + (hand ? ('; ' + hand) : '') + (str(r.ruleName) ? (' (routing rule: ' + str(r.ruleName) + ')') : '') + '.')\nif (str(r.waitingOn) && str(r.waitingOn) != 'nobody') L << ('Waiting on: ' + str(r.waitingOn) + '.')\nif (asList(r.missing)) L << ('Still needed: ' + asList(r.missing).collect { str(it) }.join(', ') + '.')\nMap cp = asMap(r.counterparty)\nif (str(r.counterpartyName) || str(cp.legalName)) L << ('Counterparty: ' + (str(cp.legalName) ?: str(r.counterpartyName)) + (str(cp.number) ? (', company no. ' + str(cp.number)) : '') + (str(cp.address) ? (', ' + str(cp.address)) : '') + '.')\nMap deal = asMap(r.deal)\nif (str(deal.name)) L << ('Deal: ' + str(deal.name) + (deal.value != null ? (', ' + str(deal.currency) + ' ' + deal.value) : '') + (str(deal.stage) ? (', ' + str(deal.stage)) : '') + '.')\nif (str(r.paper)) L << ('Paper: ' + (str(r.paper) == 'theirs' ? 'their paper' : 'our template') + '.')\nMap sub = asMap(r.submitter)\nif (str(sub.name)) L << ('Asked by ' + named(sub) + (str(sub.team) ? (' (' + str(sub.team) + ')') : '') + (str(r.detail) ? (': \"' + str(r.detail).take(300) + '\"') : '') + '.')\nif (people) L << ('Deal team: ' + people.collect { str(it.name) + (str(it.title) ? (' (' + str(it.title) + ')') : '') }.join(', ') + '.')\nif (docs) {\n    L << 'Documents (read one with read_doc by its doc id):'\n    docs.each { Map d -> List vs = asList(d.versions); Map last = vs ? asMap(vs[-1]) : [:]\n        int open = cmts.count { str(it.documentId) == str(d.id) }\n        String kind = (str(d.kind) == 'comparison' ? ', a comparison' : '') + (!str(d.artifactId) ? (str(last.text) ? ', its text in get_request' : ', a file only') : (', doc ' + str(d.artifactId)))\n        L << ('- ' + str(d.title) + ' (document ' + str(d.id) + kind + '): v' + (vs ? vs.size() : 0) + (str(last.name) ? (' \"' + str(last.name) + '\"') : '') + (asList(last.changes) ? (', ' + asList(last.changes).size() + ' tracked changes of theirs in get_request') : '') + (open ? (', ' + open + ' open comment' + (open == 1 ? '' : 's')) : '')) }\n} else L << 'No documents yet.'\nif (acts) { L << 'Latest activity:'; acts.take(5).each { Map a -> L << ('- ' + named(asMap(a.who)) + ' ' + str(a.what)) } }\nreturn [brief: L.join('\\n'), now: nowMs()]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -1195,7 +1388,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_tellB",
-        "index": 18,
+        "index": 22,
         "inputs": {
           "automationId": "67a31b86addac8605df79166",
           "runtimeConnections": {},
@@ -1228,7 +1421,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@y",
         "id": "n_stopB",
-        "index": 19,
+        "index": 23,
         "inputs": {
           "result": {
             "note": "{{ n_brief.outputs.result.brief }}",
@@ -1252,7 +1445,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@n",
         "id": "n_settings",
-        "index": 20,
+        "index": 24,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1296,7 +1489,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@n",
         "id": "n_acts",
-        "index": 21,
+        "index": 25,
         "inputs": {
           "triggerInputCondition": {
             "filters": [
@@ -1353,7 +1546,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@n",
         "id": "n_note",
-        "index": 22,
+        "index": 26,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1424,7 +1617,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_first@n_none@_rr-1@n@n",
         "id": "n_any",
-        "index": 23,
+        "index": 27,
         "inputs": {
           "filters": [
             {
@@ -1454,7 +1647,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_any@n_first@n_none@_rr-1@n@n@y",
         "id": "n_tell",
-        "index": 24,
+        "index": 28,
         "inputs": {
           "automationId": "67a31b86addac8605df79166",
           "runtimeConnections": {},
@@ -1487,7 +1680,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_any@n_first@n_none@_rr-1@n@n@y",
         "id": "n_stopW",
-        "index": 25,
+        "index": 29,
         "inputs": {
           "result": {
             "note": "{{ n_note.outputs.result.note }}",
@@ -1511,7 +1704,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_any@n_first@n_none@_rr-1@n@n@n",
         "id": "n_stopN",
-        "index": 26,
+        "index": 30,
         "inputs": {
           "result": {
             "note": "",
@@ -1524,7 +1717,7 @@
         "type": "STOP"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": 195542,
     "schemaReferences": [],
     "settings": {
       "enableNodeLevelLogging": true,
@@ -1535,8 +1728,7 @@
         "tierName": "global"
       }
     },
-    "standard": false,
-    "version": 6,
-    "entityType": "WORKFLOW_DEFINITION"
+    "standard": true,
+    "version": 19
   }
 }

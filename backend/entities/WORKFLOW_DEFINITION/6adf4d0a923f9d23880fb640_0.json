@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6adf4d0a923f9d23880fb640",
   "version": 0,
-  "cachedAt": "2026-10-29T12:42:44.774Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -12,16 +12,17 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793182456225,
+    "createdTime": 1793019146080,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 10,
     "deploymentState": {
-      "deployedAt": 1793182456880,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6ae1caf8557e6b6abcf9796f",
+      "deployedAt": 1794390845413,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6af43b3dfdb3ab719c90c7b8",
+      "deploymentNotes": "calls between shipped Clavia automations fall back to the shipped id when Settings lacks the key; Signing trusts DocuSign actions",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 10,
+      "workflowVersion": 10
     },
     "description": "Names the document's editable doc as it is now as the next version (what people typed, what Clavia edited with edit_doc) and lists it on the request; from a chat the doc opens there in the doc editor.",
     "edges": [
@@ -220,12 +221,24 @@
         "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6adf4d0a923f9d23880fb640",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793182456881,
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794331879022,
     "lcName": "legal document | save version",
-    "modifiedTime": 1793182456881,
+    "modifiedTime": 1794390851058,
     "name": "Legal Document | Save Version",
     "nodes": [
       {
@@ -497,7 +510,7 @@
         "id": "n_name",
         "index": 6,
         "inputs": {
-          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}",
+          "automationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.automationIds.doc_api }}), \"6adf4d01dc9159704c386e3d\", {{ n_settings.outputs.objects[0].properties.automationIds.doc_api }})",
           "runtimeConnections": {},
           "synchronous": true,
           "parameters": {
@@ -1062,7 +1075,7 @@
         "type": "STOP"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": 195542,
     "schemaReferences": [],
     "settings": {
       "enableNodeLevelLogging": true,
@@ -1073,8 +1086,7 @@
         "tierName": "global"
       }
     },
-    "standard": false,
-    "version": 0,
-    "entityType": "WORKFLOW_DEFINITION"
+    "standard": true,
+    "version": 11
   }
 }

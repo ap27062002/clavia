@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6aed5648ad938653b0173d49",
   "version": 9,
-  "cachedAt": "2026-11-11T05:08:59.000Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "LB-536 export",
   "ref": {
     "kind": "automation",
@@ -13,22 +13,22 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793939016743,
+    "createdTime": 1794322908416,
     "deleted": false,
-    "deployedVersion": 9,
+    "deployedVersion": 5,
     "deploymentState": {
-      "deployedAt": 1794372780397,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6af3f4ac1f966d00fb1f4b7e",
-      "deploymentNotes": "LB-536: a reworded Clavia change restamps its strike and insertion together (the app pairs them by author) and repoints people's marks inside it (data-in).",
+      "deployedAt": 1794390847849,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6af43b3ffdb3ab719c90c7e7",
+      "deploymentNotes": "who counts as legal from Settings legalAccess (uacode #60653), QA end-to-end",
       "status": "DEPLOYED",
-      "version": 9,
-      "workflowVersion": 9
+      "version": 5,
+      "workflowVersion": 11
     },
     "description": "Clavia's change to a request document, written into its live doc as tracked changes in Clavia's name for legal to accept or reject (LB-512). Refuses a document that is not legal's to change or is read only.",
     "edges": [
       {
-        "fromNodeId": "n_start",
+        "fromNodeId": "n_lgAcc",
         "id": "next@n_start@n_doc",
         "priority": 0,
         "skip": false,
@@ -192,17 +192,33 @@
         "skip": false,
         "toNodeId": "n_stopW",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
       }
     ],
     "grants": {
-      "configs": []
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
     },
     "id": "6aed5648ad938653b0173d49",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1794372780398,
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 195542,
+    "lastPlatformUpdateOn": 1794372834268,
     "lcName": "legal document | propose edit",
-    "modifiedTime": 1794372780398,
+    "modifiedTime": 1794390850929,
     "name": "Legal Document | Propose Edit",
     "nodes": [
       {
@@ -219,12 +235,13 @@
         "index": 1,
         "inputs": {
           "result": {
-            "type": "object",
             "additionalProperties": false,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
+              "artifactId": {
+                "type": "string"
+              },
+              "documentId": {
+                "type": "string"
               },
               "error": {
                 "type": "string"
@@ -232,8 +249,17 @@
               "message": {
                 "type": "string"
               },
-              "documentId": {
+              "notProposed": {
                 "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
+              "proposed": {
+                "type": "string"
+              },
+              "proposedCount": {
+                "type": "integer"
               },
               "requestId": {
                 "type": "string"
@@ -244,59 +270,49 @@
               "title": {
                 "type": "string"
               },
-              "artifactId": {
-                "type": "string"
-              },
               "versionN": {
                 "type": "integer"
-              },
-              "proposedCount": {
-                "type": "integer"
-              },
-              "proposed": {
-                "type": "string"
-              },
-              "notProposed": {
-                "type": "string"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "setup": {
-            "type": "object",
             "additionalProperties": false,
+            "properties": {
+              "documentId": {
+                "description": "The request document to change (its id from get_request).",
+                "title": "Document",
+                "type": "string"
+              },
+              "edits": {
+                "description": "Each change: find = the exact words now in the document, as read; replace = the new words (empty to strike them). The words must be in the document once.",
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "find": {
+                      "title": "Words now",
+                      "type": "string"
+                    },
+                    "replace": {
+                      "title": "New words",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "find"
+                  ],
+                  "type": "object"
+                },
+                "title": "Changes",
+                "type": "array"
+              }
+            },
             "required": [
               "documentId",
               "edits"
             ],
-            "properties": {
-              "documentId": {
-                "type": "string",
-                "title": "Document",
-                "description": "The request document to change (its id from get_request)."
-              },
-              "edits": {
-                "type": "array",
-                "title": "Changes",
-                "description": "Each change: find = the exact words now in the document, as read; replace = the new words (empty to strike them). The words must be in the document once.",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "find"
-                  ],
-                  "properties": {
-                    "find": {
-                      "type": "string",
-                      "title": "Words now"
-                    },
-                    "replace": {
-                      "type": "string",
-                      "title": "New words"
-                    }
-                  }
-                }
-              }
-            }
+            "type": "object"
           }
         },
         "skip": false,
@@ -346,7 +362,7 @@
         "id": "n_roles",
         "index": 3,
         "inputs": {
-          "applicationId": "app-7d0745e1e831",
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
           "user": "{{ __RUN__.outputs.userId }}"
         },
         "skip": false,
@@ -395,17 +411,24 @@
         "index": 5,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
+              "artifactId": {
+                "type": "string"
+              },
+              "blocksPath": {
+                "type": "string"
+              },
+              "documentId": {
+                "type": "string"
               },
               "error": {
                 "type": "string"
               },
-              "documentId": {
+              "ok": {
+                "type": "boolean"
+              },
+              "readPath": {
                 "type": "string"
               },
               "requestId": {
@@ -417,48 +440,46 @@
               "title": {
                 "type": "string"
               },
-              "artifactId": {
-                "type": "string"
-              },
-              "readPath": {
-                "type": "string"
+              "versionN": {
+                "type": "integer"
               },
               "writePath": {
                 "type": "string"
-              },
-              "blocksPath": {
-                "type": "string"
-              },
-              "versionN": {
-                "type": "integer"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "doc": {},
-              "request": {},
-              "roles": {},
               "caller": {},
-              "edits": {}
-            }
+              "doc": {},
+              "edits": {},
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "request": {},
+              "roles": {}
+            },
+            "required": [],
+            "type": "object"
           },
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// who may (LB-512, Apoorva 2026-11-06 \"legal only\"): a signed-in person holding a Legal role, as Legal Document | Add checks\nSet LEGAL_ROLES = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'] as Set\nMap rec = asMap(binding.hasVariable('doc') ? doc : null)\nMap d = [id: str(rec.id)] + asMap(rec.properties)\nMap rq = asMap(asMap(binding.hasVariable('request') ? request : null).properties)\nString me = str(binding.hasVariable('caller') ? caller : null)\nList myRoles = asList(binding.hasVariable('roles') ? roles : null).collect { str(it) }\nString title = (str(d.title) ?: 'This document').replaceAll(/\\.\\w+$/, '')\nMap out = [ok: false, error: '', documentId: str(d.id), requestId: str(d.requestId), requestNumber: str(rq.number),\n           title: title, artifactId: '', readPath: '', versionN: 0]\nString no = ' Nothing was changed.'\nif (!d.id || d.removed == true) { out.error = 'That document is not on the request any more.' + no; return out }\n// the reasons are the request page's own lines (legal-document.edit-in-place.r.a-read-only-document-says-why)\nif (!(me && me != '-1' && myRoles.any { it in LEGAL_ROLES })) { out.error = 'Only the legal team edits this document.' + no; return out }\nString sg = str(asMap(d.signing).state)\nif (d.locked == true || sg in ['signed', 'out', 'expired']) { out.error = 'Out for signature or signed, so it is read only.' + no; return out }\nString aid = str(d.artifactId)\nif (!aid) { out.error = 'This document was added before editing was ready. Upload it again as a new version to edit it here.' + no; return out }\nList eds = asList(binding.hasVariable('edits') ? edits : null).findAll { it instanceof Map && str(((Map) it).find) }\nif (!eds) { out.error = 'Each change needs the exact words to replace (find) and the new words (replace).' + no; return out }\nout.ok = true\nout.artifactId = aid\nout.readPath = '/api/doc/' + aid\nout.writePath = '/api/doc/' + aid + '/ops'\nout.blocksPath = '/api/doc/' + aid + '/read'\nObject cv = d.currentVersion\nout.versionN = (cv instanceof Number) ? ((Number) cv).intValue() : (str(cv).isInteger() ? str(cv).toInteger() : 0)\nreturn out",
+          "code": "// who counts as legal on this tenant: legal_intake_settings.legalAccess, else Orbit's ids\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nLEGAL_ROLE_IDS_T = (LEGAL_ACCESS_T.legalRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.legalRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.legalRoleIds).collect { String.valueOf(it) } : ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nADMIN_ROLE_IDS_T = (LEGAL_ACCESS_T.adminRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.adminRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.adminRoleIds).collect { String.valueOf(it) } : ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nLEGAL_TEAM_T = LEGAL_ACCESS_T.legalTeamId ? String.valueOf(LEGAL_ACCESS_T.legalTeamId) : '6ae6e719bb03e47586493e1c'\nTEAM_ADMIN_T = LEGAL_ACCESS_T.teamAdminRoleId ? String.valueOf(LEGAL_ACCESS_T.teamAdminRoleId) : '6ae6e7c19bb47a32e2e9219a'\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// who may (LB-512, Apoorva 2026-11-06 \"legal only\"): a signed-in person holding a Legal role, as Legal Document | Add checks\nSet LEGAL_ROLES = LEGAL_ROLE_IDS_T as Set\nMap rec = asMap(binding.hasVariable('doc') ? doc : null)\nMap d = [id: str(rec.id)] + asMap(rec.properties)\nMap rq = asMap(asMap(binding.hasVariable('request') ? request : null).properties)\nString me = str(binding.hasVariable('caller') ? caller : null)\nList myRoles = asList(binding.hasVariable('roles') ? roles : null).collect { str(it) }\nString title = (str(d.title) ?: 'This document').replaceAll(/\\.\\w+$/, '')\nMap out = [ok: false, error: '', documentId: str(d.id), requestId: str(d.requestId), requestNumber: str(rq.number),\n           title: title, artifactId: '', readPath: '', versionN: 0]\nString no = ' Nothing was changed.'\nif (!d.id || d.removed == true) { out.error = 'That document is not on the request any more.' + no; return out }\n// the reasons are the request page's own lines (legal-document.edit-in-place.r.a-read-only-document-says-why)\nif (!(me && me != '-1' && myRoles.any { it in LEGAL_ROLES })) { out.error = 'Only the legal team edits this document.' + no; return out }\nString sg = str(asMap(d.signing).state)\nif (d.locked == true || sg in ['signed', 'out', 'expired']) { out.error = 'Out for signature or signed, so it is read only.' + no; return out }\nString aid = str(d.artifactId)\nif (!aid) { out.error = 'This document was added before editing was ready. Upload it again as a new version to edit it here.' + no; return out }\nList eds = asList(binding.hasVariable('edits') ? edits : null).findAll { it instanceof Map && str(((Map) it).find) }\nif (!eds) { out.error = 'Each change needs the exact words to replace (find) and the new words (replace).' + no; return out }\nout.ok = true\nout.artifactId = aid\nout.readPath = '/api/doc/' + aid\nout.writePath = '/api/doc/' + aid + '/ops'\nout.blocksPath = '/api/doc/' + aid + '/read'\nObject cv = d.currentVersion\nout.versionN = (cv instanceof Number) ? ((Number) cv).intValue() : (str(cv).isInteger() ? str(cv).toInteger() : 0)\nreturn out",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
+            "caller": "{{ __RUN__.outputs.userId }}",
             "doc": "{{ n_doc.outputs }}",
+            "edits": "{{ n_start.outputs.edits }}",
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
             "request": "{{ n_req.outputs }}",
             "roles": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_roles.outputs.userRoles[0] }}",
               "source": "{{ n_roles.outputs.userRoles }}",
-              "items": "{{ n_roles.outputs.userRoles[0] }}"
-            },
-            "caller": "{{ __RUN__.outputs.userId }}",
-            "edits": "{{ n_start.outputs.edits }}"
+              "ua:type": "mappedArray"
+            }
           }
         },
         "skip": false,
@@ -512,11 +533,11 @@
           "automationId": "6adf4d01dc9159704c386e3d",
           "runtimeConnections": {},
           "synchronous": true,
-          "version": "-1",
           "parameters": {
             "method": "GET",
             "path": "{{ n_check.outputs.result.readPath }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "skip": false,
@@ -539,25 +560,25 @@
         "index": 8,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "body": {
-                "type": "object"
-              },
               "any": {
                 "type": "boolean"
+              },
+              "body": {
+                "type": "object"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "read": {}
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\nMap b = asMap(asMap(binding.hasVariable('read') ? read : null).body)\nList ids = asList(asMap(b.doc).tabs).collectMany { asList(asMap(it).blocks) }.collect { asMap(it).id?.toString() }.findAll { it }\nreturn [body: [mode: 'blocks', ids: ids], any: !ids.isEmpty()]",
           "compile_static": false,
@@ -587,12 +608,12 @@
           "automationId": "6adf4d01dc9159704c386e3d",
           "runtimeConnections": {},
           "synchronous": true,
-          "version": "-1",
           "parameters": {
+            "body": "{{ n_ids.outputs.result.body }}",
             "method": "POST",
-            "path": "{{ n_check.outputs.result.blocksPath }}",
-            "body": "{{ n_ids.outputs.result.body }}"
+            "path": "{{ n_check.outputs.result.blocksPath }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "skip": false,
@@ -615,44 +636,44 @@
         "index": 10,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "any": {
                 "type": "boolean"
               },
-              "body": {
+              "blockOf": {
                 "type": "object"
               },
-              "proposed": {
-                "type": "array"
+              "body": {
+                "type": "object"
               },
               "notDone": {
                 "type": "array"
               },
-              "blockOf": {
-                "type": "object"
+              "proposed": {
+                "type": "array"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "read": {},
+              "caller": {},
               "edits": {},
-              "caller": {}
-            }
+              "read": {}
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString() }\nMap res = asMap(binding.hasVariable('read') ? read : null)\nMap body = asMap(res.body)\nObject rv = body.revision\nLong rev = (rv instanceof Number) ? ((Number) rv).longValue() : (str(rv).trim().isLong() ? str(rv).trim().toLong() : null)\nList blocks = asList(body.blocks).collect { asMap(it) }\nMap out = [any: false, body: [:], proposed: [], notDone: [], blockOf: [:]]\nif (res.ok != true || rev == null || !blocks) {\n  out.notDone << [find: '', why: 'the document could not be read just now (' + (str(res.error) ?: 'no text came back') + ')']\n  return out\n}\n// a tracked change in Clavia's name, in the live doc's exact markdown form (app liveDocMd.ts: data-by digits, data-at epoch ms)\nString me = str(binding.hasVariable('caller') ? caller : null).trim()\nString at = String.valueOf(System.currentTimeMillis())\nString attrs = (me ==~ /\\d{1,20}/ ? ' data-by=\"' + me + '\"' : '') + ' data-name=\"Clavia\" data-at=\"' + at + '\" data-kind=\"clavia\"'\n// the tracked changes already in a paragraph: Clavia never marks words someone has marked, but may reword its own\n// pending insertion (LB-536: \"make it 30 November\" after it proposed 1 December)\ndef attr = { String a, String k -> def m = (a =~ /\\b${k}=\"([^\"]*)\"/); m.find() ? m.group(1) : '' }\ndef marked = { String s -> List spans = []; def m = (s =~ /(?s)<(ins|del)\\b([^>]*)>(.*?)<\\/\\1>/); while (m.find()) { spans << [start: m.start(), end: m.end(), tag: m.group(1), kind: attr(m.group(2), 'data-kind'), name: attr(m.group(2), 'data-name'), at: attr(m.group(2), 'data-at'), innerStart: m.start(3), innerEnd: m.end(3), inner: m.group(3)] }; spans }\n// the paragraph as it reads once its pending changes are taken, to tell \"not there\" from \"runs into a change\"\ndef reading = { String s -> s.replaceAll(/(?s)<del\\b[^>]*>.*?<\\/del>/, '').replaceAll(/<\\/?ins\\b[^>]*>/, '') }\ndef clip = { String t -> t.length() > 60 ? t.substring(0, 57) + '...' : t }\ndef blockedWhy = { Map sp ->\n  boolean own = sp.kind == 'clavia'\n  String who = own ? 'Clavia' : (sp.name ?: 'someone')\n  String what = (sp.tag == 'del' ? 'removing \"' : 'adding \"') + clip(sp.inner.replaceAll(/<[^>]+>/, '')) + '\"'\n  if (own && sp.tag == 'ins') return 'those words run past a change Clavia proposed (' + what + '); give only the words inside it to reword it, or only the words outside it'\n  own ? 'those words are ones Clavia already proposed to remove (' + what + '); legal accepts or rejects that change in Show changes first'\n      : 'those words are inside a tracked edit by ' + who + ' (' + what + ') that legal has not accepted or rejected yet; legal settles tracked edits from the More menu (Accept all tracked edits or Reject all tracked edits) first, then ask again'\n}\nMap content = new LinkedHashMap(), hashOf = [:]\nblocks.each { Map b -> if (str(b.id)) { content[str(b.id)] = str(b.content); hashOf[str(b.id)] = str(b.hash) } }\nasList(binding.hasVariable('edits') ? edits : null).findAll { it instanceof Map }.each { Map e ->\n  String find = str(e.find)\n  String rep = str(e.replace).replaceAll(/<\\/?(ins|del)\\b[^>]*>/, '')\n  if (!find.trim()) return\n  if (find == rep) { out.notDone << [find: find, why: 'the new words are the same as the old ones']; return }\n  if (find.contains('<') || find.contains('>')) { out.notDone << [find: find, why: 'give the words as the document reads, without markup']; return }\n  List hits = [], blocked = []\n  content.each { String id, String md ->\n    List sp = marked(md)\n    int i = md.indexOf(find)\n    while (i >= 0) {\n      int j = i\n      List over = sp.findAll { it.start < j + find.length() && j < it.end }\n      if (!over) hits << [id: id, at: j]\n      else if (over.size() == 1 && over[0].tag == 'ins' && over[0].kind == 'clavia' && j >= over[0].innerStart && j + find.length() <= over[0].innerEnd) hits << [id: id, at: j, own: over[0]]\n      else blocked << over[0]\n      i = md.indexOf(find, i + 1)\n    }\n  }\n  if (hits.isEmpty()) {\n    String why = blocked ? blockedWhy(blocked[0])\n        : (content.values().any { reading(it).contains(find) } ? 'those words run into a change that legal has not accepted or rejected yet; give only the words before or after that change'\n        : 'those words are not in the document as written')\n    out.notDone << [find: find, why: why]\n    return\n  }\n  if (hits.size() > 1) { out.notDone << [find: find, why: 'those words are in the document ' + hits.size() + ' times; give a longer passage that is there once']; return }\n  Map h = hits[0]\n  String md = content[h.id]\n  if (h.own) {\n    // reword Clavia's own pending insertion in place; back to the words it struck, the change goes away.\n    // Its strike and insertion are restamped together: the app pairs them only while their authors match\n    // (trackChanges.ts sameAuthor), and people's marks inside the insertion point at its data-at (data-in)\n    Map sp = (Map) h.own\n    String inner = md.substring((int) sp.innerStart, (int) h.at) + rep + md.substring((int) h.at + find.length(), (int) sp.innerEnd)\n    if (sp.at) inner = inner.replace('data-in=\"' + sp.at + '\"', 'data-in=\"' + at + '\"')\n    Map before = marked(md).find { it.end == sp.start && it.tag == 'del' && it.kind == 'clavia' }\n    int from = before ? (int) before.start : (int) sp.start\n    String put = (before ? '<del' + attrs + '>' + before.inner + '</del>' : '') + (inner ? '<ins' + attrs + '>' + inner + '</ins>' : '')\n    if (before && before.inner == inner) put = inner\n    content[h.id] = md.substring(0, from) + put + md.substring((int) sp.end)\n    out.proposed << [find: find, replace: rep, blockId: h.id, revised: true]\n    return\n  }\n  // mark only what differs: whole words the old and new share at the start and the end stay unmarked\n  // a cut is between words when it is at either end or next to a space, in the old words and the new alike\n  def bound = { String t, int i -> i <= 0 || i >= t.length() || Character.isWhitespace(t.charAt(i - 1)) || Character.isWhitespace(t.charAt(i)) }\n  int p = 0\n  while (p < find.length() && p < rep.length() && find.charAt(p) == rep.charAt(p)) p++\n  while (p > 0 && !(bound(find, p) && bound(rep, p))) p--\n  int s = 0\n  while (s < find.length() - p && s < rep.length() - p && find.charAt(find.length() - 1 - s) == rep.charAt(rep.length() - 1 - s)) s++\n  while (s > 0 && !(bound(find, find.length() - s) && bound(rep, rep.length() - s))) s--\n  String oldMid = find.substring(p, find.length() - s), newMid = rep.substring(p, rep.length() - s)\n  String marks = (oldMid ? '<del' + attrs + '>' + oldMid + '</del>' : '') + (newMid ? '<ins' + attrs + '>' + newMid + '</ins>' : '')\n  content[h.id] = md.substring(0, (int) h.at) + find.substring(0, p) + marks + find.substring(find.length() - s) + md.substring((int) h.at + find.length())\n  out.proposed << [find: find, replace: rep, blockId: h.id]\n}\nList ids = out.proposed.collect { it.blockId }.unique()\nif (ids) {\n  out.any = true\n  out.body = [readRevision: rev, ops: ids.collect { String id -> [op: 'replace', target: [ids: [id]], with: [kind: 'markdown', content: content[id]], ifRev: rev, ifHash: hashOf[id]] }]\n  out.blockOf = ids.withIndex().collectEntries { String id, int k -> [(id): k] }\n}\nreturn out",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "read": "{{ n_readB.outputs }}",
+            "caller": "{{ __RUN__.outputs.userId }}",
             "edits": "{{ n_start.outputs.edits }}",
-            "caller": "{{ __RUN__.outputs.userId }}"
+            "read": "{{ n_readB.outputs }}"
           }
         },
         "skip": false,
@@ -706,12 +727,12 @@
           "automationId": "6adf4d01dc9159704c386e3d",
           "runtimeConnections": {},
           "synchronous": true,
-          "version": "-1",
           "parameters": {
+            "body": "{{ n_build.outputs.result.body }}",
             "method": "POST",
-            "path": "{{ n_check.outputs.result.writePath }}",
-            "body": "{{ n_build.outputs.result.body }}"
+            "path": "{{ n_check.outputs.result.writePath }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "skip": false,
@@ -734,47 +755,47 @@
         "index": 13,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
-              },
               "message": {
-                "type": "string"
-              },
-              "proposedCount": {
-                "type": "integer"
-              },
-              "proposed": {
                 "type": "string"
               },
               "notProposed": {
                 "type": "string"
               },
+              "ok": {
+                "type": "boolean"
+              },
+              "proposed": {
+                "type": "string"
+              },
+              "proposedCount": {
+                "type": "integer"
+              },
               "revision": {
                 "type": "integer"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
-              "write": {},
               "built": {},
-              "check": {}
-            }
+              "check": {},
+              "write": {}
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : ((v instanceof Object[]) ? (v as List) : []) }\ndef str = { Object v -> v == null ? '' : v.toString() }\nMap w = asMap(binding.hasVariable('write') ? write : null)\nMap built = asMap(binding.hasVariable('built') ? built : null)\nMap chk = asMap(binding.hasVariable('check') ? check : null)\nList results = asList(asMap(w.body).results).collect { asMap(it) }\nMap blockOf = asMap(built.blockOf)\nList done = [], notDone = asList(built.notDone).collect { asMap(it) }\nasList(built.proposed).collect { asMap(it) }.each { Map p ->\n  Object k = blockOf[str(p.blockId)]\n  Map r = (k instanceof Number && ((Number) k).intValue() < results.size()) ? results[((Number) k).intValue()] : [:]\n  if (w.ok == true && r.ok == true) { done << p; return }\n  String code = str(r.refused ?: r.code ?: r.error ?: r.reason ?: w.error)\n  notDone << [find: p.find, why: code.contains('guard') || code.contains('edited') ? 'someone changed that paragraph just now; read it again and propose the change again' : 'the document did not take it' + (code ? ' (' + code + ')' : '')]\n}\nString t = str(chk.title)\nString said = done ? ('Proposed ' + done.size() + (done.size() == 1 ? ' change' : ' changes') + ' to ' + t + ' as tracked changes in Clavia\\'s name; legal accepts or rejects them in Show changes.') : ('No change was made to ' + t + '.')\nString rest = notDone ? (' Not proposed: ' + notDone.collect { '\"' + str(it.find) + '\" (' + str(it.why) + ')' }.join('; ') + '.') : ''\nObject nr = asMap(w.body).revision\nreturn [ok: !done.isEmpty(), message: said + rest, proposedCount: done.size(),\n        proposed: done.collect { '\"' + str(it.find) + '\" -> \"' + str(it.replace) + '\"' }.join('; '),\n        notProposed: notDone.collect { '\"' + str(it.find) + '\": ' + str(it.why) }.join('; '),\n        revision: (nr instanceof Number) ? ((Number) nr).longValue() : 0L]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "write": "{{ n_write.outputs }}",
             "built": "{{ n_build.outputs.result }}",
-            "check": "{{ n_check.outputs.result }}"
+            "check": "{{ n_check.outputs.result }}",
+            "write": "{{ n_write.outputs }}"
           }
         },
         "skip": false,
@@ -797,18 +818,18 @@
         "index": 14,
         "inputs": {
           "result": {
+            "artifactId": "{{ n_check.outputs.result.artifactId }}",
             "documentId": "{{ n_check.outputs.result.documentId }}",
+            "error": "",
+            "message": "{{ n_result.outputs.result.message }}",
+            "notProposed": "{{ n_result.outputs.result.notProposed }}",
+            "ok": "{{ n_result.outputs.result.ok }}",
+            "proposed": "{{ n_result.outputs.result.proposed }}",
+            "proposedCount": "{{ n_result.outputs.result.proposedCount }}",
             "requestId": "{{ n_check.outputs.result.requestId }}",
             "requestNumber": "{{ n_check.outputs.result.requestNumber }}",
             "title": "{{ n_check.outputs.result.title }}",
-            "artifactId": "{{ n_check.outputs.result.artifactId }}",
-            "versionN": "{{ n_check.outputs.result.versionN }}",
-            "ok": "{{ n_result.outputs.result.ok }}",
-            "error": "",
-            "message": "{{ n_result.outputs.result.message }}",
-            "proposedCount": "{{ n_result.outputs.result.proposedCount }}",
-            "proposed": "{{ n_result.outputs.result.proposed }}",
-            "notProposed": "{{ n_result.outputs.result.notProposed }}"
+            "versionN": "{{ n_check.outputs.result.versionN }}"
           }
         },
         "skip": false,
@@ -831,9 +852,7 @@
         "index": 15,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "message": {
                 "type": "string"
@@ -841,16 +860,18 @@
               "notProposed": {
                 "type": "string"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": true,
-            "required": [],
             "properties": {
               "notDone": {},
               "title": {}
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "code": "def asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString() }\nList nd = asList(binding.hasVariable('notDone') ? notDone : null)\nreturn [message: 'No change was made to ' + str(binding.hasVariable('title') ? title : '') + '. Not proposed: ' + nd.collect { '\"' + str(it?.find) + '\" (' + str(it?.why) + ')' }.join('; ') + '.',\n        notProposed: nd.collect { '\"' + str(it?.find) + '\": ' + str(it?.why) }.join('; ')]",
           "compile_static": false,
@@ -880,18 +901,18 @@
         "index": 16,
         "inputs": {
           "result": {
+            "artifactId": "{{ n_check.outputs.result.artifactId }}",
             "documentId": "{{ n_check.outputs.result.documentId }}",
+            "error": "",
+            "message": "{{ n_nothing.outputs.result.message }}",
+            "notProposed": "{{ n_nothing.outputs.result.notProposed }}",
+            "ok": false,
+            "proposed": "",
+            "proposedCount": 0,
             "requestId": "{{ n_check.outputs.result.requestId }}",
             "requestNumber": "{{ n_check.outputs.result.requestNumber }}",
             "title": "{{ n_check.outputs.result.title }}",
-            "artifactId": "{{ n_check.outputs.result.artifactId }}",
-            "versionN": "{{ n_check.outputs.result.versionN }}",
-            "ok": false,
-            "error": "",
-            "message": "{{ n_nothing.outputs.result.message }}",
-            "proposedCount": 0,
-            "proposed": "",
-            "notProposed": "{{ n_nothing.outputs.result.notProposed }}"
+            "versionN": "{{ n_check.outputs.result.versionN }}"
           }
         },
         "skip": false,
@@ -914,18 +935,18 @@
         "index": 17,
         "inputs": {
           "result": {
+            "artifactId": "{{ n_check.outputs.result.artifactId }}",
             "documentId": "{{ n_check.outputs.result.documentId }}",
+            "error": "{{ n_check.outputs.result.error }}",
+            "message": "{{ n_check.outputs.result.error }}",
+            "notProposed": "",
+            "ok": false,
+            "proposed": "",
+            "proposedCount": 0,
             "requestId": "{{ n_check.outputs.result.requestId }}",
             "requestNumber": "{{ n_check.outputs.result.requestNumber }}",
             "title": "{{ n_check.outputs.result.title }}",
-            "artifactId": "{{ n_check.outputs.result.artifactId }}",
-            "versionN": "{{ n_check.outputs.result.versionN }}",
-            "ok": false,
-            "error": "{{ n_check.outputs.result.error }}",
-            "message": "{{ n_check.outputs.result.error }}",
-            "proposedCount": 0,
-            "proposed": "",
-            "notProposed": ""
+            "versionN": "{{ n_check.outputs.result.versionN }}"
           }
         },
         "skip": false,
@@ -988,17 +1009,17 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_ccVar.outputs.caseId }}",
               "filter": {
                 "operator": "EXISTS"
-              }
+              },
+              "property": "{{ n_ccVar.outputs.caseId }}"
             },
             {
-              "property": "{{ n_result.outputs.result.ok }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              }
+              },
+              "property": "{{ n_result.outputs.result.ok }}"
             }
           ],
           "operator": "AND"
@@ -1025,13 +1046,13 @@
           "automationId": "6aedb32703a4380110785a44",
           "runtimeConnections": {},
           "synchronous": true,
-          "version": "-1",
           "parameters": {
-            "caseId": "{{ n_ccVar.outputs.caseId }}",
-            "documentId": "{{ n_check.outputs.result.documentId }}",
             "action": "proposed",
-            "count": "{{ n_result.outputs.result.proposedCount }}"
+            "caseId": "{{ n_ccVar.outputs.caseId }}",
+            "count": "{{ n_result.outputs.result.proposedCount }}",
+            "documentId": "{{ n_check.outputs.result.documentId }}"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -1043,9 +1064,61 @@
         "subTitle": "Trigger Preview Interface (Canvas)",
         "title": "The document card in the chat (Legal Document | Document Card)",
         "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_lgAcc",
+        "index": 21,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": -1,
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -1055,7 +1128,7 @@
         "tierName": "global"
       }
     },
-    "standard": false,
-    "version": 9
+    "standard": true,
+    "version": 12
   }
 }

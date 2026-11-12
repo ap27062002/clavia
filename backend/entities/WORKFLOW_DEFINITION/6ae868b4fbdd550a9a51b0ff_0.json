@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae868b4fbdd550a9a51b0ff",
   "version": 0,
-  "cachedAt": "2026-11-02T11:25:59.861Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -12,21 +12,22 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793616052357,
+    "createdTime": 1794322904232,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793616053455,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6ae868b52099302ffb2e6ee8",
+      "deployedAt": 1794390843346,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6af43b3bfdb3ab719c90c791",
+      "deploymentNotes": "who counts as legal from Settings legalAccess (uacode #60653), QA end-to-end",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 3,
+      "workflowVersion": 3
     },
     "description": "The request page's summary box, written for the person reading: intro and points (Question, Timing, Latest, Needed, Last word) and the stored gist with gistAt and gistStale. Timing says who has it (the assignee, else how routing said it is handled) and who it waits on; Needed and Waiting say 'you' to the person they are on; Last word skips internal notes for anyone without a Legal or Admin role. Same read gate as Get Request: legal reads every request, the submitter theirs, the deal team a submitted one; anyone else gets 'Request not found'. Input: id (record id or RQ number). Output: { ok, error, summary }. Writes nothing.",
     "edges": [
       {
-        "fromNodeId": "n_start",
+        "fromNodeId": "n_lgAcc",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_txpro",
@@ -155,14 +156,33 @@
         "skip": false,
         "toNodeId": "n_2t8ri",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6ae868b4fbdd550a9a51b0ff",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793616053457,
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794330938339,
     "lcName": "legal intake | request summary",
-    "modifiedTime": 1793616053457,
+    "modifiedTime": 1794390850959,
     "name": "Legal Intake | Request Summary",
     "nodes": [
       {
@@ -179,21 +199,21 @@
         "index": 1,
         "inputs": {
           "result": {
-            "type": "object",
             "additionalProperties": false,
-            "required": [],
             "properties": {
-              "ok": {
-                "type": "boolean"
-              },
               "error": {
                 "type": "string"
               },
+              "ok": {
+                "type": "boolean"
+              },
               "summary": {
-                "type": "object",
-                "additionalProperties": true
+                "additionalProperties": true,
+                "type": "object"
               }
-            }
+            },
+            "required": [],
+            "type": "object"
           },
           "setup": {
             "additionalProperties": false,
@@ -238,31 +258,31 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ __RUN__.outputs.isAnonymousUser }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": true
-              }
+              },
+              "property": "{{ __RUN__.outputs.isAnonymousUser }}"
             },
             {
-              "property": "{{ __RUN__.outputs.userId }}",
               "filter": {
                 "operator": "MISSING"
-              }
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
             },
             {
-              "property": "{{ __RUN__.outputs.userId }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": 0
-              }
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
             },
             {
-              "property": "{{ __RUN__.outputs.userId }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": -1
-              }
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
             }
           ],
           "operator": "OR"
@@ -318,7 +338,7 @@
         "id": "n_mdvdr",
         "index": 4,
         "inputs": {
-          "applicationId": "app-7d0745e1e831",
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
           "user": "{{ __RUN__.outputs.userId }}"
         },
         "options": {
@@ -345,7 +365,6 @@
         "index": 5,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
               "given": {
@@ -355,17 +374,18 @@
                 "type": "string"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
               "given": {
                 "type": "string"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "code": "String given = binding.hasVariable('given') && given != null ? given.toString().trim() : ''\ndef m = given =~ /(?i)^(?:rq)?[\\s#-]*(\\d+)$/\nreturn [given: given, number: m.find() ? 'RQ-' + m.group(1) : '']",
           "compile_static": false,
@@ -399,16 +419,16 @@
         "index": 6,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_number",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_rqKey.outputs.result.number }}"
-                }
+                },
+                "property": "properties_number"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_request",
@@ -447,46 +467,46 @@
         "index": 7,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
               "id": {
                 "type": "string"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
+              "found": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "given": {
                 "type": "string"
               },
               "number": {
                 "type": "string"
-              },
-              "found": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "code": "String given = binding.hasVariable('given') && given != null ? given.toString().trim() : ''\nString number = binding.hasVariable('number') && number != null ? number.toString() : ''\nList found = binding.hasVariable('found') && found instanceof List ? (List) found : []\nString hit = number && found ? (found[0] instanceof Map ? (((Map) found[0]).id ?: '').toString() : '') : ''\nreturn [id: hit ?: given]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "given": "{{ n_start.outputs.id }}",
-            "number": "{{ n_rqKey.outputs.result.number }}",
             "found": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_rqNum.outputs.objects[0] }}",
               "source": "{{ n_rqNum.outputs.objects }}",
-              "items": "{{ n_rqNum.outputs.objects[0] }}"
-            }
+              "ua:type": "mappedArray"
+            },
+            "given": "{{ n_start.outputs.id }}",
+            "number": "{{ n_rqKey.outputs.result.number }}"
           }
         },
         "options": {
@@ -571,6 +591,10 @@
               "anon": {
                 "type": "boolean"
               },
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
               "request": {
                 "additionalProperties": true,
                 "type": "object"
@@ -586,11 +610,12 @@
             "required": [],
             "type": "object"
           },
-          "code": "// who may read this request (the same test as Legal Intake | Get Request (gated)): legal (an app Legal role) reads every\n// request; the submitter reads theirs; a deal-team member reads a submitted one (not a draft). Anyone else, and a request\n// that could not be read, get the same answer: not found. People are platform users; no member record is read.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\nList LEGAL_ROLE_IDS = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\n\nString uid = text(value('user_id'))\nboolean anon = text(value('anon')) == 'true'\nboolean signedIn = !anon && uid != '' && uid != '0' && uid != '-1' && uid != 'null'\n\n// userRoles does not arrive as a Groovy List: match the ids against its text. A failed read counts as not legal.\nString roleText = ''\ntry {\n  Object r = value('roles')\n  if (r != null) {\n    Object ur = (r instanceof Map) ? ((Map) r).get('userRoles') : r.userRoles\n    roleText = ur == null ? '' : String.valueOf(ur)\n  }\n} catch (Exception e) { roleText = '' }\nboolean legal = signedIn && LEGAL_ROLE_IDS.any { roleText.contains(it) }\n\nMap req = asMap(value('request'))\nMap p = asMap(req.properties)\nString reqId = text(req.id)\nboolean mine = signedIn && text(asMap(p.submitter).userId) == uid\nboolean team = signedIn && (p.dealTeam instanceof List) && ((List) p.dealTeam).any { text(asMap(it).userId) == uid }\nboolean isDraft = text(p.status) == 'draft' || text(p.number) == ''\nboolean allowed = signedIn && reqId != '' && (isDraft ? (legal || mine) : (legal || mine || team))\n\nresult = [\n  may_act: allowed,\n  verdict: allowed ? 'allow' : 'deny',\n  message: allowed ? '' : 'Request not found',\n  is_legal: legal,\n  role: legal ? 'legal' : (mine ? 'submitter' : (team ? 'deal team' : ''))\n]\n",
+          "code": "// who counts as legal on this tenant: legal_intake_settings.legalAccess, else Orbit's ids\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nLEGAL_ROLE_IDS_T = (LEGAL_ACCESS_T.legalRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.legalRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.legalRoleIds).collect { String.valueOf(it) } : ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nADMIN_ROLE_IDS_T = (LEGAL_ACCESS_T.adminRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.adminRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.adminRoleIds).collect { String.valueOf(it) } : ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nLEGAL_TEAM_T = LEGAL_ACCESS_T.legalTeamId ? String.valueOf(LEGAL_ACCESS_T.legalTeamId) : '6ae6e719bb03e47586493e1c'\nTEAM_ADMIN_T = LEGAL_ACCESS_T.teamAdminRoleId ? String.valueOf(LEGAL_ACCESS_T.teamAdminRoleId) : '6ae6e7c19bb47a32e2e9219a'\n// who may read this request (the same test as Legal Intake | Get Request (gated)): legal (an app Legal role) reads every\n// request; the submitter reads theirs; a deal-team member reads a submitted one (not a draft). Anyone else, and a request\n// that could not be read, get the same answer: not found. People are platform users; no member record is read.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\nList LEGAL_ROLE_IDS = LEGAL_ROLE_IDS_T\n\nString uid = text(value('user_id'))\nboolean anon = text(value('anon')) == 'true'\nboolean signedIn = !anon && uid != '' && uid != '0' && uid != '-1' && uid != 'null'\n\n// userRoles does not arrive as a Groovy List: match the ids against its text. A failed read counts as not legal.\nString roleText = ''\ntry {\n  Object r = value('roles')\n  if (r != null) {\n    Object ur = (r instanceof Map) ? ((Map) r).get('userRoles') : r.userRoles\n    roleText = ur == null ? '' : String.valueOf(ur)\n  }\n} catch (Exception e) { roleText = '' }\nboolean legal = signedIn && LEGAL_ROLE_IDS.any { roleText.contains(it) }\n\nMap req = asMap(value('request'))\nMap p = asMap(req.properties)\nString reqId = text(req.id)\nboolean mine = signedIn && text(asMap(p.submitter).userId) == uid\nboolean team = signedIn && (p.dealTeam instanceof List) && ((List) p.dealTeam).any { text(asMap(it).userId) == uid }\nboolean isDraft = text(p.status) == 'draft' || text(p.number) == ''\nboolean allowed = signedIn && reqId != '' && (isDraft ? (legal || mine) : (legal || mine || team))\n\nresult = [\n  may_act: allowed,\n  verdict: allowed ? 'allow' : 'deny',\n  message: allowed ? '' : 'Request not found',\n  is_legal: legal,\n  role: legal ? 'legal' : (mine ? 'submitter' : (team ? 'deal team' : ''))\n]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "anon": "{{ __RUN__.outputs.isAnonymousUser }}",
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
             "request": {
               "id": "{{ n_req.outputs.id }}",
               "properties": "{{ n_req.outputs.properties }}"
@@ -626,11 +651,11 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_v4n2c.outputs.result.verdict }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "deny"
-              }
+              },
+              "property": "{{ n_v4n2c.outputs.result.verdict }}"
             }
           ],
           "operator": "AND"
@@ -688,16 +713,16 @@
         "index": 12,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_rqId.outputs.result.id }}"
-                }
+                },
+                "property": "properties_requestId"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_document",
@@ -737,16 +762,16 @@
         "index": 13,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_rqId.outputs.result.id }}"
-                }
+                },
+                "property": "properties_requestId"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_activity",
@@ -791,16 +816,16 @@
         "index": 14,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_key",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "default"
-                }
+                },
+                "property": "properties_key"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_intake_settings",
@@ -839,63 +864,63 @@
         "index": 15,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_rqId.outputs.result.id }}"
-                }
+                },
+                "property": "properties_requestId"
               },
               {
-                "operator": "OR",
                 "filters": [
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "submit"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "status"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "assign"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "version"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "reply"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "note"
-                    }
+                    },
+                    "property": "properties_ev"
                   }
-                ]
+                ],
+                "operator": "OR"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_activity",
@@ -941,13 +966,13 @@
         "index": 16,
         "inputs": {
           "output": {
-            "type": "object",
             "properties": {
               "summary": {
-                "type": "object",
-                "additionalProperties": true
+                "additionalProperties": true,
+                "type": "object"
               }
-            }
+            },
+            "type": "object"
           },
           "input": {
             "additionalProperties": false,
@@ -969,9 +994,6 @@
               "isLegal": {
                 "type": "boolean"
               },
-              "userName": {
-                "type": "string"
-              },
               "recent": {
                 "items": {
                   "additionalProperties": true,
@@ -979,15 +1001,18 @@
                 },
                 "type": "array"
               },
-              "settings": {
-                "additionalProperties": true,
-                "type": "object"
-              },
               "record": {
                 "additionalProperties": true,
                 "type": "object"
               },
+              "settings": {
+                "additionalProperties": true,
+                "type": "object"
+              },
               "userId": {
+                "type": "string"
+              },
+              "userName": {
                 "type": "string"
               }
             },
@@ -999,24 +1024,24 @@
           "captureStdOutput": false,
           "parameters": {
             "activity": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_acts.outputs.objects[0] }}",
               "source": "{{ n_acts.outputs.objects }}",
-              "items": "{{ n_acts.outputs.objects[0] }}"
+              "ua:type": "mappedArray"
             },
             "documents": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_docs.outputs.objects[0] }}",
               "source": "{{ n_docs.outputs.objects }}",
-              "items": "{{ n_docs.outputs.objects[0] }}"
+              "ua:type": "mappedArray"
             },
-            "recent": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_b1lsz.outputs.objects }}",
-              "items": "{{ n_b1lsz.outputs.objects[0] }}"
-            },
-            "settings": "{{ n_2t8ri.outputs.objects[0].properties }}",
-            "record": "{{ n_req.outputs }}",
-            "userId": "{{ __RUN__.outputs.userId }}",
             "isLegal": "{{ n_v4n2c.outputs.result.is_legal }}",
+            "recent": {
+              "items": "{{ n_b1lsz.outputs.objects[0] }}",
+              "source": "{{ n_b1lsz.outputs.objects }}",
+              "ua:type": "mappedArray"
+            },
+            "record": "{{ n_req.outputs }}",
+            "settings": "{{ n_2t8ri.outputs.objects[0].properties }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
             "userName": "{{ __USER__.outputs.name }}"
           }
         },
@@ -1045,8 +1070,8 @@
         "index": 17,
         "inputs": {
           "result": {
-            "ok": true,
             "error": "=\"\"",
+            "ok": true,
             "summary": "{{ n_assemble.outputs.result.summary }}"
           }
         },
@@ -1059,9 +1084,61 @@
         "subTitle": "Callable",
         "title": "Respond to automation",
         "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_lgAcc",
+        "index": 18,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": -1,
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -1071,9 +1148,8 @@
         "tierName": "global"
       }
     },
-    "standard": false,
+    "standard": true,
     "tags": [],
-    "version": 0,
-    "entityType": "WORKFLOW_DEFINITION"
+    "version": 4
   }
 }

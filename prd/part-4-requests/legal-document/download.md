@@ -78,7 +78,7 @@ questions: [q.legal-document-download-assignee-reads-all]
 examples: [legal-document.download.x.legal-gets-every-thread, legal-document.download.x.someone-not-on-the-request-gets-none, legal-document.download.x.a-non-legal-assignee-gets-only-their-threads]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "boolean legal = me != '' && me != '-1' && me != '0' && me != 'null' && ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd'].any { rolesText.contains(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "boolean legal = me != '' && me != '-1' && me != '0' && me != 'null' && LEGAL_ROLE_IDS_T.any { rolesText.contains(it) }"
   - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "boolean limited = !legal"
   - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "def mayRead = { Map c -> !limited || namesMe(c) }"
 ```

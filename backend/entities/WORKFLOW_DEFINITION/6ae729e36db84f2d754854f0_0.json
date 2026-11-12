@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae729e36db84f2d754854f0",
   "version": 0,
-  "cachedAt": "2026-11-01T13:47:00.770Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -12,17 +12,17 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793534435132,
+    "createdTime": 1794322902204,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793534665608,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6ae72ac96db84f2d754870c0",
-      "deploymentNotes": "First deploy: every 2 minutes, each draft or sent email is checked in Outlook (Legal Email | Check).",
+      "deployedAt": 1794390841942,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6af43b39fdb3ab719c90c77a",
+      "deploymentNotes": "calls between shipped Clavia automations fall back to the shipped id when Settings lacks the key; Signing trusts DocuSign actions",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 0
+      "version": 3,
+      "workflowVersion": 3
     },
     "description": "Every 2 minutes, each email still watched (a draft, or a sent email's replies) is checked in Outlook (Legal Email | Check).",
     "edges": [
@@ -75,12 +75,24 @@
         "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6ae729e36db84f2d754854f0",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793534665609,
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794331929261,
     "lcName": "legal email | sync",
-    "modifiedTime": 1793534665609,
+    "modifiedTime": 1794390851161,
     "name": "Legal Email | Sync",
     "nodes": [
       {
@@ -127,16 +139,16 @@
         "index": 2,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_key",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "default"
-                }
+                },
+                "property": "properties_key"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_intake_settings",
@@ -147,8 +159,8 @@
             "limit": 1,
             "paginateBy": "OFFSET"
           },
-          "numberOfRecordsToFetch": "MULTIPLE",
           "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false
         },
         "skip": false,
@@ -171,41 +183,41 @@
         "index": 3,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "OR",
             "filters": [
               {
-                "property": "properties_status",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "draft"
-                }
+                },
+                "property": "properties_status"
               },
               {
-                "property": "properties_status",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "sent"
-                }
+                },
+                "property": "properties_status"
               }
-            ]
+            ],
+            "operator": "OR"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_email",
           "includeRoleMappings": false,
           "includeCurrentUserPermissions": false,
-          "translationsOption": "DEFAULT",
           "sortBy": [
             {
               "field": "properties_createdAt",
               "order": "DESC"
             }
           ],
+          "translationsOption": "DEFAULT",
           "page": {
             "limit": 200,
             "paginateBy": "OFFSET"
           },
-          "numberOfRecordsToFetch": "MULTIPLE",
           "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
           "readThroughSessionVariables": false
         },
         "skip": false,
@@ -250,7 +262,7 @@
         "id": "n_check",
         "index": 5,
         "inputs": {
-          "automationId": "{{ n_settings.outputs.objects[0].properties.automationIds.email_check }}",
+          "automationId": "=IF(ISBLANK({{ n_settings.outputs.objects[0].properties.automationIds.email_check }}), \"6ae729e2bd879d1920d2a8e5\", {{ n_settings.outputs.objects[0].properties.automationIds.email_check }})",
           "runtimeConnections": {},
           "synchronous": true,
           "parameters": {
@@ -284,23 +296,23 @@
         "index": 6,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
               "done": {
                 "type": "boolean"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {},
-            "required": []
+            "required": [],
+            "type": "object"
           },
-          "compile_static": false,
           "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\nreturn [done: true]",
+          "compile_static": false,
           "captureStdOutput": false,
           "parameters": {}
         },
@@ -310,7 +322,7 @@
         "type": "ACTION"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": -1,
     "schemaReferences": [],
     "settings": {
       "enableNodeLevelLogging": true,
@@ -321,8 +333,7 @@
         "tierName": "global"
       }
     },
-    "standard": false,
-    "version": 0,
-    "entityType": "WORKFLOW_DEFINITION"
+    "standard": true,
+    "version": 4
   }
 }

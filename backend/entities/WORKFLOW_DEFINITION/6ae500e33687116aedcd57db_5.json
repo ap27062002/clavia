@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae500e33687116aedcd57db",
   "version": 5,
-  "cachedAt": "2026-11-02T09:14:29.038Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -13,22 +13,22 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793392867713,
+    "createdTime": 1794322909705,
     "deleted": false,
-    "deployedVersion": 3,
+    "deployedVersion": 8,
     "deploymentState": {
-      "deployedAt": 1793610860765,
-      "deployedBy": 51870,
-      "deployedDefinitionId": "6ae8546b17ec564d96f98aea",
-      "deploymentNotes": "Caller from platform users and app roles, no OBJ_lb_member: the same read test as Get Request (gated) — Legal role reads every request, the submitter theirs, the deal team a submitted one; anyone else gets not_found.",
+      "deployedAt": 1794469189741,
+      "deployedBy": 197426,
+      "deployedDefinitionId": "6af56d458f351b5ec85f2518",
+      "deploymentNotes": "Each model call takes its message from a Message for the model list step (the shipped shape), so the builder shows what the call sends",
       "status": "DEPLOYED",
-      "version": 3,
-      "workflowVersion": 5
+      "version": 8,
+      "workflowVersion": 15
     },
-    "description": "Writes the request page's one-line gist (\"Where it stands\") with a model and stores it on the legal_request (gist, gistAt), only when the gist is stale: empty, or older than the newest meaningful activity (the same rule as Get Request's gistStale: submit, status, assign, new version, a person's reply or note, submittedAt). Claims the job on gistRefreshingSince (60 s), writes no activity row. Input: id (legal_request record id). Output always { gist, gistAt, updated, reason }: reason null when written now, else busy | fresh | failed | not_found.",
+    "description": "Writes the request page's one-line gist (\"Where it stands\") with a model and stores it on the legal_request (gist, gistAt), only when the gist is stale: empty, or older than the newest meaningful activity (the same rule as Get Request's gistStale: submit, status, assign, new version, a person's reply or note, submittedAt). Claims the job on gistRefreshingSince (60 s), writes no activity row. Input: id (legal_request record id). Output always { gist, gistAt, updated, reason }: reason null when written now, else busy | fresh | failed | not_found. The brief says who handles the request and leaves out internal notes and comment counts: the person who asked reads the line too.",
     "edges": [
       {
-        "fromNodeId": "n_703nv",
+        "fromNodeId": "n_lgAcc",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_rwe40",
@@ -112,7 +112,7 @@
         "fromNodeId": "n_v6yif",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_x2cqv",
+        "toNodeId": "n_clvM",
         "type": "next"
       },
       {
@@ -239,7 +239,7 @@
         "fromNodeId": "n_mrg6h",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_016fu",
+        "toNodeId": "n_m016fu",
         "type": "next"
       },
       {
@@ -338,14 +338,47 @@
         "skip": false,
         "toNodeId": "n_ahhqd",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_703nv",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_clvM",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_x2cqv",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_m016fu",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_016fu",
+        "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6ae500e33687116aedcd57db",
-    "lastModifiedBy": 51870,
-    "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793610860768,
+    "lastModifiedBy": 197426,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794469189742,
     "lcName": "legal intake | refresh summary",
-    "modifiedTime": 1793610860768,
+    "modifiedTime": 1794469189742,
     "name": "Legal Intake | Refresh Summary",
     "nodes": [
       {
@@ -364,29 +397,29 @@
             "additionalProperties": false,
             "properties": {
               "gist": {
+                "description": "The stored or new one-line gist; null when there is none",
                 "type": [
                   "string",
                   "null"
-                ],
-                "description": "The stored or new one-line gist; null when there is none"
+                ]
               },
               "gistAt": {
+                "description": "Epoch ms the gist was written; null when there is none",
                 "type": [
                   "integer",
                   "null"
-                ],
-                "description": "Epoch ms the gist was written; null when there is none"
-              },
-              "updated": {
-                "type": "boolean",
-                "description": "true when this call wrote a new gist"
+                ]
               },
               "reason": {
+                "description": "null when updated; else busy | fresh | failed | not_found",
                 "type": [
                   "string",
                   "null"
-                ],
-                "description": "null when updated; else busy | fresh | failed | not_found"
+                ]
+              },
+              "updated": {
+                "description": "true when this call wrote a new gist",
+                "type": "boolean"
               }
             },
             "required": [],
@@ -435,17 +468,17 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_703nv.outputs.id }}",
               "filter": {
                 "operator": "MISSING"
-              }
+              },
+              "property": "{{ n_703nv.outputs.id }}"
             },
             {
-              "property": "{{ n_703nv.outputs.id }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "=\"\""
-              }
+              },
+              "property": "{{ n_703nv.outputs.id }}"
             }
           ],
           "operator": "OR"
@@ -474,8 +507,8 @@
         "index": 3,
         "inputs": {
           "result": {
-            "updated": false,
-            "reason": "not_found"
+            "reason": "not_found",
+            "updated": false
           }
         },
         "options": {
@@ -502,16 +535,16 @@
         "index": 4,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_703nv.outputs.id }}"
-                }
+                },
+                "property": "id"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_request",
@@ -520,8 +553,8 @@
           "translationsOption": "DEFAULT",
           "page": {
             "limit": 1,
-            "paginateBy": "OFFSET",
-            "offset": 0
+            "offset": 0,
+            "paginateBy": "OFFSET"
           },
           "includeTotalCount": false,
           "numberOfRecordsToFetch": "MULTIPLE",
@@ -550,7 +583,7 @@
         "id": "n_yos0p",
         "index": 5,
         "inputs": {
-          "applicationId": "app-7d0745e1e831",
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
           "user": "{{ __RUN__.outputs.userId }}"
         },
         "options": {
@@ -607,10 +640,18 @@
           "input": {
             "additionalProperties": false,
             "properties": {
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
               "need_request": {
                 "type": "string"
               },
               "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "roles": {
                 "additionalProperties": true,
                 "type": "object"
               },
@@ -619,24 +660,21 @@
               },
               "user_id": {
                 "type": "string"
-              },
-              "roles": {
-                "additionalProperties": true,
-                "type": "object"
               }
             },
             "required": [],
             "type": "object"
           },
-          "code": "def value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : (v != null && v.getClass().isArray() ? (v as List) : []) }\n\n// Intake's people are the app's platform users (dec.2026-10-31.intake-people-are-platform-users): no\n// OBJ_lb_member record is read. Who may read a request is Get Request (gated)'s test\n// (dec.2026-10-31.simple-request-accessibility), so the gist reaches only someone who can open the request:\n// legal (an app Legal role) reads every request; the submitter reads theirs; the deal team reads a submitted one.\nList LEGAL_ROLE_IDS = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nString uid = text(value('user_id'))\nboolean signedIn = uid != '' && uid != '0' && uid != '-1'\nMap req = asMap(value('request'))\nMap p = asMap(req.properties)\nString reqId = text(req.id)\n// the roles read answers {userRoles: [...]}, not always as a Groovy List, so its ids are read from its text\nString roleText = text(asMap(value('roles')).userRoles ?: value('roles'))\nboolean legal = LEGAL_ROLE_IDS.any { roleText.contains(it) }\nboolean submitter = text(asMap(p.submitter).userId) == uid\nboolean team = asList(p.dealTeam).any { text(asMap(it).userId) == uid }\nboolean draft = text(p.status) == 'draft' || text(p.number) == ''\nboolean mayAct = signedIn && reqId != '' && (draft ? (legal || submitter) : (legal || submitter || team))\nString message = !signedIn ? 'Nobody is signed in, so nothing was done.' : (reqId == '' ? 'That request could not be read, so nothing was done.' : (mayAct ? 'Acting as user ' + uid + '.' : 'User ' + uid + ' may not read this request.'))\n\nresult = [\n  may_act: mayAct,\n  verdict: mayAct ? 'allow' : 'deny',\n  message: message,\n  member_key: '',\n  full_name: '',\n  role: legal ? 'legal' : (submitter ? 'submitter' : (team ? 'deal-team' : '')),\n  resolved_by: signedIn ? 'platform_user_id' : ''\n]",
+          "code": "// who counts as legal on this tenant: legal_intake_settings.legalAccess, else Orbit's ids\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nLEGAL_ROLE_IDS_T = (LEGAL_ACCESS_T.legalRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.legalRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.legalRoleIds).collect { String.valueOf(it) } : ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nADMIN_ROLE_IDS_T = (LEGAL_ACCESS_T.adminRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.adminRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.adminRoleIds).collect { String.valueOf(it) } : ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nLEGAL_TEAM_T = LEGAL_ACCESS_T.legalTeamId ? String.valueOf(LEGAL_ACCESS_T.legalTeamId) : '6ae6e719bb03e47586493e1c'\nTEAM_ADMIN_T = LEGAL_ACCESS_T.teamAdminRoleId ? String.valueOf(LEGAL_ACCESS_T.teamAdminRoleId) : '6ae6e7c19bb47a32e2e9219a'\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof Collection) ? (v as List) : (v != null && v.getClass().isArray() ? (v as List) : []) }\n\n// Intake's people are the app's platform users (dec.2026-10-31.intake-people-are-platform-users): no\n// OBJ_lb_member record is read. Who may read a request is Get Request (gated)'s test\n// (dec.2026-10-31.simple-request-accessibility), so the gist reaches only someone who can open the request:\n// legal (an app Legal role) reads every request; the submitter reads theirs; the deal team reads a submitted one.\nList LEGAL_ROLE_IDS = LEGAL_ROLE_IDS_T\nString uid = text(value('user_id'))\nboolean signedIn = uid != '' && uid != '0' && uid != '-1'\nMap req = asMap(value('request'))\nMap p = asMap(req.properties)\nString reqId = text(req.id)\n// the roles read answers {userRoles: [...]}, not always as a Groovy List, so its ids are read from its text\nString roleText = text(asMap(value('roles')).userRoles ?: value('roles'))\nboolean legal = LEGAL_ROLE_IDS.any { roleText.contains(it) }\nboolean submitter = text(asMap(p.submitter).userId) == uid\nboolean team = asList(p.dealTeam).any { text(asMap(it).userId) == uid }\nboolean draft = text(p.status) == 'draft' || text(p.number) == ''\nboolean mayAct = signedIn && reqId != '' && (draft ? (legal || submitter) : (legal || submitter || team))\nString message = !signedIn ? 'Nobody is signed in, so nothing was done.' : (reqId == '' ? 'That request could not be read, so nothing was done.' : (mayAct ? 'Acting as user ' + uid + '.' : 'User ' + uid + ' may not read this request.'))\n\nresult = [\n  may_act: mayAct,\n  verdict: mayAct ? 'allow' : 'deny',\n  message: message,\n  member_key: '',\n  full_name: '',\n  role: legal ? 'legal' : (submitter ? 'submitter' : (team ? 'deal-team' : '')),\n  resolved_by: signedIn ? 'platform_user_id' : ''\n]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
             "need_request": "true",
             "request": "{{ n_7epfy.outputs.objects[0] }}",
+            "roles": "{{ n_yos0p.outputs }}",
             "user_email": "{{ __USER__.outputs.contactDetails.email }}",
-            "user_id": "{{ __RUN__.outputs.userId }}",
-            "roles": "{{ n_yos0p.outputs }}"
+            "user_id": "{{ __RUN__.outputs.userId }}"
           }
         },
         "options": {
@@ -664,11 +702,11 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_s9fnd.outputs.result.verdict }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "deny"
-              }
+              },
+              "property": "{{ n_s9fnd.outputs.result.verdict }}"
             }
           ],
           "operator": "AND"
@@ -697,8 +735,8 @@
         "index": 8,
         "inputs": {
           "result": {
-            "updated": false,
-            "reason": "not_found"
+            "reason": "not_found",
+            "updated": false
           }
         },
         "options": {
@@ -725,16 +763,16 @@
         "index": 9,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_key",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "default"
-                }
+                },
+                "property": "properties_key"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_intake_settings",
@@ -743,8 +781,8 @@
           "translationsOption": "DEFAULT",
           "page": {
             "limit": 1,
-            "paginateBy": "OFFSET",
-            "offset": 0
+            "offset": 0,
+            "paginateBy": "OFFSET"
           },
           "includeTotalCount": false,
           "numberOfRecordsToFetch": "MULTIPLE",
@@ -774,63 +812,63 @@
         "index": 10,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_703nv.outputs.id }}"
-                }
+                },
+                "property": "properties_requestId"
               },
               {
-                "operator": "OR",
                 "filters": [
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "submit"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "status"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "assign"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "version"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "reply"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "note"
-                    }
+                    },
+                    "property": "properties_ev"
                   }
-                ]
+                ],
+                "operator": "OR"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_activity",
@@ -845,8 +883,8 @@
           "translationsOption": "DEFAULT",
           "page": {
             "limit": 25,
-            "paginateBy": "OFFSET",
-            "offset": 0
+            "offset": 0,
+            "paginateBy": "OFFSET"
           },
           "includeTotalCount": false,
           "numberOfRecordsToFetch": "MULTIPLE",
@@ -864,6 +902,59 @@
       },
       {
         "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "3y5iz-1",
+        "id": "n_clvM",
+        "index": 11,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "clavia_agent"
+                },
+                "property": "id"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "ai_agent",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.topicExecutionSettings.topicExecutionModel"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false,
+          "fetchDeployedEntity": true
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read the model Clavia runs on (the published clavia_agent)",
+        "title": "Clavia's model",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "code_by_unifyapps",
           "resourceName": "code_by_unifyapps_groovy",
           "type": "APPLICATION"
@@ -873,17 +964,11 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_x2cqv",
-        "index": 11,
+        "index": 12,
         "inputs": {
           "output": {
             "additionalProperties": false,
             "properties": {
-              "state": {
-                "type": "string"
-              },
-              "now": {
-                "type": "integer"
-              },
               "claimBefore": {
                 "type": "integer"
               },
@@ -898,6 +983,12 @@
               },
               "newestMeaningfulAt": {
                 "type": "integer"
+              },
+              "now": {
+                "type": "integer"
+              },
+              "state": {
+                "type": "string"
               }
             },
             "required": [],
@@ -906,6 +997,13 @@
           "input": {
             "additionalProperties": false,
             "properties": {
+              "activity": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "request": {
                 "additionalProperties": true,
                 "type": "object"
@@ -914,28 +1012,25 @@
                 "additionalProperties": true,
                 "type": "object"
               },
-              "activity": {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
+              "agentModel": {
+                "type": "string"
               }
             },
             "required": [],
             "type": "object"
           },
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// the same rule as Legal Intake | Get Request's gistStale (toMs, byPerson, meaningful, submittedAt), so the two never disagree\ndef toMs = { Object v ->\n    if (v == null) return null\n    if (v instanceof Number) { long n = ((Number) v).longValue(); return n > 0 ? n : null }\n    String t = str(v)\n    if (!(t ==~ /\\d+(\\.\\d+)?/)) return null\n    try { long n = new BigDecimal(t).longValue(); return n > 0 ? n : null } catch (Exception e) { return null }\n}\ndef low = { Object v -> str(v).toLowerCase() }\ndef byPerson = { Map a -> Map w = asMap(a.who); String n = low(w.name); n != 'clavia' && (str(w.userId) || str(w.email) || n) }\ndef meaningful = { Map a ->\n    String ev = low(a.ev), wt = low(a.what)\n    if (ev == 'submit' || ev == 'status') return true\n    if (ev == 'assign') return !wt.startsWith('could not')\n    if (ev == 'version') return wt ==~ /^(added|published|uploaded|new version|saved).*/\n    if (ev == 'reply' || ev == 'note') return byPerson(a)\n    return false\n}\nMap rec = asMap(binding.hasVariable('request') ? request : null)\nMap r = asMap(rec.properties)\nMap st = asMap(binding.hasVariable('settings') ? settings : null)\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { asMap(asMap(it).properties) }\nlong now = System.currentTimeMillis()\nlong lastMeaningful = (acts.findAll { meaningful(it) }.collect { (toMs(it.at) ?: 0L) as long }.max() ?: 0L) as long\nLong subAt = toMs(r.submittedAt)\nif (subAt != null && subAt > lastMeaningful) lastMeaningful = subAt\nString gist = str(r.gist)\nLong gistAt = toMs(r.gistAt)\nboolean stale = !gist || lastMeaningful > ((gistAt ?: 0L) as long)\nString model = str(st.summaryModelId)\nString state = (!str(rec.id) || r.removed == true) ? 'not_found' : (!stale ? 'fresh' : (!model ? 'nomodel' : 'stale'))\nreturn [state: state, now: now, claimBefore: now - 60000L, gist: gist ?: null, gistAt: gist ? gistAt : null,\n    modelId: model, newestMeaningfulAt: lastMeaningful]\n",
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\n// the same rule as Legal Intake | Get Request's gistStale (toMs, byPerson, meaningful, submittedAt), so the two never disagree\ndef toMs = { Object v ->\n    if (v == null) return null\n    if (v instanceof Number) { long n = ((Number) v).longValue(); return n > 0 ? n : null }\n    String t = str(v)\n    if (!(t ==~ /\\d+(\\.\\d+)?/)) return null\n    try { long n = new BigDecimal(t).longValue(); return n > 0 ? n : null } catch (Exception e) { return null }\n}\ndef low = { Object v -> str(v).toLowerCase() }\ndef byPerson = { Map a -> Map w = asMap(a.who); String n = low(w.name); n != 'clavia' && (str(w.userId) || str(w.email) || n) }\ndef meaningful = { Map a ->\n    String ev = low(a.ev), wt = low(a.what)\n    if (ev == 'submit' || ev == 'status') return true\n    if (ev == 'assign') return !wt.startsWith('could not')\n    if (ev == 'version') return wt ==~ /^(added|published|uploaded|new version|saved).*/\n    if (ev == 'reply' || ev == 'note') return byPerson(a)\n    return false\n}\nMap rec = asMap(binding.hasVariable('request') ? request : null)\nMap r = asMap(rec.properties)\nMap st = asMap(binding.hasVariable('settings') ? settings : null)\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { asMap(asMap(it).properties) }\nlong now = System.currentTimeMillis()\nlong lastMeaningful = (acts.findAll { meaningful(it) }.collect { (toMs(it.at) ?: 0L) as long }.max() ?: 0L) as long\nLong subAt = toMs(r.submittedAt)\nif (subAt != null && subAt > lastMeaningful) lastMeaningful = subAt\nString gist = str(r.gist)\nLong gistAt = toMs(r.gistAt)\nboolean stale = !gist || lastMeaningful > ((gistAt ?: 0L) as long)\n// Settings › Summary model when set, else the model Clavia runs on: never the environment's default\nString model = str(st.summaryModelId) ?: str(binding.hasVariable('agentModel') ? agentModel : null)\nString state = (!str(rec.id) || r.removed == true) ? 'not_found' : (!stale ? 'fresh' : (!model ? 'nomodel' : 'stale'))\nreturn [state: state, now: now, claimBefore: now - 60000L, gist: gist ?: null, gistAt: gist ? gistAt : null,\n    modelId: model, newestMeaningfulAt: lastMeaningful]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
+            "activity": {
+              "items": "{{ n_v6yif.outputs.objects[0] }}",
+              "source": "{{ n_v6yif.outputs.objects }}",
+              "ua:type": "mappedArray"
+            },
             "request": "{{ n_7epfy.outputs.objects[0] }}",
             "settings": "{{ n_k4y8a.outputs.objects[0].properties }}",
-            "activity": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_v6yif.outputs.objects }}",
-              "items": "{{ n_v6yif.outputs.objects[0] }}"
-            }
+            "agentModel": "{{ n_clvM.outputs.objects[0].properties.topicExecutionSettings.topicExecutionModel }}"
           }
         },
         "options": {
@@ -959,15 +1054,15 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_3nusm",
-        "index": 12,
+        "index": 13,
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_x2cqv.outputs.result.state }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "not_found"
-              }
+              },
+              "property": "{{ n_x2cqv.outputs.result.state }}"
             }
           ],
           "operator": "AND"
@@ -993,11 +1088,11 @@
         "fallbackMode": "STOP",
         "groupId": "n_3nusm@3y5iz-1@y",
         "id": "n_hrch7",
-        "index": 13,
+        "index": 14,
         "inputs": {
           "result": {
-            "updated": false,
-            "reason": "not_found"
+            "reason": "not_found",
+            "updated": false
           }
         },
         "options": {
@@ -1021,15 +1116,15 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_yet0p",
-        "index": 14,
+        "index": 15,
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_x2cqv.outputs.result.state }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "fresh"
-              }
+              },
+              "property": "{{ n_x2cqv.outputs.result.state }}"
             }
           ],
           "operator": "AND"
@@ -1055,13 +1150,13 @@
         "fallbackMode": "STOP",
         "groupId": "n_yet0p@3y5iz-1@y",
         "id": "n_atuz6",
-        "index": 15,
+        "index": 16,
         "inputs": {
           "result": {
             "gist": "{{ n_x2cqv.outputs.result.gist }}",
             "gistAt": "{{ n_x2cqv.outputs.result.gistAt }}",
-            "updated": false,
-            "reason": "fresh"
+            "reason": "fresh",
+            "updated": false
           }
         },
         "options": {
@@ -1085,15 +1180,15 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_c6tv0",
-        "index": 16,
+        "index": 17,
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_x2cqv.outputs.result.state }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "nomodel"
-              }
+              },
+              "property": "{{ n_x2cqv.outputs.result.state }}"
             }
           ],
           "operator": "AND"
@@ -1119,13 +1214,13 @@
         "fallbackMode": "STOP",
         "groupId": "n_c6tv0@3y5iz-1@y",
         "id": "n_oirrc",
-        "index": 17,
+        "index": 18,
         "inputs": {
           "result": {
             "gist": "{{ n_x2cqv.outputs.result.gist }}",
             "gistAt": "{{ n_x2cqv.outputs.result.gistAt }}",
-            "updated": false,
-            "reason": "failed"
+            "reason": "failed",
+            "updated": false
           }
         },
         "options": {
@@ -1149,52 +1244,52 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_yqrgo",
-        "index": 18,
+        "index": 19,
         "inputs": {
           "numberOfRecordsToUpdate": "MULTIPLE",
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_703nv.outputs.id }}"
-                }
+                },
+                "property": "id"
               },
               {
-                "operator": "OR",
                 "filters": [
                   {
-                    "property": "properties_gistRefreshingSince",
                     "filter": {
                       "operator": "MISSING"
-                    }
+                    },
+                    "property": "properties_gistRefreshingSince"
                   },
                   {
-                    "property": "properties_gistRefreshingSince",
                     "filter": {
                       "operator": "LT",
                       "value": "{{ n_x2cqv.outputs.result.claimBefore }}"
-                    }
+                    },
+                    "property": "properties_gistRefreshingSince"
                   }
-                ]
+                ],
+                "operator": "OR"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "object_type": "legal_request",
           "skipIfBlank": false,
           "skipVersionCapture": false,
           "updateFields": [
             {
-              "fieldName": "properties.gistRefreshingSince",
               "actionType": "SET",
+              "fieldName": "properties.gistRefreshingSince",
               "setValue": "{{ n_x2cqv.outputs.result.now }}"
             }
           ],
           "page": {
-            "offset": 0,
-            "limit": 1
+            "limit": 1,
+            "offset": 0
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -1220,15 +1315,15 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_66nhe",
-        "index": 19,
+        "index": 20,
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_yqrgo.outputs.count }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": 0
-              }
+              },
+              "property": "{{ n_yqrgo.outputs.count }}"
             }
           ],
           "operator": "AND"
@@ -1254,13 +1349,13 @@
         "fallbackMode": "STOP",
         "groupId": "n_66nhe@3y5iz-1@y",
         "id": "n_6r7v9",
-        "index": 20,
+        "index": 21,
         "inputs": {
           "result": {
             "gist": "{{ n_x2cqv.outputs.result.gist }}",
             "gistAt": "{{ n_x2cqv.outputs.result.gistAt }}",
-            "updated": false,
-            "reason": "busy"
+            "reason": "busy",
+            "updated": false
           }
         },
         "options": {
@@ -1284,19 +1379,19 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_ysv3i",
-        "index": 21,
+        "index": 22,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_703nv.outputs.id }}"
-                }
+                },
+                "property": "properties_requestId"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_document",
@@ -1305,8 +1400,8 @@
           "translationsOption": "DEFAULT",
           "page": {
             "limit": 50,
-            "paginateBy": "OFFSET",
-            "offset": 0
+            "offset": 0,
+            "paginateBy": "OFFSET"
           },
           "includeTotalCount": false,
           "numberOfRecordsToFetch": "MULTIPLE",
@@ -1333,19 +1428,19 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_lvxa5",
-        "index": 22,
+        "index": 23,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_703nv.outputs.id }}"
-                }
+                },
+                "property": "properties_requestId"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_comment",
@@ -1354,8 +1449,8 @@
           "translationsOption": "DEFAULT",
           "page": {
             "limit": 200,
-            "paginateBy": "OFFSET",
-            "offset": 0
+            "offset": 0,
+            "paginateBy": "OFFSET"
           },
           "includeTotalCount": false,
           "numberOfRecordsToFetch": "MULTIPLE",
@@ -1382,7 +1477,7 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_mrg6h",
-        "index": 23,
+        "index": 24,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -1400,21 +1495,6 @@
           "input": {
             "additionalProperties": false,
             "properties": {
-              "request": {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              "settings": {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              "documents": {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
               "activity": {
                 "items": {
                   "additionalProperties": true,
@@ -1428,32 +1508,47 @@
                   "type": "object"
                 },
                 "type": "array"
+              },
+              "documents": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "request": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "settings": {
+                "additionalProperties": true,
+                "type": "object"
               }
             },
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\n\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n// the same rule as Legal Intake | Get Request's gistStale (toMs, byPerson, meaningful, submittedAt), so the two never disagree\ndef toMs = { Object v ->\n    if (v == null) return null\n    if (v instanceof Number) { long n = ((Number) v).longValue(); return n > 0 ? n : null }\n    String t = str(v)\n    if (!(t ==~ /\\d+(\\.\\d+)?/)) return null\n    try { long n = new BigDecimal(t).longValue(); return n > 0 ? n : null } catch (Exception e) { return null }\n}\ndef low = { Object v -> str(v).toLowerCase() }\ndef byPerson = { Map a -> Map w = asMap(a.who); String n = low(w.name); n != 'clavia' && (str(w.userId) || str(w.email) || n) }\ndef meaningful = { Map a ->\n    String ev = low(a.ev), wt = low(a.what)\n    if (ev == 'submit' || ev == 'status') return true\n    if (ev == 'assign') return !wt.startsWith('could not')\n    if (ev == 'version') return wt ==~ /^(added|published|uploaded|new version|saved).*/\n    if (ev == 'reply' || ev == 'note') return byPerson(a)\n    return false\n}\ntry {\n    Map r = row(binding.hasVariable('request') ? request : null)\n    Map st = asMap(binding.hasVariable('settings') ? settings : null)\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    def day = { Object v -> (v instanceof Number) ? Instant.ofEpochMilli(v as long).atZone(z).toLocalDate().toString() : '' }\n    List docs = asList(binding.hasVariable('documents') ? documents : null).collect { row(it) }.findAll { it.removed != true }\n    List people = asList(r.dealTeam).collect { asMap(it) }\n    List acts = asList(binding.hasVariable('activity') ? activity : null).collect { row(it) }.findAll { meaningful(it) }\n        .sort { a, b -> (((a.at instanceof Number) ? a.at : 0) as long) <=> (((b.at instanceof Number) ? b.at : 0) as long) }\n    if (acts.size() > 20) acts = acts[-20..-1]\n    List cmts = asList(binding.hasVariable('comments') ? comments : null).collect { row(it) }.findAll { it.removed != true && str(it.status) != 'resolved' }\n    // someone known only by an email address is \"a colleague\": the line is shown on the page and must not carry an address\n    def named = { Map w -> str(w.name).contains('@') ? 'A colleague' : (str(w.name) ?: 'Someone') }\n    List L = []\n    L << ('Request ' + (str(r.status) == 'draft' ? '(a draft, not submitted yet)' : str(r.number)) + ': \"' + str(r.title) + '\".')\n    L << ('Type ' + (str(r.type) ?: 'not set') + '; status ' + str(r.status) +\n        (str(r.assigneeName) ? ('; assigned to ' + named([name: r.assigneeName])) : (r.assignee ? '; assigned' : '; unassigned')) +\n        (r.urgent == true ? '; urgent' : '') + (str(r.waitingOn) ? ('; waiting on ' + str(r.waitingOn)) : '') +\n        (day(r.due) ? ('; due ' + day(r.due)) : '') + (day(r.neededBy) ? ('; needed by ' + day(r.neededBy)) : '') + '.')\n    Map cp = asMap(r.counterparty)\n    if (str(r.counterpartyName) || str(cp.legalName)) L << ('Counterparty: ' + (str(cp.legalName) ?: str(r.counterpartyName)) + '.')\n    Map deal = asMap(r.deal)\n    if (str(deal.name) || str(r.dealName)) L << ('Deal: ' + (str(deal.name) ?: str(r.dealName)) + (deal.value != null ? (', ' + str(deal.currency) + ' ' + deal.value) : '') + (str(deal.stage) ? (', ' + str(deal.stage)) : '') + '.')\n    if (str(r.paper)) L << ('Paper: ' + (str(r.paper) == 'theirs' ? 'their paper' : 'our template') + '.')\n    Map sub = asMap(r.submitter)\n    if (str(sub.name)) L << ('Asked by ' + named(sub) + (str(sub.team) ? (' (' + str(sub.team) + ')') : '') + (str(r.detail) ? (': \"' + str(r.detail).take(300) + '\"') : '') + '.')\n    if (people) L << ('Deal team: ' + people.collect { named(it) + (str(it.title) ? (' (' + str(it.title) + ')') : '') }.join(', ') + '.')\n    if (docs) {\n        L << 'Documents:'\n        docs.take(15).each { Map d -> List vs = asList(d.versions); Map last = vs ? asMap(vs[-1]) : [:]\n            int open = cmts.count { str(it.documentId) == str(d.id) }\n            L << ('- ' + str(d.title) + ': v' + (vs ? vs.size() : 0) + (str(last.name) ? (' \"' + str(last.name) + '\"') : '') + (open ? (', ' + open + ' open comment' + (open == 1 ? '' : 's')) : '')) }\n    } else L << 'No documents yet.'\n    if (cmts) L << ('Open comments: ' + cmts.size() + '.')\n    if (acts) { L << 'Recent activity, oldest first:'; acts.each { Map a -> L << ('- ' + day(a.at) + ' ' + named(asMap(a.who)) + ' ' + str(a.what).replaceAll(/\\s+/, ' ').take(200)) } }\n    L << ('Today is ' + day(System.currentTimeMillis()) + '.')\n    String brief = L.join('\\n')\n    return [brief: brief.length() > 6000 ? brief.take(6000) : brief, ok: true]\n} catch (Exception e) {\n    return [brief: '', ok: false]\n}\n",
+          "code": "import java.time.*\n\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\n// the same rule as Legal Intake | Get Request's gistStale (toMs, byPerson, meaningful, submittedAt), so the two never disagree\ndef toMs = { Object v ->\n    if (v == null) return null\n    if (v instanceof Number) { long n = ((Number) v).longValue(); return n > 0 ? n : null }\n    String t = str(v)\n    if (!(t ==~ /\\d+(\\.\\d+)?/)) return null\n    try { long n = new BigDecimal(t).longValue(); return n > 0 ? n : null } catch (Exception e) { return null }\n}\ndef low = { Object v -> str(v).toLowerCase() }\ndef byPerson = { Map a -> Map w = asMap(a.who); String n = low(w.name); n != 'clavia' && (str(w.userId) || str(w.email) || n) }\ndef meaningful = { Map a ->\n    String ev = low(a.ev), wt = low(a.what)\n    if (ev == 'submit' || ev == 'status') return true\n    if (ev == 'assign') return !wt.startsWith('could not')\n    if (ev == 'version') return wt ==~ /^(added|published|uploaded|new version|saved).*/\n    if (ev == 'reply' || ev == 'note') return byPerson(a)\n    return false\n}\ntry {\n    Map r = row(binding.hasVariable('request') ? request : null)\n    Map st = asMap(binding.hasVariable('settings') ? settings : null)\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    def day = { Object v -> (v instanceof Number) ? Instant.ofEpochMilli(v as long).atZone(z).toLocalDate().toString() : '' }\n    List docs = asList(binding.hasVariable('documents') ? documents : null).collect { row(it) }.findAll { it.removed != true }\n    List people = asList(r.dealTeam).collect { asMap(it) }\n    List acts = asList(binding.hasVariable('activity') ? activity : null).collect { row(it) }.findAll { meaningful(it) && it.internal != true }\n        .sort { a, b -> (((a.at instanceof Number) ? a.at : 0) as long) <=> (((b.at instanceof Number) ? b.at : 0) as long) }\n    if (acts.size() > 20) acts = acts[-20..-1]\n    List cmts = asList(binding.hasVariable('comments') ? comments : null).collect { row(it) }.findAll { it.removed != true && str(it.status) != 'resolved' }\n    // someone known only by an email address is \"a colleague\": the line is shown on the page and must not carry an address\n    def named = { Map w -> str(w.name).contains('@') ? 'A colleague' : (str(w.name) ?: 'Someone') }\n    List L = []\n    L << ('Request ' + (str(r.status) == 'draft' ? '(a draft, not submitted yet)' : str(r.number)) + ': \"' + str(r.title) + '\".')\n    L << ('Type ' + (str(r.type) ?: 'not set') + '; status ' + str(r.status) +\n        (str(r.assigneeName) ? ('; assigned to ' + named([name: r.assigneeName])) : (r.assignee ? '; assigned' : '; unassigned')) +\n        (r.urgent == true ? '; urgent' : '') + (str(r.waitingOn) ? ('; waiting on ' + str(r.waitingOn)) : '') +\n        (day(r.due) ? ('; due ' + day(r.due)) : '') + (day(r.neededBy) ? ('; needed by ' + day(r.neededBy)) : '') + '.')\n    Map cp = asMap(r.counterparty)\n    // who handles it: without this the model reads 'unassigned' as waiting for legal, though Clavia may have it\n    String hand = str(r.handling)\n    if (hand) L << ('Handled by: ' + (hand == 'ai' ? 'Clavia, end to end' : hand == 'ai_then_lawyer' ? 'Clavia first, then a lawyer' : 'a lawyer') +\n        (str(r.ruleName) ? (' (routing rule: ' + str(r.ruleName) + ')') : '') + '.')\n    if (str(r.counterpartyName) || str(cp.legalName)) L << ('Counterparty: ' + (str(cp.legalName) ?: str(r.counterpartyName)) + '.')\n    Map deal = asMap(r.deal)\n    if (str(deal.name) || str(r.dealName)) L << ('Deal: ' + (str(deal.name) ?: str(r.dealName)) + (deal.value != null ? (', ' + str(deal.currency) + ' ' + deal.value) : '') + (str(deal.stage) ? (', ' + str(deal.stage)) : '') + '.')\n    if (str(r.paper)) L << ('Paper: ' + (str(r.paper) == 'theirs' ? 'their paper' : 'our template') + '.')\n    Map sub = asMap(r.submitter)\n    if (str(sub.name)) L << ('Asked by ' + named(sub) + (str(sub.team) ? (' (' + str(sub.team) + ')') : '') + (str(r.detail) ? (': \"' + str(r.detail).take(300) + '\"') : '') + '.')\n    if (people) L << ('Deal team: ' + people.collect { named(it) + (str(it.title) ? (' (' + str(it.title) + ')') : '') }.join(', ') + '.')\n    if (docs) {\n        L << 'Documents:'\n        docs.take(15).each { Map d -> List vs = asList(d.versions); Map last = vs ? asMap(vs[-1]) : [:]\n            int open = cmts.count { str(it.documentId) == str(d.id) }\n            L << ('- ' + str(d.title) + ': v' + (vs ? vs.size() : 0) + (str(last.name) ? (' \"' + str(last.name) + '\"') : '')) }\n    } else L << 'No documents yet.'\n    if (acts) { L << 'Recent activity, oldest first:'; acts.each { Map a -> L << ('- ' + day(a.at) + ' ' + named(asMap(a.who)) + ' ' + str(a.what).replaceAll(/\\s+/, ' ').take(200)) } }\n    L << ('Today is ' + day(System.currentTimeMillis()) + '.')\n    String brief = L.join('\\n')\n    return [brief: brief.length() > 6000 ? brief.take(6000) : brief, ok: true]\n} catch (Exception e) {\n    return [brief: '', ok: false]\n}\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "request": "{{ n_7epfy.outputs.objects[0] }}",
-            "settings": "{{ n_k4y8a.outputs.objects[0].properties }}",
-            "documents": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_ysv3i.outputs.objects }}",
-              "items": "{{ n_ysv3i.outputs.objects[0] }}"
-            },
             "activity": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_v6yif.outputs.objects[0] }}",
               "source": "{{ n_v6yif.outputs.objects }}",
-              "items": "{{ n_v6yif.outputs.objects[0] }}"
+              "ua:type": "mappedArray"
             },
             "comments": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_lvxa5.outputs.objects[0] }}",
               "source": "{{ n_lvxa5.outputs.objects }}",
-              "items": "{{ n_lvxa5.outputs.objects[0] }}"
-            }
+              "ua:type": "mappedArray"
+            },
+            "documents": {
+              "items": "{{ n_ysv3i.outputs.objects[0] }}",
+              "source": "{{ n_ysv3i.outputs.objects }}",
+              "ua:type": "mappedArray"
+            },
+            "request": "{{ n_7epfy.outputs.objects[0] }}",
+            "settings": "{{ n_k4y8a.outputs.objects[0].properties }}"
           }
         },
         "options": {
@@ -1468,6 +1563,288 @@
       },
       {
         "context": {
+          "appName": "variable_by_unifyapps",
+          "resourceVersion": 449,
+          "resourceName": "variable_by_unifyapps_create_list",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "3y5iz-1",
+        "id": "n_m016fu",
+        "index": 25,
+        "inputSchema": {
+          "type": "SCHEMA_AND_LAYOUT",
+          "dynamic": false,
+          "layout": {
+            "createList": {
+              "items": {
+                "ui:description": "Set the initial values of the list (defaults to empty)",
+                "ui:title": "Initial list items"
+              },
+              "ua:type": {
+                "ui:widget": "hidden"
+              },
+              "ui:order": [
+                "*",
+                "items"
+              ],
+              "ui:title": ""
+            },
+            "ua:title": {
+              "ui:widget": "hidden"
+            },
+            "ua:list_type": {
+              "ui:widget": "hidden"
+            }
+          },
+          "schema": {
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "OBJECT"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "properties": {},
+                          "type": "object"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "STRING"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of String",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "INTEGER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "integer"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Integers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "NUMBER"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Numbers",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ua:list_type": {
+                      "const": "BOOLEAN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "createList": {
+                      "properties": {
+                        "items": {
+                          "type": "boolean"
+                        },
+                        "source": {
+                          "format": "ua:source",
+                          "title": "List of Booleans",
+                          "type": "string"
+                        }
+                      },
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            ],
+            "format": "ua:list",
+            "type": "object",
+            "properties": {
+              "createList": {
+                "properties": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "text": {
+                        "title": "Text",
+                        "type": "string"
+                      },
+                      "type": {
+                        "title": "Type",
+                        "type": "string"
+                      }
+                    },
+                    "required": [],
+                    "type": [
+                      "object",
+                      "string",
+                      "number",
+                      "boolean",
+                      "integer"
+                    ]
+                  },
+                  "source": {
+                    "format": "ua:source",
+                    "title": "List Item Source",
+                    "type": "string"
+                  },
+                  "ua:type": {
+                    "default": "mappedArray",
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              "ua:list_type": {
+                "default": "OBJECT",
+                "oneOf": [
+                  {
+                    "const": "OBJECT",
+                    "title": "Object"
+                  },
+                  {
+                    "const": "STRING",
+                    "title": "String"
+                  },
+                  {
+                    "const": "NUMBER",
+                    "title": "Number"
+                  },
+                  {
+                    "const": "INTEGER",
+                    "title": "Integer"
+                  },
+                  {
+                    "const": "BOOLEAN",
+                    "title": "Boolean"
+                  }
+                ],
+                "title": "List Type",
+                "type": "string"
+              },
+              "ua:title": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "inputs": {
+          "createList": {
+            "items": {
+              "text": "{{ n_mrg6h.outputs.result.brief }}",
+              "type": "text"
+            },
+            "ua:type": "mappedArray"
+          },
+          "ua:title": "content",
+          "ua:list_type": "OBJECT"
+        },
+        "outputSchema": {
+          "type": "SCHEMA",
+          "dynamic": false,
+          "schema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "disableActions": true,
+                "items": {
+                  "properties": {
+                    "text": {
+                      "title": "Text",
+                      "type": "string"
+                    },
+                    "type": {
+                      "title": "Type",
+                      "type": "string"
+                    }
+                  },
+                  "required": [],
+                  "type": "object"
+                },
+                "title": "content",
+                "type": "array"
+              }
+            }
+          }
+        },
+        "skip": false,
+        "subTitle": "Variable by UnifyApps",
+        "title": "Message for the model",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "callables",
           "resourceName": "callables_call_automation",
           "type": "APPLICATION"
@@ -1477,20 +1854,34 @@
         "fallbackMode": "MANUAL",
         "groupId": "3y5iz-1",
         "id": "n_016fu",
-        "index": 24,
+        "index": 26,
         "inputs": {
-          "automationId": "66dfd76eb70dad256986b784",
+          "automationId": "66ac70650f725f5b425d12d8",
           "synchronous": true,
-          "version": "-1",
           "parameters": {
-            "content": "{{ n_mrg6h.outputs.result.brief }}",
-            "maxTokens": 120,
+            "message": {
+              "items": {
+                "content": {
+                  "items": "{{ n_m016fu.outputs.items[0] }}",
+                  "source": "{{ n_m016fu.outputs.items }}",
+                  "ua:type": "mappedArray"
+                },
+                "role": "user"
+              },
+              "ua:type": "mappedArray"
+            },
+            "systemPrompt": "You write one line for a legal request's page, read by the legal team and by the person who asked: where this request stands right now, who has it and what it is waiting on. One sentence, at most 25 words, plain words, no greeting, no quotation marks, no markdown. Use only facts in the brief; never invent dates, names or amounts. Write in the language the request is written in.",
+            "maxTokens": 4000,
             "modelId": "{{ n_x2cqv.outputs.result.modelId }}",
-            "response_format": "text",
-            "systemPrompt": "You write one line for a legal team's request page: where this request stands right now and what it is waiting on. One sentence, at most 25 words, plain words, no greeting, no quotation marks, no markdown. Use only facts in the brief; never invent dates, names or amounts. Write in the language the request is written in.",
-            "temperature": 0.2,
-            "type": "text"
+            "responseFormat": {
+              "type": "text"
+            },
+            "logProbs": false,
+            "parentExecutionId": "{{ __RUN__.outputs.executionId }}",
+            "parentWorkflowId": "{{ __RUN__.outputs.workflowId }}",
+            "parentType": "Legal Intake | Refresh Summary"
           },
+          "version": "-1",
           "executeOnSameVM": false
         },
         "options": {
@@ -1514,41 +1905,41 @@
         "fallbackMode": "STOP",
         "groupId": "n_016fu@3y5iz-1@error",
         "id": "n_b7ytu",
-        "index": 25,
+        "index": 27,
         "inputs": {
           "numberOfRecordsToUpdate": "MULTIPLE",
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_703nv.outputs.id }}"
-                }
+                },
+                "property": "id"
               },
               {
-                "property": "properties_gistRefreshingSince",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_x2cqv.outputs.result.now }}"
-                }
+                },
+                "property": "properties_gistRefreshingSince"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "object_type": "legal_request",
           "skipIfBlank": false,
           "skipVersionCapture": false,
           "updateFields": [
             {
-              "fieldName": "properties.gistRefreshingSince",
               "actionType": "UNSET",
+              "fieldName": "properties.gistRefreshingSince",
               "setValue": "=\"\""
             }
           ],
           "page": {
-            "offset": 0,
-            "limit": 1
+            "limit": 1,
+            "offset": 0
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -1574,13 +1965,13 @@
         "fallbackMode": "STOP",
         "groupId": "n_016fu@3y5iz-1@error",
         "id": "n_6rrm2",
-        "index": 26,
+        "index": 28,
         "inputs": {
           "result": {
             "gist": "{{ n_x2cqv.outputs.result.gist }}",
             "gistAt": "{{ n_x2cqv.outputs.result.gistAt }}",
-            "updated": false,
-            "reason": "failed"
+            "reason": "failed",
+            "updated": false
           }
         },
         "options": {
@@ -1604,16 +1995,16 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_gnjk7",
-        "index": 27,
+        "index": 29,
         "inputs": {
           "output": {
             "additionalProperties": false,
             "properties": {
-              "text": {
-                "type": "string"
-              },
               "ok": {
                 "type": "boolean"
+              },
+              "text": {
+                "type": "string"
               }
             },
             "required": [],
@@ -1657,15 +2048,15 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_d0qom",
-        "index": 28,
+        "index": 30,
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_gnjk7.outputs.result.ok }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "false"
-              }
+              },
+              "property": "{{ n_gnjk7.outputs.result.ok }}"
             }
           ],
           "operator": "AND"
@@ -1691,41 +2082,41 @@
         "fallbackMode": "STOP",
         "groupId": "n_d0qom@3y5iz-1@y",
         "id": "n_36130",
-        "index": 29,
+        "index": 31,
         "inputs": {
           "numberOfRecordsToUpdate": "MULTIPLE",
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_703nv.outputs.id }}"
-                }
+                },
+                "property": "id"
               },
               {
-                "property": "properties_gistRefreshingSince",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_x2cqv.outputs.result.now }}"
-                }
+                },
+                "property": "properties_gistRefreshingSince"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "object_type": "legal_request",
           "skipIfBlank": false,
           "skipVersionCapture": false,
           "updateFields": [
             {
-              "fieldName": "properties.gistRefreshingSince",
               "actionType": "UNSET",
+              "fieldName": "properties.gistRefreshingSince",
               "setValue": "=\"\""
             }
           ],
           "page": {
-            "offset": 0,
-            "limit": 1
+            "limit": 1,
+            "offset": 0
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -1751,13 +2142,13 @@
         "fallbackMode": "STOP",
         "groupId": "n_d0qom@3y5iz-1@y",
         "id": "n_ahi3m",
-        "index": 30,
+        "index": 32,
         "inputs": {
           "result": {
             "gist": "{{ n_x2cqv.outputs.result.gist }}",
             "gistAt": "{{ n_x2cqv.outputs.result.gistAt }}",
-            "updated": false,
-            "reason": "failed"
+            "reason": "failed",
+            "updated": false
           }
         },
         "options": {
@@ -1781,51 +2172,51 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_tzhas",
-        "index": 31,
+        "index": 33,
         "inputs": {
           "numberOfRecordsToUpdate": "MULTIPLE",
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_703nv.outputs.id }}"
-                }
+                },
+                "property": "id"
               },
               {
-                "property": "properties_gistRefreshingSince",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_x2cqv.outputs.result.now }}"
-                }
+                },
+                "property": "properties_gistRefreshingSince"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "object_type": "legal_request",
           "skipIfBlank": false,
           "skipVersionCapture": false,
           "updateFields": [
             {
-              "fieldName": "properties.gist",
               "actionType": "SET",
+              "fieldName": "properties.gist",
               "setValue": "{{ n_gnjk7.outputs.result.text }}"
             },
             {
-              "fieldName": "properties.gistAt",
               "actionType": "SET",
+              "fieldName": "properties.gistAt",
               "setValue": "{{ n_x2cqv.outputs.result.now }}"
             },
             {
-              "fieldName": "properties.gistRefreshingSince",
               "actionType": "UNSET",
+              "fieldName": "properties.gistRefreshingSince",
               "setValue": "=\"\""
             }
           ],
           "page": {
-            "offset": 0,
-            "limit": 1
+            "limit": 1,
+            "offset": 0
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -1851,15 +2242,15 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_k7rl8",
-        "index": 32,
+        "index": 34,
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_tzhas.outputs.count }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": 0
-              }
+              },
+              "property": "{{ n_tzhas.outputs.count }}"
             }
           ],
           "operator": "AND"
@@ -1885,13 +2276,13 @@
         "fallbackMode": "STOP",
         "groupId": "n_k7rl8@3y5iz-1@y",
         "id": "n_why7r",
-        "index": 33,
+        "index": 35,
         "inputs": {
           "result": {
             "gist": "{{ n_x2cqv.outputs.result.gist }}",
             "gistAt": "{{ n_x2cqv.outputs.result.gistAt }}",
-            "updated": false,
-            "reason": "busy"
+            "reason": "busy",
+            "updated": false
           }
         },
         "options": {
@@ -1915,7 +2306,7 @@
         "fallbackMode": "STOP",
         "groupId": "3y5iz-1",
         "id": "n_ahhqd",
-        "index": 34,
+        "index": 36,
         "inputs": {
           "result": {
             "gist": "{{ n_gnjk7.outputs.result.text }}",
@@ -1932,9 +2323,61 @@
         "subTitle": "Written",
         "title": "Respond to automation",
         "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "3y5iz-1",
+        "id": "n_lgAcc",
+        "index": 37,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": -1,
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -1944,12 +2387,11 @@
         "tierName": "global"
       }
     },
-    "standard": false,
+    "standard": true,
     "tags": [
       "AI Generated",
       "Nebula"
     ],
-    "version": 5,
-    "entityType": "WORKFLOW_DEFINITION"
+    "version": 15
   }
 }

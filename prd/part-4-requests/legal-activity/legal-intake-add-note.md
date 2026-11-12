@@ -316,7 +316,7 @@ proofs: []
 sources:
   - fe:data/callables.ts "overridable"
   - fe:data/intakeActions.ts "const params: LegalAddNoteInput = {"
-  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "mentions: asList(p.mentions).collect { asMap(it) }"
+  - be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "asList(p.mentions).collect { asMap(it) }.findAll { str(it.userId) || str(it.name) }"
 ```
 
 **The mention is no longer one of them.** It was until LB-96, which widened the wrapper and put an at

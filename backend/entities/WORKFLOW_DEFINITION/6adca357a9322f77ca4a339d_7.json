@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6adca357a9322f77ca4a339d",
   "version": 7,
-  "cachedAt": "2026-11-02T09:36:26.615Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -13,22 +13,22 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793182072176,
+    "createdTime": 1792844631368,
     "deleted": false,
-    "deployedVersion": 6,
+    "deployedVersion": 9,
     "deploymentState": {
-      "deployedAt": 1793612024490,
-      "deployedBy": 51870,
-      "deployedDefinitionId": "6ae858f8fbdd550a9a4cf0a3",
-      "deploymentNotes": "Remove OBJ_lb_member: caller is the signed-in platform user; legal = app Legal role; read gate copied from Get Request (gated); denied and missing both answer \"Request not found\".",
+      "deployedAt": 1794390843477,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6af43b3bfdb3ab719c90c794",
+      "deploymentNotes": "who counts as legal from Settings legalAccess (uacode #60653), QA end-to-end",
       "status": "DEPLOYED",
-      "version": 6,
-      "workflowVersion": 7
+      "version": 9,
+      "workflowVersion": 9
     },
-    "description": "Everything the request page shows in one call: the request, its documents with their versions, the deal team, the latest activity and, with includeComments, the comment threads (filtered) and their counts per status, per document and on the caller.",
+    "description": "Everything the request page shows in one call: the request, its documents with their versions, the deal team, the latest activity and, with includeComments, the comment threads (filtered) and their counts per status, per document and on the caller. The summary box comes from Legal Intake | Request Summary.",
     "edges": [
       {
-        "fromNodeId": "n_start",
+        "fromNodeId": "n_lgAcc",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_txpro",
@@ -159,18 +159,46 @@
       },
       {
         "fromNodeId": "n_assemble",
+        "id": "next@n_assemble@n_summ",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_summ",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_summ",
+        "id": "next@n_summ@n_stop",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_stop",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6adca357a9322f77ca4a339d",
-    "lastModifiedBy": 51870,
-    "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793612024491,
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794330755375,
     "lcName": "legal intake | get request",
-    "modifiedTime": 1793612024491,
+    "modifiedTime": 1794390850942,
     "name": "Legal Intake | Get Request",
     "nodes": [
       {
@@ -214,18 +242,18 @@
                 },
                 "type": "array"
               },
+              "error": {
+                "type": "string"
+              },
+              "ok": {
+                "type": "boolean"
+              },
               "people": {
                 "items": {
                   "additionalProperties": true,
                   "type": "object"
                 },
                 "type": "array"
-              },
-              "error": {
-                "type": "string"
-              },
-              "ok": {
-                "type": "boolean"
               },
               "request": {
                 "additionalProperties": true,
@@ -314,31 +342,31 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ __RUN__.outputs.isAnonymousUser }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": true
-              }
+              },
+              "property": "{{ __RUN__.outputs.isAnonymousUser }}"
             },
             {
-              "property": "{{ __RUN__.outputs.userId }}",
               "filter": {
                 "operator": "MISSING"
-              }
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
             },
             {
-              "property": "{{ __RUN__.outputs.userId }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": 0
-              }
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
             },
             {
-              "property": "{{ __RUN__.outputs.userId }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": -1
-              }
+              },
+              "property": "{{ __RUN__.outputs.userId }}"
             }
           ],
           "operator": "OR"
@@ -394,7 +422,7 @@
         "id": "n_mdvdr",
         "index": 4,
         "inputs": {
-          "applicationId": "app-7d0745e1e831",
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
           "user": "{{ __RUN__.outputs.userId }}"
         },
         "options": {
@@ -421,7 +449,6 @@
         "index": 5,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
               "given": {
@@ -431,17 +458,18 @@
                 "type": "string"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
               "given": {
                 "type": "string"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "code": "String given = binding.hasVariable('given') && given != null ? given.toString().trim() : ''\ndef m = given =~ /(?i)^(?:rq)?[\\s#-]*(\\d+)$/\nreturn [given: given, number: m.find() ? 'RQ-' + m.group(1) : '']",
           "compile_static": false,
@@ -475,16 +503,16 @@
         "index": 6,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_number",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_rqKey.outputs.result.number }}"
-                }
+                },
+                "property": "properties_number"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_request",
@@ -523,46 +551,46 @@
         "index": 7,
         "inputs": {
           "output": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
               "id": {
                 "type": "string"
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "input": {
-            "type": "object",
             "additionalProperties": false,
             "properties": {
+              "found": {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "given": {
                 "type": "string"
               },
               "number": {
                 "type": "string"
-              },
-              "found": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
               }
             },
-            "required": []
+            "required": [],
+            "type": "object"
           },
           "code": "String given = binding.hasVariable('given') && given != null ? given.toString().trim() : ''\nString number = binding.hasVariable('number') && number != null ? number.toString() : ''\nList found = binding.hasVariable('found') && found instanceof List ? (List) found : []\nString hit = number && found ? (found[0] instanceof Map ? (((Map) found[0]).id ?: '').toString() : '') : ''\nreturn [id: hit ?: given]",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
-            "given": "{{ n_start.outputs.id }}",
-            "number": "{{ n_rqKey.outputs.result.number }}",
             "found": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_rqNum.outputs.objects[0] }}",
               "source": "{{ n_rqNum.outputs.objects }}",
-              "items": "{{ n_rqNum.outputs.objects[0] }}"
-            }
+              "ua:type": "mappedArray"
+            },
+            "given": "{{ n_start.outputs.id }}",
+            "number": "{{ n_rqKey.outputs.result.number }}"
           }
         },
         "options": {
@@ -647,6 +675,10 @@
               "anon": {
                 "type": "boolean"
               },
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
               "request": {
                 "additionalProperties": true,
                 "type": "object"
@@ -662,11 +694,12 @@
             "required": [],
             "type": "object"
           },
-          "code": "// who may read this request (the same test as Legal Intake | Get Request (gated)): legal (an app Legal role) reads every\n// request; the submitter reads theirs; a deal-team member reads a submitted one (not a draft). Anyone else, and a request\n// that could not be read, get the same answer: not found. People are platform users; no member record is read.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\nList LEGAL_ROLE_IDS = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\n\nString uid = text(value('user_id'))\nboolean anon = text(value('anon')) == 'true'\nboolean signedIn = !anon && uid != '' && uid != '0' && uid != '-1' && uid != 'null'\n\n// userRoles does not arrive as a Groovy List: match the ids against its text. A failed read counts as not legal.\nString roleText = ''\ntry {\n  Object r = value('roles')\n  if (r != null) {\n    Object ur = (r instanceof Map) ? ((Map) r).get('userRoles') : r.userRoles\n    roleText = ur == null ? '' : String.valueOf(ur)\n  }\n} catch (Exception e) { roleText = '' }\nboolean legal = signedIn && LEGAL_ROLE_IDS.any { roleText.contains(it) }\n\nMap req = asMap(value('request'))\nMap p = asMap(req.properties)\nString reqId = text(req.id)\nboolean mine = signedIn && text(asMap(p.submitter).userId) == uid\nboolean team = signedIn && (p.dealTeam instanceof List) && ((List) p.dealTeam).any { text(asMap(it).userId) == uid }\nboolean isDraft = text(p.status) == 'draft' || text(p.number) == ''\nboolean allowed = signedIn && reqId != '' && (isDraft ? (legal || mine) : (legal || mine || team))\n\nresult = [\n  may_act: allowed,\n  verdict: allowed ? 'allow' : 'deny',\n  message: allowed ? '' : 'Request not found',\n  is_legal: legal,\n  role: legal ? 'legal' : (mine ? 'submitter' : (team ? 'deal team' : ''))\n]\n",
+          "code": "// who counts as legal on this tenant: legal_intake_settings.legalAccess, else Orbit's ids\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nLEGAL_ROLE_IDS_T = (LEGAL_ACCESS_T.legalRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.legalRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.legalRoleIds).collect { String.valueOf(it) } : ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nADMIN_ROLE_IDS_T = (LEGAL_ACCESS_T.adminRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.adminRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.adminRoleIds).collect { String.valueOf(it) } : ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nLEGAL_TEAM_T = LEGAL_ACCESS_T.legalTeamId ? String.valueOf(LEGAL_ACCESS_T.legalTeamId) : '6ae6e719bb03e47586493e1c'\nTEAM_ADMIN_T = LEGAL_ACCESS_T.teamAdminRoleId ? String.valueOf(LEGAL_ACCESS_T.teamAdminRoleId) : '6ae6e7c19bb47a32e2e9219a'\n// who may read this request (the same test as Legal Intake | Get Request (gated)): legal (an app Legal role) reads every\n// request; the submitter reads theirs; a deal-team member reads a submitted one (not a draft). Anyone else, and a request\n// that could not be read, get the same answer: not found. People are platform users; no member record is read.\ndef value = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef text = { v -> v == null ? '' : v.toString().trim() }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\nList LEGAL_ROLE_IDS = LEGAL_ROLE_IDS_T\n\nString uid = text(value('user_id'))\nboolean anon = text(value('anon')) == 'true'\nboolean signedIn = !anon && uid != '' && uid != '0' && uid != '-1' && uid != 'null'\n\n// userRoles does not arrive as a Groovy List: match the ids against its text. A failed read counts as not legal.\nString roleText = ''\ntry {\n  Object r = value('roles')\n  if (r != null) {\n    Object ur = (r instanceof Map) ? ((Map) r).get('userRoles') : r.userRoles\n    roleText = ur == null ? '' : String.valueOf(ur)\n  }\n} catch (Exception e) { roleText = '' }\nboolean legal = signedIn && LEGAL_ROLE_IDS.any { roleText.contains(it) }\n\nMap req = asMap(value('request'))\nMap p = asMap(req.properties)\nString reqId = text(req.id)\nboolean mine = signedIn && text(asMap(p.submitter).userId) == uid\nboolean team = signedIn && (p.dealTeam instanceof List) && ((List) p.dealTeam).any { text(asMap(it).userId) == uid }\nboolean isDraft = text(p.status) == 'draft' || text(p.number) == ''\nboolean allowed = signedIn && reqId != '' && (isDraft ? (legal || mine) : (legal || mine || team))\n\nresult = [\n  may_act: allowed,\n  verdict: allowed ? 'allow' : 'deny',\n  message: allowed ? '' : 'Request not found',\n  is_legal: legal,\n  role: legal ? 'legal' : (mine ? 'submitter' : (team ? 'deal team' : ''))\n]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "anon": "{{ __RUN__.outputs.isAnonymousUser }}",
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
             "request": {
               "id": "{{ n_req.outputs.id }}",
               "properties": "{{ n_req.outputs.properties }}"
@@ -702,11 +735,11 @@
         "inputs": {
           "filters": [
             {
-              "property": "{{ n_v4n2c.outputs.result.verdict }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "deny"
-              }
+              },
+              "property": "{{ n_v4n2c.outputs.result.verdict }}"
             }
           ],
           "operator": "AND"
@@ -764,16 +797,16 @@
         "index": 12,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_rqId.outputs.result.id }}"
-                }
+                },
+                "property": "properties_requestId"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_document",
@@ -813,16 +846,16 @@
         "index": 13,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_rqId.outputs.result.id }}"
-                }
+                },
+                "property": "properties_requestId"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_activity",
@@ -868,16 +901,16 @@
         "index": 14,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_rqId.outputs.result.id }}"
-                }
+                },
+                "property": "properties_requestId"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_comment",
@@ -922,16 +955,16 @@
         "index": 15,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_key",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "default"
-                }
+                },
+                "property": "properties_key"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_intake_settings",
@@ -970,63 +1003,63 @@
         "index": 16,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_requestId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_rqId.outputs.result.id }}"
-                }
+                },
+                "property": "properties_requestId"
               },
               {
-                "operator": "OR",
                 "filters": [
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "submit"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "status"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "assign"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "version"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "reply"
-                    }
+                    },
+                    "property": "properties_ev"
                   },
                   {
-                    "property": "properties_ev",
                     "filter": {
                       "operator": "EQUAL",
                       "value": "note"
-                    }
+                    },
+                    "property": "properties_ev"
                   }
-                ]
+                ],
+                "operator": "OR"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "shouldSearchInAnalyticsStore": false,
           "object_type": "legal_activity",
@@ -1145,8 +1178,9 @@
               "isLegal": {
                 "type": "boolean"
               },
-              "userName": {
-                "type": "string"
+              "params": {
+                "additionalProperties": true,
+                "type": "object"
               },
               "recent": {
                 "items": {
@@ -1155,54 +1189,53 @@
                 },
                 "type": "array"
               },
-              "settings": {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              "params": {
-                "additionalProperties": true,
-                "type": "object"
-              },
               "record": {
                 "additionalProperties": true,
                 "type": "object"
               },
+              "settings": {
+                "additionalProperties": true,
+                "type": "object"
+              },
               "userId": {
+                "type": "string"
+              },
+              "userName": {
                 "type": "string"
               }
             },
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nMap r = asMap(binding.hasVariable('record') ? record : null)\nMap p = asMap(binding.hasVariable('params') ? params : null)\nList cmts = asList(binding.hasVariable('comments') ? comments : null).collect { Map d -> asMap(d) }\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { Map d -> asMap(d) }\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { Map d -> asMap(d) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\ndef row = { Map d -> [id: str(d.id)] + asMap(d.properties) }\nMap req = row(r)\nList ds = docs.findAll { !(asMap(it.properties).removed == true) }.collect { row(it) }\n// the deal team: platform users on the request (dealTeam)\nList ps = asList(req.dealTeam).collect { asMap(it) }\nList as_ = acts.collect { row(it) }.sort { a, b -> ((b.at ?: 0) as long) <=> ((a.at ?: 0) as long) }\nint open = ds.sum { Map d -> asMap(d.openComments).open ?: 0 } ?: 0\nMap out = [request: req, documents: ds, people: ps, activity: as_, counts: [documents: ds.size(), people: ps.size(), activity: as_.size()]]\nif (p.includeComments == true || str(p.includeComments) == 'true') {\n    // the Comments tab and the pane's list: by document, status, who it is on and words, with the counts the tabs show\n    String cd = str(p.commentsDocumentId), cs = str(p.commentsStatus), q = str(p.commentsQ).toLowerCase()\n    Object av = p.commentsAssignee\n    List asg = (av instanceof List ? (List) av : (str(av) ? [av] : [])).collect { str(it) }.findAll { it }\n    // who reads which thread (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned): legal (an app Legal role) every thread;\n    // anyone else only the threads that mention them or that they wrote. A deleted document's threads go with it (Undo\n    // of the delete brings them back)\n    boolean legalReader = str(binding.hasVariable('isLegal') ? isLegal : null) == 'true'\n    Set liveDocs = ds.collect { str(it.id) } as Set\n    def namesMe = { Map c -> meId && (asList(c.mentions).any { str(asMap(it).userId) == meId } || str(asMap(c.author).userId) == meId || str(asMap(asMap(c.author).onBehalfOf).userId) == meId) }\n    List all = cmts.collect { row(it) }.findAll { it.removed != true && liveDocs.contains(str(it.documentId)) && (legalReader || namesMe(it)) }\n    out.comments = all.findAll { Map c -> (!cd || str(c.documentId) == cd) && (!cs || str(c.status) == cs) &&\n        (!asg || asg.contains(str(c.assignee))) &&\n        (!q || (str(c.text) + ' ' + str(c.quote) + ' ' + asList(c.replies).collect { str(asMap(it).text) }.join(' ')).toLowerCase().contains(q)) }\n                      .sort { a, b -> ((b.at ?: 0) as long) <=> ((a.at ?: 0) as long) }\n    List unresolved = all.findAll { str(it.status) != 'resolved' }\n    Map byDoc = [:]\n    unresolved.each { byDoc[str(it.documentId)] = (byDoc[str(it.documentId)] ?: 0) + 1 }\n    out.counts.openComments = unresolved.size()\n    out.counts.comments = [open: all.count { str(it.status) == 'open' }, replied: all.count { str(it.status) == 'replied' },\n        resolved: all.count { str(it.status) == 'resolved' }, onMe: meId ? unresolved.count { str(it.assignee) == meId } : 0,\n        byDocument: byDoc]\n}\n// the Overview's summary box: facts built here, the gist read from the request\nMap stg = asMap(binding.hasVariable('settings') ? settings : null)\nString meName = str(binding.hasVariable('userName') ? userName : null)\nList recent = asList(binding.hasVariable('recent') ? recent : null).collect { row(asMap(it)) }\nZoneId sz = zoneOf(str(stg.timezone) ?: 'Asia/Kolkata')\nLocalDate today = LocalDate.now(sz)\ndef low = { Object v -> str(v).toLowerCase() }\ndef firstName = { Object v -> String n = str(v); n ? n.split(/\\s+/)[0] : '' }\ndef clip = { Object v, int max ->\n    String t = str(v)\n    if (t.length() <= max) return t\n    String cut = t.substring(0, max - 1)\n    int sp = cut.lastIndexOf(' ')\n    if (sp > 0) cut = cut.substring(0, sp)\n    return cut.replaceAll(/[\\s,;:.\\-]+$/, '') + '…'\n}\ndef toMs = { Object v ->\n    if (v == null) return null\n    if (v instanceof Number) { long n = ((Number) v).longValue(); return n > 0 ? n : null }\n    String t = str(v)\n    if (!(t ==~ /\\d+(\\.\\d+)?/)) return null\n    try { long n = new BigDecimal(t).longValue(); return n > 0 ? n : null } catch (Exception e) { return null }\n}\ndef dayLabel = { long ms ->\n    ZonedDateTime d = Instant.ofEpochMilli(ms).atZone(sz)\n    String s = d.dayOfMonth + ' ' + d.format(DateTimeFormatter.ofPattern('MMM', Locale.ENGLISH))\n    return d.year == today.year ? s : s + ' ' + d.year\n}\nMap sub = asMap(req.submitter)\nString who = str(sub.name) ?: 'Someone'\nString whoFirst = firstName(sub.name)\nString team = str(sub.team)\nString cp = str(req.counterpartyName) ?: str(asMap(req.counterparty).name)\nString tp = low(req.type)\nMap WANTS = [\n    'nda': 'an NDA',\n    'contract review': 'a contract reviewed', 'contract_review': 'a contract reviewed', 'review': 'a contract reviewed',\n    'drafting': 'an agreement drafted', 'draft': 'an agreement drafted',\n    'advice': 'an answer to a question', 'question': 'an answer to a question',\n    'termination': 'an agreement ended', 'notice': 'an agreement ended',\n    'privacy': 'privacy terms agreed', 'dpa': 'privacy terms agreed',\n    'signature': 'an agreement signed', 'sign': 'an agreement signed'\n]\nString wants = WANTS[tp] ?: 'help'\nboolean advice = (tp == 'advice' || tp == 'question')\nString deal = str(req.dealName) ?: str(asMap(req.deal).name)\nString dealPhrase = deal\nString dash = ' — '\nif (cp && dealPhrase.toLowerCase().startsWith((cp + dash).toLowerCase())) {\n    dealPhrase = dealPhrase.substring((cp + dash).length())\n} else if (dealPhrase.contains(dash)) {\n    dealPhrase = dealPhrase.substring(dealPhrase.indexOf(dash) + dash.length())\n}\ndealPhrase = dealPhrase.trim()\nif (dealPhrase && !(dealPhrase ==~ /(?i).*\\bdeal$/)) dealPhrase = dealPhrase + ' deal'\nString intro = who + (team ? ' in ' + team : '') + ' needs ' + wants + (cp ? ' with ' + cp : '') + (dealPhrase ? ' for the ' + dealPhrase : '') + '.'\n\nList points = []\n// Question\nif (advice && str(req.detail)) points << [lead: 'Question', text: clip(req.detail, 160)]\n// Timing\nString stl = low(req.status)\nLong dueMs = toMs(req.due)\nString dueShort\nif (['done', 'cancelled', 'completed', 'signed', 'closed'].contains(stl)) {\n    dueShort = 'Done'\n} else if (dueMs == null) {\n    dueShort = 'No due date'\n} else {\n    long days = java.time.temporal.ChronoUnit.DAYS.between(today, Instant.ofEpochMilli(dueMs).atZone(sz).toLocalDate())\n    dueShort = days < -1 ? 'Was due ' + (-days) + ' days ago' : (days == -1 ? 'Was due yesterday' : (days == 0 ? 'Due today' : (days == 1 ? 'Due tomorrow' : 'Due in ' + days + ' days')))\n}\nString asgId = str(req.assignee)\nString asgName = str(req.assigneeName)\nif (!asgName && asgId) asgName = str(ps.find { str(it.userId) == asgId }?.name)\nif (!asgName && asgId && asgId == meId) asgName = meName\nString hasIt = asgName ? asgName + ' has it' : 'Nobody on legal has picked it up yet'\npoints << [lead: 'Timing', text: dueShort + '. ' + hasIt + '.']\n// Latest\ndef vAt = { Map d -> (asList(d.versions).collect { toMs(asMap(it).at) ?: 0L }.max() ?: 0L) as long }\nList live = ds.sort(false) { a, b -> vAt(b) <=> vAt(a) }\nif (live) {\n    Map nd = live[0]\n    List vs = asList(nd.versions).collect { asMap(it) }\n    Map nv = vs ? vs.max { (toMs(it.at) ?: 0L) as long } : [:]\n    String title = str(nd.title).replaceAll(/(?i)\\.(docx|doc|pdf|txt|md)$/, '')\n    int vc = vs.size() ?: ((toMs(nd.currentVersion) ?: 1L) as int)\n    String vn = str(nv.name)\n    String maker = str(asMap(nv.by).name)\n    String from = (vn ==~ /(?i)^(uploaded|new version).*/) ? 'uploaded' : (maker ? 'from ' + maker : 'added')\n    Long nAt = toMs(nv.at)\n    String line = title + ' v' + vc + ', ' + from + (nAt ? ' on ' + dayLabel(nAt) : '') + '.'\n    if (ds.size() > 1) line += ' ' + ds.size() + ' documents in all.'\n    points << [lead: 'Latest', text: line]\n} else if (!advice) {\n    points << [lead: 'Latest', text: 'No document has come in yet.']\n}\n// Needed\nList miss = asList(req.missing).collect { str(it) }.findAll { it }\nif (miss) points << [lead: 'Needed', text: 'From ' + (whoFirst ?: 'the requester') + ': ' + miss.join(' and ') + '.']\n// Last word and gistStale read the same activity: the page's rows plus the newest meaningful ones\nMap seen = [:]\n(as_ + recent).each { Map a -> String k = str(a.id) ?: (str(a.at) + str(a.what)); if (!seen.containsKey(k)) seen[k] = a }\nList feed = seen.values().toList().sort { a, b -> ((toMs(b.at) ?: 0L) as long) <=> ((toMs(a.at) ?: 0L) as long) }\ndef byPerson = { Map a -> Map w = asMap(a.who); String n = low(w.name); n != 'clavia' && (str(w.userId) || str(w.email) || n) }\ndef meaningful = { Map a ->\n    String ev = low(a.ev), wt = low(a.what)\n    if (ev == 'submit' || ev == 'status') return true\n    if (ev == 'assign') return !wt.startsWith('could not')\n    if (ev == 'version') return wt ==~ /^(added|published|uploaded|new version|saved).*/\n    if (ev == 'reply' || ev == 'note') return byPerson(a)\n    return false\n}\ndef ACK = /(?i)^\\s*(thanks|thank you|thx|ok|okay|noted|sure|got it|👍)[\\s!.,️👍]*$/\nMap lw = feed.find { Map a -> ['reply', 'note'].contains(low(a.ev)) && byPerson(a) && str(a.what ?: a.msg) && !(str(a.what ?: a.msg) ==~ ACK) }\nif (lw) {\n    String nm = firstName(asMap(lw.who).name) ?: 'Someone'\n    points << [lead: 'Last word', text: nm + ': “' + clip(lw.what ?: lw.msg, 120) + '”']\n}\nString gist = str(req.gist)\nLong gistAt = toMs(req.gistAt)\nlong lastMeaningful = (feed.findAll { meaningful(it) }.collect { (toMs(it.at) ?: 0L) as long }.max() ?: 0L) as long\nLong subAt = toMs(req.submittedAt)\nif (subAt != null && subAt > lastMeaningful) lastMeaningful = subAt\nout.summary = [\n    intro: intro,\n    points: points,\n    gist: gist ?: null,\n    gistAt: gistAt,\n    gistStale: !gist || lastMeaningful > ((gistAt ?: 0L) as long)\n]\nreturn out",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\nMap r = asMap(binding.hasVariable('record') ? record : null)\nMap p = asMap(binding.hasVariable('params') ? params : null)\nList cmts = asList(binding.hasVariable('comments') ? comments : null).collect { Map d -> asMap(d) }\nList docs = asList(binding.hasVariable('documents') ? documents : null).collect { Map d -> asMap(d) }\nList acts = asList(binding.hasVariable('activity') ? activity : null).collect { Map d -> asMap(d) }\nString meId = str(binding.hasVariable('userId') ? userId : null)\ndef row = { Map d -> [id: str(d.id)] + asMap(d.properties) }\nMap req = row(r)\nList ds = docs.findAll { !(asMap(it.properties).removed == true) }.collect { row(it) }\n// the deal team: platform users on the request (dealTeam)\nList ps = asList(req.dealTeam).collect { asMap(it) }\nList as_ = acts.collect { row(it) }.sort { a, b -> ((b.at ?: 0) as long) <=> ((a.at ?: 0) as long) }\nint open = ds.sum { Map d -> asMap(d.openComments).open ?: 0 } ?: 0\nMap out = [request: req, documents: ds, people: ps, activity: as_, counts: [documents: ds.size(), people: ps.size(), activity: as_.size()]]\nif (p.includeComments == true || str(p.includeComments) == 'true') {\n    // the Comments tab and the pane's list: by document, status, who it is on and words, with the counts the tabs show\n    String cd = str(p.commentsDocumentId), cs = str(p.commentsStatus), q = str(p.commentsQ).toLowerCase()\n    Object av = p.commentsAssignee\n    List asg = (av instanceof List ? (List) av : (str(av) ? [av] : [])).collect { str(it) }.findAll { it }\n    // who reads which thread (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned): legal (an app Legal role) every thread;\n    // anyone else only the threads that mention them or that they wrote. A deleted document's threads go with it (Undo\n    // of the delete brings them back)\n    boolean legalReader = str(binding.hasVariable('isLegal') ? isLegal : null) == 'true'\n    Set liveDocs = ds.collect { str(it.id) } as Set\n    def namesMe = { Map c -> meId && (asList(c.mentions).any { str(asMap(it).userId) == meId } || str(asMap(c.author).userId) == meId || str(asMap(asMap(c.author).onBehalfOf).userId) == meId) }\n    List all = cmts.collect { row(it) }.findAll { it.removed != true && liveDocs.contains(str(it.documentId)) && (legalReader || namesMe(it)) }\n    out.comments = all.findAll { Map c -> (!cd || str(c.documentId) == cd) && (!cs || str(c.status) == cs) &&\n        (!asg || asg.contains(str(c.assignee))) &&\n        (!q || (str(c.text) + ' ' + str(c.quote) + ' ' + asList(c.replies).collect { str(asMap(it).text) }.join(' ')).toLowerCase().contains(q)) }\n                      .sort { a, b -> ((b.at ?: 0) as long) <=> ((a.at ?: 0) as long) }\n    List unresolved = all.findAll { str(it.status) != 'resolved' }\n    Map byDoc = [:]\n    unresolved.each { byDoc[str(it.documentId)] = (byDoc[str(it.documentId)] ?: 0) + 1 }\n    out.counts.openComments = unresolved.size()\n    out.counts.comments = [open: all.count { str(it.status) == 'open' }, replied: all.count { str(it.status) == 'replied' },\n        resolved: all.count { str(it.status) == 'resolved' }, onMe: meId ? unresolved.count { str(it.assignee) == meId } : 0,\n        byDocument: byDoc]\n}\n// the Overview's summary box comes from Legal Intake | Request Summary (the next step), built for the caller\nreturn out",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "activity": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_acts.outputs.objects[0] }}",
               "source": "{{ n_acts.outputs.objects }}",
-              "items": "{{ n_acts.outputs.objects[0] }}"
+              "ua:type": "mappedArray"
             },
             "comments": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_cmts.outputs.objects[0] }}",
               "source": "{{ n_cmts.outputs.objects }}",
-              "items": "{{ n_cmts.outputs.objects[0] }}"
+              "ua:type": "mappedArray"
             },
             "documents": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_docs.outputs.objects[0] }}",
               "source": "{{ n_docs.outputs.objects }}",
-              "items": "{{ n_docs.outputs.objects[0] }}"
+              "ua:type": "mappedArray"
             },
-            "recent": {
-              "ua:type": "mappedArray",
-              "source": "{{ n_b1lsz.outputs.objects }}",
-              "items": "{{ n_b1lsz.outputs.objects[0] }}"
-            },
-            "settings": "{{ n_2t8ri.outputs.objects[0].properties }}",
-            "params": "{{ n_start.outputs }}",
-            "record": "{{ n_req.outputs }}",
-            "userId": "{{ __RUN__.outputs.userId }}",
             "isLegal": "{{ n_v4n2c.outputs.result.is_legal }}",
+            "params": "{{ n_start.outputs }}",
+            "recent": {
+              "items": "{{ n_b1lsz.outputs.objects[0] }}",
+              "source": "{{ n_b1lsz.outputs.objects }}",
+              "ua:type": "mappedArray"
+            },
+            "record": "{{ n_req.outputs }}",
+            "settings": "{{ n_2t8ri.outputs.objects[0].properties }}",
+            "userId": "{{ __RUN__.outputs.userId }}",
             "userName": "{{ __USER__.outputs.name }}"
           }
         },
@@ -1219,6 +1252,37 @@
       {
         "context": {
           "appName": "callables",
+          "resourceName": "callables_call_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_summ",
+        "index": 18,
+        "inputs": {
+          "automationId": "6ae868b4fbdd550a9a51b0ff",
+          "synchronous": true,
+          "parameters": {
+            "id": "{{ n_rqId.outputs.result.id }}"
+          },
+          "version": "-1",
+          "executeOnSameVM": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Callables",
+        "title": "The summary box (Request Summary)",
+        "type": "CALL_WORKFLOW"
+      },
+      {
+        "context": {
+          "appName": "callables",
           "resourceVersion": 1395,
           "resourceName": "callables_return_to_automation",
           "type": "APPLICATION"
@@ -1228,34 +1292,34 @@
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
         "id": "n_stop",
-        "index": 18,
+        "index": 19,
         "inputs": {
           "result": {
             "activity": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_assemble.outputs.result.activity[0] }}",
               "source": "{{ n_assemble.outputs.result.activity }}",
-              "items": "{{ n_assemble.outputs.result.activity[0] }}"
+              "ua:type": "mappedArray"
             },
             "comments": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_assemble.outputs.result.comments[0] }}",
               "source": "{{ n_assemble.outputs.result.comments }}",
-              "items": "{{ n_assemble.outputs.result.comments[0] }}"
+              "ua:type": "mappedArray"
             },
             "counts": "{{ n_assemble.outputs.result.counts }}",
             "documents": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_assemble.outputs.result.documents[0] }}",
               "source": "{{ n_assemble.outputs.result.documents }}",
-              "items": "{{ n_assemble.outputs.result.documents[0] }}"
+              "ua:type": "mappedArray"
             },
             "error": "=\"\"",
             "ok": true,
             "people": {
-              "ua:type": "mappedArray",
+              "items": "{{ n_assemble.outputs.result.people[0] }}",
               "source": "{{ n_assemble.outputs.result.people }}",
-              "items": "{{ n_assemble.outputs.result.people[0] }}"
+              "ua:type": "mappedArray"
             },
             "request": "{{ n_assemble.outputs.result.request }}",
-            "summary": "{{ n_assemble.outputs.result.summary }}"
+            "summary": "{{ n_summ.outputs.summary }}"
           }
         },
         "options": {
@@ -1267,9 +1331,61 @@
         "subTitle": "Callable",
         "title": "Respond to automation",
         "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_lgAcc",
+        "index": 20,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": 195542,
     "settings": {
       "enableNodeLevelLogging": true,
       "enableRunLogging": true,
@@ -1279,11 +1395,10 @@
         "tierName": "global"
       }
     },
-    "standard": false,
+    "standard": true,
     "tags": [
       "AI Generated"
     ],
-    "version": 7,
-    "entityType": "WORKFLOW_DEFINITION"
+    "version": 10
   }
 }

@@ -4,7 +4,7 @@
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6add049ef14ba609d4f9200e",
   "version": 2,
-  "cachedAt": "2026-11-03T17:51:02.000Z",
+  "cachedAt": "2026-11-12T13:18:27.394Z",
   "source": "lb-329",
   "ref": {
     "kind": "automation",
@@ -13,22 +13,22 @@
   },
   "entity": {
     "appsUsed": [],
-    "createdTime": 1793182458772,
+    "createdTime": 1792869534666,
     "deleted": false,
-    "deployedVersion": 3,
+    "deployedVersion": 7,
     "deploymentState": {
-      "deployedAt": 1793727892629,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6aea1d94cdb10a12529f3816",
-      "deploymentNotes": "LB-329: a document's delete is permanent and legal-only; restore is refused",
+      "deployedAt": 1794390846881,
+      "deployedBy": -1,
+      "deployedDefinitionId": "6af43b3efdb3ab719c90c7d3",
+      "deploymentNotes": "who counts as legal from Settings legalAccess (uacode #60653), QA end-to-end",
       "status": "DEPLOYED",
-      "version": 3,
-      "workflowVersion": 2
+      "version": 7,
+      "workflowVersion": 7
     },
     "description": "Renames a document or a version, deletes or restores a document. Deleting a document hides its live comment threads (removedWith = the document); restoring it brings back exactly those threads.",
     "edges": [
       {
-        "fromNodeId": "n_start",
+        "fromNodeId": "n_lgAcc",
         "id": "next@n_start@n_doc",
         "priority": 0,
         "skip": false,
@@ -142,14 +142,33 @@
         "skip": false,
         "toNodeId": "n_stop",
         "type": "next"
+      },
+      {
+        "fromNodeId": "n_start",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_lgAcc",
+        "type": "next"
       }
     ],
+    "grants": {
+      "configs": [
+        {
+          "permissions": [
+            "CE",
+            "VIEW_RUNS",
+            "V"
+          ],
+          "principalType": "GLOBAL"
+        }
+      ]
+    },
     "id": "6add049ef14ba609d4f9200e",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793727892630,
+    "lastModifiedBy": -1,
+    "lastPlatformUpdateBy": 197426,
+    "lastPlatformUpdateOn": 1794330822103,
     "lcName": "legal document | change",
-    "modifiedTime": 1793727892630,
+    "modifiedTime": 1794390851213,
     "name": "Legal Document | Change",
     "nodes": [
       {
@@ -257,7 +276,7 @@
         "id": "n_roles",
         "index": 3,
         "inputs": {
-          "applicationId": "app-7d0745e1e831",
+          "applicationId": "=IF(ISBLANK({{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }}), \"app-7d0745e1e831\", {{ n_lgAcc.outputs.objects[0].properties.legalAccess.applicationId }})",
           "user": "{{ __RUN__.outputs.userId }}"
         },
         "skip": false,
@@ -286,11 +305,20 @@
                 "additionalProperties": true,
                 "type": "object"
               },
+              "docId": {
+                "type": "string"
+              },
               "error": {
+                "type": "string"
+              },
+              "isDelete": {
                 "type": "string"
               },
               "ok": {
                 "type": "boolean"
+              },
+              "requestId": {
+                "type": "string"
               },
               "updates": {
                 "items": {
@@ -298,15 +326,6 @@
                   "type": "object"
                 },
                 "type": "array"
-              },
-              "isDelete": {
-                "type": "string"
-              },
-              "docId": {
-                "type": "string"
-              },
-              "requestId": {
-                "type": "string"
               }
             },
             "required": [],
@@ -319,7 +338,15 @@
                 "additionalProperties": true,
                 "type": "object"
               },
+              "legalAccess": {
+                "additionalProperties": true,
+                "type": "object"
+              },
               "params": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "roles": {
                 "additionalProperties": true,
                 "type": "object"
               },
@@ -328,24 +355,21 @@
               },
               "userName": {
                 "type": "string"
-              },
-              "roles": {
-                "additionalProperties": true,
-                "type": "object"
               }
             },
             "required": [],
             "type": "object"
           },
-          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap d = row(binding.hasVariable('document') ? document : null)\nString who = str(binding.hasVariable('userName') ? userName : null)\nString uid = str(binding.hasVariable('userId') ? userId : null)\nlong now = nowMs()\nList LEGAL_ROLE_IDS = ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\ndef userRoles = asMap(binding.hasVariable('roles') ? roles : null).userRoles\nList roleIds = (userRoles instanceof Collection || userRoles instanceof Object[]) ? userRoles.collect { str(it) } : []\nboolean legal = LEGAL_ROLE_IDS.any { roleIds.contains(it) }\nif (!d.id) return [ok: false, error: 'no such document']\nString op = str(p.op)\nList ups = []\nString what = ''\nif (op == 'rename') {\n    if (num(p.version)) {\n        List vs = asList(d.versions).collect { asMap(it) }\n        int n = num(p.version) as int\n        if (n < 1 || n > vs.size()) return [ok: false, error: 'no version ' + n]\n        if (!str(p.name)) return [ok: false, error: 'the new name is empty']\n        String old = str(vs[n - 1].name)\n        vs[n - 1].name = str(p.name)\n        ups << [actionType: 'SET', fieldName: 'properties.versions', setValue: vs]\n        what = 'renamed v' + n + ' from ' + old + ' to ' + str(p.name)\n    } else {\n        if (!str(p.title)) return [ok: false, error: 'the new title is empty']\n        ups << [actionType: 'SET', fieldName: 'properties.title', setValue: str(p.title)]\n        what = 'renamed ' + str(d.title) + ' to ' + str(p.title)\n    }\n} else if (op == 'restore') {\n    return [ok: false, error: 'A deleted document cannot be brought back.']\n} else if (op == 'delete') {\n    if (!legal) return [ok: false, error: 'Only legal can delete a document.']\n    if (d.removed == true) return [ok: false, error: 'already deleted']\n    // permanent (LB-329): the row, with every version on it, and its comment threads go\n    return [ok: true, error: '', isDelete: 'true', docId: d.id, requestId: str(d.requestId), updates: [],\n            activity: [requestId: str(d.requestId), who: [userId: uid, name: who], ev: 'version',\n                       what: 'deleted ' + str(d.title), at: now]]\n} else return [ok: false, error: 'op must be rename, delete or restore']\nreturn [ok: true, error: '', isDelete: 'false', docId: d.id, requestId: str(d.requestId), updates: ups,\n        activity: [requestId: str(d.requestId), who: [userId: uid, name: who], ev: 'version', what: what,\n        ref: [docId: d.id], at: now]]\n",
+          "code": "import java.time.*\nimport java.time.format.DateTimeFormatter\n\n// who counts as legal on this tenant: legal_intake_settings.legalAccess, else Orbit's ids\nLEGAL_ACCESS_T = (binding.hasVariable('legalAccess') && binding.getVariable('legalAccess') instanceof Map) ? (Map) binding.getVariable('legalAccess') : [:]\nLEGAL_ROLE_IDS_T = (LEGAL_ACCESS_T.legalRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.legalRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.legalRoleIds).collect { String.valueOf(it) } : ['6ae6e7c2bb03e47586493e1f', '66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nADMIN_ROLE_IDS_T = (LEGAL_ACCESS_T.adminRoleIds instanceof Collection && !((Collection) LEGAL_ACCESS_T.adminRoleIds).isEmpty()) ? ((Collection) LEGAL_ACCESS_T.adminRoleIds).collect { String.valueOf(it) } : ['66f6619ee1b7374cd11869e1', '69d62dc61f85b1915f7de6fd']\nLEGAL_TEAM_T = LEGAL_ACCESS_T.legalTeamId ? String.valueOf(LEGAL_ACCESS_T.legalTeamId) : '6ae6e719bb03e47586493e1c'\nTEAM_ADMIN_T = LEGAL_ACCESS_T.teamAdminRoleId ? String.valueOf(LEGAL_ACCESS_T.teamAdminRoleId) : '6ae6e7c19bb47a32e2e9219a'\ndef nowMs = { System.currentTimeMillis() }\ndef zoneOf = { String tz -> try { ZoneId.of(tz ?: 'UTC') } catch (Exception e) { ZoneId.of('UTC') } }\ndef asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\ndef str = { Object v -> v == null ? '' : v.toString().trim() }\ndef num = { Object v -> if (v == null) return null; if (v instanceof Number) return ((Number) v).doubleValue()\n    String t = v.toString().replaceAll(/[^0-9.kKmM]/, ''); if (!t) return null\n    double mul = t.endsWith('k') || t.endsWith('K') ? 1e3 : (t.endsWith('m') || t.endsWith('M') ? 1e6 : 1)\n    try { return Double.parseDouble(t.replaceAll(/[kKmM]/, '')) * mul } catch (Exception e) { return null } }\ndef DAYS = ['mon','tue','wed','thu','fri','sat','sun']\n// working-day arithmetic: n working days after `from`, starting the next working day when `from` is after the cutoff\n// or on a non-working day; the result is at 17:00 in the settings timezone\ndef dueAfter = { long fromMs, int n, Map st ->\n    ZoneId z = zoneOf(str(st.timezone) ?: 'Asia/Kolkata')\n    List wd = asList(st.workingDays).collect { str(it).toLowerCase().take(3) } ?: ['mon','tue','wed','thu','fri']\n    Set hol = asList(st.holidays).collect { str(it) } as Set\n    ZonedDateTime t = Instant.ofEpochMilli(fromMs).atZone(z)\n    String cutoff = str(st.cutoff) ?: '17:00'\n    int ch = 17, cm = 0; try { ch = cutoff.split(':')[0] as int; cm = cutoff.split(':')[1] as int } catch (Exception e) {}\n    def isWork = { ZonedDateTime d -> wd.contains(DAYS[d.dayOfWeek.value - 1]) && !hol.contains(d.toLocalDate().toString()) }\n    LocalDate day = t.toLocalDate()\n    boolean afterCutoff = t.toLocalTime().isAfter(LocalTime.of(ch, cm))\n    if (!isWork(t) || afterCutoff) { day = day.plusDays(1); while (!isWork(day.atStartOfDay(z))) { day = day.plusDays(1) } }\n    int left = n\n    while (left > 0) { day = day.plusDays(1); if (isWork(day.atStartOfDay(z))) { left-- } }\n    return day.atTime(17, 0).atZone(z).toInstant().toEpochMilli()\n}\n\ndef row = { Object o -> Map m = asMap(o); [id: str(m.id)] + asMap(m.properties) }\nMap p = asMap(binding.hasVariable('params') ? params : null)\nMap d = row(binding.hasVariable('document') ? document : null)\nString who = str(binding.hasVariable('userName') ? userName : null)\nString uid = str(binding.hasVariable('userId') ? userId : null)\nlong now = nowMs()\nList LEGAL_ROLE_IDS = LEGAL_ROLE_IDS_T\ndef userRoles = asMap(binding.hasVariable('roles') ? roles : null).userRoles\nList roleIds = (userRoles instanceof Collection || userRoles instanceof Object[]) ? userRoles.collect { str(it) } : []\nboolean legal = LEGAL_ROLE_IDS.any { roleIds.contains(it) }\nif (!d.id) return [ok: false, error: 'no such document']\nString op = str(p.op)\nList ups = []\nString what = ''\nif (op == 'rename') {\n    if (num(p.version)) {\n        List vs = asList(d.versions).collect { asMap(it) }\n        int n = num(p.version) as int\n        if (n < 1 || n > vs.size()) return [ok: false, error: 'no version ' + n]\n        if (!str(p.name)) return [ok: false, error: 'the new name is empty']\n        String old = str(vs[n - 1].name)\n        vs[n - 1].name = str(p.name)\n        ups << [actionType: 'SET', fieldName: 'properties.versions', setValue: vs]\n        what = 'renamed v' + n + ' from ' + old + ' to ' + str(p.name)\n    } else {\n        if (!str(p.title)) return [ok: false, error: 'the new title is empty']\n        ups << [actionType: 'SET', fieldName: 'properties.title', setValue: str(p.title)]\n        what = 'renamed ' + str(d.title) + ' to ' + str(p.title)\n    }\n} else if (op == 'restore') {\n    return [ok: false, error: 'A deleted document cannot be brought back.']\n} else if (op == 'delete') {\n    if (!legal) return [ok: false, error: 'Only legal can delete a document.']\n    if (d.removed == true) return [ok: false, error: 'already deleted']\n    // S-29: a document out for signature stays until the signature request is voided\n    if (d.locked == true && str(asMap(d.signing).state) in ['out', 'expired']) return [ok: false, error: str(d.title) + ' is out for signature. Void the signature request first, then delete it.']\n    // permanent (LB-329): the row, with every version on it, and its comment threads go\n    return [ok: true, error: '', isDelete: 'true', docId: d.id, requestId: str(d.requestId), updates: [],\n            activity: [requestId: str(d.requestId), who: [userId: uid, name: who], ev: 'version',\n                       what: 'deleted ' + str(d.title), at: now]]\n} else return [ok: false, error: 'op must be rename, delete or restore']\nreturn [ok: true, error: '', isDelete: 'false', docId: d.id, requestId: str(d.requestId), updates: ups,\n        activity: [requestId: str(d.requestId), who: [userId: uid, name: who], ev: 'version', what: what,\n        ref: [docId: d.id], at: now]]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
             "document": "{{ n_doc.outputs }}",
+            "legalAccess": "{{ n_lgAcc.outputs.objects[0].properties.legalAccess }}",
             "params": "{{ n_start.outputs }}",
+            "roles": "{{ n_roles.outputs }}",
             "userId": "{{ __RUN__.outputs.userId }}",
-            "userName": "{{ __USER__.outputs.name }}",
-            "roles": "{{ n_roles.outputs }}"
+            "userName": "{{ __USER__.outputs.name }}"
           }
         },
         "skip": false,
@@ -427,16 +451,16 @@
         "index": 7,
         "inputs": {
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "properties_documentId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_plan.outputs.result.docId }}"
-                }
+                },
+                "property": "properties_documentId"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "writeThroughSessionVariables": false,
           "object_type": "legal_comment",
@@ -488,23 +512,23 @@
         "inputs": {
           "numberOfRecordsToUpdate": "MULTIPLE",
           "triggerInputCondition": {
-            "operator": "AND",
             "filters": [
               {
-                "property": "id",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_plan.outputs.result.requestId }}"
-                }
+                },
+                "property": "id"
               },
               {
-                "property": "properties.mainDocumentId",
                 "filter": {
                   "operator": "EQUAL",
                   "value": "{{ n_plan.outputs.result.docId }}"
-                }
+                },
+                "property": "properties.mainDocumentId"
               }
-            ]
+            ],
+            "operator": "AND"
           },
           "object_type": "legal_request",
           "skipIfBlank": false,
@@ -517,8 +541,8 @@
             }
           ],
           "page": {
-            "offset": 0,
-            "limit": 1
+            "limit": 1,
+            "offset": 0
           },
           "skipSchemaValidation": true,
           "unsetIfNull": false
@@ -683,9 +707,61 @@
         "subTitle": "Callable",
         "title": "Respond to automation",
         "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "_rr-1",
+        "id": "n_lgAcc",
+        "index": 16,
+        "inputs": {
+          "triggerInputCondition": {
+            "filters": [
+              {
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                },
+                "property": "properties_key"
+              }
+            ],
+            "operator": "AND"
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "offset": 0,
+            "paginateBy": "OFFSET"
+          },
+          "fields": [
+            "properties.legalAccess"
+          ],
+          "includeTotalCount": false,
+          "numberOfRecordsToFetch": "MULTIPLE",
+          "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "Read who counts as legal on this tenant (Settings legalAccess)",
+        "title": "Fetch records",
+        "type": "ACTION"
       }
     ],
-    "ownerUserId": 86073,
+    "ownerUserId": 195542,
     "schemaReferences": [],
     "settings": {
       "enableNodeLevelLogging": true,
@@ -696,8 +772,7 @@
         "tierName": "global"
       }
     },
-    "standard": false,
-    "version": 2,
-    "entityType": "WORKFLOW_DEFINITION"
+    "standard": true,
+    "version": 8
   }
 }
