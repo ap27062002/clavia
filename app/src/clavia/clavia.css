@@ -5611,9 +5611,13 @@ body[data-bare] .br-pane { display: none; }
    markup), so there is no element to style and nothing to wrap. `CSS.highlights` paints over
    the live text instead and touches no DOM — the prototype's own mechanism (modules.css:2331,
    :3312). Two registries: `rqp-wc` is the thread whose card is open, `rqp-draft` the words a
-   comment is being written about. */
-::highlight(rqp-wc) { background: #FBEBC7; }
-::highlight(rqp-draft) { background: #FBEBC7; }
+   comment is being written about.
+   LB-591: lavender, as Word shades commented words, not the prototype's yellow — a page
+   highlight (`.rqp-live mark`) and a blank are yellow too, so a yellow comment mark read as one
+   of them. Every other colour on the page is taken: blue and green are insertions
+   (`ins.tc`), red is a deletion. */
+::highlight(rqp-wc) { background: #DCCBF5; }
+::highlight(rqp-draft) { background: #DCCBF5; }
 /* LB-464: a template's unfilled blank ("[Effective date]"), in the prototype's own blank colour
    (`.rqp-page mark`, modules.css:801), painted by docBlanks.ts over the live text. */
 ::highlight(rqp-blank) { background: #FBF0CF; }

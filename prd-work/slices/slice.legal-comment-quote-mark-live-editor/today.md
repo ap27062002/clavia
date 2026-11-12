@@ -94,3 +94,11 @@ Answer: no
 | id | point | one-way door | claims |
 |---|---|---|---|
 | o.01 | The book does not say whether a thread card shows its quoted words, whether every commented passage is marked while the pane is closed, or what a thread shows when its words are gone. Questions for the PM, not part of this fix. | no | t.01 |
+
+## 9. Follow-up (2026-11-12): the mark's colour
+QA after #476: a thread's marked words looked like highlighted words. The mark was `#FBEBC7`
+(fe:clavia/clavia.css "::highlight(rqp-wc) { background: #FBEBC7; }"), beside the page highlighter
+(fe:clavia/clavia.css ".rqp-live mark { padding: 0; border-radius: 0; background: #F4F08A; }") and a
+blank (fe:clavia/clavia.css "::highlight(rqp-blank) { background: #FBF0CF; }"). Now lavender `#DCCBF5`,
+as Word shades commented words; blue and green stay the insertions', red the deletions'. The book
+names no colour (a screen detail, two-way), so no row changes. Same slice, same short path.
