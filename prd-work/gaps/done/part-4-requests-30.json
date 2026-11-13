@@ -16,5 +16,23 @@
   "found_by": "dev-loop LB-631",
   "hint": "",
   "keep_near": ""
+ },
+ {
+  "id": "sibling-differs:legal-document.ask-in-pane.r.where-the-chat-is-kept.word-one-chat-per-tab",
+  "kind": "sibling-differs",
+  "book_id": "legal-document.ask-in-pane.r.where-the-chat-is-kept",
+  "part": "part-4-requests",
+  "target_says": "a chat in a document's Ask Clavia tab is kept for the person who had it, and reopens only in that document's Ask Clavia tab",
+  "code_does": "the Word add-in's Ask Clavia tab keeps one chat for the whole browser tab with no tie to a document, so opening a second document in Word on the web reopens the first document's chat and Clavia answers about the wrong contract (Atlas LB-759, Cority case 654139)",
+  "source": "fe:ask/AskScreen.tsx \"const CHAT_ID_KEY = 'word-pane-chat-id'\"",
+  "severity": "normal",
+  "slice": "slice.word-ask-chat-per-document",
+  "feature": "feat.request-doc-playbook-ask.scope.ask-tab",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-759: book missed: the Word add-in's Ask tab has no page; the side pane's decided rule ties a chat to its document, and Apoorva Ankit on the ticket (seen, not saved): a session lasts while the user works in that document and a reload keeps it (f.2026-11-13-word-ask-tab-has-no-book-page)",
+  "found_by": "dev-loop LB-759",
+  "hint": "",
+  "keep_near": ""
  }
 ]

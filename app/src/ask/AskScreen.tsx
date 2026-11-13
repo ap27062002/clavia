@@ -28,6 +28,8 @@ import '@unifyapps/app-builder-sdk/copilot.css'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { WORD_ASK_TEXT, useWordAskSettings } from '@/data/wordAsk'
 import { useDocumentHost } from '@/documentHost/context'
+import { openDocument, whenOfficeReady } from '@/word/office'
+import { WORD_CHAT_KEY, keepOnlyThisDocumentsChat, readSavedChatId, realChatId, saveChatId } from './savedChat'
 import AskClauseCards from './clauseCard/AskClauseCards'
 import { WordGreeting } from './WordGreeting'
 import { watchClauseCitations } from './clauseCitations'
@@ -40,9 +42,6 @@ import wordSystemPrompt from './wordSystemPrompt.txt?raw'
 /** The old add-in's tag, so its history drawer lists the same conversations. */
 const CHAT_SOURCE = 'EXTENSION'
 
-/** The open conversation, kept for this pane so a reload or a tab switch comes back to it. */
-const CHAT_ID_KEY = 'word-pane-chat-id'
-
 /** `dd-MM-yyyy`, the format the old page's `todayDate` binding gave the prompt. */
 function today(): string {
   const now = new Date()
@@ -50,54 +49,77 @@ function today(): string {
   return `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()}`
 }
 
-/** The copilot reports a chat that has no message yet as `"new"`; that is no chat. */
-function realChatId(chatId: string | undefined): string | undefined {
-  return chatId && chatId !== 'new' ? chatId : undefined
-}
-
-function readSavedChatId(key: string = CHAT_ID_KEY): string | undefined {
-  try {
-    return realChatId(window.sessionStorage.getItem(key) || undefined)
-  } catch {
-    return undefined
-  }
-}
-
-function saveChatId(chatId: string | undefined, key: string = CHAT_ID_KEY) {
-  try {
-    if (chatId) window.sessionStorage.setItem(key, chatId)
-    else window.sessionStorage.removeItem(key)
-  } catch {
-    // storage blocked: the chat still works, it just is not restored
-  }
-}
-
 /**
- * Where the Ask screen runs. The Word pane leaves all of it out. A request document's side pane
- * (LB-553) gives its own: a tag per document, so its chats reopen only in that document's Ask tab
- * and stay out of the app's History (legal-document.ask-in-pane.r.where-the-chat-is-kept), and
- * the context its agent is given instead of the Word prompt.
+ * Where the Ask screen runs. The Word pane's comes from the open document (wordPlace): one kept
+ * chat, for the document it was had in, so a reload keeps it and another document starts a new one
+ * (LB-759). A request document's side pane (LB-553) gives its own: a tag per
+ * document, so its chats reopen only in that document's Ask tab and stay out of the app's History
+ * (legal-document.ask-in-pane.r.where-the-chat-is-kept), and the context its agent is given
+ * instead of the Word prompt.
  */
 export interface AskPlace {
   /** the conversations' tag (`chatSource`): what the history drawer lists */
   chatSource: string
   /** where this tab keeps its open conversation for a reload or a tab switch */
   chatIdKey: string
+  /** the Word pane's open document (its url, or '' for one never saved): the kept chat is this one's only */
+  chatFor?: string
   /** the context a NEW chat starts with */
   context: () => string
 }
 
-const WORD_PLACE: AskPlace = {
-  chatSource: CHAT_SOURCE,
-  chatIdKey: CHAT_ID_KEY,
-  context: () => wordSystemPrompt.replace(/\{\{[^}]*todayDate[^}]*\}\}/, today()),
+/** The Word pane's place, for the document at `url`. */
+function wordPlace(url: string | undefined): AskPlace {
+  return {
+    chatSource: CHAT_SOURCE,
+    chatIdKey: WORD_CHAT_KEY,
+    chatFor: url?.trim() ?? '',
+    context: () => wordSystemPrompt.replace(/\{\{[^}]*todayDate[^}]*\}\}/, today()),
+  }
 }
 
-export default function AskScreen({ place = WORD_PLACE }: { place?: AskPlace }) {
+/**
+ * The Word pane's place once Office says which document is open (its url is only there after
+ * Office is ready). A chat kept for another document is dropped then, so it never reopens here.
+ */
+function useWordPlace(enabled: boolean): AskPlace | null {
+  const [place, setPlace] = useState<AskPlace | null>(null)
+  useEffect(() => {
+    if (!enabled) return
+    let live = true
+    void whenOfficeReady().then(() => {
+      if (!live) return
+      const next = wordPlace(openDocument().url)
+      keepOnlyThisDocumentsChat(next.chatIdKey, next.chatFor ?? '')
+      setPlace(next)
+    })
+    return () => {
+      live = false
+    }
+  }, [enabled])
+  return place
+}
+
+export default function AskScreen({ place }: { place?: AskPlace }) {
+  const fromWord = useWordPlace(!place)
+  const where = place ?? fromWord
+  if (!where) return <Loading />
+  return <AskChat place={where} />
+}
+
+function Loading() {
+  return (
+    <div className="flex h-full items-center justify-center text-muted-foreground">
+      <LoaderCircle className="size-5 animate-spin" aria-label="Loading" />
+    </div>
+  )
+}
+
+function AskChat({ place }: { place: AskPlace }) {
   const settings = useWordAskSettings()
   const selection = useWordSelection()
   // read once: the copilot takes `chatId` only when it mounts
-  const [startChatId] = useState(() => readSavedChatId(place.chatIdKey))
+  const [startChatId] = useState(() => readSavedChatId(place.chatIdKey, place.chatFor))
   const [hasChat, setHasChat] = useState(Boolean(startChatId))
   // A new chat's real id, from onCaseCreated, for the clause cards. Held here, beside the
   // copilot rather than in its props, so setting it re-renders the cards and not the copilot.
@@ -107,13 +129,7 @@ export default function AskScreen({ place = WORD_PLACE }: { place?: AskPlace }) 
   // exists has it from its first message.
   const runtimeContext = useMemo(() => (hasChat ? undefined : place.context()), [hasChat, place])
 
-  if (settings.loading) {
-    return (
-      <div className="flex h-full items-center justify-center text-muted-foreground">
-        <LoaderCircle className="size-5 animate-spin" aria-label="Loading" />
-      </div>
-    )
-  }
+  if (settings.loading) return <Loading />
 
   return (
     <CopilotProvider
@@ -134,7 +150,7 @@ export default function AskScreen({ place = WORD_PLACE }: { place?: AskPlace }) 
       // message, so without this a reload or a tab switch lost the chat. Only saved, not put in
       // state: a prop change now would rebuild the copilot in the middle of its reply.
       onCaseCreated={({ caseId }) => {
-        saveChatId(caseId, place.chatIdKey)
+        saveChatId(caseId, place.chatIdKey, place.chatFor)
         setCreatedChatId(caseId)
       }}
       className="word-copilot flex h-full min-h-0 flex-col"
@@ -194,15 +210,15 @@ function AskLayout({
   }, [host])
 
   useEffect(() => {
-    saveChatId(chatId, place.chatIdKey)
+    saveChatId(chatId, place.chatIdKey, place.chatFor)
     onChatChange(Boolean(chatId))
     // picking a chat in the history drawer switches to it; the drawer's job is then done
     setHistoryOpen(false)
-  }, [chatId, onChatChange, place.chatIdKey])
+  }, [chatId, onChatChange, place.chatIdKey, place.chatFor])
 
   const startNewChat = () => {
     newChat()
-    saveChatId(undefined, place.chatIdKey)
+    saveChatId(undefined, place.chatIdKey, place.chatFor)
     onNewChat()
     setHistoryOpen(false)
   }
