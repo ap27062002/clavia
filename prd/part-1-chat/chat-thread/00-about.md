@@ -760,35 +760,80 @@ status: answered
 answer: chat reaches both — pm:request-2026-11-11-chat-matches-the-ai-flows.md "whatever can be done through the submit with ai or build with ai features in playbook and intake can be done through chat as well". Apoorva Ankit, in chat, 2026-11-11, widening her own answer of 2026-10-29 from intake alone to Build with AI as well. Neither doorway moves
 ```
 
-#### chat-thread.r.how-chat-reaches-the-ai-flows · How a conversation reaches either flow
-**The system shall** give a person some way to reach the intake flow and the playbook flow from a conversation — which way is not settled, and the question is with the PM: dispatch is by the conversation's handle alone today, so nothing can pick a flow inside a conversation already running.
+#### chat-thread.r.when-the-words-are-read-wrongly · What happens when the words pick the wrong flow
+**When** the words of a message are read as asking for one flow and the person meant another, **the system shall** — it is not settled what, and the question is with the PM: her answer picks the flow by the words, and says nothing about a reading that misses.
 
 ```rule
-id: chat-thread.r.how-chat-reaches-the-ai-flows
-ears: ubiquitous
-uses: [chat-thread.f.id]
-cases: []
+id: chat-thread.r.when-the-words-are-read-wrongly
+ears: event
+uses: [chat-thread.f.messages]
+cases: [bad-input]
 states: []
 status: unknown
 decision: none
+questions: [q.chat-thread-when-the-words-are-read-wrongly]
+examples: [chat-thread.x.the-words-are-taken-for-the-wrong-flow]
+proofs: []
+sources:
+  - pm:answers.md "How the words are read, and what happens when they are read wrongly, is not settled by this answer"
+```
+
+```example
+id: chat-thread.x.the-words-are-taken-for-the-wrong-flow
+rules: [chat-thread.r.when-the-words-are-read-wrongly]
+case: bad-input
+states: []
+given:
+  - Ana writes "I need the supplier terms sorted out" in a conversation
+when: the words are taken for a request when she meant a playbook
+then:
+  - not settled: whether she is asked which she meant before anything runs, whether she can send it back, or whether a draft she did not want is left behind
+proof: none
+```
+
+```question
+id: q.chat-thread-when-the-words-are-read-wrongly
+blocks: [chat-thread.r.when-the-words-are-read-wrongly]
+ask: The words of a message now pick the flow. When the reading misses — a person asking for a playbook is taken into intake — what should happen?
+options: [ask which they meant before the flow runs, whenever the reading is not plain; run the flow the words were read as, and let the person say it was wrong and send it back; run it, and leave whatever it made for the person to delete]
+recommended: ask which they meant before the flow runs, whenever the reading is not plain
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
+
+#### chat-thread.r.how-chat-reaches-the-ai-flows · The words of the message pick the flow
+**When** a person writes in a conversation, **the system shall** read what they asked for and let the flow that does it answer — a message asking for a playbook is taken by the playbook flow, one asking for a request by the intake flow — whatever handle the conversation was started on, so one conversation may do both in turn and nobody is sent to start again somewhere else. This is what replaces picking a flow by the handle alone (chat-thread.ask.r.dispatch-is-by-prefix), which cannot choose inside a conversation already running.
+
+```rule
+id: chat-thread.r.how-chat-reaches-the-ai-flows
+ears: event
+uses: [chat-thread.f.messages]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.chat-thread-how-chat-reaches-the-ai-flows]
 examples: [chat-thread.x.asking-for-a-playbook-mid-conversation]
 proofs: []
 sources:
-  - pm:request-2026-11-11-chat-matches-the-ai-flows.md "can be done through chat as well"
+  - pm:answers.md "the words of the message pick the flow: a person asks for what they want in any conversation and the right flow takes it"
 ```
 
 ```example
 id: chat-thread.x.asking-for-a-playbook-mid-conversation
 rules: [chat-thread.r.how-chat-reaches-the-ai-flows]
-case: n/a: not settled yet, so nothing is promised
+case: n/a: an always-true rule, not a case
 states: []
 given:
-  - Ana is part way through a conversation on the planner's handle
+  - Ana is part way through a conversation on the planner's handle, having just asked about a deal
 when: Ana asks it to build the supplier playbook
 then:
-  - not settled: whether her words pick the flow, whether a pill does, or whether she must start a new conversation
-  - today the handle decides and nothing else can, so the ask falls through to the planner
+  - her words are what decide: the playbook flow takes the message, in that same conversation
+  - asking for a request next takes her to intake in the same conversation, without starting another
+  - today the handle decides and nothing else can, so the ask falls through to the planner, which is the gap and not the rule
 proof: none
 ```
 
@@ -802,7 +847,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: the words of the message pick the flow — pm:answers.md "the words of the message pick the flow: a person asks for what they want in any conversation and the right flow takes it". Apoorva Ankit, in chat, 2026-11-11, over a pill the person presses and over starting a fresh conversation on the right handle. So one conversation may build a playbook and then a request without being sent anywhere else. How the words are read, and what a reading that misses does, she did not settle: q.chat-thread-when-the-words-are-read-wrongly
 ```
 
 #### chat-thread.r.who-may · Anyone with the app open may read, rename and delete any conversation
