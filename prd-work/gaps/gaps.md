@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**163 confirmed, 0 still to check, 242 dropped.**
+**164 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 159 |
+| normal | 160 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 125 |
+| rule-differs | 126 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -52,6 +52,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-625-no-sample-chats | 1 |
 | slice.lb-627-playbook-mark-in-canvas | 1 |
 | slice.lb-628-apply-menu-shows-whole-labels | 1 |
+| slice.lb-633-close-canvas-optional | 1 |
 | slice.lb-633-new-chat-playbook-import | 1 |
 | slice.lb-633-request-chats-playbook-import | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
@@ -143,7 +144,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 25 |
-| part-2-playbooks | 60 |
+| part-2-playbooks | 61 |
 | part-4-requests | 75 |
 | part-9-settings | 3 |
 
@@ -156,7 +157,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (159)
+## Confirmed: normal (160)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -212,6 +213,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | rule-differs | obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | screen text: "Restored. It is published again. (or Restored to drafts. for one never published)". Real effect: the words say what today's automation does, but the decided rule sends every restored playbook to drafts | Restore says it is published again when the playbook had a published version, because the archive automation puts it back to live. The decided rule sends every restored playbook to drafts. | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "publishedVersion != null ? 'Restored. It is published again.'" | slice.obj-lb-playbook-lb-playbook-archive-unarchive |
 | rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in.left-in-the-copilot-canvas | rule-differs | obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in | a playbook the agent builds in New Chat is brought into ours, and the conversation moves onto that playbook's chat with the playbook beside it and its Publish | only the playbook chat runs the import; New Chat leaves the agent's copy in the copilot's own canvas, not in Playbooks and with no Publish | fe:clavia/playbooks/PlaybookAgentThread.tsx "the narrow layout with no canvas of its own" | slice.lb-633-new-chat-playbook-import |
 | rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays.left-in-the-copilot-canvas | rule-differs | obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays | in Submit with AI and a request's Ask Clavia chat, a playbook the agent builds is brought into ours, the copilot's canvas closes, and the chat stays beside its request with a toast offering the playbook | those chats mount the playbook cards with no import, so the playbook stays the agent's copy in the copilot's own canvas: not in Playbooks, no Publish | fe:clavia/assistant/AssistantScreen.tsx "<PlaybookCards root={chatBox} />" | slice.lb-633-request-chats-playbook-import |
+| rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays.publish-build-fails | rule-differs | obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays | in the chats about a request, and in New Chat, a playbook the agent builds is brought into ours and the copilot's own canvas is closed | the platform's publish build installs the SDK without our patch, so useCopilotActions has no closeCanvas, tsc fails (TS2339) and QA cannot publish | fe:clavia/playbooks/ImportAgentPlaybook.tsx "closeCanvas?.()" | slice.lb-633-close-canvas-optional |
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.a-failed-read-is-not-a-broken-link | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | the broken link page is for a link name no published playbook holds | a failed read of the link name has no row, so the page says the link is broken | fe:clavia/playbooks/PlaybookDetailsPage.tsx "const { playbook: row, loading } = usePlaybookByUniqueName(name)" | slice.playbook-details-page-read-failure |
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.a-failed-session-is-not-no-access | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | the no-access page is for a person who may not see the playbook | a failed read of who is signed in reads as no access | fe:data/playbookAccess.ts "if (!clean(me)) return false" | slice.playbook-details-page-read-failure |
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.a-paused-read-is-not-gone | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | gone is for a key that names no playbook | a read paused offline reads as no row, so the page says gone or broken | fe:lib/data.ts "loading: query.isLoading ?? false" | slice.playbook-details-page-read-failure |

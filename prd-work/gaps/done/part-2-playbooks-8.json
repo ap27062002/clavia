@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays.publish-build-fails",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays",
+  "part": "part-2-playbooks",
+  "target_says": "in the chats about a request, and in New Chat, a playbook the agent builds is brought into ours and the copilot's own canvas is closed",
+  "code_does": "the platform's publish build installs the SDK without our patch, so useCopilotActions has no closeCanvas, tsc fails (TS2339) and QA cannot publish",
+  "source": "fe:clavia/playbooks/ImportAgentPlaybook.tsx \"closeCanvas?.()\"",
+  "severity": "normal",
+  "slice": "slice.lb-633-close-canvas-optional",
+  "feature": "feat.playbooks-build.scope.import-from-eb",
+  "level": "",
+  "status": "confirmed",
+  "reason": "QA publish of main failed on 13 Nov: ImportAgentPlaybook.tsx(73,11) TS2339 closeCanvas",
+  "found_by": "check-today-lb-633-close-canvas",
+  "hint": "",
+  "keep_near": ""
+ }
+]

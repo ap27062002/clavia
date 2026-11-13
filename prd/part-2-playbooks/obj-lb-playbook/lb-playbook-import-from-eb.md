@@ -147,7 +147,7 @@ proofs: []
 sources:
   - pm:answers.md "fix the similar gap also"
   - fe:clavia/assistant/AssistantScreen.tsx "<ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} onReply="
-  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "closeCanvas()"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "closeCanvas?.()"
 ```
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook · A later import writes over the same playbook's name, description and clauses
