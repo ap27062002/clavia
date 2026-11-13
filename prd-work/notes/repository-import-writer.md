@@ -236,3 +236,74 @@ Requests to other owners:
   - **dec.2026-11-13.an-old-upload-is-erased-after-a-day** is still named on
     check.r.a-file-already-past-retention-is-added-with-a-warning. Move it to
     dec.2026-11-13.every-newly-due-document-waits-a-day if that one replaces it.
+
+## 10. Failed-files summary and Retry (branch repository-failed-files-summary, 2026-11-13)
+
+- **New page.** prd/part-6-vault/legal-repository-import/retry.md, `legal-repository-import.retry`.
+  - Front matter: verb domain, `ours: no-code-yet`, `started_from: [screen.repository-upload-progress.retry, screen.repository-upload-progress.retry-all]`.
+  - Verb is domain, not create. The thing writer's actions table has a "retry" row, and K12 refuses a
+    create action under it.
+  - Each retry is a new import that enters In process. The thing writer's notes §15 agree: no new state.
+- **Rules on the retry page:**
+  - decided, under dec.2026-11-13.failed-files-summary-and-retry: .r.retry-is-a-new-attempt-from-the-start,
+    .r.no-retry-for-a-file-not-signed, .r.passed-files-do-not-wait;
+  - unknown: .r.a-retry-that-fails-again, .r.retry-all, .r.a-second-press-starts-nothing.
+- **Questions on the retry page** (all two-way, edge):
+  - q.legal-repository-import-retry-how-many-times (product)
+  - q.legal-repository-import-retry-all (product)
+  - q.legal-repository-import-retry-pressed-twice (engineering)
+- **Changed elsewhere:**
+  - check.md: `legal-repository-import.check.r.no-one-overrides-a-refusal` now allows a retry of an
+    unreadable file. A retry runs every check again; there is still no override and no skipped check.
+    It adds the source "Only 'Could not be read'" and keeps dec.2026-11-12.only-signed-files-enter-with-no-override.
+  - add-from-device.md and add-from-connection.md: one prose line each pointing at the retry.
+  - Screens page:
+    - New controls: screen.repository-upload-progress.retry and .retry-all. 81 controls, 21 name an action.
+    - Changed: the progress card's screen row (the summary), its .close row (closing drops the failed
+      files once the batch is done), and the keyboard and how-records-open rows.
+- **For repository-front-pages.** dec.2026-11-13.failed-files-summary-and-retry `changes`:
+  - legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start
+  - legal-repository-import.retry.r.no-retry-for-a-file-not-signed
+  - legal-repository-import.retry.r.passed-files-do-not-wait
+  - legal-repository-import.check.r.no-one-overrides-a-refusal, if you want it named there. R17 will
+    list it, because its own decision key stays the 2026-11-12 one.
+  - screen.repository-upload-progress.retry, .retry-all and .close
+  - The feature row feat.repository-add.scope.failed-files-summary is needed (K78).
+
+## 11. Fix round after review round-failed-files-1
+
+### Ids added
+- legal-repository-import.check.r.a-retry-is-checked-in-full: decided under
+  dec.2026-11-13.failed-files-summary-and-retry. It quotes "Every check again" and the 2026-11-12
+  "Every file from an upload, …" line. Example: x.a-retried-scan-is-checked-again.
+- legal-repository-import.retry.r.only-the-uploader-retries: decided. Example: x.a-colleague-sees-no-retry.
+- legal-repository-import.retry.r.focus-after-a-retry: unknown. Example: x.retry-from-the-keyboard.
+- New question: q.legal-repository-import-retry-keyboard (two-way, edge, product).
+- legal-repository-import.retry.x.a-sharepoint-file-replaced-before-retry, the answer to the time case.
+
+### Ids changed
+- check.r.no-one-overrides-a-refusal: back to "no override and no skipped check" only. It keeps its
+  2026-11-12 decision and points at the new full-check rule. The "Only 'Could not be read'" source is
+  dropped.
+- retry.r.retry-is-a-new-attempt-from-the-start: says "from where the first try took it". It now
+  quotes "Every check again", "Updates in place" and the 2026-11-12 line. Where the file comes from
+  moved to prose, which names the open rule where-a-not-added-line-is-held.
+- retry.r.no-retry-for-a-file-not-signed: "no call may retry it" is gone. A re-sent file is a new
+  import, checked again and refused again.
+- Cases: k.who-may now names .r.only-the-uploader-retries; k.time names the replaced-file example.
+- Prose: a Clavia import has no card and no Retry.
+- Screens:
+  - .close (answers A and B)
+  - .k.keyboard, now naming retry.r.focus-after-a-retry
+  - .k.how-records-open (answer C)
+
+### For repository-front-pages
+dec.2026-11-13.failed-files-summary-and-retry `changes` should add:
+- legal-repository-import.check.r.a-retry-is-checked-in-full
+- legal-repository-import.retry.r.only-the-uploader-retries
+- screen.repository-upload-progress.close
+
+Leave check.r.no-one-overrides-a-refusal out: it no longer carries the retry.
+
+### For repository-thing-writer
+K80 warns on legal-repository-import.r.progress-is-one-card-per-batch, which needs a `remembers:` key.

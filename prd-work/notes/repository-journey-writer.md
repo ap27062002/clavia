@@ -187,3 +187,48 @@ submit.
 - Kestrel step 19, whose wait is now until the next 20-minute fetch, looking every 5 minutes, up to 25;
 - Kestrel step 22, with the same wait.
 J lines are all 0, and all 61 cited ids exist.
+
+## Failed-files summary and retry (branch repository-failed-files-summary), 2026-11-13
+
+Before my edit, J9 was 1 (legal-repository-import.retry ran in no journey). After it, every J line is 0 and K03 is 0.
+All 68 cited rule ids and all 12 cited question ids exist on this branch, and no #555 id is cited.
+
+Steps changed in Ana's story, now 27 steps:
+- **Step 1:** a fourth file, `Acme MSA scan.pdf`.
+- **Step 2:** the scan Could not be read when text recognition does not answer twice; the step names q.legal-repository-import-a-step-fails. Files that pass are added as they pass.
+- **Step 3:** the summary on the card. The scan offers Retry; the unsigned draft offers none; there is no Retry all with only one retryable file. The step names q.legal-repository-import-failed-files-summary-words for the heading.
+- **Steps 5 to 7 (new):** legal-repository-import.retry, then check (every step again, signatures included), then the add; the scan is Added. The retry names q.legal-repository-import-where-a-not-added-line-is-held.
+- **Step 7:** closing the card drops the unsigned draft's line, with no way back.
+- **Old steps 5 to 24** are now 8 to 27, with their text unchanged.
+
+Request for **repository-import-writer:** legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start starts legal-repository-import.check, but check.md's `started_by` does not list legal-repository-import.retry. Adding it gives the start pair retry -> check, which story 2 already runs back to back (steps 5 and 6).
+
+## Fix round after the failed-files review (r1.16; answers B, C, D), 2026-11-13
+
+J lines are 0 before and after. K03 is 0. All 69 cited rule ids and all 13 question ids exist on this branch.
+
+Steps changed in Ana's story, now 28 steps:
+- **Step 3:** the summary shows only once all four files are checked (B). The absent Retry all names q.legal-repository-import-retry-all.
+- **Step 6:** the retry runs every check from the first, signatures included (D, legal-repository-import.check.r.a-retry-is-checked-in-full).
+- **Step 7:** the card updates in place: the scan leaves the summary, its line reads Added, the result reads "3 added · 1 not added", and the summary counts only the unsigned draft (C). Closing the finished card drops the draft.
+- **Step 8 (new):** legal-counterparty-name.add stores Acme Corp (r1.16).
+- **Old steps 8 to 27** are now 9 to 28.
+
+The retry -> check start pair is now on check.md, and steps 5 and 6 run it back to back.
+
+## Summary words, single retry and Retry all decided (2026-11-13)
+
+J lines are 0 before and after. K03 is 0. Every cited id exists.
+- **Step 3:** the heading is "2 files couldn't be uploaded" and the lines read "Acme MSA scan.pdf: Could not be read" and "Orbit SOW draft.docx: Not signed by all parties" (legal-repository-import.r.the-failed-files-summary-words). Retry all is absent by legal-repository-import.retry.r.retry-all, since only one line can be retried. The step no longer names the two answered questions.
+- **Step 6:** the retried scan passes, so nothing retries a file twice (legal-repository-import.retry.r.a-retry-that-fails-again). The story has one retry step (step 5).
+
+## Summary grouped by reason (2026-11-13)
+
+J lines 0 before and after; K03 0; every cited id exists. Step 3: two reason groups with dropdowns (Could not be read with Retry; Not signed by all parties without), Retry all and Skip bottom right. Step 5: the group Retry. Step 7: the scan passes, its group and Retry all go, "3 added · 1 not added", then Skip closes the card and drops the draft.
+
+## Retry closes the card (change-failed-files-after-retry.md), 2026-11-13
+
+J lines are 0 before and after. K03 is 0. All 74 cited rule ids and 12 question ids exist; no "updates in place" or "3 added · 1 not added" wording is left.
+- **Step 5:** the group Retry closes the card for good, the unsigned draft is dropped with it, and the scan is sent again from the first step.
+- **Step 6:** the scan is checked in full and passes. Its In process row names q.legal-repository-import-a-retried-file-in-the-list.
+- **Step 7:** "Acme MSA scan" is added and the message reads "1 file uploaded successfully" (legal-repository-import.retry.r.the-message-after-a-retry). There is no Skip step.

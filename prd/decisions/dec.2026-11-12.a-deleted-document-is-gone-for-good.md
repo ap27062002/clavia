@@ -22,7 +22,7 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-12
 answers: [q.legal-repository-document-delete-is-for-good]
-changes: [legal-repository-document.delete.r.gone-for-good-once-the-message-goes, legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file, legal-repository-document.delete~legal-repository-field.l.document, legal-repository-document.delete~legal-repository-import.l.document, legal-repository-document.delete~legal-repository-document.s.past-retention, legal-repository-field.l.document, legal-repository-import.l.document, legal-repository-document.delete.t.dialog]
+changes: [legal-repository-document.delete.r.gone-for-good-once-the-message-goes, legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file, legal-repository-document.delete~legal-repository-import.l.document, legal-repository-document.delete~legal-repository-document.s.past-retention, legal-repository-import.l.document, legal-repository-document.delete.t.dialog]
 may_change_if: a restore is asked for, or a law asks that a deleted contract be kept
 ```
 

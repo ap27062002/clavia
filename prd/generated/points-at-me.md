@@ -117,7 +117,6 @@ None.
 ## legal-repository-document
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
-| legal-repository-field.l.document | legal-repository-field | id only | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: a document has no archive | n/a: documents are never merged |
 | legal-repository-import.l.document | legal-repository-import | id only | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: a document has no archive | n/a: documents are never merged |
 
 Actions that reach people in this thing's part-way states:
@@ -132,14 +131,6 @@ Actions that reach people in this thing's part-way states:
 
 ## legal-repository-field
 None.
-
-Actions of other things that change links this thing holds:
-
-| ripple row | answer | rule |
-|---|---|---|
-| legal-repository-document.add~legal-repository-field.l.document | keep | legal-repository-document.add.r.custom-fields-come-with-it |
-| legal-repository-document.delete~legal-repository-field.l.document | cascade | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
-| legal-repository-document.erase-after-retention~legal-repository-field.l.document | cascade | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
 
 ## legal-repository-import
 None.

@@ -9,7 +9,7 @@ who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.repository-details.custom-text-save, screen.repository-details.custom-text-input, screen.repository-details.custom-date-day, screen.repository-details.custom-date-today]
 started_by: []
 touches: []
-writes_fields: [legal-repository-field.f.value, legal-repository-document.f.last-updated]
+writes_fields: [legal-repository-field.f.value, legal-repository-document.f.custom-fields, legal-repository-document.f.last-updated]
 writes_history: []
 edits_kinds: []
 reads: [legal-repository-document]
@@ -26,8 +26,10 @@ old_ids: [legal-repository-field.edit.r.the-today-link-saves-today -> legal-repo
 
 ## 1. What it does
 On a document's details page, a Legal user clicks a custom field's value and corrects it: a text
-value in a small box with Cancel and Save, a date value on a small calendar. The new value is saved
-on the custom field, the document's Last updated moves
+value in a small box with Cancel and Save, a date value on a small calendar. A custom field is one item
+of its document's list (legal-repository-document.f.custom-fields,
+legal-repository-field.r.custom-fields-are-a-list-in-the-document), so the edit writes the
+document's row: the new value in that one item, and the document's Last updated, which moves
 (legal-repository-document.r.last-updated-moves-on-every-change), and a short message confirms it.
 Only the value changes: the key, its kind, its place in the list and the passage it was read from
 stay. No one may add or remove a custom field
@@ -178,13 +180,13 @@ sources:
   - fe:clavia/shared/DatePicker.tsx "onClick={() => choose(new Date())}"
 ```
 
-#### legal-repository-field.edit.r.the-value-and-last-updated-save-together · The value and Last updated are saved in one write
-**When** a value is saved, **the system shall** write the custom field's value and the document's Last updated in one write, so either both change or neither does; a write that fails leaves the old value on screen with the reason.
+#### legal-repository-field.edit.r.the-value-and-last-updated-save-together · The value and Last updated are saved in one write of the document row
+**When** a value is saved, **the system shall** write the item's new value and the document's Last updated in one write of the document's row, so either both change or neither does; a write that fails leaves the old value on screen with the reason.
 
 ```rule
 id: legal-repository-field.edit.r.the-value-and-last-updated-save-together
 ears: event
-uses: [legal-repository-field.f.value, legal-repository-document.f.last-updated]
+uses: [legal-repository-field.f.value, legal-repository-document.f.custom-fields, legal-repository-document.f.last-updated]
 cases: [part-done, call-fails]
 states: []
 level: edge
@@ -203,7 +205,7 @@ sources:
 ```rule
 id: legal-repository-field.edit.r.a-save-on-a-document-that-is-gone
 ears: unwanted
-uses: [legal-repository-field.f.document]
+uses: [legal-repository-document.f.custom-fields]
 cases: [deleted-link]
 states: []
 level: edge
@@ -344,8 +346,8 @@ proof: none
 ```
 
 ## 4. Ripple
-None: the action changes no link. It writes a value on the custom field and the Last updated of the
-document the custom field already names (legal-repository-field.l.document), which it does not change.
+None: the action changes no link. It writes one item of its document's list of custom fields and
+that document's Last updated, both in the document's own row.
 
 ## 5. People part way through
 None: a custom field has no part-way state, and no reach row names one.
@@ -365,7 +367,7 @@ None: a custom field has no part-way state, and no reach row names one.
 | legal-repository-field.edit.k.input-while-busy | input-while-busy | legal-repository-field.edit.r.a-text-edit-is-dropped |
 | legal-repository-field.edit.k.empty-input | empty-input | legal-repository-field.edit.r.save-is-off-until-the-text-changes |
 | legal-repository-field.edit.k.deleted-link | deleted-link | legal-repository-field.edit.r.a-save-on-a-document-that-is-gone |
-| legal-repository-field.edit.k.read-cap | read-cap | n/a: it reads the one document the custom field names, to check it is still there and unchanged; one row |
+| legal-repository-field.edit.k.read-cap | read-cap | n/a: it reads the one document row whose list holds the custom field, to check it is still there and unchanged; one row |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -421,10 +423,10 @@ answer: no: the calendar closes with no save, no message and no move of Last upd
 ```question
 id: q.legal-repository-field-edit-half-saved
 blocks: [legal-repository-field.edit.r.the-value-and-last-updated-save-together]
-ask: Saving a custom field writes its value and the document's Last updated. Can one be saved without the other?
-options: [no: both are one write, and a failed write leaves both as they were, with the reason on screen; the value is saved first and Last updated is moved after, and a failed second step is retried]
-recommended: no: both are one write, and a failed write leaves both as they were, with the reason on screen
-default_if_no_answer: no: both are one write, and a failed write leaves both as they were, with the reason on screen
+ask: A custom field is an item of its document's list, kept in the document row beside Last updated. Saving one writes the item's value and Last updated. Is that one write of the row, or can one be saved without the other?
+options: [one write of the document row, and a failed write leaves both as they were, with the reason on screen; the value is saved first and Last updated is moved after, and a failed second step is retried]
+recommended: one write of the document row, and a failed write leaves both as they were, with the reason on screen
+default_if_no_answer: one write of the document row, and a failed write leaves both as they were, with the reason on screen
 door: two-way
 level: edge
 who: [engineering]

@@ -9,7 +9,7 @@ parent: none
 held_by: []
 runs: yes
 status: draft
-old_ids: [legal-repository-import.r.an-added-row-keeps-its-place-until-the-list-reads-again -> legal-repository-import.r.an-added-row-follows-the-filter-at-once, legal-repository-import.x.added-under-an-expired-filter -> legal-repository-import.x.added-under-an-expired-filter-leaves]
+old_ids: [legal-repository-import.x.a-retried-file-passes -> legal-repository-import.x.retry-closes-the-card, legal-repository-import.r.an-added-row-keeps-its-place-until-the-list-reads-again -> legal-repository-import.r.an-added-row-follows-the-filter-at-once, legal-repository-import.x.added-under-an-expired-filter -> legal-repository-import.x.added-under-an-expired-filter-leaves]
 ---
 
 # Repository import
@@ -46,14 +46,14 @@ not a record (a person cannot act on it by itself).
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
 |---|---|---|---|---|---|---|---|
-| legal-repository-import.s.in-process | In process | the file is in and its checks are running; it cannot be opened yet | `state = in-process` | legal-repository-import.add-from-device; legal-repository-import.add-from-connection; legal-repository-import.add-signed-in-clavia | legal-repository-import.check | no | pm:request-2026-11-12-repository.md "marker; the other cells stay blank." |
+| legal-repository-import.s.in-process | In process | the file is in and its checks are running; it cannot be opened yet | `state = in-process` | legal-repository-import.add-from-device; legal-repository-import.add-from-connection; legal-repository-import.add-signed-in-clavia; legal-repository-import.retry, as a new import for a file Not added as unreadable | legal-repository-import.check | no | pm:request-2026-11-12-repository.md "marker; the other cells stay blank." |
 | legal-repository-import.s.added | Added | the file passed every check and is now a Repository document | `state = added` | legal-repository-import.check, from In process, once legal-repository-document.add has written the document | legal-repository-document.delete; legal-repository-document.erase-after-retention (the import goes with its document) | yes | pm:request-2026-11-12-repository.md "Each file goes through the checks in 10.4. Only files that pass are added." |
-| legal-repository-import.s.not-added | Not added | the file failed a check: not signed by all parties, or unreadable | `state = not-added`, only until the refusal reaches the uploader's progress (dec.2026-11-12.a-file-not-added-keeps-nothing) | legal-repository-import.check, from In process | n/a: final; the import and its file are erased (legal-repository-import.r.a-file-not-added-keeps-nothing) | yes | pm:request-2026-11-12-repository.md "Nothing, we just show in eveidence, that x,y,z files were not uploaeded veciase not signed etc" |
+| legal-repository-import.s.not-added | Not added | the file failed a check: not signed by all parties, or unreadable | `state = not-added`, only until the refusal reaches the uploader's progress (dec.2026-11-12.a-file-not-added-keeps-nothing) | legal-repository-import.check, from In process | n/a: final; the import and its file are erased (legal-repository-import.r.a-file-not-added-keeps-nothing). A Retry never brings it back: it starts a new import (legal-repository-import.retry) | yes | pm:request-2026-11-12-repository.md "Nothing, we just show in eveidence, that x,y,z files were not uploaeded veciase not signed etc" |
 
 ## 4. Part-way states
 | id | state | place stored as | how a person enters | how a person leaves | source |
 |---|---|---|---|---|---|
-| legal-repository-import.s.mid-check | Part way through the checks | `state = in-process`, with `step` the step now running | legal-repository-import.add-from-device, legal-repository-import.add-from-connection or legal-repository-import.add-signed-in-clavia brings the file in | legal-repository-import.check finishes: Added or Not added | pm:request-2026-11-12-repository.md "The steps it moves through:" |
+| legal-repository-import.s.mid-check | Part way through the checks | `state = in-process`, with `step` the step now running | legal-repository-import.add-from-device, legal-repository-import.add-from-connection, legal-repository-import.add-signed-in-clavia or legal-repository-import.retry brings the file in | legal-repository-import.check finishes: Added or Not added | pm:request-2026-11-12-repository.md "The steps it moves through:" |
 
 The file waits here, not a person; its uploader watches it in the progress card. An action that
 changes documents while a file is here (a delete that a duplicate check counted, a counterparty name
@@ -79,7 +79,7 @@ on the add-signed-in-clavia page.
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Add signed files from SharePoint or Google Drive through the company connection](../../answers/legal-repository-import-add-from-connection.md), [Upload signed files from the computer into the Repository](../../answers/legal-repository-import-add-from-device.md), [A document every signer signed in DocuSign lands in the Repository, exactly once](../../answers/legal-repository-import-add-signed-in-clavia.md), [Check an incoming file, and add it only if it is signed by all and readable](../../answers/legal-repository-import-check.md).
+**What happens when someone acts on it:** [Add signed files from SharePoint or Google Drive through the company connection](../../answers/legal-repository-import-add-from-connection.md), [Upload signed files from the computer into the Repository](../../answers/legal-repository-import-add-from-device.md), [A document every signer signed in DocuSign lands in the Repository, exactly once](../../answers/legal-repository-import-add-signed-in-clavia.md), [Check an incoming file, and add it only if it is signed by all and readable](../../answers/legal-repository-import-check.md), [Retry a file that could not be read, from the progress card](../../answers/legal-repository-import-retry.md).
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
@@ -106,6 +106,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | the action Upload signed files from the computer into the Repository (`legal-repository-import.add-from-device`) | legal-repository-import.check | [open](../../answers/legal-repository-import-check.md) |
 | the action Add signed files from SharePoint or Google Drive through the company connection (`legal-repository-import.add-from-connection`) | legal-repository-import.check | [open](../../answers/legal-repository-import-check.md) |
 | the action A document every signer signed in DocuSign lands in the Repository, exactly once (`legal-repository-import.add-signed-in-clavia`) | legal-repository-import.check | [open](../../answers/legal-repository-import-check.md) |
+| the action Retry a file that could not be read, from the progress card (`legal-repository-import.retry`) | legal-repository-import.check | [open](../../answers/legal-repository-import-check.md) |
 
 <!-- made by build.py: end -->
 
@@ -378,7 +379,7 @@ proof: none
 ```
 
 #### legal-repository-import.r.a-file-not-added-keeps-nothing · Nothing is kept of a file not added
-**When** a file fails a check, **the system shall** keep nothing of it, neither the file nor a log row; only the uploader's progress card says the file was not added and why, and only while it shows.
+**When** a file fails a check, **the system shall** keep nothing of it on the server, neither the file nor a log row; only the uploader's progress card says the file was not added and why, and only while it shows. A Retry of a file Not added as unreadable is a new import, never the old one kept (legal-repository-import.r.where-a-not-added-line-is-held says what the browser holds meanwhile).
 
 ```rule
 id: legal-repository-import.r.a-file-not-added-keeps-nothing
@@ -412,7 +413,7 @@ proof: none
 ```
 
 #### legal-repository-import.r.where-a-not-added-line-is-held · A not-added line lives only in the uploader's browser
-**When** the check refuses a file, **the system shall** erase the import and its file at once and hand the file name and reason to the uploader's progress card, which holds them only until it is closed or the page is left.
+**When** the check refuses a file, **the system shall** erase the import and its file on the server at once and hand the file name and reason to the uploader's progress card; for a file Not added as unreadable, the uploader's browser also keeps the file itself (a device upload) or its place in SharePoint or Google Drive (a picked file), so Retry can send or copy it again. The browser holds all of it in the page's memory only, never in its own storage, and only until the card is closed or the page is left, and a retryable file only until its retry has been sent; the server holds none of it.
 
 ```rule
 id: legal-repository-import.r.where-a-not-added-line-is-held
@@ -427,6 +428,8 @@ examples: [legal-repository-import.x.a-refused-line-after-reload]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Nothing, we just show in eveidence, that x,y,z files were not uploaeded veciase not signed etc"
+  - pm:request-2026-11-13-repository-failed-files.md "Only 'Could not be read'"
+  - pm:request-2026-11-13-repository-failed-files.md "do you want to retry or skip and import the res"
 ```
 
 ```example
@@ -488,6 +491,40 @@ when: she uploads "Birch Labs DPA.docx"
 then:
   - its In process row sits at the top, above the first group
   - the Status chip's counts do not change until it is Added
+proof: none
+```
+
+#### legal-repository-import.r.a-retried-file-shows-in-process-in-the-list · A retried file shows as In process in its uploader's list while it is checked again
+**While** a retried file is checked again after the card has closed, **the system shall** show it to its uploader as an In process row at the top of the list, as any upload does (legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top), and to no one else.
+
+```rule
+id: legal-repository-import.r.a-retried-file-shows-in-process-in-the-list
+ears: state
+uses: [legal-repository-import.f.started-by]
+cases: [who-may]
+states: [legal-repository-import.s.in-process]
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-repository-import-a-retried-file-in-the-list]
+examples: [legal-repository-import.x.the-scan-is-checked-again]
+proofs: []
+sources:
+  - pm:request-2026-11-13-repository-failed-files.md "Card closes, message after"
+  - pm:request-2026-11-12-repository.md "Only the uploader sees them, always at the top"
+```
+
+```example
+id: legal-repository-import.x.the-scan-is-checked-again
+rules: [legal-repository-import.r.a-retried-file-shows-in-process-in-the-list]
+case: who-may
+states: [legal-repository-import.s.in-process]
+given:
+  - Priya presses Retry on the Could not be read group, and the card closes
+when: "Scan 0412.pdf" is checked again
+then:
+  - her list shows it at the top as In process until the check ends
+  - Ravi, another Legal user, sees no row for it
 proof: none
 ```
 
@@ -564,9 +601,8 @@ then:
 proof: none
 ```
 
-#### legal-repository-import.r.progress-is-one-card-per-batch · Upload progress is one card per batch, a line per file
-**When** files are chosen or picked, **the system shall** show one working card for the batch, titled "Uploading N files", with an overall progress bar, the six steps, and a line per file moving from In process to Added, or to Not added with its reason; when all are done it shall show the result ("12 added · 2 not added") and the message that the documents are ready. Close hides the card, the imports go on, and the In process rows stay.
-
+#### legal-repository-import.r.progress-is-one-card-per-batch · Upload progress is one card per batch, a line per file, and a summary of the failed files by reason at the end
+**When** files are chosen or picked, **the system shall** show one working card for the batch, titled "Uploading N files", with an overall progress bar, the six steps, and a line per file moving from In process to Added, or to Not added with its reason (files that pass do not wait: see legal-repository-import.retry.r.passed-files-do-not-wait). Only once every file of the batch has been checked shall it show the result ("12 added · 2 not added"), the message that the documents are ready, and, on the card itself and not in a dialog, a summary of the files not added, grouped by reason, each group with a dropdown of its files (legal-repository-import.r.the-failed-files-summary-words); Retry sits on the group, not on a file, and only the Could not be read group has it: it retries every file in the group not yet retried, each file once only (see legal-repository-import.retry.r.a-retry-that-fails-again, and legal-repository-import.retry.r.no-retry-for-a-file-not-signed for the Not signed by all parties group); at the bottom right, Retry all shows whenever any file can still be retried, and Skip drops the failed files and closes the card, the added files staying added and nothing kept. Close while files are still being checked hides the card and the imports go on, and the card with its summary comes back when the batch finishes, so no failure is missed. Close on a finished card drops the failed files, as Skip does, with no way back to retry them. Pressing a group's Retry or Retry all closes the card for good: the retried files are checked again in the background, the files not retried are dropped as with Skip, and the card never opens again for that batch; one short message then reports the retried files' result (legal-repository-import.retry), and a file that fails again is dropped.
 ```rule
 id: legal-repository-import.r.progress-is-one-card-per-batch
 ears: event
@@ -574,9 +610,10 @@ uses: [legal-repository-import.f.batch, legal-repository-import.f.step, legal-re
 cases: [loads-in-pieces]
 states: [legal-repository-import.s.in-process, legal-repository-import.s.added, legal-repository-import.s.not-added]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-13.failed-files-summary-and-retry
 questions: []
-examples: [legal-repository-import.x.closed-while-running]
+remembers: the card holds which files of the batch failed, their reasons and any retryable file in the page's memory, never on the server, until the card is closed after the batch is done (by Close, Skip, Retry or Retry all) or the page is left
+examples: [legal-repository-import.x.closed-while-running, legal-repository-import.x.two-files-fail-one-can-retry, legal-repository-import.x.retry-closes-the-card]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "One working card for the batch with six steps and a line per file; Close hides it, imports go on; In process rows stay"
@@ -585,10 +622,36 @@ sources:
   - pm:request-2026-11-12-repository.md "When everything is done the progress shows the result"
   - pm:request-2026-11-12-repository.md "12 added · 2 not added"
   - pm:request-2026-11-12-repository.md "Upload finished. Documents are ready in the repository."
+  - pm:request-2026-11-13-repository-failed-files.md "whichever files fail we should also add a summary saying, these files cannot be upload due to xyz reasons"
+  - pm:request-2026-11-13-repository-failed-files.md "do you want to retry or skip and import the res"
+  - pm:request-2026-11-13-repository-failed-files.md "Added as they pass"
+  - pm:request-2026-11-13-repository-failed-files.md "On the progress card"
+  - pm:request-2026-11-13-repository-failed-files.md "Only 'Could not be read'"
+  - pm:request-2026-11-13-repository-failed-files.md "Once a batch has finished and its summary shows the failed files, what does closing the card do?"
+  - pm:request-2026-11-13-repository-failed-files.md "Drops the failed files"
+  - pm:request-2026-11-13-repository-failed-files.md "Someone closes the card while files are still being checked, and one of them fails afterwards. What happens?"
+  - pm:request-2026-11-13-repository-failed-files.md "The card should appear only after all the files are processed and evaluated"
+  - pm:request-2026-11-13-repository-failed-files.md "For the same reason just show X files couldn't be uploaded for abc reason and then a drop down to see the files that failed, and retry would be at the reason level and then bottom right we would have retry all and skip"
+  - pm:request-2026-11-13-repository-failed-files.md "With failures grouped by reason, should the 'Not signed by all parties' group have a Retry?"
+  - pm:request-2026-11-13-repository-failed-files.md "No Retry"
+  - pm:request-2026-11-13-repository-failed-files.md "What does 'Skip' (bottom right) do?"
+  - pm:request-2026-11-13-repository-failed-files.md "Drop failed files, close card"
+  - pm:request-2026-11-13-repository-failed-files.md "When should Retry all show?"
+  - pm:request-2026-11-13-repository-failed-files.md "Always, if anything can retry"
+  - pm:request-2026-11-13-repository-failed-files.md "After retry it should not again open the cars, just tell these many files failed on retry again"
+  - pm:request-2026-11-13-repository-failed-files.md "When someone presses Retry (or Retry all), what happens to the card?"
+  - pm:request-2026-11-13-repository-failed-files.md "Card closes, message after"
+  - pm:request-2026-11-13-repository-failed-files.md "What does the message after a retry say?"
+  - pm:request-2026-11-13-repository-failed-files.md "1st option but on success tell x files uploaded successfully in the message"
 ```
 
 The card is drawn where Intake draws its working card (see
 legal-request.r.every-wait-shows-the-working-card); Intake has no card for many files at once.
+
+dec.2026-11-13.failed-files-summary-and-retry records the summary and Retry. The person's "skip and import the rest" is Close on a finished
+card: files that pass are already added, so nothing is left to import. A file not signed by all
+parties still has no override and no retry (dec.2026-11-12.only-signed-files-enter-with-no-override).
+The summary's exact words are legal-repository-import.r.the-failed-files-summary-words.
 
 ```example
 id: legal-repository-import.x.closed-while-running
@@ -601,9 +664,77 @@ when: she closes the card
 then:
   - the card goes and the 14 In process rows stay at the top
   - the files go on being checked, and Added ones appear as documents
+  - read back: when the last file is checked, the card comes back with the result and, if any file failed, its summary
 proof: none
 ```
 
+```example
+id: legal-repository-import.x.two-files-fail-one-can-retry
+rules: [legal-repository-import.r.progress-is-one-card-per-batch]
+case: bad-input
+states: [legal-repository-import.s.added, legal-repository-import.s.not-added]
+given:
+  - Priya uploads 5 files; "Draft NDA.docx" is not signed by all parties and "Scan 0412.pdf" cannot be read
+when: the batch is done
+then:
+  - the card, not a dialog, shows two groups: Could not be read, with Retry, and Not signed by all parties, with none
+  - Retry all and Skip show at the bottom right
+  - read back: once Priya presses Skip, the card closes, the 3 added files stay, and neither failed file can be retried
+proof: none
+```
+
+```example
+id: legal-repository-import.x.retry-closes-the-card
+rules: [legal-repository-import.r.progress-is-one-card-per-batch]
+case: state
+states: [legal-repository-import.s.added, legal-repository-import.s.not-added]
+given:
+  - Priya's finished card reads "3 added · 2 not added", with "Scan 0412.pdf" in the Could not be read group and "Draft NDA.docx" in the Not signed by all parties group
+when: she presses the Could not be read group's Retry, and the scan then passes
+then:
+  - the card closes at once and never opens again for this batch; "Draft NDA.docx" is dropped
+  - read back: one message reads "1 file uploaded successfully", and "Scan 0412.pdf" is in the list as a document
+proof: none
+```
+
+
+#### legal-repository-import.r.the-failed-files-summary-words · The failed-files summary has one group per reason, each with a dropdown of its files
+**When** a batch is done with files not added, **the system shall** show one group per reason, headed "X files couldn't be uploaded: <reason>" ("1 file couldn't be uploaded: <reason>" for one), such as "2 files couldn't be uploaded: Could not be read", each with a dropdown that lists the names of the files that failed for that reason.
+
+```rule
+id: legal-repository-import.r.the-failed-files-summary-words
+ears: event
+uses: [legal-repository-import.f.file-name, legal-repository-import.f.reason]
+cases: [figures]
+states: [legal-repository-import.s.not-added]
+level: main
+status: decided
+decision: dec.2026-11-13.failed-files-summary-and-retry
+questions: []
+examples: [legal-repository-import.x.the-summary-for-two-files]
+proofs: []
+sources:
+  - pm:request-2026-11-13-repository-failed-files.md "whichever files fail we should also add a summary saying, these files cannot be upload due to xyz reasons"
+  - pm:request-2026-11-13-repository-failed-files.md "For the same reason just show X files couldn't be uploaded for abc reason and then a drop down to see the files that failed, and retry would be at the reason level and then bottom right we would have retry all and skip"
+```
+
+```example
+id: legal-repository-import.x.the-summary-for-two-files
+rules: [legal-repository-import.r.the-failed-files-summary-words]
+case: figures
+states: [legal-repository-import.s.not-added]
+given:
+  - in Priya's batch, "Draft NDA.docx" was not signed by all parties and "Scan 0412.pdf" could not be read
+when: the batch is done
+then:
+  - the summary shows "1 file couldn't be uploaded: Not signed by all parties" and "1 file couldn't be uploaded: Could not be read"
+  - opening the second group's dropdown lists "Scan 0412.pdf"
+proof: none
+```
+
+The heading's words are our reading of the person's "X files couldn't be uploaded for abc reason":
+the count, then the reason after a colon. The grouped summary replaces the earlier single heading and
+line per file.
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
@@ -617,17 +748,18 @@ proof: none
 | move | n/a: an import belongs to no folder | pm:request-2026-11-12-repository.md "Each file goes through the checks in 10.4. Only files that pass are added." |
 | copy | n/a: an import is never copied | pm:request-2026-11-12-repository.md "If the completion event arrives twice, or is retried, no second copy is made." |
 | merge | n/a: imports are never merged; each file is checked on its own | pm:request-2026-11-12-repository.md "Each file goes through the checks in 10.4. Only files that pass are added." |
+| retry | legal-repository-import.retry | pm:request-2026-11-13-repository-failed-files.md "Only 'Could not be read'" |
 | check | legal-repository-import.check | pm:request-2026-11-12-repository.md "Every file from an upload, SharePoint or Google Drive goes through these checks before it is added." |
 
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-repository-import.history.none | legal-repository-import.add-from-device, legal-repository-import.add-from-connection, legal-repository-import.add-signed-in-clavia, legal-repository-import.check | none: no history, audit, log or activity row is written for an import; a refused file leaves nothing (dec.2026-11-12.a-file-not-added-keeps-nothing) | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | pm:request-2026-11-12-repository.md "Nothing, we just show in eveidence, that x,y,z files were not uploaeded veciase not signed etc" |
+| legal-repository-import.history.none | legal-repository-import.add-from-device, legal-repository-import.add-from-connection, legal-repository-import.add-signed-in-clavia, legal-repository-import.check, legal-repository-import.retry | none: no history, audit, log or activity row is written for an import; a refused file leaves nothing (dec.2026-11-12.a-file-not-added-keeps-nothing) | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | pm:request-2026-11-12-repository.md "Nothing, we just show in eveidence, that x,y,z files were not uploaeded veciase not signed etc" |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
 |---|---|---|---|
-| legal-repository-import.keep.until-checked-then-with-its-document | An import In process is kept, with its file, until its checks finish. A Not added import and its file are erased at once (dec.2026-11-12.a-file-not-added-keeps-nothing). An Added import keeps no file and no one's id: who started it is cleared when it turns Added. It stays as long as its document, for the envelope key that stops a Clavia document being added twice, and is erased with it by a delete or the retention erase | n/a: no duty in goals-duties-cost.md names the Repository yet | pm:request-2026-11-12-repository.md "Nothing, we just show in eveidence, that x,y,z files were not uploaeded veciase not signed etc" · pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" |
+| legal-repository-import.keep.until-checked-then-with-its-document | An import In process is kept, with its file, until its checks finish. A Not added import and its file are erased at once (dec.2026-11-12.a-file-not-added-keeps-nothing); a file Not added as unreadable may wait only in the uploader's browser, in the page's memory, for Retry, until the card is closed or the page is left. An Added import keeps no file and no one's id: who started it is cleared when it turns Added. It stays as long as its document, for the envelope key that stops a Clavia document being added twice, and is erased with it by a delete or the retention erase | n/a: no duty in goals-duties-cost.md names the Repository yet | pm:request-2026-11-12-repository.md "Nothing, we just show in eveidence, that x,y,z files were not uploaeded veciase not signed etc" · pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" |
 
 ## 13. Conflicts
 None: the sources agree.
@@ -665,10 +797,10 @@ answer: nothing — pm:request-2026-11-12-repository.md "Nothing, we just show i
 ```question
 id: q.legal-repository-import-where-a-not-added-line-is-held
 blocks: [legal-repository-import.r.where-a-not-added-line-is-held]
-ask: Nothing is kept of a file not added, but its line shows in the progress card. Where does that line live, and for how long?
-options: [the server erases the import and its file the moment the check refuses it, and the card holds the file name and reason in the browser until it is closed or the page is left; the import row holds the file name and reason, with no file, until the batch's card is closed, then is erased]
-recommended: the server erases the import and its file the moment the check refuses it, and the card holds the file name and reason in the browser until it is closed or the page is left
-default_if_no_answer: the server erases the import and its file the moment the check refuses it, and the card holds the file name and reason in the browser until it is closed or the page is left
+ask: Nothing is kept on the server of a file not added (dec.2026-11-12.a-file-not-added-keeps-nothing), but its line shows in the progress card, and a file Not added as unreadable can be retried from it. How does the browser hold the line and a retryable file?
+options: [the card holds the file name and reason in the page's memory, and for an unreadable file also the file (a device upload) or its place in SharePoint or Google Drive, until the card is closed or the page is left, with nothing on the server; the card holds only the file name and reason in the page's memory, and an unreadable file must be chosen or picked again to retry, with nothing on the server]
+recommended: the card holds the file name and reason in the page's memory, and for an unreadable file also the file (a device upload) or its place in SharePoint or Google Drive, until the card is closed or the page is left, with nothing on the server
+default_if_no_answer: the card holds the file name and reason in the page's memory, and for an unreadable file also the file (a device upload) or its place in SharePoint or Google Drive, until the card is closed or the page is left, with nothing on the server
 door: two-way
 level: main
 who: [engineering]
@@ -730,4 +862,32 @@ level: edge
 who: [product]
 status: answered
 answer: it leaves the list at once — pm:request-2026-11-12-repository.md "Disappears at once", on the line pm:request-2026-11-12-repository.md "A file the person uploaded is added but no longer matches the filter their list shows. What happens to its row?"
+```
+
+```question
+id: q.legal-repository-import-failed-files-summary-words
+blocks: [legal-repository-import.r.the-failed-files-summary-words]
+ask: The progress card ends with a summary of the files that could not be uploaded, each with its reason. What are its exact words?
+options: [a heading "N files couldn't be uploaded" ("1 file couldn't be uploaded" for one), then one line per file "<file name> · <reason>"; a heading "Not added (N)", then the same lines; no heading, only the lines]
+recommended: a heading "N files couldn't be uploaded" ("1 file couldn't be uploaded" for one), then one line per file "<file name> · <reason>"
+default_if_no_answer: a heading "N files couldn't be uploaded" ("1 file couldn't be uploaded" for one), then one line per file "<file name> · <reason>"
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: none of the options as written — one group per reason, headed "X files couldn't be uploaded: <reason>", each with a dropdown of its files: decided by Hitansh Chandra, pm:request-2026-11-13-repository-failed-files.md "For the same reason just show X files couldn't be uploaded for abc reason and then a drop down to see the files that failed, and retry would be at the reason level and then bottom right we would have retry all and skip". It replaces his earlier answers on this question (a single heading and a line per file). dec.2026-11-13.failed-files-summary-and-retry carries it
+```
+
+```question
+id: q.legal-repository-import-a-retried-file-in-the-list
+blocks: [legal-repository-import.r.a-retried-file-shows-in-process-in-the-list]
+ask: Retry closes the card, so a retried file has no line on it while it is checked again. Does its uploader see it as an In process row in the list meanwhile?
+options: [yes, at the top of their list, the same as any upload; no, nothing shows until the message after the retry]
+recommended: yes, at the top of their list, the same as any upload
+default_if_no_answer: yes, at the top of their list, the same as any upload
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
 ```

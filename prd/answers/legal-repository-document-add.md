@@ -15,8 +15,8 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), DocuSign Connect, and the status fetch every 20 minutes (`actor.docusign-connect`).
 - **Started from:** the action Check an incoming file, and add it only if it is signed by all and readable.
 - **Its own rules:** 10 (8 decided, 2 unknown).
-- **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
-- **At a glance:** legal-repository-document.l.envelope → keep; legal-repository-field.l.document → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
+- **At a glance:** legal-repository-document.l.envelope → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -102,8 +102,6 @@ writes no history row (legal-repository-document.history.none).
 
 - **legal-repository-document.l.envelope** (legal-repository-document → unknown): **keep**. A Clavia document keeps its envelope's id; the envelope is DocuSign's and is not changed.
   - Rule [legal-repository-document.add.r.one-document-per-passed-import](../part-6-vault/legal-repository-document/add.md) · A file that passes becomes one document (its words are above).
-- **legal-repository-field.l.document** (legal-repository-field → legal-repository-document): **keep**. Each new custom field points at the new document; no other document's fields change.
-  - Rule [legal-repository-document.add.r.custom-fields-come-with-it](../part-6-vault/legal-repository-document/add.md) · The custom fields the extractor found are kept with the document (its words are above).
 
 ## 4. People part way through
 
@@ -126,7 +124,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - **copy**: [legal-repository-document.add.r.a-duplicate-is-added-with-a-number](../part-6-vault/legal-repository-document/add.md) · A duplicate is still added, under a numbered name (decided).
 - **deleted-link**: [legal-repository-document.add.x.the-first-copy-is-gone](../part-6-vault/legal-repository-document/add.md). Given the Repository held "Acme MSA" (Acme Corp, MSA), and Meera, a Legal Admin, deleted it for good this morning. When Ana uploads "Acme MSA.pdf", read as Acme Corp and MSA. Then it is no duplicate, since no document has that name, counterparty and type now; it is added as "Acme MSA", with no number; read back: the list shows one "Acme MSA" row.
 - **empty-input**: [legal-repository-document.r.a-value-not-found-stays-blank](../part-6-vault/legal-repository-document/00-about.md) · A value the document does not support stays blank (decided).
-- **numeric-range**: n/a, the one number the add writes is legal-repository-field.f.order, each custom field's place in the file, counted 1, 2, 3 in document order by the add itself; no person enters it, so there is no range to check.
+- **numeric-range**: n/a, the add writes no number field; the custom fields' order is the order of the document's list, not a stored number.
 - **outside**: n/a, the add writes what legal-repository-import.check brought back from the reader, the matcher and the extractor; it calls nothing outside the app itself.
 - **part-done**: [legal-repository-document.add.r.a-half-made-document-is-taken-back](../part-6-vault/legal-repository-document/add.md) · An add that stops part way leaves no half-made document (unknown; open: q.legal-repository-document-add-is-all-or-nothing).
 - **read-cap**: n/a, the add reads the one import the check hands it, and asks whether one document with the same name, counterparty and type exists; neither read lists rows for anyone to see.

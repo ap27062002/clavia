@@ -8,7 +8,7 @@ feature: feat.repository-download-and-delete.scope.retention-erase
 who_may: [actor.repository-retention-timer]
 started_from: [actor.repository-retention-timer]
 started_by: []
-touches: [legal-repository-field.l.document, legal-repository-import.l.document]
+touches: [legal-repository-import.l.document]
 writes_fields: []
 writes_history: []
 edits_kinds: []
@@ -48,7 +48,7 @@ A trace of erased documents is planned for later
 ```rule
 id: legal-repository-document.erase-after-retention.r.erases-what-is-past-retention
 ears: event
-uses: [legal-repository-document.c.past-retention, legal-repository-document.f.file, legal-repository-field.f.document, legal-repository-import.f.document]
+uses: [legal-repository-document.c.past-retention, legal-repository-document.f.file, legal-repository-document.f.custom-fields, legal-repository-import.f.document]
 cases: [time, link]
 states: [legal-repository-document.s.past-retention]
 status: decided
@@ -334,7 +334,6 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-repository-document.erase-after-retention~legal-repository-field.l.document | legal-repository-field.l.document | cascade | every custom field of the erased document is erased with it | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention | decided | see legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
 | legal-repository-document.erase-after-retention~legal-repository-import.l.document | legal-repository-import.l.document | cascade | the import the erased document came from is erased with it | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention | decided | see legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
 
 ## 5. People part way through

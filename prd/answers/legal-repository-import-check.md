@@ -13,8 +13,8 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), DocuSign Connect, and the status fetch every 20 minutes (`actor.docusign-connect`).
-- **Started from:** Field extractor (agent); Text recognition (program); Signature check (program); Type matcher (agent); the action Upload signed files from the computer into the Repository; the action Add signed files from SharePoint or Google Drive through the company connection; the action A document every signer signed in DocuSign lands in the Repository, exactly once.
-- **Its own rules:** 9 (7 decided, 2 unknown).
+- **Started from:** Field extractor (agent); Text recognition (program); Signature check (program); Type matcher (agent); the action Upload signed files from the computer into the Repository; the action Add signed files from SharePoint or Google Drive through the company connection; the action A document every signer signed in DocuSign lands in the Repository, exactly once; the action Retry a file that could not be read, from the progress card.
+- **Its own rules:** 10 (8 decided, 2 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-repository-import.l.document → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -52,10 +52,16 @@ legal-repository-field.r.the-ai-decides-which-fields).
 - Example legal-repository-import.check.x.a-scan-with-no-certificate: Given "Birch NDA.pdf" is a scan with no e-signature certificate, and both signature blocks hold a hand signature. When its checks run. Then the signature check finds a signature for each party, and the file goes on.
 
 #### legal-repository-import.check.r.no-one-overrides-a-refusal · No one may add a file the check refused
-**The system shall** offer no one, a Legal Admin included, any way to add a file the check refused: no override control, no retry of a refused file and no call that skips the check.
+**The system shall** offer no one, a Legal Admin included, any way to add a file the check refused: no override control and no call that skips a check. A retry is a new attempt checked in full (legal-repository-import.check.r.a-retry-is-checked-in-full).
 - Status: decided.
 - Uses the test [legal-repository-import.c.signed-by-all](../part-6-vault/legal-repository-import/00-about.md) (is signed by all): every party that needs to sign the document has signed it, found by e-signature evidence (a DocuSign or Adobe Sign certificate, digital signatures in a PDF), or by OCR and AI finding a filled signature block for each party. A file with neither e-signature evidence nor signatures fails, and no one may override it (dec.2026-11-12.only-signed-files-enter-with-no-override). A missing party's signature, an empty signature block or an unsigned draft fails
 - Example legal-repository-import.check.x.an-admin-cannot-override: Given Ravi, a Legal Admin, uploaded "Orion SOW.pdf", and it was Not added, "Not signed by all parties". When he looks at the progress line and at the file's place in the list. Then no control offers to add it anyway or to check it again; his only way is to upload a fully signed copy.
+
+#### legal-repository-import.check.r.a-retry-is-checked-in-full · A retried file goes through every check again, the signature check included
+**When** a retried file comes in (legal-repository-import.retry), **the system shall** run it through every step from the first, the signature check included, as for any new file, and add it only if it passes.
+- Status: decided.
+- Uses the test [legal-repository-import.c.signed-by-all](../part-6-vault/legal-repository-import/00-about.md) (is signed by all): every party that needs to sign the document has signed it, found by e-signature evidence (a DocuSign or Adobe Sign certificate, digital signatures in a PDF), or by OCR and AI finding a filled signature block for each party. A file with neither e-signature evidence nor signatures fails, and no one may override it (dec.2026-11-12.only-signed-files-enter-with-no-override). A missing party's signature, an empty signature block or an unsigned draft fails
+- Example legal-repository-import.check.x.a-retried-scan-is-checked-again: Given "Scan 0412.pdf" could not be read the first time, and Priya presses Retry. When the retried file comes in. Then it goes through Reading files, Recognising text in scans, Checking signatures, Checking for duplicates, Matching type and counterparty and Extracting fields again; read back: once it passes, the list shows "Scan 0412" as a document.
 
 #### legal-repository-import.check.r.unreadable-is-not-added · A file that cannot be read is not added
 **If** legal-repository-import.c.readable does not hold (the file cannot be opened, is empty, or its text cannot be read), **then the system shall** not add it, set it Not added with the reason unreadable, shown as "Could not be read", and show "<file name> could not be read."

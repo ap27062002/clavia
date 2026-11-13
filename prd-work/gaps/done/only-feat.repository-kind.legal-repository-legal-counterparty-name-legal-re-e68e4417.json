@@ -2324,7 +2324,7 @@
  {
   "id": "reader-misses-shape:legal-repository-field.f.order.no-writer",
   "kind": "reader-misses-shape",
-  "book_id": "legal-repository-field.f.order",
+  "book_id": "legal-repository-document.f.custom-fields",
   "part": "part-6-vault",
   "target_says": "legal-repository-field.f.order is a stored field, and something keeps it up to date. Each fact a screen shows is read from the store a writer keeps.",
   "code_does": "be:entities/ENTITY_TYPE/OBJ_lb_connector_1.json reads order, and no code writes it, so it shows an old or empty value. be:entities/ENTITY_TYPE/legal_request_5.json sets a key of that name, on something else.",

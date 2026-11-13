@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 96. Rules: 985 (decided 559, removed 119, today 248, unknown 59). Ripple rows: 123. Part-way rows: 23. Questions: 602.
+Things: 23. Actions: 97. Rules: 998 (decided 571, removed 119, today 248, unknown 60). Ripple rows: 121. Part-way rows: 23. Questions: 608.
 
 ## Per part
 
@@ -20,7 +20,7 @@ Things: 23. Actions: 96. Rules: 985 (decided 559, removed 119, today 248, unknow
 | part-2-playbooks | 188 | 10 | 87 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 448 | 11 | 337 |
-| part-6-vault | 163 | 23 | 95 |
+| part-6-vault | 176 | 24 | 101 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | screens | 0 | 0 | 3 |
@@ -138,13 +138,14 @@ Things: 23. Actions: 96. Rules: 985 (decided 559, removed 119, today 248, unknow
 | part-6-vault/legal-repository-document/set-renewal.md | 1 | 0 | 0 |
 | part-6-vault/legal-repository-document/set-terminated.md | 2 | 0 | 1 |
 | part-6-vault/legal-repository-document/set-type.md | 2 | 0 | 0 |
-| part-6-vault/legal-repository-field/00-about.md | 6 | 0 | 3 |
+| part-6-vault/legal-repository-field/00-about.md | 7 | 0 | 3 |
 | part-6-vault/legal-repository-field/edit.md | 9 | 1 | 5 |
-| part-6-vault/legal-repository-import/00-about.md | 13 | 1 | 7 |
+| part-6-vault/legal-repository-import/00-about.md | 15 | 2 | 9 |
 | part-6-vault/legal-repository-import/add-from-connection.md | 5 | 0 | 3 |
 | part-6-vault/legal-repository-import/add-from-device.md | 5 | 0 | 3 |
 | part-6-vault/legal-repository-import/add-signed-in-clavia.md | 6 | 4 | 5 |
-| part-6-vault/legal-repository-import/check.md | 9 | 2 | 5 |
+| part-6-vault/legal-repository-import/check.md | 10 | 2 | 5 |
+| part-6-vault/legal-repository-import/retry.md | 9 | 0 | 4 |
 | part-7-contracts/obj-lb-contract-review-clause/00-about.md | 6 | 2 | 3 |
 | part-7-contracts/obj-lb-contract-review-clause/accept-all.md | 1 | 1 | 0 |
 | part-7-contracts/obj-lb-contract-review-clause/accept-suggestion.md | 1 | 1 | 0 |

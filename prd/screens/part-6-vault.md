@@ -3,6 +3,7 @@ id: book.screens-part-6-vault
 kind: screens
 title: Screens index: Repository
 status: draft
+old_ids: [screen.repository-upload-progress.retry -> screen.repository-upload-progress.retry-reason]
 ---
 
 # Screens index: Repository
@@ -113,6 +114,8 @@ own rule is legal-repository-document.r.the-list-loads-as-the-intake-list-does.
 | screen.repository-list.row-download | Download | [answers/legal-repository-document-download.md](../answers/legal-repository-document-download.md) |
 | screen.repository-sharepoint-picker.confirm | the picker's own confirm button, in Microsoft's words | [answers/legal-repository-import-add-from-connection.md](../answers/legal-repository-import-add-from-connection.md) |
 | screen.repository-upload-menu.upload-files | Upload Files | [answers/legal-repository-import-add-from-device.md](../answers/legal-repository-import-add-from-device.md) |
+| screen.repository-upload-progress.retry-all | Retry all | [answers/legal-repository-import-retry.md](../answers/legal-repository-import-retry.md) |
+| screen.repository-upload-progress.retry-reason | Retry | [answers/legal-repository-import-retry.md](../answers/legal-repository-import-retry.md) |
 | screen.request-artifact.edit-row | the row's own value, opening a choice list, our calendar or a text box | [answers/legal-request-legal-intake-update-draft.md](../answers/legal-request-legal-intake-update-draft.md) |
 | screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
 | screen.request-doc-ask.card-apply | Apply, with the same menu as a suggestion card | [answers/legal-document-apply-suggestion.md](../answers/legal-document-apply-suggestion.md) |
@@ -196,17 +199,17 @@ own rule is legal-repository-document.r.the-list-loads-as-the-intake-list-does.
 | screen.repository-sharepoint-picker | Microsoft's SharePoint picker | ours: Microsoft's own file picker, opened over the list on the company connection; an outside screen | pm:request-2026-11-12-repository.md "Clavia opens the source's" |
 | screen.repository-google-drive-picker | Google's Google Drive picker | ours: Google's own file picker, opened over the list on the company connection; an outside screen | pm:request-2026-11-12-repository.md "Clavia opens the source's" |
 | screen.repository-end-date-calendar | End date custom range calendar | ours: in place of the option list, inside the End date chip's menu, after Custom range…; a line under it reads Pick a start date, then <start> – pick an end, then <start> – <end>; built like Intake's own date picker (see screen.intake-list.due-button) in look and keys, but with no Today link: the request gives the range calendar only its arrows, its days, Back and Apply | pm:request-2026-11-12-repository.md "swaps the option list for a calendar inside the same menu." · pm:request-2026-11-12-repository.md "A line under the calendar reads" · pm:request-2026-11-12-repository.md "but make sure this calendar picker and all is same as it is for the intake fields" |
-| screen.repository-upload-progress | Upload progress card | ours: one working card per batch, drawn where Intake draws its working card | pm:request-2026-11-12-repository.md "One working card for the batch with six steps and a line per file; Close hides it, imports go on; In process rows stay" |
+| screen.repository-upload-progress | Upload progress card | ours: one working card per batch, drawn where Intake draws its working card; when the batch is done it ends with a summary of the files that could not be uploaded, each with its reason, and a Retry on each one that could not be read | pm:request-2026-11-12-repository.md "One working card for the batch with six steps and a line per file; Close hides it, imports go on; In process rows stay" · pm:request-2026-11-13-repository-failed-files.md "On the progress card" · pm:request-2026-11-13-repository-failed-files.md "Only 'Could not be read'" |
 | screen.repository-delete-dialog | Delete dialog | ours: a dialog over the list, from Delete on a row's ⋯ menu | pm:request-2026-11-12-repository.md "A confirmation dialog:" |
-| screen.repository-toast | The deleted message with Undo | ours: the app's one message area, at Intake's place and for as long as Intake's message with Undo stays (conv.messages.r.repository-messages-copy-intakes) | pm:request-2026-11-12-repository.md "removes the row and shows" · pm:request-2026-11-12-repository.md "Copy the same behaviour as intake" |
+| screen.repository-toast | Short messages: the deleted message with Undo, and the result after a retry (X files uploaded successfully, N files failed again on retry) | ours: the app's one message area, at Intake's place and for as long as Intake's message with Undo stays (conv.messages.r.repository-messages-copy-intakes) | pm:request-2026-11-12-repository.md "removes the row and shows" · pm:request-2026-11-12-repository.md "Copy the same behaviour as intake" · pm:request-2026-11-13-repository-failed-files.md "1st option but on success tell x files uploaded successfully in the message" |
 | screen.repository-retention-warning | Erase warning | ours: a dialog over the details page, before an End date, Renewal or Status change that would make the document due for the retention erase is saved; it says the document will be erased in 24 hours | pm:request-2026-11-12-repository.md "Warn before saving" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
 | screen.repository-details | Document details page | ours: in place of the list in the main area, the nav rail kept; details on the left, the signed file on the right | pm:request-2026-11-12-repository.md "It replaces the list in the main area; the navigation stays." |
 
 ## Controls
 
-There are 79 controls in all. The list has 27, the Upload menu 3, each picker 2, the End date
-calendar 5, the progress card 1, the delete dialog 2, the deleted message 1, the erase warning 2 and
-the details page 34. Of the 79, 19 name an action.
+There are 83 controls in all. The list has 27, the Upload menu 3, each picker 2, the End date
+calendar 5, the progress card 5, the delete dialog 2, the deleted message 1, the erase warning 2 and
+the details page 34. Of the 83, 21 name an action.
 
 Three controls go beyond the request's own list. **screen.repository-details.counterparty-input**
 takes a typed counterparty name, since a Legal user may write a new one
@@ -297,7 +300,11 @@ What a row or a control does in a state the cell cannot hold is on its rule:
 
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
-| screen.repository-upload-progress.close | Close | ours: the card's corner | no action: hides the card; the imports go on and their In process rows stay | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Close hides it, imports go on" |
+| screen.repository-upload-progress.close | Close | ours: the card's corner | no action: while files are still being checked, a retried one included, it only hides the card, the imports go on, and the card and its summary come back once every file is checked; once the batch is done, closing drops the failed files, and nothing can be retried after | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Close hides it, imports go on" · pm:request-2026-11-13-repository-failed-files.md "Drops the failed files" · pm:request-2026-11-13-repository-failed-files.md "The card should appear only after all the files are processed and evaluated" |
+| screen.repository-upload-progress.reason-group | "X files couldn't be uploaded: <reason>", with a dropdown of the files that failed for that reason ("1 file" for one) | ours: the card's summary, one group per reason; the heading is our reading of "X files couldn't be uploaded for abc reason" | no action: opens or closes the group's dropdown of files | actor.lawyer, actor.legal-admin | pm:request-2026-11-13-repository-failed-files.md "For the same reason just show X files couldn't be uploaded for abc reason and then a drop down to see the files that failed, and retry would be at the reason level and then bottom right we would have retry all and skip" |
+| screen.repository-upload-progress.retry-reason | Retry | ours: on the Could not be read group only, while it holds a file not yet retried; never on the Not signed by all parties group; pressing it closes the card for good, drops the files not retried, and a message reports the result once the retried files are checked | legal-repository-import.retry | actor.lawyer, actor.legal-admin | pm:request-2026-11-13-repository-failed-files.md "For the same reason just show X files couldn't be uploaded for abc reason and then a drop down to see the files that failed, and retry would be at the reason level and then bottom right we would have retry all and skip" · pm:request-2026-11-13-repository-failed-files.md "No Retry" · pm:request-2026-11-13-repository-failed-files.md "Card closes, message after" |
+| screen.repository-upload-progress.skip | Skip | ours: the card's bottom right, beside Retry all, once the batch is done | no action: drops the failed files and closes the card; the files that passed stay added and nothing is kept | actor.lawyer, actor.legal-admin | pm:request-2026-11-13-repository-failed-files.md "Drop failed files, close card" |
+| screen.repository-upload-progress.retry-all | Retry all | ours: the card's bottom right, whenever any file can still be retried; pressing it closes the card for good, and a message reports the result once the retried files are checked | legal-repository-import.retry | actor.lawyer, actor.legal-admin | pm:request-2026-11-13-repository-failed-files.md "Always, if anything can retry" · pm:request-2026-11-13-repository-failed-files.md "For the same reason just show X files couldn't be uploaded for abc reason and then a drop down to see the files that failed, and retry would be at the reason level and then bottom right we would have retry all and skip" · pm:request-2026-11-13-repository-failed-files.md "Card closes, message after" |
 
 ### Delete dialog and the deleted message
 
@@ -405,8 +412,8 @@ row names.
 | screen.repository-upload-progress.k.partly-loaded | partly-loaded | legal-repository-import.x.closed-while-running |
 | screen.repository-upload-progress.k.piece-fails | piece-fails | legal-repository-import.check.r.a-step-that-fails |
 | screen.repository-upload-progress.k.speed | speed | n/a: no target is set for how fast a file is checked yet; it waits on the Add feature's load and cost question |
-| screen.repository-upload-progress.k.how-records-open | how-records-open | n/a: a line names a file, not yet a document; an Added file opens from its row in the list |
-| screen.repository-upload-progress.k.keyboard | keyboard | n/a: the card's one control is Close, a plain button |
+| screen.repository-upload-progress.k.how-records-open | how-records-open | n/a: a line, a summary line included, names a file, not yet a document; a retried file that passes updates in place to an Added line, and opens from its row in the list |
+| screen.repository-upload-progress.k.keyboard | keyboard | legal-repository-import.retry.r.focus-after-a-retry |
 | screen.repository-delete-dialog.k.figures | figures | n/a: the dialog shows no number |
 | screen.repository-delete-dialog.k.before-first-answer | before-first-answer | n/a: the dialog reads nothing; it names the row already on screen |
 | screen.repository-delete-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog reads nothing |

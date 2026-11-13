@@ -30,6 +30,9 @@ What a file must be (a single PDF, DOC or DOCX) is legal-repository-import.r.onl
 that there is no limit is legal-repository-import.r.no-limit-on-files-or-size, and how progress
 shows is legal-repository-import.r.progress-is-one-card-per-batch.
 
+A file of the batch Not added because it could not be read can be sent again from the progress
+card, from the copy the browser still holds while the card shows: legal-repository-import.retry.
+
 (from [part-6-vault/legal-repository-import/add-from-device.md](../part-6-vault/legal-repository-import/add-from-device.md))
 
 ## 2. Rules it follows

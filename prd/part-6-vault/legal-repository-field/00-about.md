@@ -4,12 +4,12 @@ kind: thing
 title: Repository custom field
 part: part-6-vault
 features: [feat.repository-details, feat.repository-add]
-stored_as: legal_repository_field
-parent: none
+stored_as: nothing: a custom field is an item in its document's list of custom fields (legal-repository-document.f.custom-fields)
+parent: legal-repository-document
 held_by: []
 runs: no
 status: draft
-old_ids: [legal-repository-field.r.an-edited-value-still-points-at-its-passage -> legal-repository-field.r.an-edited-value-highlights-only-while-close, legal-repository-field.x.notice-period-corrected -> legal-repository-field.x.notice-period-corrected-a-lot]
+old_ids: [legal-repository-field.f.document, legal-repository-field.f.order -> legal-repository-document.f.custom-fields, legal-repository-field.l.document, legal-repository-field.r.an-edited-value-still-points-at-its-passage -> legal-repository-field.r.an-edited-value-highlights-only-while-close, legal-repository-field.x.notice-period-corrected -> legal-repository-field.x.notice-period-corrected-a-lot]
 ---
 
 # Repository custom field
@@ -17,24 +17,24 @@ old_ids: [legal-repository-field.r.an-edited-value-still-points-at-its-passage -
 ## 1. What it is
 One key and its value that the AI found important in one Repository document, such as a notice
 period, a liability cap or the governing law. There is no fixed list: what is found depends on the
-document. Each custom field is its own row and names its document by the document's id. A Legal
-user may change its value, and clicking it shows where in the file it was read.
+document. A custom field is not a record of its own: it is one item of the list its document
+holds (legal-repository-document.f.custom-fields), kept in the order the values appear in the
+document, with no id and no link back. A Legal user may change its value, and clicking it shows
+where in the file it was read, which is why it keeps a page of its own
+(legal-repository-field.r.custom-fields-are-a-list-in-the-document).
 
-Nothing of this record is built yet. The table name `legal_repository_field` is planned, and
-whether a custom field is a row of its own or a list inside the document row is
-q.legal-repository-field-is-its-own-row. Not the same as a Document Field: every document has the
-same nine of those (legal-repository-document.r.nine-document-fields-in-order).
+Nothing of it is built yet. It goes wherever its document goes: a delete or the retention erase of
+the document takes the whole list. Not the same as a Document Field: every document has the same
+nine of those (legal-repository-document.r.nine-document-fields-in-order).
 
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| legal-repository-field.f.document | document | `repositoryDocumentId` | id | yes | no | legal-repository-field.l.document | the Repository document this value was found in | pm:request-2026-11-12-repository.md "the values extracted from this document (11.5)." |
 | legal-repository-field.f.key | key | `key` | text | yes | no | n/a: the field's own label, not a pointer | the label the AI gave the value, like "Notice period". One key appears once on a document, and is never the name of a Document Field (legal-repository-field.c.shown) | pm:request-2026-11-12-repository.md "and never repeats a Document Field" |
 | legal-repository-field.f.value | value | `value` | text | yes | yes | n/a: words or a date, not an id | the value as found, or as a Legal user last saved it. Never blank: a key with no value is not kept (legal-repository-field.r.only-pairs-with-a-value-show). A date value is held as a date and shown "D Mon YYYY". Marked personal: the AI decides what to pull out, so a value may name a person, such as a signatory or a notice contact | pm:request-2026-11-12-repository.md "Only pairs with a value are shown." |
-| legal-repository-field.f.read-value | value as read | `readValue` | text | yes | yes | n/a: words or a date, not an id | the value exactly as the field extractor read it from the document, kept when a Legal user changes legal-repository-field.f.value, so a click can tell whether the value is still close to what the passage says (legal-repository-field.r.an-edited-value-highlights-only-while-close). Not shown. Marked personal for the same reason as the value | pm:request-2026-11-12-repository.md "If the value does not change by much then we can show in the highlighted passage, basically more or less the same, but if it changes a lot then don't highlight. We would be tracking these field edits using the activity feature being built later" |
+| legal-repository-field.f.read-value | value as read | `read` | text | yes | yes | n/a: words or a date, not an id | the value exactly as the field extractor read it from the document, kept when a Legal user changes legal-repository-field.f.value, so a click can tell whether the value is still close to what the passage says (legal-repository-field.r.an-edited-value-highlights-only-while-close). Not shown. Marked personal for the same reason as the value | pm:request-2026-11-12-repository.md "If the value does not change by much then we can show in the highlighted passage, basically more or less the same, but if it changes a lot then don't highlight. We would be tracking these field edits using the activity feature being built later" |
 | legal-repository-field.f.kind | kind | `kind` | choice: text, date | yes | no | n/a: a choice, not an id | the kind of value the AI decided it is. It picks the editor: a text box for text, a calendar for a date | pm:request-2026-11-12-repository.md "reads it with legal knowledge and decides which key-value pairs are important, pulls them out, and decides each value's kind (text or date)." |
-| legal-repository-field.f.order | order | `order` | number | yes | no | n/a: a number, not an id | where the value first appears in the document, from 1; the details page lists custom fields in this order | pm:request-2026-11-12-repository.md "They are ordered the way they appear in the document." |
-| legal-repository-field.f.source-passage | source passage | `sourcePassage` | json | no | no | n/a: keys are page and span (where the text starts and ends on that page), none an id | where in the signed file the value was read, so the viewer can highlight it. Set once, by the add; an edit to the value does not move it | pm:request-2026-11-12-repository.md "the passage the value was read from, and scrolls it into view." |
+| legal-repository-field.f.source-passage | source sentence | `sourceSentence` | text | yes | yes | n/a: words, not an id | the sentence of the signed file the value was read from, as words, so the viewer can find and highlight it. Set once, by the add; an edit to the value does not change it. Marked personal: a sentence of a contract may name a person | pm:request-2026-11-12-repository.md "the passage the value was read from, and scrolls it into view." · proto:src/repository-data.js "return { key, kind, value, read: value, quote:" |
 
 ## 3. States
 None: a custom field has no status. It exists while its document does, and has a value from the
@@ -47,12 +47,9 @@ None: nobody moves through a custom field over time, and nothing about it runs o
 None: this thing has no part-way state.
 
 ## 6. Links it stores
-| id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| legal-repository-field.l.document | legal-repository-document | `repositoryDocumentId` | one | nothing | id only | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: a document has no archive | n/a: documents are never merged | n/a: a custom field is never copied; a duplicate document gets custom fields of its own from its own file | pm:request-2026-11-12-repository.md "It is removed from the repository for everyone." |
-
-The retention erase takes the custom fields too, with the same answer word (cascade) on its own
-ripple row, legal-repository-document.erase-after-retention~legal-repository-field.l.document.
+None: a custom field is an item inside its document's list, so it stores no id and none is needed to
+reach its document. A delete or the retention erase of the document takes the whole list with it,
+and that answer lives on those action pages, not on a link row.
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
@@ -62,13 +59,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 **Everything that reaches me.** Every action on another thing that changes this thing. The answer and its rule live on the page in the last column.
 
-| when someone does | through | answer | what happens | decided by | full answer |
-|---|---|---|---|---|---|
-| legal-repository-document.delete (Delete a document, with Undo while the message shows) | legal-repository-field.l.document | cascade | A delete takes the document's custom fields, its import and its stored file with it | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | [open](../../answers/legal-repository-document-delete.md) |
-| legal-repository-document.erase-after-retention (Erase a document when its 7 years of keeping end) | legal-repository-field.l.document | cascade | A delete takes the document's custom fields, its import and its stored file with it | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | [open](../../answers/legal-repository-document-erase-after-retention.md) |
-| legal-repository-document.add (Make a Repository document from a file that passed its checks) | legal-repository-field.l.document | keep | each new custom field points at the new document; no other document's fields change | legal-repository-document.add.r.custom-fields-come-with-it | [open](../../answers/legal-repository-document-add.md) |
-| legal-repository-document.delete (Delete a document, with Undo while the message shows) | legal-repository-field.l.document | cascade | every custom field of the document is deleted with it, for good | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | [open](../../answers/legal-repository-document-delete.md) |
-| legal-repository-document.erase-after-retention (Erase a document when its 7 years of keeping end) | legal-repository-field.l.document | cascade | every custom field of the erased document is erased with it | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention | [open](../../answers/legal-repository-document-erase-after-retention.md) |
+Nothing on another thing reaches it.
 
 <!-- made by build.py: end -->
 
@@ -78,6 +69,45 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-repository-field.c.shown | is shown | the custom field has a value, its key appears once on its document, and its key is not one of the nine Document Fields (no second "Counterparty" or "End date") | pm:request-2026-11-12-repository.md "Only pairs with a value are shown." · pm:request-2026-11-12-repository.md "and never repeats a Document Field" |
 
 ## 9. Always-true rules
+
+#### legal-repository-field.r.custom-fields-are-a-list-in-the-document · A document holds its custom fields as a list of its own
+**The system shall** keep a document's custom fields as one list inside the document, each item holding its key, its kind, its value, the value as first read and the sentence it was read from, with no record or id of its own.
+
+```rule
+id: legal-repository-field.r.custom-fields-are-a-list-in-the-document
+ears: ubiquitous
+uses: [legal-repository-document.f.custom-fields, legal-repository-field.f.key, legal-repository-field.f.kind, legal-repository-field.f.value, legal-repository-field.f.read-value, legal-repository-field.f.source-passage]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-13.custom-fields-are-a-list-in-the-document
+questions: []
+examples: [legal-repository-field.x.an-nda-holds-three-fields]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Custom fields: one row each, or a list inside the document?"
+  - pm:request-2026-11-12-repository.md "As per the design prototype"
+  - pm:request-2026-11-12-repository.md "Its pushed, checked once"
+  - proto:src/repository-data.js "return { key, kind, value, read: value, quote:"
+  - proto:src/repository-data.js "created: at, updated: at, fields: kept, uploader: null };"
+```
+
+dec.2026-11-13.custom-fields-are-a-list-in-the-document records it. Hitansh Chandra settled the shape from his design prototype: the two proto: lines show the list and
+its items. Only the shape is taken from the prototype; its sample documents and values are not rules.
+
+```example
+id: legal-repository-field.x.an-nda-holds-three-fields
+rules: [legal-repository-field.r.custom-fields-are-a-list-in-the-document]
+case: state
+states: []
+given:
+  - a signed NDA states a term, a notice period and the governing law
+when: it is added
+then:
+  - read back: the NDA holds one list of three custom fields, Term, Notice period and Governing law, in the order they appear in it
+  - no custom field can be reached except through the NDA
+proof: none
+```
 
 #### legal-repository-field.r.the-ai-decides-which-fields · The AI decides which key-value pairs a document has
 **When** a document arrives, **the system shall** have the field extractor read it with legal knowledge, decide which key-value pairs are important, pull them out with their kind (text or date) and where each was read, and keep only those the document supports; there is no fixed list of keys.
@@ -117,12 +147,12 @@ proof: none
 ```
 
 #### legal-repository-field.r.only-pairs-with-a-value-show · Only pairs with a value show, each key once, in document order
-**The system shall** show under "Custom Fields" only the custom fields for which legal-repository-field.c.shown holds, never one with a blank value, never one key twice, never a key that repeats a Document Field, ordered as they appear in the document.
+**The system shall** show under "Custom Fields" only the custom fields for which legal-repository-field.c.shown holds, never one with a blank value, never one key twice, never a key that repeats a Document Field, in the order of the document's list, which is the order they appear in the document.
 
 ```rule
 id: legal-repository-field.r.only-pairs-with-a-value-show
 ears: ubiquitous
-uses: [legal-repository-field.c.shown, legal-repository-field.f.order]
+uses: [legal-repository-field.c.shown, legal-repository-document.f.custom-fields]
 cases: [empty-input]
 states: []
 status: decided
@@ -305,9 +335,9 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | n/a: custom field rows are written by legal-repository-document.add, together with their document; nobody adds one by hand | pm:request-2026-11-12-repository.md "In this version people cannot add or remove custom fields." |
+| create | n/a: the list is written by legal-repository-document.add, together with its document; nobody adds an item by hand | pm:request-2026-11-12-repository.md "In this version people cannot add or remove custom fields." |
 | update | legal-repository-field.edit | pm:request-2026-11-12-repository.md "Values can be edited (11.6)." |
-| delete | n/a: nobody removes a custom field; the rows go only with their document's delete or retention erase (legal-repository-field.l.document) | pm:request-2026-11-12-repository.md "In this version people cannot add or remove custom fields." |
+| delete | n/a: nobody removes a custom field; they go only with their document's delete or retention erase, which takes the whole list | pm:request-2026-11-12-repository.md "In this version people cannot add or remove custom fields." |
 | archive | n/a: a custom field has no archive | pm:request-2026-11-12-repository.md "In this version people cannot add or remove custom fields." |
 | restore | n/a: nothing removes a custom field by itself, so there is nothing to restore | pm:request-2026-11-12-repository.md "In this version people cannot add or remove custom fields." |
 | move | n/a: a custom field belongs to the one document it was read from | pm:request-2026-11-12-repository.md "the values extracted from this document (11.5)." |
@@ -317,7 +347,7 @@ proof: none
 ## 11. History rule
 | id | action | record written | copies fields | name readable after target delete | kept for | source |
 |---|---|---|---|---|---|---|
-| legal-repository-field.history.none | legal-repository-field.edit | none: an edit leaves no history, audit, log or activity row; the value before it is gone. Only the document's Last updated moves (legal-repository-document.r.last-updated-moves-on-every-change). Change history is planned for later (feat.repository-details.scope.change-history) | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | pm:request-2026-11-12-repository.md "A history of changes is planned for later (13)." |
+| legal-repository-field.history.none | legal-repository-field.edit | none: an edit leaves no history, audit, log or activity row; the value before it is gone, though the list item still holds the value as first read. Only the document's Last updated moves (legal-repository-document.r.last-updated-moves-on-every-change). Change history is planned for later (feat.repository-details.scope.change-history) | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | pm:request-2026-11-12-repository.md "A history of changes is planned for later (13)." |
 
 ## 12. Keep and erase rule
 | id | rule | duty | source |
@@ -331,7 +361,7 @@ None: the sources agree.
 
 ```question
 id: q.legal-repository-field-is-its-own-row
-blocks: [legal-repository-field.f.document, legal-repository-field.l.document]
+blocks: [legal-repository-field.r.custom-fields-are-a-list-in-the-document, legal-repository-document.f.custom-fields]
 ask: Are a document's custom fields one row each, or a list inside the document row? The person will settle it from a Repository design prototype that is not pushed yet (pm:request-2026-11-12-repository.md "As per the design prototype", pm:request-2026-11-12-repository.md "That prototype is yet to be pushed, you can have a look at it once pushed"); this waits on that prototype, and the shape is not taken from the old Vault prototype.
 options: [one row each, naming the document, since the later per-type settings screen picks fields by key across documents; a list inside the document row]
 recommended: one row each, naming the document, since the later per-type settings screen picks fields by key across documents
@@ -339,8 +369,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [product, engineering]
-status: open
-answer: none
+status: answered
+answer: a list inside the document row — decided by Hitansh Chandra, pm:request-2026-11-12-repository.md "As per the design prototype" and pm:request-2026-11-12-repository.md "Its pushed, checked once"; the design prototype holds the list and its items, proto:src/repository-data.js "return { key, kind, value, read: value, quote:" and proto:src/repository-data.js "created: at, updated: at, fields: kept, uploader: null };"
 ```
 
 ```question

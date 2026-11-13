@@ -207,3 +207,84 @@ feat.playbooks-list have the same gap. The lead treats this as book-wide. The in
 - The narrowed check on these three pages finds two blocks that are not mine: K03 and K72 on
   screens/part-6-vault.md. The import writer's screens page cites q.legal-repository-document-its-own-address,
   and the thing writer has not defined that question yet (r3.05).
+
+## 12. Custom fields are a list in the document (2026-11-13)
+
+- New one-way decision dec.2026-11-13.custom-fields-are-a-list-in-the-document, decided by Hitansh Chandra.
+  It answers q.legal-repository-field-is-its-own-row. Its reason quotes "As per the design prototype" with
+  its question line, "Its pushed, checked once", and the two proto:src/repository-data.js lines.
+  changes: [legal-repository-document.f.custom-fields, legal-repository-field.r.custom-fields-are-a-list-in-the-document];
+  both exist.
+- **For repository-thing-writer (R17):** legal-repository-field.r.custom-fields-are-a-list-in-the-document
+  still says `decision: dec.2026-10-27.pm-is-the-reference`. Set it to
+  dec.2026-11-13.custom-fields-are-a-list-in-the-document.
+- dec.2026-11-12.a-deleted-document-is-gone-for-good: dropped legal-repository-document.delete~legal-repository-field.l.document
+  from changes. I also dropped legal-repository-field.l.document: that link is gone and is now an old id on the
+  field page.
+
+## 13. Failed-files summary and Retry (branch repository-failed-files-summary, 2026-11-13)
+
+- feature-repository-add.md: new in-scope row feat.repository-add.scope.failed-files-summary. It quotes the
+  request line and the three answers, and names the decision. New step feat.repository-add.step.retry
+  (screen.repository-upload-progress.retry → legal-repository-import.retry). Load and cost are unchanged.
+- New two-way decision dec.2026-11-13.failed-files-summary-and-retry, decided by Hitansh Chandra.
+  answers: [], since no question asked this. changes: legal-repository-import.r.progress-is-one-card-per-batch,
+  legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start, .r.no-retry-for-a-file-not-signed,
+  .r.passed-files-do-not-wait, legal-repository-import.retry.t.retry and
+  legal-repository-import.retry~legal-repository-import.l.started-by (both added for K68; neither names another
+  decision), and feat.repository-add.scope.failed-files-summary.
+- Left out on purpose:
+  - legal-repository-import.r.where-a-not-added-line-is-held: unknown (K60).
+  - legal-repository-import.r.a-file-not-added-keeps-nothing and check.r.no-one-overrides-a-refusal: each keeps
+    its own decision (R17).
+  - legal-repository-import.s.in-process: it does not name this decision.
+  - The retry screen controls: they do not name this decision either.
+- The narrowed check on both pages shows 0 blocking. R17 lists nothing for this decision.
+
+## 14. Fix round after review round-failed-files-1 (2026-11-13)
+
+- dec.2026-11-13.failed-files-summary-and-retry:
+  - `chosen` and its option now hold A, B, C and D: the summary appears only once every file has been
+    checked, a retry runs every check again with the signature check included, a passing retry updates the
+    card in place, and closing the finished card drops the failed files. "As a new attempt" is gone.
+  - The reason quotes the request line, the three earlier answers, the four new answers, and the 2026-11-12
+    line "Every file from an upload, SharePoint or Google Drive goes through these checks before it is added.".
+  - changes: progress-is-one-card-per-batch, check.r.a-retry-is-checked-in-full, retry.r.retry-is-a-new-attempt-from-the-start,
+    .r.no-retry-for-a-file-not-signed, .r.only-the-uploader-retries, .r.passed-files-do-not-wait, retry.t.retry,
+    retry~legal-repository-import.l.started-by, screen.repository-upload-progress.close,
+    feat.repository-add.scope.failed-files-summary and feat.repository-add.step.retry.
+  - Left out: check.r.no-one-overrides-a-refusal (it keeps its 2026-11-12 decision) and the unknown rules.
+    keep.until-checked-then-with-its-document does not name this decision, so it is left out too.
+- feat.repository-add.scope.failed-files-summary quotes A, B, C and D. The unquoted "Closing the card drops"
+  and "as a new attempt" are gone.
+- The narrowed check on both pages shows 0 blocking, and R17 lists nothing for this decision.
+
+## 15. Failed-files summary grouped by reason (2026-11-13)
+
+- dec.2026-11-13.failed-files-summary-and-retry:
+  - `chosen`, its option and the question now describe the grouped card: one group per reason with a
+    dropdown, Retry on the Could not be read group only, and Retry all and Skip at the bottom right.
+  - The reason quotes the grouped sentence and the answers "No Retry", "Drop failed files, close card" and
+    "Always, if anything can retry".
+  - answers: [q.legal-repository-import-failed-files-summary-words] (answered, naming this decision).
+  - changes: the per-file control screen.repository-upload-progress.retry is not listed. It is replaced by
+    .reason-group, .retry-reason and .skip. Added the rules that now name the decision
+    (r.the-failed-files-summary-words, retry.r.a-retry-that-fails-again, .r.retry-all, .r.focus-after-a-retry),
+    and retry.t.retry-all for K68.
+- feat.repository-add.scope.failed-files-summary is rewritten for the grouped card.
+  feat.repository-add.step.retry now starts from screen.repository-upload-progress.retry-reason.
+- The narrowed check shows 0 blocking.
+
+## 16. After a retry (2026-11-13)
+
+- dec.2026-11-13.failed-files-summary-and-retry:
+  - `chosen` and its option: pressing Retry or Retry all closes the card. The retried files are checked
+    again, once each, with every check. One short message then reports how many were uploaded and how many
+    failed again, and a file that fails again is dropped. "Updates in place" is gone.
+  - The reason quotes the after-retry line and the two new answers, and says they replace Updates in place.
+  - answers: added q.legal-repository-import-retry-pressed-twice (answered on retry.md, from the same line).
+  - changes: added retry.r.a-second-press-starts-nothing, retry.r.the-message-after-a-retry,
+    retry.t.uploaded-successfully and retry.t.failed-again.
+- feat.repository-add.scope.failed-files-summary is rewritten the same way.
+- The owners had not added a newest notes section after about 25 minutes of waiting. So `changes` was built
+  from their pages: every rule that names the decision is listed. The narrowed check shows 0 blocking.

@@ -8,8 +8,8 @@ feature: feat.repository-add.scope.extraction
 who_may: [actor.lawyer, actor.legal-admin, actor.docusign-connect]
 started_from: []
 started_by: [legal-repository-import.check]
-touches: [legal-repository-field.l.document, legal-repository-document.l.envelope]
-writes_fields: [legal-repository-document.f.name, legal-repository-document.f.counterparty, legal-repository-document.f.type, legal-repository-document.f.end-date, legal-repository-document.f.renewal, legal-repository-document.f.signed-date, legal-repository-document.f.last-updated, legal-repository-document.f.created-on, legal-repository-document.f.source, legal-repository-document.f.file, legal-repository-document.f.file-format, legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document, legal-repository-field.f.document, legal-repository-field.f.key, legal-repository-field.f.value, legal-repository-field.f.kind, legal-repository-field.f.order, legal-repository-field.f.source-passage, legal-repository-document.f.erase-not-before]
+touches: [legal-repository-document.l.envelope]
+writes_fields: [legal-repository-document.f.name, legal-repository-document.f.counterparty, legal-repository-document.f.type, legal-repository-document.f.end-date, legal-repository-document.f.renewal, legal-repository-document.f.signed-date, legal-repository-document.f.last-updated, legal-repository-document.f.created-on, legal-repository-document.f.source, legal-repository-document.f.file, legal-repository-document.f.file-format, legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document, legal-repository-document.f.custom-fields, legal-repository-field.f.key, legal-repository-field.f.value, legal-repository-field.f.kind, legal-repository-field.f.source-passage, legal-repository-document.f.erase-not-before]
 writes_history: []
 edits_kinds: []
 reads: [legal-repository-import]
@@ -227,7 +227,7 @@ A blank counterparty starts nothing. The match itself has one home, on legal-cou
 ```rule
 id: legal-repository-document.add.r.custom-fields-come-with-it
 ears: event
-uses: [legal-repository-field.f.document, legal-repository-field.f.order, legal-repository-field.f.source-passage, legal-repository-field.c.shown]
+uses: [legal-repository-document.f.custom-fields, legal-repository-field.f.source-passage, legal-repository-field.c.shown]
 cases: []
 states: []
 status: decided
@@ -249,7 +249,7 @@ q.legal-repository-field-is-its-own-row; this rule holds either way.
 ```rule
 id: legal-repository-document.add.r.a-half-made-document-is-taken-back
 ears: unwanted
-uses: [legal-repository-field.f.document, legal-repository-import.f.reason]
+uses: [legal-repository-document.f.custom-fields, legal-repository-import.f.reason]
 cases: [part-done, call-fails]
 states: []
 level: edge
@@ -418,7 +418,6 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-repository-document.add~legal-repository-field.l.document | legal-repository-field.l.document | keep | each new custom field points at the new document; no other document's fields change | legal-repository-document.add.r.custom-fields-come-with-it | decided | see legal-repository-document.add.r.custom-fields-come-with-it |
 | legal-repository-document.add~legal-repository-document.l.envelope | legal-repository-document.l.envelope | keep | a Clavia document keeps its envelope's id; the envelope is DocuSign's and is not changed | legal-repository-document.add.r.one-document-per-passed-import | decided | see legal-repository-document.add.r.one-document-per-passed-import |
 
 ## 5. People part way through
@@ -439,7 +438,7 @@ row.
 | legal-repository-document.add.k.empty-input | empty-input | legal-repository-document.r.a-value-not-found-stays-blank |
 | legal-repository-document.add.k.deleted-link | deleted-link | legal-repository-document.add.x.the-first-copy-is-gone |
 | legal-repository-document.add.k.read-cap | read-cap | n/a: the add reads the one import the check hands it, and asks whether one document with the same name, counterparty and type exists; neither read lists rows for anyone to see |
-| legal-repository-document.add.k.numeric-range | numeric-range | n/a: the one number the add writes is legal-repository-field.f.order, each custom field's place in the file, counted 1, 2, 3 in document order by the add itself; no person enters it, so there is no range to check |
+| legal-repository-document.add.k.numeric-range | numeric-range | n/a: the add writes no number field; the custom fields' order is the order of the document's list, not a stored number |
 
 ## 7. Screen text that must match
 None: the add has no control of its own. The words a person sees when it ends ("Added" on the

@@ -183,3 +183,86 @@ Read every repository-* notes file and plan §A.1. `chg.2026-11-12.repository-pa
   Legal Intake | DocuSign v12); the cited fe: files have no change against HEAD.
 - Routed (report only, check/routing-repository-5.md): repository-thing-writer R17 on
   f.auto-renewal-ended-on; repository-front-pages R38 on c.past-seven-years and f.auto-renewal-ended-on.
+
+## Round 6 (2026-11-13, after the rebase onto origin/main ce3794c4)
+
+- Change note: custom fields are a list in the document (thing-writer §14). Dropped from `added`:
+  legal-repository-field.f.document, .f.order, .l.document and the three ~legal-repository-field.l.document
+  ripple rows (add, delete, erase). Added: legal-repository-document.f.custom-fields,
+  legal-repository-field.r.custom-fields-are-a-list-in-the-document, .x.an-nda-holds-three-fields,
+  dec.2026-11-13.custom-fields-are-a-list-in-the-document, and the two K96 case rows
+  legal-repository-document.add.k.numeric-range and legal-repository-document.delete.k.confirm-first.
+  q.legal-repository-field-is-its-own-row cell answered; the thing, source-passage and delete-rule
+  cells and the counts brought up to date; prose names the change. Still 450 added, 2 changed,
+  0 removed; K65 0.
+- build ok; check with inventory-2026-11-13: exit 1, saved to check/round-repository-6.txt. Its 7
+  blocking lines are those of a clean worktree of ce3794c4, item for item (worktree removed). No
+  blocking or warning item names a part-6 id. Nothing committed.
+
+## Failed-files summary, round 1 (branch repository-failed-files-summary, 2026-11-13)
+
+- Wrote prd/changes/open/chg.2026-11-13.repository-failed-files-summary.md: 41 added (the ids defined
+  on the branch and not on origin/main, matched one for one), 18 changed (rows whose parsed text or
+  sentence changed, as the owners report them), 0 removed; decisions:
+  [dec.2026-11-13.failed-files-summary-and-retry]. Ana's journey is named in prose (no K65 id).
+- build ok; check with inventory-2026-11-13: exit 1, saved to check/round-failed-files-1.txt.
+- Against clean worktrees of the base a45171a3 and of origin/main 7d111d4a (both removed after),
+  every blocking and warning item is the same except **K105**: 34 against 33 listed, so it blocks.
+  The new item is legal-repository-import.retry.k.outside-must-not-hold missing: the new action
+  answers `outside` but not `outside-must-not-hold`. Owner: repository-import-writer (retry.md):
+  add the case row naming the rule that says what the retry hands outside never holds and its size
+  or shape, or a question. The other 7 blocking lines are on base and main.
+- Not committed.
+
+## Failed-files summary, round 2 (after the review fix round, 2026-11-13)
+
+- Change note: r1.11's legal-repository-import.retry.k.outside-must-not-hold added, with the 9 ids the
+  fix round added (check.r.a-retry-is-checked-in-full and its example, retry.r.only-the-uploader-retries,
+  retry.r.focus-after-a-retry, 3 retry examples, x.a-retried-file-passes,
+  q.legal-repository-import-retry-keyboard); legal-repository-import.x.closed-while-running added to
+  `changed`; cells for retry, check and check.r.no-one-overrides-a-refusal, the counts and Ana's
+  journey prose (28 steps) brought up to date. 51 added (matches the ids defined on the branch and
+  not on origin/main, one for one), 19 changed, 0 removed; K65 0.
+- build ok; check with inventory-2026-11-13: exit 1, saved to check/round-failed-files-2.txt. K105 is
+  back to warn 33. Against a clean worktree of origin/main e610a0cf: every check both skill copies
+  run has the same items; the 7 blocking lines are main's and none names a part-6 id. origin/main's
+  newer skills (#572) add K109, K110 and R50-R52, which the branch's skill copy does not run; run
+  with main's scripts on a copy of the branch book, K109 (64) and K110 (196) warn at main's listed
+  counts. Worktrees removed. Not committed.
+
+## Failed-files summary, round 3 (after five more answers, 2026-11-13)
+
+- Change note: no id added or gone since round 2 (51 added still match the branch's new ids one for
+  one). Four questions now answered (failed-files-summary-words, retry-how-many-times, retry-all,
+  retry-keyboard) and four rules now decided (r.the-failed-files-summary-words,
+  retry.r.a-retry-that-fails-again, retry.r.retry-all, retry.r.focus-after-a-retry): cells carry the
+  answers. The where-a-not-added-line question's cell fixed. "Why" names the five answers.
+  51 added, 19 changed, 0 removed; K65 0.
+- build ok; check exit 1, saved to check/round-failed-files-3.txt. Against a clean worktree of
+  origin/main af4fc705 (fetched; removed after): every check both skill copies run has the same
+  items. Main's newer scripts add INV5 (block 5 on main, none part-6), K106, K107, K108, K111 and
+  R53, which the branch copy (b00a46b8) does not run. No blocking item names a part-6 id. Not committed.
+
+## Failed-files summary, round 4 (grouped by reason, 2026-11-13)
+
+- Change note: screen.repository-upload-progress.retry replaced in `added` by .retry-reason (added by
+  this same note, so no removal; the screens page keeps old_ids), plus .reason-group and .skip. Cells
+  for the summary words, Retry all, focus, the t.retry row, the scope row and step, the progress rule
+  and the three answered questions follow the grouped design; a "Why" paragraph describes it; counts
+  (53 added, 19 changed, 0 removed; 83 controls). K65 0.
+- build ok; check exit 1, saved to check/round-failed-files-4.txt. Against a clean worktree of
+  origin/main af4fc705 (fetched, removed after): every blocking and warning item is the same. No
+  blocking item names a part-6 id. Not committed.
+
+## Failed-files summary, round 5 (after a retry, 2026-11-13)
+
+- Change note: added retry.r.the-message-after-a-retry, retry.t.uploaded-successfully, retry.t.failed-again,
+  r.a-retried-file-shows-in-process-in-the-list (unknown), q.legal-repository-import-a-retried-file-in-the-list
+  (open), x.retry-closes-the-card (replaces x.a-retried-file-passes, which this note added) and
+  x.the-scan-is-checked-again; screen.repository-toast to changed. Cells: no "updates in place";
+  retry-pressed-twice answered and a-second-press-starts-nothing decided; Retry, Retry all and the
+  progress rule close the card; focus; where-a-not-added-line-is-held. Why paragraph added. 59 added,
+  20 changed, 0 removed; K65 0.
+- build ok; check exit 1, saved to check/round-failed-files-5.txt. Against a clean worktree of
+  origin/main a62e44b6 (fetched, removed after): 0 differences in blocking and warning items. No
+  blocking item names a part-6 id. Not committed by me (HEAD moved to 0bb2efa2 during the run).

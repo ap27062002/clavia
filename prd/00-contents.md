@@ -202,13 +202,14 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Change a document's Renewal](part-6-vault/legal-repository-document/set-renewal.md) | legal-repository-document.set-renewal | action | draft | 1 | 0 | 0 |
 | [Mark a document terminated, or undo it](part-6-vault/legal-repository-document/set-terminated.md) | legal-repository-document.set-terminated | action | draft | 2 | 0 | 1 |
 | [Change a document's type](part-6-vault/legal-repository-document/set-type.md) | legal-repository-document.set-type | action | draft | 2 | 0 | 0 |
-| [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 6 | 0 | 3 |
+| [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 7 | 0 | 3 |
 | [Correct the value of one custom field](part-6-vault/legal-repository-field/edit.md) | legal-repository-field.edit | action | draft | 9 | 1 | 5 |
-| [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 13 | 1 | 7 |
+| [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 15 | 2 | 9 |
 | [Add signed files from SharePoint or Google Drive through the company connection](part-6-vault/legal-repository-import/add-from-connection.md) | legal-repository-import.add-from-connection | action | draft | 5 | 0 | 3 |
 | [Upload signed files from the computer into the Repository](part-6-vault/legal-repository-import/add-from-device.md) | legal-repository-import.add-from-device | action | draft | 5 | 0 | 3 |
 | [A document every signer signed in DocuSign lands in the Repository, exactly once](part-6-vault/legal-repository-import/add-signed-in-clavia.md) | legal-repository-import.add-signed-in-clavia | action | draft | 6 | 4 | 5 |
-| [Check an incoming file, and add it only if it is signed by all and readable](part-6-vault/legal-repository-import/check.md) | legal-repository-import.check | action | draft | 9 | 2 | 5 |
+| [Check an incoming file, and add it only if it is signed by all and readable](part-6-vault/legal-repository-import/check.md) | legal-repository-import.check | action | draft | 10 | 2 | 5 |
+| [Retry a file that could not be read, from the progress card](part-6-vault/legal-repository-import/retry.md) | legal-repository-import.retry | action | draft | 9 | 0 | 4 |
 
 ## part-7-contracts
 
@@ -435,7 +436,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A playbook delete keeps nothing for the contracts and reviews that name it, and only the owner or a legal admin deletes](decisions/dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews.md) | dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews | decision | agreed | 0 | 0 | 0 |
 | [An End date change re-works a document's 7-year clock](decisions/dec.2026-11-13.an-end-date-change-reworks-the-clock.md) | dec.2026-11-13.an-end-date-change-reworks-the-clock | decision | agreed | 0 | 0 | 0 |
 | [A document already past its 7 years when added is erased 24 hours later, after a warning](decisions/dec.2026-11-13.an-old-upload-is-erased-after-a-day.md) | dec.2026-11-13.an-old-upload-is-erased-after-a-day | decision | agreed | 0 | 0 | 0 |
+| [A document's custom fields are a list inside the document's own row](decisions/dec.2026-11-13.custom-fields-are-a-list-in-the-document.md) | dec.2026-11-13.custom-fields-are-a-list-in-the-document | decision | agreed | 0 | 0 | 0 |
 | [A document that becomes due for the erase waits 24 hours, however it became due](decisions/dec.2026-11-13.every-newly-due-document-waits-a-day.md) | dec.2026-11-13.every-newly-due-document-waits-a-day | decision | agreed | 0 | 0 | 0 |
+| [A finished batch sums up its failed files on the progress card, and an unreadable file can be retried](decisions/dec.2026-11-13.failed-files-summary-and-retry.md) | dec.2026-11-13.failed-files-summary-and-retry | decision | agreed | 0 | 0 | 0 |
 | [An auto-renewing document switched off Auto starts its 7 years that day](decisions/dec.2026-11-13.renewal-none-starts-the-clock-that-day.md) | dec.2026-11-13.renewal-none-starts-the-clock-that-day | decision | agreed | 0 | 0 | 0 |
 | [The Repository's short messages copy Intake's](decisions/dec.2026-11-13.repository-messages-copy-intake.md) | dec.2026-11-13.repository-messages-copy-intake | decision | agreed | 0 | 0 | 0 |
 | [Signed DocuSign documents are fetched into the Repository the way Intake fetches its envelopes](decisions/dec.2026-11-13.signed-documents-are-fetched-like-intake.md) | dec.2026-11-13.signed-documents-are-fetched-like-intake | decision | agreed | 0 | 0 | 0 |

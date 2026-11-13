@@ -8,7 +8,7 @@ feature: feat.repository-download-and-delete.scope.delete
 who_may: [actor.lawyer, actor.legal-admin]
 started_from: [screen.repository-delete-dialog.delete]
 started_by: []
-touches: [legal-repository-field.l.document, legal-repository-import.l.document]
+touches: [legal-repository-import.l.document]
 writes_fields: []
 writes_history: []
 edits_kinds: []
@@ -111,12 +111,12 @@ records it as a door the person decided. How and when the delete is made, and so
 users see while the message shows, is legal-repository-document.delete.r.when-the-delete-is-made.
 
 #### legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file · A delete takes the document's custom fields, its import and its stored file with it
-**When** a document is deleted, **the system shall** delete the document, every custom field of it, the import it came from and its stored file, together, so nothing of the document is left to open, find, list or download.
+**When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from and its stored file, together, so nothing of the document is left to open, find, list or download.
 
 ```rule
 id: legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file
 ears: event
-uses: [legal-repository-document.f.file, legal-repository-field.f.document, legal-repository-import.f.document]
+uses: [legal-repository-document.f.file, legal-repository-document.f.custom-fields, legal-repository-import.f.document]
 cases: [link]
 states: []
 status: decided
@@ -436,7 +436,6 @@ proof: none
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-repository-document.delete~legal-repository-field.l.document | legal-repository-field.l.document | cascade | every custom field of the document is deleted with it, for good | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | decided | see legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
 | legal-repository-document.delete~legal-repository-import.l.document | legal-repository-import.l.document | cascade | the import the document came from is deleted with it, for good | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | decided | see legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
 
 ## 5. People part way through

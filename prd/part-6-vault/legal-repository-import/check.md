@@ -7,7 +7,7 @@ title: Check an incoming file, and add it only if it is signed by all and readab
 feature: feat.repository-add.scope.checks
 who_may: [actor.lawyer, actor.legal-admin, actor.docusign-connect]
 started_from: []
-started_by: [legal-repository-import.add-from-device, legal-repository-import.add-from-connection, legal-repository-import.add-signed-in-clavia]
+started_by: [legal-repository-import.add-from-device, legal-repository-import.add-from-connection, legal-repository-import.add-signed-in-clavia, legal-repository-import.retry]
 touches: [legal-repository-import.l.document]
 writes_fields: [legal-repository-import.f.step, legal-repository-import.f.state, legal-repository-import.f.reason, legal-repository-import.f.document, legal-repository-import.f.file]
 writes_history: []
@@ -92,7 +92,7 @@ e-signature evidence, or on a signature found for every party that must sign
 (legal-repository-import.c.signed-by-all).
 
 #### legal-repository-import.check.r.no-one-overrides-a-refusal · No one may add a file the check refused
-**The system shall** offer no one, a Legal Admin included, any way to add a file the check refused: no override control, no retry of a refused file and no call that skips the check.
+**The system shall** offer no one, a Legal Admin included, any way to add a file the check refused: no override control and no call that skips a check. A retry is a new attempt checked in full (legal-repository-import.check.r.a-retry-is-checked-in-full).
 
 ```rule
 id: legal-repository-import.check.r.no-one-overrides-a-refusal
@@ -108,6 +108,25 @@ proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "we wont allow the to sit in Repository"
   - pm:request-2026-11-12-repository.md "and so no override option appears"
+```
+
+#### legal-repository-import.check.r.a-retry-is-checked-in-full · A retried file goes through every check again, the signature check included
+**When** a retried file comes in (legal-repository-import.retry), **the system shall** run it through every step from the first, the signature check included, as for any new file, and add it only if it passes.
+
+```rule
+id: legal-repository-import.check.r.a-retry-is-checked-in-full
+ears: event
+uses: [legal-repository-import.f.step, legal-repository-import.c.signed-by-all]
+cases: []
+states: [legal-repository-import.s.in-process, legal-repository-import.s.mid-check]
+status: decided
+decision: dec.2026-11-13.failed-files-summary-and-retry
+questions: []
+examples: [legal-repository-import.check.x.a-retried-scan-is-checked-again]
+proofs: []
+sources:
+  - pm:request-2026-11-13-repository-failed-files.md "Every check again"
+  - pm:request-2026-11-12-repository.md "Every file from an upload, SharePoint or Google Drive goes through these checks before it is added."
 ```
 
 #### legal-repository-import.check.r.unreadable-is-not-added · A file that cannot be read is not added
@@ -286,6 +305,20 @@ when: he looks at the progress line and at the file's place in the list
 then:
   - no control offers to add it anyway or to check it again
   - his only way is to upload a fully signed copy
+proof: none
+```
+
+```example
+id: legal-repository-import.check.x.a-retried-scan-is-checked-again
+rules: [legal-repository-import.check.r.a-retry-is-checked-in-full]
+case: retry
+states: [legal-repository-import.s.mid-check]
+given:
+  - "Scan 0412.pdf" could not be read the first time, and Priya presses Retry
+when: the retried file comes in
+then:
+  - it goes through Reading files, Recognising text in scans, Checking signatures, Checking for duplicates, Matching type and counterparty and Extracting fields again
+  - read back: once it passes, the list shows "Scan 0412" as a document
 proof: none
 ```
 

@@ -16,8 +16,8 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Started from:** "Delete, shown as a dangerous action" on Delete dialog (ours: the dialog's buttons, second).
 - **Where the code starts it:** `screen.repository-delete-dialog.delete`.
 - **Its own rules:** 10 (7 decided, 3 unknown).
-- **Linked things it reaches:** 4 rows. **People part way through:** 1 rows.
-- **At a glance:** legal-repository-field.l.document → cascade; legal-repository-import.l.document → cascade; legal-repository-field.l.document → cascade; legal-repository-import.l.document → cascade; people in legal-repository-document.s.past-retention → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
+- **At a glance:** legal-repository-import.l.document → cascade; legal-repository-import.l.document → cascade; people in legal-repository-document.s.past-retention → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -55,7 +55,7 @@ legal-repository-document.erase-after-retention.
 - Example legal-repository-document.delete.x.ana-deletes-for-good: Given "Acme MSA" is Active, has 3 custom fields, the import it came from, and its stored PDF. When Ana deletes it and lets "Acme MSA deleted." leave the screen. Then the document, its 3 custom fields, its import and its PDF are all deleted; Acme Corp stays in the Counterparty dropdown; read back: Raj reloads the list; "Acme MSA" is not there, a search for it finds nothing, the switcher does not list it, and the Counterparty chip no longer counts it; no screen offers to bring it back.
 
 #### legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file · A delete takes the document's custom fields, its import and its stored file with it
-**When** a document is deleted, **the system shall** delete the document, every custom field of it, the import it came from and its stored file, together, so nothing of the document is left to open, find, list or download.
+**When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from and its stored file, together, so nothing of the document is left to open, find, list or download.
 - Status: decided.
 - Example legal-repository-document.delete.x.ana-deletes-for-good: Given "Acme MSA" is Active, has 3 custom fields, the import it came from, and its stored PDF. When Ana deletes it and lets "Acme MSA deleted." leave the screen. Then the document, its 3 custom fields, its import and its PDF are all deleted; Acme Corp stays in the Counterparty dropdown; read back: Raj reloads the list; "Acme MSA" is not there, a search for it finds nothing, the switcher does not list it, and the Counterparty chip no longer counts it; no screen offers to bring it back.
 - Example legal-repository-document.delete.x.a-document-due-for-the-erase: Given "Birch Labs NDA 2016" expired on 1 Jul 2017; its 7 years have ended and it waits for tonight's retention run. When in the afternoon, Meera, a Legal Admin, deletes it and lets the message go. Then it is deleted with its custom fields, its import and its file at once; read back: that night's retention run finds nothing of it to erase, and the list has no "Birch Labs NDA 2016".
@@ -96,8 +96,6 @@ legal-repository-document.erase-after-retention.
 
 ### Links this action changes
 
-- **legal-repository-field.l.document** (legal-repository-field → legal-repository-document): **cascade**. Every custom field of the document is deleted with it, for good.
-  - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (its words are above).
 - **legal-repository-import.l.document** (legal-repository-import → legal-repository-document): **cascade**. The import the document came from is deleted with it, for good.
   - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (its words are above).
 
@@ -105,8 +103,6 @@ legal-repository-document.erase-after-retention.
 
 Each answer lives on the link row of the thing that stores the id. A cascade takes that thing too, so its own links are listed under it. Those lower rows say what happens when that thing is deleted by itself; the cascade rule above them comes first.
 
-- **legal-repository-field.l.document** (legal-repository-field stores it at `repositoryDocumentId`): **cascade**. Home: [legal-repository-field.l.document](../part-6-vault/legal-repository-field/00-about.md).
-  - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (its words are above).
 - **legal-repository-import.l.document** (legal-repository-import stores it at `repositoryDocumentId`): **cascade**. Home: [legal-repository-import.l.document](../part-6-vault/legal-repository-import/00-about.md).
   - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (its words are above).
 

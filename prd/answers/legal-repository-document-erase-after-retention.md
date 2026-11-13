@@ -16,8 +16,8 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Started from:** Repository retention erase (timer).
 - **Where the code starts it:** `actor.repository-retention-timer`.
 - **Its own rules:** 8 (5 decided, 3 unknown).
-- **Linked things it reaches:** 4 rows. **People part way through:** 1 rows.
-- **At a glance:** legal-repository-field.l.document → cascade; legal-repository-import.l.document → cascade; legal-repository-field.l.document → cascade; legal-repository-import.l.document → cascade; people in legal-repository-document.s.past-retention → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+- **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
+- **At a glance:** legal-repository-import.l.document → cascade; legal-repository-import.l.document → cascade; people in legal-repository-document.s.past-retention → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
@@ -90,8 +90,6 @@ A trace of erased documents is planned for later
 
 ### Links this action changes
 
-- **legal-repository-field.l.document** (legal-repository-field → legal-repository-document): **cascade**. Every custom field of the erased document is erased with it.
-  - Rule [legal-repository-document.erase-after-retention.r.erases-what-is-past-retention](../part-6-vault/legal-repository-document/erase-after-retention.md) · Each run erases every document past retention, with its fields, import and file (its words are above).
 - **legal-repository-import.l.document** (legal-repository-import → legal-repository-document): **cascade**. The import the erased document came from is erased with it.
   - Rule [legal-repository-document.erase-after-retention.r.erases-what-is-past-retention](../part-6-vault/legal-repository-document/erase-after-retention.md) · Each run erases every document past retention, with its fields, import and file (its words are above).
 
@@ -99,10 +97,8 @@ A trace of erased documents is planned for later
 
 Each answer lives on the link row of the thing that stores the id. A cascade takes that thing too, so its own links are listed under it. Those lower rows say what happens when that thing is deleted by itself; the cascade rule above them comes first.
 
-- **legal-repository-field.l.document** (legal-repository-field stores it at `repositoryDocumentId`): **cascade**. Home: [legal-repository-field.l.document](../part-6-vault/legal-repository-field/00-about.md).
-  - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) (decided): **When** a document is deleted, **the system shall** delete the document, every custom field of it, the import it came from and its stored file, together, so nothing of the document is left to open, find, list or download.
 - **legal-repository-import.l.document** (legal-repository-import stores it at `repositoryDocumentId`): **cascade**. Home: [legal-repository-import.l.document](../part-6-vault/legal-repository-import/00-about.md).
-  - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) · A delete takes the document's custom fields, its import and its stored file with it (its words are above).
+  - Rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md) (decided): **When** a document is deleted, **the system shall** delete the document row with the list of custom fields it holds, the import it came from and its stored file, together, so nothing of the document is left to open, find, list or download.
 
 ## 4. People part way through
 

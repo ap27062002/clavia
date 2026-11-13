@@ -1,0 +1,391 @@
+K01 block 0
+K02 block 0
+K03 block 0
+K44 block 0
+K74 block 0
+K45 block 0
+K65 block 0
+K05 block 0
+K06 block 0
+K08 block 0
+K24 block 0
+R50 report 0
+K07 block 0
+K73 block 0
+K93 block 0
+K08b block 0
+K09 block 0
+K12 block 0
+K13 block 0
+K95 warn 3 part-1-chat/feature-chat-flows.md part-4-requests/feature-intake-submit.md part-4-requests/feature-intake-submit.md
+K95 listed in known-faults.json at 3: it warns until it reaches 0, and blocks on any item above 3 (it fails 3 now)
+K14 block 0
+K15 block 0
+K15b block 0
+K17 block 0
+K18 block 0
+K19 block 0
+K20 block 0
+K21 block 0
+K22 block 0
+K23 block 0
+K26 block 0
+K77 warn 76 canvas.close.k.deleted-link canvas.close.k.empty-input canvas.open-playbook.k.deleted-link canvas.open-playbook.k.empty-input canvas.open-request.k.deleted-link
+K77 listed in known-faults.json at 80: it warns until it reaches 0, and blocks on any item above 80 (it fails 76 now)
+K82 warn 83 canvas.close.k.server-check canvas.open-playbook.k.server-check canvas.open-request.k.server-check canvas.set-expanded.k.server-check canvas.set-version.k.server-check
+K82 listed in known-faults.json at 83: it warns until it reaches 0, and blocks on any item above 83 (it fails 83 now)
+K91 warn 30 canvas.close.k.outside-value canvas.open-playbook.k.outside-value canvas.open-request.k.outside-value canvas.set-expanded.k.outside-value canvas.set-version.k.outside-value
+K91 listed in known-faults.json at 30: it warns until it reaches 0, and blocks on any item above 30 (it fails 30 now)
+K105 warn 33 canvas.close.k.outside-must-not-hold canvas.open-playbook.k.outside-must-not-hold canvas.open-request.k.outside-must-not-hold canvas.set-expanded.k.outside-must-not-hold canvas.set-version.k.outside-must-not-hold
+K105 listed in known-faults.json at 33: it warns until it reaches 0, and blocks on any item above 33 (it fails 33 now)
+K109 warn 64 chat-thread.rename legal-activity.legal-intake-change-deal-team legal-email.create legal-email.log-reply legal-email.mark-sent
+K109 listed in known-faults.json at 64: it warns until it reaches 0, and blocks on any item above 64 (it fails 64 now)
+K110 warn 196 legal-activity.legal-intake-update-field.r.a-move-into-done-masks-nothing legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo legal-activity.legal-intake-update-field.r.a-move-to-cancelled-or-signed-is-not-offered-an-undo legal-activity.legal-intake-update-field.r.a-side-needs-the-waiting-status legal-activity.legal-intake-update-field.r.a-status-may-follow-any-other-but-done-is-closed
+K110 listed in known-faults.json at 196: it warns until it reaches 0, and blocks on any item above 196 (it fails 196 now)
+K96 warn 25 canvas.close.k.numeric-range canvas.open-playbook.k.numeric-range canvas.open-request.k.numeric-range canvas.set-version.k.numeric-range canvas.set-width.k.numeric-range
+K96 listed in known-faults.json at 25: it warns until it reaches 0, and blocks on any item above 25 (it fails 25 now)
+K98 block 0
+K100 warn 17 chat-thread.playbook-thread.k.lands-where chat-thread.seed.k.lands-where chat-thread.start.k.lands-where legal-comment.sync-comment.k.read-when-run legal-document.add.k.lands-where
+K100 listed in known-faults.json at 17: it warns until it reaches 0, and blocks on any item above 17 (it fails 17 now)
+K78 block 0
+R47 report 0
+K79 warn 30 q.canvas-a-list-canvas-can-never-leave-full-screen q.chat-history-delete-is-permanent q.chat-history-leaves-out-the-chat-store q.chat-three-card-kinds-leave-the-chat q.legal-comment-a-name-an-edit-takes-out
+K79 listed in known-faults.json at 30: it warns until it reaches 0, and blocks on any item above 30 (it fails 30 now)
+K27 block 0
+K28 block 0
+K29 block 0
+K46 block 0
+K47 block 0
+K48 block 0
+K67 block 0
+K49 block 0
+K50 block 0
+K51 block 0
+K52 block 0
+K53 block 0
+F1 block 0
+F2 block 0
+F3 block 0
+F4 block 0
+K54 block 0
+K55 block 0
+K69 block 0
+K70 block 0
+K71 block 0
+K83 block 1 screen.artifact-blocked.k.speed screen.bot-turn.k.speed screen.canvas.k.speed screen.composer.k.speed screen.confirm-delete-clause.k.speed
+    screen.artifact-blocked.k.speed missing
+    screen.bot-turn.k.speed missing
+    screen.canvas.k.speed missing
+    screen.composer.k.speed missing
+    screen.confirm-delete-clause.k.speed missing
+    screen.confirm-delete-playbook.k.speed missing
+    screen.confirm-delete-section.k.speed missing
+    screen.delete-chat.k.speed missing
+    screen.history-screen.k.speed missing
+    screen.home-screen.k.speed missing
+    screen.intake-list.k.speed missing
+    screen.new-playbook-menu.k.speed missing
+    screen.playbook-artifact.k.speed missing
+    screen.playbook-chat.k.speed missing
+    screen.playbook-chat-gate.k.speed missing
+    screen.playbook-comments-pane.k.speed missing
+    screen.playbook-create-screen.k.speed missing
+    screen.playbook-details-page.k.speed missing
+    screen.playbook-view.k.speed missing
+    screen.playbooks-list-screen.k.speed missing
+    screen.playbooks-screen.k.speed missing
+    screen.publish-playbook-dialog.k.speed missing
+    screen.rail.k.speed missing
+    screen.rename-chat.k.speed missing
+    screen.rename-playbook-dialog.k.speed missing
+    screen.request-artifact.k.speed missing
+    screen.request-form.k.speed missing
+    screen.request-page.k.speed missing
+    screen.requester-portal.k.speed missing
+    screen.share-playbook-dialog.k.speed missing
+    screen.template-page.k.speed missing
+    screen.templates-list.k.speed missing
+    screen.thread-screen.k.speed missing
+    screen.title.k.speed missing
+    screen.trace.k.speed missing
+    screen.url-field.k.speed missing
+    screen.user-turn.k.speed missing
+    screen.web-review.k.speed missing
+K83 listed in known-faults.json at 37: it warns until it reaches 0, and blocks on any item above 37 (it fails 38 now)
+K92 block 1 screen.artifact-blocked.k.keyboard screen.bot-turn.k.keyboard screen.canvas.k.keyboard screen.composer.k.keyboard screen.confirm-delete-clause.k.keyboard
+    screen.artifact-blocked.k.keyboard missing
+    screen.bot-turn.k.keyboard missing
+    screen.canvas.k.keyboard missing
+    screen.composer.k.keyboard missing
+    screen.confirm-delete-clause.k.keyboard missing
+    screen.confirm-delete-playbook.k.keyboard missing
+    screen.confirm-delete-section.k.keyboard missing
+    screen.delete-chat.k.keyboard missing
+    screen.history-screen.k.keyboard missing
+    screen.home-screen.k.keyboard missing
+    screen.intake-list.k.keyboard missing
+    screen.new-playbook-menu.k.keyboard missing
+    screen.playbook-artifact.k.keyboard missing
+    screen.playbook-chat.k.keyboard missing
+    screen.playbook-chat-gate.k.keyboard missing
+    screen.playbook-comments-pane.k.keyboard missing
+    screen.playbook-create-screen.k.keyboard missing
+    screen.playbook-details-page.k.keyboard missing
+    screen.playbook-view.k.keyboard missing
+    screen.playbooks-list-screen.k.keyboard missing
+    screen.playbooks-screen.k.keyboard missing
+    screen.publish-playbook-dialog.k.keyboard missing
+    screen.rail.k.keyboard missing
+    screen.rename-chat.k.keyboard missing
+    screen.rename-playbook-dialog.k.keyboard missing
+    screen.request-artifact.k.keyboard missing
+    screen.request-document-artifact.k.keyboard missing
+    screen.request-form.k.keyboard missing
+    screen.request-page.k.keyboard missing
+    screen.requester-portal.k.keyboard missing
+    screen.share-playbook-dialog.k.keyboard missing
+    screen.template-page.k.keyboard missing
+    screen.templates-list.k.keyboard missing
+    screen.thread-screen.k.keyboard missing
+    screen.title.k.keyboard missing
+    screen.trace.k.keyboard missing
+    screen.url-field.k.keyboard missing
+    screen.user-turn.k.keyboard missing
+    screen.web-review.k.keyboard missing
+K92 listed in known-faults.json at 38: it warns until it reaches 0, and blocks on any item above 38 (it fails 39 now)
+K104 warn 51 screen.artifact-blocked.k.where-items-show screen.bot-turn.k.where-items-show screen.canvas.k.where-items-show screen.composer.k.where-items-show screen.confirm-delete-clause.k.where-items-show
+K104 listed in known-faults.json at 51: it warns until it reaches 0, and blocks on any item above 51 (it fails 51 now)
+K87 block 1 screen.artifact-blocked.k.how-records-open screen.bot-turn.k.how-records-open screen.canvas.k.how-records-open screen.composer.k.how-records-open screen.confirm-delete-clause.k.how-records-open
+    screen.artifact-blocked.k.how-records-open missing
+    screen.bot-turn.k.how-records-open missing
+    screen.canvas.k.how-records-open missing
+    screen.composer.k.how-records-open missing
+    screen.confirm-delete-clause.k.how-records-open missing
+    screen.confirm-delete-playbook.k.how-records-open missing
+    screen.confirm-delete-section.k.how-records-open missing
+    screen.delete-chat.k.how-records-open missing
+    screen.history-screen.k.how-records-open missing
+    screen.home-screen.k.how-records-open missing
+    screen.intake-list.k.how-records-open missing
+    screen.new-playbook-menu.k.how-records-open missing
+    screen.playbook-artifact.k.how-records-open missing
+    screen.playbook-chat.k.how-records-open missing
+    screen.playbook-chat-gate.k.how-records-open missing
+    screen.playbook-comments-pane.k.how-records-open missing
+    screen.playbook-create-screen.k.how-records-open missing
+    screen.playbook-details-page.k.how-records-open missing
+    screen.playbook-view.k.how-records-open missing
+    screen.playbooks-list-screen.k.how-records-open missing
+    screen.playbooks-screen.k.how-records-open missing
+    screen.publish-playbook-dialog.k.how-records-open missing
+    screen.rail.k.how-records-open missing
+    screen.rename-chat.k.how-records-open missing
+    screen.rename-playbook-dialog.k.how-records-open missing
+    screen.request-artifact.k.how-records-open missing
+    screen.request-document-artifact.k.how-records-open missing
+    screen.request-form.k.how-records-open missing
+    screen.request-page.k.how-records-open missing
+    screen.requester-portal.k.how-records-open missing
+    screen.share-playbook-dialog.k.how-records-open missing
+    screen.template-page.k.how-records-open missing
+    screen.templates-list.k.how-records-open missing
+    screen.thread-screen.k.how-records-open missing
+    screen.title.k.how-records-open missing
+    screen.trace.k.how-records-open missing
+    screen.url-field.k.how-records-open missing
+    screen.user-turn.k.how-records-open missing
+    screen.web-review.k.how-records-open missing
+K87 listed in known-faults.json at 38: it warns until it reaches 0, and blocks on any item above 38 (it fails 39 now)
+K86 warn 34 feat.chat-ask feat.chat-ask feat.chat-canvas feat.chat-canvas feat.chat-flows
+K86 listed in known-faults.json at 34: it warns until it reaches 0, and blocks on any item above 34 (it fails 34 now)
+K85 block 0
+K75 block 0
+K76 block 0
+K80 warn 5 legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them legal-document.delete.r.a-document-out-for-signature-or-signed-warns-first obj-lb-contract-review-clause.r.the-version-text-is-one-block obj-lb-playbook.edit-description.r.the-description-is-saved-when-typing-stops obj-lb-playbook.lb-playbook-import-from-eb.r.the-newer-one-wins-with-no-warning
+K80 listed in known-faults.json at 6: it warns until it reaches 0, and blocks on any item above 6 (it fails 5 now)
+K81 block 0
+K72 block 0
+K89 block 0
+K90 block 0
+K56 block 0
+R29 report 7 legal-activity.legal-intake-update-field.t.row-reopen legal-activity.legal-intake-update-field.t.status-option-cancelled legal-document.delete.t.delete-question legal-document.open-in-editor.t.menu-item legal-email.create.t.open-in-outlook
+K57 block 0
+K68 block 0
+K58 block 0
+K59 block 0
+K60 block 0
+K66 block 0
+K61 block 0
+K62 block 0
+K63 block 0
+R44 report 2 legal-repository-document.keep.seven-years-after-expiry obj-lb-request.keep.for-ever
+R51 report 39 conv.money.r.a-money-figure-is-a-dollar-sign-and-two-decimals chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer chat-thread.ask.r.the-trace-is-written-into-the-code chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer chat-turn.r.a-turn-has-no-id
+R52 report 87 feat.chat-ask.scope.apps feat.chat-ask.scope.composer feat.chat-ask.scope.cost feat.chat-ask.scope.model-picker feat.chat-ask.scope.no-model
+K64 block 0
+K32 block 0
+K42 block 0
+K43 block 0
+K36 block 0
+INV1 block 50 canvas.close canvas.open-playbook canvas.open-request canvas.set-expanded canvas.set-version
+    canvas.close started_from ['screen.canvas.close', 'screen.canvas.back', 'screen.canvas.route-change', 'screen.canvas.escape'] is not in the inventory (the action is not in it)
+    canvas.open-playbook started_from ['screen.bot-turn.artifact-card', 'screen.thread-screen.artifact-shortcut', 'screen.canvas.edit-with-chat', 'screen.playbooks-list-screen.open-playbook', 'screen.project-page.open-playbook'] is not in the inventory (the action is not in it)
+    canvas.open-request started_from ['screen.thread-screen.request-canvas', 'screen.bot-turn.artifact-card'] is not in the inventory (the action is not in it)
+    canvas.set-expanded started_from ['screen.canvas.full-screen', 'screen.canvas.escape'] is not in the inventory (the action is not in it)
+    canvas.set-version started_from ['screen.canvas.version-pick'] is not in the inventory (the action is not in it)
+    canvas.set-width started_from ['screen.canvas.resize'] is not in the inventory (the action is not in it)
+    chat-thread.ask started_from ['screen.composer.send', 'screen.bot-turn.suggestion', 'screen.request-artifact.submit'] is not in the inventory (the action is not in it)
+    chat-thread.playbook-thread started_from ['screen.canvas.edit-with-chat', 'screen.playbooks-list-screen.edit-with-chat'] is not in the inventory (the action is not in it)
+    chat-thread.remove started_from ['screen.title.delete'] is not in the inventory (the action is not in it)
+    chat-thread.rename started_from ['screen.rename-chat.update', 'screen.rename-chat.enter'] is not in the inventory (the action is not in it)
+    chat-thread.seed started_from ['screen.project-page.chat', 'screen.template-page.create-draft'] is not in the inventory (the action is not in it)
+    chat-thread.start not_started_from screen.home-screen.send: the action is not in the inventory
+    chat-thread.start not_started_from screen.composer.send: the action is not in the inventory
+    chat-thread.start not_started_from screen.request-page.ask-clavia: the action is not in the inventory
+    chat-thread.start started_from ['screen.vault-page.ask-clavia', 'screen.vault-file.ask-clavia'] is not in the inventory (the action is not in it)
+    legal-activity.legal-intake-add-note started_from ['screen.request-page.say-box', 'screen.request-page.say-send', 'screen.request-page.more-message', 'screen.requester-portal.send-answer', 'screen.request-page.version-upload-dialog'] is not in its inventory row
+    legal-activity.legal-intake-change-deal-team started_from ['screen.request-page.add-stakeholder', 'screen.request-page.remove-stakeholder'] is not in its inventory row
+    legal-activity.legal-intake-update-field started_from ['screen.intake-list.status-option', 'screen.intake-list.row-mark-completed', 'screen.intake-list.assignee-option', 'screen.intake-list.due-button', 'screen.request-page.assignee-option', 'screen.request-page.more-mark-completed', 'screen.request-page.remove-stakeholder', 'screen.request-page.status-option-cancelled', 'screen.request-page.more-message'] is not in its inventory row
+    legal-document.add started_from ['screen.request-page.upload-document', 'screen.request-page.version-upload-dialog', 'screen.request-form.submit'] is not in its inventory row
+    legal-document.delete started_from ['screen.request-page.delete-document'] is not in the inventory (the action is not in it)
+    legal-document.edit-in-place started_from ['screen.request-page.live-doc'] is not in the inventory (the action is not in it)
+    legal-document.open-in-editor started_from ['screen.request-page.open-in-word'] is not in the inventory (the action is not in it)
+    legal-document.propose-edits-by-chat started_from ['screen.request-page.ask-clavia', 'screen.home-screen.send'] is not in the inventory (the action is not in it)
+    legal-document.reclaim-as-version started_from ['timer.editor-idle'] is not in the inventory (the action is not in it)
+    legal-document.reconnect-editor started_from ['screen.request-page.reconnect-editor'] is not in the inventory (the action is not in it)
+    legal-document.update started_from ['screen.request-page.rename-document', 'screen.request-page.rename-version'] is not in the inventory (the action is not in it)
+    legal-email.create started_from ['screen.request-page.email-review-open-in-outlook'] is not in its inventory row
+    legal-email.log-reply started_from ['actor.outlook-connector'] is not in the inventory (the action is not in it)
+    legal-email.mark-sent started_from ['actor.outlook-connector'] is not in the inventory (the action is not in it)
+    legal-intake-settings.legal-intake-create-request started_from ['screen.request-form.submit'] is not in its inventory row
+    legal-request.delete started_from ['screen.intake-list.row-delete', 'screen.request-page.more-delete'] is not in the inventory (the action is not in it)
+    legal-request.legal-intake-update-draft started_from ['actor.clavia', 'actor.requester'] is not in its inventory row
+    legal-template.create started_from ['screen.templates-list.new-template'] is not in the inventory (the action is not in it)
+    legal-template.open-in-editor started_from ['screen.templates-list.open-in-word'] is not in the inventory (the action is not in it)
+    legal-template.reclaim-as-version started_from ['timer.editor-idle'] is not in the inventory (the action is not in it)
+    legal-template.update started_from ['screen.templates-list.edit-template', 'screen.templates-list.publish'] is not in the inventory (the action is not in it)
+    obj-lb-playbook-clause.add started_from ['screen.playbook-view.add-clause-after', 'screen.playbook-view.section-add-clause', 'screen.playbook-view.add-section', 'screen.playbook-view.empty-add-clause', 'screen.playbook-view.empty-add-section', 'screen.playbook-view.undo-delete'] is not in the inventory (the action is not in it)
+    obj-lb-playbook-clause.edit started_from ['screen.playbook-view.clause-title', 'screen.playbook-view.starting-position', 'screen.playbook-view.not-acceptable', 'screen.playbook-view.fallback', 'screen.playbook-view.add-fallback', 'screen.playbook-view.fallback-remove'] is not in the inventory (the action is not in it)
+    obj-lb-playbook-clause.remove started_from ['screen.confirm-delete-clause.delete', 'screen.confirm-delete-section.delete', 'screen.playbook-view.delete-clause'] is not in the inventory (the action is not in it)
+    obj-lb-playbook-clause.rename-section started_from ['screen.playbook-view.section-name'] is not in the inventory (the action is not in it)
+    obj-lb-playbook-clause.reorder started_from ['screen.playbook-view.drag'] is not in the inventory (the action is not in it)
+    obj-lb-playbook.create started_from ['screen.new-playbook-menu.build-manually'] is not in the inventory (the action is not in it)
+    obj-lb-playbook.edit-description started_from ['screen.playbook-view.description'] is not in the inventory (the action is not in it)
+    obj-lb-playbook.lb-playbook-archive-archive started_from ['screen.playbook-artifact.archive'] is not in its inventory row
+    obj-lb-playbook.lb-playbook-archive-delete started_from ['screen.playbooks-list-screen.delete', 'screen.confirm-delete-playbook.delete'] is not in its inventory row
+    obj-lb-playbook.lb-playbook-archive-unarchive started_from ['screen.playbook-artifact.restore-to-drafts', 'screen.playbook-artifact.archived-banner-restore'] is not in its inventory row
+    obj-lb-playbook.lb-playbook-import-from-eb started_from ['screen.playbook-chat.reply-done', 'screen.playbook-chat.reply-card'] is not in its inventory row
+    obj-lb-playbook.lb-playbook-restore-version started_from ['screen.playbook-artifact.restore-version'] is not in the inventory (the action is not in it)
+    obj-lb-playbook.rename started_from ['screen.rename-playbook-dialog.rename', 'screen.rename-playbook-dialog.name', 'screen.rename-playbook-dialog.undo', 'screen.playbook-artifact.name', 'screen.playbook-artifact.rename', 'screen.playbook-view.title'] is not in the inventory (the action is not in it)
+    obj-lb-playbook.save-chat-id started_from ['screen.playbook-chat.first-turn'] is not in the inventory (the action is not in it)
+INV2 block 47 e-artifact-detail.legal-intake-show-request legal-activity.legal-intake-docusign-change-signer legal-activity.legal-intake-docusign-remind legal-activity.legal-intake-docusign-send legal-activity.legal-intake-docusign-sync
+    e-artifact-detail.legal-intake-show-request has no action page and no not-written row
+    legal-activity.legal-intake-docusign-change-signer has no action page and no not-written row
+    legal-activity.legal-intake-docusign-remind has no action page and no not-written row
+    legal-activity.legal-intake-docusign-send has no action page and no not-written row
+    legal-activity.legal-intake-docusign-sync has no action page and no not-written row
+    legal-activity.legal-intake-docusign-void has no action page and no not-written row
+    legal-activity.legal-intake-mask-at-completion has no action page and no not-written row
+    legal-activity.legal-intake-qa-test-records-test-only-activity has no action page and no not-written row
+    legal-activity.legal-intake-qa-test-records-test-only-cleanup has no action page and no not-written row
+    legal-activity.legal-intake-qa-test-records-test-only-draft has no action page and no not-written row
+    legal-activity.legal-intake-qa-test-records-test-only-dropeditorfile has no action page and no not-written row
+    legal-comment.legal-document-word-comments-sweep has no action page and no not-written row
+    legal-comment.legal-intake-delete-request has no action page and no not-written row
+    legal-comment.legal-playbook-comments-add has no action page and no not-written row
+    legal-comment.legal-playbook-comments-delete has no action page and no not-written row
+    legal-comment.legal-playbook-comments-delete-reply has no action page and no not-written row
+    legal-comment.legal-playbook-comments-edit has no action page and no not-written row
+    legal-comment.legal-playbook-comments-edit-reply has no action page and no not-written row
+    legal-comment.legal-playbook-comments-reopen has no action page and no not-written row
+    legal-comment.legal-playbook-comments-reply has no action page and no not-written row
+    legal-comment.legal-playbook-comments-resolve has no action page and no not-written row
+    legal-document.editor-sync has no action page and no not-written row
+    legal-document.legal-email-what-changed has no action page and no not-written row
+    legal-document.record-edit has no action page and no not-written row
+    legal-document.sharepoint-open has no action page and no not-written row
+    legal-document.sharepoint-push has no action page and no not-written row
+    legal-document.sync-now has no action page and no not-written row
+    legal-document.word-add-in-changes has no action page and no not-written row
+    legal-document.word-add-in-comments has no action page and no not-written row
+    legal-document.word-add-in-find has no action page and no not-written row
+    legal-document.word-clash has no action page and no not-written row
+    legal-email.check has no action page and no not-written row
+    legal-request.legal-intake-check-details has no action page and no not-written row
+    legal-request.legal-intake-create-request-gated has no action page and no not-written row
+    legal-request.legal-intake-refresh-summary has no action page and no not-written row
+    legal-request.legal-intake-route-request has no action page and no not-written row
+    obj-lb-contract-review-clause.lb-review-analyse-document has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-add-clause has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-edit-clause has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-remove-clauses has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-rename has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-rename-section has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-reorder has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-restore-version has no action page and no not-written row
+    obj-lb-playbook-clause.lb-playbook-set-description has no action page and no not-written row
+    obj-lb-playbook.lb-playbook-create has no action page and no not-written row
+    obj-lb-playbook.lb-playbook-save-chat-id has no action page and no not-written row
+INV3 block 1 obj-lb-request.l.?
+    obj-lb-request.l.? thread_ref.message_id -> service-hub-message: no link row on obj-lb-request with to = service-hub-message
+INV4 block 1 service-hub-attachment
+    service-hub-attachment has no folder and no not-written row
+R01 report 702 canvas.close.r.a-canvas-opened-from-a-list-closes-back-to-the-list canvas.close.r.a-second-close-changes-nothing canvas.close.r.any-route-change-closes-it canvas.close.r.closing-records-nothing-and-asks-nothing canvas.close.r.escape-closes-only-a-playbook
+R03 report 3 obj-lb-playbook.lb-playbook-import-from-eb~obj-lb-contract-review-clause.l.playbook-clause legal-template.open-in-editor~kind.legal-template-editor.sharepoint legal-template.open-in-editor~kind.legal-template-editor.google
+R04 report 706 conv.deleted-link.r.a-deleted-link-reads-as-deleted conv.deleted-link.r.a-person-with-no-name-reads-unknown-user conv.deleted-link.r.a-name-still-loading-shows-no-name conv.messages.r.every-message-uses-the-one-message-area conv.messages.r.repository-messages-copy-intakes
+R05 report 5 conflict=0 decided=565 removed=119 today=248 unknown=59
+R06 report 36 q.chat-thread-when-the-words-are-read-wrongly q.chat-history-delete-is-permanent q.playbook-sharing-who-else-sees q.obj-lb-playbook-applies-to-has-no-editor q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews
+R07 report 0
+R08 report 0
+R09 report 0
+R13 report 4 legal-counterparty-name.add legal-repository-document.add legal-repository-import.check obj-lb-playbook.lb-playbook-on-clause-change
+R14 report 2 legal-activity.history.thread legal-comment.history.activity-line
+R31 report 12 legal-document.history.version-line legal-email.history.activity-line legal-request.history.activity obj-lb-request.history.submitted obj-lb-request.history.status-moves
+R15 report 14 legal-activity.legal-intake-update-field.r.a-move-backwards-warns-the-person-first legal-activity.legal-intake-update-field.r.a-waiting-side-needs-the-waiting-status legal-activity.legal-intake-update-field.r.cancelled-comes-from-the-early-statuses-and-never-from-the-finished-one legal-activity.legal-intake-update-field.r.done-is-the-end-and-nothing-reopens-it legal-activity.legal-intake-update-field~legal-request.l.followers
+R43 report 3 changes/done/chg.2026-10-30.one-empty-state.md changes/done/chg.2026-11-02.playbook-comments.md changes/done/chg.2026-11-06.lb-498-reopen-playbook-thread.md
+R45 report 0
+R41 report 0
+R16 report 8 dec.2026-10-30.delete-is-reversible-for-now dec.2026-10-31.comment-word-sync-in-full dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat dec.2026-11-02.playbook-comments-are-legal-comments dec.2026-11-02.playbook-comments-follow-chargepoint
+R17 report 62 dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure dec.2026-10-28.history-keeps-a-name-until-erasure
+R18 report 7 dec.2026-10-29.nothing-is-masked-access-is-the-protection dec.2026-10-31.intake-people-are-platform-users dec.2026-10-31.playbook-sharing-follows-the-enterprise-chat dec.2026-10-31.simple-request-accessibility dec.2026-11-01.an-email-survives-a-request-delete
+R19 report 1 dec.2026-10-29.a-stale-write-is-refused
+K84 warn 3 dec.2026-10-31.a-mention-is-an-id-and-a-name dec.2026-11-02.download-copies-are-swept-after-a-day dec.2026-11-02.editor-sync-runs-for-the-timer-or-a-caller-who-may-act
+K84 listed in known-faults.json at 3: it warns until it reaches 0, and blocks on any item above 3 (it fails 3 now)
+R38 report 54 duty.intake-keep-request legal-activity.history.thread legal-activity.keep.with-request legal-activity.r.a-thread-row-is-kept-whole-and-for-ever legal-comment.keep.with-request
+R20 report 61 canvas.r.the-canvas-follows-the-flow chat-thread.r.when-the-words-are-read-wrongly legal-comment.sync-comment.r.a-reopen-while-open-in-word legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved legal-counterparty-name.add.r.two-near-names-at-once
+R21 report 1 legal-email.r.never-sends-only-drafts
+R22 report 36 chat-thread.r.chat-does-what-the-ai-flows-do legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side legal-activity.r.the-routing-line-is-kept-and-not-shown legal-comment.r.the-request-page-carries-a-comments-tab legal-comment.sync-comment.r.no-clavia-account-is-tagged-external
+R24 report 6 legal-document.delete~legal-comment.l.document legal-repository-document.erase-after-retention~legal-repository-field.l.document legal-repository-document.erase-after-retention~legal-repository-import.l.document legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request
+R25 report 0
+R26 report 2 legal-intake-settings.legal-intake-create-request.r.routing-sets-an-owner-and-not-the-status legal-repository-document.r.the-keys-the-request-does-not-give
+R27 report 0
+R28 report 3 legal-document legal-email obj-lb-document-version
+R30 report 5 chat-thread.remove~obj-lb-playbook.l.chat legal-document.delete~legal-document.l.artifact legal-request.delete~legal-activity.l.request legal-request.delete~legal-comment.l.request legal-request.delete~legal-document.l.request
+R32 report 185 decisions/dec.2026-10-29.kept-for-ever-and-only-free-text-masked.md:21 decisions/dec.2026-10-29.masked-text-reads-masked-once-done.md:14 decisions/dec.2026-11-05.a-draft-declares-no-deal-and-draft-files.md:36 decisions/dec.2026-11-10.an-edit-clears-a-versions-approval.md:57 decisions/dec.2026-11-11.a-request-delete-is-refused-until-every-copy-can-be-erased.md:57
+R34 report 1 check-crashed
+R39 report 12 chat-thread.ask legal-activity.legal-intake-add-note legal-activity.legal-intake-update-field legal-document.edit-in-place legal-document.run-playbook
+J1 block 0
+J2 block 0
+J3 block 0
+J4 block 0
+J5 block 0
+J6 block 0
+J7 block 0
+J8 block 0
+J9 block 0
+R35 report 18 canvas.close canvas.open-playbook canvas.open-request canvas.set-expanded canvas.set-version
+R36 report 0
+R37 report 0
+D1 block 0 skipped: no --done given
+D2 block 0 skipped: no --done given
+D3 block 0 skipped: no --done given
+D4 block 0 skipped: no --done given
+D5 block 0 skipped: no --done given
+R10 report 77 canvas.close canvas.open-playbook canvas.open-request canvas.set-expanded canvas.set-version
+R11 report 11 kind.obj-lb-contract-type.contract-review kind.obj-lb-contract-type.legal-question kind.obj-lb-contract-type.new-contract kind.obj-lb-contract-type.signature kind.preview-kind.code
+R12 report 59 screen.ask-tab.apply screen.ask-tab.apply-all screen.change-signer-dialog.change-signer screen.chat-request-artifact.submit screen.chat-request-artifact.submit-2
+R23 report 35 legal-counterparty-name.add legal-document.accept-reject-change legal-document.apply-suggestion legal-document.ask-in-pane legal-document.refine-suggestion
+R46 report 17 screen.ask-tab screen.change-signer-dialog screen.chat-request-artifact screen.compare-dialog screen.contract-page
+R48 report 373 screen.artifact-blocked.back screen.bot-turn.artifact-card screen.bot-turn.cite screen.bot-turn.cost-chip screen.bot-turn.more-copy
+R42 report 0
+R40 report 0
+R49 report 0

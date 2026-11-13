@@ -183,6 +183,7 @@ Thing page: [part-6-vault/legal-repository-import/00-about.md](../part-6-vault/l
 - [Upload signed files from the computer into the Repository](legal-repository-import-add-from-device.md) (`legal-repository-import.add-from-device`)
 - [A document every signer signed in DocuSign lands in the Repository, exactly once](legal-repository-import-add-signed-in-clavia.md) (`legal-repository-import.add-signed-in-clavia`)
 - [Check an incoming file, and add it only if it is signed by all and readable](legal-repository-import-check.md) (`legal-repository-import.check`)
+- [Retry a file that could not be read, from the progress card](legal-repository-import-retry.md) (`legal-repository-import.retry`)
 
 ## obj-lb-contract-review-clause
 

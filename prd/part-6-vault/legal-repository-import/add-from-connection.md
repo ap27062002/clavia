@@ -35,6 +35,9 @@ as an upload does: the same message, progress card, In process rows and checks
 See legal-repository-import.r.drive-files-are-copied-in-once and
 legal-repository-import.r.only-single-pdf-doc-or-docx-files for what is brought in.
 
+A picked file Not added because it could not be read can be copied in again from the progress
+card, through the same company connection: legal-repository-import.retry.
+
 ## 2. Rules
 
 #### legal-repository-import.add-from-connection.r.the-picker-opens-on-the-company-connection · Choosing a source opens its own picker, already signed in

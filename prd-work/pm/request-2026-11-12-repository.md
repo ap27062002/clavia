@@ -615,3 +615,4 @@ Each line is the question, then the answer exactly as the card sent it.
 - The Counterparty dropdown lists the stored names A to Z, as the Counterparty chip does: "This is correct"
 - Custom fields: one row each, or a list inside the document? "As per the design prototype"
 - Which design prototype? "That prototype is yet to be pushed, you can have a look at it once pushed"
+- The Repository design prototype is pushed (prototype/src/repository-data.js, PR #553): "Its pushed, checked once"
