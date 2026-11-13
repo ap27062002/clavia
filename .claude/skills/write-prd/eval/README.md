@@ -27,7 +27,7 @@ This folder sits inside the skill. Agents that load the skill can see it. So eve
 | `scripts/blind.py` | copies answers to random names and removes words that show the book |
 | `scripts/quote_check.py` | checks every grader quote is really in the file it grades |
 | `scripts/summarise.py` | turns grader JSON into the summary table and the pass or fail |
-| `seeded-faults.md` | 17 faults to plant in a book to test `check.py` and the reviewer |
+| `seeded-faults.md` | 26 faults to plant in a book to test `check.py` and the reviewer |
 
 Taskboard is the sample app. For your app, write `tasks/<app>.md` and `$EVAL_KEYS_DIR/<app>.md` in the same shape. If `$EVAL_KEYS_DIR` is not set, stop and set it first. Build the key from the live sources, with an agent that has seen no book.
 

@@ -39,7 +39,7 @@ Do the passes in this order. Every row gets a line in section 2. Each problem ge
 4. **People part way through.** For each part-way row in `proves`, check a person is seeded in that state, and one person who must not change.
 5. **History and hidden links.** For a history rule: is there a `screen:` part, and a `fail if:` for "not found", blank and raw id? For a link stored inside JSON: does the setup store the id at the JSON path, made the way a user makes it?
 6. **Runnable.** Can a prover read each expected part on the test tenant through its oracle (stored rows, a screen, an api reply, an automation run)? A part like "the engine is right" is `not-runnable`. An action that names no `screen.` id for a `screen:` part is `not-runnable`.
-7. **States.** Open the states table for each screen the rows name. Do its `empty`, `error`, `deleted-item` and `long-content` rows name rows that really reach that state? Does the `long-content` row use names longer than their box and more items than fit, and measure in the browser at 2 widths? If they say `n/a`, is the reason real?
+7. **States.** Open the states table for each screen the rows name. Do its `empty`, `error`, `deleted-item` and `long-content` rows name rows that really reach that state? Does the `long-content` row use names longer than their box and more items than fit, and measure in the browser at 2 widths? If they say `n/a`, is the reason real? Does each picker of a linked record have its 2 rows (writer step 19b): an empty answer, and a saved link to a record in a state the picker does not offer? One missing is a finding.
 8. **Round 2 and later.** Re-check every earlier finding: fixed, or still open.
 
 ## 4. Thinking examples

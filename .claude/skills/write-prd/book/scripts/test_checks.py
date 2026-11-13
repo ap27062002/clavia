@@ -1534,6 +1534,41 @@ REPORT_FAULTS += [
 ]
 
 
+# #285: a thing nobody builds now is an out row whose reason starts "later: <when>". K111 reads only the cell's start.
+FEATURES = "part-1-work/feature-tasks.md"
+EXPORT_ROW = "| feat.tasks.scope.export | out | export the board | the button is there but always off |"
+EXPORT_LATER = "| feat.tasks.scope.export | out | export the board | later: after feat.tasks.scope.reminders works |"
+FAULTS["K111"] = [(FEATURES, EXPORT_ROW, "| feat.tasks.scope.export | out | export the board | later: |")]
+EXTRA_FAULTS.append(("K111", "an in row says it is built later",
+                     [(FEATURES, "| feat.tasks.scope.reminders | in | one reminder email per due task | people forget due dates |",
+                       "| feat.tasks.scope.reminders | in | one reminder email per due task | later: phase 2 |")]))
+REPORT_FAULTS.append(("R53", "the export row is out, built after reminders work (#285)", [(FEATURES, EXPORT_ROW, EXPORT_LATER)]))
+PASSES += [
+    ("#285: an out row says when it is built (K111)", [(FEATURES, EXPORT_ROW, EXPORT_LATER)], []),
+    # a game: the level editor waits for season 2; a reason that only speaks of later, with no mark, is a plain reason
+    ("#285: a game's level editor waits for season 2, and an out reason that says 'later' in its words is no mark (K111)",
+     [(FEATURES, EXPORT_ROW, "| feat.tasks.scope.export | out | build your own levels | later: season 2 |"),
+      ("part-2-labels/feature-labels.md", "| an import job makes them |", "| we may add it later, an import job makes them |")],
+     []),
+]
+
+# #278: INV1 needs one of an action's inventory starts on its page. INV5 asks for every one: here the inventory
+# also starts Archive from the task board's menu (a screen named after tasks), and the page names only the list.
+SECOND_START = ("INVENTORY-SET", "actions", ("project.archive", "started_from",
+                [{"ref": "screen.project-list.archive"}, {"ref": "screen.task-board.archive-project"}]))
+FAULTS["INV5"] = [SECOND_START]
+PASSES += [
+    ("#278: the page names both starts the inventory gives (INV5)",
+     [SECOND_START, (P + "archive.md", "started_from: [screen.project-list.archive]",
+                     "started_from: [screen.project-list.archive, screen.task-board.archive-project]")], []),
+    ("#278: the page drops the second start with a reason (INV5)",
+     [SECOND_START, (P + "archive.md", "started_from: [screen.project-list.archive]",
+                     "started_from: [screen.project-list.archive]\nnot_started_from:\n"
+                     "  - screen.task-board.archive-project: the menu item only opens the project list, "
+                     "\"goTo('/projects')\"")], []),
+]
+
+
 def mark_every_row_ours(book):
     """A sorted target book: each sample rule, screen and control says only our app has it."""
     for folder, _, names in os.walk(book):

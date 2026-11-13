@@ -43,11 +43,19 @@ def review(rnd, findings=(), handed=(), keep=True):
 
 
 def main():
-    B = parse(BOOK)
+    B0 = parse(BOOK)   # as it is: q.remind-retry is door: two-way
+    B = copy.deepcopy(B0)
+    B["questions"]["q.remind-retry"]["door"] = "one-way"   # the hand-off writes the question one-way (#276)
     remind = ("r3.04", "task/remind.md", 'app:server/reminders.py "not decided"', "blocking: yes")
     handed = ("r3.04", "q.remind-retry: the job's answer to a refused email", "only the owner can pick a retry")
 
-    # --- pass: round 3, the finding is q.remind-retry, which blocks task.remind.r.mail-fails (unknown, names it)
+    # --- planted (#276, the owner chose: always wait): the handed question is two-way, so a ticket on its rule
+    # would build the default; it must be one-way
+    faults, _ = open_findings.check(BOOK, review(3, [remind], [handed]), B0)
+    check(any("q.remind-retry has door 'two-way'" in f and "always door: one-way" in f for f in faults),
+          f"planted: a two-way question for a finding left after round 3 is a fault ({faults})")
+
+    # --- pass: round 3, the finding is q.remind-retry (one-way), which blocks task.remind.r.mail-fails (unknown, names it)
     faults, out = open_findings.check(BOOK, review(3, [remind], [handed]), B)
     check(not faults and out == ["r3.04 (q.remind-retry): only the owner can pick a retry"],
           f"pass: a round-3 finding handed as an open question that blocks an unknown rule ({faults})")
@@ -100,11 +108,11 @@ def main():
     faults, _ = open_findings.check(BOOK, tempfile.mkdtemp(), B)
     check(faults and "no review/round-<n>.md" in faults[0], "an empty review folder is a fault")
 
-    # --- other app kinds: a chat app's one-way question on message delete, and a game's two-way question on a
-    # score cap, each blocking its unknown rule, are both a hand-off; the door is not this script's to judge
+    # --- other app kinds: a chat app's question on message delete and a game's question on a score cap, both
+    # one-way and each blocking its unknown rule, are both a hand-off
     other = {"questions": {"q.delete-for-everyone": {"blocks": "[message.delete.r.for-everyone]", "door": "one-way",
                                                      "status": "open"},
-                           "q.score-cap": {"blocks": "[score.add.r.cap]", "door": "two-way", "status": "open"}},
+                           "q.score-cap": {"blocks": "[score.add.r.cap]", "door": "one-way", "status": "open"}},
              "rules": {"message.delete.r.for-everyone": {"status": "unknown", "questions": "[q.delete-for-everyone]"},
                        "score.add.r.cap": {"status": "unknown", "questions": "[q.score-cap]"}}}
     rows = [("r3.01", "message/delete.md", "x", "yes"), ("r3.02", "score/add.md", "y", "blocking: yes")]
@@ -119,9 +127,18 @@ def main():
           f"cli: exit 1 and the fault ({r.returncode}: {r.stdout[-200:]} {r.stderr[-300:]})")
     shutil.rmtree(d)
     d = review(3, [remind], [handed])
-    r = subprocess.run([sys.executable, SCRIPT, BOOK, "--review", d], capture_output=True, text=True)
+    tmp = tempfile.mkdtemp(prefix="open-findings-book-")
+    book = os.path.join(tmp, "sample-book")
+    shutil.copytree(BOOK, book)
+    page = os.path.join(book, "part-1-work", "task", "remind.md")
+    text = open(page).read()
+    assert "id: q.remind-retry\nblocks: [task.remind.r.mail-fails]" in text and "door: two-way" in text
+    head, tail = text.split("id: q.remind-retry", 1)
+    open(page, "w").write(head + "id: q.remind-retry" + tail.replace("door: two-way", "door: one-way", 1))
+    r = subprocess.run([sys.executable, SCRIPT, book, "--review", d], capture_output=True, text=True)
     check(r.returncode == 0 and "handed to the person: r3.04 (q.remind-retry)" in r.stdout,
           f"cli: exit 0 and the hand-off ({r.returncode}: {r.stdout[-200:]} {r.stderr[-300:]})")
+    shutil.rmtree(tmp)
 
     if fails:
         print(f"\n{len(fails)} failed")

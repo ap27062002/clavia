@@ -895,6 +895,21 @@ class Finder:
                 return qid, default
         return None
 
+    def held_by(self, bid):
+        """The book ids of the rows that hold this rule when it has no row of its own (#272). A main rule of an action
+        the code lacks folds into that action's missing-action row, and a thing-level rule of a thing with no code at
+        all into the missing-action rows of the thing's actions. A scoped run on such a rule (a ticket whose book id
+        names it) keeps those rows, so the rule is still work. Empty for any other id."""
+        d = self.T["rules"].get(bid)
+        if d is None or is_edge_rule(d):         # an edge rule of a missing action has a row of its own
+            return set()
+        act = action_of(bid)
+        if act:
+            return {act} if act in self.missing else set()
+        if self.thing_has_no_code(bid):
+            return {a for a in self.missing if thing_of(a) == thing_of(bid)}
+        return set()
+
     def thing_has_no_code(self, rid):
         """True for a thing-level rule (no action of its own, e.g. <thing>.r.x) whose
         thing has not one action in the inventory: the whole feature is missing, and
@@ -1253,9 +1268,11 @@ class Finder:
                                  f"this file uses {code}, the code the hazard names",
                                  source=f'{alias}:{path} "{code}"', hint="platform.hazards",
                                  rid=f"seed:hazard-{seed.slug(says)}@{alias}:{path}"))
+        # a flag made from a mock or dev flag in one file gates a screen in another (#247)
+        gates = hazards.gate_names((path, lines) for _, path, lines in self.all_code())
         for h in hazards.BUILT_IN:
             for alias, path, lines in self.all_code():
-                mark = hazards.first_mark(h, path, lines)
+                mark = hazards.first_mark(h, path, lines, gates)
                 if mark:
                     self.add(row("rule-differs", "", UNPLACED, f"known hazard: {h['says']}",
                                  f"this file holds {mark}, the words that mark this hazard",
@@ -2042,9 +2059,11 @@ def write_no_code(out, rows, finder, scoped=False):
     return {r["id"] for r in out_rows}
 
 
-def in_scope(r, prefixes):
-    """A row is in scope when its book id, id or slice starts with a prefix.
-    A seeded row has no book id yet: it is kept when its text names a prefix."""
+def in_scope(r, prefixes, held=()):
+    """A row is in scope when its book id, id or slice starts with a prefix, or its book id is one that holds a
+    prefix's rule (`held`, Finder.held_by). A seeded row has no book id yet: it is kept when its text names a prefix."""
+    if r.get("book_id") and r["book_id"] in held:
+        return True
     for p in prefixes:
         if any((r.get(k) or "").startswith(p) for k in ("book_id", "slice")) or r["id"].split(":", 1)[-1].startswith(p):
             return True
@@ -2106,8 +2125,12 @@ def main():
     unread = seed.unread(args.seed) if args.seed else []
     rows += seeded
     dropped_seeded = 0
+    empty_scopes = []
     if args.only:
-        keep = [r for r in rows if in_scope(r, args.only)]
+        held = {b for p in args.only for b in finder.held_by(p)}
+        keep = [r for r in rows if in_scope(r, args.only, held)]
+        # a scope that keeps no row says so: its ticket would wait with nothing to build, and nobody would know why
+        empty_scopes = [p for p in args.only if not any(in_scope(r, [p], finder.held_by(p)) for r in keep)]
         kept_ids = {id(r) for r in keep}
         dropped_seeded = sum(1 for r in seeded if id(r) not in kept_ids)
         rows = keep
@@ -2148,6 +2171,9 @@ def main():
         # a scoped run drops every seeded finding that names no prefix; say how many (the second run dropped
         # 692 with no word)
         print(f"--only dropped {dropped_seeded} of {len(seeded)} seeded findings rows (they name no --only prefix)")
+    for p in empty_scopes:
+        print(f"--only {p}: no row. No join finds a difference there: the code does what the book says, or the id "
+              f"names nothing in the book")
     for w in old + unread:
         print("warning:", w)
     for p in problems:

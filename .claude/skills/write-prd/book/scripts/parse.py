@@ -443,6 +443,16 @@ def live_features(B):
             if r["in or out"].strip() == "in" and B["pages"].get(r["_file"], {}).get("status") != "removed"}
 
 
+LATER = re.compile(r"^later:\s*(.*)$", re.S)
+
+
+def later_when(row):
+    """When a scope row's work is built, if its reason cell starts `later: <when>`; None for any other reason.
+    A thing nobody builds now is an `out` row with this reason, so deferral is a fact a script reads (#285)."""
+    m = LATER.match((row.get("reason") or "").strip())
+    return m.group(1).strip() if m else None
+
+
 def parse(root):
     files = load(root)
     notes = []

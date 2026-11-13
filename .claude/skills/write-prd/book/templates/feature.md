@@ -23,10 +23,11 @@ cost: [cost.<what>]
 When <situation>, I want to <do something>, so I can <get a result>.
 
 ## 2. In and out
-<!-- EXAMPLE ROW below. -->
+<!-- EXAMPLE ROWS below. A thing built later is out, with a reason that starts "later: <when>" (K111, R53). -->
 | id | in or out | what | reason | source |
 |---|---|---|---|---|
 | feat.tasks.scope.reminders | in | one reminder email per due task | people forget due dates | app:server/reminders.py "Sends one reminder email per due task." |
+| feat.tasks.scope.export | out | export the board | later: after feat.tasks.scope.reminders works | pm:request-2026-01-10.md "Export can wait." |
 
 ## 3. How a user does it
 <!-- EXAMPLE ROW below. One row per journey step: the screen control pressed and the one action it calls. -->

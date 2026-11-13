@@ -45,7 +45,7 @@ import md  # noqa: E402
 import prose  # noqa: E402
 from ids import FIND, FULL, shape, thing_of, action_of, kind_id  # noqa: E402
 from pm_questions import answer_rows  # noqa: E402
-from parse import (parse, is_removed, removed_lines, live_text, live_actions, live_features, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
+from parse import (parse, is_removed, removed_lines, live_text, live_actions, live_features, later_when, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
                    ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES, EVERY_PAGE_CASES,
                    READ_CAP_CASES, SERVER_CHECK_CASES, OUTSIDE_VALUE_CASES, OUTSIDE_NOT_CASES, ALWAYS_CASES, NUMBER_CASES, COPY_CASES, CONFIRM_CASES,
                    LANDS_CASES, SETTING_CASES, LOST_ANSWER_CASES, DIALOG_CASES,
@@ -55,7 +55,9 @@ from parse import (parse, is_removed, removed_lines, live_text, live_actions, li
 INV_CHECKS = [("INV1", "every action page names a started_from that the inventory has (a page with status removed is skipped)"),
               ("INV2", "every inventory action has an action page or a not-written row"),
               ("INV3", "every inventory json id path has a link row on its holder's thing page"),
-              ("INV4", "every inventory thing has a folder or a not-written row")]
+              ("INV4", "every inventory thing has a folder or a not-written row"),
+              ("INV5", "every start the inventory gives an action is on its page: in started_from, or dropped "
+                       "with a reason in not_started_from")]
 DONE_CHECKS = [("D1", "every one-way door at a level open for its feature is answered by a person: a decision by a person "
                        "(not an agent, not a delegated pick), "
                        "or a pm: answer row (levels.py: a feature at depth small opens main only)"),
@@ -1314,7 +1316,9 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
             elif len(md.as_list(f)) > 1:
                 bad.append(f"{a}: feature '{f}' names {len(md.as_list(f))}; an action has one home feature (in {x['rel']})")
             elif f not in homes:
-                bad.append(f"{a}: feature '{f}' is not a row marked in, in section 2 of a live feature page "
+                when = later_when(B["scope_rows"].get(f, {}))
+                why = f" (it is built later: {when})" if when else ""
+                bad.append(f"{a}: feature '{f}' is not a row marked in, in section 2 of a live feature page{why} "
                            f"(in {x['rel']})")
         for rid, d in sorted(rules.items()):
             f = (d.get("feature") or "").strip()
@@ -1325,6 +1329,26 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K78", "every live action names its one home feature: 'feature: feat.<page>.scope.<row>', a row "
                "marked in, in the In and out table of a live feature page; a rule that names its own feature "
                "names such a row too", k78)
+
+    # #285: a thing nobody builds now is an out row whose reason starts `later: <when>`. The mark is read from the
+    # cell's start, never from its other words, so the reason names when, and an in row never says later.
+    def k111():
+        bad = []
+        for k, r in sorted(B["scope_rows"].items()):
+            when = later_when(r)
+            if when is None:
+                continue
+            if r["in or out"].strip() != "out":
+                bad.append(f"{k} is marked {r['in or out'].strip() or 'nothing'} and its reason says later: "
+                           f"a thing built later is out now (in {r['_file']})")
+            elif not when:
+                bad.append(f"{k} says 'later:' and not when: name the phase, the feature row or the date "
+                           f"(in {r['_file']})")
+        return bad
+    add("K111", "a scope row whose reason starts 'later:' is marked out, and names when it is built", k111)
+    add("R53", "scope rows built later: each out row whose reason starts 'later:', with when",
+        lambda: [f"{k}: later: {later_when(r)}" for k, r in sorted(B["scope_rows"].items())
+                 if later_when(r) and B["pages"].get(r["_file"], {}).get("status") != "removed"], blocking=False)
 
     def r41():
         pages, bad = levels.feature_pages(B), []
@@ -3176,6 +3200,22 @@ def inv_checks(add, B, inv):
                 bad.append(f"{a} started_from {x['started_from']} is not in {where}")
         return bad
     add("INV1", INV_CHECKS[0][1], inv1)
+
+    # #278: INV1 needs one inventory start on the page. A writer who stops at the first start, or who takes a
+    # screen named after one thing as that thing's only, drops the other places that start the action.
+    def inv5():
+        bad = []
+        for a, x in sorted(live_actions(B).items()):
+            if a not in inv_actions or no_code_yet(a, x):
+                continue
+            if not x["started_from"] and [s for s in starts.get(a, []) if s in actions or s in B["actors"]]:
+                continue    # an actor or another action starts it, as INV1 and K13 accept
+            on_page = set(x["started_from"]) | set(dict(x.get("not_started_from", [])))
+            for ref in sorted({s.get("ref") for s in inv_actions[a].get("started_from", [])} - on_page - {None}):
+                bad.append(f"{a}: the inventory starts it from {ref}, and its page names it in neither started_from "
+                           f"nor not_started_from (in {x['rel']})")
+        return bad
+    add("INV5", INV_CHECKS[4][1], inv5)
 
     add("INV2", INV_CHECKS[1][1],
         lambda: sorted(f"{a} has no action page and no not-written row" for a in inv_actions

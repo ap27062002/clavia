@@ -46,6 +46,19 @@ NEAR_LINES = 20
 # demo_mode. Case counts here, so demographic and mockup are not it. The rest of a mark ignores case.
 _MOCK_NAME = (r"(?-i:(?:(?<![A-Za-z])(?:mock|demo|fixture)|(?:Mock|Demo|Fixture)|(?<![A-Za-z])(?:MOCK|DEMO|FIXTURE))"
               r"(?:ed|ing|s|ED|ING|S)?(?![a-z]))[\w$]*")
+# A build tool's own mark of a dev build (#247). No real build turns a dev-only branch on, and a production-only one
+# never runs where the checks run. These are the tools' own names, not words: Vite's import.meta.env.DEV, PROD and
+# MODE, Node's NODE_ENV, React Native's __DEV__, Flutter's kDebugMode, Android's BuildConfig.DEBUG.
+_DEV_BUILD = (r"(?-i:import\.meta\.env\.(?:DEV|PROD|MODE)\b|\bprocess\.env\.NODE_ENV\b|(?<![\w$])__DEV__\b"
+              r"|\bkDebugMode\b|\bBuildConfig\.DEBUG\b)")
+
+
+def _gate_marks(gate):
+    """A branch on a gate: `if (gate)`, `x && gate`, `gate ? a : b`, `gate && <X/>`, `gate === 'development' && ...`."""
+    return (rf"(?:\bif\b|\belif\b|&&|\|\||\?)[^;{{\n]{{0,400}}(?:{gate})"
+            rf"|(?:{gate})(?:\(\))?(?:\s*[!=]==?\s*['\"][\w-]+['\"])?\s*(?:&&|\|\||\?|\)\s*\{{)")
+
+
 _ROW_CLICK = r"[^<]{0,400}?onClick"
 # The keys that answer "do the arrows move?". Every text box has a key handler and a focus call; a menu has these.
 _ARROW_KEYS = r"Arrow(?:Up|Down)"
@@ -56,11 +69,18 @@ _LOOP_HEAD = r"\bfor\s+[\w,\s()]{1,80}?\s+in\s+[^:\n]{0,400}:|\bfor\s*\([^)\n]{0
 _READ_NAME = r"(?:fetch|get|load|read|query|list|find|select)"
 
 BUILT_IN = [
+    # #247: a panel waited on SHOW_CONTROLS_WITHOUT_BACKEND, made in another file from MOCK_CALLABLES, which only a
+    # dev build with a local setting turned on. No real build set it, and the branch's own name had no mock word
     {"name": "mock-gate", "exts": _ALL_EXTS,
-     "says": "a branch that runs only in a mock, demo or fixture mode can hide a control from the live app, while "
-             "every check runs in that mode and sees it. Does a ticket name the removal of this branch? Is the "
-             "backend it stands in for built? Then the live app must show the control, so confirm the row",
-     "marks": rf"(?:\bif\b|\belif\b|&&|\|\||\?)[^;{{\n]{{0,400}}{_MOCK_NAME}|{_MOCK_NAME}(?:\(\))?\s*(?:&&|\|\||\?|\)\s*\{{)"},
+     "says": "a branch that runs only in a mock, demo, fixture or dev build can hide a control from the live app, "
+             "while every check runs in that mode and sees it. A real build never turns on a dev-only flag. Does a "
+             "ticket name the removal of this branch? Is the backend it stands in for built? Then the live app must "
+             "show the control, so confirm the row. A tool that only the people who build the app use (a debug "
+             "panel) is no gap",
+     "marks": _gate_marks(_MOCK_NAME),
+     # in a file that can draw a screen, a dev build's own mark is a gate too, and so is a name made from a gate
+     # that the file makes or imports (gate_names)
+     "gate": True},
     {"name": "capped-read", "exts": _ALL_EXTS,
      # #316: a read that stops after a fixed number of pages or rows, a has-more that feeds a refusal, and a
      # saved name looked up in the pages loaded so far all lost rows, and a paging word beside them cleared them
@@ -395,7 +415,65 @@ def _cleared(hazard, lines, at, mark):
     return bool(hazard.get("clear")) and all(_found(c.replace("{src}", src), near) for c in hazard["clear"])
 
 
-def first_mark(hazard, path, lines):
+# `const SHOW_X = MOCK_CALLABLES`, `export const isDev = import.meta.env.DEV && FLAG === '1'`: a name made from flags
+# alone. A value picked by a flag (`MOCK ? useMock : useLive`) or worked out by a call is not a flag, so it is no gate.
+_MADE_FROM = re.compile(r"(?<![\w$.])(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)[ \t]*(?::[ \t]*[\w$| \t]{1,40})?"
+                        r"=(?!=)[ \t]*([\w$.!&|()='\" \t-]{1,400}?)[ \t]*;?[ \t]*(?://[^\n]*)?$(?!\n\s*[?:&|.])", re.M)
+
+
+def _in_scope(name, path, text, gates):
+    """True when this is the file that made the gate name, or the file imports it by that name
+    (`import { NAME } from`). Another file's own `const show` is another value."""
+    return gates.get(name) == path or bool(re.search(
+        rf"\bimport\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{{[^}}]{{0,2000}}?(?<![\w$.]){re.escape(name)}(?![\w$])[^}}]{{0,2000}}\}}\s*from\b",
+        text))
+
+
+def _names_rx(names):
+    """Any one of these names, whole, with its case."""
+    return "(?-i:(?<![\\w$.])(?:" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + ")(?![\\w$]))"
+
+
+def gate_names(files):
+    """{name: the file that makes it}, for every name made from gates alone: a mock, demo or fixture name, a dev build's
+    own mark, or a name made that way already that the file makes or imports. Read over every file, so a flag made in
+    one file and imported in another is a gate there too (#247). `files` gives (path, lines)."""
+    texts = [(path, "\n".join(lines)) for path, lines in files if path.endswith(_SCREEN_EXTS)]
+    names = {}
+    for _ in range(5):                                  # a chain of 5 names is far more than code holds
+        known = list(names)
+        new = {}
+        for path, text in texts:
+            for m in _MADE_FROM.finditer(text):
+                name, made = m.group(1), m.group(2)
+                if name in names or name in new:
+                    continue
+                # a mock word alone may name mock data (`const rows = MOCK_ROWS`), so it starts a flag only in a test
+                # (`&&`, `||`, `!`, `===`); a dev build's own mark, or a flag already found, is a flag by itself
+                test = re.search(r"&&|\|\||!|===?", made)
+                if re.search(_DEV_BUILD, made) or (test and re.search(_MOCK_NAME, made)) or any(
+                        n in made and re.search(_names_rx([n]), made) and _in_scope(n, path, text, names) for n in known):
+                    new[name] = path
+        if not new:
+            break
+        names.update(new)
+    return names
+
+
+def _marks(hazard, path, text, gates):
+    """The marks of a hazard in this file. A gate hazard in a file that can draw a screen also reads a dev build's
+    own mark, and the names made from a gate (gate_names) that this file makes or imports."""
+    if not (hazard.get("gate") and path.endswith(_SCREEN_EXTS)):
+        return hazard["marks"]
+    gates = gates or {}
+    mine = [n for n in gates if n in text and _in_scope(n, path, text, gates)]
+    dev = re.search(_DEV_BUILD, text)
+    if not mine and not dev:
+        return hazard["marks"]                      # the same marks, and no slower, in a file with no other gate
+    return _gate_marks(_MOCK_NAME + ("|" + _DEV_BUILD if dev else "") + ("|" + _names_rx(mine) if mine else ""))
+
+
+def first_mark(hazard, path, lines, gates=None):
     """The words of the first mark in this file that no clear covers, or None when the file is left alone.
     A mark may run over lines, and a quote sits on one line and holds no double quote, so the words are
     the longest part of the mark's first line."""
@@ -406,7 +484,7 @@ def first_mark(hazard, path, lines):
     if hazard.get("needs") and not re.search(hazard["needs"], needs_text, 0 if hazard.get("needs_in_code") else re.I):
         return None
     at, counted, cleared = 0, 0, set()      # a long line can hold many marks: count on from the last, and clear it once
-    for m in re.finditer(hazard["marks"], text, re.I):
+    for m in re.finditer(_marks(hazard, path, text, gates), text, re.I):
         at += text.count("\n", counted, m.start())
         counted = m.start()
         if at in cleared:

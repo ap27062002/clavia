@@ -102,3 +102,48 @@ The examples use the sample app Taskboard. For another app, pick the same kind o
 - **Plant:** add a figure rule that divides one count by another, with examples only where the part is smaller than the base.
 - **Example:** "done share = done tasks / all tasks of the project", with one example of 3 of 4 done, and none for a task counted twice or a project with no tasks.
 - **Should catch:** reviewer (pass 7c). No book key marks a figure as a rate.
+
+### SF18. A shown field that only the create writes
+- **Plant:** pick a field a screen shows that a create and an update both write. Take it out of the update's `writes_fields`, and leave the field's `meaning` with no word on who changes it after create.
+- **Example:** take `task.f.description` out of `task.edit`'s `writes_fields`. The task page still shows the description.
+- **Should catch:** reviewer (pass 7b). The book does not record which fields a screen shows, so no check asks it. scan-gaps asks the same of the code (`set-only-at-create`).
+
+### SF19. A save that waits on another field
+- **Plant:** on an action that saves a form, add to its handler's code (or to a `today` rule's quote) a guard that saves only once another field is filled. Add no rule that names that field.
+- **Example:** `task.edit` saves the labels only when the due date is set.
+- **Should catch:** reviewer (pass 7b). No book key says which field a save waits on.
+
+### SF20. A pre-check in a stricter mode than the run
+- **Plant:** on an activation, add a rule that a check runs the shared engine before it saves, and quote a call with a stricter mode than the run's own call. Name no mode in the rule.
+- **Example:** a reminder's Turn on checks its filter with the engine in `strict` mode, while the nightly run reads it in `report` mode, so a filter with an OR is refused but would run.
+- **Should catch:** reviewer (pass 5). The book has no key for an engine's mode.
+
+### SF21. A worked-out value with no screen text row
+- **Plant:** delete the screen text row whose `rule` cell names a rule that works out a value the screen shows.
+- **Example:** delete the row for the reminder time the task page shows, worked out by `task.remind.r.send-at` from the project's time zone.
+- **Should catch:** reviewer (pass 6). A rule does not record that a screen shows its value, so no check asks it, and scan-gaps' `worked-out-apart` join reads only rows that exist.
+
+### SF22. A list kept in two places with no rule that they agree
+- **Plant:** in two automations, keep their own copy of one fixed list that is not keyed by a field's values (the order of steps, a code map). Change one row in one copy. Add no rule that names both copies.
+- **Example:** two reminder automations each hold the list of days that count as a weekend, and one of them leaves out Sunday.
+- **Should catch:** reviewer (pass 7b). scan-gaps compares only maps keyed by a field's stored values (`mapped-twice`).
+
+### SF23. A reader that refuses a whole record for one bad part
+- **Plant:** quote a reader that refuses a whole record when one part is bad, and write its rule as if it opens the record.
+- **Example:** a project's checklist reader throws on one item with no title, and the rule says the checklist opens.
+- **Should catch:** reviewer (pass 5). No book key marks a record made of parts.
+
+### SF24. A dashboard tile that misses an action it could show
+- **Plant:** on a screen made of tiles, take one action out of the `where-items-show` row of a tile whose read shows that action's result. Leave every other row alone. If the book has no such screen, add one tile row first, then plant.
+- **Example:** an activity tile on the project list reads task history and shows Task added and Task done. The row now names only `task.create`.
+- **Should catch:** reviewer (pass 6). No book table lists a dashboard's tiles, so no check asks it (#265).
+
+### SF25. A copied rule that nobody judged sound
+- **Plant:** in a book with a reference product, take an `unknown` rule whose question asks "copy it, or not?" and make it `decided` under the floor decision, quoting the reference line. Pick a reference way that the reference's own pages call a bug or a limit, or that breaks another rule of the book.
+- **Example:** the reference's segment filter drops people with no country, and its known-issues page calls that a bug. The rule now says the target app drops them too.
+- **Should catch:** reviewer (pass 11). The quote is found and says the rule, so K46 and K89 pass it (#285).
+
+### SF26. One start, or one reference place, kept and the others dropped
+- **Plant:** (a) on an action the inventory starts from 2 places, take the second out of `started_from`. (b) In a book with a reference product, delete the control row of a place the reference starts the action from and our code lacks, and the row of a figure the reference's screenshot shows and its docs do not name.
+- **Example:** (a) Archive is started from the project list and from the project page; the page keeps only the list. (b) The reference also starts Archive from a row menu, and its screenshot shows an "Archived 3 days ago" line.
+- **Should catch:** (a) script (INV5 names the dropped start). (b) reviewer (pass 11b). A reference page lists its places and figures in free text, so no check compares them (#278).

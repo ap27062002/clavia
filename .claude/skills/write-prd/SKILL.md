@@ -24,7 +24,7 @@ Folder names in angle brackets come from `product-book.json` at the app repo roo
 | `book/scripts/build.py`, `check.py`, `test_checks.py` | build the joined pages, run the checks | book builder |
 | `book/scripts/pm_questions.py` | read and count the open questions and the PM's saved answers | book builder |
 | `book/scripts/drop_out_rows.py` | drop the open gap rows of a feature a decision takes out | book builder |
-| `book/scripts/open_findings.py` | after the last review round, check each blocking finding left is an open question that blocks its rules | book builder |
+| `book/scripts/open_findings.py` | after the last review round, check each blocking finding left is an open one-way question that blocks its rules | book builder |
 | `book/scripts/rename_ids.py` | give moved rows the id of their new page, in the book and the gap rows (Way 3 split) | book builder |
 | `book/scripts/journeys.py` | list the readers journeys must test, and check `journeys.md` | book builder |
 | `readers/<stack>/read.py` | read an app's code into `inventory.json` | reader builder |
@@ -189,9 +189,9 @@ Send each blocking finding to the owner of its page. Then run step 6 again.
 Then start a new reviewer (not the same one) for round 2. It re-checks every round-1 finding and takes a fresh sample.
 At most 3 review rounds. After that, any blocking finding left goes to the person, with the evidence, as a question on the page.
 Its `blocks:` names the rule ids the finding is about, and each of those rules goes back to `unknown` with that question id.
-Its door follows the usual rules. A one-way one holds back each ticket on those rules, because dev-loop's `pick.py` refuses a rule an open one-way question blocks.
+It is always `door: one-way`, never two-way with a default: the owner chose that such a finding waits (#276). So it holds back each ticket on those rules, because dev-loop's `pick.py` refuses a rule an open one-way question blocks.
 Then add a row under `## Open findings` in the round 3 file: `| <finding> | <q. id>: <what> | <why left open> |`.
-`python3 <plugin>/skills/write-prd/book/scripts/open_findings.py <book> --review <work>/review` checks the hand-off: each blocking finding of the last round has that row, its question is in the book and open, and each rule it blocks is `unknown` and names it in `questions:`. The rounds rule (at most 3, a hand-off only in round 3) is `scripts/review_rounds.py`'s, as for write-proofs and make-decisions.
+`python3 <plugin>/skills/write-prd/book/scripts/open_findings.py <book> --review <work>/review` checks the hand-off: each blocking finding of the last round has that row, its question is in the book, open and `door: one-way`, and each rule it blocks is `unknown` and names it in `questions:`. The rounds rule (at most 3, a hand-off only in round 3) is `scripts/review_rounds.py`'s, as for write-proofs and make-decisions.
 
 ### Step 9. Last read of the code
 
@@ -363,6 +363,7 @@ The book from code (Way 1) says what the app does today. The target book says wh
    - **Every place that starts it.** The reference may start one action from several places: a toolbar, a row menu and a detail page. Write one control row on the screens page per place, and name each in `started_from`. A place our code lacks still gets its row. The page keeps the start the code has, so INV1 passes, and scan-gaps makes the other rows into missing-control work (#278).
    - **Look at the reference's screens, not only its docs.** Docs skip figures and buttons that the screen shows. For each screen, open the reference's own screenshot (in its docs, or one the person gives). Write a `shot` line (below) for each figure or control it shows that the docs do not name, and give each its row. Add `shot` to the alias table and to the floor's `reference:` list (#278).
    - Never invent what the reference does. No quote, no `decided`.
+   - **Copy, or judge first.** `decided` under the floor says the copy is right, not only that the reference does it. When you have not judged it sound (the reference's own pages call it a bug or a limit, it breaks another rule of the book, or you cannot tell), keep it `unknown` with a question: "the reference does X; copy it, or not?". The reference's way is the recommended option. R20 counts it with the rules not yet confirmed. No new key (#285).
    - K89 blocks a rule that is none of these. Words cannot tell a claim about the product from a data check, so the mark says which it is. A frame does not count: it shows screens, not behaviour. A rule's numbers are in its quotes, or it says `ours: yes`.
    - **Copy the screen too.** Each screen and control row's `where` cell says what the reference shows: one actions menu or loose buttons, and a sub-list in place or on its own page. Its source quotes it, the cell starts `ours: ` when only our app has it, or the cell names an open question (K89). Once that question is answered, write the place in the cell (K90).
    - After the action pages, write journeys for the target book, as in Way 1 step 5b.

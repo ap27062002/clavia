@@ -59,11 +59,12 @@ Checks:
        is pressed by a row: the row's action names the control id as a whole id, or the control's screen id and a
        press verb (presses, clicks, taps, picks, chooses) right before the control's words. Only an action with a
        rule that needs a row now is asked
-  P30  every action of the feature that starts from a screen control and writes a text field (text, long text,
-       string, markdown) has a row that types 60 characters or more without a pause into that field on that
-       screen ("types a 64-character title without a pause") and reads that field back after a reload. The row
-       names the field by its id or name in both places. Only an action with a rule that needs a row now is
-       asked (#326)
+  P30  every action of the feature that starts from a screen control a person uses (not "On load" or "Timer")
+       and writes a free-text field (text, long text, string, markdown, whose meaning gives no fixed format, time
+       zone or number range and does not say a run writes it) has a row that types 60 characters or more without
+       a pause into that field on that screen ("types a 64-character title without a pause") and reads that
+       field back after a reload. The row names the field by its id or name in both places. Only an action with
+       a rule that needs a row now is asked (#326)
 
 Every command needs <book>/proofs.md. write-prd's build.py makes the empty page when a book has none, so the contents
 page lists it (write-prd K36); rows never change the build. So the writer only adds rows, and `list` only lists.
@@ -158,6 +159,32 @@ RELOAD = re.compile(r"\b(?:reload|refresh)(?:es|s|ed|ing)?\b", re.I)
 NOT_BEFORE = re.compile(r"(?:\b(?:not|no|never|without)|n't)\s+(?:\w+\s+){0,2}$", re.I)
 # a field type cell that holds typed words: text, long text, string, text (markdown), rich text, markdown
 TEXT_TYPE = re.compile(r"\b(?:text|string|markdown)\b", re.I)
+# P30 asks only where a person types free words. The book has no column that says a field's format or who writes
+# it, so P30 reads the two places that say it today. (1) A control's words: write-prd's readers label a start with
+# no click "On load" or "Timer", and nobody types there. (2) A field's meaning cell: a text field that holds a clock
+# or date format (`HH:MM`, `yyyy-MM-dd`), a time zone, a number from a range ("1 to 28", but not a length like
+# "1 to 80 characters") or what a run or job did is not free words. A meaning that says a person writes the field
+# keeps it free words.
+NO_PERSON_START = re.compile(r"^\s*(?:on load|timer)\b", re.I)
+DATE_PART = r"(?:HH|hh|mm|ss|YYYY|yyyy|YY|yy|MM|DD|dd)"
+FIXED_SHAPE = re.compile(rf"\b{DATE_PART}(?:[:/.-]{DATE_PART})+\b|\btime ?zone\b|"
+                         r"\b\d+ to \d+\b(?! ?(?:characters|letters|words))")
+SYSTEM_WRITES = re.compile(r"\b(?:the|a|each|every|the last) (?:run|job)\b|\brunner\b|"
+                           r"\b(?:filled|written|set) by the (?:system|app|server|run|runner|job|timer)\b", re.I)
+PERSON_WRITES = re.compile(r"\b(?:a person|people|the user|a user)\b.{0,20}\b(?:writes?|types?|gives?|enters?)\b|"
+                           r"\btyped\b", re.I)
+
+
+def free_text(field):
+    """True when a person can type free words into this field: its type cell holds typed words (TEXT_TYPE), and its
+    meaning cell gives no fixed shape (FIXED_SHAPE) and does not say a run or the system writes it (SYSTEM_WRITES),
+    unless it also says a person writes it (PERSON_WRITES)."""
+    if not TEXT_TYPE.search(field.get("type", "")):
+        return False
+    meaning = field.get("meaning", "")
+    if FIXED_SHAPE.search(meaning):
+        return False
+    return not SYSTEM_WRITES.search(meaning) or bool(PERSON_WRITES.search(meaning))
 
 
 def feature_rules(B, feature):
@@ -395,9 +422,10 @@ def types_fast(text, expected, screens, fid, name):
 
 
 def untyped_actions(B, rows, feature, only=None):
-    """P30: an action of the feature that starts from a screen control and writes a text field (any type cell
-    TEXT_TYPE matches), with no row of the feature that types FAST_TYPED or more characters without a pause into one
-    of those fields on that screen and reads that field back after a reload (types_fast). A box whose code saves or reports on each key once dropped 1 character in 50 under fast
+    """P30: an action of the feature that starts from a control a person uses (not one NO_PERSON_START labels) and
+    writes a field a person types free words into (free_text), with no row of the feature that types FAST_TYPED or
+    more characters without a pause into one of those fields on that screen and reads that field back after a
+    reload (types_fast). A box whose code saves or reports on each key once dropped 1 character in 50 under fast
     typing ('juliet' saved as 'juiet'), and every test typed short words or paused (#326). With --slice (`only`),
     only the actions of the slice's rules are asked; a row anywhere in the feature counts, as in P29."""
     out = []
@@ -409,9 +437,9 @@ def untyped_actions(B, rows, feature, only=None):
     for a in acts:
         if not prove.rules_needing_row(B, a):
             continue    # every rule of the action waits on a question, so no row can type into it yet
-        screens = {screen_of(B, c) for c in actions[a].get("started_from", []) if c in B["controls"]} - {None}
-        typed = sorted(f for f in actions[a].get("writes_fields", [])
-                       if TEXT_TYPE.search((B["fields"].get(f) or {}).get("type", "")))
+        screens = {screen_of(B, c) for c in actions[a].get("started_from", []) if c in B["controls"]
+                   and not NO_PERSON_START.search(B["controls"][c].get("control (words shown)") or "")} - {None}
+        typed = sorted(f for f in actions[a].get("writes_fields", []) if free_text(B["fields"].get(f) or {}))
         named = {f: (B["fields"][f].get("name") or "").strip() for f in typed}
         if screens and typed and not any(types_fast(t, e, screens, f, named[f]) for t, e in mine for f in typed):
             out.append(f"{a} writes {', '.join(typed)} from {', '.join(sorted(screens))}, and no row types "

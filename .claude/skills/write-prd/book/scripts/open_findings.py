@@ -9,8 +9,9 @@ could be "handed to the person" in no form a script reads, and its rule stayed `
 
 The rounds rule itself (at most 3, earlier rounds kept, a hand-off only in the last round, each with a what
 and a why) is review_rounds.py's, the one place for it. This script adds what write-prd's hand-off needs:
-the Open findings row names a `q.` id, and the book holds that question, open, blocking rules that are
-`unknown` and name it back.
+the Open findings row names a `q.` id, and the book holds that question, open and `door: one-way`, blocking
+rules that are `unknown` and name it back. One-way is the owner's choice (#276): a finding left open always
+waits for a person, and never builds a default.
 
     open_findings.py <book> --review <work>/review
 
@@ -77,7 +78,7 @@ def handed_findings(t):
 
 def question_faults(B, fid, row):
     """Why one handed finding is not yet a question the line reads: the question in its what cell is in the book,
-    open, and blocks at least one rule; each rule it blocks is unknown and names the question back."""
+    one-way, open, and blocks at least one rule; each rule it blocks is unknown and names the question back."""
     m = QUESTION_ID.search(row.get("what", ""))
     if not m:
         return [f"Open findings {fid} names no q. id first in its what cell; {HAND_HOW}"]
@@ -86,6 +87,9 @@ def question_faults(B, fid, row):
     if q is None:
         return [f"Open findings {fid} names {qid}, which is not a question in the book"]
     out = []
+    if (q.get("door") or "").strip() != "one-way":
+        out.append(f"{fid}: {qid} has door '{(q.get('door') or '').strip()}'; a finding left after the last round is "
+                   "always door: one-way, so each ticket on its rules waits for the person (the owner's choice, #276)")
     if (q.get("status") or "").strip() == "answered":
         out.append(f"{fid}: {qid} is answered, so it holds nothing back; carry the answer into the rule, or write "
                    "a new question")

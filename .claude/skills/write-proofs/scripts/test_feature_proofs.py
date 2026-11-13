@@ -971,6 +971,61 @@ ok("planted: chat app: typing into the room's search box does not settle the mes
                      "without a pause", "screen: after a reload, screen.chat-room shows the message",
                      CHAT, "message.f.body", "message"))
 
+# P30 asks only for a field a person types free words into, from a control a person uses. A text field that holds
+# a time of day, a time zone, a day of the month or a value the system writes, and an action that only a screen's
+# load or timer starts, have nothing a person can type 60 characters into, so no honest row could settle them.
+TASK_ABOUT = os.path.join("part-1-work", "task", "00-about.md")
+TASK_CREATE = os.path.join("part-1-work", "task", "create.md")
+TITLE_ROW = ("| task.f.title | title | `title` | text | yes | no | n/a: not an id | what the work is | "
+             "app:server/tasks.py \"title\" |")
+WRITES = ("writes_fields: [task.f.title, task.f.project, task.f.assignee-email, task.f.due-at, task.f.labels, "
+          "task.f.reminder-state]")
+
+
+def only_writes(book, fid, meaning):
+    """task.create writes one new text field (and the task's project, an id), and nothing else a person types."""
+    short = fid.split(".")[-1]
+    edit(book, TASK_ABOUT, TITLE_ROW, TITLE_ROW + f"\n| {fid} | {short} | `{short}` | text | no | no | "
+                                                  f"n/a: not an id | {meaning} | app:server/tasks.py \"{short}\" |")
+    edit(book, TASK_CREATE, WRITES, f"writes_fields: [task.f.project, {fid}]")
+
+
+def p30_items(book):
+    return [i for i in firing(book, "feat.tasks").get("P30", []) if i.startswith("task.create")]
+
+
+for fid, meaning, name in (
+        ("task.f.remind-time", "the hour and minute the reminder goes, `HH:MM` on a 24-hour clock",
+         "a time of day (HH:MM)"),
+        ("task.f.remind-zone", "the time zone the reminder time is read in, for example Europe/Paris", "a time zone"),
+        ("task.f.repeat-day", "the day of the month a monthly task comes back, 1 to 28, or last", "a day of the month"),
+        ("task.f.last-result", "what the last run of the reminder did: sent, skipped, or failed with a reason",
+         "a value the system writes")):
+    b = fresh()
+    only_writes(b, fid, meaning)
+    got = p30_items(b)
+    ok(f"task.create writes only {name} from a screen: nobody types 60 characters there, so P30 does not fire",
+       not got, got)
+
+b = fresh()
+only_writes(b, "task.f.note", "a note a person writes after the last run of the reminder")
+got = p30_items(b)
+ok("planted: a note a person writes still fires P30, even when its meaning names a run",
+   any("task.f.note" in i for i in got), got)
+
+ADD_TASK = "| screen.task-board.add-task | Add task | top of the board | task.create |"
+for words in ("On load: board sync", "Timer: board sync"):
+    b = fresh()
+    edit(b, os.path.join("screens", "index.md"), ADD_TASK, ADD_TASK.replace("| Add task |", f"| {words} |"))
+    got = p30_items(b)
+    ok(f"task.create started only by '{words}': no person types there, so P30 does not fire", not got, got)
+
+b = fresh()
+only_writes(b, "task.f.name", "the name a person gives the task, 1 to 80 characters")
+got = p30_items(b)
+ok("planted: task.create writes a free-text name from the Add task form, with no typing row: P30 fires",
+   any(i.startswith("task.create writes task.f.name from screen.task-board") for i in got), got)
+
 # ---- 17. write-prd's new case kinds link a rule to where it is seen (K104 for #234, K105 for #248)
 # A rule a screen's where-items-show row names is seen on that screen; a rule an outside-must-not-hold row names hands
 # a value outside. P27 reads both from the case rows, never from the rule's words.

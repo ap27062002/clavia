@@ -15,6 +15,7 @@ Do not start without these.
 1. **Find the job first.** For each feature write one job story: "When <situation>, I want to <do>, so I can <result>." The real feature is often not the one the request names.
 2. **Propose depth, never decide it.** Depth is small (the happy path), medium (plus refusals and links) or full (every case answered for every action). Propose one per feature, with one reason. The person picks.
 3. **Write what is out.** The out list is never empty. Each out row has a reason.
+   A thing we will build, but not now, is an `out` row whose reason starts `later: <when>`: a phase name, the feature row it waits on, or a date (`later: after feat.approvals.scope.requests works`). Say it there and only there, never only in prose: a reader once took a deferral in a paragraph for a scope change. K111 checks the mark, R53 lists each one with its when, and no action or gap row may name an `out` row as its home (K78, G12) (#285).
 4. **Ask in batches.** At most 5 questions per batch. Each has options, a recommended option, and what happens if the person says nothing. Today's behaviour is always one option for an app that exists.
 5. **Actors include more than people.** People by role, timers, programs, outside systems that call in, agents, and attackers. For each attacker, write what they want and what stops them.
 6. **Targets have numbers.** "Fast" is not a target. "Inbox shows 500 pending items in under 2 seconds" is. Each target says how it is measured.

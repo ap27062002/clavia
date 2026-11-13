@@ -369,6 +369,16 @@ def main():
         expect(set(cand(only(gaps, "invoice.void"))) == {"missing-action:invoice.void"}, f"--only invoice.void keeps 1 row (got {sorted(cand(only(gaps, 'invoice.void')))})", out)
         code, out = run(*find, "--only", "slice.customer-merge")
         expect(set(cand(only(gaps, "slice.customer-merge"))) == {"stale-code:customer.merge"}, f"--only <slice id> keeps that slice's row (got {sorted(cand(only(gaps, 'slice.customer-merge')))})", out)
+        # #272: a ticket whose book id names a decided rule of an action the code lacks: the rule folds into the
+        # action's missing-action row, and a scoped run on the rule kept no row, so the ticket had nothing to build
+        code, out = run(*find, "--only", "invoice.void.r.only-open")
+        got = sorted(cand(only(gaps, "invoice.void.r.only-open")))
+        expect(got == ["missing-action:invoice.void"],
+               f"#272: --only <a rule of a missing action> keeps the action's row (got {got})", out)
+        # a rule the code already follows keeps no row, and the run says so
+        code, out = run(*find, "--only", "customer.create.r.email-needed")
+        expect(not cand(only(gaps, "customer.create.r.email-needed")) and "--only customer.create.r.email-needed: no row" in out,
+               "#272: a scope that keeps no row says so", out)
 
         # 7. an unknown rule whose question has a default is a candidate, with the default as target
         page = os.path.join(book, "part-1-billing", "invoice", "create.md")
@@ -473,6 +483,7 @@ def main():
     test_worked_out_apart()
     test_link_picker_states()
     test_mapped_in_backend()
+    test_gate_made_elsewhere()
 
     print()
     print("ok" if not failures else f"{len(failures)} failed")
@@ -3899,6 +3910,33 @@ def test_reads_in_a_row():
     found, out = scan_with(fine, "reads-in-a-row")
     expect(not found, f"#267: a read that needs the first answer, reads asked at once, and calls that are not reads "
                       f"give no row (got {sorted(found)})", out)
+
+
+def test_gate_made_elsewhere():
+    """Issue #247: a settings panel returned "not available yet" unless SHOW_CONTROLS_WITHOUT_BACKEND, a name made in
+    another file from MOCK_CALLABLES, which only a dev build turns on. No real build set it, and the branch's own name
+    had no mock word, so mock-gate never read it. A name made from a gate, in the file that makes it or a file that
+    imports it, is a gate too, and so is a dev build's own mark in a screen file."""
+    flags = ("export const MOCK_CALLABLES = import.meta.env.DEV && import.meta.env.VITE_MOCK_CALLABLES === '1'\n"
+             "export const SHOW_CONTROLS_WITHOUT_BACKEND = MOCK_CALLABLES\n"
+             "export const useNode = MOCK_CALLABLES ? useMockNode : useLiveNode\n")
+    files = {"web/flags.ts": flags,
+             "web/Settings.tsx": "import { SHOW_CONTROLS_WITHOUT_BACKEND } from './flags'\n"
+                                 "export function Settings() {\n  if (!SHOW_CONTROLS_WITHOUT_BACKEND) return <NotYet/>\n"
+                                 "  return <Panel/>\n}\n",
+             "game/Hud.tsx": "export function Hud() {\n  return <div>{import.meta.env.DEV && <Fps/>}</div>\n}\n",
+             # a chat app's own `show`, with the same name as a gate made in another file it does not import
+             "chat/Composer.tsx": "export function Composer({ open, draft }) {\n  const show = open && draft\n"
+                                  "  return show ? <Send/> : null\n}\n",
+             "chat/typing.ts": "export const show = isMocked && typing\n",
+             # a value a flag picks is no flag: a video app's player uses it with no branch on it
+             "video/Player.tsx": "import { useNode } from '../web/flags'\nexport function Player() {\n"
+                                 "  const node = useNode()\n  return node.ready ? <Video/> : <Spinner/>\n}\n"}
+    found, out = scan_with(files, "mock-gate")
+    want = {"app:web/flags.ts", "app:web/Settings.tsx", "app:game/Hud.tsx", "app:chat/typing.ts"}
+    expect(set(found) == want, f"#247: a branch on a flag made from a mock or dev flag in another file, and on a dev "
+                               f"build's own mark, is a lead; a same-named value and a value a flag picks are not "
+                               f"(got {sorted(found)}, want {sorted(want)})", out)
 
 
 def test_settings_read_when_run():
