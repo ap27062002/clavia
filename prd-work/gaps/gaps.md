@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**169 confirmed, 0 still to check, 242 dropped.**
+**170 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 165 |
+| normal | 166 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 131 |
+| rule-differs | 132 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -37,6 +37,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.canvas-request-card-fits-narrow | 2 |
 | slice.canvas-set-width-request-doc-pane | 1 |
 | slice.canvas-width-default | 1 |
+| slice.chat-sent-files-viewer | 1 |
 | slice.chat-thread-comments-delete-icon | 1 |
 | slice.chat-thread-edit-with-chat-opening | 2 |
 | slice.chat-thread-request-back-link | 1 |
@@ -147,7 +148,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 26 |
+| part-1-chat | 27 |
 | part-2-playbooks | 62 |
 | part-4-requests | 78 |
 | part-9-settings | 3 |
@@ -161,7 +162,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (165)
+## Confirmed: normal (166)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -179,6 +180,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:chat-thread.r.newest-first.word-ask-pane-history | rule-differs | chat-thread.r.newest-first | a conversation just written to is the first row of the History list; the rule names the web rail's History and the History page only, and the book has no page for the Word add-in's Ask pane or its Chat History drawer | the Word Ask pane mounted the SDK's CopilotHistory once, when the pane opened, and only slid the drawer in and out; the list was never read again, so a chat just had in Word was missing from Chat History until the pane was opened again (QA TC23) | fe:word/ask/AskScreen.tsx "const [historyOpen, setHistoryOpen] = useState(false)" | slice.chat-thread-word-pane-history-refetch |
 | rule-differs:chat-thread.r.the-screens-follow-the-persons-own-access.a-switch-widens-the-screens | rule-differs | chat-thread.r.the-screens-follow-the-persons-own-access | every screen is drawn from the teams and access the person's own account was given; the rail has no switch to act as a legal admin | the rail's foot has a Legal admin switch that widens the session's teams and access with the Legal team and the Admin ones, so the screens draw a legal admin's controls for whoever turns it on | fe:clavia/Shell.tsx "const toggleMimic = useMimicLegalAdmin((s) => s.toggle)" | slice.lb-622-no-legal-admin-switch |
 | rule-differs:chat-thread.start.r.a-hidden-section-address-opens-new-chat.hidden-page-opens | rule-differs | chat-thread.start.r.a-hidden-section-address-opens-new-chat | an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in | a hidden section's routes still open by address, so sign-in's return to /requests/new lands on Contracts' New Request page | fe:App.tsx "element={<RequestsScreen />}" | slice.lb-623-hidden-sections-open-new-chat |
+| rule-differs:chat-turn.f.files.sent-files-viewer | rule-differs | chat-turn.f.files | the files a person attached to their message belong to that message's turn, by name | the viewer for a message's sent files shows no file name in its top bar (it reads only a caption, which sent files never carry), and the "+N more" tile opens every file with no arrows and no "N of M" count, so the files after the first cannot be reached except by the dots (Atlas LB-650) | fe:clavia/chat/Composer.tsx "attachments: platformOrder(imagesFirst(files.attachments" | slice.chat-sent-files-viewer |
 | rule-differs:chat-turn.f.steps.thoughts-above-the-reply | rule-differs | chat-turn.f.steps | the trace is what the reply says it did before it answered, in order, and a reply's steps are shown above it (Atlas LB-587: steps saved after the answer showed under it as loose grey lines) | the copilot SDK 0.9.0 grouped steps saved after a reply as intermediateThoughts and drew them under the answer, unfolded, and a turn with two bot messages got a second Thoughts header | fe:clavia/chat/sdkThoughtsAbove.test.ts "a turn with two replies keeps one Thoughts block, every step in it, above both" | slice.chat-turn-thoughts-above-reply |
 | rule-differs:feat.chat-ask.scope.composer.word-selection-chip | rule-differs | feat.chat-ask.scope.composer | the composer is what you type and the pills a menu adds in front of it; the scope row names the web composer only, and the book has no page for the Word add-in's Ask pane or the selected-text chip it puts above a sent message | the Word Ask pane sends the selected text on the message as its reference chip (additional.reference); while the agent replied, the server's updates of that message carried an additional with no reference, and @unifyapps/app-builder-sdk 0.9.0 put the server's additional in place of the local one, so the chip above the sent message went away (seen at about 6 s and 60 s, LB-534) | fe:ask/copilotSettings.ts "export function wordSelectionReference(selection: string) {" | slice.chat-turn-word-selection-chip-kept |
 | rule-differs:screen.composer.box.new-chat-conversation-placeholder | rule-differs | screen.composer.box | the box says Write a message… in a conversation (screen.composer.box); the prototype's conversation box reads Write a message… and only its Home box asks Ask anything, or hand over a piece of work… (proto:src/app.js) | a New Chat conversation, once sent or reopened from History, kept the greeting's placeholder Ask anything, or hand over a piece of work… in its docked box, because HomeScreen passes that one placeholder to the copilot dock for both the opening and the conversation (Atlas LB-563) | fe:clavia/chat/chatStart.ts "return home && !opening ? CONVERSATION_PLACEHOLDER : placeholder" | slice.composer-box-new-chat-placeholder |

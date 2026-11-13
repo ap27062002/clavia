@@ -856,6 +856,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:chat-turn.f.files.sent-files-viewer",
+   "kind": "rule-differs",
+   "book_id": "chat-turn.f.files",
+   "part": "part-1-chat",
+   "target_says": "the files a person attached to their message belong to that message's turn, by name",
+   "code_does": "the viewer for a message's sent files shows no file name in its top bar (it reads only a caption, which sent files never carry), and the \"+N more\" tile opens every file with no arrows and no \"N of M\" count, so the files after the first cannot be reached except by the dots (Atlas LB-650)",
+   "source": "fe:clavia/chat/Composer.tsx \"attachments: platformOrder(imagesFirst(files.attachments\"",
+   "severity": "normal",
+   "slice": "slice.chat-sent-files-viewer",
+   "feature": "feat.chat-ask.scope.composer",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-650: book missed: chat-turn.f.files is out of date (it says nothing attaches a file) and no rule says how sent files are viewed; the SDK patch makes the viewer name each file and move between them; book rows for viewing sent files are owed",
+   "found_by": "dev-loop LB-650",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:chat-turn.f.steps.thoughts-above-the-reply",
    "kind": "rule-differs",
    "book_id": "chat-turn.f.steps",

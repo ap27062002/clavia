@@ -1,3 +1,16 @@
+diff --git a/dist/BaseMediaViewer-P29v0Dc_.js b/dist/BaseMediaViewer-P29v0Dc_.js
+index 376111ef6066b14427510fe2cb306bab05151e73..5ca84b0d3a53fca2190dd453ff291ce4cb226633 100644
+--- a/dist/BaseMediaViewer-P29v0Dc_.js
++++ b/dist/BaseMediaViewer-P29v0Dc_.js
+@@ -38,7 +38,7 @@ function Z(s) {
+             maxNumberOfLines: 1,
+             variant: "text-md",
+             weight: "semi-bold",
+-            children: a.caption
++            children: a.caption || a.name
+           }
+         ),
+         c ? null : /* @__PURE__ */ f(p, { className: "gap-x-sm text-primary text-xs tabular-nums", direction: "row", children: [
 diff --git a/dist/Copilot-CUdSB2kt.js b/dist/Copilot-CUdSB2kt.js
 index ba386e2c2865678b72b4b9ffb76a81415623d7ca..73d26bffac4b488a7af5a6ef4ab6ef16da29c404 100644
 --- a/dist/Copilot-CUdSB2kt.js
@@ -37,6 +50,35 @@ index ba386e2c2865678b72b4b9ffb76a81415623d7ca..73d26bffac4b488a7af5a6ef4ab6ef16
      const i = s.at(-1);
      i?.type === Ge.Response && i.messages[0]?.messageType === et.Bot ? i.intermediateThoughts = n : s.push({
        type: Ge.Thought,
+diff --git a/dist/Copilot-DpWzV2Bl.js b/dist/Copilot-DpWzV2Bl.js
+index 97adad5b73a116b09455f31369f3b4cd036b487e..d18bb6b997b0cbb335d6ab763c0ce2d45d0622c9 100644
+--- a/dist/Copilot-DpWzV2Bl.js
++++ b/dist/Copilot-DpWzV2Bl.js
+@@ -37916,7 +37916,9 @@ function nee({
+       wE,
+       {
+         device: h,
+-        disableNavigation: v || y,
++        // a single file opened alone has nothing to move to; "+N more" opens every file and keeps
++        // the arrows and the "N of M" count, so each one can be reached
++        disableNavigation: v && S.medias ? !0 : y,
+         initialIndex: S.initialIndex,
+         medias: S.medias ?? E,
+         onClose: x,
+diff --git a/dist/Media-C-oQX0Cu.js b/dist/Media-C-oQX0Cu.js
+index ee533875afa4fb9761d0ac1fd0c269fc9543c7a9..63de2dcb3e796abad3db152952a78f198c06b0ee 100644
+--- a/dist/Media-C-oQX0Cu.js
++++ b/dist/Media-C-oQX0Cu.js
+@@ -96,7 +96,8 @@ function tt({
+           className: f("w-full", C),
+           cols: M === "list" ? 1 : V,
+           device: w,
+-          disableNavigation: S,
++          // singleItemPreview already keeps a single file's viewer to that file; passing it as
++          // disableNavigation too took the arrows off the "+N more" viewer of every file
+           itemClassName: D,
+           maxUpfrontItems: L,
+           media: I,
 diff --git a/dist/copilot.d.ts b/dist/copilot.d.ts
 index 47c0bb8bfbb4c9b69b44c19ff0620fded562ef48..2952839e15a39c1ac47576eaeb775e70499985c1 100644
 --- a/dist/copilot.d.ts
