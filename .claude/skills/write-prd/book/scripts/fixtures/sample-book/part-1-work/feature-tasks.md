@@ -18,9 +18,9 @@ When a team has work to share, I want to put tasks in projects and get a reminde
 ## 2. In and out
 | id | in or out | what | reason | source |
 |---|---|---|---|---|
-| feat.tasks.scope.projects | in | create and archive projects | the container of the work | app:web/ProjectList.tsx "New project" |
-| feat.tasks.scope.tasks | in | add tasks and mark them done | the work itself | app:web/TaskBoard.tsx "Add task" |
-| feat.tasks.scope.reminders | in | one reminder email per due task | people forget due dates | app:server/reminders.py "Sends one reminder email per due task." |
+| feat.tasks.scope.projects | in | create and archive projects | the container of the work | app:web/ProjectList.tsx "New project" · pm:request-2026-01-10.md "People keep projects and tasks." |
+| feat.tasks.scope.tasks | in | add tasks and mark them done | the work itself | app:web/TaskBoard.tsx "Add task" · pm:request-2026-01-10.md "People keep projects and tasks." |
+| feat.tasks.scope.reminders | in | one reminder email per due task | people forget due dates | app:server/reminders.py "Sends one reminder email per due task." · pm:request-2026-01-10.md "A task can remind its person once when it is due." |
 | feat.tasks.scope.export | out | export the board | the button is there but always off | app:web/TaskBoard.tsx "Export" |
 
 ## 3. How a user does it

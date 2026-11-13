@@ -327,6 +327,10 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     `python3 <plugin>/skills/dev-loop/scripts/repoint_quotes.py --fix --scope <the batch's item ids>` (or let `sync_items.py`
     do it): each quote moves to the newest file and its new line;
     a quote whose words are no longer in the code is listed as CHANGED and left for write-back or a person, never hidden.
+    A moved quote keeps its words, but the sentence above it may be false now. The script writes each file it moved
+    into to `<work>/source-changes.json`, and write-prd's `check.py` R50 lists the rows that quote one, biggest change
+    first. Read each listed row's sentence against the new file in the batch's own items. Fix a false one, then add
+    `{"row": <id>, "source": <file>}` to that file's `read` list.
   - **Test rows first, by a test writer that does not build.** Before any build
     agent starts, a separate agent (Sonnet) adds rows to `tests/automations/<automation id>.json`:
     at least one per book rule the ticket touches, plus one "still works" row. It runs them with

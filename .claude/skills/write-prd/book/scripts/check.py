@@ -605,6 +605,36 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K24", "every source names a file that exists, and its quote is found in it; a source never cites the book itself",
         k24)
 
+    # #203: K24 asks only "are the quoted words still in the file?". A refresh that moves a quote to a newer
+    # export keeps the words, while the sentence above them may have gone false. repoint_quotes.py --fix writes
+    # <work>/source-changes.json: each file it moved quotes into, the file it replaced, and how many lines changed.
+    # A row clears when an agent has read its sentence against the new file and added it to the file's read list.
+    def r50():
+        p = os.path.join(work_dir_for(root), "source-changes.json")
+        if not os.path.exists(p):
+            return []
+        with open(p) as f:
+            got = json.load(f)
+        changes = got.get("changes", {}) if isinstance(got, dict) else {}
+        read = {(r.get("row"), r.get("source")) for r in got.get("read", []) if isinstance(r, dict)}
+        rows = [(rel, rid or rel, s) for rel, rid, s in B["block_sources"] if not is_removed(B, rules.get(rid, {"_file": rel}))]
+        rows += [(rel, rid or f"{rel}:{line}", part) for rel, line, rid, v in B["src_cells"]
+                 if line not in removed_lines(B, rel) for part in v.split(" · ")]
+        found = {}
+        for rel, rid, s in rows:
+            m = SRC.search(s)
+            key = f"{m.group(1)}:{m.group(2)}" if m else ""
+            if key in changes and (rid, key) not in read:
+                found[(rid, key)] = rel
+        size = lambda k: changes[k[1]].get("lines_changed")   # noqa: E731
+        order = sorted(found, key=lambda k: (-(size(k) if isinstance(size(k), int) else -1), k))
+        return [f"{rid} ({found[(rid, key)]}) quotes {key}, which replaced {changes[key].get('was', '?')} "
+                f"({size((rid, key)) if size((rid, key)) is not None else 'unknown'} lines changed): read its sentence "
+                f"against the new file, then add {{\"row\": \"{rid}\", \"source\": \"{key}\"}} to read in {p}"
+                for rid, key in order]
+    add("R50", "rows that quote a source a refresh moved to a newer file, not read since, biggest change first",
+        r50, blocking=False)
+
     # ---- things, fields, links
     def k07():
         bad = []
@@ -1146,6 +1176,52 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K105", "a live action whose outside case is answered answers outside-must-not-hold: the rule that says what "
                 "each output it hands outside never holds (an internal host, a comment, a fallback branch, a test "
                 "value), and its size or shape", k105)
+
+    # #222: a field decides who may see a record when a who-may rule names it in `uses:`. An edit that rewrites
+    # the record with no rule for that field can drop the people it reached (add had one, edit had none).
+    def k109():
+        bad = []
+        gate = defaultdict(list)          # field -> the who-may rules that name it
+        for rid, d in sorted(rules.items()):
+            if not is_removed(B, d) and "who-may" in md.as_list(d.get("cases")):
+                for f in md.as_list(d.get("uses")):
+                    if f in fields:
+                        gate[f].append(rid)
+        for f, whos in sorted(gate.items()):
+            t_ = thing_of(f)
+            for a, x in sorted(live.items()):
+                if f not in x["writes_fields"] and not (x["thing"] == t_ and x["verb"] in ("create", "update", "copy", "merge")):
+                    continue
+                if not any(action_of(rid) == a and not is_removed(B, d) and f in md.as_list(d.get("uses"))
+                           for rid, d in rules.items()):
+                    bad.append(f"{a} writes {t_}, and no rule of {a} names {f} in uses: {whos[0]} says {f} decides "
+                               f"who may see it; say if {a} adds, replaces or leaves it")
+        return bad
+    add("K109", "every action that writes a record has a rule naming each field a who-may rule names in uses "
+                "(add, replace or leave alone)", k109)
+
+    # #247: a rule waits on a state (`states:`), and the state's `enters by` cell names nothing that runs, so the
+    # gate never opens. A refusal that tells the person to do something names that action in its `uses:`.
+    def k110():
+        bad = []
+        live_ids = set(live) | set(controls)
+        for rid, d in sorted(rules.items()):
+            if is_removed(B, d):
+                continue
+            for s in md.as_list(d.get("states")):
+                row = B["states"].get(s) or B["partway_states"].get(s)
+                if row is None:
+                    continue
+                cell = row.get("enters by", row.get("how a person enters", ""))
+                if not set(ids_in(cell)) & live_ids:
+                    bad.append(f"{rid} waits on {s}, and its enters by cell names no live action or screen control: "
+                               f"'{cell.strip()[:60]}'")
+            for a in md.as_list(d.get("uses")):
+                if a in actions and a not in live:
+                    bad.append(f"{rid} uses {a}, which is removed, so nothing offers it")
+        return bad
+    add("K110", "every state a live rule waits on is entered by a live action or screen control, and every action "
+                "a rule uses is live", k110)
 
     def k96():
         # #265: three more kinds CASES.md asks, each decided from facts of the page alone
@@ -2235,6 +2311,36 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         return out_
     add("R44", "keep rows whose only erase deletes the whole record, so a person's own data cannot be erased alone",
         r44, blocking=False)
+
+    # #223: a rule reads a field (`uses:`) that no action writes, so a default fills it and nobody sees it.
+    # `uses:` cannot tell routing from other reads, so this is a report.
+    def r51():
+        writes = {f for x in live.values() for f in x["writes_fields"]}
+        out_ = {}
+        for rid, d in sorted(rules.items()):
+            if not is_removed(B, d):
+                for f in md.as_list(d.get("uses")):
+                    if f in fields and f not in writes:
+                        out_.setdefault(f, rid)
+        return [f"{rid} uses {f}, and no live action's writes_fields names it: who fills it?" for f, rid in sorted(out_.items())]
+    add("R51", "fields a rule uses that no live action writes", r51, blocking=False)
+
+    # #217: on a book whose floor is the PM team, code shows what runs, not that a person wants the feature.
+    # A decided rule may quote only code: its decision page holds the person's answer. A scope row has no such page.
+    def r52():
+        if "pm" not in {a for k, d in decisions.items() if k not in replaced for a in floor_aliases(d)}:
+            return []
+        out_ = []
+        for k, r in sorted(B["scope_rows"].items()):
+            if r["in or out"].strip() != "in" or B["pages"].get(r["_file"], {}).get("status") == "removed":
+                continue
+            al = [m.group(1) for m in SRC.finditer(r.get("source", ""))]
+            if al and not set(al) & NOT_CODE:
+                out_.append(f"{k} is in, and every source is code ({', '.join(sorted(set(al)))}): quote the PM "
+                            f"answer or request that puts it in")
+        return out_
+    add("R52", "on a book whose floor is the PM team, scope rows marked in with only code behind them",
+        r52, blocking=False)
 
     STAY = re.compile(r"\bno time limit\b|\bkept forever\b|\bnever deleted\b|\bstays? forever\b|\bnothing erases\b|"
                       r"\bkept with no (?:limit|end)\b", re.I)

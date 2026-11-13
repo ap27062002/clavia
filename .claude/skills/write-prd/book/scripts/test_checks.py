@@ -1455,6 +1455,34 @@ REFERENCE_CASES = [
      quote_holds("send the 3rd reminder through k8s", "A task gets reminders."), []),
 ]
 
+# #222: the who-may rule names the owner field in uses, so it decides who may see a project. Add writes the
+# project and has no rule naming that field: an edit (or add) with no rule for it can drop the people it reached.
+WHO_MAY_OWNER = (P + "00-about.md", "id: project.r.who-may\nears: ubiquitous\nuses: []",
+                 "id: project.r.who-may\nears: ubiquitous\nuses: [project.f.owner-name]")
+FAULTS["K109"] = [WHO_MAY_OWNER]
+PASSES.append(("#222: a mention list (a chat app's shape) decides who may see a record, and every writer has a rule "
+               "naming it (K109)",
+               [WHO_MAY_OWNER, (P + "create.md", "id: project.create.r.name-required\nears: unwanted\nuses: [project.f.name]",
+                                "id: project.create.r.name-required\nears: unwanted\nuses: [project.f.name, project.f.owner-name]")],
+               []))
+# #247: a rule waits on the reminder state, and nothing that runs enters it: only a demo build sets it.
+GATE_NO_SETTER = (T + "00-about.md", "| task.create, when the task has a due date |", "| a flag only the demo build sets |")
+FAULTS["K110"] = [GATE_NO_SETTER]
+EXTRA_FAULTS.append(("K110", "a refusal tells the person to finish the task first, and its rule uses an action "
+                             "that is removed, so nothing offers it",
+                     [("NEW:" + T + "finish.md", REMOVED_FINISH, None),
+                      (T + "complete.md", "uses: [task.f.reminder-state]", "uses: [task.f.reminder-state, task.finish]")]))
+PASSES.append(("#247: a state is entered by a screen control, as a game level a button unlocks (K110)",
+               [(T + "00-about.md", "| task.create, when the task has a due date |",
+                 "| screen.task-board.add-task, when the task has a due date |")], []))
+REPORT_FAULTS += [
+    ("R51", "a rule uses the due date, and no action writes it any more (#223)",
+     [(T + "create.md", "writes_fields: [task.f.title, task.f.project, task.f.assignee-email, task.f.due-at,",
+       "writes_fields: [task.f.title, task.f.project, task.f.assignee-email,")]),
+    ("R52", "on the PM-floor sample book, a scope row marked in quotes only code (#217)",
+     [("part-1-work/feature-tasks.md", ' · pm:request-2026-01-10.md "A task can remind its person once when it is due."', "")]),
+]
+
 
 def mark_every_row_ours(book):
     """A sorted target book: each sample rule, screen and control says only our app has it."""
@@ -2002,6 +2030,35 @@ def test_quote_into_an_older_saved_version_is_moved():
     return [] if ok else [f"K24 does not say the quote moved: {err or items}"]
 
 
+def test_r50_lists_rows_whose_source_changed():
+    """#203: a refresh moved quotes into a newer file. Every row that quotes it is listed, biggest change first,
+    until it is marked read. A row whose source did not change is never listed."""
+    errs = []
+    tmp, book, inv = copy_book()
+    try:
+        work = book + "-work"
+        os.makedirs(work, exist_ok=True)
+        changes = {"changes": {"app:server/reminders.py": {"was": "app:server/reminders_old.py", "lines_changed": 3},
+                               "app:server/projects.py": {"was": "app:server/projects_old.py", "lines_changed": 40}},
+                   "read": [{"row": "task.c.can-remind", "source": "app:server/reminders.py"}]}
+        with open(os.path.join(work, "source-changes.json"), "w") as f:
+            json.dump(changes, f)
+        items = check.run(book, inv, build_check=False, only={"R50"})["R50"]["items"]
+        rows = [i.split()[0] for i in items]
+        if "task.r.reminder-to-assignee" not in rows:
+            errs.append(f"R50 does not list a rule quoting a changed source: {items[:3]}")
+        if "task.c.can-remind" in rows:
+            errs.append("R50 lists a row already marked read")
+        if any("server/tasks.py" in i for i in items):
+            errs.append("R50 lists a row whose source did not change")
+        if not items or "app:server/projects.py" not in items[0]:
+            errs.append(f"R50 does not put the biggest change first: {items[:2]}")
+        print(f"R50   {'listed' if not errs else 'MISSED'}   rows quoting a changed source, biggest first, read ones left out")
+    finally:
+        shutil.rmtree(tmp)
+    return errs
+
+
 def test_replaced_decision_needs_no_rows():
     """#215: a decision a newer one replaces keeps no rows of its own. D2 blocked --done on it for ever, and R16
     listed it; both skip it now."""
@@ -2443,6 +2500,7 @@ def main():
     errs += test_narrow_page_with_no_id()
     errs += test_show_every_blocking_item()
     errs += test_replaced_decision_needs_no_rows()
+    errs += test_r50_lists_rows_whose_source_changed()
     errs += test_r01_reads_the_proofs_page()
     errs += test_cases_table_and_code_agree()
     errs += test_quote_into_an_older_saved_version_is_moved()

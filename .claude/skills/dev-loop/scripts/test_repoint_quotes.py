@@ -60,4 +60,32 @@ with tempfile.TemporaryDirectory() as r:
     assert 'be:entities/WF/shared_7.json "shared thing"' in page, \
         "planted: an out-of-scope item's citation must not move, even though its old file is gone too"
     print("ok  planted: --scope leaves an unscoped item's stale citation untouched")
+import json  # noqa: E402
+
+with tempfile.TemporaryDirectory() as r:
+    # planted (#203): the old file is in git, then one_version.py deletes it. The quote still matches the new
+    # file, so it moves, and the sentence above it may be false now. --fix writes source-changes.json with the
+    # file and how many lines changed, so check.py R50 can list the rows to read again.
+    setup(r, 'src be:entities/WF/abc_7.json "refuse the delete" end\n',
+          {"ent/WF/abc_7.json": "a\nrefuse the delete here\n"})
+    git = ["git", "-C", os.path.join(r, "ent")]
+    subprocess.run(git + ["init", "-q"], check=True)
+    subprocess.run(git + ["add", "."], check=True)
+    subprocess.run(git + ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "v7"], check=True)
+    os.remove(os.path.join(r, "ent/WF/abc_7.json"))
+    open(os.path.join(r, "ent/WF/abc_8.json"), "w").write("b\nrefuse the delete here\nc\n")
+    work = os.path.join(r, "work")
+    os.makedirs(work)
+    open(os.path.join(work, "source-changes.json"), "w").write(json.dumps({
+        "changes": {"be:entities/WF/abc_6.json": {"was": "be:entities/WF/abc_5.json", "lines_changed": 1},
+                    "be:entities/WF/other_2.json": {"was": "be:entities/WF/other_1.json", "lines_changed": 9}},
+        "read": [{"row": "other.r.x", "source": "be:entities/WF/other_2.json"},
+                 {"row": "abc.r.x", "source": "be:entities/WF/abc_6.json"}]}))
+    assert run(r, "--fix", "--work", work).returncode == 0
+    got = json.load(open(os.path.join(work, "source-changes.json")))
+    assert got["changes"]["be:entities/WF/abc_8.json"] == {"was": "be:entities/WF/abc_7.json", "lines_changed": 3}, got
+    assert "be:entities/WF/abc_6.json" not in got["changes"], "an item moved again keeps only its newest entry"
+    assert "be:entities/WF/other_2.json" in got["changes"], "an earlier run's file not read yet stays"
+    assert got["read"] == [{"row": "other.r.x", "source": "be:entities/WF/other_2.json"}], got["read"]
+    print("ok  planted: a moved quote's file goes to source-changes.json, with its lines changed")
 print("all repoint_quotes tests passed")
