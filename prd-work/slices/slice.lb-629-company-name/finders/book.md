@@ -1,0 +1,15 @@
+---
+finder: book
+slice: slice.lb-629-company-name
+status: done
+---
+
+# Hard parts found by reading: book
+
+| id | hard part | why it is hard for this change | evidence |
+|---|---|---|---|
+| book.1 | Two answers about where the company name lives and who edits it disagree: the PM (Apoorva Ankit, 2026-11-03) answered "Settings › General, editable by legal admins" as a later step, and the 2026-11-14 answer for LB-629 (Harshal Kotti, in chat) says no screen edits it and removes the company field from General | this change deletes the very screen field the earlier PM answer named as the future editor. The rule that carried the PM answer is `status: removed` (withdrawn with the DocuSign handoff), but q.legal-request-signing-company-name still stands answered with the opposite, and the new answer comes from a developer, not the PM team, on a question marked two-way | pm:answers.md "Settings › General, editable by legal admins" · legal-request.r.the-company-name-comes-from-settings-general · q.intake-requester-view-company-name |
+| book.2 | The branding row names two states (no name stored, read still running) and no error state: a failed settings read is not covered | ready point 6 asks for the error state with its reason; for this change a failed read draws exactly what an unset name draws, the quill alone, and the book does not say whether that is the intended answer | feat.intake-requester-view.scope.branding |
+| book.3 | Setting the company has no action, no who_may and no history row: the name is "set once per environment on its own row" by hand, on stored data | this change makes the header depend on a value that only a hand edit of the store can put there; the book's history rule for the row records no write of its own, so who set the name, and when, is not kept anywhere | legal-intake-settings.f.company · legal-intake-settings.history.none |
+| book.4 | The answer says the name comes from the one stored record "everywhere in the UI", but the Publish dialog's rule offers "Everyone at <workspace>", a workspace name the book does not tie to legal-intake-settings.f.company | after this change the app shows two different names for the same tenant (the settings row's company on the requester view, the workspace name in Publish), contrary to the answer this change rests on | pm:answers.md "everywhere in the UI" · obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices |
+| book.5 | The requester view now reads the whole settings row, which the book says holds a personal column and member names, while the book's privacy answer for the row is that access is the protection | the page a requester or stakeholder opens (feat.intake-requester-view.scope.who-may-open tells anybody else nothing) newly pulls the row that carries who may ask (personal: yes) and the settings window's routing rules naming members, only to show one text column | legal-intake-settings.f.who-may-ask · legal-intake-settings.f.design · legal-intake-settings.keep.with-the-workspace |

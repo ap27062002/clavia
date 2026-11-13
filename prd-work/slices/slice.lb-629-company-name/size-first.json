@@ -1,0 +1,33 @@
+{
+ "build items": 1,
+ "data moves": 0,
+ "layers": 1,
+ "rows to cover": 7,
+ "rows that need no build": 0,
+ "rows to build": 7,
+ "proofs": 5,
+ "feature": "feat.intake-requester-view",
+ "depth": "medium",
+ "depth how": "chosen",
+ "feature part": "part-4-requests",
+ "rows per task at most": 5,
+ "range": [
+  7,
+  12
+ ],
+ "moves": [
+  {
+   "range": [
+    8,
+    13
+   ],
+   "changed": {
+    "proofs": [
+     5,
+     6
+    ]
+   },
+   "why": "write-proofs added proof.settings-general-shows-no-company-name after the size check found no proof opened Settings \u203a General, so proofs went from 5 to 6"
+  }
+ ]
+}

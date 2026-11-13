@@ -800,6 +800,43 @@ then:
 proof: none
 ```
 
+#### legal-request.r.the-requester-view-names-the-company · The requester view names the company stored for its environment, and no other
+**Where** the intake settings row holds a company name, **the system shall** show it at the top left of the requester view beside the quill; **if** that row holds no name, or its read has not answered or has failed, **then the system shall** show the quill alone, with no name written into the screen; a name too long for the bar ends in an ellipsis on one line, and Exit requester view stays whole and in view, as does the signed-in person where the bar shows it (wider than 640 pixels). No other screen shows or edits a company name of its own: Settings › General has no Workspace name and no Company field (dec.2026-11-14.the-company-name-is-set-per-environment-and-no-screen-edits-it).
+
+```rule
+id: legal-request.r.the-requester-view-names-the-company
+ears: complex
+feature: feat.intake-requester-view.scope.branding
+uses: [legal-intake-settings.f.company]
+cases: [empty, call-fails]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.intake-requester-view-company-name]
+examples: [legal-request.x.the-requester-view-names-northwind]
+proofs: []
+sources:
+  - pm:answers.md "Pick the company name from the tenant it is hosted on"
+  - fe:clavia/intake/RequesterPortal.tsx "{company && <span>{company}</span>}"
+  - fe:data/intakeRecords.ts "typeof row?.company === 'string' ? row.company.trim() : ''"
+  - fe:clavia/settings/GeneralPage.tsx "['domain', 'Email domain',"
+```
+
+```example
+id: legal-request.x.the-requester-view-names-northwind
+rules: [legal-request.r.the-requester-view-names-the-company]
+case: outside
+states: []
+given:
+  - the intake settings row of the environment holds the company Northwind Ltd
+  - Roger submitted RQ-1052
+when: Roger opens the requester view of RQ-1052
+then:
+  - the top left of the page shows the quill and Northwind Ltd, and nowhere says Lumen Legal
+  - on an environment whose settings row holds no company, the same page shows the quill alone
+proof: none
+```
+
 #### legal-request.r.every-wait-shows-the-working-card · Every wait shows one working card where its result will appear, red with Try again when it fails
 **While** Clavia does something on a request that takes more than a moment, **the system shall** show the one working card in the space where the result will appear: the quill, what Clavia is doing with real names, the inputs under it, and the wait's steps in order, each pending, then turning, then ticked with its result after a middle dot; **when** one step has run 8 s, **the system shall** add "Still working." and the wait's own line under it; **if** the call fails, **then the system shall** turn the step that was running red with the reason under it, and offer Try again, which runs the same call again from that step with the ticks before it kept, and Close; and **when** the answer comes it **shall** tick every step for a moment and then take the card away. No card outlives its call or the screen it stands on.
 

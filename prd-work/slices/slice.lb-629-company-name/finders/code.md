@@ -1,0 +1,15 @@
+---
+finder: code
+slice: slice.lb-629-company-name
+status: done
+---
+
+# Hard parts found by reading: code
+
+| id | hard part | why it is hard for this change | evidence |
+|---|---|---|---|
+| code.1 | `useCompanyName` keeps only `data` from `useIntakeSettings` and drops `error`, so a failed or refused settings read shows the quill alone, the same as a blank name, with no sign anything went wrong | the change replaced a name that always showed with one that silently disappears on any read failure; a tester cannot tell "the row has no company" from "the read failed" | fe:data/intakeRecords.ts "const { data } = useIntakeSettings()" · fe:data/intakeRecords.ts "row.company.trim() : ''" |
+| code.2 | A requester CAN read the row: the object grants view to everyone (GLOBAL "V") and the read goes through the generic storage FETCH, not a gated read; but the read names no fields, so the requester's browser now receives the whole `default` row, including `legalAccess` role ids, the Outlook mailbox, `signing` and `design` (routing rules and members) | before this change the requester view made no settings read; now every requester and stakeholder who opens it pulls the full settings row to draw one text column | fe:data/intakeRecords.ts "filter: { operator: 'EQUAL', value: 'default' }" · be:entities/ENTITY_TYPE/legal_intake_settings_2.json "Who counts as legal on this tenant" · be:entities/ENTITY_TYPE/legal_intake_settings_2.json "principalType" |
+| code.3 | The page waits for the request and the session before it draws, but not for the settings read, so the header can draw the quill alone and the company name appears a moment later | the settings read runs beside the request read; whichever is slower decides whether the requester sees the brand jump in, the same kind of miss as the thread reads that say "No messages yet" while loading | fe:clavia/intake/RequesterPortal.tsx "if (loading \|\| me.loading) {" · fe:clavia/intake/RequesterPortal.tsx "{company && <span>{company}</span>}" |
+| code.4 | Another screen still shows a tenant name of its own: the Publish dialog's "Everyone at …" takes the workspace name from the signed-in session's `customer.name`, not from the settings row | the change's answer says the stored row is the one source "everywhere in the UI"; after it, the requester view and the Publish dialog can show two different names on one tenant | fe:clavia/playbooks/PublishPlaybookDialog.tsx "const workspace = me.workspace ?? ''" · fe:data/signedInUser.ts "the workspace's name" |
+| code.5 | `Legal Intake \| DocuSign actions` names our side's signature block by `st.company`, so on an environment whose row holds no company our side's block is found only by the signer's name, never by party name | the change says each environment sets the name once by hand and adds no check that it is set; a blank company now degrades both the header and the signing marks, and nothing warns | be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_7.json "String usOrg = str(st.company)" · be:entities/WORKFLOW_DEFINITION/6af2bb475a29e6a9be4f9408_7.json "by their name, else by their side's party name" |

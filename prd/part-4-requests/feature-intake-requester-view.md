@@ -24,7 +24,7 @@ When I have asked legal for something and I am not a legal person, I want one pa
 | feat.intake-requester-view.scope.preview | in | legal opening the page to see exactly what the requester sees, and leaving it again | it is the only way to check that nothing internal leaked, and it is why the authority test on feat.intake-requester-view.scope.who-may-open lets legal in on any request (until roles exist, every signed-in user) | fe:clavia/intake/RequesterPortal.tsx "Exit requester view" |
 | feat.intake-requester-view.scope.progress-tracker | in | the progress tracker as a path of steps with the current one marked, rather than the one current step the page shows now | dec.2026-10-28.prototype-is-the-target: the prototype draws Intake, then Drafting, then Negotiation, then Signing, then Signed, and the record stores a longer list of stages while the page draws only the one it is on | fe:data/intakeRecords.ts "export const REQUEST_STAGE_LABEL" |
 | feat.intake-requester-view.scope.status-words | in | the plain-language status the page shows never disagreeing with the timeline below it | dec.2026-10-28.prototype-is-the-target: in the walkthrough the page said legal had not picked it up while the timeline said Clavia had | pm:request-2026-10-28.md "The status contradicted the activity" |
-| feat.intake-requester-view.scope.branding | out | putting the customer's own name and look on the page | out of scope this run: the page carries one name written into the screen, and whose name it should be is a Settings question | fe:clavia/intake/RequesterPortal.tsx "Lumen Legal" |
+| feat.intake-requester-view.scope.branding | in | the company name at the top left of the page, beside the quill, read from the intake settings row (legal-intake-settings.f.company); with no name stored, or while the read runs, the quill stands alone | the page carried "Lumen Legal" written into the screen, so every environment showed the same made-up name (Atlas LB-629). The name is set once per environment on that row and no screen edits it (q.intake-requester-view-company-name). The customer's own look stays out | fe:clavia/intake/RequesterPortal.tsx "{company && <span>{company}</span>}" · fe:data/intakeRecords.ts "export function useCompanyName(): string {" |
 | feat.intake-requester-view.scope.shared-documents | out | the download of the request's documents from this page | out of scope this run, with feat.intake-documents. Nothing is marked shared any more: the PM dropped sharing, so everyone on a request sees every document on it (legal-document.r.everyone-on-the-request-sees-every-document), and since LB-85 the page lists every document on the request, with its latest version and date, and offers no download of it. When a request has none, the page says "Nothing shared yet", which still uses the old word | pm:answers.md "everyone on a request sees every document on it" · fe:clavia/intake/RequesterPortal.tsx "THE DOCUMENT READ IS NOT NARROWED, on purpose." · fe:clavia/intake/RequesterPortal.tsx "Nothing shared yet." |
 
 ## 3. How a user does it
@@ -48,4 +48,19 @@ None: the updates that reach the requester are written by the actions on feat.in
 None: no slice is written yet; the slices page is not part of the 2026-10-28 run.
 
 ## 7. Questions about scope
-None: every scope row on this page is settled. The tracker and the plain-language status are in, as targets, under [dec.2026-10-28.prototype-is-the-target](../decisions/dec.2026-10-28.prototype-is-the-target.md); the depth of medium is [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md).
+
+```question
+id: q.intake-requester-view-company-name
+blocks: [feat.intake-requester-view.scope.branding, legal-intake-settings.f.company]
+ask: The requester view shows "Lumen Legal" at its top left, written into the screen, and Settings › General shows a workspace name and a company from a seed in the browser. Each environment is a different company. Where does the company name come from, and who changes it?
+options: [the intake settings row's company, set once per environment, shown on the requester view and edited on no screen; a name written into the code for each build; an editor in Settings › General]
+recommended: the intake settings row's company, set once per environment, shown on the requester view and edited on no screen
+default_if_no_answer: a name written into the code for each build
+door: two-way
+level: main
+who: Harshal Kotti, for Atlas LB-629
+status: answered
+answer: the intake settings row's company, set once per environment, shown on the requester view and edited on no screen — pm:answers.md "Pick the company name from the tenant it is hosted on"
+```
+
+The other scope rows are settled. The tracker and the plain-language status are in, as targets, under [dec.2026-10-28.prototype-is-the-target](../decisions/dec.2026-10-28.prototype-is-the-target.md); the depth of medium is [dec.2026-10-28.intake-depth](../decisions/dec.2026-10-28.intake-depth.md).

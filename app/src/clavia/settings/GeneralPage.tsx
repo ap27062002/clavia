@@ -1,12 +1,11 @@
 // Settings › Workspace › General, in the reference's markup (settings-intake.js
-// stGeneralPage), LB-161. The fields still edit a local copy of the seed, as before.
+// stGeneralPage), LB-161. The fields still edit a local copy of the seed, as before. The
+// workspace and company names are not here: they are set per environment (LB-629).
 import { useState } from 'react'
 import { WORKSPACE_DEFAULT } from '@/clavia/data/settings'
 import PageHeader from '@/clavia/settings/PageHeader'
 
 const FIELDS: [keyof typeof WORKSPACE_DEFAULT, string, string][] = [
-  ['name', 'Workspace name', 'Shown to requesters on their view of a request.'],
-  ['company', 'Company', 'The legal entity on our paper.'],
   ['domain', 'Email domain', 'People with this domain can ask legal.'],
   ['mailbox', 'Legal mailbox', 'Where Clavia sends from when it replies by email.'],
   ['tz', 'Time zone', 'For due dates and reminders.'],

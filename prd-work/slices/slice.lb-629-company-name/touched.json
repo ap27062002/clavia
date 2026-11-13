@@ -1,0 +1,49 @@
+{
+ "slice": "slice.lb-629-company-name",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-13T20:39:39Z",
+ "seeds": [
+  "feat.intake-requester-view.scope.branding",
+  "legal-intake-settings.f.company",
+  "feat.settings-intake.scope.workspace-and-members",
+  "feat.intake-requester-view.scope.branding",
+  "legal-intake-settings.f.company"
+ ],
+ "rows": [
+  {
+   "id": "feat.intake-requester-view.scope.branding",
+   "kind": "feature-row",
+   "page": "part-4-requests/feature-intake-requester-view.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.settings-intake.scope.workspace-and-members",
+   "kind": "feature-row",
+   "page": "part-9-settings/feature-settings-intake.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-intake-settings",
+   "kind": "thing",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "thing of legal-intake-settings.f.company"
+   ]
+  },
+  {
+   "id": "legal-intake-settings.f.company",
+   "kind": "field",
+   "page": "part-9-settings/legal-intake-settings/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

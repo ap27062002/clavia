@@ -48,6 +48,7 @@ import {
   useSignedInUser,
   useDocumentVersions,
   useChangeComment,
+  useCompanyName,
   usePeople,
   useRequestComments,
   type CommentRow,
@@ -84,6 +85,7 @@ export default function RequesterPortal() {
   const { data: found, loading, error } = useRequest(requestId)
   const r = found?.[0]
   const me = useSignedInUser()
+  const company = useCompanyName()
   // the real legal test (roles), not the stand-in `legal` further down
   const isLegal = isLegalUser(me.roleIds)
   const meId = followerId(me)
@@ -457,7 +459,7 @@ export default function RequesterPortal() {
       <header className="rqo-bar">
         <span className="rqo-brand">
           <ClaviaQuill tone="paper" className="rqo-q" />
-          <span>Lumen Legal</span>
+          {company && <span>{company}</span>}
         </span>
         {/* the person signed in, never the request's submitter (LB-523): legal previewing this
             view, or a stakeholder, is not the person who asked */}

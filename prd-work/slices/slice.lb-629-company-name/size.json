@@ -1,0 +1,16 @@
+{
+  "slice": "slice.lb-629-company-name",
+  "decision": "full",
+  "reasons": [
+    "2 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits door word(s): [('law or privacy', 'personal'), ('permissions', 'roles')]",
+    "chg.md's change block adds, changes or removes stored shape: ['legal-intake-settings.f.company']"
+  ],
+  "gap_row_ids": [
+    "rule-differs:feat.intake-requester-view.scope.branding.hard-coded-name",
+    "rule-differs:legal-intake-settings.f.company.general-page-seed"
+  ],
+  "gap_row_count": 2
+}

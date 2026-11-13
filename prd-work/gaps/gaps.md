@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**293 confirmed, 0 still to check, 334 dropped.**
+**295 confirmed, 0 still to check, 334 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 288 |
+| normal | 290 |
 
 | kind | rows |
 |---|---|
 | missing-action | 42 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 147 |
+| rule-differs | 149 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -62,6 +62,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-625-no-sample-chats | 1 |
 | slice.lb-627-playbook-mark-in-canvas | 1 |
 | slice.lb-628-apply-menu-shows-whole-labels | 1 |
+| slice.lb-629-company-name | 2 |
 | slice.lb-633-close-canvas-on-qa | 1 |
 | slice.lb-633-close-canvas-optional | 1 |
 | slice.lb-633-new-chat-playbook-import | 1 |
@@ -196,7 +197,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 35 |
 | part-2-playbooks | 62 |
-| part-4-requests | 94 |
+| part-4-requests | 96 |
 | part-6-vault | 51 |
 | part-9-settings | 3 |
 | screens | 48 |
@@ -211,7 +212,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (288)
+## Confirmed: normal (290)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -329,6 +330,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action:legal-document.reconnect-editor | missing-action | legal-document.reconnect-editor | Reconnect the editor connector after a token expires. Not built yet (`ours: no-code-yet`). When a document's row shows "Not syncing, reconnect", a lawyer or legal admin presses Reconnect, which re-authorises the SharePoint or Google connection and then runs legal-document.reclaim-as-version and legal-comment.sync-comment for everything that happened on either side while the connector was paused, in the order it happened. Started from: screen.request-page.reconnect-editor. | There is no Not syncing band and no Reconnect control. When a sync fails, Editor Sync only stamps syncTriedAt and tries again on its next run. The document row keeps saying Editing in Word, so nobody is told the sync stopped. | fe:clavia/intake/RequestPage.tsx "Open in Word's SharePoint file is live" | slice.legal-document-reconnect-editor |
 | seed:legal-request-clavia-agent-has-the | missing-automation-file | legal-request.legal-intake-update-draft | legal-request.legal-intake-update-draft and legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run: Submit with AI makes a real draft and submits it through the agent's tools. | Submit with AI opens clavia_agent, but its export is not saved in backend/entities/ai_agent (only legal_brain_word_agent is). So whether it has update_draft and submit_request cannot be read from the code. Live on 2026-11-01 it had none of them and made no draft. | fe:clavia/assistant/agent.ts "export const CLAVIA_AGENT_ID = 'clavia_agent'" | slice.legal-request-legal-intake-update-draft |
 | seed:legal-document-the-app-has-no | missing-screen-control | legal-request.r.the-app-carries-the-prototypes-signing-surface | The app gives legal the whole signing surface: the Send dialog, the envelope card with Approve, Remind or Sign now per signer, undoable reminders, a recorded decline and the void. | The app has no Send dialog, no envelope card and no Remind, Void or Sign-now control. Its only signing line is a comment on a Word link helper, and nothing in app/src calls the Signing automation. | fe:clavia/intake/RequestPage.tsx "Out for signature or signed, Word gets" | slice.legal-request-signing |
+| rule-differs:feat.intake-requester-view.scope.branding.hard-coded-name | rule-differs | feat.intake-requester-view.scope.branding | the requester view's header shows the company name read from the intake settings row (legal-intake-settings.f.company), set once per environment; with no name stored, the quill stands alone (Atlas LB-629) | the header shows "Lumen Legal" written into the screen, the same in every environment | fe:clavia/intake/RequesterPortal.tsx "{company && <span>{company}</span>}" | slice.lb-629-company-name |
 | rule-differs:legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note.source-type-gone | rule-differs | legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note | a kind other than reply is stored as a note, as fe:data/automationTypes.ts documents on LegalAddNoteInput | bot commit b072240d regenerated app/src/data/automationTypes.ts from QA test copies; LegalAddNoteInput and about 40 other types the app imports are gone, so the app does not build and the book's quotes of that file are lost | fe:data/automationTypes.ts "silently becomes an internal note" | slice.main-restore-automation-types |
 | rule-differs:legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | rule-differs | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen text: "Or reply to the <channel>; it lands here too.". Real effect: nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere | the requester view tells the person asked that a reply on the channel they first used lands on the request. Nothing in the app reads or watches a channel for replies, so such a reply is lost and legal never sees it. | fe:clavia/intake/RequesterPortal.tsx "Or reply to the {via}; it lands here too." | slice.legal-activity-legal-intake-add-note |
 | rule-differs:legal-activity.legal-intake-add-note.t.sent-to-the-assignee | rule-differs | legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen text: "Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ")". Real effect: the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | after the requester answers, the toast says Sent to <first name of whoever has the request>, or Sent to legal. The run only writes a reply line on the request. No message goes to that person and nobody is told. | fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ${assignee ? assignee.split" | slice.legal-activity-legal-intake-add-note |
@@ -361,6 +363,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-email.log-reply.r.matches-by-conversation-id | rule-differs | legal-email.log-reply.r.matches-by-conversation-id | When a new message arrives whose conversationId matches a legal-email row the request already has, the system shall log it against the request with one activity line naming who replied and showing the reply text. | Check stops looking for replies 30 days after the email was sent. A reply on day 31 or later matches the conversation but is never logged, and nothing on the screen says the watch has ended. | be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json "replies are watched for 30 days after sending" | slice.legal-email-log-reply |
 | rule-differs:legal-email.mark-sent | rule-differs | legal-email.mark-sent | Mark an email sent, and log replies. Every sent copy and every reply of a known legal-email row is found and logged. | Legal Email \| Sync reads only the newest 200 legal-email rows whose status is draft or sent, and drafts never leave draft. Once there are more than 200 such rows, older emails inside their 30-day watch are never checked, so their Emailed and replied lines are never written. | be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_0.json "Emails still watched" | slice.legal-email-mark-sent |
 | rule-differs:legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed | rule-differs | legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed | When Outlook reports a sent message that matches a known legal-email row, the system shall move that row to sent and write one activity line per attachment naming the document, its version and the recipient. | Check stops looking for the sent copy 30 days after the draft was made. A draft sent from Outlook on day 31 or later stays draft, and no Emailed line is ever written for it. | be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json "a draft older than 30 days is no longer watched" | slice.legal-email-mark-sent |
+| rule-differs:legal-intake-settings.f.company.general-page-seed | rule-differs | legal-intake-settings.f.company | the company name lives only on the intake settings row, set per environment, and no screen edits it (q.intake-requester-view-company-name) | Settings › General shows a workspace name "Lumen Legal" and a company "Lumen Analytics Ltd" from a seed compiled into the browser, editable in place and saved nowhere | fe:clavia/settings/GeneralPage.tsx "const [ws, setWs] = useState(WORKSPACE_DEFAULT)" | slice.lb-629-company-name |
 | rule-differs:legal-request.delete.t.menu-item.dialog-words | rule-differs | legal-request.delete.t.menu-item | the Delete Request dialog matches the prototype: title "Delete {key}?" and "“{title}”, its documents and its history are deleted. {first name} is not told." | the dialog was titled "Delete Request" and used a longer sentence about the thread, the requester's replies and every version, plus a document count | proto:src/modules-work.js "its documents and its history are deleted" | slice.legal-request-delete-dialog-words |
 | rule-differs:legal-request.r.a-send-shows-the-working-card | rule-differs | legal-request.r.a-send-shows-the-working-card | a send for signature shows the working card in the dialog, red with Try again on a failure | the Send button said Sending…, and a failure was one line in the dialog's footer | fe:clavia/intake/SendForSignatureDialog.tsx "onRetry={() => void send(close, run)}" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.every-wait-shows-the-working-card | rule-differs | legal-request.r.every-wait-shows-the-working-card | every wait shows one working card, Still working after 8 s, a red step with Try again on a failure, and goes once the answer comes | only Compare used the working card, with no Still working line and no Try again | fe:clavia/shared/WorkingCard.tsx "export function RunCard({" | slice.legal-request-working-card-every-wait |

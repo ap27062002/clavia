@@ -117,7 +117,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Every version of a document is editable](part-4-requests/feature-every-version-editable.md) | feat.every-version-editable | feature | draft | 0 | 0 | 0 |
 | [A request's documents](part-4-requests/feature-intake-documents.md) | feat.intake-documents | feature | draft | 0 | 0 | 0 |
 | [Find a request](part-4-requests/feature-intake-list.md) | feat.intake-list | feature | draft | 0 | 0 | 0 |
-| [Requester view](part-4-requests/feature-intake-requester-view.md) | feat.intake-requester-view | feature | draft | 0 | 0 | 0 |
+| [Requester view](part-4-requests/feature-intake-requester-view.md) | feat.intake-requester-view | feature | draft | 0 | 0 | 1 |
 | [Submit a request](part-4-requests/feature-intake-submit.md) | feat.intake-submit | feature | draft | 0 | 0 | 0 |
 | [Route it and chase what is missing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
 | [Work a request](part-4-requests/feature-intake-work.md) | feat.intake-work | feature | draft | 0 | 0 | 0 |
@@ -164,7 +164,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 12 | 1 | 5 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 56 | 1 | 62 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 57 | 1 | 62 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 6 | 0 | 2 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 8 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
@@ -448,6 +448,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The username and password boxes are off while a sign-in runs, and after a refusal the cursor goes back to the Password box](decisions/dec.2026-11-14.login-boxes-off-while-signing-in.md) | dec.2026-11-14.login-boxes-off-while-signing-in | decision | agreed | 0 | 0 | 0 |
 | [The sign-in reason goes when the card turns to another view, and the view cannot turn while a sign-in runs](decisions/dec.2026-11-14.login-reason-clears-on-view-switch.md) | dec.2026-11-14.login-reason-clears-on-view-switch | decision | agreed | 0 | 0 | 0 |
 | [On the forgot and update password pages the reason goes as soon as the person types](decisions/dec.2026-11-14.reset-pages-reason-clears-on-typing.md) | dec.2026-11-14.reset-pages-reason-clears-on-typing | decision | agreed | 0 | 0 | 0 |
+| [The company name is set once per environment by the team, and no screen edits it for now](decisions/dec.2026-11-14.the-company-name-is-set-per-environment-and-no-screen-edits-it.md) | dec.2026-11-14.the-company-name-is-set-per-environment-and-no-screen-edits-it | decision | agreed | 0 | 0 | 0 |
+| [The requester view reads the whole intake settings row to show the company name](decisions/dec.2026-11-14.the-requester-view-reads-the-whole-settings-row.md) | dec.2026-11-14.the-requester-view-reads-the-whole-settings-row | decision | agreed | 0 | 0 | 0 |
 | [The Word sign-in dialog shows only the card, with no brand half](decisions/dec.2026-11-14.word-dialog-shows-only-the-card.md) | dec.2026-11-14.word-dialog-shows-only-the-card | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

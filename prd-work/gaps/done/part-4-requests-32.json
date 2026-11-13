@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:feat.intake-requester-view.scope.branding.hard-coded-name",
+  "kind": "rule-differs",
+  "book_id": "feat.intake-requester-view.scope.branding",
+  "part": "part-4-requests",
+  "target_says": "the requester view's header shows the company name read from the intake settings row (legal-intake-settings.f.company), set once per environment; with no name stored, the quill stands alone (Atlas LB-629)",
+  "code_does": "the header shows \"Lumen Legal\" written into the screen, the same in every environment",
+  "source": "fe:clavia/intake/RequesterPortal.tsx \"{company && <span>{company}</span>}\"",
+  "severity": "normal",
+  "slice": "slice.lb-629-company-name",
+  "feature": "feat.intake-requester-view.scope.branding",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-629 (14 Nov): QA asks for the company name of the tenant the app is hosted on, not Lumen Legal",
+  "found_by": "check-today-lb-629",
+  "hint": "Atlas LB-629",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-intake-settings.f.company.general-page-seed",
+  "kind": "rule-differs",
+  "book_id": "legal-intake-settings.f.company",
+  "part": "part-4-requests",
+  "target_says": "the company name lives only on the intake settings row, set per environment, and no screen edits it (q.intake-requester-view-company-name)",
+  "code_does": "Settings › General shows a workspace name \"Lumen Legal\" and a company \"Lumen Analytics Ltd\" from a seed compiled into the browser, editable in place and saved nowhere",
+  "source": "fe:clavia/settings/GeneralPage.tsx \"const [ws, setWs] = useState(WORKSPACE_DEFAULT)\"",
+  "severity": "normal",
+  "slice": "slice.lb-629-company-name",
+  "feature": "feat.intake-requester-view.scope.branding",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-629 (14 Nov): the company name is set per environment and must not be shown or edited in Settings",
+  "found_by": "check-today-lb-629",
+  "hint": "Atlas LB-629",
+  "keep_near": ""
+ }
+]

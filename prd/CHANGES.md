@@ -8,6 +8,7 @@ status: draft
 # Changes
 
 One line per merged change note, newest first.
+- 2026-11-14: chg.2026-11-14.lb-629-company-name — the requester view shows the company name from the intake settings row, set once per environment, instead of "Lumen Legal" written into the screen, and Settings › General no longer shows a workspace name or a company, as Harshal Kotti answered for LB-629 (feat.intake-requester-view.scope.branding, legal-intake-settings.f.company, feat.settings-intake.scope.workspace-and-members).
 
 - 2026-11-13: chg.2026-11-13.lb-779-login-page-look — the sign-in pages are two halves, the brand on the left and an Ask Clavia card on the right; Continue names an empty box under it, says Signing in… while it runs, and the reason shows above the boxes; the forgot and new password pages sit in the same frame, in the platform's own words, as the PM asked on LB-779 (screen.login, screen.forgot-password, screen.update-password, q.login-page-look). The left half leaves out Privacy and Terms of Service until their addresses are given (q.login-legal-links).
 - 2026-11-13: chg.2026-11-13.lb-769-share-copy-link-place — the Share dialog's Copy Link sits in the dialog's foot on both steps, not its header, and its Publish in a Not published yet band above the people, as the code draws them; the book was wrong and the code is kept, as Sujal Aggarwal decided (LB-769).

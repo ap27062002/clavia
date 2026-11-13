@@ -2745,6 +2745,20 @@ export function useIntakeSettings(): UseDataResult<LegalIntakeSettingsRow[]> {
   })
 }
 
+/**
+ * The company name, from the intake settings row's `company` (LB-629). It is the one home of
+ * the name: each environment sets it on its own row, and no screen edits it. Blank, not a
+ * made-up name, while the read runs or when the row holds none.
+ */
+export function companyName(row: LegalIntakeSettingsRow | undefined): string {
+  return typeof row?.company === 'string' ? row.company.trim() : ''
+}
+
+export function useCompanyName(): string {
+  const { data } = useIntakeSettings()
+  return companyName(data?.[0])
+}
+
 /** The workspace — one row, `main`. Its JSON columns are TEXT; parse them to read. */
 export function useWorkspace() {
   return useData<WorkspaceRow[]>('workspace', 'storage', {

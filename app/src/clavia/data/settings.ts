@@ -323,9 +323,9 @@ export const SEED_RULES: RoutingRule[] = [
   { id: 'people', name: 'Employment', on: false, when: 'It mentions “contractor”, “employment” or “hire”', assign: 'Roger Bennett', handle: 'lawyer', dueIn: 5 },
 ]
 
+// No workspace or company name here: the company name lives on the intake settings row,
+// set per environment, and no screen edits it (LB-629, useCompanyName).
 export const WORKSPACE_DEFAULT = {
-  name: 'Lumen Legal',
-  company: 'Lumen Analytics Ltd',
   domain: 'lumen.io',
   mailbox: 'legal@lumen.io',
   tz: 'London (GMT+1)',

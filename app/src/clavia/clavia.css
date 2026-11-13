@@ -4968,10 +4968,12 @@ body[data-bare] .br-pane { display: none; }
 .rqo { position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: var(--surface, #FFF); }
 .rqo-bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 24px; background: rgba(255,255,255,.94);
   backdrop-filter: blur(8px); box-shadow: 0 1px 0 #F0EDE7; }
-.rqo-brand { display: inline-flex; align-items: center; gap: 9px; font-family: 'Spectral', Georgia, serif; font-size: 17px; color: var(--text); }
-.rqo-q { width: 18px; height: 18px; }
-.rqo-as { margin-left: auto; font-size: 13px; color: var(--text-faint); }
-.rqo-exit { height: 30px; padding: 0 12px; border: 1px solid #E8E4DF; border-radius: 8px; background: var(--surface, #FFF); font: inherit; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+.rqo-brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; font-family: 'Spectral', Georgia, serif; font-size: 17px; color: var(--text); }
+/* the company name is the environment's own (LB-629): a long one takes one line and ends in an ellipsis */
+.rqo-brand > span:not(.rqo-q) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rqo-q { flex: none; width: 18px; height: 18px; }
+.rqo-as { flex: none; margin-left: auto; font-size: 13px; color: var(--text-faint); }
+.rqo-exit { flex: none; height: 30px; padding: 0 12px; border: 1px solid #E8E4DF; border-radius: 8px; background: var(--surface, #FFF); font: inherit; font-size: 13px; color: var(--text-soft); cursor: pointer; }
 .rqo-exit:hover { color: var(--text); border-color: var(--text-faint); }
 .rqo-page { width: min(720px, calc(100vw - 32px)); margin: 0 auto; padding: 44px 0 96px; display: grid; gap: 40px; }
 .rqo-meta { font-size: 13px; color: var(--text-faint); font-variant-numeric: tabular-nums; }

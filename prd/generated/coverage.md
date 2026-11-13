@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 97. Rules: 1000 (decided 571, removed 121, today 248, unknown 60). Ripple rows: 121. Part-way rows: 23. Questions: 611.
+Things: 23. Actions: 97. Rules: 1001 (decided 572, removed 121, today 248, unknown 60). Ripple rows: 121. Part-way rows: 23. Questions: 612.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 23. Actions: 97. Rules: 1000 (decided 571, removed 121, today 248, unkno
 | part-1-chat | 122 | 2 | 24 |
 | part-2-playbooks | 188 | 10 | 87 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 450 | 11 | 338 |
+| part-4-requests | 451 | 11 | 339 |
 | part-6-vault | 176 | 24 | 101 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
@@ -77,6 +77,7 @@ Things: 23. Actions: 97. Rules: 1000 (decided 571, removed 121, today 248, unkno
 | part-3-templates/legal-template/open-in-editor.md | 4 | 0 | 1 |
 | part-3-templates/legal-template/reclaim-as-version.md | 2 | 0 | 1 |
 | part-3-templates/legal-template/update.md | 3 | 0 | 2 |
+| part-4-requests/feature-intake-requester-view.md | 0 | 0 | 1 |
 | part-4-requests/kinds-legal-comment-origin.md | 0 | 0 | 1 |
 | part-4-requests/kinds-request-activity-kind.md | 0 | 0 | 2 |
 | part-4-requests/legal-activity/00-about.md | 11 | 0 | 12 |
@@ -107,7 +108,7 @@ Things: 23. Actions: 97. Rules: 1000 (decided 571, removed 121, today 248, unkno
 | part-4-requests/legal-email/create.md | 12 | 1 | 5 |
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 2 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
-| part-4-requests/legal-request/00-about.md | 56 | 1 | 62 |
+| part-4-requests/legal-request/00-about.md | 57 | 1 | 62 |
 | part-4-requests/legal-request/delete.md | 6 | 0 | 2 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 16 | 0 | 8 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 11 |
