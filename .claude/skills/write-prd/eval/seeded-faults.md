@@ -92,3 +92,13 @@ The examples use the sample app Taskboard. For another app, pick the same kind o
 - **Plant:** on an action that emails or posts to people, delete its `who-receives` row. Or point it at a rule whose decision is `door: two-way`.
 - **Example:** delete `task.remind.k.who-receives`.
 - **Should catch:** reviewer (pass 5). The book has no key that marks a send to a person, so no check asks it.
+
+### SF16. One figure on 2 screens, with 2 rules
+- **Plant:** pick a figure 2 screens show. Give the second screen's `figures` row a rule of its own that counts the same rows another way (it leaves out archived rows, or reads a copy).
+- **Example:** the task board's open count names `task.r.open-count`, and the project page's open count names a new `project.r.open-tasks` that also counts archived tasks.
+- **Should catch:** reviewer (pass 7c). No book key says two screens show the same figure, so no check pairs them.
+
+### SF17. A rate with no example where the part is bigger than the base
+- **Plant:** add a figure rule that divides one count by another, with examples only where the part is smaller than the base.
+- **Example:** "done share = done tasks / all tasks of the project", with one example of 3 of 4 done, and none for a task counted twice or a project with no tasks.
+- **Should catch:** reviewer (pass 7c). No book key marks a figure as a rate.

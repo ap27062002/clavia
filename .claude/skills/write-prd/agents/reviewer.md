@@ -30,6 +30,9 @@ Do the passes in this order. Each finding gets one row.
    - List each rule that writes the field and its condition. Two rules whose conditions can both hold, and that write different values, with neither saying `unless <the other rule id>`, are `missing`: code that runs both undoes one with the other on every save.
    - Open the quote of each limit (a longest text, a highest number). A quote about another record kind (the folder's limit on a project field), or a limit with no quote and no measured real value, is `wrong-fact`.
    - A refusal whose examples show only the refused call is `missing`. Read that one example, on this page or a sibling's, shows the call just across the line going ahead. No check can tell the two apart from the page.
+7c. **One figure, side by side (every screen's `figures` row).** No book key says that two screens show the same figure, so no check can pair them.
+   - List each figure the screens show (a count, a total, a rate, a status) and the rule its screen's `figures` row names. The same figure (the same rows counted the same way) on 2 or more screens with 2 rules, or with one screen naming no rule, is `missing`: each screen works it out its own way, and they disagree.
+   - A figure that divides one count by another (a rate, a share) needs an example where the part is bigger than the base (a late or double-counted row) and one where the base is 0. Either one missing is `missing`. A rate once showed over 100%.
 8. **PM quotes (every `pm:` source).** Open the answer row or request line. The rule must say what the PM said, and no more. An added detail is `wrong-fact`.
 9. **Eye-read controls (every one in `gaps.read_by_eye`).** Open the control's image. Check its label and its screen. A control read wrong is `wrong-fact`.
 10. **"Silent" claims (every decision that says the reference is silent).** Search 2 more terms of your own: a synonym, the field name, the screen label. A hit is `wrong-fact`.
@@ -97,7 +100,7 @@ When what you review has more than 150 `today` rows, the caller starts a second 
 - Blocking is `yes` for invented, stale, wrong-fact, decorative-quote, not-carried, and missing behaviour of an inventory action. Blocking is `no` for wording that is only unclear.
 
 ## 6. Judged by
-- No script: no script reads `review/round-<n>.md` yet. The integrator sends each finding to the page's owner.
+- The integrator sends each finding to the page's owner. After round 3, `<plugin>/skills/write-prd/book/scripts/open_findings.py` reads the last `review/round-<n>.md`: the `blocking` cell of each finding row, and the `## Open findings` rows the integrator adds. So keep the finding table's columns as above.
 - The counts in the header meet the floors: 100% of action pages, 100% of `started_from`, 100% of cited automations, at least 20% and at least 30 `today` rows. Also 100% of `pm:` quotes, eye-read controls and "silent" claims.
 - Each finding has a path and a quote that a script can find again.
 - In the eval, the reviewer is scored on how many planted wrong facts it finds.

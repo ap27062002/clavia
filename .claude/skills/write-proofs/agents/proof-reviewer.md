@@ -29,6 +29,7 @@ Do the passes in this order. Every row gets a line in section 2. Each problem ge
    - the row hands an output out of the app (a snippet, an email, a file, an address) and checks only that it went, so an output that holds an internal host, a code comment, a fallback branch or a test value passes;
    - the screen is read with short names and few items, or at one width, so a time cut off in a fixed-width cell passes;
    - the setup crosses a cap by one, or expects "at most N", so a build with another fixed number passes;
+   - a figure divides one count by another (a rate, a share), and every row seeds a part smaller than the base, so a build that shows 125% passes;
    - a race row gives a delay or says "at the same time", and no step makes both reads happen before either write, so it passes by luck;
    - the caller sends a value the server also knows (who they are, a role, a price), and no row sends a wrong one, so a build that trusts the caller passes.
    If the wrong build passes, the finding is `wrong-build-passes` or `seeded-wrong`, blocking.

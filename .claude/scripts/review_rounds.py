@@ -7,7 +7,7 @@ person, as a row under "## Open findings" with a what and a why left open, does 
 it. After the step passes, close() moves the review and its rounds into agreed/, so the next review starts
 again at round 1.
 
-write-proofs' `agree` and make-decisions' D16 read this. Each step closes a passed review, so the next one starts
+write-proofs' `agree`, make-decisions' D16 and write-prd's `open_findings.py` read this. Each step closes a passed review, so the next one starts
 at round 1: write-proofs' `agree` right after it agrees the rows, and make-decisions' `blind_doors.py` (step 5)
 when the next review starts, because review-pack still reads the passed review's Open findings (#244). Standard
 library only, like judged.py: each caller reads its own review file and passes the round, its open blocking
@@ -31,17 +31,20 @@ def earlier_rounds(path, rnd):
     return [f"{stem}-round-{n}.md" for n in range(1, rnd)]
 
 
-def round_faults(path, rnd, last, blocking, handed, hand_how):
+def round_faults(path, rnd, last, blocking, handed, hand_how, earlier=None):
     """(faults, {finding id: its Open findings row} for each blocking finding the last round hands to the person).
     blocking: the ids of the review's blocking findings still open. handed: {finding id: row} of its
     "Open findings" table (finding | what | why left open). hand_how: what the main session does to hand a
-    finding to the person, said in the fault after the last round."""
+    finding to the person, said in the fault after the last round. earlier: the paths of the earlier rounds,
+    for a review whose rounds are named another way (write-prd's review/round-<n>.md); by default
+    earlier_rounds(path, rnd)."""
     name = os.path.basename(path)
     faults = []
     if rnd > last:
         faults.append(f"{name}: round {rnd}; a review runs at most {last} rounds. After round {last}, {hand_how}")
     faults += [f"{name}: round {rnd}, but {os.path.basename(f)} is missing: each new round first renames the "
-               f"last one to it" for f in earlier_rounds(path, min(rnd, last)) if not os.path.isfile(f)]
+               f"last one to it" for f in (earlier_rounds(path, min(rnd, last)) if earlier is None else earlier)
+               if not os.path.isfile(f)]
     passed = {}
     for fid in blocking:
         h = handed.get(fid)

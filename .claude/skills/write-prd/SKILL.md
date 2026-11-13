@@ -24,6 +24,7 @@ Folder names in angle brackets come from `product-book.json` at the app repo roo
 | `book/scripts/build.py`, `check.py`, `test_checks.py` | build the joined pages, run the checks | book builder |
 | `book/scripts/pm_questions.py` | read and count the open questions and the PM's saved answers | book builder |
 | `book/scripts/drop_out_rows.py` | drop the open gap rows of a feature a decision takes out | book builder |
+| `book/scripts/open_findings.py` | after the last review round, check each blocking finding left is an open question that blocks its rules | book builder |
 | `book/scripts/rename_ids.py` | give moved rows the id of their new page, in the book and the gap rows (Way 3 split) | book builder |
 | `book/scripts/journeys.py` | list the readers journeys must test, and check `journeys.md` | book builder |
 | `readers/<stack>/read.py` | read an app's code into `inventory.json` | reader builder |
@@ -189,6 +190,8 @@ Then start a new reviewer (not the same one) for round 2. It re-checks every rou
 At most 3 review rounds. After that, any blocking finding left goes to the person, with the evidence, as a question on the page.
 Its `blocks:` names the rule ids the finding is about, and each of those rules goes back to `unknown` with that question id.
 Its door follows the usual rules. A one-way one holds back each ticket on those rules, because dev-loop's `pick.py` refuses a rule an open one-way question blocks.
+Then add a row under `## Open findings` in the round 3 file: `| <finding> | <q. id>: <what> | <why left open> |`.
+`python3 <plugin>/skills/write-prd/book/scripts/open_findings.py <book> --review <work>/review` checks the hand-off: each blocking finding of the last round has that row, its question is in the book and open, and each rule it blocks is `unknown` and names it in `questions:`. The rounds rule (at most 3, a hand-off only in round 3) is `scripts/review_rounds.py`'s, as for write-proofs and make-decisions.
 
 ### Step 9. Last read of the code
 
@@ -209,7 +212,7 @@ Done means every line below is true. Report each as a number.
 | action pages with no `started_from` from the inventory | 0 |
 | inventory things and actions with no page and no `not-written` reason, leaving out `only_reads` rows | 0 |
 | report line "source quotes not found again" | 0 |
-| blocking findings in the last review round | 0 |
+| `open_findings.py <book> --review <work>/review` exit code (blocking findings in the last review round that are not an open question on the page) | 0 |
 | `today` rows the reviewers checked against the source | at least 20%, and at least 30 rows |
 | action pages whose `started_from` a reviewer opened | 100% |
 | cited automations checked to be the highest saved version | 100% |
@@ -219,6 +222,7 @@ Also give the person:
 - every `not-written` reason, in one list;
 - every read-only item that others call, with no page and no `not-written` reason (report line R40), by name. It does not stop done. A page for it or a reason takes it off the line. A read-only item with no known caller is not named;
 - every open question that is a one-way door, first;
+- every finding `open_findings.py` names as handed to the person, with its question;
 - every history row that copies a personal field (report line R14), with its question;
 - the count of pages by kind, and of rules by status (`today`, `decided`, `unknown`, `conflict`, `removed`).
 
@@ -415,6 +419,7 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | A snippet handed to an outside reader held an internal host, a comment and a fallback branch, while every test of what it does passed | 2 PRs, each found after a person read it | K105 asks `outside-must-not-hold` of an action whose `outside` case is answered |
 | A create checked once, at once, after a 504 said "nothing was made" while the write still ran, so the retry made a copy | 1 PR, duplicates on each retry | K106 asks `lost-answer` of a create started from a screen |
 | A thing in one of 2 areas had a rule per area and none for which area, so 4 readers each decided it their own way | 1 PR, 4 readers merged into 1 | K108 asks one rule that uses every link of one stored id |
+| One figure on 2 screens, each with its own read; a rate showed over 100% | 2 PRs, each found after a person saw it | the `figures` case asks one rule per figure and the part-bigger-than-base example; reviewer pass 7c asks it, as no book key says two screens show one figure |
 | A rule sets a choice field to a default the field does not list, so every write with it is refused | 1 PR, found after a person hit it | K93 asks each fixed value against the field's `choice: a, b, c` list |
 | A feature reaches design and nobody asked how many people use it at once, how many times a day it runs, or what one call may cost | 22 of 22 features in one app book | K86 asks `load:` and `cost:` of each feature: targets, a main question, or n/a |
 | A click step or a picker tip written as a refusal ("Navigate to your inactive campaign" became "refuse delete") | 5 | R21 lists them |
