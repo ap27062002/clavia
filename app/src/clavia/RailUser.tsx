@@ -1,5 +1,6 @@
 // The signed-in person at the foot of the rail, and the menu it opens: the reference's account
-// card (app.js accountCard), cut to the two rows that do something today.
+// card (app.js accountCard), cut to the two rows that do something today. Since LB-652 the menu
+// wears the rail's own dark green, says whose it is, and sits above the person's row.
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -28,7 +29,7 @@ export function RailUser({ name }: { name: string }) {
       onError: (error) => {
         if (sessionAlreadyOver(error)) return toLogin()
         setSigningOut(false)
-        toast.error('Could not sign out. Try again.')
+        toast.error('Could not log out. Try again.')
       },
     },
   })
@@ -56,7 +57,7 @@ export function RailUser({ name }: { name: string }) {
     }
     if (saved === false) {
       setSigningOut(false)
-      toast.error('Some changes could not be saved, so you are still signed in. Try again.')
+      toast.error('Some changes could not be saved, so you are still logged in. Try again.')
       return
     }
     logout.mutate()
@@ -77,14 +78,20 @@ export function RailUser({ name }: { name: string }) {
         <span className="rail-user-text">
           <span className="rail-user-name">{name}</span>
         </span>
+        <svg className="rail-user-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m4.5 6.5 3.5 3.5 3.5-3.5" />
+        </svg>
       </button>
       {menu.anchor && (
         <WaysMenu
           small
+          className="rail-acct-menu"
+          alignLeft
+          head={name}
           anchor={menu.anchor}
           ways={[
-            { key: 'settings', name: 'Settings', icon: <NavIcon name="settings" /> },
-            { key: 'sign-out', name: 'Sign out', icon: <NavIcon name="signOut" /> },
+            { key: 'settings', name: 'Settings', icon: <NavIcon name="gear" /> },
+            { key: 'sign-out', name: 'Log Out', icon: <NavIcon name="signOut" /> },
           ]}
           onPick={(key) => (key === 'settings' ? navigate('/settings') : askSignOut())}
           onClose={menu.close}
@@ -92,9 +99,9 @@ export function RailUser({ name }: { name: string }) {
       )}
       {asking && (
         <ClaviaConfirm
-          title="Sign out"
-          lead="Are you sure you want to sign out?"
-          action="Sign out"
+          title="Log out"
+          lead="Are you sure you want to log out?"
+          action="Log out"
           tone="primary"
           onConfirm={() => void signOut()}
           onClose={() => setAsking(false)}

@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**271 confirmed, 0 still to check, 333 dropped.**
+**274 confirmed, 0 still to check, 333 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 266 |
+| normal | 269 |
 
 | kind | rows |
 |---|---|
 | missing-action | 42 |
 | marked-not-built | 3 |
 | missing-screen-control | 62 |
-| rule-differs | 135 |
+| rule-differs | 138 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -60,6 +60,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-633-request-chats-playbook-import | 1 |
 | slice.lb-636-apply-choice-notes | 2 |
 | slice.lb-644-review-shows-section-numbers | 1 |
+| slice.lb-652-account-menu-look | 3 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -181,7 +182,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 27 |
+| part-1-chat | 30 |
 | part-2-playbooks | 62 |
 | part-4-requests | 80 |
 | part-6-vault | 51 |
@@ -198,7 +199,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (266)
+## Confirmed: normal (269)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -222,9 +223,12 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.composer.box.new-chat-conversation-placeholder | rule-differs | screen.composer.box | the box says Write a message… in a conversation (screen.composer.box); the prototype's conversation box reads Write a message… and only its Home box asks Ask anything, or hand over a piece of work… (proto:src/app.js) | a New Chat conversation, once sent or reopened from History, kept the greeting's placeholder Ask anything, or hand over a piece of work… in its docked box, because HomeScreen passes that one placeholder to the copilot dock for both the opening and the conversation (Atlas LB-563) | fe:clavia/chat/chatStart.ts "return home && !opening ? CONVERSATION_PLACEHOLDER : placeholder" | slice.composer-box-new-chat-placeholder |
 | rule-differs:screen.home-screen.k.before-first-answer.circular-loader | rule-differs | screen.home-screen.k.before-first-answer | one circular loader until the copilot has loaded or a conversation's draft is read | an empty block of full height | fe:clavia/home/HomeScreen.tsx "<Suspense fallback={<div className=" | slice.playbook-details-page-loading |
 | rule-differs:screen.home-screen.send.home-box-look | rule-differs | screen.home-screen.send | New Chat's ask box before the first message is the reference app's Home box (clavia-psi.vercel.app/#home): 16px corners, a 1px #E8E4DF border, no shadow, 16.5px text, + on the left, the model picker and a send arrow on the right, 660px wide | New Chat's opening wore Build with AI's box (.pb-create-ask): 24px corners, a shadow, a #EDEBE8 border, 15px text, no model picker and no send arrow (QA measured 115px tall; LB-495) | fe:clavia/chat/CopilotDock.tsx "keepSend={opening}" | slice.home-screen-ask-box |
+| rule-differs:screen.rail.account-settings.sliders-icon | rule-differs | screen.rail.account-settings | Settings, with a cog, the first row of the menu under the person's name (Atlas LB-652) | Settings shows the sliders icon | fe:clavia/RailUser.tsx "name: 'Settings'" | slice.lb-652-account-menu-look |
+| rule-differs:screen.rail.account.white-menu | rule-differs | screen.rail.account | the person's row shows a chevron that points up while the menu is open, and opens a small menu just above the row, in the rail's own dark green, with the person's name on its first line (Atlas LB-652) | the person's row shows only their face and name, and opens a white popover with no name on top | fe:clavia/RailUser.tsx "onClick={menu.toggle}" | slice.lb-652-account-menu-look |
 | rule-differs:screen.rail.collapse.folds-beside-a-playbook | rule-differs | screen.rail.collapse | the nav rail folds while a playbook is docked beside its chat, as it does for Submit with AI, and leaving gives back the rail the person had (Atlas LB-576, Aashima Chopra) | only Submit with AI asked for the fold, so a person who had unfolded the rail kept it open beside a playbook and its chat | fe:clavia/assistant/AssistantScreen.tsx "the chat shares the width with the request, so the rail folds while it is open (LB-351)" | slice.chat-thread-edit-with-chat-opening |
 | rule-differs:screen.rail.collapse.opens-folded | rule-differs | screen.rail.collapse | the nav rail opens folded to its icons on every screen when the browser keeps no fold of the person's own; only their own unfold draws it wide, and that choice is remembered (Atlas LB-562, Apoorva Ankit: side panel minimized by default) | with nothing kept in the browser the rail opened wide, its full version with labels, on every module the person opened from the menu (fe:clavia/railStore.ts read only 'collapsed' as folded) | fe:clavia/railStore.ts "return window.localStorage.getItem(STORAGE_KEY) !== 'expanded'" | slice.rail-opens-folded |
 | rule-differs:screen.rail.phase-menu | rule-differs | screen.rail | the rail lists New Chat, Playbooks and Intake; Templates, Agents, Vault, Contracts and Projects are hidden for this phase, their routes kept | the rail lists all eight sections | fe:clavia/railNav.ts "export const HIDDEN_THIS_PHASE" | slice.rail-sign-out-and-phase-menu |
+| rule-differs:screen.rail.sign-out.says-sign-out | rule-differs | screen.rail.sign-out | the row says Log Out; the dialog asks Log out with Are you sure you want to log out?; the failures say Could not log out. Try again. and Some changes could not be saved, so you are still logged in. Try again. (Atlas LB-652) | the row, the dialog and both failure messages say sign out | fe:clavia/RailUser.tsx "askSignOut()" | slice.lb-652-account-menu-look |
 | rule-differs:screen.request-artifact.edit-row.value-wraps | rule-differs | screen.request-artifact.edit-row | every row of the request card beside a Submit with AI chat shows the row's own value inside the card (Atlas LB-588, under LB-270 Intake QA: a long Purpose ran past the card's edge when the panel was narrowed) | a text value's button kept the status pill's one-line style, so a long Purpose or address held one line wider than the value column and ran past the card's edge on a narrow canvas | fe:clavia/clavia.css ".mx-st-text { min-width: 0; max-width: 100%; white-space: normal;" | slice.canvas-request-card-fits-narrow |
 | rule-differs:screen.thread-screen.comment.delete-icon | rule-differs | screen.thread-screen.comment | the Comment control opens the chat's Comments panel beside the conversation; the panel is drawn as the app's other comment panes are (Atlas LB-589, under LB-270 Intake QA: a comment's own delete is the playbook comments' trash icon, not a word) | each of the signed-in person's own comments in the chat's Comments panel carried the word Delete as plain grey text, where the playbook comments pane shows a trash icon button | fe:clavia/chat/ChatComments.tsx "import { TRASH_ICON } from '@/clavia/intake/CommentsPane'" | slice.chat-thread-comments-delete-icon |
 | rule-differs:screen.thread-screen.k.before-first-answer.circular-loader | rule-differs | screen.thread-screen.k.before-first-answer | a playbook's conversation shows one circular loader until its thread has loaded | an empty block | fe:clavia/chat/ThreadScreen.tsx "<Suspense fallback={<div className=" | slice.playbook-details-page-loading |

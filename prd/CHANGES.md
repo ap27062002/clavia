@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-13: chg.2026-11-13.lb-652-account-menu-look — the account menu at the foot of the rail wears the rail's dark green, opens above the person's row with their name on top, and holds Settings with a cog and Log Out; the row shows a chevron, and the confirm dialog and messages say log out, as the PM team asked on LB-652 (screen.rail.account, screen.rail.account-settings, screen.rail.sign-out).
 - 2026-11-13: chg.2026-11-13.lb-637-playbook-chat-editors — an Admin or a Contributor on a playbook's own chat edits the playbook, and a Commenter on it sees the playbook and its chat read only and comments, as Nishtha Sharma answered on LB-637 (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers, dec.2026-11-13.a-chat-commenter-reads-the-playbook-only).
 - 2026-11-13: chg.2026-11-13.lb-642-playbook-hard-delete — a playbook delete is permanent whatever names it, and keeps nothing for the contracts and reviews that name it; only the owner or a legal admin deletes, and the confirm dialog no longer says it is archived instead, as Harshal Kotti answered on LB-642 (obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete).
 - 2026-11-12: LB-610 Building your request sits centred, with no read — the working card beside a Submit with AI chat sits in the centre of the request panel, and Working out the request type shows no word before the type is known, as Hitansh Chandra asked on LB-610 (canvas.open-request.r.building-the-request-shows-the-working-card).

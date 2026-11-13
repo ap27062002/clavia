@@ -222,6 +222,29 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .rail-user-name { font-size: 13px; line-height: 1.35; }
+/* points down, and up while the account menu is open above it (LB-652) */
+.rail-user-chev { flex: none; width: 14px; height: 14px; color: var(--rail-text-soft); transition: transform var(--fast) var(--ease), opacity var(--fast) var(--ease); }
+.rail-user[aria-expanded="true"] { background: var(--rail-hover); }
+.rail-user[aria-expanded="true"] .rail-user-chev { transform: rotate(180deg); }
+.app[data-rail="collapsed"] .rail-user-chev { opacity: 0; }
+/* the account menu, in the rail's own dark green (LB-652); drawn at the end of the body, so the
+   rail's colours are spelled out from the tokens here */
+.menu.rail-acct-menu {
+  width: 256px; min-width: 0; padding: 4px 6px 6px;
+  background: var(--cv-rail-bg-active-solid);
+  border: 1px solid var(--cv-rail-line);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .55);
+}
+.rail-acct-menu .pb-ways-head {
+  padding: 10px 10px 10px; margin: 0 -6px 4px;
+  border-bottom: 1px solid var(--cv-rail-line);
+  font-size: 13px; color: var(--cv-rail-text-soft);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.rail-acct-menu .pb-way { color: var(--cv-rail-text); padding: 9px 10px; }
+.rail-acct-menu .pb-way:hover, .rail-acct-menu .pb-way:focus-visible { background: var(--cv-rail-active); }
+.rail-acct-menu .pb-way-ic, .rail-acct-menu .pb-way:hover .pb-way-ic, .rail-acct-menu .pb-way:focus-visible .pb-way-ic { color: var(--cv-rail-text); }
+.rail-acct-menu .pb-way-n { font-size: 13.5px; }
 .app[data-rail="collapsed"] { --rail-w: 56px; }
 /* a playbook open full screen from a list: no rail, as on its link's page (LB-279) */
 .app[data-rail="hidden"] .rail { display: none; }

@@ -1,0 +1,42 @@
+{
+ "slice": "slice.lb-652-account-menu-look",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-13T16:40:55Z",
+ "seeds": [
+  "screen.rail.account",
+  "screen.rail.account-settings",
+  "screen.rail.sign-out",
+  "screen.rail.account-settings",
+  "screen.rail.account",
+  "screen.rail.sign-out"
+ ],
+ "rows": [
+  {
+   "id": "screen.rail.account",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.rail.account-settings",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.rail.sign-out",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

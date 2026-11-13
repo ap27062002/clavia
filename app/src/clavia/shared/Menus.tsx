@@ -123,6 +123,9 @@ export function WaysMenu({
   onClose,
   small = false,
   span = false,
+  head,
+  className,
+  alignLeft = false,
 }: {
   anchor: HTMLElement
   ways: Way[]
@@ -131,8 +134,13 @@ export function WaysMenu({
   small?: boolean
   /** as wide as the anchor, edge to edge */
   span?: boolean
+  /** a line above the rows that is not one of them, such as whose menu it is */
+  head?: string
+  className?: string
+  /** from the anchor's left edge, rather than its right */
+  alignLeft?: boolean
 }) {
-  const el = usePopover(anchor, onClose, true, undefined, span)
+  const el = usePopover(anchor, onClose, !alignLeft, undefined, span)
   // A menu takes the focus when it opens, so the arrow keys work straight away from the
   // keyboard — the list is drawn at the end of the body, out of the page's tab order.
   useEffect(() => {
@@ -141,12 +149,13 @@ export function WaysMenu({
   return createPortal(
     <div
       ref={el}
-      className={`cv-app menu pb-ways${small ? ' pb-ways--sm' : ''}`}
+      className={`cv-app menu pb-ways${small ? ' pb-ways--sm' : ''}${className ? ` ${className}` : ''}`}
       role="menu"
       style={{ position: 'fixed' }}
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => arrowKeys(e, '.pb-way')}
     >
+      {head ? <div className="pb-ways-head">{head}</div> : null}
       {ways.map((w) =>
         'sec' in w ? (
           <div key={`sec-${w.sec}`} className="pb-way-sec">
