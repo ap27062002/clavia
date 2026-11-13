@@ -9,7 +9,7 @@ status: done
 
 # Proof review: feat.every-version-editable, round 11
 
-Scope of this round: one new draft row, proof.ana-sends-edited-v1-from-the-send-dialog (PM answer 8B, pm:answers.md:383 "8B"). Every other row of the feature was agreed in earlier rounds and is listed as agreed, not re-read.
+Scope of this round: one new draft row, proof.ana-sends-edited-v1-from-the-send-dialog (PM answer 8B, pm:answers.md "8B"). Every other row of the feature was agreed in earlier rounds and is listed as agreed, not re-read.
 
 ## 1. Counts
 | measure | count |

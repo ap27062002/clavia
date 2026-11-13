@@ -692,6 +692,64 @@ class Finder:
                      f"{entry.get('value', kid)} (inventory list: {entry.get('list', '?')})",
                      f"the inventory lists {kid} with no book row of its own")
 
+    def trigger_path_skips(self):
+        """A trigger kind listens to a history kind (`listens to`), and the actions that write that kind name it in
+        `writes_history` (#252). The trigger engine reads the events that go through one shared step, so a writer
+        that stores the event straight in the table never fires the trigger. The code shows the step by structure:
+        another writer of the same history list reaches the table only through a call (`writes_through_calls`), to
+        an automation that writes the table itself. A writer that writes that table itself, calls none of those
+        steps and is not one of them is a row. With no writer through a call, the code shows no shared step, and
+        there is no row: the trigger may read the table itself."""
+        kinds, acts = self.T.get("kinds", {}), self.T.get("actions", {})
+        writers = {}
+        for aid, a in acts.items():
+            for h in a.get("writes_history") or []:
+                writers.setdefault(h, []).append(aid)
+        listened = {}
+        for kid, k in kinds.items():
+            if (k.get("status") or "").strip() in ("built", "gated"):
+                for h in ID_FIND.findall(k.get("listens to") or ""):
+                    listened.setdefault(h, []).append(kid)
+
+        def calls_of(auto):
+            seen, todo = set(), list((self.inv_autos.get(auto) or {}).get("calls") or [])
+            while todo:
+                c = todo.pop()
+                if c not in seen:
+                    seen.add(c)
+                    todo += (self.inv_autos.get(c) or {}).get("calls") or []
+            return seen
+
+        for h, trigs in sorted(listened.items()):
+            lst = (kinds.get(h) or {}).get("_list")
+            same_list = {w for kid, ws in writers.items() if (kinds.get(kid) or {}).get("_list") == lst for w in ws}
+            tables, steps = set(), set()
+            for w in same_list:
+                inv = self.inv_actions.get(w) or {}
+                through = set(inv.get("writes_through_calls") or [])
+                for c in calls_of(inv.get("automation")):
+                    if through & set((self.inv_autos.get(c) or {}).get("writes") or []):
+                        tables |= through
+                        steps.add(c)
+            if not steps:
+                continue
+            for w in sorted(set(writers.get(h) or [])):
+                inv = self.inv_actions.get(w)
+                if not inv or inv.get("automation") in steps or calls_of(inv.get("automation")) & steps:
+                    continue
+                own = sorted(tables & set(inv.get("writes") or []))
+                if not own:
+                    continue
+                names = ", ".join(sorted((self.inv_autos.get(s) or {}).get("name") or s for s in steps))
+                labels = ", ".join(f"{t} ({kinds[t].get('label') or t})" for t in sorted(trigs))
+                self.new("rule-differs", w,
+                         f"the trigger {labels} listens to {h}, which {w} writes. Other writers of the same history "
+                         f"list store it through {names}, the step the trigger engine reads. Does {w} go through that "
+                         f"step, and keep the value the trigger compares under the key the matcher reads?",
+                         f"{w} writes {', '.join(own)} itself ({inv.get('automation_name') or inv.get('automation') or 'no automation'}) "
+                         f"and calls none of {names}, so the trigger may never fire",
+                         source=inv.get("source", ""), rid=f"rule-differs:{w}.skips-trigger-path")
+
     def code_aliases(self):
         """The aliases of the code the reader read. A quote under any other alias (a reference product's docs,
         a frame) says what that source shows, never that our code has it."""
@@ -1679,6 +1737,7 @@ class Finder:
         self.stale_actions()
         self.reader_gaps()
         self.catalogue_gaps()
+        self.trigger_path_skips()
         self.screen_text_mismatches()
         self.screen_texts_built()
         self.sibling_concerns()

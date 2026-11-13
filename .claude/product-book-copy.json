@@ -1,6 +1,6 @@
 {
-  "claude_md": "c01e9e4e5f81d19bb1a47e0bef536e3fab725d0796b2649dc4bbf7b5d89ad497",
-  "commit": "1679b2eed41a4b26053def1fd445e4060c8d9a74",
+  "claude_md": "4d9d3a3497c4055a068ef88bba33aa788a2e18c42ec5f1d7185c37736f9dc7fa",
+  "commit": "5190319d9a2b24fcb774305909da3b9b5075cff0",
   "files": {
     "scripts/add_finding.py": "3fedd586f7f53512b060b777503fe75e45854ba01ed102d5d6ced05b8dd63b3e",
     "scripts/check_cards.py": "0fa5c61c96ecfc5fdda039ece70762a81f6ace34a94eb32d8c63bbf81965eea5",
@@ -567,13 +567,13 @@
     "skills/review-pack/templates/review.md": "a9fabd1a44cf917eaf43954093c148a03de57c76d8191b3ff20870d8ed294656",
     "skills/review-pack/templates/summary.md": "e617969d71ed0997250390c93fec9c16971c74a1116be13df29a1f81f08517a9",
     "skills/scan-gaps/README.md": "34dc100cbdb2ed17ceae6c8b54ae19d47fd2d1d07a6f2875de75e922c3e734cc",
-    "skills/scan-gaps/SKILL.md": "cb6ac4fa3ee0aa6d6695c94a3d46d94c569ab690c5bb48403d2c3347e39e866b",
+    "skills/scan-gaps/SKILL.md": "9bf728926032d3e00b72fd082587206d5390bfdefbfeb97168a67a2b728c9c06",
     "skills/scan-gaps/agents/gap-confirmer.md": "d71d977af0efd31ed858912fc326b84ce732a31bf4dbf4270a2ddcb35e74172d",
     "skills/scan-gaps/agents/gap-reviewer.md": "dc1ad3cf38a14576578903fc6349ee91ce251ccbd92a47e3d120a04e68c8d11f",
     "skills/scan-gaps/scripts/check.py": "552396d75adf26ba0ba9b6b52a5c32995421368bc7140077cbc764dbc1b405a4",
     "skills/scan-gaps/scripts/chunk.py": "889304f5983bc199e51b0a4aa07a03c1fd2e57b98b46d20f1fcf87b73bc5bf39",
     "skills/scan-gaps/scripts/common.py": "53aab9151160bdebb57aede87c438febc06f1c2bfddd390be700fa4519c6d409",
-    "skills/scan-gaps/scripts/find.py": "17a6428cc8b0c6e9cc6e3ea2ba9a7b708117fda8bd175003fc27ddd5a4484db9",
+    "skills/scan-gaps/scripts/find.py": "0de05b4e55fbcc5dc276c9a7f720c251e5db15aa3cac29fd60e8d98b51eb05be",
     "skills/scan-gaps/scripts/fixtures/findings-sample.md": "9b8ff80128d0e67a6a6715408753f9ad3674f5865cf7beb775c27ffdaf5e44cf",
     "skills/scan-gaps/scripts/fixtures/findings-sample/README.md": "ff5791895584338295a1da3fd170dfb4c2f8fd425e139f9d118960c6585c8c40",
     "skills/scan-gaps/scripts/fixtures/findings-sample/closed/part-1-projects.md": "54bca2b82c04bb2d8a49ffcf9d066c047c09e2bbde60f4834d4c54048e1801d5",
@@ -598,7 +598,7 @@
     "skills/scan-gaps/scripts/pick_sample.py": "dba2a449ba057924029703f901dcc6be67beab922397e28ba224a2d3dea46116",
     "skills/scan-gaps/scripts/seed.py": "5d7e4a4ed50c85ffdf6aac6a2d2d668205400b8d32e84b51990d436ba988fd31",
     "skills/scan-gaps/scripts/show_code.py": "78f345d6d2c0eef11e0bd153c3e0e049ed52269dbfb2d0494f4b18d2b3e99b8d",
-    "skills/scan-gaps/scripts/test_scan.py": "042ebc640b6f299742923ea420dc413d9ee4e681987a19a48fe0042f58906f96",
+    "skills/scan-gaps/scripts/test_scan.py": "3b0b8d0b5c3bf46e683287b97c4aac282d49277f2c6de5dc70d2eb4c5dc4a6ca",
     "skills/scan-gaps/templates/findings-README.md": "b2dfa5d6b10f9685084f37e7d9b36ad2cb16be1cc5cf4a5f77dad617b888b985",
     "skills/write-back/SKILL.md": "d5d54ac0fd911bc0c475cf8ab14c58e74e1fc0dc41b85c78e5ffb909ab70e0d1",
     "skills/write-back/agents/bug-converter.md": "8acaf510455d64170ded72cdbf36c5f90f9c96288c6ed4b89331c6805d261bc8",
@@ -799,7 +799,7 @@
   },
   "note": "Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: change the plugin repo, and its GitHub Action opens a PR here.",
   "repo": "unify-apps/product-book",
-  "version": "0.55.0",
+  "version": "0.56.0",
   "workflows": {
     ".github/workflows/product-book-check.yml": "28d79c9c4dea751af5c2507596067cc11624bb091d3e52d793d665e63af36e59"
   }

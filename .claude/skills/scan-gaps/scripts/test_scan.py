@@ -420,6 +420,7 @@ def main():
     test_fold_keeps_each_code_site()
     test_stored_shapes()
     test_marked_not_built()
+    test_trigger_path()
     test_sibling_more_concerns()
     test_sibling_answered()
     test_sibling_false_leads()
@@ -2089,6 +2090,83 @@ None: the import has no screen.
 ## 8. Open questions
 None: nothing is open.
 """
+
+
+EVENT_KINDS = """---
+id: kind.billing-event
+kind: kinds
+title: Billing history types
+of: billing_events.type
+closed: yes
+status: draft
+---
+
+# Billing history types
+
+## 1. What the list is
+The closed list of billing history types, and the trigger that listens to one of them.
+
+## 2. Kinds
+| id | value stored | label | status | calls actions | stores links | outside effect | listens to | source |
+|---|---|---|---|---|---|---|---|---|
+| kind.billing-event.customer-added | `customer_added` | Customer added | built | n/a: a history row calls nothing | n/a: it names its customer only | no | n/a: a history row is not a trigger | app:server/billing.py "customers" |
+| kind.billing-event.invoiced | `invoiced` | Invoiced | built | n/a: a history row calls nothing | n/a: it names its invoice only | no | n/a: a history row is not a trigger | app:server/billing.py "invoices" |
+| kind.billing-event.on-invoiced | `on_invoiced` | When an invoice is made | built | invoice.create | n/a: none | yes | kind.billing-event.invoiced | app:server/billing.py "invoices" |
+
+## 3. Open questions
+None: the list is closed and known.
+"""
+
+
+def trigger_path_rows(customer_calls, invoice_writes, invoice_calls):
+    """The skips-trigger-path rows of one run. The trigger kind on-invoiced listens to the history kind that
+    invoice.create writes. customer.create writes the other kind of the same list, through auto.record-event
+    when customer_calls is set, else itself."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        with open(os.path.join(book, "part-1-billing", "kinds-billing-event.md"), "w") as fh:
+            fh.write(EVENT_KINDS)
+        for thing, h in (("customer", "customer-added"), ("invoice", "invoiced")):
+            edit(os.path.join(book, "part-1-billing", thing, "create.md"),
+                 "writes_history: []", f"writes_history: [kind.billing-event.{h}]")
+
+        def change(d):
+            cust_calls = ["auto.record-event"] if customer_calls else []
+            d["automations"] += [
+                {"id": "auto.record-event", "name": "Record event", "writes": ["billing_events"], "calls": []},
+                {"id": "auto.customer-create", "name": "Customer create", "calls": cust_calls,
+                 "writes": ["customers"] + ([] if customer_calls else ["billing_events"])},
+                {"id": "auto.invoice-create", "name": "Invoice create", "writes": invoice_writes, "calls": invoice_calls}]
+            for a in d["actions"]:
+                if a["id"] == "customer.create":
+                    a.update(automation="auto.customer-create", automation_name="Customer create",
+                             writes=d["automations"][-2]["writes"],
+                             writes_through_calls=["billing_events"] if customer_calls else [])
+                if a["id"] == "invoice.create":
+                    a.update(automation="auto.invoice-create", automation_name="Invoice create", writes=invoice_writes,
+                             writes_through_calls=["billing_events"] if invoice_calls else [])
+        edit_inventory(inv, change)
+        code, out = run(*find)
+        return {i: r for i, r in cand(gaps).items() if i.endswith(".skips-trigger-path")}, out
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_trigger_path():
+    """Issue #252: a trigger was offered and marked built, and its only writer stored the event straight in the
+    history table, around the shared step the trigger engine reads, so it never fired. The code shows the step
+    by its structure: another writer of the same history list reaches the table only through a call."""
+    rows, out = trigger_path_rows(True, ["invoices", "billing_events"], [])
+    row = rows.get("rule-differs:invoice.create.skips-trigger-path") or {}
+    expect(set(rows) == {"rule-differs:invoice.create.skips-trigger-path"} and "Record event" in row.get("code_does", "")
+           and row.get("book_id") == "invoice.create",
+           f"#252: a trigger kind's writer that stores the event itself, around the shared step, is a row (got {sorted(rows)})", out)
+    rows, out = trigger_path_rows(True, ["invoices"], ["auto.record-event"])
+    expect(not rows, f"#252: a writer that goes through the shared step gives no row (got {sorted(rows)})", out)
+    # like a chat app's 'message posted' trigger that reads the messages table itself: every writer stores the
+    # row itself, so the code shows no shared step, and there is nothing to skip
+    rows, out = trigger_path_rows(False, ["invoices", "billing_events"], [])
+    expect(not rows, f"#252: with no writer through a shared step, a direct writer gives no row (got {sorted(rows)})", out)
 
 
 def test_sibling_more_concerns():
