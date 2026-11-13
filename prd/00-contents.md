@@ -147,7 +147,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
 | [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 12 | 0 | 11 |
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 8 | 0 | 7 |
-| [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 10 | 0 | 9 |
+| [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 11 | 0 | 10 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 5 |
 | [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 31 | 2 | 23 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 12 | 2 | 10 |
@@ -165,7 +165,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 56 | 1 | 62 |
-| [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 5 | 0 | 2 |
+| [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 6 | 0 | 2 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 8 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | removed | 3 | 0 | 3 |
@@ -444,6 +444,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Signed DocuSign documents are fetched into the Repository the way Intake fetches its envelopes](decisions/dec.2026-11-13.signed-documents-are-fetched-like-intake.md) | dec.2026-11-13.signed-documents-are-fetched-like-intake | decision | agreed | 0 | 0 | 0 |
 | [Terminating an expired document does not restart its 7 years](decisions/dec.2026-11-13.termination-after-expiry-keeps-the-clock.md) | dec.2026-11-13.termination-after-expiry-keeps-the-clock | decision | agreed | 0 | 0 | 0 |
 | [An edit that makes a document due for the retention erase warns before it saves](decisions/dec.2026-11-13.warn-before-an-edit-makes-it-due.md) | dec.2026-11-13.warn-before-an-edit-makes-it-due | decision | agreed | 0 | 0 | 0 |
+| [A delete goes ahead while the platform cannot erase a version's copy; the copies wait inside the platform for a purge](decisions/dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge.md) | dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

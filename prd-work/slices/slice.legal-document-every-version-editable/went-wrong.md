@@ -27,3 +27,4 @@ slice: slice.legal-document-every-version-editable
 | plan-tasks | check.py P18 searched line | todo.564165 |
 | make-decisions | rule_text after a person's answer | todo.249141 |
 | write-prd | Way 3 step 3 (slice cut before #496) | todo.929876 |
+| write-prd | - | none |

@@ -94,6 +94,8 @@ Task: task:doc-api-refuses-a-write-into-any-versions-doc.
 
 ## Legal Document | Change (`6add049ef14ba609d4f9200e`): v3 to **v4**
 
+> **2026-11-14: this refusal is overruled** (dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge). The delete now goes ahead and leaves each version's copy in the platform. On QA it was changed to match: Change deployed v9 (saved v10); test run 6af75d4bebff035f1a4f96a9 deleted a three-version document, live run 6af75e11ebff035f1a500b35; the envelope-out refusal stays (6af75d32ebff035f1a4f7af8). Word files are not removed (no SharePoint `op: remove`; ERASE_PROVEN=false).
+
 Task: task:change-refuses-a-delete-while-a-copy-cannot-be-erased (9B). In the delete op, after the legal and signing
 checks and before any step that deletes: a document any of whose versions has `artifactId` is refused with "This
 document cannot be deleted yet: one of its versions' copies cannot be fully erased." Nothing is deleted and no Activity
@@ -111,6 +113,8 @@ built: task:change-takes-the-runs-of-every-version. It deletes `OBJ_lb_contract`
 be proven by a run that deletes. The brief allows no deletes. It is also a re-check if LB-550 lands first.
 
 ## Legal Intake | Delete Request (`6ae43df83687116aedfd403d`): v3 to **v4**
+
+> **2026-11-14: this refusal is overruled** (dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge). The delete now goes ahead and leaves each version's copy in the platform. On QA it was changed to match: Delete Request deployed v5 (saved v9), proven on its test copy since only a legal admin may delete a request: the old code refused (6af75dd8158ead43a507e670), the new code deleted (6af75de9158ead43a507ebdc). It still refuses while a version is out for signature.
 
 Sujal's ruling (and 9B): after the request's documents are read, and before the first delete, a request any of whose
 documents has a version with `artifactId` is refused. The message is "This request cannot be deleted yet: the document

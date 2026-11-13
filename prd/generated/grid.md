@@ -69,7 +69,7 @@ Required pairs: 144. Full grid (every action x every link of its thing, in or ou
 | legal-document.add | legal-activity.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 | legal-document.add | legal-document.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 | legal-document.apply-suggestion | legal-document.l.artifact | touches | keep legal-document.apply-suggestion.r.apply-writes-into-the-live-document |
-| legal-document.delete | legal-document.l.artifact | touches | cascade legal-document.delete.r.a-delete-erases-every-versions-editable-doc |
+| legal-document.delete | legal-document.l.artifact | touches | cascade legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased |
 | legal-document.download | legal-document.l.request | touches | keep legal-document.download.r.a-word-copy-made-for-the-person-who-pressed |
 | legal-document.edit-in-place | legal-activity.l.request | touches | keep legal-document.edit-in-place.r.each-save-records-its-editor |
 | legal-document.edit-in-place | legal-document.l.artifact | touches | keep legal-document.edit-in-place.r.typing-makes-no-version |

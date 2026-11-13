@@ -9,6 +9,8 @@ skill_version: git:none files:e3b0c442
 
 # Build every version of a request document editable, with all the actions of the newest
 
+> **Overruled on 2026-11-14 (dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge).** Apoorva Ankit, relayed by Sujal Aggarwal, chose option A of the LB-561 question: a delete goes ahead while the platform cannot erase a version's copy; the document leaves the app, nobody can open its copies, and the copies stay inside the platform until it supports a doc delete, when they are purged. 9B's refusal (legal-document.delete.r.refused-until-every-copy-can-be-erased) and the request-level refusal (legal-request.delete.r.refused-while-a-copy-cannot-be-erased) are removed from the book; legal-document.delete.r.goes-ahead-while-a-copy-cannot-be-erased and legal-request.delete.r.goes-ahead-while-a-copy-cannot-be-erased hold. Every row below that says a delete is refused while a copy cannot be erased is stale until this slice is planned again. The platform has no supported doc delete (`DELETE /api/doc` answers 405; f.2026-11-14-the-platform-has-no-doc-delete).
+
 ## 1. Why
 Apoorva Ankit (PM) asked on Atlas LB-542 on 2026-11-10 for every version of a request document to be editable, with all the actions of the newest version (prd-work/pm/request-2026-11-10-every-version-editable.md); Sujal Aggarwal made it its own feature, LB-561. The book already holds every row (chg.2026-11-10.every-version-editable, merged by book PR #462); this note adds none and lists, as changed, each row the code must now follow, its text kept.
 
