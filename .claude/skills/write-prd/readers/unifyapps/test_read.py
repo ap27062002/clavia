@@ -1194,6 +1194,37 @@ class CodeBuilderAppTest(unittest.TestCase):
             with open(os.path.join(roots[m.group("alias")], m.group("path"))) as fh:
                 self.assertIn(m.group("quote"), fh.read(), src)
 
+    def test_screens_it_did_not_read_are_named(self):
+        # #214: a no-code app keeps its pages in entities/e_interface, which this reader does not read.
+        # Its actions then have no screen start, and the inventory must say it never looked, or every
+        # check that trusts the inventory blames the book for a start the code really has.
+        self.assertEqual(self.inv["gaps"]["screens_not_read"], [])
+        tmp = tempfile.mkdtemp(prefix="reader-test-taskboard-nocode-")
+        try:
+            root = os.path.join(tmp, "taskboard")
+            shutil.copytree(TASKBOARD, root)
+            pages = os.path.join(root, "backend", "entities", "e_interface")
+            os.makedirs(pages)
+            for name in ("taskboard_3.json", "taskboard_4.json"):
+                with open(os.path.join(pages, name), "w") as fh:
+                    json.dump({"id": "taskboard", "name": "Taskboard"}, fh)
+            inv = read_taskboard(os.path.join(tmp, "out"), root=root)
+            self.assertEqual(inv["gaps"]["screens_not_read"],
+                             ["be:entities/e_interface/taskboard_4.json: a no-code app's pages are not read"])
+            out = os.path.join(tmp, "backend-only")
+            with open(os.path.join(TASKBOARD, "config.json")) as fh:
+                cfg = json.load(fh)
+            del cfg["frontend_root"]
+            with open(os.path.join(tmp, "backend-only.json"), "w") as fh:
+                json.dump(cfg, fh)
+            subprocess.run([sys.executable, os.path.join(HERE, "read.py"), os.path.join(TASKBOARD, "backend"), "--out", out,
+                            "--config", os.path.join(tmp, "backend-only.json")], check=True, capture_output=True)
+            with open(os.path.join(out, "inventory.json")) as fh:
+                self.assertEqual(json.load(fh)["gaps"]["screens_not_read"],
+                                 ["no frontend root: the code's screens are not read"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_a_component_row_id_moves_to_the_first_screen_that_mounts_it(self):
         # The reader once gave DoneButton's control one row, on the component. A book that names
         # that id still finds it, as an old id of the first screen's row.

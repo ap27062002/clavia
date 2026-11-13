@@ -1330,6 +1330,41 @@ REPORT_FAULTS += [
     ("R26", "a title says 3 and its sentence says 30",
      FLOOR + [LAST_30, rule_on_complete("keep", "Done tasks stay 3 days", said("keep it for the last 30 days"), QUOTE_30, status="decided")]),
 ]
+# #214: a no-code app keeps its pages where the reader does not read them, so the inventory gives Mark done
+# no screen start. The reader says so in gaps.screens_not_read, and the book's own control row is the start.
+PAGES_NOT_READ = ("INVENTORY-GAPS", "screens_not_read",
+                  ["be:entities/e_interface/taskboard_4.json: a no-code app's pages are not read"])
+NO_COMPLETE_START = [("INVENTORY-SET", "actions", ("task.complete", "started_from", [])),
+                     ("INVENTORY-DEL", "screen_controls", "screen.task-board.mark-done")]
+# the task board is the no-code page: the reader found nothing on it, so it did not read it
+BOARD_NOT_READ = NO_COMPLETE_START + [PAGES_NOT_READ,
+                                      ("INVENTORY-DEL", "screen_controls", "screen.task-board.add-task"),
+                                      ("INVENTORY-DEL", "screen_controls", "screen.task-board.export")]
+EXTRA_FAULTS += [
+    ("INV1", "the reader read every screen, gives Mark done's action no start, and the page names the book's control",
+     NO_COMPLETE_START),
+    # a code app that also holds one no-code page: the reader read the task board (it found Add task there),
+    # so its Mark done row must still match the code, whatever other page the reader did not read
+    ("INV1", "one no-code page is not read, and the page's start is a control row on a screen the reader did read",
+     NO_COMPLETE_START + [PAGES_NOT_READ]),
+    ("INV1", "the reader did not read the screens, and the page names a start that is no control row of the book",
+     BOARD_NOT_READ + [(T + "complete.md", "started_from: [screen.task-board.mark-done]",
+                        "started_from: [screen.ghost.done]")]),
+]
+PASSES += [
+    ("#214: the reader did not read a no-code app's pages, and the page's start is a control row of the book",
+     BOARD_NOT_READ, ["R48"]),
+    # another kind of app: a game's daily reward runs on a timer, not a screen. The reader gives that start,
+    # so nothing leans on the book's controls, and R49 lists nothing
+    ("#214: with the screens not read, an action a timer starts is not listed as started only by the book",
+     [PAGES_NOT_READ], ["R49"]),
+]
+REPORT_FAULTS += [
+    ("R49", "the reader did not read the screens, and Mark done's action starts only from the book's control row",
+     BOARD_NOT_READ),
+    ("R48", "one no-code page is not read, and a control row on a screen the reader did read is not in the code",
+     NO_COMPLETE_START + [PAGES_NOT_READ]),
+]
 FIG_ROW = ("README.md", "| pm | ../sample-src/pm |\n", "| pm | ../sample-src/pm |\n| fig | ../sample-src/pm |\n")
 FRAME = ("NEW:../sample-src/pm/f.md", "Filter\nKeep for 30 days\n", "")
 FIG_ONLY = [("decisions/dec.2026-01-20.pm-is-the-reference.md", "reference: [pm]", "reference: [pm, fig]"),
@@ -1646,6 +1681,9 @@ def apply(cid, book, inv, faults):
             continue
         if where == "INVENTORY":
             inv.setdefault(old, []).append(new)
+            continue
+        if where == "INVENTORY-GAPS":
+            inv.setdefault("gaps", {})[old] = new
             continue
         if where == "INVENTORY-DEL":
             inv[old] = [r for r in inv.get(old, []) if r.get("id") != new]

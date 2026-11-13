@@ -103,7 +103,10 @@ INV_REPORTS = [("R10", "book actions the inventory does not have"),
                ("R40", "read-only items that others call, with no page and no not-written row (what they do with an "
                        "empty input is no rule yet; once one has a page, K77 asks)"),
                ("R48", "control rows the inventory does not have, whose action cell does not say 'no action: gone: "
-                       "<what took it out>' and whose where cell does not start 'ours:' (templates/screens.md)")]
+                       "<what took it out>' and whose where cell does not start 'ours:' (templates/screens.md); "
+                       "skipped for a screen the reader did not read"),
+               ("R49", "action pages INV1 accepts only through a control row of the book, on a screen the reader did "
+                       "not read (inventory gaps.screens_not_read)")]
 
 # A few checks read a list another check fills while it runs (K19 fills `used`, which K20 reads; and so on).
 # --only must keep both ends of a pair, or the reader sees an empty list and wrongly says "no fault" (NOT that
@@ -2941,6 +2944,43 @@ def no_code_yet_actions(B, inv):
             and (a not in rows or not rows[a].get("started_from"))}
 
 
+def screens_not_read(inv):
+    """True when the reader says it did not read some screens (no frontend root, or a no-code app's pages).
+    Then an action with no screen start in the inventory may still start on such a screen, and the book's
+    own control rows are the only list of them (#214)."""
+    return bool((inv.get("gaps") or {}).get("screens_not_read"))
+
+
+def unread_controls(B, inv):
+    """The book's control rows on a screen the reader did not read. A code app may also hold a no-code page,
+    so the flag alone does not say which screens: a screen the reader read has a control or a text in the
+    inventory, and a book row on it must still match the code. With no frontend root, no screen has one."""
+    if not screens_not_read(inv):
+        return set()
+    read = ({".".join(c.get("id", "").split(".")[:2]) for c in inv.get("screen_controls", [])}
+            | {f"screen.{t['screen']}" for t in inv.get("screen_texts", []) if t.get("screen")})
+    return {c for c in B["controls"] if ".".join(c.split(".")[:2]) not in read}
+
+
+def started_only_by_book_controls(B, inv):
+    """Action pages whose started_from names no start the inventory knows, only control rows of the book.
+    INV1 accepts them when the reader did not read the screens, and R49 lists them."""
+    if not screens_not_read(inv):
+        return []
+    rows = {a["id"]: a for a in inv.get("actions", []) if not a.get("only_reads")}
+    known = ({c["id"] for c in inv.get("screen_controls", [])} | {a.get("id") for a in inv.get("automations", [])}
+             | {a.get("name") for a in inv.get("automations", [])})
+    out, marked, book_controls = [], no_code_yet_actions(B, inv), unread_controls(B, inv)
+    for a, x in sorted(live_actions(B).items()):
+        if a in marked:
+            continue    # the code does not have it yet: R23 lists it
+        named = set(x["started_from"])
+        given = {s.get("ref") for s in rows[a].get("started_from", [])} if a in rows else known
+        if named and not named & given and named & book_controls:
+            out.append(a)
+    return out
+
+
 def inv_checks(add, B, inv):
     """The checks that compare the book with what a code reader found in the code."""
     actions, things, links, nw = B["actions"], B["things"], B["links"], B["not_written"]
@@ -2954,6 +2994,8 @@ def inv_checks(add, B, inv):
     control_ids = {c["id"] for c in inv.get("screen_controls", [])}
     auto_refs = {a.get("id") for a in inv.get("automations", [])} | {a.get("name") for a in inv.get("automations", [])}
     auto_refs.discard(None)
+    # the reader did not read these screens, so a start on them is a control row of the book (R49 lists it)
+    book_controls = unread_controls(B, inv)
 
     def inv1():
         bad = []
@@ -2975,8 +3017,9 @@ def inv_checks(add, B, inv):
                 known = given - set(dropped)
                 if given and not known and x["started_from"]:
                     continue  # every inventory start is wrong, each with a reason: the page's own starts stand (K13 checks them)
+                known |= book_controls
             else:
-                known = control_ids | auto_refs
+                known = control_ids | auto_refs | book_controls
                 bad += [f"{a} not_started_from {ref}: the action is not in the inventory" for ref in dropped]
             if not x["started_from"]:
                 bad.append(f"{a} names no started_from")
@@ -3041,9 +3084,11 @@ def inv_reports(add, B, inv):
     inv_screens = {".".join(c["id"].split(".")[:2]) for c in inv.get("screen_controls", [])
                    if shape(c.get("id", "")) == "control"}
     add("R46", INV_REPORTS[5][1], lambda: sorted(s for s in inv_screens if s not in B["screens"]), blocking=False)
-    # #215: a control the code took out keeps its row and id, marked gone, so no reader takes it for a live one
+    # #215: a control the code took out keeps its row and id, marked gone, so no reader takes it for a live one.
+    # A row on a screen the reader did not read (a no-code page) is not looked for in the code.
+    unread = unread_controls(B, inv)
     add("R48", INV_REPORTS[7][1],
-        lambda: sorted(c for c, r in B["controls"].items() if c not in control_ids
+        lambda: sorted(c for c, r in B["controls"].items() if c not in control_ids and c not in unread
                        and not r.get("action", "").strip().startswith("no action: gone:")
                        and not r.get("where", "").strip().startswith("ours:")), blocking=False)
     add("R42", INV_REPORTS[4][1],
@@ -3057,6 +3102,7 @@ def inv_reports(add, B, inv):
         return bad + sorted(f"{r['automation']} ({r['name']}): it reads no table of this app, so no thing holds its row"
                             for r in no_thing if r["automation"] not in nw)
     add("R40", INV_REPORTS[6][1], r40, blocking=False)
+    add("R49", INV_REPORTS[8][1], lambda: started_only_by_book_controls(B, inv), blocking=False)
 
 
 def first_id(item):

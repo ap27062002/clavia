@@ -62,7 +62,8 @@ DEFAULTS = {
         "send": ["send", "cast", "drain", "publish", "deliver"],
         "approve": ["approve", "unapprove"],
     },
-    "backend": {"automations_dir": "entities/WORKFLOW_DEFINITION", "objects_dir": "entities/ENTITY_TYPE"},
+    "backend": {"automations_dir": "entities/WORKFLOW_DEFINITION", "objects_dir": "entities/ENTITY_TYPE",
+                "no_code_pages_dir": "entities/e_interface"},
     "frontend": {},
     "kinds": {"auto_name_pattern": "(Kind|Type|TypeId|Op|Operator|Step|Trigger)$", "auto_min_members": 3, "auto_min_refs": 2},
 }
@@ -1256,6 +1257,18 @@ class Reader:
             rows.append(row)
         return rows
 
+    def screens_not_read(self):
+        """The screens this reader did not read: no frontend root, or a no-code app's saved pages.
+        A start a person makes on them is missing from the inventory, so an action with no start
+        here may still be started on a screen (#214)."""
+        cfg = self.cfg
+        rows = [] if cfg["frontend_root"] else ["no frontend root: the code's screens are not read"]
+        folder = os.path.join(cfg["backend_root"], cfg["backend"]["no_code_pages_dir"])
+        for _id, (_v, path) in sorted(backend.latest_files(folder).items()):
+            rel = os.path.relpath(path, cfg["backend_root"]).replace(os.sep, "/")
+            rows.append(f"{cfg['backend_alias']}:{rel}: a no-code app's pages are not read")
+        return rows
+
     def gaps(self, actions):
         """What the reader saw but could not place. Not facts about the app."""
         out = {
@@ -1265,6 +1278,7 @@ class Reader:
                 f"{c['id']}: {'; '.join(c['not_matched'])}" for c in self.controls if c.get("not_matched")),
         }
         out["browser_only_controls"] = sorted(c["id"] for c in self.controls if c.get("browser_only"))
+        out["screens_not_read"] = self.screens_not_read()
         if self.previous is not None:
             out["control_ids_kept_apart"] = sorted(self.kept_apart)
         if self.no_thing:
@@ -1301,7 +1315,8 @@ def main():
     g = inv["gaps"]
     print(f"gaps: {len(g['actions_with_no_start'])} actions with no start, "
           f"{len(g['controls_with_unmatched_job'])} controls asking for a job the automation does not do, "
-          f"{len(g['frontend_ids_with_no_automation'])} frontend ids with no saved automation")
+          f"{len(g['frontend_ids_with_no_automation'])} frontend ids with no saved automation, "
+          f"{len(g['screens_not_read'])} screen roots not read")
 
 
 if __name__ == "__main__":

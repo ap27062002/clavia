@@ -94,6 +94,7 @@ These are extra. A tool that does not know them can skip them.
 | `screen_controls` | `browser_only`, `browser_work` | a labelled click whose handler calls no automation but works in the browser (`download`, `copy`, `print`); `calls` is `none: browser only` and `actions` is empty. `gaps.browser_only_controls` lists them |
 | `json_id_paths` | `field_source`, `moved_out` | config `json_kind_maps` `also_in`: a free JSON field the code says holds the same rules (a report's `dynamic_list`), and the code line that says so; config `moved_out`: a list whose ids the save moves to a field of their own on some tables (`crm_project_id`), left out of `by_kind` there, with its source |
 | `gaps` | `json_ids_outside` | ids kept in another system (config `outside_id_words`, like `crmProjectId`): not links between things here, so not in `json_id_paths` |
+| `gaps` | `screens_not_read` | the screens this reader did not read: `no frontend root`, or each saved page file of a no-code app (`be:entities/e_interface/<id>_<n>.json`, config `backend.no_code_pages_dir`). Its actions may start on those screens. A screen with no control and no text in the inventory counts as not read, so INV1 then takes the book's own control rows on it as starts, R49 lists them, R48 skips them, and scan-gaps makes no stale-code row from `actions_with_no_start` for an action the book starts there. A book row on a screen the reader did read must still match the code |
 | top level | `gaps` | what the reader saw but could not place. Not facts about the app. `frontend_ids_with_no_automation` rows give the id, the binding name, a source, and the controls that call it |
 
 ## Frames (no code yet)
@@ -237,3 +238,4 @@ Plain words, so the next reader can borrow what works.
 - Two hooks of the same name in two files that write one table clash. The second, by file path, gets `-2`.
   A record write whose id an automation's action already has always takes the `-2`, so the automation's id stays.
 - A no-code app's pages (`entities/e_interface`) are not read. Their controls do not show, so their actions have no screen start.
+  `gaps.screens_not_read` names each page file, so no check blames the book for it. Reading them needs a real saved page file to plant from.

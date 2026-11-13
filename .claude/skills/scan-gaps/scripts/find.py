@@ -809,8 +809,18 @@ class Finder:
                     if removed else f"the target book has no page for {aid}.{was}")
             self.new("stale-code", aid, says,
                      f"the code has action {aid}, verb {a.get('verb')}{auto}", source=a.get("source", ""))
-        for aid in (self.inv.get("gaps") or {}).get("actions_with_no_start", []):
-            if aid in self.target_actions and aid not in not_written:
+        g = self.inv.get("gaps") or {}
+        # a reader that did not read a screen (a no-code page) cannot say nothing starts an action there (#214).
+        # A screen it read has a control or a text in the inventory; with no frontend root, none has one.
+        read = ({".".join(c.split(".")[:2]) for c in self.inv_controls}
+                | {f"screen.{t['screen']}" for t in self.inv.get("screen_texts") or [] if t.get("screen")})
+
+        def on_unread_screen(aid):
+            return g.get("screens_not_read") and any(
+                s.startswith("screen.") and ".".join(s.split(".")[:2]) not in read
+                for s in self.target_actions[aid].get("started_from") or [])
+        for aid in g.get("actions_with_no_start", []):
+            if aid in self.target_actions and aid not in not_written and not on_unread_screen(aid):
                 a = self.inv_actions.get(aid, {})
                 self.new("stale-code", aid, f"{self.action_says(aid)}",
                          "nothing in the code starts this action", source=a.get("source", ""))

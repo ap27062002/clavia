@@ -687,6 +687,35 @@ def test_more_fixes():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+    # #214: "nothing in the code starts this action" holds only when the reader read the screens.
+    # A no-code app's pages are not read, so its actions have no screen start and are not stale.
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        with open(inv) as fh:
+            data = json.load(fh)
+        data["gaps"]["actions_with_no_start"] = ["invoice.create"]
+        with open(inv, "w") as fh:
+            json.dump(data, fh, indent=1)
+        code, out = run(*find)
+        expect("stale-code:invoice.create" in cand(gaps), "#214: an action nothing starts is stale code", out)
+        data["gaps"]["screens_not_read"] = ["be:entities/e_interface/billing_2.json: a no-code app's pages are not read"]
+        with open(inv, "w") as fh:
+            json.dump(data, fh, indent=1)
+        code, out = run(*find)
+        expect("stale-code:invoice.create" in cand(gaps),
+               "#214: one no-code page is not read, but the reader read the invoice list (it found a control there), "
+               "so an action the book starts there and nothing in the code starts is stale code", out)
+        data["screen_controls"] = [c for c in data["screen_controls"] if not c["id"].startswith("screen.invoice-list.")]
+        with open(inv, "w") as fh:
+            json.dump(data, fh, indent=1)
+        code, out = run(*find)
+        got = cand(gaps)
+        expect("stale-code:invoice.create" not in got,
+               f"#214: the invoice list is the page not read, so an action with no start found there is not stale code "
+               f"(got {sorted(got)})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
     # todo.12: an automation called only by another automation, never the frontend,
     # is a missing-automation-file gap too
     tmp, book, built, inv, gaps, find = fresh_book()
