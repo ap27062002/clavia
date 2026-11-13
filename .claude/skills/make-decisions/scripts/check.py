@@ -181,10 +181,14 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
             d7.append(f"{o['id']}: door tests with no reason {no_reason}")
         want = "one-way" if any(t[x][0] == "yes" for x in DOOR_TESTS) else "two-way"
         door = o["b"].get("door", "").strip()
-        if door != want:
+        # #215: a person who keeps a two-way question open for the PM makes it their call: a one-way question
+        # with asked_by: person: <name>, <date>, though all 7 door tests say no
+        person_asked = o["kind"] == "question" and o["b"].get("asked_by", "").strip().startswith("person:")
+        if door != want and not (person_asked and door == "one-way"):
             d7.append(f"{o['id']}: door is '{door}' but the tests say {want}")
         d7 += permanence_faults(o["id"], o["b"])
-    add("D7", True, "every outcome answers the 7 door tests, and any 'yes' makes it one-way", d7)
+    add("D7", True, "every outcome answers the 7 door tests, and any 'yes' makes it one-way (a question a person "
+        "asked to decide, asked_by: person:, is one-way too)", d7)
 
     # D8: no one-way door decided without the person
     d8 = []

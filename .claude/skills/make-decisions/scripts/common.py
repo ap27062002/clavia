@@ -757,6 +757,82 @@ def decided_part(did, chosen):
     return f"decided: {did}: {chosen}"
 
 
+def _block_span(text, kind, bid):
+    """(start, end) of the body of the ```<kind> block whose id is bid, or None."""
+    m = re.search(rf"```{kind}\n((?:(?!```)[\s\S])*?^id: {re.escape(bid)}\s*$(?:(?!```)[\s\S])*?)```", text, re.M)
+    return (m.start(1), m.end(1)) if m else None
+
+
+def _key_of(body, key):
+    m = re.search(rf"^{key}:(.*)$", body, re.M)
+    return m.group(1).strip() if m else ""
+
+
+def _waits_on(q):
+    return re.compile(rf"\bwaits? (?:on|for) {re.escape(q)}\b")
+
+
+def write_book(book, decs):
+    """#233: the book half of each decision, written at S3 so the book is whole after every step.
+    The decision page is in <book>/decisions/ already; this writes what the book check reads with it:
+    - each book rule in changes: gets decision: <dec id> when it says none (K60), and status: decided when it
+      was unknown or conflict (K50). Its new sentence still waits in chg.md section 3 for write-back (S9);
+    - each book question in answers: that is not answered yet gets status: answered and answer: <chosen> (<dec id>);
+    - an example block that says it 'waits on' that question gets 'follows <dec id>: <chosen>' instead (K58).
+    Returns a list of what it changed. Running it twice changes nothing the second time."""
+    B = parse(book)
+    edits, done = {}, []
+
+    def text_of(rel):
+        if rel not in edits:
+            edits[rel] = read(os.path.join(book, rel))
+        return edits[rel]
+
+    for d in decs:
+        b = d["block"]
+        did = d["fm"].get("id") or b.get("id", "")
+        chosen = (b.get("chosen") or "").strip()
+        for rid in md.as_list(b.get("changes")):
+            r = B["rules"].get(rid)
+            if not r:
+                continue
+            t = text_of(r["_file"])
+            span = _block_span(t, "rule", rid)
+            if not span:
+                continue
+            body = new = t[span[0]:span[1]]
+            if _key_of(body, "decision") in ("", "none"):
+                new = _set_key(new, "decision", did)
+            if _key_of(body, "status") in ("unknown", "conflict"):
+                new = _set_key(new, "status", "decided")
+            if new != body:
+                edits[r["_file"]] = t[:span[0]] + new + t[span[1]:]
+                done.append(f"book {rid}: decision {did}")
+        for q in md.as_list(b.get("answers")):
+            qd = B["questions"].get(q)
+            t = text_of(qd["_file"]) if qd else ""
+            span = qd and _block_span(t, "question", q)
+            if span and _key_of(t[span[0]:span[1]], "status") != "answered":    # a person's own answer stays
+                nt = set_question(t, q, "answered", f"{chosen} ({did})")
+                if nt != t:
+                    edits[qd["_file"]] = nt
+                    done.append(f"book {q}: answered")
+            for eid, e in B["examples"].items():
+                t = text_of(e["_file"])
+                span = _block_span(t, "example", eid)
+                if not span or not _waits_on(q).search(t[span[0]:span[1]]):
+                    continue
+                body = _waits_on(q).sub(f"follows {did}: {chosen}", t[span[0]:span[1]])
+                edits[e["_file"]] = t[:span[0]] + body + t[span[1]:]
+                done.append(f"book {eid}: follows {did}")
+    for rel, t in edits.items():
+        p = os.path.join(book, rel)
+        if read(p) != t:
+            with open(p, "w") as fh:
+                fh.write(t)
+    return done
+
+
 def _append_chg_rows(text, rows):
     """Adds rows at the end of the first table that has id and what columns."""
     lines = text.split("\n")

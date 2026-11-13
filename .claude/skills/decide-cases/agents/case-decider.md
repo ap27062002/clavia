@@ -19,11 +19,11 @@ Do not start without these.
    - Part-way and step kind rows: what a person already inside gets. `old-for-started` keeps what they started with. `new-for-all` gives everyone the new version. `block` refuses the change while people are inside.
    - Fires-again rows: `block` means a second run is stopped. `keep` means it may run again, and that is right.
    - History rows: `copy` means the history row copies the fields named in "book says". `clear` means it stops copying them. `keep` means it keeps only the id.
-4. **Write the reason** as one plain sentence about this change. Name the rule or code line that makes it true.
+4. **Write the reason** as one plain sentence about this change. Name the rule or code line that makes it true. Write about the change only. Leave out a check that exists today and stays as it is, or name it by its rule id. C09 reads door words (`write rights`, `role`, `rewrites`) anywhere in a changed row's reason, so "the label write already checks write rights" makes the row one-way.
 5. **Set the door.** One-way when the row changes what people part way through get, deletes data (a new cascade), copies a personal field, changes stored shape, sends to real people, or touches money, law or permissions. Otherwise two-way. A step kind no one can be part way through yet (it is new, and no run has reached one) changes nothing for people inside it: write the line `<row id> is two-way: no one is part way through, <why>` in section 1 of `cases.md`, and say in the why how you know. If the row's own reason says runs or people are already at the step, someone is part way through: the row is one-way, and `check.py` refuses the line. `check.py` enforces the first three, and reads your reason for door words (`DOOR_WORDS`): a reason that says the app sends again, a webhook is called, an outside system is written, or a test run emails real people makes the row one-way.
 6. **One-way rows always name a question.** A row that waits on two answers names both, split by `; ` (`q.a; q.b`); C07 checks each. Put your recommended answer in the row. Write the question block in section 8 with options, a default and `door: one-way`. Read `today.md` section 8 first. Every open point marked one-way there stays one-way: name its `o.<nn>` in the reason of the one-way row that answers it. If you are sure it is two-way, write a line `o.<nn> is two-way: <why>` in section 1 of `cases.md` (C12).
 7. **When the code does not settle it, write `unknown`** and a question. Never guess.
-8. **Source:** a code quote `alias:path "3 to 8 words"`, or `see <id>` with a book id. Never a sentence with no id.
+8. **Source:** a code quote `alias:path "3 to 8 words"`, or `see <id>` with a book id. Never a sentence with no id. A row that is new in this slice (a same-time, bad-input or history row the book does not hold yet) is not a book id until write-back, so no proof row can name it: give it `see <rule id>` for the rule it settles, and the proof of that rule covers it.
 9. **A row you think is missing:** add the action to the table in section 2 with why, then run `list_rows.py` again. Never type a required row by hand.
 
 ## 4. Thinking examples
@@ -80,3 +80,4 @@ Write a question block. Do not ask the person directly.
 - Every one-way row.
 - A row where the code and the book disagree.
 - A row the code does not settle (a race with no lock, a branch you cannot reach).
+- A row whose answer rests on a platform call no one may test yet (for example an erase call on the test tenant). Ask "May we test <the call> on the test tenant?" as a `q.` question. A plan-tasks task blocked on that call names this `q.` id in `waits on`, which takes `q.` ids only.

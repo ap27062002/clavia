@@ -133,8 +133,14 @@ def load_config(args):
         cfg["backend_root"] = os.path.abspath(os.path.expanduser(args.source_root))
     else:
         cfg["backend_root"] = resolve_root(cfg.get("backend_root", "."), base_dir) or os.path.abspath(".")
-    fe = args.frontend
-    cfg["frontend_root"] = os.path.abspath(os.path.expanduser(fe)) if fe else resolve_root(cfg.get("frontend_root"), base_dir)
+    # frontend_root is one folder or a list (#224): an app may keep its screens under more than one code root.
+    # Each root gets its own alias: the first frontend_alias (fe), then fe2, fe3, in list order.
+    given = args.frontend or cfg.get("frontend_root") or []
+    given = [given] if isinstance(given, str) else list(given)
+    paths = [os.path.abspath(os.path.expanduser(f)) for f in given] if args.frontend else \
+        [resolve_root(f, base_dir) for f in given]
+    alias = cfg["frontend_alias"]
+    cfg["frontend_roots"] = [(os.path.normpath(p), alias if i == 0 else f"{alias}{i + 1}") for i, p in enumerate(paths)]
     return cfg
 
 
@@ -181,7 +187,7 @@ class Reader:
         self.unknown_ids = {}
         self.fe = None
         found = []
-        if cfg["frontend_root"]:
+        if cfg["frontend_roots"]:
             self.fe = Frontend(cfg, self.autos.keys(), self.objects.keys())
             self.fe.writers = {i for i in self.autos if backend.all_writes(self.autos, i)} | set(self.fe.record_writes)
             found = self.fe.controls()
@@ -756,7 +762,7 @@ class Reader:
             scan(a.file.lines, a.file.alias, a.file.rel)
         if self.fe:
             for fi in sorted(self.fe.files.values(), key=lambda f: f.rel):
-                scan(fi.src.split("\n"), self.fe.alias, fi.rel)
+                scan(fi.src.split("\n"), fi.alias, fi.rel)
         return out
 
     def resolve_unknown(self, rows):
@@ -995,7 +1001,7 @@ class Reader:
         idkey = re.compile(r"[a-z]Ids?$|_ids?$")
         out = []
         for spec in self.cfg.get("json_kind_maps") or []:
-            fi = self.fe.files.get(os.path.normpath(os.path.join(self.fe.root, spec.get("file", ""))))
+            fi = self.fe.file(spec.get("file", ""))
             if not fi:
                 continue
             mk = fi.masked
@@ -1102,7 +1108,7 @@ class Reader:
                 continue
             def source_at(offset):
                 line = fi.lines.line_of(offset)
-                return f'{self.fe.alias}:{fi.rel} "{quote_of(fi.lines.text(line))}"'
+                return f'{fi.alias}:{fi.rel} "{quote_of(fi.lines.text(line))}"'
             for holder, path in sorted(set(bases)):
                 groups = [(path, targets, src_at)] if spec.get("export") else \
                     [(path.replace("{key}", k), by_key[k], key_at[k]) for k in sorted(by_key)]
@@ -1140,14 +1146,14 @@ class Reader:
 
     def fe_quote(self, rel, quote):
         """The source of the first frontend line that holds quote, or None."""
-        fi = self.fe.files.get(os.path.normpath(os.path.join(self.fe.root, rel or ""))) if self.fe else None
+        fi = self.fe.file(rel) if self.fe else None
         if not fi or not quote:
             return None
         at = fi.src.find(quote)
         if at < 0:
             return None
         line = fi.lines.line_of(at)
-        return f'{self.fe.alias}:{fi.rel} "{quote_of(fi.lines.text(line), quote)}"'
+        return f'{fi.alias}:{fi.rel} "{quote_of(fi.lines.text(line), quote)}"'
 
     def _json_id_paths(self):
         rows = []
@@ -1228,8 +1234,7 @@ class Reader:
         kind_rows += kinds.backend_kinds(self.objects, self.thing_of, cfg)
         kind_rows += kinds.code_list_kinds(kind_rows, self.autos, cfg)
         sources = [{"root": cfg["backend_root"], "kind": "backend", "alias": cfg["backend_alias"]}]
-        if cfg["frontend_root"]:
-            sources.append({"root": cfg["frontend_root"], "kind": "frontend", "alias": cfg["frontend_alias"]})
+        sources += [{"root": root, "kind": "frontend", "alias": alias} for root, alias in cfg["frontend_roots"]]
         return {
             "stack": "unifyapps",
             "made_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1262,7 +1267,7 @@ class Reader:
         A start a person makes on them is missing from the inventory, so an action with no start
         here may still be started on a screen (#214)."""
         cfg = self.cfg
-        rows = [] if cfg["frontend_root"] else ["no frontend root: the code's screens are not read"]
+        rows = [] if cfg["frontend_roots"] else ["no frontend root: the code's screens are not read"]
         folder = os.path.join(cfg["backend_root"], cfg["backend"]["no_code_pages_dir"])
         for _id, (_v, path) in sorted(backend.latest_files(folder).items()):
             rel = os.path.relpath(path, cfg["backend_root"]).replace(os.sep, "/")
@@ -1293,7 +1298,8 @@ def main():
     ap.add_argument("source_root", nargs="?", help="backend root: the folder that holds the saved entities (default: folders.backend in product-book.json)")
     ap.add_argument("--out", required=True, help="folder to write inventory.json into")
     ap.add_argument("--config", help="config file (see config.example.json)")
-    ap.add_argument("--frontend", help="frontend source root; overrides frontend_root in the config")
+    ap.add_argument("--frontend", action="append", help="frontend source root; give it once per root. Overrides "
+                    "frontend_root in the config")
     ap.add_argument("--previous", help="an earlier inventory.json: its control ids are never given to another "
                                        "control, and a control whose id changed lists its old ids")
     args = ap.parse_args()

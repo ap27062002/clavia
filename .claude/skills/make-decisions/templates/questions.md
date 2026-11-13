@@ -10,6 +10,8 @@ date: <yyyy-mm-dd>
        None: no one-way doors
      (review-pack S10 needs the file; check.py D19 fails without it).
      A question block with asked_by: release-to-test is the release step's move question; this skill skips it.
+     A person who keeps a two-way question open for the PM makes it their call: write it here as a one-way
+       question with asked_by: person: <name>, <date>. Its 7 door tests may all say no (check.py D7).
      One "## <q id>" section per question: one question block, then the ten steps.
      The q id comes from cases.md section 8. Make a new one (q.<thing>-<slug>) only for a question S2 did not ask.
      reference: a quote <alias>:<path> "<exact words>", or "silent: <what you looked for>" plus read: one line

@@ -162,16 +162,20 @@ def _bare_assign_use(before, rest):
     return None
 
 
-def field_uses(line, name):
-    """'write', 'read' or None: how one line of code uses a stored key, by its text alone.
+def field_uses(line, name, record_only=False):
+    """{'write', 'read'}, either one, or none: how one line of code uses a stored key, by its text alone.
+    One line can do both: `clone({ name: row.name })` puts the key in a row's shape and reads it from another.
     A write puts a value in a stored row's shape: a key in an object or dict (`"name":`, `name:`),
     a member (`x.name =`, `x["name"] =`), a keyword argument (`Model(name=v)`). Any other use is a
     read. Neither: a comment, a type line (`name: string`, `name?: string`), a local name
     (`const name = x`), a screen part's prop (`<Badge name={x}/>`).
+    With record_only, a read counts only when it takes the key from a record: a member (`row.name`,
+    `row["name"]`) or a key taken out of a row (`const { name } = row`). A bare name, like `getItem(key)`,
+    is then no read.
     A guess from text, so its rows are only leads."""
     if line.lstrip().startswith(("//", "#", "*", "/*")):
-        return None
-    found = None
+        return set()
+    found = set()
     for m in re.finditer(rf"(?<![\w$]){re.escape(name)}(?![\w$])", line):
         # a long line holds many uses, so each reads only the 400 characters around it
         before, after = line[max(0, m.start() - 400):m.start()], line[m.end():m.end() + 400]
@@ -183,20 +187,35 @@ def field_uses(line, name):
         if not member and re.match(r"\s*:(?!:)", rest) and not before.rstrip().endswith("?"):
             if not quoted and _TYPE_VALUE.match(rest):
                 continue
-            if _in_destructure(before, after):
-                found = "read"
-                continue
-            return "write"
+            found.add("read" if _in_destructure(before, after) else "write")
+            continue
         if re.match(r"\]?\s*[-+*/|&]?=(?!=)", rest):
             if member:
-                return "write"
+                found.add("write")
+                continue
             use = _bare_assign_use(before, rest)
-            if use == "write":
-                return use
-            found = use or found
+            if use:
+                found.add(use)
             continue
-        found = "read"
+        if member or not record_only or _in_destructure(before, after):
+            found.add("read")
     return found
+
+
+# A `/* ... */` comment. A `/*` right after a word, a star or a quote is a path or a glob in a string
+# (`src/*.ts`, `**/*.tsx`), not a comment.
+_BLOCK_COMMENT = re.compile(r"(?<![\w*'\"`])/\*[\s\S]*?\*/")
+
+
+def without_block_comments(path, lines):
+    """The lines of a script file with each `/* ... */` comment made blank, so a word in one is not read as code.
+    Python has no such comment, so its lines come back as they are."""
+    if path.endswith((".py", ".json")):
+        return lines
+    text = "\n".join(lines)
+    if "/*" not in text:
+        return lines
+    return _BLOCK_COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text).split("\n")
 
 
 def names_store(text, stores):
@@ -472,6 +491,7 @@ class Finder:
         self.hazards = app_hazards
         self._all_code = None
         self._key_lines = None
+        self._code_text = None
         self.slices = self.read_slices()
         live = {k: v for k, v in self.T["actions"].items()
                 if self.T["pages"].get(v["rel"], {}).get("status") != "removed"}
@@ -1212,6 +1232,12 @@ class Finder:
             self._all_code = list(code_files(self.alias_map, self.code_aliases(), _CODE_EXTS + (".json",)))
         return self._all_code
 
+    def code_text(self, alias, path):
+        """The text of one code file from all_code, joined once."""
+        if self._code_text is None:
+            self._code_text = {(a, p): "\n".join(lines) for a, p, lines in self.all_code()}
+        return self._code_text.get((alias, path), "")
+
     def hazard_lines(self):
         """Each code file that may fall in a known trap. The app's settings name its platform's
         traps (`platform.hazards`, #59), so a fact once written only in notes is checked on every
@@ -1255,13 +1281,106 @@ class Finder:
                      "not read yet: a fixed value may sit in a helper, a constant or an argument, so find.py cannot see it",
                      source=code.get("source", ""), rid=f"rule-differs:{aid}.outside-values")
 
+    def settings_read_when_run(self):
+        """One row per built action that edits a kind list, when its `read-when-run` case names the rules that read
+        its saved settings (#293). The save took a step setting that no runner read, so the step saved and did
+        nothing. The book names the runner, but no stored key for a setting, so a script cannot compare what the
+        save keeps with what the runner reads. Like outside_values, this row is a question for the confirmer. An
+        answer that is n/a or an open question has no runner to read."""
+        for aid, a in sorted(self.target_actions.items()):
+            if not a.get("edits_kinds") or aid not in self.inv_actions:
+                continue
+            said = (self.T["cases"].get(f"{aid}.k.read-when-run") or {}).get("rule, example or reason", "").strip()
+            runners = [r for r in dict.fromkeys(m.group(0) for m in ID_FIND.finditer(said))
+                       if r in self.T["rules"] and self.T["rules"][r].get("status") not in ("unknown", "conflict", "removed")
+                       and action_of(r) in self.inv_actions]
+            if said.lower().startswith("n/a") or not runners:
+                continue
+            where = "; ".join(f"{action_of(r)} at {self.inv_actions[action_of(r)].get('source') or 'no source'}"
+                              for r in runners)
+            self.new("rule-differs", aid,
+                     f"this action saves settings on the steps of {', '.join(a['edits_kinds'])}, and the book says "
+                     f"{', '.join(runners)} read them when the step runs. Does that runner read each setting the "
+                     f"save keeps, under the same stored key? A setting the save keeps and no runner reads does "
+                     f"nothing, so it needs a reader or a rule that says so",
+                     f"not read yet: the book names no stored key for a setting, so find.py cannot compare the "
+                     f"save's keys with the runner's reads. The runner: {where}",
+                     source=self.inv_actions[aid].get("source", ""), rid=f"rule-differs:{aid}.read-when-run")
+
+    def set_only_at_create(self):
+        """A field a screen shows that only a create writes, while an update of its thing writes other fields
+        (#325). A settings panel showed a field that the form stored only when the record was made, and no later
+        action could change it. The book's `writes_fields` says who writes each field, and a screen file that
+        reads the field's stored key shows it. A rule of the thing, or of an action other than the create, that
+        uses the field says what happens to it after create (it is fixed, or another action sets it), so the row
+        is left out. A thing with no update action is left alone: whether it may be edited at all is its own
+        question, not one of a field."""
+        writers, updates = {}, {}
+        for aid, a in sorted(self.target_actions.items()):
+            for fid in a.get("writes_fields") or []:
+                writers.setdefault(fid, []).append(aid)
+            if a.get("verb") == "update":
+                updates.setdefault(a.get("thing") or thing_of(aid), []).append(aid)
+        spoken = {u for rid, d in self.T["rules"].items() if d.get("status") != "removed"
+                  and self.target_actions.get(action_of(rid), {}).get("verb") != "create"
+                  for u in md.as_list(d.get("uses"))}
+        for fid, f in sorted(self.T.get("fields", {}).items()):
+            name, ups = stored_name(f), updates.get(thing_of(fid), [])
+            made = writers.get(fid, [])
+            # a field the platform sets (its meaning says so, the same words reads_no_writer skips) has no
+            # action of the app's own to change it
+            if not name or not ups or not made or fid in spoken \
+                    or any(w in (f.get("meaning") or "").lower() for w in FILLED_ELSEWHERE) \
+                    or any(self.target_actions[w].get("verb") != "create" for w in made):
+                continue
+            # the screen reads the key off a record, in a file that names the thing or its table: `event.key`
+            # in a file about something else is another object's key of the same name
+            stores = [x for x in (thing_of(fid), self.thing_tables.get(thing_of(fid))) if x]
+            shown = next(((a, p, line) for a, p, line in self.stored_key_lines().get(name, [])
+                          if hazards.is_screen_file(p) and "read" in field_uses(line, name, record_only=True)
+                          and names_store(self.code_text(a, p), stores)), None)
+            if not shown:
+                continue
+            alias, path, line = shown
+            self.new("rule-differs", fid,
+                     f"{fid} is shown on a screen, and {', '.join(ups)} change other fields of {thing_of(fid)}. Which "
+                     f"action changes {fid} after the record is made? The update writes it too, or a rule says it is "
+                     f"fixed after create",
+                     f"{alias}:{path} shows it, and in the book only {', '.join(made)} writes it (writes_fields)",
+                     source=f'{alias}:{path} "{line_quote(line, name)}"', rid=f"rule-differs:{fid}.set-only-at-create")
+
+    def worked_out_apart(self):
+        """A screen text that shows a worked-out value (a slot in its words), whose rule reads fields the screen's
+        file never reads (#323). A screen worked out a reminder's time zone from the record's own zone, while the
+        rule took it from a setting, so the screen showed one time and the reminder went at another. The rule's
+        `uses` names its inputs; the screen's file is its control's source. When the file reads none of them, the
+        screen is sent the value (fine) or works it out from other inputs (a gap): the confirmer reads which."""
+        for rid, r in sorted(self.T.get("screen_texts", {}).items()):
+            rule = self.T["rules"].get((r.get("rule") or "").strip())
+            if action_of(rid) in self.missing or "*" not in text_words(r.get("text shown", "")) or not rule \
+                    or rule.get("status") in ("unknown", "conflict", "removed"):
+                continue
+            names = sorted({stored_name(self.T["fields"][u]) for u in md.as_list(rule.get("uses"))
+                            if u in self.T["fields"]} - {""})
+            cid = (r.get("screen control") or "").strip()
+            where, text = self.control_file(self.T["controls"].get(cid) or self.inv_controls.get(cid) or {})
+            if not names or text is None or any("read" in field_uses(line, n) for line in text.splitlines() for n in names):
+                continue
+            self.new_or_fold("rule-differs", rid,
+                             f"screen text: \"{r.get('text shown', '')}\" shows the value {rule['id']} works out, from "
+                             f"{', '.join(names)}. Does the screen show that same value, worked out from the same "
+                             f"inputs, or is it sent the value the rule works out?",
+                             f"{where} reads none of {', '.join(names)}, so it is sent the value or works it out "
+                             f"from other inputs", source=(self.T["controls"].get(cid) or {}).get("source", ""),
+                             cited_rule=rule["id"], rid=f"rule-differs:{rid}.worked-out-apart")
+
     def stored_key_lines(self):
         """{stored key: [(alias, path, line)]} for every field's stored key, read once."""
         if self._key_lines is None:
             names = {stored_name(f) for f in self.T.get("fields", {}).values()} - {""}
             self._key_lines = {}
             for alias, path, lines in self.all_code():
-                for line in lines:
+                for line in without_block_comments(path, lines):
                     for word in names.intersection(re.findall(r"[\w$]+", line)):
                         self._key_lines.setdefault(word, []).append((alias, path, line))
         return self._key_lines
@@ -1277,7 +1396,9 @@ class Finder:
             name = stored_name(f)
             if not name or name in seen or any(w in (f.get("meaning") or "").lower() for w in FILLED_ELSEWHERE):
                 continue
-            uses = [(a, p, line, field_uses(line, name)) for a, p, line in self.stored_key_lines().get(name, [])]
+            # a line that writes the key and reads it too counts as a write here, as it always did
+            uses = [(a, p, line, ("write" if "write" in use else "read" if use else None))
+                    for a, p, line in self.stored_key_lines().get(name, []) for use in [field_uses(line, name)]]
             reads = [u for u in uses if u[3] == "read"]
             writes = [u for u in uses if u[3] == "write"]
             stores = [s for s in (thing_of(fid), self.thing_tables.get(thing_of(fid))) if s]
@@ -1330,17 +1451,19 @@ class Finder:
         return out
 
     def mapped_twice(self):
-        """Two screen files that each map a field's stored values to the words they show, and the words differ
+        """Two code files that each map a field's stored values to the words a person reads, and the words differ
         (#154). A read-only view built its own label map beside the editor's, so its words drifted from the
-        editor's. Only maps of one job are compared: words a screen shows, in a file that can draw a screen. A
-        colour, a count or the next state is another job, and a file that imports the map holds none."""
+        editor's. A backend or a saved automation that makes the same words for an email or an export is read
+        too (#283): a name made in the backend and again on the screen drifted the same way. Only maps of one job
+        are compared: words a person reads. A colour, a count or the next state is another job, and a file that
+        imports the map holds none."""
         values_of = {fid: self.field_values(fid) for fid in sorted(self.T.get("fields", {}))}
         values_of = {fid: v for fid, v in values_of.items() if len(v) >= 2}
         files = {}                             # field id -> {(alias, path): (text, [map])}
         for alias, path, lines in self.all_code() if values_of else []:
-            if not hazards.is_screen_file(path):
-                continue
             text = "\n".join(lines)
+            if path.endswith(".json"):          # a saved automation keeps its code in a JSON string
+                text = text.replace('\\"', '"')
             found = word_maps(text)
             for fid, values in values_of.items():
                 mine = [{k: v for k, v in m.items() if k in values} for m in found]
@@ -1372,7 +1495,7 @@ class Finder:
                    if not p.endswith(".json")}
         lists_of = {where: data_lists(text) for where, text in text_of.items()}
         reads = {name for name, uses in self.stored_key_lines().items()
-                 if any(field_uses(line, name) == "read" for _a, _p, line in uses)}
+                 if any(field_uses(line, name) == {"read"} for _a, _p, line in uses)}
         for thing in sorted(self.T["things"]):
             keys = {stored_name(f): fid for fid, f in sorted(self.T["fields"].items()) if thing_of(fid) == thing}
             keys.pop("", None)
@@ -1556,8 +1679,10 @@ class Finder:
         for cid, c in sorted(self.inv_controls.items()):
             acts = self.control_actions(cid, c)
             pairs = [p for a in acts for p in refusals.get(a, [])]
-            shapes = self.input_shapes(c) if self.control_writes(acts) else []
-            if not pairs and not shapes:
+            writes = self.control_writes(acts)
+            shapes = self.input_shapes(c) if writes else []
+            links = self.links_to_states(acts) if writes else []
+            if not pairs and not shapes and not links:
                 continue
             kind = "rule-differs"
             said = []
@@ -1565,6 +1690,8 @@ class Finder:
                 said.append("the save refuses " + "; ".join(f"{f} ({r})" for r, f in pairs))
             if shapes:
                 said.append(f"the control's code fixes what can be typed: {'; '.join(shapes)}")
+            if links:
+                said.append("the save stores " + "; ".join(links))
             self.add(row(kind, cid, self.part_of(cid),
                          f"\"{c.get('label', cid)}\" offers, accepts and promises only what its save "
                          f"({', '.join(acts)}) takes, and takes all it takes: {'. '.join(said)}. {asks}",
@@ -1572,6 +1699,19 @@ class Finder:
                          source=c.get("source", ""), severity=self.guess_severity(kind, cid, ""),
                          slice_=self.slice_of(cid, kind), feature=self.feature_of(cid),
                          rid=f"{kind}:{cid}{SAVE_RULE_SUFFIX}"))
+
+    def links_to_states(self, acts):
+        """Each link these actions write that points at a thing with 2 or more states, as `<link> to a <thing>, which
+        may be <state>, <state>` (#321). A picker for such a link may offer one state of the target while the link
+        may hold any: the link row's end cells say what it holds when its target changes state."""
+        out = []
+        for fid in sorted({f for a in acts for f in self.target_actions.get(a, {}).get("writes_fields") or []}):
+            lid = ((self.T["fields"].get(fid) or {}).get("holds ids of") or "").strip()
+            to = (self.T["links"].get(lid) or {}).get("to", "").strip()
+            states = [s.get("state", sid) for sid, s in sorted(self.T.get("states", {}).items()) if thing_of(sid) == to]
+            if len(states) >= 2:
+                out.append(f"{lid} to a {to}, which may be {', '.join(states)}")
+        return out
 
     def input_shapes(self, c):
         """What in a control's file fixes the shape of what can be typed, in the file's own words (#324):
@@ -1657,7 +1797,7 @@ class Finder:
                     for fid, name, _value in shapes:
                         use = field_uses(line, name)
                         if use:
-                            (writes if use == "write" else reads).setdefault((alias, path), {}).setdefault(fid, (n, line))
+                            (writes if "write" in use else reads).setdefault((alias, path), {}).setdefault(fid, (n, line))
             written = {fid: where for where, got in sorted(writes.items()) for fid in got}
             for where, got in sorted(reads.items()):
                 missed = sorted(fid for fid in written if fid not in got)
@@ -1759,6 +1899,9 @@ class Finder:
         self.ids_gone()
         self.hazard_lines()
         self.outside_values()
+        self.settings_read_when_run()
+        self.set_only_at_create()
+        self.worked_out_apart()
         self.reads_no_writer()
         self.decided_differently()
         self.uneven_pre_checks()

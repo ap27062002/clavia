@@ -316,7 +316,20 @@ def default_writes_data(root, *_):
          "today_option: record the cancelled reminders on the task")
 
 
+def person_keeps_open(root, asked_by="asked_by: person: product owner, 2026-10-18\n"):
+    """#215: a person keeps a two-way question open for the PM. It is written as a one-way question that the
+    person asked to decide: all 7 door tests say no, and asked_by names the person."""
+    edit(root, QUESTIONS, "- people part way: yes, people with a reminder due would get a different result than the book says today",
+         "- people part way: no, a reminder due goes or stops as the book says")
+    edit(root, QUESTIONS, "- sends to real people: yes, the other option sends emails that today never go",
+         "- sends to real people: no, the same emails go")
+    edit(root, QUESTIONS, "door: one-way\n", "door: one-way\n" + asked_by)
+
+
 FAULTS = [
+    # #215: only a person's ask makes a one-way question whose 7 door tests all say no
+    ("a one-way question whose door tests all say no, and no person asked to decide it", "D7", person_keeps_open, ("",)),
+    ("the same, asked by an agent, not a person", "D7", person_keeps_open, ("asked_by: agent\n",)),
     # #245: a one-way door waits for the person and nothing runs on its default, so its default is wait
     ("a one-way question's default writes a new stored list, and today_option names it too", "D27",
      default_writes_data, ()),
@@ -503,6 +516,8 @@ def options_bar_inside_semicolon(root, *_):
 
 
 MUST_PASS = [
+    ("a two-way question a person keeps open for the PM: one-way, all door tests no, asked_by: person: (#215)",
+     person_keeps_open, ()),
     ("an options cell split with ' | ', with a ';' inside one option, passes D9 as it passes C07 (#213)",
      options_by_bar, ()),
     ("an option that holds '[due; queued]' is one option in D9", options_in_square, ()),
@@ -591,6 +606,37 @@ def main():
         hit = not run_on(root).get("D16")
         print(f"stamp after review {'ok' if hit else 'BLOCKED by D16'}: step 9's skill_version stamp on questions.md "
               "and the decision pages after the last review")
+        ok &= hit
+        # #233: S3 writes the whole book change. The decision pages sit in the book, and the book check must pass
+        # before write-back (S9): no rule says decision: none while a decision changes it (K60), no answered
+        # question is called open by an example (K58), no rule still waits on an answered question (K50).
+        root = os.path.join(tmp, "book-whole")
+        shutil.copytree(FIX, root)
+        s, book = os.path.join(root, SLICE), os.path.join(root, "book")
+        shutil.copytree(os.path.join(s, "decisions"), os.path.join(book, "decisions"))
+        arch = "book/part-1-work/project/archive.md"
+        edit(root, arch, "status: today\ndecision: none\nquestions: [q.archive-while-sending]",
+             "status: unknown\ndecision: none\nquestions: [q.archive-while-sending]")
+        edit(root, arch, "  - Ana, who owns T1, gets no email tomorrow\n",
+             "  - Ana, who owns T1, gets no email tomorrow\n  - a send already started waits on q.archive-while-sending\n")
+        bc = common.book_check()
+        want = ("K60", "K58", "K50")
+        ids = ("project.archive.r.stop-reminders", "q.archive-while-sending")
+
+        def book_faults():
+            res = bc.run(book, None, build_check=False, only=set(want))
+            return [x for k in want for x in res[k]["items"] if any(i in x for i in ids)]
+        before = book_faults()
+        args = [sys.executable, os.path.join(HERE, "name_decisions.py"), s, "--book", book]
+        subprocess.run(args, capture_output=True, text=True)
+        after = book_faults()
+        t1 = open(os.path.join(root, arch)).read()
+        subprocess.run(args, capture_output=True, text=True)
+        hit = (bool(before) and not after and t1 == open(os.path.join(root, arch)).read()
+               and "decision: dec.2026-10-18.archive-send-race" in t1 and "status: decided" in t1
+               and "follows dec.2026-10-18.archive-send-race:" in t1)
+        print(f"book whole after S3 {'ok' if hit else 'BROKEN'}: name_decisions.py writes the rule's decision and "
+              f"status, the question's answer and the example; before {len(before)}, after {after}")
         ok &= hit
         # e2e2.34: blind_doors.py writes each two-way page with no door, door test or door word
         root = os.path.join(tmp, "blind")

@@ -464,6 +464,13 @@ def main():
     test_no_word_guesses()
     test_shared_gates()
     test_loading_from_empty()
+    test_effect_calls_prop()
+    test_reads_in_a_row()
+    test_settings_read_when_run()
+    test_set_only_at_create()
+    test_worked_out_apart()
+    test_link_picker_states()
+    test_mapped_in_backend()
 
     print()
     print("ok" if not failures else f"{len(failures)} failed")
@@ -3811,6 +3818,262 @@ def test_loading_from_empty():
                              "  return isLoading && !rows.length ? <Spinner /> : <List rows={rows} />\n}\n"}
     found, out = scan_with(fine, "loading-from-empty")
     expect(not found, f"#321: loading from the request's flag, a game queue and an empty state give no row (got {sorted(found)})", out)
+
+
+PALETTE = """export function FieldPalette({ value, onTerm }) {
+  const [term, setTerm] = useState('')
+  useEffect(() => {
+    onTerm({ ...value, term })
+  }, [term, value, onTerm])
+  return <input value={term} onChange={e => setTerm(e.target.value)} />
+}
+"""
+
+
+def test_effect_calls_prop():
+    """Issue #326: a search box's effect called the parent's inline callback and listed it in what it watches, so
+    every draw of the parent ran the effect again, and fast typing lost characters. An effect that calls a
+    function its part was given, and watches it, in a file with a typed box, is a lead. A callback kept in a ref,
+    a function of the part's own, and a game screen with no typed box are not."""
+    notes = ("export function NoteTitle(props) {\n  useEffect(() => { props.onChange(props.title) }, "
+             "[props.title, props.onChange])\n  return <textarea value={props.title} />\n}\n")
+    found, out = scan_with({"web/FieldPalette.tsx": PALETTE, "web/NoteTitle.tsx": notes}, "effect-calls-prop")
+    expect(set(found) == {"app:web/FieldPalette.tsx", "app:web/NoteTitle.tsx"}
+           and "same one on every draw" in found.get("app:web/FieldPalette.tsx", {}).get("target_says", ""),
+           f"#326: an effect that calls and watches a callback it was given, beside a typed box, is a lead "
+           f"(got {sorted(found)})", out)
+    fine = {
+        # the callback is kept in a ref, so the effect watches only the typed term
+        "web/FieldPalette.tsx": PALETTE.replace("  useEffect(() => {\n    onTerm({ ...value, term })\n  }, [term, value, onTerm])",
+                                                "  const onTermRef = useRef(onTerm)\n"
+                                                "  useEffect(() => { onTermRef.current = onTerm })\n"
+                                                "  useEffect(() => {\n    onTermRef.current({ ...value, term })\n"
+                                                "  }, [term, value])"),
+        # a chat app's own function, made with useCallback in this part, is the same one on every draw
+        "web/Composer.tsx": "export function Composer() {\n  const [text, setText] = useState('')\n"
+                            "  const save = useCallback(() => drafts.save(text), [text])\n  useEffect(() => { save() }, [save])\n"
+                            "  return <textarea value={text} onChange={e => setText(e.target.value)} />\n}\n",
+        # a game's score screen has no box a person types in
+        "web/Score.tsx": "export function Score({ score, onScore }) {\n  useEffect(() => { onScore(score) }, [score, onScore])\n"
+                         "  return <canvas />\n}\n",
+        # a game hands its callback to a key listener: the listener runs on a key, not when the effect runs
+        "web/Board.tsx": "export function Board({ onMove }) {\n  const [name, setName] = useState('')\n  useEffect(() => {\n"
+                         "    const key = (e) => { if (e.key === 'ArrowUp') onMove('up') }\n    addEventListener('keydown', key)\n"
+                         "    return () => removeEventListener('keydown', key)\n  }, [onMove])\n"
+                         "  return <input value={name} onChange={e => setName(e.target.value)} />\n}\n",
+        # a video app's callback in a listener with no braces, and a menu's in a function the effect names
+        "web/Player.tsx": "export function Player({ onProgress }) {\n  const [q, setQ] = useState('')\n  useEffect(() => {\n"
+                          "    const v = ref.current\n    const tick = () => onProgress(v.currentTime)\n"
+                          "    v.addEventListener('timeupdate', tick)\n  }, [onProgress])\n"
+                          "  return <input value={q} onChange={e => setQ(e.target.value)} />\n}\n",
+        "web/Menu.tsx": "export function Menu({ onClose }) {\n  const [q, setQ] = useState('')\n  useEffect(() => {\n"
+                        "    function out(e) { if (!el.contains(e.target)) onClose() }\n    addEventListener('mousedown', out, true)\n"
+                        "    const t = setTimeout(() => onClose(), 9000)\n  }, [onClose])\n"
+                        "  return <input value={q} onChange={e => setQ(e.target.value)} />\n}\n",
+        # a chat thread that only looks for a box in a string draws none itself
+        "web/Thread.tsx": "export function Thread({ onChat }) {\n  useEffect(() => { onChat(id) }, [id, onChat])\n"
+                          "  const ready = host.querySelector('textarea, [contenteditable=\"true\"]')\n  return <div />\n}\n"}
+    found, out = scan_with(fine, "effect-calls-prop")
+    expect(not found, f"#326: a callback in a ref, a function of the part's own, and a screen with no typed box give "
+                      f"no row (got {sorted(found)})", out)
+
+
+def test_reads_in_a_row():
+    """Issue #267: a screen waited for one read before it asked the next, and the next did not need the answer. Two
+    awaited reads in a row, where the second call does not name what the first gave, are a lead. A chat app that
+    reads a channel's messages by the channel it just read, and reads asked at once, are not."""
+    files = {"web/Profile.ts": "export async function open(id) {\n  const user = await api.getUser(id)\n"
+                               "  const prefs = await api.getPrefs(id)\n  return { user, prefs }\n}\n",
+             "server/report.py": "async def report(team_id):\n    tasks = await db.read_tasks(team_id)\n"
+                                 "    people = await db.read_people(team_id)\n    return tasks, people\n"}
+    found, out = scan_with(files, "reads-in-a-row")
+    expect(set(found) == {"app:web/Profile.ts", "app:server/report.py"},
+           f"#267: two reads in a row that do not depend on each other are a lead (got {sorted(found)})", out)
+    fine = {"web/Channel.ts": "export async function open(id) {\n  const channel = await getChannel(id)\n"
+                              "  const messages = await listMessages(channel.id)\n  return { channel, messages }\n}\n",
+            "web/Profile.ts": "export async function open(id) {\n"
+                              "  const [user, prefs] = await Promise.all([api.getUser(id), api.getPrefs(id)])\n}\n",
+            "web/Budget.ts": "export async function plan() {\n  const a = await budget(1)\n  const b = await budget(2)\n}\n"}
+    found, out = scan_with(fine, "reads-in-a-row")
+    expect(not found, f"#267: a read that needs the first answer, reads asked at once, and calls that are not reads "
+                      f"give no row (got {sorted(found)})", out)
+
+
+def test_settings_read_when_run():
+    """Issue #293: a save kept a step setting that no runner read, so the step saved and did nothing. The book now
+    names the rule that reads each setting when the step runs (write-prd K100, read-when-run). The book names no
+    stored key, so find.py asks the confirmer to compare the save's keys with the runner's reads, once per built
+    action that edits a kind list. An n/a answer (a video app's playlist keeps only the order) or an open question
+    gives no row."""
+    rid = "rule-differs:invoice.create.read-when-run"
+    for what, answer, want in (
+            ("an action that edits a kind list, with a runner named, is asked if the runner reads each setting",
+             "invoice.create.r.due-in-30", True),
+            ("an answer that says no setting is read gives no row",
+             "n/a: the list holds only the order, and the player reads the order", False),
+            ("an answer that names an open question gives no row", "q.reminder-days", False)):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+            edit(page, "edits_kinds: []", "edits_kinds: [kind.invoice-step]")
+            edit(page, "| invoice.create.k.time | time |",
+                 f"| invoice.create.k.read-when-run | read-when-run | {answer} |\n| invoice.create.k.time | time |")
+            _, out = run(*find)
+            rows = cand(gaps)
+            expect((rid in rows) == want, f"#293: {what} (got {sorted(i for i in rows if 'read-when-run' in i)})", out)
+            if want and rid in rows:
+                expect("invoice.create.r.due-in-30" in rows[rid]["target_says"]
+                       and "same stored key" in rows[rid]["target_says"] and rows[rid]["part"] != "unplaced",
+                       f"#293: the row names the runner's rule and asks the question (got {rows[rid]})")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        run(*find)
+        expect(not any(i.endswith(".read-when-run") for i in cand(gaps)),
+               "#293: a book whose actions edit no kind list gets no read-when-run row")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+UPDATE_PAGE = VOID_PAGE.replace("id: invoice.void", "id: invoice.update", 1).replace("verb: domain", "verb: update") \
+    .replace("title: Void an invoice", "title: Change an invoice").replace("ours: no-code-yet\n", "") \
+    .replace("writes_fields: [invoice.f.status]", "writes_fields: [invoice.f.amount]") \
+    .replace("started_from: [screen.invoice-list.void]", "started_from: [screen.invoice-list.new-invoice]")
+INVOICE_PAGE = "export function InvoicePage({ invoice }) {\n  return <p>{invoice.customer_id}</p>\n}\n"
+
+
+def test_set_only_at_create():
+    """Issue #325: a field a screen showed was stored only when the record was made, and no later action could
+    change it. A field that only a create writes, that a screen file reads, on a thing whose update writes other
+    fields, is a lead. A rule outside the create that uses the field (it is fixed after create), another action
+    that writes it (a game's level up), and a thing with no update action give no row. A field the platform sets,
+    a bare name of the same word, the key on another object, and a line in a block comment do not count."""
+    rid = "rule-differs:invoice.f.customer.set-only-at-create"
+    fixed = ALWAYS_RULE.replace("invoice.r.always-numbered", "invoice.r.customer-fixed") \
+        .replace("Every invoice has a number", "An invoice keeps its customer") \
+        .replace("give every invoice a unique number when it is made", "keep an invoice's customer once it is made") \
+        .replace("uses: []", "uses: [invoice.f.customer]")
+    about = os.path.join("part-1-billing", "invoice", "00-about.md")
+    platform = (about, "| who pays |", "| who pays. The platform stamps it |")
+    for what, update, change, page, want in (
+            ("a shown field that only the create writes, while the update writes other fields, is a lead", True, None,
+             INVOICE_PAGE, True),
+            ("a key taken out of the record shows it too", True, None,
+             "export function InvoicePage({ invoice }) {\n  const { customer_id } = invoice\n  return <p>{customer_id}</p>\n}\n", True),
+            ("a rule of the thing that uses the field says it is fixed after create", True,
+             (about, "## 9. Always-true rules\nNone: every rule belongs to an action.", fixed), INVOICE_PAGE, False),
+            ("an action that is not a create writes the field too", True,
+             (os.path.join("part-1-billing", "invoice", "update.md"), "writes_fields: [invoice.f.amount]",
+              "writes_fields: [invoice.f.amount, invoice.f.customer]"), INVOICE_PAGE, False),
+            ("a thing with no update action gets no row", False, None, INVOICE_PAGE, False),
+            ("a field the platform sets (its meaning says so) gets no row", True, platform, INVOICE_PAGE, False),
+            ("a bare name of the same word, not read from a record, does not show the field", True, None,
+             "export function InvoicePage() {\n  const v = sessionStorage.getItem(customer_id)\n  return <p>{v}</p>\n}\n", False),
+            ("the same key on another object, in a file that never names the thing, does not show the field", True, None,
+             "export function Picker({ pick }) {\n  return <p>{pick.customer_id}</p>\n}\n", False),
+            ("a line inside a /* */ comment does not show the field", True, None,
+             "export function InvoicePage() {\n  /* once it showed\n     the invoice.customer_id here */\n  return <p />\n}\n", False)):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            if update:
+                with open(os.path.join(book, "part-1-billing", "invoice", "update.md"), "w") as fh:
+                    fh.write(UPDATE_PAGE)
+            if change:
+                edit(os.path.join(book, change[0]), change[1], change[2])
+            plant(tmp, "web/InvoicePage.tsx", page)
+            _, out = run(*find)
+            rows = cand(gaps)
+            expect((rid in rows) == want, f"#325: {what} (got {sorted(i for i in rows if 'set-only-at-create' in i)})", out)
+            if want and rid in rows:
+                expect("invoice.update" in rows[rid]["target_says"] and "web/InvoicePage.tsx" in rows[rid]["source"],
+                       f"#325: the row names the update and quotes the screen that shows the field (got {rows[rid]})")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_worked_out_apart():
+    """Issue #323: a screen worked out a value the rule also works out, from other inputs, so the screen showed one
+    value and the engine used another. A screen text with a worked-out value whose rule uses fields the screen's
+    file never reads is a lead. A screen file that reads the rule's inputs, and a text with no worked-out value,
+    give no row."""
+    rid = "rule-differs:invoice.create.t.due.worked-out-apart"
+    for what, shown, screen, want in (
+            ("a screen that shows the due date from inputs other than the rule's is a lead", "Due in {days} days",
+             "const days = settings.default_days\n", True),
+            ("a screen that reads the rule's own input gives no row", "Due in {days} days",
+             "const days = invoice.status === 'open' ? 30 : 0\n", False),
+            # a line that puts the key in a new row and reads it from the record does read it
+            ("a screen that copies the rule's input into a new row reads it", "Due in {days} days",
+             "const copy = clone({ status: invoice.status, days: settings.default_days })\n", False),
+            ("a text with no worked-out value gives no row", "Invoice saved", "const days = settings.default_days\n", False)):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            edit(os.path.join(book, "part-1-billing", "invoice", "create.md"),
+                 "None: the button says New invoice and nothing more.",
+                 "| id | screen control | text shown | what really happens | rule | match |\n|---|---|---|---|---|---|\n"
+                 f"| invoice.create.t.due | screen.invoice-list.new-invoice | {shown} | the due date of the new invoice | "
+                 "invoice.create.r.due-in-30 | yes |")
+            with open(os.path.join(tmp, "sample-src", "web", "InvoiceList.tsx"), "a") as fh:
+                fh.write(screen)
+            _, out = run(*find)
+            rows = cand(gaps)
+            got = sorted(i for i in rows if "worked-out-apart" in i)
+            expect((rid in rows) == want, f"#323: {what} (got {got})", out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_link_picker_states():
+    """Issue #321: a picker for a link offered only one state of the target while the link may point at any. The
+    save stores a link to a thing with 2 or more states, so its control gets the control-and-save row, and its
+    `offers:` question asks about the states the link may hold. A link to a thing with one state (or none) adds
+    nothing: the clean sample's invoice links to a customer, who has no states."""
+    rid = "rule-differs:screen.invoice-list.new-invoice.control-matches-save"
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        run(*find)
+        expect(rid not in cand(gaps), "#321: a link to a thing with no states gives no row")
+        edit(os.path.join(book, "part-1-billing", "customer", "00-about.md"), "## 3. States\nNone: a customer has no states.",
+             "## 3. States\n| id | state | meaning | stored as | enters by | leaves by | final? | source |\n"
+             "|---|---|---|---|---|---|---|---|\n"
+             "| customer.s.active | Active | can get invoices | `active = true` | customer.create | n/a: not written | no | "
+             "app:server/billing.py \"customers\" |\n"
+             "| customer.s.closed | Closed | gets no new invoices | `active = false` | n/a: not written | n/a: final | yes | "
+             "app:server/billing.py \"customers\" |")
+        _, out = run(*find)
+        r = cand(gaps).get(rid) or {}
+        expect("invoice.l.customer to a customer, which may be Active, Closed" in r.get("target_says", "")
+               and "state of the target the link may hold" in r.get("target_says", ""),
+               f"#321: a link to a thing with states gets the row, and its offers question asks about the states "
+               f"(got {r.get('target_says')})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_mapped_in_backend():
+    """Issue #283: a name made in the backend and again on the screen drifted, and the map compare read only screen
+    files. A backend map and a saved automation's map of a field's values to words are compared too. A backend map
+    of the next state is another job."""
+    rid = "rule-differs:invoice.f.status.mapped-twice"
+    for files, want, what in (
+            ({"web/Editor.tsx": EDITOR_WORDS, "server/email.py": "STATUS_WORDS = {'open': 'Not paid', 'paid': 'Paid'}\n"},
+             True, "an email's own map of the values in the backend is compared with the screen's"),
+            ({"web/Editor.tsx": EDITOR_WORDS, "automations/remind_2.json":
+              '{"nodes": [{"code": "const words = {\\"open\\": \\"Due\\", \\"paid\\": \\"Paid\\"}"}]}\n'},
+             True, "a saved automation's map is compared too"),
+            ({"web/Editor.tsx": EDITOR_WORDS, "server/email.py": "STATUS_WORDS = {'open': 'Open', 'paid': 'Paid'}\n"},
+             False, "a backend map with the same words raises nothing")):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"), *STATUS_CHOICE)
+            for rel, text in files.items():
+                plant(tmp, rel, text)
+            _, out = run(*find)
+            got = [i for i in cand(gaps) if i.endswith(".mapped-twice")]
+            expect(got == ([rid] if want else []), f"#283: {what} (got {got})", out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

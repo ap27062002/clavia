@@ -53,7 +53,7 @@ Four people build this skill at the same time. Each owns one folder. These are t
   ]
 }
 ```
-Rules: each `sources[].root` is relative to the folder inventory.json is in (`readers/roots.py`). Ids use the scheme in STRUCTURE.md. For each automation, only the highest saved version counts. Every row has a source with a short exact quote.
+Rules: each `sources[].root` is relative to the folder inventory.json is in (`readers/roots.py`). An app with screens under more than one code root has one `frontend` source per root, each with its own alias (`fe`, `fe2`). Ids use the scheme in STRUCTURE.md. For each automation, only the highest saved version counts. Every row has a source with a short exact quote.
 
 ## What check.py must enforce with an inventory (new, on top of the pilot's checks)
 - Every action page names at least one `started_from` that exists in the inventory. An action with none fails (the pilot invented a label Archive action).

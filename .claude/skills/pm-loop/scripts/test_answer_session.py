@@ -362,7 +362,9 @@ def make_slice_book(renames_b=None):
     os.makedirs(os.path.join(book, "decisions"), exist_ok=True)
     slices = os.path.join(root, "book-work", "slices")
     sa, sb = os.path.join(slices, SLICE), os.path.join(slices, SLICE_B)
-    copy_slice(os.path.join(MD_FIX, SLICE), sa, book, [])
+    # the fixture slice's agent decision answers q.archive-while-sending. Since #233 S3 writes that answer into
+    # the book, so a slice copy that keeps the id would close the book question the PM is asked here
+    copy_slice(os.path.join(MD_FIX, SLICE), sa, book, [("q.archive-while-sending", "q.archive-while-sending-a")])
     copy_slice(os.path.join(MD_FIX, SLICE), sb, book, RENAME_B if renames_b is None else renames_b)
     return root, book, os.path.join(root, "book-work", "pm"), {SLICE_Q: sa, SLICE_Q_B: sb}
 

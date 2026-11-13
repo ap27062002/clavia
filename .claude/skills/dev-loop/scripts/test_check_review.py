@@ -287,6 +287,20 @@ code, said = run("--slice-dir", slice_dir(GOOD + RUNS_HEAD + "| backend/flows/x.
 assert code == 0, said
 print("ok    a PR that changes no frontend file needs no browser run")
 
+# #224: folders.frontend may name more than one folder; a screen under the second one needs a browser run too
+with tempfile.TemporaryDirectory() as two_roots:
+    settings_file = os.path.join(two_roots, "product-book.json")
+    with open(settings_file, "w") as fh:
+        json.dump({"folders": {"frontend": ["app", "panes"]}}, fh)
+    os.environ["PRODUCT_BOOK_SETTINGS"] = settings_file
+    try:
+        code, said = run("--slice-dir", slice_dir(GOOD), "--results", newest,
+                         "--changed", os.path.join("panes", "HistoryPane.tsx"))
+    finally:
+        del os.environ["PRODUCT_BOOK_SETTINGS"]
+assert code == 1 and "changes panes/ but no evidence.md has a browser run" in said, said
+print("ok    planted #224: a screen under the second frontend folder needs a browser run")
+
 
 # #327 and #313, on the Taskboard sample: a small repo with a code app folder and a no-code backend folder.
 def taskboard():

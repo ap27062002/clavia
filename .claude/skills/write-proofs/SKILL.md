@@ -40,7 +40,7 @@ Run every command from the app repo root. `<plugin>` is this plugin's folder. `<
 | Column | What goes in it |
 |---|---|
 | id | `proof.<slug>` |
-| proves | the rule, and the ripple or part-way rows it settles; or a `target.` id the feature page names. The feature and the level of a row follow from the rule (K78), or from the feature pages that name the target |
+| proves | the rule, and the ripple or part-way rows it settles; or a `target.` id the feature page names. Book ids only. A case row that decide-cases adds to a slice's `cases.md` (a same-time, bad-input or history row) is not a book id until write-back (S9): its `source` names the rule it settles (`see <rule id>`), and the row proves that rule. The feature and the level of a row follow from the rule (K78), or from the feature pages that name the target |
 | setup | the records and people, by name, made the way a user makes them; parts joined with "; " |
 | action | the actor id, a name, what they do, on which `screen.` id. No start URL in the book |
 | expected | `screen:`, `stored:`, `api:` or `run:` parts, then one `fail if:` part; at least one `screen:` or `stored:` part. A journey's `wait` goes in the text ("within 10 minutes after 09:00") |

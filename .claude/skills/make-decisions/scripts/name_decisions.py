@@ -21,6 +21,11 @@
 3. It writes the new full text of each rule the decision changes into chg.md section 3, from the decision's
    rule_text: "#### <id> · <title>" with the sentence on the next line. It replaces the old sentence, or adds the
    block (title from rule_text, else from the book). check.py D20 and D21 show what is not written back yet.
+4. It writes the book half of each decision (#233), so the book check passes between S3 and write-back (S9):
+   each book rule the decision changes gets decision: <dec id> (when it said none) and status: decided (when it
+   was unknown or conflict); each book question it answers gets status: answered and answer: <chosen> (<dec id>);
+   an example that "waits on" that question says "follows <dec id>: <chosen>" instead. The rule's new sentence
+   still reaches the book at S9.
 Running it twice changes nothing the second time.
 """
 import argparse
@@ -29,7 +34,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from common import md, parse, read, slice_decisions, write_answers, write_rule_texts  # noqa: E402
+from common import md, parse, read, slice_decisions, write_answers, write_book, write_rule_texts  # noqa: E402
 
 
 def main():
@@ -58,6 +63,7 @@ def main():
     defs = B["defs"]
     done = write_answers(a.slice_dir, decs, defs)
     done += write_rule_texts(a.slice_dir, decs, a.book, defs)
+    done += write_book(a.book, decs)
     print(f"answers written back: {len(done)}")
     for x in done:
         print(f"  {x}")

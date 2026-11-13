@@ -114,7 +114,7 @@ def frontend_kinds(F, cfg):
             row = {
                 "list": name, "value": value, "id": f"kind.{name}.{vid}",
                 "from": f"{how}",
-                "source": f'{F.alias}:{fi.rel} "{quote_of(fi.lines.text(line), value)}"',
+                "source": f'{fi.alias}:{fi.rel} "{quote_of(fi.lines.text(line), value)}"',
             }
             if len(member) > 2:
                 row["code"] = member[2]
@@ -122,10 +122,10 @@ def frontend_kinds(F, cfg):
 
     picked = set()
     for item in kc.get("lists", []):
-        path = os.path.normpath(os.path.join(F.root, item["file"]))
-        fi = F.files.get(path)
+        fi = F.file(item["file"])
         if not fi:
             continue
+        path = fi.path
         for kind, reader in (("union", _union_members), ("enum", _enum_members), ("record", _record_members)):
             members = reader(fi, item["export"])
             if members:

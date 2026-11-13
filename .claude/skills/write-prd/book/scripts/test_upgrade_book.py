@@ -148,6 +148,42 @@ try:
     code, out = run(os.path.join(tmp, "app-work"))
     check("changed 0 files" in out and read(done_file) == before, "a second run marks nothing")
 
+    # #213: questions whose options were split with ' / ' get ';' once, so K28 reads 2+ options
+    import md  # noqa: E402
+    qbook = os.path.join(tmp, "q-book")
+    qpage = os.path.join(qbook, "part-1-tasks", "task", "complete.md")
+    write(qpage, "```question\nid: task.complete.q.undo\nask: Can a person undo a done task?\n"
+                 "options: yes, for a day / yes, always / no (see #455)\nstatus: open\n```\n\n"
+                 "```question\nid: task.complete.q.list\nask: Which list shows a done task?\n"
+                 "options: [open / closed tasks; all tasks]\nstatus: open\n```\n\n"
+                 "```question\nid: task.complete.q.who\nask: Who sees it?\n"
+                 "options: [the owner (or / and the team) / everyone]\nstatus: open\n```\n\n"
+                 "```question\nid: task.complete.q.one\nask: Is it one option?\noptions: just this\nstatus: open\n```\n\n"
+                 "```rule\nid: task.complete.r.note\nsays: a rule line options: a / b is not a question\n```\n"
+                 "```decision\nid: dec.status\noptions: open / done\n```\n")
+    # another kind of app: a chat app's question that is already right
+    chat = os.path.join(qbook, "part-2-chat", "message", "send.md")
+    chat_text = ("```question\nid: message.send.q.edit\nask: Can a sent message be edited?\n"
+                 "options: no; yes, for 5 minutes / with a mark; yes, always\nstatus: open\n```\n")
+    write(chat, chat_text)
+    code, out = run(qbook)
+    qtext = read(qpage)
+    blocks = {d["id"]: d for d, _ in md.fenced(qtext, "question")}
+    check(code == 0 and "2 questions got ';' between options" in out, f"old ' / ' questions are counted: {out.strip()}")
+    check(md.split_options(blocks["task.complete.q.undo"]["options"]) == ["yes, for a day", "yes, always",
+                                                                             "no (see #455)"],
+          "a ' / ' options line is split with ';', and a '#' in it is kept")
+    check(blocks["task.complete.q.list"]["options"] == "[open / closed tasks; all tasks]",
+          "a ' / ' inside one option of a valid list stays")
+    check(md.split_options(blocks["task.complete.q.who"]["options"]) == ["the owner (or / and the team)", "everyone"],
+          "a ' / ' inside brackets does not split")
+    check(blocks["task.complete.q.one"]["options"] == "just this", "a one-option question with no ' / ' is left for K28")
+    check("options: a / b is not a question" in qtext and "options: open / done" in qtext,
+          "rules and decisions are left alone")
+    check(read(chat) == chat_text, "a chat app's valid question with ' / ' inside an option is not changed")
+    code, out = run(qbook)
+    check("changed 0 files" in out, "a second run changes no question")
+
     code, out = run(os.path.join(tmp, "no-such-folder"))
     check(code == 2, "a folder that does not exist is refused")
 finally:

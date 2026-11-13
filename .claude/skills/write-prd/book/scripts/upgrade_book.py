@@ -4,7 +4,7 @@
     python3 upgrade_book.py <folder> [<folder> ...]              rewrite in place
     python3 upgrade_book.py <folder> [<folder> ...] --dry-run    count only, write nothing
 
-It changes five things, and a second run changes nothing:
+It changes six things, and a second run changes nothing:
 1. A source loses its line number: `be:a.json:12 "words"` becomes `be:a.json "words"` (parse.SRC).
    Code moves all the time, and the number made people repoint thousands of quotes by hand.
 2. `known-faults.json` keeps one count per check, not a list of items (check.py read_known).
@@ -15,6 +15,9 @@ It changes five things, and a second run changes nothing:
    slice file that no longer exists, so the feature's proof writer rewrites it and a review agrees it again.
 5. A confirmed trap row with no reader gets a mark that says nobody read it (scan-gaps join.py refuses a row with
    none). Its done file and gaps.json get the same mark, so the gap list stays what join.py builds.
+6. A question whose options were split with ` / ` gets `; ` between them (#213). K28 splits options with
+   `md.split_options` only, on `;` or ` | `. Only a question K28 reads as fewer than 2 options is changed, so a
+   ` / ` inside one option of a valid list ("open / closed tasks; all tasks") stays.
 
 scripts/copy_to_app.py runs it on every app's book and work folder, so no person has to.
 A new check that old books fail may ship its fix here: the next copy brings every book up to it.
@@ -123,8 +126,47 @@ def mark_old_readers(text):
     return (json.dumps(data, indent=1, ensure_ascii=False) + "\n", n) if n else (text, 0)
 
 
+QUESTION_OPTIONS = re.compile(r"(```question\n(?:(?!```).)*?^options:[ \t]?)([^\n]*)", re.S | re.M)
+
+
+def slash_options_to_semicolons(text):
+    """The text with each question's ` / ` options split with `; `, and how many questions changed.
+    A question changes only when split_options reads fewer than 2 options and ` / ` outside brackets gives 2 or more."""
+    def top_slashes(v):
+        out, depth, buf, i = [], 0, "", 0
+        while i < len(v):
+            ch = v[i]
+            if ch in "([":
+                depth += 1
+            elif ch in ")]" and depth:
+                depth -= 1
+            if depth == 0 and v.startswith(" / ", i):
+                out.append(buf.strip())
+                buf, i = "", i + 3
+                continue
+            buf += ch
+            i += 1
+        out.append(buf.strip())
+        return [o for o in out if o]
+
+    n = 0
+
+    def fix(m):
+        nonlocal n
+        bare = m.group(2).strip()   # the whole line is the value, as md.fenced reads it
+        inner = bare[1:-1] if bare.startswith("[") and bare.endswith("]") else bare
+        parts = top_slashes(inner)
+        if len(md.split_options(bare)) >= 2 or len(parts) < 2:
+            return m.group(0)
+        n += 1
+        new = "; ".join(parts)
+        new = f"[{new}]" if inner != bare else new
+        return m.group(1) + new
+    return QUESTION_OPTIONS.sub(fix, text), n
+
+
 def upgrade(folders, write=True):
-    files = sources = known = proof_rows = readers = 0
+    files = sources = known = proof_rows = readers = questions = 0
     for folder in folders:
         for root, dirs, names in os.walk(folder):
             dirs[:] = [d for d in dirs if not d.startswith(".")]
@@ -144,6 +186,9 @@ def upgrade(folders, write=True):
                     new, widened = proofs_with_new_columns(new)
                     new, drafted = proof_rows_to_draft(new)
                     proof_rows += widened + drafted
+                if name.endswith(".md"):
+                    new, split = slash_options_to_semicolons(new)
+                    questions += split
                 if name == "gaps.json" or (name.endswith(".json") and os.path.basename(root) == "done"):
                     new, marked = mark_old_readers(new)
                     readers += marked
@@ -153,7 +198,7 @@ def upgrade(folders, write=True):
                     if write:
                         with open(path, "w", encoding="utf-8", errors="surrogateescape") as f:
                             f.write(new)
-    return files, sources, known, proof_rows, readers
+    return files, sources, known, proof_rows, readers, questions
 
 
 def main():
@@ -164,11 +209,11 @@ def main():
     missing = [f for f in a.folders if not os.path.isdir(f)]
     if missing:
         ap.error(f"no folder: {', '.join(missing)}")
-    files, sources, known, proof_rows, readers = upgrade(a.folders, write=not a.dry_run)
+    files, sources, known, proof_rows, readers, questions = upgrade(a.folders, write=not a.dry_run)
     verb = "would change" if a.dry_run else "changed"
     print(f"upgrade_book: {verb} {files} files: {sources} sources lost their line number, "
           f"{known} known-faults.json now keep counts, {proof_rows} proof rows got the expected and test case columns, "
-          f"{readers} trap rows got a reader mark")
+          f"{readers} trap rows got a reader mark, {questions} questions got ';' between options")
     return 0
 
 

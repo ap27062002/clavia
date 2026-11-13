@@ -37,6 +37,7 @@ Then the door. Answer the 7 door tests in `door_tests`, each `yes` or `no` with 
 - All `no`: a two-way door. Write `<book>/decisions/dec.<date>.<slug>.md` from `templates/decision.md`. `decided_by: make-decisions agent`.
 - Any `yes`: a one-way door. Write it in `<slice>/questions.md` from `templates/questions.md`. The default is `wait`: a one-way door waits for the person, and nothing runs on its default. Never name an option as the default, not even the one that keeps today. check.py D27 blocks any other default.
 - If S2 marked the question one-way, it stays one-way, whatever your tests say.
+- If a person asked to keep a two-way question open for the PM (in `today.md`, `chg.md` or the slice's notes), it is their call. Write it in `questions.md` as a one-way question with `asked_by: person: <name>, <date>`, and keep your 7 honest `no` answers. Never decide it yourself.
 - If a standing answer settles the one-way door exactly (not just points the way), you may write the decision page with `decided_by: person: standing answer <n>` and `standing: [<n>]`. Say in step 9 why the answer covers this case fully. When in doubt, ask.
 
 Last: run `python3 <plugin>/skills/make-decisions/scripts/check.py <slice> --book <book>`. Fix every blocking line.

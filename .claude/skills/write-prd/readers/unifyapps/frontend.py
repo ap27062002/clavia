@@ -63,9 +63,10 @@ DECL_HEAD = re.compile(r"(?:const|let|var)\s+(?:[\w$]+|\{[^{}]*\}|\[[^\[\]]*\])\
 
 
 class FileInfo:
-    def __init__(self, path, rel, src):
+    def __init__(self, path, rel, src, alias):
         self.path = path
         self.rel = rel
+        self.alias = alias  # the alias of the code root the file is under: a source is `<alias>:<rel> "<quote>"`
         self.src = src
         self.masked = mask(src)
         self.lines = Lines(src)
@@ -94,14 +95,15 @@ class Frontend:
     def __init__(self, cfg, automation_ids, tables=()):
         self.cfg = cfg
         fe = cfg["frontend"]
-        self.root = cfg["frontend_root"]
-        self.alias = cfg["frontend_alias"]
+        # Every code root, each with its own alias (#224): [(root, alias)]. A file a config key names
+        # (view_facts, a kinds list) is found under any of them by file().
+        self.roots = cfg["frontend_roots"]
         self.exclude = re.compile(fe.get("exclude") or r"\.(test|spec|stories)\.|/__tests__/|\.d\.ts$")
         self.id_re = re.compile(r"['\"`](%s)['\"`]" % fe.get("automation_id_pattern", "[0-9a-f]{24}"))
         self.known = set(automation_ids)
         self.writers = None  # ids of automations that write; set by the reader
         self.dispatch_keys = cfg.get("dispatch_inputs", ["action", "op", "operation", "mode"])
-        self.pages_dir = os.path.normpath(os.path.join(self.root, fe["pages_dir"])) if fe.get("pages_dir") else None
+        self.pages_dirs = [os.path.normpath(os.path.join(r, fe["pages_dir"])) for r, _ in self.roots] if fe.get("pages_dir") else []
         self.max_registry = fe.get("max_ids_in_one_call", 3)
         self.max_prop_usages = fe.get("max_prop_usages", 2)
         self.max_calls = fe.get("max_calls_per_function", 6)
@@ -115,7 +117,9 @@ class Frontend:
         # members that run a query or a write again when handed on (query.refetch)
         self.rerun_members = set(fe.get("rerun_members", ["refetch", "mutate", "mutateAsync"]))
         self.transparent = set(fe.get("wrapper_calls", ["useCallback", "useMemo", "useEffectEvent", "useEvent", "memo", "forwardRef"]))
-        self.aliases = self._aliases(fe.get("aliases"))
+        # import aliases (@/x) per code root: each root reads its own tsconfig, so '@/' under one
+        # root never names a file under another
+        self.aliases = {root: self._aliases(root, fe.get("aliases")) for root, _ in self.roots}
         self.files = {}
         self._load()
         # Objects written to a named type, `const remote: ReportRemote = {`.
@@ -141,12 +145,20 @@ class Frontend:
         # shows a static list, because its parent sends static rows elsewhere.
         self.fixed_scopes = []
         for vf in fe.get("view_facts") or []:
-            vfi = self.files.get(os.path.normpath(os.path.join(self.root, vf["file"])))
+            vfi = self.file(vf["file"])
             top = vfi.top_named(vf["component"]) if vfi else None
             if top and vf.get("facts"):
                 self.fixed_scopes.append((vfi.path, top[1], top[2], dict(vf["facts"])))
         # Records the frontend writes itself: {key: write}, and per file the calls that do it
         self.record_writes, self.record_sites = self._read_record_writes(set(tables))
+
+    def file(self, rel):
+        """The file at rel under the first code root that holds one, or None."""
+        for root, _ in self.roots:
+            fi = self.files.get(os.path.normpath(os.path.join(root, rel or "")))
+            if fi:
+                return fi
+        return None
 
     def known_for(self, fi, a, b):
         """The values known in all of [a, b): those of every scope around it."""
@@ -158,11 +170,11 @@ class Frontend:
 
     # ------------------------------------------------------------ loading
 
-    def _aliases(self, given):
+    def _aliases(self, root, given):
         if given:
-            return {k: os.path.normpath(os.path.join(self.root, v)) for k, v in given.items()}
+            return {k: os.path.normpath(os.path.join(root, v)) for k, v in given.items()}
         out = {}
-        for d in (os.path.dirname(self.root), self.root):
+        for d in (os.path.dirname(root), root):
             for name in ("tsconfig.json", "tsconfig.app.json", "jsconfig.json"):
                 p = os.path.join(d, name)
                 if not os.path.exists(p):
@@ -180,17 +192,18 @@ class Frontend:
         return out
 
     def _load(self):
-        for d, subdirs, names in os.walk(self.root):
-            subdirs[:] = sorted(s for s in subdirs if s not in ("node_modules", ".git", "dist", "build"))
-            for n in sorted(names):
-                if not n.endswith(EXTS):
-                    continue
-                p = os.path.join(d, n)
-                rel = os.path.relpath(p, self.root)
-                if self.exclude.search("/" + rel):
-                    continue
-                with open(p, encoding="utf-8", errors="ignore") as fh:
-                    self.files[p] = FileInfo(p, rel, fh.read())
+        for root, alias in self.roots:
+            for d, subdirs, names in os.walk(root):
+                subdirs[:] = sorted(s for s in subdirs if s not in ("node_modules", ".git", "dist", "build"))
+                for n in sorted(names):
+                    if not n.endswith(EXTS):
+                        continue
+                    p = os.path.join(d, n)
+                    rel = os.path.relpath(p, root)
+                    if p in self.files or self.exclude.search("/" + rel):
+                        continue   # a root inside an earlier root: the file keeps the earlier alias
+                    with open(p, encoding="utf-8", errors="ignore") as fh:
+                        self.files[p] = FileInfo(p, rel, fh.read(), alias)
         for fi in self.files.values():
             self._read_imports(fi)
 
@@ -199,7 +212,8 @@ class Frontend:
         if spec.startswith("."):
             base = os.path.normpath(os.path.join(os.path.dirname(from_path), spec))
         else:
-            for prefix, target in self.aliases.items():
+            root = max((r for r, _ in self.roots if from_path.startswith(r + os.sep)), key=len, default=self.roots[0][0])
+            for prefix, target in self.aliases[root].items():
                 if spec.startswith(prefix):
                     base = os.path.normpath(os.path.join(target, spec[len(prefix):]))
                     break
@@ -367,7 +381,7 @@ class Frontend:
                         key = f"record:{op}:{table}:{fi.rel}:{where}"
                         if key not in writes:
                             writes[key] = {"op": op, "table": table, "function": where, "file": fi.rel,
-                                           "source": f'{self.alias}:{fi.rel} "{quote}"'}
+                                           "source": f'{fi.alias}:{fi.rel} "{quote}"'}
                         sites.setdefault(fi.path, []).append((s0, e0, key))
         return writes, sites
 
@@ -482,7 +496,7 @@ class Frontend:
                     name = f"{name}.{k}"
         self.unknown_ids[aid] = {
             "automation_id": aid, "binding": name,
-            "source": f'{self.alias}:{fi.rel} "{quote_of(fi.lines.text(line), aid)}"',
+            "source": f'{fi.alias}:{fi.rel} "{quote_of(fi.lines.text(line), aid)}"',
         }
 
     def find_unknown_ids(self):
@@ -1896,8 +1910,9 @@ class Frontend:
     # -------------------------------------------------------- controls
 
     def screen_of(self, fi, offset):
-        if self.pages_dir and fi.path.startswith(self.pages_dir + os.sep):
-            stem = os.path.relpath(fi.path, self.pages_dir)
+        pages = next((d for d in self.pages_dirs if fi.path.startswith(d + os.sep)), None)
+        if pages:
+            stem = os.path.relpath(fi.path, pages)
             stem = re.sub(r"\.(tsx|ts|jsx|js)$", "", stem)
             return slug(stem.replace("$", ""), fallback="page")
         top = fi.top_at(offset)
@@ -1956,7 +1971,7 @@ class Frontend:
             return
         line, quote = fi.source(k, words[0][:30] if words else None)
         rows.append({"screen": self.screen_of(fi, k), "kind": kind, "text": text, "built_from": built_from,
-                     "source": f'{self.alias}:{fi.rel} "{quote}"'})
+                     "source": f'{fi.alias}:{fi.rel} "{quote}"'})
 
     def controls(self):
         """Every screen control that ends in at least one automation call or record write."""
@@ -2563,7 +2578,7 @@ class Frontend:
             "file": fi, "offset": offset, "line": line, "label": label or "", "event": event,
             "screen": self.screen_of(fi, offset),
             "hits": {(i, untag(d)) for i, d in hits},
-            "source": f'{self.alias}:{fi.rel} "{quote_of(text, needle)}"',
+            "source": f'{fi.alias}:{fi.rel} "{quote_of(text, needle)}"',
         }
 
 

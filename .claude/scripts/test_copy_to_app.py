@@ -259,8 +259,9 @@ FIXTURES = HERE.parent / "skills/write-prd/book/scripts/fixtures"
 def taskboard_app(tmp):
     app = Path(tmp)
     app.mkdir()
-    (app / "product-book.json").write_text('{"folders": {"book": "prd", "work": "prd-work"}}\n')
+    (app / "product-book.json").write_text('{"folders": {"book": "prd", "work": "prd-work", "as_built": "prd-as-built"}}\n')
     shutil.copytree(FIXTURES / "sample-book", app / "prd")
+    shutil.copytree(FIXTURES / "sample-book", app / "prd-as-built")
     shutil.copytree(FIXTURES / "sample-src", app / "sample-src")
     (app / "prd-work").mkdir()
     copy_to_app.write_copy(app)
@@ -282,6 +283,8 @@ with tempfile.TemporaryDirectory() as tmp:
     page = app / "prd/part-1-work/task/create.md"
     edit(page, 'app:server/tasks.py "project is archived"', 'app:server/tasks.py:3 "project is archived"')
     (app / "prd-work/today.md").write_text('The code: app:server/tasks.py:3 "project is archived".\n')
+    built_page = app / "prd-as-built/part-1-work/task/create.md"
+    edit(built_page, 'app:server/tasks.py "project is archived"', 'app:server/tasks.py:3 "project is archived"')
     edit(app / "prd/part-2-labels/label/delete.md", "rules: [label.delete.r.untag]", "rules: []")
     (app / "prd/generated/action-index.md").write_text("built by an older copy of the skills\n")
     before = {cid: v for cid, v in first.items() if cid != "K22"}   # the old copy had no K22
@@ -292,6 +295,10 @@ with tempfile.TemporaryDirectory() as tmp:
     check("the copy drops the line number from a source in the book and in the work folder",
           'app:server/tasks.py "project is archived"' in page.read_text()
           and "tasks.py:3" not in (app / "prd-work/today.md").read_text())
+    # #275: scan-gaps reads the as-built book row by row with the book, so a source with a line number left there
+    # did not match the book's clean source, and one code site gave two rows
+    check("the copy drops the line number from a source in the as-built book too",
+          'app:server/tasks.py "project is archived"' in built_page.read_text() and "tasks.py:3" not in built_page.read_text())
     known = json.loads((app / "prd/known-faults.json").read_text())
     check("a check new to the book that fails it is listed with its count, so it warns",
           new == ["K22"] and known.get("K22") == 2)
@@ -309,6 +316,21 @@ with tempfile.TemporaryDirectory() as tmp:
                        capture_output=True, text=True)
     check("PLANTED FAULT caught: an old check that fails more items than on main blocks the PR check",
           [x.split()[0] for x in rose] == ["K24"] and r.returncode == 1 and "K24 block 1" in r.stderr)
+
+
+# An app with no as-built book (and no work folder) sets them to null or "". The copy reads that as not set,
+# as settings.folder() does, and upgrades only the book.
+with tempfile.TemporaryDirectory() as tmp:
+    app = taskboard_app(Path(tmp) / "app")
+    (app / "product-book.json").write_text('{"folders": {"book": "prd", "work": "", "as_built": null}}\n')
+    check("a folder set to null or \"\" is not set",
+          copy_to_app.app_folders(app, ("book", "work", "as_built")) == (app / "prd", None, None))
+    try:
+        copy_to_app.bring_book_up(app, copy_to_app.run_book_check(app / ".claude" / copy_to_app.BOOK_SCRIPTS, app / "prd"))
+        ran = True
+    except TypeError:
+        ran = False
+    check("PLANTED FAULT caught: the copy runs on an app whose as-built folder is null", ran)
 
 
 # K88 got stricter, so it became K89 (README, "Changing a skill"). A book that copies a product, and listed K88 or

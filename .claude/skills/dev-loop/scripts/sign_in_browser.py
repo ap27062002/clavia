@@ -41,7 +41,7 @@ def main(argv=None, ready=None):
         for p in problems:
             print(f"sign_in_browser: no sign-in: {p}", file=sys.stderr)
         return 2
-    folder = run_tests._S.get("folders.frontend")
+    folder = run_tests._S.folder_names("frontend")[0]
     cookie = run_tests.read_env(*[os.path.join(r, folder, ".env.local") for r in run_tests.sign_in_roots()])["TEST_SESSION_COOKIE"]
 
     class SignIn(http.server.BaseHTTPRequestHandler):

@@ -31,9 +31,9 @@ Also new: the decision key **`rule_text`**, the new sentence of each rule the de
 | `scripts/list_open.py` | step 1: lists the open questions, their rows and hard parts, the reference pages to open first, and each question a person's book decision already answers |
 | `scripts/check.py` | checks the outcomes (D1 to D27 block, R1 to R11 report) |
 | `scripts/blind_doors.py` | step 5: writes `<slice>/blind-doors/<id>.md`, each two-way decision page with its door hidden, so the reviewer answers the 7 door tests blind first. First it closes a review that passed: it moves `decisions-review.md` and its rounds into `<slice>/agreed/`, so the new review starts at round 1 |
-| `scripts/name_decisions.py` | last step: puts the slice's decision ids on the `decisions:` line of `chg.md`, and writes each decision back into `cases.md` (row answer, question answered) and `chg.md` (the rows it changes, and the new sentence of each rule it changes, in section 3). It also rewrites an old row answer, and the `decided:` part of a `what` cell, when a fix round changed the pick |
+| `scripts/name_decisions.py` | last step: puts the slice's decision ids on the `decisions:` line of `chg.md`, and writes each decision back into `cases.md` (row answer, question answered) and `chg.md` (the rows it changes, and the new sentence of each rule it changes, in section 3). It also rewrites an old row answer, and the `decided:` part of a `what` cell, when a fix round changed the pick. In the book it writes the rest of the decision, so the book check passes before write-back (S9): each changed rule's `decision:` and `status: decided` (when it was `unknown`), each answered book question's answer, and an example that "waits on" it |
 | `scripts/open_finding.py` | after the last review round: hands a blocking finding still open to the person, as a row under `## Open findings` in `decisions-review.md` |
-| `scripts/test_check.py` | plants 61 faults in a small fixture and 16 changes that must pass; fails unless `check.py` catches each fault |
+| `scripts/test_check.py` | plants 63 faults in a small fixture and 22 changes that must pass; fails unless `check.py` catches each fault |
 | `scripts/fixtures/` | a projects-and-tasks sample book, 3 reference pages, and one slice with its outcomes |
 | `agents/decision-maker.md` | card for the agent that does the 10 steps and writes the outcomes |
 | `agents/decision-reviewer.md` | card for the fresh agent that tries to break them |
@@ -128,7 +128,7 @@ Also give the person: the questions in `questions.md`, batch 1 first; every deci
 ## Who decides
 
 - **The agent decides:** two-way doors (all 7 door tests "no", compared with what the book's rules say today). It picks the reference product's option unless it writes why not.
-- **The person decides:** every one-way door: stored data shape, people part way through, deleting data, sends to real people, money, law, privacy, permissions. Also any question S2 marked one-way.
+- **The person decides:** every one-way door: stored data shape, people part way through, deleting data, sends to real people, money, law, privacy, permissions. Also any question S2 marked one-way, and any two-way question a person asked to keep open for the PM: write it in `questions.md` as a one-way question with `asked_by: person: <name>, <date>` (it reuses the key S7's move questions carry). D7 then takes 7 door tests that all say no, and the slice waits on it like any open one-way question.
 - **A standing answer** counts as the person's answer only when it settles that exact choice (for example, answer 5 names one-click unsubscribe). The decision page then says `decided_by: person: standing answer <n>` and `standing: [<n>]`.
 - A question always has options, a recommended option, and a default. One-way doors wait for the person, and nothing runs on their default (review-pack tells the person so). So the default of an open question in `questions.md` is `wait`, as in write-prd ("One-way doors wait"). D27 blocks any other default: a maker once set a default that wrote a new stored list, and no one refused it.
 - **The reference decides.** When the app copies a product with docs, the reference is those docs (`folders.reference_docs`), step `reference docs`. For a new app with no reference product, the PM team is the reference: the PM's answer row is the step (`decided_by: ...; step: pm answer`, reference a `pm:` quote). D23 refuses `reference docs` when the reference alias is `pm`, and `pm answer` with no `pm:` quote.
@@ -157,6 +157,8 @@ A skill fix says which finished steps must run again (LINE.md, lesson 8). For th
 - A passed review is closed when the next review starts (#244): step 5's `blind_doors.py` moves it into `<slice>/agreed/`, and the new review is round 1. A slice that needs a fresh review after it passed (the D27 re-run, an answer pm-loop carried in) runs steps 5 and 8. A slice that wrote round 3 by hand for this, before the fix: move `decisions-review.md` and its rounds into `<slice>/agreed/`, then run steps 5 and 8.
 - D27 (a one-way default is `wait`): it blocks, like D8 and D20; no copy turns it into a warning. When step 3 runs again on a slice with open questions, set each open question's `default_if_no_answer` to `wait` and run step 3. Then steps 5 and 8: `questions.md` changed, so D16 needs a fresh review. A slice whose questions are all answered has nothing to change. pm-loop's carry-in never sees D27: it keeps only lines that name an answered question.
 - A person's book decision as the outcome (#235): run step 4 again, then step 3. Nothing else.
+- The book half of a decision (#233): run step 4 again. The main session no longer fixes the rule, its question and its example by hand.
+- A question a person keeps open for the PM (#215): nothing to re-run. A slice that decided it as two-way may write it in `questions.md` with `asked_by: person:` and run steps 3, 5 and 8.
 
 ## Last step. What went wrong in this run
 

@@ -1275,6 +1275,40 @@ class ConfigRootsTest(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
             shutil.rmtree(elsewhere, ignore_errors=True)
 
+    def test_every_frontend_root_is_read_with_its_own_alias(self):
+        """#224: a pane built under a second code root reaches the inventory, so R46 can see its screen."""
+        tmp = tempfile.mkdtemp(prefix="reader-test-two-roots-")
+        try:
+            be, fe = build_app(tmp)
+            pane = os.path.join(tmp, "panes", "pages", "history.tsx")
+            os.makedirs(os.path.dirname(pane))
+            with open(pane, "w") as fh:
+                fh.write("import { callAutomation } from '../../src/data/callables'\n\n"
+                         "export function HistoryPane() {\n"
+                         f"  return <button onClick={{() => void callAutomation('{STOCK_SEARCH}', {{}})}}>Show history</button>\n"
+                         "}\n")
+            config_path = os.path.join(tmp, "config.json")
+            with open(config_path) as fh:
+                cfg = json.load(fh)
+            cfg["frontend_root"] = [fe, os.path.join(tmp, "panes")]
+            with open(config_path, "w") as fh:
+                json.dump(cfg, fh)
+            for how, extra in (("config list", []), ("--frontend twice", ["--frontend", fe, "--frontend", os.path.join(tmp, "panes")])):
+                out = os.path.join(tmp, "out-" + how.replace(" ", "-"))
+                subprocess.run([sys.executable, os.path.join(HERE, "read.py"), be, "--out", out,
+                                "--config", config_path, *extra], check=True, capture_output=True)
+                with open(os.path.join(out, "inventory.json")) as fh:
+                    inv = json.load(fh)
+                fronts = [s for s in inv["sources"] if s["kind"] == "frontend"]
+                self.assertEqual([s["alias"] for s in fronts], ["fe", "fe2"], how)
+                history = [c for c in inv["screen_controls"] if c["screen"] == "history"]
+                self.assertTrue(history and history[0]["source"].startswith('fe2:pages/history.tsx "'), how)
+                stock = [c for c in inv["screen_controls"] if c["screen"] == "stock"]
+                self.assertTrue(stock and stock[0]["source"].startswith('fe:pages/stock.tsx "'),
+                                f"{how}: the first root keeps alias fe")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_absolute_root_in_config_is_kept_as_given(self):
         tmp = tempfile.mkdtemp(prefix="reader-test-roots-abs-")
         try:

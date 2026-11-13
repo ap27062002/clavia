@@ -131,7 +131,8 @@ NOT_OK_QUESTIONS = {
 SAVE_RULE_SUFFIX = ".control-matches-save"
 SAVE_RULE_QUESTIONS = {
     "offers:": "a choice the control offers (a list, a menu, a picker) that the save refuses, for any kind "
-               "of record, also a kind marked only by a field value",
+               "of record, also a kind marked only by a field value; and for a link, a state of the target the "
+               "link may hold (its link row) that the picker leaves out",
     "accepts:": "input the control takes that the save refuses, and how the refusal shows (in plain words, "
                 "never a raw id or the engine's own words)",
     "refuses:": "input the save takes that the control's own type or check refuses (a number box that will not take a token)",

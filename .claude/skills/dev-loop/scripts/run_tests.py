@@ -396,7 +396,7 @@ def is_test_host(host):
 def sign_in_problems(roots=None):
     """Why a browser step or a deployed run cannot sign in, one line each. Empty means it can."""
     roots = sign_in_roots() if roots is None else roots
-    folder = _S.get("folders.frontend")
+    folder = _S.folder_names("frontend")[0]   # the first frontend folder is the app the dev server runs
     env = read_env(*[os.path.join(root, folder, ".env") for root in roots])
     local = read_env(*[os.path.join(root, folder, ".env.local") for root in roots])
     problems = []
@@ -417,7 +417,7 @@ def call_deployed(automation, inputs, data_source):
     """Run the deployed version through the app's own endpoint, as the signed-in test user."""
     if not data_source:
         raise StepError(f"{automation}: no app data source binds it (<frontend>/src/data), so it cannot run deployed")
-    env = read_env(*[os.path.join(root, _S.get("folders.frontend"), name) for root in sign_in_roots() for name in (".env", ".env.local")])
+    env = read_env(*[os.path.join(root, _S.folder_names("frontend")[0], name) for root in sign_in_roots() for name in (".env", ".env.local")])
     host, cookie = env.get("TEST_SESSION_HOST", ""), env.get("TEST_SESSION_COOKIE", "")
     if not host or not cookie:
         raise StopRun("<frontend>/.env.local needs TEST_SESSION_HOST and TEST_SESSION_COOKIE (see <frontend>/.env.sample)")
@@ -442,7 +442,7 @@ def call_deployed(automation, inputs, data_source):
         except urllib.error.HTTPError as e:
             if e.code == 401:
                 raise StopRun(f"the test sign-in expired (401); copy a fresh _at cookie into "
-                              f"{_S.get('folders.frontend')}/.env.local")
+                              f"{_S.folder_names('frontend')[0]}/.env.local")
             raise StepError(f"HTTP {e.code}: {e.read()[:300]!r}")
         except (urllib.error.URLError, OSError) as e:
             # A dropped connection is one row's error, never the whole run's; one retry, then report it.

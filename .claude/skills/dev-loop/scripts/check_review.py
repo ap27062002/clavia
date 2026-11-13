@@ -410,13 +410,14 @@ def check(slice_dirs, results=None, thread=None, changed=(), root=".", frontend=
             if status not in committed.get(row, {}):
                 problems.append(f"{row}: the PR thread's last word is {status.upper()}, but no committed note says so")
 
-    folder = os.path.normpath(frontend) if frontend else None
-    screens = [p for p in changed if folder and in_folder(p, folder)]
+    # folders.frontend may name more than one folder (#224): a change under any of them needs a browser run
+    fronts = [os.path.normpath(f) for f in ([frontend] if isinstance(frontend, str) else frontend or [])]
+    screens = [(p, f) for p in changed for f in fronts if in_folder(p, f)]
     if screens and not browser_runs:
-        problems.append(f"{screens[0]}: the PR changes {folder}/ but no evidence.md has a browser run; run the "
+        problems.append(f"{screens[0][0]}: the PR changes {screens[0][1]}/ but no evidence.md has a browser run; run the "
                         "screen rows. A row that cannot run is written as blocked, with why, and the PR waits in Dev Blocked")
 
-    folders = [os.path.normpath(f) for f in (frontend, backend) if f]
+    folders = fronts + ([os.path.normpath(backend)] if backend else [])
     moved = {rel(p, root) for p in changed}
     code = sorted(p for p in moved if is_code(p, folders))
     problems += run_faults(notes, code, newest, bool(results))
@@ -455,7 +456,7 @@ def main(argv=None):
         if not os.path.isfile(path):
             print(f"check_review: no file {path}", file=sys.stderr)
             return 2
-    frontend = a.frontend or settings.load().get("folders.frontend")
+    frontend = a.frontend or settings.load().folder_names("frontend")
     backend = a.backend or settings.load().get("folders.backend")
     problems = check(a.slice_dir, a.results, a.thread, a.changed, a.root, frontend, backend)
     for p in problems:

@@ -10,6 +10,11 @@ because every app needs them. Each one holds:
             may hold {src}, the name the mark's `src` part found, so the clear must name what the mark names
   given  -- a mark is a lead only when this, which holds {src}, is in its own function too: the marked value
             must come from what the function was given (its parameters), not from the clock or the window
+  given_above -- the same, read in the lines above the mark: a mark that opens a function of its own (an effect)
+            asks what the screen part around it was given
+  direct_call -- the mark is an effect, and only a call in its own body counts: a call inside a function the
+            effect makes or hands on (a listener, a timer, a .then) does not run when the effect runs
+  needs_in_code -- the needs text counts only outside a string, and its case counts
   line_clear -- a mark whose own line holds this is left alone: the answer to the trap's question sits in the
             same statement as the mark, not just somewhere in its function
   reads_to_end -- a mark inside a loop that reads until the store says there is no more is left alone
@@ -47,6 +52,8 @@ _ARROW_KEYS = r"Arrow(?:Up|Down)"
 _HISTORY_NAME = r"\b\w*(?:history|audit|timeline|change_?log)\w*\b"
 # The head of a loop, with what it loops over: a loop that writes history may name its item anything.
 _LOOP_HEAD = r"\bfor\s+[\w,\s()]{1,80}?\s+in\s+[^:\n]{0,400}:|\bfor\s*\([^)\n]{0,400}\)|\.(?:forEach|map)\("
+# The first word of a call that reads: getUser, fetch_rows, db.select, listMessages.
+_READ_NAME = r"(?:fetch|get|load|read|query|list|find|select)"
 
 BUILT_IN = [
     {"name": "mock-gate", "exts": _ALL_EXTS,
@@ -106,7 +113,35 @@ BUILT_IN = [
      # the request's own flag joined to the empty test by "and" (`isFetching && data.length === 0`): loading
      # then ends when the request ends, empty or not. Joined by "or", an empty answer still loads for ever
      "line_clear": r"[\w$.]*(?:loading|fetching|pending)\w*\s*&&|&&\s*[\w$.]*(?:loading|fetching|pending)\b"
-                   r"|\bstatus\s*===?\s*['\"]\w+['\"]\s*&&"}
+                   r"|\bstatus\s*===?\s*['\"]\w+['\"]\s*&&"},
+    # #326: a search box's effect called the parent's inline callback and listed it in its deps, so each key the
+    # parent drew again ran the effect again, and fast typing lost characters ('juliet' saved as 'juiet')
+    {"name": "effect-calls-prop", "exts": _SCREEN_EXTS,
+     "says": "an effect that calls a function the screen part was given, and lists that function in what it "
+             "watches, runs again each time the parent draws: a parent that passes an inline function passes a new "
+             "one each time. When the call sets the parent's state, the parent draws, the effect runs again, and a "
+             "text box drops what was typed. Is the function the same one on every draw (a ref, or useCallback in "
+             "every parent)? Or does the effect run only when its own value changes?",
+     # an effect whose body calls a name its own list of what it watches names too
+     "marks": r"\buseEffect\(\s*(?:async\s*)?\(\s*\)\s*=>(?:(?!useEffect)[\s\S]){0,400}?(?<![\w$.])(?:props\.)?"
+              r"(?P<src>[A-Za-z_$][\w$]*)\s*(?:\?\.)?\((?:(?!useEffect)[\s\S]){0,400}?,\s*\[[^\]]{0,200}?"
+              r"(?<![\w$])(?:props\.)?(?P=src)\b",
+     "direct_call": True,
+     # a box a person types in: without one, a draw too many costs no typed character. A querySelector string
+     # that names [contenteditable] is not a box the file draws
+     "needs": r"<(?:input|textarea)\b|contentEditable|<\w*(?:TextField|TextInput|TextArea|Textarea|Input)\b",
+     "needs_in_code": True,
+     # the function was given to the part: it is one of its parameters, or read from its props
+     "given_above": r"(?:\bfunction\b[^(\n]*|=\s*(?:async\s*)?)\([^)]{0,400}?\b(?:{src}|props)\b"},
+    # #267: a screen waited for one read to answer before it asked the next, while the next did not need the answer
+    {"name": "reads-in-a-row", "exts": _ALL_EXTS,
+     "says": "two reads, one after the other, where the second does not use what the first gave, wait for both "
+             "answers one at a time. Does the second read need the first one's answer? If not, ask both at once "
+             "(Promise.all, asyncio.gather), or the book's speed case says why the wait is fine",
+     # `a = await getX(...)`, then on the next line `b = await getY(...)` whose call does not name `a`
+     "marks": r"(?<![\w$.])(?P<src>[A-Za-z_$][\w$]*)\s*(?::[^=\n]{0,60})?=\s*await\s+(?:[\w$]+\.)*" + _READ_NAME +
+              r"\w*\s*\([^\n]{0,400}\n\s*(?:(?:const|let|var)\s+)?[\w$]+\s*(?::[^=\n]{0,60})?=\s*await\s+(?:[\w$]+\.)*"
+              + _READ_NAME + r"\w*\s*\((?![^\n]{0,400}?(?<![\w$])(?P=src)\b)"}
 ]
 
 # A line that starts a function, in Python or in a script. A shape not listed here only means a clear reads
@@ -281,9 +316,66 @@ def hands_page_on(lines, at):
                           rf"(?:next_?(?:cursor|page|token)|end_?cursor|has_?more)", after, re.I))
 
 
+_STRING = re.compile(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"|`(?:[^`\\]|\\.)*`")
+_CALL = re.compile(r"(?<![\w$.])(?:props\.)?([A-Za-z_$][\w$]*)\s*(?:\?\.)?\(")
+_NOT_CALLS = {"if", "for", "while", "switch", "catch", "return", "function", "typeof"}
+
+
+def _blank_strings(text):
+    """The text with each string's inside turned to spaces, so a word in a string is not read as code."""
+    return _STRING.sub(lambda m: m.group(0)[0] + " " * (len(m.group(0)) - 2) + m.group(0)[-1], text)
+
+
+def _direct_calls(body):
+    """The names the code in `body` calls at its own level: not inside a function it makes there, such as
+    `() => onClose()`, `function out(e) { onClose() }` or `.then(r => onDone(r))`."""
+    body = _blank_strings(body)
+    stack, inside, fn_next, n = [], [], False, 0     # stack: "f" a function's braces, "e" an arrow with no braces
+    while n < len(body):
+        c = body[n]
+        if body.startswith("=>", n):
+            rest = body[n + 2:].lstrip()
+            if rest.startswith("{"):
+                fn_next = True
+            else:
+                stack.append("e")
+            inside.extend([any(stack)] * 2)
+            n += 2
+            continue
+        if re.match(r"function\b", body[n:n + 9]) and (n == 0 or not re.match(r"[\w$]", body[n - 1])):
+            fn_next = True
+        if c in "([{":
+            stack.append("f" if c == "{" and fn_next else c)
+            fn_next = fn_next and c != "{"
+        elif c in ")]}":
+            while stack and stack[-1] == "e":
+                stack.pop()
+            if stack:
+                stack.pop()
+        elif c in ",;":
+            while stack and stack[-1] == "e":
+                stack.pop()
+        inside.append(any(k in ("f", "e") for k in stack))
+        n += 1
+    return [m.group(1) for m in _CALL.finditer(body)
+            if m.group(1) not in _NOT_CALLS and not inside[m.start(1)]]
+
+
+def _effect_srcs(mark):
+    """For an effect mark: the names its body calls at its own level that its list of what it watches names."""
+    text = mark.group(0)
+    deps = list(re.finditer(r",\s*\[([^\]]*)$", text))
+    head = text.find("=>")
+    if not deps or head < 0:
+        return []
+    rest = re.match(r"[^\]]{0,200}", mark.string[mark.end():]).group(0)    # the mark stops at the name it found
+    watched = {w.strip().replace("props.", "") for w in (deps[-1].group(1) + rest).split(",")}
+    return [name for name in _direct_calls(text[head + 2:deps[-1].start()]) if name in watched]
+
+
 def _cleared(hazard, lines, at, mark):
     """True when the hazard has a clear and all of it is in the function of line number `at`, or when the
-    hazard has a given and that function was not given what the mark names, or when the hazard asks for a
+    hazard has a given (or a given_above) and that function was not given what the mark names, or when the hazard asks for a
     loop that reads to the end and the mark sits in one (or serves one page and hands the cursor on), or when the
     mark's own line holds the hazard's line_clear."""
     if hazard.get("reads_to_end"):
@@ -293,6 +385,12 @@ def _cleared(hazard, lines, at, mark):
     near = "\n".join(_own_function(lines, at))
     src = re.escape(mark.groupdict().get("src") or "")
     if hazard.get("given") and not _found(hazard["given"].replace("{src}", src), near):
+        return True
+    above = "\n".join(lines[max(0, at - 4 * NEAR_LINES):at + 1])
+    if hazard.get("direct_call"):
+        srcs = _effect_srcs(mark)
+        return not any(_found(hazard["given_above"].replace("{src}", re.escape(name)), above) for name in srcs)
+    if hazard.get("given_above") and not _found(hazard["given_above"].replace("{src}", src), above):
         return True
     return bool(hazard.get("clear")) and all(_found(c.replace("{src}", src), near) for c in hazard["clear"])
 
@@ -304,7 +402,8 @@ def first_mark(hazard, path, lines):
     if not path.endswith(hazard["exts"]):           # find.code_files gives only code that runs in the app
         return None
     text = "\n".join(lines)
-    if hazard.get("needs") and not _found(hazard["needs"], text):
+    needs_text = _blank_strings(text) if hazard.get("needs_in_code") else text
+    if hazard.get("needs") and not re.search(hazard["needs"], needs_text, 0 if hazard.get("needs_in_code") else re.I):
         return None
     at, counted, cleared = 0, 0, set()      # a long line can hold many marks: count on from the last, and clear it once
     for m in re.finditer(hazard["marks"], text, re.I):

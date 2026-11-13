@@ -22,7 +22,8 @@ path still works.
                                                          blocks on more items here than on main
 
 Writing the copy also brings the app's book up to the new skills, so no person has to:
-1. write-prd's upgrade_book.py rewrites the book and work folder in the shapes the new skills read,
+1. write-prd's upgrade_book.py rewrites the book, the as-built book and the work folder in the shapes the
+   new skills read (scan-gaps reads the as-built book with the same reader as the book),
    then build.py makes the book's built pages again (generated/, 00-contents.md), so a skill that
    changes what a built page shows does not leave the old page behind.
 2. A check of write-prd's book check that is new to this book (the old copy's check.py did not print it)
@@ -156,14 +157,15 @@ def write_copy(app):
     return len(hashes), record
 
 
-def app_folders(app):
-    """(book, work) folders from the app's own product-book.json; (None, None) when it has none.
+def app_folders(app, names=("book", "work")):
+    """The folders `names` from the app's own product-book.json (`folders.<name>`); all None when it has none.
+    A folder set to null or "" is not set, and is None, as settings.folder() reads it.
     Read from this app's file only, never from $PRODUCT_BOOK_SETTINGS: main and the PR are two apps here."""
     path = app / settings.FILE_NAME
     if not path.is_file():
-        return None, None
+        return (None,) * len(names)
     folders = dict(settings.DEFAULTS["folders"], **json.loads(path.read_text()).get("folders", {}))
-    return app / folders["book"], app / folders["work"]
+    return tuple(app / folders[n] if folders.get(n) else None for n in names)
 
 
 def run_book_check(scripts, book):
@@ -183,13 +185,15 @@ def blocking(result):
 
 
 def bring_book_up(app, before):
-    """After the copy: upgrade the app's book and work folder, then list each check that is new to this
-    book (not in `before`, the old copy's run) and fails it, so it warns. Returns those check ids."""
-    book, work = app_folders(app)
+    """After the copy: upgrade the app's book, as-built book and work folder, then list each check that is new
+    to this book (not in `before`, the old copy's run) and fails it, so it warns. Returns those check ids.
+    The as-built book is a book too: scan-gaps compares it row by row with the book, so an old source shape
+    left there (a line number) was read wrongly (#275)."""
+    book, work, as_built = app_folders(app, ("book", "work", "as_built"))
     if not book or not book.is_dir():
         return []
     scripts = app / ".claude" / BOOK_SCRIPTS
-    folders = [str(f) for f in (book, work) if f and f.is_dir()]
+    folders = [str(f) for f in (book, as_built, work) if f and f.is_dir()]
     subprocess.run([sys.executable, str(scripts / "upgrade_book.py"), *folders], check=True)
     subprocess.run([sys.executable, str(scripts / "build.py"), str(book)], check=True, stdout=subprocess.DEVNULL)
     after = run_book_check(scripts, book)

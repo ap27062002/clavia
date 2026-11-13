@@ -82,7 +82,9 @@ def closes_a_gap_row(gaps, base):
 
 def check(body, files, folders, base="origin/main"):
     """(problems, notes). `folders` maps backend, frontend and work to repo-relative paths."""
-    prefixes = [folders[k].rstrip("/") + "/" for k in CODE_FOLDERS if folders.get(k)] + [TESTS_FOLDER]
+    def names(v):   # folders.frontend may name more than one folder (#224)
+        return v if isinstance(v, list) else ([v] if v else [])
+    prefixes = [f.rstrip("/") + "/" for k in CODE_FOLDERS for f in names(folders.get(k))] + [TESTS_FOLDER]
     gaps = os.path.join(folders["work"], "gaps", "gaps.json")
     work = [f for f in files if any(f.startswith(p) for p in prefixes)
             or (f == gaps and closes_a_gap_row(gaps, base))]

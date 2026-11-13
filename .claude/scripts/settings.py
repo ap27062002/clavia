@@ -107,10 +107,19 @@ class Settings:
             )
         return value
 
-    def folder(self, name):
-        """Absolute path of folders.<name>, or None when it is not set."""
+    def folder_names(self, name):
+        """folders.<name> as written, as a list. folders.frontend may name more than one folder (#224)."""
         value = self.get("folders." + name)
-        return (self.repo_root / value) if value else None
+        return [v for v in value if v] if isinstance(value, list) else ([value] if value else [])
+
+    def folders(self, name):
+        """Absolute path of each folder folders.<name> names."""
+        return [self.repo_root / v for v in self.folder_names(name)]
+
+    def folder(self, name):
+        """Absolute path of folders.<name>, the first one when it is a list, or None when it is not set."""
+        found = self.folders(name)
+        return found[0] if found else None
 
 
 def load(start=None, required=False):
