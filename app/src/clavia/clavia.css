@@ -5373,6 +5373,11 @@ img[src*="/enterprise-search/playbook-artifact"] { visibility: hidden; }
 :has(> img[src*="/enterprise-search/playbook-artifact"]) {
   background: center / 20px 20px no-repeat url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='4.6' y='1.9' width='14.8' height='20.2' rx='2.6' fill='%23FCFCFB' stroke='%23D8D3CC' stroke-width='1'/><path d='M7.8 7.6h8.4M7.8 10.6h8.4M7.8 13.6h8.4' stroke='%23DDD8D1' stroke-width='1' stroke-linecap='round'/></svg>");
 }
+
+/* LB-633: the copilot's own canvas on the agent's playbook is never where a playbook is worked
+   on. ImportAgentPlaybook closes it the moment it opens; until that lands it is not drawn, so it
+   never flashes beside the chat. [data-lb-cards] is on every Clavia chat box (PlaybookCards). */
+[data-lb-cards] .copilot-canvas-floating-wrapper:has(> div > div > .border-b img[src*="/enterprise-search/playbook-artifact"]) { visibility: hidden; }
 /* Clavia's avatar sits INSIDE the column, not hanging in the margin: indent each of its
    message columns by the avatar's 20px + 12px gap, and the copilot draws the avatar just
    before that text, at the column's own start — in line with the header and composer. */

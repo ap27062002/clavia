@@ -229,7 +229,7 @@ Seeds given to find_touched.py: the gap row's own book id, obj-lb-playbook.lb-pl
 ## 4. What the code does now
 | id | claim | book id | source | agree |
 |---|---|---|---|---|
-| t.01 | New Chat mounts the import on NEW_PLAYBOOK, so a reply that ends with the agent's playbook brings it into ours. | obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in | fe:clavia/assistant/ClaviaCopilot.tsx "<ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} />" | yes |
+| t.01 | New Chat mounts the import on NEW_PLAYBOOK, so a reply that ends with the agent's playbook brings it into ours. | obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in | fe:clavia/assistant/ClaviaCopilot.tsx "<ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard}" | yes |
 | t.02 | A click on a reply's playbook card in New Chat goes to the import, not to the copilot's own canvas. | obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in | fe:clavia/assistant/ClaviaCopilot.tsx "<PlaybookCards root={chatBox} onOpen={() => openCard.current?.()} />" | yes |
 | t.03 | A playbook already made from the agent's record is followed, not imported again; a new one moves the chat onto its playbook chat. | obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in | fe:clavia/playbooks/ImportAgentPlaybook.tsx "if (made) return into(made.playbook_key)" | yes |
 

@@ -8,17 +8,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
+import { useCopilotActions, useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/hooks/copilot'
 import { ENTITY, failureMessage, useAllPlaybooks, useEditPlaybook, useImportPlaybooksFromEb, usePlaybook, usePlaybookEdit, useRefresh } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
-import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
+import { playbookArtifact, playbookIncomingArtifact } from '@/clavia/artifact/getArtifactState'
+import { CanvasType } from '@/clavia/artifact/types'
 import { NEW_PLAYBOOK, pbThreadId } from '@/clavia/playbooks/playbookChat'
 import { livePlaybookEditor } from '@/clavia/playbooks/livePlaybookEditor'
 import { agentPlaybookOf, descriptionToKeep, lastAsk } from '@/clavia/playbooks/agentPlaybook'
 
 const real = (chatId: string | undefined) => (chatId && chatId !== 'new' ? chatId : undefined)
+/**
+ * The copilot's own canvas, open on a playbook: the image in its HEADER is the platform's
+ * playbook image. Only the header: a canvas that merely lists playbooks keeps its own. Should
+ * the copilot ever draw its canvas otherwise, nothing matches, and the canvas shows as it
+ * always did; nothing is hidden that is not closed (clavia.css uses the same selector).
+ */
+const COPILOT_PLAYBOOK_CANVAS = '.copilot-canvas-floating-wrapper > div > div > .border-b img[src*="/enterprise-search/playbook-artifact"]'
 const sigOf = (a: ReturnType<typeof agentPlaybookOf>) => (a ? `${a.entityId}:${a.at}` : '')
 
 /**
@@ -31,18 +39,46 @@ export default function ImportAgentPlaybook({
   mountedOn,
   generating,
   openCard,
+  onReply = 'move',
+  root,
 }: {
   playbookKey: string
   /** the conversation the copilot was mounted on, known before the copilot reports it */
   mountedOn: string | undefined
   generating: boolean
   openCard: React.MutableRefObject<(() => void) | undefined>
+  /**
+   * A chat with no playbook of its own (NEW_PLAYBOOK) only: what a reply that ends with the
+   * agent's playbook does once it is ours (LB-633).
+   * - `move`: the conversation moves onto that playbook's chat (Build with AI's chat).
+   * - `dock`: the playbook docks beside this chat, which stays where it is (New Chat), so
+   *   nothing remounts; a later change asked for here, newer than our last save, updates it.
+   * - `toast`: the chat stays beside its request, and a toast offers the playbook (a chat about
+   *   a request); a click on the playbook card moves onto the playbook's chat.
+   */
+  onReply?: 'move' | 'dock' | 'toast'
+  /**
+   * The chat's own box, where the copilot draws its canvas. Given, the copilot's canvas on the
+   * agent's playbook is closed the moment it opens, never left as the place to work on it; in
+   * New Chat our playbook's frame stands in its place until the import lands (LB-633).
+   */
+  root?: React.RefObject<HTMLElement | null>
 }) {
   const isNew = playbookKey === NEW_PLAYBOOK
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const openArtifact = useArtifactStore((s) => s.openArtifact)
   const { chatId: status } = useCopilotStatus()
+  // closes the copilot's own canvas on the agent's copy, once ours holds the playbook (LB-633)
+  const { closeCanvas } = useCopilotActions()
+  // the chat has moved onto the playbook's chat: the playbook docks there, over the stand-in
+  const moved = useRef(false)
+  /** takes the stand-in away when no playbook of ours is coming to replace it */
+  const dropIncoming = useCallback(() => {
+    if (moved.current) return
+    const { open, close } = useArtifactStore.getState()
+    if (open?.artifact.type === CanvasType.PlaybookIncoming) close()
+  }, [])
   const chatId = real(status) ?? real(mountedOn)
   const { playbook, reread } = usePlaybook(isNew ? undefined : playbookKey)
   const { playbooks: allPlaybooks, loading: playbooksLoading } = useAllPlaybooks()
@@ -61,12 +97,24 @@ export default function ImportAgentPlaybook({
   latest.current = { playbook, allPlaybooks }
 
   const into = useCallback(
-    (key: string) => navigate(`/chat/${pbThreadId(key)}${chatId ? `?case=${chatId}` : ''}`, { replace: true }),
+    (key: string) => {
+      moved.current = true
+      navigate(`/chat/${pbThreadId(key)}${chatId ? `?case=${chatId}` : ''}`, { replace: true })
+    },
     [navigate, chatId],
   )
 
+  // the playbook beside this chat, which stays where it is: no remount, no reload (LB-633)
+  const dock = useCallback(
+    (key: string) => {
+      closeCanvas()
+      openArtifact(playbookArtifact(key), { route: window.location.pathname })
+    },
+    [closeCanvas, openArtifact],
+  )
+
   const bringIn = useCallback(
-    async (agent: NonNullable<ReturnType<typeof agentPlaybookOf>>, ask = '') => {
+    async (agent: NonNullable<ReturnType<typeof agentPlaybookOf>>, ask = '', mode: 'move' | 'dock' | 'toast' = 'move') => {
       const once = sigOf(agent)
       if (done.current === once) return
       const { playbook: pb, allPlaybooks: all } = latest.current
@@ -76,7 +124,12 @@ export default function ImportAgentPlaybook({
         // is followed, never imported again over edits since
         const made = all.find((p) => p.source_eb_playbook_id === agent.entityId)
         done.current = once
-        if (made) return into(made.playbook_key)
+        if (made && mode === 'move') return into(made.playbook_key)
+        // a chat that stays where it is brings a later change of the agent's in too, but only
+        // one asked for here and newer than our last save, never over edits made since
+        if (made && !(askedHere && agent.at > (made.updated_at ?? 0))) return mode === 'dock' ? dock(made.playbook_key) : undefined
+        // the sheet's edits go first, so the import's read of the row holds them
+        if (made) await livePlaybookEditor(made.playbook_key)?.flush()
       } else {
         if (!pb) return
         // asked for since this page opened, or built while nobody was watching and newer
@@ -111,14 +164,20 @@ export default function ImportAgentPlaybook({
         await refresh(ENTITY.playbook, ENTITY.playbookClause, ENTITY.playbookVersion)
         // tagged elsewhere already, or a new playbook: follow the playbook the import wrote into.
         // Otherwise show it again beside the chat, closed since or never docked (LB-218)
-        if (landed.playbook_key !== playbookKey) into(landed.playbook_key)
-        else openArtifact(playbookArtifact(playbookKey), { route: pathname })
+        if (landed.playbook_key !== playbookKey) {
+          if (mode === 'move') into(landed.playbook_key)
+          else if (mode === 'dock') dock(landed.playbook_key)
+          else {
+            closeCanvas()
+            toast(`${landed.name || "Clavia's playbook"} is ${landed.updated ? 'updated' : 'saved'} in Playbooks.`, { action: { label: 'Open', onClick: () => into(landed.playbook_key) } })
+          }
+        } else openArtifact(playbookArtifact(playbookKey), { route: pathname })
       } catch (e) {
         // not retried on the next refresh: the next canvas the agent sends is
         toast(failureMessage(e, "Clavia's playbook could not be brought in."))
       }
     },
-    [isNew, playbookKey, into, editPlaybook, edit, importFromEb, refresh, openArtifact, pathname, reread],
+    [isNew, playbookKey, into, dock, editPlaybook, edit, importFromEb, refresh, openArtifact, pathname, reread, closeCanvas],
   )
 
   // A click on the reply's playbook card (LB-217): this chat's playbook, beside the chat. A
@@ -133,9 +192,9 @@ export default function ImportAgentPlaybook({
         const agent = got ? agentPlaybookOf(got.messages) : undefined
         if (!agent) return toast("Clavia's playbook is not saved yet. Try again in a moment.")
         const made = latest.current.allPlaybooks.find((p) => p.source_eb_playbook_id === agent.entityId)
-        if (made) return into(made.playbook_key)
+        if (made) return onReply === 'dock' ? dock(made.playbook_key) : into(made.playbook_key)
         done.current = ''
-        return bringIn(agent)
+        return bringIn(agent, '', onReply === 'dock' ? 'dock' : 'move')
       })
       .catch(() => toast("Clavia's playbook could not be opened."))
       .finally(() => {
@@ -163,14 +222,14 @@ export default function ImportAgentPlaybook({
           opened.current = sigOf(agent)
           // built while nobody was watching: brought in only when newer than our last save
           if (thenBringIn && agent && !isNew) void bringIn(agent, lastAsk(got.messages))
-          if (thenBringIn && agent && isNew) setOpenedAgent(agent.entityId)
+          if (thenBringIn && agent && isNew && onReply !== 'toast') setOpenedAgent(agent.entityId)
         })
         .catch(() => {})
         .finally(() => {
           reading.current = false
         })
     },
-    [chatId, isNew, readConversation, bringIn],
+    [chatId, isNew, onReply, readConversation, bringIn],
   )
   // a create chat reopened (the history rail, a link): on to the playbook it already made, so
   // that playbook docks beside it; one not yet ours waits for a click on its card
@@ -178,8 +237,8 @@ export default function ImportAgentPlaybook({
   useEffect(() => {
     if (!isNew || !openedAgent) return
     const made = allPlaybooks.find((p) => p.source_eb_playbook_id === openedAgent)
-    if (made) into(made.playbook_key)
-  }, [isNew, openedAgent, allPlaybooks, into])
+    if (made) (onReply === 'dock' ? dock : into)(made.playbook_key)
+  }, [isNew, openedAgent, allPlaybooks, into, dock, onReply])
   useEffect(() => {
     if (configLoading || (!isNew && !playbook) || (isNew && playbooksLoading)) return
     noteOpened(true)
@@ -193,8 +252,8 @@ export default function ImportAgentPlaybook({
   // the chat and playbook on screen: a read-back started for another one stops
   const here = useRef('')
   here.current = `${chatId}|${playbookKey}`
-  const now = useRef({ bringIn, readConversation })
-  now.current = { bringIn, readConversation }
+  const now = useRef({ bringIn, readConversation, onReply })
+  now.current = { bringIn, readConversation, onReply }
   const alive = useRef(true)
   useEffect(() => {
     alive.current = true
@@ -228,12 +287,45 @@ export default function ImportAgentPlaybook({
             setTimeout(() => readBack(tries + 1), 1200 * (tries + 1))
             return
           }
-          if (agent) void now.current.bringIn(agent, got ? lastAsk(got.messages) : '')
+          if (!agent) return dropIncoming()
+          void now.current.bringIn(agent, got ? lastAsk(got.messages) : '', now.current.onReply).finally(dropIncoming)
         })
-        .catch(() => {})
+        .catch(dropIncoming)
     }
     readBack(0)
-  }, [generating, chatId, isNew, playbookKey, refresh, noteOpened])
+  }, [generating, chatId, isNew, playbookKey, refresh, noteOpened, dropIncoming])
+
+  // The copilot opens its own canvas on the agent's playbook as the reply streams in, long
+  // before the reply ends and the import can run. It is closed as it opens (clavia.css hides it
+  // until then, so it never flashes); in a chat that moves onto the playbook, our playbook's
+  // frame stands in its place meanwhile, and in a chat about a request the request stays.
+  const closing = useRef({ closeCanvas, onReply })
+  closing.current = { closeCanvas, onReply }
+  useEffect(() => {
+    const el = root?.current
+    if (!el) return
+    let seen = false
+    let frame = 0
+    const look = () => {
+      frame = 0
+      const open = !!el.querySelector(COPILOT_PLAYBOOK_CANVAS)
+      if (open && !seen) {
+        closing.current.closeCanvas()
+        if (isNew && closing.current.onReply === 'dock' && useArtifactStore.getState().open?.artifact.type !== CanvasType.Playbook) openArtifact(playbookIncomingArtifact(), { route: window.location.pathname })
+      }
+      seen = open
+    }
+    // once a frame at most, however many tokens a streaming reply writes in it (as PlaybookCards)
+    const watch = new MutationObserver(() => {
+      if (!frame) frame = requestAnimationFrame(look)
+    })
+    watch.observe(el, { childList: true, subtree: true })
+    look()
+    return () => {
+      watch.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [root, isNew, openArtifact])
 
   return null
 }

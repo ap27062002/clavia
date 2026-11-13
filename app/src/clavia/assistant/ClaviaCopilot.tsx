@@ -8,6 +8,7 @@ import { CopilotChat, CopilotProvider, useCopilotStatus } from '@unifyapps/app-b
 // unstyled — it is a separate export, not bundled into the component.
 import '@unifyapps/app-builder-sdk/copilot.css'
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
 import CaseChatHeader from '@/clavia/chat/CaseChatHeader'
 import { CaseRequestBackLink } from '@/clavia/chat/RequestBackLink'
@@ -21,6 +22,35 @@ import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useRereadCaseLists } from '@/data/chatCase'
 import ImportAgentPlaybook from '@/clavia/playbooks/ImportAgentPlaybook'
 import { NEW_PLAYBOOK } from '@/clavia/playbooks/playbookChat'
+import { useArtifactStore } from '@/clavia/artifact/artifactStore'
+import { CanvasType } from '@/clavia/artifact/types'
+import { toPlaybook } from '@/clavia/playbooks/playbookModel'
+import { CURRENT_PLAYBOOK_NOTE, playbookForAgent } from '@/clavia/playbooks/agentPlaybook'
+import { usePlaybook, usePlaybookClauses } from '@/data'
+
+/**
+ * What the agent should know of the playbook docked beside this chat, if any: the playbook as
+ * its records read now, edits by hand included, as a playbook's own chat sends it. A playbook
+ * Clavia built here docks beside the chat (LB-633), and a later change asked for here must
+ * start from it, not from the agent's own last copy, or the import would put hand edits back.
+ */
+function useDockedPlaybookContext(): Record<string, unknown> | undefined {
+  const { pathname } = useLocation()
+  // only a playbook docked beside THIS chat: one left open for another page says nothing here
+  const key = useArtifactStore((s) =>
+    s.open?.artifact.type === CanvasType.Playbook && s.open.route === pathname ? s.open.artifact.props.entityId : undefined,
+  )
+  const { playbook } = usePlaybook(key)
+  const { clauses } = usePlaybookClauses(key)
+  if (!key || !playbook) return undefined
+  return {
+    playbookId: key,
+    playbookName: playbook.name || 'Untitled playbook',
+    // no person words: playbookForAgent sends only the name, description and clauses
+    currentPlaybook: playbookForAgent(toPlaybook(playbook, clauses, [], () => '')),
+    currentPlaybookNote: CURRENT_PLAYBOOK_NOTE,
+  }
+}
 
 /** Inside the provider: says once which conversation a new chat's first message has made. */
 function ReportStart({ onStart }: { onStart: (caseId: string) => void }) {
@@ -70,6 +100,7 @@ export default function ClaviaCopilot({
   // a person the chat lets read and comment but not write (a Commenter) gets no composer
   const [canSend, setCanSend] = useState(true)
   const chatBox = useRef<HTMLDivElement>(null)
+  const docked = useDockedPlaybookContext()
   return (
     // The copilot fills its container, so the container is what gives it a height.
     // `min-h-0` matters inside the Shell's flex column: without it the thread cannot
@@ -80,7 +111,7 @@ export default function ClaviaCopilot({
         chatId={chatId}
         {...CLAVIA_COPILOT}
         placeholder={placeholder}
-        runtimeContext={runtimeContext}
+        runtimeContext={runtimeContext ?? docked}
         chatSource={chatSource}
         className="cv-copilot flex h-full min-h-0 flex-col"
       >
@@ -107,7 +138,7 @@ export default function ClaviaCopilot({
         <CopilotDock placeholder={placeholder} hidden={!canSend} home fresh={!chatId} />
         {/* a playbook asked for here is brought into ours, and the chat moves onto that
             playbook's chat with it docked and publishable, as Build with AI's does (LB-633) */}
-        <ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} />
+        <ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} onReply="dock" root={chatBox} />
       </CopilotProvider>
     </div>
   )

@@ -1804,6 +1804,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays.left-in-the-copilot-canvas",
+   "kind": "rule-differs",
+   "book_id": "obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays",
+   "part": "part-2-playbooks",
+   "target_says": "in Submit with AI and a request's Ask Clavia chat, a playbook the agent builds is brought into ours, the copilot's canvas closes, and the chat stays beside its request with a toast offering the playbook",
+   "code_does": "those chats mount the playbook cards with no import, so the playbook stays the agent's copy in the copilot's own canvas: not in Playbooks, no Publish",
+   "source": "fe:clavia/assistant/AssistantScreen.tsx \"<PlaybookCards root={chatBox} />\"",
+   "severity": "normal",
+   "slice": "slice.lb-633-request-chats-playbook-import",
+   "feature": "feat.playbooks-build.scope.import-from-eb",
+   "level": "",
+   "status": "confirmed",
+   "reason": "the same miss as LB-633 in the two chats about a request (13 Nov)",
+   "found_by": "check-today-lb-633",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.t.not-brought-in",
    "kind": "rule-differs",
    "book_id": "obj-lb-playbook.lb-playbook-import-from-eb.t.not-brought-in",

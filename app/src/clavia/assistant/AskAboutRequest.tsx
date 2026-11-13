@@ -31,6 +31,9 @@ import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import CopilotDock from '@/clavia/chat/CopilotDock'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import ProposedEditPanel from '@/clavia/chat/ProposedEditPanel'
+import { useGeneratingChange } from '@/clavia/chat/generatingChange'
+import ImportAgentPlaybook from '@/clavia/playbooks/ImportAgentPlaybook'
+import { NEW_PLAYBOOK } from '@/clavia/playbooks/playbookChat'
 import EmptyState from '@/clavia/shared/EmptyState'
 import PageLoader from '@/clavia/shared/PageLoader'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
@@ -127,6 +130,11 @@ export default function AskAboutRequest() {
   const [started, setStarted] = useState(false)
   const host = useRef<HTMLDivElement>(null)
   const chatBox = useRef<HTMLDivElement>(null)
+  // A playbook Clavia builds here is brought into ours, and the chat stays beside its request
+  // (LB-633): when a reply ends, and what a click on its playbook card does
+  const [generating, setGenerating] = useState(false)
+  const onGeneratingChange = useGeneratingChange(setGenerating)
+  const openCard = useRef<() => void>(undefined)
   const { isLoadingConfig, isConfigured } = useStartRequestChat()
 
   const header = (
@@ -175,7 +183,7 @@ export default function AskAboutRequest() {
         <div ref={chatBox} className="lb-ask-chat relative min-h-0 flex-1">
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />
-          <PlaybookCards root={chatBox} />
+          <PlaybookCards root={chatBox} onOpen={() => openCard.current?.()} />
           {/* While the copilot warms up (it reads its config before its composer exists),
               the question already sits where the copilot will show it, so the swap to the
               live chat moves nothing. */}
@@ -214,9 +222,10 @@ export default function AskAboutRequest() {
               />
               {/* the copilot's own composer is hidden; ours, as every chat has it (CopilotDock) */}
               <div className="relative min-h-0 flex-1" data-own-composer="true">
-                <CopilotChat />
+                <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
               </div>
               <CopilotDock />
+              <ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={undefined} generating={generating} openCard={openCard} onReply="toast" root={chatBox} />
             </CopilotProvider>
           )}
         </div>
@@ -233,13 +242,14 @@ export default function AskAboutRequest() {
         <div ref={chatBox} className="lb-ask-chat min-h-0 flex-1">
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />
-          <PlaybookCards root={chatBox} />
+          <PlaybookCards root={chatBox} onOpen={() => openCard.current?.()} />
           <CopilotProvider agentId={CLAVIA_AGENT_ID} chatId={resuming} {...CLAVIA_COPILOT} className="cv-copilot flex h-full min-h-0 flex-col">
             <ProposedEditPanel />
             <div className="relative min-h-0 flex-1" data-own-composer="true">
-              <CopilotChat />
+              <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
             </div>
             <CopilotDock />
+            <ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={resuming} generating={generating} openCard={openCard} onReply="toast" root={chatBox} />
           </CopilotProvider>
         </div>
       </Frame>

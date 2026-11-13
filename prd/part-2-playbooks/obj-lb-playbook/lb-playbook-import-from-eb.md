@@ -105,14 +105,14 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Create the new playbook drafts"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "def base = prefix + slug(ebName)"
-  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "if (landed.playbook_key !== playbookKey) into(landed.playbook_key)"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "if (mode === 'move') into(landed.playbook_key)"
 ```
 
 Who may make a playbook this way is obj-lb-playbook.create.r.only-the-legal-team-creates; who may import into one that exists is obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook: the same
 rule holds for a playbook the import makes. Today anyone signed in may; only an anonymous caller is refused.
 
-#### obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in · A playbook the agent builds in New Chat is brought in too, and the chat moves onto it
-**When** a reply in New Chat ends with a playbook the agent built, or a person clicks that reply's playbook card, **the system shall** bring the agent's playbook into ours as the playbook chat does (a first import makes a new draft; a playbook already made from it is followed, never imported again) and move the same conversation onto that playbook's chat, with the playbook beside it and its Publish; it **shall not** leave the playbook in the copilot's own canvas only, where it is not in Playbooks and cannot be published.
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in · A playbook the agent builds in New Chat is brought in too, and docks beside the chat
+**When** a reply in New Chat ends with a playbook the agent built, or a person clicks that reply's playbook card, **the system shall** bring the agent's playbook into ours as the playbook chat does (a first import makes a new draft; a playbook already made from it is followed, and a later change of the agent's asked for here, newer than our last save, updates it) and dock that playbook beside the same conversation, with its Publish, while the chat stays where it is; from the moment the copilot would open its own canvas on the agent's copy, that canvas is closed and our playbook's frame stands in its place until the import lands; while the playbook is docked, each message sends the agent the playbook as it reads now; it **shall not** leave the playbook in the copilot's own canvas, where it is not in Playbooks and cannot be published.
 
 ```rule
 id: obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in
@@ -127,7 +127,27 @@ examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.new-chat-builds-a-playbo
 proofs: []
 sources:
   - pm:answers.md "run the import in every chat (New Chat too)"
-  - fe:clavia/assistant/ClaviaCopilot.tsx "<ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} />"
+  - fe:clavia/assistant/ClaviaCopilot.tsx "<ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard}"
+```
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays · In a chat about a request, the agent's playbook is brought in and the chat stays beside its request
+**When** a reply in Submit with AI or in a request's Ask Clavia chat ends with a playbook the agent built, **the system shall** bring it into ours (a first import makes a new draft; a later change of the agent's, asked for in this chat and newer than our last save, updates the same playbook), close the copilot's own canvas on the agent's copy, keep the conversation where it is beside its request, and say in a toast that the playbook is saved in Playbooks, with Open; **when** a person clicks that reply's playbook card, **the system shall** move the conversation onto that playbook's chat, with the playbook beside it and its Publish.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays
+ears: event
+uses: [obj-lb-playbook.f.source-eb-playbook-id]
+cases: [create, update]
+states: [obj-lb-playbook.s.draft]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.obj-lb-playbook-import-from-request-chats]
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.submit-with-ai-builds-a-playbook]
+proofs: []
+sources:
+  - pm:answers.md "fix the similar gap also"
+  - fe:clavia/assistant/AssistantScreen.tsx "<ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} onReply="
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "closeCanvas()"
 ```
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook · A later import writes over the same playbook's name, description and clauses
@@ -467,9 +487,25 @@ given:
 when: Ana asks Clavia to create a buy-side Mutual NDA playbook, and the reply ends with its playbook card
 then:
   - a new draft "Buy-Side Mutual NDA Negotiation Playbook" is made, owned by Ana
-  - the conversation moves onto that playbook's chat, the same conversation, with the playbook beside it and Publish in its header
-  - the copilot's own canvas on the agent's copy is not left open
+  - the conversation stays where it is, and the playbook docks beside it with Publish in its header
+  - the copilot's own canvas on the agent's copy is never shown: our playbook's frame stands in its place until the import lands
   - read back: the Playbooks list shows "Buy-Side Mutual NDA Negotiation Playbook" as a draft
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-import-from-eb.x.submit-with-ai-builds-a-playbook
+rules: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays]
+case: create
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana, a lawyer, is in Submit with AI with a new request beside the chat, and no playbook of ours holds a Software License Agreement playbook
+when: Ana asks Clavia to create a licensee-side software license playbook, and the reply ends with its playbook card
+then:
+  - a new draft "Software License Agreement Playbook (Licensee)" is made, owned by Ana
+  - the copilot's own canvas closes, the conversation stays in Submit with AI, and the request is still beside it
+  - a toast says "Software License Agreement Playbook (Licensee) is saved in Playbooks." with Open
+  - read back: the Playbooks list shows "Software License Agreement Playbook (Licensee)" as a draft
 proof: none
 ```
 
@@ -548,13 +584,27 @@ answer: none
 ```question
 id: q.obj-lb-playbook-import-from-new-chat
 blocks: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in]
-ask: When the agent builds a playbook in New Chat, is it brought into ours, as in the playbook chat, or left as the agent's copy in the copilot's own canvas?
-options: [bring it in and move the conversation onto that playbook's chat, as Build with AI's chat does (recommended); leave it in the copilot's own canvas, not in Playbooks and with no Publish]
-recommended: bring it in and move the conversation onto that playbook's chat, as Build with AI's chat does
-default_if_no_answer: bring it in and move the conversation onto that playbook's chat, as Build with AI's chat does
+ask: When the agent builds a playbook in New Chat, is it brought into ours, and does the chat move onto the playbook's chat or keep the playbook docked beside it?
+options: [bring it in and dock it beside the same chat, which stays where it is (recommended); bring it in and move the conversation onto that playbook's chat, as Build with AI's chat does; leave it in the copilot's own canvas, not in Playbooks and with no Publish]
+recommended: bring it in and dock it beside the same chat, which stays where it is
+default_if_no_answer: bring it in and dock it beside the same chat, which stays where it is
 door: two-way
 level: edge
 who: [product]
 status: answered
-answer: bring it in, the recommended option — pm:answers.md "run the import in every chat (New Chat too)". Atlas LB-633 "Publish Playbook Button Not visible", filed by Aashima Chopra (Cority UAT); Sujal Aggarwal decided it on 2026-11-13, keeping the agent's copy for now.
+answer: bring it in and dock it beside the chat, the recommended option — pm:answers.md "the main flicker is when the url changes". First decided as a move onto the playbook's chat (pm:answers.md "run the import in every chat (New Chat too)", Atlas LB-633); Sujal Aggarwal changed it on 2026-11-13 after the move remounted the chat and flickered.
+```
+
+```question
+id: q.obj-lb-playbook-import-from-request-chats
+blocks: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays]
+ask: When the agent builds a playbook in a chat about a request (Submit with AI, a request's Ask Clavia), is it brought into ours, and does the chat move onto the playbook's chat as New Chat's does?
+options: [bring it in, keep the chat beside its request, and offer the playbook in a toast; its card opens the playbook's chat (recommended); bring it in and move the chat onto the playbook's chat, as New Chat does; leave it in the copilot's own canvas]
+recommended: bring it in, keep the chat beside its request, and offer the playbook in a toast; its card opens the playbook's chat
+default_if_no_answer: bring it in, keep the chat beside its request, and offer the playbook in a toast; its card opens the playbook's chat
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: bring it in and keep the chat beside its request, the recommended option — pm:answers.md "fix the similar gap also". Sujal Aggarwal asked for it on 2026-11-13 after LB-633, for the chats that showed the same miss as New Chat.
 ```

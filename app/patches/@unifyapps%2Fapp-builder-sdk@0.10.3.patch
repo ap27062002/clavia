@@ -37,3 +37,30 @@ index ba386e2c2865678b72b4b9ffb76a81415623d7ca..73d26bffac4b488a7af5a6ef4ab6ef16
      const i = s.at(-1);
      i?.type === Ge.Response && i.messages[0]?.messageType === et.Bot ? i.intermediateThoughts = n : s.push({
        type: Ge.Thought,
+diff --git a/dist/copilot.d.ts b/dist/copilot.d.ts
+index 47c0bb8bfbb4c9b69b44c19ff0620fded562ef48..2952839e15a39c1ac47576eaeb775e70499985c1 100644
+--- a/dist/copilot.d.ts
++++ b/dist/copilot.d.ts
+@@ -48,6 +48,8 @@ interface CopilotActions {
+     newChat: () => void;
+     /** switch to an existing conversation */
+     goToChat: (chatId: string) => void;
++    /** Closes the canvas beside the chat, as its own close button does. */
++    closeCanvas: () => void;
+ }
+ /** Drive the copilot from your own UI — your own send button, your own "New chat" in your
+  * own header, a keyboard shortcut, whatever.
+diff --git a/dist/copilot.js b/dist/copilot.js
+index 33421f998060ae7d66702270b0d1705320a0fb0a..2176cb5cf2f1bcda9de9ea94b3594bbce476a6b5 100644
+--- a/dist/copilot.js
++++ b/dist/copilot.js
+@@ -797,7 +797,8 @@ function xt() {
+       sendMessage: (t) => e.current?.submitMessage?.(t),
+       stopResponse: () => e.current?.onStopResponse?.(),
+       newChat: () => e.current?.createNewChat?.(),
+-      goToChat: (t) => e.current?.goToChat?.(t)
++      goToChat: (t) => e.current?.goToChat?.(t),
++      closeCanvas: () => e.current?.closeCanvas?.()
+     }),
+     [e]
+   );

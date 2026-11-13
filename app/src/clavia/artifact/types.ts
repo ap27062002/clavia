@@ -9,6 +9,7 @@ export const CanvasType = {
   RequestDraft: 'RequestDraft',
   ChatRequest: 'ChatRequest',
   RequestDocument: 'RequestDocument',
+  PlaybookIncoming: 'PlaybookIncoming',
 } as const
 export type CanvasType = (typeof CanvasType)[keyof typeof CanvasType]
 
@@ -22,3 +23,5 @@ export type ArtifactState =
   /** a request's own document, opened when Clavia proposed edits to it from a chat (LB-512);
    *  `stamp` is the proposal it was opened for, so a newer one reads the document again */
   | { type: typeof CanvasType.RequestDocument; props: { documentId: string; requestNumber: string; stamp: string } }
+  /** the playbook Clavia has just built in a chat, while it is brought into ours (LB-633) */
+  | { type: typeof CanvasType.PlaybookIncoming; props: Record<string, never> }

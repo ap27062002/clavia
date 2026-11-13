@@ -31,6 +31,8 @@ import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import RequestChatCard, { RequestChatBridge } from '@/clavia/assistant/RequestChatCard'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
+import ImportAgentPlaybook from '@/clavia/playbooks/ImportAgentPlaybook'
+import { NEW_PLAYBOOK } from '@/clavia/playbooks/playbookChat'
 import { useChatDraft } from '@/clavia/assistant/useChatDraft'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
@@ -285,8 +287,10 @@ export default function AssistantScreen({ chatId }: {
   const reread = useRereadCaseLists()
   const replied = useAssistantBridge((s) => s.replied)
   // once per reply, when it ends: the copilot calls this after every render (see generatingChange)
-  const onGeneratingChange = useGeneratingChange((generating) => {
-    if (generating) return
+  const [generating, setGenerating] = useState(false)
+  const onGeneratingChange = useGeneratingChange((on) => {
+    setGenerating(on)
+    if (on) return
     replied()
     void reread()
   })
@@ -294,6 +298,8 @@ export default function AssistantScreen({ chatId }: {
   const [started, setStarted] = useState(!!chatId)
   const openRequest = useOpenRequest()
   const chatBox = useRef<HTMLDivElement>(null)
+  // what a click on a reply's playbook card does, set by ImportAgentPlaybook (LB-633)
+  const openCard = useRef<() => void>(undefined)
   const begin = useCallback(() => setStarted(true), [])
   // the chat shares the width with the request, so the rail folds while it is open (LB-351)
   useFoldedRail()
@@ -325,12 +331,14 @@ export default function AssistantScreen({ chatId }: {
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-own-composer="true" hidden={!started}>
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />
-          <PlaybookCards root={chatBox} />
+          <PlaybookCards root={chatBox} onOpen={() => openCard.current?.()} />
           <RequestChatCard root={chatBox} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
         {/* the composer once the chat has started (LB-274) */}
         {started && <CopilotDock />}
+        {/* a playbook Clavia builds here is brought into ours; the chat stays beside its request (LB-633) */}
+        <ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} onReply="toast" root={chatBox} />
       </CopilotProvider>
     </div>
   )
