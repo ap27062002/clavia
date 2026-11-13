@@ -1,0 +1,132 @@
+/* ------------------------------------------------------------------
+   The app's own sign-in page — the PM's artifact "Clavia Sign-in Pages"
+   (11 Nov), built in the house design system: her layout, her words and
+   her photograph, our tokens, our fonts and our quill.
+
+   Two panels. The left is the brand: the photograph, the wordmark, the
+   pitch and the legal links. The right is the form, in the middle of
+   its half, led by the Clavia quill the whole app uses (quill.js), not
+   a mark of its own.
+------------------------------------------------------------------ */
+
+.lg {
+  position: fixed; inset: 0; z-index: 200;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  background: var(--surface);
+  font-family: var(--font);
+  color: var(--text);
+}
+
+/* ---------- left: the brand ---------- */
+.lg-brand {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: 56px 64px 44px;
+  color: var(--cream);
+  background: var(--rail-bg) url("assets/brand/login-forest.jpg") center/cover no-repeat;
+}
+.lg-logo { display: flex; align-items: center; gap: 10px; }
+.lg-logo .cq { width: 34px; height: 34px; }
+.lg-logo b {
+  font-family: var(--serif); font-weight: 400; font-size: 27px;
+  letter-spacing: -.2px; color: var(--cream);
+}
+.lg-pitch { margin-top: auto; display: grid; gap: 10px; }
+.lg-pitch h1 {
+  margin: 0; font-family: var(--serif); font-weight: 400;
+  font-size: clamp(40px, 4.2vw, 56px); line-height: 1.05; letter-spacing: -.5px;
+}
+.lg-pitch p {
+  margin: 0; font-size: 16.5px; line-height: 1.55; max-width: 500px;
+  color: rgba(227, 216, 194, .72);
+}
+.lg-legal { margin-top: 28px; display: flex; gap: 20px; font-size: 13px; }
+.lg-legal button {
+  all: unset; cursor: pointer; color: rgba(227, 216, 194, .48);
+}
+.lg-legal button:hover { color: var(--cream); }
+.lg-legal button:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+
+/* ---------- right: the form ---------- */
+.lg-auth { display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
+.lg-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; }
+.lg-mark { align-self: center; width: 76px; height: 76px; margin-bottom: 10px; }
+.lg-title {
+  margin: 0; font-family: var(--serif); font-weight: 400; font-size: 50px;
+  line-height: 1.1; letter-spacing: -.5px; text-align: center;
+}
+.lg-title em { font-style: italic; }
+.lg-tagline { margin: 12px 0 44px; text-align: center; color: var(--text-soft); font-size: 16px; }
+
+.lg-banner {
+  display: none; gap: 8px; align-items: flex-start;
+  padding: 10px 12px; border-radius: var(--radius);
+  font-size: 13.5px; line-height: 1.45; margin: -20px 0 24px;
+}
+.lg-banner.on { display: flex; }
+.lg-banner.bad { background: rgba(180, 72, 60, .07); color: var(--text); }
+.lg-banner.say { background: #E1EEE8; color: #0E5B45; }
+.lg-banner svg { flex: 0 0 14px; margin-top: 3px; }
+
+.lg-card label { display: block; font-size: 15px; font-weight: 500; margin-bottom: 10px; }
+.lg-field { position: relative; margin-bottom: 28px; }
+.lg-field.pw { margin-bottom: 14px; }
+.lg-field input {
+  width: 100%; height: 46px; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: 9px;
+  background: var(--surface); padding: 0 14px;
+  font-family: var(--font); font-size: 15.5px; color: var(--text);
+  outline: none; transition: border-color var(--base), box-shadow var(--base);
+}
+.lg-field input::placeholder { color: var(--text-faint); }
+.lg-field input:focus { border-color: #1F6B45; box-shadow: 0 0 0 3px rgba(31, 107, 69, .12); }
+.lg-field.bad input { border-color: #B4483C; }
+.lg-field .lg-err { display: none; color: #B4483C; font-size: 12.5px; margin-top: 7px; }
+.lg-field.bad .lg-err { display: block; }
+.lg-field.pw input { padding-right: 48px; }
+.lg-eye {
+  position: absolute; right: 8px; top: 41px; width: 32px; height: 32px;
+  border: 0; background: none; display: grid; place-items: center;
+  color: var(--text-soft); cursor: pointer; border-radius: 7px;
+}
+.lg-eye:hover { background: #F2F0EC; }
+.lg-eye:focus-visible, .lg-forgot:focus-visible { outline: 2px solid #1F6B45; outline-offset: 2px; }
+
+.lg-forgot {
+  all: unset; cursor: pointer; align-self: flex-start;
+  font-size: 15px; font-weight: 600; margin-bottom: 28px;
+}
+.lg-forgot:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.lg-go {
+  height: 56px; border: 0; border-radius: var(--radius);
+  background: var(--rail-bg); color: var(--cream);
+  font-family: var(--font); font-size: 17px; font-weight: 500; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: background var(--base);
+}
+.lg-go:hover { background: #163325; }
+.lg-go:focus-visible { outline: 3px solid #8FB59E; outline-offset: 2px; }
+.lg-go[aria-busy="true"] { cursor: progress; background: #163325; }
+.lg-help { margin-top: 22px; text-align: center; font-size: 13.5px; color: var(--text-soft); }
+
+/* the page arrives, rather than appearing */
+.lg-card > * { animation: lg-up .5s cubic-bezier(.2, 0, 0, 1) both; }
+.lg-card > :nth-child(2) { animation-delay: .06s; }
+.lg-card > :nth-child(3) { animation-delay: .1s; }
+.lg-float { animation: lg-float 6s 1.6s ease-in-out infinite; }
+@keyframes lg-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes lg-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-card > *, .lg-float { animation: none; opacity: 1; transform: none; }
+}
+
+@media (max-width: 980px) {
+  .lg { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .lg-brand { padding: 28px max(20px, env(safe-area-inset-left)) 28px; }
+  .lg-pitch h1 { font-size: 36px; }
+  .lg-legal { margin-top: 18px; }
+  .lg-auth { padding: 40px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left)); }
+  .lg-title { font-size: 42px; }
+}

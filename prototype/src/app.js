@@ -13044,6 +13044,17 @@ async function boot() {
      address, so it is a link you can hand to somebody */
   const wall = asView === 'access'
     || new URLSearchParams(location.search).get('access') === 'request';
+  /* The app signs in first, once per browser session: the page the PM
+     drew (login.js) takes the whole window until somebody is through,
+     and the app behind it is built only then. */
+  if (typeof loginNeeded === 'function' && loginNeeded()) {
+    document.body.append(loginPage(() => bootApp()));
+    return;
+  }
+  bootApp();
+}
+
+function bootApp() {
   mountNav();
   mountFolds();
   const boot = location.hash.slice(1);
