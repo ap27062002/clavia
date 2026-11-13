@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:chat-thread.r.a-history-row-opens-where-its-conversation-lives.same-playbook-switch",
+  "kind": "rule-differs",
+  "book_id": "chat-thread.r.a-history-row-opens-where-its-conversation-lives",
+  "part": "part-1-chat",
+  "target_says": "a click on a rail History or Pinned row opens that conversation where it lives; a playbook's conversation beside its playbook, on that conversation (/chat/pb-ses-<playbook>?case=<case>)",
+  "code_does": "a click from one playbook conversation to another on the same playbook address (two Build with AI chats, both pb-ses-new) never settled: the copilot still mounted said its own chat again because its report re-ran when onChat changed with the address, sending ?case= back to it; the next copilot sent it forward again, so the screen flipped between the two chats every 1 to 2 seconds with the turns never drawn (Atlas LB-624)",
+  "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"if (params.get('case') !== id) navigate(`${pathname}?case=${id}`, { replace: true, state: null })\"",
+  "severity": "normal",
+  "slice": "slice.playbook-chat-switch-settles",
+  "feature": "feat.chat-threads.scope.the-list",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-624: a code error: the book says the row opens the conversation clicked; Report re-ran on every new onChat, not only on a new chat id",
+  "found_by": "dev-loop LB-624",
+  "hint": "",
+  "keep_near": ""
+ }
+]

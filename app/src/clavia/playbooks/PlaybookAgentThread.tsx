@@ -366,12 +366,19 @@ function SendOnce({
   return null
 }
 
-/** The conversation's id, once the first message has made one (`new` is not one). */
+/**
+ * The conversation's id, once the first message has made one (`new` is not one). Said once per
+ * id, never again because `onChat` changed: it changes with the address, and a rail click to
+ * another chat would have this copilot, still mounted, say its own chat again and send the
+ * address back to it, the next copilot then sending it forward, for ever (LB-624).
+ */
 function Report({ onChat }: { onChat: (chatId: string) => void }) {
   const { chatId } = useCopilotStatus()
   const id = real(chatId)
+  const report = useRef(onChat)
+  report.current = onChat
   useEffect(() => {
-    if (id) onChat(id)
-  }, [id, onChat])
+    if (id) report.current(id)
+  }, [id])
   return null
 }
