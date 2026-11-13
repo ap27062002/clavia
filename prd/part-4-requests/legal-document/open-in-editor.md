@@ -31,12 +31,14 @@ Drive folder the first time anybody opens any of its documents, makes the docume
 inside that folder the first time that document is opened, and opens it for the caller in a new
 tab. A second person opening the same document reuses the same file.
 
-Once every version is editable (feat.every-version-editable, not built yet), each version added from
-then on opens as its own working Word file, made the first time that version is opened and reused
+Open in Word opens the exact version the page shows, a comparison included
+(legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file, the PM's ruling of
+2026-11-09). Once every version is editable (feat.every-version-editable, not built yet), each
+version opens as its own working Word file, made the first time that version is opened and reused
 after, and the edits made in it come back into that version
-(legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). An older version
-stored before then still opens as a Word copy of itself, as today
-(legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file).
+(legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file); a version stored
+before then is first given its own editable doc (legal-document.add.r.each-new-version-gets-its-own-editable-doc),
+so it opens the same way and is no longer given as a copy of itself.
 
 Every Word file is opened and synced through one SharePoint connection of the workspace, not the
 request's and not each person's
@@ -151,8 +153,8 @@ rather than literal: **this does not widen any other document control either.** 
 raised the question once, for every document action on the page at once; the answer settles it the
 same way everywhere, rather than leaving the other controls to ask it again one at a time.
 
-#### legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file · An older version opens in Word as its own file
-**When** somebody presses Open in Word while an older version of a document is on screen that has no editable doc of its own (once every version is editable, a version stored before then; until then, any older version), **the system shall** give that version as its own Word file, as screen.request-page.download gives it, and **shall not** open the document's shared `editor-file`, which holds the latest version only — so each version opens as itself, and nobody edits an old text inside the shared file.
+#### legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file · Open in Word opens the exact version on show, a comparison included
+**When** somebody presses Open in Word, **the system shall** open the exact version the page is showing, an older version or a comparison as well as the newest, and **shall not** open another version's file in its place: the document's shared `editor-file` holds the newest version only, so nobody edits an old text inside it. Once every version is editable, the version opens as its own working Word file (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file), a version stored before then included, once it has its own editable doc (dec.2026-11-09.every-version-is-editable-the-stored-before-included). Until then an older version is given as its own Word file, as screen.request-page.download gives it (LB-491).
 
 ```rule
 id: legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file
@@ -175,7 +177,9 @@ sources:
 The PM ruled this a second time on 2026-11-09, as one of her four versioning changes, so it is the
 product's demand and not only what the code happens to do: whatever version the page is showing is
 the version Word opens, a comparison included. The stored-before carve-out this rule used to carry
-went with q.legal-document-every-version-is-editable-independently.
+went with q.legal-document-every-version-is-editable-independently (dec.2026-11-09.every-version-is-editable-the-stored-before-included).
+The draft code for LB-561 drops the "added before every version could be edited" copy and opens the
+version shown, making a stored version's own doc first.
 
 ```question
 id: q.legal-document-open-in-word-opens-the-version-shown
@@ -192,7 +196,7 @@ answer: the exact version on show — pm:request-2026-11-09-versioning-five-ruli
 ```
 
 #### legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file · Each version opens as its own working Word file, and its edits come back into that version
-**When** a person who may open presses Open in Word while a version that has its own editable doc is on show, the newest or an older one, **the system shall** open that version's own working Word file — made from that version the first time it is opened, inside the request's folder, and reused by every later open of that version, so a second person joins the same file — and **shall** bring the edits made in it back into that version alone, as a Word session on the newest does (legal-document.edit-in-place.r.word-and-the-page-edit-at-once), even after newer versions were added. A version's working file **shall** stay that version's for good; two versions open in Word at once are two files, and neither touches the other. A locked document opens read only (legal-document.open-in-editor.r.a-locked-document-opens-read-only), every version of it. Not built yet: today a document has one working Word file, the newest version's.
+**When** a person who may open presses Open in Word while a version that has its own editable doc is on show, the newest or an older one, **the system shall** open that version's own working Word file — made from that version the first time it is opened, inside the request's folder, and reused by every later open of that version, so a second person joins the same file — and **shall** bring the edits made in it back into that version alone, as a Word session on the newest does (legal-document.edit-in-place.r.word-and-the-page-edit-at-once), even after newer versions were added. A version's working file **shall** stay that version's for good; two versions open in Word at once are two files, and neither touches the other. A version out for signature or signed opens read only (legal-document.open-in-editor.r.a-locked-document-opens-read-only); the document's other versions open as their own working files, since only the version sent is locked (legal-document.r.the-signing-lock-covers-the-version-sent). Not built yet: today a document has one working Word file, the newest version's.
 
 ```rule
 id: legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file
@@ -391,12 +395,13 @@ rules: [legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file]
 case: outside
 states: []
 given:
-  - the Northwind NDA has three versions, and v3 is the latest
-when: Ana picks v1 in the version menu and presses Open in Word
+  - the Northwind NDA has three versions, v2 is a comparison of v1 with the counterparty's draft, and v3 is the latest
+when: Ana picks v1 in the version menu and presses Open in Word, then does the same on v2
 then:
-  - "Northwind NDA v1.docx" is given to her, with v1's text, not v3's
-  - the shared SharePoint file is not opened, and still holds v3
-  - with v3 back on screen, Open in Word opens the shared file as before
+  - Word opens with v1's text, not v3's; until every version is editable that is "Northwind NDA v1.docx", given to her as a copy
+  - on v2, Word opens the comparison as shown, its differences as tracked changes
+  - the shared SharePoint file is not opened for v1 or v2, and still holds v3
+  - with v3 back on screen, Open in Word opens v3
 proof: none
 ```
 

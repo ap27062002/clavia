@@ -146,7 +146,7 @@ sources:
 ```
 
 #### legal-document.edit-in-place.r.a-read-only-document-says-why · A document that cannot be typed into says why
-**When** the version on show cannot be typed into, **the system shall** show it as before and **shall** put one line above it that says why, the first that applies of: "Only the legal team edits this document."; "This is an older version. Go back to the latest to edit." (once every version is editable, only on an older version stored before then, which has no editable doc of its own, dec.2026-11-10.only-new-versions-get-an-editable-copy; until then on every older version); "Out for signature or signed, so it is read only." (on every version while any version of the document is out for signature or signed, legal-document.r.the-signing-lock-covers-every-version); "This document was added before editing was ready. Upload it again as a new version to edit it here." An older version's line is the one already above it.
+**When** the version on show cannot be typed into, **the system shall** show it as before and **shall** put one line above it that says why, the first that applies of: "Only the legal team edits this document."; "Out for signature or signed, so it is read only." (on the version out for signature or signed alone, legal-document.r.the-signing-lock-covers-the-version-sent; the document's other versions stay editable); "This document was added before editing was ready. Upload it again as a new version to edit it here." An older version is not a reason: once every version is editable no line says "This is an older version. Go back to the latest to edit.", the versions stored before included (dec.2026-11-09.every-version-is-editable-the-stored-before-included); until it is built the line still shows on every older version. A version stored before that is still waiting for its own editable doc says so while it is made, and why when it cannot be (legal-document.add.r.a-stored-versions-doc-cannot-be-made). An older version's line is the one already above it.
 
 ```rule
 id: legal-document.edit-in-place.r.a-read-only-document-says-why
@@ -162,7 +162,8 @@ proofs: []
 sources:
   - pm:answers.md "requesters and the business side see it read only, with a line that says why"
   - fe:data/liveDoc.ts "if (g.locked) return 'Out for signature or signed, so it is read only.'"
-  - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
+  - pm:answers.md "every version of a document is editable, the versions stored before included"
+  - pm:answers.md "only the version sent for signature or signed is locked"
 ```
 
 A comparison earned a line here until 2026-11-04, when the PM ruled comparisons editable like any
@@ -609,8 +610,8 @@ sources:
   - pm:answers.md "done editing = when they leave the document (close the pane, switch document or version, leave the page) after edits"
 ```
 
-#### legal-document.edit-in-place.r.every-version-added-since-is-typed-into · An older version added once every version is editable is typed into like the newest
-**When** a person who may edit opens an older version that has its own editable doc (any version added once every version is editable), **the system shall** show it editable in place exactly as the newest version is shown (legal-document.edit-in-place.r.the-newest-version-is-typed-into-in-place), with the same toolbar, and **shall** save what is typed into that version's own editable doc alone, so no other version changes; two people typing into the same version **shall** meet legal-document.edit-in-place.r.a-clash-asks-whose-words-stay as on the newest, and two people on two different versions **shall not** meet a clash, since each version has its own doc. Not built yet: today every older version is shown read only.
+#### legal-document.edit-in-place.r.every-version-added-since-is-typed-into · Every older version is typed into like the newest, the versions stored before included
+**When** a person who may edit opens an older version once every version is editable — one added since, or one stored before, which is first given its own editable doc (legal-document.add.r.each-new-version-gets-its-own-editable-doc) — **the system shall** show it editable in place exactly as the newest version is shown (legal-document.edit-in-place.r.the-newest-version-is-typed-into-in-place), with the same toolbar, and **shall** save what is typed into that version's own editable doc alone, so no other version changes; two people typing into the same version **shall** meet legal-document.edit-in-place.r.a-clash-asks-whose-words-stay as on the newest, and two people on two different versions **shall not** meet a clash, since each version has its own doc. Not built yet: today every older version is shown read only.
 
 ```rule
 id: legal-document.edit-in-place.r.every-version-added-since-is-typed-into
@@ -619,13 +620,14 @@ uses: [legal-document.f.versions, legal-document.f.artifact-id]
 cases: [who-may, same-time]
 states: [legal-document.s.live]
 status: decided
-decision: dec.2026-11-10.only-new-versions-get-an-editable-copy
-questions: [q.every-version-editable-storage]
+decision: dec.2026-11-09.every-version-is-editable-the-stored-before-included
+questions: [q.legal-document-every-version-is-editable-independently]
 examples: [legal-document.edit-in-place.x.ana-fixes-a-word-in-v1, legal-document.edit-in-place.x.ana-and-roger-on-two-versions]
 proofs: []
 sources:
   - pm:request-2026-11-10-every-version-editable.md "every version is editable and user can perform all the actions as in the latest version"
-  - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
+  - pm:request-2026-11-09-versioning-five-rulings.md "all the version shoud be editable and user can perform actions independently"
+  - pm:answers.md "every version of a document is editable, the versions stored before included"
 ```
 
 #### legal-document.edit-in-place.r.typing-into-an-older-version-makes-no-version · Typing into an older version keeps it that version; a new version still comes after the newest
@@ -1208,18 +1210,22 @@ way through something when a version is typed into:
   as on the newest. An approval already given is cleared by the edit
   (legal-document.edit-in-place.r.an-edit-clears-the-versions-approval); nobody is told, and one
   Activity line says so (legal-document.edit-in-place.r.who-is-told-when-an-edit-clears-an-approval).
-- **Signers.** While any version is out for signature or signed, every version is read only
-  (legal-document.r.the-signing-lock-covers-every-version), so signers are never sent words that
-  changed under them.
+- **Signers.** The version out for signature or signed is read only
+  (legal-document.r.the-signing-lock-covers-the-version-sent), so signers are never sent words that
+  changed under them; the document's other versions stay editable, and a new version may still not
+  land while an envelope is out (legal-request.r.an-envelope-out-blocks-delete-and-new-versions).
 - **Someone in Word on the same version.** The page and Word edit at once, and Word's words merge into
   that version (legal-document.edit-in-place.r.word-and-the-page-edit-at-once,
   legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file).
 - **A playbook run going on the version.** It finishes on the version it read, and an apply to a
   clause typed into since is refused (legal-document.apply-suggestion.r.a-changed-clause-is-refused).
 - **People with a document open when every version becomes editable.** Every version already stored
-  then stays read only for good (dec.2026-11-10.only-new-versions-get-an-editable-copy), so nobody
-  open on an older version sees it change; what becomes of the version that was the newest stored
-  before then, once a new version comes, is legal-document.add.r.the-last-version-stored-before.
+  then becomes editable too (dec.2026-11-09.every-version-is-editable-the-stored-before-included),
+  keeping the words it was stored with: it is given its own editable doc from those words, so nobody
+  open on an older version sees its words change. When the doc is made is the developers': LB-561's
+  build (PR #506) makes it the first time legal opens that version. What becomes of the version that
+  was the newest stored before then, once a new version comes, is
+  legal-document.add.r.the-last-version-stored-before.
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -1558,12 +1564,12 @@ answer: the recommended option — pm:answers.md "one Word line per person per v
 id: q.legal-document-every-version-is-editable-independently
 blocks: [legal-document.edit-in-place.r.every-version-added-since-is-typed-into]
 ask: Is every version of a document editable, the versions stored before the feature included, and does a person act on each version on its own?
-options: [only versions added once every version is editable keep an editable doc; the versions stored before stay read only (dec.2026-11-10.only-new-versions-get-an-editable-copy); every version is editable, the stored-before ones included, and each action works on the version on show]
+options: [only versions added once every version is editable keep an editable doc; the versions stored before stay read only (dec.2026-11-10.only-new-versions-get-an-editable-copy) | every version is editable, the stored-before ones included, and each action works on the version on show]
 recommended: only versions added once every version is editable keep an editable doc; the versions stored before stay read only (dec.2026-11-10.only-new-versions-get-an-editable-copy)
 default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
 status: answered
-answer: every version is editable — pm:request-2026-11-09-versioning-five-rulings.md "all the version shoud be editable and user can perform actions independently" and pm:answers.md "every version of a document is editable, the versions stored before included". Apoorva Ankit, in chat, 2026-11-09, carried in on 2026-11-11, overriding her own one-way answer of 2026-11-10 that left the stored-before versions read only. The developers owe those versions their editable docs
+answer: every version is editable — pm:request-2026-11-09-versioning-five-rulings.md "all the version shoud be editable and user can perform actions independently" and pm:answers.md "every version of a document is editable, the versions stored before included". Apoorva Ankit, in chat, 2026-11-09, carried in on 2026-11-11, overriding his own one-way answer of 2026-11-10 that left the stored-before versions read only. The developers owe those versions their editable docs. Recorded as dec.2026-11-09.every-version-is-editable-the-stored-before-included
 ```

@@ -213,8 +213,8 @@ which LB-342 keeps open until the version is in: Close on a failure brings back 
 typed name and comment, and a Try again after a refused Add adds the file already uploaded instead
 of uploading it again. A refused .docx check comes before any card, as before.
 
-#### legal-document.add.r.each-new-version-gets-its-own-editable-doc · Each version added once every version is editable gets its own editable doc
-**When** a version is added once every version is editable — a new document's first version, from a file or from a template's first draft, or the next version of a document — **the system shall** make that version its own editable doc from its words and keep the handle with that version, so it can still be typed into after newer versions come; the version before **shall** keep its own editable doc and its words as they are, and **shall not** have its text replaced by the new version's. A version stored before every version was editable **shall** get no editable doc of its own and stay read only, except the newest of them, which keeps the document's live doc (legal-document.add.r.the-last-version-stored-before). Not built yet: today a document has one editable doc, the newest version's, and an upload replaces its text.
+#### legal-document.add.r.each-new-version-gets-its-own-editable-doc · Every version gets its own editable doc, the versions stored before included
+**When** a version is added once every version is editable — a new document's first version, from a file or from a template's first draft, or the next version of a document — **the system shall** make that version its own editable doc from its words and keep the handle with that version, so it can still be typed into after newer versions come; the version before **shall** keep its own editable doc and its words as they are, and **shall not** have its text replaced by the new version's. A version stored before every version was editable **shall** get an editable doc of its own too, made from the words it was stored with, so it is typed into like any other (dec.2026-11-09.every-version-is-editable-the-stored-before-included); the newest of them keeps the document's live doc instead (legal-document.add.r.the-last-version-stored-before). A comparison kept as a new version is a version added like any other, so it gets its own editable doc, made from the comparison's marked words so its differences stay tracked changes (legal-document.r.a-comparison-is-born-as-tracked-changes). When a stored version's doc is made is the developers', and what happens when it cannot be is legal-document.add.r.a-stored-versions-doc-cannot-be-made. Not built yet: today a document has one editable doc, the newest version's, and an upload replaces its text.
 
 ```rule
 id: legal-document.add.r.each-new-version-gets-its-own-editable-doc
@@ -223,12 +223,41 @@ uses: [legal-document.f.versions, legal-document.f.artifact-id]
 cases: []
 states: [legal-document.s.live]
 status: decided
-decision: dec.2026-11-10.only-new-versions-get-an-editable-copy
-questions: [q.every-version-editable-storage]
-examples: [legal-document.add.x.v4-keeps-its-own-doc-when-v5-comes]
+decision: dec.2026-11-09.every-version-is-editable-the-stored-before-included
+questions: [q.every-version-editable-storage, q.legal-document-every-version-is-editable-independently]
+examples: [legal-document.add.x.v4-keeps-its-own-doc-when-v5-comes, legal-document.add.x.v1-stored-before-is-made-editable]
 proofs: []
 sources:
   - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
+  - pm:answers.md "every version of a document is editable, the versions stored before included"
+```
+
+**Being built on LB-561 (PR #506, a draft, not merged; its backend is a saved draft on the QA
+solution, not deployed).** A stored version with no doc of its own is given one the first time legal
+opens it for editing, in the browser or in Word, through `Legal Document | Add` with
+`op: "ownDoc"`, the document and the version's place; the call adds no version and changes no other
+one, and a second call for the same version does nothing. The page shows "Making v<n> editable…"
+meanwhile. A comparison kept with Compare's New version gets its own doc from the comparison's marked
+words (`markedMarkdown`). Neither is in this repo's code yet, so neither is quoted as a source here;
+see f.2026-11-12-stored-versions-get-their-doc-on-first-open in `prd-work/findings.md`.
+
+#### legal-document.add.r.a-stored-versions-doc-cannot-be-made · A stored version's editable doc cannot be made
+**If** a version stored before every version was editable is to be given its own editable doc and the doc cannot be made, **then the system shall** do what q.legal-document-add-a-stored-versions-doc-cannot-be-made decides. The recommended option, the way LB-561's build (PR #506) does it: the version stays read only, as stored, with the line "v<n> could not be made editable: <the reason>" and Try again; nothing is written to any version. Not built yet.
+
+```rule
+id: legal-document.add.r.a-stored-versions-doc-cannot-be-made
+ears: unwanted
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: [call-fails]
+states: [legal-document.s.live]
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-document-add-a-stored-versions-doc-cannot-be-made]
+examples: [legal-document.add.x.v1-cannot-be-made-editable]
+proofs: []
+sources:
+  - pm:answers.md "every version of a document is editable, the versions stored before included"
 ```
 
 #### legal-document.add.r.a-new-version-is-the-next-after-the-newest · A new version is always the next after the newest, whichever version is on show
@@ -250,7 +279,7 @@ sources:
 ```
 
 #### legal-document.add.r.the-last-version-stored-before · The newest version stored before every version was editable keeps its live doc and stays editable
-**When** the first version is added to a document after every version became editable, on top of a newest version that was stored before then and holds the document's one live doc, **the system shall** keep that live doc as that version's own editable doc, with the words typed into it in place, so the version stays editable like one added since, and **shall** give the new version an editable doc of its own (legal-document.add.r.each-new-version-gets-its-own-editable-doc); no snapshot is taken and nothing is read only. Every other version stored before stays read only. Not built yet.
+**When** the first version is added to a document after every version became editable, on top of a newest version that was stored before then and holds the document's one live doc, **the system shall** keep that live doc as that version's own editable doc, with the words typed into it in place, so the version stays editable like one added since, and **shall** give the new version an editable doc of its own (legal-document.add.r.each-new-version-gets-its-own-editable-doc); no snapshot is taken and nothing is read only. Every other version stored before gets an editable doc of its own as well (dec.2026-11-09.every-version-is-editable-the-stored-before-included). Not built yet.
 
 ```rule
 id: legal-document.add.r.the-last-version-stored-before
@@ -472,6 +501,34 @@ proof: none
 ```
 
 ```example
+id: legal-document.add.x.v1-stored-before-is-made-editable
+rules: [legal-document.add.r.each-new-version-gets-its-own-editable-doc]
+case: n/a: the stored-before path, not a case
+states: [legal-document.s.live]
+given:
+  - the Acme MSA has v1 and v2, both stored before every version became editable, and v3, added since; v1 has no editable doc of its own
+when: Ana, on the legal team, picks v1 in the version menu
+then:
+  - v1 is given its own editable doc, made from the words it was stored with, and Ana types into it like the newest
+  - read back: v1 holds what Ana typed; v2 and v3 read as before, and the MSA still has 3 versions
+proof: none
+```
+
+```example
+id: legal-document.add.x.v1-cannot-be-made-editable
+rules: [legal-document.add.r.a-stored-versions-doc-cannot-be-made]
+case: call-fails
+states: [legal-document.s.live]
+given:
+  - the Acme MSA's v1 was stored before every version became editable and has no editable doc of its own
+when: Ana picks v1, and making v1's editable doc fails
+then:
+  - what v1 shows and whether Ana may try again is q.legal-document-add-a-stored-versions-doc-cannot-be-made; the recommended option keeps v1 read only with "v1 could not be made editable: <the reason>" and Try again
+  - read back: v1's stored words and every other version are unchanged, and no version is added
+proof: none
+```
+
+```example
 id: legal-document.add.x.the-editable-doc-fails
 rules: [legal-document.add.r.a-versions-editable-doc-cannot-be-made]
 case: call-fails
@@ -651,6 +708,20 @@ level: main
 who: [product]
 status: answered
 answer: the recommended option — pm:answers.md "it keeps that live doc as its own editable doc, so it stays editable with the words typed into it". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.the-last-stored-version-keeps-its-live-doc.
+```
+
+```question
+id: q.legal-document-add-a-stored-versions-doc-cannot-be-made
+blocks: [legal-document.add.r.a-stored-versions-doc-cannot-be-made]
+ask: Every version is editable now, the versions stored before included, so a stored version with no editable doc of its own is given one. If that doc cannot be made, what does the person see?
+options: [the version stays read only as stored, with "v<n> could not be made editable: <the reason>" and Try again, and nothing is written (recommended); the version opens as a read-only copy with no reason, and the doc is made again at the next open]
+recommended: the version stays read only as stored, with "v<n> could not be made editable: <the reason>" and Try again, and nothing is written
+default_if_no_answer: the version stays read only as stored, with "v<n> could not be made editable: <the reason>" and Try again, and nothing is written
+door: two-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
 ```
 
 ```question

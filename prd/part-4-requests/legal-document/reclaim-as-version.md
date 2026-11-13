@@ -131,8 +131,8 @@ sources:
   - pm:answers.md "each version opens as its own working Word file, and edits come back into that version"
 ```
 
-#### legal-document.reclaim-as-version.r.a-session-on-any-version-refuses-the-send · A Word session open on any version refuses sending any version for signature
-**If** somebody sends a version of a document for signature while a Word session is open on any version of that document, the one being sent or another, **then the system shall** refuse the send, as legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open does for the document's one file today, because the send locks every version (legal-document.r.the-signing-lock-covers-every-version) and no session may be left open to race it. Not built yet.
+#### legal-document.reclaim-as-version.r.a-session-on-any-version-refuses-the-send · Which Word sessions refuse sending a version for signature
+**If** somebody sends a version of a document for signature while a Word session is open on that document, **then the system shall** do what q.legal-document-reclaim-as-version-a-session-on-another-version-and-a-send decides. A session on the version being sent refuses the send, as legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open does for the document's one file today. This rule used to refuse a session on any other version too, because the send locked every version; since the PM's ruling of 2026-11-09 the send locks the version sent alone (legal-document.r.the-signing-lock-covers-the-version-sent), so a session on another version no longer races the lock, and whether it still refuses the send is the open question. Not built yet.
 
 ```rule
 id: legal-document.reclaim-as-version.r.a-session-on-any-version-refuses-the-send
@@ -141,14 +141,14 @@ uses: [legal-document.f.editor-file, legal-document.f.locked]
 cases: [same-time, locked]
 states: [legal-document.s.live]
 level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+status: unknown
+decision: none
+questions: [q.legal-document-reclaim-as-version-a-session-on-another-version-and-a-send]
 examples: [legal-document.reclaim-as-version.x.v1-in-word-stops-v3-going-out]
 proofs: []
 sources:
   - pm:answers.md "the send itself is refused while anybody has the document open for editing"
-  - pm:answers.md "while any version is out for signature or signed, every version of that document is locked"
+  - pm:answers.md "only the version sent for signature or signed is locked"
   - pm:answers.md "each version opens as its own working Word file, and edits come back into that version"
 ```
 
@@ -370,8 +370,8 @@ given:
   - the Northwind NDA has v1 and v3, both added after every version became editable; Ana has v1 open in Word
 when: Roger sends v3 for signature, which runs the signing action (legal-document.reclaim-as-version.r.sending-for-signature-is-refused-while-a-session-is-open names the refusal)
 then:
-  - the send is refused while Ana's v1 session is open, and no version is locked
-  - once Ana's session closes, the same send goes through and every version is locked
+  - whether the send is refused while Ana's v1 session is open is q.legal-document-reclaim-as-version-a-session-on-another-version-and-a-send; under the recommended option it goes through, v3 alone is locked, and Ana keeps editing v1 in Word
+  - had Ana had v3 open in Word, the send would be refused and no version locked
 proof: none
 ```
 
@@ -401,6 +401,20 @@ document row's own "Editing in Word since …" band is described, and that band 
 clears.
 
 ## 8. Open questions
+
+```question
+id: q.legal-document-reclaim-as-version-a-session-on-another-version-and-a-send
+blocks: [legal-document.reclaim-as-version.r.a-session-on-any-version-refuses-the-send]
+ask: A send for signature is refused while the document is open in Word. Each version now opens as its own Word file, and since 2026-11-09 a send locks only the version sent. If somebody has v1 open in Word and another person sends v3 for signature, is the send refused?
+options: [refused only while a Word session is open on the version being sent; a session on another version does not stop it, since that version stays editable (recommended) | refused while a Word session is open on any version of the document, as the book said while the send locked every version]
+recommended: refused only while a Word session is open on the version being sent; a session on another version does not stop it, since that version stays editable
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+```
 
 ```question
 id: q.legal-document-reclaim-idle-minutes

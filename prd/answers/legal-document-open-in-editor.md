@@ -28,12 +28,14 @@ Drive folder the first time anybody opens any of its documents, makes the docume
 inside that folder the first time that document is opened, and opens it for the caller in a new
 tab. A second person opening the same document reuses the same file.
 
-Once every version is editable (feat.every-version-editable, not built yet), each version added from
-then on opens as its own working Word file, made the first time that version is opened and reused
+Open in Word opens the exact version the page shows, a comparison included
+(legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file, the PM's ruling of
+2026-11-09). Once every version is editable (feat.every-version-editable, not built yet), each
+version opens as its own working Word file, made the first time that version is opened and reused
 after, and the edits made in it come back into that version
-(legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). An older version
-stored before then still opens as a Word copy of itself, as today
-(legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file).
+(legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file); a version stored
+before then is first given its own editable doc (legal-document.add.r.each-new-version-gets-its-own-editable-doc),
+so it opens the same way and is no longer given as a copy of itself.
 
 Every Word file is opened and synced through one SharePoint connection of the workspace, not the
 request's and not each person's
@@ -71,13 +73,13 @@ says what to do (legal-document.reconnect-editor).
 - Status: decided.
 - Example legal-document.open-in-editor.x.a-stakeholder-does-not-see-the-control: Given Priya is on RQ-1052's deal team as a stakeholder, not a lawyer or a legal admin. When Priya opens the request page. Then she sees the document pane, but no Open in Word or Open in Google Docs control on it; the same is true of every other document control on the page — download, compare, email.
 
-#### legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file · An older version opens in Word as its own file
-**When** somebody presses Open in Word while an older version of a document is on screen that has no editable doc of its own (once every version is editable, a version stored before then; until then, any older version), **the system shall** give that version as its own Word file, as screen.request-page.download gives it, and **shall not** open the document's shared `editor-file`, which holds the latest version only — so each version opens as itself, and nobody edits an old text inside the shared file.
+#### legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file · Open in Word opens the exact version on show, a comparison included
+**When** somebody presses Open in Word, **the system shall** open the exact version the page is showing, an older version or a comparison as well as the newest, and **shall not** open another version's file in its place: the document's shared `editor-file` holds the newest version only, so nobody edits an old text inside it. Once every version is editable, the version opens as its own working Word file (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file), a version stored before then included, once it has its own editable doc (dec.2026-11-09.every-version-is-editable-the-stored-before-included). Until then an older version is given as its own Word file, as screen.request-page.download gives it (LB-491).
 - Status: decided; answered: q.legal-document-open-in-word-opens-the-version-shown.
-- Example legal-document.open-in-editor.x.an-older-version-opens-as-its-own-file: Given the Northwind NDA has three versions, and v3 is the latest. When Ana picks v1 in the version menu and presses Open in Word. Then "Northwind NDA v1.docx" is given to her, with v1's text, not v3's; the shared SharePoint file is not opened, and still holds v3; with v3 back on screen, Open in Word opens the shared file as before.
+- Example legal-document.open-in-editor.x.an-older-version-opens-as-its-own-file: Given the Northwind NDA has three versions, v2 is a comparison of v1 with the counterparty's draft, and v3 is the latest. When Ana picks v1 in the version menu and presses Open in Word, then does the same on v2. Then Word opens with v1's text, not v3's; until every version is editable that is "Northwind NDA v1.docx", given to her as a copy; on v2, Word opens the comparison as shown, its differences as tracked changes; the shared SharePoint file is not opened for v1 or v2, and still holds v3; with v3 back on screen, Open in Word opens v3.
 
 #### legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file · Each version opens as its own working Word file, and its edits come back into that version
-**When** a person who may open presses Open in Word while a version that has its own editable doc is on show, the newest or an older one, **the system shall** open that version's own working Word file — made from that version the first time it is opened, inside the request's folder, and reused by every later open of that version, so a second person joins the same file — and **shall** bring the edits made in it back into that version alone, as a Word session on the newest does (legal-document.edit-in-place.r.word-and-the-page-edit-at-once), even after newer versions were added. A version's working file **shall** stay that version's for good; two versions open in Word at once are two files, and neither touches the other. A locked document opens read only (legal-document.open-in-editor.r.a-locked-document-opens-read-only), every version of it. Not built yet: today a document has one working Word file, the newest version's.
+**When** a person who may open presses Open in Word while a version that has its own editable doc is on show, the newest or an older one, **the system shall** open that version's own working Word file — made from that version the first time it is opened, inside the request's folder, and reused by every later open of that version, so a second person joins the same file — and **shall** bring the edits made in it back into that version alone, as a Word session on the newest does (legal-document.edit-in-place.r.word-and-the-page-edit-at-once), even after newer versions were added. A version's working file **shall** stay that version's for good; two versions open in Word at once are two files, and neither touches the other. A version out for signature or signed opens read only (legal-document.open-in-editor.r.a-locked-document-opens-read-only); the document's other versions open as their own working files, since only the version sent is locked (legal-document.r.the-signing-lock-covers-the-version-sent). Not built yet: today a document has one working Word file, the newest version's.
 - Status: decided.
 - Example legal-document.open-in-editor.x.ana-opens-v1-in-word: Given RQ-1750's Northwind NDA has v1, v2 and v3, all added after every version became editable; SharePoint is connected. When Ana goes back to v1 and presses Open in Word, changes "one year" to "two years" in Word and closes it; then Roger goes back to v1 and presses Open in Word. Then Word opens a file of v1 for Ana, not of v3; Roger opens the same v1 file Ana used, with "two years" in it; read back: Ana reloads the request page and v1 reads "two years"; v2 and v3 read as before.
 

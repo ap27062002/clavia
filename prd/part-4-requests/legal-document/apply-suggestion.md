@@ -133,7 +133,7 @@ sources:
 ```
 
 #### legal-document.apply-suggestion.r.a-read-only-document-is-refused · A document out for signature or signed cannot take an apply
-**If** the document on show is out for signature or signed, **then the system shall** keep Apply off on every card, with the reason the page gives for typing into a locked document (legal-document.edit-in-place.r.a-read-only-document-says-why), and the server **shall** refuse an apply to it, leaving the document unchanged.
+**If** the version on show is out for signature or signed, **then the system shall** keep Apply off on every card, with the reason the page gives for typing into a locked document (legal-document.edit-in-place.r.a-read-only-document-says-why), and the server **shall** refuse an apply to it, leaving the document unchanged. Only the version out for signature or signed is locked (legal-document.r.the-signing-lock-covers-the-version-sent): with another version of the same document on show, Apply works as on any version.
 
 ```rule
 id: legal-document.apply-suggestion.r.a-read-only-document-is-refused
@@ -153,8 +153,8 @@ sources:
   - pm:answers.md "yes, the server refuses too, so nothing can change a document out for signature or signed even if someone calls it directly"
 ```
 
-#### legal-document.apply-suggestion.r.apply-works-on-the-version-on-show · Apply works on the version on show; an older version stored before every version was editable takes none
-**While** an older version that has its own editable doc is on show, **the system shall** apply a card into that version's editable doc, as legal-document.apply-suggestion.r.apply-writes-into-the-live-document says for the newest, and **shall** change no other version; **while** an older version stored before every version was editable is on show, **the system shall** keep Apply off on every card, with the page's own older-version line "This is an older version. Go back to the latest to edit." (legal-document.edit-in-place.r.a-read-only-document-says-why), and **shall** write nothing to any version. Going back to the latest version turns Apply on again. Not built yet: today Apply is off on every older version.
+#### legal-document.apply-suggestion.r.apply-works-on-the-version-on-show · Apply works on the version on show, every older version included
+**While** an older version is on show, **the system shall** apply a card into that version's own editable doc, as legal-document.apply-suggestion.r.apply-writes-into-the-live-document says for the newest, and **shall** change no other version. That holds for a version stored before every version was editable too (dec.2026-11-09.every-version-is-editable-the-stored-before-included): it is first given its own editable doc (legal-document.add.r.each-new-version-gets-its-own-editable-doc), and until that doc is made Apply stays off on every card and nothing is written to any version. No card says "This is an older version. Go back to the latest to edit.". Not built yet: today Apply is off on every older version.
 
 ```rule
 id: legal-document.apply-suggestion.r.apply-works-on-the-version-on-show
@@ -166,12 +166,11 @@ level: edge
 status: decided
 decision: dec.2026-11-10.the-side-pane-works-on-the-version-on-show
 questions: [q.every-version-editable-playbook-and-ask]
-examples: [legal-document.apply-suggestion.x.ana-applies-on-v1, legal-document.apply-suggestion.x.v1-stored-before-takes-no-apply]
+examples: [legal-document.apply-suggestion.x.ana-applies-on-v1, legal-document.apply-suggestion.x.v1-stored-before-takes-an-apply-once-made-editable]
 proofs: []
 sources:
   - pm:answers.md "a run, Apply and Undo work on the version on show"
-  - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
-  - pm:answers.md "Apply is off on an older version, with the page's line"
+  - pm:answers.md "every version of a document is editable, the versions stored before included"
 ```
 
 #### legal-document.apply-suggestion.r.a-document-added-before-editing · A document added before editing was ready takes no apply
@@ -397,17 +396,17 @@ proof: none
 ```
 
 ```example
-id: legal-document.apply-suggestion.x.v1-stored-before-takes-no-apply
+id: legal-document.apply-suggestion.x.v1-stored-before-takes-an-apply-once-made-editable
 rules: [legal-document.apply-suggestion.r.apply-works-on-the-version-on-show]
 case: n/a: the older-version path, not a case
 states: [legal-document.s.live]
 given:
-  - the Acme MSA has v1, stored before every version became editable, and v2, added since; Ana's pane shows a run's cards, and she has gone back to v1
-when: Ana picks Fallback 1 on the Term clause's card and reaches for Apply as tracked change
+  - the Acme MSA has v1, stored before every version became editable, with no editable doc of its own, and v2, added since; Ana, on the legal team, has gone back to v1
+when: v1 is given its own editable doc, Ana runs the MSA playbook on v1, picks Fallback 1 on the Term clause's card and presses Apply as tracked change
 then:
-  - Apply is off on every card, with "This is an older version. Go back to the latest to edit."
-  - read back: v1 and v2 hold the same words as before; nothing was written
-  - Ana goes back to v2, and Apply is on again
+  - until v1's editable doc is made, Apply is off on every card and nothing is written
+  - once it is made, v1's Term clause takes Fallback 1 as a tracked change, and no card says "This is an older version. Go back to the latest to edit."
+  - read back: v1 holds the tracked change; v2's Term clause reads as it did before
 proof: none
 ```
 

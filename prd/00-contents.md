@@ -144,7 +144,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 11 | 1 | 7 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 12 | 0 | 14 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 5 | 0 | 3 |
-| [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 12 | 0 | 10 |
+| [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
 | [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 12 | 0 | 11 |
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 8 | 0 | 7 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 10 | 0 | 9 |
@@ -152,7 +152,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 31 | 2 | 23 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 12 | 2 | 10 |
 | [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 7 | 2 | 7 |
-| [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 7 | 0 | 8 |
+| [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 7 | 1 | 9 |
 | [Catch Word up after the workspace's SharePoint sign-in is renewed](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 7 | 0 | 3 |
 | [Ask Clavia for other wording on a playbook suggestion (Edit with AI)](part-4-requests/legal-document/refine-suggestion.md) | legal-document.refine-suggestion | action | draft | 2 | 0 | 0 |
 | [Run a playbook on a request's document from its side pane](part-4-requests/legal-document/run-playbook.md) | legal-document.run-playbook | action | draft | 14 | 0 | 11 |
@@ -357,6 +357,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The editable page comes closer to the uploaded Word file](decisions/dec.2026-11-06.the-page-is-closer-to-the-file.md) | dec.2026-11-06.the-page-is-closer-to-the-file | decision | agreed | 0 | 0 | 0 |
 | [The Word-is-behind note shows above the latest version in the document pane, only where the page can be typed into](decisions/dec.2026-11-06.word-behind-band-place.md) | dec.2026-11-06.word-behind-band-place | decision | agreed | 0 | 0 | 0 |
 | [Edits made on the page while someone is in Word reach Word at the next open after everyone closes it, and the page says so](decisions/dec.2026-11-06.word-gets-page-changes-after-close.md) | dec.2026-11-06.word-gets-page-changes-after-close | decision | agreed | 0 | 0 | 0 |
+| [Every version of a document is editable, the versions stored before included](decisions/dec.2026-11-09.every-version-is-editable-the-stored-before-included.md) | dec.2026-11-09.every-version-is-editable-the-stored-before-included | decision | agreed | 0 | 0 | 0 |
+| [Only the version sent for signature, or signed, is locked](decisions/dec.2026-11-09.the-signing-lock-covers-the-version-sent.md) | dec.2026-11-09.the-signing-lock-covers-the-version-sent | decision | agreed | 0 | 0 | 0 |
 | [An apply or undo on a clause that changed since is refused, nothing is overwritten, and Re-run is offered](decisions/dec.2026-11-10.a-changed-clause-is-not-overwritten.md) | dec.2026-11-10.a-changed-clause-is-not-overwritten | decision | agreed | 0 | 0 | 0 |
 | [A new version keeps a run on show, as the Word add-in does; Re-run checks the newest version](decisions/dec.2026-11-10.a-new-version-keeps-the-run-on-show.md) | dec.2026-11-10.a-new-version-keeps-the-run-on-show | decision | agreed | 0 | 0 | 0 |
 | [A pane merge keeps the Word sync's crediting, the opener as last editor with one Activity line per 10 minutes](decisions/dec.2026-11-10.a-pane-merge-keeps-the-word-syncs-crediting.md) | dec.2026-11-10.a-pane-merge-keeps-the-word-syncs-crediting | decision | agreed | 0 | 0 | 0 |

@@ -296,7 +296,7 @@ door: one-way
 level: main
 who: [product]
 status: answered
-answer: only versions added from now on are editable, option B, not the recommended one — pm:answers.md "only versions added from now on are editable". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "1B"). Recorded as dec.2026-11-10.only-new-versions-get-an-editable-copy.
+answer: only versions added from now on are editable, option B, not the recommended one — pm:answers.md "only versions added from now on are editable". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "1B"). Recorded as dec.2026-11-10.only-new-versions-get-an-editable-copy. Overruled by the PM on 2026-11-09: every version is editable, the stored-before ones included (dec.2026-11-09.every-version-is-editable-the-stored-before-included).
 ```
 
 ```question
@@ -394,7 +394,7 @@ door: two-way
 level: edge
 who: [product]
 status: answered
-answer: every version is locked while any is out for signature or signed, option A, the recommended option — pm:answers.md "while any version is out for signature or signed, every version of that document is locked". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "8 A").
+answer: every version is locked while any is out for signature or signed, option A, the recommended option — pm:answers.md "while any version is out for signature or signed, every version of that document is locked". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675, "8 A"). Overruled by the PM on 2026-11-09: only the version sent is locked (dec.2026-11-09.the-signing-lock-covers-the-version-sent).
 ```
 
 ```question
