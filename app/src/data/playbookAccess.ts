@@ -13,7 +13,7 @@
 // permissions decision left to a person (see the decision page on playbook sharing).
 
 import { appBase } from '@/lib/appBase'
-import { isLegalUser } from './members'
+import { isLegalAdmin, isLegalUser } from './members'
 import type { PlaybookRow } from './playbooks'
 
 export type Audience = 'workspace' | 'restricted'
@@ -58,6 +58,16 @@ export function canSee(row: Access, me: string | undefined): boolean {
 
 /** The signed-in person as the role tests read them (`useSignedInUser` gives all three). */
 export type Viewer = { userId?: string; roleIds?: readonly string[]; teamIds?: readonly string[] }
+
+/**
+ * May this person delete the playbook? Its owner, or a legal admin (on the Legal team and holding
+ * the Teams by Roles Admin role) on any playbook, and nobody else
+ * (obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes). The
+ * automation runs the same test and refuses anyone else.
+ */
+export function mayDeletePlaybook(row: Pick<PlaybookRow, 'ownerUserId'>, me: Viewer): boolean {
+  return isOwner(row, me.userId) || isLegalAdmin(me)
+}
 
 /**
  * May this person create a playbook (obj-lb-playbook.c.may-create: "the person holds a Legal

@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-13: chg.2026-11-13.lb-642-playbook-hard-delete — a playbook delete is permanent whatever names it, and keeps nothing for the contracts and reviews that name it; only the owner or a legal admin deletes, and the confirm dialog no longer says it is archived instead, as Harshal Kotti answered on LB-642 (obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete).
 - 2026-11-12: LB-610 Building your request sits centred, with no read — the working card beside a Submit with AI chat sits in the centre of the request panel, and Working out the request type shows no word before the type is known, as Hitansh Chandra asked on LB-610 (canvas.open-request.r.building-the-request-shows-the-working-card).
 - 2026-11-11: LB-563 a playbook's chat box says Write a message… — Edit with chat's box no longer asks "Ask Clavia to change this playbook…", as Nishtha Sharma asked on LB-563; Build with AI's new chat keeps Describe the playbook you need… (screen.playbook-chat.composer). The earlier LB-563 line fixed New Chat's box, which was not the one meant.
 - 2026-11-11: chg.2026-11-11.lb-568-569-playbook-list — the Playbooks list reads every playbook page by page instead of stopping at 200, and, as Harshal Kotti asked on LB-569, behaves as Intake: 25 rows at a time as you scroll and no line under it ("Showing the first 200 playbooks" is gone).

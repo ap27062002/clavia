@@ -31,9 +31,13 @@ job `delete`, which removes every clause row, every version row and the playbook
 and without any condition (obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional).
 
 **The PM removed the guard on 2026-11-09.** Until then a delete was real only when the playbook was
-never published and no contract named it, and archived the playbook instead otherwise. Today's
-deployed automation still does that, and still lets only the owner in — both are the gap
-`f.playbook-delete-still-conditioned-and-owner-only` in prd-work/findings.md, not the rule.
+never published and no contract named it, and archived the playbook instead otherwise. On
+2026-11-13 (Atlas LB-642) Harshal Kotti confirmed both halves: a delete keeps nothing for the
+contracts and reviews that name the playbook
+(obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete), and only
+the owner or a legal admin may delete. Automation version 4 still archived instead and let only the
+owner in — the gap `f.playbook-delete-still-conditioned-and-owner-only` in prd-work/findings.md,
+which Atlas LB-642 closes.
 
 The PM kept today's Undo, and asked for one history row of ids. The history row is
 the gap: today none is written (f.playbook-delete-writes-no-history). Delete left the list's row
@@ -42,11 +46,11 @@ rule adds a Legal Admin (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and
 list's Delete and the title menu's Delete open the same dialog
 (screen.confirm-delete-playbook.delete).
 
-Two facts about the code, which are not rules. Since version 4 of the automation (LB-301) the clause
+Two facts about the code, which are not rules. Since version 4 of the automation (LB-301), and still in version 5 (LB-642), the clause
 delete and the version delete each take 500 rows a page and go round until none is left
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "While clause rows are left"). If rows are still left when the rounds run out, the playbook row
 is not removed and the answer says to delete again
-(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
+(be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "some of its clause or version rows are still left. Delete again to finish."). And the steps
 are not one transaction, so a failure part way leaves some rows gone (obj-lb-playbook.lb-playbook-archive-delete.r.a-failed-step-stops-the-run).
 
 ## 2. Rules
@@ -64,7 +68,7 @@ status: decided
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely]
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.an-admin-deletes-a-published-playbook]
-proofs: []
+proofs: [proof.playbook-delete-owner-erases-a-published-contract-used-playbook, proof.playbook-delete-legal-admin-sees-and-deletes, proof.playbook-delete-confirm-dialog-words]
 sources:
   - pm:request-2026-11-09-admin-deletes-playbooks.md "without any ccondition"
   - pm:answers.md "completely and without any condition"
@@ -75,15 +79,17 @@ playbook is truly deleted only when never published and used by no contract, els
 she answered "a legal admin can delete and archive playbook completely , change this in prd", then
 "without any ccondition". So the guard goes entirely, for the owner's delete too, and nothing
 archives instead.
-**Today it is not so**: the deployed automation deletes only a never-published playbook no contract
-references, and archives any other (the gap `f.playbook-delete-still-conditioned-and-owner-only`).
-The 6-second Undo stays as it is, and the plain reading is that the confirm dialog should now name
-how many contracts use the playbook, since nothing softens the delete any more — the dialog's words
-are the developers'. The pinned-review consequence is held by its own rule below,
+Automation version 4 deleted only a never-published playbook no contract references, and archived
+any other (the gap `f.playbook-delete-still-conditioned-and-owner-only`, closed by
+Atlas LB-642). The 6-second Undo stays as it is. The confirm
+dialog no longer says the playbook is archived instead: it says the delete is permanent, takes the
+clauses and versions, and runs even when the playbook was published or a contract uses it (screen
+text row obj-lb-playbook.lb-playbook-archive-delete.t.confirm). What the contracts and reviews that
+name the playbook keep is its own rule below,
 obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete.
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes · The owner, or an Admin on the Legal team, deletes a playbook
-**When** the person who asks owns the playbook, or is an Admin on the Legal team, **the system shall** run the delete; **if** the person is neither, **then it shall** refuse, write nothing, and say so.
+**When** the person who asks owns the playbook, or is a legal admin (on the Legal team and holding the Admin role), **the system shall** show them Delete on the playbook's list row and in its title menu, and run the delete; **if** the person is neither, **then it shall** not show Delete, and the server shall refuse the call, write nothing, and say so.
 
 ```rule
 id: obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes
@@ -92,40 +98,45 @@ uses: [obj-lb-playbook.f.owner-user-id]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely]
+decision: dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews
+questions: [q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely, q.obj-lb-playbook-who-deletes-confirmed]
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.an-admin-deletes-a-published-playbook, obj-lb-playbook.lb-playbook-archive-delete.x.a-lawyer-who-is-not-the-owner-cannot-delete]
-proofs: []
+proofs: [proof.playbook-delete-legal-admin-sees-and-deletes, proof.playbook-delete-lawyer-neither-owner-nor-admin-is-refused]
 sources:
   - pm:request-2026-11-09-admin-deletes-playbooks.md "a legal admin can delete and archive playbook completely"
   - pm:answers.md "an Admin on the Legal team has them on every playbook"
+  - pm:answers.md "only the playbook's owner, or a legal admin (on the Legal team and holding the Teams by Roles Admin role), may delete a playbook; nobody else"
 ```
 
-Today the automation refuses everyone but the owner, and the list row and title menu show Delete to
-the owner alone — the gaps `f.playbook-delete-still-conditioned-and-owner-only` and
-`f.playbook-row-menu-delete-owner-only`. How the control reaches an Admin is the developers' and
-designers'.
+Harshal Kotti confirmed the 2026-11-09 answer on 2026-11-13 (Atlas LB-642): the owner, or the
+Legal-team Admin, and nobody else. Automation version 4 refused everyone but the owner, and the list
+row and title menu showed Delete to the owner alone — the gaps
+`f.playbook-delete-still-conditioned-and-owner-only` and `f.playbook-row-menu-delete-owner-only`,
+closed by Atlas LB-642. The server runs the same test as the
+screens, so a call that goes round the screens is refused too.
 
-#### obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete · What a review that pinned a deleted playbook's version shows
-**The system shall** do with a contract review that pinned a deleted playbook's version what q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews decides. A complete delete erases the version rows a review pinned and the clause rows its review clauses name, so either the pinned snapshot must survive somewhere the review can read, or the review loses its reference.
+#### obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete · A delete keeps nothing for the contracts and reviews that name the playbook
+**When** a playbook is deleted, **the system shall** erase it, every clause row and every version row even when a contract names it or a contract review pinned one of its versions, and **shall not** copy a snapshot onto the review, keep a row for it, archive the playbook instead, or refuse the delete for it; the review keeps its own rows, and where it names the playbook, its version or its clause, it reads as deleted (see conv.deleted-link.r.a-deleted-link-reads-as-deleted).
 
 ```rule
 id: obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete
-ears: ubiquitous
+ears: event
 uses: [obj-lb-playbook.f.published-version]
 cases: [in-progress]
 states: [obj-lb-playbook.s.live]
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews
 questions: [q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews]
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-pinned-review-after-a-complete-delete]
-proofs: []
+proofs: [proof.playbook-delete-owner-erases-a-published-contract-used-playbook]
 sources:
-  - pm:request-2026-11-09-admin-deletes-playbooks.md "That consequence is real and is not ruled here"
+  - pm:answers.md "there is no contract playbook relation to be established"
+  - pm:answers.md "The playbook should be permanently deleted"
 ```
 
-No PM answer covers this case: the 2026-11-09 ruling made the delete unconditional and said nothing
-about the reviews already grading against the deleted playbook's pinned version.
+Harshal Kotti answered on 2026-11-13, for Atlas LB-642: no contract-to-playbook relation is set up
+or kept by a delete, and a confirmed delete erases the playbook whatever contracts or reviews name
+it. The recommended option, a snapshot copied onto the review, was not chosen.
 
 ```example
 id: obj-lb-playbook.lb-playbook-archive-delete.x.a-pinned-review-after-a-complete-delete
@@ -137,10 +148,9 @@ given:
   - Priya is an Admin on the Legal team
 when: Priya deletes "NDA", confirms, and the 6 seconds pass
 then:
-  - the playbook row, its clause rows and its version rows, version 2 included, are gone
-  - what the review shows for its pinned version 2 is what q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews decides
-  - today the deployed automation archives "NDA" instead, so the case cannot yet arise, which is the gap and not the rule
-  - read back: the contract's review, opened again, still holds its 4 decisions
+  - the playbook row, its clause rows and its version rows, version 2 included, are gone, and nothing is archived
+  - no snapshot of version 2 is copied onto the review, and the delete is not refused for it
+  - read back: the Playbooks list, read again, has no "NDA"; the contract's review, opened again, still holds its 4 decisions, and where it names "NDA" or its clauses it reads as deleted
 proof: none
 ```
 
@@ -160,10 +170,10 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-never-used-draft-goes]
 proofs: []
 sources:
   - pm:answers.md "a real delete erases the playbook, its clause rows and its version rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its clause rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its version rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Refuse to remove the playbook row while rows still name it"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove the playbook row"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its version rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Refuse to remove the playbook row while rows still name it"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove the playbook row"
 ```
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.a-used-or-published-playbook-is-archived-instead · A playbook that was published, or that any contract names, is archived instead of deleted
@@ -182,16 +192,17 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-used-playbook-is-archi
 proofs: []
 sources:
   - pm:answers.md "a delete really deletes only when the playbook was never published and no contract, open or closed, uses it; otherwise it is archived instead"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Count every contract that references the playbook"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "could not be deleted, because it has a published version"
 ```
 
-The deployed automation still does this (a contract counts when its `playbook` lookup or its old
-text field `playbook_key` holds the key; open means status new, progress or waiting), which is now
-the gap `f.playbook-delete-still-conditioned-and-owner-only`, not the rule.
+Replaced by obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional and
+obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete. The old
+automation did this (a contract counted when its `playbook` lookup or its old text field
+`playbook_key` held the key; open meant status new, progress or waiting): the gap
+`f.playbook-delete-still-conditioned-and-owner-only`, which Atlas LB-642
+takes out.
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.delete-asks-first · Delete asks before it does anything
-**When** the owner chooses Delete, **the system shall** first ask in a "Delete Playbook" dialog, and shall do nothing unless the owner presses Delete in it.
+**When** the owner or a legal admin chooses Delete, **the system shall** first ask in a "Delete Playbook" dialog, and shall do nothing unless they press Delete in it.
 
 ```rule
 id: obj-lb-playbook.lb-playbook-archive-delete.r.delete-asks-first
@@ -203,7 +214,7 @@ status: today
 decision: none
 questions: []
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.cancel-keeps-it]
-proofs: []
+proofs: [proof.playbook-delete-confirm-dialog-words]
 sources:
   - fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "Delete Playbook"
   - fe:clavia/playbooks/PlaybooksListScreen.tsx "confirmDelete.ask(row.name, () =>"
@@ -267,13 +278,14 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-used-playbook-is-archived]
 proofs: []
 sources:
-  - fe:clavia/playbooks/deleteWithUndo.ts "was archived, not deleted — "
-  - fe:clavia/playbooks/deleteWithUndo.ts "showPlaybook(key)"
+  - pm:answers.md "a delete really deletes only when the playbook was never published and no contract, open or closed, uses it; otherwise it is archived instead"
 ```
 
-The words name open contracts only. A published playbook that no contract uses is archived too, and
-then the toast says "0 open contracts still use it" (screen text row
-obj-lb-playbook.lb-playbook-archive-delete.t.archived-toast).
+Replaced by obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional: a delete never
+becomes an archive, so there is nothing for this toast to say. LB-642 takes the "was archived, not
+deleted" toast out of the screen (screen text row
+obj-lb-playbook.lb-playbook-archive-delete.t.archived-toast); a refused delete still brings the row
+back with the automation's own words (obj-lb-playbook.lb-playbook-archive-delete.r.a-gone-playbook-is-refused).
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.only-the-owner-deletes · Only the owner may delete a playbook
 **If** the person who asks is not the playbook's owner, **then the system shall** refuse, write nothing, and say "Only the owner of this playbook can archive, unarchive or delete it. Nothing was written." (Overruled 2026-11-09: the owner keeps the delete and a Legal Admin now has it on every playbook — obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes.)
@@ -290,13 +302,13 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-viewer-cannot-delete]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Only the owner of this playbook can archive, unarchive or delete it."
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (!mine) return"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Only the owner of this playbook can archive or unarchive it"
 ```
 
-This is still the automation's own check today, which is the gap
-`f.playbook-delete-still-conditioned-and-owner-only`, not the rule. The example below is kept as the
-record of that behaviour.
+Replaced by obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes. It was
+automation version 4's own check, the gap `f.playbook-delete-still-conditioned-and-owner-only`, which
+Atlas LB-642 takes out. The example below is kept
+as the record of that behaviour.
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.a-gone-playbook-is-refused · A delete of a playbook that is already gone is refused
 **If** the key names no playbook, **then the system shall** write nothing and answer "No playbook found with key <key>"; the screen puts the row back until the list is read again, and says the delete failed.
@@ -313,7 +325,7 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.two-tabs-delete-at-once]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "No playbook found with key"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "No playbook found with key"
   - fe:clavia/playbooks/deleteWithUndo.ts "could not be deleted."
 ```
 
@@ -358,8 +370,8 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.the-version-step-fails]
 proofs: []
 sources:
   - pm:answers.md "a retry finishes it: the playbook row comes back, and pressing Delete again finishes the job"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Remove a page of its clause rows"
-  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json "Delete again to finish."
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its clause rows"
+  - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Delete again to finish."
   - fe:clavia/playbooks/deleteWithUndo.ts "showPlaybook(key)"
 ```
 
@@ -437,7 +449,6 @@ given:
 when: Priya chooses Delete on "NDA", confirms, and the 6 seconds pass
 then:
   - the playbook row, its 8 clause rows and its 2 version rows are gone, nothing is archived, and one history row of ids is written
-  - today the deployed automation refuses Priya and would archive it for the owner, which is the gap and not the rule
   - read back: the Playbooks list, read again, has no "NDA"
 proof: none
 ```
@@ -582,13 +593,15 @@ proof: none
 | obj-lb-playbook.lb-playbook-archive-delete~legal-request.l.playbook | legal-request.l.playbook | keep | a request keeps the playbook id it holds, and a screen that shows it shows the plain deleted state. No request run writes this id today, so every request holds none | conv.deleted-link.r.a-deleted-link-reads-as-deleted | decided | see conv.deleted-link.r.a-deleted-link-reads-as-deleted |
 | obj-lb-playbook.lb-playbook-archive-delete~canvas.l.playbook | canvas.l.playbook | keep | a canvas open on the playbook keeps its key; the panel reads it again and says "This playbook no longer exists." | canvas.r.the-frame-never-checks-what-it-points-at | today | see canvas.r.the-frame-never-checks-what-it-points-at |
 | obj-lb-playbook.lb-playbook-archive-delete~chat-thread.l.playbook | chat-thread.l.playbook | keep | the playbook's chat keeps its address, `pb-ses-<key>`; it still opens, with no playbook beside it, and brings nothing in for a playbook that is gone | conv.deleted-link.r.a-deleted-link-reads-as-deleted | decided | see conv.deleted-link.r.a-deleted-link-reads-as-deleted |
-| obj-lb-playbook.lb-playbook-archive-delete~obj-lb-contract-review-clause.l.playbook-clause | obj-lb-contract-review-clause.l.playbook-clause | keep | the review clause row stays (it is part-7's record), but a complete delete erases the clause and the version rows a review pinned, so what the review reads and shows afterwards is open (q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews) | obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete | unknown | see obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete |
+| obj-lb-playbook.lb-playbook-archive-delete~obj-lb-contract-review-clause.l.playbook-clause | obj-lb-contract-review-clause.l.playbook-clause | keep | the review clause row stays (it is part-7's record) and keeps the clause key it holds; the delete erases that clause and the version the review pinned anyway, copies no snapshot onto the review, and is not refused for it; where the review names the playbook, version or clause it reads as deleted | obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete | decided | see obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete |
 
 ## 5. People part way through
 None: a playbook has no part-way state (obj-lb-playbook, section 4). A contract under review pins a
 published version, and since 2026-11-09 a delete erases the version rows too, published or not
-(obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional); what such a review shows
-afterwards is open — q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews.
+(obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional). A review already under way
+keeps its own rows and gets nothing back: no snapshot is copied onto it, and its names of the
+playbook read as deleted
+(obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete).
 
 ## 6. Other cases
 | id | case | rule, example or reason |
@@ -607,10 +620,10 @@ afterwards is open — q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| obj-lb-playbook.lb-playbook-archive-delete.t.confirm | screen.confirm-delete-playbook.delete | This will delete “<name>” and its clauses. If an open contract still uses it, it is archived instead. | the decided rule deletes completely, with no condition, versions included, and nothing is archived instead; the plain reading is the dialog should instead name how many contracts use it, its words the developers' | obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional | no |
+| obj-lb-playbook.lb-playbook-archive-delete.t.confirm | screen.confirm-delete-playbook.delete | This will permanently delete “<name>” with its clauses and versions, even if it was published or a contract uses it. | the delete is complete, with no condition, versions included, and nothing is archived instead; the dialog no longer says it is archived instead | obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional | yes |
 | obj-lb-playbook.lb-playbook-archive-delete.t.deleted-toast | screen.confirm-delete-playbook.delete | Deleted “<name>” | nothing is deleted yet: the delete is sent after 6 seconds, so the words say a thing not yet done | obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo | no |
-| obj-lb-playbook.lb-playbook-archive-delete.t.archived-toast | screen.confirm-delete-playbook.delete | “<name>” was archived, not deleted — <n> open contracts still use it. | today's code archives instead of deleting; that behaviour was removed on 2026-11-09, so this toast goes with the guard (the gap `f.playbook-delete-still-conditioned-and-owner-only`) | obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional | no |
-| obj-lb-playbook.lb-playbook-archive-delete.t.list-item | screen.playbooks-list-screen.delete | Delete | asks first, then deletes with Undo as the title menu's Delete does; decided: on the row for the owner and for an Admin on the Legal team (2026-11-09); today the owner alone sees it, the gap `f.playbook-row-menu-delete-owner-only` | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | no |
+| obj-lb-playbook.lb-playbook-archive-delete.t.archived-toast | screen.confirm-delete-playbook.delete | n/a: no words; LB-642 takes out the toast “<name>” was archived, not deleted | a delete never becomes an archive any more, so no screen says it did; a refused delete brings the row back with the automation's own words | obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional | yes |
+| obj-lb-playbook.lb-playbook-archive-delete.t.list-item | screen.playbooks-list-screen.delete | Delete | asks first, then deletes with Undo as the title menu's Delete does; on the row for the owner and for a legal admin, and for nobody else | obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes | yes |
 
 ## 8. Open questions
 
@@ -637,8 +650,22 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: neither option as written — pm:answers.md "there is no contract playbook relation to be established". Harshal Kotti, 2026-11-13, for Atlas LB-642: a confirmed delete erases the playbook, its clause rows and its version rows whatever contracts or reviews name it, and nothing is archived, kept or blocked for them; no snapshot is copied. dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews carries it
+```
+
+```question
+id: q.obj-lb-playbook-who-deletes-confirmed
+blocks: [obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes]
+ask: Who may delete a playbook: only its owner and a legal admin, or more people? And which admin: the Legal-team Admin, or any admin of the tenant?
+options: [only the owner, or a legal admin (on the Legal team, holding the Admin role); nobody else (recommended) | the owner, a legal admin, and any lawyer who may edit the playbook | the owner and any admin of the tenant]
+recommended: only the owner, or a legal admin (on the Legal team, holding the Admin role); nobody else (recommended)
+default_if_no_answer: wait
+door: one-way
+level: main
+who: Harshal Kotti
+status: answered
+answer: the first option — pm:answers.md "only the playbook's owner, or a legal admin (on the Legal team and holding the Teams by Roles Admin role), may delete a playbook; nobody else". It confirms the 2026-11-09 answer. dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews carries it
 ```
 
 ```question

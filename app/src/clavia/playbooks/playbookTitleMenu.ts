@@ -15,7 +15,8 @@
 // - Archive, for the owner, on a playbook that is not archived
 //   (obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu);
 //   on an archived one the same place offers Restore instead.
-// - Delete, for the owner, below a rule (screen.playbook-artifact.delete).
+// - Delete, for the owner and for a legal admin on any playbook, below a rule
+//   (screen.playbook-artifact.delete, obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes).
 
 import type { ArchiveResult, RestoreResult } from '@/data/playbookActions'
 
@@ -34,17 +35,20 @@ export interface TitleMenuState {
   viewingOld: boolean
   /** the playbook is archived */
   archived: boolean
+  /** the signed-in person may delete it (`mayDeletePlaybook`, and not on its link page) */
+  deleter: boolean
 }
 
 export function titleMenuItems(s: TitleMenuState): TitleMenuItem[] {
   const restoreVersion = s.editor && s.viewingOld && !s.archived
-  if (!s.mine) return restoreVersion ? ['restore-version'] : []
+  const del = s.deleter ? (['delete'] as const) : []
+  if (!s.mine) return [...(restoreVersion ? (['restore-version'] as const) : []), ...del]
   return [
     ...(s.editable ? (['rename'] as const) : []),
     ...(s.hasVersions ? (['versions'] as const) : []),
     ...(restoreVersion ? (['restore-version'] as const) : []),
     s.archived ? 'restore' : 'archive',
-    'delete',
+    ...del,
   ]
 }
 

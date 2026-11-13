@@ -746,3 +746,9 @@ Built in the app: the Signatures tab and its envelope card, Remind, Void with a 
 | f.intake-list-has-no-keyboard-or-toast-row | book | The Repository points at Intake for keyboard use and messages, and part-4 has no row for either | prd/screens/part-4-requests.md screen cases | §4.3 |
 
 | f.2026-11-11-chat-cannot-reach-build-with-ai | code | **No conversation can reach the playbook flow.** Which flow answers is decided by the conversation's handle alone, and there is no handle or control that starts the Build with AI flow from a conversation, so the PM's parity ruling has no way in for playbooks | fe:clavia/chat/chatStore.ts "requestThread: () => {" | chat-thread.r.chat-does-what-the-ai-flows-do |
+
+## From slice.obj-lb-playbook-lb-playbook-archive-delete (2026-11-13, LB-642)
+
+| id | kind | what | evidence | what it blocks |
+|---|---|---|---|---|
+| f.2026-11-13-contract-record-has-no-book-page | book | **The contract record (`OBJ_lb_contract`) has no thing page, so its lookup to the playbook has no link row and no delete ripple.** Since LB-642 every playbook delete is complete, also for a playbook a contract record names; the 2026-11-13 answer keeps nothing for the contract ("there is no contract playbook relation to be established"), but the book cannot say what the contract screen shows for the gone playbook, nor prove the lookup lets the playbook row go. The fresh case reviewer of the slice found it (review-cases.md r1.01) | be:entities/ENTITY_TYPE/OBJ_lb_contract_3.json "\"reference\": \"ENTITY_ID:OBJ_lb_playbook\"" | nothing now; the case row obj-lb-playbook.lb-playbook-archive-delete.k.contract-lookup holds the answer. The book: a part-7 thing page for the contract record, through write-prd |

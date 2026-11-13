@@ -78,7 +78,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Build a playbook by hand](part-2-playbooks/obj-lb-playbook/create.md) | obj-lb-playbook.create | action | draft | 5 | 0 | 3 |
 | [Write when a playbook should be used (its description)](part-2-playbooks/obj-lb-playbook/edit-description.md) | obj-lb-playbook.edit-description | action | draft | 3 | 0 | 0 |
 | [Archive a playbook on purpose, so reviews stop using it](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md) | obj-lb-playbook.lb-playbook-archive-archive | action | draft | 7 | 0 | 3 |
-| [Delete a playbook, completely and without condition](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) | obj-lb-playbook.lb-playbook-archive-delete | action | draft | 14 | 1 | 7 |
+| [Delete a playbook, completely and without condition](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) | obj-lb-playbook.lb-playbook-archive-delete | action | draft | 14 | 0 | 8 |
 | [Restore an archived playbook to drafts](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md) | obj-lb-playbook.lb-playbook-archive-unarchive | action | draft | 6 | 0 | 1 |
 | [Copy a playbook (Duplicate, or Clone)](part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) | obj-lb-playbook.lb-playbook-duplicate | action | draft | 15 | 0 | 5 |
 | [Bring the agent's playbook into ours, after a chat reply](part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) | obj-lb-playbook.lb-playbook-import-from-eb | action | draft | 13 | 1 | 5 |
@@ -429,6 +429,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The counterparty list is a stored list of names only, never removed](decisions/dec.2026-11-12.the-counterparty-list-is-stored-names.md) | dec.2026-11-12.the-counterparty-list-is-stored-names | decision | agreed | 0 | 0 | 0 |
 | [A document's Type is one of seven fixed types, or Other](decisions/dec.2026-11-12.type-is-one-of-seven-or-other.md) | dec.2026-11-12.type-is-one-of-seven-or-other | decision | agreed | 0 | 0 | 0 |
 | [A counterparty that is a person keeps their name in the list like any other name](decisions/dec.2026-11-13.a-persons-counterparty-name-is-kept.md) | dec.2026-11-13.a-persons-counterparty-name-is-kept | decision | agreed | 0 | 0 | 0 |
+| [A playbook delete keeps nothing for the contracts and reviews that name it, and only the owner or a legal admin deletes](decisions/dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews.md) | dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews | decision | agreed | 0 | 0 | 0 |
 | [An End date change re-works a document's 7-year clock](decisions/dec.2026-11-13.an-end-date-change-reworks-the-clock.md) | dec.2026-11-13.an-end-date-change-reworks-the-clock | decision | agreed | 0 | 0 | 0 |
 | [A document already past its 7 years when added is erased 24 hours later, after a warning](decisions/dec.2026-11-13.an-old-upload-is-erased-after-a-day.md) | dec.2026-11-13.an-old-upload-is-erased-after-a-day | decision | agreed | 0 | 0 | 0 |
 | [A document that becomes due for the erase waits 24 hours, however it became due](decisions/dec.2026-11-13.every-newly-due-document-waits-a-day.md) | dec.2026-11-13.every-newly-due-document-waits-a-day | decision | agreed | 0 | 0 | 0 |

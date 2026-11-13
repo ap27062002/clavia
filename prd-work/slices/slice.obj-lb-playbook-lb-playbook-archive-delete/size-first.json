@@ -1,0 +1,18 @@
+{
+ "build items": 2,
+ "data moves": 0,
+ "layers": 2,
+ "rows to cover": 46,
+ "rows that need no build": 5,
+ "rows to build": 41,
+ "proofs": 0,
+ "feature": "feat.playbooks-archive-and-delete",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-2-playbooks",
+ "rows per task at most": 3,
+ "range": [
+  14,
+  82
+ ]
+}

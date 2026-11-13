@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 96. Rules: 981 (decided 556, removed 119, today 248, unknown 58). Ripple rows: 123. Part-way rows: 23. Questions: 595.
+Things: 23. Actions: 96. Rules: 981 (decided 557, removed 119, today 248, unknown 57). Ripple rows: 123. Part-way rows: 23. Questions: 596.
 
 ## Per part
 
@@ -17,7 +17,7 @@ Things: 23. Actions: 96. Rules: 981 (decided 556, removed 119, today 248, unknow
 |---|---|---|---|
 | part-0-front | 0 | 0 | 28 |
 | part-1-chat | 122 | 2 | 24 |
-| part-2-playbooks | 188 | 11 | 85 |
+| part-2-playbooks | 188 | 10 | 86 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 444 | 9 | 333 |
 | part-6-vault | 163 | 23 | 95 |
@@ -54,7 +54,7 @@ Things: 23. Actions: 96. Rules: 981 (decided 556, removed 119, today 248, unknow
 | part-2-playbooks/obj-lb-playbook/create.md | 5 | 0 | 3 |
 | part-2-playbooks/obj-lb-playbook/edit-description.md | 3 | 0 | 0 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-archive-archive.md | 7 | 0 | 3 |
-| part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md | 14 | 1 | 7 |
+| part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md | 14 | 0 | 8 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md | 6 | 0 | 1 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md | 15 | 0 | 5 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md | 13 | 1 | 5 |

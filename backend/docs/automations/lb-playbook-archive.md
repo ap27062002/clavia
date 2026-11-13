@@ -2,12 +2,36 @@
 nebula: 3
 slug: "lb-playbook-archive"
 name: "LB | playbook.archive"
-summary: "Callable automation that lets a playbook's owner archive, unarchive or delete it, refusing a delete that would orphan a contract and downgrading it to an archive."
+summary: "Callable automation that archives, unarchives or deletes a playbook. Archive and unarchive are the owner's; a delete is for the owner or a legal admin and is always complete (LB-642, version 5)."
 entities: [{"kind":"automation","name":"LB | playbook.archive"},{"kind":"object","name":"LB Playbook"},{"kind":"object","name":"LB Playbook Clause"},{"kind":"object","name":"LB Playbook Version"},{"kind":"object","name":"LB Contract"}]
 planIds: []
-updatedAt: "2026-10-31T12:00:00.000Z"
+updatedAt: "2026-11-13T12:00:00.000Z"
 ---
-Automation id `6ae182ccf0959a6e5a711f6f`, saved version 1, deployed (deployedVersion 2) on 2026-10-31. Wave 1 of the Clavia build scope: the playbook automations.
+Automation id `6ae182ccf0959a6e5a711f6f`, saved version 5, deployed on 2026-11-13 (LB-642). Wave 1 of the Clavia build scope: the playbook automations.
+
+## Version 5 (LB-642, 2026-11-13)
+
+Serves obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional and
+.r.the-owner-or-a-legal-admin-deletes (pm:answers.md "completely and without any condition").
+
+- **Every delete is complete.** The "never published and no contract names it" guard is gone, and a
+  delete never turns into an archive. Clause rows, then version rows (500 a page), then the playbook
+  row. Contracts that name the playbook are not touched or counted for the delete.
+- **Who may delete:** the owner, or a legal admin: on the Legal team `6ae6e719bb03e47586493e1c`
+  (`USER.userGroups`) AND holding the Teams by Roles Admin role `6ae6e7c19bb47a32e2e9219a` (read with
+  `standard_entities_fetch_users_roles` for app-7d0745e1e831, on error carry on; a failed read counts
+  as not an admin). Archive and unarchive stay the owner's alone.
+- `downgraded_to` is always `""` now. The key stays so the answer's shape does not change.
+- Proved in the test lane as user 51870 (not a legal admin, so `admin: "no"`):
+  `6af6fb988822890b998dea6c` delete of the caller's published `playbook-lb642test1` (v1, one clause,
+  one open contract naming it) → `action_taken: "delete"`, `downgraded_to: ""`; read back 0 playbook,
+  0 version, 0 clause rows, the contract kept. `6af6fbd48822890b998df171` delete of a draft → deleted.
+  An unarchive run on a draft showed the roles read and the legal admin test (`admin: "no"`) complete.
+  Not run live: a non-owner refusal and a legal admin's delete of another's playbook (no second user
+  in the test lane); both follow from the one condition "not the owner AND (not a delete OR not a
+  legal admin) → refuse".
+
+The sections below describe version 1 and earlier, kept as history.
 
 ## What it does
 

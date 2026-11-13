@@ -11,7 +11,7 @@ export function useConfirmDeletePlaybook() {
   const dialog = pending ? (
     <ClaviaConfirm
       title="Delete Playbook"
-      lead={`This will delete “${pending.name}” and its clauses. If it was ever published, or a contract uses it, it is archived instead.`}
+      lead={`This will permanently delete “${pending.name}” with its clauses and versions, even if it was published or a contract uses it.`}
       action="Delete"
       onConfirm={pending.run}
       onClose={() => setPending(null)}

@@ -10,8 +10,8 @@ import {
   type TitleMenuState,
 } from './playbookTitleMenu'
 
-const owner: TitleMenuState = { mine: true, editor: true, editable: true, hasVersions: true, viewingOld: false, archived: false }
-const reader: TitleMenuState = { mine: false, editor: false, editable: false, hasVersions: true, viewingOld: false, archived: false }
+const owner: TitleMenuState = { mine: true, editor: true, editable: true, hasVersions: true, viewingOld: false, archived: false, deleter: true }
+const reader: TitleMenuState = { mine: false, editor: false, editable: false, hasVersions: true, viewingOld: false, archived: false, deleter: false }
 
 describe('titleMenuItems', () => {
   // obj-lb-playbook.lb-playbook-archive-archive.r.the-archive-item-sits-in-the-title-menu
@@ -43,6 +43,14 @@ describe('titleMenuItems', () => {
 
   it('keeps Restore version for an editor who is not the owner', () => {
     expect(titleMenuItems({ ...reader, editor: true, viewingOld: true })).toEqual(['restore-version'])
+  })
+
+  // obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes (LB-642)
+  it('a legal admin who is not the owner gets Delete alone, archived or not', () => {
+    const admin = { ...reader, deleter: true }
+    expect(titleMenuItems(admin)).toEqual(['delete'])
+    expect(titleMenuItems({ ...admin, archived: true })).toEqual(['delete'])
+    expect(titleMenuItems({ ...admin, editor: true, viewingOld: true })).toEqual(['restore-version', 'delete'])
   })
 
   it('no Versions item before there is a version', () => {

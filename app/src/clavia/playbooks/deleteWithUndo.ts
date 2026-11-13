@@ -3,10 +3,9 @@
 // the six seconds run out. The queue itself is pendingDelete.ts; this is the
 // screen half — the row's slide out, the toasts, and reading the result.
 //
-// The result still has to be read. The archive automation answers `success:
-// true` with `downgraded_to: "archive"` when the playbook was published or a contract
-// cites it, so the row comes back (archived) and the toast says so — the first
-// "Deleted" would otherwise be a lie someone acts on.
+// The result still has to be read: every delete is real now
+// (obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional), but a refusal
+// (not the owner or a legal admin, already gone, rows left) brings the row back with its words.
 import { useSyncExternalStore } from 'react'
 import { toast } from 'sonner'
 
@@ -67,20 +66,6 @@ interface Options {
   onUndo?: () => void
 }
 
-/**
- * Why a delete came back archived. The automation archives a playbook that was ever
- * published or that any contract cites, open or closed, so a count of open contracts is
- * only the reason when there is one: "0 open contracts still use it" reads as a fault
- * (LB-238).
- */
-export function archivedNotDeleted(label: string, open: number) {
-  const why =
-    open > 0
-      ? `${open === 1 ? '1 open contract still uses it' : `${open} open contracts still use it`}`
-      : 'it was published, or a contract cites it'
-  return `“${label}” was archived, not deleted — ${why}.`
-}
-
 export function deleteWithUndo({ key, name, archive, refresh, row, onUndo }: Options) {
   const label = name || 'Untitled playbook'
   let leaving: ReturnType<typeof setTimeout> | undefined
@@ -93,14 +78,9 @@ export function deleteWithUndo({ key, name, archive, refresh, row, onUndo }: Opt
       await refresh(ENTITY.playbook, ENTITY.playbookClause)
       // deleted, it stays hidden: a list read from the cache before its refetch
       // would otherwise show it for a moment. Anything else, it is back.
-      if (result.action_taken === 'delete' && result.downgraded_to !== 'archive') return
+      if (result.action_taken === 'delete') return
       showPlaybook(key)
-      // `downgraded_to` is always present, so it is tested for its VALUE
-      if (result.downgraded_to === 'archive') {
-        toast(archivedNotDeleted(label, result.open_contracts ?? 0))
-      } else {
-        toast(result.message || 'Nothing was changed.')
-      }
+      toast(result.message || 'Nothing was changed.')
     } catch (failure) {
       showPlaybook(key)
       toast(failureMessage(failure, `“${label}” could not be deleted.`))

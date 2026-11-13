@@ -2,7 +2,7 @@
 // testable without rendering the list.
 import type { ListMenuItem } from '@/clavia/shared/ListPage'
 import { failureMessage } from '@/data/callable'
-import { canEdit, copyPlaybookListLink, copyPlaybookPageLink, isOwner, mayClonePlaybook, type Viewer } from '@/data/playbookAccess'
+import { canEdit, copyPlaybookListLink, copyPlaybookPageLink, isOwner, mayClonePlaybook, mayDeletePlaybook, type Viewer } from '@/data/playbookAccess'
 import type { PlaybookRow } from '@/data/playbooks'
 
 /**
@@ -36,7 +36,8 @@ export interface RowMenuState {
  *   (obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view).
  * - Duplicate: where Clone can run (`mayClonePlaybook`): a Legal role, and another's playbook only
  *   once it was published (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
- * - Delete: the owner, archived or not, as in the title menu.
+ * - Delete: the owner, or a legal admin on any playbook, archived or not, as in the title menu
+ *   (`mayDeletePlaybook`).
  */
 export function rowMenuItems(s: RowMenuState): RowMenuItem[] {
   const mine = isOwner(s.row, s.me.userId)
@@ -49,7 +50,7 @@ export function rowMenuItems(s: RowMenuState): RowMenuItem[] {
     ...(mayClonePlaybook(s.row, s.me) ? (['duplicate'] as const) : []),
     'copy-link' as const,
     'download' as const,
-    ...(mine ? (['delete'] as const) : []),
+    ...(mayDeletePlaybook(s.row, s.me) ? (['delete'] as const) : []),
   ]
 }
 

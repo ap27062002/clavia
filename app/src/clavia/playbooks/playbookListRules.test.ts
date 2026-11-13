@@ -73,6 +73,17 @@ describe("a row's menu (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-
     expect(labels({ row: row({ status: 'archived', published_version: 2 }) })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download', 'Delete'])
     expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 2 }) })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download'])
   })
+  // obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes (LB-642)
+  it("gives a legal admin Delete on someone else's playbook, published, draft or archived", () => {
+    const ADMIN: Viewer = { userId: ME, teamIds: ['6ae6e719bb03e47586493e1c'], roleIds: ['6ae6e7c2bb03e47586493e1f', '6ae6e7c19bb47a32e2e9219a'] }
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'live', published_version: 3 }), me: ADMIN })).toEqual(['View', 'Duplicate', 'Copy Link', 'Download', 'Delete'])
+    expect(labels({ row: row({ ownerUserId: OTHER, status: 'archived', published_version: 2 }), me: ADMIN })).toContain('Delete')
+  })
+  it('gives no Delete on another\'s playbook to the Admin role off the Legal team, or the Legal team without the Admin role', () => {
+    const live = row({ ownerUserId: OTHER, status: 'live', published_version: 3 })
+    expect(labels({ row: live, me: { userId: ME, teamIds: [], roleIds: ['6ae6e7c19bb47a32e2e9219a'] } })).not.toContain('Delete')
+    expect(labels({ row: live, me: { userId: ME, teamIds: ['6ae6e719bb03e47586493e1c'], roleIds: ['6ae6e7c2bb03e47586493e1f'] } })).not.toContain('Delete')
+  })
   it('leaves Share off while the app turns sharing off', () => {
     expect(labels({ row: row({}), sharing: false })).not.toContain('Share')
   })

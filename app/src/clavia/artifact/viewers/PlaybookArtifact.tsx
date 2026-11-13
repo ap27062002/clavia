@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { canEdit, canSee, ENTITY, failureMessage, isOwner, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSignedInUser } from '@/data'
+import { canEdit, canSee, ENTITY, failureMessage, isOwner, mayDeletePlaybook, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { leadButton } from '@/clavia/artifact/viewers/leadButton'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
@@ -193,6 +193,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const owner = !!row && canEdit(row, me.userId) && !open.published
   // Publish, Rename, Versions and Delete are the owner's alone there, whoever else may edit
   const mine = owner && !!row && isOwner(row, me.userId)
+  // Delete is the owner's, and a legal admin's on any playbook; never on its link page
+  const deleter = !!row && !open.published && mayDeletePlaybook(row, me)
   const { archive } = useArchivePlaybook()
   const { restore: restoreVersion } = useRestorePlaybookVersion()
   // Archive, Restore or Restore version while its call is out (`oneAtATime`)
@@ -355,12 +357,12 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   /**
    * Delete, the prototype's way: the page closes back to the list at once and
    * Undo is offered; the archive automation goes out only when the window
-   * passes, and its answer — which may be an archive, not a delete — is read
+   * passes, and its answer — a refusal brings the playbook back — is read
    * then (deleteWithUndo.ts). The editor's unmount flushes unsaved edits, so an
    * Undo brings back what was typed.
    */
   const onDelete = () => {
-    if (!mine) return
+    if (!deleter) return
     const { fromList, route } = open
     deleteWithUndo({
       key: pb.id,
@@ -493,7 +495,11 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
     hasVersions: versions.length > 0,
     viewingOld,
     archived,
-  }).flatMap((item) => entries[item])
+    deleter,
+  })
+    .flatMap((item) => entries[item])
+    // Delete alone (a legal admin's menu) needs no rule above it
+    .filter((entry, i) => !(i === 0 && 'rule' in entry))
   // beside the chat, and for anyone but the owner, once there are two versions to switch
   // between; never on the link page, which is one version
   const switcher = versions.length >= 2 && !open.published && (!full || !owner)

@@ -1,0 +1,9 @@
+{
+  "changes": {
+    "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json": {
+      "lines_changed": 413,
+      "was": "be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_4.json"
+    }
+  },
+  "read": []
+}

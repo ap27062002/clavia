@@ -41,6 +41,7 @@ any playbook beside the owner. The erase set, the one history row of ids, the 6-
 Archive item, restore always to a draft, publish refusing an archived playbook, the review-under-way
 answer and the half-way retry all stand. This page is kept as decided rather than rewritten;
 q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely is where the ruled behaviour now
-lives, and what a review that pinned a deleted playbook's version shows afterwards is open
-(q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews). The standing authority for an answer of this
+lives. What a review that pinned a deleted playbook's version shows afterwards was answered on
+2026-11-13: nothing is kept for it
+([dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews](dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews.md)). The standing authority for an answer of this
 kind is [dec.2026-10-27.pm-is-the-reference](dec.2026-10-27.pm-is-the-reference.md).
