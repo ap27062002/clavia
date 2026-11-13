@@ -640,6 +640,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:canvas.open-playbook.r.the-copilot-canvas-wears-the-ruled-sheet.blue-playbook-image",
+   "kind": "rule-differs",
+   "book_id": "canvas.open-playbook.r.the-copilot-canvas-wears-the-ruled-sheet",
+   "part": "part-1-chat",
+   "target_says": "a playbook in the copilot's own canvas, and anywhere the copilot shows a playbook's image, wears the Playbooks list's ruled-sheet mark",
+   "code_does": "the ruled sheet replaces the blue glyph only on the playbook cards in a reply; the copilot's own canvas header still shows the platform's blue playbook image",
+   "source": "fe:clavia/clavia.css \"platform's blue glyph (LB-233): PlaybookCards adds a slot\"",
+   "severity": "normal",
+   "slice": "slice.lb-627-playbook-mark-in-canvas",
+   "feature": "feat.chat-canvas.scope.two-kinds",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-627 (13 Nov): the canvas header should show the plain ruled sheet",
+   "found_by": "check-today-lb-627",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:canvas.open-request.building-card-centred-no-read",
    "kind": "rule-differs",
    "book_id": "canvas.open-request.r.building-the-request-shows-the-working-card",

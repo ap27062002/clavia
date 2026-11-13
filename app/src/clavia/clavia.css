@@ -5365,6 +5365,14 @@ body[data-bare] .br-pane { display: none; }
    playbook's own version after it (.lb-pbsub) and the copilot's words go out of sight and reading */
 /* the copilot draws the subtitle with an inline display (its one-line clamp), so only important hides it */
 [data-lb-playbook] [data-lb-sub] { display: none !important; }
+/* LB-627: the copilot's own canvas, opened on a playbook, heads it with the platform's blue
+   playbook image (…/enterprise-search/playbook-artifact-*.svg, in its Rename button), and so may any
+   other copilot list that shows it. Every one wears the Playbooks list's ruled sheet instead, the
+   same mark as PlaybookMark (artifact/components/icons.tsx), drawn behind the image's own box. */
+img[src*="/enterprise-search/playbook-artifact"] { visibility: hidden; }
+:has(> img[src*="/enterprise-search/playbook-artifact"]) {
+  background: center / 20px 20px no-repeat url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='4.6' y='1.9' width='14.8' height='20.2' rx='2.6' fill='%23FCFCFB' stroke='%23D8D3CC' stroke-width='1'/><path d='M7.8 7.6h8.4M7.8 10.6h8.4M7.8 13.6h8.4' stroke='%23DDD8D1' stroke-width='1' stroke-linecap='round'/></svg>");
+}
 /* Clavia's avatar sits INSIDE the column, not hanging in the margin: indent each of its
    message columns by the avatar's 20px + 12px gap, and the copilot draws the avatar just
    before that text, at the column's own start — in line with the header and composer. */

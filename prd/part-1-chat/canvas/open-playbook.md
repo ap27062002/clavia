@@ -142,6 +142,24 @@ always gives an address now: it returns the conversation it finds, or makes one
 2026-10-31 no screen offers the control to anyone but the owner, so the refusal in words is the chat
 address's own gate and not this control's.
 
+#### canvas.open-playbook.r.the-copilot-canvas-wears-the-ruled-sheet · A playbook in the copilot's own canvas wears the ruled-sheet mark
+**When** the agent opens a playbook in the copilot's own canvas from a chat, **the system shall** head that canvas with the Playbooks list's ruled-sheet mark beside the playbook's name, not the platform's blue playbook image; **where** the copilot shows a playbook's image anywhere else, it **shall** wear the same ruled-sheet mark.
+
+```rule
+id: canvas.open-playbook.r.the-copilot-canvas-wears-the-ruled-sheet
+ears: event
+uses: []
+cases: []
+states: [canvas.s.beside]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.canvas-open-playbook-copilot-canvas-mark]
+examples: [canvas.open-playbook.x.the-copilot-canvas-wears-the-ruled-sheet]
+proofs: []
+sources:
+  - pm:answers.md "wear the Playbooks list's ruled sheet, not the platform's blue playbook image"
+```
+
 ## 3. Examples
 
 ```example
@@ -210,6 +228,21 @@ then:
 proof: none
 ```
 
+```example
+id: canvas.open-playbook.x.the-copilot-canvas-wears-the-ruled-sheet
+rules: [canvas.open-playbook.r.the-copilot-canvas-wears-the-ruled-sheet]
+case: n/a: the main path, not a case
+states: [canvas.s.beside]
+given:
+  - Priya, a lawyer, is in a chat with Clavia, and the Mutual NDA Negotiation Playbook exists
+when: Priya asks Clavia to open the Mutual NDA Negotiation Playbook, and the copilot opens it in its own canvas
+then:
+  - the canvas header shows the ruled-sheet mark beside "Mutual NDA Negotiation Playbook", the same mark as on the Playbooks list
+  - the platform's blue playbook image is not on screen
+  - read back: Priya opens the Playbooks list, and the row for the Mutual NDA Negotiation Playbook wears the same ruled-sheet mark
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -244,3 +277,17 @@ part-1-chat/canvas/00-about.md: q.chat-three-card-kinds-leave-the-chat, which de
 card that starts this action should start it for all five kinds, and
 q.canvas-playbook-panel-and-the-chat-read-two-stores, which decides which records the playbook
 beside a conversation is meant to be.
+
+```question
+id: q.canvas-open-playbook-copilot-canvas-mark
+blocks: [canvas.open-playbook.r.the-copilot-canvas-wears-the-ruled-sheet]
+ask: When the agent opens a playbook in the copilot's own canvas, which mark heads it: the Playbooks list's ruled sheet, or the platform's blue playbook image?
+options: [wear the Playbooks list's ruled sheet, as the playbook cards in a reply already do (recommended); keep the platform's blue playbook image]
+recommended: wear the Playbooks list's ruled sheet, as the playbook cards in a reply already do
+default_if_no_answer: wear the Playbooks list's ruled sheet, as the playbook cards in a reply already do
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the ruled sheet, the recommended option — pm:answers.md "wear the Playbooks list's ruled sheet, not the platform's blue playbook image". Atlas LB-627 "Icon for playbook wrong", filed by Nishtha Sharma (QA): current, the blue file icon in the canvas header; expected, the plain ruled sheet. Sujal Aggarwal took the ticket on 2026-11-13.
+```
