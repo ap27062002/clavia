@@ -1,0 +1,22 @@
+{
+  "entity": {
+    "id": "tb_task",
+    "schema": {
+      "schema": {
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "doing",
+              "done"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -49,7 +49,7 @@
     "max_prop_hops": 1,
     "_max_prop_hops": "How many times a handler is followed up into the parent that passed it as a prop.",
     "max_prop_usages": 2,
-    "_max_prop_usages": "A prop is followed only when its component is used in at most this many places.",
+    "_max_prop_usages": "A handler that does more than pass a prop on follows the prop only when its component is used in at most this many places. A handler that only passes it on gets one row per mount, with no limit.",
     "wrapper_calls": ["useCallback", "useMemo", "useEffectEvent", "useEvent", "memo", "forwardRef"],
     "effect_calls": ["useEffect", "useLayoutEffect"],
     "view_facts": [{"file": "pages/lists.tsx", "component": "DynamicListView", "facts": {"list.type": "Dynamic"}, "why": "ListRoute sends static rows to StaticListView"}],

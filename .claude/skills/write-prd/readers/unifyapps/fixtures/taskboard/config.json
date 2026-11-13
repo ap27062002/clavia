@@ -1,0 +1,8 @@
+{
+  "_about": "The sample app Taskboard, shaped like a Code Builder app: callables.ts binds each automation, one wrapper per automation in data/, record writes through the storage bindings. Paths are relative to this file.",
+  "backend_root": "backend",
+  "frontend_root": "app/src",
+  "table_prefix": "tb_",
+  "automation_name_prefix": "^Taskboard \\| ",
+  "frontend": {"pages_dir": "pages"}
+}

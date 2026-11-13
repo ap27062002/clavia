@@ -5,8 +5,9 @@
         [--seed id,id,...] [--gaps <gaps.json> --slice <slice-id>] [--as-built <dir>] [--max-callers 10]
 
 Seeds are book ids: the actions the request changes and the things they write.
-For code it also follows the inventory one hop: the automations a seed automation calls,
-and every automation that writes a store the seed or called automations read.
+For code it lists each seed action's own source file (for a record the frontend writes, the only code
+that does it), its automation's file and the files that start it. It also follows the inventory one hop:
+the automations a seed automation calls, and every automation that writes a store the seed or called automations read.
 With --gaps, the book id of every confirmed gap row of that slice is a seed too.
 Every row of a seed action is listed, its screen text rows (.t.) too. The holder table of every link that
 points at a seed thing is searched like the thing's own table. An automation that more than --max-callers
@@ -138,6 +139,10 @@ class Finder:
         auto_ids = set()
         for a in inv.get("actions", []):
             if a["id"] in seed_actions:
+                # the action's own line: for a record the frontend writes, the only code that does it
+                m = re.match(r'([a-z]+):([^\s:"]+)', a.get("source", ""))
+                if m:
+                    self.add_code(m.group(1), m.group(2), f"holds {a['id']}")
                 aid = a.get("automation")
                 if aid and aid in autos:
                     auto_ids.add(aid)

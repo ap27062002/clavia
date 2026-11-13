@@ -16,6 +16,8 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "book", "scripts"))
+from parse import SRC  # noqa: E402
 
 # automation ids (24 hex characters, like the platform's)
 ORDER_CRUD = "a00000000000000000000001"
@@ -1059,6 +1061,154 @@ TOP
             self.assertEqual(second["screen.twosaves.save-3"]["actions"], ["order.create"])
             self.assertEqual(second["screen.twosaves.save-2"]["actions"], ["order.rename"])
             self.assertFalse([c for c in second.values() if c.get("old_ids")])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+TASKBOARD = os.path.join(HERE, "fixtures", "taskboard")
+
+
+def read_taskboard(out, *more, root=TASKBOARD):
+    subprocess.run([sys.executable, os.path.join(HERE, "read.py"), os.path.join(root, "backend"), "--out", out,
+                    "--frontend", os.path.join(root, "app", "src"), "--config", os.path.join(root, "config.json"),
+                    *more], check=True, capture_output=True)
+    with open(os.path.join(out, "inventory.json")) as fh:
+        return json.load(fh)
+
+
+class CodeBuilderAppTest(unittest.TestCase):
+    """The sample app Taskboard in fixtures/taskboard, written the way a Code Builder app is:
+    callables.ts holds one generated binding per automation, a wrapper in data/ calls each one,
+    and records are written through the storage bindings in bindings.ts with no automation.
+    Shared components draw a control that each screen hands its work to (#214, #278)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="reader-test-taskboard-")
+        cls.inv = read_taskboard(os.path.join(cls.tmp, "out"))
+        cls.actions = {a["id"]: a for a in cls.inv["actions"]}
+        cls.controls = {c["id"]: c for c in cls.inv["screen_controls"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def starts(self, action_id):
+        return {s["ref"] for s in self.actions[action_id]["started_from"]}
+
+    def test_a_wrapper_that_spreads_the_binding_starts_its_action(self):
+        # inputs: { ...MOVE_TASK.storedInputs, parameters }: the automation id is only in storedInputs
+        self.assertEqual(self.controls["screen.task.start"]["actions"], ["task.move"])
+        self.assertIn("screen.task.start", self.starts("task.move"))
+        self.assertEqual(self.inv["gaps"]["actions_with_no_start"], [])
+
+    def test_a_record_the_frontend_writes_is_an_action(self):
+        for aid, op, control in (("comment.add", "create_record", "screen.task.add-comment"),
+                                 ("comment.delete", "delete_record_by_id", "screen.task.delete-comment"),
+                                 ("task.rename", "update_record_by_id", "screen.task.rename")):
+            row = self.actions.get(aid)
+            self.assertIsNotNone(row, f"{aid}: the frontend writes this record with no automation")
+            self.assertEqual(row["record_write"], op)
+            self.assertIsNone(row["automation"])
+            self.assertEqual(self.starts(aid), {control})
+            self.assertEqual(self.controls[control]["actions"], [aid])
+        self.assertEqual(self.actions["comment.add"]["verb"], "create")
+        self.assertEqual(self.actions["comment.add"]["writes"], ["tb_comment"])
+        self.assertEqual(self.controls["screen.task.add-comment"]["calls"], "record create_record tb_comment")
+        self.assertNotIn("task.tasks", self.actions, "a read (useData) is not a write")
+
+    def test_a_control_a_shared_component_draws_has_a_row_on_each_screen(self):
+        # TaskCard draws Archive and hands it to onRemove: 3 screens mount it
+        self.assertEqual(self.starts("task.archive"), {"screen.board.archive", "screen.my-tasks.archive", "screen.search.archive"})
+        for cid in ("screen.board.archive", "screen.my-tasks.archive", "screen.search.archive"):
+            c = self.controls[cid]
+            self.assertEqual(c["label"], "Archive", "the words the component draws, not the prop's name")
+            self.assertEqual(c["drawn_in"], 'fe:components/TaskCard.tsx "<button onClick={() => onRemove(task.id)}>Archive</button>"')
+        # DoneButton: 2 screens mount it, each with its own work
+        self.assertEqual(self.controls["screen.board.mark-done"]["actions"], ["task.move"])
+        self.assertEqual(self.controls["screen.task.mark-done"]["actions"], ["task.move"])
+        # StatusMenu hands one prop to 3 items that MenuItem draws: each item is its own control
+        for cid, label in (("screen.task.to-do", "To do"), ("screen.task.doing", "Doing"), ("screen.task.done", "Done")):
+            self.assertEqual(self.controls[cid]["label"], label)
+            self.assertEqual(self.controls[cid]["actions"], ["task.move"])
+            self.assertEqual(self.controls[cid]["drawn_in"], f'fe:components/StatusMenu.tsx "{label}"')
+        self.assertFalse([c for c in self.controls.values()
+                          if c["screen"] in ("task-card", "done-button", "status-menu", "menu-item")],
+                         "a component is not a screen")
+
+    def test_a_hook_that_hands_back_a_create_writes_only_where_create_is_used(self):
+        # useRecords returns { rows, refetch, create }. ListPage uses rows and refetch only.
+        self.assertFalse([a["id"] for a in self.actions.values() if a.get("record_write_in") == "ListPage"],
+                         "a page that never calls create writes nothing")
+        self.assertFalse([c["id"] for c in self.controls.values() if c["screen"] == "list"],
+                         "Refresh calls refetch, not create")
+        # NewTaskPage calls tasks.create(...) and, taken apart, create(...)
+        self.assertEqual(self.starts("task.create-in-new-task-page"),
+                         {"screen.new-task.add-task", "screen.new-task.add-and-start"})
+        self.assertNotIn("screen.new-task.reload", self.controls)
+
+    def test_a_record_write_id_stays_when_another_file_writes_the_same_record(self):
+        # CommentBox and TaskPage each write a comment straight in the component
+        self.assertEqual(self.actions["comment.create-in-comment-box"]["record_write_in"], "CommentBox")
+        self.assertEqual(self.actions["comment.create-in-task-page"]["record_write_in"], "TaskPage")
+        self.assertEqual(self.starts("comment.create-in-task-page"), {"screen.task.mark-seen"})
+        # A new file, sorted first by path, writes a comment the same way
+        tmp = tempfile.mkdtemp(prefix="reader-test-taskboard-attach-")
+        try:
+            root = os.path.join(tmp, "taskboard")
+            shutil.copytree(TASKBOARD, root)
+            with open(os.path.join(root, "app", "src", "components", "AttachNote.tsx"), "w") as fh:
+                fh.write("import { ENTITY } from '@/data/bindings'\n"
+                         "import { useCreateRecord } from '@/lib/data'\n\n"
+                         "export function AttachNote({ taskId }: { taskId: string }) {\n"
+                         "  const attach = useCreateRecord(ENTITY.comment)\n"
+                         "  return <button onClick={() => attach({ body: 'Note', task_id: taskId })}>Attach note</button>\n"
+                         "}\n")
+            # and a new hook whose words clash with an automation's action (task.move)
+            with open(os.path.join(root, "app", "src", "data", "quickMove.ts"), "w") as fh:
+                fh.write("import { ENTITY } from '@/data/bindings'\n"
+                         "import { useUpdateRecord } from '@/lib/data'\n\n"
+                         "export const useMoveTasks = () => useUpdateRecord(ENTITY.task)\n")
+            prev = os.path.join(tmp, "previous.json")
+            with open(prev, "w") as fh:
+                json.dump(self.inv, fh)
+            inv = read_taskboard(os.path.join(tmp, "out"), "--previous", prev, root=root)
+            fn = {a["id"]: a.get("record_write_in") for a in inv["actions"]}
+            for aid in ("comment.create-in-comment-box", "comment.create-in-task-page", "comment.add"):
+                self.assertEqual(fn.get(aid), self.actions[aid]["record_write_in"], f"{aid} moved to another write")
+            self.assertEqual(fn.get("comment.create-in-attach-note"), "AttachNote")
+            autos = {a["id"]: a["automation_name"] for a in inv["actions"]}
+            self.assertEqual(autos.get("task.move"), self.actions["task.move"]["automation_name"],
+                             "a new record write took an automation's action id")
+            self.assertEqual(fn.get("task.move-2"), "useMoveTasks")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_every_source_quotes_its_line(self):
+        roots = {"be": os.path.join(TASKBOARD, "backend"), "fe": os.path.join(TASKBOARD, "app", "src")}
+        rows = [r for sec in ("things", "actions", "screen_controls", "automations", "kinds") for r in self.inv[sec]]
+        quotes = [r["source"] for r in rows] + [c["drawn_in"] for c in self.inv["screen_controls"] if c.get("drawn_in")]
+        for src in quotes:
+            m = SRC.fullmatch(src)
+            self.assertTrue(m, src)
+            with open(os.path.join(roots[m.group("alias")], m.group("path"))) as fh:
+                self.assertIn(m.group("quote"), fh.read(), src)
+
+    def test_a_component_row_id_moves_to_the_first_screen_that_mounts_it(self):
+        # The reader once gave DoneButton's control one row, on the component. A book that names
+        # that id still finds it, as an old id of the first screen's row.
+        tmp = tempfile.mkdtemp(prefix="reader-test-taskboard-prev-")
+        try:
+            prev = os.path.join(tmp, "previous.json")
+            with open(prev, "w") as fh:
+                json.dump({"screen_controls": [{
+                    "id": "screen.done-button.mark-done", "label": "Mark done", "screen": "done-button", "event": "onClick",
+                    "calls": "6b0000000000000000000002", "actions": ["task.move"],
+                    "source": 'fe:components/DoneButton.tsx "return <button onClick={onDone}>Mark done</button>"'}]}, fh)
+            inv = read_taskboard(os.path.join(tmp, "out"), "--previous", prev)
+            rows = {c["id"]: c for c in inv["screen_controls"]}
+            self.assertEqual(rows["screen.board.mark-done"].get("old_ids"), ["screen.done-button.mark-done"])
+            self.assertNotIn("old_ids", rows["screen.task.mark-done"])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

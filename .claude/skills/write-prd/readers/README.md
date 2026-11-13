@@ -33,6 +33,10 @@ python3 <plugin>/skills/write-prd/readers/unifyapps/read.py <backend> --out <wor
 
 It prints the count of each section, then three kinds of gap.
 
+`unifyapps/fixtures/taskboard/` is a small Taskboard app in the shape Code Builder writes: a backend
+folder, and `app/src` with `callables.ts`, `bindings.ts`, one wrapper per automation and shared components.
+`unifyapps/test_read.py` reads it.
+
 ## What a reader must write
 
 The shape is in `CONTRACT.md`. On top of it:
@@ -49,6 +53,7 @@ The shape is in `CONTRACT.md`. On top of it:
   The integrator compares two runs to find what changed.
 - **Only the highest saved version** of anything that has versions.
 - **An action exists only if a writer exists, or a read-only unit that someone calls.** Here, a writer is an automation that writes a table, or one job of it.
+  A record the frontend writes itself, with no automation, is a writer too (see `record_write` below).
   A button labelled "Archive" that calls an update is a screen control on the update action. It is not an archive action.
   A unit that writes nothing, itself or through calls, gets one row when another unit or a control a person uses calls it. Many callers can depend on what it does with an empty input, so that needs a page. With no known caller it gets no row. A screen that calls it as it opens is not a known caller, and neither is a control that also writes (its reads are on the way to the write).
 
@@ -69,6 +74,9 @@ These are extra. A tool that does not know them can skip them.
 | `actions[].started_from` | `kind: timer`, `kind: api`, `name`, `how` | started by a schedule, or by an outside API call; `name` is the calling automation's name; `how` says when the job is passed in a variable or the automation comes from a list of ids |
 | `things` | `stored_as: json:<table>.<field>` | a thing kept as a JSON list inside another table (config `json_things`) |
 | `screen_controls` | `screen`, `event`, `calls_name`, `job`, `also_calls`, `actions`, `not_matched` | where the control is, the automation it calls and which job, other calls it makes, the inventory actions it starts, and calls that match no action |
+| `actions` | `record_write`, `record_write_in` | a record the frontend writes itself through a storage binding, with no automation: the storage op (`create_record`, `update_record_by_id`, `delete_record_by_id`) and the function the write is in (`useAddComment`). `automation`, `automation_name` and `version` are `null`. The id takes the function's words without the table's: `useAddComment` on `tb_comment` is `comment.add`. A write straight in a component takes the op's verb and the component's name: `comment.create-in-comment-box`. So a new file that writes the same record never moves an id |
+| `screen_controls` | `calls: record <op> <table>` | the control writes that record itself; `calls_name` is the function the write is in |
+| `screen_controls` | `drawn_in` | a control one of our own components draws, whose work the screen that mounts the component hands in as a prop. The row is on the mount's screen, its `source` is the mount, and `drawn_in` is the line that draws the control. Each screen that mounts the component gets its own row |
 | `automations` | `trigger`, `calls` | how it starts, and the automations it calls |
 | `kinds` | `id`, `from` | the book id `kind.<list>.<value>`, and where the list was found |
 | `json_id_paths` | `field`, `from_help` | the top field, and `true` when the path was read from the field's help text, not its schema |
@@ -165,8 +173,25 @@ Plain words, so the next reader can borrow what works.
   It also reads the lists in its refusal message ("must be one of a, b or c") and its description ("action is a | b").
   Each job that writes becomes an action. A job that only reads (`list`, `archive_check`) does not.
 - **Frontend.** A string that is a known automation id marks a call.
+  A generated binding (`export const MOVE_TASK = { automationId: "...", storedInputs: {...} }`) holds the id.
+  A wrapper that sends `{ ...MOVE_TASK.storedInputs, parameters }` reaches it through the spread.
   From each control's handler, the reader follows names to where they are declared.
   That means local functions, hook results, members of returned objects, imports, and one prop up to the parent.
+- **Records the frontend writes.** A storage binding is a value whose `resourceName` is a storage write
+  (`storage_by_unifyapps_create_record`, the same names the backend's storage nodes use).
+  A write function reaches one, itself or through another write function (`useCreateRecord`).
+  A call of a write function that is handed a table is a record write: `useCreateRecord(ENTITY.comment)`.
+  The table is a literal, a constant, or a member of a constant object (`ENTITY.comment: 'tb_comment'`).
+  A write function handed only a variable is plumbing: the call further out that hands the table is the write.
+  A write function that hands back an object (`return { rows, refetch, create }`) writes only through the parts
+  that reach a storage write. So the write is a use of such a part: `tasks.create(...)` after
+  `const tasks = useRecords(ENTITY.task)`, or `create(...)` after `const { create } = useRecords(...)`.
+  A screen that uses only `rows` and `refetch` writes nothing.
+  Each record write is an action, and the controls that reach it start it, like an automation call.
+- **Shared components.** A control a component draws, whose handler only passes a prop on
+  (`onClick={() => onRemove(task.id)}`), shows on every screen that mounts the component.
+  Each mount gets its own row, on the mount's screen, with the mount's handler and the words the component draws.
+  A component is not a screen, so the component's own row is dropped. There is no limit on the number of mounts.
   It stops at a call that is handed the id. Past that point is request plumbing.
   A literal like `action: 'rename'` on the way says which job the control asks for.
 - **Jobs passed in a variable.** `call('create_type')` or `run(action)` count as a guess: kept only when the automation has that job. A verb map `WRITERS[action]` keeps the entry whose key matches a sure job word met further out.
@@ -204,3 +229,11 @@ Plain words, so the next reader can borrow what works.
 - Ids inside JSON that no schema or help text names are not found (for example, ids only inside automation code), unless a code map or `json_kind_maps` names them.
 - A row value that picks a view (`if (row.type === "static") return <StaticView/>`) is not followed. Without a `view_facts` entry, the other view's controls keep both kinds.
 - A named list whose name is not a table (`page`, `segment`, `any_list`) gives no `json_kind_maps` row.
+- A control a component draws and wires itself (its handler calls a hook, not a prop) does the same work everywhere. It has one row, on the component, however many screens show the component.
+- A record write is found only through a call that hands the table to a write function. A storage request built by hand in a component, with the table written into it, is not found.
+- A write function that does several storage ops (one hook for create, update and delete) credits each of its calls with all of them.
+- The answer of a write function that hands back an object is followed only in the function that calls it,
+  when it is kept in a name or taken apart there. Handed on as a prop or returned, a write through it is not found.
+- Two hooks of the same name in two files that write one table clash. The second, by file path, gets `-2`.
+  A record write whose id an automation's action already has always takes the `-2`, so the automation's id stays.
+- A no-code app's pages (`entities/e_interface`) are not read. Their controls do not show, so their actions have no screen start.

@@ -9,6 +9,12 @@ How it works, without a parser:
    parent. Whatever automation ids are reached are the control's calls.
 3. A literal like `action: 'rename'` met on the way says which job of a
    many-job automation the call asks for.
+4. A record the frontend writes itself, through a storage binding of the
+   platform (resourceName storage_by_unifyapps_create_record, ...), marks a
+   write like an automation id does: a call that hands a table to a function
+   that reaches such a binding, useCreateRecord(ENTITY.comment). When that
+   function hands back an object, only a use of a part that writes is a
+   write: tasks.create(...), never tasks.refetch().
 """
 import json
 import os
@@ -50,6 +56,9 @@ CLICK_EVENTS = ("onClick", "onSelect")
 # calls and attributes whose first string is words a person reads on the screen (texts())
 TEXT_CALLS = re.compile(r"(?<![\w$.])(toast(?:\.\w+)?|set\w*(?:Error|Message)|new Error|alert)\s*\(")
 TEXT_ATTRS = re.compile(r"\b(?:title|tooltip|placeholder|helperText)=\{?\s*")
+# A name that is not read off another value (a.name): no letter or dot just before it.
+# The three dots of a spread are not a member read: { ...BINDING.storedInputs } uses BINDING.
+OWN_NAME = r"(?<![\w$])(?:(?<=\.\.\.)|(?<!\.))"
 DECL_HEAD = re.compile(r"(?:const|let|var)\s+(?:[\w$]+|\{[^{}]*\}|\[[^\[\]]*\])\s*(?::[^=;]*)?=\s*(?:await\s+)?$")
 
 
@@ -82,7 +91,7 @@ class FileInfo:
 
 
 class Frontend:
-    def __init__(self, cfg, automation_ids):
+    def __init__(self, cfg, automation_ids, tables=()):
         self.cfg = cfg
         fe = cfg["frontend"]
         self.root = cfg["frontend_root"]
@@ -136,6 +145,8 @@ class Frontend:
             top = vfi.top_named(vf["component"]) if vfi else None
             if top and vf.get("facts"):
                 self.fixed_scopes.append((vfi.path, top[1], top[2], dict(vf["facts"])))
+        # Records the frontend writes itself: {key: write}, and per file the calls that do it
+        self.record_writes, self.record_sites = self._read_record_writes(set(tables))
 
     def known_for(self, fi, a, b):
         """The values known in all of [a, b): those of every scope around it."""
@@ -256,12 +267,192 @@ class Frontend:
                 return self.find_symbol(target, names[name], depth + 1)
         return None
 
+    # ------------------------------------------------------ record writes
+
+    def resolve(self, fi, name):
+        """(FileInfo, top) where a name used in fi is declared at top level, or None."""
+        t = fi.top_named(name)
+        if t:
+            return fi, t
+        imp = fi.imports.get(name)
+        if imp and imp[0] and imp[1] != "*":
+            return self.find_symbol(imp[0], imp[1])
+        return None
+
+    def table_of(self, fi, a, b, tables):
+        """The table an argument names: 'tb_comment', a constant holding it, or ENTITY.comment."""
+        text = fi.masked[a:b].strip()
+        lit = re.fullmatch(r"(['\"`])[^'\"`]*\1", text)
+        if lit:
+            value = fi.src[a:b].strip()[1:-1]
+            return value if value in tables else None
+        m = re.fullmatch(r"(%s)(?:\s*\.\s*(%s))?" % (ID, ID), text)
+        if not m:
+            return None
+        got = self.resolve(fi, m.group(1))
+        if not got:
+            return None
+        tfi, (_n, ta, tb) = got
+        body = tfi.src[ta:tb]
+        if m.group(2):
+            v = re.search(r"(?<![\w$])['\"]?%s['\"]?\s*:\s*['\"]([^'\"]+)['\"]" % re.escape(m.group(2)), body)
+        else:
+            v = re.match(r"\s*(?:export\s+)?const\s+[\w$]+\s*(?::[^=]+)?=\s*['\"]([^'\"]+)['\"]", body)
+        return v.group(1) if v and v.group(1) in tables else None
+
+    def _read_record_writes(self, tables):
+        """Records the frontend writes with no automation. A storage binding is a top-level
+        value whose resourceName is a storage write (storage_by_unifyapps_create_record).
+        A write function reaches one, itself or through another write function. A record
+        write is a call of a write function handed a table: useCreateRecord(ENTITY.comment).
+        When the function hands back an object (useRecords: { rows, refetch, create }), the
+        write is a use of a part that writes (tasks.create), not the call (write_parts).
+        Returns ({key: write}, {path: [(start, end, key)]}); the key is a hit like an
+        automation id, `record:<op>:<table>:<file>:<function around the call>`."""
+        ops = {}  # (path, top name) -> set of storage ops it reaches
+        for fi in self.files.values():
+            for name, a, b in fi.tops:
+                for m in re.finditer(r"resourceName['\"]?\s*:\s*['\"]storage_by_unifyapps_(\w+)['\"]", fi.src[a:b]):
+                    if re.match(r"(create|update|delete|bulk_|upsert)", m.group(1)):
+                        ops.setdefault((fi.path, name), set()).add(m.group(1))
+        if not ops:
+            return {}, {}
+        for _round in range(6):
+            grew = False
+            for fi in self.files.values():
+                for name, a, b in fi.tops:
+                    mine = ops.setdefault((fi.path, name), set())
+                    before = len(mine)
+                    for m in re.finditer(OWN_NAME + r"(%s)(?![\w$])" % ID, fi.masked[a:b]):
+                        if m.group(1) == name:
+                            continue
+                        got = self.resolve(fi, m.group(1))
+                        if got and (got[0].path, got[1][0]) != (fi.path, name):
+                            mine |= ops.get((got[0].path, got[1][0]), set())
+                    grew = grew or len(mine) > before
+            if not grew:
+                break
+        writes, sites, parts = {}, {}, {}
+        for fi in sorted(self.files.values(), key=lambda f: f.rel):
+            for m in re.finditer(OWN_NAME + r"(%s)\s*(?:<[^()]*?>)?\s*\(" % ID, fi.masked):
+                got = self.resolve(fi, m.group(1))
+                reach = ops.get((got[0].path, got[1][0])) if got else None
+                if not reach:
+                    continue
+                open_p = m.end() - 1
+                close = close_of(fi.masked, open_p)
+                if close < 0:
+                    continue
+                table = None
+                for x, y in self.split_args(open_p + 1, close, fi.masked):
+                    table = self.table_of(fi, x, y, tables)
+                    if table:
+                        break
+                if not table:
+                    continue  # the table is handed in from further out: that call is the write
+                fn = (got[0].path, got[1][0])
+                if fn not in parts:
+                    parts[fn] = self.write_parts(got[0], got[1], ops)
+                if parts[fn] is None:
+                    found = [(m.start(), close + 1, reach)]
+                else:
+                    # the call hands back an object: only a use of a part that writes is a write
+                    found = self.write_part_uses(fi, m.start(), close, parts[fn])
+                top = fi.top_at(m.start())
+                where = top[0] if top else ""
+                for s0, e0, site_ops in found:
+                    line = fi.lines.line_of(s0)
+                    quote = quote_of(fi.lines.text(line), fi.src[s0:min(e0, s0 + 60)].split("\n")[0])
+                    for op in sorted(site_ops):
+                        key = f"record:{op}:{table}:{fi.rel}:{where}"
+                        if key not in writes:
+                            writes[key] = {"op": op, "table": table, "function": where, "file": fi.rel,
+                                           "source": f'{self.alias}:{fi.rel} "{quote}"'}
+                        sites.setdefault(fi.path, []).append((s0, e0, key))
+        return writes, sites
+
+    def write_parts(self, fi, top, ops):
+        """{part: storage ops} when a write function hands back an object, as
+        useRecords does with return { rows, refetch, create }: only the parts that reach a
+        storage write. None when what it hands back is the write itself (useCreateRecord)."""
+        name, a, b = top
+        mk = fi.masked
+        ob = None
+        for m in re.finditer(r"\breturn\s*\(?\s*\{|=>\s*\(\s*\{", mk[a:b]):
+            pos = a + m.end() - 1
+            depth = mk[a:pos].count("{") - mk[a:pos].count("}")
+            if depth == (0 if m.group(0).startswith("=>") else 1):
+                ob = pos  # the function's own return, not one of an inner function
+        if ob is None:
+            return None
+        close = close_of(mk, ob)
+        if close < 0:
+            return None
+        out = {}
+        for x, y in self.split_args(ob + 1, close, mk):
+            text = mk[x:y]
+            m = re.match(r"\s*(%s)\s*(:|\(|$)" % ID, text)
+            if not m:
+                continue  # a spread: its parts are not known here
+            if m.group(2):
+                s0, e0 = x + m.end(), y  # create: (p) => ..., or create(p) { ... }
+            else:
+                local = self.local_decl(fi, top, m.group(1), x + m.start(1))
+                if local:
+                    s0, e0 = local[2], local[3]
+                else:
+                    s0, e0 = x + m.start(1), x + m.end(1)  # a top-level name
+            reach = set()
+            for r in re.finditer(r"resourceName['\"]?\s*:\s*['\"]storage_by_unifyapps_(\w+)['\"]", fi.src[s0:e0]):
+                reach |= ops.get((fi.path, name), set()) & {r.group(1)}
+            for n in re.finditer(OWN_NAME + r"(%s)(?![\w$])" % ID, mk[s0:e0]):
+                got = self.resolve(fi, n.group(1))
+                if got and (got[0].path, got[1][0]) != (fi.path, name):
+                    reach |= ops.get((got[0].path, got[1][0]), set())
+            if reach:
+                out[m.group(1)] = reach
+        return out or None
+
+    def write_part_uses(self, fi, start, close, parts):
+        """[(start, end, ops)]: each use of a part that writes, of the object the call at
+        [start, close] hands back. tasks.create(...) after const tasks = useRecords(...),
+        create(...) after const { create } = useRecords(...), or useRecords(...).create(...).
+        Uses are looked for in the function around the call."""
+        mk = fi.masked
+        top = fi.top_at(start)
+        if not top:
+            return []
+        m = re.match(r"\s*[!?]?\.\s*(%s)" % ID, mk[close + 1:close + 80])
+        if m:
+            return [(start, close + 1 + m.end(), parts[m.group(1)])] if m.group(1) in parts else []
+        head = re.search(r"(?:const|let|var)\s+(?:(%s)|\{([^{}]*)\})\s*(?::[^=;]*)?=\s*(?:await\s+)?$" % (ID,),
+                         mk[max(top[1], start - 300):start])
+        if not head:
+            return []  # handed on or returned: not followed (a limit in the README)
+        out = []
+        if head.group(1):
+            for u in re.finditer(OWN_NAME + r"%s\s*[!?]?\.\s*(%s)(?![\w$])" % (re.escape(head.group(1)), ID),
+                                 mk[close:top[2]]):
+                if u.group(1) in parts:
+                    out.append((close + u.start(), close + u.end(), parts[u.group(1)]))
+            return out
+        for part in head.group(2).split(","):
+            p = re.match(r"\s*(%s)\s*(?::\s*(%s))?\s*$" % (ID, ID), part)
+            if not p or p.group(1) not in parts:
+                continue
+            for u in re.finditer(OWN_NAME + r"%s(?![\w$])" % re.escape(p.group(2) or p.group(1)), mk[close:top[2]]):
+                out.append((close + u.start(), close + u.end(), parts[p.group(1)]))
+        return out
+
     # ---------------------------------------------------------- following
 
     def ids_in(self, fi, a, b):
         out = set()
         if self.not_calls and self.not_calls.search(fi.rel):
             return out
+        for s0, e0, key in self.record_sites.get(fi.path, ()):
+            if a <= s0 and e0 <= b:
+                out.add(key)
         for m in self.id_re.finditer(fi.src, a, b):
             if fi.masked[m.start()] not in "'\"`":
                 continue  # inside a comment, not code
@@ -411,7 +602,7 @@ class Frontend:
         if known:
             dead += self.fact_dead_ranges(fi, a, b, known)
         dead += self.kept_sets(fi, a, b)
-        for m in re.finditer(r"(?<![\w$.])(%s)((?:\s*[!?]?\.\s*%s)*)" % (ID, ID), text):
+        for m in re.finditer(OWN_NAME + r"(%s)((?:\s*[!?]?\.\s*%s)*)" % (ID, ID), text):
             name = m.group(1)
             if name in SKIP_NAMES:
                 continue
@@ -766,7 +957,7 @@ class Frontend:
         po = mk.find("(", ca)
         body = close_of(mk, po) + 1 if po >= 0 else ca
         used = set()
-        for m in re.finditer(r"(?<![\w$.])%s(?![\w$])(\s*[!?]?\.\s*([\w$]+))?" % re.escape(param), mk[body:cb]):
+        for m in re.finditer(OWN_NAME + r"%s(?![\w$])(\s*[!?]?\.\s*([\w$]+))?" % re.escape(param), mk[body:cb]):
             pos = body + m.start()
             if any(s <= pos < e for s, e in dead):
                 continue
@@ -1100,7 +1291,7 @@ class Frontend:
             end = close_of(mk, ob)
             if end < 0 or end > b or not self.is_function_set(fi, (None, a, b), m.group(1), end + 1):
                 continue
-            uses = [u for u in re.finditer(r"(?<![\w$.])%s(?![\w$])" % re.escape(m.group(1)), mk[end:b])]
+            uses = [u for u in re.finditer(OWN_NAME + r"%s(?![\w$])" % re.escape(m.group(1)), mk[end:b])]
             if uses and all(re.search(r"[(,]\s*$", mk[max(0, end + u.start() - 40):end + u.start()])
                             and re.match(r"\s*[,)]", mk[end + u.end():end + u.end() + 40]) for u in uses):
                 out.append((ob, end + 1))
@@ -1768,7 +1959,7 @@ class Frontend:
                      "source": f'{self.alias}:{fi.rel} "{quote}"'})
 
     def controls(self):
-        """Every screen control that ends in at least one automation call."""
+        """Every screen control that ends in at least one automation call or record write."""
         found = []
         for fi in sorted(self.files.values(), key=lambda f: f.rel):
             if not fi.path.endswith(("x",)):
@@ -1778,18 +1969,52 @@ class Frontend:
             found += self._action_map_controls(fi)
             found += self._builder_item_controls(fi)
         found += self.load_controls()
-        # A callback prop on one of our own components is the parent half of
-        # a control. When the child already shows that control (it forwards
-        # the prop to a button), keep only the child's row.
-        forwarded = {(c["component"], c["forwards"]) for c in found if c.get("forwards")}
         out = []
-        for c in found:
-            if c.get("callback_of") and c["callback_of"] in forwarded:
-                continue
+        for c in self.at_mounts(found):
             if c["hits"]:
                 out.append(c)
             elif self.is_browser_only(c):
                 out.append(c)
+        return out
+
+    def at_mounts(self, found):
+        """A control drawn in one of our own components, whose handler only passes on a prop
+        (onClick={() => onRemove(task.id)}), shows on every screen that mounts the component
+        and hands that prop in. So each control the component draws gets one row per mount:
+        the mount's screen and handler, the first words a person sees on the way down (the
+        mount's own, like title="Add to List", else the component's), and `drawn_in`, the line
+        those words are on. The component's own row is dropped: a component is not a screen.
+        A mount inside another component that passes the prop on again is followed up the same way."""
+        forwarders = {}
+        for c in found:
+            if c.get("forwards"):
+                forwarders.setdefault((c["file"].path, c["component"], c["forwards"]), []).append(c)
+        mounted = {c["mount_of"] for c in found if c.get("mount_of") in forwarders}
+
+        def chains(c, seen=()):
+            """Every way down from c to a control that draws: [c, child, grandchild, ...]."""
+            kids = [k for k in forwarders.get(c.get("mount_of"), []) if id(k) not in seen]
+            if not kids:
+                return [[c]]
+            return [[c] + rest for k in kids for rest in chains(k, seen + (id(c),))]
+        out = []
+        for c in found:
+            if c.get("forwards") and (c["file"].path, c["component"], c["forwards"]) in mounted:
+                continue
+            if c.get("mount_of") not in forwarders:
+                out.append(c)
+                continue
+            for chain in chains(c):
+                row = dict(c)
+                words = next((x for x in chain if x.get("label_seen")), None)
+                if words is not None and words is not c:
+                    row["label"] = words["label"]
+                    row["label_seen"] = True
+                    row.pop("id_words", None)
+                    if words.get("id_words"):
+                        row["id_words"] = words["id_words"]
+                row["drawn_in"] = (words if words is not None and words is not c else chain[-1])["source"]
+                out.append(row)
         return out
 
     # ------------------------------------------------- browser only
@@ -1955,7 +2180,7 @@ class Frontend:
         text = fi.masked[a:b].strip()
         m = re.match(r"^(?:\([^)]*\)\s*=>\s*)?(?:void\s+)?(?:props\.)?(%s)\s*(?:\(.*\))?\s*;?$" % ID, text, re.S)
         if m and (m.group(1) in names or (whole and text.find("props.") >= 0)):
-            if self.usages(top[0], fi.path) and len(self.usages(top[0], fi.path)) <= self.max_prop_usages:
+            if self.usages(top[0], fi.path):
                 return m.group(1)
         return None
 
@@ -2001,6 +2226,9 @@ class Frontend:
             row["label_seen"] = bool(seen_label(fi, tag, event))
             if own and event not in DOM_EVENTS:
                 row["callback_of"] = (tag["name"], event)
+            got = self.resolve(fi, tag["name"]) if own else None
+            if got:
+                row["mount_of"] = (got[0].path, got[1][0], event)
             out.append(row)
         return out
 

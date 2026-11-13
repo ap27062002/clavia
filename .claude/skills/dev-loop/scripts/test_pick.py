@@ -195,6 +195,18 @@ def main():
     ok("a rule that names no action and no known workflow resolves to nothing, never a guess",
        auto is None and how is None and action_id is None)
 
+    # A record the frontend writes itself (write-prd's reader: record_write, automation null) names no
+    # automation. Its rows are ui work, never an automation group with no automation.
+    record_actions = dict(ACTIONS_BY_ID, **{"comment.add": {
+        "id": "comment.add", "automation": None, "automation_name": None, "version": None, "job": None,
+        "record_write": "create_record", "record_write_in": "useAddComment",
+        "source": 'fe:data/tasks.ts "export const useAddComment = () => useCreateRecord(ENTITY.comment)"'}})
+    row = gap("slice.comment-add", "comment.add.r.need-body", source='fe:data/tasks.ts "useCreateRecord(ENTITY.comment)"')
+    auto, how, action_id = pick.resolve_automation(row, record_actions, AUTOMATIONS_BY_ID)
+    ok("a record write names no automation, but still names its action",
+       auto is None and action_id == "comment.add" and "record" in how)
+    ok("a record write's row is ui work", pick.work_for_row(row, auto) == ("ui", None))
+
     # ---------------------------------------------------------- load_inventory
     inv_path = tempfile.mktemp(suffix=".json")
     with open(inv_path, "w") as f:

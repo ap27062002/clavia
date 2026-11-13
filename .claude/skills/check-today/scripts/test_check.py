@@ -325,6 +325,25 @@ def main():
                 bad.append(f"find_touched.py: missed {f} (a called automation, or a writer of a store it reads)")
         print(f"find_touched.py one hop: {sorted(files)}")
 
+        # 3bb. a record the frontend writes itself (automation null): its own source file is listed
+        inv4 = json.load(open(INV))
+        for a in inv4["actions"]:
+            if a["id"] == "task.complete":
+                a.update(automation=None, automation_name=None, version=None, record_write="update_record_by_id",
+                         source='app:web/taskData.ts "useUpdateRecord(TASK)"')
+        inv4p = os.path.join(tmp, "inventory-record-write.json")
+        json.dump(inv4, open(inv4p, "w"))
+        out4 = os.path.join(tmp, "record-write")
+        os.makedirs(out4)
+        subprocess.run([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", inv4p,
+                        "--out", out4, "--seed", "task.complete", "--slice", "slice.task-reopen"],
+                       check=True, capture_output=True)
+        files4 = {c["file"] for c in json.load(open(os.path.join(out4, "touched.json")))["code"]}
+        if "app:web/taskData.ts" not in files4:
+            bad.append(f"find_touched.py: a record write's own source file is not listed: {sorted(files4)}")
+        else:
+            print("find_touched.py lists a record write's own source file")
+
         # 3c. e2e2.29: a shared gate (called by more than --max-callers others) is skipped and counted
         inv3 = json.load(open(inv2))
         inv3["automations"] += [{"id": f"caller-{n}", "name": f"caller {n}", "version": 0, "writes": [], "reads": [],

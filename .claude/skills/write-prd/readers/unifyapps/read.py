@@ -181,8 +181,8 @@ class Reader:
         self.fe = None
         found = []
         if cfg["frontend_root"]:
-            self.fe = Frontend(cfg, self.autos.keys())
-            self.fe.writers = {i for i in self.autos if backend.all_writes(self.autos, i)}
+            self.fe = Frontend(cfg, self.autos.keys(), self.objects.keys())
+            self.fe.writers = {i for i in self.autos if backend.all_writes(self.autos, i)} | set(self.fe.record_writes)
             found = self.fe.controls()
         self.default_used = self.callers_without_job(found)
         self.called = self.called_automations(found)
@@ -299,6 +299,12 @@ class Reader:
                 job = jobs[0][0] if jobs else None
                 rows.append(self._action(thing, rest, rest, ops, a, None, key if job else None, base_src, trans, table))
                 action_of[(aid, None)] = rows[-1]
+        # records the frontend writes itself, with no automation
+        for key, w in sorted((self.fe.record_writes if self.fe else {}).items()):
+            row = self.record_row(w)
+            if row:
+                rows.append(row)
+                action_of[(key, None)] = row
         # one id per action: a clash gets the automation's other words, then a number
         seen = {}
         for r in rows:
@@ -306,11 +312,48 @@ class Reader:
         for rid, group in seen.items():
             if len(group) < 2:
                 continue
-            # a read-only row never takes an id from a writer, so a writer's id stays as it was
-            for n, r in enumerate(sorted(group, key=lambda r: (bool(r.get("only_reads")), r["automation_name"], r["automation"])), 1):
+            # a read-only row never takes an id from a writer, and a record the frontend writes never
+            # takes one from an automation, so a new hook or file never moves an id that was there
+            for n, r in enumerate(sorted(group, key=lambda r: (bool(r.get("only_reads")), "record_write" in r,
+                                                               r["automation_name"] or "",
+                                                               r["automation"] or "", r["source"])), 1):
                 if n > 1:
                     r["id"] = f"{rid}-{n}"
         return rows, action_of
+
+    def record_row(self, w):
+        """One action for a record the frontend writes itself (no automation). Its words come
+        from the function the write is in, without the table's words: useAddComment on
+        tb_comment is comment.add. A write written straight into a component takes the op's verb
+        and the component's name: useCreateRecord in CommentBox is comment.create-in-comment-box.
+        So a second component that writes the same record never takes this one's id."""
+        table = w["table"]
+        if table not in self.things:
+            return None
+        fn = w["function"]
+        bare = table[len(self.prefix):] if self.prefix and table.startswith(self.prefix) else table
+        table_words = set(bare.lower().split("_"))
+        fn_words = [x.lower() for x in re.findall(r"[A-Z]?[a-z0-9]+", re.sub(r"^use(?=[A-Z])", "", fn))]
+        if fn[:1].isupper():
+            verb = self.verb_of([], [w["op"]])
+            word = slug("-".join([verb, "in"] + fn_words), fallback=verb)
+        else:
+            words = [x for x in fn_words if x not in table_words and x.rstrip("s") not in table_words and x != "record"]
+            verb = self.verb_of(words, [w["op"]])
+            word = slug("-".join(words), fallback=verb) if words else verb
+        if word.split("-")[0] in RESERVED_ACTION:
+            word = f"{verb}-{word}"
+        return {
+            "id": f"{self.things[table]['id']}.{word}", "thing": self.things[table]["id"], "verb": verb,
+            "automation": None, "automation_name": None, "version": None, "job": None, "job_input": None,
+            "writes": [table], "writes_through_calls": [], "record_write": w["op"], "record_write_in": fn,
+            "started_from": [], "source": w["source"],
+        }
+
+    def call_word(self, aid):
+        """What a control calls, in words: an automation id, or `record <op> <table>`."""
+        w = self.fe.record_writes.get(aid) if self.fe else None
+        return f"record {w['op']} {w['table']}" if w else aid.split(":", 1)[-1]
 
     def name_words(self, a, match):
         """The words of an automation's name, without the table the name holds."""
@@ -380,7 +423,7 @@ class Reader:
             called |= {c for c, _l in a.listed_calls(self.autos, self.id_pattern)}
         for c in found:
             hits = {aid for aid, _job in c["hits"]}
-            if c["event"] not in ("load", "auto") and not any(backend.all_writes(self.autos, h) for h in hits):
+            if c["event"] not in ("load", "auto") and not any(h in self.fe.record_writes or backend.all_writes(self.autos, h) for h in hits):
                 called |= hits
         return called
 
@@ -404,9 +447,14 @@ class Reader:
                 for one in (j.split("|") if j is not None else [None]):
                     picked.add((aid, one))
             hits = sorted(picked, key=lambda h: (h[0], h[1] or ""))
-            saved = [h for h in hits if h[0] in self.autos]
+            records = self.fe.record_writes
+            saved = [h for h in hits if h[0] in self.autos or h[0] in records]
             acts, unmatched = [], []
             for aid, job in hits:
+                if aid in records:
+                    if (aid, None) in self.action_of:
+                        acts.append(self.action_of[(aid, None)])
+                    continue
                 if aid not in self.autos:
                     continue  # listed under frontend_ids_with_no_automation, with this control
                 jobs = self.jobs.get(aid)
@@ -422,13 +470,13 @@ class Reader:
                 elif (aid, job) in self.action_of:
                     acts.append(self.action_of[(aid, job)])
                 # else: a job that only reads, so no action
-            writing = [h for h in saved if self.autos[h[0]].writes or backend.all_writes(self.autos, h[0])]
+            writing = [h for h in saved if h[0] in records or self.autos[h[0]].writes or backend.all_writes(self.autos, h[0])]
             if not saved:
                 main = (hits[0][0].split(":", 1)[-1], hits[0][1])
                 name = "(no saved automation)"
             else:
                 main = (writing or saved)[0]
-                name = self.autos[main[0]].name
+                name = records[main[0]]["function"] if main[0] in records else self.autos[main[0]].name
             if writing or c["event"] in ("load", "auto"):
                 acts = [x for x in acts if not x.get("only_reads")]
             if c["event"] in ("load", "auto"):
@@ -438,13 +486,16 @@ class Reader:
             label_slug = slug(c.get("id_words") or c["label"], fallback="control")
             row = {
                 "id": f"screen.{c['screen']}.{label_slug}", "label": c["label"], "screen": c["screen"], "event": c["event"],
-                "calls": main[0], "calls_name": name, "job": main[1],
-                "also_calls": [f"{h[0].split(':', 1)[-1]}{':' + h[1] if h[1] else ''}" for h in hits if h != main and h[0].split(':', 1)[-1] != main[0]],
+                "calls": self.call_word(main[0]), "calls_name": name, "job": main[1],
+                "also_calls": [f"{self.call_word(h[0])}{':' + h[1] if h[1] else ''}" for h in hits
+                               if h != main and self.call_word(h[0]) != self.call_word(main[0])],
                 "actions": sorted({a["id"] for a in acts}),
                 "source": c["source"],
             }
             if unmatched:
                 row["not_matched"] = sorted(set(unmatched))
+            if c.get("drawn_in"):
+                row["drawn_in"] = c["drawn_in"]
             rows.append((row, acts))
         self.give_control_ids(rows)
         for row, acts in rows:
@@ -517,14 +568,19 @@ class Reader:
             return "load" if c["event"] in ("load", "auto") else c["event"]
         def does(c):
             return file_of(c), event(c), c.get("calls"), c.get("job"), tuple(sorted(c.get("actions", [])))
-        by_place, by_label, by_call = {}, {}, {}
+        by_place, by_label, by_call, by_line = {}, {}, {}, {}
         for c in self.previous:
             by_place.setdefault((where(c), event(c)), []).append(c)
+            by_line.setdefault(where(c), []).append(c)
             by_label.setdefault((file_of(c), event(c), c["label"]), []).append(c)
             by_call.setdefault(does(c), []).append(c)
         out, taken = {}, set()
         for r in rows:
             cands = [c for c in by_place.get((where(r), event(r)), []) if id(c) not in taken]
+            if not cands and r.get("drawn_in"):
+                # a control a shared component draws had one row there before: the first
+                # screen that mounts it keeps that id
+                cands = [c for c in by_line.get(r["drawn_in"], []) if id(c) not in taken]
             pick = next((c for c in cands if c["label"] == r["label"]), cands[0] if cands else None)
             if pick:
                 out[id(r)] = pick

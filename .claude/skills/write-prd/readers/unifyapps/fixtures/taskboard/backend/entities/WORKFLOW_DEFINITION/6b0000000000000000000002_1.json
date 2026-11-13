@@ -1,0 +1,42 @@
+{
+  "id": "6b0000000000000000000002",
+  "version": 1,
+  "entity": {
+    "id": "6b0000000000000000000002",
+    "name": "Taskboard | Task move",
+    "version": 1,
+    "nodes": [
+      {
+        "id": "n_start",
+        "type": "START",
+        "context": {
+          "resourceName": "callables_from_automation"
+        },
+        "inputs": {
+          "setup": {
+            "type": "object",
+            "properties": {
+              "task_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        }
+      },
+      {
+        "id": "n_w",
+        "type": "ACTION",
+        "context": {
+          "resourceName": "storage_by_unifyapps_update_record"
+        },
+        "inputs": {
+          "object_type": "tb_task"
+        }
+      }
+    ]
+  }
+}

@@ -229,11 +229,15 @@ def resolve_automation(row, actions_by_id, automations_by_id, callables=None):
     Returns (automation dict {id, name, version} | None, how it was found | None, the inventory
     action id this came through | None). The action id is set only when resolution went through
     `ids.action_of` -- never when it came from the row's `source` line naming a workflow file,
-    since then no particular action was named."""
+    since then no particular action was named. An action with `automation: null` is a record the
+    frontend writes itself (write-prd's reader, `record_write`): it names no automation, so the row
+    goes by its own source, which for such a write is the frontend (`ui` work)."""
     bid = row.get("book_id", "")
     aid = action_of(bid)
     if aid and aid in actions_by_id:
         a = actions_by_id[aid]
+        if not a.get("automation"):
+            return None, f"action {aid} is a record the frontend writes, with no automation", aid
         return {"id": a["automation"], "name": a["automation_name"], "version": a["version"]}, f"action {aid}", aid
     m = WORKFLOW_SOURCE.search(row.get("source", ""))
     if m and m.group(1) in automations_by_id:

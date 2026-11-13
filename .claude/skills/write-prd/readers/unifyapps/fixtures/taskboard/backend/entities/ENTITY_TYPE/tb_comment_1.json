@@ -1,0 +1,17 @@
+{
+  "entity": {
+    "id": "tb_comment",
+    "schema": {
+      "schema": {
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
