@@ -1,11 +1,11 @@
 ---
 name: lead-loop
-description: "Use to keep the book, <work>/gaps/gaps.json and Atlas all saying the same true thing for a module or for every module, nightly by timer or any time by hand. Rescans for gaps, syncs the book into Atlas, reconciles the three copies of each slice's status, closes gaps whose Atlas ticket reached Done, lists ready work with no owner, and writes a skill-todo line for each run's own misses. It is not a new line — it runs scan-gaps and dev-loop's `sync_atlas.py` unchanged and adds the two pieces that did not exist yet: reconcile and close-done."
+description: "Use to keep the book, <work>/gaps/gaps.json and Atlas all saying the same true thing for a feature or for every feature, nightly by timer or any time by hand. Rescans for gaps, syncs the book into Atlas, reconciles the three copies of each slice's status, closes gaps whose Atlas ticket reached Done, lists ready work with no owner, and writes a skill-todo line for each run's own misses. It is not a new line — it runs scan-gaps and dev-loop's `sync_atlas.py` unchanged and adds the two pieces that did not exist yet: reconcile and close-done."
 ---
 
 # lead-loop
 
-`/lead-loop [--module <name>] [--mode now|nightly] [--feature <feature id>]`
+`/lead-loop [--mode now|nightly] [--feature <feature id>]`
 
 Folder names like `<book>/` and `<work>/` come from `product-book.json` (`folders.*`). Atlas ids come
 from its `atlas.*` keys; a missing key stops the script and names the key. `<plugin>` is the folder
@@ -22,7 +22,7 @@ In three sentences:
 ## Job
 
 Keep `<book>/`, `<work>/gaps/gaps.json` and Atlas saying the same thing about every slice, for
-one feature (`--feature`), one module (`--module`) or every feature (nightly), with no person reading
+one feature (`--feature`) or every feature (nightly), with no person reading
 three files by hand to check.
 
 ## Stages, in order
@@ -31,7 +31,7 @@ three files by hand to check.
 |---|---|---|---|
 | 0 | after merge | `scripts/after_merge.py` (`--mode now` only) | **new** |
 | 1 | rescan | `scan-gaps` (`../scan-gaps/scripts/find.py`, `join.py`, `check.py`) | reused, unchanged |
-| 2 | sync | `../dev-loop/scripts/sync_atlas.py plan-feature` (or `plan`, the older shape by module) | reused; the only ticket loader |
+| 2 | sync | `../dev-loop/scripts/sync_atlas.py plan-feature` | reused; the only ticket loader |
 | 3 | reconcile | `scripts/reconcile.py` | **new** |
 | 4 | close-done | `scripts/close_done.py` | **new** |
 | 5 | dispatch | `scripts/dispatch.py` | **new**, thin |
@@ -62,7 +62,8 @@ gap list must never reach Atlas.
 
 ### Stage 2 — sync (book → Atlas)
 
-**By feature, when `atlas.fields.feature` is set** (the shape to use): one feature page at a time.
+One feature page at a time. This is the only way slice tickets are filed. With no `atlas.fields.feature`
+set, the tickets are filed the same way, with no Feature field.
 1. `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py titles --work <work> --book <book> --feature <feat.x>`
    lists the slices with no good title. 1 agent with `<plugin>/skills/dev-loop/agents/ticket-titler.md`
    writes them into `<work>/gaps/titles.json`; commit that file.
@@ -84,16 +85,18 @@ gap list must never reach Atlas.
 4. Send the calls in order. Before each call, `sync_atlas.py fill --call <call.json> --results
    <earlier replies...>` swaps each `{{key:...}}` parent for the key Atlas gave it.
 
-By module (the older shape): For a module not yet in Atlas: `python3 <plugin>/skills/dev-loop/scripts/slices_for.py --work <work> --module <name> > <slices.json>`, then
-`python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py plan --work <work> --module <name> --slices-json <slices.json>
---project-id <id> --existing <existing.json> --live-fields <live-fields.json>` prints `create_issues` and `update_issues` batch calls (one parent, one
-sub-issue per slice, with `Book id`, `Severity`, `Dev Category` and `Area` custom fields set —
-never only in the title). Both scripts read the book from `folders.book` when no `--book` is given. So a too big
-slice is held back, and each ticket's Book line names the page that defines each of its ids. A slice sits under one module only: the thing most of its confirmed rows name (a
-`screen.` row names no thing), as a slice sits under one feature. Filing, `pick.py` and `reconcile.py` all place it with dev-loop's one function, `slice_module`. `--existing` is the project's tickets as `list_issues` returns them,
-with fields description, customFields and project. `--live-fields` is the team's custom fields as `fetch_custom_fields` returns them (every page); `plan` refuses while a name in `product-book.json` is not live there. Idempotent: a ticket already there is never
-created again, an unchanged ticket gets no update, and its stderr lists text changes as in step 3 above. Every lead-loop script reads a ticket
-row the same way, through dev-loop's `ticket_status_key` and `ticket_book_id`.
+`plan-feature` reads the book `--book` names. So a too big slice is held
+back, and each ticket's Book line names the page that defines each of its ids. `--existing` is the
+project's tickets as `list_issues` returns them, with fields description, customFields and project.
+`--live-fields` is the team's custom fields as `fetch_custom_fields` returns them (every page);
+`plan-feature` refuses while a name in `product-book.json` is not live there. Idempotent: a ticket is
+matched by its Book id, so a ticket already there is never created again, and an unchanged ticket
+gets no update. Every lead-loop script reads a ticket row the same way, through dev-loop's
+`ticket_status_key` and `ticket_book_id`.
+An app that once filed by module (the removed `plan` command) runs `plan-feature` for each feature.
+Its old slice tickets are matched by Book id: they get the new titles and text, and keep their old
+module parent.
+
 **One-file rule**: before any of these scripts run, `python3 <plugin>/skills/dev-loop/scripts/one_version.py`
 runs if that script exists (keeps one version of a slice's working files in flight); if
 `dev-loop` has not been built yet on this checkout, lead-loop skips the check and says so in
@@ -103,8 +106,8 @@ the report — it never fails the whole run over a sibling skill that is still i
 
 `python3 <plugin>/skills/lead-loop/scripts/reconcile.py --work <work> --feature <feat.x> --atlas-issues issues.json
 --book <book>/ [--book-slices <book>/generated/slices.md] [--check-report check.json]`, with the tickets under
-that feature in `issues.json`. For the group `--no-feature-group` files, pass `--feature no-feature`. For tickets
-filed by module, pass `--module <name>` and the tickets under its parent.
+that feature in `issues.json`. For the group `--no-feature-group` files, pass `--feature no-feature`. For old tickets
+that an app filed by module before `plan` was removed, pass `--module <name>` and the tickets under its parent.
 Use the shape stage 2 filed in: both ask filing's own code which slices belong to the run. Builds one
 row per ticket (write-prd `levels.ticket_slices`, the same answer filing reads; a `<slice>-edge` ticket is matched to its slice's edge rows): the gap row's status (`open` / `closed` / `no-rows`), the matching Atlas issue's
 status (`unchecked` when none matches), and the book's own slice row (`unchecked` when

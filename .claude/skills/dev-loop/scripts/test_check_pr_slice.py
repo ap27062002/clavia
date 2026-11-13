@@ -93,6 +93,8 @@ def main():
 
     rc, out = run("no slice here", code)
     check("fault: code change with no slice and no tick", rc == 1 and "names no slice" in out, out)
+    check("a refusal says a person who read the diff may merge past it (#301)",
+          "A person who read the whole diff may merge past this check." in out, out)
 
     rc, out = run(body(ticks=()), code, SHORT_FILES)
     check("fault: no path ticked", rc == 1 and "ticks 0 paths" in out, out)
@@ -161,7 +163,7 @@ def main():
         for f in fails:
             print(" -", f)
         sys.exit(1)
-    print("check_pr_slice.py: all checks passed (23 cases)")
+    print("check_pr_slice.py: all checks passed (24 cases)")
 
 
 if __name__ == "__main__":

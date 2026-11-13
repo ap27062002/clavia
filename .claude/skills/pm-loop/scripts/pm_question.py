@@ -4,7 +4,7 @@ This is the fix for the "some PM tickets name no question" gap (the old
 shape, named in pm-loop's SKILL.md). A ticket's description, once Tiptap is walked into plain text
 (`common.tiptap_text`), carries each question under its own "PM question" line, as lettered
 options ("A. ...", "B. ..."), with "(book's answer)" marking the option the book already
-recommends (the same marker `sync_atlas.py plan` writes -- see `pm_question_for` there). A ticket
+recommends (the same marker `sync_atlas.py plan-feature` writes -- see `pm_question_for` there). A ticket
 with no "PM question" line, or one with no lettered option under it, names no real question:
 `find_pm_questions` returns [], and `answer.py` must refuse, never guess one (SKILL.md
 "Must ask").
@@ -16,9 +16,10 @@ id is the question's `about`. An older ticket's single question names no id and 
 import re
 
 OPTION_RE = re.compile(r"^\s*([A-Z])\.\s+(.*)$")
-# `sync_atlas.py plan` writes "(book's answer)" when the book has no named
-# decider yet, and appends provenance inside the same parens once one exists -- e.g.
-# "(book's answer -- decided by jordan@example.com; book cites pm:...)" (#841, #845). Matching
+# `sync_atlas.py plan-feature` writes "(book's answer)" when the rule has no decision yet, and
+# appends provenance inside the same parens when an automated step picked it -- e.g.
+# "(book's answer -- recommended by an automated step, ...; book cites pm:...)" (#841, #845).
+# An older ticket may still say "decided by <person>" there. Matching
 # only the exact closed phrase missed every provenance-bearing option; match the whole
 # parenthetical instead, so the marker still fires however much is written inside it.
 BOOK_ANSWER_RE = re.compile(r"\(book's answer[^)]*\)")

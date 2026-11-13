@@ -2,7 +2,7 @@
 feature in plain words; the request itself is wrapped into write-prd's Way 3 ("updating a
 book", `skills/write-prd/SKILL.md`), which writes the book pages, rules, links and ripple rows.
 This script writes nothing -- it is only the gate: no ticket is planned with
-`sync_atlas.py plan` until the feature's change note passes `check.py` at 0 blocking and has no
+`sync_atlas.py plan-feature` until the feature's change note passes `check.py` at 0 blocking and has no
 row left `unknown` (the book rules "Nothing is built until the book is ready").
 
     python3 add_feature.py check --book <book> --change-note chg.<date>.<slug>
@@ -25,7 +25,7 @@ WRITE_PRD_STEPS = """Not ready for a ticket yet. Run write-prd's Way 3 first (SK
      (while you are still fixing pages, add `--changed <page path>` for a fast, narrowed look;
       step 3 above, with no flags, is still the one that must be 0 before a ticket is filed)
 Every blocking count must be 0, and every row the change note adds must have no `unknown`
-status, before `sync_atlas.py plan` may file a ticket for it (the book rules)."""
+status, before `sync_atlas.py plan-feature` may file a ticket for it (the book rules)."""
 
 
 def find_change_note(book, change_note):
@@ -71,7 +71,7 @@ def cmd_check(args):
             + combined[-2000:]
         )
     print(f"ready: {args.change_note} passes check.py at 0 blocking. "
-          "sync_atlas.py plan may now file its tickets.")
+          "sync_atlas.py plan-feature may now file its tickets.")
 
 
 def main():

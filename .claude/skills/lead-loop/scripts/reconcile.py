@@ -10,8 +10,10 @@ this script, so a run is fully testable offline.
     python3 reconcile.py --work <work> (--feature <feat.x> | --module <name>) --atlas-issues issues.json \
         [--book-slices <book>/generated/slices.md] [--book <book>] [--out drift.json]
 
-Use the shape the tickets were filed in: `--feature` for `sync_atlas.py plan-feature`, `--module`
-for `sync_atlas.py plan`. Both ask filing's own code which slices and tickets belong to the run, so
+Use the shape the tickets were filed in: `--feature` for `sync_atlas.py plan-feature`, the one command
+that files slice tickets. `--module` is only for old tickets an app filed by module, under a module
+parent, before the `plan` command was removed. Both ask filing's own code which slices and tickets
+belong to the run, so
 a slice filed under another feature is never reported as missing from this one.
 
 issues.json: the tickets as the tracker's list tool returns them (`list_issues` with field
@@ -433,7 +435,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--work", required=True)
     shape = ap.add_mutually_exclusive_group()
-    shape.add_argument("--module", help="tickets filed by `sync_atlas.py plan`")
+    shape.add_argument("--module", help="old tickets filed by module, before `sync_atlas.py plan` was removed")
     shape.add_argument("--feature", help="tickets filed by `sync_atlas.py plan-feature`")
     ap.add_argument("--atlas-issues", required=True)
     ap.add_argument("--book-slices")

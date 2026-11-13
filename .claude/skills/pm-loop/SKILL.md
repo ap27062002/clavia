@@ -38,7 +38,7 @@ book, never from the repo.
 | Input | From |
 |---|---|
 | the PM's tickets | Atlas, the project in `atlas.project_id`, the team in `atlas.team_id`; `list_issues` on the project (with `teamId`) filtered to `status IN [<atlas.statuses.awaiting-pm>]`, with `fields: [customFields, createdAt]`, sorted by created, oldest first. A row holds the status name and custom fields by field name |
-| each ticket's own text | `fetch_issue_details` -- the ticket's own description already carries its plain question, lettered options, and "(book's answer)" on the book's own pick (written there by `sync_atlas.py plan`, see "Known gap this skill fixes" below) |
+| each ticket's own text | `fetch_issue_details` -- the ticket's own description already carries its plain question, lettered options, and "(book's answer)" on the book's own pick (written there by `sync_atlas.py plan-feature`, see "Known gap this skill fixes" below) |
 | the book's decisions | `<book>/decisions/dec.<date>.<slug>.md` -- whether a one-way door is already decided, and by whom |
 | the gap list | `<work>/gaps/gaps.json` (`scan-gaps`'s own file; read through dev-loop's `atlas_common.py`, never copied) |
 | a slice's own work | `<work>/slices/<slice-id>/review.md`, and its `chg.md` and `cases.md` (they name the ids the slice touches). Its proofs are rows of `<book>/proofs.md`, found by prove's `slice_proofs` |
@@ -135,7 +135,7 @@ sends back a one-way door whose decision page is not decided by a person.
    `skills/write-prd/SKILL.md`): a change note, `build.py`, `check.py`.
 2. `python3 <plugin>/skills/pm-loop/scripts/add_feature.py check --book <book> --change-note chg.<date>.<slug>` refuses a
    ticket until the change note has no `unknown` row and `check.py` reports 0 blocking.
-3. Only once it prints `ready:` does dev-loop's `sync_atlas.py plan` get to file tickets
+3. Only once it prints `ready:` does dev-loop's `sync_atlas.py plan-feature` get to file tickets
    for it.
 
 ### `review-done`
@@ -222,7 +222,7 @@ through write-prd, not through this skill's own words.
 
 ## Known gap this skill fixes
 
-`sync_atlas.py plan`'s old `slice_description()` wrote only a gap list for a PM slice, with no
+`sync_atlas.py`'s old `slice_description()` wrote only a gap list for a PM slice, with no
 explicit question -- the shape that left a PM with nothing to pick (gaps listed, nothing to pick
 from). This skill adds `pm_question_for()` to `skills/dev-loop/scripts/sync_atlas.py`: every PM
 slice's own Atlas description now carries one explicit "PM question" with lettered options,

@@ -61,6 +61,14 @@ def check(name, cond):
         FAILS.append(name)
 
 
+def file_slices(name, result, existing, project_id, prefix, gaps_by_id, update=False, book=None, rewrite=()):
+    """plan_feature_calls for the feature `feat.<name>`, with a plain title per slice: the one way
+    slice tickets are filed (#230 removed the older `plan` command, which filed them by module)."""
+    titles = {s["slice"]: f"Fix case {i + 1} of this work" for i, s in enumerate(result["slices"])}
+    return sync_atlas.plan_feature_calls(f"feat.{name}", result, existing, project_id, prefix, gaps_by_id, titles,
+                                         update=update, book=book, rewrite=rewrite)
+
+
 def main():
     # ---- slices_for.py: grouping, module isolation, dropped rows -----------------------
     grouped = common.slices_in_module(FIXTURE_WORK, "widget")
@@ -101,20 +109,20 @@ def main():
         check("a title with no [slice.*] resolves to nothing, never a guess",
               list(resolved) == ["slice.widget-clone"])
 
-    # ---- sync_atlas.py plan: idempotent, correct fields, correct Dev Category ----------
+    # ---- sync_atlas.py plan-feature: idempotent, correct fields, correct Dev Category ----------
     result = slices_for.to_result("widget", grouped)
     gaps_by_id = {r["id"]: r for r in common.gaps_rows(FIXTURE_WORK)}
 
-    fresh = sync_atlas.plan_calls("widget", result, [], "proj-1", "test", gaps_by_id)
+    fresh = file_slices("widget", result, [], "proj-1", "test", gaps_by_id)
     creates = fresh["creates"]
-    check("a fresh plan creates one parent issue plus one per slice (1 + 3 = 4)",
+    check("a fresh plan creates one feature ticket plus one per slice (1 + 3 = 4)",
           len(creates) == 4 and fresh["updates"] == [])
     check("every create carries an idempotencyKey", all("idempotencyKey" in c for c in creates))
 
-    parent_book_id = common.book_id_of("module", "widget")
+    parent_book_id = "feat.widget"
     slice_book_id = common.book_id_of("slice", "slice.widget-delete")
     existing = [ticket("TB-1", parent_book_id), ticket("TB-2", slice_book_id)]
-    second = sync_atlas.plan_calls("widget", result, existing, "proj-1", "test", gaps_by_id)
+    second = file_slices("widget", result, existing, "proj-1", "test", gaps_by_id)
     creates2, updates2 = second["creates"], second["updates"]
     check("a slice already in Atlas (by its Book id field) is updated, never re-created",
           all(field(c, "ATLAS_BOOK_ID_FIELD") != slice_book_id for c in creates2)
@@ -141,7 +149,7 @@ def main():
           field(clone_create, "ATLAS_CATEGORY_FIELD") == "Bug")
     not_built = {k: dict(r, kind="missing-action") if r.get("slice") == "slice.widget-clone" else r
                  for k, r in gaps_by_id.items()}
-    nb_plan = sync_atlas.plan_calls("widget", result, [], "proj-1", "test", not_built)
+    nb_plan = file_slices("widget", result, [], "proj-1", "test", not_built)
     check("a new slice whose gap rows all say it is not built gets Type Feature",
           field(item_for(nb_plan["creates"], common.book_id_of("slice", "slice.widget-clone")),
                 "ATLAS_CATEGORY_FIELD") == "Feature")
@@ -165,7 +173,7 @@ def main():
     check("a slice that needs a PM answer gets Dev Category Product",
           field(privacy_create, "ATLAS_DEV_CATEGORY_FIELD") == common.ATLAS_DEV_CATEGORY_OPTION["Product"])
     check("a new slice under a parent made in the same run points at the parent made first",
-          clone_create["parent"] == "TB-1" and fresh["creates"][1]["parent"] == sync_atlas.NEW_PARENT)
+          clone_create["parent"] == "TB-1" and fresh["creates"][1]["parent"] == "{{key:test:feat.widget}}")
 
     # The fixture's book part ("part-9-fixture") is not one of the settings fixture's 4 parts, so
     # area_option_for must leave Area unset rather than invent a mapping -- this is the planted
@@ -184,7 +192,7 @@ def main():
     check("a slice with a main row and an edge row becomes two tickets, the edge one '<slice>-edge'",
           {k: [r["id"] for r in v] for k, v in move_grouped.items()}
           == {"slice.widget-move": [move_main["id"]], "slice.widget-move-edge": [move_edge["id"]]})
-    move_plan = sync_atlas.plan_calls("widget", slices_for.to_result("widget", move_grouped), [], "proj-1", "test",
+    move_plan = file_slices("widget", slices_for.to_result("widget", move_grouped), [], "proj-1", "test",
                                       {r["id"]: r for r in (move_main, move_edge)})
     move_main_create = item_for(move_plan["creates"], "slice.widget-move")
     move_edge_create = item_for(move_plan["creates"], "slice.widget-move-edge")
@@ -240,7 +248,7 @@ def main():
             json.dump({"rows": [dict(fixed_main, feature="feat.widgets.scope.move"), move_edge]}, fh)
         check("planted: filing by feature gives the open edge row its edge ticket after the main row closes",
               set(common.slices_in_feature(td, "feat.widgets")) == {"slice.widget-move-edge"})
-        check("planted: filing by module gives the open edge row its edge ticket after the main row closes",
+        check("planted: picking by module gives the open edge row its edge ticket after the main row closes",
               set(common.slices_in_module(td, "widget")) == {"slice.widget-move-edge"})
         check("planted: slices_for finds an edge ticket's open row after the main row closes",
               [r["id"] for r in slices_for.slices_from_ids(td, ["slice.widget-move-edge"])["slice.widget-move-edge"]]
@@ -260,7 +268,7 @@ def main():
                for n, c in enumerate(fresh["creates"], 1) if field(c, "ATLAS_BOOK_ID_FIELD") != clone_book_id]
     parent_row = next(r for r in as_read if r["customFields"]["Book id"] == parent_book_id)
     parent_row["description"] = sync_atlas.with_notes("**2 slices, 3 confirmed gaps.**", "**Notes**\nKeep this note.")
-    one_new = sync_atlas.plan_calls("widget", result, as_read, "proj-1", "test", gaps_by_id)
+    one_new = file_slices("widget", result, as_read, "proj-1", "test", gaps_by_id)
     check(f"planted: 2 unchanged slices and 1 new one give 1 create and 1 parent update "
           f"({len(one_new['creates'])} creates, {len(one_new['updates'])} updates)",
           [field(c, "ATLAS_BOOK_ID_FIELD") for c in one_new["creates"]] == [clone_book_id]
@@ -278,7 +286,7 @@ def main():
     check("a new ticket ends with the Notes part, under the book's text and its version line",
           new_body == f"{book_text}\n\nBook text version: {sync_atlas.book_text_version(book_text)}\n\n{sync_atlas.NOTES_PART}"
           and "**Who starts**" in book_text)
-    plan_for = lambda stored, **kw: sync_atlas.plan_calls(
+    plan_for = lambda stored, **kw: file_slices(
         "widget", result, [dict(ticket("TB-7", delete_book_id), **stored)], "proj-1", "test", gaps_by_id, **kw)
     text_of = lambda plan: [u.get("description") for u in plan["updates"] if u["issue"] == "TB-7"]
     change_of = lambda plan: next((c for c in plan["text_changes"] if c["issue"] == "TB-7"), None)
@@ -418,22 +426,13 @@ def main():
     check("planted: a list-tool row's Book id field is read by its name",
           common.ticket_book_id(ticket("TB-3", "slice.widget-clone")) == "slice.widget-clone")
 
-    # ---- batch_calls: a new parent first, then tens of creates and fifties of updates ----
-    many = {"creates": [{"title": "parent"}] + [{"title": f"c{i}", "parent": sync_atlas.NEW_PARENT} for i in range(23)],
-            "updates": [{"issue": f"TB-{i}"} for i in range(120)]}
-    calls = sync_atlas.batch_calls(many)
-    sizes = [(c["tool"], len(c["args"].get("issues") or c["args"].get("updates"))) for c in calls]
-    check(f"planted: 1 new parent, 23 creates and 120 updates are 7 batch calls ({sizes})",
-          sizes == [("create_issues", 1), ("create_issues", 10), ("create_issues", 10), ("create_issues", 3),
-                    ("update_issues", 50), ("update_issues", 50), ("update_issues", 20)])
-
     check("area_option_for returns the Labels option for part-4-segments",
           common.area_option_for([{"part": "part-4-labels"}]) ==
           common.ATLAS_AREA_OPTION_BY_PART["part-4-labels"])
     check("area_option_for refuses to pick one area when a slice's gaps span two parts",
           common.area_option_for([{"part": "part-4-labels"}, {"part": "part-1-projects"}]) is None)
 
-    # ---- sync_atlas.py plan --live-fields: a name copied once from the board must still be live ----
+    # ---- sync_atlas.py plan-feature --live-fields: a name copied once from the board must still be live ----
     # (#6: the "Bug" choice was dropped on the board; all 53 creates were refused by the tracker)
     live_path = os.path.join(os.path.dirname(HERE), "fixtures", "sync-atlas", "live-fields.json")
 
@@ -473,19 +472,16 @@ def main():
           any("truncated" in x for x in live(lambda pages: pages[0]["truncated"].update(options=True))))
     check("live fields: a file that is not the custom-fields reply is refused",
           common.settings_not_live({"issues": []}) != [])
-    # end to end: plan prints no call at all while a name is not live
+    # end to end: plan-feature prints no call at all while a name is not live
     with tempfile.TemporaryDirectory() as d:
         pages = json.load(open(live_path))
         drop_option("Category", "Bug")(pages)
         bad_live = os.path.join(d, "live.json")
         json.dump(pages, open(bad_live, "w"))
-        slices_json = os.path.join(d, "slices.json")
-        json.dump({"module": "widget", "slices": []}, open(slices_json, "w"))
-        import subprocess
-        p = subprocess.run([sys.executable, os.path.join(HERE, "sync_atlas.py"), "plan", "--work", FIXTURE_WORK,
-                            "--slices-json", slices_json, "--project-id", "proj-1", "--live-fields", bad_live],
-                           capture_output=True, text=True)
-        check("live fields: plan refuses and prints no call when 'Bug' is not live",
+        p = subprocess.run([sys.executable, os.path.join(HERE, "sync_atlas.py"), "plan-feature", "--work", FIXTURE_WORK,
+                            "--book", FIXTURE_BOOK, "--feature", "feat.widgets", "--project-id", "proj-1",
+                            "--live-fields", bad_live], capture_output=True, text=True)
+        check("live fields: plan-feature refuses and prints no call when 'Bug' is not live",
               p.returncode != 0 and p.stdout == "" and "atlas.options.category.Bug" in p.stderr)
 
     # ---- sync_atlas.py decision: writes once, refuses to clobber ------------------------
@@ -616,7 +612,7 @@ def main():
     raised = False
     try:
         sync_atlas.check_slice_shape(
-            book_id="slice.widget-clone", title="widget clone [slice.widget-clone]",
+            book_id="slice.widget-clone", title="A copy needs a name no other item has",
             body=good_body, has_project=False, status="dev-todo",
             needs_pm=False,
         )
@@ -625,22 +621,14 @@ def main():
     check("a sub-issue call with no projectId is refused, never printed (the ~110-ticket miss)",
           raised)
 
-    raised = False
-    try:
-        sync_atlas.check_slice_shape(
-            book_id="slice.widget-clone", title="[slice.widget-clone] widget clone",
-            body=good_body, has_project=True, status="dev-todo",
-            needs_pm=False,
-        )
-    except sync_atlas.ShapeError:
-        raised = True
-    check("a title with the book id first is refused; plain words must come first",
-          raised)
+    check("a title that carries a book id is refused; the Book id field holds it",
+          _raises_shape_error(book_id="slice.widget-clone", title="[slice.widget-clone] widget clone",
+                              body=good_body, has_project=True, status="dev-todo", needs_pm=False))
 
     raised = False
     try:
         sync_atlas.check_slice_shape(
-            book_id="slice.widget-clone", title="widget clone [slice.widget-clone]",
+            book_id="slice.widget-clone", title="A copy needs a name no other item has",
             body="**Gaps in this slice**\n- `widget.clone.r.name-unique`: something",
             has_project=True, status="dev-todo", needs_pm=False,
         )
@@ -649,16 +637,16 @@ def main():
     check("a body with nothing but a gap list is refused, never a ticket on its own", raised)
 
     check("a PM-needing slice not sent to Awaiting Customer is refused",
-          _raises_shape_error(book_id="slice.widget-privacy", title="widget privacy [slice.widget-privacy]",
+          _raises_shape_error(book_id="slice.widget-privacy", title="The history row hides the owner email",
                                body=good_body, has_project=True, status="dev-todo",
                                needs_pm=True))
 
     check("a clean call (project set, plain-words-first title, full body, right status) passes",
-          not _raises_shape_error(book_id="slice.widget-clone", title="widget clone [slice.widget-clone]",
+          not _raises_shape_error(book_id="slice.widget-clone", title="A copy needs a name no other item has",
                                    body=good_body, has_project=True, status="dev-todo",
                                    needs_pm=False))
 
-    # ---- common.touches_screen / status_for_slice: the real signal plan_calls uses ----------
+    # ---- common.touches_screen / status_for_slice: the real signal plan_feature_calls uses ----------
     check("common.touches_screen is true for a missing-screen-control row (a screen gap)",
           common.touches_screen([{"book_id": "screen.gadget-editor.rename-button"}]) is True)
     check("common.touches_screen is false for a plain backend rule row",
@@ -668,18 +656,18 @@ def main():
     check("status_for_slice: no PM door is build work, screen change or not",
           common.status_for_slice(False) == "dev-todo")
 
-    # ---- plan_calls, end to end: gadget-rename (a real screen gap, no PM door) ---------------
+    # ---- plan-feature, end to end: gadget-rename (a real screen gap, no PM door) ---------------
     gadget_grouped = common.slices_in_module(FIXTURE_WORK, "gadget")
     gadget_result = slices_for.to_result("gadget", gadget_grouped)
     gadget_gaps_by_id = {r["id"]: r for r in common.gaps_rows(FIXTURE_WORK)}
-    gadget_plan = sync_atlas.plan_calls("gadget", gadget_result, [], "proj-1", "test", gadget_gaps_by_id)
+    gadget_plan = file_slices("gadget", gadget_result, [], "proj-1", "test", gadget_gaps_by_id)
     rename_create = item_for(gadget_plan["creates"], "slice.gadget-rename")
     check("gadget-rename (a real screen gap, no PM door) is filed as Dev Todo: no designer step",
           rename_create["status"] == common.ATLAS_STATUS["dev-todo"] == "Dev Todo")
     check("every create carries a project, the exact ~110-ticket miss",
           all(c.get("project") == "proj-1" for c in gadget_plan["creates"]))
-    check("gadget-rename's title has plain words first, the book id last",
-          rename_create["title"] == "gadget rename [slice.gadget-rename]")
+    check("gadget-rename's title is its plain sentence, with no book id (the Book id field holds it)",
+          rename_create["title"].endswith("of this work") and "[" not in rename_create["title"])
     for section in sync_atlas.REQUIRED_BODY_SECTIONS:
         check(f"gadget-rename's body carries the '{section}' section",
               section in rename_create["description"])
@@ -693,13 +681,13 @@ def main():
     check("gadget-delete (a plain backend gap, no screen, no PM door) is filed as Dev Todo",
           delete_create["status"] == common.ATLAS_STATUS["dev-todo"])
 
-    # ---- plan --update: a ticket already past Dev Todo never has its status moved back ------
+    # ---- plan-feature --update: a ticket already past Dev Todo never has its status moved back ------
     gadget_tickets = [
-        ticket("TB-20", common.book_id_of("module", "gadget")),
+        ticket("TB-20", "feat.gadget"),
         ticket("TB-21", "slice.gadget-rename", status="In Dev"),
         ticket("TB-22", "slice.gadget-delete", status="Awaiting Customer"),
     ]
-    with_update = sync_atlas.plan_calls("gadget", gadget_result, gadget_tickets, "proj-1", "test",
+    with_update = file_slices("gadget", gadget_result, gadget_tickets, "proj-1", "test",
                                         gadget_gaps_by_id, update=True)["updates"]
     rename_update = next(u for u in with_update if u["issue"] == "TB-21")
     check("a slice already moved to In Dev keeps its status untouched, even with --update",
@@ -709,15 +697,15 @@ def main():
     delete_update = next(u for u in with_update if u["issue"] == "TB-22")
     check("a slice still in a status plan sets itself is moved to the right one under --update",
           delete_update.get("status") == "Dev Todo")
-    old_status = [ticket("TB-20", common.book_id_of("module", "gadget")),
+    old_status = [ticket("TB-20", "feat.gadget"),
                   ticket("TB-23", "slice.gadget-rename", status="Design Todo")]
     check("a ticket in the old Design Todo status reads as Dev Todo, so no step loses it",
           common.ticket_status_key(old_status[1]) == "dev-todo")
-    old_update = [u for u in sync_atlas.plan_calls("gadget", gadget_result, old_status, "proj-1", "test",
+    old_update = [u for u in file_slices("gadget", gadget_result, old_status, "proj-1", "test",
                                                     gadget_gaps_by_id, update=True)["updates"] if u["issue"] == "TB-23"]
     check("a ticket in the old Design Todo status is never moved on the board by --update",
           all("status" not in u for u in old_update))
-    no_update = sync_atlas.plan_calls("gadget", gadget_result, gadget_tickets, "proj-1", "test",
+    no_update = file_slices("gadget", gadget_result, gadget_tickets, "proj-1", "test",
                                       gadget_gaps_by_id, update=False)["updates"]
     check("without --update, status is never touched on an existing ticket at all",
           all("status" not in u for u in no_update))
@@ -740,18 +728,31 @@ def main():
           "(book's answer)")
 
     pmq_with_book = sync_atlas.pm_question_for(delete_slice, gaps_by_id, book=FIXTURE_BOOK)
-    check("with --book, option A reads the live decision's chosen text, not the gap row's "
-          "paraphrase (the fixture decision deliberately uses different wording)",
-          "Block the delete and name every holder of the widget." in pmq_with_book[0]["options"][0]["text"]
-          and "A widget that anything names cannot be deleted" not in pmq_with_book[0]["options"][0]["text"])
-    check("option A names the person who decided it",
-          "decided by jordan@example.com" in pmq_with_book[0]["options"][0]["text"])
-    check("option A cites the book's own reference quote, so the PM can check it",
-          'mk:pages/fixture/widget-in-use.md "' in pmq_with_book[0]["options"][0]["text"])
-    check("the question text itself also carries the live decision, not the stale paraphrase",
-          "Block the delete and name every holder of the widget." in pmq_with_book[0]["question"])
+    check("#272: with --book, a door row whose rule a named person decided asks the PM nothing "
+          "(jordan@example.com decided widget.delete.r.in-use-locks)", pmq_with_book == [])
+    with_book = slices_for.to_result("widget", grouped, book=FIXTURE_BOOK)
+    by_slice = {s["slice"]: s for s in with_book["slices"]}
+    check("#272: with --book, that slice goes to Dev Todo, not to the PM",
+          by_slice["slice.widget-delete"]["needs_pm"] is False
+          and common.status_for_slice(by_slice["slice.widget-delete"]["needs_pm"]) == "dev-todo")
+    check("#272: a door rule decided by 'agent' still waits on the PM",
+          by_slice["slice.widget-privacy"]["needs_pm"] is True)
+    check("#272: without the book a door row still needs the PM (nothing says who decided it)",
+          common.slice_needs_pm(grouped["slice.widget-delete"]) is True)
+    with tempfile.TemporaryDirectory() as td:
+        shutil.copytree(FIXTURE_BOOK, os.path.join(td, "book"))
+        page = os.path.join(td, "book", "part-9-fixture", "widget", "widget-delete.md")
+        text = open(page, encoding="utf-8").read().replace(
+            "decision: dec.fixture.widget-in-use-live\n", "decision: none\n")
+        open(page, "w", encoding="utf-8").write(text)
+        check("#272: a door rule with no decision still waits on the PM",
+              common.slice_needs_pm(grouped["slice.widget-delete"], os.path.join(td, "book")) is True)
 
     pmq_privacy_book = sync_atlas.pm_question_for(privacy_slice, gaps_by_id, book=FIXTURE_BOOK)
+    check("with --book, option A reads the live decision's chosen text, not the gap row's "
+          "paraphrase (the fixture decision deliberately uses different wording)",
+          "mask the owner's email" in pmq_privacy_book[0]["options"][0]["text"]
+          and "the history row masks" not in pmq_privacy_book[0]["options"][0]["text"])
     check("a recommendation decided by 'agent' is labelled as not reviewed by a named person, "
           "never shown with the plain '(book's answer)' wording a person-made pick gets",
           "recommended by an automated step, not yet reviewed by a named person"
@@ -1202,7 +1203,7 @@ def main():
             out = {}
             for mod in ("widget", "gadget", "screen"):
                 res = slices_for.to_result(mod, common.slices_in_module(tmp, mod))
-                made = sync_atlas.plan_calls(mod, res, [], "proj-1", "test", by_id)
+                made = file_slices(mod, res, [], "proj-1", "test", by_id)
                 out[mod] = [i for i in made["creates"] if field(i, "ATLAS_BOOK_ID_FIELD") == "slice.widget-clone"]
             return out
 
@@ -1266,7 +1267,7 @@ def main():
     res, row, book = taskboard_slice([tb.ONE_WAY_QUESTION], mail_fails)
     gaps = {row["id"]: row}
     slice_book_id = common.book_id_of("slice", "slice.taskboard-one")
-    made = item_for(sync_atlas.plan_calls("taskboard", res, [], "proj-1", "test", gaps, book=book)["creates"], slice_book_id)
+    made = item_for(file_slices("taskboard", res, [], "proj-1", "test", gaps, book=book)["creates"], slice_book_id)
     check("a new ticket that waits on a question goes to Awaiting Customer",
           made["status"] == common.ATLAS_STATUS["awaiting-pm"])
     lines = made["description"].splitlines()
@@ -1274,8 +1275,8 @@ def main():
           "**Waits on the PM**" in lines and lines.index("**Waits on the PM**") < lines.index("**How to check it**")
           and "- `q.remind-retry`: When the email service refuses a reminder, should the job try again?" in lines)
     in_dev_todo = [ticket("TB-7", slice_book_id, status="Dev Todo")]
-    kept = sync_atlas.plan_calls("taskboard", res, in_dev_todo, "proj-1", "test", gaps, book=book)["updates"]
-    moved = sync_atlas.plan_calls("taskboard", res, in_dev_todo, "proj-1", "test", gaps, update=True, book=book)["updates"]
+    kept = file_slices("taskboard", res, in_dev_todo, "proj-1", "test", gaps, book=book)["updates"]
+    moved = file_slices("taskboard", res, in_dev_todo, "proj-1", "test", gaps, update=True, book=book)["updates"]
     check("a rerun without update leaves a Dev Todo ticket where it is",
           all("status" not in u for u in kept))
     check("a rerun with update moves a Dev Todo ticket that now waits to Awaiting Customer",
@@ -1295,7 +1296,7 @@ def main():
         check(f"planted: the Book line of a {book_id} ticket names the page that holds it ({book_line})",
               "`part-1-work/task/00-about.md`" in book_line and "keep.md" not in book_line
               and "history.md" not in book_line)
-        made_k = item_for(sync_atlas.plan_calls("taskboard", res_k, [], "proj-1", "test", {row_k["id"]: row_k},
+        made_k = item_for(file_slices("taskboard", res_k, [], "proj-1", "test", {row_k["id"]: row_k},
                                                 book=book_k)["creates"], slice_book_id)
         linked_k = [l["url"] for l in made_k.get("links", [])]
         check(f"planted: a {book_id} ticket links its thing's about page ({linked_k})",
@@ -1311,9 +1312,9 @@ def main():
     res11, row11, book11 = taskboard_slice(big_rows["11 main rules"], "task.remind", kind="missing-action")
     check("a missing-action row on an action with 11 main rules is too big, and is not a slice",
           res11["slices"] == [] and res11["too_big"] == [{"slice": "slice.taskboard-one", "rules": 11}])
-    made11 = sync_atlas.plan_calls("taskboard", res11, [], "proj-1", "test", {row11["id"]: row11}, book=book11)
-    check("a too big slice is never filed: only the module ticket is made",
-          [field(c, "ATLAS_BOOK_ID_FIELD") for c in made11["creates"]] == [common.book_id_of("module", "taskboard")])
+    made11 = file_slices("taskboard", res11, [], "proj-1", "test", {row11["id"]: row11}, book=book11)
+    check("a too big slice is never filed: only the feature ticket is made",
+          [field(c, "ATLAS_BOOK_ID_FIELD") for c in made11["creates"]] == ["feat.taskboard"])
     said = io.StringIO()
     with contextlib.redirect_stderr(said):
         sync_atlas.say_too_big(res11)
@@ -1325,45 +1326,14 @@ def main():
         os.makedirs(os.path.join(td, "gaps"))
         with open(os.path.join(td, "gaps", "gaps.json"), "w", encoding="utf-8") as fh:
             json.dump({"rows": [row11]}, fh)
-        slices_path = os.path.join(td, "slices.json")
         run = lambda *args: subprocess.run([sys.executable, os.path.join(HERE, args[0])] + list(args[1:]),
                                            capture_output=True, text=True)
-        out = run("slices_for.py", "--work", td, "--slice", "slice.taskboard-one", "--book", book11)
-        with open(slices_path, "w", encoding="utf-8") as fh:
-            fh.write(out.stdout)
-        plan = run("sync_atlas.py", "plan", "--work", td, "--book", book11, "--module", "taskboard",
-                   "--slices-json", slices_path, "--project-id", "proj-1",
+        plan = run("sync_atlas.py", "plan-feature", "--work", td, "--book", book11, "--feature", "feat.tasks",
+                   "--project-id", "proj-1",
                    "--live-fields", os.path.join(os.path.dirname(FIXTURE_WORK), "live-fields.json"))
-        check("the plan command tells the person why a too big slice has no ticket, and files no slice",
+        check("plan-feature tells the person why a too big slice has no ticket, and files no slice",
               plan.returncode == 0 and "slice.taskboard-one: too big: reaches 11 book rules, at most 10." in plan.stderr
               and "slice.taskboard-one" not in plan.stdout)
-
-    # planted (#296 review): lead-loop's by-module commands pass no --book. The book is still read, from
-    # folders.book in product-book.json, so an action rule and a keep row each name the page that
-    # defines them. Before, every Book line of that command said `unknown`.
-    for book_id, page in (("task.remind.r.mail-fails", "part-1-work/task/remind.md"),
-                          ("task.keep.with-project", "part-1-work/task/00-about.md")):
-        _res, row_n, book_n = taskboard_slice([], book_id)
-        with tempfile.TemporaryDirectory() as td:
-            app_settings = json.load(open(os.environ["PRODUCT_BOOK_SETTINGS"], encoding="utf-8"))
-            app_settings["folders"].update(book="book", work="work")
-            settings_path = os.path.join(td, "product-book.json")
-            json.dump(app_settings, open(settings_path, "w", encoding="utf-8"))
-            shutil.copytree(book_n, os.path.join(td, "book"))
-            work_n = os.path.join(td, "work")
-            os.makedirs(os.path.join(work_n, "gaps"))
-            json.dump({"rows": [row_n]}, open(os.path.join(work_n, "gaps", "gaps.json"), "w", encoding="utf-8"))
-            env = dict(os.environ, PRODUCT_BOOK_SETTINGS=settings_path)
-            go = lambda *args: subprocess.run([sys.executable, os.path.join(HERE, args[0])] + list(args[1:]),
-                                              capture_output=True, text=True, env=env, cwd=td)
-            slices_n = os.path.join(td, "slices.json")
-            open(slices_n, "w", encoding="utf-8").write(go("slices_for.py", "--work", work_n,
-                                                           "--slice", "slice.taskboard-one").stdout)
-            plan_n = go("sync_atlas.py", "plan", "--work", work_n, "--module", "taskboard", "--slices-json", slices_n,
-                        "--project-id", "proj-1",
-                        "--live-fields", os.path.join(os.path.dirname(FIXTURE_WORK), "live-fields.json"))
-            check(f"planted: plan with no --book names the page that defines {book_id} ({page})",
-                  plan_n.returncode == 0 and f"`{page}`" in plan_n.stdout and "`unknown`" not in plan_n.stdout)
 
     # ---- plan-feature: a slice whose rows name no feature is refused or filed, never skipped ----
     # Planted fault: the old plan-feature visited one feature's slices and dropped this one in silence.
@@ -1415,13 +1385,13 @@ def main():
         os.makedirs(os.path.join(td, "gaps"))
         with open(os.path.join(td, "gaps", "gaps.json"), "w", encoding="utf-8") as fh:
             json.dump({"rows": [row]}, fh)
-        paths = {name: os.path.join(td, f"{name}.json") for name in ("slices", "existing")}
-        with open(paths["slices"], "w", encoding="utf-8") as fh:
-            fh.write(run("slices_for.py", "--work", td, "--slice", "slice.taskboard-one", "--book", book).stdout)
+        paths = {name: os.path.join(td, f"{name}.json") for name in ("existing",)}
+        with open(os.path.join(td, "gaps", "titles.json"), "w", encoding="utf-8") as fh:
+            json.dump({"slice.taskboard-one": "A reminder email that fails is sent again"}, fh)
         note = "Ana: the customer wants this before Friday."
         with open(paths["existing"], "w", encoding="utf-8") as fh:
             json.dump([ticket("TB-7", common.book_id_of("slice", "slice.taskboard-one"), description=f"The old text.\n{note}")], fh)
-        cli = ["sync_atlas.py", "plan", "--work", td, "--book", book, "--module", "taskboard", "--slices-json", paths["slices"],
+        cli = ["sync_atlas.py", "plan-feature", "--work", td, "--book", book, "--feature", "feat.tasks",
                "--project-id", "proj-1", "--existing", paths["existing"],
                "--live-fields", os.path.join(os.path.dirname(FIXTURE_WORK), "live-fields.json")]
         plan = run(*cli)

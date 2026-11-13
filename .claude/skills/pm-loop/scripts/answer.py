@@ -1,6 +1,6 @@
 """Carries one answer the PM already gave in the session onto the ticket that asked it. Only the
 carry-in run calls it (`agents/carry-in.md` step 5); the PM answers on the session cards, never
-here. Refuses a ticket that names no question (the old shape before `sync_atlas.py plan` was
+here. Refuses a ticket that names no question (the old shape before `sync_atlas.py plan-feature` was
 fixed to always write one -- kept here as a planted test case so this skill never trusts the
 live ticket to stay fixed).
 
@@ -21,7 +21,7 @@ status the ticket moves to (SKILL.md "Writes": "an Atlas comment with the choice
 `record` also prints `update_issues_item`: one item for the tracker's `update_issues` tool, by
 name. It moves the status and, because moving a ticket out of Awaiting Customer hands it to a
 dev, clears the PM as assignee and moves the Dev Category off "Product" -- two
-facts `sync_atlas.py plan` set for the PM's own queue that are now stale (#756).
+facts `sync_atlas.py plan-feature` set for the PM's own queue that are now stale (#756).
 
 `record` also prints `atlas_write_order`: make the `update_issues` call before the
 `create_comment` call, never after -- the comment bumps the ticket's version, so a status move
@@ -66,7 +66,7 @@ def refuse_no_question(identifier):
     sys.exit(
         f"refused: {identifier or '?'} names no question with lettered options "
         "`pm_question.py` can read back. Its question must be a book question first: write "
-        "it as a `question` block on the rule's page, and `sync_atlas.py plan --update --rewrite <ticket>` writes "
+        "it as a `question` block on the rule's page, and `sync_atlas.py plan-feature --update --rewrite <ticket>` writes "
         "the lettered options onto the ticket. The PM then answers it on the session cards."
     )
 
@@ -118,7 +118,7 @@ def refuse_if_two_decisions(book, text, question, identifier):
         f"{len(settled_by)} decisions: {named}."
         + (f" They are not even decided by the same person: {whos}." if len(whos) > 1 else "")
         + " One pick would write one reason for all of them. Split it into one PM question "
-        "per row (`sync_atlas.py plan --update --rewrite <ticket>` rewrites the ticket that way), then ask each "
+        "per row (`sync_atlas.py plan-feature --update --rewrite <ticket>` rewrites the ticket that way), then ask each "
         "on its own."
     )
 
@@ -207,7 +207,7 @@ def release_or_wait(out_dir, identifier, questions):
                 "create_comment only: comment_text. The ticket stays in Awaiting Customer "
                 f"until every question has its own pick; still open: {still_open}"],
         }
-    # `sync_atlas.py plan` put this ticket in the "Product" Dev Category and assigned it to
+    # `sync_atlas.py plan-feature` put this ticket in the "Product" Dev Category and assigned it to
     # the PM so it would sit in their own Awaiting Customer queue. Answering it moves the
     # ticket out of the PM's hands into the dev queue, so both of those facts are now
     # stale: a PM left as assignee makes the ticket look already picked up when no dev

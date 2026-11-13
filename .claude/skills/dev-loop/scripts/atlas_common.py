@@ -483,10 +483,30 @@ def ticket_priority(level, severity):
     return "medium" if door else "low"
 
 
-def slice_needs_pm(gap_rows):
-    """A gap row's own severity says the slice needs a PM answer when it is a door severity.
+NOT_A_PERSON = ("", "agent", "none")
+
+
+def decided_by_person(book, rule_id):
+    """True when the book rule's own decision page names a person in `decided_by`, not `agent`.
+    The decision page is the one home of that fact (#272). False with no book or no decision."""
+    if not book or not rule_id or not os.path.isdir(book):
+        return False
+    B = parsed_book(book)
+    decision = (B["rules"].get(rule_id) or {}).get("decision")
+    decided_by = ((B["decisions"].get(decision) or {}).get("decided_by") or "").strip().lower()
+    return bool(decision) and decided_by not in NOT_A_PERSON
+
+
+def row_needs_pm(row, book=None):
+    """A gap row needs a PM answer when its severity is a door severity and, with the book, no named
+    person has decided its rule yet. A rule decided by `agent`, or with no decision, still waits."""
+    return row.get("severity") in DOOR_SEVERITIES and not decided_by_person(book, row.get("book_id"))
+
+
+def slice_needs_pm(gap_rows, book=None):
+    """The slice needs a PM answer when one of its rows does (`row_needs_pm`).
     slices_for.py also holds a slice back for an open one-way question in the book (levels.slice_waits_on)."""
-    return any(r.get("severity") in DOOR_SEVERITIES for r in gap_rows)
+    return any(row_needs_pm(r, book) for r in gap_rows)
 
 
 def too_big_words(rules):
@@ -510,14 +530,8 @@ def slice_severity(gap_rows):
     return "normal"
 
 
-def slice_title(slice_id):
-    """`slice.task-list-create` -> `task-list create` (plain words for the issue title)."""
-    body = slice_id[len("slice."):] if slice_id.startswith("slice.") else slice_id
-    return body.replace("-", " ")
-
-
 def module_title(module):
-    """`task-list` -> `Task list` (plain words for the parent issue title, id last)."""
+    """`task-list` -> `Task list` (plain words for a feature ticket's title when the board has no Feature option)."""
     return module.replace("-", " ").replace("_", " ").strip().capitalize()
 
 

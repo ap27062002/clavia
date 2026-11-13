@@ -17,7 +17,8 @@ cannot be read, any change to it counts. Such a PR must:
   4. for `short`, carry `size.json` whose decision is `short`. `full` needs no size.json: doing
      the full line on a short-sized slice is allowed, the other way round never is.
 
-Prints each problem and exits 1, or prints what it checked and exits 0. It skips the PRs
+Prints each problem, then the one honest way past it for a PR the book does not record (a person
+who read the whole diff merges past the check), and exits 1, or prints what it checked and exits 0. It skips the PRs
 pr_answer.py skips (a bot, the skills copy, a PR that changes only .claude/), and a PR that
 changes no code.
 """
@@ -54,6 +55,10 @@ HOW = ("Add this to the PR description, with one box ticked:\n"
        "  ## Slice path\n"
        "  - [ ] **short**: size_slice.py said short; S1 ran (today.md, chg.md, size.json)\n"
        "  - [ ] **full**: S1 to S5 ran (cases.md, hard-parts.md, decisions-review.md, questions.md, tasks.md)")
+
+# A change the book never records, such as styling only, has no slice. Such a PR is not written up as one.
+MERGE_PAST = ("If this PR changes nothing the book records, such as styling only, leave the body as it is. "
+              "A person who read the whole diff may merge past this check.")
 
 
 def closes_a_gap_row(gaps, base):
@@ -134,6 +139,7 @@ def main():
         print("\nThis PR does not show its slice path:")
         for p in problems:
             print(f"- {p}")
+        print(f"\n{MERGE_PAST}")
         return 1
     return 0
 

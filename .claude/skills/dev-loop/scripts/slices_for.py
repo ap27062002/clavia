@@ -105,7 +105,7 @@ def to_result(module, grouped, book=None):
             "level": level,
             "gaps": [r["id"] for r in rows],
             "severity": common.slice_severity(rows),
-            "needs_pm": common.slice_needs_pm(rows),
+            "needs_pm": common.slice_needs_pm(rows, book),
         }
         if B is not None:
             rules = len(common.levels.slice_rules(B, rows))
