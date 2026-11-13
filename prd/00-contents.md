@@ -73,7 +73,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Publish a playbook and choose who sees it](part-2-playbooks/feature-playbooks-publish.md) | feat.playbooks-publish | feature | draft | 0 | 0 | 0 |
 | [Playbook history rows](part-2-playbooks/kinds-playbook-history.md) | kind.playbook-history | kinds | draft | 0 | 0 | 0 |
 | [The agent's playbook](part-2-playbooks/e-playbook/00-about.md) | e-playbook | thing | draft | 2 | 0 | 0 |
-| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 25 | 2 | 25 |
+| [Playbook](part-2-playbooks/obj-lb-playbook/00-about.md) | obj-lb-playbook | thing | draft | 25 | 2 | 26 |
 | [Hand a playbook to a new owner](part-2-playbooks/obj-lb-playbook/change-owner.md) | obj-lb-playbook.change-owner | action | draft | 7 | 0 | 4 |
 | [Build a playbook by hand](part-2-playbooks/obj-lb-playbook/create.md) | obj-lb-playbook.create | action | draft | 5 | 0 | 3 |
 | [Write when a playbook should be used (its description)](part-2-playbooks/obj-lb-playbook/edit-description.md) | obj-lb-playbook.edit-description | action | draft | 3 | 0 | 0 |
@@ -428,6 +428,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Terminated can be undone, and both moves set Last updated](decisions/dec.2026-11-12.terminated-can-be-undone.md) | dec.2026-11-12.terminated-can-be-undone | decision | agreed | 0 | 0 | 0 |
 | [The counterparty list is a stored list of names only, never removed](decisions/dec.2026-11-12.the-counterparty-list-is-stored-names.md) | dec.2026-11-12.the-counterparty-list-is-stored-names | decision | agreed | 0 | 0 | 0 |
 | [A document's Type is one of seven fixed types, or Other](decisions/dec.2026-11-12.type-is-one-of-seven-or-other.md) | dec.2026-11-12.type-is-one-of-seven-or-other | decision | agreed | 0 | 0 | 0 |
+| [A Commenter on a playbook's chat sees the playbook and comments, and only its owner, Admins and Contributors edit it](decisions/dec.2026-11-13.a-chat-commenter-reads-the-playbook-only.md) | dec.2026-11-13.a-chat-commenter-reads-the-playbook-only | decision | agreed | 0 | 0 | 0 |
 | [A counterparty that is a person keeps their name in the list like any other name](decisions/dec.2026-11-13.a-persons-counterparty-name-is-kept.md) | dec.2026-11-13.a-persons-counterparty-name-is-kept | decision | agreed | 0 | 0 | 0 |
 | [A playbook delete keeps nothing for the contracts and reviews that name it, and only the owner or a legal admin deletes](decisions/dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews.md) | dec.2026-11-13.a-playbook-delete-keeps-nothing-for-reviews | decision | agreed | 0 | 0 | 0 |
 | [An End date change re-works a document's 7-year clock](decisions/dec.2026-11-13.an-end-date-change-reworks-the-clock.md) | dec.2026-11-13.an-end-date-change-reworks-the-clock | decision | agreed | 0 | 0 | 0 |

@@ -24,7 +24,7 @@ Every read and every automation finds a playbook by its `playbook_key`, not by i
 playbook made in this app gets a new record id and keeps the key it was given, so the two are not
 the same string: fe:data/playbooks.ts "THE HANDLE FOR A PLAYBOOK IS ITS `playbook_key`, NOT ITS RECORD ID."
 
-A playbook is a draft, published or archived. A draft is private to its owner and its editors, though an Admin on the Legal team may read it. Publishing makes a
+A playbook is a draft, published or archived. A draft is private to its owner, its editors and anyone its chat is shared with, though an Admin on the Legal team may read it. Publishing makes a
 version, sets who can view it, and gives it a link. Reviews of contracts use the published version.
 
 Who may see it and who may change it are rules on this page (obj-lb-playbook.r.who-may-see-a-playbook,
@@ -161,8 +161,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| obj-lb-playbook.c.may-see | may see this playbook | the person is signed in, and one of these holds: they own it; they may edit it (obj-lb-playbook.c.may-edit), in every state; they are an Admin on the Legal team; or the playbook is published and its audience takes them in (`workspace` takes in everyone signed in, `restricted` takes in the people in `shared_with`). A draft and an archived playbook are seen by the owner, by anyone who may edit it, and by an Admin. The audience only adds viewers and never takes an editor away. An Admin who is not an editor reads only (obj-lb-playbook.r.an-admin-reads-drafts-too). The server checks it (decided). Today the screens check it without the Admin case, and the server checks nothing | fe:data/playbookAccess.ts "export function canSee(row: Access, me: string" · pm:answers.md "so an admin sees every playbook whoever it is shared with" · pm:answers.md "an admin sees every playbook, draft or live, read only unless they are also an editor" · pm:answers.md "anyone who may edit a playbook also sees it while it is a draft and while it is archived" · pm:answers.md "anyone who may edit a playbook sees it in every state, draft, published and archived" · pm:answers.md "the server enforces who may see a playbook" |
-| obj-lb-playbook.c.may-edit | may edit this playbook | the person owns it, or the person may open the chat behind it (decided). Today the app counts the owner alone, even though a playbook's chat can now be shared (fe:clavia/chat/CaseChatHeader.tsx "<ShareButton key={chatCase.caseId} caseId={chatCase.caseId} />"): a person the chat is shared with is not yet treated as an editor | fe:data/playbookAccess.ts "export const canEdit = isOwner" · pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it" |
+| obj-lb-playbook.c.may-see | may see this playbook | the person is signed in, and one of these holds: they own it; they may edit it (obj-lb-playbook.c.may-edit), in every state; the chat kept on the playbook (`chat_id`) is shared with them in any role, a Commenter included, in every state (dec.2026-11-13.a-chat-commenter-reads-the-playbook-only); they are an Admin on the Legal team; or the playbook is published and its audience takes them in (`workspace` takes in everyone signed in, `restricted` takes in the people in `shared_with`). A draft and an archived playbook are seen by the owner, by anyone who may edit it, by anyone the playbook's chat is shared with, and by an Admin. The audience only adds viewers and never takes an editor away. An Admin who is not an editor reads only (obj-lb-playbook.r.an-admin-reads-drafts-too). The server checks it (decided). Today the screens check it without the Admin case, and the server checks nothing | fe:data/playbookAccess.ts "export function canSee(row: Access, me: string" · fe:data/playbookAccess.ts "if (chat) return true" · pm:answers.md "they should be able to view the playbook" · pm:answers.md "so an admin sees every playbook whoever it is shared with" · pm:answers.md "an admin sees every playbook, draft or live, read only unless they are also an editor" · pm:answers.md "anyone who may edit a playbook also sees it while it is a draft and while it is archived" · pm:answers.md "anyone who may edit a playbook sees it in every state, draft, published and archived" · pm:answers.md "the server enforces who may see a playbook" |
+| obj-lb-playbook.c.may-edit | may edit this playbook | the person owns it, or holds the Admin or the Contributor role on the chat kept on the playbook (`chat_id`), read from their own role row on that chat, else the link's row (decided: dec.2026-11-13.a-chat-commenter-reads-the-playbook-only). A Commenter on that chat may not edit; they see it (obj-lb-playbook.c.may-see) and comment. A chat named in an address never counts. The screens check it; the server checks it in the edit, import and restore automations on QA only, and UAT's copies still let the owner alone (Atlas LB-637) | fe:data/playbookAccess.ts "export type PlaybookChatRights = { canSend: boolean; canComment: boolean }" · fe:data/chatShare.ts "return { canSend: works, canComment: works" · pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it" · pm:answers.md "commentor should not be able to edit the playbook" |
 | obj-lb-playbook.c.may-create | may create a playbook | the person holds a Legal role: Admin, Senior or Junior. A Non-Legal person may not. Today the app creates through the create automation, which refuses anyone else; a direct write of the row is still open to anyone signed in. The Playbooks list draws New Playbook only for a person the create automation lets in: the Legal app role or a workspace Admin role (`mayCreatePlaybook`) | pm:answers.md "any Legal role (Admin, Senior, Junior) may create a playbook" |
 | obj-lb-playbook.c.sharing-is-on | sharing is on | the app's own sharing setting is not turned off. While it is off, nobody publishes, the list shows only your own, and "Everyone at …" is offered only when a workspace group is set. It is a setting in the app's code, not a stored record | fe:data/sharingConfig.ts "export const sharingOn = (config: SharingConfig = SHARING) => config.enableArtifactSharing !== false" · fe:data/sharingConfig.ts "export const SHARING: SharingConfig = {" |
 | obj-lb-playbook.c.delete-is-real | a delete may really delete | always: on 2026-11-09 the PM removed every condition, so every delete is complete — published or not, named by contracts or by none — and none archives instead (obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional). Nothing is kept for the contracts and reviews that name it (obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete). Automation version 4 deleted only a never-published playbook no contract references, and archived any other, the gap `f.playbook-delete-still-conditioned-and-owner-only`, closed by Atlas LB-642 | pm:answers.md "completely and without any condition" · pm:answers.md "there is no contract playbook relation to be established" |
@@ -279,7 +279,7 @@ status: decided
 decision: dec.2026-11-02.who-may-see-and-change-a-playbook
 questions: [q.obj-lb-playbook-server-refuses-non-editor-writes]
 examples: [obj-lb-playbook.x.a-direct-call-is-refused]
-proofs: []
+proofs: [proof.playbook-write-by-a-non-editor-is-refused-and-a-contributor-is-let-in, proof.playbook-a-contributor-edit-goes-through-the-edit-automation, proof.playbook-restore-and-import-check-the-editor]
 sources:
   - pm:answers.md "every playbook write (clauses, name, audience, link) goes through an automation that checks the person may edit, as publish already does"
   - live:playbook.publish.v3.ts "Only the owner of this playbook can publish it. Nothing was written."
@@ -303,8 +303,11 @@ It writes only the fields it lists, and never the status, the version or the pub
 anyone without the Legal role or an Admin role (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "var isLegal = LEGAL_ROLE_IDS.some(").
 Nothing in the app calls either one yet, so the browser still writes the rows itself
 (obj-lb-playbook.r.the-browser-writes-the-row-itself) and the action pages keep their mark. The edit
-automation lets only the owner edit, while the PM decided an editor may too
-(obj-lb-playbook.r.editors-are-the-owner-and-chat-openers); that part of the gap stays.
+automation saved here lets only the owner edit, while the PM decided an editor may too
+(obj-lb-playbook.r.editors-are-the-owner-and-chat-openers). On QA, Atlas LB-637 changed the edit,
+import and restore automations to let an Admin or a Contributor on the playbook's own chat edit too,
+and to refuse anyone else; UAT's copies still let the owner alone, so that part of the gap stays
+until they move.
 
 ```example
 id: obj-lb-playbook.x.a-direct-call-is-refused
@@ -318,7 +321,7 @@ when: Sam calls the rename automation for "Vendor MSA" with the name "Old MSA"
 then:
   - the call is refused, with the reason that Sam may not edit this playbook
   - the playbook is still named "Vendor MSA"
-proof: none
+proof: proof.playbook-write-by-a-non-editor-is-refused-and-a-contributor-is-let-in
 ```
 
 #### obj-lb-playbook.r.who-may-see-a-playbook · The server shows a playbook only to those who may see it, and an Admin sees every one
@@ -390,11 +393,11 @@ status: today
 decision: none
 questions: []
 examples: [obj-lb-playbook.x.a-direct-read-gets-a-restricted-playbook]
-proofs: []
+proofs: [proof.playbook-today-a-direct-read-returns-a-restricted-playbook]
 sources:
   - fe:data/playbookAccess.ts "THIS IS THE APP'S RULE, NOT THE PLATFORM'S. The app's role grants every user every"
   - fe:clavia/playbooks/PlaybooksListScreen.tsx "every.filter((p) => !hidden.has(p.playbook_key) && (sharing ? canSee(p, me.userId) : isOwner(p, me.userId))),"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (playbook && row && !me.loading && !canSee(row, me.userId)) {"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (playbook && row && !me.loading && !chat.loading && !canSee(row, me.userId, chat.rights)) {"
   - fe:review/logic/livePlaybooks.ts "return rows.filter((row) => row.status === 'live' && (sharing ? canSee(row, me) : isOwner(row, me)))"
 ```
 
@@ -413,11 +416,11 @@ when: Sam reads `OBJ_lb_playbook` directly
 then:
   - today "Vendor MSA" comes back, with every clause readable the same way
   - Sam's own Playbooks list does not show it
-proof: none
+proof: proof.playbook-today-a-direct-read-returns-a-restricted-playbook
 ```
 
-#### obj-lb-playbook.r.editors-are-the-owner-and-chat-openers · The owner, and anyone who may open the playbook's chat, may edit it
-**The system shall** let a playbook's owner, and anyone who may open the chat behind it, edit the playbook: its clauses, sections, name and description; and shall let anyone else who may see it only read it, and clone it only when they hold a Legal role (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
+#### obj-lb-playbook.r.editors-are-the-owner-and-chat-openers · The owner, and an Admin or a Contributor on the playbook's chat, may edit it
+**The system shall** let a playbook's owner, and anyone who holds the Admin or the Contributor role on the chat kept on the playbook (`chat_id`), edit the playbook: its clauses, sections, name and description, and work on it in that chat; shall let a Commenter on that chat see the playbook and the chat, read only, and comment, with no composer and no edits; and shall let anyone else who may see it only read it, and clone it only when they hold a Legal role (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy). Only the chat kept on the playbook counts, never a chat named in an address.
 
 ```rule
 id: obj-lb-playbook.r.editors-are-the-owner-and-chat-openers
@@ -426,18 +429,27 @@ uses: [obj-lb-playbook.c.may-edit, obj-lb-playbook.c.may-see]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-31.playbook-publish-follows-chargepoint
-questions: [q.playbook-publish-who-edits]
-examples: [obj-lb-playbook.x.a-viewer-clones-instead]
-proofs: []
+decision: dec.2026-11-13.a-chat-commenter-reads-the-playbook-only
+questions: [q.playbook-publish-who-edits, q.obj-lb-playbook-chat-commenter-edits]
+examples: [obj-lb-playbook.x.a-viewer-clones-instead, obj-lb-playbook.x.a-chat-commenter-reads-only]
+proofs: [proof.playbook-chat-contributor-edits-commenter-reads, proof.playbook-chat-commenter-edit-is-refused-by-the-server, proof.playbook-chat-admin-and-link-roles-decide-who-edits, proof.playbook-a-chat-named-in-the-address-gives-no-edit]
 sources:
   - pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it, as its useCanEditArtifact does"
-  - fe:data/playbookAccess.ts "export const canEdit = isOwner"
-  - fe:clavia/playbooks/PlaybookChatGate.tsx "if (!row || canEdit(row, me.userId)) return <>{children}</>"
+  - pm:answers.md "commentor should not be able to edit the playbook, but they should be able to view the playbook"
+  - fe:data/playbookAccess.ts "export type PlaybookChatRights = { canSend: boolean; canComment: boolean }"
+  - fe:data/chatShare.ts "return { canSend: works, canComment: works"
+  - fe:clavia/playbooks/PlaybookChatGate.tsx "const chat = usePlaybookChatRights(row?.chat_id, me.userId)"
 ```
 
-Today the app counts the owner alone as an editor (fe:data/playbookAccess.ts "export const canEdit = isOwner"). A playbook's chat can already be shared, so a person who may open the chat, and so may edit under the decided rule, exists today and is still treated as a reader. Who may publish, restore a
-version, delete or hand a playbook over is a rule on each of those action pages.
+The screens read the person's own role row on the chat kept on the playbook, else the link's row
+(fe:data/chatShare.ts "mappings.find((m) => m.principalType === 'g')"), and never the chat record's
+merged rights: those add the app-wide role every user holds, so a Commenter would read as a
+Contributor. Who may publish, restore a version, delete or hand a playbook over is a rule on each of
+those action pages. On the screens, Publish and the title menu's Rename, Versions and Archive stay
+the owner's (fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const mine = owner && !!row && isOwner(row, me.userId)");
+an editor who is not the owner gets only Restore version there, on an older version
+(fe:clavia/playbooks/playbookTitleMenu.ts "if (!s.mine) return [...(restoreVersion"), and changes the
+name in the playbook's own title, as an editor of its name.
 
 ```example
 id: obj-lb-playbook.x.a-viewer-clones-instead
@@ -452,6 +464,23 @@ then:
   - Ben reads the published version, with no field he can type in
   - Ben may copy it with Duplicate on its row in the Playbooks list
 proof: none
+```
+
+```example
+id: obj-lb-playbook.x.a-chat-commenter-reads-only
+rules: [obj-lb-playbook.r.editors-are-the-owner-and-chat-openers]
+case: who-may
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana owns the draft "Vendor MSA", built in a chat
+  - Ana shares that chat with Ben as a Commenter, and with Cara as a Contributor
+when: Ben and Cara each open "Vendor MSA" in its chat
+then:
+  - Cara changes a clause, and the change is still there after a reload
+  - Ben sees the playbook and the chat, with no composer, no Add Clause and no field he can type in
+  - Ben may comment
+  - neither sees Publish
+proof: proof.playbook-chat-contributor-edits-commenter-reads
 ```
 
 #### obj-lb-playbook.r.the-owner-is-who-created-it · The owner is the platform user who made the row
@@ -1332,6 +1361,20 @@ door: one-way
 who: the PM, Harshal Kotti
 status: answered
 answer: the first option — pm:answers.md "besides its owner, anyone who can open the chat behind a playbook may edit it, as its useCanEditArtifact does". dec.2026-10-31.playbook-publish-follows-chargepoint carries it
+```
+
+```question
+id: q.obj-lb-playbook-chat-commenter-edits
+blocks: [obj-lb-playbook.r.editors-are-the-owner-and-chat-openers, obj-lb-playbook.c.may-edit]
+ask: A playbook's chat can be shared as Admin, Contributor or Commenter. Does a Commenter count as an editor of the playbook?
+options: [no: a Commenter sees the playbook and the chat, read only, and can comment; no composer, no edits (recommended) | yes: anyone the chat is shared with, any role, edits the playbook]
+recommended: no: a Commenter sees the playbook and the chat, read only, and can comment; no composer, no edits (recommended)
+default_if_no_answer: wait
+door: one-way
+level: main
+who: Nishtha Sharma
+status: answered
+answer: the first option — pm:answers.md "commentor should not be able to edit the playbook, but they should be able to view the playbook". dec.2026-11-13.a-chat-commenter-reads-the-playbook-only carries it
 ```
 
 ```question

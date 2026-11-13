@@ -400,11 +400,11 @@ Delete Clause opens screen.confirm-delete-clause first, as the PM decided
 | screen.playbook-chat-gate.clone | Clone, then Cloning… | the page that says This chat is the owner's. Clone is drawn only where it can run (obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run): never to a Non-Legal viewer, and not to a non-owner on a playbook never published, whose copy would be refused. It copies the published version | obj-lb-playbook.lb-playbook-duplicate | actor.lawyer, actor.legal-admin | fe:clavia/playbooks/PlaybookChatGate.tsx "{mayClonePlaybook(row, me) && (" |
 
 The gate's normal state says "This chat is the owner's" and "Only the owner of this artifact can
-start a chat on it. Clone it first." **Screen text that does not match (match: no):** the PM decided
-that anyone who may open the chat behind a playbook may edit it
-(obj-lb-playbook.r.editors-are-the-owner-and-chat-openers), so the gate is to stop only someone who
-may not edit, and its words are to say that, not "the owner's". Today the gate
-lets only the owner in, even a person the chat was shared with (fe:data/playbookAccess.ts "export const canEdit = isOwner"). Its other states are screen.artifact-blocked's.
+start a chat on it. Clone it first." **Screen text that does not match (match: no):** the gate is to
+stop only someone who may not edit (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers), so its
+words are to say that, not "the owner's". Since Atlas LB-637 the gate lets in the owner, an Admin or a
+Contributor on the playbook's own chat, and a Commenter on it, who reads and comments only
+(fe:clavia/playbooks/PlaybookChatGate.tsx "const chat = usePlaybookChatRights(row?.chat_id, me.userId)"). Its other states are screen.artifact-blocked's.
 
 **Who may clone.** Only the Legal team may clone, because a clone is a kind of create
 (pm:answers.md "only Legal may clone: a clone is a kind of create, so a Non-Legal person cannot clone a playbook").

@@ -47,9 +47,11 @@ export function audienceOf(row: Access): Audience | undefined {
  * (q.playbook-sharing-who-else-sees reopened obj-lb-playbook.r.who-may-see-a-playbook), so no
  * Admin case is drawn here until it is answered.
  */
-export function canSee(row: Access, me: string | undefined): boolean {
+export function canSee(row: Access, me: string | undefined, chat?: PlaybookChatRights): boolean {
   if (!clean(me)) return false
   if (isOwner(row, me)) return true
+  // anyone the playbook's chat is shared with sees the playbook (obj-lb-playbook.c.may-see, LB-637)
+  if (chat) return true
   const audience = audienceOf(row)
   if (audience === 'workspace') return true
   if (audience === 'restricted') return (row.shared_with ?? []).map(clean).includes(clean(me))
@@ -106,13 +108,26 @@ export function sharingOf(row: Access): 'Shared' | 'Private' {
 
 /**
  * May this person edit the playbook and work on it in its chat? The enterprise chat's
- * useCanEditArtifact: the owner, or anyone who can open the chat behind it. A playbook here
- * keeps no id of its chat and no chat is shared with anyone yet, so today that is the owner;
- * when chat access exists, it joins here, in this one place.
+ * useCanEditArtifact: the owner, or anyone who can open the chat behind it with a right to
+ * write in it (an Admin or a Contributor on the chat kept on the playbook, `chat`, LB-637).
+ * Without `chat`, the owner alone, as before.
  *
  * Publish, Rename, Versions and Delete stay the owner's alone (`isOwner`), as there.
  */
-export const canEdit = isOwner
+export function canEdit(row: Pick<PlaybookRow, 'ownerUserId'>, me: string | undefined, chat?: PlaybookChatRights): boolean {
+  return isOwner(row, me) || !!chat?.canSend
+}
+
+/**
+ * What the signed-in person may do in the chat kept on the playbook (`chat_id`), read from that
+ * chat's sharing (LB-637): absent when the chat is not theirs to open. Only the chat kept on the
+ * playbook counts, never a chat named in an address, so nobody gains a playbook by pairing their
+ * own chat with its key.
+ * - `canSend`: an Admin or a Contributor on the chat. They work on the playbook in its chat and
+ *   edit it (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers).
+ * - otherwise, a Commenter: sees the playbook and its chat, reads and comments only.
+ */
+export type PlaybookChatRights = { canSend: boolean; canComment: boolean }
 
 /** What anyone who may not edit is told when they try to chat on a playbook. */
 export const OWNER_ONLY_CHAT = 'Only the owner of this artifact can start a chat on it. Clone it first.'

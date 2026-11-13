@@ -9,6 +9,7 @@ status: draft
 
 One line per merged change note, newest first.
 
+- 2026-11-13: chg.2026-11-13.lb-637-playbook-chat-editors — an Admin or a Contributor on a playbook's own chat edits the playbook, and a Commenter on it sees the playbook and its chat read only and comments, as Nishtha Sharma answered on LB-637 (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers, dec.2026-11-13.a-chat-commenter-reads-the-playbook-only).
 - 2026-11-13: chg.2026-11-13.lb-642-playbook-hard-delete — a playbook delete is permanent whatever names it, and keeps nothing for the contracts and reviews that name it; only the owner or a legal admin deletes, and the confirm dialog no longer says it is archived instead, as Harshal Kotti answered on LB-642 (obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete).
 - 2026-11-12: LB-610 Building your request sits centred, with no read — the working card beside a Submit with AI chat sits in the centre of the request panel, and Working out the request type shows no word before the type is known, as Hitansh Chandra asked on LB-610 (canvas.open-request.r.building-the-request-shows-the-working-card).
 - 2026-11-11: LB-563 a playbook's chat box says Write a message… — Edit with chat's box no longer asks "Ask Clavia to change this playbook…", as Nishtha Sharma asked on LB-563; Build with AI's new chat keeps Describe the playbook you need… (screen.playbook-chat.composer). The earlier LB-563 line fixed New Chat's box, which was not the one meant.

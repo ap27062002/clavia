@@ -1,0 +1,25 @@
+---
+slice: slice.lb-637-playbook-chat-editors
+bug: bug.shared-playbook-chat-gives-no-edit
+finder: finder-c-lb637
+angle: by gap row
+kind_of_miss: a decided who-may rule lets more people act than the code lets in, and no gap row carried the difference to the code
+---
+
+| place | why it may be the same miss |
+|---|---|
+| obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives | decided owner-or-Legal-Admin; its prose says "Today it is not so: the deployed automation refuses everyone but the owner" (findings f.playbook-delete-still-conditioned-and-owner-only, f.playbook-row-menu-delete-owner-only), yet gaps.json has no open/confirmed row naming this rule; the only archive gap (missing-action:obj-lb-playbook.lb-playbook-archive-archive) says nothing about the Admin |
+| obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores | decided owner-or-Legal-Admin; prose "Today it is not so: the automation refuses everyone but the owner, and the title menu and Archived band offer Restore to the owner alone"; the difference lives only in findings.md, no gap row names the rule |
+| obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes | same shape: v4 "refused everyone but the owner" and the row menu showed Delete to the owner alone; it reached the code through findings and Atlas LB-642, never through a gap row, so the judge should check LB-642's fix reached QA and UAT |
+| obj-lb-playbook.r.an-admin-reads-drafts-too | decided an Admin sees every playbook, drafts too; prose "Today an Admin sees no more than anyone else" and its example says "today the menu offers her neither, which is the gap and not the rule"; no gap row names the rule |
+| obj-lb-playbook.c.may-see | decided condition widened to every chat role (Commenter included) and the Admin; its own text says "Today the screens check it without the Admin case, and the server checks nothing"; no open/confirmed gap row has it as book_id (only the publish banner row cites it) |
+| obj-lb-playbook.r.every-write-checks-the-editor | decided writes check may-edit, but its prose quotes `LB \| playbook.edit` refusing "anyone but the owner" (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "idOf(hit.ownerUserId) != me"); the gap rows that cite it (missing-action:obj-lb-playbook.rename and the clause actions) say only that no automation checks, not that the check is narrower than may-edit |
+| obj-lb-playbook.rename | its prose says playbook.edit "refuses anyone but the owner" while who_may and the uses of obj-lb-playbook.c.may-edit let chat Admins/Contributors rename; its gap row (missing-action:obj-lb-playbook.rename) carries a missing check, not the owner-only narrowing |
+| obj-lb-playbook.edit-description | same automation (`LB \| playbook.edit` op set_description) with the owner-only test; gap row missing-action:obj-lb-playbook.edit-description does not name the narrowing |
+| obj-lb-playbook-clause.edit | same automation (ops add_clause, edit_clause, remove_clauses, rename_section, reorder) refuses non-owners; the clause actions' gap rows are missing-action only, so a chat Contributor's clause edit can be refused with no row carrying it |
+| canvas.r.who-may | says anyone who may see and "may not edit (obj-lb-playbook.c.may-edit)" gets read-only; the viewer's edit test is where the LB-637 owner-only check lived (fe:clavia/playbooks/playbookTitleMenu.ts "if (!s.mine) return restoreVersion ? ['restore-version'] : []" per findings f.playbook-row-menu-delete-owner-only); no gap row names this rule |
+| obj-lb-playbook-version.r.anyone-who-may-see-opens-every-version | decided anyone who may see opens every version; prose "Today the owner opens them from Versions in the title menu, and anyone else from the version switcher once there are two", so a chat sharee on a one-version draft has fewer ways in; no gap row names it |
+| obj-lb-playbook.r.a-row-download-gives-a-non-owner-the-published-version | decided rule splits on owner vs anyone else, so a chat Contributor who may edit gets only the published version (or the error on a never-published draft); the who-may line is drawn at the owner, not the editor, with no gap row |
+| obj-lb-playbook.lb-playbook-duplicate.r.clone-is-offered-only-where-it-can-run | decided rule withholds Clone from "not the owner" on a never-published playbook, so an editor via the chat is treated as a stranger; same owner-vs-editor line, no gap row names it (only access:...only-legal-may-copy, about the Legal role) |
+| legal-request.r.roles-widen-who-may-read | decided an Admin sees every request and a Senior their reportees'; prose "Nothing in the code has any of this: the platform's stored roles are admin and lawyer"; no gap row names the rule |
+| legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags | decided every Legal person reads every comment and a Senior Non-Legal reads every one they are tagged in; the code has no Senior/Junior store (legal-request.r.roles-widen-who-may-read), and no gap row names this rule |

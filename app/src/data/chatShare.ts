@@ -23,6 +23,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useExecuteWorkflowNode } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
 import { appHeaders } from './appHeaders'
+import type { PlaybookChatRights } from './playbookAccess'
 
 const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
 const FETCH_CREDENTIALS: RequestCredentials = API_BASE ? 'include' : 'same-origin'
@@ -288,4 +289,39 @@ export function useChatShare(caseId: string) {
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: mappingKey(caseId) }),
   })
+}
+
+/**
+ * What a person's own grant on one chat lets them do with its playbook, read from the chat's
+ * rows as `LB | playbook.edit` reads them: their `u` row, else the link's `g` row. Admin and
+ * Contributor work on it; Commenter reads and comments. Not the record's merged rights: those add
+ * the app-wide role every user has (CREATE and EDIT on chats, to start their own), so a
+ * Commenter would read as a Contributor there.
+ */
+export function chatRightsOf(mappings: readonly RoleMapping[], me: string | undefined, chatOwnerId: string | undefined): PlaybookChatRights {
+  // ids come back as numbers or strings
+  const who = me == null ? '' : String(me)
+  if (who && chatOwnerId != null && String(chatOwnerId) === who) return { canSend: true, canComment: true }
+  const mine = mappings.find((m) => m.principalType === 'u' && who && String(m.principalId) === who) ?? mappings.find((m) => m.principalType === 'g')
+  const roles = mine?.roleIds ?? []
+  const works = roles.includes(CHAT_ROLES[0].id) || roles.includes(CHAT_ROLES[1].id)
+  return { canSend: works, canComment: works || roles.includes(CHAT_ROLES[2].id) }
+}
+
+/**
+ * The signed-in person's rights on the chat kept on a playbook (`chat_id`, LB-637), for
+ * `canEdit` and `canSee`. `rights` is absent while reading, when the playbook keeps no chat,
+ * and when the chat is not theirs to open; `loading` holds the gate until it is known.
+ */
+export function usePlaybookChatRights(chatId: string | undefined, me: string | undefined): { rights: PlaybookChatRights | undefined; loading: boolean } {
+  const id = chatId?.trim() || undefined
+  const access = useCaseAccess(id)
+  const grants = useChatRoleMappings(id ?? '')
+  if (!id) return { rights: undefined, loading: false }
+  if (access.loading || grants.loading) return { rights: undefined, loading: true }
+  // a chat they cannot open, or a read the platform refused: no rights from it
+  if (access.denied || access.refused || !access.ownerId || !access.permissions) return { rights: undefined, loading: false }
+  // the grants could not be read: they open the chat, and edit nothing
+  if (grants.error) return { rights: { canSend: false, canComment: false }, loading: false }
+  return { rights: chatRightsOf(grants.mappings, me, access.ownerId), loading: false }
 }

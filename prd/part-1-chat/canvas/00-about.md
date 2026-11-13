@@ -51,7 +51,7 @@ sit with part-2-playbooks, and so do the two writes that set them — see the Ac
 `published` is set when a playbook is opened from its link, `/playbooks/<name>/details`
 (`fe:clavia/artifact/artifactStore.ts "Opened from its link"`), and the playbook viewer then shows
 the published version read-only to everybody, the owner included
-(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, me.userId) && !open.published"`).
+(`fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, me.userId, chat.rights) && !open.published"`).
 Who may change a playbook is part-2-playbooks', so the frame only carries the flag.
 
 **`idxHidden` does have a consumer, and it is not in the canvas frame at all.** The reader of it is
@@ -184,7 +184,7 @@ the record. Which of the six the panel then reads is its own business: `canvas.f
 `canvas.f.from-list` and the link flag are read by the playbook viewer only.
 
 #### canvas.r.who-may · The frame opens for anyone, and the playbook viewer checks who is looking
-**The system shall** open the canvas frame for whoever asks, without checking who they are, because no handler on any way in resolves a person and the store takes no actor at all; **and when** a playbook is drawn in it, **the system shall** show the blocked page "You need access to this artifact" to a person the playbook is not shared with, and, to anyone who may see it and is not its owner, the published version first and any other version they pick, every one read-only. A request draft is drawn for whoever has its id.
+**The system shall** open the canvas frame for whoever asks, without checking who they are, because no handler on any way in resolves a person and the store takes no actor at all; **and when** a playbook is drawn in it, **the system shall** show the blocked page "You need access to this artifact" to a person the playbook is not shared with, and, to anyone who may see it and may not edit it (obj-lb-playbook.c.may-edit), the published version first and any other version they pick, every one read-only. A request draft is drawn for whoever has its id.
 
 ```rule
 id: canvas.r.who-may
@@ -201,8 +201,8 @@ sources:
   - fe:clavia/artifact/artifactStore.ts "openArtifact: (artifact: ArtifactState, opts: { route: string;"
   - fe:clavia/screens/PlaybooksScreen.tsx "if (playbookId && !gone) openArtifact(playbookArtifact(playbookId)"
   - fe:clavia/chat/ThreadScreen.tsx "if (state) openArtifact(state, { route: pathname })"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "!canSee(row, me.userId)"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, me.userId) && !open.published"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "!canSee(row, me.userId, chat.rights)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const owner = !!row && canEdit(row, me.userId, chat.rights) && !open.published"
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const current = open.vi ?? (owner ? last : (pb.published ?? last))"
 ```
 

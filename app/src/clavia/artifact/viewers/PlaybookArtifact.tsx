@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import { usePlaybookChatRights } from '@/data/chatShare'
 import { canEdit, canSee, ENTITY, failureMessage, isOwner, mayDeletePlaybook, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { leadButton } from '@/clavia/artifact/viewers/leadButton'
@@ -190,7 +191,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // Who edits it and works on it in its chat (the enterprise chat's useCanEditArtifact): the
   // owner, or anyone who can open its chat. Anyone else it is shared with reads its versions;
   // and on its link page nobody edits: that page is the published version.
-  const owner = !!row && canEdit(row, me.userId) && !open.published
+  // an Admin or a Contributor on the playbook's own chat edits it too (LB-637)
+  const chat = usePlaybookChatRights(row?.chat_id, me.userId)
+  const owner = !!row && canEdit(row, me.userId, chat.rights) && !open.published
   // Publish, Rename, Versions and Delete are the owner's alone there, whoever else may edit
   const mine = owner && !!row && isOwner(row, me.userId)
   // Delete is the owner's, and a legal admin's on any playbook; never on its link page
@@ -734,13 +737,15 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
   const editor = usePlaybookEditor(playbookKey)
   const { playbook, loading, error, row } = editor
   const me = useSignedInUser()
+  // anyone the playbook's chat is shared with sees it (LB-637)
+  const chat = usePlaybookChatRights(row?.chat_id, me.userId)
 
   if (error) {
     return <div className="pbv-gone">This playbook could not be loaded. Check your connection and try again.</div>
   }
   // a playbook this person may not see is not shown, however they got here (the app's
   // rule: see `@/data/playbookAccess`)
-  if (playbook && row && !me.loading && !canSee(row, me.userId)) {
+  if (playbook && row && !me.loading && !chat.loading && !canSee(row, me.userId, chat.rights)) {
     return <ArtifactBlocked kind="access" />
   }
   if (playbook && me.loading) {

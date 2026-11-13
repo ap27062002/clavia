@@ -1,0 +1,86 @@
+{
+ "slice": "slice.lb-637-playbook-chat-editors",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-13T14:56:50Z",
+ "seeds": [
+  "obj-lb-playbook.c.may-edit",
+  "obj-lb-playbook.c.may-see",
+  "obj-lb-playbook.r.editors-are-the-owner-and-chat-openers",
+  "canvas.r.who-may",
+  "obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything",
+  "obj-lb-playbook.r.every-write-checks-the-editor"
+ ],
+ "rows": [
+  {
+   "id": "canvas",
+   "kind": "thing",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "thing of canvas.r.who-may"
+   ]
+  },
+  {
+   "id": "canvas.r.who-may",
+   "kind": "rule",
+   "page": "part-1-chat/canvas/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.c.may-edit",
+    "thing of obj-lb-playbook.c.may-see",
+    "thing of obj-lb-playbook.r.editors-are-the-owner-and-chat-openers",
+    "thing of obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything",
+    "thing of obj-lb-playbook.r.every-write-checks-the-editor"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.c.may-edit",
+   "kind": "condition",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.c.may-see",
+   "kind": "condition",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.editors-are-the-owner-and-chat-openers",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.every-write-checks-the-editor",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

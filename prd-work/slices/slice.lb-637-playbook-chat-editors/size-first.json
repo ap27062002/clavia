@@ -1,0 +1,78 @@
+{
+ "build items": 4,
+ "data moves": 0,
+ "layers": 2,
+ "rows to cover": 39,
+ "rows that need no build": 32,
+ "rows to build": 7,
+ "proofs": 0,
+ "feature": "feat.playbooks-archive-and-delete",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-2-playbooks",
+ "rows per task at most": 3,
+ "range": [
+  4,
+  14
+ ],
+ "moves": [
+  {
+   "range": [
+    4,
+    12
+   ],
+   "changed": {
+    "rows that need no build": [
+     32,
+     33
+    ],
+    "rows to build": [
+     7,
+     6
+    ]
+   },
+   "why": "chat-thread.l.playbook added to section 4"
+  },
+  {
+   "range": [
+    14,
+    31
+   ],
+   "changed": {
+    "build items": [
+     null,
+     4
+    ],
+    "data moves": [
+     null,
+     0
+    ],
+    "layers": [
+     null,
+     2
+    ],
+    "rows to cover": [
+     null,
+     39
+    ],
+    "rows that need no build": [
+     null,
+     33
+    ],
+    "rows to build": [
+     null,
+     6
+    ],
+    "proofs": [
+     null,
+     10
+    ],
+    "rows per task at most": [
+     null,
+     3
+    ]
+   },
+   "why": "the proofs step agreed 10 rows for the slice"
+  }
+ ]
+}

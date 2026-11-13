@@ -55,7 +55,7 @@ status: decided
 decision: dec.2026-11-02.playbook-delete-and-archive
 questions: [q.obj-lb-playbook-archive-control]
 examples: [obj-lb-playbook.lb-playbook-archive-archive.x.ana-archives-vendor-msa]
-proofs: []
+proofs: [proof.playbook-archive-keeps-clauses-versions-link-and-audience]
 sources:
   - pm:answers.md "an owner archives a playbook on purpose, reviews stop using it, and it can be restored to a draft"
   - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "archived"
@@ -98,7 +98,7 @@ status: decided
 decision: dec.2026-11-02.playbook-delete-and-archive
 questions: [q.obj-lb-playbook-archive-reviews-under-way]
 examples: [obj-lb-playbook.lb-playbook-archive-archive.x.a-review-under-way]
-proofs: []
+proofs: [proof.playbook-archive-leaves-a-review-under-way-on-its-version]
 sources:
   - pm:answers.md "a review already started finishes against the version it pinned, and only new reviews cannot pick the archived playbook"
   - be:docs/automations/lb-playbook-archive.md "Writes name only `status` and `updated_at`"
@@ -219,7 +219,7 @@ when: Ana opens its title menu and chooses Archive
 then:
   - its status is archived; its 12 clauses, its 3 versions, its published version 3, its link name and its audience are unchanged
   - read back: the Playbooks list, read again, shows "Vendor MSA" as Archived, and the Archived status filter lists it
-proof: none
+proof: proof.playbook-archive-keeps-clauses-versions-link-and-audience
 ```
 
 ```example
@@ -248,7 +248,7 @@ when: Ana archives "Vendor MSA"
 then:
   - the review goes on against version 3, and its 4 decisions stay
   - read back: the contract's review, opened again, still shows version 3 and its 4 decisions
-proof: none
+proof: proof.playbook-archive-leaves-a-review-under-way-on-its-version
 ```
 
 ```example
