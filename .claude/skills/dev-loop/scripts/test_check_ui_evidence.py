@@ -20,8 +20,11 @@ SCREEN = ROW.format(pid="proof.untag", proves="label.delete.r.untag", status="ag
                     expected="screen: the board shows T1 and T2 with no Urgent tag; stored: 0 task rows name Urgent; fail if: T3 loses Later")
 STORED = ROW.format(pid="proof.untag-stored", proves="label.delete.r.untag", status="agreed", oracle="stored",
                     expected="stored: 0 task rows name Urgent; fail if: T3 loses Later")
-EVIDENCE_HEAD = "| row | address | expected | seen | result | attachment |\n|---|---|---|---|---|---|\n"
-GOOD_RUN = "| proof.untag | http://localhost:5173/labels | no Urgent tag | the board shows T1 and T2 with no Urgent tag | pass | atlas:1 |\n"
+EVIDENCE_HEAD = "| row | address | expected | seen | backend call | result | attachment |\n|---|---|---|---|---|---|---|\n"
+GOOD_RUN = ("| proof.untag | http://localhost:5173/labels | no Urgent tag | the board shows T1 and T2 with no Urgent tag | "
+            "GET /api/labels 200 | pass | atlas:1 |\n")
+OLD_HEAD = "| row | address | expected | seen | result | attachment |\n|---|---|---|---|---|---|\n"
+OLD_RUN = GOOD_RUN.replace("GET /api/labels 200 | ", "")
 STATE_HEAD = "\n## States\n\n| state | what | first | second | seen | result |\n|---|---|---|---|---|---|\n"
 NO_SELECTOR = "| selector | none: the labels page has no switcher | - | - | - | - |\n"
 NO_FIRST_USE = "| first use | none: the change reads no key that can be empty | - | - | - | - |\n"
@@ -156,13 +159,11 @@ code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, states=NO_SELECTOR + FIRST_C
 assert code == 0, out
 print("ok    a guard run once before the key exists and once after passes")
 
-print("all check_ui_evidence tests passed")
-
-code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN, "--done", states=None)
-assert code == 0 and "no state table" in out, out
+code, out = run([SCREEN], OLD_HEAD + OLD_RUN, "--done", states=None)
+assert code == 0 and "no state table" in out and "no backend call column" in out, out
 print("ok    planted: the re-check of a ticket that closed before the state table passes, and says so")
 
-code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("http://localhost:5173/labels", ""), "--done", states=None)
+code, out = run([SCREEN], OLD_HEAD + OLD_RUN.replace("http://localhost:5173/labels", ""), "--done", states=None)
 assert code == 1 and "records no address" in out, out
 print("ok    the re-check still checks the rest of the old evidence")
 
@@ -171,7 +172,7 @@ assert code == 1 and "only one run recorded" in out, out
 print("ok    the re-check still checks a state table that is there")
 
 # #249: the browser check could not start here. It ends blocked, never passed or skipped.
-CANNOT_START = "| proof.untag | - | no Urgent tag | cannot start: the dev server refused the sign-in | blocked | none |\n"
+CANNOT_START = "| proof.untag | - | no Urgent tag | cannot start: the dev server refused the sign-in | - | blocked | none |\n"
 code, out = run([SCREEN], EVIDENCE_HEAD + CANNOT_START)
 assert code == 3 and "BLOCKED proof.untag: the browser check could not run: cannot start" in out and "Dev Blocked" in out, out
 print("ok    planted: a screen row whose browser check cannot start ends blocked (exit 3), with its reason")
@@ -183,3 +184,68 @@ print("ok    planted: a browser check written down as skipped is refused")
 code, out = run([SCREEN], EVIDENCE_HEAD + CANNOT_START.replace("cannot start: the dev server refused the sign-in", ""))
 assert code == 3 and "does not say why" in out, out
 print("ok    planted: a blocked row with no reason is still blocked, and says the reason is missing")
+
+# #164: Taskboard's dev server started with a mock switch on its command line (VITE_MOCK_CALLABLES=1 npx vite).
+# No env file shows it, and the mock makes no call to the backend. The board still showed its controls, so
+# the run passed while the live app hid one. Only a live run has a backend call to copy.
+MOCK_RUN = GOOD_RUN.replace("GET /api/labels 200", "-")
+code, out = run([SCREEN], EVIDENCE_HEAD + MOCK_RUN)
+assert code == 1 and "proof.untag: recorded pass, but `backend call` shows no call to the backend" in out, out
+print("ok    planted: a pass on mock data, which makes no backend call, is refused")
+
+code, out = run([SCREEN], OLD_HEAD + OLD_RUN)
+assert code == 1 and "evidence.md uses the old screen table with no `backend call` column; re-run the browser check" in out, out
+assert "mock" not in out, out
+print("ok    planted: the old screen table with no backend call column is refused, and says so, not mock data")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("GET /api/labels 200", "the board loaded"))
+assert code == 1 and "is not a method and a URL or /path" in out, out
+print("ok    planted: a backend call told in words, not copied from the network list, is refused")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("GET /api/labels 200", "GET http://localhost:5173/labels/ 200"))
+assert code == 1 and "the page's own address" in out, out
+print("ok    planted: the page's own load is not a backend call")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("GET /api/labels 200",
+                                                           "POST https://taskboard.uat.example.com/api/v1/labels/search 200"))
+assert code == 0, out
+print("ok    a call to the backend host, as a full URL, passes")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + MOCK_RUN.replace("the board shows T1 and T2 with no Urgent tag",
+                                                           "Urgent still shows on T1").replace("| pass |", "| fail |"))
+assert code == 0, out
+print("ok    a fail needs no backend call")
+
+# A row whose book expected part reads or writes no stored data (a theme switch) runs in the browser alone.
+CLIENT = ROW.format(pid="proof.untag", proves="label.delete.r.untag", status="agreed", oracle="screen",
+                    expected="screen: the board turns dark; fail if: the board stays light")
+CLIENT_RUN = "| proof.untag | http://localhost:5173/labels | dark | the board turns dark | {call} | pass | atlas:1 |\n"
+code, out = run([CLIENT], EVIDENCE_HEAD + CLIENT_RUN.format(call="-"))
+assert code == 0, out
+code, out = run([CLIENT], EVIDENCE_HEAD + CLIENT_RUN.format(call="none: client only"))
+assert code == 0, out
+print("ok    planted: a client-only pass needs no backend call; - or none: <reason> is fine")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("GET /api/labels 200", "none: client only"))
+assert code == 1 and "reads or writes stored data" in out, out
+print("ok    planted: none: is refused for a row that reads or writes stored data")
+
+for failed in ("GET /api/labels 500", "POST /api/labels 403"):
+    code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("GET /api/labels 200", failed))
+    assert code == 1 and "failed" in out, (failed, out)
+print("ok    planted: a call that failed (4xx or 5xx) is refused")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("GET /api/labels 200", "GET https://api.example.com/labels 200"))
+assert code == 0, out
+print("ok    planted: a call to the backend on another host, with the page's path, passes")
+
+for call in ("WS wss://taskboard.example.com/socket 101", "WSS wss://taskboard.example.com/socket", "HEAD /api/labels 200"):
+    code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("GET /api/labels 200", call))
+    assert code == 0, (call, out)
+print("ok    planted: a WebSocket and a HEAD call are backend calls")
+
+code, out = run([SCREEN], EVIDENCE_HEAD + GOOD_RUN.replace("GET /api/labels 200", "OPTIONS /api/labels 204"))
+assert code == 1 and "OPTIONS" in out and "preflight" in out, out
+print("ok    planted: OPTIONS alone is refused, and the message says why")
+
+print("all check_ui_evidence tests passed")

@@ -13,11 +13,21 @@ no URL: the test author turns each `screen.` id in the row's action into an addr
 
 Reads `<slice-dir>/evidence.md`, written by the test stage, for a table with these columns:
 
-    | row | address | expected | seen | result | attachment |
+    | row | address | expected | seen | backend call | result | attachment |
 
 `row` is a proof id, `address` the page the run started from (a URL or a /path), `seen` the text the
 page showed, copied from the page, `result` pass, fail or blocked. Every screen row needs a run with an
 address and a `seen` text, and a pass's `seen` must hold the text of each `screen:` part.
+
+A pass of a row that reads or writes stored data (its book expected cell has a `stored:` part, or its
+oracle is stored) also needs `backend call`: one call the page made to the app's backend during the run,
+copied from the browser's network list (a fetch, an XHR or a WebSocket) as a method, a URL or /path and
+its status, like `GET /api/labels 200` or `WS wss://host/socket 101`. A run on mock or demo data shows a
+control the live app may hide, and a mock on the dev server makes no such call. A call that failed (4xx,
+5xx), an OPTIONS preflight alone and the page's own address are not proof. Any other row runs in the
+browser alone, so `-` or `none: <reason>` is fine there. Limit: a mock that runs in the browser itself
+(like MSW) still shows fetch rows, so the call proves live data only when it reached the app's real
+backend host.
 
 A browser check that cannot run here (the browser or the app will not start, no sign-in) is `blocked`,
 never skipped and never passed: its `seen` says why, and no address is needed. Any other result word
@@ -43,9 +53,9 @@ row needs two different runs, what was seen, and a pass: a failed state goes bac
 empty cell or `-` is no run. A ticket with no page still has a first use: `check_review.py` reads the
 `first use` row of every ticket.
 
---done is for the later re-check of a Done ticket. A ticket that closed before this table was asked for
-has none, and nothing can go back and run it. So --done passes a missing table and says so. A table
-that is there is still checked. The test stage never passes it.
+--done is for the later re-check of a Done ticket. A ticket that closed before the state table or the
+`backend call` column was asked for has none, and nothing can go back and run it. So --done passes a
+missing table or column and says so. A table or column that is there is still checked. The test stage never passes it.
 
 --before-build checks only that the slice's rows are agreed (run it before the build, for any ticket,
 screen or not). A row still draft, or a rule with no agreed row, means the ticket waits for the proofs
@@ -56,6 +66,7 @@ import importlib.util
 import os
 import re
 import sys
+import urllib.parse
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 SKILLS = os.path.dirname(os.path.dirname(HERE))
@@ -88,7 +99,49 @@ def cell(row, name):
 
 
 def is_address(value):
-    return value.startswith(("http://", "https://", "/"))
+    return value.startswith(("http://", "https://", "ws://", "wss://", "/"))
+
+
+CALL = re.compile(r"(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|WSS?)\s+(\S+)(?:\s+(\d{3}))?", re.I)
+
+
+def place_of(address, page=""):
+    """The host and path of a URL or /path, without its query. A /path is on the page's host."""
+    parts = urllib.parse.urlsplit(address)
+    host = parts.netloc or urllib.parse.urlsplit(page).netloc
+    return host.lower(), parts.path.rstrip("/") or "/"
+
+
+def needs_call(row):
+    """A row whose book expected part reads or writes stored data: a `stored:` part or a stored oracle."""
+    parts = proofs.parts(proofs.unquoted(row.get("expected")))
+    return any(p.startswith("stored:") for p in parts) or "stored" in (row.get("oracle") or "").lower()
+
+
+def call_fault(pid, run, row):
+    """Why a pass's `backend call` does not show a live call, or ''. A row that reads or writes no stored
+    data runs in the browser alone, so `-` or `none: <reason>` is fine there."""
+    call = squeeze(cell(run, "backend call"))
+    stored = needs_call(row)
+    if not call or call.lower().startswith("none:"):
+        if not stored:
+            return "" if call.lower() != "none:" else f"{pid}: `backend call` `none:` needs its reason"
+        return (f"{pid}: recorded pass, but `backend call` shows no call to the backend (a method and a URL or "
+                "/path from the browser's network list); the row reads or writes stored data, and a run on "
+                "mock or demo data makes no call, so run it on the live backend")
+    m = CALL.match(call)
+    if not m or not is_address(m.group(2)):
+        return (f"{pid}: `backend call` '{call[:60]}' is not a method and a URL or /path, like GET /api/labels 200 "
+                "or WS wss://host/socket 101")
+    if m.group(1).upper() == "OPTIONS":
+        return (f"{pid}: `backend call` is OPTIONS, the browser's preflight check; it is not proof the backend "
+                "answered, so copy the call that followed it")
+    if m.group(3) and int(m.group(3)) >= 400:
+        return f"{pid}: `backend call` failed with {m.group(3)}; a pass needs a call the backend answered"
+    page = cell(run, "address")
+    if place_of(m.group(2), page) == place_of(page, page):
+        return f"{pid}: `backend call` is the page's own address, not a call the page made to the backend"
+    return ""
 
 
 def squeeze(text):
@@ -112,7 +165,12 @@ def screen_runs(evidence_text):
     return [r for tb in md.tables(evidence_text) if "row" in tb["header"] and "seen" in tb["header"] for r in tb["rows"]]
 
 
-def evidence_faults(rows, evidence_text):
+def has_call_column(evidence_text):
+    return any("row" in tb["header"] and "seen" in tb["header"] and "backend call" in tb["header"]
+               for tb in md.tables(evidence_text))
+
+
+def evidence_faults(rows, evidence_text, need_call=True):
     runs = {cell(r, "row"): r for r in screen_runs(evidence_text)}
     faults = []
     for pid, row in rows.items():
@@ -139,6 +197,9 @@ def evidence_faults(rows, evidence_text):
             for text in screen_texts(row):
                 if text not in seen:
                     faults.append(f"{pid}: recorded pass, but the text seen does not hold the screen: part '{text[:60]}'")
+            fault = call_fault(pid, run, row) if need_call else ""
+            if fault:
+                faults.append(fault)
     return faults
 
 
@@ -201,10 +262,16 @@ def check(book, slice_dir, before_build=False, done=False):
         return faults + ["no evidence.md: the test stage writes it"]
     with open(evidence_path, encoding="utf-8") as fh:
         text = fh.read()
+    need_call = has_call_column(text)
+    if not need_call and done:
+        print("note: no backend call column; this ticket closed before one was asked for")
+    elif not need_call:
+        faults.append("evidence.md uses the old screen table with no `backend call` column; re-run the browser check")
+    faults += evidence_faults(rows, text, need_call)
     if done and not state_rows(text):
         print("note: no state table; this ticket closed before one was asked for")
-        return faults + evidence_faults(rows, text)
-    return faults + evidence_faults(rows, text) + state_faults(text)
+        return faults
+    return faults + state_faults(text)
 
 
 def main(argv=None):
@@ -222,7 +289,8 @@ def main(argv=None):
         return 3
     if not faults:
         print("ok: every row of the slice is agreed" + ("" if args.before_build else
-              ", and every screen row has a run that recorded its address and what the screen showed"
+              ", and every screen row has a run that recorded its address, what the screen showed and, for a "
+              "pass on stored data, a call to the backend"
               + ("" if args.done else ", and the state table is answered")))
     return 1 if faults else 0
 

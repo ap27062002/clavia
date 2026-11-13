@@ -64,6 +64,8 @@ ok("the test stage says to run the first use, before the key exists",
    "**Run the first use.**" in test_stage and "before that key exists" in test_stage)
 ok("the test stage asks for the state table the script reads",
    "| state | what | first | second | seen | result |" in test_stage)
+ok("the test stage asks for the backend call column the script reads (#164)",
+   "| row | address | expected | seen | backend call | result | attachment |" in test_stage)
 ok("the review blocks a `none:` the page, the diff or the test rows contradict",
    "`none:` in `evidence.md`'s state table" in " ".join(review.split()))
 ok("every ticket adds the state table, and a backend guard gets its two rows",

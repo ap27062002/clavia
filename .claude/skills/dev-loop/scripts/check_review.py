@@ -11,7 +11,7 @@ only. This checks these things and names each one it finds:
 
   1. Each `evidence.md` holds at least one result: a `run_tests.py` table line
      (`PASS   <row id>  <rule>`) or a row of the screen table (`| row | address | expected |
-     seen | result | attachment |`). A note with no result says nothing anyone can check. An AI agent
+     seen | backend call | result | attachment |`). A note with no result says nothing anyone can check. An AI agent
      ticket has neither: its results are in `agent-test-results.md`, next to the note.
   2. Each of those lines agrees with the newest run (`--results`, `run_tests.py`'s own
      results.json) for every row that run has.

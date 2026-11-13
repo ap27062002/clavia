@@ -459,6 +459,14 @@ code, err = sign_in({".env": "APP_AUTH_TOKEN=t\n", ".env.local": "TEST_SESSION_H
 assert code == 0 and err == "", (code, err)
 print("ok    the sign-in check passes when both credentials are there for a test tenant")
 
+# #164: the sign-in check does not guess mock mode from words in env keys. These are live controls of
+# other kinds of app: an enterprise tool's "Book a demo" button, a chatbot's sample prompts, a game's free
+# demo. check_ui_evidence.py finds a mock run from its missing backend call instead.
+code, err = sign_in({".env": "APP_AUTH_TOKEN=t\n", ".env.local": "TEST_SESSION_HOST=taskboard.uat.example.com\nTEST_SESSION_COOKIE=c\n",
+                     ".env.development": "VITE_SHOW_BOOK_DEMO=true\nVITE_SHOW_DEMO_PROMPTS=true\nVITE_DEMO_ENABLED=true\n"})
+assert code == 0 and err == "", (code, err)
+print("ok    planted: env keys with the word demo in them are not judged by the sign-in check")
+
 
 # #292: a later call that fails in a way that is not a refused step (a timeout, a harness fault)
 # used to skip the row's cleanup, so its records stayed on the tenant with no list of them.
