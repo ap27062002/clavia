@@ -19,6 +19,8 @@ import ProposedEditPanel from '@/clavia/chat/ProposedEditPanel'
 import RequestChatCard, { RequestChatBridge } from '@/clavia/assistant/RequestChatCard'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
 import { useRereadCaseLists } from '@/data/chatCase'
+import ImportAgentPlaybook from '@/clavia/playbooks/ImportAgentPlaybook'
+import { NEW_PLAYBOOK } from '@/clavia/playbooks/playbookChat'
 
 /** Inside the provider: says once which conversation a new chat's first message has made. */
 function ReportStart({ onStart }: { onStart: (caseId: string) => void }) {
@@ -57,7 +59,14 @@ export default function ClaviaCopilot({
   // it to the top. The enterprise chat adds a new chat to its list and then reads it again.
   const reread = useRereadCaseLists()
   // once per reply, when it ends: the copilot calls this after every render (see generatingChange)
-  const onGeneratingChange = useGeneratingChange((generating) => !generating && void reread())
+  const [generating, setGenerating] = useState(false)
+  const onGeneratingChange = useGeneratingChange((on) => {
+    setGenerating(on)
+    if (!on) void reread()
+  })
+  // what a click on a reply's playbook card does, set by ImportAgentPlaybook: our playbook,
+  // never the copilot's own canvas on the agent's copy (LB-633)
+  const openCard = useRef<() => void>(undefined)
   // a person the chat lets read and comment but not write (a Commenter) gets no composer
   const [canSend, setCanSend] = useState(true)
   const chatBox = useRef<HTMLDivElement>(null)
@@ -84,7 +93,7 @@ export default function ClaviaCopilot({
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />
-          <PlaybookCards root={chatBox} />
+          <PlaybookCards root={chatBox} onOpen={() => openCard.current?.()} />
           {/* a Submit with AI conversation reopened from History opens here: its request card,
               read from the draft the conversation built (LB-287) */}
           <RequestChatCard root={chatBox} />
@@ -96,6 +105,9 @@ export default function ClaviaCopilot({
             copilot's own sendMessage, so a first message still starts the conversation, under
             this mount's chatSource. None for a person who may read but not write. */}
         <CopilotDock placeholder={placeholder} hidden={!canSend} home fresh={!chatId} />
+        {/* a playbook asked for here is brought into ours, and the chat moves onto that
+            playbook's chat with it docked and publishable, as Build with AI's does (LB-633) */}
+        <ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} />
       </CopilotProvider>
     </div>
   )

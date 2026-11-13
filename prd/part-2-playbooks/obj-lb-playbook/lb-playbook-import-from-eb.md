@@ -59,7 +59,7 @@ examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause,
 proofs: []
 sources:
   - pm:answers.md "the agent's playbook is brought in only when its canvas is newer than our last save, and the newer one wins, with no warning"
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "if (!askedHere && !(agent.at > (pb.updated_at ?? 0))) return"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "if (!askedHere && !(agent.at > (pb.updated_at ?? 0))) return"
 ```
 
 Today the browser also brings in a canvas that arrived after the page opened even when it is older
@@ -81,8 +81,8 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause]
 proofs: []
 sources:
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "if (!isNew && pb && pb.source_eb_playbook_id !== agent.entityId) {"
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "if (!isNew && pb && pb.source_eb_playbook_id !== agent.entityId) {"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
 ```
 
 This write goes round the editor check the PM asked for
@@ -105,11 +105,30 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Create the new playbook drafts"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "def base = prefix + slug(ebName)"
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "if (landed.playbook_key !== playbookKey) into(landed.playbook_key)"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "if (landed.playbook_key !== playbookKey) into(landed.playbook_key)"
 ```
 
 Who may make a playbook this way is obj-lb-playbook.create.r.only-the-legal-team-creates; who may import into one that exists is obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook: the same
 rule holds for a playbook the import makes. Today anyone signed in may; only an anonymous caller is refused.
+
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in · A playbook the agent builds in New Chat is brought in too, and the chat moves onto it
+**When** a reply in New Chat ends with a playbook the agent built, or a person clicks that reply's playbook card, **the system shall** bring the agent's playbook into ours as the playbook chat does (a first import makes a new draft; a playbook already made from it is followed, never imported again) and move the same conversation onto that playbook's chat, with the playbook beside it and its Publish; it **shall not** leave the playbook in the copilot's own canvas only, where it is not in Playbooks and cannot be published.
+
+```rule
+id: obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in
+ears: event
+uses: [obj-lb-playbook.f.source-eb-playbook-id]
+cases: [create]
+states: [obj-lb-playbook.s.draft]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.obj-lb-playbook-import-from-new-chat]
+examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.new-chat-builds-a-playbook]
+proofs: []
+sources:
+  - pm:answers.md "run the import in every chat (New Chat too)"
+  - fe:clavia/assistant/ClaviaCopilot.tsx "<ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} />"
+```
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook · A later import writes over the same playbook's name, description and clauses
 **When** a playbook of ours already holds the agent playbook's id, **the system shall** set its name, its description, both agent ids and its last change from the agent's copy, write every clause of the agent's copy over the clause row with the same key, and leave its status, version, published version and who can view it as they were.
@@ -273,8 +292,8 @@ questions: []
 examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.an-editor-is-skipped]
 proofs: []
 sources:
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "could not be brought in"
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "not retried on the next refresh: the next canvas the agent sends is"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "could not be brought in"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "not retried on the next refresh: the next canvas the agent sends is"
 ```
 
 Why an agent playbook is skipped (gone, empty, no clause ids) is e-playbook.r.a-gone-agent-playbook-is-skipped.
@@ -438,6 +457,22 @@ then:
 proof: none
 ```
 
+```example
+id: obj-lb-playbook.lb-playbook-import-from-eb.x.new-chat-builds-a-playbook
+rules: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in]
+case: create
+states: [obj-lb-playbook.s.draft]
+given:
+  - Ana, a lawyer, is in New Chat, and no playbook of ours holds a Buy-Side Mutual NDA
+when: Ana asks Clavia to create a buy-side Mutual NDA playbook, and the reply ends with its playbook card
+then:
+  - a new draft "Buy-Side Mutual NDA Negotiation Playbook" is made, owned by Ana
+  - the conversation moves onto that playbook's chat, the same conversation, with the playbook beside it and Publish in its header
+  - the copilot's own canvas on the agent's copy is not left open
+  - read back: the Playbooks list shows "Buy-Side Mutual NDA Negotiation Playbook" as a draft
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -508,4 +543,18 @@ door: two-way
 who: the PM team
 status: open
 answer: none
+```
+
+```question
+id: q.obj-lb-playbook-import-from-new-chat
+blocks: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in]
+ask: When the agent builds a playbook in New Chat, is it brought into ours, as in the playbook chat, or left as the agent's copy in the copilot's own canvas?
+options: [bring it in and move the conversation onto that playbook's chat, as Build with AI's chat does (recommended); leave it in the copilot's own canvas, not in Playbooks and with no Publish]
+recommended: bring it in and move the conversation onto that playbook's chat, as Build with AI's chat does
+default_if_no_answer: bring it in and move the conversation onto that playbook's chat, as Build with AI's chat does
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: bring it in, the recommended option — pm:answers.md "run the import in every chat (New Chat too)". Atlas LB-633 "Publish Playbook Button Not visible", filed by Aashima Chopra (Cority UAT); Sujal Aggarwal decided it on 2026-11-13, keeping the agent's copy for now.
 ```

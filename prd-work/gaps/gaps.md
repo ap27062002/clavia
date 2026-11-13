@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**161 confirmed, 0 still to check, 242 dropped.**
+**162 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 157 |
+| normal | 158 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 123 |
+| rule-differs | 124 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -52,6 +52,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-625-no-sample-chats | 1 |
 | slice.lb-627-playbook-mark-in-canvas | 1 |
 | slice.lb-628-apply-menu-shows-whole-labels | 1 |
+| slice.lb-633-new-chat-playbook-import | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -141,7 +142,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 25 |
-| part-2-playbooks | 58 |
+| part-2-playbooks | 59 |
 | part-4-requests | 75 |
 | part-9-settings | 3 |
 
@@ -154,7 +155,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (157)
+## Confirmed: normal (158)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -208,6 +209,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.archived | rule-differs | obj-lb-playbook-version.lb-playbook-publish.t.archived | screen text: "Publish (on an archived playbook)". Real effect: today it puts the archived playbook live again; the PM decided it is refused (obj-lb-playbook.r.publish-from-archived) | The playbook page no longer draws Publish on an archived playbook, but the publish automation never reads the status. Its only refusals are no playbook, not the owner, and more than 500 clauses, so a dialog left open in another tab, or a direct call, puts an archived playbook live again. | live:playbook.publish.v3.ts "} else if (truncated) {" | slice.obj-lb-playbook-version-lb-playbook-publish |
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.finish-clauses | rule-differs | obj-lb-playbook-version.lb-playbook-publish.t.finish-clauses | screen text: "Finish these 2 clauses: <keys>.". Real effect: never shown today: the automation refuses no clause, so a clause with no Starting Position is published (decided: obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused) | The publish automation starts an empty problems list and never adds to it, so a clause with no Starting Position is published and the dialog's Finish these clauses line never shows. | live:playbook.publish.v3.ts "def problems = []" | slice.obj-lb-playbook-version-lb-playbook-publish |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | rule-differs | obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | screen text: "Restored. It is published again. (or Restored to drafts. for one never published)". Real effect: the words say what today's automation does, but the decided rule sends every restored playbook to drafts | Restore says it is published again when the playbook had a published version, because the archive automation puts it back to live. The decided rule sends every restored playbook to drafts. | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "publishedVersion != null ? 'Restored. It is published again.'" | slice.obj-lb-playbook-lb-playbook-archive-unarchive |
+| rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in.left-in-the-copilot-canvas | rule-differs | obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in | a playbook the agent builds in New Chat is brought into ours, and the conversation moves onto that playbook's chat with the playbook beside it and its Publish | only the playbook chat runs the import; New Chat leaves the agent's copy in the copilot's own canvas, not in Playbooks and with no Publish | fe:clavia/playbooks/PlaybookAgentThread.tsx "the narrow layout with no canvas of its own" | slice.lb-633-new-chat-playbook-import |
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.a-failed-read-is-not-a-broken-link | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | the broken link page is for a link name no published playbook holds | a failed read of the link name has no row, so the page says the link is broken | fe:clavia/playbooks/PlaybookDetailsPage.tsx "const { playbook: row, loading } = usePlaybookByUniqueName(name)" | slice.playbook-details-page-read-failure |
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.a-failed-session-is-not-no-access | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | the no-access page is for a person who may not see the playbook | a failed read of who is signed in reads as no access | fe:data/playbookAccess.ts "if (!clean(me)) return false" | slice.playbook-details-page-read-failure |
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.a-paused-read-is-not-gone | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | gone is for a key that names no playbook | a read paused offline reads as no row, so the page says gone or broken | fe:lib/data.ts "loading: query.isLoading ?? false" | slice.playbook-details-page-read-failure |
@@ -352,8 +354,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control:screen.confirm-delete-playbook.delete | code has the control: the Delete Playbook dialog runs the delete on its Delete button at fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "onConfirm={pending.run}" |
 | missing-screen-control:screen.playbook-artifact.archived-banner-restore | code has the control: the Archived band shows Restore to the owner at fe:clavia/artifact/viewers/PlaybookArtifact.tsx "onClick={() => void restore()}>". Where restore lands is rule-differs:obj-lb-playbook.lb-playbook-archive-unarchive.t.toast. |
 | missing-screen-control:screen.playbook-artifact.restore-to-drafts | code has the control: the title menu has Restore on an archived playbook at fe:clavia/artifact/viewers/PlaybookArtifact.tsx "...(archived ? [{ label: RESTORE, icon:". Where restore lands is rule-differs:obj-lb-playbook.lb-playbook-archive-unarchive.t.toast. |
-| missing-screen-control:screen.playbook-chat.reply-card | code has the control: a click on the reply card brings the playbook in or opens it at fe:clavia/playbooks/PlaybookAgentThread.tsx "openCard.current = () => {" |
-| missing-screen-control:screen.playbook-chat.reply-done | code has the control: when a reply ends the chat reads the canvas back and brings it in at fe:clavia/playbooks/PlaybookAgentThread.tsx "const ended = was.current && !generating" |
+| missing-screen-control:screen.playbook-chat.reply-card | code has the control: a click on the reply card brings the playbook in or opens it at fe:clavia/playbooks/ImportAgentPlaybook.tsx "openCard.current = () => {" |
+| missing-screen-control:screen.playbook-chat.reply-done | code has the control: when a reply ends the chat reads the canvas back and brings it in at fe:clavia/playbooks/ImportAgentPlaybook.tsx "const ended = was.current && !generating" |
 | missing-screen-control:screen.playbook-create-screen.ask | code has the control: the ask box opens the playbook chat with the brief and writes nothing at fe:clavia/playbooks/PlaybookCreateScreen.tsx "const start = (brief: string, extra?: ComposerExtra) =>" |
 | missing-screen-control:screen.playbook-details-page.clone | same as missing-screen-control:screen.playbook-artifact.clone: the link page draws the same PlaybookArtifact title menu, so one fix covers both. |
 | missing-screen-control:screen.playbook-artifact.clone | LB-600: the PM took Clone out of the title menu (obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone), so the control left the book; superseded by rule-differs:screen.playbook-artifact.clone.no-clone-in-title-menu |
@@ -364,8 +366,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.lb-playbook-archive-delete.t.list-item | same as seed:obj-lb-playbook-the-list-row |
 | rule-differs:obj-lb-playbook.lb-playbook-duplicate.t.clone-failed | code does what the target says: rule a-copy-that-fails-says-so gives these words after Clone, at fe:clavia/playbooks/useClonePlaybook.ts "Couldn't clone this artifact. Try again.". The match no on the text row is book work; the dropped reason is in rule-differs:screen.playbook-artifact.not-ok-answer. |
 | rule-differs:obj-lb-playbook.lb-playbook-duplicate.t.list-item | same as seed:obj-lb-playbook-the-list-row |
-| rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.t.not-brought-in | code does what the target says: the skipped import shows the reason at fe:clavia/playbooks/PlaybookAgentThread.tsx "toast(`Clavia's playbook could not be brought in${result". The could not be opened words find.py saw are another case, a failed read after a card click. |
-| rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.t.silent-overwrite | code does what the target says: the import writes over ours with no word, which the PM chose, at fe:clavia/playbooks/PlaybookAgentThread.tsx "const result = await importFromEb({ artifactIds: [agent.artifactId] })". The ListPage tooltip find.py matched is not this control. |
+| rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.t.not-brought-in | code does what the target says: the skipped import shows the reason at fe:clavia/playbooks/ImportAgentPlaybook.tsx "toast(`Clavia's playbook could not be brought in${result". The could not be opened words find.py saw are another case, a failed read after a card click. |
+| rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.t.silent-overwrite | code does what the target says: the import writes over ours with no word, which the PM chose, at fe:clavia/playbooks/ImportAgentPlaybook.tsx "const result = await importFromEb({ artifactIds: [agent.artifactId] })". The ListPage tooltip find.py matched is not this control. |
 | rule-differs:obj-lb-playbook.lb-playbook-restore-version.t.menu-item | same as missing-action:obj-lb-playbook.lb-playbook-restore-version: the text row only says the control is not built. |
 | seed:obj-lb-playbook-an-archived-playbook | same as rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.archived |
 | seed:obj-lb-playbook-create-rename-description | same as missing-action:obj-lb-playbook.create, and the other missing-action rows of the no-code-yet write pages (rename, edit-description, set-audience, set-link-name, save-chat-id, change-owner, and clause add, edit, remove, rename-section, reorder). Each of those is the server automation that obj-lb-playbook.r.every-write-checks-the-editor asks for; this seed is the same gap told once for all of them |
@@ -400,7 +402,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | sibling-differs:obj-lb-playbook.set-link-name.injection | the target row is a book question, not a code gap: the page has no rule on injection for the code to break. Written in notes as book work. |
 | sibling-differs:obj-lb-playbook.set-link-name.shows-at-once | the target row is a book question, not a code gap: the page has no rule on shows-at-once for the code to break. Written in notes as book work. |
 | stale-code:obj-lb-playbook.lb-playbook-archive-archive | same as missing-action:obj-lb-playbook.lb-playbook-archive-archive: the automation is wanted, only its start is missing. |
-| stale-code:obj-lb-playbook.lb-playbook-import-from-eb | the chat starts it at fe:clavia/playbooks/PlaybookAgentThread.tsx "const result = await importFromEb({ artifactIds: [agent.artifactId] })" |
+| stale-code:obj-lb-playbook.lb-playbook-import-from-eb | the chat starts it at fe:clavia/playbooks/ImportAgentPlaybook.tsx "const result = await importFromEb({ artifactIds: [agent.artifactId] })" |
 | stale-code:obj-lb-playbook.lb-playbook-on-clause-change | a record trigger on OBJ_lb_playbook_clause starts it: be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "storage_by_unifyapps_on_any_change". Nobody presses anything, as the target says. |
 | stale-code:obj-lb-playbook.lb-playbook-restore-version | same as missing-action:obj-lb-playbook.lb-playbook-restore-version: the automation is wanted, only its start is missing. |
 | seed:legal-request-delete-is-shown-to-dec-2026-10 | fixed in PR (LB-329/LB-336 UI), not yet verified on the deployed version |

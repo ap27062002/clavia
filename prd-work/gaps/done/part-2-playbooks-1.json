@@ -434,12 +434,12 @@
   "part": "part-2-playbooks",
   "target_says": "screen text: \"Clavia's playbook could not be brought in (<reason>).\"",
   "code_does": "the screen builds its own words, nearly the same: \"Clavia's playbook could not be opened.\" (toast)",
-  "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"Clavia's playbook could not be opened.\"",
+  "source": "fe:clavia/playbooks/ImportAgentPlaybook.tsx \"Clavia's playbook could not be opened.\"",
   "severity": "normal",
   "slice": "slice.obj-lb-playbook-lb-playbook-import-from-eb",
   "feature": "feat.playbooks-build.scope.import-from-eb",
   "status": "dropped",
-  "reason": "code does what the target says: the skipped import shows the reason at fe:clavia/playbooks/PlaybookAgentThread.tsx \"toast(`Clavia's playbook could not be brought in${result\". The could not be opened words find.py saw are another case, a failed read after a card click.",
+  "reason": "code does what the target says: the skipped import shows the reason at fe:clavia/playbooks/ImportAgentPlaybook.tsx \"toast(`Clavia's playbook could not be brought in${result\". The could not be opened words find.py saw are another case, a failed read after a card click.",
   "found_by": "find.py",
   "hint": ""
  },
@@ -455,7 +455,7 @@
   "slice": "slice.obj-lb-playbook-lb-playbook-import-from-eb",
   "feature": "feat.playbooks-build.scope.import-from-eb",
   "status": "dropped",
-  "reason": "code does what the target says: the import writes over ours with no word, which the PM chose, at fe:clavia/playbooks/PlaybookAgentThread.tsx \"const result = await importFromEb({ artifactIds: [agent.artifactId] })\". The ListPage tooltip find.py matched is not this control.",
+  "reason": "code does what the target says: the import writes over ours with no word, which the PM chose, at fe:clavia/playbooks/ImportAgentPlaybook.tsx \"const result = await importFromEb({ artifactIds: [agent.artifactId] })\". The ListPage tooltip find.py matched is not this control.",
   "found_by": "find.py",
   "hint": ""
  },
@@ -743,7 +743,7 @@
   "slice": "slice.obj-lb-playbook-lb-playbook-import-from-eb",
   "feature": "feat.playbooks-build.scope.import-from-eb",
   "status": "dropped",
-  "reason": "the chat starts it at fe:clavia/playbooks/PlaybookAgentThread.tsx \"const result = await importFromEb({ artifactIds: [agent.artifactId] })\"",
+  "reason": "the chat starts it at fe:clavia/playbooks/ImportAgentPlaybook.tsx \"const result = await importFromEb({ artifactIds: [agent.artifactId] })\"",
   "found_by": "find.py",
   "hint": ""
  },
@@ -855,7 +855,7 @@
   "slice": "slice.obj-lb-playbook-lb-playbook-import-from-eb",
   "feature": "feat.playbooks-build.scope.import-from-eb",
   "status": "dropped",
-  "reason": "code has the control: a click on the reply card brings the playbook in or opens it at fe:clavia/playbooks/PlaybookAgentThread.tsx \"openCard.current = () => {\"",
+  "reason": "code has the control: a click on the reply card brings the playbook in or opens it at fe:clavia/playbooks/ImportAgentPlaybook.tsx \"openCard.current = () => {\"",
   "found_by": "find.py",
   "hint": ""
  },
@@ -871,7 +871,7 @@
   "slice": "slice.obj-lb-playbook-lb-playbook-import-from-eb",
   "feature": "feat.playbooks-build.scope.import-from-eb",
   "status": "dropped",
-  "reason": "code has the control: when a reply ends the chat reads the canvas back and brings it in at fe:clavia/playbooks/PlaybookAgentThread.tsx \"const ended = was.current && !generating\"",
+  "reason": "code has the control: when a reply ends the chat reads the canvas back and brings it in at fe:clavia/playbooks/ImportAgentPlaybook.tsx \"const ended = was.current && !generating\"",
   "found_by": "find.py",
   "hint": ""
  },

@@ -422,7 +422,7 @@
   "part": "part-2-playbooks",
   "target_says": "screen text: \"Clavia's playbook could not be brought in (<reason>).\"",
   "code_does": "the screen builds its own words, nearly the same: \"Clavia's playbook could not be opened.\" (toast)",
-  "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"Clavia's playbook could not be opened.\"",
+  "source": "fe:clavia/playbooks/ImportAgentPlaybook.tsx \"Clavia's playbook could not be opened.\"",
   "severity": "normal",
   "slice": "slice.obj-lb-playbook-lb-playbook-import-from-eb",
   "feature": "feat.playbooks-build.scope.import-from-eb",

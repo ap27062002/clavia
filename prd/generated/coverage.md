@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 96. Rules: 966 (decided 537, removed 119, today 248, unknown 62). Ripple rows: 123. Part-way rows: 23. Questions: 583.
+Things: 23. Actions: 96. Rules: 967 (decided 538, removed 119, today 248, unknown 62). Ripple rows: 123. Part-way rows: 23. Questions: 584.
 
 ## Per part
 
@@ -17,7 +17,7 @@ Things: 23. Actions: 96. Rules: 966 (decided 537, removed 119, today 248, unknow
 |---|---|---|---|
 | part-0-front | 0 | 0 | 28 |
 | part-1-chat | 121 | 2 | 23 |
-| part-2-playbooks | 186 | 11 | 83 |
+| part-2-playbooks | 187 | 11 | 84 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 432 | 13 | 324 |
 | part-6-vault | 163 | 23 | 95 |
@@ -57,7 +57,7 @@ Things: 23. Actions: 96. Rules: 966 (decided 537, removed 119, today 248, unknow
 | part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md | 14 | 1 | 7 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md | 6 | 0 | 1 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md | 15 | 0 | 5 |
-| part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md | 11 | 1 | 3 |
+| part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md | 12 | 1 | 4 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md | 4 | 0 | 1 |
 | part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md | 10 | 0 | 6 |
 | part-2-playbooks/obj-lb-playbook/rename.md | 7 | 0 | 2 |

@@ -104,7 +104,7 @@ deleted state for a linked thing that is gone (conv.deleted-link.r.a-deleted-lin
 | obj-lb-playbook.l.shared-with | n/a: platform users of the tenant, which are not records of this app and have no page | `shared_with[]` | many | nothing | id only | keep conv.deleted-link.r.a-deleted-link-reads-as-deleted | n/a: a platform user has no archived state in this app | n/a: platform users are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "Platform user ids the owner chose" · live:playbook.duplicate.v2.ts "record: {" |
 | obj-lb-playbook.l.old-member-owner | n/a: a member row, stored in `OBJ_lb_member`, whose thing page belongs to Settings and is not written | `owner` | one | nothing | id only | n/a: no action in this book deletes a member, and nothing reads this field | n/a: no action in this book archives a member | n/a: members are never merged | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "ENTITY_ID:OBJ_lb_member" · be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "Not used." |
 | obj-lb-playbook.l.source-eb-playbook | e-playbook | `source_eb_playbook_id` | one | nothing | id only | keep e-playbook.r.a-gone-agent-playbook-is-skipped | n/a: the agent's playbook has no archived state this app knows of | n/a: the agent's playbooks are never merged by this app | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "set when imported from Enterprise Brain e_playbook / e_artifact_detail" · be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "source_eb_playbook_id: entityId.toString()" |
-| obj-lb-playbook.l.source-eb-artifact | n/a: the platform's canvas record `e_artifact_detail`, with no page; see the Not written table on part-0-front/features.md | `source_eb_artifact_id` | one | nothing | id only | n/a: no action in this book deletes a canvas record, and the import is given its canvas ids by the chat, never from this field | n/a: a canvas record has no archived state in this app | n/a: canvas records are never merged | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "set when imported from Enterprise Brain e_playbook / e_artifact_detail" · fe:clavia/playbooks/PlaybookAgentThread.tsx "const result = await importFromEb({ artifactIds: [agent.artifactId] })" |
+| obj-lb-playbook.l.source-eb-artifact | n/a: the platform's canvas record `e_artifact_detail`, with no page; see the Not written table on part-0-front/features.md | `source_eb_artifact_id` | one | nothing | id only | n/a: no action in this book deletes a canvas record, and the import is given its canvas ids by the chat, never from this field | n/a: a canvas record has no archived state in this app | n/a: canvas records are never merged | clear obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "set when imported from Enterprise Brain e_playbook / e_artifact_detail" · fe:clavia/playbooks/ImportAgentPlaybook.tsx "const result = await importFromEb({ artifactIds: [agent.artifactId] })" |
 | obj-lb-playbook.l.chat | n/a: the platform's own chat case `service_hub_case`, with no page; see the Not written table on part-0-front/features.md | `chat_id` (stored by obj-lb-playbook.save-chat-id; no screen sends it yet, so today each browser's local storage) | one | nothing | id only | clear obj-lb-playbook.save-chat-id.r.a-deleted-chat-clears-the-id | n/a: a chat case has no archived state in this app | n/a: chat cases are never merged | clear obj-lb-playbook.lb-playbook-duplicate.r.a-copy-starts-with-no-chat | fe:clavia/playbooks/PlaybookAgentThread.tsx "The conversation a playbook was last worked in, kept per browser so a reopen reads none." · fe:data/chatCase.ts "const CASE_OBJECT = 'service_hub_case'" |
 
 ## 7. Points at me
@@ -190,7 +190,7 @@ sources:
   - fe:data/playbooks.ts "The row as it is stored NOW, read again rather than taken from the last render."
   - fe:data/playbookAccess.ts "The screens apply `canSee` and `canEdit`; a caller who goes round the screens is not"
   - fe:clavia/playbooks/playbookRowDialogs.tsx "audience: next.audience,"
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "await updatePlaybook(before.id, {"
 ```
 
@@ -213,7 +213,7 @@ sources:
   - fe:data/playbooks.ts "const stored = await reread()"
   - fe:data/playbooks.ts "return { ...toPayload(stored), ...edits }"
   - fe:clavia/playbooks/usePlaybookEditor.ts "const result = await edit(editOpInput(key, op))"
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
   - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "read for nothing, never written from here"
 ```
 

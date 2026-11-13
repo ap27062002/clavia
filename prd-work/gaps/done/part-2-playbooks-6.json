@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in.left-in-the-copilot-canvas",
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in",
+  "part": "part-2-playbooks",
+  "target_says": "a playbook the agent builds in New Chat is brought into ours, and the conversation moves onto that playbook's chat with the playbook beside it and its Publish",
+  "code_does": "only the playbook chat runs the import; New Chat leaves the agent's copy in the copilot's own canvas, not in Playbooks and with no Publish",
+  "source": "fe:clavia/playbooks/PlaybookAgentThread.tsx \"the narrow layout with no canvas of its own\"",
+  "severity": "normal",
+  "slice": "slice.lb-633-new-chat-playbook-import",
+  "feature": "feat.playbooks-build.scope.import-from-eb",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-633 (13 Nov, Cority UAT): Publish not visible on a playbook made in New Chat",
+  "found_by": "check-today-lb-633",
+  "hint": "",
+  "keep_near": ""
+ }
+]

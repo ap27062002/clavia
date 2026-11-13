@@ -81,7 +81,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Delete a playbook, completely and without condition](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) | obj-lb-playbook.lb-playbook-archive-delete | action | draft | 14 | 1 | 7 |
 | [Restore an archived playbook to drafts](part-2-playbooks/obj-lb-playbook/lb-playbook-archive-unarchive.md) | obj-lb-playbook.lb-playbook-archive-unarchive | action | draft | 6 | 0 | 1 |
 | [Copy a playbook (Duplicate, or Clone)](part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) | obj-lb-playbook.lb-playbook-duplicate | action | draft | 15 | 0 | 5 |
-| [Bring the agent's playbook into ours, after a chat reply](part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) | obj-lb-playbook.lb-playbook-import-from-eb | action | draft | 11 | 1 | 3 |
+| [Bring the agent's playbook into ours, after a chat reply](part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) | obj-lb-playbook.lb-playbook-import-from-eb | action | draft | 12 | 1 | 4 |
 | [Stamp a playbook's last change whenever one of its clauses changes](part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md) | obj-lb-playbook.lb-playbook-on-clause-change | action | draft | 4 | 0 | 1 |
 | [Restore an older version's clauses into the draft](part-2-playbooks/obj-lb-playbook/lb-playbook-restore-version.md) | obj-lb-playbook.lb-playbook-restore-version | action | draft | 10 | 0 | 6 |
 | [Rename a playbook](part-2-playbooks/obj-lb-playbook/rename.md) | obj-lb-playbook.rename | action | draft | 7 | 0 | 2 |

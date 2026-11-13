@@ -138,7 +138,7 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "The Enterprise Brain playbook record was not found, or is not readable by the user running the import."
   - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "The Enterprise Brain playbook holds no clauses, so there is nothing to import."
   - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Every clause in the Enterprise Brain playbook is missing an id, so none can be keyed."
-  - fe:clavia/playbooks/PlaybookAgentThread.tsx "toast(`Clavia's playbook could not be brought in"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "toast(`Clavia's playbook could not be brought in"
 ```
 
 ```example
