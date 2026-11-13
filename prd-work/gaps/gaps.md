@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**290 confirmed, 0 still to check, 334 dropped.**
+**293 confirmed, 0 still to check, 334 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 285 |
+| normal | 288 |
 
 | kind | rows |
 |---|---|
 | missing-action | 42 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 144 |
+| rule-differs | 147 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -69,6 +69,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-636-apply-choice-notes | 2 |
 | slice.lb-644-review-shows-section-numbers | 1 |
 | slice.lb-652-account-menu-look | 3 |
+| slice.lb-779-login-page-look | 3 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -193,7 +194,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 32 |
+| part-1-chat | 35 |
 | part-2-playbooks | 62 |
 | part-4-requests | 94 |
 | part-6-vault | 51 |
@@ -210,7 +211,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (285)
+## Confirmed: normal (288)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -232,8 +233,11 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:chat-turn.f.steps.thoughts-above-the-reply | rule-differs | chat-turn.f.steps | the trace is what the reply says it did before it answered, in order, and a reply's steps are shown above it (Atlas LB-587: steps saved after the answer showed under it as loose grey lines) | the copilot SDK 0.9.0 grouped steps saved after a reply as intermediateThoughts and drew them under the answer, unfolded, and a turn with two bot messages got a second Thoughts header | fe:clavia/chat/sdkThoughtsAbove.test.ts "a turn with two replies keeps one Thoughts block, every step in it, above both" | slice.chat-turn-thoughts-above-reply |
 | rule-differs:feat.chat-ask.scope.composer.word-selection-chip | rule-differs | feat.chat-ask.scope.composer | the composer is what you type and the pills a menu adds in front of it; the scope row names the web composer only, and the book has no page for the Word add-in's Ask pane or the selected-text chip it puts above a sent message | the Word Ask pane sends the selected text on the message as its reference chip (additional.reference); while the agent replied, the server's updates of that message carried an additional with no reference, and @unifyapps/app-builder-sdk 0.9.0 put the server's additional in place of the local one, so the chip above the sent message went away (seen at about 6 s and 60 s, LB-534) | fe:ask/copilotSettings.ts "export function wordSelectionReference(selection: string) {" | slice.chat-turn-word-selection-chip-kept |
 | rule-differs:screen.composer.box.new-chat-conversation-placeholder | rule-differs | screen.composer.box | the box says Write a message… in a conversation (screen.composer.box); the prototype's conversation box reads Write a message… and only its Home box asks Ask anything, or hand over a piece of work… (proto:src/app.js) | a New Chat conversation, once sent or reopened from History, kept the greeting's placeholder Ask anything, or hand over a piece of work… in its docked box, because HomeScreen passes that one placeholder to the copilot dock for both the opening and the conversation (Atlas LB-563) | fe:clavia/chat/chatStart.ts "return home && !opening ? CONVERSATION_PLACEHOLDER : placeholder" | slice.composer-box-new-chat-placeholder |
+| rule-differs:screen.forgot-password.plain-card | rule-differs | screen.forgot-password | Forgot your password and Update password sit in the same two halves as the sign-in page, with the platform's own words from unify-apps/www (Send Reset Link, Back to Login, Submit, Passwords do not match) and their behaviour as before (Atlas LB-779) | both pages are one white card in the middle of a grey page, titled Forgot your password? and Set a new password, with Send reset instructions and Update password | fe:App.tsx "element={<ForgotPassword />}" | slice.lb-779-login-page-look |
 | rule-differs:screen.home-screen.k.before-first-answer.circular-loader | rule-differs | screen.home-screen.k.before-first-answer | one circular loader until the copilot has loaded or a conversation's draft is read | an empty block of full height | fe:clavia/home/HomeScreen.tsx "<Suspense fallback={<div className=" | slice.playbook-details-page-loading |
 | rule-differs:screen.home-screen.send.home-box-look | rule-differs | screen.home-screen.send | New Chat's ask box before the first message is the reference app's Home box (clavia-psi.vercel.app/#home): 16px corners, a 1px #E8E4DF border, no shadow, 16.5px text, + on the left, the model picker and a send arrow on the right, 660px wide | New Chat's opening wore Build with AI's box (.pb-create-ask): 24px corners, a shadow, a #EDEBE8 border, 15px text, no model picker and no send arrow (QA measured 115px tall; LB-495) | fe:clavia/chat/CopilotDock.tsx "keepSend={opening}" | slice.home-screen-ask-box |
+| rule-differs:screen.login.brand.no-brand-half | rule-differs | screen.login.brand | the sign-in pages are two halves: on the left a forest photograph with Clavia and the quill, The Legal Brain, the pitch line and the two legal words as words with no action; on the right one card (Atlas LB-779) | the sign-in, forgot and new password pages are one white card in the middle of a grey page, with no brand | fe:App.tsx "element={<Login />}" | slice.lb-779-login-page-look |
+| rule-differs:screen.login.title.log-in-card | rule-differs | screen.login.title | the card shows the paper quill, Ask Clavia and Your Legal Brain that gets work done; Username* and Password* name an empty box under it on Continue and send nothing; Continue reads Signing in… while it runs; the reason shows above the boxes; New to Clavia? Ask your legal operations admin for access. sits at the foot; the first single sign-on button is dark and the rest outlined (Atlas LB-779) | the card says Log in to your account; the browser stops an empty box with its own bubble; Continue shows a spinning circle; the reason shows under the boxes; there is no help line | fe:App.tsx "element={<Login />}" | slice.lb-779-login-page-look |
 | rule-differs:screen.rail.account-settings.sliders-icon | rule-differs | screen.rail.account-settings | Settings, with a cog, the first row of the menu under the person's name (Atlas LB-652) | Settings shows the sliders icon | fe:clavia/RailUser.tsx "name: 'Settings'" | slice.lb-652-account-menu-look |
 | rule-differs:screen.rail.account.white-menu | rule-differs | screen.rail.account | the person's row shows a chevron that points up while the menu is open, and opens a small menu just above the row, in the rail's own dark green, with the person's name on its first line (Atlas LB-652) | the person's row shows only their face and name, and opens a white popover with no name on top | fe:clavia/RailUser.tsx "onClick={menu.toggle}" | slice.lb-652-account-menu-look |
 | rule-differs:screen.rail.collapse.folds-beside-a-playbook | rule-differs | screen.rail.collapse | the nav rail folds while a playbook is docked beside its chat, as it does for Submit with AI, and leaving gives back the rail the person had (Atlas LB-576, Aashima Chopra) | only Submit with AI asked for the fold, so a person who had unfolded the rail kept it open beside a playbook and its chat | fe:clavia/assistant/AssistantScreen.tsx "the chat shares the width with the request, so the rail folds while it is open (LB-351)" | slice.chat-thread-edit-with-chat-opening |

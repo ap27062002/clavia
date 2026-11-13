@@ -1,10 +1,8 @@
 import * as React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AlertCircle, Check, LoaderCircle } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useUpdatePassword } from '@unifyapps/app-builder-sdk/hooks/auth'
-import { Button } from '@/components/ui/button'
-import { PasswordInput } from '@/components/ui/password-input'
-import { Label } from '@/components/ui/label'
+import { AuthButton, AuthError, AuthField, AuthLayout } from '@/routes/AuthLayout'
 import { usePasswordPolicy } from '@/lib/passwordPolicy'
 
 // Update-password route — the destination the SDK auto-redirects to when the backend
@@ -20,27 +18,6 @@ import { usePasswordPolicy } from '@/lib/passwordPolicy'
 
 function resolveReturnTo(): string | null {
   return new URLSearchParams(window.location.search).get('returnTo')
-}
-
-function ErrorAlert({ message }: { message?: string }) {
-  if (!message) return null
-  return (
-    <div
-      role="alert"
-      className="flex w-full items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-    >
-      <AlertCircle className="mt-0.5 size-4 shrink-0" />
-      <span>{message}</span>
-    </div>
-  )
-}
-
-function AuthCard({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex w-[416px] max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-border bg-background px-8 py-10 shadow-sm">
-      {children}
-    </div>
-  )
 }
 
 export default function UpdatePassword() {
@@ -64,10 +41,12 @@ export default function UpdatePassword() {
     : unmetRules.length > 0
       ? 'Your password does not meet the requirements below.'
       : !passwordsMatch
-        ? 'The two passwords do not match.'
+        ? 'Passwords do not match'
         : undefined
 
-  const serverError = (update.error as { message?: string } | null)?.message
+  const serverError = update.isError
+    ? ((update.error as { message?: string } | null)?.message ?? 'Couldn’t update password')
+    : undefined
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -88,89 +67,61 @@ export default function UpdatePassword() {
     )
   }
 
+  const busy = update.isPending || isPolicyLoading
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
-      <AuthCard>
-        <div className="mb-2 text-center">
-          <h1 className="font-serif text-2xl font-medium text-foreground">Set a new password</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Choose a new password to continue to your account.</p>
-        </div>
-
-        <form className="mt-6 flex flex-col gap-5" onSubmit={handleSubmit}>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="new-password">New password</Label>
-            <PasswordInput
-              id="new-password"
-              autoFocus
-              autoComplete="new-password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="confirm-password">Confirm new password</Label>
-            <PasswordInput
-              id="confirm-password"
-              autoComplete="new-password"
-              placeholder="••••••••"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              required
-            />
-          </div>
-
-          <ul className="flex flex-col gap-1.5">
-            {rules.map((rule) => {
-              const met = rule.test(password)
-              return (
-                <li
-                  key={rule.id}
-                  className={`flex items-center gap-2 text-sm ${
-                    met ? 'text-emerald-600' : 'text-muted-foreground'
-                  }`}
-                >
-                  <Check className={`size-4 shrink-0 ${met ? 'opacity-100' : 'opacity-30'}`} />
-                  {rule.label}
-                </li>
-              )
-            })}
-            <li
-              className={`flex items-center gap-2 text-sm ${
-                passwordsMatch ? 'text-emerald-600' : 'text-muted-foreground'
-              }`}
-            >
-              <Check className={`size-4 shrink-0 ${passwordsMatch ? 'opacity-100' : 'opacity-30'}`} />
-              Both passwords match
+    <AuthLayout>
+      <form className="lg-card" noValidate onSubmit={handleSubmit}>
+        <h2 className="lg-title sm">Update password</h2>
+        <p className="lg-tagline">Please update your password on first sign-in</p>
+        <AuthError message={validationError ?? serverError} />
+        <AuthField
+          id="new-password"
+          label="Password"
+          password
+          autoFocus
+          autoComplete="new-password"
+          placeholder="••••••••"
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value)
+            // typing clears the platform's refusal (dec.2026-11-14.reset-pages-reason-clears-on-typing)
+            if (update.isError) update.reset()
+          }}
+        />
+        <AuthField
+          id="confirm-password"
+          label="Confirm Password"
+          password
+          autoComplete="new-password"
+          placeholder="••••••••"
+          value={confirm}
+          onChange={(e) => {
+            setConfirm(e.target.value)
+            // typing clears the platform's refusal (dec.2026-11-14.reset-pages-reason-clears-on-typing)
+            if (update.isError) update.reset()
+          }}
+        />
+        <ul className="lg-rules">
+          {rules.map((rule) => (
+            <li key={rule.id} className={rule.test(password) ? 'met' : undefined}>
+              <Check aria-hidden="true" />
+              {rule.label}
             </li>
-            {/* every row here is one the browser can decide. The policy's server-only rules
-                (common passwords, your own name/email) are enforced by the API and surface
-                in its rejection — see @/lib/passwordPolicy for why they aren't listed. */}
-          </ul>
-
-          {notes.length > 0 && (
-            <p className="text-xs text-muted-foreground">
-              {notes.join(' ')}
-            </p>
-          )}
-
-          <ErrorAlert message={validationError ?? serverError} />
-
-          <Button
-            type="submit"
-            size="lg"
-            className="h-11 w-full"
-            disabled={update.isPending || isPolicyLoading}
-          >
-            {(update.isPending || isPolicyLoading) && (
-              <LoaderCircle className="size-4 animate-spin" />
-            )}
-            Update password
-          </Button>
-        </form>
-      </AuthCard>
-    </main>
+          ))}
+          <li className={passwordsMatch ? 'met' : undefined}>
+            <Check aria-hidden="true" />
+            Both passwords match
+          </li>
+          {/* every row here is one the browser can decide. The policy's server-only rules
+              (common passwords, your own name/email) are enforced by the API and surface
+              in its rejection — see @/lib/passwordPolicy for why they aren't listed. */}
+        </ul>
+        {notes.length > 0 && <p className="lg-note">{notes.join(' ')}</p>}
+        <AuthButton pending={busy} disabled={busy}>
+          Submit
+        </AuthButton>
+      </form>
+    </AuthLayout>
   )
 }

@@ -1,14 +1,11 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle, ArrowLeft, LoaderCircle, Mail } from "lucide-react";
 import {
   useIdentityProviders,
   useIdentityProviderLogin,
 } from "@unifyapps/app-builder-sdk";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/ui/password-input";
-import { Label } from "@/components/ui/label";
+import { ClaviaQuill } from "@/clavia/Quill";
+import { AuthButton, AuthCard, AuthError, AuthField, AuthLayout, AuthLoading } from "@/routes/AuthLayout";
 import { isWordPane, signInWithDialog } from "@/word/office";
 import { resolveReturnTo, wordLanding } from "@/routes/returnTo";
 import WordSignIn from "@/word/WordSignIn";
@@ -59,32 +56,51 @@ const isPassword = (idp: IdentityProvider) =>
 const isOtp = (idp: IdentityProvider) =>
   idp.type === "PASSWORD" && idp.configProvider === "OTP";
 
-function ErrorAlert({ message }: { message?: string }) {
-  if (!message) return null;
+// The header every view of this page shares: the quill, "Ask Clavia" and the tagline. The quill
+// greets on arrival and writes while a sign-in is running (LB-779); once it has written, a
+// failed attempt settles it back to idle rather than greeting again.
+function CardHeading({ pending }: { pending: boolean }) {
+  const [hasWorked, setHasWorked] = React.useState(false);
+  if (pending && !hasWorked) setHasWorked(true);
+  const state = pending ? "work" : hasWorked ? "idle" : "greet";
   return (
-    <div
-      role="alert"
-      className="flex w-full items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-    >
-      <AlertCircle className="mt-0.5 size-4 shrink-0" />
-      <span>{message}</span>
-    </div>
+    <>
+      <div className="lg-float">
+        <ClaviaQuill tone="paper" className="lg-mark" state={state} then={state === "greet" ? "idle" : undefined} />
+      </div>
+      <h2 className="lg-title">
+        Ask <em>Clavia</em>
+      </h2>
+      <p className="lg-tagline">Your Legal Brain that gets work done</p>
+    </>
   );
 }
 
-function AuthCard({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex w-[416px] max-w-[calc(100vw-2rem)] flex-col rounded-2xl border border-border bg-background px-8 py-10 shadow-sm">
-      {children}
-    </div>
-  );
+// The boxes are off while a sign-in runs, so a refusal would leave the cursor nowhere: put it back
+// in `id` once the try ends with a reason (dec.2026-11-14.login-boxes-off-while-signing-in).
+function useFocusAfterRefusal(pending: boolean, error: string | undefined, id: string) {
+  const wasPending = React.useRef(false);
+  React.useEffect(() => {
+    if (wasPending.current && !pending && error) document.getElementById(id)?.focus();
+    wasPending.current = pending;
+  }, [pending, error, id]);
 }
 
-function CardHeading() {
+const HELP = "New to Clavia? Ask your legal operations admin for access.";
+
+// Continue's label, with the artifact's pen writing beside it while a sign-in runs.
+function ContinueLabel({ pending }: { pending: boolean }) {
+  if (!pending) return <>Continue</>;
   return (
-    <h1 className="mb-8 text-center font-serif text-2xl font-medium text-foreground">
-      Log in to your account
-    </h1>
+    <>
+      <svg className="lg-pen" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <g>
+          <path d="M10.9 2.2C11.4 1.7 12.2 1.7 12.7 2.2L13.3 2.8C13.8 3.3 13.8 4.1 13.3 4.6L6.2 11.7 3.4 12.5 4.2 9.7Z" />
+          <path d="M9.8 3.4l2.3 2.3" />
+        </g>
+      </svg>
+      Signing in…
+    </>
   );
 }
 
@@ -166,6 +182,13 @@ export default function Login() {
     [login, returnTo, wordScreen, openWordPane],
   );
 
+  // Typing again clears what the last attempt said was wrong (LB-779, as the artifact does).
+  const { error: loginError, reset: resetLogin } = login;
+  const clearError = React.useCallback(() => {
+    if (loginError) resetLogin();
+    setDialogError(undefined);
+  }, [loginError, resetLogin]);
+
   const errorMessage = isError
     ? "Sorry, we could not fetch the login details."
     : ((login.error as { message?: string } | null)?.message ?? dialogError);
@@ -198,16 +221,28 @@ export default function Login() {
     );
   }
 
-  if (isLoading) {
+  // The Word sign-in dialog draws only the card (dec.2026-11-14.word-dialog-shows-only-the-card).
+  const cardOnly = Boolean(wordDialogIdp());
+
+  // The Word pane keeps a plain spinner while it loads: its own sign-in screen follows, not this page.
+  if (isLoading && isWordPane() && !wordDialogIdp()) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-muted/30">
-        <LoaderCircle className="size-6 animate-spin text-muted-foreground" />
+      <main className="flex min-h-screen items-center justify-center">
+        <AuthLoading />
       </main>
     );
   }
 
+  if (isLoading) {
+    return (
+      <AuthLayout cardOnly={cardOnly}>
+        <AuthLoading />
+      </AuthLayout>
+    );
+  }
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
+    <AuthLayout cardOnly={cardOnly}>
       {mode === "sso" && (
         <SsoView
           idps={ssoIdps}
@@ -217,7 +252,11 @@ export default function Login() {
           onSelect={(idp) =>
             submitLogin({ type: "sso", identityProviderId: idp.id!, returnTo })
           }
-          onUsernameLogin={() => setMode(passwordIdp ? "password" : "otp")}
+          onUsernameLogin={() => {
+            // the reason belongs to the view it was given on (dec.2026-11-14.login-reason-clears-on-view-switch)
+            clearError();
+            setMode(passwordIdp ? "password" : "otp");
+          }}
         />
       )}
 
@@ -227,7 +266,11 @@ export default function Login() {
           error={errorMessage}
           pending={login.isPending}
           showBack={ssoIdps.length > 0}
-          onBack={() => setMode("sso")}
+          onBack={() => {
+            clearError();
+            setMode("sso");
+          }}
+          onEdit={clearError}
           onSubmit={(username, password) =>
             submitLogin({
               type: "password",
@@ -245,7 +288,11 @@ export default function Login() {
           error={errorMessage}
           pending={login.isPending}
           showBack={ssoIdps.length > 0}
-          onBack={() => setMode("sso")}
+          onBack={() => {
+            clearError();
+            setMode("sso");
+          }}
+          onEdit={clearError}
           onSubmit={(username) =>
             submitLogin({
               type: "otp",
@@ -259,11 +306,11 @@ export default function Login() {
 
       {mode === null && (
         <AuthCard>
-          <CardHeading />
-          <ErrorAlert message={errorMessage ?? "No sign-in methods are configured for this application."} />
+          <CardHeading pending={false} />
+          <AuthError message={errorMessage ?? "No sign-in methods are configured for this application."} />
         </AuthCard>
       )}
-    </main>
+    </AuthLayout>
   );
 }
 
@@ -284,45 +331,22 @@ function SsoView({
 }) {
   return (
     <AuthCard>
-      <CardHeading />
-      <div className="flex flex-col gap-3">
+      <CardHeading pending={pending} />
+      <AuthError message={error} />
+      <div className="lg-stack">
         {idps.map((idp, index) => (
-          <Button
-            key={idp.id}
-            variant={index === 0 ? "default" : "outline"}
-            size="lg"
-            className="h-10 w-full"
-            disabled={pending}
-            onClick={() => onSelect(idp)}
-          >
-            {idp.iconUrl ? (
-              <img src={idp.iconUrl} alt="" className="size-4" />
-            ) : null}
+          <AuthButton key={idp.id} type="button" alt={index > 0} disabled={pending} onClick={() => onSelect(idp)}>
+            {idp.iconUrl ? <img src={idp.iconUrl} alt="" /> : null}
             {(idp.uiConfig?.button?.value as string | undefined) ?? idp.name}
-          </Button>
+          </AuthButton>
         ))}
-      </div>
-
-      {hasUsernameLogin && (
-        <div className="mt-3">
-          <Button
-            variant="outline"
-            size="lg"
-            className="h-10 w-full"
-            disabled={pending}
-            onClick={onUsernameLogin}
-          >
-            <Mail className="size-4" />
+        {hasUsernameLogin && (
+          <AuthButton type="button" alt disabled={pending} onClick={onUsernameLogin}>
             Login via Username
-          </Button>
-        </div>
-      )}
-
-      {error && (
-        <div className="mt-3">
-          <ErrorAlert message={error} />
-        </div>
-      )}
+          </AuthButton>
+        )}
+      </div>
+      <p className="lg-help">{HELP}</p>
     </AuthCard>
   );
 }
@@ -333,6 +357,7 @@ function PasswordView({
   pending,
   showBack,
   onBack,
+  onEdit,
   onSubmit,
 }: {
   idp: IdentityProvider;
@@ -340,71 +365,68 @@ function PasswordView({
   pending: boolean;
   showBack: boolean;
   onBack: () => void;
+  onEdit: () => void;
   onSubmit: (username: string, password: string) => void;
 }) {
   const [username, setUsername] = React.useState("");
   const [password, setPassword] = React.useState("");
+  // An empty box is named on Continue, rather than the pair being sent and called wrong.
+  const [tried, setTried] = React.useState(false);
+  const noUser = tried && !username.trim();
+  const noPass = tried && !password;
+  const usernameLabel = (idp.uiConfig?.form?.usernameLabel as string | undefined) ?? "Username";
+  useFocusAfterRefusal(pending, error, "password");
 
   return (
-    <AuthCard>
-      <CardHeading />
-      <form
-        className="flex flex-col gap-5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSubmit(username, password);
+    <form
+      className="lg-card"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        setTried(true);
+        if (!username.trim()) return document.getElementById("username")?.focus();
+        if (!password) return document.getElementById("password")?.focus();
+        onSubmit(username, password);
+      }}
+    >
+      <CardHeading pending={pending} />
+      <AuthError message={error} />
+      <AuthField
+        id="username"
+        label={`${usernameLabel}*`}
+        autoFocus
+        autoComplete="username"
+        placeholder={`Enter your ${usernameLabel.toLowerCase()}`}
+        value={username}
+        disabled={pending}
+        error={noUser ? `Enter your ${usernameLabel.toLowerCase()}.` : undefined}
+        onChange={(e) => {
+          setUsername(e.target.value);
+          onEdit();
         }}
-      >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="username">
-            {(idp.uiConfig?.form?.usernameLabel as string | undefined) ?? "Username"}
-          </Label>
-          <Input
-            id="username"
-            autoFocus
-            autoComplete="username"
-            placeholder="Enter your username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="password">Password</Label>
-          <PasswordInput
-            id="password"
-            autoComplete="current-password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-
-        <div className="-mt-2 flex justify-end">
-          <Link
-            to="/forgot-password"
-            className="text-sm font-semibold text-primary hover:underline"
-          >
-            Forgot password?
-          </Link>
-        </div>
-
-        <ErrorAlert message={error} />
-
-        <Button
-          type="submit"
-          size="lg"
-          className="h-11 w-full"
-          disabled={pending}
-        >
-          {pending && <LoaderCircle className="size-4 animate-spin" />}
-          Continue
-        </Button>
-      </form>
-
-      {showBack && <BackToLogin onBack={onBack} />}
-    </AuthCard>
+      />
+      <AuthField
+        id="password"
+        label="Password*"
+        password
+        autoComplete="current-password"
+        placeholder="Enter your password"
+        value={password}
+        disabled={pending}
+        error={noPass ? "Enter your password." : undefined}
+        onChange={(e) => {
+          setPassword(e.target.value);
+          onEdit();
+        }}
+      />
+      <Link to="/forgot-password" className="lg-link">
+        Forgot password?
+      </Link>
+      <AuthButton pending={pending} disabled={pending}>
+        <ContinueLabel pending={pending} />
+      </AuthButton>
+      {showBack ? <BackToLogin onBack={onBack} disabled={pending} /> : <p className="lg-help">{HELP}</p>}
+    </form>
   );
 }
 
@@ -413,66 +435,60 @@ function OtpView({
   pending,
   showBack,
   onBack,
+  onEdit,
   onSubmit,
 }: {
   error?: string;
   pending: boolean;
   showBack: boolean;
   onBack: () => void;
+  onEdit: () => void;
   onSubmit: (username: string) => void;
 }) {
   const [username, setUsername] = React.useState("");
+  const [tried, setTried] = React.useState(false);
+  const noUser = tried && !username.trim();
+  useFocusAfterRefusal(pending, error, "otp-username");
 
   return (
-    <AuthCard>
-      <CardHeading />
-      <form
-        className="flex flex-col gap-5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSubmit(username);
+    <form
+      className="lg-card"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        setTried(true);
+        if (!username.trim()) return document.getElementById("otp-username")?.focus();
+        onSubmit(username);
+      }}
+    >
+      <CardHeading pending={pending} />
+      <AuthError message={error} />
+      <AuthField
+        id="otp-username"
+        label="Username*"
+        autoFocus
+        autoComplete="username"
+        placeholder="Enter your username"
+        value={username}
+        disabled={pending}
+        error={noUser ? "Enter your username." : undefined}
+        onChange={(e) => {
+          setUsername(e.target.value);
+          onEdit();
         }}
-      >
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="otp-username">Username</Label>
-          <Input
-            id="otp-username"
-            autoFocus
-            autoComplete="username"
-            placeholder="Enter your username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-          />
-        </div>
-
-        <ErrorAlert message={error} />
-
-        <Button
-          type="submit"
-          size="lg"
-          className="h-11 w-full"
-          disabled={pending}
-        >
-          {pending && <LoaderCircle className="size-4 animate-spin" />}
-          Continue
-        </Button>
-      </form>
-
-      {showBack && <BackToLogin onBack={onBack} />}
-    </AuthCard>
+      />
+      <AuthButton pending={pending} disabled={pending}>
+        <ContinueLabel pending={pending} />
+      </AuthButton>
+      {showBack ? <BackToLogin onBack={onBack} disabled={pending} /> : <p className="lg-help">{HELP}</p>}
+    </form>
   );
 }
 
-function BackToLogin({ onBack }: { onBack: () => void }) {
+function BackToLogin({ onBack, disabled }: { onBack: () => void; disabled: boolean }) {
   return (
-    <button
-      type="button"
-      onClick={onBack}
-      className="mt-5 inline-flex items-center justify-center gap-1.5 self-center text-sm font-semibold text-muted-foreground hover:text-foreground"
-    >
-      <ArrowLeft className="size-4" />
-      Back to login
+    <button type="button" onClick={onBack} disabled={disabled} className="lg-link center">
+      ← Back to login
     </button>
   );
 }

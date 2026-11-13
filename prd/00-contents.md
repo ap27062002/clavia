@@ -238,7 +238,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| ["Screens index: the master chat"](screens/part-1-chat.md) | book.screens-part-1-chat | screens | draft | 0 | 0 | 3 |
+| ["Screens index: the master chat"](screens/part-1-chat.md) | book.screens-part-1-chat | screens | draft | 0 | 0 | 5 |
 | [Screens index: Playbooks](screens/part-2-playbooks.md) | book.screens-part-2-playbooks | screens | draft | 0 | 0 | 0 |
 | [Screens index: Templates](screens/part-3-templates.md) | book.screens-part-3-templates | screens | draft | 0 | 0 | 0 |
 | [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |
@@ -445,6 +445,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Terminating an expired document does not restart its 7 years](decisions/dec.2026-11-13.termination-after-expiry-keeps-the-clock.md) | dec.2026-11-13.termination-after-expiry-keeps-the-clock | decision | agreed | 0 | 0 | 0 |
 | [An edit that makes a document due for the retention erase warns before it saves](decisions/dec.2026-11-13.warn-before-an-edit-makes-it-due.md) | dec.2026-11-13.warn-before-an-edit-makes-it-due | decision | agreed | 0 | 0 | 0 |
 | [A delete goes ahead while the platform cannot erase a version's copy; the copies wait inside the platform for a purge](decisions/dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge.md) | dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge | decision | agreed | 0 | 0 | 0 |
+| [The username and password boxes are off while a sign-in runs, and after a refusal the cursor goes back to the Password box](decisions/dec.2026-11-14.login-boxes-off-while-signing-in.md) | dec.2026-11-14.login-boxes-off-while-signing-in | decision | agreed | 0 | 0 | 0 |
+| [The sign-in reason goes when the card turns to another view, and the view cannot turn while a sign-in runs](decisions/dec.2026-11-14.login-reason-clears-on-view-switch.md) | dec.2026-11-14.login-reason-clears-on-view-switch | decision | agreed | 0 | 0 | 0 |
+| [On the forgot and update password pages the reason goes as soon as the person types](decisions/dec.2026-11-14.reset-pages-reason-clears-on-typing.md) | dec.2026-11-14.reset-pages-reason-clears-on-typing | decision | agreed | 0 | 0 | 0 |
+| [The Word sign-in dialog shows only the card, with no brand half](decisions/dec.2026-11-14.word-dialog-shows-only-the-card.md) | dec.2026-11-14.word-dialog-shows-only-the-card | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

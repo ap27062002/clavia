@@ -1,0 +1,166 @@
+/* The sign-in pages (Login, ForgotPassword, UpdatePassword; LB-779): the PM's artifact "Clavia
+   Sign-in Pages" (prototype/handoff/login/Login.html), with the values the prototype's login.css
+   took from it. The prototype's tokens are the app's --cv-* ones (clavia/tokens.css), and the mark
+   is the app's own quill (clavia/Quill.tsx). Every class and keyframe is prefixed lg-. */
+
+.lg {
+  min-height: 100dvh;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  /* the artifact's page colour, a shade warmer than the app's white */
+  background: #F8F7F4;
+  font-family: var(--cv-font); font-size: 14px; line-height: normal;
+  color: var(--cv-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- left: the brand, on the still photograph ---------- */
+.lg-brand {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  /* 44px plus the 18px the artifact's Privacy / Terms line took, so the pitch sits where it does
+     there; the line itself waits for its addresses */
+  padding: 56px 64px 62px;
+  color: #F3EEE3;
+  background-color: #0A1A10;
+  background-position: center; background-size: cover; background-repeat: no-repeat;
+}
+/* darkens the photograph to the left and toward the foot, so the words stay readable */
+.lg-brand::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 14, 8, .55) 0%, rgba(5, 14, 8, .15) 65%, rgba(5, 14, 8, 0) 100%),
+    linear-gradient(180deg, rgba(5, 14, 8, .3) 0%, rgba(5, 14, 8, 0) 30%, rgba(5, 14, 8, .4) 62%, rgba(5, 14, 8, .75) 100%);
+}
+.lg-brand > * { position: relative; z-index: 1; }
+.lg-logo { display: flex; align-items: center; gap: 10px; }
+.lg-logo .cq { width: 34px; height: 34px; }
+.lg-logo b {
+  font-family: var(--cv-serif); font-weight: 400; font-size: 30px;
+  letter-spacing: -.2px; color: #F3EEE3;
+}
+.lg-pitch { margin: auto 0; padding-top: 38vh; display: grid; gap: 22px; max-width: 560px; }
+.lg-pitch h1 {
+  margin: 0; font-family: var(--cv-serif); font-weight: 400; color: #F3EEE3;
+  font-size: clamp(44px, 4.6vw, 64px); line-height: 1.05; letter-spacing: -.5px;
+}
+.lg-pitch p {
+  margin: 0; font-size: clamp(17px, 1.5vw, 20px); line-height: 1.7; max-width: 500px;
+  color: rgba(243, 238, 227, .86);
+}
+.lg.card-only { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+
+/* ---------- right: the form ---------- */
+.lg-auth { display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
+.lg-card { width: 100%; max-width: 420px; display: flex; flex-direction: column; }
+.lg-mark { align-self: center; width: 76px; height: 76px; margin-bottom: 10px; }
+.lg-title {
+  margin: 0; font-family: var(--cv-serif); font-weight: 400; font-size: 50px;
+  line-height: 1.1; letter-spacing: -.5px; text-align: center;
+}
+.lg-title em { font-style: italic; }
+/* the forgot and update pages: the same face, a size down */
+.lg-title.sm { font-size: 36px; }
+.lg-tagline { margin: 12px 0 44px; text-align: center; color: var(--cv-text-soft); font-size: 16px; }
+
+.lg-banner {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 10px 12px; border-radius: 8px;
+  font-size: 13.5px; line-height: 1.45; margin: -20px 0 24px;
+}
+.lg-banner.bad { background: rgba(210, 51, 43, .06); color: var(--cv-text); }
+.lg-banner.bad svg { color: #D2332B; }
+.lg-banner.say { background: #E1EEE8; color: #0E5B45; }
+.lg-banner svg { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 3px; }
+
+.lg-card label { display: block; font-size: 15px; font-weight: 500; margin-bottom: 10px; }
+.lg-field { position: relative; margin-bottom: 28px; }
+.lg-field:has(+ .lg-link) { margin-bottom: 14px; }
+.lg-field input {
+  width: 100%; height: 46px; box-sizing: border-box;
+  border: 1px solid var(--cv-line); border-radius: 9px;
+  background: var(--cv-surface); padding: 0 14px;
+  font-family: var(--cv-font); font-size: 15.5px; color: var(--cv-text);
+  outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.lg-field input::placeholder { color: var(--cv-text-faint); }
+.lg-field input:focus { border-color: #1F6B45; box-shadow: 0 0 0 3px rgba(31, 107, 69, .12); }
+.lg-field input:disabled { opacity: .7; }
+.lg-field.bad input { border-color: #D2332B; }
+.lg-err { color: #D2332B; font-size: 12.5px; margin-top: 7px; }
+.lg-field.pw input { padding-right: 48px; }
+.lg-eye {
+  position: absolute; right: 8px; top: 41px; width: 32px; height: 32px;
+  border: 0; background: none; display: grid; place-items: center;
+  color: var(--cv-text-soft); cursor: pointer; border-radius: 7px;
+}
+.lg-eye:hover { background: #F2F0EC; }
+.lg-eye svg { width: 18px; height: 18px; }
+.lg-eye:focus-visible, .lg-link:focus-visible { outline: 2px solid #1F6B45; outline-offset: 2px; }
+
+.lg-link {
+  all: unset; cursor: pointer; align-self: flex-start;
+  font-size: 15px; font-weight: 600; margin-bottom: 28px; color: var(--cv-text);
+}
+.lg-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lg-link:disabled { opacity: .5; cursor: default; }
+.lg-link.center { align-self: center; margin: 22px 0 0; font-size: 14px; color: var(--cv-text-soft); }
+.lg-link.center:hover { color: var(--cv-text); }
+
+.lg-go {
+  height: 56px; width: 100%; border: 0; border-radius: 10px;
+  background: var(--cv-rail-bg); color: #fff;
+  font-family: var(--cv-font); font-size: 17px; font-weight: 500; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  text-decoration: none;
+  transition: background .15s;
+}
+.lg-go:hover { background: #163325; }
+.lg-go:focus-visible { outline: 3px solid #8FB59E; outline-offset: 2px; }
+a.lg-go { box-sizing: border-box; }
+.lg-go:disabled { cursor: progress; background: #163325; }
+.lg-go img { width: 18px; height: 18px; }
+/* the pen that writes inside the button while a sign-in runs */
+.lg-pen { width: 18px; height: 18px; overflow: visible; }
+.lg-pen g { transform-box: fill-box; transform-origin: 20% 90%; animation: lg-write .9s ease-in-out infinite; }
+/* a second identity provider, and "Login via Username" beside the providers */
+.lg-go.alt {
+  background: var(--cv-surface); color: var(--cv-text);
+  border: 1px solid var(--cv-line-strong);
+}
+.lg-go.alt:hover { background: var(--cv-bg-sunk); }
+.lg-go.alt:disabled { background: var(--cv-surface); opacity: .6; }
+.lg-stack { display: flex; flex-direction: column; gap: 12px; }
+.lg-resend { margin: 0 0 24px; text-align: center; font-size: 14px; color: var(--cv-text-soft); }
+.lg-resend .lg-link { margin: 0; font-size: 14px; }
+.lg-help.lg-spam { margin: 0 0 32px; }
+/* after the resend line there is no tagline gap for the banner to tuck into */
+.lg-resend + .lg-banner { margin-top: 0; }
+.lg-help { margin: 22px 0 1em; text-align: center; font-size: 13.5px; color: var(--cv-text-soft); }
+
+.lg-rules { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 6px; font-size: 13.5px; color: var(--cv-text-soft); }
+.lg-rules li { display: flex; align-items: center; gap: 8px; }
+.lg-rules li svg { width: 15px; height: 15px; opacity: .3; flex: none; }
+.lg-rules li.met { color: #0E5B45; }
+.lg-rules li.met svg { opacity: 1; }
+.lg-note { margin: -12px 0 24px; font-size: 12.5px; color: var(--cv-text-soft); }
+
+.lg-spin { display: grid; place-items: center; }
+.lg-spin svg { width: 24px; height: 24px; color: var(--cv-text-soft); animation: lg-turn 1s linear infinite; }
+
+.lg-float { align-self: center; display: flex; animation: lg-float 6s 1.6s ease-in-out infinite; }
+@keyframes lg-write { 0%, 100% { transform: translate(-2px, 1px) rotate(-6deg); } 50% { transform: translate(2px, -.5px) rotate(5deg); } }
+@keyframes lg-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes lg-turn { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-float, .lg-pen g { animation: none; }
+}
+
+@media (max-width: 980px) {
+  .lg { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .lg-brand { min-height: 420px; box-sizing: border-box; padding: 28px max(20px, env(safe-area-inset-left)) 24px; }
+  .lg-pitch { padding-top: 120px; }
+  .lg-auth { padding: 40px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left)); }
+  .lg-title { font-size: 42px; }
+  .lg-title.sm { font-size: 32px; }
+}
