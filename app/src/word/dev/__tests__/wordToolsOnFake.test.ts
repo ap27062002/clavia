@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { sectionNumbersFor } from '@/review/logic/sectionNumbers';
+import { PARAGRAPHS_CODE } from '@/word/bridge/wordActions';
 import type { FakeDocument } from '../fakeWord';
 import { READER } from '../sampleContract';
 import { freshDocument, paragraphWith } from './helpers';
@@ -118,6 +120,21 @@ describe.skipIf(!bundle)('the word.js tools on the fake document', () => {
       code: 'const p = context.document.body.paragraphs; p.load("items/text"); await context.sync(); return { count: p.items.length };',
     });
     expect(answer).toMatchObject({ success: true, result: { count: 22 } });
+  });
+
+  // LB-644: the read the review list takes its section numbers from
+  it('the paragraph read gives each clause its section number', async () => {
+    const answer = await call('execute_office_js', { code: PARAGRAPHS_CODE });
+    const paragraphs = (answer.result as { paragraphs: { text: string; list: string }[] }).paragraphs;
+    expect(paragraphs).toHaveLength(22);
+    expect(paragraphs.find((p) => p.text === '5. Term')).toEqual({ text: '5. Term', list: '' });
+    expect(
+      sectionNumbersFor(paragraphs, [
+        'This Agreement starts on the date above and continues for',
+        'Quillmere shall protect the Confidential Information with at least the same degree of care',
+        undefined,
+      ]),
+    ).toEqual(['5', '3', undefined]);
   });
 
   it('an Office.js call the fake does not have fails with a clear message', async () => {

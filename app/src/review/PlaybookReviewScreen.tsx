@@ -3,6 +3,8 @@ import { Component, type ReactNode, useMemo, useState } from 'react'
 
 import './review.css'
 
+import { useDocumentHost } from '@/documentHost/context'
+
 import { withAppliedPositions } from './logic/appliedPositions'
 import { filterClauses } from './logic/filterClauses'
 import { getPositionCounts } from './logic/positionCounts'
@@ -18,6 +20,7 @@ import type { SuggestionActions } from './parts/SuggestionCard'
 import { useAppliedClauses, useDismissedClauses } from './session/useAppliedAndDismissed'
 import { useEstimatedProgress } from './session/useEstimatedProgress'
 import { type ReviewSessionView, useReviewSession } from './session/useReviewSession'
+import { useSectionNumbers } from './session/useSectionNumbers'
 import type { ClausePosition, ContractReview, ReviewedClause } from './types'
 
 // one pane, one session; the store keeps up to four if more are ever keyed
@@ -111,9 +114,12 @@ function ReviewBody({
     session.onDismissedChange,
   )
 
+  // each clause with the section number the document shows for it, before its title (LB-644)
+  const host = useDocumentHost()
+  const numbered = useSectionNumbers(host, review.clauses, isRunning)
   const clauses = useMemo(
-    () => withAppliedPositions(review.clauses, appliedClauseIds),
-    [review.clauses, appliedClauseIds],
+    () => withAppliedPositions(numbered, appliedClauseIds),
+    [numbered, appliedClauseIds],
   )
   const counts = useMemo(() => getPositionCounts(clauses), [clauses])
   const others = useMemo(

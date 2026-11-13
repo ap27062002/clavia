@@ -621,6 +621,11 @@ body:has(.word-pane .cv-app.word-review),
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.word-rv-row-section {
+  margin-right: 2px;
+  color: var(--cv-text-soft);
+  font-variant-numeric: tabular-nums;
+}
 .word-rv-row-title[data-analyzing='true'] {
   background: linear-gradient(
       90deg,

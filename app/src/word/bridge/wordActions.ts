@@ -45,6 +45,23 @@ function documentText() {
   );
 }
 
+// Each paragraph's words and the number Word draws before it (LB-644): `body.text` leaves out
+// automatic numbering, so the review list reads it here. Two syncs, one for the paragraphs and
+// one for the list items; a host without lists (WordApi 1.3) answers every number as ''.
+export const PARAGRAPHS_CODE =
+  'var paras = context.document.body.paragraphs;\nparas.load("items/text,items/isListItem");\nawait context.sync();\n' +
+  'var lists = paras.items.map(function (p) {\n' +
+  '  if (!p.isListItem) return null;\n  var item = p.listItemOrNullObject;\n  item.load("listString");\n  return item;\n});\n' +
+  'try { await context.sync(); } catch (error) { lists = []; }\n' +
+  'return { paragraphs: paras.items.map(function (p, i) {\n' +
+  '  var item = lists[i];\n' +
+  '  return { text: p.text || "", list: item && !item.isNullObject ? String(item.listString || "") : "" };\n' +
+  '}) };';
+
+function paragraphs() {
+  return runOfficeJs(PARAGRAPHS_CODE);
+}
+
 type TrackedChangesReader = () => Promise<{ changes?: unknown }>;
 
 // The add-in's Word bundle publishes `getTrackedChanges`, which pairs a deletion with its insertion
@@ -146,6 +163,7 @@ function comment(anchorText: string, text: string) {
 
 export const WORD_ACTIONS: Omit<PlaybookBridge, 'available'> = {
   documentText,
+  paragraphs,
   trackedChanges,
   goto,
   replace,

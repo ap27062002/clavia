@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 96. Rules: 983 (decided 559, removed 119, today 248, unknown 57). Ripple rows: 123. Part-way rows: 23. Questions: 597.
+Things: 23. Actions: 96. Rules: 984 (decided 560, removed 119, today 248, unknown 57). Ripple rows: 123. Part-way rows: 23. Questions: 598.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 23. Actions: 96. Rules: 983 (decided 559, removed 119, today 248, unknow
 | part-1-chat | 122 | 2 | 24 |
 | part-2-playbooks | 188 | 10 | 86 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 446 | 9 | 334 |
+| part-4-requests | 447 | 9 | 335 |
 | part-6-vault | 163 | 23 | 95 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
@@ -98,7 +98,7 @@ Things: 23. Actions: 96. Rules: 983 (decided 559, removed 119, today 248, unknow
 | part-4-requests/legal-document/reclaim-as-version.md | 7 | 0 | 8 |
 | part-4-requests/legal-document/reconnect-editor.md | 7 | 0 | 3 |
 | part-4-requests/legal-document/refine-suggestion.md | 2 | 0 | 0 |
-| part-4-requests/legal-document/run-playbook.md | 13 | 0 | 10 |
+| part-4-requests/legal-document/run-playbook.md | 14 | 0 | 11 |
 | part-4-requests/legal-document/save-version.md | 7 | 0 | 4 |
 | part-4-requests/legal-document/track-changes.md | 4 | 0 | 6 |
 | part-4-requests/legal-document/undo-suggestion.md | 4 | 0 | 0 |

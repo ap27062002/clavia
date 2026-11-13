@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-document.run-playbook.r.a-clause-shows-its-section-number.no-number",
+  "kind": "rule-differs",
+  "book_id": "legal-document.run-playbook.r.a-clause-shows-its-section-number",
+  "part": "part-4-requests",
+  "target_says": "each clause in the review list shows, before its title, the section number the document shows for it; a missing clause shows none",
+  "code_does": "the review list shows each clause's title with no section number: the analysis reads the document as plain text (body.text or getReviewedText), which leaves out Word's automatic numbering, so its clauses carry no number",
+  "source": "fe:word/bridge/wordActions.ts \"var text = reviewed ? reviewed.value : body.text\"",
+  "severity": "normal",
+  "slice": "slice.lb-644-review-shows-section-numbers",
+  "feature": "feat.request-doc-playbook-ask.scope.playbook-tab",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-644 (13 Nov, Cority): section numbers should always be included in the summary; Sujal Aggarwal: before the clause title, none for a missing clause, the review list for now",
+  "found_by": "check-today-lb-644",
+  "hint": "",
+  "keep_near": ""
+ }
+]

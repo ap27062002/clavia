@@ -81,6 +81,8 @@ export interface ReviewedClause {
   detail?: ClauseDetail
   /** The analysis's verdict: accept, counter, reject or not_available. */
   recommendation?: string
+  /** The section number the document shows for this clause ("9.2"), drawn before its title (LB-644). */
+  section?: string
 }
 
 /** One document reviewed against one playbook. */

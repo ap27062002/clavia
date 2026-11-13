@@ -90,4 +90,10 @@ export interface DocumentHost {
   hasUndoableAccept: (records: ClauseRecords, clauseId: string) => boolean
   /** Puts a wording over the current selection; true when it landed. */
   applyToSelection: (wording: string, clauseText?: string) => Promise<boolean>
+  /**
+   * The section number the document shows for each clause, by its wording (LB-644); undefined
+   * where none is found. Only Word has it: a request document's live doc carries no numbering
+   * (f.2026-11-06-the-live-doc-drops-numbering-and-tracked-changes).
+   */
+  sectionNumbers?: (clauseTexts: (string | undefined)[]) => Promise<(string | undefined)[]>
 }

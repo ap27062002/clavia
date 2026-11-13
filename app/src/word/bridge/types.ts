@@ -45,4 +45,6 @@ export interface PlaybookBridge {
   documentText: () => Promise<BridgeResult>;
   /** The document's pending revisions, for an analysis that weighs what the other side changed. */
   trackedChanges: () => Promise<BridgeResult>;
+  /** Each paragraph's words and the number Word draws before it: `data` is `{ paragraphs }`. */
+  paragraphs?: () => Promise<BridgeResult>;
 }

@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**168 confirmed, 0 still to check, 242 dropped.**
+**169 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 164 |
+| normal | 165 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 130 |
+| rule-differs | 131 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -57,6 +57,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-633-new-chat-playbook-import | 1 |
 | slice.lb-633-request-chats-playbook-import | 1 |
 | slice.lb-636-apply-choice-notes | 2 |
+| slice.lb-644-review-shows-section-numbers | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -148,7 +149,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 26 |
 | part-2-playbooks | 62 |
-| part-4-requests | 77 |
+| part-4-requests | 78 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -160,7 +161,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (164)
+## Confirmed: normal (165)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -283,6 +284,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later.no-band | rule-differs | legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later | while somebody is in Word and the Word file lacks the page's newest words, the request page shows no note about it; the rebuild at the next open after everyone closes it stays (Atlas LB-598, under LB-270: "Remove the upper band which says that. everyone needs to close it") | the request page showed "Changes made here reach Word after everyone closes it." above the latest version while the Word file was behind | fe:clavia/intake/RequestPage.tsx "const { download, openWord, busy: wordBusy } = useDocumentFiles()" | slice.legal-document-open-in-editor-no-word-behind-band |
 | rule-differs:legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat | rule-differs | legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat | when Clavia, asked in New Chat or a request's Ask chat to draft, fill a template or compare versions, adds a document or a comparison to the request, that document's newest version opens beside the chat in the request page's editor and toolbar, as a proposed edit does, read after the add so the new document is there; when nothing was added (Not now, or a refusal) nothing opens | Legal Document \| Add posts the same legal_document canvas with action "added" when called from a chat, but the app read only action "proposed" (proposalOf returned null for any other action), so an added document or comparison opened nothing beside the chat; and the request's documents were not read again before the panel opened, so a document added after the last read would show as no longer on the request (Apoorva Ankit, LB-513) | fe:data/proposeEdit.ts "export const PROPOSED = 'proposed'" | slice.legal-document-chat-adds-open-beside |
 | rule-differs:legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | rule-differs | legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | when Clavia's proposal from New Chat or a request's Ask chat writes changes, the request's own document opens beside the chat in the request page's editor with Show changes, Download, Email with Outlook, Open in Word and Open <request number>; a refusal opens nothing and shows the tool's message | nothing reads the propose_edit answer: the canvas has no viewer for a request's document (its kinds are Playbook, RequestDraft and ChatRequest), so after Clavia proposes, no panel opens beside the chat; before propose_edit, edit_doc's generic doc card opened the platform's own viewer (Apoorva Ankit, LB-512) | fe:clavia/artifact/types.ts "ChatRequest: 'ChatRequest'," | slice.legal-document-propose-edits-by-chat |
+| rule-differs:legal-document.run-playbook.r.a-clause-shows-its-section-number.no-number | rule-differs | legal-document.run-playbook.r.a-clause-shows-its-section-number | each clause in the review list shows, before its title, the section number the document shows for it; a missing clause shows none | the review list shows each clause's title with no section number: the analysis reads the document as plain text (body.text or getReviewedText), which leaves out Word's automatic numbering, so its clauses carry no number | fe:word/bridge/wordActions.ts "var text = reviewed ? reviewed.value : body.text" | slice.lb-644-review-shows-section-numbers |
 | rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.sheet-over-page | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | the Playbook tab in a request document's side pane is the Word add-in's pane, its sheets included: in Word a sheet covers the pane | the review's sheets (View playbook clause, Run a playbook) opened across the whole browser window with the whole page dimmed, not inside the side pane (LB-541) | fe:review/parts/ReviewSheet.tsx "word-rv-sheet word-review-portal" | slice.legal-document-review-sheet-in-pane |
 | rule-differs:legal-document.track-changes.r.every-edit-is-marked.colour | rule-differs | legal-document.track-changes.r.every-edit-is-marked | each person's mark is drawn green when inserted and red, struck through, when deleted, naming the person and the moment | each person's mark was drawn in one blue, inserted and deleted alike, while Clavia's were green and red; a comparison's differences, written as people's marks, showed blue | fe:clavia/clavia.css ".rqp-live ins.tc { color: #1F6E46;" | slice.legal-document-people-marks-red-green |
 | rule-differs:legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo.undo-offered | rule-differs | legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo | a clause applied without tracking shows no Undo, also after the document is opened again | every applied card shows Undo, whatever the apply's mode | fe:review/parts/SuggestionCard.tsx "Undo" | slice.lb-636-apply-choice-notes |

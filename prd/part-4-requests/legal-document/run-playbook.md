@@ -284,6 +284,25 @@ sources:
   - pm:answers.md "a run writes nothing; an apply or an undo is an edit of the document and writes what typing writes, one Activity line per burst naming the editor, with no clause words copied"
 ```
 
+#### legal-document.run-playbook.r.a-clause-shows-its-section-number · Each clause in the review list shows its section number
+**While** a run's list is on show, **the system shall** show before each clause's title the section number the document shows for that clause (for example 9.2), as Word numbers it or as it is typed at the start of the clause or of its heading; a clause missing from the document, or one whose place is not found, **shall** show no number. In a request document's side pane no number shows until the live doc carries Word's numbering (f.2026-11-06-the-live-doc-drops-numbering-and-tracked-changes). For now only the review list shows it, not Clavia's chat replies.
+
+```rule
+id: legal-document.run-playbook.r.a-clause-shows-its-section-number
+ears: state
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-run-playbook-section-number]
+examples: [legal-document.run-playbook.x.ana-sees-section-numbers]
+proofs: []
+sources:
+  - pm:answers.md "Section numbers should always be included in the summary"
+  - pm:answers.md "before the clause title, missing clause should show no numbers"
+```
+
 ## 3. Examples
 
 ```example
@@ -449,6 +468,17 @@ when: Ana presses Re-run, or Ben runs the same playbook on the same document
 then:
   - Ana's Run and Re-run are off until her run finishes
   - Ben's run is his own: Ana's pane shows only her run
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.ana-sees-section-numbers
+rules: [legal-document.run-playbook.r.a-clause-shows-its-section-number]
+given: Ana runs the NDA playbook in the Word pane on an NDA whose Indemnification clause Word numbers 9.2, and the NDA has no Non-Solicit clause
+when: the run finishes
+then:
+  - the Indemnification row reads 9.2 before its title
+  - the Non-Solicit row, among the clauses missing from the document, shows no number
 proof: none
 ```
 
@@ -623,4 +653,18 @@ level: edge
 who: the PM, Apoorva Ankit
 status: answered
 answer: keep today, not the recommended option — pm:answers.md "one run record per reader, document and playbook, and a run on any version replaces the last". Apoorva Ankit, Atlas LB-561, 2026-11-11 ("7B"). Recorded as dec.2026-11-11.one-run-record-per-document-and-playbook; the key is not changed
+```
+
+```question
+id: q.legal-document-run-playbook-section-number
+blocks: [legal-document.run-playbook.r.a-clause-shows-its-section-number]
+ask: The playbook review names no section numbers, so it is hard to find which section of the agreement a clause and its proposed change refer to. Where should the section number show, and what does a clause missing from the document show?
+options: [before each clause's title in the review list, the number the document shows for it, and no number for a missing clause; the review list only for now (recommended); in the review list and in Clavia's chat replies too]
+recommended: before each clause's title in the review list, the number the document shows for it, and no number for a missing clause; the review list only for now
+default_if_no_answer: before each clause's title in the review list, the number the document shows for it, and no number for a missing clause; the review list only for now
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "before the clause title, missing clause should show no numbers and for now summary". Atlas LB-644, raised for Cority, 2026-11-13: "Section numbers should always be included in the summary." Taken by Sujal Aggarwal, in chat, on 2026-11-13.
 ```

@@ -38,7 +38,17 @@ export default function ClauseRow({
       ) : (
         <ClauseMark label={POSITION_LABEL[clause.position]} position={clause.position} />
       )}
-      <span className="word-rv-row-title" data-analyzing={isAnalysing} title={clause.title}>
+      <span
+        className="word-rv-row-title"
+        data-analyzing={isAnalysing}
+        title={clause.section ? `${clause.section} ${clause.title}` : clause.title}
+      >
+        {/* the section the document numbers this clause with, before its title (LB-644) */}
+        {clause.section ? (
+          <>
+            <span className="word-rv-row-section">{clause.section}</span>{' '}
+          </>
+        ) : null}
         {clause.title}
       </span>
     </>
