@@ -66,7 +66,8 @@ old_ids: []
      happens when the target is deleted, archived or merged, or this holder is copied.
      enforced by: foreign key, write check, nightly sweep, nothing. depends on: "id only" or a field id of the target.
      For a JSON link, "stored at" names the path, so the inventory check can match it.
-     One stored id that can name 2 things (the inventory says "a|b"): one row per target, each naming the path.
+     One stored id that can name 2 things (the inventory says "a|b"): one row per target, each naming the path,
+     and one rule whose uses names every one of those rows: how a reader tells which, an empty or old value too (K108).
      A stored id whose target the code does not show: "to" is unknown, and the row names the question (q.<slug>).
      EXAMPLE ROW below. -->
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |

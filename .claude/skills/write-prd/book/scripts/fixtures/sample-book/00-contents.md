@@ -40,7 +40,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Projects and tasks](part-1-work/feature-tasks.md) | feat.tasks | feature | draft | 0 | 0 | 0 |
 | [Task history types](part-1-work/kinds-task-events.md) | kind.task-event | kinds | draft | 0 | 0 | 0 |
-| [Project](part-1-work/project/00-about.md) | project | thing | draft | 1 | 0 | 2 |
+| [Project](part-1-work/project/00-about.md) | project | thing | draft | 2 | 0 | 2 |
 | [Archive a project](part-1-work/project/archive.md) | project.archive | action | draft | 3 | 1 | 1 |
 | [Create a project](part-1-work/project/create.md) | project.create | action | draft | 1 | 0 | 0 |
 | [Task](part-1-work/task/00-about.md) | task | thing | draft | 1 | 0 | 0 |
@@ -53,7 +53,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Labels](part-2-labels/feature-labels.md) | feat.labels | feature | draft | 0 | 0 | 0 |
-| [Label](part-2-labels/label/00-about.md) | label | thing | draft | 0 | 0 | 2 |
+| [Label](part-2-labels/label/00-about.md) | label | thing | draft | 1 | 0 | 2 |
 | [Delete a label](part-2-labels/label/delete.md) | label.delete | action | draft | 1 | 0 | 0 |
 
 ## screens

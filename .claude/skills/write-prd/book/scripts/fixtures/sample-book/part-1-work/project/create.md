@@ -94,6 +94,7 @@ None: a new project changes no link.
 | project.create.k.empty-input | empty-input | project.create.r.name-required |
 | project.create.k.deleted-link | deleted-link | n/a: a new project links to nothing yet |
 | project.create.k.server-check | server-check | project.r.who-may |
+| project.create.k.lost-answer | lost-answer | project.r.lost-answer-looks-again |
 
 ## 7. Screen text that must match
 None: the screen says New project and promises nothing more.

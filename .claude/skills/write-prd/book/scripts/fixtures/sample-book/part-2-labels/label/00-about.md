@@ -70,7 +70,39 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 None: no test is shared by several rules.
 
 ## 9. Always-true rules
-None: the one label rule belongs to the delete action.
+
+#### label.r.owner-by-kind · The owner kind says what the owner id names
+**The system shall** read `scope.owner_kind` to tell whether `scope.owner_id` names a project or a task, and shall treat a scope with no owner kind as a label with no owner.
+
+```rule
+id: label.r.owner-by-kind
+ears: ubiquitous
+uses: [label.l.scope-project, label.l.scope-task]
+cases: []
+states: []
+level: edge
+status: today
+decision: none
+questions: []
+examples: [label.x.owner-by-kind]
+sources:
+  - app:server/labels.py "owner_kind"
+```
+
+```example
+id: label.x.owner-by-kind
+rules: [label.r.owner-by-kind]
+case: link
+states: []
+given:
+  - label L1 has owner kind task and owner id T1
+  - label L2 has owner id P1 and no owner kind
+when: a member opens the label settings
+then:
+  - L1 shows task T1 as its owner
+  - L2 shows no owner
+proof: none
+```
 
 ## 10. Actions
 | verb | action | source |

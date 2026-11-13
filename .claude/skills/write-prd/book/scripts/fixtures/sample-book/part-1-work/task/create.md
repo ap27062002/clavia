@@ -134,6 +134,7 @@ None: no reach row names this thing. A new task with a due date starts to wait; 
 | task.create.k.deleted-link | deleted-link | n/a: projects are archived, never deleted; the archived case has its own rule |
 | task.create.k.read-cap | read-cap | n/a: the label picker reads the labels of one project, and a project holds at most 50 labels |
 | task.create.k.server-check | server-check | project.r.who-may |
+| task.create.k.lost-answer | lost-answer | project.r.lost-answer-looks-again |
 
 ## 7. Screen text that must match
 None: the screen says Add task and promises nothing more.

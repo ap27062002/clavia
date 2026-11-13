@@ -115,6 +115,40 @@ then:
 proof: none
 ```
 
+#### project.r.lost-answer-looks-again · A lost answer looks again before a retry
+**When** the answer to New project or Add task is lost (a timeout, a 502 or a 504), **the system shall** look for the new record every 2 seconds for 10 seconds before it lets the person try again, and shall show the record once if it lands in that time.
+
+```rule
+id: project.r.lost-answer-looks-again
+ears: event
+uses: []
+cases: [lost-answer]
+states: []
+status: today
+decision: none
+questions: []
+examples: [project.x.lost-answer-lands-late]
+proofs: []
+sources:
+  - app:web/ProjectList.tsx "look again every 2 seconds for 10 seconds before the person may try again"
+```
+
+```example
+id: project.x.lost-answer-lands-late
+rules: [project.r.lost-answer-looks-again]
+case: lost-answer
+states: []
+given:
+  - Ana types "Call Bo" and clicks Add task on project P1
+  - the server answers 504, and the task lands 4 seconds later
+when: the screen looks again
+then:
+  - Add task stays off until the look ends
+  - the board shows "Call Bo" once
+  - read back: P1 holds 1 task called "Call Bo"
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|

@@ -73,6 +73,7 @@ History types it writes, and the triggers that listen to them:
 - **deleted-link**: n/a, projects are archived, never deleted; the archived case has its own rule.
 - **empty-input**: n/a, the Add task form keeps Add turned off while the title is blank.
 - **lands-where**: [task.create.r.lands-in-project](../part-1-work/task/create.md) · A new task goes in the board's project (today).
+- **lost-answer**: [project.r.lost-answer-looks-again](../part-1-work/project/00-about.md) · A lost answer looks again before a retry (today).
 - **outside**: n/a, nothing leaves the app when a task is added.
 - **read-cap**: n/a, the label picker reads the labels of one project, and a project holds at most 50 labels.
 - **same-time**: n/a, two adds make two tasks.
@@ -86,6 +87,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
+- [project.r.lost-answer-looks-again](../part-1-work/project/00-about.md) · A lost answer looks again before a retry (today).
 - [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).
 
 ## 10. Open questions on the way

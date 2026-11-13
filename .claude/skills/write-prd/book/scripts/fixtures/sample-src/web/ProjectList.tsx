@@ -11,3 +11,4 @@ export function ProjectList({ projects }) {
     </List>
   );
 }
+// After a lost answer (a timeout, 502 or 504), New project and Add task look again every 2 seconds for 10 seconds before the person may try again.

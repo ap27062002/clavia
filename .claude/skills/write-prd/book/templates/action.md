@@ -115,7 +115,7 @@ proof: none
 
 ## 6. Other cases
 <!-- One row per case write-prd's CASES.md asks of an action, when its 'asked when' cell fits this page.
-     CASES.md is the one list of kinds and questions (checks K26, K77, K82, K91, K96, K100, K105, F1). Each names a rule,
+     CASES.md is the one list of kinds and questions (checks K26, K77, K82, K91, K96, K100, K105, K106, F1). Each names a rule,
      an example, a question, or "n/a: <reason>". A case no kind asks may get its own row, with a new kind name.
      EXAMPLE ROWS below. -->
 | id | case | rule, example or reason |

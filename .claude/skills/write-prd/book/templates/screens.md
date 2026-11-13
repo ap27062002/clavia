@@ -12,7 +12,7 @@ status: draft
      "no action: gone: <what took it out>", and its source quotes what shows it is gone. Never drop the row.
      Screen cases: what each screen works out for itself from what it reads, one row per screen and case.
      The kinds, when each is asked, and each question are the one table in write-prd's CASES.md (checks K72,
-     K83, K87, K92, K104). Each row names a rule, an example, a question, or "n/a: <reason>". The rule lives on the
+     K83, K87, K92, K104, K107). Each row names a rule, an example, a question, or "n/a: <reason>". The rule lives on the
      page of the thing it reads. A case no kind asks may get its own row, with a new kind name.
      The where cell is the one place that says where a thing sits. A control's says how a person reaches it: a loose
      button, the one actions menu, a row menu. A screen's says how it opens: in place, a side panel, its own page.
@@ -49,3 +49,4 @@ Every screen control, with the one action it calls. Find the words you see in th
 | screen.task-board.k.how-records-open | how-records-open | task.r.assignee-opens-profile |
 | screen.task-board.k.keyboard | keyboard | n/a: the board has buttons only, no menu, popover, grid or list to move through |
 | screen.task-board.k.where-items-show | where-items-show | task.r.cards-by-state |
+| screen.task-board.k.dialogs | dialogs | n/a: the board opens no dialog; the Add task box sits at the top of the board |

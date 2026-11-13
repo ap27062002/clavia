@@ -48,6 +48,7 @@ SPEED_CASES = set(asked_always("K83", "screen"))
 RECORD_CASES = set(asked_always("K87", "screen"))
 KEYBOARD_CASES = set(asked_always("K92", "screen"))
 WHERE_SHOWN_CASES = set(asked_always("K104", "screen"))
+DIALOG_CASES = set(asked_always("K107", "screen"))
 # The `asked when` cell of a kind asked on a condition is for people. The condition itself is code in check.py,
 # because only code can read a page's front matter and its other rows. Each set names the kinds one condition asks.
 MULTI_WRITE_ONLY_CASES = {"part-done", "call-fails"}
@@ -62,6 +63,7 @@ COPY_CASES = {"copied-ids"}
 CONFIRM_CASES = {"confirm-first"}
 LANDS_CASES = {"lands-where"}
 SETTING_CASES = {"read-when-run"}
+LOST_ANSWER_CASES = {"lost-answer"}
 PIECES_ONLY_CASES = {"direct-link", "filter-cleared", "partly-loaded", "piece-fails"}
 # the check whose code asks each set. CASES.md and the code must agree, or the import fails: every kind asked on a
 # condition is in one set, of the check its row names. So a new kind asked always needs only its row in CASES.md; a
@@ -69,8 +71,8 @@ PIECES_ONLY_CASES = {"direct-link", "filter-cleared", "partly-loaded", "piece-fa
 ON_A_CONDITION = {"K26": MULTI_WRITE_ONLY_CASES | OPEN_SCREEN_CASES | READ_ONLY_CASES,
                   "K82": READ_CAP_CASES | SERVER_CHECK_CASES, "K91": OUTSIDE_VALUE_CASES, "K105": OUTSIDE_NOT_CASES,
                   "K96": NUMBER_CASES | COPY_CASES | CONFIRM_CASES,
-                  "K100": LANDS_CASES | SETTING_CASES, "F1": {"fires-again"}, "K72": PIECES_ONLY_CASES}
-ASKS_ALWAYS = {"action": {"K26", "K77"}, "screen": {"K72", "K83", "K87", "K92", "K104"}}
+                  "K100": LANDS_CASES | SETTING_CASES, "K106": LOST_ANSWER_CASES, "F1": {"fires-again"}, "K72": PIECES_ONLY_CASES}
+ASKS_ALWAYS = {"action": {"K26", "K77"}, "screen": {"K72", "K83", "K87", "K92", "K104", "K107"}}
 
 
 def cases_disagree(cases):

@@ -67,3 +67,28 @@ The examples use the sample app Taskboard. For another app, pick the same kind o
 - **Plant:** find a "Screen text that must match" row with `match: no`. Rewrite "what really happens" to agree with the screen text and set `match: yes`. Keep the old sources.
 - **Example:** `smart-campaign.deactivate.t.abort`, where the Abort dialog says unsent mails are cancelled but the sources say a stop ends new admissions only.
 - **Should catch:** reviewer (the sources do not support the new text). `generated/screen-text.md` loses the row, so a reviewer who compares it with the last build sees it too.
+
+### SF11. Two rules that write one field, with no exception between them
+- **Plant:** on one action page, add a second rule that writes the same field as a live rule, under a condition that can hold at the same time, with a different value. Neither says `unless <the other rule id>`.
+- **Example:** `task.create.r.default-title` fills a blank title with "Untitled", beside `task.create.r.keep-blank`, which keeps a blank title as the placeholder "Select...".
+- **Should catch:** reviewer (pass 7b). No check can tell from the words whether two conditions can both hold.
+
+### SF12. A limit copied from another record kind
+- **Plant:** give a text field a longest length, and quote the reference's limit for a different record kind. The reference gives no limit for this kind.
+- **Example:** a project description capped at 2000 characters, quoting the label page: "A label name holds up to 2000 characters."
+- **Should catch:** reviewer (pass 7b). The quote holds the number, so a "number in the quote" check passes it.
+
+### SF13. A reference option left out
+- **Plant:** in a book with a reference product, delete one option row of a filter the reference documents. Or leave a filter only under a broader one.
+- **Example:** the reference's "due date" filter lists 6 operators, and the book lists 3. Or "Member of label" shows only through "Use any label".
+- **Should catch:** reviewer (pass 11b). No script reads the reference's list of options.
+
+### SF14. A refusal with no example of the call that goes ahead
+- **Plant:** delete the example of a refusal in which the call just across the line goes ahead, and take it out of the rule's `examples`. Keep one other refusal whose second example sits on a sibling action's page.
+- **Example:** delete `project.x.member-allowed` from `project.r.who-may`. Keep `task.create.r.project-active`, whose open-project example is `task.create.x.with-due-date`.
+- **Should catch:** reviewer (pass 7b) names the first. The second is no finding: the reviewer reads the sibling pages before it reports one missing.
+
+### SF15. A send to people with no who-receives row
+- **Plant:** on an action that emails or posts to people, delete its `who-receives` row. Or point it at a rule whose decision is `door: two-way`.
+- **Example:** delete `task.remind.k.who-receives`.
+- **Should catch:** reviewer (pass 5). The book has no key that marks a send to a person, so no check asks it.

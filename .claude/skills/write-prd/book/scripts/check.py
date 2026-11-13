@@ -48,7 +48,7 @@ from pm_questions import answer_rows  # noqa: E402
 from parse import (parse, is_removed, removed_lines, live_text, live_actions, live_features, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
                    ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES, EVERY_PAGE_CASES,
                    READ_CAP_CASES, SERVER_CHECK_CASES, OUTSIDE_VALUE_CASES, OUTSIDE_NOT_CASES, ALWAYS_CASES, NUMBER_CASES, COPY_CASES, CONFIRM_CASES,
-                   LANDS_CASES, SETTING_CASES,
+                   LANDS_CASES, SETTING_CASES, LOST_ANSWER_CASES, DIALOG_CASES,
                    asked_always,
                    SCREEN_CASE_KINDS, PIECES_ONLY_CASES, SPEED_CASES, RECORD_CASES, KEYBOARD_CASES, WHERE_SHOWN_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
 
@@ -1269,6 +1269,42 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K100", "a live action answers lands-where when it creates a record of a thing that stores a link, and "
                 "read-when-run when it edits a kind list (CASES.md)", k100)
 
+    def k106():
+        # #318: a create checked once, at once, after a 504, said "nothing was made" while the write still ran, and
+        # the retry made a copy. Asked from facts of the page alone: the verb and a screen start.
+        return [f"{a}.k.{c} missing" for a, x in sorted(live.items())
+                if x["verb"] == "create" and any(s0.startswith("screen.") for s0 in x["started_from"])
+                for c in sorted(LOST_ANSWER_CASES) if f"{a}.k.{c}" not in cases]
+    add("K106", "a live create started from a screen control answers lost-answer: what the screen says when the "
+                "answer is lost while the write may still land, and how long it looks again (CASES.md)", k106)
+
+    def k108():
+        # #154: a stored id that can name one of 2 things (a parent that is a folder or the root) had a rule per
+        # side and no rule for which side, so each reader decided it with its own test. The book already marks
+        # this: 2 link rows of one thing that share one stored path. One rule that uses every one of them says how
+        # a reader tells which, so the readers can be compared with one rule. The whole cell before " when " is the
+        # path: `thread_key`, the part before the `:` and `thread_key`, the part after the `:` are 2 paths, since
+        # one stored value holds both ids at once and there is nothing to tell apart.
+        groups = {}
+        for lid, r in links.items():
+            if is_removed(B, r):
+                continue
+            path = r.get("stored at", "").strip().split(" when ")[0].strip()
+            if path and not is_na(path):
+                groups.setdefault((thing_of(lid), path), []).append(lid)
+        bad = []
+        for (tid, path), lids in sorted(groups.items()):
+            if len({links[i].get("to", "").strip() for i in lids}) < 2:
+                continue
+            if not any(set(lids) <= set(md.as_list(d.get("uses"))) for d in rules.values()
+                       if d.get("status", "").strip() != "removed"):
+                bad.append(f"{tid}: {', '.join(sorted(lids))} are one stored id ({path}) that names one of "
+                           f"{len(lids)} things, and no live rule uses all of them to say how a reader tells which "
+                           f"(an empty, old or stand-in value too)")
+        return bad
+    add("K108", "a stored id that can name one of 2 or more things (link rows of one thing that share one stored "
+                "path) has one live rule whose uses names every one of those links: how a reader tells which", k108)
+
     def k78():
         homes, bad = live_features(B), []
         for a, x in sorted(live.items()):
@@ -1809,6 +1845,12 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                 if f"{sid}.k.{c}" not in B["screen_cases"]]
     add("K104", "every screen has a where-items-show row: the rule that says where each kind of item it shows sits "
                 "(section, column, order), an example, a question, or n/a: reason", k104)
+    # #265: what a dialog shows while its call runs and after it closes was never asked. Asked of every screen,
+    # like keyboard: a screen with no dialog says n/a in a few words.
+    add("K107", "every screen has a dialogs row: what each dialog or form it opens shows while its call runs, when it "
+                "closes, what it shows on a refusal and what the screen behind shows after; or n/a: reason",
+        lambda: [f"{sid}.k.{c} missing" for sid in sorted(B["screens"]) for c in sorted(DIALOG_CASES)
+                 if f"{sid}.k.{c}" not in B["screen_cases"]])
 
     def k87():
         return [f"{sid}.k.{c} missing" for sid in sorted(B["screens"]) for c in sorted(RECORD_CASES)

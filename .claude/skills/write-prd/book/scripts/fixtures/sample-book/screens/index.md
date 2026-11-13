@@ -50,6 +50,7 @@ A control that calls nothing says why. Behaviour is never written here; it is on
 | screen.project-list.k.speed | speed | n/a: one read of a team's projects, and a team holds a few dozen |
 | screen.project-list.k.keyboard | keyboard | n/a: the list has links only, and the browser's Tab and Enter move through them |
 | screen.project-list.k.where-items-show | where-items-show | n/a: the list shows one kind of item, projects, in one list |
+| screen.project-list.k.dialogs | dialogs | project.archive.r.asks-first |
 | screen.task-board.k.figures | figures | n/a: the board shows cards only, no count |
 | screen.task-board.k.before-first-answer | before-first-answer | n/a: the board draws its columns at once, and adds cards when the read answers |
 | screen.task-board.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every task of the project |
@@ -57,6 +58,7 @@ A control that calls nothing says why. Behaviour is never written here; it is on
 | screen.task-board.k.speed | speed | n/a: one read returns every task of one project |
 | screen.task-board.k.keyboard | keyboard | n/a: the board has buttons only, no menu, popover, grid or list to move through |
 | screen.task-board.k.where-items-show | where-items-show | n/a: the board shows one kind of item, task cards, one column per state |
+| screen.task-board.k.dialogs | dialogs | n/a: the board opens no dialog; the Add task box sits at the top of the board |
 | screen.label-admin.k.figures | figures | n/a: the page shows label names only |
 | screen.label-admin.k.before-first-answer | before-first-answer | n/a: the page has one layout |
 | screen.label-admin.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every label |
@@ -64,3 +66,4 @@ A control that calls nothing says why. Behaviour is never written here; it is on
 | screen.label-admin.k.speed | speed | n/a: one read returns every label, and a project holds at most 50 |
 | screen.label-admin.k.keyboard | keyboard | n/a: the page has buttons only, no menu, popover, grid or list to move through |
 | screen.label-admin.k.where-items-show | where-items-show | n/a: the page shows one kind of item, labels, in one list |
+| screen.label-admin.k.dialogs | dialogs | n/a: Delete deletes at once and opens no dialog |

@@ -53,6 +53,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **copy**: n/a, projects cannot be copied.
 - **deleted-link**: n/a, a new project links to nothing yet.
 - **empty-input**: [project.create.r.name-required](../part-1-work/project/create.md) · A project needs a name (today).
+- **lost-answer**: [project.r.lost-answer-looks-again](../part-1-work/project/00-about.md) · A lost answer looks again before a retry (today).
 - **outside**: n/a, nothing leaves the app.
 - **same-time**: n/a, two creates make two projects; nothing is shared.
 - **server-check**: [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).
@@ -65,6 +66,7 @@ None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
+- [project.r.lost-answer-looks-again](../part-1-work/project/00-about.md) · A lost answer looks again before a retry (today).
 - [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).
 
 ## 10. Open questions on the way

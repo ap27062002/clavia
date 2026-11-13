@@ -1245,6 +1245,54 @@ PASSES += [
                        "| project.archive.k.read-when-run | read-when-run | n/a: the list holds only the order, "
                        "and the player reads the order |\n| project.archive.k.outside |")], []),
 ]
+# #318: a create checked once, at once, after a 504, said nothing was made while the write still ran, and the retry
+# made a copy. K106 asks lost-answer of a create started from a screen control. An action that is no create
+# (task.complete, task.remind) is not asked: the clean book holds that shape. The sample's two creates name
+# project.r.lost-answer-looks-again, which looks again for a set time before the person may try again.
+TASK_LOST = "| task.create.k.lost-answer | lost-answer | project.r.lost-answer-looks-again |"
+FAULTS["K106"] = [(T + "create.md", TASK_LOST + "\n", "")]
+PASSES += [
+    # valid shapes from other kinds of app: K106 reads only that the row is there, never its words
+    ("#318: a chat app's new message names the rule or question that says how a lost send is checked (lost-answer)",
+     [(T + "create.md", TASK_LOST, "| task.create.k.lost-answer | lost-answer | q.archive-while-sending |")], []),
+]
+# #265: what a dialog shows while its call runs and after it closes was never asked. K107 asks dialogs of every screen.
+FAULTS["K107"] = [(SC, "| screen.label-admin.k.dialogs | dialogs | n/a: Delete deletes at once and opens no dialog |\n", "")]
+PASSES.append(("#265: a video app's upload dialog names an open question for what it shows while the upload runs",
+               [(SC, "| screen.label-admin.k.dialogs | dialogs | n/a: Delete deletes at once and opens no dialog |",
+                 "| screen.label-admin.k.dialogs | dialogs | q.archive-while-sending |")], []))
+# #154: a stored id that names one of 2 things (a parent that is a folder or the root) had a rule per side and none
+# for which side, so each reader decided it its own way. K108 asks for one rule whose uses names every link that
+# shares the stored path. The sample's label.l.scope-project and label.l.scope-task share `scope.owner_id`.
+OWNER_USES = "uses: [label.l.scope-project, label.l.scope-task]"
+FAULTS["K108"] = [(L + "00-about.md", OWNER_USES, "uses: [label.l.scope-project]")]
+EXTRA_FAULTS.append(("K108", "the one rule that tells the two owners apart is removed",
+                     [(L + "00-about.md", "id: label.r.owner-by-kind\nears: ubiquitous\n" + OWNER_USES + "\ncases: []\n"
+                       "states: []\nlevel: edge\nstatus: today",
+                       "id: label.r.owner-by-kind\nears: ubiquitous\n" + OWNER_USES + "\ncases: []\n"
+                       "states: []\nlevel: edge\nstatus: removed")]))
+PASSES.append(("#154: a chat app's message stores its channel and its author at 2 paths, so no rule is asked: only "
+               "links that share one path need it (task.l.project and task.l.labels in the clean book); a rule that "
+               "also uses the field passes",
+               [(L + "00-about.md", OWNER_USES, "uses: [label.f.scope, label.l.scope-project, label.l.scope-task]")], []))
+# A chat app's thread key holds 2 ids at once (`project:task`). Both are always there, so no reader tells which, and
+# no rule is asked. The two cells name one field but are 2 paths: the words after the field differ.
+TASK_LABELS = "| task.l.labels | label | `tags[].label_id` |"
+THREAD_ROWS = ("| task.l.thread-project | project | `thread_key`, the part before the `:` | one | nothing | id only | "
+               "n/a: projects are never deleted | keep project.archive.r.tasks-stay | n/a: projects are never merged | "
+               "n/a: tasks are never copied | app:server/tasks.py \"db.get(\" |\n"
+               "| task.l.thread-task | task | `thread_key`, the part after the `:` | one | nothing | id only | "
+               "n/a: tasks are never deleted | n/a: tasks have no archive | n/a: tasks are never merged | "
+               "n/a: tasks are never copied | app:server/tasks.py \"db.get(\" |\n")
+ARCHIVE_RIPPLE = "| project.archive~task.l.project | task.l.project |"
+PASSES.append(("#154: a chat app's thread key holds a project id and a task id at once, one before the `:` and one "
+               "after, so no rule is asked: both ids are always there",
+               [(T + "00-about.md", TASK_LABELS, THREAD_ROWS + TASK_LABELS),
+                (P + "archive.md", "touches: [task.l.project,", "touches: [task.l.project, task.l.thread-project,"),
+                (P + "archive.md", ARCHIVE_RIPPLE,
+                 "| project.archive~task.l.thread-project | task.l.thread-project | keep | each task keeps the project in "
+                 "its thread key | project.archive.r.tasks-stay | today | see project.archive.r.tasks-stay |\n"
+                 + ARCHIVE_RIPPLE)], []))
 # #294: the book has no key that marks a send to a person, so no check asks who-receives. The writer card and
 # reviewer pass 5 ask it. The clean book holds the shape the old K100 listed: project.archive and task.complete
 # answer their outside case (they stop a waiting reminder) and send no person anything, so they have no who-receives

@@ -413,6 +413,8 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | Screen rows say only the mouse way, so no proof asks about focus, arrows, Tab or Escape | 2 PRs, each found after a person or a browser check saw it | K92 asks `keyboard` of every screen |
 | A rule said two kinds show in one column, with no link to its screen, so it had no screen proof and the build showed two sections | 1, found after merge | K104 asks `where-items-show` of every screen |
 | A snippet handed to an outside reader held an internal host, a comment and a fallback branch, while every test of what it does passed | 2 PRs, each found after a person read it | K105 asks `outside-must-not-hold` of an action whose `outside` case is answered |
+| A create checked once, at once, after a 504 said "nothing was made" while the write still ran, so the retry made a copy | 1 PR, duplicates on each retry | K106 asks `lost-answer` of a create started from a screen |
+| A thing in one of 2 areas had a rule per area and none for which area, so 4 readers each decided it their own way | 1 PR, 4 readers merged into 1 | K108 asks one rule that uses every link of one stored id |
 | A rule sets a choice field to a default the field does not list, so every write with it is refused | 1 PR, found after a person hit it | K93 asks each fixed value against the field's `choice: a, b, c` list |
 | A feature reaches design and nobody asked how many people use it at once, how many times a day it runs, or what one call may cost | 22 of 22 features in one app book | K86 asks `load:` and `cost:` of each feature: targets, a main question, or n/a |
 | A click step or a picker tip written as a refusal ("Navigate to your inactive campaign" became "refuse delete") | 5 | R21 lists them |
