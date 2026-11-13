@@ -7,11 +7,13 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 SCRIPT = os.path.join(HERE, "one_version.py")
 
 
 def run(root, *extra):
-    return subprocess.run([sys.executable, SCRIPT, "--root", root, *extra], capture_output=True, text=True)
+    return run_script([sys.executable, SCRIPT, "--root", root, *extra], capture_output=True, text=True)
 
 
 def make(root, files):

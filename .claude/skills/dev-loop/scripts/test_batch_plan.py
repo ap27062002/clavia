@@ -10,6 +10,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 SCRIPT = os.path.join(HERE, "batch_plan.py")
 
 
@@ -25,7 +27,7 @@ def run(tickets):
         p = os.path.join(d, "tickets.json")
         with open(p, "w") as f:
             json.dump(tickets, f)
-        proc = subprocess.run([sys.executable, SCRIPT, "--tickets", p],
+        proc = run_script([sys.executable, SCRIPT, "--tickets", p],
                                capture_output=True, text=True)
         out = json.loads(proc.stdout) if proc.stdout.strip() else {"batches": []}
         return proc.returncode, out["batches"], proc.stderr
@@ -197,7 +199,7 @@ def main():
     # --- the same fault as a string `leaks`: a string here would be read one letter at a time
     bad = os.path.join(tempfile.mkdtemp(), "tickets.json")
     json.dump([ticket("TB-82", "slice.a", "form", files="be:entities/X/a_1.json")], open(bad, "w"))
-    rc = subprocess.run([sys.executable, SCRIPT, "--tickets", bad], capture_output=True, text=True)
+    rc = run_script([sys.executable, SCRIPT, "--tickets", bad], capture_output=True, text=True)
     check("planted: `files` given as a string is refused, naming the ticket",
           rc.returncode != 0 and "TB-82: files must be a list" in rc.stderr)
 

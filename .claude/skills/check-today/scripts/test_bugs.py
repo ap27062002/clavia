@@ -17,6 +17,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 FIX = os.path.join(HERE, "fixtures")
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(FIX, "product-book.json")  # the Taskboard sample
 SIM = os.path.join("similar", "bug.reopen-missing")
@@ -121,7 +123,7 @@ def sub(path, old, new):
 
 
 def fired(cmd):
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = run_script(cmd, capture_output=True, text=True)
     got = {ln.split()[0] for ln in r.stdout.splitlines()
            if len(ln.split()) > 2 and ln.split()[1] == "block" and ln.split()[2] != "0"}
     return r.returncode, got, r.stdout + r.stderr
@@ -184,7 +186,7 @@ def main():
         d = fresh([])
         with open(os.path.join(d, SIM, "finder-c.md"), "a") as fh:
             fh.write("| task.s.open | an open task has no way to be put on hold |\n")
-        subprocess.run([sys.executable, os.path.join(HERE, "bugs.py"), "merge", d, "--bug", "bug.reopen-missing"],
+        run_script([sys.executable, os.path.join(HERE, "bugs.py"), "merge", d, "--bug", "bug.reopen-missing"],
                        check=True, capture_output=True)
         text = open(os.path.join(d, SM)).read()
         if "judge: similar-judge-1" not in text or "| confirmed |" not in text or "| task.s.open |" not in text:

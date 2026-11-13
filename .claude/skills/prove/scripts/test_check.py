@@ -15,6 +15,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 FIX = os.path.join(HERE, "fixtures")
 SLICE = os.path.join("book-work", "slices", "slice.label-delete-in-use")
 RESULTS = os.path.join(SLICE, "proof-results.md")
@@ -125,7 +127,7 @@ FAULTS = [
 
 
 def run_check(root):
-    p = subprocess.run([sys.executable, os.path.join(HERE, "check.py"), os.path.join(root, "book"),
+    p = run_script([sys.executable, os.path.join(HERE, "check.py"), os.path.join(root, "book"),
                         os.path.join(root, SLICE)], capture_output=True, text=True)
     counts = {}
     for line in p.stdout.splitlines():
@@ -138,7 +140,7 @@ def run_check(root):
 def start(root):
     """Run start.py on a copy of the fixture. (exit code, results file before, after, messages)."""
     before = open(os.path.join(root, RESULTS)).read()
-    p = subprocess.run([sys.executable, os.path.join(HERE, "start.py"), os.path.join(root, "book"),
+    p = run_script([sys.executable, os.path.join(HERE, "start.py"), os.path.join(root, "book"),
                         os.path.join(root, SLICE), "--run-by", "prover-2", "--built-by", "brief.backend-1",
                         "--tenant", "test.example.com"], capture_output=True, text=True)
     return p.returncode, before, open(os.path.join(root, RESULTS)).read(), p.stderr + p.stdout

@@ -62,11 +62,18 @@ def fresh_work():
     """A scratch copy of fixtures/work, so every test starts from the same 4-slice state
     (widget-delete, widget-clone, widget-archive, widget-export all `confirmed`) and no test
     can see another test's writes. Its rows were first committed before every ticket's doneAt."""
+    if not WORK_COMMITTED:  # built once: 3 git calls, then a plain copy for every test
+        first = os.path.join(tempfile.mkdtemp(prefix="lead-loop-first-"), "work")
+        shutil.copytree(os.path.join(FIXTURES, "work"), first)
+        commit_all(first, "2026-10-01T00:00:00Z")
+        WORK_COMMITTED.append(first)
     td = tempfile.mkdtemp(prefix="lead-loop-test-")
     work = os.path.join(td, "work")
-    shutil.copytree(os.path.join(FIXTURES, "work"), work)
-    commit_all(work, "2026-10-01T00:00:00Z")
+    shutil.copytree(WORK_COMMITTED[0], work, symlinks=True)
     return work
+
+
+WORK_COMMITTED = []
 
 
 def write_rows(work, rows):

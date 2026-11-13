@@ -16,6 +16,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 FIX = os.path.join(HERE, "fixtures")
 SLICE = os.path.join("slices", "slice.project-archive")
 
@@ -27,7 +29,7 @@ def copy():
 
 
 def run(script, *args):
-    p = subprocess.run([sys.executable, os.path.join(HERE, script), *args], capture_output=True, text=True)
+    p = run_script([sys.executable, os.path.join(HERE, script), *args], capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
 
 
@@ -661,7 +663,7 @@ def main():
         print("ok: a rule at a level not open yet stops nothing; R05 reports it")
     # 26. #240: P06 never tells the planner to run sync_items.py for a kind sync_items.py refuses (a record)
     sync_dir = os.path.join(os.path.dirname(os.path.dirname(HERE)), "dev-loop", "scripts")
-    reads = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import sync_items; "
+    reads = run_script([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import sync_items; "
                             "print(' '.join(sorted(sync_items.VALID_KINDS)))", sync_dir],
                            capture_output=True, text=True).stdout.split()
     b, s = copy()

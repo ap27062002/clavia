@@ -10,6 +10,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 SCRIPT = os.path.join(HERE, "size_slice.py")
 
 
@@ -44,7 +46,7 @@ def run(slice_id, gaps, chg_text=None, severity=None, inventory=INVENTORY):
             cmd += ["--chg", chg_path]
         if severity:
             cmd += ["--severity", severity]
-        p = subprocess.run(cmd, capture_output=True, text=True)
+        p = run_script(cmd, capture_output=True, text=True)
         return p.returncode, p.stdout.strip(), p.stderr
 
 
@@ -175,7 +177,7 @@ def main():
         out_path = os.path.join(d, "size.json")
         inv_path = os.path.join(d, "inventory.json")
         json.dump(INVENTORY, open(inv_path, "w"))
-        rc = subprocess.run([sys.executable, SCRIPT, "slice.g", "--gaps", gaps_path, "--chg", chg_path,
+        rc = run_script([sys.executable, SCRIPT, "slice.g", "--gaps", gaps_path, "--chg", chg_path,
                               "--inventory", inv_path, "--out", out_path]).returncode
         saved = json.load(open(out_path))
         check("--out writes the real decision", rc == 0 and saved["decision"] == "short")

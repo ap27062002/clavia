@@ -44,6 +44,8 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 MD_FIX = os.path.normpath(os.path.join(HERE, "..", "..", "make-decisions", "scripts", "fixtures"))
 # make-decisions' fixture settings (reference alias mk), never a real product-book.json
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(MD_FIX, "product-book.json")
@@ -415,7 +417,7 @@ def write_book_decision(book, pm, qid, fault=None):
 
 
 def run_scripts(*cmd):
-    return subprocess.run([sys.executable, *cmd], capture_output=True, text=True)
+    return run_script([sys.executable, *cmd], capture_output=True, text=True)
 
 
 def run_slice_background(book, pm, fault=None):

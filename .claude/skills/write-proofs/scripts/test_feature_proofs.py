@@ -37,6 +37,8 @@ import tempfile
 from contextlib import redirect_stdout
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 sys.path.insert(0, HERE)
 import feature_proofs as fp  # noqa: E402
 import pm_questions  # noqa: E402  (write-prd, on the path feature_proofs sets)
@@ -117,13 +119,13 @@ def agree(book, review=True, text=REVIEW):
 
 
 def cli(*args):
-    p = subprocess.run([sys.executable, os.path.join(HERE, "feature_proofs.py"), *args], capture_output=True, text=True)
+    p = run_script([sys.executable, os.path.join(HERE, "feature_proofs.py"), *args], capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
 
 
 def book_check(book):
-    subprocess.run([sys.executable, os.path.join(WP, "build.py"), book], capture_output=True, text=True)
-    p = subprocess.run([sys.executable, os.path.join(WP, "check.py"), book], capture_output=True, text=True)
+    run_script([sys.executable, os.path.join(WP, "build.py"), book], capture_output=True, text=True)
+    p = run_script([sys.executable, os.path.join(WP, "check.py"), book], capture_output=True, text=True)
     return p.returncode, [ln for ln in p.stdout.splitlines() if " block " in ln and not re.search(r" block 0\b", ln)]
 
 
@@ -156,8 +158,8 @@ before = book_files(b)
 code, out = cli("list", b, "--feature", "feat.labels")
 ok("planted: list on a book with no proofs page writes no book file, and names build.py",
    code == 2 and "build.py" in out and book_files(b) == before, out)
-subprocess.run([sys.executable, os.path.join(WP, "build.py"), b], capture_output=True, text=True)
-k36 = subprocess.run([sys.executable, os.path.join(WP, "check.py"), b, "--only", "K36"], capture_output=True, text=True).stdout
+run_script([sys.executable, os.path.join(WP, "build.py"), b], capture_output=True, text=True)
+k36 = run_script([sys.executable, os.path.join(WP, "check.py"), b, "--only", "K36"], capture_output=True, text=True).stdout
 made = open(os.path.join(b, "proofs.md")).read() if os.path.isfile(os.path.join(b, "proofs.md")) else ""
 ok("planted: write-prd's build.py makes the empty proofs page, and the book's K36 stays at 0",
    made and "K36 block 0" in k36, k36)
@@ -169,7 +171,7 @@ code, out = cli("list", b, "--feature", "feat.labels")
 ok("planted: list writes no book file (00-contents.md, answers/, part pages)", code == 0 and book_files(b) == before,
    sorted(k for k in set(before) | set(book_files(b)) if before.get(k) != book_files(b).get(k)))
 add_row(b, GOOD)
-k36 = subprocess.run([sys.executable, os.path.join(WP, "check.py"), b, "--only", "K36"], capture_output=True, text=True).stdout
+k36 = run_script([sys.executable, os.path.join(WP, "check.py"), b, "--only", "K36"], capture_output=True, text=True).stdout
 ok("a row the writer adds to the page leaves K36 at 0 with no build", "K36 block 0" in k36, k36)
 
 # ---- 2. a good row
@@ -491,8 +493,8 @@ def edge_question(book, feature):
 
 
 def d1_names(book, qid):
-    subprocess.run([sys.executable, os.path.join(WP, "build.py"), book], capture_output=True, text=True)
-    p = subprocess.run([sys.executable, os.path.join(WP, "check.py"), book, "--done"], capture_output=True, text=True)
+    run_script([sys.executable, os.path.join(WP, "build.py"), book], capture_output=True, text=True)
+    p = run_script([sys.executable, os.path.join(WP, "check.py"), book, "--done"], capture_output=True, text=True)
     lines = p.stdout.splitlines()
     at = next((i for i, ln in enumerate(lines) if ln.startswith("D1 ")), None)
     return at is not None and any(qid in ln for ln in lines[at:at + 40] if ln.startswith(("D1 ", " ")))
@@ -520,8 +522,8 @@ ok("planted: a door on rules of feat.labels (small) and feat.tasks (full) is ope
 
 def report_names(book, cid, rid):
     """True when check.py's report cid lists rid."""
-    subprocess.run([sys.executable, os.path.join(WP, "build.py"), book], capture_output=True, text=True)
-    lines = subprocess.run([sys.executable, os.path.join(WP, "check.py"), book], capture_output=True, text=True).stdout.splitlines()
+    run_script([sys.executable, os.path.join(WP, "build.py"), book], capture_output=True, text=True)
+    lines = run_script([sys.executable, os.path.join(WP, "check.py"), book], capture_output=True, text=True).stdout.splitlines()
     at = next((i for i, ln in enumerate(lines) if ln.startswith(cid + " ")), None)
     return at is not None and (rid in lines[at].split() or any(ln.strip().startswith(rid) for ln in lines[at + 1:at + 40]
                                                                if ln.startswith(" ")))
@@ -540,7 +542,7 @@ edit(b, DELETE, "id: label.delete.r.untag\nears: event\n", "id: label.delete.r.u
 code, lines = book_check(b)
 ok("planted: a rule whose feature: is not a row marked in fires K78",
    any(ln.startswith("K78 ") for ln in lines)
-   and "label.delete.r.untag" in subprocess.run([sys.executable, os.path.join(WP, "check.py"), b],
+   and "label.delete.r.untag" in run_script([sys.executable, os.path.join(WP, "check.py"), b],
                                                 capture_output=True, text=True).stdout, lines)
 
 # ---- 8. a rule's result is seen where the book's links say (#234, #248), and long content is read at 2 widths (#241)

@@ -24,6 +24,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(HERE, "fixtures", "product-book.json")  # Taskboard, not a real app
 sys.path.insert(0, HERE)
 from common import (BOOK_SCRIPTS, BUGS_HEADER, FINISH_WRITES, GAP_SCRIPTS, START_FILE, fully_proven,  # noqa: E402
@@ -79,7 +81,7 @@ def replace(path, old, new):
 
 
 def py(script, *args):
-    r = subprocess.run([sys.executable, os.path.join(HERE, script)] + list(args), capture_output=True, text=True)
+    r = run_script([sys.executable, os.path.join(HERE, script)] + list(args), capture_output=True, text=True)
     return r.returncode, r.stdout + r.stderr
 
 
@@ -98,8 +100,8 @@ def make_before(tmp):
     shutil.copytree(os.path.join(BOOK_SCRIPTS, "fixtures", "sample-src"), os.path.join(tmp, "sample-src"))
     overlay(os.path.join(FIX, "before"), tmp, tmp)
     book, sdir, gaps = (os.path.join(tmp, x) for x in ("sample-book", SLICE, "sample-book-work/gaps"))
-    subprocess.run([sys.executable, os.path.join(GAP_SCRIPTS, "join.py"), gaps], capture_output=True)
-    subprocess.run([sys.executable, os.path.join(BOOK_SCRIPTS, "build.py"), book], capture_output=True)
+    run_script([sys.executable, os.path.join(GAP_SCRIPTS, "join.py"), gaps], capture_output=True)
+    run_script([sys.executable, os.path.join(BOOK_SCRIPTS, "build.py"), book], capture_output=True)
     return book, sdir, gaps
 
 
@@ -548,7 +550,7 @@ def main():
                 lambda t: replace(os.path.join(t, WB), PROPOSED_OLD, "| check | P17 | proposed: prove | proposed: prove |"),
                 lambda n, res: n.get("WB03") == 0 and any("proposed: prove" in i for i in res["R2"]["items"]))
         variant("apply_rules.py writes chg.md section 3 into the book, and WB13 then passes (e2e2.10)",
-                lambda t: [chg_section3(t), subprocess.run([sys.executable, os.path.join(HERE, "apply_rules.py"),
+                lambda t: [chg_section3(t), run_script([sys.executable, os.path.join(HERE, "apply_rules.py"),
                                                             os.path.join(t, "sample-book"), os.path.join(t, SLICE)],
                                                            capture_output=True)],
                 lambda n, res: n.get("WB13") == 0 and n.get("WB08") == 0)

@@ -15,6 +15,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 FIX = os.path.join(HERE, "fixtures")
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(FIX, "product-book.json")  # the Taskboard sample
 BOOK = os.path.join(FIX, "sample-book")
@@ -135,7 +137,7 @@ PASSES = {
 def run_check(slice_dir, book=BOOK):
     cmd = [sys.executable, os.path.join(HERE, "check.py"), slice_dir, "--book", book, "--inventory", INV, "--final",
            "--work", WORK]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = run_script(cmd, capture_output=True, text=True)
     fired = {ln.split()[0] for ln in r.stdout.splitlines()
              if len(ln.split()) > 2 and ln.split()[1] == "block" and ln.split()[2] != "0"}
     return r.returncode, fired, r.stdout + r.stderr
@@ -291,7 +293,7 @@ def main():
     tmp = tempfile.mkdtemp()
     try:
         # 1. find_touched.py lists the saved rows
-        subprocess.run([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", INV,
+        run_script([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", INV,
                         "--out", tmp, "--seed", "task.complete", "--slice", "slice.task-reopen"],
                        check=True, capture_output=True)
         import json
@@ -332,7 +334,7 @@ def main():
         bad_inv["sources"] = [dict(s, root="../../../../../../sample-src") for s in bad_inv["sources"]]
         with open(inv_t0, "w") as fh:
             json.dump(bad_inv, fh)
-        r = subprocess.run([sys.executable, os.path.join(HERE, "check.py"), os.path.join(FIX, "slice"), "--book", BOOK,
+        r = run_script([sys.executable, os.path.join(HERE, "check.py"), os.path.join(FIX, "slice"), "--book", BOOK,
                             "--inventory", inv_t0, "--work", WORK], capture_output=True, text=True)
         fired_t0 = {ln.split()[0] for ln in r.stdout.splitlines()
                     if len(ln.split()) > 2 and ln.split()[1] == "block" and ln.split()[2] != "0"}
@@ -395,7 +397,7 @@ def main():
         json.dump(inv, open(inv2, "w"))
         out2 = os.path.join(tmp, "calls")
         os.makedirs(out2)
-        subprocess.run([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", inv2,
+        run_script([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", inv2,
                         "--out", out2, "--seed", "task.complete", "--slice", "slice.task-reopen"],
                        check=True, capture_output=True)
         files = {c["file"] for c in json.load(open(os.path.join(out2, "touched.json")))["code"]}
@@ -414,7 +416,7 @@ def main():
         json.dump(inv4, open(inv4p, "w"))
         out4 = os.path.join(tmp, "record-write")
         os.makedirs(out4)
-        subprocess.run([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", inv4p,
+        run_script([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", inv4p,
                         "--out", out4, "--seed", "task.complete", "--slice", "slice.task-reopen"],
                        check=True, capture_output=True)
         files4 = {c["file"] for c in json.load(open(os.path.join(out4, "touched.json")))["code"]}
@@ -431,7 +433,7 @@ def main():
         json.dump(inv3, open(inv3p, "w"))
         out3 = os.path.join(tmp, "gate")
         os.makedirs(out3)
-        r = subprocess.run([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", inv3p,
+        r = run_script([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", inv3p,
                             "--out", out3, "--seed", "task.complete", "--slice", "slice.task-reopen",
                             "--max-callers", "2"], capture_output=True, text=True)
         files3 = {c["file"] for c in json.load(open(os.path.join(out3, "touched.json")))["code"]}
@@ -458,7 +460,7 @@ def main():
         whole, one = os.path.join(tmp, "touched-action"), os.path.join(tmp, "touched-rule")
         for out_dir, seed in ((whole, "task.complete"), (one, rule)):
             os.makedirs(out_dir)
-            subprocess.run([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", INV,
+            run_script([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", INV,
                             "--out", out_dir, "--seed", seed, "--slice", "slice.task-reopen"], check=True,
                            capture_output=True)
         rows_a = {r["id"]: r for r in json.load(open(os.path.join(whole, "touched.json")))["rows"]}
@@ -489,7 +491,7 @@ def main():
             '"name": "remind",\n  "table": "tasks",')
         out_rc = os.path.join(tmp, "touched-rule-code")
         os.makedirs(out_rc)
-        subprocess.run([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory",
+        run_script([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory",
                         os.path.join(src_copy, "inventory.json"), "--out", out_rc, "--seed", rule,
                         "--slice", "slice.task-reopen"], check=True, capture_output=True)
         code_rc = {c["file"]: c for c in json.load(open(os.path.join(out_rc, "touched.json")))["code"]}

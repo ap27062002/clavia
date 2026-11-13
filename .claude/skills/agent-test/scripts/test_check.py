@@ -24,6 +24,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 FIX = os.path.join(HERE, "fixtures")
 SLICE = os.path.join("work", "slices", "slice.widget-copilot-search")
 RESULTS = os.path.join(SLICE, "agent-test-results.md")
@@ -447,7 +449,7 @@ START_REFUSALS = [
 
 
 def run_check(root):
-    p = subprocess.run([sys.executable, os.path.join(HERE, "check.py"), os.path.join(root, SLICE)],
+    p = run_script([sys.executable, os.path.join(HERE, "check.py"), os.path.join(root, SLICE)],
                        capture_output=True, text=True)
     counts = {}
     for line in p.stdout.splitlines():
@@ -458,7 +460,7 @@ def run_check(root):
 
 
 def run_start(root, run_by="tester-1", built_by="brief.agent-1,brief.tools-1", graded_by="grader-1"):
-    return subprocess.run([sys.executable, os.path.join(HERE, "start.py"), os.path.join(root, SLICE),
+    return run_script([sys.executable, os.path.join(HERE, "start.py"), os.path.join(root, SLICE),
                            "--run-by", run_by, "--built-by", built_by, "--graded-by", graded_by,
                            "--agent-deployed-at", "2026-01-12T09:00:00Z"],
                           capture_output=True, text=True)
@@ -544,7 +546,7 @@ def main():
 
     total += 1
     root = fresh()
-    p = subprocess.run([sys.executable, os.path.join(HERE, "start.py"), os.path.join(root, SLICE),
+    p = run_script([sys.executable, os.path.join(HERE, "start.py"), os.path.join(root, SLICE),
                         "--run-by", "tester-1", "--built-by", "brief.agent-1", "--graded-by",
                         "grader-1", "--agent-deployed-at", "2026-01-12T09:00:00Z", "--round", "2"],
                        capture_output=True, text=True)
@@ -561,7 +563,7 @@ def main():
                    "tool_refs.py", "answer_repeat.py", "restatement_args.py",
                    "refusal_rate.py", "scoped_absence.py", "tool_usage.py"):
         total += 1
-        p = subprocess.run([sys.executable, os.path.join(HERE, script), "--self-test"],
+        p = run_script([sys.executable, os.path.join(HERE, script), "--self-test"],
                            capture_output=True, text=True)
         if p.returncode == 0 and "self-test clean" in p.stdout:
             ok(f"{script} self-test clean")
@@ -572,7 +574,7 @@ def main():
     root = fresh()
     traces = os.path.join(root, SLICE, "traces")
     total += 1
-    p = subprocess.run([sys.executable, os.path.join(HERE, "trace_assert.py"), "--spec",
+    p = run_script([sys.executable, os.path.join(HERE, "trace_assert.py"), "--spec",
                         os.path.join(traces, "spec.json"), "--dir", traces], capture_output=True, text=True)
     if p.returncode == 0:
         ok("trace_assert.py passes the fixture's own spec")
@@ -581,7 +583,7 @@ def main():
     total += 1
     with open(os.path.join(traces, "tr_0001.json"), "w") as fh:
         fh.write('{"tools_offered": [], "tool_calls": []}')
-    p = subprocess.run([sys.executable, os.path.join(HERE, "trace_assert.py"), "--spec",
+    p = run_script([sys.executable, os.path.join(HERE, "trace_assert.py"), "--spec",
                         os.path.join(traces, "spec.json"), "--dir", traces], capture_output=True, text=True)
     if p.returncode == 1 and "never a pass" in p.stdout:
         ok("trace_assert.py fails an empty tool surface read from the fixture")
@@ -592,7 +594,7 @@ def main():
     # direction on its own makes it fail. A deliberate exclusion carrying its reason passes;
     # the same exclusion with no reason does not.
     def run_enum(root):
-        return subprocess.run([sys.executable, os.path.join(HERE, "enum_parity.py"), "--spec",
+        return run_script([sys.executable, os.path.join(HERE, "enum_parity.py"), "--spec",
                                os.path.join(root, ENUM_SPEC)], capture_output=True, text=True)
 
     ENUM_FAULTS = [
@@ -685,7 +687,7 @@ def main():
     # descriptions that name each other are one contract; a pointer at a tool that was
     # renamed, switched off or never bound sends the caller somewhere that is not there.
     def run_refs(root):
-        return subprocess.run([sys.executable, os.path.join(HERE, "tool_refs.py"), "--spec",
+        return run_script([sys.executable, os.path.join(HERE, "tool_refs.py"), "--spec",
                                os.path.join(root, REFS_SPEC)], capture_output=True, text=True)
 
     def rec(d, name):
@@ -766,7 +768,7 @@ def main():
     # compared nothing while looking green. A truncated argument parks (exit 3): nobody
     # read it, so it is not a pass, and drift is not a regression.
     def run_label(root):
-        return subprocess.run([sys.executable, os.path.join(HERE, "restatement_args.py"),
+        return run_script([sys.executable, os.path.join(HERE, "restatement_args.py"),
                                "--spec", os.path.join(root, LABEL_SPEC)],
                               capture_output=True, text=True)
 
@@ -844,7 +846,7 @@ def main():
 
     # context_parity.py: its own self-test, then faults planted in the fixture's spec.
     total += 1
-    p = subprocess.run([sys.executable, os.path.join(HERE, "context_parity.py"), "--self-test"],
+    p = run_script([sys.executable, os.path.join(HERE, "context_parity.py"), "--self-test"],
                        capture_output=True, text=True)
     if p.returncode == 0 and "self-test clean" in p.stdout:
         ok("context_parity.py passes its own self-test")
@@ -852,7 +854,7 @@ def main():
         fail("context_parity.py self-test failed", p.stdout + p.stderr)
 
     def run_context(root):
-        return subprocess.run([sys.executable, os.path.join(HERE, "context_parity.py"),
+        return run_script([sys.executable, os.path.join(HERE, "context_parity.py"),
                                "--spec", os.path.join(root, CONTEXT_SPEC)],
                               capture_output=True, text=True)
 

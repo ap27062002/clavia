@@ -23,6 +23,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 sys.path.insert(0, HERE)
 import md  # noqa: E402
 import build  # noqa: E402
@@ -1579,14 +1581,21 @@ def test_number_reader():
 
 
 def copy_book():
+    if not BUILT_FIX:  # built once, then copied: a build makes the same files in any folder
+        built = os.path.join(tempfile.mkdtemp(), "fixtures")
+        shutil.copytree(FIX, built)   # copy sample-src too, so the relative source alias still works
+        build.build(os.path.join(built, "sample-book"))
+        BUILT_FIX.append(built)
     tmp = tempfile.mkdtemp()
     dst = os.path.join(tmp, "fixtures")
-    shutil.copytree(FIX, dst)   # copy sample-src too, so the relative source alias still works
+    shutil.copytree(BUILT_FIX[0], dst)
     book = os.path.join(dst, "sample-book")
-    build.build(book)
     with open(os.path.join(dst, "inventory.json")) as f:
         inv = json.load(f)
     return tmp, book, inv
+
+
+BUILT_FIX = []
 
 
 def blocking_counts(res):
@@ -1596,7 +1605,7 @@ def blocking_counts(res):
 def test_self_tests():
     errs = []
     for name in ("ids.py", "prose.py"):
-        r = subprocess.run([sys.executable, os.path.join(HERE, name)], capture_output=True, text=True)
+        r = run_script([sys.executable, os.path.join(HERE, name)], capture_output=True, text=True)
         if r.returncode != 0:
             errs.append(f"{name} self test failed: {r.stdout[-300:]}{r.stderr[-300:]}")
     return errs
@@ -2175,7 +2184,7 @@ def test_known_faults():
                 f.write(text.replace(old, new, 1))
 
         def cli(*args):
-            r = subprocess.run([sys.executable, os.path.join(HERE, "check.py"), book, *args],
+            r = run_script([sys.executable, os.path.join(HERE, "check.py"), book, *args],
                                capture_output=True, text=True)
             return r.returncode, r.stdout + r.stderr
 

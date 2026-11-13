@@ -19,6 +19,8 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 SKILL = os.path.dirname(HERE)
 SKILLS = os.path.dirname(SKILL)
 PLUGIN = os.path.dirname(SKILLS)
+sys.path.insert(0, os.path.join(PLUGIN, "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 FIX = os.path.join(SKILL, "fixtures", "nightly")
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(FIX, "repo", "product-book.json")
 FAILS = []
@@ -156,7 +158,7 @@ def test_code_findings_one_home_per_slice():
                  status="confirmed", feature=own_home, rid="rule-differs:task.remind")
     sc.save_json(os.path.join(work, "gaps", "candidates.json"),
                  {"book": book, "as_built": None, "inventory": None, "made_at": "2026-11-06", "rows": [first, old]})
-    subprocess.run([sys.executable, os.path.join(SKILLS, "scan-gaps", "scripts", "join.py"), os.path.join(work, "gaps")], capture_output=True)
+    run_script([sys.executable, os.path.join(SKILLS, "scan-gaps", "scripts", "join.py"), os.path.join(work, "gaps")], capture_output=True)
 
     def gap(fid, book_id, slice_, **more):
         return dict({"id": fid, "verdict": "kept", "route": "gap", "kind": "rule-differs", "book_id": book_id, "slice": slice_,
@@ -176,8 +178,8 @@ def test_code_findings_one_home_per_slice():
           homes.get("s3") == trigger_home and homes.get("s4") == trigger_home)
     check(f"planted: a night row in a slice the list already holds takes that slice's feature ({homes.get('s5')})", homes.get("s5") == own_home)
     check(f"nothing is refused for its home ({got['refused']})", got["refused"] == [])
-    subprocess.run([sys.executable, os.path.join(SKILLS, "scan-gaps", "scripts", "join.py"), os.path.join(work, "gaps")], capture_output=True)
-    done = subprocess.run([sys.executable, os.path.join(SKILLS, "scan-gaps", "scripts", "check.py"), os.path.join(work, "gaps")],
+    run_script([sys.executable, os.path.join(SKILLS, "scan-gaps", "scripts", "join.py"), os.path.join(work, "gaps")], capture_output=True)
+    done = run_script([sys.executable, os.path.join(SKILLS, "scan-gaps", "scripts", "check.py"), os.path.join(work, "gaps")],
                           capture_output=True, text=True)
     g12 = next((ln for ln in done.stdout.splitlines() if ln.startswith("G12 ")), "")
     check(f"check.py passes G12 on the joined list ({g12[:120]})", g12.startswith("G12 block 0 "))
@@ -486,7 +488,7 @@ def test_close_findings_anchor_and_cli():
     got = cl.close(fdir, {"F-2026-10-01-1": "-x"}, "2026-10-28", repo, set())
     check("a ref starting with a dash is refused", got["refused"] != [])
     script = os.path.join(SKILL, "scripts", "close_findings.py")
-    r = subprocess.run([sys.executable, script, "--findings", fdir, "--date", "2026-10-28", "--close", "F-2026-10-01-9"], capture_output=True, text=True)
+    r = run_script([sys.executable, script, "--findings", fdir, "--date", "2026-10-28", "--close", "F-2026-10-01-9"], capture_output=True, text=True)
     check("the CLI exits 1 on a refusal, with a plain message", r.returncode == 1 and "Traceback" not in r.stderr)
 
 
@@ -611,9 +613,9 @@ def test_root_notes_refusals():
     check("a file that does not exist is refused, not a traceback", rn.move(repo, "NOPE.md", "notes")["moved"] is False)
     check("a missing --to folder is refused", rn.move(repo, "OLD_PLAN.md", "nowhere")["moved"] is False)
     script = os.path.join(HERE, "root_notes.py")
-    r = subprocess.run([sys.executable, script, "move", "NOPE.md", "--to", "notes"], cwd=repo, capture_output=True, text=True)
+    r = run_script([sys.executable, script, "move", "NOPE.md", "--to", "notes"], cwd=repo, capture_output=True, text=True)
     check("the CLI exits 1 with a plain reason", r.returncode == 1 and "Traceback" not in r.stderr and "refused" in r.stdout)
-    r = subprocess.run([sys.executable, script, "move", "-x.md", "--to", "notes"], cwd=repo, capture_output=True, text=True)
+    r = run_script([sys.executable, script, "move", "-x.md", "--to", "notes"], cwd=repo, capture_output=True, text=True)
     check("a name starting with a dash is not read as an option", r.returncode != 0 and "Traceback" not in r.stderr)
 
 
@@ -672,9 +674,9 @@ def test_pr_body():
     check("draft: true alone makes a draft", pb.body(dict(full, draft=True))[2] is True)
     bad = os.path.join(tempfile.mkdtemp(), "bad.json")
     open(bad, "w").write("not json{")
-    r0 = subprocess.run([sys.executable, os.path.join(HERE, "pr_body.py"), "--report", bad], capture_output=True, text=True)
+    r0 = run_script([sys.executable, os.path.join(HERE, "pr_body.py"), "--report", bad], capture_output=True, text=True)
     check("a non-JSON report is a plain refusal", r0.returncode == 1 and "Traceback" not in r0.stderr and "refused" in r0.stdout)
-    r = subprocess.run([sys.executable, os.path.join(HERE, "pr_body.py"), "--report", "/nonexistent.json"], capture_output=True, text=True)
+    r = run_script([sys.executable, os.path.join(HERE, "pr_body.py"), "--report", "/nonexistent.json"], capture_output=True, text=True)
     check("a missing report file is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr and "refused" in r.stdout)
 
 
@@ -818,7 +820,7 @@ def night(repo, g, date, *extra):
     """N0 for one night: a fresh branch nightly/<date> from main, then pick_feature.py."""
     g("checkout", "-q", "-B", f"nightly/{date}", "main")
     rep = os.path.join(repo, "prd-work", "nightly", date, "report.json")
-    r = subprocess.run([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", date,
+    r = run_script([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", date,
                         "--report", rep, *extra], cwd=repo, capture_output=True, text=True, env=GIT_ENV)
     return r, rep
 
@@ -834,7 +836,7 @@ def test_pick_feature_report():
     check("N0 makes the night's review commit", g("log", "-1", "--format=%s").stdout.strip() == "Nightly review: feat.projects, 2026-10-27")
     got["counts"]["gap_rows"] = 4
     json.dump(got, open(rep, "w"))
-    r2 = subprocess.run([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", "2026-10-27",
+    r2 = run_script([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", "2026-10-27",
                          "--report", rep], cwd=repo, capture_output=True, text=True, env=GIT_ENV)
     check("planted: a second N0 the same night keeps tonight's feature, its counts, and makes no second commit",
           r2.stdout.strip() == "feat.projects" and json.load(open(rep))["counts"] == {"gap_rows": 4}
@@ -853,7 +855,7 @@ def test_pick_feature_report():
           r_dirty.returncode == 1 and "left-over.txt" in r_dirty.stdout and not os.path.exists(rep_dirty)
           and not g("log", "-1", "--format=%s").stdout.startswith("Nightly review"))
     g("checkout", "-q", "nightly/2026-10-26")
-    r_again = subprocess.run([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", "2026-10-26",
+    r_again = run_script([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", "2026-10-26",
                               "--report", rep_t], cwd=repo, capture_output=True, text=True, env=GIT_ENV)
     check("a second N0 the same night is not refused for the files tonight's steps wrote",
           r_again.returncode == 0 and r_again.stdout.strip() == "feat.tasks")
@@ -862,7 +864,7 @@ def test_pick_feature_report():
     check(f"planted: a --feature with no page is a plain refusal ({r4.stdout.strip()[:90]})",
           r4.returncode == 1 and "feat.nope" in r4.stdout and "Traceback" not in r4.stderr)
     g("checkout", "-q", "main")
-    r5 = subprocess.run([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", "2026-10-30",
+    r5 = run_script([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", "2026-10-30",
                          "--report", os.path.join(repo, "prd-work", "nightly", "2026-10-30", "report.json")],
                         cwd=repo, capture_output=True, text=True, env=GIT_ENV)
     check(f"planted: on a person's branch N0 refuses and names the fresh worktree ({r5.stdout.strip()[:80]})",
@@ -876,7 +878,7 @@ def test_pick_feature_report():
     open(bad, "w").write("[1]")
     r7, _ = night(repo, g, "2026-11-02")
     check("planted: a report that is not an object is a plain refusal", r7.returncode == 1 and "Traceback" not in r7.stderr and "refused" in r7.stdout)
-    r8 = subprocess.run([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", "27-10-2026",
+    r8 = run_script([sys.executable, os.path.join(HERE, "pick_feature.py"), "--book", "prd", "--date", "27-10-2026",
                          "--report", "x.json"], cwd=repo, capture_output=True, text=True)
     check("planted: a bad date is a plain refusal", r8.returncode == 1 and "Traceback" not in r8.stderr)
 
@@ -983,11 +985,11 @@ def test_new_candidates():
     check("find.py's --only list holds a thing that falls to the feature", "person" in nc.only_ids(B, "feat.labels", pf))
     script = os.path.join(HERE, "new_candidates.py")
     no_feature = _write_report(td, {"date": "2026-10-27"})
-    r = subprocess.run([sys.executable, script, "find", "--book", os.path.join(FIX, "repo", "prd"), "--report", no_feature,
+    r = run_script([sys.executable, script, "find", "--book", os.path.join(FIX, "repo", "prd"), "--report", no_feature,
                         "--", "--inventory", "x", "--out", td], capture_output=True, text=True)
     check("planted: a report with no feature is refused, so find.py never scans the whole book", r.returncode == 1 and "N0" in r.stdout)
     rep = _write_report(td, {"date": "2026-10-27", "feature": "feat.tasks"})
-    r = subprocess.run([sys.executable, script, "find", "--book", os.path.join(FIX, "repo", "prd"), "--report", rep,
+    r = run_script([sys.executable, script, "find", "--book", os.path.join(FIX, "repo", "prd"), "--report", rep,
                         "--", "--inventory", "x"], capture_output=True, text=True)
     check("planted: find with no --out is refused", r.returncode == 1 and "--out" in r.stdout)
     work = os.path.join(td, "prd-work")
@@ -1004,15 +1006,15 @@ def test_new_candidates():
     json.dump({"date": "2026-10-27", "feature": "feat.tasks", "counts": {"gap_rows": 1}}, open(rep, "w"))
     before = open(gaps).read()
     args = [sys.executable, script, "count", "--scratch", scratch, "--gaps", gaps, "--report", rep]
-    r = subprocess.run(args, capture_output=True, text=True)
+    r = run_script(args, capture_output=True, text=True)
     got = json.load(open(rep))["counts"]
     check(f"new candidates: every row find kept that gaps.json lacks, in any part ({got})",
           r.returncode == 0 and got == {"gap_rows": 1, "new_candidates": 3})
     check("planted: a candidate already in gaps.json is not counted", "task.delete" not in str(nc.new_ids(scratch, gaps)))
-    subprocess.run(args, capture_output=True, text=True)
+    run_script(args, capture_output=True, text=True)
     check("a re-run gives the same count", json.load(open(rep))["counts"]["new_candidates"] == 3)
     check("count never writes <work>/gaps/", open(gaps).read() == before and os.listdir(os.path.join(work, "gaps")) == ["gaps.json"])
-    r = subprocess.run([sys.executable, script, "count", "--scratch", os.path.join(td, "nope"), "--gaps", gaps, "--report", rep], capture_output=True, text=True)
+    r = run_script([sys.executable, script, "count", "--scratch", os.path.join(td, "nope"), "--gaps", gaps, "--report", rep], capture_output=True, text=True)
     check("planted: a missing scratch folder is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr and "refused" in r.stdout)
 
 
@@ -1036,7 +1038,7 @@ def test_new_candidates_confirm():
     json.dump([cands[0]], open(os.path.join(scratch, "todo", "part-2-tasks.json"), "w"))
     json.dump([cands[5]], open(os.path.join(scratch, "todo", "part-3-people.json"), "w"))
     json.dump([cands[0]], open(os.path.join(scratch, "todo", "part-9-old.json"), "w"))
-    r = subprocess.run([sys.executable, script, "todo", "--scratch", scratch, "--gaps", gaps],
+    r = run_script([sys.executable, script, "todo", "--scratch", scratch, "--gaps", gaps],
                        capture_output=True, text=True)
     todo_ids = {f: [x["id"] for x in json.load(open(os.path.join(scratch, "todo", f)))] for f in os.listdir(os.path.join(scratch, "todo"))}
     check(f"todo holds the new candidates, one file per part, the feature's rows in other parts too ({sorted(todo_ids)})",
@@ -1054,7 +1056,7 @@ def test_new_candidates_confirm():
     rep = os.path.join(work, "nightly", "2026-10-27", "report.json")
     json.dump({"date": "2026-10-27", "feature": "feat.tasks", "counts": {"new_candidates": 4}}, open(rep, "w"))
     args = [sys.executable, script, "keep", "--scratch", scratch, "--gaps", gaps, "--work", work, "--report", rep]
-    r = subprocess.run(args, capture_output=True, text=True)
+    r = run_script(args, capture_output=True, text=True)
     out = os.path.join(work, "gaps", "done", "feat.tasks-nightly-2026-10-27-confirmed.json")
     kept = {x["id"]: x for x in json.load(open(out))["rows"]}
     counts = json.load(open(rep))["counts"]
@@ -1070,14 +1072,14 @@ def test_new_candidates_confirm():
     # join.py ran: gaps.json now holds the kept rows; a re-run must write the same file
     json.dump({"rows": [dict(cands[0], status="confirmed")] + list(kept.values())}, open(gaps, "w"))
     before = open(out).read()
-    r = subprocess.run(args, capture_output=True, text=True)
+    r = run_script(args, capture_output=True, text=True)
     check("planted: a re-run after join.py keeps the same rows, not an empty file", r.returncode == 0 and open(out).read() == before
           and json.load(open(rep))["counts"]["confirmed_gaps"] == 4)
     os.remove(os.path.join(scratch, "gaps.json"))
-    r = subprocess.run(args, capture_output=True, text=True)
+    r = run_script(args, capture_output=True, text=True)
     check("planted: no scratch gaps.json (join.py not run) is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr and "join.py" in r.stdout)
     json.dump({"date": "27-10-2026", "feature": "feat.tasks"}, open(rep, "w"))
-    r = subprocess.run(args, capture_output=True, text=True)
+    r = run_script(args, capture_output=True, text=True)
     check("planted: a bad date in the report is a plain refusal", r.returncode == 1 and "Traceback" not in r.stderr)
 
 
@@ -1114,7 +1116,7 @@ def test_pr_body_candidates():
 
 
 def run_cli(cwd, *args):
-    return subprocess.run([sys.executable, *args], cwd=cwd, capture_output=True, text=True)
+    return run_script([sys.executable, *args], cwd=cwd, capture_output=True, text=True)
 
 
 def test_one_night():
@@ -1143,7 +1145,7 @@ def test_one_night():
         date = "2026-10-27"
         rep = os.path.join(work, "nightly", date, "report.json")
         s = lambda name: os.path.join(HERE, name)
-        r0 = subprocess.run([sys.executable, s("pick_feature.py"), "--book", "prd", "--date", date, "--report", rep, "--feature",
+        r0 = run_script([sys.executable, s("pick_feature.py"), "--book", "prd", "--date", date, "--report", rep, "--feature",
                              "feat.tasks"], cwd=repo, capture_output=True, text=True, env=GIT_ENV)
         check(f"one night: N0 picks the feature and makes the report ({r0.stdout.strip()} {r0.stderr[-200:]})",
               r0.stdout.strip() == "feat.tasks" and os.path.exists(rep))
@@ -1396,7 +1398,7 @@ def _after_merge(td, cli=None):
     env.pop("NEBULA_SCRIPTS", None)
     if cli:
         env["NEBULA_SCRIPTS"] = cli
-    return subprocess.run([sys.executable, os.path.join(HERE, "after_merge.py")], cwd=td, env=env,
+    return run_script([sys.executable, os.path.join(HERE, "after_merge.py")], cwd=td, env=env,
                           capture_output=True, text=True)
 
 
@@ -1415,12 +1417,12 @@ def test_skill_text_uses_the_one_lookup():
     shutil.copytree(cli, version)
     env = dict(os.environ, PRODUCT_BOOK_SETTINGS=os.path.join(td, "product-book.json"), HOME=td)
     env.pop("NEBULA_SCRIPTS", None)
-    r = subprocess.run([sys.executable, script], cwd=td, env=env, capture_output=True, text=True)
+    r = run_script([sys.executable, script], cwd=td, env=env, capture_output=True, text=True)
     check(f"planted #270: with NEBULA_SCRIPTS unset, nebula_cli.py finds the newest install and opens the solution ({r.stdout.strip()[-80:]})",
           r.returncode == 0 and r.stdout.strip().endswith("ready") and "solution open --tenant t.example.com --id e_1" in _calls(td))
     td, _cli = _app_with_solution()
     env = dict(env, PRODUCT_BOOK_SETTINGS=os.path.join(td, "product-book.json"), HOME=td)
-    r = subprocess.run([sys.executable, script], cwd=td, env=env, capture_output=True, text=True)
+    r = run_script([sys.executable, script], cwd=td, env=env, capture_output=True, text=True)
     check(f"no install: nebula_cli.py names the one step and exits 1 ({r.stdout.strip()})",
           r.returncode == 1 and r.stdout.startswith("not ready: run /ua:setup in backend") and "Traceback" not in r.stderr)
 

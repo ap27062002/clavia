@@ -13,6 +13,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 FIX = os.path.join(HERE, "fixtures")
 SLICE = os.path.join("book-work", "slices", "slice.task-event-label-name")
 REL = os.path.join(SLICE, "release.md")
@@ -173,13 +175,13 @@ FAULTS = [
 
 
 def check_args(root, *extra):
-    return subprocess.run([sys.executable, os.path.join(HERE, "check.py"), os.path.join(root, SLICE),
+    return run_script([sys.executable, os.path.join(HERE, "check.py"), os.path.join(root, SLICE),
                            "--book", os.path.join(root, "book"), "--test-tenant", TENANT,
                            "--backend", os.path.join(root, "backend")] + list(extra), capture_output=True, text=True)
 
 
 def run_check(root):
-    p = subprocess.run([sys.executable, os.path.join(HERE, "check.py"), os.path.join(root, SLICE),
+    p = run_script([sys.executable, os.path.join(HERE, "check.py"), os.path.join(root, SLICE),
                         "--book", os.path.join(root, "book"), "--test-tenant", TENANT,
                         "--backend", os.path.join(root, "backend")],
                        capture_output=True, text=True)
@@ -233,7 +235,7 @@ def main():
     drop_line(root, os.path.join(SLICE, "tasks.md"), r"^\| task:copy-name-to-old-events \|")
     for n in ("release.md", "release-brief.md"):
         os.remove(os.path.join(root, SLICE, n))
-    p = subprocess.run([sys.executable, os.path.join(HERE, "draft.py"), os.path.join(root, SLICE),
+    p = run_script([sys.executable, os.path.join(HERE, "draft.py"), os.path.join(root, SLICE),
                         "--book", os.path.join(root, "book"), "--tenant", TENANT, "--shared", "yes"],
                        capture_output=True, text=True)
     rel = open(os.path.join(root, SLICE, "release.md")).read()

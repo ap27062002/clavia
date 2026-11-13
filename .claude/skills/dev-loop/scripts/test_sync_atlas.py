@@ -17,6 +17,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(os.path.dirname(HERE), "fixtures", "sync-atlas", "product-book.json")  # a Taskboard sample, never a real file
 sys.path.insert(0, HERE)
 import atlas_common as common  # noqa: E402
@@ -478,7 +480,7 @@ def main():
         drop_option("Category", "Bug")(pages)
         bad_live = os.path.join(d, "live.json")
         json.dump(pages, open(bad_live, "w"))
-        p = subprocess.run([sys.executable, os.path.join(HERE, "sync_atlas.py"), "plan-feature", "--work", FIXTURE_WORK,
+        p = run_script([sys.executable, os.path.join(HERE, "sync_atlas.py"), "plan-feature", "--work", FIXTURE_WORK,
                             "--book", FIXTURE_BOOK, "--feature", "feat.widgets", "--project-id", "proj-1",
                             "--live-fields", bad_live], capture_output=True, text=True)
         check("live fields: plan-feature refuses and prints no call when 'Bug' is not live",
@@ -1166,7 +1168,7 @@ def main():
         before = open(path).read()
 
         def names(*files):
-            return subprocess.run([sys.executable, os.path.join(HERE, "sync_atlas.py"), "names", "--reads",
+            return run_script([sys.executable, os.path.join(HERE, "sync_atlas.py"), "names", "--reads",
                                    *[os.path.join(td, f) for f in files]], capture_output=True, text=True,
                                   env=dict(os.environ, PRODUCT_BOOK_SETTINGS=path))
         r = names("statuses.json")
@@ -1326,7 +1328,7 @@ def main():
         os.makedirs(os.path.join(td, "gaps"))
         with open(os.path.join(td, "gaps", "gaps.json"), "w", encoding="utf-8") as fh:
             json.dump({"rows": [row11]}, fh)
-        run = lambda *args: subprocess.run([sys.executable, os.path.join(HERE, args[0])] + list(args[1:]),
+        run = lambda *args: run_script([sys.executable, os.path.join(HERE, args[0])] + list(args[1:]),
                                            capture_output=True, text=True)
         plan = run("sync_atlas.py", "plan-feature", "--work", td, "--book", book11, "--feature", "feat.tasks",
                    "--project-id", "proj-1",
@@ -1351,7 +1353,7 @@ def main():
             with open(os.path.join(td, "gaps", "titles.json"), "w", encoding="utf-8") as fh:
                 json.dump({r["slice"]: f"A list in use cannot be changed by anyone, case {i}"
                            for i, r in enumerate(rows)}, fh)
-            p = subprocess.run([sys.executable, os.path.join(HERE, "sync_atlas.py"), "plan-feature", "--work", td,
+            p = run_script([sys.executable, os.path.join(HERE, "sync_atlas.py"), "plan-feature", "--work", td,
                                 "--book", FIXTURE_BOOK, "--feature", "feat.widgets", "--project-id", "proj-1",
                                 "--live-fields", os.path.join(os.path.dirname(FIXTURE_WORK), "live-fields.json"),
                                 *more], capture_output=True, text=True)

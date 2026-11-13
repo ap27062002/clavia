@@ -10,6 +10,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 SCRIPT = os.path.join(HERE, "check_pr_slice.py")
 SETTINGS = os.path.join(HERE, "..", "fixtures", "taskboard.product-book.json")
 SHORT_FILES = ("today.md", "chg.md", "size.json")
@@ -34,7 +36,7 @@ def run(text, files, slice_files=(), decision="short", author="", slice_id="slic
         open(os.path.join(d, "body.md"), "w").write(text)
         open(os.path.join(d, "files.txt"), "w").write("\n".join(files))
         env = {k: v for k, v in os.environ.items() if k != "PRODUCT_BOOK_SETTINGS"}
-        p = subprocess.run([sys.executable, SCRIPT, "--body-file", "body.md", "--files-file", "files.txt",
+        p = run_script([sys.executable, SCRIPT, "--body-file", "body.md", "--files-file", "files.txt",
                             "--author", author], cwd=d, env=env, capture_output=True, text=True)
         return p.returncode, p.stdout
 
@@ -62,7 +64,7 @@ def run_gap_change(base_rows, new_rows, base_text=None):
         open(os.path.join(d, "body.md"), "w").write("no slice here")
         open(os.path.join(d, "files.txt"), "w").write("work/gaps/gaps.json")
         env = {k: v for k, v in os.environ.items() if k != "PRODUCT_BOOK_SETTINGS"}
-        p = subprocess.run([sys.executable, SCRIPT, "--body-file", "body.md", "--files-file", "files.txt", "--base", "main"],
+        p = run_script([sys.executable, SCRIPT, "--body-file", "body.md", "--files-file", "files.txt", "--base", "main"],
                            cwd=d, env=env, capture_output=True, text=True)
         return p.returncode, p.stdout
 

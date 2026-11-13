@@ -24,6 +24,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 FIX = os.path.join(HERE, "fixtures")
 BOOK = os.path.join(FIX, "book")
 SLICE = "slice.invoice-void"
@@ -85,7 +87,7 @@ FILE_FAULTS = [
 
 
 def run(cmd):
-    p = subprocess.run(cmd, capture_output=True, text=True)
+    p = run_script(cmd, capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
 
 

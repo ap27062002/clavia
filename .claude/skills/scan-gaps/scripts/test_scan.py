@@ -27,6 +27,8 @@ import tempfile
 import time
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(HERE, "fixtures", "product-book.json")  # the Taskboard sample
 FIX = os.path.join(HERE, "fixtures")
 PLANTED = {"missing-action:invoice.void", "stale-code:customer.merge", "rule-differs:invoice.create.r.due-in-30"}
@@ -89,7 +91,7 @@ failures = []
 
 
 def run(*args):
-    p = subprocess.run([sys.executable, *args], cwd=HERE, capture_output=True, text=True)
+    p = run_script([sys.executable, *args], cwd=HERE, capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
 
 
@@ -1708,7 +1710,7 @@ def timed_scan(rel, text):
         plant(tmp, "web/show.ts", "show(row.status)\n")    # a reader, so find.py looks for this key's writer
         began = time.time()
         try:
-            subprocess.run([sys.executable, *find], cwd=HERE, capture_output=True, text=True, timeout=LONG_LINE_STOP)
+            run_script([sys.executable, *find], cwd=HERE, capture_output=True, text=True, timeout=LONG_LINE_STOP)
         except subprocess.TimeoutExpired:
             return time.time() - began, None
         return time.time() - began, cand(gaps)
@@ -2556,7 +2558,7 @@ def test_hazards():
         settings_path = os.path.join(tmp, "product-book.json")
         with open(settings_path, "w") as fh:
             json.dump(s, fh)
-        p = subprocess.run([sys.executable, *find], cwd=HERE, capture_output=True, text=True,
+        p = run_script([sys.executable, *find], cwd=HERE, capture_output=True, text=True,
                            env=dict(os.environ, PRODUCT_BOOK_SETTINGS=settings_path))
         rows = [r for r in cand(gaps).values() if r["id"].startswith("seed:hazard-")]
         expect(len(rows) == 1 and rows[0]["source"] == 'app:server/reminders.py "is_empty("',
@@ -3069,7 +3071,7 @@ def test_no_code():
         no_inv = os.path.join(tmp, "book-work", "inventory.json")
 
         def find(inventory=no_inv):
-            p = subprocess.run([sys.executable, "find.py", book, "--inventory", inventory], cwd=HERE,
+            p = run_script([sys.executable, "find.py", book, "--inventory", inventory], cwd=HERE,
                                capture_output=True, text=True, env=env)
             return p.returncode, p.stdout + p.stderr
 

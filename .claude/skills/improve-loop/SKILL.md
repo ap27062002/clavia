@@ -247,7 +247,7 @@ this plugin's own repo (`triage.py` sets it as a skill cause's `repo`).
 | M3 | group | Stage 2 above. First `gh issue list --repo <skills repo> --label self-improve --state all --json number,title,body` so the agent reuses a slug when the cause is the same as an old issue's. Then `triage.py` |
 | M4 | only sure causes | 1 fresh agent re-reads each cause against its PRs. It keeps a cause only when it is sure the cause is true, and the fix would catch the same kind of miss again in any app. Each dropped cause goes in the report with its reason, never an issue |
 | M5 | file | Stage 3 and 4 above. `gh issue list ... --json number,title,body,state,comments > existing.json`, then `dedupe.py --existing existing.json --slug <slug> --ids <the cause's evidence ids>`. `create`: a new issue. `comment <n> <ids>`: one comment with only the new ids. `nothing <n>`: no write; this night was already filed |
-| M6 | fix PR | For each cause filed as new in M5, when its fix lives in one skill: 1 agent in a fresh clone of `<skills repo>` writes the fix in general words and a planted test with the skill's own sample app, then runs every `test_*.py`. All pass: a PR with `Fixes #<n>`, labelled `self-improve`. Any fail: no PR, and a comment on the issue with the failing test. At most 3 PRs a night |
+| M6 | fix PR | For each cause filed as new in M5, when its fix lives in one skill: 1 agent in a fresh clone of `<skills repo>` writes the fix in general words and a planted test with the skill's own sample app, then runs every test with `python3 scripts/run_tests.py`. All pass: a PR with `Fixes #<n>`, labelled `self-improve`. Any fail: no PR, and a comment on the issue with the failing test. At most 3 PRs a night |
 | M7 | PR rule | The PRs in `prs.no_answer` and `prs.missed_no_fix` go on one issue in the app repo, slug `pr-answer-missing`, through the same `dedupe.py --ids` (ids `pr.<n>`). With the "found or missed" PR check on (`improve.pr_answer_check`), this list should stay empty |
 | M8 | report | Print: PRs read, skipped, found, missed, no answer, missed with no fix, causes kept, causes dropped (why), issues filed, comments, PRs opened, `remainder_count` |
 
@@ -284,7 +284,7 @@ needs M4's output and M6 needs M5's.
 | a GitHub issue, labelled `self-improve` + `area:<where>` | stage 4, by `gh issue create` |
 | a comment on an existing issue | stage 4, when `dedupe.py` found a fingerprint match |
 | `notes/skills-todo.md`'s matching row, `-> #<n>` appended | stage 5, `write_back.py` (never deletes a line) |
-| a skill fix PR in this plugin's repo, `Fixes #<n>` | M6, only when every `test_*.py` passes |
+| a skill fix PR in this plugin's repo, `Fixes #<n>` | M6, only when `python3 scripts/run_tests.py` passes |
 | `<work>/pilots/improve-loop.md` | the first real run, once: every issue filed, its number, title, root cause, area, and which skills-todo/pilot lines it covers |
 
 ## Judged by

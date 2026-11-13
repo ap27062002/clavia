@@ -16,6 +16,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 FIX = os.path.join(HERE, "fixtures")
 SID = "slice.project-archive-reminders"
 
@@ -26,7 +28,7 @@ def root_of(slice_dir):
 
 
 def run(script, slice_dir):
-    p = subprocess.run([sys.executable, os.path.join(HERE, script), slice_dir], capture_output=True, text=True,
+    p = run_script([sys.executable, os.path.join(HERE, script), slice_dir], capture_output=True, text=True,
                        cwd=root_of(slice_dir))
     return p.returncode, p.stdout + p.stderr
 

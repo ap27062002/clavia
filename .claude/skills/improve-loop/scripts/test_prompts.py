@@ -13,6 +13,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 FIXTURES = os.path.join(os.path.dirname(HERE), "fixtures")
 SCRIPT = os.path.join(HERE, "prompts.py")
 COLLECT = os.path.join(HERE, "collect.py")
@@ -26,7 +28,7 @@ def check(name, cond, detail=""):
 
 
 def run(*args, env=None):
-    p = subprocess.run([sys.executable, SCRIPT, *args], capture_output=True, text=True, env=env)
+    p = run_script([sys.executable, SCRIPT, *args], capture_output=True, text=True, env=env)
     return p.returncode, (json.loads(p.stdout) if p.stdout.strip() else {}), p.stderr
 
 
@@ -67,7 +69,7 @@ def main():
         check("a second run adds no second line", len(todo_rows(work)) == 1, "".join(todo_rows(work)))
         check("the saved prompt is never changed", open(nightly).read() == before)
 
-        p = subprocess.run([sys.executable, COLLECT, "--work", work, "--pilots", os.path.join(work, "pilots")],
+        p = run_script([sys.executable, COLLECT, "--work", work, "--pilots", os.path.join(work, "pilots")],
                            capture_output=True, text=True)
         check("improve-loop's gather reads the prompt's line like any other row",
               "prompt:taskboard-nightly" in p.stdout, p.stdout[-500:] + p.stderr)

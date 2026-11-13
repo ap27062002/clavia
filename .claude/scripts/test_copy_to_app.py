@@ -11,6 +11,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
+sys.path.insert(0, str(HERE))
 import copy_to_app  # noqa: E402
 
 errs = []
@@ -34,12 +36,12 @@ with tempfile.TemporaryDirectory() as tmp:
     check("a fresh copy passes the check", copy_to_app.check_copy(app) == [])
 
     # the copy's own script checks itself from inside the app repo, with no argument
-    r = subprocess.run([sys.executable, str(app / ".claude/scripts/copy_to_app.py"), "--check"],
+    r = run_script([sys.executable, str(app / ".claude/scripts/copy_to_app.py"), "--check"],
                        capture_output=True, text=True)
     check("the copied script checks its own repo", r.returncode == 0)
 
     # a copied skill finds its scripts through <plugin> = .claude/
-    r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, '.claude/skills/dev-loop/scripts'); "
+    r = run_script([sys.executable, "-c", "import sys; sys.path.insert(0, '.claude/skills/dev-loop/scripts'); "
                         "import atlas_common; print('ok')"], cwd=app, capture_output=True, text=True,
                        env=dict(os.environ, PRODUCT_BOOK_SETTINGS=str(HERE.parent / "examples/new-app.product-book.json")))
     check("a copied skill's script imports settings from .claude/scripts", r.stdout.strip() == "ok")
@@ -50,7 +52,7 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(git + ["init", "-q"], check=True)
     subprocess.run(git + ["add", "-A"], check=True)
     subprocess.run(git + ["commit", "-q", "-m", "copy"], check=True)
-    r = subprocess.run([sys.executable, str(app / ".claude/skills/check-today/scripts/skill_version.py"), "now"],
+    r = run_script([sys.executable, str(app / ".claude/skills/check-today/scripts/skill_version.py"), "now"],
                        cwd=app, capture_output=True, text=True)
     sys.path.insert(0, str(HERE.parent / "skills/check-today/scripts"))
     import skill_version  # noqa: E402
@@ -312,7 +314,7 @@ with tempfile.TemporaryDirectory() as tmp:
     edit(app / "prd/part-1-work/task/complete.md", "rules: []", "rules: [task.complete.r.cancel-reminder]")
     edit(page, 'app:server/tasks.py "project is archived"', 'app:server/tasks.py "a sentence not there"')
     rose, _, _ = copy_to_app.rises(main, app)
-    r = subprocess.run([sys.executable, str(app / ".claude/scripts/copy_to_app.py"), "--no-worse-than", str(main)],
+    r = run_script([sys.executable, str(app / ".claude/scripts/copy_to_app.py"), "--no-worse-than", str(main)],
                        capture_output=True, text=True)
     check("PLANTED FAULT caught: an old check that fails more items than on main blocks the PR check",
           [x.split()[0] for x in rose] == ["K24"] and r.returncode == 1 and "K24 block 1" in r.stderr)
