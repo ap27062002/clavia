@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.share-playbook-dialog.copy-link.where",
+  "kind": "rule-differs",
+  "book_id": "screen.share-playbook-dialog.copy-link",
+  "part": "part-2-playbooks",
+  "target_says": "Copy Link sits in the Share dialog's header",
+  "code_does": "Copy Link sits in the dialog's foot on both steps; on the invite step at the left, with Cancel and Invite at the right",
+  "source": "fe:clavia/playbooks/playbookRowDialogs.tsx \"{copyBtn}</footer>\"",
+  "severity": "normal",
+  "slice": "slice.lb-769-share-copy-link-place",
+  "feature": "feat.playbooks-publish.scope.set-audience",
+  "level": "",
+  "status": "dropped",
+  "reason": "the book was wrong, not the code: Sujal Aggarwal decided in chat on 2026-11-13 to fix the book and keep the code (LB-769); chg.2026-11-13.lb-769-share-copy-link-place now puts Copy Link in the dialog's foot, as the code and the prototype draw it",
+  "found_by": "check-today-lb-769",
+  "hint": "Atlas LB-769",
+  "keep_near": ""
+ }
+]

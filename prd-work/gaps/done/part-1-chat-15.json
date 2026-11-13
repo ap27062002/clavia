@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:screen.request-artifact.submit.place",
+  "kind": "rule-differs",
+  "book_id": "screen.request-artifact.submit",
+  "part": "part-1-chat",
+  "target_says": "Submit sits at the bottom of the preview panel",
+  "code_does": "Submit sits in the panel's header actions (deck-top-actions), not at its bottom",
+  "source": "fe:clavia/intake/RequestArtifact.tsx \"The Submit button the panel's header carries.\"",
+  "severity": "normal",
+  "slice": "slice.chat-ask-composer-control-places",
+  "feature": "feat.chat-ask.scope.composer",
+  "level": "",
+  "status": "confirmed",
+  "reason": "found by the LB-769 hunt for screens rows whose where cell names a place no quote shows (slice.lb-769-share-copy-link-place, judged by judge-lb769); decide whether the book or the code moves",
+  "found_by": "check-today-lb-769",
+  "hint": "LB-769 similar miss",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:screen.template-page.create-draft.place",
+  "kind": "rule-differs",
+  "book_id": "screen.template-page.create-draft",
+  "part": "part-1-chat",
+  "target_says": "Create Draft sits at the foot of one template's page",
+  "code_does": "Create Draft sits in the bar at the top of the template's main pane (mx-tpl-bar), above the document",
+  "source": "fe:clavia/templates/TemplatePage.tsx \"onClick={createDraft}>\"",
+  "severity": "normal",
+  "slice": "slice.chat-flows-two-prefixes-are-not-flows-control-places",
+  "feature": "feat.chat-flows.scope.two-prefixes-are-not-flows",
+  "level": "",
+  "status": "confirmed",
+  "reason": "found by the LB-769 hunt for screens rows whose where cell names a place no quote shows (slice.lb-769-share-copy-link-place, judged by judge-lb769); decide whether the book or the code moves",
+  "found_by": "check-today-lb-769",
+  "hint": "LB-769 similar miss",
+  "keep_near": ""
+ }
+]

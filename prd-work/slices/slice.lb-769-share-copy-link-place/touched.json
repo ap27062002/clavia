@@ -1,0 +1,21 @@
+{
+ "slice": "slice.lb-769-share-copy-link-place",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-13T17:20:08Z",
+ "seeds": [
+  "screen.share-playbook-dialog.copy-link"
+ ],
+ "rows": [
+  {
+   "id": "screen.share-playbook-dialog.copy-link",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
