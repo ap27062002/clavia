@@ -703,6 +703,108 @@ It is filed for the developers as `f.chat-thread-meta-is-a-literal` rather than 
 question, because no option is in doubt: a list ordered by recency needs the moment, and the field
 holds a rendered phrase instead.
 
+#### chat-thread.r.chat-does-what-the-ai-flows-do · A conversation reaches whatever Submit with AI and Build with AI reach
+**The system shall** let a person get done from a conversation whatever they could get done through Submit with AI on Intake or Build with AI on Playbooks: building a request and submitting it to legal, and building a playbook with its clauses. What chat builds is what those flows build — the same request part-4 describes, made by the same action, and the same playbook part-2 describes — so chat is another way in and not a second flow or a second store.
+
+```rule
+id: chat-thread.r.chat-does-what-the-ai-flows-do
+ears: ubiquitous
+uses: [chat-thread.f.messages]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-thread-chat-does-what-the-ai-flows-do]
+examples: [chat-thread.x.a-playbook-built-from-a-conversation]
+proofs: []
+sources:
+  - pm:request-2026-11-11-chat-matches-the-ai-flows.md "whatever can be done through the submit with ai or build with ai features in playbook and intake can be done through chat as well"
+  - pm:answers.md "whatever Submit with AI on Intake and Build with AI on Playbooks can do, a conversation can do as well"
+```
+
+This widens her answer of 2026-10-29, which reached intake alone
+(pm:request-2026-10-29-chat.md "chat also has the ability to take intake request"), to Build with AI
+as well, and makes it parity rather than one more thing chat happens to do. It does not move either
+doorway: Submit with AI still opens the agent and Build with AI still starts from Playbooks. How a
+person reaches either flow from inside a conversation is the open
+q.chat-thread-how-chat-reaches-the-ai-flows — today a flow is picked by the conversation's handle
+alone (chat-thread.ask.r.dispatch-is-by-prefix), which cannot choose one inside a conversation
+already running, so this rule is owed a way in (f.2026-11-11-chat-cannot-reach-build-with-ai).
+
+```example
+id: chat-thread.x.a-playbook-built-from-a-conversation
+rules: [chat-thread.r.chat-does-what-the-ai-flows-do]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Ana is in a conversation and wants the supplier playbook built, rather than starting from Playbooks
+when: Ana asks for it there
+then:
+  - she gets what Build with AI would have given her: a playbook with its clauses, hers to publish
+  - it is the same playbook part-2 describes, in the same store, not a copy the chat keeps
+  - today nothing in a running conversation can reach that flow, which is the gap and not the rule
+proof: none
+```
+
+```question
+id: q.chat-thread-chat-does-what-the-ai-flows-do
+blocks: [chat-thread.r.chat-does-what-the-ai-flows-do]
+ask: Does a conversation reach everything Submit with AI and Build with AI reach, or is chat the lesser surface with the two flows kept to their own doorways?
+options: [chat reaches whatever both flows reach: a request submitted to legal, and a playbook with its clauses; chat takes an intake request only, as her answer of 2026-10-29 had it; the two flows stay at their own doorways and chat reaches neither]
+recommended: chat takes an intake request only, as her answer of 2026-10-29 had it
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: chat reaches both — pm:request-2026-11-11-chat-matches-the-ai-flows.md "whatever can be done through the submit with ai or build with ai features in playbook and intake can be done through chat as well". Apoorva Ankit, in chat, 2026-11-11, widening her own answer of 2026-10-29 from intake alone to Build with AI as well. Neither doorway moves
+```
+
+#### chat-thread.r.how-chat-reaches-the-ai-flows · How a conversation reaches either flow
+**The system shall** give a person some way to reach the intake flow and the playbook flow from a conversation — which way is not settled, and the question is with the PM: dispatch is by the conversation's handle alone today, so nothing can pick a flow inside a conversation already running.
+
+```rule
+id: chat-thread.r.how-chat-reaches-the-ai-flows
+ears: ubiquitous
+uses: [chat-thread.f.id]
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.chat-thread-how-chat-reaches-the-ai-flows]
+examples: [chat-thread.x.asking-for-a-playbook-mid-conversation]
+proofs: []
+sources:
+  - pm:request-2026-11-11-chat-matches-the-ai-flows.md "can be done through chat as well"
+```
+
+```example
+id: chat-thread.x.asking-for-a-playbook-mid-conversation
+rules: [chat-thread.r.how-chat-reaches-the-ai-flows]
+case: n/a: not settled yet, so nothing is promised
+states: []
+given:
+  - Ana is part way through a conversation on the planner's handle
+when: Ana asks it to build the supplier playbook
+then:
+  - not settled: whether her words pick the flow, whether a pill does, or whether she must start a new conversation
+  - today the handle decides and nothing else can, so the ask falls through to the planner
+proof: none
+```
+
+```question
+id: q.chat-thread-how-chat-reaches-the-ai-flows
+blocks: [chat-thread.r.how-chat-reaches-the-ai-flows]
+ask: How does a person reach the intake or the playbook flow from inside a conversation? Dispatch is by the conversation's handle today, which cannot pick a flow in a conversation already running.
+options: [the words of the message pick the flow; a pill or a suggestion the person presses picks it; a new conversation is started on the right handle, as dispatch works today]
+recommended: the words of the message pick the flow
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
+
 #### chat-thread.r.who-may · Anyone with the app open may read, rename and delete any conversation
 **The system shall** let whoever has the app open open, rename and delete every conversation in the list, and **shall** check nothing before it does — no conversation records whose it is, no role is read, and no call leaves the page for anything to check.
 
