@@ -6941,7 +6941,6 @@ body > .cc-panel {
 .rqp-sigsel:hover { border-color: var(--line-strong); }
 .rqp-sigsel svg { color: var(--text-soft); }
 .sig-dlg { width: min(640px, calc(100vw - 32px)); }
-.sig-t { font-family: inherit; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .sig-body { gap: 20px; padding-top: 10px; }
 .sig-sec { display: flex; flex-direction: column; gap: 10px; }
 .sig-h { font-size: 14px; color: var(--text-soft); }
@@ -7081,6 +7080,15 @@ p[data-lb-skipped] { display: none; }
 .wc-spin { animation: wc-spin .9s linear infinite; transform-origin: 50% 50%; }
 @keyframes wc-spin { to { transform: rotate(360deg); } }
 .wc-actions { display: flex; gap: 8px; padding-left: 34px; }
+/* a failure's buttons at the right, as a dialog footer's (RunCard actionsEnd, LB-631) */
+.wc-actions--end { justify-content: flex-end; padding-left: 0; }
+/* the body's 26px side padding and the card's 2px, less the footer's 22px: the buttons line up with
+   the form's Cancel and Open in DocuSign */
+.sig-dlg .wc-actions--end { margin-right: -6px; }
+/* the working card in its place: the same 10px under the title as the form, and its buttons as near
+   the bottom as a dialog footer's (LB-631) */
+.sig-dlg .sig-run { padding-bottom: 16px; }
+.sig-dlg .sig-run .wc-card { padding-top: 0; padding-bottom: 0; }
 /* the places it stands in (LB-559), as the prototype's working-card.css sets them: flat in the
    AI summary's block and in a dialog's body, centred both ways on the chat's request panel (LB-610) */
 .rqp-ai-body .wc-card, .mx-rqf-body .wc-card { box-shadow: none; padding: 6px 2px 10px; width: 100%; }

@@ -74,6 +74,7 @@ export function RunCard({
   slow,
   onRetry,
   onClose,
+  actionsEnd,
 }: {
   work: Work
   run: WorkRun
@@ -81,9 +82,10 @@ export function RunCard({
   slow?: string
   onRetry?: () => void
   onClose?: () => void
+  actionsEnd?: boolean
 }) {
   const at = useRunAt(run, work.steps.length, beatMs)
-  return <WorkingCard title={work.title} sub={work.sub} steps={work.steps} at={at} slow={slow} failed={run.failed} onRetry={onRetry} onClose={onClose} />
+  return <WorkingCard title={work.title} sub={work.sub} steps={work.steps} at={at} slow={slow} failed={run.failed} onRetry={onRetry} onClose={onClose} actionsEnd={actionsEnd} />
 }
 
 export function WorkingCard({
@@ -96,6 +98,7 @@ export function WorkingCard({
   failed,
   onRetry,
   onClose,
+  actionsEnd,
 }: {
   /** what Clavia is doing, with real names */
   title: string
@@ -113,6 +116,8 @@ export function WorkingCard({
   onRetry?: () => void
   /** Close, shown on a failure when given */
   onClose?: () => void
+  /** a failure's buttons sit at the right as a dialog footer's do, Close then Try again (LB-631) */
+  actionsEnd?: boolean
 }) {
   const states = stepStates(steps.length, at, failed != null)
   // the slow line belongs to the step running now: its clock starts over when the next one
@@ -152,13 +157,19 @@ export function WorkingCard({
         })}
       </ol>
       {failed != null && (onRetry || onClose) && (
-        <div className="wc-actions">
+        <div className={actionsEnd ? 'wc-actions wc-actions--end' : 'wc-actions'}>
+          {/* at the right, Close comes first in the page too, so Tab meets them in the order they show */}
+          {actionsEnd && onClose && (
+            <button type="button" className="pb-btn wc-btn" onClick={onClose}>
+              Close
+            </button>
+          )}
           {onRetry && (
             <button type="button" className="pb-btn pb-btn--primary wc-btn" onClick={onRetry}>
               Try again
             </button>
           )}
-          {onClose && (
+          {!actionsEnd && onClose && (
             <button type="button" className="pb-btn wc-btn" onClick={onClose}>
               Close
             </button>

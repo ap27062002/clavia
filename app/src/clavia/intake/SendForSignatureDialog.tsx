@@ -187,14 +187,14 @@ export default function SendForSignatureDialog({
         run && work ? (
           <>
             <header className="mx-rqf-head">
-              <h2 className="pb-dlg-t sig-t">Send for signature</h2>
+              <h2 className="pb-dlg-t">Send for signature</h2>
               {!sending && (
                 <button className="pbv-icon mx-rqf-x" type="button" aria-label="Close" onClick={close}>
                   {X}
                 </button>
               )}
             </header>
-            <div className="mx-rqf-body sig-body">
+            <div className="mx-rqf-body sig-body sig-run">
               <RunCard
                 work={work}
                 run={run}
@@ -202,13 +202,14 @@ export default function SendForSignatureDialog({
                 slow={WAIT.sign.slow}
                 onRetry={alreadyOut ? undefined : () => tryAgain(close, run)}
                 onClose={alreadyOut ? close : () => setRun(null)}
+                actionsEnd
               />
             </div>
           </>
         ) : (
         <>
           <header className="mx-rqf-head">
-            <h2 className="pb-dlg-t sig-t">Send for signature</h2>
+            <h2 className="pb-dlg-t">Send for signature</h2>
             <button className="pbv-icon mx-rqf-x" type="button" aria-label="Close" onClick={close}>
               {X}
             </button>

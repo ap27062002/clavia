@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.failure-buttons-left",
+  "kind": "rule-differs",
+  "book_id": "legal-request.r.the-send-hands-the-documents-to-docusign",
+  "part": "part-4-requests",
+  "target_says": "the system shall hand those documents to DocuSign, which makes a draft envelope for them, and shall take the person to DocuSign's own prepare-and-send page",
+  "code_does": "when the handoff is refused (a picked version still has tracked changes), the dialog's working card shows the reason with Try again and Close at its bottom left, under the steps, not at the bottom right where the dialog's own Cancel and Open in DocuSign sit (Atlas LB-631); DocuSign is not opened before the check: since LB-616 the tab opens only once the draft exists",
+  "source": "fe:clavia/clavia.css \".wc-actions { display: flex; gap: 8px; padding-left: 34px; }\"",
+  "severity": "normal",
+  "slice": "slice.send-signature-failure-buttons",
+  "feature": "feat.every-version-editable.scope.signing",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-631: book missed: no row says where a failed send's Try again and Close sit, or that tracked changes refuse the send; the code places them bottom right in this dialog; point 1 (DocuSign opened before the redline check) was already fixed by LB-616 (#534)",
+  "found_by": "dev-loop LB-631",
+  "hint": "",
+  "keep_near": ""
+ }
+]
