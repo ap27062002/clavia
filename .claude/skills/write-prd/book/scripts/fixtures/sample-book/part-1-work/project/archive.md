@@ -156,6 +156,7 @@ proof: none
 | project.archive.k.read-cap | read-cap | n/a: the archive cancels reminders with one update over the project's tasks; no read returns rows |
 | project.archive.k.server-check | server-check | project.r.who-may |
 | project.archive.k.outside-value | outside-value | n/a: the archive cancels reminders and sends no value out |
+| project.archive.k.outside-must-not-hold | outside-must-not-hold | n/a: the archive cancels reminders and sends nothing out |
 | project.archive.k.confirm-first | confirm-first | project.archive.r.asks-first |
 
 ## 7. Screen text that must match

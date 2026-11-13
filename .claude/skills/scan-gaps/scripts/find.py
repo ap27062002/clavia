@@ -23,9 +23,10 @@ import re
 import sys
 from collections import Counter
 
-from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SAVE_RULE_QUESTIONS, SAVE_RULE_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, home_feature, is_edge_rule,
-                    is_removed, is_slice_id, is_write, kind_id, load_json, md, own_feature, parse, quote_found, removed_lines, row,
-                    save_json, scope_folder, sections, settings, thing_of, work_dir)
+from common import (ID_FIND, NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SAVE_RULE_QUESTIONS, SAVE_RULE_SUFFIX, SEVERITIES, SRC,
+                    UNPLACED, action_of, aliases, door_hits, home_feature, is_edge_rule, is_removed, is_slice_id, is_write,
+                    kind_id, live_id, load_json, md, own_feature, parse, quote_found, removed_lines, renamed_ids, row,
+                    rule_says, save_json, scope_folder, sections, settings, shape, thing_of, work_dir)
 import hazards
 import join
 import seed
@@ -420,17 +421,48 @@ def code_files(alias_map, code_aliases, exts=_CODE_EXTS):
                         yield alias, os.path.relpath(full, base), fh.read().splitlines()
 
 
+def in_comment_or_string(line, at):
+    """True when position `at` of a code line is in a comment or right inside a quote: a name the code cites,
+    not an expression (`color.r.value` in a drawing app is code, not a rule id)."""
+    before = line[:at]
+    return bool(re.search(r"//|#|/\*|^\s*\*", before)) or (at > 0 and line[at - 1] in "\"'`")
+
+
+def quote_holding(line, words):
+    """The longest part of a code line between double quotes that holds `words`: a source quote holds none."""
+    return max(line.split('"'), key=lambda q: len(q) if words in q else -1).strip()
+
+
 def same_site(a, b):
     """True when two gap rows point at one code site: the same source, or one of them names none."""
     sa, sb = (a.get("source") or "").strip(), (b.get("source") or "").strip()
     return not sa or not sb or sa == sb
 
 
+def with_live_ids(A, T):
+    """The as-built book with each id the target book renamed (its old_ids) put under the target's live id.
+    The as-built book is read from today's code, so it may still use a name the target retired. Compared
+    under the old name, a renamed rule looked missing from the code, and its as-built text was never
+    compared (#266). An id the as-built book also has under the live name keeps that row."""
+    renamed = renamed_ids(T)
+    for key, items in A.items():
+        if key in ("old_ids", "live_id_of") or not isinstance(items, dict) or not any(k in renamed for k in items):
+            continue
+        moved = items.copy()            # a copy keeps a defaultdict's default
+        moved.clear()
+        for k, v in items.items():
+            live = renamed.get(k, k)
+            if live == k or live not in items:
+                moved[live] = v
+        A[key] = moved
+    return A
+
+
 class Finder:
     def __init__(self, book, inv, as_built=None, alias_map=None, app_hazards=()):
         self.book = os.path.abspath(book)
         self.T = parse(book)
-        self.A = parse(as_built) if as_built else None
+        self.A = with_live_ids(parse(as_built), self.T) if as_built else None
         self.inv = inv
         self.inv_actions = {a["id"]: a for a in inv.get("actions", [])}
         self.inv_controls = {c["id"]: c for c in inv.get("screen_controls", [])}
@@ -543,16 +575,7 @@ class Finder:
         first = re.sub(r"\s+", " ", body.split("\n\n")[0]) if body else ""
         return f"{title}. {first}".strip()
 
-    @staticmethod
-    def rule_says(d):
-        before = d["_text"][: d["_off"]]
-        chunk = before[before.rfind("\n#### ") + 1:]
-        head, _, rest = chunk.partition("\n")
-        title = head.split("·", 1)[-1].strip()
-        sentence = re.sub(r"\s+", " ", rest.replace("**", "")).strip()
-        # the full sentence, not cut short: a confirmer kept reopening the page to see
-        # the part that was cut at the old 300 characters (todo.13)
-        return f"{title}: {sentence}"[:1000] if sentence else title
+    rule_says = staticmethod(rule_says)
 
     def guess_severity(self, kind, bid, promised=""):
         """`promised` is what a screen tells a person happened. When the code does not do
@@ -1587,6 +1610,64 @@ class Finder:
                              source=f'{alias}:{path} "{quote}"',
                              rid=f"reader-misses-shape:{miss}@{alias}:{path}")
 
+    def action_in_file(self, alias, path):
+        """The book action whose code is in this file, from the inventory's sources, or None."""
+        for kind, items in (("action", self.inv_actions.values()), ("control", self.inv_controls.values())):
+            for a in sorted(items, key=lambda a: a["id"]):
+                m = SRC.fullmatch((a.get("source") or "").strip())
+                if m and (m.group(1), m.group(2)) == (alias, path):
+                    act = a["id"] if kind == "action" else self.action_for(a["id"])
+                    if act in self.target_actions:
+                        return act
+        return None
+
+    def cited_ids(self):
+        """A rule id the code cites, in a comment or a string, that the target book does not have (#317), or has
+        renamed (#266). The code then claims a rule nobody can read, and a reader who follows the id finds
+        nothing. Only a rule id of a thing the book has counts, so a dotted name of some other code is no lead.
+        A rule the as-built book holds is left to rules(), which compares it."""
+        T, seen = self.T, set()
+        for alias, path, lines in self.all_code():
+            for line in lines:
+                for m in ID_FIND.finditer(line):
+                    cid = m.group(0)
+                    if cid in seen or shape(cid) != "rule" or thing_of(cid) not in T["things"] or cid in T["defs"] \
+                            or (self.A and cid in self.A["rules"]) or not in_comment_or_string(line, m.start()):
+                        continue
+                    seen.add(cid)
+                    live = live_id(T, cid)
+                    if live != cid:
+                        bid, says = live, f"the code cites {cid}, an old id: the book renamed it {live}. A cited id is the live one"
+                    else:
+                        bid = action_of(cid) if action_of(cid) in self.target_actions else thing_of(cid)
+                        says = f"every rule the code cites is a rule of the book; the book has no {cid}"
+                    self.new("rule-differs", bid, says,
+                             f"{alias}:{path} names {cid}. Either the book lacks the rule the code follows, or the code "
+                             f"names a rule that is gone", source=f'{alias}:{path} "{quote_holding(line, cid)}"',
+                             rid=f"rule-differs:{cid}.cited@{alias}:{path}")
+
+    def shared_gates(self):
+        """Two or more book actions the code runs through one endpoint (one automation, or one source line), whose
+        book `who_may` differ (#319). A gate written once for the endpoint asks one action's right for all of them:
+        an empty create was refused for lacking the import right. One row per action of such an endpoint."""
+        groups = {}
+        for aid, a in sorted(self.inv_actions.items()):
+            key = a.get("automation") or (a.get("source") or "").strip()
+            if key and aid in self.target_actions:
+                groups.setdefault(key, []).append(aid)
+        for key, aids in sorted(groups.items()):
+            rights = {aid: sorted(self.target_actions[aid].get("who_may") or []) for aid in aids}
+            if len({tuple(r) for r in rights.values()}) < 2:
+                continue
+            each = "; ".join(f"{a}: {', '.join(r) or 'nobody named'}" for a, r in sorted(rights.items()))
+            where = self.inv_actions[aids[0]].get("automation_name") or key
+            for aid in aids:
+                self.new("access", aid,
+                         f"one endpoint ({where}) runs {len(aids)} actions whose rights differ ({each}). Its gate asks "
+                         f"the right of the action being done, never one right for every action it runs",
+                         "not read yet: find.py cannot see which right the gate asks for which action",
+                         source=self.inv_actions[aid].get("source", ""), rid=f"access:{aid}.gate-per-action")
+
     def run(self, no_code=False):
         """With no code, every action is missing, so its whole page is the work. The other joins
         compare against code or the as-built book; S2 (decide-cases) reads each slice's cases."""
@@ -1614,6 +1695,8 @@ class Finder:
         self.uneven_pre_checks()
         self.mapped_twice()
         self.near_copy_reads()
+        self.cited_ids()
+        self.shared_gates()
         self.rules()
         if self.A:
             self.table_rows("ripple", "ripple-differs")
@@ -1804,6 +1887,9 @@ def main():
     finder = Finder(book, {} if no_code else inv, as_built, alias_map, settings.load().get("platform.hazards") or [])
     rows = finder.run(no_code)
     known_ids = {r["book_id"] for r in rows if r.get("book_id")} | finder.pointer_ids()
+    renamed = renamed_ids(finder.T)
+    # a finding that names a renamed id is about the row its live id names, so it is not seeded twice (#266)
+    known_ids |= {o for o, live in renamed.items() if live in known_ids}
     seeded = seed.rows(args.seed, known_ids) if args.seed else []
     unread = seed.unread(args.seed) if args.seed else []
     rows += seeded
@@ -1818,7 +1904,8 @@ def main():
             "seed": os.path.abspath(args.seed) if args.seed else None, "only": sorted(set(args.only))}
     # The same lines are printed as warnings below. A script reads this list, never the warning text.
     old = old_versions(inv, alias_map)
-    save_json(os.path.join(out, "candidates.json"), dict(head, old_inventory=old, rows=rows))
+    # renamed: {old id: live id}, so join.py moves a done row written on an old id onto its live row (#266)
+    save_json(os.path.join(out, "candidates.json"), dict(head, old_inventory=old, renamed=renamed, rows=rows))
 
     todo = os.path.join(out, "todo")
     os.makedirs(todo, exist_ok=True)

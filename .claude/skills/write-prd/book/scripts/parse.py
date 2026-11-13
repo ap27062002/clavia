@@ -47,6 +47,7 @@ EVERY_PAGE_CASES = set(asked_always("K77", "action"))
 SPEED_CASES = set(asked_always("K83", "screen"))
 RECORD_CASES = set(asked_always("K87", "screen"))
 KEYBOARD_CASES = set(asked_always("K92", "screen"))
+WHERE_SHOWN_CASES = set(asked_always("K104", "screen"))
 # The `asked when` cell of a kind asked on a condition is for people. The condition itself is code in check.py,
 # because only code can read a page's front matter and its other rows. Each set names the kinds one condition asks.
 MULTI_WRITE_ONLY_CASES = {"part-done", "call-fails"}
@@ -55,17 +56,21 @@ READ_ONLY_CASES = {"scope"}
 READ_CAP_CASES = {"read-cap"}
 SERVER_CHECK_CASES = {"server-check"}
 OUTSIDE_VALUE_CASES = {"outside-value"}
+OUTSIDE_NOT_CASES = {"outside-must-not-hold"}
 NUMBER_CASES = {"numeric-range"}
 COPY_CASES = {"copied-ids"}
 CONFIRM_CASES = {"confirm-first"}
+LANDS_CASES = {"lands-where"}
+SETTING_CASES = {"read-when-run"}
 PIECES_ONLY_CASES = {"direct-link", "filter-cleared", "partly-loaded", "piece-fails"}
 # the check whose code asks each set. CASES.md and the code must agree, or the import fails: every kind asked on a
 # condition is in one set, of the check its row names. So a new kind asked always needs only its row in CASES.md; a
 # new kind asked on a condition needs its row, a set here and the code in its check.
 ON_A_CONDITION = {"K26": MULTI_WRITE_ONLY_CASES | OPEN_SCREEN_CASES | READ_ONLY_CASES,
-                  "K82": READ_CAP_CASES | SERVER_CHECK_CASES, "K91": OUTSIDE_VALUE_CASES,
-                  "K96": NUMBER_CASES | COPY_CASES | CONFIRM_CASES, "F1": {"fires-again"}, "K72": PIECES_ONLY_CASES}
-ASKS_ALWAYS = {"action": {"K26", "K77"}, "screen": {"K72", "K83", "K87", "K92"}}
+                  "K82": READ_CAP_CASES | SERVER_CHECK_CASES, "K91": OUTSIDE_VALUE_CASES, "K105": OUTSIDE_NOT_CASES,
+                  "K96": NUMBER_CASES | COPY_CASES | CONFIRM_CASES,
+                  "K100": LANDS_CASES | SETTING_CASES, "F1": {"fires-again"}, "K72": PIECES_ONLY_CASES}
+ASKS_ALWAYS = {"action": {"K26", "K77"}, "screen": {"K72", "K83", "K87", "K92", "K104"}}
 
 
 def cases_disagree(cases):
@@ -595,8 +600,10 @@ def parse(root):
                             refs[i].add(rel)
                     if k == "source":
                         src_cells.append((rel, r["_line"], rid, v))
-                # the word unknown, never a part of an id like task.edit.r.unknown-owner (#275)
-                if any(UNKNOWN_WORD.search(v) for k, v in r.items() if k != "_line") and \
+                # the word unknown, never a part of an id like task.edit.r.unknown-owner (#275). The proof store's
+                # rows hold test data, and their own status is only draft or agreed, so there unknown is a value
+                if h not in (PROOFS_COLS, OLD_PROOFS_COLS) and \
+                        any(UNKNOWN_WORD.search(v) for k, v in r.items() if k != "_line") and \
                         not any(re.search(r"(?<![\w.])q\.[a-z]", strip_code(v)) for k, v in r.items() if k != "_line"):
                     unknown_noq.append(f"{rel}:{r['_line']} {rid}")
                 if h == NOT_WRITTEN_HEADER:

@@ -6,7 +6,8 @@
 
 Given one done/<part>.json, it takes the book, as-built book and inventory from candidates.json
 beside done/, and checks only that file's rows. A confirm agent runs it before join.py.
-G12 is stricter here than on gaps.json: a row being written must name its feature.
+G12 is stricter here than on gaps.json: a row being written must name its feature. G15 runs only here: a row
+being written quotes the text of its rule; on gaps.json, R4 lists the same rows and blocks nothing.
 
 Given gaps.json, G14 also runs join.py on a copy of candidates.json and done/ in a temp folder,
 and blocks when gaps.json or gaps.md is not what join.py writes. A row closed by hand fails it:
@@ -27,8 +28,8 @@ import tempfile
 
 import join
 
-from common import (LEVELS, SRC, STATUSES, aliases, inventory_ids, is_slice_id, live_features, load_json, questions_skipped, parse,
-                    quote_found, row_problems, rows_with_no_feature)
+from common import (LEVELS, SRC, STATUSES, aliases, inventory_ids, is_slice_id, live_features, load_json, parse,
+                    questions_skipped, quote_found, row_problems, rows_with_no_feature, target_not_in_rule)
 
 BLANK = ("", "-", "n/a", "unknown")
 
@@ -59,6 +60,25 @@ def load(path):
                     for r in rows]
             return {k: v for k, v in head.items() if k != "rows"}, rows, True
     sys.exit(f"{path}: no candidates.json or gaps.json in {gaps_dir}, so the book is not known. Run find.py first.")
+
+
+def candidate_says(gaps_path):
+    """{row id: target_says} of the candidates find.py wrote from the book in this run: candidates.json beside
+    gaps.json, or in the gaps folder above done/."""
+    here = os.path.dirname(os.path.abspath(gaps_path))
+    for d in (here, os.path.dirname(here)):
+        p = os.path.join(d, "candidates.json")
+        if os.path.exists(p):
+            return {r.get("id"): r.get("target_says") for r in load_json(p).get("rows", [])}
+    return {}
+
+
+def target_problems(T, rows, cand_says):
+    """G15 and R4: each confirmed row whose target_says is not find.py's own words for it, and does not quote
+    the text of its rule (#303)."""
+    return [f"{r['id']}: {why}" for r in rows if r.get("status") == "confirmed"
+            and (r.get("target_says") or "") != (cand_says.get(r.get("id")) or "")
+            for why in [target_not_in_rule(T, r.get("book_id"), r.get("target_says"))] if why]
 
 
 def join_differs(gaps_path):
@@ -115,6 +135,9 @@ def run(gaps_path, draft=False):
     inv_dir = os.path.dirname(data["inventory"]) if data.get("inventory") else "."
     alias_map = aliases(inv, [data["book"], data.get("as_built")], inv_dir)
     conf = [r for r in rows if r.get("status") == "confirmed"]
+    # A row being written must quote the live book (G15). On the whole list an old row may predate the check,
+    # so R4 lists it and blocks nothing: a copy may not add blocking items to an app's list.
+    not_quoted = target_problems(T, conf, candidate_says(gaps_path))
 
     def blank(v):
         return (v or "").strip().lower() in BLANK or (v or "").strip().lower().startswith("unknown:")
@@ -194,6 +217,15 @@ def run(gaps_path, draft=False):
         ("G14", True, "gaps.json and gaps.md are what join.py builds from candidates.json and done/: nobody edits "
                       "them by hand; to close or change a row, change it in its done/<part>.json and run join.py",
          join_differs(gaps_path)),
+        ("G15", one_part, "every confirmed row on one done file whose book_id is a live rule quotes that rule: its "
+                          "target_says is find.py's own words for it, or holds 5 words in a row from the rule's own "
+                          "text (its heading and sentence) and no number the rule lacks (1,000 is 1000, fifty is 50). "
+                          "It does not judge a wrong fact told in the rule's words, or a rule silent on the case: "
+                          "the reviewer reads those",
+         not_quoted if one_part else []),
+        ("R4", False, "confirmed rows on the whole list whose target_says does not quote their rule: "
+                      "read the rule again, and quote it or drop the row as a book question",
+         [] if one_part else not_quoted),
         ("R2", False, r2_name, r2_items),
         ("R3", False, "confirmed rows with no feature key, from before rows named a feature: confirm them again to "
                       "give each one", rows_with_no_feature(conf)),

@@ -142,6 +142,8 @@ by script, whether this ticket takes the **short path** or the **full line**.
 
 - **short**, when all of these hold:
   1. the slice has 1 to 3 gap rows (from `<work>/gaps/gaps.json`, `status: confirmed`, this slice),
+     or every row it holds is `dropped`: S1 runs first and may find a row was never a real gap, and
+     then nothing is left to build,
   2. every one is `severity: normal` (not `high` or higher — read from the ticket's own Severity
      custom field, or the gap row if the ticket has none),
   3. no PM question is open for this slice (no `status: Awaiting Customer` custom status, no
@@ -181,7 +183,8 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   for this slice; `tasks.md`/`nebula-brief.md` if they already exist.
 - **Method:**
   1. Refuse if a PM question is open: ticket status `Awaiting Customer`. `pick.py` refuses it too when an
-     open one-way question blocks the slice's rules, and when the slice reaches more than 10 book rules
+     open one-way question blocks the slice's rules (a review finding left open is such a question:
+     write-prd step 8), and when the slice reaches more than 10 book rules
      (`levels.py`): the ticket goes to `ungrouped` with the reason. State which one.
   2. Refuse if the book is not ready: run `check.py` on the book; refuse if any blocking count is
      not 0, or the slice's rules are not `decided` or `today` (an `unknown` rule with no answer

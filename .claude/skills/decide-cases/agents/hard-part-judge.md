@@ -20,7 +20,7 @@ You must not be one of the finders.
    - It needs a person: write a question block in section 8 and name it.
    - It needs only a test: `proof: <what the proof must show>`. plan-tasks reads it, and the proofs step's writer turns it into a row of `<book>/proofs.md`.
    - It belongs to another slice: `out of slice: <slice id>`.
-   - It needs more than one of these: write each, split by `; `. Example: `out of slice: slice.label-delete-task-check; proof: project delete blocks with 501 tasks`. H05 checks every target.
+   - It needs more than one of these: write each, split by `; `. Example: `out of slice: slice.label-delete-task-check; proof: project delete blocks with 501 tasks`. H05 checks every target. So a target's own words never hold a `;`: H05 would read the words after it as a new target. Write `proof: the block holds, and no task loses its project`, not `proof: the block holds; no task loses its project`.
 5. **Answer every prompt** in section 3: the hp ids it led to, or "does not apply: <reason about this change>".
 6. **Count.** Fill the rows column of section 1 from each finder file. `check.py` H01 compares.
 7. **A prompt with no hard part but a real risk:** start one more finder on that prompt alone. Do not invent the row yourself.

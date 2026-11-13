@@ -18,7 +18,7 @@ import argparse
 import os
 import sys
 
-from common import (BECOMES, START_FILE, WB_FILE, WB_HEADERS, WB_KEYS, WB_SECTIONS, book_check, book_rows,
+from common import (BECOMES, START_FILE, WB_FILE, WB_HEADERS, WB_KEYS, WB_SECTIONS, book_faults, book_rows,
                     code_files, find_change, fixed_reason, gap_rows, is_code_source, load_json, md, newer_version,
                     proof_rows, release_front, row_info, shape, prove,
                     parse, passed, proof_results, read, resolve, section_rows, sections, table_rows, slice_bugs, split_sources,
@@ -301,7 +301,7 @@ def run(book, sdir, inventory=None, repo=None, draft=False, root="."):
     add("WB07", "every recheck row this change reaches was re-read, with a result", wb07)
 
     def wb08():
-        res = book_check.run(book, inventory)
+        res = book_faults(book, inventory)
         return [f"{k} {len(r['items'])} {r['items'][0]}" for k, r in res.items()
                 if r["blocking"] and r["items"] and not r.get("skipped")]
     add("WB08", "the book's own check (write-prd check.py) has every blocking count at 0", wb08)

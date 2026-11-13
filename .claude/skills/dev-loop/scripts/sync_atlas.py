@@ -130,6 +130,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 sys.path.insert(0, HERE)
 import atlas_common as common  # noqa: E402
 import plain_english  # noqa: E402  (<plugin>/scripts, put on the path by common)
+import md  # noqa: E402  (write-prd's md.py, put on the path by common: split_options, the one options reader)
 
 
 NOTES_PART = "**Notes**\nAdd your notes here. An update from the book keeps them."
@@ -1485,10 +1486,10 @@ def cmd_decision(args):
         sys.exit(
             "refused: --options is required. A decision block with no `options:` fails the "
             "book's own check K05 (blocking), so the decision could never be filed. Pass every "
-            "option the decider saw, joined by '; ', with --options."
+            "option the decider saw, joined by ' | ' (or by '; ' when no option holds a ';'), with --options."
         )
     options = args.options.strip()
-    if answer not in [o.strip() for o in options.split(";")]:
+    if not any(answer in r for r in md.option_readings(options)):   # a cell may read two ways
         sys.exit(
             f"refused: the chosen answer is not one whole option of --options (check R18 wants "
             f"`chosen:` copied from `options:`).\n  chosen:  {answer}\n  options: {options}"
@@ -1711,7 +1712,8 @@ def main():
     d.add_argument("--title")
     d.add_argument("--question-text")
     d.add_argument("--options", default="",
-                   help="every option the decider saw, joined by '; '. Required: a decision "
+                   help="every option the decider saw, joined by ' | ' or '; ' (read by write-prd's "
+                        "md.split_options, the one options reader). Required: a decision "
                         "block with no `options:` fails check K05")
     d.add_argument("--changes", default="",
                    help="comma-separated row ids this choice changes (check R16). Empty is "

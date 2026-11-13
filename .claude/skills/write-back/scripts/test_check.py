@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.realpath(__file__))
 os.environ["PRODUCT_BOOK_SETTINGS"] = os.path.join(HERE, "fixtures", "product-book.json")  # Taskboard, not a real app
 sys.path.insert(0, HERE)
 from common import (BOOK_SCRIPTS, BUGS_HEADER, FINISH_WRITES, GAP_SCRIPTS, START_FILE, fully_proven,  # noqa: E402
+                    book_check as common_book_check,
                     gap_rows, load_json, load_module, md, prove, read, save_json, write)
 import apply_rules  # noqa: E402
 import merge_parts  # noqa: E402
@@ -145,6 +146,15 @@ def make_good(tmp):
     # steps 3 to 5
     code, out = py("recheck.py", book, sdir)
     say(code == 0 and "0 new" in out, f"recheck.py finds the recheck row already answered ({out.strip()})")
+    # #337: a known-faults.json in the shape before 2026-11 (a list of items, not a count). check.py <book> says
+    # what to run and exits 2; finish.py once stopped with a traceback
+    known = os.path.join(book, "known-faults.json")
+    write(known, '{"K06": ["old item"]}\n')
+    code, out = py("finish.py", book, sdir, "--date", "2026-01-21", "--root", tmp)
+    say(code == 2 and "Traceback" not in out and "known-faults.json" in out and "upgrade_book.py" in out,
+        f"PLANTED FAULT: finish.py on an old-shape known-faults.json says to run upgrade_book.py and exits 2 "
+        f"(exit {code}: {out.strip()[-200:]})")
+    os.remove(known)
     code, out = py("finish.py", book, sdir, "--date", "2026-01-21", "--root", tmp)
     say(code == 0, "finish.py moves the note and the slice check passes")
     if code:
@@ -317,6 +327,17 @@ PROPOSED_OLD = "| check | WB03 | skills/write-back/scripts/check.py | skills/wri
 
 
 # check id -> (what the fault is, how to plant it[, text one failing item must hold])
+def list_known_fault(t, room=0):
+    """Plants WB08's fault (a rule with no example), then lists each check it fails in the book's known-faults.json
+    at its count plus `room`, the way the skill copy lists old faults a skills update brings."""
+    FAULTS["WB08"][1](t)
+    book = os.path.join(t, "sample-book")
+    res = common_book_check.run(book, None)
+    known = {k: len(r["items"]) + room for k, r in res.items() if r["blocking"] and r["items"] and not r.get("skipped")}
+    assert known, "the WB08 fault fails no book check"
+    common_book_check.save_known(book, known)
+
+
 FAULTS = {
     "WB00": ("write-back.md section 4 has the wrong header",
              lambda t: replace(os.path.join(t, WB), "| row | changed | result | note |", "| row | result | note |")),
@@ -537,6 +558,11 @@ def main():
                 book_bug_becomes_rule, lambda n, res: n.get("WB04") == 0 and n.get("WB03") == 0 and n.get("WB11") == 0)
         variant("a rule the PM confirmed keeps its pm: quote beside the code quote (WB02 passes)",
                 lambda t: pm_confirmed(t, keep=True), lambda n, res: n.get("WB02") == 0)
+        variant("a book fault the book's known-faults.json lists at its count warns, as check.py <book> judges it, so "
+                "WB08 passes (#268: finish refused a slice for old faults none of its own)",
+                list_known_fault, lambda n, res: n.get("WB08") == 0)
+        variant("PLANTED FAULT: one fault past the known-faults.json count still blocks WB08",
+                lambda t: list_known_fault(t, room=-1), lambda n, res: n.get("WB08", 0) > 0)
         variant("backend_refreshed: yes in release.md passes WB02",
                 lambda t: release_md(t, "backend_refreshed: yes 2026-01-21 10:00\n"),
                 lambda n, res: n.get("WB02") == 0)

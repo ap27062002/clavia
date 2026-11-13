@@ -567,6 +567,36 @@ def main():
         check("a `chosen:` that is not one whole option of `options:` is refused (check R18)",
               raised)
 
+        # #213: the options cell has one reader, write-prd's md.split_options. A list split with ' | ',
+        # whose chosen option holds a ';', is read as the book's check R18 reads it: two whole options.
+        e = Args()
+        for k, v in vars(a).items():
+            setattr(e, k, v)
+        e.options = ("refuse the delete and name each holder | delete it anyway; clear each holder's link")
+        e.slug = "widget-delete-bar"
+        e.answer_file = os.path.join(td, "answer-bar.md")
+        with open(e.answer_file, "w") as fh:
+            fh.write("delete it anyway; clear each holder's link")
+        raised = False
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                sync_atlas.cmd_decision(e)
+        except SystemExit:
+            raised = True
+        check("an option list split with ' | ', whose chosen option holds a ';', is read by md.split_options",
+              not raised)
+        # A ';' list whose first option holds ' | ': the cell reads both ways, and the answer is one whole option
+        e.options, e.slug = "show the a | b filter; hide the filter", "widget-filter-semicolon"
+        with open(e.answer_file, "w") as fh:
+            fh.write("hide the filter")
+        raised = False
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                sync_atlas.cmd_decision(e)
+        except SystemExit:
+            raised = True
+        check("a ';' list whose option holds ' | ' takes the answer 'hide the filter'", not raised)
+
         # Planted fault (#754): a decision page is checked against every key check.py's K05
         # treats as blocking, not only `options:`. Build the real decision text, then drop one
         # required key line out of it the way a changed template could -- missing_decision_keys

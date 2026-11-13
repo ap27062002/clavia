@@ -84,6 +84,7 @@ None: marking a task done changes no link.
 | task.complete.k.deleted-link | deleted-link | n/a: the app never deletes a project, only archives it, so a task's project is always there |
 | task.complete.k.server-check | server-check | project.r.who-may |
 | task.complete.k.outside-value | outside-value | n/a: marking a task done cancels a reminder and sends no value out |
+| task.complete.k.outside-must-not-hold | outside-must-not-hold | n/a: marking a task done cancels a reminder and sends nothing out |
 
 ## 7. Screen text that must match
 None: the screen says Mark done and promises nothing more.

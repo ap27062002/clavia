@@ -64,7 +64,7 @@ Do the passes in this order. Each problem gets one finding row.
 ## 5. Writes
 `<slice>/decisions-review.md` from `templates/decisions-review.md`:
 - The counts: outcomes checked, reference quotes opened, two-way doors re-tested, pre-mortems written.
-- `## Blind door tests`: one row per two-way decision, 7 cells, each `yes` or `no` and a reason, written before you read the maker's tests. A `yes` where the maker wrote `no` needs a `wrong-door` finding (D16).
+- `## Blind door tests`: one row per two-way decision, 7 cells, each `yes` or `no` and a reason (`no, <reason>` or `no: <reason>`; `yes_no` in `scripts/common.py` reads both, the same as the maker's door tests), written before you read the maker's tests. A `yes` where the maker wrote `no` needs a `wrong-door` finding (D16).
 - One finding row: `| id | outcome | kind | evidence | blocking | status |`. Evidence is a path and a quote, or a book id.
 - One pre-mortem line per outcome.
 - Round 2 and later: you rename the last `decisions-review.md` to `decisions-review-round-<n-1>.md` first. Then write `decisions-review.md` for round n, with `round: <n>` in the front matter and the title. Keep every earlier finding (status `fixed` or `open`, from your own re-check) and add your new findings.

@@ -60,6 +60,7 @@ History types it writes, and the triggers that listen to them:
 - **empty-input**: n/a, Mark done takes no input; it acts on the card it sits on.
 - **input-while-busy**: n/a, Mark done turns off until the call ends.
 - **outside**: [task.complete.x.reminder-cancelled](../part-1-work/task/complete.md). Given task T1 is due on Friday and waits for its reminder. When Ana marks T1 done on Thursday. Then the reminder of T1 is cancelled; Ana gets no email on Friday; read back: the task board, opened again, shows T1 in the done column.
+- **outside-must-not-hold**: n/a, marking a task done cancels a reminder and sends nothing out.
 - **outside-value**: n/a, marking a task done cancels a reminder and sends no value out.
 - **same-time**: [q.done-while-sending](../part-1-work/task/complete.md). Open question: If the reminder job is sending a task's reminder at the moment its person marks it done, may that one email still go?
 - **server-check**: [project.r.who-may](../part-1-work/project/00-about.md) · Only people with the write permission change work (today).

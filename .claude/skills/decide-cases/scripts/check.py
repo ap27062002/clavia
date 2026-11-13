@@ -30,6 +30,18 @@ CHANGE_ANSWERS = {"part-way", "step-kind"}   # rows about people part way throug
 REVIEW_FILE = "review-cases.md"              # the fresh case reviewer's file (Step 5)
 REVIEW_HEADER = ["id", "row id", "kind", "evidence", "blocking", "status"]
 REVIEW_LAST_ROUND = 3
+NOBODY_PARTWAY = re.compile(r"^\W*(\S+) is two-way: no one is part way through\b[,:;]?\s*(.+)$", re.M)
+# A reason that says someone is at the step now: the line above cannot hold for that row (#218)
+SOMEONE_INSIDE = re.compile(r"\b(?:already|still)\b[^.;]{0,40}\b(?:waiting|waits|inside|part way|at this step|"
+                            r"in this step)\b|\bwaiting (?:at|in|on) (?:this|the|that) step\b", re.I)
+
+
+def nobody_inside(cases_text):
+    """{row id: why} from the lines '<row id> is two-way: no one is part way through, <why>' in section 1 of
+    cases.md, the one place the case decider writes them. A why under 4 words says nothing, so it does not count."""
+    first = dict(sections(cases_text)).get(CASES_HEADINGS[0], "")
+    return {m.group(1).strip("`"): m.group(2).strip() for m in NOBODY_PARTWAY.finditer(first)
+            if len(m.group(2).split()) >= 4}
 
 
 def qs_of(cell):
@@ -190,14 +202,15 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
         for k in ("ask", "options", "default_if_no_answer", "door", "who", "blocks"):
             if not d.get(k, "").strip():
                 bad.append(f"{qid} has no {k}")
-        if len([o for o in d.get("options", "").strip("[]").split(";") if o.strip()]) < 2:
-            bad.append(f"{qid} needs 2 or more options split by ';'")
+        options = md.split_options(d.get("options"))   # write-prd's one reader of an options cell (#213)
+        if len(options) < 2:
+            bad.append(f"{qid} needs 2 or more options split by ' | ' or ';'")
         if d.get("door", "").strip() not in DOORS:
             bad.append(f"{qid} door '{d.get('door')}'")
         # an open one-way door marks the option the agents recommend (write-prd K49)
         if (d.get("door", "").strip() == "one-way" and d.get("status", "open").strip() == "open"
                 and not d.get("recommended", "").strip()
-                and not any(o.strip().endswith("(recommended)") for o in d.get("options", "").strip("[]").split(";"))):
+                and not any(o.endswith("(recommended)") for r in md.option_readings(d.get("options")) for o in r)):
             bad.append(f"{qid} is an open one-way door with no recommended option")
         if not any(b in rows for b in ids_in(d.get("blocks", "")) + [x.strip() for x in d.get("blocks", "").strip("[]").split(",")]):
             bad.append(f"{qid} blocks no row of cases.md")
@@ -211,6 +224,20 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
     add("C08", "every 'book says' cell matches the book", bad)
 
     bad = []
+    # A step kind no one can be part way through yet (a kind no run has reached) changes nothing for people
+    # inside it. cases.md says so in section 1: '<row id> is two-way: no one is part way through, <why>' (#218).
+    # The line holds only for a step-kind row whose own reason does not say someone is at the step now
+    nobody = set()
+    for rid in sorted(nobody_inside(open(cases_p).read())):
+        r = rows.get(rid)
+        hit = SOMEONE_INSIDE.search(r["reason"]) if r else None
+        if not r or r["row kind"].strip() != "step-kind":
+            bad.append(f"{rid}: the 'no one is part way through' line names no step-kind row of cases.md")
+        elif hit:
+            bad.append(f"{rid}: the 'no one is part way through' line, but the row's reason says someone is at "
+                       f"the step ('{hit.group(0)}')")
+        else:
+            nobody.add(rid)
     for rid, r in rows.items():
         k, a, says = r["row kind"].strip(), r["answer"].strip(), r["book says"].strip()
         door, qs = r["door"].strip(), qs_of(r["question"])
@@ -220,7 +247,7 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
             bad.append(f"{rid} door '{door}'")
             continue
         why = None
-        if k in CHANGE_ANSWERS and a not in (says, "unknown"):
+        if k in CHANGE_ANSWERS and a not in (says, "unknown") and not (k == "step-kind" and rid in nobody):
             why = "it changes what people part way through get"
         elif k in ("ripple", "end-of-life", "copy", "field-link") and a == "cascade" and says != "cascade":
             why = "a new cascade deletes data"
@@ -448,12 +475,15 @@ def run(book, slice_dir, findings=None, extra_aliases=(), inventory=None, judge=
 
 
 def review_sample(rows, slice_dir=None):
-    """The rows the case reviewer must check (case-reviewer.md step 1): every one-way row, and a sample of the
-    others. Round 1 takes the other rows numbered 5, 10, 15 in file order from section 3 to section 7 (number 1
+    """The rows the case reviewer must check (case-reviewer.md step 1): every one-way row and every row the
+    'no one is part way through' line names, and a sample of the others. Round 1 takes the other rows numbered 5, 10, 15 in file order from section 3 to section 7 (number 1
     when there are fewer than 5). Every later round checks round 1's rows again: the `checked:` list of
     review-cases-round-1.md, less any row cases.md no longer has. So a door the decider changes never moves
     the sample."""
     one = [rid for rid, r in rows.items() if r["door"].strip() == "one-way"]
+    cases_p = os.path.join(slice_dir, "cases.md") if slice_dir else None
+    if cases_p and os.path.exists(cases_p):   # a row the 'no one is part way through' line makes two-way
+        one += [rid for rid in nobody_inside(open(cases_p).read()) if rid in rows and rid not in one]
     first = os.path.join(slice_dir, "review-cases-round-1.md") if slice_dir else None
     if first and os.path.exists(first):
         kept = md.as_list(md.front_matter(open(first).read()).get("checked"))
@@ -483,7 +513,8 @@ def review_faults(slice_dir, rows, known_q, judge=False):
                        f"round {n} to it first")
     checked = set(md.as_list(fm.get("checked")))
     one, sample = review_sample(rows, slice_dir)
-    bad += [f"{rid}: a one-way row the review did not check (front matter checked:)" for rid in one if rid not in checked]
+    bad += [f"{rid}: a one-way row, or a row the 'no one is part way through' line names, the review did not check "
+            f"(front matter checked:)" for rid in one if rid not in checked]
     bad += [f"{rid}: in the sample round 1 fixed, and the review did not check it" for rid in sample if rid not in checked]
     bad += [f"checked: names {rid}, which is not a row of cases.md" for rid in sorted(checked) if rid not in rows]
     for tb in md.tables(t):

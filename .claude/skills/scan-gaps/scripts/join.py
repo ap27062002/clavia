@@ -36,6 +36,21 @@ def no_reader(rows):
             and not str(r.get("reader") or "").strip()]
 
 
+def to_live_id(r, renamed):
+    """A done row written on a book id the book has since renamed, moved to the live id: its `book_id`, and the
+    book id inside its row id (`<kind>:<old>`, `<kind>:<old>.<part>`, `<kind>:<old>@<site>`). A close a person made
+    on the old id then closes the live candidate, and is not lost while that candidate opens again with no
+    word (#266). `renamed` is find.py's {old id: live id} for this run. The old id is read from the row id too:
+    write-prd's rename_ids.py moves `book_id` in done/ but keeps the row id, so after it `book_id` is already live."""
+    kind, _, rest = (r.get("id") or "").partition(":")
+    in_id = [o for o in renamed if rest == o or (rest.startswith(o) and rest[len(o):len(o) + 1] in (".", "@", "~"))]
+    if in_id:
+        old = max(in_id, key=len)
+        r = dict(r, id=f"{kind}:{renamed[old]}{rest[len(old):]}")
+    live = renamed.get(r.get("book_id") or "")
+    return dict(r, book_id=live) if live else r
+
+
 def done_rows(path):
     """The rows of one done/<part>.json: a list, or {"rows": [...]}."""
     got = load_json(path)
@@ -76,14 +91,25 @@ def join(gaps_dir, also=None, head=None):
         also = os.path.join(main, "gaps.json")
     also_rows = {r["id"]: r for r in load_json(also)["rows"]} if also else {}
     rows = {r["id"]: r for r in cand["rows"]}
-    problems, owner = [], {}
+    renamed = cand.get("renamed") or {}
+    problems, owner, written_as = [], {}, {}
     for path in sorted(glob.glob(os.path.join(gaps_dir, "done", "*.json"))):
         name = os.path.basename(path)
         for r in done_rows(path):
+            was = r.get("id")
+            r = to_live_id(r, renamed)
             rid = r.get("id")
             if not rid:
                 problems.append(f"{name}: a row has no id")
                 continue
+            if written_as.get(rid, (was,))[0] != was:
+                # two rows written on different ids (a -> c and b -> c, or an old id and its live id) both moved
+                # onto one live row: which one holds is a person's call, so neither replaces the other in silence
+                first, where = written_as[rid]
+                problems.append(f"{rid}: {where} row {first} and {name} row {was} both move onto it after a rename. "
+                                f"Keep one: drop the other with a reason, or give it its own id")
+                continue
+            written_as[rid] = (was, name)
             if rid in owner and chunk_base(owner[rid][:-len(".json")]) != chunk_base(name[:-len(".json")]):
                 problems.append(f"{rid}: written by both {owner[rid]} and {name}")
                 continue

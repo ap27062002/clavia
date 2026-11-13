@@ -62,7 +62,7 @@ All in `<work>/gaps/`:
 
 | File | Who writes it | What it holds |
 |---|---|---|
-| `candidates.json` | `find.py` | every lead, status `candidate`, and `old_inventory`: one line per item whose inventory names an older version than a file on disk (also printed as a warning; a script reads this list, never the warning) |
+| `candidates.json` | `find.py` | every lead, status `candidate`; `old_inventory`: one line per item whose inventory names an older version than a file on disk (also printed as a warning; a script reads this list, never the warning); and `renamed`: `{old id: live id}` from the book's `old_ids` |
 | `todo/<part>.json` | `find.py` | the candidates of one part, for its agent |
 | `done/<part>.json` | the confirm agent of that part | its rows, each `confirmed` or `dropped` |
 | `gaps.json` | `join.py` | every row: candidates, then the agents' rows on top |
@@ -169,11 +169,12 @@ A bullet that names a rule, ripple, part-way, question or decision id `find.py` 
 | Row id starts | The code holds | Left alone when, within 20 lines |
 |---|---|---|
 | `seed:hazard-mock-gate@` | a branch on a name with the word mock, demo or fixture in it | never: only code that never runs is not read |
-| `seed:hazard-capped-read@` | a read with a limit of 100 rows or more, or a limit in a constant | a paging word (next page, has more, next cursor, a growing offset) in its own function |
+| `seed:hazard-capped-read@` | a read with a limit of 100 rows or more, or a limit in a constant | it sits in a loop that reads to the end: the loop runs for ever (`while (true)`), or while the store says there is more and nothing else (not `while (res.has_more && page < 5)`), or over the pages a pager gives, each added whole. No exit stops it on a count (a row cap, a page count); an exit on a match found or in a `catch` is fine. Or the read serves one page on purpose: its function returns the read's own next cursor, or it is the page read of `useInfiniteQuery`. A paging word alone clears nothing: a 5-page loop, a has-more that leads to a refusal, a loop over items with one capped read each, and a picker that loads more on scroll all hold one |
 | `seed:hazard-floating-menu-keys@` | a menu or popover on its own layer | a key handler, a focus move, an arrow key and Escape, all of them, in its own function |
 | `seed:hazard-grid-pick-keys@` | a grid whose rows are picked by click, over any number of lines | a key handler and an arrow key, in its own function |
 | `seed:hazard-history-every-key@` | a loop over keys in a file that names history, or any loop with a history name in its next 5 lines, whatever it names its item | never: a file that names no history is not read |
 | `seed:hazard-seeded-once@` | a screen part's state that starts from a value the part was given, one of its parameters (`useState(record.mode)`, `useState(toMode(cadence))`), not from a fixed value or from what no record gives (`Date.now()`, `Math.random()`, `window`, `localStorage`) | an effect whose list of what it watches names that same value, in its own function |
+| `seed:hazard-loading-from-empty@` | a loading mark worked out from an empty list (`loading = tags.length === 0`, `!values.length ? <Spinner />`) | the request's own flag (loading, fetching, pending, a status) joined to the empty test by `&&` on the mark's own line (`isFetching && data.length === 0`). Joined by `\|\|`, an empty answer still loads for ever |
 
 One row per file and trap: the first mark no clear covers. A stretch in a mark reads at most 400 characters, so one long line in a generated file cannot stop a scan. A branch word further than that from its mock name gets no row. A trap needs a mark a script can read. A trap only a person can see belongs in a question, like the `outside-values` and `not-ok-answer` rows below.
 
@@ -224,6 +225,8 @@ It prints the count by kind and by part. What it joins:
 | every screen, unless its `how-records-open` row says `n/a` or names an open question or an open rule: how each record it names opens. The confirmer reads each record name the screen draws | `rule-differs` (id `rule-differs:<screen>.how-records-open`) |
 | a screen control that starts a write (its action `writes` a table), in a code file with no busy state (`BUSY_WORDS`: disabled, loading, pending, busy, ...), unless every action it starts answers `input-while-busy` with `n/a` | `rule-differs` (id `rule-differs:<control>.second-press`) |
 | an id kept inside a stored value (inventory `json_id_paths`: a filter, a step setting, a JSON field) whose link row says `keep` when the target is deleted, and neither that cell nor a rule that uses the link says what a reader does with an id that no longer resolves (refuse it, or mark it missing) | `rule-differs` (id `rule-differs:<link>.target-gone`) |
+| a rule id of a thing the book has, in a code comment or string, that the book does not have, or has renamed (its `old_ids`). An expression of the same shape is code, not a citation | `rule-differs` (id `rule-differs:<cited id>.cited@<alias>:<path>`) |
+| two or more book actions the code runs through one endpoint (one `automation` in the inventory, or one source line), whose `who_may` differ. The gate must ask the right of the action being done | `access` (id `access:<action>.gate-per-action`) |
 | action whose `who_may` differs | `access` |
 | as-built history row that copies a personal field the target does not let it copy; keep-and-erase rule that differs, for a thing that has a personal field | `privacy` |
 
@@ -242,6 +245,8 @@ It prints the count by kind and by part. What it joins:
 - automation code inside saved automation files is not read by the script; the confirmer reads it with `show_code.py`.
 
 `mapped-twice` and `near-copy` put two readers of one thing side by side, as `decided-differently` does for two tests. A view that shows what an editor shows builds its own words for a field's values, or reads a joined copy of a list that never got the list's new field. Each page is fine on its own, and the screens disagree. Both are text guesses, so each row is only a lead: the confirmer drops two maps that do different jobs, a list that is not a read, and a read whose rows no screen that uses the field ever shows.
+
+**A renamed id is read as its live id.** A page's `old_ids` (`<old> -> <live>`) is the book's rename record. `find.py` reads every id through it before it compares or cites one: the as-built book's rows under an old id are compared with the target's live row, a finding that names an old id is not seeded again, and code that cites an old id gets a `.cited@` row naming the live one. `candidates.json` holds `renamed` (`{old: live}`), and `join.py` moves a done row on an old id onto its live row, so a close made before the rename stays closed.
 
 It skips rules with status `conflict`: those are book questions, not code gaps.
 A rule with `ours: yes` (ours, beyond the reference) is still compared, status and all, even when its sentence did not change. The second run lost `email.delete.r.check-again` because it was skipped.
@@ -292,6 +297,8 @@ A scoped run is joined alone, but its confirmers may drop a row as `same as` a r
 | G12 | yes | every confirmed row with a `feature` key names a row marked `in` on a live feature page, and every row of one slice names the same one. On one `done/<part>.json`, a row with no `feature` key fails too, so a row being written always names one. On the whole list such a row is old, and R3 lists it |
 | G13 | yes | every row's `level` is `main`, `edge` or blank |
 | G14 | yes | `gaps.json` and `gaps.md` are what `join.py` builds from `candidates.json` and `done/`. It runs the join in a temp folder and names each row that differs. A row closed or added by hand fails it. Not run on one `done/<part>.json` alone |
+| G15 | yes, on one `done/<part>.json` | every confirmed row whose `book_id` is a live rule quotes that rule: its `target_says` is `find.py`'s own words for it, or holds 5 words in a row from the rule's own text (its heading and the sentence under it, not the rest of the page) and no number the rule lacks. A number counts in digits or spelled out (`1,000` is `1000`, `fifty` is `50`). A target written from memory, or from an older page, fails. G15 does not judge a wrong fact told in the rule's own words, or a rule that is silent on the case: the gap reviewer reads those. A row on a book id that is not a rule is not judged |
+| R4 | report | the same on the whole list: an old row may be from before G15, so it blocks nothing there |
 | R1 | report | source quotes not found again in their file |
 | R2 | report | suggested slices the target book's `slices.md` does not have yet. A book with no `slices.md` (a new target book) reports 0: the suggested ids are the slice ids until write-back adds the file (`skills/LINE.md`) |
 | R3 | report | confirmed rows with no `feature` key, from before rows named one. Confirm them again to give each one. No feature run files them until then |

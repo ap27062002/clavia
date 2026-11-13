@@ -144,6 +144,27 @@ def main():
     rc, out, _ = run("slice.o", [one_gap("slice.o")], chg_text="rename a label", inventory=None)
     check("fault: no inventory must not say short", rc == 1 and out == "full")
 
+    # --- planted (#330): S1 finds the ticket's only row was never a real gap and drops it. The answer
+    # stays short: nothing is left to build, and only S1 ran.
+    row = one_gap("slice.task-rename")
+    rc, out, _ = run("slice.task-rename", [row], chg_text="rename a label")
+    check("pass: 1 confirmed normal row is short before the drop", rc == 0 and out == "short")
+    dropped = dict(row, status="dropped", reason="same as screen.task.rename: the control already exists")
+    rc, out, err = run("slice.task-rename", [dropped], chg_text="rename a label")
+    check(f"planted: a slice whose only row S1 dropped is still short (got {out}: {err})",
+          rc == 0 and out == "short" and "nothing is left to build" in err)
+
+    # --- a dropped row still needs chg.md to be clean: a door word forces full
+    rc, out, _ = run("slice.task-rename", [dropped], chg_text="this migrates the stored picks to the new shape")
+    check("fault: all rows dropped, but chg.md hits a door word, is full", rc == 1 and out == "full")
+
+    # --- other app kinds: a chat app slice keeps one open row; a dropped privacy row builds nothing,
+    # so it does not force full
+    rc, out, _ = run("slice.message-edit", [one_gap("slice.message-edit"),
+                     dict(one_gap("slice.message-edit", kind="privacy"), status="dropped", reason="fixed: TB-9 (2026-11-01)")],
+                     chg_text="rename a label")
+    check("pass: a dropped privacy row next to an open normal row stays short", rc == 0 and out == "short")
+
     # --- --out saves the real decision to disk, so a plan's own claim can be checked
     # against it instead of trusted from memory.
     with tempfile.TemporaryDirectory() as d:
@@ -166,7 +187,7 @@ def main():
         for f in fails:
             print(" -", f)
         sys.exit(1)
-    print(f"size_slice.py: all checks passed (22 cases)")
+    print(f"size_slice.py: all checks passed (26 cases)")
 
 
 if __name__ == "__main__":

@@ -230,6 +230,70 @@ def main():
             fails.append(f"a row with two questions, or a hard part with a row and a proof, fails {sorted(got)}")
         else:
             print("ok      a row may name two questions; a hard part may become a row and a proof")
+        # #218: a step kind nobody can be part way through (no run has reached one) is two-way, when cases.md
+        # says so in the C12 line shape; without that line the same row must still be one-way
+        for name, line, want_fire in (
+                ("a step-kind row nobody can be part way through, with its two-way line", True, False),
+                ("the same step-kind row with no two-way line", False, True)):
+            d = copy_slice(tmp, "nobody-partway-" + str(want_fire))
+            edit(f"{d}/cases.md", "| none | unknown | an added email step may email people who already passed its place | "
+                 "q.project-steps-for-started | one-way |",
+                 "| none | new-for-all | the new email step kind starts only in runs made after the change | none | two-way |")
+            edit(f"{d}/cases.md", "blocks: [project.edit-steps~task.s.reminder-due, project.edit-steps~kind.reminder-step.email]",
+                 "blocks: [project.edit-steps~task.s.reminder-due]")
+            if line:
+                edit(f"{d}/cases.md", "## 2. Actions", "project.edit-steps~kind.reminder-step.email is two-way: no one is "
+                     "part way through, the email step kind is new and no run holds one yet\n\n## 2. Actions")
+            fired = "C09" in failing(run_check(d))
+            if fired != want_fire:
+                fails.append(f"C09 {'did not fire' if want_fire else 'fires'}: {name}")
+            else:
+                print(f"ok      C09 {'fires on' if want_fire else 'passes'} {name}")
+        # The line must sit in section 1, and its why must not fight the row: a reason that says runs are already
+        # waiting at the step means someone is part way through. And the reviewer must read every row it names
+        for name, reason, where, check_id in (
+                ("the line, but the row's reason says runs already wait at the step",
+                 "runs already waiting at this step now skip it and go on", "## 2. Actions", "C09"),
+                ("the line, but not in section 1", "the new email step kind starts only in runs made after the change",
+                 "## 6. History rows", "C09"),
+                ("the line, and the review did not check its row",
+                 "the new email step kind starts only in runs made after the change", "## 2. Actions", "C14")):
+            d = copy_slice(tmp, "nobody-partway-" + check_id + str(len(where)) + str(len(reason)))
+            edit(f"{d}/cases.md", "| none | unknown | an added email step may email people who already passed its place | "
+                 "q.project-steps-for-started | one-way |", f"| none | new-for-all | {reason} | none | two-way |")
+            edit(f"{d}/cases.md", "blocks: [project.edit-steps~task.s.reminder-due, project.edit-steps~kind.reminder-step.email]",
+                 "blocks: [project.edit-steps~task.s.reminder-due]")
+            edit(f"{d}/cases.md", where, "project.edit-steps~kind.reminder-step.email is two-way: no one is part way "
+                 "through, the email step kind is new and no run holds one yet\n\n" + where)
+            if check_id == "C14":
+                edit(f"{d}/review-cases.md", "project.edit-steps~kind.reminder-step.email, ", "")
+            res = run_check(d)
+            hit = [i for i in res[check_id]["items"] if "project.edit-steps~kind.reminder-step.email" in i]
+            if not hit:
+                fails.append(f"{check_id} did not fire: {name}: {res[check_id]['items']}")
+            else:
+                print(f"ok      {check_id} fires on {name}")
+        # #213: the options cell has one reader, write-prd's md.split_options. A list split with ' | ', whose
+        # recommended option holds a ';', has 2 options and a recommended one in C07, as it has in make-decisions D9
+        d = copy_slice(tmp, "options-bar")
+        edit(f"{d}/cases.md", "options: [keep the old steps for people who started; give everyone the new steps]\n"
+             "recommended: keep the old steps for people who started\n",
+             "options: [keep the old steps for people who started; no new email (recommended) | give everyone the new "
+             "steps]\n")
+        if "C07" in failing(run_check(d)):
+            fails.append("C07 must read an options cell split with ' | ' the way md.split_options does")
+        else:
+            print("ok      C07 reads an options cell split with ' | ', with a ';' inside one option")
+        # A ';' list whose second option holds ' | ': the recommended mark on the first option still counts (C07)
+        d = copy_slice(tmp, "options-bar-inside")
+        edit(f"{d}/cases.md", "options: [keep the old steps for people who started; give everyone the new steps]\n"
+             "recommended: keep the old steps for people who started\n",
+             "options: [keep the old steps for people who started (recommended); give everyone the a | b steps]\n")
+        if "C07" in failing(run_check(d)):
+            fails.append(f"C07 must find the recommended option of a ';' list whose option holds ' | ': "
+                         f"{run_check(d)['C07']['items']}")
+        else:
+            print("ok      C07 finds the recommended option of a ';' list whose option holds ' | '")
         # #279: with no --findings, the alias findings is the findings folder, the way the finder card quotes it
         root = os.path.join(tmp, "no-findings-flag")
         shutil.copytree(FX, root)

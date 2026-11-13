@@ -41,6 +41,7 @@ L = "part-2-labels/label/"
 KINDS = "part-1-work/kinds-task-events.md"
 REMINDED = "| Reminder sent | built | n/a: a history row calls nothing | n/a: it names its task only | no | n/a: a history row is not a trigger |"
 DEC_PATH = "decisions/dec.2026-01-15.reminder-once.md"
+DEC_TO_ASSIGNEE = "decisions/dec.2026-01-15.reminder-to-assignee.md"
 ARCHIVE_TOUCHES = "touches: [task.l.project, label.l.scope-project]"
 J = "journeys.md"
 NO_JOURNEYS = ("DELETE:" + J, None, None)        # remove journeys.md: an old book with no journeys page
@@ -52,13 +53,16 @@ def lock_on_complete(s, case="locked", how="task.complete, from open"):
     rule = ("#### task.complete.r.done-locked · A task in this state is not marked done\n"
             "**While** a task is in this state, **the system shall** refuse Mark done and change nothing.\n\n"
             "```rule\nid: task.complete.r.done-locked\nears: state\nuses: [task.f.done]\ncases: [" + case + "]\n"
-            "states: [" + s + "]\nstatus: today\ndecision: none\nquestions: []\nexamples: [task.complete.x.done-locked]\n"
+            "states: [" + s + "]\nstatus: today\ndecision: none\nquestions: []\nexamples: [task.complete.x.done-locked, task.complete.x.reminder-cancelled]\n"
             "proofs: []\nsources:\n  - app:server/tasks.py \"True\"\n```\n\n## 3. Examples\n")
     example = ("## 3. Examples\n\n```example\nid: task.complete.x.done-locked\nrules: [task.complete.r.done-locked]\n"
                "case: " + case + "\nstates: [" + s + "]\ngiven:\n  - task T1 is in this state\nwhen: Ana marks T1 done\n"
                "then:\n  - the call is refused as locked\n  - T1 does not change\nproof: none\n```\n")
+    # the open task Mark done finishes is the example just across the line, where the call goes ahead (K101)
     return [(T + "complete.md", "## 3. Examples\n", rule.replace("## 3. Examples\n", "") + example),
-            (T + "00-about.md", "| `done = true` | task.complete |", "| `done = true` | " + how + " |")]
+            (T + "00-about.md", "| `done = true` | task.complete |", "| `done = true` | " + how + " |"),
+            (T + "complete.md", "rules: [task.complete.r.cancel-reminder]",
+             "rules: [task.complete.r.cancel-reminder, task.complete.r.done-locked]")]
 
 # #54: a read action. Taskboard lists the projects of the caller's workspace. {scope} is its scope row.
 LIST_ROW = "| project.list.k.scope | scope | project.list.r.own-workspace |\n"
@@ -302,8 +306,8 @@ FAULTS = {
     "K05": [(T + "complete.md", "## 3. Examples", "## 3. Samples")],
     "K06": [(L + "00-about.md", "| label.f.name | name |", "| label.f.name | |")],
     "K07": [(T + "00-about.md", "| `due_at` | date |", "| `due_at` | string |")],
-    "K08": [(T + "create.md", "status: today\ndecision: none\nquestions: []\nexamples: [task.create.x.archived-project]",
-             "status: maybe\ndecision: none\nquestions: []\nexamples: [task.create.x.archived-project]")],
+    "K08": [(T + "create.md", "status: today\ndecision: none\nquestions: []\nexamples: [task.create.x.archived-project, task.create.x.with-due-date]",
+             "status: maybe\ndecision: none\nquestions: []\nexamples: [task.create.x.archived-project, task.create.x.with-due-date]")],
     "K08b": [(T + "00-about.md", "| one | foreign key |", "| one | magic |")],
     "K09": [(L + "00-about.md", "| label.history.log | label.delete | one log row | label.f.name | yes: the row keeps the name it copied | no limit | app:server/labels.py \"deleted\" |\n", "")],
     "K12": [(P + "00-about.md", "| merge | n/a: projects are never merged |", "| combine | n/a: projects are never merged |")],
@@ -543,6 +547,10 @@ FAULTS.update({
     "K82": [(T + "create.md", "| task.create.k.server-check | server-check | project.r.who-may |\n", "")],
     # #178: an action sends a value out, and nothing says where that value comes from
     "K91": [(T + "remind.md", "| task.remind.k.outside-value | outside-value | n/a: the reminder sends only the task's own title and due date |\n", "")],
+    # #248: an action sends a value out, and nothing says what that output must never hold
+    "K105": [(T + "remind.md", "| task.remind.k.outside-must-not-hold | outside-must-not-hold | n/a: the email holds only the task's title and due date, both typed by a member, and no link or host |\n", "")],
+    # #234: a screen that never says where each kind of item sits
+    "K104": [("screens/index.md", "| screen.task-board.k.where-items-show | where-items-show | n/a: the board shows one kind of item, task cards, one column per state |\n", "")],
     # #177: a screen that never says the keyboard way to use its menus and lists
     "K92": [("screens/index.md", "| screen.task-board.k.keyboard | keyboard | n/a: the board has buttons only, no menu, popover, grid or list to move through |\n", "")],
     # a feature that never says how many people use it at once: the design is picked before anyone asks
@@ -602,6 +610,9 @@ FAULTS.update({
 })
 
 EXTRA_FAULTS = [
+    ("K06", "a ripple row says unknown and names no question, on an action page, not in the proof store",
+     [(L + "delete.md", "| clear | every task that held the label loses it | label.delete.r.untag | today |",
+       "| unknown | every task that held the label loses it | label.delete.r.untag | unknown |")]),
     ("K65", "a done change note whose later rows never moved (#215)",
      [(CHANGE_NOTE, "added: [task.edit, task.edit.r.due-moves-reminder]",
        "added: [task.f.title, task.edit, task.edit.r.due-moves-reminder]\nlater: [task.edit, task.edit.r.due-moves-reminder]"),
@@ -938,6 +949,10 @@ PASSES = [
        "keep it due forever (today, by accident)]")], []),
     ("#213: a ' | ' inside brackets does not pick the separator; the options still split on ';' (K28)",
      [(T + "remind.md", "keep it due forever (today, by accident)]", "keep it due forever (today | by accident)]")], []),
+    ("#339: an option names a PR, 'as built in #12'; ' #' starts no comment in a block, so the list keeps all 3 (K28)",
+     [(T + "remind.md", "try again at the next run, a few times;", "try again at the next run, as built in #12;")], []),
+    ("#339: a chat app's option names a channel, 'post in #general', and the list keeps all its options (K28)",
+     [(T + "remind.md", "give up and mark the reminder failed;", "post in #general and mark the reminder failed;")], []),
     ("#211: a removed rule keeps its old words, no example and a quote of gone code (K21, K22, K24)",
      [REMOVED_RULE], []),
     ("#211: a removed rule under the floor decision quotes no pm: source (K46)",
@@ -955,6 +970,9 @@ PASSES = [
      [(T + "00-about.md", "| none, due, sent or cancelled | app:server/tasks.py \"reminder_state\" |\n",
        "| none, due, sent or cancelled | app:server/tasks.py \"reminder_state\" |\n\nHow the reminder state reads on "
        "the board:\n\n| reminder state | the board shows |\n|---|---|\n| due | a bell |\n| sent | a grey bell |\n")], []),
+    ("a proof row's test data holds the plain word unknown, a stored value, not an open point (K06)",
+     [("proofs.md", "| \"task T1 is due at 09:00 and waits for its reminder\" |",
+       "| task T1 is due at 09:00, its device is unknown, and it waits for its reminder |")], []),
     ("#275: a cell holds a word that only starts with 'unknown', like a mark or an id part (K06)",
      [(T + "00-about.md", "| where the reminder goes |",
        "| where the reminder goes; an import with no email writes the mark unknown-sender |")], []),
@@ -1067,6 +1085,16 @@ PASSES = [
      [(DEC, "options: [one reminder; one reminder each day until done]\nchosen: one reminder\n",
        "options: [one reminder; never two | one reminder each day until done (recommended; ours)]\n"
        "chosen: one reminder; never two\n")], ["R18"]),
+    # #213: ' | ' and ';' both outside brackets: the cell reads both ways (md.option_readings), and a check asks
+    # whether any reading holds. Here it is a ';' list, and the ' | ' sits inside an option
+    ("a ';' list whose option holds ' | ': the chosen option is one whole option (R18)",
+     [(DEC, "options: [one reminder; one reminder each day until done]\n",
+       "options: [one reminder; one reminder each day | each week until done]\n")], ["R18"]),
+    ("a ';' list whose option holds ' | ': the recommended option is still marked (K49)",
+     [(P + "00-about.md", "options: [keep the name (today); keep only the owner's id (recommended)]",
+       "options: [keep only the owner's id (recommended); keep the name | the email (today)]"),
+      (P + "00-about.md", "default_if_no_answer: keep the name (today)\n",
+       "default_if_no_answer: keep the name | the email (today)\n")], []),
     ("a one-way door names its recommended option with a 'recommended:' key",
      [(P + "00-about.md", "keep only the owner's id (recommended)]\n",
        "keep only the owner's id]\nrecommended: keep only the owner's id\n")], []),
@@ -1148,8 +1176,11 @@ PASSES.append(("#283: one writer of a field refuses on the record's state, and a
                  "done, **the system shall** refuse, and the card stays in the done column.\n\n```rule\n"
                  "id: task.complete.r.already-done\nears: unwanted\nuses: [task.f.done]\ncases: [in-progress]\n"
                  "states: []\nstatus: today\ndecision: none\nquestions: []\n"
-                 "examples: [task.complete.x.reminder-cancelled]\nsources:\n  - app:server/tasks.py \"def complete_task\"\n"
-                 "```\n\n## 3. Examples\n"),
+                 "examples: [task.complete.x.reminder-cancelled, task.complete.x.already-done]\nsources:\n"
+                 "  - app:server/tasks.py \"def complete_task\"\n```\n\n## 3. Examples\n\n```example\n"
+                 "id: task.complete.x.already-done\nrules: [task.complete.r.already-done]\ncase: in-progress\nstates: []\n"
+                 "given:\n  - task T1 is done\nwhen: Ana marks T1 done again\nthen:\n  - the call is refused\n"
+                 "  - T1 stays in the done column\nproof: none\n```\n"),
                 (T + "complete.md", "rules: [task.complete.r.cancel-reminder]",
                  "rules: [task.complete.r.cancel-reminder, task.complete.r.already-done]")], []))
 # #297: a card title written as a bare label: its row only says the title again. K98 is a new id, so an app's
@@ -1179,6 +1210,70 @@ PASSES.append(("#215: a control the code took out keeps its row and id, marked g
 PASSES.append(("#288: a screen case row holds a kind CASES.md does not list yet (K72)",
                [(SC, OPENS_BOARD + "\n", OPENS_BOARD + "\n| screen.task-board.k.empty-board | empty-board | "
                  "n/a: a project with no task shows the empty column headings only |\n")], []))
+# #314, #293: two case kinds CASES.md adds, each asked from facts of the page. K100 is a new id, so an app's copy
+# lists it as a warning. A create of a thing that stores no link (project.create) is not asked lands-where: the clean
+# book holds it.
+FAULTS["K100"] = [(T + "create.md", "| task.create.k.lands-where | lands-where | task.create.r.lands-in-project |\n", "")]
+EXTRA_FAULTS += [
+    ("K100", "an action that edits a kind list does not say which action reads the settings it saves (read-when-run)",
+     [(P + "archive.md", "edits_kinds: []", "edits_kinds: [kind.task-event]")]),
+]
+READ_WHEN_RUN = [(P + "archive.md", "edits_kinds: []", "edits_kinds: [kind.task-event]")]
+PASSES += [
+    ("#314: lands-where names an open question (the person may pick the folder, not decided yet)",
+     [(T + "create.md", "| task.create.k.lands-where | lands-where | task.create.r.lands-in-project |",
+       "| task.create.k.lands-where | lands-where | q.archive-while-sending |")], []),
+    # valid shapes from other kinds of app: K100 reads only that the row is there, never its words
+    ("#314: a game's new save sits in the one slot the game picks (lands-where n/a)",
+     [(T + "create.md", "| task.create.k.lands-where | lands-where | task.create.r.lands-in-project |",
+       "| task.create.k.lands-where | lands-where | n/a: a new save has one slot per player, and the game picks it |")], []),
+    ("#314: a chatbot's new chat sits at the top, in no folder (lands-where names the rule that says so)",
+     [(T + "create.md", "| task.create.k.lands-where | lands-where | task.create.r.lands-in-project |",
+       "| task.create.k.lands-where | lands-where | task.create.r.project-active |")], []),
+    ("#293: an action that edits a kind list names the rule of the action that runs each step (read-when-run)",
+     READ_WHEN_RUN + [(P + "archive.md", "| project.archive.k.outside |",
+                       "| project.archive.k.read-when-run | read-when-run | task.remind.r.send-once |\n"
+                       "| project.archive.k.outside |")], []),
+    ("#293: an enterprise flow's step setting that nothing reads asks a question (read-when-run)",
+     READ_WHEN_RUN + [(P + "archive.md", "| project.archive.k.outside |",
+                       "| project.archive.k.read-when-run | read-when-run | q.archive-while-sending |\n"
+                       "| project.archive.k.outside |")], []),
+    ("#293: a video app's playlist edit saves no setting a step reads (read-when-run n/a)",
+     READ_WHEN_RUN + [(P + "archive.md", "| project.archive.k.outside |",
+                       "| project.archive.k.read-when-run | read-when-run | n/a: the list holds only the order, "
+                       "and the player reads the order |\n| project.archive.k.outside |")], []),
+]
+# #294: the book has no key that marks a send to a person, so no check asks who-receives. The writer card and
+# reviewer pass 5 ask it. The clean book holds the shape the old K100 listed: project.archive and task.complete
+# answer their outside case (they stop a waiting reminder) and send no person anything, so they have no who-receives
+# row. A chat app's panel drag, or a rule that says "nothing leaves the app", is the same shape.
+# #294: the sample's who-receives answer is a one-way decision that a person made. K84 holds it to a person: the
+# same decision picked by an agent is refused. (Before, the sample named a two-way decision about one reminder or
+# daily ones, and an agent's own pick passed.)
+EXTRA_FAULTS.append(("K84", "the decision of who receives a reminder is the agent's own pick",
+                     [(DEC_TO_ASSIGNEE, "decided_by: product owner", "decided_by: agent (its own pick)")]))
+# #284: no check counts a refusal's examples: the book has no key that says a call goes ahead, and a count listed
+# nearly every refusal of a real book. The writer card and reviewer pass 7b ask for the example. The sample book's
+# project.create.x.named and project.x.member-allowed show it.
+MEMBER_ALLOWED = """
+```example
+id: project.x.member-allowed
+rules: [project.r.who-may]
+case: who-may
+states: []
+given:
+  - Ana's role holds `project.write`
+when: Ana archives project P1
+then:
+  - P1 is archived
+  - read back: the project list shows P1 as archived
+proof: none
+```
+"""
+PASSES.append(("#284: a who-may rule with only the call it refuses is listed by no check",
+               [(P + "00-about.md", MEMBER_ALLOWED, ""),
+                (P + "00-about.md", "examples: [project.x.outsider-refused, project.x.member-allowed]",
+                 "examples: [project.x.outsider-refused]")], []))
 CODE_ONLY = 'app:server/tasks.py "Tasks live in one project."'
 
 # #251: a rule sets a choice field to a value the field does not list, so every write with it is refused.

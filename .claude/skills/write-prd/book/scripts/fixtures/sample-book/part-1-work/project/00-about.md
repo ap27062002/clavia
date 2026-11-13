@@ -80,7 +80,7 @@ states: []
 status: today
 decision: none
 questions: []
-examples: [project.x.outsider-refused]
+examples: [project.x.outsider-refused, project.x.member-allowed]
 proofs: []
 sources:
   - app:server/store.py "Every write checks the caller's permission on the server."
@@ -98,6 +98,20 @@ when: Sam asks to archive project P1
 then:
   - the call is refused
   - P1 stays active
+proof: none
+```
+
+```example
+id: project.x.member-allowed
+rules: [project.r.who-may]
+case: who-may
+states: []
+given:
+  - Ana's role holds `project.write`
+when: Ana archives project P1
+then:
+  - P1 is archived
+  - read back: the project list shows P1 as archived
 proof: none
 ```
 

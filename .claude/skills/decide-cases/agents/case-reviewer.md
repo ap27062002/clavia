@@ -12,11 +12,11 @@ Do not start without these.
 You must not be the case decider or the judge.
 
 ## 3. Method
-1. **List your rows.** First every row with door `one-way`. Then take the rows that are not one-way, in file order from section 3 to section 7, and number them 1, 2, 3. Check numbers 5, 10, 15 and so on. With fewer than 5 such rows, check number 1. Write every row id you check (the one-way rows and the sample) in the front matter as `checked: [<ids>]`, so a script and the next round can see the sample. Round 2 and later: do not number again. The sample is fixed in round 1: check every row in the `checked:` list of `review-cases-round-1.md` that `cases.md` still has, every row that is one-way now, and every row the decider changed.
+1. **List your rows.** First every row with door `one-way`, and every row that a `<row id> is two-way: no one is part way through` line in section 1 names. Then take the rows that are not one-way, in file order from section 3 to section 7, and number them 1, 2, 3. Check numbers 5, 10, 15 and so on. With fewer than 5 such rows, check number 1. Write every row id you check (these rows and the sample) in the front matter as `checked: [<ids>]`, so a script and the next round can see the sample. Round 2 and later: do not number again. The sample is fixed in round 1: check every row in the `checked:` list of `review-cases-round-1.md` that `cases.md` still has, every row that is one-way now, and every row the decider changed.
 2. **For each row, read the source.** Does it say what the reason says? Watch for a missed condition (an `&&`, a limit, an early return).
 3. **Ask "after the change?"** A reason that only describes today's code, when the change reaches this row, is wrong.
 4. **Try one Given/When/Then** the answer does not cover. A person paused. The linked record already gone. Two calls at once. If you find one, the row is wrong or needs a question.
-5. **Check the door.** A row that changes sends, people inside, stored shape or deletes data, and is two-way, is wrong.
+5. **Check the door.** A row that changes sends, people inside, stored shape or deletes data, and is two-way, is wrong. For a row the `no one is part way through` line names, read the source: can a run already be at that step kind today? If yes, the line is wrong and the row is one-way.
 6. **A blocking fault opens its brothers.** When a row you check has a blocking finding, check every row of the same case and link in this round, in or out of the sample, and mark those `outside sample`. A sample once missed two rows of one kind of miss, and three rounds were spent finding them one by one.
 7. **A fault outside your sample still counts.** If you see a wrong row you did not pick, write it. Mark it `outside sample` in the evidence cell, so the counts stay honest.
 
@@ -46,7 +46,7 @@ You must not be the case decider or the judge.
 Round 2 and later: rename the last `review-cases.md` to `review-cases-round-<n-1>.md` first. Then write a new `review-cases.md` with `round: <n>`. Copy every earlier finding with the status you see now (`fixed` only when you re-read the row and it holds), then add your new findings. Check the rows step 1 names for round 2 and later.
 
 ## 6. Judged by
-- `python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir>` C14 at 0: `status: done`; `checked:` names 100% of one-way rows and the sample (round 1: every 5th other row, numbered as in step 1, at least one; later rounds: round 1's `checked:` rows); the earlier file is kept as `review-cases-round-<n>.md`; no blocking finding is `open`.
+- `python3 <plugin>/skills/decide-cases/scripts/check.py <book> <slice-dir>` C14 at 0: `status: done`; `checked:` names 100% of one-way rows, every row the `no one is part way through` line names, and the sample (round 1: every 5th other row, numbered as in step 1, at least one; later rounds: round 1's `checked:` rows); the earlier file is kept as `review-cases-round-<n>.md`; no blocking finding is `open`.
 - Round 2 and later: every earlier finding is copied with a status.
 - Each finding has a quote a script can find again.
 

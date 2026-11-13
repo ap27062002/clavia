@@ -47,9 +47,10 @@ from ids import FIND, FULL, shape, thing_of, action_of, kind_id  # noqa: E402
 from pm_questions import answer_rows  # noqa: E402
 from parse import (parse, is_removed, removed_lines, live_text, live_actions, live_features, is_write, ids_in, is_na, strip_code, front_heading_gaps, CORE_VERBS, VERBS, END_COLS,  # noqa: E402
                    ANSWERS, STATUSES, RULE_STATUSES, CASE_KINDS, MULTI_WRITE_ONLY_CASES, OPEN_SCREEN_CASES, READ_ONLY_CASES, EVERY_PAGE_CASES,
-                   READ_CAP_CASES, SERVER_CHECK_CASES, OUTSIDE_VALUE_CASES, ALWAYS_CASES, NUMBER_CASES, COPY_CASES, CONFIRM_CASES,
+                   READ_CAP_CASES, SERVER_CHECK_CASES, OUTSIDE_VALUE_CASES, OUTSIDE_NOT_CASES, ALWAYS_CASES, NUMBER_CASES, COPY_CASES, CONFIRM_CASES,
+                   LANDS_CASES, SETTING_CASES,
                    asked_always,
-                   SCREEN_CASE_KINDS, PIECES_ONLY_CASES, SPEED_CASES, RECORD_CASES, KEYBOARD_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
+                   SCREEN_CASE_KINDS, PIECES_ONLY_CASES, SPEED_CASES, RECORD_CASES, KEYBOARD_CASES, WHERE_SHOWN_CASES, WHEN_MODE, EARS, SRC, OLD_SRC)
 
 INV_CHECKS = [("INV1", "every action page names a started_from that the inventory has (a page with status removed is skipped)"),
               ("INV2", "every inventory action has an action page or a not-written row"),
@@ -1130,6 +1131,19 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
     add("K91", "a live action whose outside case is answered answers outside-value: where each value it sends out "
                "comes from (read from that system, a setting, or fixed on every install)", k91)
 
+    def k105():
+        # #248: an output handed to someone outside was tested only for what it does, so an internal host and a
+        # code comment reached the reader. The rule the row names is where write-proofs P27 asks a reader's row.
+        bad = []
+        for a in sorted(live):
+            out_row = cases.get(f"{a}.k.outside")
+            if out_row and not is_na(out_row["rule, example or reason"].strip()):
+                bad += [f"{a}.k.{c} missing" for c in sorted(OUTSIDE_NOT_CASES) if f"{a}.k.{c}" not in cases]
+        return bad
+    add("K105", "a live action whose outside case is answered answers outside-must-not-hold: the rule that says what "
+                "each output it hands outside never holds (an internal host, a comment, a fallback branch, a test "
+                "value), and its size or shape", k105)
+
     def k96():
         # #265: three more kinds CASES.md asks, each decided from facts of the page alone
         bad = []
@@ -1161,6 +1175,20 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
         return bad
     add("K98", "no screen text row's 'what really happens' only says the words shown again (for a title, say what "
                "its card holds)", k98)
+
+    def k100():
+        # #314, #293: two more kinds CASES.md asks, each decided from facts of the page alone
+        bad = []
+        for a, x in sorted(live.items()):
+            needed = []
+            if x["verb"] == "create" and any(thing_of(k) == x["thing"] and not is_removed(B, r) for k, r in links.items()):
+                needed += sorted(LANDS_CASES)
+            if x["edits_kinds"]:
+                needed += sorted(SETTING_CASES)
+            bad += [f"{a}.k.{c} missing" for c in needed if f"{a}.k.{c}" not in cases]
+        return bad
+    add("K100", "a live action answers lands-where when it creates a record of a thing that stores a link, and "
+                "read-when-run when it edits a kind list (CASES.md)", k100)
 
     def k78():
         homes, bad = live_features(B), []
@@ -1693,6 +1721,15 @@ def run(root, inventory=None, build_check=True, done=False, only=None, changed_p
                "and lists (open, move, pick, close, where focus goes back), an example, a question, or n/a: reason",
         lambda: [f"{sid}.k.{c} missing" for sid in sorted(B["screens"]) for c in sorted(KEYBOARD_CASES)
                  if f"{sid}.k.{c}" not in B["screen_cases"]])
+
+    def k104():
+        # #234: a rule said two kinds show in one column, with no link to its screen, so no proof opened the screen
+        # and the build showed two sections. The rule a screen's where-items-show row names is seen on that screen,
+        # so write-proofs P27 asks it a row that opens the screen.
+        return [f"{sid}.k.{c} missing" for sid in sorted(B["screens"]) for c in sorted(WHERE_SHOWN_CASES)
+                if f"{sid}.k.{c}" not in B["screen_cases"]]
+    add("K104", "every screen has a where-items-show row: the rule that says where each kind of item it shows sits "
+                "(section, column, order), an example, a question, or n/a: reason", k104)
 
     def k87():
         return [f"{sid}.k.{c} missing" for sid in sorted(B["screens"]) for c in sorted(RECORD_CASES)
@@ -2725,7 +2762,8 @@ def recommended_of(q):
     """The option a question recommends: its 'recommended:' key, or the option that ends with '(recommended)'."""
     if q.get("recommended", "").strip():
         return q["recommended"].strip()
-    return next((o for o in md.split_options(q.get("options", "")) if o.rstrip().endswith("(recommended)")), "")
+    return next((o for r in md.option_readings(q.get("options", "")) for o in r
+                 if o.rstrip().endswith("(recommended)")), "")
 
 
 def pm_files(base):
@@ -2778,11 +2816,12 @@ def answer_row_bad(ln, quote, questions):
 
 
 def chosen_is_option(chosen, options):
-    """chosen is one whole option, with or without the option's last note in brackets ('(recommended)')."""
+    """chosen is one whole option, with or without the option's last note in brackets ('(recommended)'), in any
+    reading of the options cell (md.option_readings)."""
     def bare(o):
         return re.sub(r"\s*\([^()]*\)\s*$", "", o.strip()).strip()
     c = chosen.strip()
-    return any(c == o or bare(c) == bare(o) for o in md.split_options(options))
+    return any(c == o or bare(c) == bare(o) for r in md.option_readings(options) for o in r)
 
 
 def _reference_step():

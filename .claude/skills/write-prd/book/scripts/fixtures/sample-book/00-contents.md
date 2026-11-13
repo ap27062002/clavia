@@ -43,9 +43,9 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Project](part-1-work/project/00-about.md) | project | thing | draft | 1 | 0 | 2 |
 | [Archive a project](part-1-work/project/archive.md) | project.archive | action | draft | 3 | 1 | 1 |
 | [Create a project](part-1-work/project/create.md) | project.create | action | draft | 1 | 0 | 0 |
-| [Task](part-1-work/task/00-about.md) | task | thing | draft | 0 | 0 | 0 |
+| [Task](part-1-work/task/00-about.md) | task | thing | draft | 1 | 0 | 0 |
 | [Mark a task done](part-1-work/task/complete.md) | task.complete | action | draft | 1 | 0 | 1 |
-| [Add a task](part-1-work/task/create.md) | task.create | action | draft | 2 | 0 | 0 |
+| [Add a task](part-1-work/task/create.md) | task.create | action | draft | 3 | 0 | 0 |
 | [Send a task reminder](part-1-work/task/remind.md) | task.remind | action | draft | 2 | 1 | 1 |
 
 ## part-2-labels
@@ -79,6 +79,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [A task gets one reminder, never more](decisions/dec.2026-01-15.reminder-once.md) | dec.2026-01-15.reminder-once | decision | agreed | 0 | 0 | 0 |
+| [A reminder goes to the task's assignee only](decisions/dec.2026-01-15.reminder-to-assignee.md) | dec.2026-01-15.reminder-to-assignee | decision | agreed | 0 | 0 | 0 |
 | [The PM team confirms what Taskboard must do](decisions/dec.2026-01-20.pm-is-the-reference.md) | dec.2026-01-20.pm-is-the-reference | decision | agreed | 0 | 0 | 0 |
 
 ## journeys.md

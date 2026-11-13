@@ -10,6 +10,11 @@ because every app needs them. Each one holds:
             may hold {src}, the name the mark's `src` part found, so the clear must name what the mark names
   given  -- a mark is a lead only when this, which holds {src}, is in its own function too: the marked value
             must come from what the function was given (its parameters), not from the clock or the window
+  line_clear -- a mark whose own line holds this is left alone: the answer to the trap's question sits in the
+            same statement as the mark, not just somewhere in its function
+  reads_to_end -- a mark inside a loop that reads until the store says there is no more is left alone
+            (reads_to_the_end), and so is a read that serves one page and hands the next cursor on (hands_page_on).
+            A paging word is not enough: it must end the loop, and nothing else may
   exts   -- only files with these endings
 
 A script cannot tell if code really falls in the trap, so each row is only a lead. The confirmer reads the
@@ -50,13 +55,16 @@ BUILT_IN = [
              "backend it stands in for built? Then the live app must show the control, so confirm the row",
      "marks": rf"(?:\bif\b|\belif\b|&&|\|\||\?)[^;{{\n]{{0,400}}{_MOCK_NAME}|{_MOCK_NAME}(?:\(\))?\s*(?:&&|\|\||\?|\)\s*\{{)"},
     {"name": "capped-read", "exts": _ALL_EXTS,
-     "says": "a read with a fixed row limit and no paging loses every row past the limit. Is this read used as "
-             "all of something? It must page until the store says there is no more, or the book must hold the "
-             "whole set below the limit",
+     # #316: a read that stops after a fixed number of pages or rows, a has-more that feeds a refusal, and a
+     # saved name looked up in the pages loaded so far all lost rows, and a paging word beside them cleared them
+     "says": "a read with a fixed row limit that does not read on until the store says there is no more loses "
+             "every row past what it read. Is it used as all of something (a search, a check that nothing "
+             "matches, a name for a saved id, a list of every child)? Then it reads every page, with no cap on "
+             "pages or rows; a has-more that leads to a refusal is not a read; a saved id's name is read by its "
+             "id, not found in the options loaded so far. Or the book must hold the whole set below the limit",
      "marks": r"\b(?:(?:row_?|fetch_?|query_?|read_?)?limit|page_?size|per_?page|max_?results|max_?rows|take|first)"
               r"\b\W{0,6}(?:\d{3,}|(?-i:[A-Z][A-Z0-9_]{2,}))|\$top\b\W{0,6}\d{3,}|\bselect\s+top\s+\d{3,}",
-     "clear": [r"next_?page|next_?cursor|end_?cursor|next_?token|has_?more|has_?next|load_?more|fetch_?next"
-               r"|\b(?:offset|page)\s*\+=|\b(?:offset|page)\s*=\s*(?:offset|page)\s*\+|\bpage\+\+"]},
+     "reads_to_end": True},
     {"name": "floating-menu-keys", "exts": _SCREEN_EXTS,
      "says": "a menu or popover drawn on its own layer can be left out of the page's key order. Where does focus "
              "go when it opens? Do the arrow keys move? Where does focus go on Tab and on Escape?",
@@ -87,6 +95,18 @@ BUILT_IN = [
               r"(?!(?:null|true|false|undefined|new)\b|(?-i:[A-Z][A-Z0-9_]+\b))(?P<src>[A-Za-z_$][\w$]*)",
      "given": r"(?:\bfunction\b[^(\n]*|=\s*(?:async\s*)?)\([^)]{0,400}?\b{src}\b",
      "clear": [r"useEffect\([\s\S]{0,400}?\[[^\]\n]{0,200}\b{src}\b"]},
+    # #321: a value picker said "loading" for ever when the answer was an empty list
+    {"name": "loading-from-empty", "exts": _SCREEN_EXTS,
+     "says": "a screen that reads 'still loading' from an empty list shows loading for ever when the answer is "
+             "empty, and shows 'nothing here' while a read still runs. Does loading come from the request's own "
+             "flag (pending, isLoading, a status), and does an empty answer show its own words?",
+     "marks": r"\b(?:is_?|show_?)?(?:loading|spinner|skeleton)\b\s*(?::[^=\n]{0,40})?=\s*[^;\n]{0,80}?"
+              r"(?:\.length\s*(?:===?\s*0|<\s*1)\b|!\s*[\w$.?]+\.length\b)"
+              r"|(?:\.length\s*===?\s*0|!\s*[\w$.?]+\.length)\s*(?:\?|&&)\s*\(?\s*<\s*\w*(?:Spinner|Loading|Loader|Skeleton)",
+     # the request's own flag joined to the empty test by "and" (`isFetching && data.length === 0`): loading
+     # then ends when the request ends, empty or not. Joined by "or", an empty answer still loads for ever
+     "line_clear": r"[\w$.]*(?:loading|fetching|pending)\w*\s*&&|&&\s*[\w$.]*(?:loading|fetching|pending)\b"
+                   r"|\bstatus\s*===?\s*['\"]\w+['\"]\s*&&"}
 ]
 
 # A line that starts a function, in Python or in a script. A shape not listed here only means a clear reads
@@ -137,9 +157,139 @@ def _own_function(lines, at):
     return lines[start:end]
 
 
+# The store's own word that there is more, or no more: a has-more flag, a next cursor or token, a last page.
+_STORE_SAYS = re.compile(r"has_?more|has_?next|next_?(?:cursor|page|token|link)|end_?cursor|\bcursor\b|is_?last"
+                         r"|continuation|is_?truncated", re.I)
+# A page that came back empty or short: `!batch`, `not page`, `rows.length < 500`, `len(batch) < PAGE_SIZE`.
+_EMPTY_PAGE = re.compile(r"\.length\s*(?:===?\s*0|<)|!\s*[\w$.?\[\]'\"]+\.length\b|\blen\([^)]*\)\s*(?:==\s*0|<)"
+                         r"|^\W*(?:if\W*)?(?:not\s+|!\s*)[\w$.?\[\]'\"]+\W*$", re.I)
+# A test on a count: `pages < 5`, `++pages === 5`, `rows.length >= MAX_NODES`, `len(out) > 10000`. An arrow (`=>`)
+# is not a compare.
+_COUNT = re.compile(r"\+\+|--|(?<![=\-])[<>](?!>)|[=!]==?\s*(?:\d|(?-i:[A-Z][A-Z0-9_]{2,}))")
+_LOOP = re.compile(r"^\s*(?:\}\s*)?(?:(?P<w>while)\b|(?P<f>(?:async\s+)?for)\b|(?P<d>do)\b)")
+_FOREVER = re.compile(r"\bwhile\s*\(?\s*(?:true|1)\s*\)?\s*(?::|\{|$)|\bfor\s*\(\s*;\s*;\s*\)", re.I)
+_EXIT = re.compile(r"\b(?:break|return)\b")
+# The item of a loop over what a call gives: `for page in pages(...)`, `for await (const page of paginate(...))`.
+_FOR_ITEM = re.compile(r"\bfor\s+(?:await\s*)?\(?\s*(?:const\s+|let\s+|var\s+)?([A-Za-z_$][\w$]*)\s+(?:in|of)\b")
+
+
+def _parts(test, word):
+    """The parts of a test joined by `&&`/`and` (word "and") or `||`/`or` (word "or")."""
+    sign = "&&" if word == "and" else r"\|\|"
+    return [p for p in re.split(rf"{sign}|\b{word}\b", test) if p.strip()]
+
+
+def _says_more(part):
+    return bool(_STORE_SAYS.search(part))
+
+
+def _exit_guard(lines, head, n):
+    """What stops the loop of line `head` at its exit on line n: the test text of the `if` that guards it, "" when
+    nothing does, or None when the exit does not stop this loop on a normal turn (it ends a function inside the
+    loop, or it is in a `catch` or `except`, so it stops on an error)."""
+    line = lines[n]
+    before = line[:_EXIT.search(line).start()]
+    if re.search(r"\bif\b", before):
+        return before
+    level = _indent(line)
+    for k in range(n - 1, head - 1, -1):
+        up = lines[k]
+        if not up.strip() or _indent(up) >= level:
+            continue
+        level = _indent(up)
+        if k == head:
+            return ""
+        if re.search(r"\b(?:catch|except|finally)\b", up) or _FUNCTION_START.match(up) or "=>" in up:
+            return None
+        if re.match(r"^\s*(?:\}\s*)?else\b(?!\s+if)", up):
+            continue                                  # an else: its own if, at the same level, is read next
+        if re.search(r"\b(?:if|elif)\b", up):
+            return up
+    return ""
+
+
+def _stops_on_count(test):
+    """True when a part of an exit's test is a count and not the store's no-more (`++pages === 5`)."""
+    return any(_COUNT.search(p) and not (_says_more(p) or _EMPTY_PAGE.search(p)) for p in _parts(test, "or"))
+
+
+def reads_to_the_end(lines, at):
+    """True when line `at` reads in a loop that goes on until the store says there is no more (#316). The loop runs
+    for ever (`while (true)`), or while the store says there is more and nothing else (`while (res.has_more)`, not
+    `while (res.has_more && page < 5)`), or over the pages a pager yields (the read is on the loop's own line and
+    each turn adds the whole page). No exit stops it on a count (a row cap, a page count). An exit on something found
+    (`if (hit) return hit`) and an exit on an error (in a catch) are fine. A paging word beside a read proves nothing:
+    a 5-page loop and a has-more that leads to a refusal both hold one."""
+    head = None
+    level = _indent(lines[at])
+    if _LOOP.match(lines[at]):
+        head = at
+    for n in range(at - 1, max(-1, at - 4 * NEAR_LINES), -1):
+        if head is not None:
+            break
+        if not lines[n].strip() or _indent(lines[n]) >= level:
+            continue
+        if _FUNCTION_START.match(lines[n]):
+            return False
+        if _LOOP.match(lines[n]):
+            head = n
+        level = _indent(lines[n])
+    if head is None:
+        return False
+    end = head + 1
+    while end < len(lines) and not (lines[end].strip() and _indent(lines[end]) <= _indent(lines[head])):
+        end += 1
+    loop = _LOOP.match(lines[head])
+    if loop.group("f") and not _FOREVER.search(lines[head]):
+        # a loop over items (`for tag in tag_ids`) reads one capped page per item: only a loop over a pager's pages,
+        # each added whole to the rows, reads to the end
+        item = _FOR_ITEM.search(lines[head])
+        body = "\n".join(lines[head + 1:end])
+        if head != at or not item or not re.search(
+                rf"(?:\.\.\.|\bextend\(\s*|\bconcat\(\s*|\+=\s*|\byield\s+from\s+){re.escape(item.group(1))}\b", body):
+            return False
+        forever = False
+    else:
+        cond = (lines[end] if loop.group("d") and end < len(lines) else lines[head]).split("//")[0]
+        forever = bool(_FOREVER.search(cond))
+        if not forever:
+            test = re.sub(r"^\W*(?:\}\s*)?(?:while|do)\b|[{:]\s*$", "", cond)
+            if not all(_says_more(p) for p in _parts(test, "and")):
+                return False                          # runs while something else holds too: a count, a flag
+    guards = [g for n in range(head + 1, end) if _EXIT.search(lines[n]) for g in [_exit_guard(lines, head, n)]
+              if g is not None]
+    if any(not g or _stops_on_count(g) for g in guards):
+        return False                                  # an exit with no test, or on a count
+    # a loop with no test of its own must stop on the store's own no-more
+    return not forever or any(_says_more(p) or _EMPTY_PAGE.search(p) for g in guards for p in _parts(g, "or"))
+
+
+def hands_page_on(lines, at):
+    """True when the read on line `at` serves one page on purpose and hands the store's next cursor to whoever
+    asked: its own function returns the read's own next cursor (`return {rows: res.rows, next_cursor:
+    res.next_cursor}`), or it is the page read of a pager that asks for the next page itself (`useInfiniteQuery`'s
+    `pageParam` and `getNextPageParam`). The caller pages; this read loses nothing."""
+    own = "\n".join(_own_function(lines, at))
+    if "pageParam" in lines[at] and "getNextPageParam" in own:
+        return True
+    got = re.match(r"^\s*(?:(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)\s*(?::[^=\n]{0,40})?=(?!=)", lines[at])
+    if not got:
+        return False
+    after = "\n".join(lines[at + 1:at + 1 + NEAR_LINES])
+    after = after[:len(after) if not _FUNCTION_START.search(after) else _FUNCTION_START.search(after).start()]
+    return bool(re.search(rf"\breturn\b[^;]{{0,300}}?\b{re.escape(got.group(1))}\s*(?:\.|\[\s*['\"])\s*"
+                          rf"(?:next_?(?:cursor|page|token)|end_?cursor|has_?more)", after, re.I))
+
+
 def _cleared(hazard, lines, at, mark):
     """True when the hazard has a clear and all of it is in the function of line number `at`, or when the
-    hazard has a given and that function was not given what the mark names."""
+    hazard has a given and that function was not given what the mark names, or when the hazard asks for a
+    loop that reads to the end and the mark sits in one (or serves one page and hands the cursor on), or when the
+    mark's own line holds the hazard's line_clear."""
+    if hazard.get("reads_to_end"):
+        return reads_to_the_end(lines, at) or hands_page_on(lines, at)
+    if hazard.get("line_clear") and _found(hazard["line_clear"], lines[at]):
+        return True
     near = "\n".join(_own_function(lines, at))
     src = re.escape(mark.groupdict().get("src") or "")
     if hazard.get("given") and not _found(hazard["given"].replace("{src}", src), near):

@@ -108,9 +108,11 @@ Write it as an open point (section 8), not a question to the person. decide-case
 - Code that cannot be settled by reading: a race, a filter whose empty-list result you cannot see, a joined claim that needs a run on the test tenant.
 - Never edit the book. Never edit code. Never answer an open point yourself.
 
-**Never write an open point over a row the book already settled.**
-A row is settled when an answered question's `blocks:` names it, or an agreed decision's `changes:` names it.
-T13 blocks an open point whose claim names such a row, with no exception. For each row a candidate point touches:
+**Never write a one-way door open point over a row the book already settled.**
+A row is settled when an answered question's `blocks:` names it, or an agreed decision's `changes:` names it,
+and no open question still names it in `blocks:`.
+T13 blocks a one-way door open point whose claim names such a row, with no exception. A point that is not a door may name it.
+For each row a candidate door touches:
 - The row is settled, and the code does what it says: the point is not open. Name the question or decision in the claim.
 - The row is settled, and the code does something else: write a disagreement in section 6 that names the row.
   `chg.md` fixes the code or the book through it. Do not write an open point.

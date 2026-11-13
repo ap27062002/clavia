@@ -86,7 +86,39 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | task.c.can-remind | can get a reminder | the task is not done, its reminder is due, its due time has come, and its project is active | app:server/reminders.py "if task.done or project.status" |
 
 ## 9. Always-true rules
-None: every task rule belongs to one action.
+
+#### task.r.reminder-to-assignee · A reminder goes to the assignee only
+**The system shall** send a task's reminder only to the address in task.f.assignee-email, and to no other member of its project.
+
+```rule
+id: task.r.reminder-to-assignee
+ears: ubiquitous
+uses: [task.f.assignee-email]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-01-15.reminder-to-assignee
+questions: []
+examples: [task.x.reminder-to-assignee]
+proofs: []
+sources:
+  - app:server/reminders.py "assignee_email"
+```
+
+```example
+id: task.x.reminder-to-assignee
+rules: [task.r.reminder-to-assignee]
+case: outside
+states: [task.s.reminder-due]
+given:
+  - task T1 is assigned to Ana, in project P1 with the members Ana and Ben
+  - T1 was due at 09:00 and is not done
+when: the reminder job runs at 09:03
+then:
+  - Ana gets one email
+  - Ben gets no email
+proof: none
+```
 
 ## 10. Actions
 | verb | action | source |

@@ -41,6 +41,22 @@ def load_module(name, path):
 
 book_check = load_module("book_check", os.path.join(BOOK_SCRIPTS, "check.py"))
 
+
+def book_faults(book, inventory=None):
+    """{check id: result} of write-prd's book check, judged the way `check.py <book>` judges it: a check the book's
+    known-faults.json lists at or below its count warns, not blocks (book_check.apply_known). Those are old faults a
+    skills update brought, and the app's own PR check lets them pass. A finish that ran the checks with no list once
+    refused a slice for thousands of them, none its own (#268). A list it cannot read (the old shape, a list of
+    items) stops the run with the message and exit code 2 that `check.py <book>` gives, never a traceback (#337)."""
+    try:
+        known = book_check.read_known(book)
+    except (OSError, ValueError) as e:
+        print(f"cannot read {book_check.KNOWN_FILE}: {e}", file=sys.stderr)
+        raise SystemExit(2)
+    res = book_check.run(book, inventory)
+    book_check.apply_known(res, known)
+    return res
+
 # prove has the one reader of a slice's proofs and the one done rule. Both skills have a common.py, so it loads under its own name.
 prove = load_module("prove_common", os.path.join(SKILLS, "prove", "scripts", "common.py"))
 slice_proofs = prove.slice_proofs

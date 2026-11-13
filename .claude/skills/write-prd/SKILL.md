@@ -186,7 +186,9 @@ A review below the floor (at least 20%, and at least 30) is not done. Start a ne
 
 Send each blocking finding to the owner of its page. Then run step 6 again.
 Then start a new reviewer (not the same one) for round 2. It re-checks every round-1 finding and takes a fresh sample.
-At most 3 review rounds. After that, any blocking finding left goes to the person, with the evidence.
+At most 3 review rounds. After that, any blocking finding left goes to the person, with the evidence, as a question on the page.
+Its `blocks:` names the rule ids the finding is about, and each of those rules goes back to `unknown` with that question id.
+Its door follows the usual rules. A one-way one holds back each ticket on those rules, because dev-loop's `pick.py` refuses a rule an open one-way question blocks.
 
 ### Step 9. Last read of the code
 
@@ -407,6 +409,8 @@ Each lesson is now a check or a report line. Read these before you write a rule 
 | A rule says "only when X changes" and never says what remembers the old X, or for how long; it acts again on every reload | 1, found after merge | K80 asks `remembers: ..., until ...` |
 | A status label proved on one install of an outside system was sent as a fixed word | 1 PR, would have failed on the first other install | K91 asks `outside-value` of an action whose `outside` case is answered |
 | Screen rows say only the mouse way, so no proof asks about focus, arrows, Tab or Escape | 2 PRs, each found after a person or a browser check saw it | K92 asks `keyboard` of every screen |
+| A rule said two kinds show in one column, with no link to its screen, so it had no screen proof and the build showed two sections | 1, found after merge | K104 asks `where-items-show` of every screen |
+| A snippet handed to an outside reader held an internal host, a comment and a fallback branch, while every test of what it does passed | 2 PRs, each found after a person read it | K105 asks `outside-must-not-hold` of an action whose `outside` case is answered |
 | A rule sets a choice field to a default the field does not list, so every write with it is refused | 1 PR, found after a person hit it | K93 asks each fixed value against the field's `choice: a, b, c` list |
 | A feature reaches design and nobody asked how many people use it at once, how many times a day it runs, or what one call may cost | 22 of 22 features in one app book | K86 asks `load:` and `cost:` of each feature: targets, a main question, or n/a |
 | A click step or a picker tip written as a refusal ("Navigate to your inactive campaign" became "refuse delete") | 5 | R21 lists them |

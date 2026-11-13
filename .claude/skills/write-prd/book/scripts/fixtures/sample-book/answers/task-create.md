@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-1-work
 - **Who may:** Member (`actor.member`).
 - **Started from:** "Add task" on Task board (top of the board).
 - **Where the code starts it:** `screen.task-board.add-task`.
-- **Its own rules:** 2 (2 today).
+- **Its own rules:** 3 (3 today).
 - **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
 - **At a glance:** task.l.labels → keep; task.l.project → block. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -31,11 +31,17 @@ A member chooses Add task on a project's board and fills in a title, a person an
 **If** the project is archived, **the system shall** refuse to add the task and say that the project is archived.
 - Status: today.
 - Example task.create.x.archived-project: Given project P1 is archived. When a member adds a task to P1. Then no task is made; the screen says the project is archived.
+- Example task.create.x.with-due-date: Given project P1 is active. When a member adds task T1 for Ana, due on Friday at 09:00. Then T1 is added in P1; the reminder state of T1 is due; read back: the task board, opened again, lists T1 with its due date; the reminder job picks T1 up on Friday soon after 09:00.
 
 #### task.create.r.reminder-set · A due date sets a reminder
 **When** a task is added with a due date, **the system shall** set its reminder state to due, so the reminder job picks it up.
 - Status: today.
-- Example task.create.x.with-due-date: Given project P1 is active. When a member adds task T1 for Ana, due on Friday at 09:00. Then the reminder state of T1 is due; read back: the task board, opened again, lists T1 with its due date; the reminder job picks T1 up on Friday soon after 09:00.
+- Example task.create.x.with-due-date: Given project P1 is active. When a member adds task T1 for Ana, due on Friday at 09:00. Then T1 is added in P1; the reminder state of T1 is due; read back: the task board, opened again, lists T1 with its due date; the reminder job picks T1 up on Friday soon after 09:00.
+
+#### task.create.r.lands-in-project · A new task goes in the board's project
+**When** a member adds a task on a project's board, **the system shall** put it in that project; the form offers no other project and no task sits outside one.
+- Status: today.
+- Example task.create.x.with-due-date: Given project P1 is active. When a member adds task T1 for Ana, due on Friday at 09:00. Then T1 is added in P1; the reminder state of T1 is due; read back: the task board, opened again, lists T1 with its due date; the reminder job picks T1 up on Friday soon after 09:00.
 
 ## 3. What happens to linked things
 
@@ -66,6 +72,7 @@ History types it writes, and the triggers that listen to them:
 - **copy**: n/a, tasks are never copied.
 - **deleted-link**: n/a, projects are archived, never deleted; the archived case has its own rule.
 - **empty-input**: n/a, the Add task form keeps Add turned off while the title is blank.
+- **lands-where**: [task.create.r.lands-in-project](../part-1-work/task/create.md) · A new task goes in the board's project (today).
 - **outside**: n/a, nothing leaves the app when a task is added.
 - **read-cap**: n/a, the label picker reads the labels of one project, and a project holds at most 50 labels.
 - **same-time**: n/a, two adds make two tasks.

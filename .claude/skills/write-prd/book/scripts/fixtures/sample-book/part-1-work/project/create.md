@@ -39,7 +39,7 @@ states: []
 status: today
 decision: none
 questions: []
-examples: [project.create.x.empty-name]
+examples: [project.create.x.empty-name, project.create.x.named]
 proofs: []
 sources:
   - app:server/projects.py "name is required"
@@ -58,6 +58,20 @@ when: they choose New project
 then:
   - no project is made
   - the screen says a name is needed
+proof: none
+```
+
+```example
+id: project.create.x.named
+rules: [project.create.r.name-required]
+case: link
+states: []
+given:
+  - a member types the name Launch
+when: they choose New project
+then:
+  - the project Launch is made, active, with no tasks
+  - read back: the project list, opened again, shows Launch
 proof: none
 ```
 

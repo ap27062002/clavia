@@ -69,7 +69,7 @@ New here: the **claim** (one thing the code does, with a quote and a book id) an
 
 **Which book `agree` compares with.** With `--as-built`, a claim's `agree` compares the code with the **as-built** book: it says whether the book of today is right about the code. What the target book wants is not a disagreement; it goes in `chg.md` as a change. Without `--as-built`, `agree` compares with `<book>`.
 
-Run the code reader again first if the inventory is not from today. The code changes during a run (write-prd lesson 3).
+Run the code reader again first if the inventory is not from today. `made_at` is in UTC, so do not read its date yourself: check.py's R6 gives the day it was made in the local time zone, and says whether that is the run day. The code changes during a run (write-prd lesson 3).
 
 ## Outputs
 
@@ -109,7 +109,7 @@ python3 <plugin>/skills/check-today/scripts/find_touched.py <book> --inventory <
     [--seed <id>,<id>] [--gaps <work>/gaps/gaps.json]
 ```
 
-A thing or action seed opens the whole thing: its links, states, part-way states, history and keep rows, every link pointing at it and the actions that change those links. A field, state or link seed adds only itself.
+A thing or action seed opens the whole thing: its links, states, part-way states, history and keep rows, every link pointing at it and the actions that change those links. A field, state or link seed adds only itself. A rule seed (or another row of an action page) adds itself, names its action and thing, and lists every book id its rule block names (uses, states, examples, questions, proofs) and every row that names it. Its code is the files its sources cite, its action's code, and the files that name its thing's table, as for an action seed. A change to one rule's text once had to list the whole action's links, states and history (#268). A slice already past this step keeps its `touched.json` and its table, and nothing runs again. If `find_touched.py` runs again for it, a table row it no longer lists either leaves the table or says `added by reader: <why>` (T6).
 For code, it lists the automation and screen file of each seed action, and greps the code roots for the tables of the seed things and the ids of the seed automations. It follows the inventory one hop: every automation a seed automation `calls`, and every automation that `writes` a store the seed or called automations `reads` (a rebuild or reindex that keeps that store right). Older versions never count. Folders of notes and tests are skipped (`--skip-dirs`).
 
 `find_touched.py` lists every row of each seed action, its screen text rows (`.t.`) too. For code it lists each seed action's own source file, so a record the frontend writes (no automation) still names the file that writes it. It searches the holder table of each link that points at a seed thing. It skips an automation that more than `--max-callers` (default 10) others call, such as a rights check, and prints how many it skipped: in the second run such gates added about 200 files nobody needed. With `--as-built`, check.py R4 lists claims whose book id only the target book has: `agree` compares with the as-built book.
@@ -183,7 +183,7 @@ If section 7 says `Answer: yes`, stop the slice. Tell the person in one line, wi
 | T10 | yes | "Already true?" answers yes, no or part and names claims |
 | T11 | yes | open points have ids and say yes or no to one-way door |
 | T12 | yes | every `t.`, `h.`, `d.`, `o.` id used is defined |
-| T13 | yes | an open point's own row is never one an answered question or an agreed decision already names, with no exception (the code disagreeing is a section 6 disagreement; an ask to change the answer goes to write-prd). A decision of this slice (its `slice:`, or `chg.md` `decisions:`) and the questions it answers are left out: S3 made them after S1 |
+| T13 | yes | an open point marked one-way door `yes` never sits on a row an answered question or an agreed decision already names, with no exception (the code disagreeing is a section 6 disagreement; an ask to change the answer goes to write-prd). A point that is not a door is not held to it. A row an open question still names in `blocks:` is not settled. A decision of this slice (its `slice:`, or `chg.md` `decisions:`) and the questions it answers are left out: S3 made them after S1 |
 | T14 | yes | a claim that the platform or an outside API cannot do something cites one saved real call, `call:calls/<name>.md "<words from the answer>"` (a file in the slice folder with a `request:` line and an `answer:` line). A type, a schema or a doc alone is not proof: such a claim starts `unproven:` and an open point names it. A team once built weeks of workaround on a type that had no field for X; the call took X all along |
 | C1 | yes | `chg.md` has the change-note shape, front matter `slice:`, one `change` block with `decisions:` (decision ids only), and the block matches its rows |
 | C2 | yes | changed and removed ids exist in the book; added ids are new, well shaped, on a thing that exists |

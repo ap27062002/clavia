@@ -45,7 +45,9 @@ Checks:
        expected and oracle, and the sentences of the rules it proves), and it matches now; a row or a rule that
        changed after the row was agreed makes the row stale
   P25  every screen. id a row's action names has a states row for normal, empty, error and deleted-item in the
-       page's `screen | state | rows` table, naming proof rows of the page or n/a: <why>
+       page's `screen | state | rows` table, naming proof rows of the page or n/a: <why>. A screen of another
+       feature (its controls start only live actions of other features, one with a rule that needs a row now)
+       is left out
   P26  every target the feature page names under "5. Targets" has a row (its id in a row's proves)
   P27  a rule whose result the book's links say is seen somewhere has a row that looks there (where_seen; never
        the rule's words): a rule seen on a screen needs a row whose action opens that screen and whose expected
@@ -57,6 +59,11 @@ Checks:
        is pressed by a row: the row's action names the control id as a whole id, or the control's screen id and a
        press verb (presses, clicks, taps, picks, chooses) right before the control's words. Only an action with a
        rule that needs a row now is asked
+  P30  every action of the feature that starts from a screen control and writes a text field (text, long text,
+       string, markdown) has a row that types 60 characters or more without a pause into that field on that
+       screen ("types a 64-character title without a pause") and reads that field back after a reload. The row
+       names the field by its id or name in both places. Only an action with a rule that needs a row now is
+       asked (#326)
 
 Every command needs <book>/proofs.md. write-prd's build.py makes the empty page when a book has none, so the contents
 page lists it (write-prd K36); rows never change the build. So the writer only adds rows, and `list` only lists.
@@ -91,7 +98,7 @@ from common import (BOOK_SCRIPTS, as_list, expected_faults, ids_in, md, parse, p
 sys.path.insert(0, BOOK_SCRIPTS)
 import levels  # noqa: E402  (write-prd)
 from ids import action_of  # noqa: E402  (write-prd)
-from parse import live_actions, sections  # noqa: E402  (write-prd)
+from parse import OUTSIDE_NOT_CASES, OUTSIDE_VALUE_CASES, live_actions, sections  # noqa: E402  (write-prd)
 
 
 def _load(name, path):
@@ -134,7 +141,23 @@ FEATURE_CHECKS = [("P20", "every rule of the feature that needs a row has one"),
                   ("P26", "every target the feature page names has a row"),
                   ("P27", "a rule whose result is seen on a screen or outside the app has a row that looks there"),
                   ("P28", "every screen a row names has its long-content states row, read at 2 widths"),
-                  ("P29", "every screen control that starts an action of the feature is pressed by a row")]
+                  ("P29", "every screen control that starts an action of the feature is pressed by a row"),
+                  ("P30", "every action that writes a text field from a screen has a row that types 60 characters "
+                          "without a pause and reads them back after a reload")]
+# the case kinds that say a value leaves the app (write-prd CASES.md): its rule's row reads it as its reader gets it
+OUTSIDE_KINDS = {"outside"} | OUTSIDE_VALUE_CASES | OUTSIDE_NOT_CASES
+# P30: a row types a long value with no pause, the way a fast typist does ("types a 64-character title without a
+# pause"), and reads it back after a reload. A test that pauses, or types a short word, never drops a key
+FAST_TYPED = 60
+# a typing clause: "types" up to the next comma, semicolon, sentence end or "and" ("types the 64-character title
+# without a pause"; "types 64 characters into the title box")
+TYPING = re.compile(r"\btyp(?:e|es|ed|ing)\b(.*?)(?=[,;]|\.(?:\s|$)|\band\b|$)", re.I)
+COUNT = re.compile(r"\b(\d+)[- ]characters?\b", re.I)
+NO_PAUSE = re.compile(r"\b(?:without|with no|no)\s+(?:a\s+|any\s+)?(?:pause|delay|wait)s?\b", re.I)
+RELOAD = re.compile(r"\b(?:reload|refresh)(?:es|s|ed|ing)?\b", re.I)
+NOT_BEFORE = re.compile(r"(?:\b(?:not|no|never|without)|n't)\s+(?:\w+\s+){0,2}$", re.I)
+# a field type cell that holds typed words: text, long text, string, text (markdown), rich text, markdown
+TEXT_TYPE = re.compile(r"\b(?:text|string|markdown)\b", re.I)
 
 
 def feature_rules(B, feature):
@@ -235,7 +258,7 @@ def where_seen(B):
             screen(r, screen_of(B, row.get("screen control")), f"screen text row {k} names it")
     outside = {}
     for k, row in sorted(B["cases"].items()):
-        if row.get("case", "").strip() in ("outside", "outside-value"):
+        if row.get("case", "").strip() in OUTSIDE_KINDS:
             for r in named(row.get("rule, example or reason")):
                 outside.setdefault(r, f"case row {k} names it")
     for rid, d in sorted(B["rules"].items()):
@@ -247,7 +270,7 @@ def where_seen(B):
             for c in listed((B["actions"].get(act or "") or {}).get("started_from")):
                 screen(rid, screen_of(B, c) if c.startswith("screen.") else None,
                        f"it refuses, and {act} starts from {c}")
-        cases = {"outside", "outside-value"} & set(listed(d.get("cases")))
+        cases = OUTSIDE_KINDS & set(listed(d.get("cases")))
         why = outside.get(rid) or (f"its cases hold {', '.join(sorted(cases))}" if cases else "")
         if why:
             place(rid)["outside"] = why
@@ -345,6 +368,59 @@ def unpressed_controls(B, rows, feature, only=None):
     return out
 
 
+def names_field(text, fid, name):
+    """True when `text` names the field: its id as a whole id, or its name from the book as whole words."""
+    if re.search(rf"(?<![\w.-]){re.escape(fid)}(?![\w-]|\.\w)", text):
+        return True
+    return bool(name) and bool(re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text, re.I))
+
+
+def reloads(part):
+    """True when a part says the page reloads, and not that it does not ("the board does not reload")."""
+    return any(not NOT_BEFORE.search(part[:m.start()]) for m in RELOAD.finditer(part))
+
+
+def types_fast(text, expected, screens, fid, name):
+    """True when a row types a long value with no pause into field `fid` on one of `screens` and reads that field
+    back after a reload. Its action names the screen id and says it types without a pause, and one typing clause
+    holds FAST_TYPED or more characters and names the field ("types the 64-character title"; "types 64 characters
+    into the title box", not "into the search box"). A part of its expected (not fail if:) reloads and names the
+    field again, so the row reads the saved value, not the box it just typed into."""
+    if not (set(SCREEN_ID.findall(text)) & screens) or not NO_PAUSE.search(text):
+        return False
+    typed = any(any(int(n) >= FAST_TYPED for n in COUNT.findall(c)) and names_field(c, fid, name)
+                for c in TYPING.findall(text))
+    return typed and any(not p.startswith("fail if:") and reloads(p) and names_field(p, fid, name)
+                         for p in parts(expected))
+
+
+def untyped_actions(B, rows, feature, only=None):
+    """P30: an action of the feature that starts from a screen control and writes a text field (any type cell
+    TEXT_TYPE matches), with no row of the feature that types FAST_TYPED or more characters without a pause into one
+    of those fields on that screen and reads that field back after a reload (types_fast). A box whose code saves or reports on each key once dropped 1 character in 50 under fast
+    typing ('juliet' saved as 'juiet'), and every test typed short words or paused (#326). With --slice (`only`),
+    only the actions of the slice's rules are asked; a row anywhere in the feature counts, as in P29."""
+    out = []
+    actions = live_actions(B)
+    mine = [(unquoted(r.get("action")), unquoted(r.get("expected"))) for r in rows_of_feature(B, rows, feature).values()]
+    acts = feature_actions(B, feature)
+    if only is not None:
+        acts = [a for a in acts if a in {action_of(r) for r in rules_needing_rows(B, feature, only)}]
+    for a in acts:
+        if not prove.rules_needing_row(B, a):
+            continue    # every rule of the action waits on a question, so no row can type into it yet
+        screens = {screen_of(B, c) for c in actions[a].get("started_from", []) if c in B["controls"]} - {None}
+        typed = sorted(f for f in actions[a].get("writes_fields", [])
+                       if TEXT_TYPE.search((B["fields"].get(f) or {}).get("type", "")))
+        named = {f: (B["fields"][f].get("name") or "").strip() for f in typed}
+        if screens and typed and not any(types_fast(t, e, screens, f, named[f]) for t, e in mine for f in typed):
+            out.append(f"{a} writes {', '.join(typed)} from {', '.join(sorted(screens))}, and no row types "
+                       f"{FAST_TYPED} characters or more there without a pause and reads them back after a reload "
+                       "('types a 64-character title without a pause'; 'screen: after a reload, the card shows all "
+                       "64 characters')")
+    return out
+
+
 def read_states(path):
     """The page's states table: {(screen id, state): rows cell}. {} with no page or no table."""
     if not os.path.isfile(path):
@@ -357,13 +433,30 @@ def read_states(path):
     return out
 
 
-def state_faults(rows, mine, states, wanted=STATES):
+def other_features_screens(B, feature):
+    """The screens of other features: the controls on the screen start live actions (a removed page starts
+    nothing), none of those actions is this feature's (feature_actions), and one of them has a rule that needs a
+    row now. That feature's row presses its control on the screen (P29), so its P25 asks the screen's states. A
+    row's action may pass through such a screen on its way; that feature's page holds its states rows (#218).
+    While every rule of those actions waits on a question, no feature asks the screen's states, so this one does."""
+    mine = set(feature_actions(B, feature))
+    live = live_actions(B)
+    starts = {}
+    for cid, c in B["controls"].items():
+        acts = {i for i in ids_in(c.get("action") or "") if i in live}
+        starts.setdefault(cid.rsplit(".", 1)[0], set()).update(acts)
+    return {s for s, acts in starts.items()
+            if acts and not acts & mine and any(prove.rules_needing_row(B, a) for a in acts)}
+
+
+def state_faults(B, feature, rows, mine, states, wanted=STATES):
     """P25 (wanted: the 4 STATES): every screen a row of the feature names has its states rows, naming rows of
     the page or n/a. P28 (wanted: long-content): the same for the long-content row, whose proof rows read the
     screen at 2 widths at least. Its own check id, so a book written before it fails P28, not more P25 items
-    (README "Changing a skill")."""
+    (README "Changing a skill"). A screen of another feature the row only passes through is left out."""
     out = []
-    screens = sorted({s for r in mine.values() for s in SCREEN_ID.findall(unquoted(r.get("action")))})
+    screens = sorted({s for r in mine.values() for s in SCREEN_ID.findall(unquoted(r.get("action")))}
+                     - other_features_screens(B, feature))
     for screen in screens:
         for state in wanted:
             cell = states.get((screen, state))
@@ -413,9 +506,10 @@ def run(B, rows, feature, states=None, skip=(), only=None, sentences=None):
                 p24.append(f"{pid}: stale: the row or a rule it proves changed since it was agreed; re-read it, "
                            "review, and run agree again")
     items = {"P20": p20, "P21": p21, "P22": p22, "P23": p23, "P24": p24,
-             "P25": state_faults(rows, mine, states or {}), "P26": missing_targets(B, rows, feature, only),
-             "P27": unseen_rules(B, rows, feature, only), "P28": state_faults(rows, mine, states or {}, (LONG,)),
-             "P29": unpressed_controls(B, rows, feature, only)}
+             "P25": state_faults(B, feature, rows, mine, states or {}), "P26": missing_targets(B, rows, feature, only),
+             "P27": unseen_rules(B, rows, feature, only),
+             "P28": state_faults(B, feature, rows, mine, states or {}, (LONG,)),
+             "P29": unpressed_controls(B, rows, feature, only), "P30": untyped_actions(B, rows, feature, only)}
     return {cid: {"name": name, "blocking": True, "items": [] if cid in skip else items[cid]}
             for cid, name in FEATURE_CHECKS}
 

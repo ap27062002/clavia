@@ -21,6 +21,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 from common import (AGREE, ANSWERS, CALL_ALIAS, CHANGE_TYPES, CHECK_HEADER, CLAIM_ID, DIS_ID, DISAGREE_KINDS, HIDDEN_ID,
                     HIDDEN_KINDS, LIMIT_CLAIM, LOCAL_REF, OPEN_ID, ROLES, TODAY_HEADINGS, TODAY_TABLES, VERSIONED, as_ids,
@@ -378,7 +379,11 @@ def run(d, book, as_built, inventory, gaps, final):
     claim_book_id = {c["id"]: c.get("book id", "") for c in claims}
     own = [x for blk, _ in md.fenced(chg, "change") for x in md.as_list(blk.get("decisions"))]
     settled = settled_ids(B, slice_id, own)
+    # Only a one-way door costs that round: a point that is not a door goes to an agent, which reads the settled
+    # row itself, so its claims may name the rows it sits on (#218).
     for r in rows(today, "open"):
+        if r.get("one-way door") != "yes":
+            continue
         for cid in as_ids(r.get("claims")):
             if not CLAIM_ID.match(cid):
                 continue
@@ -596,19 +601,24 @@ def run(d, book, as_built, inventory, gaps, final):
     return out
 
 
-def inventory_age(inv, alias_map):
-    """R6's items: the inventory's made_at, then one line per code root that has moved since.
+def inventory_age(inv, alias_map, today=None):
+    """R6's items: the inventory's made_at and the day it was made, then one line per code root that has moved since.
 
     A run of this skill read an inventory whose file was touched today but whose made_at was the
     day before, and a screen merged six hours after made_at was unreachable: find_touched.py could
     not list the page that draws the seed action's own screen. Neither the file's modification time
     nor "made today" catches that; only the root's own newest commit does.
+    made_at is UTC, so its day is read in the local time zone, the same as the run day (today, yyyy-mm-dd):
+    an inventory made at 01:00 in UTC+5:30 is 19:30 UTC the day before, and it is from the run day (#218).
     """
     made = (inv or {}).get("made_at", "")
-    out = [f"made_at {made or 'absent: the inventory does not say when it was made'}"]
     made_at = to_epoch(made)
     if made_at is None:
-        return out
+        return [f"made_at {made or 'absent: the inventory does not say when it was made'}"]
+    today = today or datetime.now().date().isoformat()
+    day = time.strftime("%Y-%m-%d", time.localtime(made_at))
+    out = [f"made_at {made}: made on {day}, the run day" if day == today else
+           f"made_at {made}: made on {day}, not the run day ({today}); re-run the code reader"]
     for alias, root in sorted(alias_map.items()):
         if not os.path.isdir(root):
             continue

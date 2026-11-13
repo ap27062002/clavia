@@ -455,6 +455,14 @@ def main():
     test_kind_change_keeps_id()
     test_mapped_twice()
     test_near_copy_reads()
+    test_target_quotes_the_book()
+    test_renamed_ids()
+    test_rename_ids_keeps_close()
+    test_rename_clash()
+    test_cited_ids()
+    test_no_word_guesses()
+    test_shared_gates()
+    test_loading_from_empty()
 
     print()
     print("ok" if not failures else f"{len(failures)} failed")
@@ -1476,9 +1484,102 @@ TRAP_CASES = (
      "web/arrow.js", "capped-read", True),
     ("#164: and in a method", "class Rows {\n  async all() {\n    return res.next_cursor\n  }\n  async some() {\n    return list({limit: 2000})\n  }\n}\n",
      "web/method.js", "capped-read", True),
-    ("#164: paging in a function inside this one clears it",
-     "function all() {\n  const step = async () => {\n    return res.next_cursor\n  }\n  return list({limit: 2000})\n}\n", "web/inner.js", "capped-read", False),
-    ("#164: an if block is not a function", "function all() {\n  if (res.has_more) {\n    more()\n  }\n  return list({limit: 2000})\n}\n", "web/block.js", "capped-read", False),
+    # #316: a paging word clears nothing unless it ends a loop that holds the read
+    ("#316: a paging word in a function inside this one ends no loop",
+     "function all() {\n  const step = async () => {\n    return res.next_cursor\n  }\n  return list({limit: 2000})\n}\n", "web/inner.js", "capped-read", True),
+    ("#316: a has-more in an if block reads nothing more", "function all() {\n  if (res.has_more) {\n    more()\n  }\n  return list({limit: 2000})\n}\n",
+     "web/block.js", "capped-read", True),
+    ("#316: a loop that stops after 5 pages",
+     "export async function tree(read) {\n  const nodes = []\n  let cursor = null\n  for (let i = 0; i < 5; i++) {\n"
+     "    const res = await read({ limit: 2000, cursor })\n    nodes.push(...res.rows)\n    if (!res.has_more) break\n"
+     "    cursor = res.next_cursor\n  }\n  return nodes\n}\n", "web/tree.ts", "capped-read", True),
+    ("#316: the same with range(1, 6)",
+     "def tree():\n    nodes, cursor = [], None\n    for page in range(1, 6):\n        res = db.read(T, limit=2000, cursor=cursor)\n"
+     "        nodes += res['rows']\n        if not res['has_more']:\n            break\n        cursor = res['next_cursor']\n    return nodes\n",
+     "server/tree.py", "capped-read", True),
+    ("#316: the same with range(MAX_PAGES)", "for page in range(MAX_PAGES):\n    rows += db.read(T, limit=500, offset=page * 500)\n",
+     "server/cap.py", "capped-read", True),
+    ("#316: a row cap that ends a loop that pages",
+     "export async function nodes(read) {\n  const rows = []\n  let cursor = null\n  while (true) {\n    const res = await read({ limit: 2000, cursor })\n"
+     "    rows.push(...res.rows)\n    if (rows.length >= MAX_NODES) break\n    if (!res.has_more) break\n    cursor = res.next_cursor\n  }\n"
+     "  return rows\n}\n", "web/nodes.ts", "capped-read", True),
+    ("#316: a has-more kept in a flag that leads to a refusal",
+     "def delete_tag(tag_id):\n    res = db.read(TASKS, {'tag': tag_id}, limit=1000, offset=0)\n    incomplete = res['has_more']\n"
+     "    if incomplete:\n        raise Refused('in_use_check_incomplete')\n    db.delete(TAGS, tag_id)\n", "server/del.py", "capped-read", True),
+    ("#316: a has-more refusal two lines down",
+     "def delete_tag(tag_id):\n    res = db.read(TASKS, {'tag': tag_id}, limit=1000, offset=0)\n    if res['has_more']:\n"
+     "        log.warn('too many rows')\n        raise Refused('in_use_check_incomplete')\n    db.delete(TAGS, tag_id)\n",
+     "server/del2.py", "capped-read", True),
+    ("#316: a saved name looked up in the options loaded so far, with a Map",
+     "export function Pick({ saved, read }) {\n  const [opts, setOpts] = useState([])\n  const [cursor, setCursor] = useState(null)\n"
+     "  const more = async () => { const r = await read({ limit: 100, cursor }); setOpts([...opts, ...r.rows]); setCursor(r.next_cursor) }\n"
+     "  const byId = new Map(opts.map(o => [o.id, o.name]))\n  return <Picker label={byId.get(saved)} onScrollEnd={more} />\n}\n",
+     "web/Pick.tsx", "capped-read", True),
+    ("#316: the same with find",
+     "export function Pick({ saved, read }) {\n  const [opts, setOpts] = useState([])\n  const [cursor, setCursor] = useState(null)\n"
+     "  const more = async () => { const r = await read({ limit: 100, cursor }); setOpts([...opts, ...r.rows]); setCursor(r.next_cursor) }\n"
+     "  const label = opts.find(({ id }) => id === saved)?.name\n  return <Picker label={label} onScrollEnd={more} />\n}\n",
+     "web/Pick2.tsx", "capped-read", True),
+    ("#316: a page cap in the loop's own test",
+     "export async function tree(read) {\n  let res = { has_more: true }, page = 0\n  while (res.has_more && page < 5) {\n"
+     "    res = await read({ limit: 2000, cursor: res.next_cursor })\n    rows.push(...res.rows)\n    page++\n  }\n}\n",
+     "web/capped-while.ts", "capped-read", True),
+    ("#316: the same in Python",
+     "def tree():\n    has_more, pages, cursor = True, 0, None\n    while has_more and pages < MAX_PAGES:\n"
+     "        res = db.read(T, limit=2000, cursor=cursor)\n        has_more, cursor = res['has_more'], res['next_cursor']\n"
+     "        pages += 1\n", "server/capped_while.py", "capped-read", True),
+    ("#316: a page cap in a do-while's test",
+     "export async function all(read) {\n  let cursor = '', pages = 0\n  do {\n    const res = await read({ limit: 2000, cursor })\n"
+     "    rows.push(...res.rows)\n    cursor = res.next_cursor\n    pages++\n  } while (cursor && pages < 5)\n}\n",
+     "web/capped-do.ts", "capped-read", True),
+    ("#316: a page cap beside the no-more in one exit",
+     "export async function all(read) {\n  let cursor = null, pages = 0\n  while (true) {\n    const res = await read({ limit: 2000, cursor })\n"
+     "    rows.push(...res.rows)\n    if (!res.next_cursor || ++pages === 5) break\n    cursor = res.next_cursor\n  }\n}\n",
+     "web/capped-exit.ts", "capped-read", True),
+    ("#316: a loop over items reads one capped page per item",
+     "def counts(tag_ids):\n    out = {}\n    for tag in tag_ids:\n        rows = db.read(TASKS, {'tag': tag}, limit=1000)\n"
+     "        out[tag] = len(rows)\n    return out\n", "server/per_tag.py", "capped-read", True),
+    ("enterprise: an endpoint that serves one page and hands the cursor back",
+     "export async function listPage(req) {\n  const res = await read({ limit: 100, cursor: req.cursor })\n"
+     "  return { rows: res.rows, next_cursor: res.next_cursor }\n}\n", "server/page.ts", "capped-read", False),
+    ("messenger: the same in Python",
+     "def list_messages(channel, cursor=None):\n    res = db.read(MESSAGES, {'channel': channel}, limit=PAGE_SIZE, cursor=cursor)\n"
+     "    return {'rows': res['rows'], 'next_cursor': res['next_cursor']}\n", "server/messages.py", "capped-read", False),
+    ("video: a feed that loads the next page on scroll",
+     "export function useFeed() {\n  return useInfiniteQuery({\n    queryFn: ({ pageParam }) => read({ limit: 100, cursor: pageParam }),\n"
+     "    getNextPageParam: last => last.next_cursor,\n  })\n}\n", "web/Feed.tsx", "capped-read", False),
+    ("chat: a search that pages until it finds a match",
+     "export async function findByName(read, name) {\n  let cursor = null\n  while (true) {\n    const res = await read({ limit: 500, cursor })\n"
+     "    const hit = res.rows.find(r => r.name === name)\n    if (hit) return hit\n    if (!res.has_more) return null\n"
+     "    cursor = res.next_cursor\n  }\n}\n", "web/find.ts", "capped-read", False),
+    ("#316: a loop that reads every page, with an empty answer in its catch",
+     "export async function all(read) {\n  const rows = []\n  let cursor = null\n  while (true) {\n    try {\n"
+     "      const res = await read({ limit: 500, cursor })\n      rows.push(...res.rows)\n      if (!res.has_more) break\n"
+     "      cursor = res.next_cursor\n    } catch (e) {\n      return []\n    }\n  }\n  return rows\n}\n",
+     "web/all-catch.ts", "capped-read", False),
+    ("#316: a loop that reads every page, and logs before it returns",
+     "def all_rows():\n    rows, cursor = [], None\n    while True:\n        res = db.read(T, limit=500, cursor=cursor)\n"
+     "        rows += res['rows']\n        if not res['has_more']:\n            log.info('read %d rows', len(rows))\n"
+     "            return rows\n        cursor = res['next_cursor']\n", "server/all_log.py", "capped-read", False),
+    ("game: a pager with a type, read to the end",
+     "export async function scores(client) {\n  const out = []\n  for await (const page of paginate<Score>(client, { limit: 500 })) {\n"
+     "    out.push(...page)\n  }\n  return out\n}\n", "game/scores.ts", "capped-read", False),
+    ("chat: a loop that reads every page, and a find in another function",
+     "export async function allChannels(read) {\n  const rows = []\n  let cursor = null\n  while (true) {\n"
+     "    const res = await read({ limit: 200, cursor })\n    rows.push(...res.rows)\n    if (!res.has_more) break\n"
+     "    cursor = res.next_cursor\n  }\n  return rows\n}\nexport function active(rows, id) {\n  return rows.find(c => c.id === id)\n}\n",
+     "web/channels.ts", "capped-read", False),
+    ("#316: a loop that reads every page, with a guard on a broken cursor",
+     "export async function all(read) {\n  const rows = []\n  let cursor = null\n  while (true) {\n    const res = await read({ limit: 500, cursor })\n"
+     "    rows.push(...res.rows)\n    if (res.has_more && !res.next_cursor) throw new Error('store sent has_more with no cursor')\n"
+     "    if (!res.has_more) break\n    cursor = res.next_cursor\n  }\n  return rows\n}\n", "web/all.ts", "capped-read", False),
+    ("#316: a loop that reads every page, and a page guard in another function",
+     "def all_rows():\n    rows, cursor = [], None\n    while True:\n        res = db.read(T, limit=500, cursor=cursor)\n"
+     "        rows += res['rows']\n        if not res['has_more']:\n            return rows\n        cursor = res['next_cursor']\n\n\n"
+     "def one_page(page):\n    if page < 1:\n        page = 1\n    return page\n", "server/all.py", "capped-read", False),
+    ("#316: a do-while that reads until the store says no more",
+     "export async function all(read) {\n  let res\n  do {\n    res = await read({ limit: 500, cursor: res?.next_cursor })\n"
+     "    keep(res.rows)\n  } while (res.has_more)\n}\n", "web/doall.ts", "capped-read", False),
     ("#177: another function's keys do not give a menu keys",
      "function Search() {\n  const k = e => { if (e.key === 'ArrowDown' || e.key === 'Escape') box.current.focus() }\n  return <input onKeyDown={k}/>\n}\n"
      "function Menu() {\n  return createPortal(<ul role='menu'/>, document.body)\n}\n", "web/two.jsx", "floating-menu-keys", True),
@@ -1545,7 +1646,7 @@ LONG_LINE_FILES = (
     ("the same list, with a mock word and a history word in it", "web/urls.json", '["demo","history",' + long_line(URL) + '""]\n'),
     ("a minified script that names history", "web/app.min.js", "var history=1;" + long_line("x.map(e=>e.id),") + "\n"),
     ("a minified script with branches", "web/app.min.js", long_line("if(a&&b){x.map(function(e){return e.id?1:0})};") + "\n"),
-    ("capped reads a paging word at the end clears", "web/app.min.js", long_line("q({limit:100}),") + "hasMore\n"),
+    ("capped reads with a paging word at the end", "web/app.min.js", long_line("q({limit:100}),") + "hasMore\n"),
     ("menus the key words at the end clear", "web/app.min.js", long_line("createPortal(a),") + "keydown .focus( ArrowUp Escape\n"),
     ("loop words with no colon, in a file that names history", "server/gen.py", "history = 1\n" + long_line("for a in b ") + "\n"),
     ("reads of a stored key, 8 times the size", "web/app.min.js", long_line("e.status,e.name,", 8 * LONG_LINE) + "\n"),
@@ -3341,6 +3442,268 @@ def test_list_matches_join():
         expect(check_line(out, "G14") == 0, "G14 is not run on one done/<part>.json alone", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+DUE = "rule-differs:invoice.create.r.due-in-30"
+
+
+def decide_due_in_14(book):
+    """The target book decides invoices are due in 14 days; the as-built book and the code still say 30."""
+    page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+    edit(page, "**the system shall** set it due 30 days later.", "**the system shall** set it due 14 days later.")
+    edit(page, "status: today\ndecision: none", "status: decided\ndecision: dec.2026-01-20.reference-is-the-floor")
+    return page
+
+
+def write_done(gaps, rows):
+    path = os.path.join(gaps, "done", "part-1-billing.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as fh:
+        json.dump(rows, fh, indent=1)
+    return path
+
+
+def test_target_quotes_the_book():
+    """Issue #303: a confirmer wrote target_says from memory, and a review refuted most of its rows. A row being
+    written must quote its rule's own text (G15), not just any words of the page, or keep find.py's own words for
+    it. A number counts in digits or spelled out, with or without a comma. A correct row is never blocked. A row whose target
+    is silent on the case cannot quote it: it is a book question. On the whole list, R4 lists old rows and blocks
+    nothing, so a copy adds no blocking item to an app's list."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = decide_due_in_14(book)
+        edit(page, "set it due 14 days later.", "set it due 14 days later. An invoice holds at most fifty lines, "
+                                                "and at most 1,000 rows are read at once.")
+        run(*find)
+        r = dict(cand(gaps)[DUE], status="confirmed", source='app:server/billing.py "due_days = 30"', found_by="test-agent",
+                 code_does="the code sets every invoice due in 30 days")
+        for says, want, what in ((r["target_says"], 0, "find.py's own words"),
+                                 ("Make it due 14 days later, the system shall set it due 14 days later.", 0,
+                                  "5 words in a row from the live page"),
+                                 ("Invoices are due two weeks after they are made.", 1, "words written from memory"),
+                                 ("When an invoice is made, the system shall set it due 21 days later.", 1, "a number the page does not hold"),
+                                 ("An invoice holds at most 50 lines.", 0, "a number the rule spells out (fifty)"),
+                                 ("At most 1000 rows are read at once.", 0, "a number the rule writes as 1,000"),
+                                 ("Ana makes an invoice, and it is due on 31 March.", 1, "words of an example on the page, "
+                                                                                       "not of the rule"),
+                                 ("The system shall set it due 14 days later, and 31 days at most.", 1,
+                                  "a number of the page that the rule does not hold")):
+            path = write_done(gaps, [dict(r, target_says=says)])
+            code, out = run("check.py", path)
+            expect(check_line(out, "G15") == want and (code == 1) == bool(want),
+                   f"#303: G15 on a done file, target_says in {what}: {want}", out)
+        write_done(gaps, [dict(r, target_says="Invoices are due two weeks after they are made.")])
+        run("join.py", gaps)
+        code, out = run("check.py", gaps, "--draft")
+        expect(check_line(out, "R4") == 1 and check_line(out, "G15") == 0 and "G15 report" in out,
+               "#303: on the whole list an old row is listed by R4 and blocks nothing", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_renamed_ids():
+    """Issue #266: a gap row cited a book id the book had since renamed. The rename record (old_ids) was never read,
+    so: a close made on the old id was lost while the live candidate opened again, the as-built book's copy under
+    the old id was never compared, a finding on the old id was seeded twice, and a comment citing the old id said
+    nothing. Each one now reads the id through old_ids first."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        page = decide_due_in_14(book)
+        run(*find)
+        closed = "fixed: the code sets 14 days (2026-11-01)"
+        write_done(gaps, [dict(cand(gaps)[DUE], status="dropped", reason=closed, found_by="a person")])
+        run("join.py", gaps)
+        live = "invoice.create.r.due-in-14"
+        edit(page, "invoice.create.r.due-in-30", live)
+        edit(page, "old_ids: []", f"old_ids: [invoice.create.r.due-in-30 -> {live}]")
+        edit(os.path.join(book, "slices.md"), "invoice.create.r.due-in-30", live)
+        plant(tmp, "web/Due.ts", "// follows invoice.create.r.due-in-30\nexport const DUE_DAYS = 30\n")
+        findings = os.path.join(tmp, "bugs-found.md")
+        with open(findings, "w") as fh:
+            fh.write("# Findings\n\n- **bug** invoice.create.r.due-in-30 still sets 30 days. (billing-writer)\n")
+        code, out = run(*find, "--seed", findings)
+        got = cand(gaps)
+        new = got.get(f"rule-differs:{live}") or {}
+        expect(new.get("code_does", "").startswith("as-built [today]"),
+               f"#266: the as-built rule under its old id is compared with the renamed rule (got {new.get('code_does')!r})", out)
+        with open(os.path.join(gaps, "gaps.json")) as fh:
+            rows = {r["id"]: r for r in json.load(fh)["rows"]}
+        expect(rows.get(f"rule-differs:{live}", {}).get("status") == "dropped" and DUE not in rows
+               and rows[f"rule-differs:{live}"]["reason"] == closed and rows[f"rule-differs:{live}"]["book_id"] == live,
+               f"#266: a close made on the old id closes the live row (got {sorted(i for i in rows if 'due' in i)})", out)
+        expect(not [i for i in got if i.startswith("seed:")],
+               f"#266: a finding on the old id is not seeded again (got {[i for i in got if i.startswith('seed:')]})", out)
+        cited = got.get("rule-differs:invoice.create.r.due-in-30.cited@app:web/Due.ts") or {}
+        expect(f"renamed it {live}" in cited.get("target_says", "") and cited.get("book_id") == live,
+               f"#266: a comment that cites the old id says the live one (got {cited.get('target_says')!r})", out)
+        code, out = run("check.py", gaps, "--draft")
+        expect(check_line(out, "G1") == 0 and check_line(out, "G14") == 0, "#266: the moved row passes G1 and G14", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_rename_ids_keeps_close():
+    """Issue #266: write-prd's rename_ids.py moves `book_id` in done/ to the live id but keeps the row id. join.py
+    read the old id from `book_id` alone, so after a real rename the close was lost: the live row was a candidate
+    again. The old id is now read from the row id too."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    live = "invoice.create.r.due-in-14"
+    try:
+        decide_due_in_14(book)
+        run(*find)
+        closed = "fixed: the code sets 14 days (2026-11-01)"
+        write_done(gaps, [dict(cand(gaps)[DUE], status="dropped", reason=closed, found_by="a person")])
+        run("join.py", gaps)
+        code, out = run(os.path.join(HERE, "..", "..", "write-prd", "book", "scripts", "rename_ids.py"), book,
+                        "--map", f"invoice.create.r.due-in-30={live}")
+        expect(code == 0, "#266: rename_ids.py renames the rule", out)
+        code, out = run(*find)
+        with open(os.path.join(gaps, "gaps.json")) as fh:
+            rows = {r["id"]: r for r in json.load(fh)["rows"]}
+        got = rows.get(f"rule-differs:{live}") or {}
+        expect(got.get("status") == "dropped" and got.get("reason") == closed and DUE not in rows,
+               f"#266: a close made before rename_ids.py closes the live row (got "
+               f"{[(i, r['status']) for i, r in rows.items() if 'due-in' in i]})", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_rename_clash():
+    """Issue #266: two done rows that move onto one live row were merged with no word, the later one winning: a
+    dropped `a` and a confirmed `b` both renamed to `c`, or an old-id row after its newer live-id row in one file.
+    join.py now names the clash, and the first row stays as it was written."""
+    def row(rid, status, why):
+        return {"id": f"rule-differs:{rid}", "kind": "rule-differs", "book_id": rid, "part": "part-1",
+                "target_says": "t", "code_does": why, "source": 'app:x "y"', "severity": "normal", "slice": "",
+                "feature": "f", "level": "", "status": status, "reason": why if status == "dropped" else "",
+                "found_by": "a person", "hint": ""}
+    for what, renamed, done in (
+            ("two old ids renamed to one live id", {"task.r.a": "task.r.c", "task.r.b": "task.r.c"},
+             [row("task.r.a", "dropped", "fixed: a works"), row("task.r.b", "confirmed", "b is wrong")]),
+            ("an old-id row after its live-id row", {"task.r.a": "task.r.c"},
+             [row("task.r.c", "confirmed", "still wrong today"), row("task.r.a", "dropped", "fixed: last month")])):
+        tmp = tempfile.mkdtemp()
+        try:
+            os.makedirs(os.path.join(tmp, "done"))
+            with open(os.path.join(tmp, "candidates.json"), "w") as fh:
+                json.dump({"book": "b", "renamed": renamed, "rows": [row("task.r.c", "candidate", "")]}, fh)
+            with open(os.path.join(tmp, "done", "part-1.json"), "w") as fh:
+                json.dump(done, fh)
+            code, out = run("join.py", tmp)
+            with open(os.path.join(tmp, "gaps.json")) as fh:
+                rows = json.load(fh)["rows"]
+            expect(code == 1 and "both move onto it after a rename" in out
+                   and [(r["id"], r["status"]) for r in rows] == [("rule-differs:task.r.c", done[0]["status"])],
+                   f"#266: {what} is a clash, not a silent merge (got {[(r['id'], r['status']) for r in rows]})", out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_cited_ids():
+    """Issue #317: a code comment cited a rule id the book did not have. Only a rule id of a thing the book has,
+    in a comment or a string, counts. An expression with the same shape is code (a drawing app's `color.r.value`),
+    and a rule id of a thing this book does not hold (a game's `player.r.max-hp`) is another book's."""
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        plant(tmp, "server/lines.py", "# invoice.r.max-lines: at most 50 lines\n"
+                                      "# invoice.create.r.due-in-30 sets the due date\n"
+                                      "total = invoice.r.total\n"
+                                      "# player.r.max-hp is a game rule\n"
+                                      "ERR = 'invoice.r.no-zero-amount'\n")
+        run(*find)
+        got = sorted(i for i in cand(gaps) if ".cited@" in i)
+        expect(got == ["rule-differs:invoice.r.max-lines.cited@app:server/lines.py",
+                       "rule-differs:invoice.r.no-zero-amount.cited@app:server/lines.py"],
+               f"#317: a rule id cited in a comment or a string that the book lacks is a lead; one the book has, an "
+               f"expression, or another book's thing is not (got {got})")
+        r = cand(gaps)[got[0]]
+        expect(r["book_id"] == "invoice" and "the book has no invoice.r.max-lines" in r["target_says"],
+               f"#317: the row is placed on the cited id's thing (got {r['book_id']!r})")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_no_word_guesses():
+    """Two checks of this PR's first draft read words, not code, so they gave false leads in apps of every kind, and
+    they are gone (#317, #318). A cap test gave a row for a trim that logs, a game's spawn limit and a codec's frame
+    check, and a rule's unrelated number cleared it. A read after a timeout gave a row for a toast's text, an editor
+    that says the save may still land, and a game's element by id."""
+    files = {
+        "web/Trim.ts": "export function keep(rows) {\n  if (rows.length > 200) {\n    console.error('trimming history')\n"
+                       "    rows = rows.slice(-200)\n  }\n  return rows\n}\n",
+        "game/spawn.ts": "const MAX_ENEMIES = 40\nexport function canSpawn(enemies) {\n"
+                         "  if (enemies.length >= MAX_ENEMIES) return false\n  return true\n}\n",
+        "video/codec.ts": "const MAX_FRAME = 65536\nexport function readFrame(buf) {\n"
+                          "  if (buf.length > MAX_FRAME) throw new Error('bad frame')\n  return decode(buf)\n}\n",
+        "web/Send.tsx": "export function Composer({ channel }) {\n  async function send(text) {\n    try {\n"
+                        "      await api.sendMessage(channel.id, text)\n    } catch (e) {\n      if (e instanceof TimeoutError) {\n"
+                        "        showToast(i18n.get('send.timeout'))\n      }\n    }\n  }\n}\n",
+        "web/Save.tsx": "export function Editor({ id }) {\n  async function save(form) {\n    const res = await api.saveRecord(id, form)\n"
+                        "    if (res.status === 504) {\n      setError('The server is slow. Your change may still save.')\n"
+                        "      return\n    }\n    const rows = await api.listRecords()\n    setRows(rows)\n  }\n}\n",
+        "game/score.ts": "export async function submitScore(score) {\n  try {\n    await api.postScore(score)\n  } catch (e) {\n"
+                         "    if (e.code === 'ETIMEDOUT') document.getElementById('banner').textContent = 'Saved offline'\n  }\n}\n",
+    }
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        for rel, text in files.items():
+            plant(tmp, rel, text)
+        run(*find)
+        got = sorted(i for i in cand(gaps) if i.startswith(("rule-differs:cap-", "seed:hazard-lost-answer-once@")))
+        expect(not got, f"#317, #318: a word guess about a cap or a lost answer gives no row (got {got})")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_shared_gates():
+    """Issue #319: one endpoint served create and import, and its gate asked the import right for both. Two book
+    actions the code runs through one endpoint, whose who_may differ, each get a row. The same rights give none."""
+    for rights, want in (("[actor.manager]", {"access:invoice.create.gate-per-action", "access:invoice.import.gate-per-action"}),
+                         ("[actor.clerk]", set())):
+        tmp, book, built, inv, gaps, find = fresh_book()
+        try:
+            page = VOID_PAGE.replace("invoice.void", "invoice.import").replace("ours: no-code-yet\n", "") \
+                .replace("who_may: [actor.clerk]", f"who_may: {rights}").replace("Void an invoice", "Import invoices")
+            with open(os.path.join(book, "part-1-billing", "invoice", "import.md"), "w") as fh:
+                fh.write(page)
+            edit(os.path.join(book, "part-1-billing", "invoice", "00-about.md"),
+                 "| create | invoice.create |", "| domain | invoice.import | ref:billing-guide.md \"import\" |\n| create | invoice.create |")
+            edit_inventory(inv, lambda d: d["actions"].append(
+                dict(next(a for a in d["actions"] if a["id"] == "invoice.create"), id="invoice.import", verb="domain")))
+            run(*find)
+            got = {i for i in cand(gaps) if i.endswith(".gate-per-action")}
+            expect(got == want, f"#319: one endpoint for two actions with rights {rights} and [actor.clerk] (got {sorted(got)})")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_loading_from_empty():
+    """Issue #321: a picker said 'loading' from an empty list, so an empty answer loaded for ever. A loading mark
+    worked out from emptiness is a lead, also when the request's flag is joined to it by "or". Loading from the
+    request's own flag (alone, or joined by "and" to the empty test), a game's `loadingDone` queue, and an empty
+    state drawn for an empty list are not."""
+    found, out = scan_with({"web/TagPicker.tsx": "export function TagPicker({ tags }) {\n  const loading = tags.length === 0\n"
+                                                 "  return loading ? <Spinner /> : <List items={tags} />\n}\n",
+                            "web/ValuePicker.tsx": "export function ValuePicker({ values }) {\n"
+                                                   "  return !values.length ? <Spinner /> : <List items={values} />\n}\n",
+                            "web/Members.tsx": "export function Members({ isLoading, rows }) {\n"
+                                               "  return isLoading || !rows.length ? <Spinner /> : <List rows={rows} />\n}\n"},
+                           "loading-from-empty")
+    expect(set(found) == {"app:web/TagPicker.tsx", "app:web/ValuePicker.tsx", "app:web/Members.tsx"},
+           f"#321: loading worked out from an empty list is a lead (got {sorted(found)})", out)
+    fine = {"web/TagPicker.tsx": "export function TagPicker() {\n  const { data, isLoading } = useTags()\n"
+                                 "  return isLoading ? <Spinner /> : data.length === 0 ? <p>No tags</p> : <List items={data} />\n}\n",
+            "web/Assets.ts": "export function ready(queue) {\n  const loadingDone = queue.length === 0\n  return loadingDone\n}\n",
+            "web/Chat.tsx": "export function Chat({ messages }) {\n  return <div>{messages.length === 0 && <EmptyState />}</div>\n}\n",
+            # loading from the request's own flag, joined by "and" to the empty test: it ends when the request ends
+            "web/List.tsx": "export function List() {\n  const { data = [], isFetching } = useRows()\n"
+                            "  const loading = isFetching && data.length === 0\n  return loading ? <Spinner /> : <Rows rows={data} />\n}\n",
+            "web/Feed.tsx": "export function Feed() {\n  const { data = [], isPending } = useVideos()\n"
+                            "  const showSkeleton = isPending && !data.length\n  return showSkeleton ? <Skeleton /> : <Grid items={data} />\n}\n",
+            "web/Inbox.tsx": "export function Inbox({ isLoading, rows }) {\n"
+                             "  return isLoading && !rows.length ? <Spinner /> : <List rows={rows} />\n}\n"}
+    found, out = scan_with(fine, "loading-from-empty")
+    expect(not found, f"#321: loading from the request's flag, a game queue and an empty state give no row (got {sorted(found)})", out)
 
 
 if __name__ == "__main__":

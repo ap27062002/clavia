@@ -30,6 +30,7 @@ A member types a name and chooses New project. The project starts active, with n
 **If** the name is empty, **the system shall** refuse to create the project and say that a name is needed.
 - Status: today.
 - Example project.create.x.empty-name: Given a member leaves the name empty. When they choose New project. Then no project is made; the screen says a name is needed.
+- Example project.create.x.named: Given a member types the name Launch. When they choose New project. Then the project Launch is made, active, with no tasks; read back: the project list, opened again, shows Launch.
 
 ## 3. What happens to linked things
 

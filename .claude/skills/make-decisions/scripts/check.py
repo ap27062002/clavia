@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "..", "scripts"))
 from judged import judged_fault  # noqa: E402
 import review_rounds  # noqa: E402  (the one rule for a review's rounds: cap, hand-off in the last round, start again)
-from common import (answers_not_written, book_check, DEC_ID, DOOR_TESTS, LAST_ROUND, LAW, MY_DEC_KEYS, OPEN_HEADER, OPEN_SECTION, PERSON, REVIEW, Q_ID, Q_KEYS, SRC, STEPS, as_options,  # noqa: E402
+from common import (answers_not_written, book_check, DEC_ID, DOOR_TESTS, LAST_ROUND, LAW, MY_DEC_KEYS, OPEN_HEADER, OPEN_SECTION, PERSON, REVIEW, Q_ID, Q_KEYS, SRC, STEPS,  # noqa: E402
                     candidate_pages, default_ref_alias, open_blocking, review_findings, door_tests, door_word_faults, permanence_faults, find_quote, ids_in, lines_of, md, norm, open_work, parse,
                     read, read_cases, read_hard_parts, read_questions, read_standing, slice_decisions,
                     ref_path_of, reference_root, rule_texts_not_written, sections, shape_of_page, slice_id_of, steps_in,
@@ -35,11 +35,11 @@ def outcome_list(decs, qs):
         b = d["block"]
         out.append({"kind": "decision", "id": b.get("id", d["name"][:-3]), "where": d["name"], "b": b,
                     "steps": d["steps"], "qs": md.as_list(b.get("answers")), "cases": md.as_list(b.get("cases")),
-                    "options": as_options(b.get("options")), "pick": b.get("chosen", "").strip(), "d": d})
+                    "readings": md.option_readings(b.get("options")), "pick": b.get("chosen", "").strip(), "d": d})
     for qid, q in qs.items():
         b = q["block"]
         out.append({"kind": "question", "id": qid, "where": "questions.md", "b": b, "steps": q["steps"],
-                    "qs": [qid], "cases": md.as_list(b.get("cases")), "options": as_options(b.get("options")),
+                    "qs": [qid], "cases": md.as_list(b.get("cases")), "readings": md.option_readings(b.get("options")),
                     "pick": b.get("recommended", "").strip(), "q": q})
     return out
 
@@ -234,7 +234,9 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
     # D9: options, the pick, the reference's option
     d9 = []
     for o in outs:
-        opts = [norm(x) for x in o["options"]]
+        # a cell may read two ways (md.option_readings): take the reading that holds the pick
+        readings = [[norm(x) for x in r] for r in o["readings"]]
+        opts = next((r for r in readings if norm(o["pick"]) in r), readings[0])
         if len(opts) < 2:
             d9.append(f"{o['id']}: fewer than 2 options")
         if norm(o["pick"]) not in opts:
@@ -304,7 +306,8 @@ def run(slice_dir, book, dec_dir=None, ref_given=None, ref_alias=None, standing_
                 d11.append(f"{qid}: question block has no {k}")
         if b.get("slice", "").strip() not in ("", sid):
             d11.append(f"{qid}: slice is not {sid}")
-        if norm(b.get("default_if_no_answer")) not in [norm(x) for x in as_options(b.get("options"))] + ["wait"]:
+        if norm(b.get("default_if_no_answer")) not in [norm(x) for r in md.option_readings(b.get("options"))
+                                                       for x in r] + ["wait"]:
             d11.append(f"{qid}: default_if_no_answer is not one of the options, or wait")
         if b.get("status", "").strip() not in ("open", "answered"):
             d11.append(f"{qid}: status is not open or answered")

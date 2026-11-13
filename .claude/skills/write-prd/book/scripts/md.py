@@ -39,31 +39,49 @@ def as_list(v):
     return [v] if v and v != "none" else []
 
 
-def split_options(v):
-    """The options of a question or a decision, split on the list's own separator: ' | ' when the list uses it,
-    else ';'. A separator inside brackets, like '(recommended; ours)', does not split.
-    The one reader of an options cell: every check and script imports it, so no two read one cell two ways."""
+def option_readings(v):
+    """Every way an options cell can be read, split_options' reading first. A list splits on ' | ' or on ';',
+    and only where the separator sits outside brackets: '(recommended; ours)' and '[todo; done]' never split,
+    and never pick the separator. When both sit outside brackets, the cell reads both ways, and a script cannot
+    tell which the writer meant: 'show the a | b filter; hide the filter' is a ';' list, and 'refuse | delete it;
+    clear the links' is a ' | ' list. So a check asks whether any reading holds: the pick is one whole option, or
+    an option is marked (recommended). The one reader of an options cell: every check and script imports it,
+    so no two read one cell two ways."""
     v = (v or "").strip()
     if v.startswith("[") and v.endswith("]"):
         v = v[1:-1]
-    out, depth, buf, top = [], 0, "", ""
+
+    def split(sep):
+        out, depth, buf = [], 0, ""
+        for ch in v:
+            if ch in "([":
+                depth += 1
+            elif ch in ")]" and depth:
+                depth -= 1
+            if ch == sep and depth == 0:
+                out.append(buf.strip())
+                buf = ""
+            else:
+                buf += ch
+        out.append(buf.strip())
+        return [o for o in out if o]
+
+    depth, top = 0, ""
     for ch in v:    # the text outside brackets picks the separator, as it alone splits
-        depth += {"(": 1, ")": -1 if depth else 0}.get(ch, 0)
-        top += ch if depth == 0 and ch != ")" else ""
-    sep = "|" if " | " in top else ";"
-    depth = 0
-    for ch in v:
-        if ch == "(":
+        if ch in "([":
             depth += 1
-        elif ch == ")" and depth > 0:
+        elif ch in ")]" and depth:
             depth -= 1
-        if ch == sep and depth == 0:
-            out.append(buf.strip())
-            buf = ""
-        else:
-            buf += ch
-    out.append(buf.strip())
-    return [o for o in out if o]
+            continue
+        top += ch if depth == 0 else ""
+    seps = (["|"] if " | " in top else []) + ([";"] if ";" in top else [])
+    return [split(s) for s in seps] or [split(";")]
+
+
+def split_options(v):
+    """The options of a question or a decision: ' | ' when the list uses it outside brackets, else ';'. A check
+    that asks whether a pick is one of the options reads option_readings, as a cell may read two ways."""
+    return option_readings(v)[0]
 
 
 def split_row(line):
@@ -117,14 +135,15 @@ def tables(text):
 
 
 def fenced(text, kind):
-    """Yield (dict, offset) for ```kind blocks with key: value lines and '- ' list items."""
+    """Yield (dict, offset) for ```kind blocks with key: value lines and '- ' list items. A value is the whole
+    line: ' #' starts no comment here, as a value may name a PR or an issue ('as built in #455')."""
     for m in re.finditer(r"```" + re.escape(kind) + r"\n(.*?)```", text, re.S):
         d, key = {}, None
         for line in m.group(1).splitlines():
             km = re.match(r"^([a-z_]+):\s?(.*)$", line)
             if km:
                 key = km.group(1)
-                d[key] = km.group(2).split(" #")[0].strip()
+                d[key] = km.group(2).strip()
             elif key and line.strip().startswith("- "):
                 d[key] = (d[key] + "\n" + line.strip()[2:]).strip()
         yield d, m.start()

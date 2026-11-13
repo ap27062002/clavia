@@ -240,10 +240,14 @@ def settled_ids(B, slice_id="", own=()):
     the reader wrote it before checking the specification already has the answer.
     A decision of this slice (its `slice:` is slice_id, or chg.md's `decisions:` names it: `own`), and a
     question such a decision answers, is left out. S3 made it after S1 wrote today.md, to settle the
-    slice's own open point, so S1's file stays right when check.py runs again later (#233)."""
+    slice's own open point, so S1's file stays right when check.py runs again later (#233).
+    A row an open question still names in `blocks:` is not settled, by an answered question or by an agreed
+    decision: its rule still waits on that question (#218)."""
     mine = {i for i, d in B["decisions"].items()
             if i in set(own) or (slice_id and (d.get("slice") or "").strip() == slice_id)}
     answered_by_mine = {q for i in mine for q in md.as_list(B["decisions"][i].get("answers"))}
+    still_open = {bid for q in B["questions"].values() if q.get("status") == "open"
+                  for bid in md.as_list(q.get("blocks"))}
     out = {}
     for q in B["questions"].values():
         if q.get("status") != "answered" or q.get("id") in answered_by_mine:
@@ -255,4 +259,4 @@ def settled_ids(B, slice_id="", own=()):
             continue
         for bid in md.as_list(d.get("changes")):
             out.setdefault(bid, f"decision {d.get('id')} ({d.get('_file')})")
-    return out
+    return {bid: why for bid, why in out.items() if bid not in still_open}

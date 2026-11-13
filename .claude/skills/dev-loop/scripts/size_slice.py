@@ -13,7 +13,8 @@ check against this script's REAL answer, instead of trusting whatever an agent r
 be (a plan stated this script's answer from memory, twice, and was wrong twice).
 
 Rules (dev-loop SKILL.md, "Short path vs. full line"):
-  1. 1 to 3 confirmed gap rows for this slice.
+  1. 1 to 3 confirmed gap rows for this slice. A slice whose rows are all dropped has nothing left to
+     build, so rule 1 holds for it: S1 (which runs first) may find the row was never a real gap.
   2. every gap row (or the ticket's own Severity field, passed with --severity) is "normal", not
      higher.
   3. no open PM question: no gap row or passed-in flag says a question is open.
@@ -115,7 +116,7 @@ def gap_rows_for_slice(gaps_path, slice_id):
                 rows.append(v)
             elif isinstance(v, list):
                 rows.extend(v)
-    return levels.slice_rows([r for r in rows if isinstance(r, dict)], slice_id, ("confirmed",))
+    return levels.slice_rows([r for r in rows if isinstance(r, dict)], slice_id, ("confirmed", "dropped"))
 
 
 def chg_text(chg_path):
@@ -127,11 +128,18 @@ def chg_text(chg_path):
 
 def decide(slice_id, gaps_path, chg_path, severity_override, inventory_path=None):
     reasons = []
-    rows = gap_rows_for_slice(gaps_path, slice_id)
+    held = gap_rows_for_slice(gaps_path, slice_id)
+    rows = [r for r in held if r.get("status") == "confirmed"]
+    dropped = [r for r in held if r.get("status") == "dropped"]
     row_ids = sorted(r.get("id", "") for r in rows if r.get("id"))
     n = len(rows)
     ok = True
-    if n == 0:
+    if n == 0 and dropped:
+        # S1 runs before this script (it writes chg.md) and may close the ticket's rows: a gap that was
+        # never real, or one already fixed. Nothing is left to build, and S1 alone is the short path.
+        reasons.append(f"0 confirmed gap rows left: all {len(dropped)} of {slice_id}'s rows are dropped, "
+                       "so nothing is left to build")
+    elif n == 0:
         reasons.append(f"0 confirmed gap rows for {slice_id} in {gaps_path} (expected 1 to {MAX_GAPS})")
         ok = False
     elif n > MAX_GAPS:

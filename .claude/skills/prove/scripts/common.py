@@ -185,6 +185,8 @@ def context_rules(B, slice_dir, named):
     mine = {levels.feature_of_block(B, i, pages) for i in own} - {None}
     out = set()
     for rule in set(reached_rules(B, rows)) - own:
+        if removed_in_book(B, rule):
+            continue
         home = levels.feature_of_block(B, rule, pages)
         if mine and home and home not in mine:
             out.add(rule)
@@ -374,17 +376,26 @@ def feature_of_row(B, row, pages=None):
     return next((f for f in (levels.feature_of_block(B, rule, pages) for rule in rules_of_row(B, row)) if f), None)
 
 
+def removed_in_book(B, i):
+    """True when the book keeps rule or row i only for its history (parse.is_removed: its own status is removed, or
+    its page's is). An id the book does not hold yet, like a rule chg.md adds, is not removed."""
+    d = next((B[store][i] for store in ("rules", "ripple", "partway", "cases") if i in B[store]), None)
+    return bool(d) and is_removed(B, d)
+
+
 def slice_ids(B, slice_dir):
     """(ids, reached, named): the book ids a slice touches: chg.md's added and changed ids, its cases.md rows, and the
     rules they reach; the rules reached, with the rows that reach each; and the ids before the reached rules.
-    An action id in chg.md (a dev-loop gap may name one) stands for the rules of that action that need a row."""
+    An action id in chg.md (a dev-loop gap may name one) stands for the rules of that action that need a row.
+    An id the book marks removed is in none of them: it is kept only for its history, so no row proves it (#211)."""
     rows = cases_rows(os.path.join(slice_dir, "cases.md"))
     named = chg_ids(os.path.join(slice_dir, "chg.md"))
     ids = {i for i in named if shape(i) in PROVEN_SHAPES}
     ids |= {rid for i in named if shape(i) == "action" for rid in rules_needing_row(B, i)}
     ids |= {rid for rid in rows if shape(rid) in PROVEN_SHAPES}
+    ids = {i for i in ids if not removed_in_book(B, i)}
     named_ids = set(ids)
-    reached = reached_rules(B, rows)
+    reached = {r: by for r, by in reached_rules(B, rows).items() if not removed_in_book(B, r)}
     ids |= set(reached)
     return ids, reached, named_ids
 

@@ -22,6 +22,9 @@ Run:  python3 test_feature_proofs.py
 13. The review has a filled section 2 row for every row; a review from before the column has a way out (#280).
 14. --slice never asks more than the whole feature, and refuses a slice that touches nothing of it.
 15. A thing rule with no home feature: the gate's stop says how to give it one.
+16. An action that writes a text field from a screen needs a row that types 60 characters without a pause and
+   reads them back after a reload (P30, #326).
+17. write-prd's where-items-show and outside-must-not-hold case rows link their rule for P27 (#234, #248).
 Exit code 1 if any test fails.
 """
 import io
@@ -183,7 +186,7 @@ code1, after = book_check(book)
 ok("write-prd's check.py finds no new fault in the book with the feature row", code1 == code0 and after == before,
    sorted(set(after) - set(before)))
 code, out = cli("check", book, "--feature", "feat.labels")
-ok("check exits 0 and prints P20 and up at 0", code == 0 and out.count(" block 0") == len(fp.FEATURE_CHECKS) == 10, out)
+ok("check exits 0 and prints P20 and up at 0", code == 0 and out.count(" block 0") == len(fp.FEATURE_CHECKS) == 11, out)
 code, out = cli("check", book, "--all")
 ok("check --all lists every feature's missing rules as JSON",
    code == 0 and '"feat.labels": []' in out and "project.create.r.name-required" in out, out)
@@ -240,6 +243,60 @@ add_states(b)
 got = firing(b)
 ok("planted: a second control that starts the action, pressed by no row, fires P29 and names only it",
    [i.split()[0] for i in got.get("P29", [])] == ["screen.task-board.remove-label"], got)
+
+# #218: the row's action passes through the project list, whose every control starts an action of another
+# feature (projects). Its states rows belong to that feature's page: P25 and P28 ask none of feat.labels
+b = fresh()
+add_row(b, GOOD.replace("Ben opens screen.label-admin", "Ben opens screen.project-list, then screen.label-admin"))
+add_states(b)
+ok("planted: a screen of another feature that the row only passes through needs no states rows here",
+   firing(b) == {}, firing(b))
+b = fresh()
+add_row(b, GOOD.replace("Ben opens screen.label-admin", "Ben opens screen.task-board, then screen.label-admin"))
+scr = os.path.join(b, "screens", "index.md")
+row = '| screen.label-admin.delete | Delete | each label row | label.delete | actor.member | app:web/LabelAdmin.tsx "Delete" |'
+text = open(scr).read()
+assert row in text
+open(scr, "w").write(text.replace(row, row + "\n| screen.task-board.remove-label | Remove label | each task card's "
+                                  'label menu | label.delete | actor.member | app:web/TaskBoard.tsx "Remove label" |'))
+page = os.path.join(b, "proofs.md")
+text = open(page).read()
+gone = "| screen.task-board | empty | n/a: a project always has its board |\n"
+assert gone in text
+open(page, "w").write(text.replace(gone, ""))
+add_states(b)
+got = firing(b)
+ok("planted: a screen that also holds a control of this feature still needs its states rows (P25)",
+   [i.split(":")[0] for i in got.get("P25", [])] == ["screen.task-board"], got)
+
+
+def project_pages(book, old, new):
+    """Set the status line of the project create and archive pages, the actions of screen.project-list's controls."""
+    for f in ("part-1-work/project/create.md", "part-1-work/project/archive.md"):
+        p = os.path.join(book, f)
+        text = open(p).read()
+        assert re.search(old, text, re.M), (f, old)
+        open(p, "w").write(re.sub(old, new, text, flags=re.M))
+
+
+# A screen whose controls start only removed actions has no other owner: no feature's row presses those
+# controls. The row passes through it, so P25 and P28 ask its states here
+b = fresh()
+project_pages(b, r"^status: draft$", "status: removed")
+add_row(b, GOOD.replace("Ben opens screen.label-admin", "Ben opens screen.project-list, then screen.label-admin"))
+add_states(b)
+got = firing(b)
+ok("planted: a screen whose controls start only removed actions still needs its states rows (P25, P28)",
+   sorted({i.split(":")[0] for k in ("P25", "P28") for i in got.get(k, [])}) == ["screen.project-list"], got)
+# While every rule of those other actions waits on a question, that feature asks no row to press them (P29), so
+# no feature would ask the screen's states. The labels row that opens it must
+b = fresh()
+project_pages(b, r"^status: (today|decided)$", "status: unknown")
+add_row(b, GOOD.replace("Ben opens screen.label-admin", "Ben opens screen.project-list, then screen.label-admin"))
+add_states(b)
+got = firing(b)
+ok("planted: a screen whose other feature has no rule that needs a row yet still needs its states rows here",
+   sorted({i.split(":")[0] for k in ("P25", "P28") for i in got.get(k, [])}) == ["screen.project-list"], got)
 
 STATE_PLANTS = [
     ("a state row naming no proof row", "| screen.label-admin | normal | proof.label-delete-untags |", "| screen.label-admin | normal | proof.nothing |"),
@@ -840,6 +897,113 @@ edit(b, os.path.join("part-1-work", "workspace", "00-about.md"), "id: workspace.
 B = parse(b)
 ok("with its own feature: key the rule has a home, and that feature lists it (P20)",
    RID in fp.missing_rules(B, {}, "feat.tasks"), fp.missing_rules(B, {}, "feat.tasks"))
+
+# ---- 16. a text box typed fast keeps every key (P30, #326)
+# todo.950609: a box whose effect reported to its parent on each key dropped 1 character in 50 ('juliet' saved as
+# 'juiet'), and every test typed a short word or paused between keys
+b = fresh()
+got = firing(b, "feat.tasks").get("P30", [])
+ok("planted: task.create writes a text field from a screen, and no row types fast there: P30 fires",
+   any(i.startswith("task.create writes task.f.assignee-email, task.f.title from screen.task-board") for i in got), got)
+ok("task.remind writes no text field from a screen (a timer starts it), so P30 never asks it",
+   not any(i.startswith("task.remind") for i in got), got)
+ok("label.delete writes no text field, so feat.labels has no P30 item", not firing(b).get("P30"), firing(b))
+FAST = ('| proof.title-typed-fast | task.create.r.project-active | "project P1 is active; actor.member Ana is in it" | '
+        '"actor.member Ana opens screen.task-board, presses Add task and {how}" | '
+        '"screen: {read}; stored: the task row of T1 holds the title; fail if: {fail}" | screen, stored | draft | '
+        'not run | none yet | n/a: written from the book |')
+TYPED = "types a 64-character title without a pause"
+SEEN = "after a reload, screen.task-board shows the card of T1 with all 64 characters of the title, in order"
+for how, read, fail, settles, name in (
+        (TYPED, SEEN, "a character is missing or out of order", True,
+         "a row that types 64 characters without a pause and reads them after a reload settles P30"),
+        ("types a 20-character title without a pause", SEEN, "a character is missing", False,
+         "planted: 20 characters, under 60, do not settle P30"),
+        ("types a 64-character title", SEEN, "a character is missing", False,
+         "planted: typing with no 'without a pause' does not settle P30"),
+        (TYPED, "screen.task-board shows the card of T1", "a character is missing", False,
+         "planted: no read back after a reload does not settle P30"),
+        (TYPED, "screen.task-board shows the card of T1", "after a reload the title is cut", False,
+         "planted: a reload named only in fail if: does not settle P30"),
+        (TYPED, "the board does not reload, and the card of T1 shows the title", "a character is missing", False,
+         "planted: 'does not reload' is no read back after a reload, so P30 stays (#337)"),
+        ("types 64 characters into the search box without a pause", SEEN, "a character is missing", False,
+         "planted: 64 characters typed into the search box, not the title box, do not settle P30 (#337)"),
+        ("types a 64-character title with no delay between keys",
+         "after the page refreshes, screen.task-board shows all 64 characters of the title of T1", "a key is missing",
+         True, "'with no delay between keys' and 'after the page refreshes' settle P30 (#337)"),
+        ("types the 64-character title without a pause", SEEN, "a character is missing", True,
+         "'types the 64-character title' settles P30: any word may come before the count (#337)"),
+        ("types 64 characters into task.f.title without a pause", SEEN, "a character is missing", True,
+         "a row that names the field by its id settles P30"),
+        (TYPED, "after a reload, screen.task-board shows the card of T1", "a character is missing", False,
+         "planted: a reload part that never names the title reads no saved title, so P30 stays (#337)")):
+    b = fresh()
+    add_row(b, FAST.format(how=how, read=read, fail=fail))
+    got = [i for i in firing(b, "feat.tasks").get("P30", []) if i.startswith("task.create")]
+    ok(name, (not got) == settles, got)
+
+# every type cell that holds typed words is a text field, not only the exact cell "text" (#337)
+for kind in ("long text", "string", "text (markdown)"):
+    b = fresh()
+    edit(b, os.path.join("part-1-work", "task", "00-about.md"), "| task.f.title | title | `title` | text |",
+         f"| task.f.title | title | `title` | {kind} |")
+    got = firing(b, "feat.tasks").get("P30", [])
+    ok(f"planted: a title of type '{kind}' is a text field, and P30 fires on it",
+       any(i.startswith("task.create writes") and "task.f.title" in i for i in got), got)
+b = fresh()
+for cell in ("| task.f.title | title | `title` | text |",
+             "| task.f.assignee-email | assignee email | `assignee_email` | text |"):
+    edit(b, os.path.join("part-1-work", "task", "00-about.md"), cell, cell.replace("| text |", "| number |"))
+got = firing(b, "feat.tasks").get("P30", [])
+ok("an action that writes no text-like field (like a game's score, a number) gets no P30 item",
+   not any(i.startswith("task.create") for i in got), got)
+# another kind of app: a chat app's message box, a field of type 'long text' named 'message'
+CHAT = {"screen.chat-room"}
+ok("chat app: a row that types a 300-character message without a pause and reads it after a reload settles P30",
+   fp.types_fast("actor.member Ana opens screen.chat-room and types a 300-character message without a pause",
+                 "screen: after a reload, screen.chat-room shows the whole message, all 300 characters; "
+                 "fail if: a character is missing", CHAT, "message.f.body", "message"))
+ok("planted: chat app: typing into the room's search box does not settle the message box",
+   not fp.types_fast("actor.member Ana opens screen.chat-room and types 300 characters into the search box "
+                     "without a pause", "screen: after a reload, screen.chat-room shows the message",
+                     CHAT, "message.f.body", "message"))
+
+# ---- 17. write-prd's new case kinds link a rule to where it is seen (K104 for #234, K105 for #248)
+# A rule a screen's where-items-show row names is seen on that screen; a rule an outside-must-not-hold row names hands
+# a value outside. P27 reads both from the case rows, never from the rule's words.
+# P27 already read a screen case row of any kind before K104 (#337), so the new part is K104 itself: a screen with
+# no where-items-show row is a gap in the book, so the rule that says where things show gets its link
+b = fresh()
+edit(b, os.path.join("screens", "index.md"),
+     "| screen.label-admin.k.where-items-show | where-items-show | n/a: the page shows one kind of item, labels, in one list |\n",
+     "")
+code_k, lines_k = book_check(b)
+ok("planted: a screen with no where-items-show row fails write-prd's K104, so the book links where a rule shows",
+   code_k == 1 and any(ln.lstrip().startswith("K104") for ln in lines_k), lines_k)
+b = fresh()
+no_screen_text_row(b)
+add_row(b, STORED_ONLY)
+add_states(b)
+edit(b, os.path.join("screens", "index.md"),
+     "| screen.label-admin.k.where-items-show | where-items-show | n/a: the page shows one kind of item, labels, in one list |",
+     "| screen.label-admin.k.where-items-show | where-items-show | label.delete.r.untag |")
+ok("planted: a rule a where-items-show row names, proved by stored data only, fires P27 for that screen (#234)",
+   any(i.startswith("label.delete.r.untag: it is seen on screen.label-admin (screen case row "
+                    "screen.label-admin.k.where-items-show names it)") for i in p27(b)), p27(b))
+b = fresh()
+edit(b, os.path.join("part-1-work", "task", "remind.md"), "| task.remind.k.outside | outside | task.remind.x.sent-once |",
+     "| task.remind.k.outside | outside | n/a: planted, so only the new row links the rule |")
+edit(b, os.path.join("part-1-work", "task", "remind.md"), "cases: [time, outside]", "cases: [time]")
+ok("with no outside link, the reminder rule is not asked a reader's row", not p27(b, "feat.tasks"), p27(b, "feat.tasks"))
+edit(b, os.path.join("part-1-work", "task", "remind.md"),
+     "| task.remind.k.outside-must-not-hold | outside-must-not-hold | n/a: the email holds only the task's title and due "
+     "date, both typed by a member, and no link or host |",
+     "| task.remind.k.outside-must-not-hold | outside-must-not-hold | task.remind.r.send-once |")
+got = p27(b, "feat.tasks")
+ok("planted: a rule an outside-must-not-hold row names needs a row that reads the output as its reader gets it (#248)",
+   any(i.startswith("task.remind.r.send-once: it hands a value to someone outside the app (case row "
+                    "task.remind.k.outside-must-not-hold names it)") for i in got), got)
 
 print("all feature_proofs tests passed" if not fails else f"{len(fails)} failed: {fails}")
 sys.exit(1 if fails else 0)

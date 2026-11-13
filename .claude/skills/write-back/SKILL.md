@@ -151,7 +151,7 @@ python3 <plugin>/skills/write-back/scripts/finish.py <book> <work>/slices/<slice
 
 `--draft` shows every fault except the ones `finish.py` fixes (the note's place, the `CHANGES.md` line, `status: done`, the gap list).
 A check's `where` and `test` paths in section 2 start at `<plugin>`, the folder that holds `skills/` (`.claude` in an app repo).
-`finish.py` refuses while any cell says `todo` or the book's own check has a blocking fault. It fills section 3's `reason written` cells itself. Then it closes the gaps, moves the note to `changes/done/` with `status: agreed`, adds one line to `CHANGES.md`, builds again, and runs `check.py`. It must exit 0.
+`finish.py` refuses while any cell says `todo` or the book's own check has a blocking fault. It judges the book check the way `check.py <book>` does: a check the book's `known-faults.json` lists at or below its count warns, not blocks. Those are old faults a skills update brought. Without the list, finish once refused a slice for thousands of faults, none of its own (#268). It fills section 3's `reason written` cells itself. Then it closes the gaps, moves the note to `changes/done/` with `status: agreed`, adds one line to `CHANGES.md`, builds again, and runs `check.py`. It must exit 0.
 
 | Check | Blocks | What it asks |
 |---|---|---|
@@ -163,7 +163,7 @@ A check's `where` and `test` paths in section 2 start at `<plugin>`, the folder 
 | WB05 | yes (report with `--draft`) | the change note is in `changes/done/`, not `changes/open/`; status `agreed`; its ids exist; every moved rule is in it; its rows table and its change block name the same ids; `CHANGES.md` has one line naming it |
 | WB06 | yes | every gap row a passed proof fixes is `dropped` in `gaps.json` with reason `fixed: <proof id> (<chg id>)`, and no such row is left open; section 3's `reason written` holds that reason (`finish.py writes it` only with `--draft`) |
 | WB07 | yes | every recheck row this change reaches has result `ok` or `changed: <an id in the book>` |
-| WB08 | yes | the book's own check (`<plugin>/skills/write-prd/book/scripts/check.py`) has every blocking count at 0 |
+| WB08 | yes | the book's own check (`<plugin>/skills/write-prd/book/scripts/check.py`) has every blocking count at 0, as `check.py <book>` judges it: a check `known-faults.json` lists at or below its count warns |
 | WB09 | yes | with an as-built book: each moved rule is there, `today`, and cites the same code file; each changed folder has a section 5 row |
 | WB11 | yes | `<plugin>/skills/check-today/scripts/bugs.py check --stage closed` passes on the slice: every bug has a class (B3); a code bug names the book row that is right (B4); a book bug names why missed (B5), its change note (B6) and stop repeat (B7); a code bug a person reported names the step that let it through and its stop repeat (B8); 3 fresh finders, one of them by code, a fresh judge, and no similar miss left `open` (M1 to M6). Each item starts with the bugs.py check id |
 | WB12 | yes | every failed proof's bug (`bug: bug.<slug>` in its fail row of `proof-results.md`) has a row in `bugs.md`, so it has a class; a fail row with no bug cell fails too |

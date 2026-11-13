@@ -19,7 +19,7 @@ import re
 import subprocess
 import sys
 
-from common import (FINISH_WRITES, GAP_SCRIPTS, HERE, TODO, book_check, WB_FILE, WB_SECTIONS, find_change, fixed_reason, load_json, md, parse,
+from common import (FINISH_WRITES, GAP_SCRIPTS, HERE, TODO, book_check, book_faults, WB_FILE, WB_SECTIONS, find_change, fixed_reason, load_json, md, parse,
                     passed, proof_results, read, save_json, section_rows, slice_proofs, write)
 import build  # noqa: E402  (write-prd)
 
@@ -109,7 +109,7 @@ def main(argv=None):
         return 1
     inv = load_json(a.inventory) if a.inventory else None
     build.build(book)
-    res = book_check.run(book, inv)
+    res = book_faults(book, inv)
     bad = {k: r for k, r in res.items() if r["blocking"] and r["items"] and not r.get("skipped")}
     if bad:
         print("refused: the book check has blocking faults")

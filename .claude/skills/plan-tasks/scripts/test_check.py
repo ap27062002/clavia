@@ -436,6 +436,21 @@ def main():
         fails.append("a test task naming its ripple proof's old rule must pass P03 and P05:\n" + out)
     else:
         print("ok: a ripple proof's old rule is accepted on the task that names the proof")
+    # 6b. #211: must pass: the slice reaches a rule of an action the book marks removed, and no row proves it.
+    #     The book keeps that rule only for its history, so P20 asks no row of it.
+    b, s = copy()
+    edit(os.path.join(b, "part-1-work", "project", "create.md"), "status: draft\n", "status: removed\n")
+    cite_rule(s, "project.create.r.name-required")
+    code, out = run("check.py", b, s)
+    if fired(out, "P20") or "project.create.r.name-required" in out:
+        fails.append("P20 must ask no row of a rule the book marks removed:\n" + out)
+    else:
+        print("ok: P20 asks no row of a rule of a removed action")
+    b, s = copy()
+    cite_rule(s, "project.create.r.name-required")
+    code, out = run("check.py", b, s)
+    if not fired(out, "P20"):
+        fails.append("P20 must still ask a row of the same rule while its action is live:\n" + out)
     # 7. a depth marked '(default ...)' in features.md is only proposed (R02), not chosen
     b, s = copy()
     edit(os.path.join(b, "part-0-front", "features.md"), "| part-1-work | full |", "| part-1-work | full (default 1) |")

@@ -24,9 +24,9 @@ if not os.path.isdir(BOOK_SCRIPTS):
 sys.path.insert(0, BOOK_SCRIPTS)
 
 import md  # noqa: E402,F401  (write-prd)
-from ids import action_of, kind_id, shape, thing_of  # noqa: E402,F401  (write-prd)
+from ids import FIND as ID_FIND, action_of, kind_id, shape, thing_of  # noqa: E402,F401  (write-prd)
 from levels import LEVELS, is_edge_rule, own_feature  # noqa: E402,F401  (write-prd: main and edge)
-from parse import SRC, ids_in, is_removed, is_write, live_features, parse, removed_lines, sections  # noqa: E402,F401  (write-prd)
+from parse import SRC, ids_in, is_removed, is_write, live_features, live_text, parse, removed_lines, sections  # noqa: E402,F401  (write-prd)
 
 sys.path.append(os.path.join(os.path.dirname(SKILL), "write-prd", "readers"))
 from roots import find_root  # noqa: E402  (write-prd: the one home of how a sources root is read)
@@ -282,6 +282,99 @@ def quote_found(source, alias_map):
         return f"no file {alias}:{path}"
     with open(full, errors="ignore") as fh:
         return None if quote in fh.read() else f"quote not in {alias}:{path}"
+
+
+def live_id(B, i):
+    """The id a book uses now for `i`: `i` itself, or the id a page's `old_ids` names in its place
+    (`<old> -> <live>`), followed to the end. A gap row, a done row or a code comment may name an id the
+    book has since renamed (#266). Every compare and every citation reads the id through this first."""
+    seen = set()
+    while i in B["live_id_of"] and i not in B["defs"] and i not in seen:
+        seen.add(i)
+        i = B["live_id_of"][i]
+    return i
+
+
+def renamed_ids(B):
+    """{old id: live id} for every renamed id of the book whose live id it still has."""
+    return {o: live_id(B, o) for o in sorted(B["live_id_of"]) if o not in B["defs"] and live_id(B, o) != o}
+
+
+def rule_says(d):
+    """A rule's own text: its heading's title and the sentence under it, before its fenced block. Not the page, and
+    not the block's fields (its `sources:` quote code, not the book)."""
+    before = d["_text"][: d["_off"]]
+    chunk = before[before.rfind("\n#### ") + 1:]
+    head, _, rest = chunk.partition("\n")
+    title = head.split("·", 1)[-1].strip()
+    sentence = re.sub(r"\s+", " ", rest.replace("**", "")).strip()
+    # the full sentence, not cut short: a confirmer kept reopening the page to see
+    # the part that was cut at the old 300 characters (todo.13)
+    return f"{title}: {sentence}"[:1000] if sentence else title
+
+
+# How many words in a row of a row's `target_says` must be in its rule's own text (G15).
+QUOTE_WORDS = 5
+
+_SPELLED = {w: n for n, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                                       "fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
+_SPELLED.update({w: 10 * n for n, w in enumerate("thirty forty fifty sixty seventy eighty ninety".split(), 3)})
+_SCALE = {"hundred": 100, "thousand": 1000, "million": 1000000}
+
+
+def _words(text):
+    """The words of a text, lower case, marks aside. A number keeps its own form: 1,000 is 1000, 2.5 stays 2.5."""
+    plain = re.sub(r"(?<=\d),(?=\d{3}\b)", "", (text or "").replace("**", "").lower())
+    return re.findall(r"\d+(?:\.\d+)?|[a-z]+", plain)
+
+
+def numbers_in(words):
+    """Every number the words name, in digits or spelled out (fifty, twenty-five, two hundred and ten, a thousand):
+    a set of strings. A lone "one" is left out: it is as often a word ("no one", "each one") as a number."""
+    out, n, run, last = set(), 0, [], ""
+    for w in words + [""]:
+        if w in _SPELLED and not (run and run[-1] in _SPELLED and _SPELLED[run[-1]] < 20 and run[-1] not in _SCALE):
+            n, run = n + _SPELLED[w], run + [w]
+        elif w in _SCALE and (run or last == "a"):
+            n, run = (n or 1) * _SCALE[w], run + [w]
+        elif w == "and" and run and run[-1] in _SCALE:
+            pass
+        else:
+            if run and run != ["one"]:
+                out.add(str(n))
+            n, run = 0, []
+            if w in _SPELLED:
+                n, run = _SPELLED[w], [w]
+            elif re.fullmatch(r"\d+(?:\.\d+)?", w):
+                out.add(w)
+        last = w
+    return out
+
+
+def target_not_in_rule(B, book_id, said):
+    """None when `said` quotes the rule `book_id`: some QUOTE_WORDS words in a row of it (all of it, when it or the
+    rule is shorter) are in the rule's own text (rule_says), case and marks aside, and every number it names is a
+    number of that text (1,000 is 1000, fifty is 50). Else why not. A leading `[status]` is find.py's own label, so
+    it is not counted. A book id that is not a live rule of the book is not judged here (G1 judges a missing id).
+    A confirmer who writes the target from memory, or from an older page, writes words the rule does not hold
+    (#303). What this does not judge: a wrong fact told in the rule's own words, and a rule that is silent on the
+    case. Those stay the reviewer's."""
+    d = B["rules"].get(book_id)
+    if not d or is_removed(B, d):
+        return None
+    own = _words(rule_says(d))
+    words = _words(re.sub(r"^\s*\[[^\]]*\]\s*", "", said or ""))
+    if not words:
+        return "says nothing"
+    n = min(QUOTE_WORDS, len(words), len(own))
+    text = " " + " ".join(own) + " "
+    if not any(f" {' '.join(words[i:i + n])} " in text for i in range(len(words) - n + 1)):
+        return f"no {n} words in a row of target_says are in the text of rule {book_id}"
+    # a number is the fact most often remembered wrong: 30 days where the rule now says 14
+    gone = sorted(numbers_in(words) - numbers_in(own), key=float)
+    if gone:
+        return f"target_says names {', '.join(gone)}, and rule {book_id} does not"
+    return None
 
 
 def cell(v):

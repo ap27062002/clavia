@@ -79,6 +79,8 @@ sources:
 <!-- EXAMPLE below. A rule used by a part-way row needs an example whose states name that state (check K20).
      A rule of a write (not a refusal) ends one example on a then line "read back: <the next place that shows
      the result>": the list after the person leaves the page, the reopened record, the next run (check K76).
+     A refusal (an If rule, or who-may or locked in its cases) has 2 examples: one it refuses, and one just across
+     the line where the call goes ahead. The second may be another rule's example; it names both rules.
      An ordering rule's example has one row from every source the screen draws at that level.
      A rule that acts only on a change or only once has 'remembers: <what holds the earlier value>, until <when>'
      in its rule block (check K80), and an example that reloads or reopens. -->
@@ -113,7 +115,7 @@ proof: none
 
 ## 6. Other cases
 <!-- One row per case write-prd's CASES.md asks of an action, when its 'asked when' cell fits this page.
-     CASES.md is the one list of kinds and questions (checks K26, K77, K82, K91, K96, F1). Each names a rule,
+     CASES.md is the one list of kinds and questions (checks K26, K77, K82, K91, K96, K100, K105, F1). Each names a rule,
      an example, a question, or "n/a: <reason>". A case no kind asks may get its own row, with a new kind name.
      EXAMPLE ROWS below. -->
 | id | case | rule, example or reason |
@@ -130,6 +132,7 @@ proof: none
 | project.archive.k.read-cap | read-cap | n/a: the archive cancels reminders with one update over the project's tasks; no read returns rows |
 | project.archive.k.server-check | server-check | project.r.who-may |
 | project.archive.k.outside-value | outside-value | n/a: the archive cancels reminders and sends no value out |
+| project.archive.k.outside-must-not-hold | outside-must-not-hold | n/a: the archive sends nothing out |
 | project.archive.k.confirm-first | confirm-first | project.archive.r.asks-first |
 
 ## 7. Screen text that must match

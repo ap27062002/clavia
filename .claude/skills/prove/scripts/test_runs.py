@@ -70,6 +70,20 @@ ok("the slice's rule is covered, so no_proof is empty", S["no_proof"] == {}, S["
 root2, book2, sdir2 = fresh([])
 S2 = slice_proofs(parse(book2), book2, sdir2)
 ok("planted: a slice whose rule has no agreed row lists it under no_proof", list(S2["no_proof"]) == ["label.delete.r.untag"])
+# #211: a rule the book marks removed is kept only for its history; a slice that reaches it asks no row of it
+page = os.path.join(book2, "part-2-labels", "label", "delete.md")
+t = open(page).read()
+write(page, t.replace("## 3. Examples", "#### label.delete.r.warn-first · Deleting a label asks first\n**When** a member "
+                      "deletes a label, **the system shall** ask first.\n\n```rule\nid: label.delete.r.warn-first\n"
+                      "ears: event\nuses: []\ncases: []\nstates: []\nstatus: removed\ndecision: none\nquestions: []\n"
+                      "examples: []\nproofs: []\nsources: []\n```\n\n## 3. Examples", 1))
+write(os.path.join(sdir2, "cases.md"), "## 3. Ripple rows\n| id | row kind | other end | book says | answer | reason | "
+      "question | door | source |\n|---|---|---|---|---|---|---|---|---|\n| label.delete~task.l.labels | end-of-life | "
+      "task.l.labels | clear | clear | the label leaves every task; it no longer asks first, see "
+      "label.delete.r.warn-first | none | two-way | see label.delete~task.l.labels |\n")
+S2 = slice_proofs(parse(book2), book2, sdir2)
+ok("planted: a rule the book marks removed is in no_proof of no slice that reaches it (#211)",
+   "label.delete.r.warn-first" not in S2["no_proof"] and "label.delete.r.untag" in S2["no_proof"], S2["no_proof"])
 # a dev-loop short-path slice whose gap names the action, not a rule
 root3, book3, sdir3 = fresh([ROW.format(pid="proof.untag", status="agreed", last="not run", case="none yet")])
 write(os.path.join(sdir3, "chg.md"), "```change\nid: chg.2026-11-03.label-delete\nadded: []\nchanged: [label.delete]\n"

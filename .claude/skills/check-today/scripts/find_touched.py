@@ -9,6 +9,9 @@ For code it lists each seed action's own source file (for a record the frontend 
 that does it), its automation's file and the files that start it. It also follows the inventory one hop:
 the automations a seed automation calls, and every automation that writes a store the seed or called automations read.
 With --gaps, the book id of every confirmed gap row of that slice is a seed too.
+A rule seed (or another row of an action page) lists itself, its action and thing by name, every book id its
+rule block names (uses, states, examples and the rest) and the rows that name it, not its action's whole graph.
+Its code is the files its sources cite, its action's code, and the files that name its thing's table.
 Every row of a seed action is listed, its screen text rows (.t.) too. The holder table of every link that
 points at a seed thing is searched like the thing's own table. An automation that more than --max-callers
 others call (a shared gate, like a rights check) is skipped and counted: in the second run such gates added
@@ -21,8 +24,8 @@ import re
 import sys
 from datetime import datetime, timezone
 
-from common import (VERSIONED, action_of, code_aliases, highest_version, load_json, parse, read, save_json,
-                    shape, thing_of)
+from common import (VERSIONED, action_of, code_aliases, highest_version, load_json, md, parse, read, save_json,
+                    shape, source_parts, split_sources, thing_of)
 import levels  # noqa: E402  (write-prd: the rows one ticket's slice id holds)
 
 TEXT_EXT = (".json", ".ts", ".tsx", ".js", ".jsx", ".py", ".groovy", ".sql", ".java", ".kt", ".go", ".rb", ".cs")
@@ -71,16 +74,44 @@ class Finder:
     def seed(self, i):
         B = self.B
         self.add(i, "seed")
-        act = i if i in B["actions"] else action_of(i)
-        if act in B["actions"]:
-            self.seed_action(act)
-        # a thing or an action opens the whole thing; a field, state or link seed adds itself and names its thing
+        if i in B["actions"]:
+            self.seed_action(i)
+        elif action_of(i) in B["actions"]:
+            # a rule or another row of an action page opens only its own touches, not the whole action (#268)
+            self.seed_row(i, action_of(i))
+        # a thing or an action opens the whole thing; a field, state, link or rule seed adds itself and names its thing
         t = thing_of(i)
         if t in B["things"]:
-            if shape(i) in ("thing", "action") or act in B["actions"]:
+            if shape(i) == "thing" or i in B["actions"]:
                 self.seed_thing(t)
             else:
                 self.add(t, f"thing of {i}")
+
+    def seed_row(self, i, a):
+        """A seed inside an action page (a rule, an example, a case row): itself, its action by name, every book id
+        its block names (uses, states, examples, questions, proofs and any other id field), the code files its
+        sources cite, and every row that names it. A change to one rule's text once had to list the whole action's
+        links, states and history, none of them changed (#268). A seed that read only uses and examples dropped
+        the state its rule names and the flow file it cites (#337)."""
+        B = self.B
+        self.add(a, f"action of {i}")
+        d = B["rules"].get(i) or B["examples"].get(i) or {}
+        for key, val in d.items():
+            if key in ("id", "sources") or key.startswith("_") or not isinstance(val, str):
+                continue
+            for x in md.as_list(val):
+                if x != i and (shape(x) not in (None, "thing") or x in B["things"]):
+                    self.add(x, f"named by {i}")
+        for cell in md.as_list(d.get("sources")):
+            for src in split_sources(cell):
+                got = source_parts(src)
+                if got:
+                    self.add_code(got[0], got[1], f"source of {i}")
+        for group, col in (("ripple", "rule"), ("partway", "rule"), ("cases", "rule, example or reason"),
+                           ("screen_cases", "rule, example or reason"), ("screen_texts", "rule")):
+            for rid, r in B[group].items():
+                if re.search(rf"(?<![\w.-]){re.escape(i)}(?![\w-]|\.\w)", r.get(col) or ""):
+                    self.add(rid, f"names {i}")
 
     def seed_action(self, a):
         B = self.B
@@ -263,6 +294,8 @@ def main():
     for s in seeds:
         f.seed(s)
     seed_actions = {s if s in B["actions"] else action_of(s) for s in seeds} & set(B["actions"])
+    # a rule seed greps its action's thing's table too: the code that changes a rule is often a file no automation
+    # of the inventory names, like a newer version of a flow (#337)
     seed_things = {s for s in seeds if shape(s) == "thing"} | {B["actions"][a].get("thing") for a in seed_actions}
     seed_things.discard(None)
     f.from_inventory(seed_actions, seed_things)

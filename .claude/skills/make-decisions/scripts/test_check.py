@@ -476,7 +476,40 @@ def row_waits_on_open_question(root):
          "cases: [project.archive~task.s.reminder-due, project.archive.t.confirm]")
 
 
+def options_by_bar(root, *_):
+    """#213: an options cell split with ' | ', whose first option holds a ';'. write-prd's md.split_options, the one
+    reader, gives 2 options; decide-cases C07 reads it the same way."""
+    pick = "cancel waiting reminders; their timers too"
+    edit(root, QUESTIONS, "options: [cancel waiting reminders; still send waiting reminders]",
+         f"options: [{pick} | still send waiting reminders]")
+    edit(root, QUESTIONS, "recommended: cancel waiting reminders\n", f"recommended: {pick}\n")
+    edit(root, QUESTIONS, "reference_option: cancel waiting reminders\n", f"reference_option: {pick}\n")
+
+
+def options_in_square(root, *_):
+    """An option that holds '[a; b]': the ';' inside square brackets does not split, as in the old as_options."""
+    pick = "cancel waiting reminders [due; queued]"
+    edit(root, QUESTIONS, "options: [cancel waiting reminders; still send waiting reminders]",
+         f"options: [{pick}; still send waiting reminders]")
+    edit(root, QUESTIONS, "recommended: cancel waiting reminders\n", f"recommended: {pick}\n")
+    edit(root, QUESTIONS, "reference_option: cancel waiting reminders\n", f"reference_option: {pick}\n")
+
+
+def options_bar_inside_semicolon(root, *_):
+    """A ';' list whose option holds ' | ': the cell reads both ways (md.option_readings), and the pick is one
+    whole option of the ';' reading."""
+    edit(root, QUESTIONS, "options: [cancel waiting reminders; still send waiting reminders]",
+         "options: [cancel waiting reminders; still send waiting | queued reminders]")
+
+
 MUST_PASS = [
+    ("an options cell split with ' | ', with a ';' inside one option, passes D9 as it passes C07 (#213)",
+     options_by_bar, ()),
+    ("an option that holds '[due; queued]' is one option in D9", options_in_square, ()),
+    ("a ';' list whose second option holds ' | ' still has the pick as one whole option (D9)",
+     options_bar_inside_semicolon, ()),
+    ("a blind door test written 'no: <reason>' reads as no, the same as 'no, <reason>' (#213)", edit,
+     (REVIEW, "| no, the dialog only reads a count |", "| no: the dialog only reads a count |")),
     ("a decided row that also names a question still open stays unknown (#239)", row_waits_on_open_question, ()),
     # #235: a person settled the one-way question in a plain book decision with no slice key, backed by a PM row
     ("a person's plain book decision answers a one-way question; name_decisions.py writes it back",

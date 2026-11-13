@@ -118,6 +118,22 @@ def main():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+    # md.split_options, the one options reader: a separator inside [ ] or ( ) never splits, and never picks the
+    # separator. A cell with ' | ' and ';' both outside brackets reads both ways (md.option_readings)
+    import md
+    for cell, want in (
+            ("[keep the list [todo; done] as it is; drop the list]", [["keep the list [todo; done] as it is",
+                                                                     "drop the list"]]),
+            ("[keep the list [todo | done] as it is; drop the list]", [["keep the list [todo | done] as it is",
+                                                                      "drop the list"]]),
+            ("[a (p | q); b]", [["a (p | q)", "b"]]),
+            ("[a; b (x; y)]", [["a", "b (x; y)"]]),
+            ("show the a | b filter; hide the filter", [["show the a", "b filter; hide the filter"],
+                                                        ["show the a | b filter", "hide the filter"]])):
+        got = md.option_readings(cell)
+        check(got == want, f"md.option_readings({cell!r}) is {want} (got {got})")
+        check(md.split_options(cell) == want[0], f"md.split_options({cell!r}) is its first reading")
+
     if fails:
         print(f"{len(fails)} failed")
         sys.exit(1)

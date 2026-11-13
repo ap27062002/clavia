@@ -220,7 +220,7 @@ def read_blind(review_text):
         for tb in md.tables(body):
             if tb["header"] == BLIND_HEADER:
                 for r in tb["rows"]:
-                    out[r["outcome"].strip()] = {t: (r.get(t) or "").strip().split(",")[0].strip().lower()
+                    out[r["outcome"].strip()] = {t: (yes_no(r.get(t)) or ((r.get(t) or "").strip(),))[0]
                                                  for t in DOOR_TESTS}
     return out
 
@@ -263,27 +263,6 @@ def work_dir(book):
 def slice_id_of(slice_dir, fm=None):
     sid = (fm or {}).get("slice", "").strip()
     return sid or os.path.basename(os.path.abspath(slice_dir).rstrip(os.sep))
-
-
-def as_options(v):
-    """'[a; b; c]' -> ['a', 'b', 'c']. The book's question and decision blocks split options by ';'."""
-    v = (v or "").strip()
-    if v.startswith("[") and v.endswith("]"):
-        v = v[1:-1]
-    # split only on a ';' outside ( ) and [ ]: an option may hold '(a; b)' (the second run: D9 and D11 broke)
-    out, depth, cur = [], 0, ""
-    for ch in v:
-        if ch in "([":
-            depth += 1
-        elif ch in ")]" and depth:
-            depth -= 1
-        if ch == ";" and depth == 0:
-            out.append(cur)
-            cur = ""
-        else:
-            cur += ch
-    out.append(cur)
-    return [x.strip() for x in out if x.strip()]
 
 
 def norm(s):
@@ -484,13 +463,23 @@ def read_questions(path):
     return out
 
 
+YES_NO = re.compile(r"^(yes|no)\b[,;:\s-]*(.*)$", re.I | re.S)
+
+
+def yes_no(cell):
+    """(yes|no, reason) from a door test answer: 'no, <reason>', 'no: <reason>', 'no; <reason>' or 'no'. None when it
+    says neither. The one reader of a door test answer, for the maker's door_tests and the reviewer's blind cells."""
+    m = YES_NO.match((cell or "").strip())
+    return (m.group(1).lower(), m.group(2).strip()) if m else None
+
+
 def door_tests(v):
     """{test name: (yes|no|?, reason)} from '- <test>: yes|no, <reason>' lines."""
     out = {}
     for ln in lines_of(v):
-        m = re.match(r"^([a-z ]+):\s*(yes|no)\b[,;:\s-]*(.*)$", ln.strip())
-        if m:
-            out[m.group(1).strip()] = (m.group(2), m.group(3).strip())
+        m = re.match(r"^([a-z ]+):\s*(.*)$", ln.strip())
+        if m and yes_no(m.group(2)):
+            out[m.group(1).strip()] = yes_no(m.group(2))
     return out
 
 

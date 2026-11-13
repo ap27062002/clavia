@@ -49,15 +49,18 @@ A control that calls nothing says why. Behaviour is never written here; it is on
 | screen.project-list.k.how-records-open | how-records-open | n/a: each row shows the project itself, and names no other record |
 | screen.project-list.k.speed | speed | n/a: one read of a team's projects, and a team holds a few dozen |
 | screen.project-list.k.keyboard | keyboard | n/a: the list has links only, and the browser's Tab and Enter move through them |
+| screen.project-list.k.where-items-show | where-items-show | n/a: the list shows one kind of item, projects, in one list |
 | screen.task-board.k.figures | figures | n/a: the board shows cards only, no count |
 | screen.task-board.k.before-first-answer | before-first-answer | n/a: the board draws its columns at once, and adds cards when the read answers |
 | screen.task-board.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every task of the project |
 | screen.task-board.k.how-records-open | how-records-open | n/a: a card shows the task itself, and names no other record |
 | screen.task-board.k.speed | speed | n/a: one read returns every task of one project |
 | screen.task-board.k.keyboard | keyboard | n/a: the board has buttons only, no menu, popover, grid or list to move through |
+| screen.task-board.k.where-items-show | where-items-show | n/a: the board shows one kind of item, task cards, one column per state |
 | screen.label-admin.k.figures | figures | n/a: the page shows label names only |
 | screen.label-admin.k.before-first-answer | before-first-answer | n/a: the page has one layout |
 | screen.label-admin.k.loads-in-pieces | loads-in-pieces | n/a: one read returns every label |
 | screen.label-admin.k.how-records-open | how-records-open | n/a: each row shows the label itself, and names no other record |
 | screen.label-admin.k.speed | speed | n/a: one read returns every label, and a project holds at most 50 |
 | screen.label-admin.k.keyboard | keyboard | n/a: the page has buttons only, no menu, popover, grid or list to move through |
+| screen.label-admin.k.where-items-show | where-items-show | n/a: the page shows one kind of item, labels, in one list |

@@ -91,7 +91,7 @@ FAULTS = {
     "an open point touches a row an answered question already names": (
         "today.md", "| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n",
         "| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n"
-        "| o.03 | Should marking an already-done task done again write anything? | no | t.01 |\n", "T13"),
+        "| o.03 | Should marking an already-done task done again write anything? | yes | t.01 |\n", "T13"),
     # #924: a presentation rule for every screen is wedged into a state row; its home is a conventions page
     "a change row says its rule holds on every screen and is not a conv. rule": (
         "chg.md", "| task.s.done | changed | part-1-work/task/00-about.md | leaves by task.reopen, so not final; why: t.05 |",
@@ -192,6 +192,67 @@ def own_slice_cases(tmp, bad):
         print(f"{'ok' if ok else 'WRONG'}  T13  {name}  (fired: {', '.join(sorted(fired))})")
         if not ok:
             bad.append(f"{name}: T13 {'did not fire' if must_fire else 'should pass'}\n{out}")
+
+
+SAME_TIME_POINT = ("| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n",
+                   "| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n"
+                   "| o.03 | Should marking an already-done task done again write anything? | {door} | t.01 |\n")
+OPEN_SAME_TIME_Q = ("status: answered\nanswer: write nothing\n```\n",
+                    "status: answered\nanswer: write nothing\n```\n\n```question\nid: q.task-complete-same-time-sound\n"
+                    "blocks: [task.complete.k.same-time]\nask: Should a second Mark done play the done sound again?\n"
+                    "options: [no sound; the sound again]\nrecommended: no sound\ndefault_if_no_answer: wait\n"
+                    "door: one-way\nwho: product owner\nstatus: open\nanswer: none\n```\n")
+
+
+def settled_row_cases(tmp, bad):
+    """#218: T13 keeps a one-way door off a row the book already settled. A point that is not a door is not
+    held to it, and a row an open question still blocks is not settled, whatever another answered question says."""
+    cases = [  # (name, door cell of o.03, book edit or None, must T13 fire)
+        ("an open point that is not a door, over a row an answered question names", "no", None, False),
+        ("a one-way door over a row an answered question names, while an open question still blocks it", "yes",
+         OPEN_SAME_TIME_Q, False),
+        ("a one-way door over a row an answered question names, with no open question on it", "yes", None, True),
+    ]
+    for n, (name, door, book_edit, must_fire) in enumerate(cases):
+        book = os.path.join(tmp, f"book-settled-{n}")
+        shutil.copytree(BOOK, book)
+        d = os.path.join(tmp, f"slice-settled-{n}")
+        shutil.copytree(os.path.join(FIX, "slice"), d)
+        sub(os.path.join(d, "today.md"), SAME_TIME_POINT[0], SAME_TIME_POINT[1].format(door=door))
+        if book_edit:
+            sub(os.path.join(book, "part-1-work", "task", "complete.md"), *book_edit)
+        code, fired, out = run_check(d, book)
+        ok = ("T13" in fired) == must_fire and (must_fire or code == 0)
+        print(f"{'ok' if ok else 'WRONG'}  T13  {name}  (fired: {', '.join(sorted(fired))})")
+        if not ok:
+            bad.append(f"{name}: T13 {'did not fire' if must_fire else 'should pass'}\n{out}")
+    # the same for a row an agreed decision names: dec.2026-01-20.task-stays-done changes task.s.done
+    for n, (name, book_edit, must_fire) in enumerate((
+            ("a one-way door over a row an agreed decision names, while an open question still blocks it",
+             OPEN_DONE_Q, False),
+            ("a one-way door over a row an agreed decision names, with no open question on it", None, True))):
+        book = os.path.join(tmp, f"book-decided-{n}")
+        shutil.copytree(BOOK, book)
+        d = os.path.join(tmp, f"slice-decided-{n}")
+        shutil.copytree(os.path.join(FIX, "slice"), d)
+        sub(os.path.join(d, "today.md"), *DONE_POINT)
+        if book_edit:
+            sub(os.path.join(book, "part-1-work", "task", "complete.md"), *book_edit)
+        code, fired, out = run_check(d, book)
+        ok = ("T13" in fired) == must_fire and (must_fire or code == 0)
+        print(f"{'ok' if ok else 'WRONG'}  T13  {name}  (fired: {', '.join(sorted(fired))})")
+        if not ok:
+            bad.append(f"{name}: T13 {'did not fire' if must_fire else 'should pass'}\n{out}")
+
+
+DONE_POINT = ("| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n",
+              "| o.02 | Should a reopen write its own history row, with the task name? | no | t.04 |\n"
+              "| o.04 | Should Done stop being the final state? | yes | t.05 |\n")
+OPEN_DONE_Q = ("status: answered\nanswer: write nothing\n```\n",
+               "status: answered\nanswer: write nothing\n```\n\n```question\nid: q.task-done-final-open\n"
+               "blocks: [task.s.done]\nask: Is Done still the last state once reopen exists?\n"
+               "options: [Done stays last; Done can be left]\nrecommended: Done stays last\n"
+               "default_if_no_answer: wait\ndoor: one-way\nwho: product owner\nstatus: open\nanswer: none\n```\n")
 
 
 def feature_rows_cases(tmp, bad):
@@ -301,6 +362,24 @@ def main():
         print(f"{'caught' if ok_r6 else 'MISSED'}  R6   a code root has commits newer than the inventory's made_at")
         if not ok_r6:
             bad.append(f"R6: stale={stale} fresh={fresh} none={none_said}")
+        # #218: made_at is UTC. An inventory made at 01:00 on the run day in UTC+5:30 is 19:30 UTC the day
+        # before; R6 says it is from the run day, read in the local time zone, so the reader is not sent back.
+        old_tz = os.environ.get("TZ")
+        os.environ["TZ"] = "Asia/Kolkata"
+        check_mod.time.tzset()
+        try:
+            early = check_mod.inventory_age({"made_at": "2026-11-10T19:30:00Z"}, {}, today="2026-11-11")
+            late = check_mod.inventory_age({"made_at": "2026-11-09T19:30:00Z"}, {}, today="2026-11-11")
+        finally:
+            if old_tz is None:
+                os.environ.pop("TZ")
+            else:
+                os.environ["TZ"] = old_tz
+            check_mod.time.tzset()
+        ok_day = "made on 2026-11-11, the run day" in early[0] and "not the run day" in late[0]
+        print(f"{'ok' if ok_day else 'WRONG'}  R6   an inventory made at 01:00 local time is from the run day")
+        if not ok_day:
+            bad.append(f"R6 local day: early={early} late={late}")
 
         # 3b. find_touched.py follows calls one hop, and adds the writers of the stores they read
         inv = json.load(open(INV))
@@ -373,6 +452,56 @@ def main():
         else:
             print("find_touched.py lists the seed action's screen text rows")
 
+        # 3f. #268, todo.805112: a change to one rule's text once listed the whole action's graph and its thing's
+        # links, states and history. A rule seed lists itself, its action and thing by name, and the rows that name it
+        rule = "task.complete.r.cancel-reminder"
+        whole, one = os.path.join(tmp, "touched-action"), os.path.join(tmp, "touched-rule")
+        for out_dir, seed in ((whole, "task.complete"), (one, rule)):
+            os.makedirs(out_dir)
+            subprocess.run([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory", INV,
+                            "--out", out_dir, "--seed", seed, "--slice", "slice.task-reopen"], check=True,
+                           capture_output=True)
+        rows_a = {r["id"]: r for r in json.load(open(os.path.join(whole, "touched.json")))["rows"]}
+        rows_r = {r["id"]: r for r in json.load(open(os.path.join(one, "touched.json")))["rows"]}
+        # task.s.open and task.s.done are rows of the thing the rule block never names: a rule seed lists neither
+        unnamed = [i for i in ("task.s.open", "task.s.done") if i in rows_a]
+        if not unnamed or any(i in rows_r for i in unnamed):
+            bad.append(f"find_touched.py: a rule seed opened its thing's states that its rule never names: "
+                       f"{sorted(set(unnamed) & set(rows_r))}")
+        elif "task.s.reminder-due" not in rows_r or "task.f.reminder-at" not in rows_r:
+            # #337: the rule block says states: [task.s.reminder-due]; a seed that read only uses and examples
+            # dropped it
+            bad.append(f"find_touched.py: a rule seed must list every id its rule block names (states too): "
+                       f"{sorted(rows_r)}")
+        elif rule not in rows_r or "action of " + rule not in rows_r.get("task.complete", {}).get("why", []) \
+                or len(rows_r) >= len(rows_a):
+            bad.append(f"find_touched.py: a rule seed must list itself and name its action, and fewer rows than "
+                       f"its action: {len(rows_r)} vs {len(rows_a)} {sorted(rows_r)}")
+        else:
+            print(f"find_touched.py: a rule seed lists {len(rows_r)} rows, its action {len(rows_a)}")
+
+        # 3f2. #337: a rule seed's code is the files its sources cite and the files that name its thing's table.
+        # The rule cites flows/remind_3.json; plant remind_4.json naming the tasks table. Old code listed both
+        src_copy = os.path.join(tmp, "rule-code")
+        shutil.copytree(os.path.join(FIX, "sample-src"), os.path.join(src_copy, "sample-src"))
+        shutil.copy(INV, os.path.join(src_copy, "inventory.json"))
+        sub(os.path.join(src_copy, "sample-src", "flows", "remind_4.json"), '"name": "remind",',
+            '"name": "remind",\n  "table": "tasks",')
+        out_rc = os.path.join(tmp, "touched-rule-code")
+        os.makedirs(out_rc)
+        subprocess.run([sys.executable, os.path.join(HERE, "find_touched.py"), BOOK, "--inventory",
+                        os.path.join(src_copy, "inventory.json"), "--out", out_rc, "--seed", rule,
+                        "--slice", "slice.task-reopen"], check=True, capture_output=True)
+        code_rc = {c["file"]: c for c in json.load(open(os.path.join(out_rc, "touched.json")))["code"]}
+        cited = code_rc.get("app:flows/remind_3.json", {})
+        if "source of " + rule not in cited.get("why", []) or cited.get("highest") != 4:
+            bad.append(f"find_touched.py: a rule seed must list the file its sources cite, with its highest "
+                       f"version: {cited or sorted(code_rc)}")
+        if "app:flows/remind_4.json" not in code_rc:
+            bad.append(f"find_touched.py: a rule seed must search its thing's table, as before: {sorted(code_rc)}")
+        if "source of " + rule in cited.get("why", []) and "app:flows/remind_4.json" in code_rc:
+            print("find_touched.py: a rule seed lists the file its sources cite and the files that name its table")
+
         # 3e. e2e2: the new kind 'unknown-settled' is a book fix too, so chg.md must name it (C6)
         name = "an unknown-settled disagreement is not named by chg.md"
         d = os.path.join(tmp, "slice-unknown-settled")
@@ -434,6 +563,7 @@ def main():
 
         # 3g. #233 and #237
         own_slice_cases(tmp, bad)
+        settled_row_cases(tmp, bad)
         feature_rows_cases(tmp, bad)
 
         # 4. every planted fault is caught
