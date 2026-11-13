@@ -19,7 +19,7 @@
 
    Loaded before app.js, so everything here runs at call time: h(),
    icon(), menu(), go(), state and save() all live there.
-================================================================== */
+   ================================================================== */
 
 const MX = {
   vault:     { open: null, list: { tab: 'all', find: '', sort: { key: 'updated', dir: -1 } }, files: {} },
@@ -337,7 +337,7 @@ function mxViewPop({ anchor, views }) {
 
 /* the filter panel, for every field or for one (a dropdown in the list's head). Any number of values per
    field; a row stays if it has one of them. Typing finds a field or a value. Escape or a click outside closes. */
-function mxFilterPop({ anchor, filters, items, st, only = null, onChange }) {
+function mxFilterPop({ anchor, filters, items, st, only = null, onChange, find = true }) {
   document.querySelector('.mx-fpop')?.remove();
   st.filters ||= {};
   const fval = (f, x) => f.of(x) ?? '';
@@ -349,7 +349,7 @@ function mxFilterPop({ anchor, filters, items, st, only = null, onChange }) {
   const ffoot = h('div', { class: 'mx-fpop-foot' });
   /* a search box only where there is something to search: the whole panel, or a long list */
   const longest = Math.max(...list.map(f => f.fixed ? f.fixed.length : new Set(items.map(x => fval(f, x))).size));
-  const needFind = !only || longest > 7;
+  const needFind = find && (!only || longest > 7);   // find: false for a list whose chips have no search box (Repository)
   /* a custom date range, for a field that has one */
   const rf = only && list[0]?.range ? list[0] : null;
   const rangeRow = rf ? h('button', { class: 'mx-fpop-opt mx-fpop-cal-go', type: 'button', onclick: () => openCal() },
@@ -567,7 +567,7 @@ function mxCreatePage({ view, back, title, placeholder, run }) {
    A vault is a set of documents kept together, and what has been read
    out of them. The list is every vault; a vault is its files and a
    review table — one row a document, one column a question.
-================================================================== */
+   ================================================================== */
 const MX_SRC_NAME = { upload: 'Uploaded', sharepoint: 'SharePoint', onedrive: 'OneDrive', drive: 'Google Drive',
   imanage: 'iManage', dropbox: 'Dropbox', box: 'Box' };
 const mxSource = (v) => h('span', { class: 'mx-src' },
@@ -847,7 +847,7 @@ function fileLook(v, f) {
    Our paper, with its blanks named. A template opens as the document
    itself beside its fields: type into a field and the document fills
    as you go, or hand it a document that already has the answers.
-================================================================== */
+   ================================================================== */
 const mxTemplate = (id) => mxData().templates.find(t => t.id === id) || null;
 /* the seeded templates have been revised a few times; anything made here starts at 1 */
 const MX_TPL_VER = { 'mutual-nda': 4, 'one-way-nda': 2, 'msa-short': 3, dpa: 2, 'order-form': 5, 'non-renewal': 1, reseller: 1 };

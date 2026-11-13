@@ -1,0 +1,123 @@
+/* ==================================================================
+   Repository (repository.js). Almost everything it shows is drawn by
+   classes that already exist: the Intake list's table, chips and chip
+   menus (playbooks.css, modules.css), the Intake request page's panes
+   and field rows (modules.css), the working card (working-card.css).
+   This file holds only what those do not have — the toolbar's right
+   side, the In process mark, group headers, the empty states, the
+   progress card's extra lines and the custom field editor — in the
+   app's tokens (tokens.css) and the colours those files already use.
+   ================================================================== */
+
+/* ── the toolbar: All N and the chips on the left; Group, Collapse all and search on the right ── */
+.rp-bar { flex-wrap: wrap; row-gap: 8px; }
+.rp-bar .mx-drops { flex: 1 1 auto; }
+.rp-bar-r { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.rp-bar-r .pb-find.pb-list-find { order: 0; margin: 0; }
+.rp-all .mx-dd-n { margin-left: 2px; }
+.rp-clear { margin-left: 6px; }
+.rp-clear[hidden], .rp-fold[hidden] { display: none; }
+.rp-fold { width: 34px; height: 34px; display: grid; place-items: center; }
+.rp-group.is-on { color: var(--text); font-weight: 500; }
+
+/* the Group menu: two choices, and × beside the one in use */
+.rp-gpop { width: 220px; }
+.rp-gopt { display: flex; align-items: center; gap: 2px; }
+.rp-gopt .mx-fpop-opt { flex: 1; }
+.rp-gx { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--text-faint); cursor: pointer; }
+.rp-gx:hover { background: var(--tint); color: var(--text); }
+.rp-gx svg { width: 12px; height: 12px; }
+
+/* ── the table ── */
+.rp-card .pb-td { min-width: 0; }
+.rp-card .pb-td > .pb-row-name, .rp-cut { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-src-up { display: grid; place-items: center; width: 15px; height: 15px; color: var(--text-soft); }
+.rp-src-up svg { width: 15px; height: 15px; display: block; }
+.rp-fpop-src { display: grid; place-items: center; }
+.rp-fpop-src img, .rp-fpop-src svg { width: 15px; height: 15px; display: block; }
+.rp-fpop-src .mx-dlg-q { width: 18px; height: 18px; }
+
+/* as the table narrows, the columns you can live without leave first, as on the Intake list */
+.rp-card { container-type: inline-size; }
+@container (max-width: 880px) { .rp-card .rp-c-source { display: none; } }
+@container (max-width: 720px) { .rp-card .rp-c-type { display: none; } }
+@container (max-width: 580px) { .rp-card .rp-c-end { display: none; } }
+
+/* a file of yours still being checked */
+.pb-row.is-proc { cursor: default; }
+.pb-row.is-proc .pb-row-name { color: var(--text-soft); }
+.rp-proc { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px 0 7px; border-radius: 999px; background: var(--bg-sunk); color: var(--text-soft); font-size: 12px; white-space: nowrap; }
+.rp-proc-ic { display: grid; color: #C28A1E; }
+.rp-proc-ic .wc-ic { width: 12px; height: 12px; margin: 0; }
+
+/* a group: one line across every column */
+.rp-grp { cursor: pointer; outline: 0; }
+.rp-grp:focus-visible .rp-grp-in { box-shadow: inset 0 0 0 2px var(--line-strong); }
+.rp-grp-in { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; height: 42px; padding: 0 0 0 2px; border-top: 1px solid var(--line-soft); border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.rp-grp:hover .rp-grp-in { background: var(--tint); }
+.rp-grp-chev { display: grid; width: 14px; height: 14px; color: var(--text-faint); transform: rotate(90deg); transition: transform var(--base) var(--ease-out); }
+.rp-grp-chev svg { width: 14px; height: 14px; }
+.rp-grp.is-shut .rp-grp-chev { transform: none; }
+.rp-grp-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-grp-n { font-weight: 400; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.rp-grp-act { margin-left: auto; padding-right: 2px; }
+
+/* nothing matches: why, and the way back */
+.rp-empty { display: grid; justify-items: start; gap: 6px; padding: 28px 0; }
+.rp-empty[hidden] { display: none; }
+.rp-empty-t { margin: 0; font-size: 14px; font-weight: 500; color: var(--text); }
+.rp-empty-s { margin: 0 0 6px; font-size: 13.5px; color: var(--text-soft); }
+
+/* the Upload menu's "Add from" */
+.rp-menu-h { padding: 8px 10px 4px; font-size: 12px; color: var(--text-faint); }
+
+/* ── the progress card, above the table where the rows arrive ── */
+.rp-cards { display: grid; gap: 12px; }
+.rp-cards:not(:empty) { margin: 0 0 18px; }
+.rp-cards .rp-wc { position: relative; width: min(100%, 520px); margin: 0; }
+.rp-wc-x { position: absolute; top: 14px; right: 14px; }
+.rp-wc-bar { display: block; height: 4px; margin-left: 34px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.rp-wc-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--rail-bg); transition: width var(--slow) var(--ease-out); }
+.rp-wc-files { padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.rp-wc-foot { display: grid; gap: 4px; padding-left: 34px; }
+.rp-wc-foot:empty { display: none; }
+.rp-wc-warn, .rp-wc-res { margin: 0; font-size: 12.5px; color: var(--text-soft); }
+.rp-wc-res { font-weight: 500; color: var(--text); }
+
+/* the picker's folder */
+.rp-pk-folder { display: grid; flex: none; color: var(--text-soft); }
+
+/* ── one document ── */
+.rp-title { margin-bottom: 6px; }
+.rp-fields { margin-top: 24px; display: grid; gap: 28px; }
+.rp-fields .rqd-v:not(.is-act):empty::before { content: ''; }
+.rp-fields .mx-srcc { font-size: 13.5px; }
+
+/* the Counterparty dropdown: the typed name on top, the stored names under it */
+.rp-cp .mx-fpop-opt { justify-content: space-between; }
+.rp-cp-tick { display: grid; flex: none; color: var(--text); }
+.rp-cp-tick svg { width: 12px; height: 12px; }
+
+/* a custom field: its value a small button; a click shows where it was read */
+.rp-cf { cursor: pointer; border-radius: 7px; }
+.rp-cf.is-hl .rqd-l { color: var(--gold); }
+.rp-cf-v { max-width: 100%; margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13.5px; color: var(--text); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.rp-cf-v:hover, .rp-cf-v:focus-visible { background: #F4F2EE; outline: 0; }
+.rp-cf-edit { display: grid; gap: 8px; padding: 4px 0 12px 164px; }
+.rp-cf-in { height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); font: inherit; font-size: 13.5px; color: var(--text); outline: 0; }
+.rp-cf-in:focus { border-color: var(--text-faint); }
+.rp-cf-acts { display: flex; justify-content: flex-end; gap: 8px; }
+@container (max-width: 560px) { .rp-cf-edit { padding-left: 0; } }
+
+/* the signed file; the words a custom field was read from, when clicked */
+.rp-paper { user-select: text; }
+.rp-paper.rp-paper-pdf { height: 100%; }
+.rp-src { border-radius: 3px; transition: background var(--base) var(--ease); }
+.rp-src.is-hl { background: #FBF0CF; box-shadow: 0 0 0 2px #FBF0CF; }
+.rp-sign { color: var(--text-soft); }
+
+/* the switcher: a search on top, then the documents */
+.rp-sw { display: flex; flex-direction: column; padding: 0; max-height: min(440px, 70vh); overflow: hidden; }
+.rp-sw-list { flex: 1; min-height: 0; overflow-y: auto; padding: 5px; }
+.rp-sw-none { padding: 16px 10px; font-size: 13px; color: var(--text-faint); text-align: center; }
+.rp-parties { color: var(--text-soft); }

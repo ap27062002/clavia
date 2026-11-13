@@ -21,7 +21,7 @@ Good to know:
 - **Uploading a .docx** loads a small reader (mammoth) from cdnjs the first time.
 - **Your clicks are saved** in the browser (local storage, key `clavia:state`).
   Clear the site's data to start the demo fresh.
-- Useful addresses: `#agents`, `#agents/build/done`, `#playbooks`, `#vault`,
+- Useful addresses: `#agents`, `#agents/build/done`, `#playbooks`, `#repository`,
   `#requests`, press **X** for the agents nav.
 
 What is in the folder:
@@ -215,6 +215,31 @@ publisher). Everything under `src/assets/` is inlined as `data:` URIs.
 Same system as the workspace: Geist + Spectral, rail `#0D1F16`, sand `#E3D8C2`,
 gold `#847347`. Single light theme. Icons are a generated sprite. Run
 `node sprite.mjs` after changing anything in `src/assets/`.
+
+## Repository
+
+`src/repository.js`, data in `src/repository-data.js`, styles in `src/repository.css`.
+Every signed document the company keeps, in one list. It took the Vault's place in the rail
+(12 Nov); `#vault` and `#vault/<id>` open it. What it does is the book's, `prd/part-6-vault`
+(feat.repository-list, -add, -details, -download-and-delete); the flow follows the PM's
+Repository board (claude.ai/artifact/GfeqU2oHL3dD9dk2T2Jesz). It is drawn with parts the app
+already has, so it looks like the rest of Clavia:
+
+- **The list** is Intake's table: All N, the Counterparty · Type · Status · End date · Source
+  chips (Intake's chip menus and range calendar, with no search box), Clear filters, Group by
+  Counterparty or Type with Collapse all, and "Search documents". Rows: Name, Counterparty,
+  Type, Status, End date, Source, and a ⋯ menu with View details, Download, Delete.
+- **Upload** opens Upload Files (this computer) or, under Add from, SharePoint and Google
+  Drive. Each file is checked in six steps on one working card with a line per file; your own
+  files show as In process rows at the top until they are added. A file with "draft" in its
+  name is refused as not signed by all parties, to show that path.
+- **A document** opens in place, on Intake's request page layout: the nine Document Fields
+  and the Custom Fields on the left (Counterparty, Type, Status, End date and Renewal change
+  where you see them), the signed file on the right with the switcher, Download and ×.
+  Clicking a custom field highlights the words it was read from. Escape goes back.
+- **Delete** asks first, then "<name> deleted." with Undo.
+
+Saved under `state.rp` in `clavia:state`; bump `RP_SEED_V` to reseed.
 
 ## Vault, Templates, Requests, Projects
 

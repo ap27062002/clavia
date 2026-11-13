@@ -62,7 +62,7 @@ const NAV = [
   { id: 'templates', label: 'Templates',   icon: 'templates' },
   { id: 'intake',    label: typeof INTAKE_NAME !== 'undefined' ? INTAKE_NAME : 'Requests',    icon: 'intake' },     // what the business asks legal for; to be defined
   { id: 'agents',    label: 'Agents',      icon: 'agents' },     // to be defined (15 Oct): the nav item and an empty page for now
-  { id: 'vault',     label: 'Vault',       icon: 'vault' },
+  { id: 'repository', label: 'Repository', icon: 'vault' },   // every signed document (repository.js); it took the Vault's place (12 Nov)
   ...(SHOW_SKILLS ? [{ id: 'skills',    label: 'Skills',      icon: 'skills' }] : []),      // how we do a piece of work, written down once (skills.js); off for now
   { id: 'requests',  label: 'Contracts',   icon: 'requests' },   // the module once called Requests; ids and routes keep the old name
   /* hidden for now (16 Oct); the view and #horizon still work */
@@ -1984,7 +1984,7 @@ addEventListener('hashchange', () => {
 
 /* ==================================================================
    Capabilities
-================================================================== */
+   ================================================================== */
 
 const SKILL_LIST = [
   'Board update', 'Deal review', 'Meeting brief',
@@ -2450,7 +2450,7 @@ function shareDialog() {
 
 /* ==================================================================
    A conversation
-================================================================== */
+   ================================================================== */
 
 /* the title is the first thing you said, trimmed to something a rail
    item can hold — the same way every chat app names a new thread */
@@ -12898,7 +12898,9 @@ register('meetings-setup', () => meetingsView({ empty: true }));
 register('playbooks', playbooksView);
 
 /* Clavia's other modules (modules.js, modules-work.js) */
-register('vault', vaultView);
+/* the Repository replaced the Vault: an old #vault or #vault/<id> link opens the Repository list */
+register('vault', () => { MX.vault.open = null; setTimeout(() => go('repository'), 0); return h('div', {}); });
+register('repository', repositoryView);
 register('templates', templatesView);
 register('skills', () => { if (!SHOW_SKILLS) { setTimeout(() => go('home'), 0); return h('div', {}); } return skillsView(); });
 register('requests', requestsView);
