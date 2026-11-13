@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**158 confirmed, 0 still to check, 242 dropped.**
+**159 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 154 |
+| normal | 155 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 120 |
+| rule-differs | 121 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -85,6 +85,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-request-send-hands-off-to-docusign | 2 |
 | slice.legal-request-signing | 2 |
 | slice.legal-request-working-card-every-wait | 7 |
+| slice.main-restore-automation-types | 1 |
 | slice.obj-lb-playbook-autosave | 1 |
 | slice.obj-lb-playbook-change-owner | 1 |
 | slice.obj-lb-playbook-clause-add | 1 |
@@ -139,7 +140,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 24 |
 | part-2-playbooks | 58 |
-| part-4-requests | 73 |
+| part-4-requests | 74 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -151,7 +152,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (154)
+## Confirmed: normal (155)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -244,6 +245,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action:legal-document.reconnect-editor | missing-action | legal-document.reconnect-editor | Reconnect the editor connector after a token expires. Not built yet (`ours: no-code-yet`). When a document's row shows "Not syncing, reconnect", a lawyer or legal admin presses Reconnect, which re-authorises the SharePoint or Google connection and then runs legal-document.reclaim-as-version and legal-comment.sync-comment for everything that happened on either side while the connector was paused, in the order it happened. Started from: screen.request-page.reconnect-editor. | There is no Not syncing band and no Reconnect control. When a sync fails, Editor Sync only stamps syncTriedAt and tries again on its next run. The document row keeps saying Editing in Word, so nobody is told the sync stopped. | fe:clavia/intake/RequestPage.tsx "Open in Word's SharePoint file is live" | slice.legal-document-reconnect-editor |
 | seed:legal-request-clavia-agent-has-the | missing-automation-file | legal-request.legal-intake-update-draft | legal-request.legal-intake-update-draft and legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run: Submit with AI makes a real draft and submits it through the agent's tools. | Submit with AI opens clavia_agent, but its export is not saved in backend/entities/ai_agent (only legal_brain_word_agent is). So whether it has update_draft and submit_request cannot be read from the code. Live on 2026-11-01 it had none of them and made no draft. | fe:clavia/assistant/agent.ts "export const CLAVIA_AGENT_ID = 'clavia_agent'" | slice.legal-request-legal-intake-update-draft |
 | seed:legal-document-the-app-has-no | missing-screen-control | legal-request.r.the-app-carries-the-prototypes-signing-surface | The app gives legal the whole signing surface: the Send dialog, the envelope card with Approve, Remind or Sign now per signer, undoable reminders, a recorded decline and the void. | The app has no Send dialog, no envelope card and no Remind, Void or Sign-now control. Its only signing line is a comment on a Word link helper, and nothing in app/src calls the Signing automation. | fe:clavia/intake/RequestPage.tsx "Out for signature or signed, Word gets" | slice.legal-request-signing |
+| rule-differs:legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note.source-type-gone | rule-differs | legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note | a kind other than reply is stored as a note, as fe:data/automationTypes.ts documents on LegalAddNoteInput | bot commit b072240d regenerated app/src/data/automationTypes.ts from QA test copies; LegalAddNoteInput and about 40 other types the app imports are gone, so the app does not build and the book's quotes of that file are lost | fe:data/automationTypes.ts "silently becomes an internal note" | slice.main-restore-automation-types |
 | rule-differs:legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | rule-differs | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen text: "Or reply to the <channel>; it lands here too.". Real effect: nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere | the requester view tells the person asked that a reply on the channel they first used lands on the request. Nothing in the app reads or watches a channel for replies, so such a reply is lost and legal never sees it. | fe:clavia/intake/RequesterPortal.tsx "Or reply to the {via}; it lands here too." | slice.legal-activity-legal-intake-add-note |
 | rule-differs:legal-activity.legal-intake-add-note.t.sent-to-the-assignee | rule-differs | legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen text: "Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ")". Real effect: the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | after the requester answers, the toast says Sent to <first name of whoever has the request>, or Sent to legal. The run only writes a reply line on the request. No message goes to that person and nobody is told. | fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ${assignee ? assignee.split" | slice.legal-activity-legal-intake-add-note |
 | rule-differs:legal-activity.legal-intake-update-field.t.row-mark-completed | rule-differs | legal-activity.legal-intake-update-field.t.row-mark-completed | screen text: "Mark as Completed". Real effect: the request is stored as done, which the screens show as Done; while fewer of its documents are signed than are out to be signed the run refuses, and the screen offers no way to pass the force the refusal asks for. The thread records answered, sent or signed depending on the request's ladder, and never the word completed | Mark as Completed moves the request to done, which every menu and toast names Signed (REQUEST_STATUS_LABEL.done), also on an advice ask or a notice. On a request with documents not yet signed the run refuses with its own words, pass force=true to mark it signed, and the screen shows those words with no way to pass force. | fe:clavia/intake/IntakeListScreen.tsx "label: 'Mark as Completed', icon: 'use'" | slice.legal-activity-legal-intake-update-field |

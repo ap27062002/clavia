@@ -3643,6 +3643,24 @@
    ]
   },
   {
+   "id": "rule-differs:legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note.source-type-gone",
+   "kind": "rule-differs",
+   "book_id": "legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note",
+   "part": "part-4-requests",
+   "target_says": "a kind other than reply is stored as a note, as fe:data/automationTypes.ts documents on LegalAddNoteInput",
+   "code_does": "bot commit b072240d regenerated app/src/data/automationTypes.ts from QA test copies; LegalAddNoteInput and about 40 other types the app imports are gone, so the app does not build and the book's quotes of that file are lost",
+   "source": "fe:data/automationTypes.ts \"silently becomes an internal note\"",
+   "severity": "normal",
+   "slice": "slice.main-restore-automation-types",
+   "feature": "feat.intake-work.scope.say",
+   "level": "",
+   "status": "confirmed",
+   "reason": "main broken on 13 Nov by Code Builder bot commit b072240d; Sujal Aggarwal asked to restore it (option 1)",
+   "found_by": "check-today-main-restore",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-activity.legal-intake-add-note.t.never-shown-a-note",
    "kind": "rule-differs",
    "book_id": "legal-activity.legal-intake-add-note.t.never-shown-a-note",
