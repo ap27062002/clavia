@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Who may close a comment thread or open it again?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe team decided anyone on the request may close a thread or open it again. The live app now lets only legal or the writer do it, so the two disagree.\n\n**Question for the PM**\nShould anyone on the request close or open a thread again, or only legal and the writer, as the app does now?\nA. Go back to the decision: anyone who can reach the request may close it, open it again or set status\nB. Keep what is live: only legal or the writer, and the old decision is replaced (book's answer)\nC. Keep what is live for closing and opening again, but look again at the new rules for starting and replying\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-comment/00-about.md\n- Blocks: legal-comment.conflict.resolve-reopen-untested-edit-delete-are\n\n**Book:** `q.legal-comment-resolve-reopen-gate-now-shipped`\n\nBook text version: 5a47c9cd694d\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-comment-resolve-reopen-gate-now-shipped"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-comment-resolve-reopen-gate-now-shipped"
+      }
+    ]
+  }
+}

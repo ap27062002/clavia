@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "How do we mark the list of named people as personal data?",
+ "why": "The PM asked to mark the names in a line as personal data. If the mark hides them on reads, the app can no longer see who a line names.",
+ "question": "How is the personal data mark set, and what does it do to reads?",
+ "options": [
+  "Ask the platform team first, and set it only if reads still see the names (book's answer)",
+  "Set it now by hand, and fix the read if it breaks",
+  "Do not set it, and keep the mark in the book only"
+ ],
+ "type": "Feature",
+ "severity": "privacy",
+ "part": "part-4-requests",
+ "book_id": "q.legal-activity-mentions-pii-marker",
+ "book": [
+  "q.legal-activity-mentions-pii-marker"
+ ],
+ "key": "q.legal-activity-mentions-pii-marker",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-4-requests/legal-activity/00-about.md",
+  "Blocks: legal-activity.conflict.mentions-is-a-list-of-people",
+  "The field is mentions, and the read uses mentions.userId. No builder tool can write piiFields."
+ ],
+ "dev_category": "BE"
+}

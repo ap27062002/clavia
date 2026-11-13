@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How often does the 7-year erase run?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nIt erases documents kept past 7 years. If it runs too rarely, the company keeps papers longer than its rule allows.\n\n**Question for the PM**\nHow often does the 7-year erase of old documents run?\nA. Once a day, at night (book's answer)\nB. Once a week\nC. Once a month\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/erase-after-retention.md\n- Blocks: legal-repository-document.erase-after-retention.r.how-often-it-runs\n- Door: two-way, level: main\n\n**Book:** `q.legal-repository-document-erase-how-often`\n\nBook text version: 0c64ca1c0fb3\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-erase-how-often"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-erase-how-often"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+ "kind": "question",
+ "title": "Should old threads now tell the person they are given to?",
+ "why": "Threads given to a non-legal person before 7 Nov never told them, so those people never got them. Doing this for all of them now would send many people messages at once.",
+ "question": "Should old threads given to a non-legal person tell that person now, once?",
+ "options": [
+  "No: only threads given from now on tell the person; for an old one legal gives it or names the person again (book's answer)",
+  "Yes: tell the person on every open old thread once, now"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-4-requests",
+ "book_id": "q.legal-comment-threads-assigned-before-the-tag",
+ "book": [
+  "q.legal-comment-threads-assigned-before-the-tag"
+ ],
+ "key": "q.legal-comment-threads-assigned-before-the-tag",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-4-requests/legal-comment/00-about.md",
+  "Blocks: legal-comment.f.mentions"
+ ]
+}

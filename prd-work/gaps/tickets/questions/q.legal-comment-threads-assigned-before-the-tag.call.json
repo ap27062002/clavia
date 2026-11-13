@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Should old threads now tell the person they are given to?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThreads given to a non-legal person before 7 Nov never told them, so those people never got them. Doing this for all of them now would send many people messages at once.\n\n**Question for the PM**\nShould old threads given to a non-legal person tell that person now, once?\nA. No: only threads given from now on tell the person; for an old one legal gives it or names the person again (book's answer)\nB. Yes: tell the person on every open old thread once, now\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-comment/00-about.md\n- Blocks: legal-comment.f.mentions\n\n**Book:** `q.legal-comment-threads-assigned-before-the-tag`\n\nBook text version: af18d84e42cc\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-comment-threads-assigned-before-the-tag"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-comment-threads-assigned-before-the-tag"
+      }
+    ]
+  }
+}

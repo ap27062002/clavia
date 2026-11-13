@@ -1,0 +1,27 @@
+{
+ "kind": "question",
+ "title": "What do we keep after a signed document is deleted or erased?",
+ "why": "Legal asked that a deleted document never comes back, and that the 7-year erase leaves no trace. Both cannot be fully true. Without an answer, a removed contract may return, or a trace may stay.",
+ "question": "After a delete or the 7-year erase, what is kept so DocuSign does not bring the document back?",
+ "options": [
+  "Keep only the envelope and document numbers, after a delete and after the 7-year erase, as the one trace it leaves",
+  "Keep the numbers after a person's delete only; after the 7-year erase keep nothing, so it could come back (book's answer)",
+  "Keep nothing in the Repository, and mark the Intake request's envelope as brought in instead",
+  "Keep nothing at all, and stop asking DocuSign about an envelope once all its documents are in"
+ ],
+ "type": "Feature",
+ "severity": "privacy",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-import-clavia-after-delete",
+ "book": [
+  "q.legal-repository-import-clavia-after-delete"
+ ],
+ "key": "q.legal-repository-import-clavia-after-delete",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-import/add-signed-in-clavia.md",
+  "Blocks: legal-repository-import.add-signed-in-clavia.r.a-retry-after-a-delete",
+  "Door: one-way, level: main"
+ ],
+ "dev_category": "BE"
+}

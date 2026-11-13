@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How do we prove a signing message really came from DocuSign?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nAnyone who learns our address could send a made-up message. They could then put a file of their own into the Repository, which Legal users trust as signed.\n\n**Question for the PM**\nHow does the app check that a signing message truly comes from DocuSign, for an envelope we sent?\nA. The same check Intake's DocuSign link makes today, and the envelope must be one an Intake request sent (book's answer)\nB. DocuSign's signed message key on every message, checked by the server\nC. No check beyond the envelope number\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-import/add-signed-in-clavia.md\n- Blocks: legal-repository-import.add-signed-in-clavia.r.only-docusign-may-start-it\n- Door: one-way, level: main\n\n**Book:** `q.legal-repository-import-clavia-event-is-proven`\n\nBook text version: 6e25614f9d09\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-import-clavia-event-is-proven"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-import-clavia-event-is-proven"
+      }
+    ]
+  }
+}

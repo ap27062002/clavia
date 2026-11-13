@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How many files arrive a day, and what may checking one file cost?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEvery new file is read and checked by AI. The developers need these numbers to size the waiting line. If they guess wrong, uploads wait for hours or the AI bill grows.\n\n**Question for the PM**\nHow many people upload at once, how many files a day, how many files in the largest upload, and what may one file cost?\nA. 10 people at once, 500 files a day, largest upload about 200 files, a file under 10 cents (book's answer)\nB. 50 people at once, 5000 files a day, largest upload about 2000 files, a file under 25 cents\nC. 5 people at once, 100 files a day, largest upload about 50 files, a file under 5 cents\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/feature-repository-add.md\n- Blocks: feat.repository-add\n- Door: two-way, level: main\n\n**Book:** `q.feat-repository-add-load-and-cost`\n\nBook text version: 9541bb38a587\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.feat-repository-add-load-and-cost"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.feat-repository-add-load-and-cost"
+      }
+    ]
+  }
+}

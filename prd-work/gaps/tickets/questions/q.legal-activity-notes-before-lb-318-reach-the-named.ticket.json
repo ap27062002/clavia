@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "Should old notes, written as legal only, show to the people they name?",
+ "why": "Before 5 Nov, legal wrote notes under a promise that only legal sees them. Showing them now to people outside legal may break that promise.",
+ "question": "Should notes written before 5 Nov show to the people outside legal they name?",
+ "options": [
+  "Yes, every note shows to the people it names, whenever it was written (book's answer)",
+  "No, only notes written after 5 Nov show, older notes stay inside legal",
+  "Older notes stay inside legal until a lawyer marks one as shown"
+ ],
+ "type": "Feature",
+ "severity": "privacy",
+ "part": "part-4-requests",
+ "book_id": "q.legal-activity-notes-before-lb-318-reach-the-named",
+ "book": [
+  "q.legal-activity-notes-before-lb-318-reach-the-named"
+ ],
+ "key": "q.legal-activity-notes-before-lb-318-reach-the-named",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-4-requests/legal-activity/legal-intake-add-note.md",
+  "Blocks: legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names",
+  "The change came with LB-318 on 5 Nov."
+ ]
+}

@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Is a new file its own record until it passes the checks?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThis sets how data is saved and is hard to change later. If a half-checked file is a document, other parts of the app may show papers that are not fully signed.\n\n**Question for the PM**\nIs an incoming file its own record until it passes, or a document marked In process?\nA. Its own record, which becomes a document only once it passes, so a document is always fully signed (book's answer)\nB. A document with an In process state, hidden from all but its uploader's list\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-import/00-about.md\n- Blocks: legal-repository-import.f.state, legal-repository-import.f.document\n- Door: one-way, level: main\n\n**Book:** `q.legal-repository-import-is-its-own-record`\n\nBook text version: fc7ca9e47f6a\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-import-is-its-own-record"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-import-is-its-own-record"
+      }
+    ]
+  }
+}

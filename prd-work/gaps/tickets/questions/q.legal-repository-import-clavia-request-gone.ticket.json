@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "How do we stop papers for a deleted request from arriving?",
+ "why": "Legal said papers for a deleted Intake request should not be brought in. Without a rule, a contract nobody wants still lands in the Repository after it is signed.",
+ "question": "When a request or its document is deleted before signing ends, how do we stop it arriving?",
+ "options": [
+  "Leave a deleted request's or document's envelopes out of the 20-minute check, so nothing lands (book's answer)",
+  "Cancel the envelope in DocuSign when its request or document is deleted",
+  "Still bring it in and let it land, named by the file name DocuSign holds"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-import-clavia-request-gone",
+ "book": [
+  "q.legal-repository-import-clavia-request-gone"
+ ],
+ "key": "q.legal-repository-import-clavia-request-gone",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-import/add-signed-in-clavia.md",
+  "Blocks: legal-repository-import.add-signed-in-clavia.r.the-request-document-is-gone",
+  "Door: two-way, level: edge"
+ ],
+ "dev_category": "BE"
+}

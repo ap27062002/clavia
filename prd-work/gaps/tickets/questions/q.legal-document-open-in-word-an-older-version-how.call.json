@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Should an older version download, or open in Word online?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe newest version opens in Word online, but an older one downloads as a file. A lawyer may be confused about which copy is the shared one.\n\n**Question for the PM**\nShould an older version download as a Word file, or open read only in Word online like the newest one?\nA. A download of that version's own Word file, with a note that the shared file is the newest (book's answer)\nB. Open it read only in Word online as its own file\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-document/open-in-editor.md\n- Blocks: legal-document.open-in-editor.k.outside\n- Built in LB-491. Word online needs Legal Document | SharePoint to take a version.\n\n**Book:** `q.legal-document-open-in-word-an-older-version-how`\n\nBook text version: 2bafe9877a62\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-document-open-in-word-an-older-version-how"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-document-open-in-word-an-older-version-how"
+      }
+    ]
+  }
+}

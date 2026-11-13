@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Where are the Repository's signed files stored?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nSigned files carry people's names and signatures and must be removed after 7 years. Where they live decides how safely and fully they can be removed.\n\n**Question for the PM**\nWhere are the Repository's signed files stored?\nA. The platform's own file storage, one file per document, removed with it (book's answer)\nB. The company's SharePoint library, like the editor file\nC. A file store of our own\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/00-about.md\n- Blocks: legal-repository-document.f.file, legal-repository-document.keep.seven-years-after-expiry, legal-repository-document.erase-after-retention.r.erases-what-is-past-retention\n- No default: the work waits for an answer.\n\n**Book:** `q.legal-repository-document-where-files-are-stored`\n\nBook text version: 826948d33ed2\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-where-files-are-stored"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-where-files-are-stored"
+      }
+    ]
+  }
+}

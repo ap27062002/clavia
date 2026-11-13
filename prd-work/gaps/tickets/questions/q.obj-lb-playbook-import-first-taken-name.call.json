@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What if a brought-in playbook has a name we already use?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nPeople bring playbooks in from the agent. If two playbooks share a name, people may open or use the wrong one.\n\n**Question for the PM**\nA first import makes a new draft. If one of our playbooks already has that name, what happens?\nA. Use the same name and say so in the import message, as today (book's answer)\nB. Use the same name with no message\nC. Add a number to the new draft's name\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md\n- Blocks: obj-lb-playbook.lb-playbook-import-from-eb.r.a-first-import-with-a-taken-name\n\n**Book:** `q.obj-lb-playbook-import-first-taken-name`\n\nBook text version: c7805d33f034\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.obj-lb-playbook-import-first-taken-name"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Playbooks"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.obj-lb-playbook-import-first-taken-name"
+      }
+    ]
+  }
+}

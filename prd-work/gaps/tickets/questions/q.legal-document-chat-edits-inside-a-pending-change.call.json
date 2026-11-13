@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What should Clavia do with words inside a change not yet accepted?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nLawyers ask Clavia to change words that sit in a change nobody has settled. If Clavia writes over someone else's change, their edit can be lost or mixed up.\n\n**Question for the PM**\nA person asks Clavia to change words inside a change nobody has accepted yet. What should Clavia do?\nA. Edit its own change in place; inside anyone else's change, write nothing and say whose it is (book's answer)\nB. Write nothing inside any change that is still open, and say legal must settle it first\nC. Also suggest changes inside people's tracked edits, as Word allows\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-document/propose-edits-by-chat.md\n- Blocks: legal-document.propose-edits-by-chat.r.words-inside-a-pending-change\n\n**Book:** `q.legal-document-chat-edits-inside-a-pending-change`\n\nBook text version: 0ada048c2533\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-document-chat-edits-inside-a-pending-change"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-document-chat-edits-inside-a-pending-change"
+      }
+    ]
+  }
+}

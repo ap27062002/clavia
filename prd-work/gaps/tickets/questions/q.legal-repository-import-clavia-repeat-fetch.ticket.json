@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "How do we know a signed document was already brought in?",
+ "why": "DocuSign may tell us twice that the same papers were signed. Legal users would then see the same contract two times in the Repository.",
+ "question": "When DocuSign reports a signed document again, how does the app know it already has it?",
+ "options": [
+  "By the pair of envelope number and document number, kept on the import and on the document (book's answer)",
+  "By a mark on the Intake request's envelope once its documents are brought in",
+  "By the file's content, compared with documents already in the Repository"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-import-clavia-repeat-fetch",
+ "book": [
+  "q.legal-repository-import-clavia-repeat-fetch"
+ ],
+ "key": "q.legal-repository-import-clavia-repeat-fetch",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-import/add-signed-in-clavia.md",
+  "Blocks: legal-repository-import.add-signed-in-clavia.r.how-a-fetch-knows-it-was-brought-in",
+  "Door: two-way, level: edge"
+ ],
+ "dev_category": "BE"
+}

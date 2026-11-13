@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "Which who-can-view choices should a playbook offer?",
+ "why": "Owners choose who can read a published playbook. Too few choices means a lot of sharing by hand. A public link could let people outside the company read legal advice.",
+ "question": "Which who-can-view choices should a playbook offer when it is published?",
+ "options": [
+  "Only chosen people, or everyone in the company; no public link; a first publish starts with only chosen people (book's answer)",
+  "Only chosen people: every playbook is shared person by person",
+  "Also add anyone with the link, for people outside the company"
+ ],
+ "type": "Feature",
+ "severity": "privacy",
+ "part": "part-2-playbooks",
+ "book_id": "q.playbook-sharing-view-choices",
+ "book": [
+  "q.playbook-sharing-view-choices"
+ ],
+ "key": "q.playbook-sharing-view-choices",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-2-playbooks/obj-lb-playbook/set-audience.md",
+  "Blocks: obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them, obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices"
+ ]
+}

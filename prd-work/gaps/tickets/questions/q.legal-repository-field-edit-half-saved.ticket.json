@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "Can a field value be saved without Last updated changing?",
+ "why": "If only one of the two is saved, the document shows a new value with an old date. Legal users then cannot trust when a document last changed.",
+ "question": "Saving a field writes its value and Last updated. Can one be saved without the other?",
+ "options": [
+  "No: both are one write, and a failed write leaves both as they were, with the reason on screen (book's answer)",
+  "The value is saved first, then Last updated, and a failed second step is tried again"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-field-edit-half-saved",
+ "book": [
+  "q.legal-repository-field-edit-half-saved"
+ ],
+ "key": "q.legal-repository-field-edit-half-saved",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-field/edit.md",
+  "Blocks: legal-repository-field.edit.r.the-value-and-last-updated-save-together",
+  "Door: two-way, level: edge"
+ ],
+ "dev_category": "BE"
+}

@@ -1,0 +1,23 @@
+{
+ "kind": "question",
+ "title": "What does a document row say when an older version is open in Word?",
+ "why": "Each version can open as its own Word file. If the row shows one line only, lawyers cannot tell which version someone is working on.",
+ "question": "What does the row show while an older version, or two versions, are open in Word?",
+ "options": [
+  "One line per version open in Word, naming the version, the time and the person (book's answer)",
+  "One line for the document, naming the people, with no version"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-4-requests",
+ "book_id": "q.legal-document-open-in-editor-the-band-names-the-version",
+ "book": [
+  "q.legal-document-open-in-editor-the-band-names-the-version"
+ ],
+ "key": "q.legal-document-open-in-editor-the-band-names-the-version",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-4-requests/legal-document/open-in-editor.md",
+  "Blocks: legal-document.open-in-editor.r.the-band-names-the-version"
+ ]
+}

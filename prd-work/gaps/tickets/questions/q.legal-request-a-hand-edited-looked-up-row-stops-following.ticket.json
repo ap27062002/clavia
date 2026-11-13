@@ -1,0 +1,23 @@
+{
+ "kind": "question",
+ "title": "Does a row changed by hand stop following the sales records?",
+ "why": "A person fixes a row on a draft that came from the sales records or the public list. A later look-up could quietly put the old value back and undo their fix.",
+ "question": "When someone changes a row that came from the sales records or the public list, does a later look-up leave it alone?",
+ "options": [
+  "Yes: the person's value wins, Clavia asks first, and the row shows it was set by hand (book's answer)",
+  "No: a later look-up may change it again"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-4-requests",
+ "book_id": "q.legal-request-a-hand-edited-looked-up-row-stops-following",
+ "book": [
+  "q.legal-request-a-hand-edited-looked-up-row-stops-following"
+ ],
+ "key": "q.legal-request-a-hand-edited-looked-up-row-stops-following",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-4-requests/legal-request/legal-intake-update-draft.md",
+  "Blocks: legal-request.legal-intake-update-draft.r.a-hand-change-wins-and-clavia-asks-first"
+ ]
+}

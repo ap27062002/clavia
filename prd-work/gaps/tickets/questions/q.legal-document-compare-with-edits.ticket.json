@@ -1,0 +1,23 @@
+{
+ "kind": "question",
+ "title": "Can a version with typed edits be picked in Compare?",
+ "why": "Lawyers compare versions to see what changed. If a version with typed edits cannot be compared, they cannot see what the typing changed.",
+ "question": "Can a version's kept typed words, shown as a version with edits, be picked in Compare?",
+ "options": [
+  "Yes, as a side of its own in Compare (book's answer)",
+  "No, it can only be opened to read"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-4-requests",
+ "book_id": "q.legal-document-compare-with-edits",
+ "book": [
+  "q.legal-document-compare-with-edits"
+ ],
+ "key": "q.legal-document-compare-with-edits",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-4-requests/legal-document/edit-in-place.md",
+  "Blocks: legal-document.edit-in-place.r.compare-with-edits"
+ ]
+}

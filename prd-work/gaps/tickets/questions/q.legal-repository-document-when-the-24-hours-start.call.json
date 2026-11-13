@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How do we save the start of the 24-hour wait before the erase?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nA document that an add or edit makes past its 7 years waits 24 hours before it is erased. Legal users need that wait to be correct, or documents go too soon.\n\n**Question for the PM**\nHow do we keep the moment the 24-hour wait before the erase starts?\nA. A time saved on the document when an add or edit makes it past 7 years, cleared when it stops being so (book's answer)\nB. Worked out from Created on and Last updated\nC. A row in a list that the erase reads\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/00-about.md\n- Blocks: legal-repository-document.f.erase-not-before\n- No default: the work waits for an answer.\n\n**Book:** `q.legal-repository-document-when-the-24-hours-start`\n\nBook text version: e4642e990d15\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-when-the-24-hours-start"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-when-the-24-hours-start"
+      }
+    ]
+  }
+}

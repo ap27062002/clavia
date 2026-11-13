@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Does each Repository document have its own web address?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nLegal users may want to share a link to one document or open it again later. Without its own address, opening the page again sends them back to the list.\n\n**Question for the PM**\nDoes each Repository document have its own web address that can be shared and opened later?\nA. Yes, like Intake requests, and a deleted document's address shows it as deleted (book's answer)\nB. No, the details page opens only from the list, and opening the page again goes back to the list\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/00-about.md\n- Blocks: legal-repository-document.r.a-document-has-its-own-address\n\n**Book:** `q.legal-repository-document-its-own-address`\n\nBook text version: 712644886bbd\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-its-own-address"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-its-own-address"
+      }
+    ]
+  }
+}

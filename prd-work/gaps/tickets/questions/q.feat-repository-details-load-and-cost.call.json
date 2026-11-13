@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How busy will the document details page be, and what may it cost?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe developers need these numbers to size the details page. If they guess too low, the page is slow for Legal users. If they guess too high, money is wasted.\n\n**Question for the PM**\nHow many people use the details page at once, how many opens and saves a day, and what may each cost?\nA. 20 people at once, 1000 opens and 300 saves a day, each under 0.1 cent (book's answer)\nB. 100 people at once, 10000 opens and 3000 saves a day, each under 0.5 cent\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/feature-repository-details.md\n- Blocks: feat.repository-details\n- Door: two-way, level: main\n\n**Book:** `q.feat-repository-details-load-and-cost`\n\nBook text version: 8131f3d33d2a\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.feat-repository-details-load-and-cost"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.feat-repository-details-load-and-cost"
+      }
+    ]
+  }
+}

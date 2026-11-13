@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What is the Signed date of a document signed in Clavia?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nLegal users read the Signed date to know when an agreement was made. A signed file may or may not print a date, so we need one clear source.\n\n**Question for the PM**\nA signed file may or may not print a signing date. What is its Signed date?\nA. The date DocuSign says signing was complete, whatever the file says (book's answer)\nB. The date read from the file, else the DocuSign date\nC. The date read from the file only, empty when it prints none\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/00-about.md\n- Blocks: legal-repository-document.r.a-clavia-documents-signed-date\n\n**Book:** `q.legal-repository-document-a-clavia-documents-signed-date`\n\nBook text version: 7dae557cf489\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-a-clavia-documents-signed-date"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-a-clavia-documents-signed-date"
+      }
+    ]
+  }
+}

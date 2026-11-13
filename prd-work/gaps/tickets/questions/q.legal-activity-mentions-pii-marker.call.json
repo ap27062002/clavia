@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How do we mark the list of named people as personal data?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe PM asked to mark the names in a line as personal data. If the mark hides them on reads, the app can no longer see who a line names.\n\n**Question for the PM**\nHow is the personal data mark set, and what does it do to reads?\nA. Ask the platform team first, and set it only if reads still see the names (book's answer)\nB. Set it now by hand, and fix the read if it breaks\nC. Do not set it, and keep the mark in the book only\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-activity/00-about.md\n- Blocks: legal-activity.conflict.mentions-is-a-list-of-people\n- The field is mentions, and the read uses mentions.userId. No builder tool can write piiFields.\n\n**Book:** `q.legal-activity-mentions-pii-marker`\n\nBook text version: be5dda1af689\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-activity-mentions-pii-marker"
+          },
+          {
+            "field": "Severity",
+            "value": "Privacy"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-activity-mentions-pii-marker"
+      }
+    ]
+  }
+}

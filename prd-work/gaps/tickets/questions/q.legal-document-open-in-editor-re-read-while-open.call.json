@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Should the request page update itself while a file is open in Word?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nWord's text and comments come back into the app on their own. If the page does not update, lawyers read old text until they open the page again.\n\n**Question for the PM**\nWhile a document is open in Word, should the request page read it again by itself, and how often?\nA. Yes, when the window gets focus again and once a minute (book's answer)\nB. Yes, only when the window gets focus again\nC. No, the person opens the page again\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-document/open-in-editor.md\n- Blocks: legal-document.open-in-editor.k.changed-while-open\n- Word changes come back every 5 minutes, once the file has been idle 10. The once a minute idea is from the SharePoint hand-off of 1 Nov 2026.\n\n**Book:** `q.legal-document-open-in-editor-re-read-while-open`\n\nBook text version: 85406c1e4f83\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-document-open-in-editor-re-read-while-open"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-document-open-in-editor-re-read-while-open"
+      }
+    ]
+  }
+}

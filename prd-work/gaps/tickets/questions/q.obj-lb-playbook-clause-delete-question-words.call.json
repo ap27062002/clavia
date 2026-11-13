@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What should the delete clause message say?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nPlaybook writers delete clauses. When it is the last clause, its section goes too, and today the message does not warn them.\n\n**Question for the PM**\nWhich words should the message use before a clause is deleted?\nA. Title Delete Clause, line: This will delete the clause. For the last clause, it also names the section that goes with it (book's answer)\nB. Other words, which the PM writes\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-2-playbooks/obj-lb-playbook-clause/remove.md\n- Blocks: obj-lb-playbook-clause.remove.r.the-clause-question-words\n\n**Book:** `q.obj-lb-playbook-clause-delete-question-words`\n\nBook text version: 5ef309edc7c0\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.obj-lb-playbook-clause-delete-question-words"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Playbooks"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.obj-lb-playbook-clause-delete-question-words"
+      }
+    ]
+  }
+}

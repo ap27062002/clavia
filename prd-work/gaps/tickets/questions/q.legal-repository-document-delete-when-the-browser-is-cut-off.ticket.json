@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "When is a deleted document really removed if the browser crashes?",
+ "why": "The PM decided a deleted document is gone once the Undo message goes. If the browser crashes first, the document could stay for other Legal users.",
+ "question": "If the browser crashes or loses its connection while the Undo message shows, how is the document still deleted?",
+ "options": [
+  "The server holds the delete from the press and makes it when time is up unless Undo comes first (book's answer)",
+  "The browser sends the delete as it closes, so a crash or lost connection keeps the document"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-delete-when-the-browser-is-cut-off",
+ "book": [
+  "q.legal-repository-document-delete-when-the-browser-is-cut-off"
+ ],
+ "key": "q.legal-repository-document-delete-when-the-browser-is-cut-off",
+ "priority": 3,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/delete.md",
+  "Blocks: legal-repository-document.delete.r.a-browser-cut-off-while-the-message-shows, legal-repository-document.delete.r.when-the-delete-is-made",
+  "No default: the work waits for an answer."
+ ]
+}

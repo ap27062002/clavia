@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Who sees a reply under a note that names people outside legal?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nPeople outside legal reply to notes that name them. If the wrong people see a reply, private words reach someone who should not read them.\n\n**Question for the PM**\nWhen a person named in a legal note replies, who outside legal sees that reply?\nA. Legal, the writer and anyone the reply names, nobody else the note names (book's answer)\nB. Legal and the writer only, and a reply never names anyone\nC. Also everyone outside legal the note names, for new replies only\nD. Also everyone outside legal the note names, old replies too\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-activity/legal-intake-add-note.md\n- Blocks: legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names\n- Today the Reply box has no way to tag people, so a reply tags nobody.\n\n**Book:** `q.legal-activity-who-sees-a-reply-to-a-named-line`\n\nBook text version: e4ae5a7c31ca\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-activity-who-sees-a-reply-to-a-named-line"
+          },
+          {
+            "field": "Severity",
+            "value": "Privacy"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-activity-who-sees-a-reply-to-a-named-line"
+      }
+    ]
+  }
+}

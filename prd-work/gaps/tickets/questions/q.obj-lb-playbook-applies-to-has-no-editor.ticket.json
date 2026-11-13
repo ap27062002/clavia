@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "How should people set what kind of work a playbook is for?",
+ "why": "When a contract comes in, the app can pick a playbook by the kind of work it is for. Nobody can set that today, so new playbooks are never picked.",
+ "question": "No screen sets what kind of work a playbook is for, but the app uses it to pick a playbook by itself. What should happen?",
+ "options": [
+  "Keep it as today: only the starting playbooks and their copies carry it (book's answer)",
+  "Add a field on the playbook page to set it",
+  "Stop the app picking a playbook by kind of work"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-2-playbooks",
+ "book_id": "q.obj-lb-playbook-applies-to-has-no-editor",
+ "book": [
+  "q.obj-lb-playbook-applies-to-has-no-editor"
+ ],
+ "key": "q.obj-lb-playbook-applies-to-has-no-editor",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-2-playbooks/obj-lb-playbook/00-about.md",
+  "Blocks: obj-lb-playbook.r.applies-to-has-no-editor, obj-lb-playbook.f.applies-to"
+ ]
+}

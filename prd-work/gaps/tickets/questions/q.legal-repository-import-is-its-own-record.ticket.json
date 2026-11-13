@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "Is a new file its own record until it passes the checks?",
+ "why": "This sets how data is saved and is hard to change later. If a half-checked file is a document, other parts of the app may show papers that are not fully signed.",
+ "question": "Is an incoming file its own record until it passes, or a document marked In process?",
+ "options": [
+  "Its own record, which becomes a document only once it passes, so a document is always fully signed (book's answer)",
+  "A document with an In process state, hidden from all but its uploader's list"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-import-is-its-own-record",
+ "book": [
+  "q.legal-repository-import-is-its-own-record"
+ ],
+ "key": "q.legal-repository-import-is-its-own-record",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-import/00-about.md",
+  "Blocks: legal-repository-import.f.state, legal-repository-import.f.document",
+  "Door: one-way, level: main"
+ ],
+ "dev_category": "BE"
+}

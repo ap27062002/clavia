@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "How busy will the document details page be, and what may it cost?",
+ "why": "The developers need these numbers to size the details page. If they guess too low, the page is slow for Legal users. If they guess too high, money is wasted.",
+ "question": "How many people use the details page at once, how many opens and saves a day, and what may each cost?",
+ "options": [
+  "20 people at once, 1000 opens and 300 saves a day, each under 0.1 cent (book's answer)",
+  "100 people at once, 10000 opens and 3000 saves a day, each under 0.5 cent"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.feat-repository-details-load-and-cost",
+ "book": [
+  "q.feat-repository-details-load-and-cost"
+ ],
+ "key": "q.feat-repository-details-load-and-cost",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-6-vault/feature-repository-details.md",
+  "Blocks: feat.repository-details",
+  "Door: two-way, level: main"
+ ],
+ "dev_category": "BE"
+}

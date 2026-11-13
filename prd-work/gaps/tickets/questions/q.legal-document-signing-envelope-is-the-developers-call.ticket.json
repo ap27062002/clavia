@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "Should a signing envelope be a record of its own?",
+ "why": "Developers need to know how a document points at the envelope it was sent in. The wrong choice makes it hard to share signers across documents.",
+ "question": "A document keeps the id of its signing envelope. What should that id point at?",
+ "options": [
+  "An item in the request's own envelope list, as today",
+  "A record of its own for each envelope, shared by its documents and signers (book's answer)",
+  "Only the signing service's own envelope id"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-4-requests",
+ "book_id": "q.legal-document-signing-envelope-is-the-developers-call",
+ "book": [
+  "q.legal-document-signing-envelope-is-the-developers-call"
+ ],
+ "key": "q.legal-document-signing-envelope-is-the-developers-call",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-4-requests/legal-document/00-about.md",
+  "Blocks: legal-document.l.signing-envelope, legal-document.f.signing, legal-document.s.out-for-signature",
+  "The PM said this is not the PM's call. Whoever next works on this code decides."
+ ],
+ "dev_category": "BE"
+}

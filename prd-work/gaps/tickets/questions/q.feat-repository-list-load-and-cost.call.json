@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How busy will the Repository list be, and what may one load cost?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe list reads every signed document the company keeps. The developers need these numbers so the list stays fast for Legal users and does not cost too much.\n\n**Question for the PM**\nHow many people use the Repository list at once, how many loads a day, and what may one load cost?\nA. 20 people at once, 500 loads a day, a load under 0.1 cent (book's answer)\nB. 100 people at once, 5000 loads a day, a load under 0.5 cent\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/feature-repository-list.md\n- Blocks: feat.repository-list\n- Door: two-way, level: main\n\n**Book:** `q.feat-repository-list-load-and-cost`\n\nBook text version: caf65c633f7e\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.feat-repository-list-load-and-cost"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.feat-repository-list-load-and-cost"
+      }
+    ]
+  }
+}

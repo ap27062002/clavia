@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "How busy will the Repository list be, and what may one load cost?",
+ "why": "The list reads every signed document the company keeps. The developers need these numbers so the list stays fast for Legal users and does not cost too much.",
+ "question": "How many people use the Repository list at once, how many loads a day, and what may one load cost?",
+ "options": [
+  "20 people at once, 500 loads a day, a load under 0.1 cent (book's answer)",
+  "100 people at once, 5000 loads a day, a load under 0.5 cent"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.feat-repository-list-load-and-cost",
+ "book": [
+  "q.feat-repository-list-load-and-cost"
+ ],
+ "key": "q.feat-repository-list-load-and-cost",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-6-vault/feature-repository-list.md",
+  "Blocks: feat.repository-list",
+  "Door: two-way, level: main"
+ ],
+ "dev_category": "BE"
+}

@@ -1,0 +1,23 @@
+{
+ "kind": "question",
+ "title": "What should the delete clause message say?",
+ "why": "Playbook writers delete clauses. When it is the last clause, its section goes too, and today the message does not warn them.",
+ "question": "Which words should the message use before a clause is deleted?",
+ "options": [
+  "Title Delete Clause, line: This will delete the clause. For the last clause, it also names the section that goes with it (book's answer)",
+  "Other words, which the PM writes"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-2-playbooks",
+ "book_id": "q.obj-lb-playbook-clause-delete-question-words",
+ "book": [
+  "q.obj-lb-playbook-clause-delete-question-words"
+ ],
+ "key": "q.obj-lb-playbook-clause-delete-question-words",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-2-playbooks/obj-lb-playbook-clause/remove.md",
+  "Blocks: obj-lb-playbook-clause.remove.r.the-clause-question-words"
+ ]
+}

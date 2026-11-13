@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How should people set what kind of work a playbook is for?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nWhen a contract comes in, the app can pick a playbook by the kind of work it is for. Nobody can set that today, so new playbooks are never picked.\n\n**Question for the PM**\nNo screen sets what kind of work a playbook is for, but the app uses it to pick a playbook by itself. What should happen?\nA. Keep it as today: only the starting playbooks and their copies carry it (book's answer)\nB. Add a field on the playbook page to set it\nC. Stop the app picking a playbook by kind of work\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-2-playbooks/obj-lb-playbook/00-about.md\n- Blocks: obj-lb-playbook.r.applies-to-has-no-editor, obj-lb-playbook.f.applies-to\n\n**Book:** `q.obj-lb-playbook-applies-to-has-no-editor`\n\nBook text version: 031e1a3bf31f\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.obj-lb-playbook-applies-to-has-no-editor"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Playbooks"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.obj-lb-playbook-applies-to-has-no-editor"
+      }
+    ]
+  }
+}

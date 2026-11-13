@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "Who may publish a playbook and choose who can view it?",
+ "why": "Reviews use the published playbook. If too many people can publish, a playbook can change with no sign-off from its owner.",
+ "question": "Who may publish a playbook and pick who can view it?",
+ "options": [
+  "Only the owner (book's answer)",
+  "The owner and a Legal Admin",
+  "Any editor of the playbook"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-2-playbooks",
+ "book_id": "q.playbook-sharing-who-publishes",
+ "book": [
+  "q.playbook-sharing-who-publishes"
+ ],
+ "key": "q.playbook-sharing-who-publishes",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-2-playbooks/obj-lb-playbook/set-audience.md",
+  "Blocks: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view, obj-lb-playbook-version.lb-playbook-publish.r.only-the-owner-publishes"
+ ]
+}

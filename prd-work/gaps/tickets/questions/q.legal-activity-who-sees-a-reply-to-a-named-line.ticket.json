@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "Who sees a reply under a note that names people outside legal?",
+ "why": "People outside legal reply to notes that name them. If the wrong people see a reply, private words reach someone who should not read them.",
+ "question": "When a person named in a legal note replies, who outside legal sees that reply?",
+ "options": [
+  "Legal, the writer and anyone the reply names, nobody else the note names (book's answer)",
+  "Legal and the writer only, and a reply never names anyone",
+  "Also everyone outside legal the note names, for new replies only",
+  "Also everyone outside legal the note names, old replies too"
+ ],
+ "type": "Feature",
+ "severity": "privacy",
+ "part": "part-4-requests",
+ "book_id": "q.legal-activity-who-sees-a-reply-to-a-named-line",
+ "book": [
+  "q.legal-activity-who-sees-a-reply-to-a-named-line"
+ ],
+ "key": "q.legal-activity-who-sees-a-reply-to-a-named-line",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-4-requests/legal-activity/legal-intake-add-note.md",
+  "Blocks: legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names",
+  "Today the Reply box has no way to tag people, so a reply tags nobody."
+ ]
+}

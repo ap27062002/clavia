@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "Who may close a comment thread or open it again?",
+ "why": "The team decided anyone on the request may close a thread or open it again. The live app now lets only legal or the writer do it, so the two disagree.",
+ "question": "Should anyone on the request close or open a thread again, or only legal and the writer, as the app does now?",
+ "options": [
+  "Go back to the decision: anyone who can reach the request may close it, open it again or set status",
+  "Keep what is live: only legal or the writer, and the old decision is replaced (book's answer)",
+  "Keep what is live for closing and opening again, but look again at the new rules for starting and replying"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-4-requests",
+ "book_id": "q.legal-comment-resolve-reopen-gate-now-shipped",
+ "book": [
+  "q.legal-comment-resolve-reopen-gate-now-shipped"
+ ],
+ "key": "q.legal-comment-resolve-reopen-gate-now-shipped",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-4-requests/legal-comment/00-about.md",
+  "Blocks: legal-comment.conflict.resolve-reopen-untested-edit-delete-are"
+ ]
+}

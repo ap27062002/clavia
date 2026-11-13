@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "What happens when the 7-year erase stops part way?",
+ "why": "Legal users need old documents erased fully. If the erase stops part way, a partly erased document could stay on lists, with no one to finish it.",
+ "question": "If the 7-year erase stops part way, what is left and who finishes it?",
+ "options": [
+  "The next run finishes it, and until then the partly erased document is on no list and shows as deleted (book's answer)",
+  "The run is tried again at once until it ends",
+  "A partly erased document comes back whole"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-erase-stops-part-way",
+ "book": [
+  "q.legal-repository-document-erase-stops-part-way"
+ ],
+ "key": "q.legal-repository-document-erase-stops-part-way",
+ "priority": 2,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/erase-after-retention.md",
+  "Blocks: legal-repository-document.erase-after-retention.r.a-run-that-stops-part-way"
+ ]
+}

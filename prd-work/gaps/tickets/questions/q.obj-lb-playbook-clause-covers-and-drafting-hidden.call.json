@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Should hidden clause details stay hidden?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEach clause keeps what it covers and the contract wording for each position. Nobody can see or change them, so playbook writers cannot check or fix them.\n\n**Question for the PM**\nClauses keep what they cover and contract wording, but no screen shows them. Should they stay hidden?\nA. Keep them saved and hidden, as today (book's answer)\nB. Show and edit them on the playbook page\nC. Stop saving them\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-2-playbooks/obj-lb-playbook-clause/00-about.md\n- Blocks: obj-lb-playbook-clause.r.covers-and-drafting-are-stored-not-shown, obj-lb-playbook-clause.f.covers\n\n**Book:** `q.obj-lb-playbook-clause-covers-and-drafting-hidden`\n\nBook text version: 3c1ee7adb875\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.obj-lb-playbook-clause-covers-and-drafting-hidden"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Playbooks"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.obj-lb-playbook-clause-covers-and-drafting-hidden"
+      }
+    ]
+  }
+}

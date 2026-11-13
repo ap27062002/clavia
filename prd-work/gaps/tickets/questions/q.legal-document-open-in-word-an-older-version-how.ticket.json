@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "Should an older version download, or open in Word online?",
+ "why": "The newest version opens in Word online, but an older one downloads as a file. A lawyer may be confused about which copy is the shared one.",
+ "question": "Should an older version download as a Word file, or open read only in Word online like the newest one?",
+ "options": [
+  "A download of that version's own Word file, with a note that the shared file is the newest (book's answer)",
+  "Open it read only in Word online as its own file"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-4-requests",
+ "book_id": "q.legal-document-open-in-word-an-older-version-how",
+ "book": [
+  "q.legal-document-open-in-word-an-older-version-how"
+ ],
+ "key": "q.legal-document-open-in-word-an-older-version-how",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-4-requests/legal-document/open-in-editor.md",
+  "Blocks: legal-document.open-in-editor.k.outside",
+  "Built in LB-491. Word online needs Legal Document | SharePoint to take a version."
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "How does Download ZIP handle a group with hundreds of documents?",
+ "why": "A group can hold hundreds of documents, but the list loads 25 at a time. Legal users could get a .zip that is missing documents.",
+ "question": "How does Download ZIP read a large group, and what does the screen do while the .zip is made?",
+ "options": [
+  "The server reads every document in the group and makes the .zip. The list can still be used, and a second pick starts nothing (book's answer)",
+  "Only the rows loaded on screen go in the .zip",
+  "At most 200 documents per .zip, with a message when the group has more"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-zip-reads-the-whole-group",
+ "book": [
+  "q.legal-repository-document-zip-reads-the-whole-group"
+ ],
+ "key": "q.legal-repository-document-zip-reads-the-whole-group",
+ "priority": 2,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/download-group.md",
+  "Blocks: legal-repository-document.download-group.r.the-zip-reads-the-whole-group"
+ ]
+}

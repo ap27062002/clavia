@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Can a field value be saved without Last updated changing?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nIf only one of the two is saved, the document shows a new value with an old date. Legal users then cannot trust when a document last changed.\n\n**Question for the PM**\nSaving a field writes its value and Last updated. Can one be saved without the other?\nA. No: both are one write, and a failed write leaves both as they were, with the reason on screen (book's answer)\nB. The value is saved first, then Last updated, and a failed second step is tried again\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-field/edit.md\n- Blocks: legal-repository-field.edit.r.the-value-and-last-updated-save-together\n- Door: two-way, level: edge\n\n**Book:** `q.legal-repository-field-edit-half-saved`\n\nBook text version: 9560245ecf44\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-field-edit-half-saved"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-field-edit-half-saved"
+      }
+    ]
+  }
+}

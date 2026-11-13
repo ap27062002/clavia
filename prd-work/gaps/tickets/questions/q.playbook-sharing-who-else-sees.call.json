@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Besides the chosen people, who else may see a playbook?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nLegal teams share playbooks with care. If the wrong people can see a draft or an old playbook, private advice can reach people who should not read it.\n\n**Question for the PM**\nBesides the people the owner picks, who else may see a playbook?\nA. Editors see it at every stage, and a Legal Admin sees every playbook (book's answer)\nB. Editors see it at every stage, and a Legal Admin sees only what is shared with them\nC. Only the owner and the chosen people see it, and a Legal Admin sees only published playbooks\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-2-playbooks/obj-lb-playbook/00-about.md\n- Blocks: obj-lb-playbook.r.who-may-see-a-playbook\n\n**Book:** `q.playbook-sharing-who-else-sees`\n\nBook text version: ef7d48863798\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.playbook-sharing-who-else-sees"
+          },
+          {
+            "field": "Severity",
+            "value": "Privacy"
+          },
+          {
+            "field": "Area",
+            "value": "Playbooks"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.playbook-sharing-who-else-sees"
+      }
+    ]
+  }
+}

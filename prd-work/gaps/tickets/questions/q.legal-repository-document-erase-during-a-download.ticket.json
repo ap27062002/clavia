@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "What happens to a download when the 7-year erase removes its document?",
+ "why": "A Legal user may be downloading a document, or a .zip with it, at the moment the 7-year erase removes it. They need a clear result, not a broken file.",
+ "question": "A person is downloading a document when the 7-year erase removes it. What happens to the download?",
+ "options": [
+  "A download already started finishes, and one asked for after the erase is refused as deleted (book's answer)",
+  "The download is cut off",
+  "The erase waits until no download of it is running"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-erase-during-a-download",
+ "book": [
+  "q.legal-repository-document-erase-during-a-download"
+ ],
+ "key": "q.legal-repository-document-erase-during-a-download",
+ "priority": 2,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/erase-after-retention.md",
+  "Blocks: legal-repository-document.erase-after-retention.r.a-download-already-started-finishes"
+ ]
+}

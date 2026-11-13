@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "Should hidden clause details stay hidden?",
+ "why": "Each clause keeps what it covers and the contract wording for each position. Nobody can see or change them, so playbook writers cannot check or fix them.",
+ "question": "Clauses keep what they cover and contract wording, but no screen shows them. Should they stay hidden?",
+ "options": [
+  "Keep them saved and hidden, as today (book's answer)",
+  "Show and edit them on the playbook page",
+  "Stop saving them"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-2-playbooks",
+ "book_id": "q.obj-lb-playbook-clause-covers-and-drafting-hidden",
+ "book": [
+  "q.obj-lb-playbook-clause-covers-and-drafting-hidden"
+ ],
+ "key": "q.obj-lb-playbook-clause-covers-and-drafting-hidden",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-2-playbooks/obj-lb-playbook-clause/00-about.md",
+  "Blocks: obj-lb-playbook-clause.r.covers-and-drafting-are-stored-not-shown, obj-lb-playbook-clause.f.covers"
+ ]
+}

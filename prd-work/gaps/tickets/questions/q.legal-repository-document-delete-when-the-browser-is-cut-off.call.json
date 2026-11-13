@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "When is a deleted document really removed if the browser crashes?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe PM decided a deleted document is gone once the Undo message goes. If the browser crashes first, the document could stay for other Legal users.\n\n**Question for the PM**\nIf the browser crashes or loses its connection while the Undo message shows, how is the document still deleted?\nA. The server holds the delete from the press and makes it when time is up unless Undo comes first (book's answer)\nB. The browser sends the delete as it closes, so a crash or lost connection keeps the document\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/delete.md\n- Blocks: legal-repository-document.delete.r.a-browser-cut-off-while-the-message-shows, legal-repository-document.delete.r.when-the-delete-is-made\n- No default: the work waits for an answer.\n\n**Book:** `q.legal-repository-document-delete-when-the-browser-is-cut-off`\n\nBook text version: 2d18a70c1559\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-delete-when-the-browser-is-cut-off"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-delete-when-the-browser-is-cut-off"
+      }
+    ]
+  }
+}

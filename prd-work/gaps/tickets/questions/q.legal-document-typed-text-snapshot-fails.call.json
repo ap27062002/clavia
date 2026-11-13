@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "If typed words cannot be kept, should the upload still go through?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nLegal types into a document, then uploads a new file. If the typed words are not kept, a lawyer may lose work without knowing.\n\n**Question for the PM**\nBefore an upload replaces the text, the typed words are kept. If keeping them fails, what happens to the upload?\nA. The upload goes through and the page says the typed words were not kept (book's answer)\nB. The upload is refused until the words can be kept\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-document/edit-in-place.md\n- Blocks: legal-document.edit-in-place.r.a-failed-snapshot-does-not-stop-the-upload\n\n**Book:** `q.legal-document-typed-text-snapshot-fails`\n\nBook text version: 9d74e1f70cc4\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-document-typed-text-snapshot-fails"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-document-typed-text-snapshot-fails"
+      }
+    ]
+  }
+}

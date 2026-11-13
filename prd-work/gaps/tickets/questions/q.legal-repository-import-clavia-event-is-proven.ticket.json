@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "How do we prove a signing message really came from DocuSign?",
+ "why": "Anyone who learns our address could send a made-up message. They could then put a file of their own into the Repository, which Legal users trust as signed.",
+ "question": "How does the app check that a signing message truly comes from DocuSign, for an envelope we sent?",
+ "options": [
+  "The same check Intake's DocuSign link makes today, and the envelope must be one an Intake request sent (book's answer)",
+  "DocuSign's signed message key on every message, checked by the server",
+  "No check beyond the envelope number"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-import-clavia-event-is-proven",
+ "book": [
+  "q.legal-repository-import-clavia-event-is-proven"
+ ],
+ "key": "q.legal-repository-import-clavia-event-is-proven",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-import/add-signed-in-clavia.md",
+  "Blocks: legal-repository-import.add-signed-in-clavia.r.only-docusign-may-start-it",
+  "Door: one-way, level: main"
+ ],
+ "dev_category": "BE"
+}

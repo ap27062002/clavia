@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "How does the server keep documents to Legal roles only?",
+ "why": "Only Legal roles may see the Repository. If the check is only in the browser, other staff could read signed documents by typing an address.",
+ "question": "How does the server make sure only Legal roles can read and change documents, extra fields and imports?",
+ "options": [
+  "Every read and change goes through a checked automation, and other roles lose access to the stored data (book's answer)",
+  "The stored data's own role settings only",
+  "Hidden in the browser only, for now"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-reads-are-gated",
+ "book": [
+  "q.legal-repository-document-reads-are-gated"
+ ],
+ "key": "q.legal-repository-document-reads-are-gated",
+ "priority": 3,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/00-about.md",
+  "Blocks: legal-repository-document.r.every-call-is-checked-at-the-server",
+  "No default: the work waits for an answer."
+ ]
+}

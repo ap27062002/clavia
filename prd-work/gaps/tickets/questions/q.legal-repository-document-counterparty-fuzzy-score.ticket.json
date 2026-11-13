@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "How close must two company names be to count as one?",
+ "why": "Company names that nearly match are joined into one in stored data. If the rule is too loose, different companies merge; too strict, one company shows twice.",
+ "question": "How close must two company names be to count as one, and which company-type words like Ltd or Inc are not counted?",
+ "options": [
+  "A score the developers set and test on the stored names, not counting words like Ltd, Limited, LLC, GmbH, AG and Corp (book's answer)",
+  "No near matching beyond the letter rules, ignoring only Ltd and Inc",
+  "A score a Legal Admin sets"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-counterparty-fuzzy-score",
+ "book": [
+  "q.legal-repository-document-counterparty-fuzzy-score"
+ ],
+ "key": "q.legal-repository-document-counterparty-fuzzy-score",
+ "priority": 3,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/00-about.md",
+  "Blocks: legal-repository-document.c.names-match",
+  "No default: the work waits for an answer."
+ ]
+}

@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Which who-can-view choices should a playbook offer?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nOwners choose who can read a published playbook. Too few choices means a lot of sharing by hand. A public link could let people outside the company read legal advice.\n\n**Question for the PM**\nWhich who-can-view choices should a playbook offer when it is published?\nA. Only chosen people, or everyone in the company; no public link; a first publish starts with only chosen people (book's answer)\nB. Only chosen people: every playbook is shared person by person\nC. Also add anyone with the link, for people outside the company\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-2-playbooks/obj-lb-playbook/set-audience.md\n- Blocks: obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them, obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices\n\n**Book:** `q.playbook-sharing-view-choices`\n\nBook text version: 8b84b0a2e422\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.playbook-sharing-view-choices"
+          },
+          {
+            "field": "Severity",
+            "value": "Privacy"
+          },
+          {
+            "field": "Area",
+            "value": "Playbooks"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.playbook-sharing-view-choices"
+      }
+    ]
+  }
+}

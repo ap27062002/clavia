@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Is each custom field saved as its own row?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThis sets how document data is saved and is hard to change later. A later settings screen must pick fields across many documents, which is harder with the wrong shape.\n\n**Question for the PM**\nIs each custom field of a document saved as its own row, or as a list inside the document?\nA. One row each, naming the document, so a later settings screen can pick fields across documents (book's answer)\nB. A list inside the document row\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-field/00-about.md\n- Blocks: legal-repository-field.f.document, legal-repository-field.l.document\n- Door: one-way, level: main\n\n**Book:** `q.legal-repository-field-is-its-own-row`\n\nBook text version: a4ac77592459\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-field-is-its-own-row"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-field-is-its-own-row"
+      }
+    ]
+  }
+}

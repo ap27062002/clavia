@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Two near-same company names saved at once: how many are kept?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nTwo people may save two nearly matching names, one with a full stop and one without, at the same moment. If both are kept, Legal users see the same company twice in the list.\n\n**Question for the PM**\nTwo saves at the same moment bring two nearly matching company names. How many names are kept?\nA. One: the store refuses a name that matches one saved a moment before (book's answer)\nB. Two, and the list keeps both\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-counterparty-name/add.md\n- Blocks: legal-counterparty-name.add.r.two-near-names-at-once\n\n**Book:** `q.legal-counterparty-name-add-two-at-once`\n\nBook text version: 56b1e02b5ff3\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-counterparty-name-add-two-at-once"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-counterparty-name-add-two-at-once"
+      }
+    ]
+  }
+}

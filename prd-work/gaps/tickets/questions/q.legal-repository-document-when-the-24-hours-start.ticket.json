@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "How do we save the start of the 24-hour wait before the erase?",
+ "why": "A document that an add or edit makes past its 7 years waits 24 hours before it is erased. Legal users need that wait to be correct, or documents go too soon.",
+ "question": "How do we keep the moment the 24-hour wait before the erase starts?",
+ "options": [
+  "A time saved on the document when an add or edit makes it past 7 years, cleared when it stops being so (book's answer)",
+  "Worked out from Created on and Last updated",
+  "A row in a list that the erase reads"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-when-the-24-hours-start",
+ "book": [
+  "q.legal-repository-document-when-the-24-hours-start"
+ ],
+ "key": "q.legal-repository-document-when-the-24-hours-start",
+ "priority": 3,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/00-about.md",
+  "Blocks: legal-repository-document.f.erase-not-before",
+  "No default: the work waits for an answer."
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "How close must an edited field stay to keep its highlight?",
+ "why": "A field keeps showing where it came from in the file while the edit stays close. Without a rule, users see a highlight that no longer matches the value.",
+ "question": "How close must an edited value stay to what was read for its passage to stay highlighted?",
+ "options": [
+  "The edited value is 70% or more like the value read (book's answer)",
+  "The same words, in any order",
+  "Any edit stops the highlight"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-field-how-close-an-edit-is",
+ "book": [
+  "q.legal-repository-field-how-close-an-edit-is"
+ ],
+ "key": "q.legal-repository-field-how-close-an-edit-is",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-field/00-about.md",
+  "Blocks: legal-repository-field.r.an-edited-value-highlights-only-while-close",
+  "Door: two-way, level: edge"
+ ],
+ "dev_category": "BE"
+}

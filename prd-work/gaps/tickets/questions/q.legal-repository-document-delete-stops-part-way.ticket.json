@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "What is left when deleting a document fails half way?",
+ "why": "A delete removes the document, its extra fields, its import and its file. If one step fails, Legal users could see a half-deleted document, or its file could stay.",
+ "question": "A delete removes four parts. If one step fails or never answers, what is left?",
+ "options": [
+  "The delete is tried again until all four are gone, and until then the document shows as deleted everywhere (book's answer)",
+  "The document comes back on the list with a message that it could not be deleted",
+  "What was deleted stays deleted and the rest is left"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-delete-stops-part-way",
+ "book": [
+  "q.legal-repository-document-delete-stops-part-way"
+ ],
+ "key": "q.legal-repository-document-delete-stops-part-way",
+ "priority": 2,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/delete.md",
+  "Blocks: legal-repository-document.delete.r.a-delete-that-stops-part-way"
+ ]
+}

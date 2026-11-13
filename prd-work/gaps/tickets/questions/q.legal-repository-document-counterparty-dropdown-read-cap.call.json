@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How many names does the Counterparty list load at once?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe list of company names only grows, since none is ever removed. If it loads every name at once, the list gets slow for Legal users.\n\n**Question for the PM**\nHow many names does the Counterparty list load at once, and how does a person reach the rest?\nA. 25 at a time as the person scrolls, and typing searches on the server, like the document switcher (book's answer)\nB. Every name in one load, and typing searches in the browser\nC. The first 100 names, and typing searches the rest\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/set-counterparty.md\n- Blocks: legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time\n\n**Book:** `q.legal-repository-document-counterparty-dropdown-read-cap`\n\nBook text version: 59dcd03b85b3\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-counterparty-dropdown-read-cap"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-counterparty-dropdown-read-cap"
+      }
+    ]
+  }
+}

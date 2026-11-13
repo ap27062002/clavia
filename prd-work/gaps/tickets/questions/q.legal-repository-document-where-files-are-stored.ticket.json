@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "Where are the Repository's signed files stored?",
+ "why": "Signed files carry people's names and signatures and must be removed after 7 years. Where they live decides how safely and fully they can be removed.",
+ "question": "Where are the Repository's signed files stored?",
+ "options": [
+  "The platform's own file storage, one file per document, removed with it (book's answer)",
+  "The company's SharePoint library, like the editor file",
+  "A file store of our own"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-where-files-are-stored",
+ "book": [
+  "q.legal-repository-document-where-files-are-stored"
+ ],
+ "key": "q.legal-repository-document-where-files-are-stored",
+ "priority": 3,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/00-about.md",
+  "Blocks: legal-repository-document.f.file, legal-repository-document.keep.seven-years-after-expiry, legal-repository-document.erase-after-retention.r.erases-what-is-past-retention",
+  "No default: the work waits for an answer."
+ ]
+}

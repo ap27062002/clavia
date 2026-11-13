@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Should old notes, written as legal only, show to the people they name?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nBefore 5 Nov, legal wrote notes under a promise that only legal sees them. Showing them now to people outside legal may break that promise.\n\n**Question for the PM**\nShould notes written before 5 Nov show to the people outside legal they name?\nA. Yes, every note shows to the people it names, whenever it was written (book's answer)\nB. No, only notes written after 5 Nov show, older notes stay inside legal\nC. Older notes stay inside legal until a lawyer marks one as shown\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-activity/legal-intake-add-note.md\n- Blocks: legal-activity.legal-intake-add-note.r.a-note-reaches-the-people-it-names\n- The change came with LB-318 on 5 Nov.\n\n**Book:** `q.legal-activity-notes-before-lb-318-reach-the-named`\n\nBook text version: 9ec8c80bf9bf\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-activity-notes-before-lb-318-reach-the-named"
+          },
+          {
+            "field": "Severity",
+            "value": "Privacy"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-activity-notes-before-lb-318-reach-the-named"
+      }
+    ]
+  }
+}

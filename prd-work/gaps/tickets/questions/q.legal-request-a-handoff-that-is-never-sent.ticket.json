@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "What happens when a signing draft is made but never sent?",
+ "why": "The app makes a signing draft at DocuSign, but the person may close the page without sending. Legal then cannot see the documents are still waiting, and old drafts pile up.",
+ "question": "If a signing draft is never sent, should the request show it, and should old drafts that were not sent ever be cleared?",
+ "options": [
+  "Show nothing, and leave the draft that was not sent at DocuSign (book's answer)",
+  "Show the documents as waiting to be sent, with a way back to the DocuSign page",
+  "Show nothing, and clear a draft that was not sent after some time"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-4-requests",
+ "book_id": "q.legal-request-a-handoff-that-is-never-sent",
+ "book": [
+  "q.legal-request-a-handoff-that-is-never-sent"
+ ],
+ "key": "q.legal-request-a-handoff-that-is-never-sent",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-4-requests/legal-request/00-about.md",
+  "Blocks: legal-request.r.a-handoff-not-yet-sent"
+ ]
+}

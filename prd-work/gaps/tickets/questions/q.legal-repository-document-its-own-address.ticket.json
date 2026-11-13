@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "Does each Repository document have its own web address?",
+ "why": "Legal users may want to share a link to one document or open it again later. Without its own address, opening the page again sends them back to the list.",
+ "question": "Does each Repository document have its own web address that can be shared and opened later?",
+ "options": [
+  "Yes, like Intake requests, and a deleted document's address shows it as deleted (book's answer)",
+  "No, the details page opens only from the list, and opening the page again goes back to the list"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-its-own-address",
+ "book": [
+  "q.legal-repository-document-its-own-address"
+ ],
+ "key": "q.legal-repository-document-its-own-address",
+ "priority": 2,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/00-about.md",
+  "Blocks: legal-repository-document.r.a-document-has-its-own-address"
+ ]
+}

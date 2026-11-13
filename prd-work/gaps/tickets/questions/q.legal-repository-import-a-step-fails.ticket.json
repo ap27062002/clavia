@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "What happens to a file when one of its checks fails?",
+ "why": "A check can fail or never answer. The uploader needs to know what happened, or the file sits waiting forever with no reason.",
+ "question": "When a check on a new file fails or never answers, what happens to the file?",
+ "options": [
+  "Try once more, then mark it Not added with Could not be read, and keep nothing (book's answer)",
+  "Leave it In process until a later run finishes it",
+  "Mark it Not added at once, with no second try"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-import-a-step-fails",
+ "book": [
+  "q.legal-repository-import-a-step-fails"
+ ],
+ "key": "q.legal-repository-import-a-step-fails",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-import/check.md",
+  "Blocks: legal-repository-import.check.r.a-step-that-fails",
+  "Door: two-way, level: edge"
+ ],
+ "dev_category": "BE"
+}

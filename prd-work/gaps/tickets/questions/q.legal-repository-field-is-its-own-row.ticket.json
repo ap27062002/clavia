@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "Is each custom field saved as its own row?",
+ "why": "This sets how document data is saved and is hard to change later. A later settings screen must pick fields across many documents, which is harder with the wrong shape.",
+ "question": "Is each custom field of a document saved as its own row, or as a list inside the document?",
+ "options": [
+  "One row each, naming the document, so a later settings screen can pick fields across documents (book's answer)",
+  "A list inside the document row"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-field-is-its-own-row",
+ "book": [
+  "q.legal-repository-field-is-its-own-row"
+ ],
+ "key": "q.legal-repository-field-is-its-own-row",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-field/00-about.md",
+  "Blocks: legal-repository-field.f.document, legal-repository-field.l.document",
+  "Door: one-way, level: main"
+ ]
+}

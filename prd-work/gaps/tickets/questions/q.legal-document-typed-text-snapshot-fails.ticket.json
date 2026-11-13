@@ -1,0 +1,23 @@
+{
+ "kind": "question",
+ "title": "If typed words cannot be kept, should the upload still go through?",
+ "why": "Legal types into a document, then uploads a new file. If the typed words are not kept, a lawyer may lose work without knowing.",
+ "question": "Before an upload replaces the text, the typed words are kept. If keeping them fails, what happens to the upload?",
+ "options": [
+  "The upload goes through and the page says the typed words were not kept (book's answer)",
+  "The upload is refused until the words can be kept"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-4-requests",
+ "book_id": "q.legal-document-typed-text-snapshot-fails",
+ "book": [
+  "q.legal-document-typed-text-snapshot-fails"
+ ],
+ "key": "q.legal-document-typed-text-snapshot-fails",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-4-requests/legal-document/edit-in-place.md",
+  "Blocks: legal-document.edit-in-place.r.a-failed-snapshot-does-not-stop-the-upload"
+ ]
+}

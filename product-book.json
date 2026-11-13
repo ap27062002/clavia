@@ -74,7 +74,8 @@
     },
     "assignee_by_part": {
       "part-2-playbooks": "sujal.aggarwal@unifyapps.com",
-      "part-4-requests": "vinay.khatri@unifyapps.com"
+      "part-4-requests": "vinay.khatri@unifyapps.com",
+      "part-6-vault": "sujal.aggarwal@unifyapps.com"
     },
     "priority_by_severity": {
       "Law": "high",
@@ -91,7 +92,47 @@
       "signer",
       "intake",
       "void",
-      "reminder"
+      "reminder",
+      "playbook",
+      "playbooks",
+      "publish",
+      "published",
+      "publishes",
+      "repository",
+      "counterparty",
+      "counterparties",
+      "clause",
+      "clauses",
+      "redline",
+      "Clavia",
+      "Outlook",
+      "SharePoint",
+      "Word",
+      "erase",
+      "erased",
+      "erases",
+      "workspace",
+      "fetch",
+      "batch",
+      "tag",
+      "tags",
+      "reload",
+      "reopen",
+      "viewers",
+      "automatic",
+      "erasing",
+      "removal",
+      "GmbH",
+      "AG",
+      "Corp",
+      "LLC",
+      "Ltd",
+      "Inc",
+      "Salesforce",
+      "template",
+      "templates",
+      "reopened",
+      "tagged"
     ]
   }
 }

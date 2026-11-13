@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "Besides the chosen people, who else may see a playbook?",
+ "why": "Legal teams share playbooks with care. If the wrong people can see a draft or an old playbook, private advice can reach people who should not read it.",
+ "question": "Besides the people the owner picks, who else may see a playbook?",
+ "options": [
+  "Editors see it at every stage, and a Legal Admin sees every playbook (book's answer)",
+  "Editors see it at every stage, and a Legal Admin sees only what is shared with them",
+  "Only the owner and the chosen people see it, and a Legal Admin sees only published playbooks"
+ ],
+ "type": "Feature",
+ "severity": "privacy",
+ "part": "part-2-playbooks",
+ "book_id": "q.playbook-sharing-who-else-sees",
+ "book": [
+  "q.playbook-sharing-who-else-sees"
+ ],
+ "key": "q.playbook-sharing-who-else-sees",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-2-playbooks/obj-lb-playbook/00-about.md",
+  "Blocks: obj-lb-playbook.r.who-may-see-a-playbook"
+ ]
+}

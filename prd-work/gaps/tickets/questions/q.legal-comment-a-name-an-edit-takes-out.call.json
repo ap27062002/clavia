@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Does a person keep seeing a comment after their name is edited out?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nA comment is shown to the people named in it. If an edit removes a name, that person may lose a comment they were already working on.\n\n**Question for the PM**\nWhen an edit takes someone's name out of a comment, can they still see it?\nA. Yes: they stay on the comment's list of names, so an edit takes nothing away (book's answer)\nB. No: the names in the edit replace the list, and a person whose name is gone loses the comment\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-comment/00-about.md\n- Blocks: legal-comment.r.a-name-an-edit-takes-out-stays-mentioned\n\n**Book:** `q.legal-comment-a-name-an-edit-takes-out`\n\nBook text version: 5a503ed645e5\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-comment-a-name-an-edit-takes-out"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-comment-a-name-an-edit-takes-out"
+      }
+    ]
+  }
+}

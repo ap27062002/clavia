@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "How many files arrive a day, and what may checking one file cost?",
+ "why": "Every new file is read and checked by AI. The developers need these numbers to size the waiting line. If they guess wrong, uploads wait for hours or the AI bill grows.",
+ "question": "How many people upload at once, how many files a day, how many files in the largest upload, and what may one file cost?",
+ "options": [
+  "10 people at once, 500 files a day, largest upload about 200 files, a file under 10 cents (book's answer)",
+  "50 people at once, 5000 files a day, largest upload about 2000 files, a file under 25 cents",
+  "5 people at once, 100 files a day, largest upload about 50 files, a file under 5 cents"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.feat-repository-add-load-and-cost",
+ "book": [
+  "q.feat-repository-add-load-and-cost"
+ ],
+ "key": "q.feat-repository-add-load-and-cost",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-6-vault/feature-repository-add.md",
+  "Blocks: feat.repository-add",
+  "Door: two-way, level: main"
+ ],
+ "dev_category": "BE"
+}

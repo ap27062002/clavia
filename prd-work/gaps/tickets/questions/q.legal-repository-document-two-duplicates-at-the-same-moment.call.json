@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How do two copies added at once never get the same name?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nTwo people may upload copies of one document at the same moment. If both get the same numbered name, Legal users cannot tell them apart.\n\n**Question for the PM**\nTwo copies of one document are added at the same moment. How do we make sure they never get the same numbered name?\nA. The store keeps each name once for that company and type, and the second save takes the next free number (book's answer)\nB. Adds of one name wait in a line and run one after the other\nC. Two documents may share a name for a moment, and a nightly run numbers them again\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/add.md\n- Blocks: legal-repository-document.add.r.no-two-copies-share-a-number\n\n**Book:** `q.legal-repository-document-two-duplicates-at-the-same-moment`\n\nBook text version: 226b93f5ccd4\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-two-duplicates-at-the-same-moment"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-two-duplicates-at-the-same-moment"
+      }
+    ]
+  }
+}

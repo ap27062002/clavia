@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What happens to a file when one of its checks fails?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nA check can fail or never answer. The uploader needs to know what happened, or the file sits waiting forever with no reason.\n\n**Question for the PM**\nWhen a check on a new file fails or never answers, what happens to the file?\nA. Try once more, then mark it Not added with Could not be read, and keep nothing (book's answer)\nB. Leave it In process until a later run finishes it\nC. Mark it Not added at once, with no second try\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-import/check.md\n- Blocks: legal-repository-import.check.r.a-step-that-fails\n- Door: two-way, level: edge\n\n**Book:** `q.legal-repository-import-a-step-fails`\n\nBook text version: f4e53c98b5da\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-import-a-step-fails"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-import-a-step-fails"
+      }
+    ]
+  }
+}

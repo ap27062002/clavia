@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How do we stop papers for a deleted request from arriving?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nLegal said papers for a deleted Intake request should not be brought in. Without a rule, a contract nobody wants still lands in the Repository after it is signed.\n\n**Question for the PM**\nWhen a request or its document is deleted before signing ends, how do we stop it arriving?\nA. Leave a deleted request's or document's envelopes out of the 20-minute check, so nothing lands (book's answer)\nB. Cancel the envelope in DocuSign when its request or document is deleted\nC. Still bring it in and let it land, named by the file name DocuSign holds\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-import/add-signed-in-clavia.md\n- Blocks: legal-repository-import.add-signed-in-clavia.r.the-request-document-is-gone\n- Door: two-way, level: edge\n\n**Book:** `q.legal-repository-import-clavia-request-gone`\n\nBook text version: 89e8012471fd\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-import-clavia-request-gone"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-import-clavia-request-gone"
+      }
+    ]
+  }
+}

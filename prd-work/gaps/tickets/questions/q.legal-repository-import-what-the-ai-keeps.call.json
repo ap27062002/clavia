@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Which AI service may read signed contracts, and may it keep them?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nSigned contracts hold people's names and the company's terms. If an outside service keeps a copy, private data leaves the company without Legal knowing.\n\n**Question for the PM**\nWhich service reads the signed files during the checks, and may it keep anything?\nA. Only the AI service the company already uses for Legal Brain, which keeps nothing once it answers (book's answer)\nB. Any service the developers pick, under its own terms\nC. Only a service run inside the company\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-import/check.md\n- Blocks: legal-repository-import.check.r.what-the-outside-programs-may-keep\n- Door: one-way, level: main\n\n**Book:** `q.legal-repository-import-what-the-ai-keeps`\n\nBook text version: 3aa0b8254c37\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-import-what-the-ai-keeps"
+          },
+          {
+            "field": "Severity",
+            "value": "Privacy"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-import-what-the-ai-keeps"
+      }
+    ]
+  }
+}

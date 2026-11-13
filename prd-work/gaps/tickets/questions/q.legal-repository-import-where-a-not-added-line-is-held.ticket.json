@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "Where is a not added file's line kept, and for how long?",
+ "why": "Nothing is kept of a file that fails, but the uploader still sees its name and reason. The developers need to know where that line lives so nothing stays by mistake.",
+ "question": "Where does the line for a file that was not added live, and for how long?",
+ "options": [
+  "The server removes the file at once. The card keeps the name and reason in the browser until closed or the page is left (book's answer)",
+  "The import row keeps the name and reason, with no file, until the card is closed, then it is removed"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-import-where-a-not-added-line-is-held",
+ "book": [
+  "q.legal-repository-import-where-a-not-added-line-is-held"
+ ],
+ "key": "q.legal-repository-import-where-a-not-added-line-is-held",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-import/00-about.md",
+  "Blocks: legal-repository-import.r.where-a-not-added-line-is-held",
+  "Door: two-way, level: main"
+ ],
+ "dev_category": "BE"
+}

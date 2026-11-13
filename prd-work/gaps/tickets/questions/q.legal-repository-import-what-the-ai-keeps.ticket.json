@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "Which AI service may read signed contracts, and may it keep them?",
+ "why": "Signed contracts hold people's names and the company's terms. If an outside service keeps a copy, private data leaves the company without Legal knowing.",
+ "question": "Which service reads the signed files during the checks, and may it keep anything?",
+ "options": [
+  "Only the AI service the company already uses for Legal Brain, which keeps nothing once it answers (book's answer)",
+  "Any service the developers pick, under its own terms",
+  "Only a service run inside the company"
+ ],
+ "type": "Feature",
+ "severity": "privacy",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-import-what-the-ai-keeps",
+ "book": [
+  "q.legal-repository-import-what-the-ai-keeps"
+ ],
+ "key": "q.legal-repository-import-what-the-ai-keeps",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-import/check.md",
+  "Blocks: legal-repository-import.check.r.what-the-outside-programs-may-keep",
+  "Door: one-way, level: main"
+ ],
+ "dev_category": "BE"
+}

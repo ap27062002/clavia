@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How close must two company names be to count as one?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nCompany names that nearly match are joined into one in stored data. If the rule is too loose, different companies merge; too strict, one company shows twice.\n\n**Question for the PM**\nHow close must two company names be to count as one, and which company-type words like Ltd or Inc are not counted?\nA. A score the developers set and test on the stored names, not counting words like Ltd, Limited, LLC, GmbH, AG and Corp (book's answer)\nB. No near matching beyond the letter rules, ignoring only Ltd and Inc\nC. A score a Legal Admin sets\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/00-about.md\n- Blocks: legal-repository-document.c.names-match\n- No default: the work waits for an answer.\n\n**Book:** `q.legal-repository-document-counterparty-fuzzy-score`\n\nBook text version: 689d80059486\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-counterparty-fuzzy-score"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-counterparty-fuzzy-score"
+      }
+    ]
+  }
+}

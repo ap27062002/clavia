@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What should a contract review show after its playbook is deleted?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nLawyers go back to past contract reviews. A delete removes the playbook wording a review was checked against, so the review can lose the reason for its results.\n\n**Question for the PM**\nWhen a playbook is deleted, what does a contract review that used it show after that?\nA. Copy the playbook wording onto the review when it is deleted, so the review keeps reading it (book's answer)\nB. The review keeps its results and shows the playbook and its wording as deleted\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md\n- Blocks: obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete\n\n**Book:** `q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews`\n\nBook text version: aa08f67fe557\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Playbooks"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews"
+      }
+    ]
+  }
+}

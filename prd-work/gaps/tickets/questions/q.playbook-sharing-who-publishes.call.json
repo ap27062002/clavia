@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Who may publish a playbook and choose who can view it?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nReviews use the published playbook. If too many people can publish, a playbook can change with no sign-off from its owner.\n\n**Question for the PM**\nWho may publish a playbook and pick who can view it?\nA. Only the owner (book's answer)\nB. The owner and a Legal Admin\nC. Any editor of the playbook\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-2-playbooks/obj-lb-playbook/set-audience.md\n- Blocks: obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view, obj-lb-playbook-version.lb-playbook-publish.r.only-the-owner-publishes\n\n**Book:** `q.playbook-sharing-who-publishes`\n\nBook text version: 95b2bfd2b494\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.playbook-sharing-who-publishes"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Playbooks"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.playbook-sharing-who-publishes"
+      }
+    ]
+  }
+}

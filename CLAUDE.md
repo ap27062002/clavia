@@ -164,7 +164,7 @@ Set 2 more things in the same `update_issues` call:
 - **Priority**, from the Severity: `atlas.priority_by_severity` in `product-book.json`. Today Law,
   One-way door and Privacy are high, and Part-way and Normal are medium.
 - **Assignee**, from the book part: `atlas.assignee_by_part` in `product-book.json`. Today
-  part-2-playbooks goes to Sujal Aggarwal, and part-4-requests (intake) to Vinay Khatri. A part with no row there is left unassigned, for a
+  part-2-playbooks and part-6-vault (Repository) go to Sujal Aggarwal, and part-4-requests (intake) to Vinay Khatri. A part with no row there is left unassigned, for a
   person to hand out.
 
 ## When a skill gets something wrong

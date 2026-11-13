@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Where is a not added file's line kept, and for how long?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nNothing is kept of a file that fails, but the uploader still sees its name and reason. The developers need to know where that line lives so nothing stays by mistake.\n\n**Question for the PM**\nWhere does the line for a file that was not added live, and for how long?\nA. The server removes the file at once. The card keeps the name and reason in the browser until closed or the page is left (book's answer)\nB. The import row keeps the name and reason, with no file, until the card is closed, then it is removed\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-import/00-about.md\n- Blocks: legal-repository-import.r.where-a-not-added-line-is-held\n- Door: two-way, level: main\n\n**Book:** `q.legal-repository-import-where-a-not-added-line-is-held`\n\nBook text version: 03d6fac453ce\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-import-where-a-not-added-line-is-held"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-import-where-a-not-added-line-is-held"
+      }
+    ]
+  }
+}

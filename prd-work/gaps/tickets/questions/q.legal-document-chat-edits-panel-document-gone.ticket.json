@@ -1,0 +1,23 @@
+{
+ "kind": "question",
+ "title": "What does the chat panel show after its document was deleted?",
+ "why": "A person opens a chat again where Clavia changed a document that is now deleted. With no clear message they may think the document is lost by mistake.",
+ "question": "A chat with Clavia's edits is opened again after its document was deleted. What does the panel beside it show?",
+ "options": [
+  "It says the document is no longer on the request, was removed, and offers to open the request (book's answer)",
+  "No panel opens at all"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-4-requests",
+ "book_id": "q.legal-document-chat-edits-panel-document-gone",
+ "book": [
+  "q.legal-document-chat-edits-panel-document-gone"
+ ],
+ "key": "q.legal-document-chat-edits-panel-document-gone",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-4-requests/legal-document/propose-edits-by-chat.md",
+  "Blocks: legal-document.propose-edits-by-chat.r.a-gone-document-in-the-panel"
+ ]
+}

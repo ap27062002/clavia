@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What goes in the body of the email sent to Outlook?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe email goes to real people outside legal. If the opening words are wrong or missing, the message looks odd or leaves out the list of documents.\n\n**Question for the PM**\nIs the email body only the summary, or does it also open with the old greeting and document list?\nA. Only the summary, as text in the body (book's answer)\nB. The old greeting and document list above the summary, as the app wrote until now\nC. The old greeting and document list only when no summary is chosen\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-email/create.md\n- Blocks: legal-email.create.r.what-the-body-carries\n\n**Book:** `q.legal-email-what-the-handed-off-body-carries`\n\nBook text version: cf0fb84ae0c2\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-email-what-the-handed-off-body-carries"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-email-what-the-handed-off-body-carries"
+      }
+    ]
+  }
+}

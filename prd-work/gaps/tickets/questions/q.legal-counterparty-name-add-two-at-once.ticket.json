@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "Two near-same company names saved at once: how many are kept?",
+ "why": "Two people may save two nearly matching names, one with a full stop and one without, at the same moment. If both are kept, Legal users see the same company twice in the list.",
+ "question": "Two saves at the same moment bring two nearly matching company names. How many names are kept?",
+ "options": [
+  "One: the store refuses a name that matches one saved a moment before (book's answer)",
+  "Two, and the list keeps both"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-counterparty-name-add-two-at-once",
+ "book": [
+  "q.legal-counterparty-name-add-two-at-once"
+ ],
+ "key": "q.legal-counterparty-name-add-two-at-once",
+ "priority": 2,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-counterparty-name/add.md",
+  "Blocks: legal-counterparty-name.add.r.two-near-names-at-once"
+ ]
+}

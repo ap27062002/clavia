@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "How do two copies added at once never get the same name?",
+ "why": "Two people may upload copies of one document at the same moment. If both get the same numbered name, Legal users cannot tell them apart.",
+ "question": "Two copies of one document are added at the same moment. How do we make sure they never get the same numbered name?",
+ "options": [
+  "The store keeps each name once for that company and type, and the second save takes the next free number (book's answer)",
+  "Adds of one name wait in a line and run one after the other",
+  "Two documents may share a name for a moment, and a nightly run numbers them again"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-two-duplicates-at-the-same-moment",
+ "book": [
+  "q.legal-repository-document-two-duplicates-at-the-same-moment"
+ ],
+ "key": "q.legal-repository-document-two-duplicates-at-the-same-moment",
+ "priority": 2,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/add.md",
+  "Blocks: legal-repository-document.add.r.no-two-copies-share-a-number"
+ ]
+}

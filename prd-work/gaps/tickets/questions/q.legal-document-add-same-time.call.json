@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What happens when two people add a version at the same moment?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nTwo people can add a version to one document at once. Each save may drop the other's version, so a lawyer's file is lost.\n\n**Question for the PM**\nTwo people add a version to one document at the same moment. What should happen?\nA. The second save reads the list again just before it writes, and adds its version (book's answer)\nB. The second save is refused and told the document changed\nC. Nothing, the last save wins\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-document/add.md\n- Blocks: legal-document.add.k.same-time\n- Owned by the developers of the Legal Document automations (LB-68).\n\n**Book:** `q.legal-document-add-same-time`\n\nBook text version: 778779fc5a7b\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-document-add-same-time"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-document-add-same-time"
+      }
+    ]
+  }
+}

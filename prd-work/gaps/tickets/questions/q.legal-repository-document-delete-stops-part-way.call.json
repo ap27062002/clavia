@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What is left when deleting a document fails half way?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nA delete removes the document, its extra fields, its import and its file. If one step fails, Legal users could see a half-deleted document, or its file could stay.\n\n**Question for the PM**\nA delete removes four parts. If one step fails or never answers, what is left?\nA. The delete is tried again until all four are gone, and until then the document shows as deleted everywhere (book's answer)\nB. The document comes back on the list with a message that it could not be deleted\nC. What was deleted stays deleted and the rest is left\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/delete.md\n- Blocks: legal-repository-document.delete.r.a-delete-that-stops-part-way\n\n**Book:** `q.legal-repository-document-delete-stops-part-way`\n\nBook text version: 2ceb089258ba\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-delete-stops-part-way"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-delete-stops-part-way"
+      }
+    ]
+  }
+}

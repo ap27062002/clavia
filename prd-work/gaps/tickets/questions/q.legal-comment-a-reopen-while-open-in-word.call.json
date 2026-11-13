@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What should Clavia say on opening a thread again while Word is open?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nOpening a thread again does not show in Word while someone has the file open. Without a clear message, people think it failed and try again.\n\n**Question for the PM**\nShould opening a thread again tell people Word shows it only after the file is closed, like closing a thread does?\nA. Yes: say it is open again in Clavia, Word shows it once everyone closes the file, or open it again in Word now (book's answer)\nB. No: keep the short message that says the thread is open again\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-comment/sync-comment.md\n- Blocks: legal-comment.sync-comment.r.a-reopen-while-open-in-word\n\n**Book:** `q.legal-comment-a-reopen-while-open-in-word`\n\nBook text version: d7a2a34aa83e\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-comment-a-reopen-while-open-in-word"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-comment-a-reopen-while-open-in-word"
+      }
+    ]
+  }
+}

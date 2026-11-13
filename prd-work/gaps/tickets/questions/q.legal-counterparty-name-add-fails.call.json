@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What happens when saving a new company name to the list fails?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nA document or request is saved with a new company name. If adding the name to the list fails, Legal users could lose their save or miss the name later.\n\n**Question for the PM**\nA record is saved with a new company name, and adding the name to the list fails. What happens?\nA. The record stays saved with no error, and the name is added the next time a record is saved with it (book's answer)\nB. The record's save is taken back and the person sees the error\nC. The record stays saved and a nightly run adds every missing name\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-counterparty-name/add.md\n- Blocks: legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved\n\n**Book:** `q.legal-counterparty-name-add-fails`\n\nBook text version: 29fb5039de7f\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-counterparty-name-add-fails"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-counterparty-name-add-fails"
+      }
+    ]
+  }
+}

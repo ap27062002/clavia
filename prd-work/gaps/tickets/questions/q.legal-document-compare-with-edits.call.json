@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Can a version with typed edits be picked in Compare?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nLawyers compare versions to see what changed. If a version with typed edits cannot be compared, they cannot see what the typing changed.\n\n**Question for the PM**\nCan a version's kept typed words, shown as a version with edits, be picked in Compare?\nA. Yes, as a side of its own in Compare (book's answer)\nB. No, it can only be opened to read\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-document/edit-in-place.md\n- Blocks: legal-document.edit-in-place.r.compare-with-edits\n\n**Book:** `q.legal-document-compare-with-edits`\n\nBook text version: a4343e8166f0\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-document-compare-with-edits"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-document-compare-with-edits"
+      }
+    ]
+  }
+}

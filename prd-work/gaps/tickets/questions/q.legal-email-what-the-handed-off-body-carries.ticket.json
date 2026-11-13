@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "What goes in the body of the email sent to Outlook?",
+ "why": "The email goes to real people outside legal. If the opening words are wrong or missing, the message looks odd or leaves out the list of documents.",
+ "question": "Is the email body only the summary, or does it also open with the old greeting and document list?",
+ "options": [
+  "Only the summary, as text in the body (book's answer)",
+  "The old greeting and document list above the summary, as the app wrote until now",
+  "The old greeting and document list only when no summary is chosen"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-4-requests",
+ "book_id": "q.legal-email-what-the-handed-off-body-carries",
+ "book": [
+  "q.legal-email-what-the-handed-off-body-carries"
+ ],
+ "key": "q.legal-email-what-the-handed-off-body-carries",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-4-requests/legal-email/create.md",
+  "Blocks: legal-email.create.r.what-the-body-carries"
+ ]
+}

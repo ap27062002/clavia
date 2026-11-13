@@ -1,0 +1,23 @@
+{
+ "kind": "question",
+ "title": "What should Clavia say on opening a thread again while Word is open?",
+ "why": "Opening a thread again does not show in Word while someone has the file open. Without a clear message, people think it failed and try again.",
+ "question": "Should opening a thread again tell people Word shows it only after the file is closed, like closing a thread does?",
+ "options": [
+  "Yes: say it is open again in Clavia, Word shows it once everyone closes the file, or open it again in Word now (book's answer)",
+  "No: keep the short message that says the thread is open again"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-4-requests",
+ "book_id": "q.legal-comment-a-reopen-while-open-in-word",
+ "book": [
+  "q.legal-comment-a-reopen-while-open-in-word"
+ ],
+ "key": "q.legal-comment-a-reopen-while-open-in-word",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-4-requests/legal-comment/sync-comment.md",
+  "Blocks: legal-comment.sync-comment.r.a-reopen-while-open-in-word"
+ ]
+}

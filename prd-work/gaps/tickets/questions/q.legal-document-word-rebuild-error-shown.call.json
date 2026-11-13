@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Should the page say why Word could not make a new file?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nSometimes Open in Word cannot make the Word file again, and the old file opens. Lawyers may then work on the wrong text without knowing why.\n\n**Question for the PM**\nWhen Word cannot make the file again, should the request page show the reason, and where?\nA. Yes, a note above the newest version gives the reason, for legal only (book's answer)\nB. Yes, as a tip on the row's Editing in Word line only\nC. No, the page says nothing\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-document/open-in-editor.md\n- Blocks: legal-document.open-in-editor.k.changed-while-open\n- The reason is kept in editorFile.rebuildError. Example: an upload read before LB-506 had 44 tracked changes the page did not have.\n\n**Book:** `q.legal-document-word-rebuild-error-shown`\n\nBook text version: 81a01af4098a\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-document-word-rebuild-error-shown"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-document-word-rebuild-error-shown"
+      }
+    ]
+  }
+}

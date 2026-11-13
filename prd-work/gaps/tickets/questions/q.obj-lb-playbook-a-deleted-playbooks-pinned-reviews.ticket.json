@@ -1,0 +1,23 @@
+{
+ "kind": "question",
+ "title": "What should a contract review show after its playbook is deleted?",
+ "why": "Lawyers go back to past contract reviews. A delete removes the playbook wording a review was checked against, so the review can lose the reason for its results.",
+ "question": "When a playbook is deleted, what does a contract review that used it show after that?",
+ "options": [
+  "Copy the playbook wording onto the review when it is deleted, so the review keeps reading it (book's answer)",
+  "The review keeps its results and shows the playbook and its wording as deleted"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-2-playbooks",
+ "book_id": "q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews",
+ "book": [
+  "q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews"
+ ],
+ "key": "q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md",
+  "Blocks: obj-lb-playbook.lb-playbook-archive-delete.r.a-pinned-reviews-reference-after-a-delete"
+ ]
+}

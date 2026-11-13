@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How close must an edited field stay to keep its highlight?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nA field keeps showing where it came from in the file while the edit stays close. Without a rule, users see a highlight that no longer matches the value.\n\n**Question for the PM**\nHow close must an edited value stay to what was read for its passage to stay highlighted?\nA. The edited value is 70% or more like the value read (book's answer)\nB. The same words, in any order\nC. Any edit stops the highlight\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-field/00-about.md\n- Blocks: legal-repository-field.r.an-edited-value-highlights-only-while-close\n- Door: two-way, level: edge\n\n**Book:** `q.legal-repository-field-how-close-an-edit-is`\n\nBook text version: d15132191e91\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-field-how-close-an-edit-is"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-field-how-close-an-edit-is"
+      }
+    ]
+  }
+}

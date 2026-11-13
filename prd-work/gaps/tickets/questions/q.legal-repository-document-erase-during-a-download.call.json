@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What happens to a download when the 7-year erase removes its document?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nA Legal user may be downloading a document, or a .zip with it, at the moment the 7-year erase removes it. They need a clear result, not a broken file.\n\n**Question for the PM**\nA person is downloading a document when the 7-year erase removes it. What happens to the download?\nA. A download already started finishes, and one asked for after the erase is refused as deleted (book's answer)\nB. The download is cut off\nC. The erase waits until no download of it is running\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/erase-after-retention.md\n- Blocks: legal-repository-document.erase-after-retention.r.a-download-already-started-finishes\n\n**Book:** `q.legal-repository-document-erase-during-a-download`\n\nBook text version: 8d231f65e2b4\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-erase-during-a-download"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-erase-during-a-download"
+      }
+    ]
+  }
+}

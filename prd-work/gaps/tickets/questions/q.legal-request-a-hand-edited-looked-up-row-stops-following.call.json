@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Does a row changed by hand stop following the sales records?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nA person fixes a row on a draft that came from the sales records or the public list. A later look-up could quietly put the old value back and undo their fix.\n\n**Question for the PM**\nWhen someone changes a row that came from the sales records or the public list, does a later look-up leave it alone?\nA. Yes: the person's value wins, Clavia asks first, and the row shows it was set by hand (book's answer)\nB. No: a later look-up may change it again\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-request/legal-intake-update-draft.md\n- Blocks: legal-request.legal-intake-update-draft.r.a-hand-change-wins-and-clavia-asks-first\n\n**Book:** `q.legal-request-a-hand-edited-looked-up-row-stops-following`\n\nBook text version: dfbeb8c8793a\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-request-a-hand-edited-looked-up-row-stops-following"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-request-a-hand-edited-looked-up-row-stops-following"
+      }
+    ]
+  }
+}

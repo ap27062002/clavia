@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "What happens when two people add a version at the same moment?",
+ "why": "Two people can add a version to one document at once. Each save may drop the other's version, so a lawyer's file is lost.",
+ "question": "Two people add a version to one document at the same moment. What should happen?",
+ "options": [
+  "The second save reads the list again just before it writes, and adds its version (book's answer)",
+  "The second save is refused and told the document changed",
+  "Nothing, the last save wins"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-4-requests",
+ "book_id": "q.legal-document-add-same-time",
+ "book": [
+  "q.legal-document-add-same-time"
+ ],
+ "key": "q.legal-document-add-same-time",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-4-requests/legal-document/add.md",
+  "Blocks: legal-document.add.k.same-time",
+  "Owned by the developers of the Legal Document automations (LB-68)."
+ ],
+ "dev_category": "BE"
+}

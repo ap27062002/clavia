@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Should a signing envelope be a record of its own?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nDevelopers need to know how a document points at the envelope it was sent in. The wrong choice makes it hard to share signers across documents.\n\n**Question for the PM**\nA document keeps the id of its signing envelope. What should that id point at?\nA. An item in the request's own envelope list, as today\nB. A record of its own for each envelope, shared by its documents and signers (book's answer)\nC. Only the signing service's own envelope id\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-document/00-about.md\n- Blocks: legal-document.l.signing-envelope, legal-document.f.signing, legal-document.s.out-for-signature\n- The PM said this is not the PM's call. Whoever next works on this code decides.\n\n**Book:** `q.legal-document-signing-envelope-is-the-developers-call`\n\nBook text version: 82473e6fd4b5\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-document-signing-envelope-is-the-developers-call"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-document-signing-envelope-is-the-developers-call"
+      }
+    ]
+  }
+}

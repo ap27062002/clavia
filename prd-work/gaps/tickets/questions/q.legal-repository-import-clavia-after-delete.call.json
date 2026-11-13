@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What do we keep after a signed document is deleted or erased?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nLegal asked that a deleted document never comes back, and that the 7-year erase leaves no trace. Both cannot be fully true. Without an answer, a removed contract may return, or a trace may stay.\n\n**Question for the PM**\nAfter a delete or the 7-year erase, what is kept so DocuSign does not bring the document back?\nA. Keep only the envelope and document numbers, after a delete and after the 7-year erase, as the one trace it leaves\nB. Keep the numbers after a person's delete only; after the 7-year erase keep nothing, so it could come back (book's answer)\nC. Keep nothing in the Repository, and mark the Intake request's envelope as brought in instead\nD. Keep nothing at all, and stop asking DocuSign about an envelope once all its documents are in\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-import/add-signed-in-clavia.md\n- Blocks: legal-repository-import.add-signed-in-clavia.r.a-retry-after-a-delete\n- Door: one-way, level: main\n\n**Book:** `q.legal-repository-import-clavia-after-delete`\n\nBook text version: 60782675bdce\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-import-clavia-after-delete"
+          },
+          {
+            "field": "Severity",
+            "value": "Privacy"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-import-clavia-after-delete"
+      }
+    ]
+  }
+}

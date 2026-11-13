@@ -1,0 +1,26 @@
+{
+ "kind": "question",
+ "title": "How often does the 7-year erase run?",
+ "why": "It erases documents kept past 7 years. If it runs too rarely, the company keeps papers longer than its rule allows.",
+ "question": "How often does the 7-year erase of old documents run?",
+ "options": [
+  "Once a day, at night (book's answer)",
+  "Once a week",
+  "Once a month"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-erase-how-often",
+ "book": [
+  "q.legal-repository-document-erase-how-often"
+ ],
+ "key": "q.legal-repository-document-erase-how-often",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/erase-after-retention.md",
+  "Blocks: legal-repository-document.erase-after-retention.r.how-often-it-runs",
+  "Door: two-way, level: main"
+ ],
+ "dev_category": "BE"
+}

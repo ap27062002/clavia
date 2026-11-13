@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What does a document row say when an older version is open in Word?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nEach version can open as its own Word file. If the row shows one line only, lawyers cannot tell which version someone is working on.\n\n**Question for the PM**\nWhat does the row show while an older version, or two versions, are open in Word?\nA. One line per version open in Word, naming the version, the time and the person (book's answer)\nB. One line for the document, naming the people, with no version\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-document/open-in-editor.md\n- Blocks: legal-document.open-in-editor.r.the-band-names-the-version\n\n**Book:** `q.legal-document-open-in-editor-the-band-names-the-version`\n\nBook text version: bcd595d79419\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-document-open-in-editor-the-band-names-the-version"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-document-open-in-editor-the-band-names-the-version"
+      }
+    ]
+  }
+}

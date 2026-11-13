@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "Should the page say why Word could not make a new file?",
+ "why": "Sometimes Open in Word cannot make the Word file again, and the old file opens. Lawyers may then work on the wrong text without knowing why.",
+ "question": "When Word cannot make the file again, should the request page show the reason, and where?",
+ "options": [
+  "Yes, a note above the newest version gives the reason, for legal only (book's answer)",
+  "Yes, as a tip on the row's Editing in Word line only",
+  "No, the page says nothing"
+ ],
+ "type": "Feature",
+ "severity": "one-way-door",
+ "part": "part-4-requests",
+ "book_id": "q.legal-document-word-rebuild-error-shown",
+ "book": [
+  "q.legal-document-word-rebuild-error-shown"
+ ],
+ "key": "q.legal-document-word-rebuild-error-shown",
+ "priority": 3,
+ "details": [
+  "Book page: prd/part-4-requests/legal-document/open-in-editor.md",
+  "Blocks: legal-document.open-in-editor.k.changed-while-open",
+  "The reason is kept in editorFile.rebuildError. Example: an upload read before LB-506 had 44 tracked changes the page did not have."
+ ]
+}

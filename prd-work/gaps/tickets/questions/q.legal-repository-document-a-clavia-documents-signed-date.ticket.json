@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "What is the Signed date of a document signed in Clavia?",
+ "why": "Legal users read the Signed date to know when an agreement was made. A signed file may or may not print a date, so we need one clear source.",
+ "question": "A signed file may or may not print a signing date. What is its Signed date?",
+ "options": [
+  "The date DocuSign says signing was complete, whatever the file says (book's answer)",
+  "The date read from the file, else the DocuSign date",
+  "The date read from the file only, empty when it prints none"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-a-clavia-documents-signed-date",
+ "book": [
+  "q.legal-repository-document-a-clavia-documents-signed-date"
+ ],
+ "key": "q.legal-repository-document-a-clavia-documents-signed-date",
+ "priority": 2,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/00-about.md",
+  "Blocks: legal-repository-document.r.a-clavia-documents-signed-date"
+ ]
+}

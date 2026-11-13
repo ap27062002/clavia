@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "How many names does the Counterparty list load at once?",
+ "why": "The list of company names only grows, since none is ever removed. If it loads every name at once, the list gets slow for Legal users.",
+ "question": "How many names does the Counterparty list load at once, and how does a person reach the rest?",
+ "options": [
+  "25 at a time as the person scrolls, and typing searches on the server, like the document switcher (book's answer)",
+  "Every name in one load, and typing searches in the browser",
+  "The first 100 names, and typing searches the rest"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-repository-document-counterparty-dropdown-read-cap",
+ "book": [
+  "q.legal-repository-document-counterparty-dropdown-read-cap"
+ ],
+ "key": "q.legal-repository-document-counterparty-dropdown-read-cap",
+ "priority": 2,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-repository-document/set-counterparty.md",
+  "Blocks: legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time"
+ ]
+}

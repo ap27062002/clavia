@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "What should Clavia do with words inside a change not yet accepted?",
+ "why": "Lawyers ask Clavia to change words that sit in a change nobody has settled. If Clavia writes over someone else's change, their edit can be lost or mixed up.",
+ "question": "A person asks Clavia to change words inside a change nobody has accepted yet. What should Clavia do?",
+ "options": [
+  "Edit its own change in place; inside anyone else's change, write nothing and say whose it is (book's answer)",
+  "Write nothing inside any change that is still open, and say legal must settle it first",
+  "Also suggest changes inside people's tracked edits, as Word allows"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-4-requests",
+ "book_id": "q.legal-document-chat-edits-inside-a-pending-change",
+ "book": [
+  "q.legal-document-chat-edits-inside-a-pending-change"
+ ],
+ "key": "q.legal-document-chat-edits-inside-a-pending-change",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-4-requests/legal-document/propose-edits-by-chat.md",
+  "Blocks: legal-document.propose-edits-by-chat.r.words-inside-a-pending-change"
+ ]
+}

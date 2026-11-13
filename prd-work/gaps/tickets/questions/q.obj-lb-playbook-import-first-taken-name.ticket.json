@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "What if a brought-in playbook has a name we already use?",
+ "why": "People bring playbooks in from the agent. If two playbooks share a name, people may open or use the wrong one.",
+ "question": "A first import makes a new draft. If one of our playbooks already has that name, what happens?",
+ "options": [
+  "Use the same name and say so in the import message, as today (book's answer)",
+  "Use the same name with no message",
+  "Add a number to the new draft's name"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-2-playbooks",
+ "book_id": "q.obj-lb-playbook-import-first-taken-name",
+ "book": [
+  "q.obj-lb-playbook-import-first-taken-name"
+ ],
+ "key": "q.obj-lb-playbook-import-first-taken-name",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md",
+  "Blocks: obj-lb-playbook.lb-playbook-import-from-eb.r.a-first-import-with-a-taken-name"
+ ]
+}

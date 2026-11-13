@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "Does picking a standard NDA answer if it is mutual or one-way?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nA person who picks a standard NDA on the New request form is never asked if it is mutual or one-way. The request then keeps saying this answer is still needed, which confuses them.\n\n**Question for the PM**\nDoes picking a standard NDA answer whether it is mutual or one-way, and which way does one-way go?\nA. Yes: Mutual means mutual, and One-way means only we share, like one-way in the chat (book's answer)\nB. Only for mutual: the One-way NDA still asks whether only we share or only they share\nC. No: the request asks the kind even when a standard NDA was picked\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-request/00-about.md\n- Blocks: legal-request.f.nda-kind\n\n**Book:** `q.legal-request-a-template-answers-the-nda-kind`\n\nBook text version: 6c104249ede1\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-request-a-template-answers-the-nda-kind"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-request-a-template-answers-the-nda-kind"
+      }
+    ]
+  }
+}

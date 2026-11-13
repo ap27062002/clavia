@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How does Download ZIP handle a group with hundreds of documents?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nA group can hold hundreds of documents, but the list loads 25 at a time. Legal users could get a .zip that is missing documents.\n\n**Question for the PM**\nHow does Download ZIP read a large group, and what does the screen do while the .zip is made?\nA. The server reads every document in the group and makes the .zip. The list can still be used, and a second pick starts nothing (book's answer)\nB. Only the rows loaded on screen go in the .zip\nC. At most 200 documents per .zip, with a message when the group has more\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-document/download-group.md\n- Blocks: legal-repository-document.download-group.r.the-zip-reads-the-whole-group\n\n**Book:** `q.legal-repository-document-zip-reads-the-whole-group`\n\nBook text version: 4727f1461e52\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-document-zip-reads-the-whole-group"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-document-zip-reads-the-whole-group"
+      }
+    ]
+  }
+}

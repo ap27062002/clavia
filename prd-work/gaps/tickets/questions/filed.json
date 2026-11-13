@@ -1,0 +1,380 @@
+[
+ {
+  "ref": "ticket:q.feat-repository-add-load-and-cost",
+  "id": "e_47e936c99df74bca9704f3e8",
+  "key": "LB-653",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.feat-repository-details-load-and-cost",
+  "id": "e_1650c9d4e55946c29f167609",
+  "key": "LB-654",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.feat-repository-download-and-delete-load-and-cost",
+  "id": "e_7213dc188cdf433e93172cc2",
+  "key": "LB-655",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.feat-repository-list-load-and-cost",
+  "id": "e_2fdd8076d23c4433bdf2655a",
+  "key": "LB-656",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-activity-mentions-pii-marker",
+  "id": "e_341022a299464ff4b53a13da",
+  "key": "LB-657",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-activity-notes-before-lb-318-reach-the-named",
+  "id": "e_667f38238e7c447088c6e112",
+  "key": "LB-658",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-activity-who-sees-a-reply-to-a-named-line",
+  "id": "e_d885fb0d54c6485097e99bff",
+  "key": "LB-659",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-comment-a-name-an-edit-takes-out",
+  "id": "e_67c02a4d43d5404b98e7350d",
+  "key": "LB-660",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-comment-a-reopen-while-open-in-word",
+  "id": "e_1f8db0fe56c942bf8312bc88",
+  "key": "LB-661",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-comment-mentions-userid-target-is-the-developers-call",
+  "id": "e_c3da7ee59c8b4514ae071df9",
+  "key": "LB-662",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-comment-resolve-reopen-gate-now-shipped",
+  "id": "e_33e16f2a41eb4121aabb5e98",
+  "key": "LB-663",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-comment-threads-assigned-before-the-tag",
+  "id": "e_d630841b18f540a3b48a73aa",
+  "key": "LB-664",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-comment-what-for-them-does",
+  "id": "e_cac841fa1eb2484ab98f5899",
+  "key": "LB-665",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-counterparty-name-add-fails",
+  "id": "e_0b408175be0d4d1f865f3776",
+  "key": "LB-666",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-counterparty-name-add-two-at-once",
+  "id": "e_aaae9caa890b4023ba6d4ad6",
+  "key": "LB-667",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-document-add-same-time",
+  "id": "e_b570cf4713214cc49867ee3b",
+  "key": "LB-668",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-document-chat-edits-inside-a-pending-change",
+  "id": "e_325a8010ef684b669a48972c",
+  "key": "LB-669",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-document-chat-edits-panel-document-gone",
+  "id": "e_0b3e0d644f6a4c8fba41a1da",
+  "key": "LB-670",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-document-compare-with-edits",
+  "id": "e_411c4fff0a4048daa3a8988d",
+  "key": "LB-671",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-document-open-in-editor-re-read-while-open",
+  "id": "e_2ecf91f05e624101b3c1ff44",
+  "key": "LB-672",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-document-open-in-editor-the-band-names-the-version",
+  "id": "e_f4fd037c10574ef38d653e4b",
+  "key": "LB-673",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-document-open-in-word-an-older-version-how",
+  "id": "e_ec166e1a5f4b4f478ea6132c",
+  "key": "LB-674",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-document-signing-envelope-is-the-developers-call",
+  "id": "e_a7d1d05f21914c958eb6c1a8",
+  "key": "LB-675",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-document-typed-text-snapshot-fails",
+  "id": "e_b84aa94133bd4216a444c46d",
+  "key": "LB-676",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-document-word-rebuild-error-shown",
+  "id": "e_054dae07030540b0b87bc10a",
+  "key": "LB-677",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-email-what-the-handed-off-body-carries",
+  "id": "e_cf4247eface3460fae7af91b",
+  "key": "LB-678",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-a-clavia-documents-signed-date",
+  "id": "e_0a901e2883c74916b97b0847",
+  "key": "LB-679",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-add-is-all-or-nothing",
+  "id": "e_119ef8376dfb49919811332e",
+  "key": "LB-680",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-counterparty-dropdown-read-cap",
+  "id": "e_cf19c037fa014bfa88a74667",
+  "key": "LB-681",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-counterparty-fuzzy-score",
+  "id": "e_51221c70ebb44f68b78ff2a0",
+  "key": "LB-682",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-delete-stops-part-way",
+  "id": "e_cbc3b781882f4cf3ab6c2692",
+  "key": "LB-683",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-delete-when-the-browser-is-cut-off",
+  "id": "e_610469c6777a404092b5ab81",
+  "key": "LB-684",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-erase-during-a-download",
+  "id": "e_462f9ddac37845f0aa4c77f4",
+  "key": "LB-685",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-erase-how-often",
+  "id": "e_0cb6fbdeb0e84d568c1fec4e",
+  "key": "LB-686",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-erase-stops-part-way",
+  "id": "e_998e41abb38449e5abd809d1",
+  "key": "LB-687",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-its-own-address",
+  "id": "e_5db195b7e7fb42f793150491",
+  "key": "LB-688",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-reads-are-gated",
+  "id": "e_f146b40acc2b4ceeb8216e86",
+  "key": "LB-689",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-two-duplicates-at-the-same-moment",
+  "id": "e_ccc2926d78af4adcb56a4c7d",
+  "key": "LB-690",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-when-the-24-hours-start",
+  "id": "e_7a4bd70d648540ccb048c20e",
+  "key": "LB-691",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-where-files-are-stored",
+  "id": "e_1fd6c4747f4f47018fc36e75",
+  "key": "LB-692",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-document-zip-reads-the-whole-group",
+  "id": "e_89243c5fc05549449da1e03f",
+  "key": "LB-693",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-field-edit-half-saved",
+  "id": "e_6592a0c89fc84a22ad3dd264",
+  "key": "LB-694",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-field-how-close-an-edit-is",
+  "id": "e_2ccaa759fd9c46d094056203",
+  "key": "LB-695",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-field-is-its-own-row",
+  "id": "e_2ebcc7fb4ed7472295c5afaf",
+  "key": "LB-696",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-import-a-step-fails",
+  "id": "e_e45faf40b69d4ce1ac6cb8a3",
+  "key": "LB-697",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-import-clavia-after-delete",
+  "id": "e_0a123c4f5e9a42d7b0291cac",
+  "key": "LB-698",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-import-clavia-event-is-proven",
+  "id": "e_0cd7e3e512eb41939117287b",
+  "key": "LB-699",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-import-clavia-repeat-fetch",
+  "id": "e_2bddf702346b49c38d2a3fe8",
+  "key": "LB-700",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-import-clavia-request-gone",
+  "id": "e_24793133eb214736b6c19fd1",
+  "key": "LB-701",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-import-is-its-own-record",
+  "id": "e_27b98c061ae84c7fa85ed3cf",
+  "key": "LB-702",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-import-what-the-ai-keeps",
+  "id": "e_38344fd207e546d88e75b624",
+  "key": "LB-703",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-repository-import-where-a-not-added-line-is-held",
+  "id": "e_957e435faf224d0493e9bcd0",
+  "key": "LB-704",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-request-a-hand-edited-looked-up-row-stops-following",
+  "id": "e_70ad6776821042de81aa62d2",
+  "key": "LB-705",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-request-a-handoff-that-is-never-sent",
+  "id": "e_de0ca799283540a9b7266910",
+  "key": "LB-706",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.legal-request-a-template-answers-the-nda-kind",
+  "id": "e_f02d17d1781d4ba1b42b440a",
+  "key": "LB-707",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.obj-lb-playbook-a-deleted-playbooks-pinned-reviews",
+  "id": "e_618af7660f8d44609d6a4276",
+  "key": "LB-708",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.obj-lb-playbook-applies-to-has-no-editor",
+  "id": "e_1b5cc302fb144f2caf7b57ed",
+  "key": "LB-709",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.obj-lb-playbook-clause-covers-and-drafting-hidden",
+  "id": "e_6079023df90f4503bd4f74fd",
+  "key": "LB-710",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.obj-lb-playbook-clause-delete-question-words",
+  "id": "e_498a9eddacd34eb0a5c40d8e",
+  "key": "LB-711",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.obj-lb-playbook-import-first-taken-name",
+  "id": "e_5f66728d6fd842b1aeff89a7",
+  "key": "LB-712",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.playbook-sharing-view-choices",
+  "id": "e_b2944b454f224341a41cfd3e",
+  "key": "LB-713",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.playbook-sharing-who-else-sees",
+  "id": "e_4e9b6c4df0294f57ab05c4d3",
+  "key": "LB-714",
+  "status": "SUCCESS"
+ },
+ {
+  "ref": "ticket:q.playbook-sharing-who-publishes",
+  "id": "e_00b4395f264044928ee42652",
+  "key": "LB-715",
+  "status": "SUCCESS"
+ }
+]

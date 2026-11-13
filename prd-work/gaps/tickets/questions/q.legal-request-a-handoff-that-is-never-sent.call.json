@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What happens when a signing draft is made but never sent?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nThe app makes a signing draft at DocuSign, but the person may close the page without sending. Legal then cannot see the documents are still waiting, and old drafts pile up.\n\n**Question for the PM**\nIf a signing draft is never sent, should the request show it, and should old drafts that were not sent ever be cleared?\nA. Show nothing, and leave the draft that was not sent at DocuSign (book's answer)\nB. Show the documents as waiting to be sent, with a way back to the DocuSign page\nC. Show nothing, and clear a draft that was not sent after some time\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-request/00-about.md\n- Blocks: legal-request.r.a-handoff-not-yet-sent\n\n**Book:** `q.legal-request-a-handoff-that-is-never-sent`\n\nBook text version: 9fdb1a3fd061\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-request-a-handoff-that-is-never-sent"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-request-a-handoff-that-is-never-sent"
+      }
+    ]
+  }
+}

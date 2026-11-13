@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "What happens when saving a new company name to the list fails?",
+ "why": "A document or request is saved with a new company name. If adding the name to the list fails, Legal users could lose their save or miss the name later.",
+ "question": "A record is saved with a new company name, and adding the name to the list fails. What happens?",
+ "options": [
+  "The record stays saved with no error, and the name is added the next time a record is saved with it (book's answer)",
+  "The record's save is taken back and the person sees the error",
+  "The record stays saved and a nightly run adds every missing name"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-6-vault",
+ "book_id": "q.legal-counterparty-name-add-fails",
+ "book": [
+  "q.legal-counterparty-name-add-fails"
+ ],
+ "key": "q.legal-counterparty-name-add-fails",
+ "priority": 2,
+ "dev_category": "BE",
+ "details": [
+  "Book page: prd/part-6-vault/legal-counterparty-name/add.md",
+  "Blocks: legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved"
+ ]
+}

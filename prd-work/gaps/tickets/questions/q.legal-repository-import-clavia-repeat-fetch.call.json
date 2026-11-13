@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "How do we know a signed document was already brought in?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nDocuSign may tell us twice that the same papers were signed. Legal users would then see the same contract two times in the Repository.\n\n**Question for the PM**\nWhen DocuSign reports a signed document again, how does the app know it already has it?\nA. By the pair of envelope number and document number, kept on the import and on the document (book's answer)\nB. By a mark on the Intake request's envelope once its documents are brought in\nC. By the file's content, compared with documents already in the Repository\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-6-vault/legal-repository-import/add-signed-in-clavia.md\n- Blocks: legal-repository-import.add-signed-in-clavia.r.how-a-fetch-knows-it-was-brought-in\n- Door: two-way, level: edge\n\n**Book:** `q.legal-repository-import-clavia-repeat-fetch`\n\nBook text version: 233cc4bff2a1\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 2,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-repository-import-clavia-repeat-fetch"
+          },
+          {
+            "field": "Severity",
+            "value": "Normal"
+          },
+          {
+            "field": "Area",
+            "value": "Repository"
+          },
+          {
+            "field": "Dev Category",
+            "value": "BE"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-repository-import-clavia-repeat-fetch"
+      }
+    ]
+  }
+}

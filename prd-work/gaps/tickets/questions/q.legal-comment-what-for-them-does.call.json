@@ -1,0 +1,38 @@
+{
+  "tool": "create_issues",
+  "args": {
+    "issues": [
+      {
+        "title": "What does marking a note For them do?",
+        "project": "3549480788",
+        "description": "**Why it matters**\nLawyers mark a note Internal or For them, but the choice does nothing and is not saved. If it later goes to the other side, private team notes could reach them.\n\n**Question for the PM**\nWhat does a note marked For them do?\nA. Only a mark: save the choice, tell your team it is meant for the other side, and send nothing (book's answer)\nB. The note becomes a real comment in the next version sent to the other side\nC. Drop the choice and keep every comment internal, as today\n\n**Done when**\n- The PM answers with one letter in a comment.\n\n**For the developer**\n- Book page: prd/part-4-requests/legal-comment/00-about.md\n- Blocks: legal-comment.conflict.nothing-marks-a-comment-internal, legal-comment.f.text\n\n**Book:** `q.legal-comment-what-for-them-does`\n\nBook text version: 80f3cb2e9186\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+        "priority": 3,
+        "status": "Awaiting Customer",
+        "customFields": [
+          {
+            "field": "Book id",
+            "value": "q.legal-comment-what-for-them-does"
+          },
+          {
+            "field": "Severity",
+            "value": "One-way door"
+          },
+          {
+            "field": "Area",
+            "value": "Requests"
+          },
+          {
+            "field": "Dev Category",
+            "value": "Product"
+          },
+          {
+            "field": "Type",
+            "value": "Feature"
+          }
+        ],
+        "team": "8646676203",
+        "idempotencyKey": "ticket:q.legal-comment-what-for-them-does"
+      }
+    ]
+  }
+}

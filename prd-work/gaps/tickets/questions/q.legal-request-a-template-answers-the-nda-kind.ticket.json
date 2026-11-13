@@ -1,0 +1,24 @@
+{
+ "kind": "question",
+ "title": "Does picking a standard NDA answer if it is mutual or one-way?",
+ "why": "A person who picks a standard NDA on the New request form is never asked if it is mutual or one-way. The request then keeps saying this answer is still needed, which confuses them.",
+ "question": "Does picking a standard NDA answer whether it is mutual or one-way, and which way does one-way go?",
+ "options": [
+  "Yes: Mutual means mutual, and One-way means only we share, like one-way in the chat (book's answer)",
+  "Only for mutual: the One-way NDA still asks whether only we share or only they share",
+  "No: the request asks the kind even when a standard NDA was picked"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-4-requests",
+ "book_id": "q.legal-request-a-template-answers-the-nda-kind",
+ "book": [
+  "q.legal-request-a-template-answers-the-nda-kind"
+ ],
+ "key": "q.legal-request-a-template-answers-the-nda-kind",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-4-requests/legal-request/00-about.md",
+  "Blocks: legal-request.f.nda-kind"
+ ]
+}

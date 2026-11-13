@@ -1,0 +1,25 @@
+{
+ "kind": "question",
+ "title": "Which user list does a name in a comment point to?",
+ "why": "Developers store an id for each person named in a comment, but nothing says which user list it belongs to. The wrong guess gives a thread to the wrong person.",
+ "question": "Which user list does the id of a person named in a comment belong to?",
+ "options": [
+  "The app's own user list, the same one the thread's owner uses (book's answer)",
+  "The team member list, which then needs a way to match the thread's owner",
+  "Whatever was passed in, with no promise and no check"
+ ],
+ "type": "Feature",
+ "severity": "normal",
+ "part": "part-4-requests",
+ "book_id": "q.legal-comment-mentions-userid-target-is-the-developers-call",
+ "book": [
+  "q.legal-comment-mentions-userid-target-is-the-developers-call"
+ ],
+ "key": "q.legal-comment-mentions-userid-target-is-the-developers-call",
+ "priority": 2,
+ "details": [
+  "Book page: prd/part-4-requests/legal-comment/00-about.md",
+  "Blocks: legal-comment.l.mentions, legal-comment.f.mentions"
+ ],
+ "dev_category": "BE"
+}
