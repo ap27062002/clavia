@@ -1,7 +1,7 @@
 ---
 name: design-system-telekom-ods
 description: The Telekom ODS design system — Deutsche Telekom's own component library from the private @telekom-ods/react-ui-kit package (~208 components), with per-component docs in app/docs/design-system/. Load this when app/package.json depends on @telekom-ods/react-ui-kit: these apps have NO shadcn/ui and NO Radix, and their Tailwind is PLAIN Tailwind — no ODS token is mapped into its theme, so there is no bg-card and no p-component-3 class. The rule is a split: className carries Tailwind's own values (p-3, gap-2, rounded-lg, text-sm), and an ODS token is written out as var(--colours-basic-background-card) in a style attribute or a .css file, where the dependency is visible. It also carries this system's brand and theme policy, which is the opposite of the default one's.
-version: 13
+version: 22
 ---
 
 # Telekom ODS design system
@@ -97,6 +97,54 @@ generation ago.)
 Preflight is deliberately not imported (`tailwindcss/theme.css` + `tailwindcss/utilities.css`,
 not `tailwindcss`). This app has its own reset, written for a tree where ODS styles its
 components and nothing else; two resets disagreeing is a bug nobody thinks to look for.
+
+**What that reset has to cover, and why you will notice if it stops.** ODS styles its own
+components and NOTHING else, so every bare element the app writes arrives wearing the
+browser's defaults. On a real generated app that meant: 13 of 13 links underlined (a whole
+sidebar of nav items with lines under them), 6 of 12 buttons painted the UA grey
+`#efefef`, `<input>`s in a 2px inset well, and every uncoloured border black. None of it
+errors, none of it fails a build, and together it is most of what makes a generated app
+look unfinished. The reset now handles link decoration, form-control background and
+radius, `cursor` on buttons, and border width and colour. If you add a bare element and it
+looks like 1997, that is this list — extend the reset rather than patching the call site.
+
+**A border needs its colour named, and this is the one place the missing preflight shows.**
+Tailwind v4's `border` / `border-b` / `border-r` set width and style but **not colour** —
+v3's preflight pinned it to `gray-200`, v4 leaves it at `currentColor` — and here
+`currentColor` is `--colours-basic-text`, which is `#000`. So an uncoloured border class
+draws solid black. Pair the width class with the token:
+
+```tsx
+<div className="border-b" style={{ borderColor: 'var(--colours-basic-stroke-subtle)' }}>
+```
+
+For reference, `--colours-basic-stroke-subtle` is `#828282` in the white scheme and
+`--colours-basic-stroke` is `#000000` — verified against Telekom's own Storybook at v3.1.2,
+where the Table component draws exactly that. Neither is a bug.
+
+**The border colour is a design decision, and you are not restricted to the tokens.** Pick
+whatever the design calls for — a token, a derived `color-mix()`, or a colour of your own.
+A status tile's edge may take its own family, a selected edge may take the accent, a rule
+inside a tinted band may be lighter than any token offers. Use your judgement about what
+the screen needs.
+
+One thing to know rather than obey: a token or a `color-mix()` of one re-resolves when the
+page renders in the `black` scheme, and a fixed value does not. If the screen you are
+building is only ever shown in one scheme that costs nothing; if it can be inverted, prefer
+something that moves with it.
+
+`--colours-basic-stroke` is near-black and belongs to a deliberately high-contrast state
+only. `--strokes-1/2/3` are **widths**, not colours, so `borderColor: 'var(--strokes-1)'` is
+an invalid declaration the browser drops in silence.
+
+The template's reset now does preflight's border job (`border-width: 0` plus
+`border-color: var(--colours-basic-stroke-subtle)` on `*`), which kills the UA button
+border and makes an uncoloured Tailwind border default to the hairline instead of black.
+Do not remove it: a bare `<button>` without it renders Chrome's `2px outset` black border,
+which is what made generated apps look outlined in ink. Do not "tidy" it into preflight's
+`border: 0 solid` shorthand either — forcing `border-style: solid` globally makes every
+width-only border on the page start painting, which on a real app added 8 new black edges
+while fixing the buttons.
 
 ## The theme rule is the opposite of the default one's
 
@@ -406,6 +454,71 @@ written against the tokens:
 **If the block you are about to write is padding + gap + border + radius + background, stop
 — you are hand-rolling a card**, and the kit ships about thirty of them. That shape is the
 tell, and it is how four stylesheets get written one reasonable-looking rule at a time.
+
+**An invented token name paints BLACK, and nothing tells you.** This is the single most
+expensive mistake available on this stack, so learn the failure first: when `var()` names a
+custom property that does not exist and you gave no fallback, the declaration is *invalid at
+computed-value time*. It is not ignored — ignoring would leave the previous value. The
+property is set to **`unset`**, which for `border-color` means `currentColor`, i.e. the text
+colour, i.e. **`#000`** on this brand. On `background` it means transparent; on `color` it
+inherits. No console error, no failed build, and DevTools' Styles pane still shows your
+declaration sitting there looking live — only Computed tells the truth.
+
+A real example, measured on a generated dashboard: **131 inline uses of six token names that
+do not exist.**
+
+```
+--colours-functional-informative          54 uses   ❌
+--colours-functional-informative-subtle   28        ❌
+--colours-functional-warning              27        ❌
+--colours-functional-success              11        ❌
+--colours-functional-danger                8        ❌
+--colours-functional-danger-subtle         3        ❌
+```
+
+Every card using one for `border-color` drew a black outline. What made it so hard to see is
+that `--colours-functional-warning-subtle` IS real, so the card's background tint arrived
+normally and only its border went black — a half-working family reads as a styling mistake,
+not a typo.
+
+The two traps in those names, both one letter from right:
+
+- **the base colour is `-standard`, not the bare name.** There is no
+  `--colours-functional-warning`; it is `--colours-functional-warning-standard`. The
+  variants are `-standard`, `-subtle`, `-hovered`, `-pressed`.
+- **ODS says `destructive`, not `danger`, and `informational`, not `informative`.**
+
+The four functional families are `destructive`, `warning`, `success`, `informational` — plus
+`--colours-functional-notification-notification` and `-text-on-notification`, which really are
+spelled that way. **Read `app/docs/design-system/colors.md` and copy the name; never pattern-match
+one from a family you have seen.** If you want insurance while developing, give the var a
+fallback (`var(--colours-functional-warning-standard, hotpink)`) — a wrong-but-loud colour
+shows up instantly, where black hides among the borders you meant to draw.
+
+**Magenta is a SPOTLIGHT, not an "interactive" colour. One primary action per screen.**
+`#E20074` is the loudest colour Deutsche Telekom owns, and the failure mode is using it for
+everything clickable. Measured on a generated ITSM dashboard: **27 magenta-filled elements
+on one screen**, twelve of them an identical `Triage →` button repeated down a table — a
+wall of magenta in which nothing reads as important, including the one button that was.
+
+- **One** filled-magenta action per view: the thing you want the user to do. On that page it
+  was `+ Log Incident`, and it was drowned by twelve row buttons shouting equally loudly.
+- **Row and table actions are quiet** — text or ghost, in `--colours-basic-text-link` or
+  plain text with the chevron. They are reachable, not advertised. If every row has one, it
+  is not a call to action, it is a column.
+- **Never spend the accent on data.** A progress bar, a severity pill, an uptime figure and a
+  countdown are information: they take the functional colours
+  (`--colours-functional-*`), never the brand. When the SLA bar, the severity pill and the
+  submit button are all magenta, the user cannot tell urgency from chrome.
+- Secondary actions take `--colours-basic-accent-secondary` or an outline, not a lighter
+  magenta. A tinted magenta surface (`rgba(226,0,116,0.1)`) is a SELECTED state, not a button.
+
+**Style peers the same way, or the difference means something.** The same dashboard gave four
+severity levels four different treatments — `P1 CRITICAL` as plain text, `P2 HIGH` as a
+filled pink pill, `P3 MEDIUM` plain again, `P4 LOW` a filled green pill — so the most
+severe row carried the LEAST visual weight, which is worse than no styling at all. Same for
+its status column: two of the four values were pills, two were bare text. Pick one shape for
+a column of peer values and vary only the colour, on the scale the data actually has.
 
 Use logical properties (`padding-inline`, `inset-inline-end`) so RTL mirrors with no extra
 rule. Text styles are classes, not tokens, in CSS and in `className` alike:

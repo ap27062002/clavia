@@ -1,7 +1,7 @@
 ---
 name: automation-integration
 description: How to connect a generated app to an existing UnifyApps automation (workflow) — find it, read its input/output schema, confirm an I/O mapping with the user, create the dataSource that authorizes the call (it writes the call's id and context into `src/data/callables.ts` — import it, never retype it), then write the executeWorkflowNode code. MANDATORY whenever the user asks the app to "call / run / trigger / use an automation" (or names one). Uses the find_automation / get_automation_schema / confirm_automation_mapping / create_datasource tools and the @unifyapps/app-builder-sdk/hooks/workflow runtime hooks. Backend objects/records are a SEPARATE concern — see the `backend-integration` skill. Also covers the outcome check every call needs: a failed automation comes back as HTTP 200 with its own failure in the body, so the wrapper must throw or the app reports success for work that never happened.
-version: 11
+version: 14
 ---
 
 # Automation integration — call an existing automation from the app
@@ -92,6 +92,18 @@ Import it. That is the path native interfaces use and the one the dataSource aut
    `synchronous` is refused with `forbidden datasource : invalid input` — the same error a
    broken context gives, naming no field either time. Measured: `{automationId, parameters}`
    alone is rejected; the full envelope returns 200.
+   `runtimeConnections` stays `{}` in the code. The SDK fills it with each person's own accounts when the solution has Personal connectors; never write a map by hand.
+   If a read fails and `classifyRuntimeConnectionFailure(error)` (from `@unifyapps/app-builder-sdk`) returns an object whose `kind` is `connection_required` or `connection_expired` (`const failure = classifyRuntimeConnectionFailure(error); failure?.kind === 'connection_required'`), show a short "connect your account" state with a button that calls `openGate` from `useRuntimeConnections`. The SDK opens its modal only on first visit and after a refused write, so after "Not now" a read has no other way back. Use it only for these two connection failures; every other failure keeps its normal error state.
+   When the app calls an automation that uses a Personal connector, also give the person one "Manage connections" control, in the user menu or a settings page. Build it on `useRuntimeConnections`: list the `connectors` whose `mode` is `personal`, with the account in `pick`. `connect(appName)` signs in a new account, `switchAccount(appName, connectionId)` uses one from `otherConnections`, and `removeAccount(appName)` forgets it. `switchAccount` and `removeAccount` resolve `false` when the save was refused, so show a short message then. `connect` also resolves `false` when the person closed the popup or the connect modal opened in its place, which needs no message. Call `connect` straight from the click: its popup opens at once, and a browser blocks one opened after an `await`. Load every read that goes through a Personal connector with `useExecuteWorkflowNode`, never with the mutation, even when the page has a Refresh button: the SDK re-runs queries after a connect, switch or remove, and a mutation-backed read keeps showing the old account's data until the person refreshes.
+
+   ```tsx
+   const { connectors, connect, switchAccount, removeAccount } = useRuntimeConnections()
+   const personal = connectors.filter((connector) => connector.mode === 'personal')
+   // per connector: show connector.pick?.name, a Connect button calling
+   // connect(connector.appName), one button per connector.otherConnections entry calling
+   // switchAccount(connector.appName, account.connectionId), and Remove calling
+   // removeAccount(connector.appName) when connector.pick is set
+   ```
 2. **REPLACE `parameters` with real values.** The stored ones are `{{ }}` templates. A
    spread that leaves them is NOT refused — the automation RUNS, on the literal string
    `"{{title}}"`, and fails validation somewhere downstream where nothing points back here.

@@ -1,7 +1,7 @@
 ---
 name: authentication
 description: How authentication works in the generated app — every app is PRIVATE by default (requires sign-in). Public vs private is the INTERFACE's security.type (set via update_app_security), which the SDK resolves automatically once the app passes its application/interface id to AppBuilderProvider; it only decides whether sign-in is ENFORCED. The agent ALWAYS builds and stitches all three auth routes — /login, /forgot-password, /update-password — on EVERY app, public or private, via the SDK auth hooks (@unifyapps/app-builder-sdk/hooks/auth). Load this whenever building any app.
-version: 9
+version: 11
 ---
 
 # Authentication — private by default, resolved from the interface
@@ -497,6 +497,7 @@ const { has, isLoading, refetch } = usePermissions(REQUESTS_GROUP)
   configured") / error states.
 - **Auth is the browser session (cookie)** — `useIdentityProviderLogin` sets it and you
   redirect; no tokens to store or pass in app code.
+- A person's connector accounts are SDK-managed too. The SDK asks them to connect on first visit, so never build a sign-in form for a connector. The app adds only two controls for them, both described in `automation-integration`: a "connect your account" state on a read that fails for a missing or expired account, and one "Manage connections" control for Personal connectors.
 - **Every login flow goes through `useIdentityProviderLogin`** — SSO, password and OTP
   alike. Never `useAuthLogin` or `getSSOLoginUrl` on a login page; SSO cannot survive the
   redirect back through either.

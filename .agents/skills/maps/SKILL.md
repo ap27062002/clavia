@@ -1,7 +1,7 @@
 ---
 name: maps
-description: Interactive geographic maps with Leaflet — the map library for code apps, added with `bun add leaflet react-leaflet` since the template ships no map. MANDATORY whenever the app shows anything on a map: a store/branch/property locator, delivery or fleet tracking, a territory or coverage view, pins from an address or lat/lng field, a route, a geofence, or a "where are my X" screen. It carries the seven things that are wrong by default — the container has no height, the default marker icons 404 under Vite, Leaflet's panes ignore the theme tokens in dark mode, a moving track is clipped to the viewport because the renderer's clip padding is 0.1 and only recomputes on moveend, an animated flyTo never lands in a hidden document (which the code-app preview iframe permanently is, so rAF never fires and the tiles are left mid-zoom), the opening centre/zoom is a guess that the data does not fit inside, and a geocoding/routing fetch is blocked by connect-src unless its origin is a plain literal — plus the basemap table, because WHICH tiles you choose is a design decision per app, not a constant to copy, the visual-design pass that stops every generated map looking like stock Leaflet, and (in references/live-maps.md) the live-map rules for anything that MOVES — memoize the divIcon or its CSS animation restarts every tick, cap the trail, and advance the simulation by real elapsed time because a hidden document throttles rAF to nothing and setInterval to a quarter speed. Also the pin and cluster rules that fail silently: divIcon markup that renders as a 4px sliver, and cluster bubbles that drop — or freeze — the colour the pins encode. NOT for charts or graphs: those are recharts, already in the template.
-version: 11
+description: MANDATORY for any map screen — locator, fleet tracking, territory, pins from lat/lng, route, geofence — on Leaflet (the default) or on `mapbox-gl`/`maplibre-gl`. Carries the seven Leaflet defaults that are silently wrong, the basemap table, the visual-design pass, the live-map rules for anything that moves, the pin and cluster traps, the Mapbox/MapLibre marker trap that walks pins off their coordinates, and the pointer to `map-actions` (the prebuilt `<MapAreaTools>`) for drawing an area and asking about it. NOT for charts — those are recharts.
+version: 26
 ---
 
 # Leaflet maps
@@ -19,6 +19,49 @@ reason to hand-roll a map out of an SVG or an `<iframe>` instead.
 
 **Charts are not maps.** `recharts` is already in the template and owns every bar, line,
 pie and area. Reach for Leaflet only when the thing on screen is geography.
+
+## When the app is on Mapbox GL or MapLibre GL instead
+
+Leaflet is the default; a ported reference or a user-supplied key can land the app here. The
+Leaflet sections below do not apply.
+
+**Put data points on a GeoJSON source as `circle` and `symbol` layers**, styled by expressions
+(`['get', 'color']`). The library places them, so they cannot drift. Porting a reference that
+already does this? Keep its layers — rewriting them as DOM markers is what opens the trap below.
+
+**A `Marker`'s element belongs to the library.** Its stylesheet pins the element with
+`position: absolute; top: 0; left: 0`, then rewrites `transform` on it every frame. Anything you
+set that competes — `position`, `transform`, `top`, `left`, `margin`, or a `transition` on `all`
+or `transform` — moves the marker off its coordinate. An inline `position: relative` is the worst
+of them: each marker falls into normal flow below the last, so the 40th sat 1,014px from its
+point on mapbox-gl 1.13. The gap is measured in pixels, not metres — invisible at street level,
+thousands of miles at country level.
+
+So give that element nothing. Size, colour and animation go on a child, and the stylesheet
+(`mapbox-gl/dist/mapbox-gl.css` or `maplibre-gl/dist/maplibre-gl.css`) has to be imported, or
+the element is never pinned and they stack anyway.
+
+```ts
+const el = document.createElement('div')     // the library's: no position, transform, transition
+const ring = document.createElement('div')   // yours: size, border, colour, pulse
+el.appendChild(ring)
+new mapboxgl.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map)
+```
+
+**Three more traps leave the map blank or empty:**
+- Size the map element `h-full w-full`, never `absolute inset-0`: their CSS forces
+  `position: relative`, leaving it 0px tall.
+- Paint colours must be hex or `rgb()`; theme tokens (`oklch()`, `var(--…)`) break the whole style.
+  Convert a token by reading it back from a 1px canvas.
+- MapLibre 6+: `import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'` and call
+  `setWorkerUrl(workerUrl)`, or the worker 404s and GeoJSON layers stay empty.
+
+### Mark an area and ask about it — the prebuilt `<MapAreaTools>`
+
+When users draw, select or lasso a REGION of the points and ask an AI agent about it: import
+`<MapAreaTools>` from `@/components/map/MapAreaTools` instead of hand-rolling drawing tools. It
+needs the agent (`agentId` or `chat`); with no agent, hand-roll the drawing and selection.
+**`invoke_skill(name="map-actions")` before wiring it.**
 
 ## The seven defaults that are wrong
 
@@ -269,6 +312,16 @@ The tile URL is the single biggest lever on how a map app looks, and it is one l
 one deliberately per app**; do not paste the street map into everything. Two apps built from
 this skill that both ship the standard OSM base look like the same app.
 
+**HARD RULE: the basemap must be KEYLESS. Pick from the table below and nowhere else.** A
+generated app has no account anywhere and no key to put in `.env`, so a keyed provider does
+not degrade — it ships a broken or watermarked map to the user. Never reach for CARTO
+(`basemaps.cartocdn.com` — Positron, Dark Matter, Voyager), Mapbox, Stadia, Thunderforest or
+MapTiler, however well they fit the design; they are the ones the model reaches for by habit
+and every one of them needs a key. If you believe the design needs a style no keyless row
+offers, use the closest keyless row and SAY SO in your reply — do not substitute a keyed host
+and do not invent an `import.meta.env.VITE_*_KEY` for a key nobody set. The only exception is
+a key the USER supplied in this conversation.
+
 | Use it for | URL template |
 |---|---|
 | General / consumer locators | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` |
@@ -322,8 +375,10 @@ is genuinely dark cartography and needs no key, so prefer it over inverting a li
 `filter` in §3 also inverts the LABELS, which is what makes filtered dark maps look subtly
 wrong. Keep the filter only for a provider that ships no dark style (plain OSM, OpenTopoMap).
 
-CARTO's Positron, Dark Matter and Voyager — the styles usually reached for here — **require a
-free API key**, and the way they tell you is a trap worth knowing by name.
+CARTO's Positron, Dark Matter and Voyager — the styles usually reached for here, and banned by
+the hard rule above — **require a free API key**, and the way they tell you is a trap worth
+knowing by name. This is the failure users actually report: *"an API key required thing is
+showing on the map."*
 
 **`basemaps.cartocdn.com` answers an unkeyed request with HTTP 200, a valid PNG, a plausible
 byte count, and `Access-Control-Allow-Origin: *`.** Every check short of looking at the image
@@ -391,26 +446,38 @@ file, an Overpass query, a vector-tile style document — is blocked unless its 
 granted, and it is granted only if you wrote it as a plain literal:
 
 ```ts
-// granted: host is literal, the interpolation is in the query
-const url = `https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=${import.meta.env.VITE_MAPTILER_KEY}`
+// granted: the host is a plain literal
+const GEOCODE = 'https://nominatim.openstreetmap.org/search'
+
+// granted: host still literal, the interpolation is in the PATH
+const url = `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`
 
 // NOT granted: the host itself is assembled
 const url = `https://${provider}.tiles.example.com/{z}/{x}/{y}.png`
 ```
 
+(A key, on the rare occasion the user supplied one, rides in the query string the same way
+and the host stays literal. Do not write such a URL on your own initiative — see the hard
+rule above.)
+
 This is also why raster tiles beat vector tiles here: raster goes through `img-src` and
 just works, vector fetches its style and tiles through `connect-src` and does not until
 the origin is granted.
 
-When the build report says an origin was added, **say so in your reply** — which origin,
-what it is for, and that the owner can remove it in Interface settings → CSP Manager. See
-the `content-security-policy` skill; a map app will trigger this on almost every first
+When the build report says an origin was added, **say so in your reply** — which origin and
+what it is for.
+<solution:omit>
+Add that the owner can remove it in Interface settings → CSP Manager.
+</solution:omit>
+See the `content-security-policy` skill; a map app will trigger this on almost every first
 build.
 
 **OpenStreetMap's own tile server is for development and light use.** Its tile usage
-policy forbids heavy or commercial traffic. Use it to build, and tell the user that a real
-deployment should point at a tile provider they hold an account with (MapTiler, Carto,
-Stadia); that is a URL swap and a key in `.env`, not a rewrite.
+policy forbids heavy or commercial traffic. Ship on it (or on an Esri Canvas row, which has
+no such restriction) and TELL the user that at real traffic they should move to a provider
+they hold an account with — MapTiler, CARTO, Stadia — which is a URL swap and a key in
+`.env`, not a rewrite. That is a note for them to action, not a reason to wire a keyed
+provider into the app now.
 
 ## A complete map component
 
@@ -512,6 +579,10 @@ choropleth whose regions stopped being selectable, with nothing in the console.
 
 ### Pins: a dot with a knockout ring, not a teardrop
 
+Safe here because `divIcon` nests `.pin` inside a wrapper Leaflet owns and transforms. Mapbox
+has no wrapper, so the same `transform`/`transition` lands on the positioned element and the
+pin drifts — see the Mapbox section above before reusing this there.
+
 ```tsx
 // ONE icon object per look, built once and reused. react-leaflet compares `icon` BY REFERENCE,
 // and a new object makes Leaflet destroy and rebuild that pin's DOM — build icons in render
@@ -555,7 +626,8 @@ const pinIcon = (variant: string, selected = false) => {
   — a single "you are here", a drop-off.
 - **`iconAnchor` is half of `iconSize` for a circle** (the centre is the point) and the full
   height for a teardrop (the tip is the point). Get this wrong and every pin sits north of its
-  own coordinate, which looks like bad data rather than bad CSS.
+  own coordinate, which looks like bad data rather than bad CSS. Mapbox takes a NAMED `anchor`
+  (`'center'`, `'bottom'`) instead, so a pixel pair carried across is not read.
 - **Size is your hierarchy; colour is your category.** Encoding importance in both leaves you
   no room to show state.
 - **Scale on hover in CSS, never by swapping the icon.** Swapping rebuilds the DOM node, so the
@@ -634,7 +706,9 @@ screen, build the second one:
 
 ```tsx
 <div className="relative h-screen w-full">
-  <StoreMap … />                                                {/* absolute inset-0, z-0 */}
+  <div className="absolute inset-0 z-0">                       {/* the wrapper is absolute… */}
+    <StoreMap … />                                              {/* …the map element is h-full w-full */}
+  </div>
   <div className="pointer-events-none absolute inset-0 p-4">    {/* overlay, clicks pass through */}
     <aside className="pointer-events-auto w-80 rounded-xl border bg-background/80 p-4
                       shadow-lg backdrop-blur">
@@ -686,7 +760,8 @@ hidden document where `requestAnimationFrame` never fires and `setInterval` craw
 ## Drawing a radius, and counting what falls inside it
 
 "Draw a circle, tell me how many pins it caught" is a common ask (catchment analysis, service
-radius, coverage planning). **It needs no drawing plugin and no geo library.**
+radius, coverage planning). **It needs no drawing plugin and no geo library.** (This section is
+Leaflet. To draw an area and ask about it, use `map-actions`.)
 
 Do NOT reach for `react-leaflet-draw` — it wraps Leaflet.draw, which is unmaintained. If an
 app genuinely needs full shape editing (polygons, vertex dragging, rectangles), use
@@ -734,10 +809,10 @@ works* above before changing renderers.
 
 ## Beyond markers
 
-- **Many STATIC points** (roughly 50+): `bun add react-leaflet-cluster` — pin `^4.1.3`, the
-  line that supports react-leaflet 5 and React 19. Wrap the markers in `<MarkerClusterGroup>`
-  and they group by zoom. Leaflet keeps a DOM node per marker, so a few thousand loose markers
-  stutter.
+- **Many STATIC points** (roughly 50 to ~20,000 — past that, the `performance` skill):
+  `bun add react-leaflet-cluster` — pin `^4.1.3`, the line that supports react-leaflet 5 and
+  React 19. Wrap the markers in `<MarkerClusterGroup>` and they group by zoom. Leaflet keeps a
+  DOM node per marker, so a few thousand loose markers stutter.
 
   **Do not cluster markers that MOVE.** The threshold above is for pins that sit still. A
   cluster layer re-partitions its children whenever they move, so animating positions through

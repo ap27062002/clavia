@@ -1,16 +1,20 @@
 ---
 name: content-security-policy
 description: The app is served under a Content-Security-Policy — the platform's defaults plus what the OWNER configures, plus the external origins the engine grants automatically because your code reaches them. You neither write it nor read it, and there is nothing to wire up. Load this when a browser request is blocked by CSP (a fetch, an image, a font, an embedded iframe, a script CDN) so you report it instead of coding around it, and before editing app/index.html so you don't delete the block that carries the policy.
-version: 2
+version: 4
 ---
 
 # CSP — not yours to write, and not yours to work around
 
 Every app is served with a `Content-Security-Policy`. It is the platform's shared default
-set, plus whatever the app's owner has configured on the app's interface record
-(**Interface settings → CSP Manager**), plus the external origins the ENGINE grants
-automatically because your code reaches them. The engine sends it on the preview, the
-deploy server sends it on the published app, and the build bakes a copy into `index.html`.
+set, plus the external origins the ENGINE grants automatically because your code reaches
+them.
+<solution:omit>
+It also carries whatever the app's owner has configured on the app's interface record
+(**Interface settings → CSP Manager**).
+</solution:omit>
+The engine sends it on the preview, the deploy server sends it on the published app, and
+the build bakes a copy into `index.html`.
 
 **None of that is your job.** Unlike the [password policy](../password-policy/SKILL.md),
 there is no hook to call and no data to fetch — the app's code does not participate at
@@ -47,16 +51,27 @@ reaches are not blocked:
   • https://api.open-meteo.com  (used in src/lib/weather.ts)
 ```
 
-**Say it in your reply**, in one short line: which origin, what it's for, and that the
-user can remove it in **Interface settings → CSP Manager**. This is a change to their
-app's security posture — small, derived from code they can see in the diff, but theirs.
-Silently widening a policy and not mentioning it is the one way this feature goes wrong.
+**Say it in your reply**, in one short line: which origin and what it's for.
+<solution:omit>
+Add that the user can remove it in **Interface settings → CSP Manager**.
+</solution:omit>
+This is a change to their app's security posture — small, derived from code they can see
+in the diff, but theirs. Silently widening a policy and not mentioning it is the one way
+this feature goes wrong.
 
 Only origins written as plain strings in `src/` are found. An origin assembled at runtime
 (`` `${base}/orders` `` where `base` comes from user input) is not, so it can still be
 blocked — see §3.
 
-## 3. A CSP-blocked request is a SETTING, not a bug to code around
+## 3. A CSP-blocked request is an origin to allow, not a bug to code around
+
+**Allowed by default:** the app's own origin and `*.unifyapps.com`; images and media from any
+host, including `data:` and `blob:`; `blob:` URLs for workers, scripts, fetches and iframes;
+`data:` fonts and Google Fonts; inline styles and scripts; and `eval`/WebAssembly. A fetch,
+script, stylesheet, font, iframe, `<object>` or form post to another host is blocked unless its
+origin is allowed. Never allowed: `fetch()` of a `data:` URL, and a `blob:` or `data:` URL in
+`<object>`/`<embed>` (show a `blob:` PDF in an `<iframe>`). A Resource Control entry is one
+`https://` URL and covers every request type to it.
 
 In the browser console it reads roughly:
 
@@ -66,28 +81,36 @@ Content-Security-Policy directive: "connect-src 'self' https://*.unifyapps.com .
 ```
 
 `connect-src` for a fetch/XHR/websocket, `img-src` for an image, `font-src` for a font,
-`frame-src` for an embed, `script-src` for a third-party script.
+`frame-src` for an iframe, `script-src` for a third-party script.
 
+<solution:omit>
 If §2 did not already allow it, **the fix is one entry in the app's settings, and only
 the owner can make it:**
 
 > Interface settings → CSP Manager → Resource Control → add `https://api.acme.com`.
 
 Say that. Then stop. Do **not**:
+</solution:omit>
+<solution:only>
+If §2 did not already allow it, **ask the user to approve the origin.** Once they do, write
+it as a plain string in `src/` and rebuild; the engine adds it. Do **not**:
+</solution:only>
 
 - proxy the call through another origin to dodge the directive;
 - inline a remote script or base64 an asset to get it past `script-src`/`img-src`;
 - swap a blocked provider for a different one without being asked;
 - add the meta tag from §1 hoping to allow it.
 
-Each of those turns a thirty-second setting change into a permanent workaround in the
-user's codebase, and the second one hides a real request behind a shape nobody will
+Each of those turns a thirty-second fix into a permanent workaround in the user's codebase, and the second one hides a real request behind a shape nobody will
 recognise later.
 
 One thing you CAN do first, and it usually works: put the origin in the code as a plain
 string constant (`const API = "https://api.acme.com"`) and rebuild. That is exactly what
 §2 detects, so the origin gets allowed — and it is better code than a URL assembled from
-fragments anyway. Reach for the settings-page instructions when that isn't possible.
+fragments anyway.
+<solution:omit>
+Reach for the settings-page instructions when that isn't possible.
+</solution:omit>
 
 **The policy is enforced by default**, so a violation means the request genuinely did not
 happen — the data is missing, the image is broken, the embed is blank. Don't read the

@@ -1,7 +1,7 @@
 ---
 name: copilot
 description: Build a copilot / AI assistant / chatbot into the app — a REAL UnifyApps AI agent via the SDK copilot parts, or a hardcoded mock for a UI-only app. Load whenever the user asks for any of those.
-version: 6
+version: 14
 ---
 
 # Copilot — an AI chat inside the app
@@ -67,7 +67,9 @@ one file.
 **unreferenced on purpose**: no route imports it, so an app that never asks for a copilot
 bundles none of it.
 
-- **Do** edit that file — layout, chrome, which parts appear. It is ordinary app code.
+- **Do** edit that file — layout, chrome, which parts appear. It is ordinary app code. Keep
+  its two stylesheet imports, `copilot.css` and then `./copilot-theme.css`: the second is
+  what makes the chat follow the app's theme (§6).
 - **Do NOT** import the SDK's prebuilt `<Copilot />` from `@unifyapps/app-builder-sdk/copilot`.
   It is compiled into the bundle: you cannot restyle it, rearrange it, or put your own header
   on it. The parts exist precisely so you don't have to.
@@ -84,12 +86,15 @@ The copilot entry bundles the no-code runtime and every block a reply can render
 **~2.3 MB gzipped**. A static import drags all of it into the entry chunk, so every page in
 the app pays for a screen most users never open. `lazy()` + `Suspense` is not a nicety here.
 
-## 3. Four rules from the runtime — not negotiable
+## 3. Five rules from the runtime — not negotiable
 
 1. **Everything inside `<CopilotProvider>`.** Every part and both hooks reach the chat by id
    through the store the provider creates, and **throw** outside it.
-2. **One `<CopilotChat>` per provider.** Two copilots on one screen = two providers with
-   different `instanceId`.
+2. **One `<CopilotChat>` and one `<CopilotHistory>` per provider.** Each resolves a single
+   fixed block id in the provider's store, so MOUNT the chrome you want rather than
+   CSS-hiding a second copy — `hidden md:flex` on a sidebar beside a drawer leaves two
+   history lists in the tree. Two copilots on one screen = two providers with different
+   `instanceId`.
 3. **Import `@unifyapps/app-builder-sdk/copilot.css` once**, where the copilot is composed.
    The copilot has **no styles without it**: ~700 KB carrying the design tokens, all 18
    design-system component stylesheets and a scoped base layer. Omit it and you get exactly
@@ -98,11 +103,34 @@ the app pays for a screen most users never open. `lazy()` + `Suspense` is not a 
    copilot's own `.ua-variables` root, the component rules are namespaced by their own class
    names, and Tailwind's preflight is deliberately **not** shipped (it is a global reset, and
    this stylesheet loads inside somebody else's app). It rides in the lazy chunk with the
-   rest, so §2 defers this too.
+   rest, so §2 defers this too. `./copilot-theme.css` comes right after it — the theme
+   bridge (§6b); without it the chat paints in UnifyApps' palette, not the app's.
 4. **Bounded height, with a `min-h-0` chain.** The chat fills whatever you give it, so the
    parent needs a real height. A flex child defaults to `min-height: auto`, so without
    `min-h-0` the conversation and `CopilotHistory` grow to fit every row and the *page*
    scrolls instead of the list.
+5. **New chat and History are OFF; switching one on is uncommenting a line in
+   `src/components/copilot.tsx`.** The template's `<Copilot>` is the chat alone, plus a
+   title bar when it has a `title`. Its "New chat" and History controls are written in that
+   file, but the lines in `<Layout>` that render them are commented out, so a copilot nobody
+   decided about ships with neither. Decide from the job, and uncomment only what this
+   app's assistant needs:
+   - **New chat**, when people work through several questions without leaving the screen
+     (a work panel, a full page): uncomment `<NewChatButton />`.
+   - **History**, when people come back to past conversations, as on a full-page
+     assistant: uncomment `<HistoryButton />` and `<HistoryList />`, and `<NewChatButton />`
+     with them. It is a sidebar on a wide screen and a list over the chat on a phone or at
+     `size="sm"`.
+   - **Neither**, for a one-question helper.
+
+   Both sit in the title bar, so the copilot needs a `title`. The file is shared by every
+   copilot in the app, so an uncommented line turns its control on for all of them; two
+   copilots that need different controls get a prop for it, added there. Never float a
+   control over the conversation or give one a row of its own: an icon hovering over the
+   greeting, or a lone "New chat" above the first message, reads as debris. Needing one more
+   prop means ADDING it to `src/components/copilot.tsx`, never hand-rolling a provider in a
+   page instead. Selecting a conversation switches the chat **on its own**: wire no
+   callbacks.
 
 ## 4. Props — `CopilotProvider` / `CopilotConfigProps`
 
@@ -110,17 +138,80 @@ the app pays for a screen most users never open. `lazy()` + `Suspense` is not a 
 |---|---|---|
 | `agentId` | `string` | **required** — the id `find_ai_agent` returned (a slug, e.g. `tensor_builder`) |
 | `chatId` | `string?` | resume a conversation; omit to start fresh |
+| `chatSource` | `string?` | tags the conversations this copilot creates AND narrows `<CopilotHistory />` to that tag — one per record gives each record its own history. Read only when a chat is created, so a record change needs `key={recordId}` |
+| `runtimeContext` | `object?` | what the agent should know about where the copilot sits — the record and step on screen, as plain data (`{ journeyId, stage }`). It travels with each message; compared by value, so an inline object is fine |
+| `showFollowUpPrompts` | `boolean?` | the agent's suggested next questions, as cards under its latest reply that send themselves. Default `true`; they appear only when the agent itself is set to suggest them |
 | `placeholder` | `string?` | composer placeholder |
 | `welcomeText` | `string?` | greeting above an empty conversation. A **literal string** — there is no interface behind the component, so `{{ }}` bindings do not resolve |
 | `size` | `'lg' \| 'sm'` | `lg` (default) is full-width and can open the canvas beside the chat; `sm` is a narrow panel with no canvas |
 | `variant` | `ChatVariants` | `'AI_AGENT'` (default) or `'LIVE_CHAT'` for a human. It is an enum — import `ChatVariants` rather than typing the string |
-| `filters` | `UIFilter?` | narrows the conversation list |
+| `filters` | `UIFilter?` | narrows the conversation list **the agent reads from**; it does not filter `<CopilotHistory />` |
 | `allowAttachments` | `boolean?` | attach-file control in the composer |
 | `showMessageActions` | `boolean?` | per-message copy / retry / feedback |
-| `appearance` | see §6 | bubble and surface colours |
-| `colorScheme` | `'light' \| 'dark' \| 'system'` | which token set it paints with; defaults to `light`. See §6(c) — a dark app that omits this gets a **light** copilot |
+| `appearance` | see §6 | message LAYOUT (`messageVariant`); the colours come from the theme |
+| `dir` | `'ltr' \| 'rtl'` | **omit it** — the copilot inherits the document's `dir`; set it only to flip one screen |
+| `colorScheme` | `'light' \| 'dark' \| 'system'` | which token set it paints with. A bare provider defaults to `light`; the template's `<Copilot>` follows the app's `.dark` (§6c) |
 | `className` | `string?` | applied to the component root — **size the copilot by sizing this** |
 | `instanceId` | `string?` | distinguishes snackbars when more than one is mounted |
+
+That table is the whole surface of the SDK this template pins.
+
+### The template's `<Copilot>` — the props it forwards
+
+`src/components/copilot.tsx` exports `<Copilot>`, which forwards `agentId`, `chatSource`,
+`runtimeContext`, `dir`, `size`, `colorScheme`, `appearance`, `placeholder` and `className`
+to the provider, and adds one of its own, `title`, which draws its title bar. New chat and
+History are not props: they are commented-out lines in the same file (§3 rule 5). Need
+another prop from the table? ADD it there, never compose a second provider in a page.
+
+- **`size="sm"` in a drawer, a side panel, or any column under ~640px.** The default `lg` lays
+  the starters out four across and keeps room for a canvas beside the chat; squeezed into a
+  narrow container it crushes them.
+- **The header bar is the copilot's title bar.** Give it `title`, the SCREEN's name
+  ("Assistant", "Ask Procurement"), and render no heading, card header or `SheetHeader` of
+  your own around the copilot: two title bars stacked read as two widgets. In a drawer the
+  bar is the sheet's header — `<SheetContent className="w-full bg-background p-0
+  sm:max-w-lg">`, a `<SheetTitle className="sr-only">` for screen readers, and the copilot
+  straight inside. The bar centres on the sheet's own close button and leaves it its corner.
+- **Conversation starters appear ONCE, and they are the agent's.** The chat's empty state
+  shows the starters configured on the agent, as cards that send themselves, and they go
+  once the conversation starts. Add no second set — not above the chat, not under the
+  composer, not in the drawer's header, not elsewhere on the page — whether it repeats the
+  agent's questions or adds new ones: two rows of suggestions read as a bug. What is
+  suggested is the agent's setting, changed on the agent in UnifyApps; what the answers are
+  ABOUT is `runtimeContext`.
+
+### One copilot beside many records
+
+A copilot next to a journey, a ticket or an order needs its own conversation per record — and
+none of the three parts is a prop you can invent.
+
+- **`chatId` is an id the platform minted**, not a label you choose: read the live one from
+  `useCopilotStatus().chatId`, store it against the record, and pass it back as `chatId` when
+  the user returns. Until the first message creates the conversation — and again the moment
+  `newChat()` runs — it reads `'new'`, a sentinel the SDK substitutes for a missing id, so
+  store only `chatId && chatId !== 'new'`. A truthiness guard writes `'new'` over the record's
+  real id, every record ends up holding the same value, and `'new'` handed back as `chatId`
+  opens an empty conversation instead of the stored one.
+- **It is the INITIAL conversation, seeded at mount.** Changing the prop under a mounted
+  copilot switches nothing — give the provider `key={recordId}` so a record change remounts
+  it, or call `goToChat(id)` from something the user clicks (never an effect, §5). Without
+  one of those, a single conversation runs on unbroken across every record the user opens.
+- **Tell the agent which record it is on with `runtimeContext`** — the record's id and the
+  step or stage the user is on, as plain data. Without it the agent sees only the words typed;
+  with it, a generic starter ("What is blocking this?") is answered about THIS journey.
+- **Scope the history with `chatSource={`<kind>:${recordId}`}`**, so `<CopilotHistory />`
+  lists this record's conversations only. Without it the list shows every conversation with
+  that agent.
+
+```tsx
+<CopilotProvider
+  key={journey.id}
+  agentId={agentId}
+  chatSource={`journey:${journey.id}`}
+  runtimeContext={{ journeyId: journey.id, stage: journey.stage }}
+>
+```
 
 ## 5. Hooks — drive your own chrome
 
@@ -133,10 +224,16 @@ const { sendMessage, stopResponse, newChat, goToChat } = useCopilotActions()
   stream** rather than lagging a callback. Use `isGenerating` to swap send for stop.
 - `useCopilotActions()` methods resolve through the block ref, so they are **no-ops until
   `<CopilotChat />` has mounted**. Never fire one from an effect on first render.
-- **History is composition, not configuration.** There is no `history` prop — place
-  `<CopilotHistory />` (and `<CopilotNewChatButton />`, or call `newChat()`) wherever the
-  layout wants them. Selecting a conversation switches the chat **on its own**: wire no
-  callbacks.
+- `sendMessage` takes an **object** — `sendMessage({ message: '…' })`. A bare string does not
+  type-check, and it is the call every chip and shortcut you add goes through.
+- **A chip outside the provider cannot send.** A page that renders `<Copilot>` and its own
+  prompt row beside it has no `sendMessage` to call (the hook throws there), so the chip ends
+  up setting app state or doing nothing — a control that looks live and is dead. There is no
+  prompt row to build anyway: the agent's starters are the only ones (§4).
+- History and "New chat" stay off until you uncomment them (§3 rule 5), and the template's
+  title bar already places them. Composing your own, put `<CopilotHistory />` and
+  `newChat()` in one bar too; `newChat()` is the same block method as
+  `<CopilotNewChatButton />`.
 
 ## 6. Theming it — two surfaces, two mechanisms
 
@@ -146,59 +243,49 @@ This is where most copilot work actually goes. Be clear which half you are styli
 from `src/index.css` exactly like every other component: `bg-background`, `border`,
 `text-muted-foreground`. No hex, no inline styles.
 
-**(b) The SDK's internals — bubbles, composer, the conversation surface.** Compiled and
-scoped. **Your CSS cannot reach them**, and trying is the trap: descendant selectors and
-`!important` against a compiled bundle break on the next SDK version. The only supported
-knob is `appearance`:
+**(b) The SDK's internals — composer, starters, bubbles, buttons.** They paint from the SDK's
+own design-system tokens (~2,000 variables: a purple brand, neutral greys, white surfaces, its
+own radii). `src/components/copilot-theme.css`, imported by `copilot.tsx` right after
+`copilot.css`, points those tokens at THIS app's theme:
+
+| app token | becomes, inside the chat |
+|---|---|
+| `--background` | the chat's own surface — the template's `<Copilot>` paints it on its root |
+| `--primary` / `--primary-foreground` | the accent: send button, links, focus, the agent's avatar orb, a tint on the user's messages |
+| `--foreground` into `--background` | every neutral: text, borders, hover and quiet surfaces |
+| `--card` | the composer, the starter cards, popovers |
+| `--app-font-heading` | the greeting's title |
+| `--app-radius` | every corner, the composer's included, scaled the way the SDK scales its own |
+
+So the chat follows the theme with nothing passed — including a theme changed later, because it
+reads the live tokens. **To change how the chat looks, change the theme** (`src/index.css`, the
+`theming` skill), never the chat. Do not edit `copilot-theme.css` and do not write CSS against
+SDK class names (`.ua-*`, `.copilot-*`, `Mui*`): the bridge's token names are pinned to the
+SDK by a test, a selector you add is not, and it breaks silently on the next SDK version. A
+`<CopilotProvider>` composed elsewhere is themed too — the bridge keys on the class every
+copilot root carries — as long as `copilot-theme.css` is imported once in the app.
+
+`appearance` is now for LAYOUT, not colour:
 
 ```tsx
-<CopilotProvider
-  agentId={agentId}
-  appearance={{
-    // defaults to `bg-inherit` — the copilot picks up whatever it sits on.
-    // Set this ONLY when it sits on a surface it should not inherit.
-    backgroundColor: 'bg-card',
-    // BUBBLE = every message a rounded filled bubble.
-    // DEFAULT = agent replies flush to the background, only the user's are tinted.
-    messageVariant: 'BUBBLE',
-    customStyles: {
-      userMessage:  { backgroundColor: 'bg-primary', borderRadius: '...', padding: '...' },
-      brandMessage: { backgroundColor: 'bg-muted',   borderColor: '...' },
-    },
-  }}
->
+<Copilot agentId={agentId} appearance={{ messageVariant: 'BUBBLE' }} />
 ```
 
-`customStyles.userMessage` / `.brandMessage` carry `backgroundColor`, `borderColor`,
-`borderRadius`, `padding` and their typography.
+`DEFAULT` leaves the agent's replies flush against the surface and tints only the user's
+messages; `BUBBLE` puts the replies in bubbles too. Both come out themed.
 
-**(c) Light vs dark — `colorScheme`.** The copilot does **not** read your app's theme. Left
-alone it renders **light**, so a dark app must say so:
+**Do not pass message colours.** Inside the chat a class name resolves to the SDK's utility of
+that name, not the app's: `bg-primary` there is the CARD colour, not `--primary`, so
+`userMessage: { backgroundColor: 'bg-primary' }` paints the user's messages the colour of the
+surface they sit on. `appearance.backgroundColor` is the one colour worth setting, and only
+when the copilot sits on a surface it should not inherit (`bg-card`).
 
-```tsx
-<CopilotProvider agentId={agentId} colorScheme="dark" />
-<CopilotProvider agentId={agentId} colorScheme={theme} />    // bind to your theme state
-<CopilotProvider agentId={agentId} colorScheme="system" />   // follows prefers-color-scheme, live
-```
-
-One prop, because there are two theme layers underneath (the design-system token class and
-the Joy theme) and they must move together — setting one alone gives dark tokens under light
-surfaces, worse than either scheme on its own. It is scoped to the copilot's own root, so a
-dark copilot sits happily inside a light app and vice versa; it will never flip your page.
-
-Note `appearance` values are design-system tokens, so they resolve **against whichever scheme
-is active** — a `bg-muted` bubble follows light/dark on its own. Do not branch your
-`customStyles` on the theme; pass `colorScheme` and let the tokens do it.
-
-**Your app's `.dark` class means nothing to it.** The copilot reads `colorScheme` and only
-`colorScheme`. So an app with a perfectly working dark mode still renders a **light** copilot
-until you thread your theme state in — this is the single most likely way to end up with a
-light panel glowing inside a dark app.
-
-**Prefer your own state over `'system'` whenever the app has a theme toggle.** `'system'`
-follows the OS, so it disagrees with the app the moment a user overrides the OS in-app: dark
-page, light copilot. `'system'` is right only for an app that has no toggle of its own.
-`CopilotColorScheme` is exported from the same entry if you want to type the state you bind.
+**(c) Light vs dark.** The template's `<Copilot>` follows the app's own dark mode — the `.dark`
+class on `<html>` — with no prop. Pass `colorScheme` only to make the copilot DIFFER from the
+page around it. A `<CopilotProvider>` you compose yourself does not follow it: it defaults to
+`light`, so bind `colorScheme` to the app's theme there, never `'system'` in an app with a
+toggle of its own (`'system'` follows the OS, so an in-app override leaves a dark page with a
+light copilot).
 
 **(d) If the copilot looks unstyled — check the CSS import, THEN suspect the vendor.**
 
@@ -229,37 +316,10 @@ hides a one-line infrastructure fix.
 Say the vendored SDK looks stale and needs re-vendoring. You cannot do it from inside the
 generated app.
 
-### `BUBBLE` without bubble colours is a bug — always pass both
-
-**If you set `messageVariant: 'BUBBLE'`, you MUST set `customStyles.userMessage` AND
-`customStyles.brandMessage` with an explicit `backgroundColor`.** No exceptions.
-
-`DEFAULT` leaves agent replies flush against the surface, so only the user's tint carries
-any weight. `BUBBLE` makes the **fill load-bearing on both sides** — it is now the thing
-drawing every message. Leave either side unset and that fill falls back to the block's own
-default, which is not derived from your app's tokens: you get a copilot with a foreign
-palette sitting inside a themed app, and it is the first thing anyone notices.
-
-Pick the pair the way you would any filled surface — a background token with its matching
-foreground, so the text stays readable in **both** light and `.dark`:
-
-```tsx
-messageVariant: 'BUBBLE',
-customStyles: {
-  userMessage:  { backgroundColor: 'bg-primary', borderRadius: 'var(--radius)' },
-  brandMessage: { backgroundColor: 'bg-muted',   borderRadius: 'var(--radius)' },
-},
-```
-
-`bg-primary` + `bg-muted` is the safe default pair in this template: the user reads as the
-accent, the agent as a quiet surface. If the app's primary is very dark or very saturated,
-check the reply text against it rather than assuming — and if you cannot get contrast, use
-`DEFAULT` instead of shipping an unreadable bubble.
-
-**Match the app, don't invent a look:** reuse the app's own radius and spacing scale, let
-`backgroundColor` inherit when the copilot sits on a themed surface, and check `.dark`.
-If `appearance` cannot express something, **leave it** — an unstyled SDK internal is better
-than a selector that silently stops matching.
+**Match the app, don't invent a look:** the radius, palette and type already arrive through
+the theme; let `backgroundColor` inherit when the copilot sits on a themed surface, and check
+`.dark`. If something inside the chat still looks off-theme, fix the THEME token behind it —
+an SDK internal you cannot reach is better left than chased with a selector.
 
 ---
 
@@ -279,7 +339,8 @@ triage assistant; a finance dashboard gets an analyst. Name it, give it a one-li
 under the title, and write canned replies **in this app's domain vocabulary**, referencing
 the same entities the rest of the app shows.
 
-**Suggested prompts on the empty state.** Three or four, as clickable chips. This is what
+**Suggested prompts on the empty state.** Three or four, as clickable chips, shown once — in
+the empty state, gone after the first message, never repeated under the composer. This is what
 separates a designed mock from an empty box — and it quietly steers users toward the
 questions you actually wrote answers for.
 
@@ -366,11 +427,25 @@ product and one that reads like a log file.
 **Rhythm over density.** Generous vertical space *between* turns, tight space *within* a
 turn, so the eye groups a message with its own metadata rather than with the next speaker.
 
-**The empty state is the screen users see most.** It gets the persona line and 3–4 suggested
-prompts as chips — never a blank panel with a lonely input.
+**The empty state is the screen users see most.** On Path A the chat draws it: the agent's
+avatar, name and description, then its conversation starters as cards that send themselves.
+**Rebuild none of it around the chat** — no header repeating the agent's name or purpose, and
+no row of prompts anywhere near it: above the chat, under the composer or in the header,
+restating the starters or adding new ones. The same content twice reads as a bug, and a
+copied chip outside the provider cannot even send (§5). A drawer's title names the SCREEN
+("Assistant"), not the agent — the greeting says who it is. On Path B you draw it yourself:
+the persona line and 3–4 suggested prompts as chips, once — never a blank panel with a lonely
+input.
 
-**Quiet chrome.** Header actions are `ghost`/`outline` and small; the composer is the only
-emphasised control. A chat with three primary buttons in its header has no focal point.
+**Quiet chrome.** Header actions are `ghost` and small, in the copilot's one bar beside its
+title; the composer is the only emphasised control. A chat with three primary buttons in its
+header has no focal point, and a control floated over the greeting or the first message reads
+as debris (§3 rule 5).
+
+**One surface, the app's.** The copilot paints the app's page background (`bg-background`),
+and its composer and cards sit on it the way the app's own cards do. Give whatever holds it
+the same surface — a drawer is `<SheetContent className="bg-background …">`, a page section
+needs no card at all — so the assistant reads as part of the page, not a white widget on it.
 
 **Use the app's `Button` for rows and actions — do not hand-roll a hover.** Two failures come
 as a pair when you write your own: `hover:bg-accent` without `hover:text-accent-foreground`
@@ -389,9 +464,13 @@ right empty and fall apart mid-reply, when the typing indicator, the stop button
 half-rendered message are all on screen at once.
 
 **Placement follows the job.** A copilot that helps with the *current screen* belongs in a
-right-hand `Sheet` opened from the header. A copilot that *is* the product gets its own
-route and full height (`size: 'lg'`, which can open the canvas beside the chat; `sm` is the
-narrow panel with no canvas).
+right-hand `Sheet` opened from the header, with `size="sm"` and its `title` as the sheet's
+header. The Sheet is then the only surface — `<SheetContent className="w-full bg-background
+p-0 sm:max-w-lg">` with the copilot straight inside, no card in it — and a plain width class
+like that one is honoured: the template's Sheet lets a caller's `w-*` / `sm:max-w-*` replace
+its 3/4-width, `max-w-sm` default. A copilot that *is* the product gets its own route and full
+height (`size: 'lg'`, which can open the canvas beside the chat), and is where History
+usually belongs.
 
 **Don't add a copilot to an app that didn't ask for one.**
 
@@ -400,12 +479,24 @@ narrow panel with no canvas).
 - import the SDK's prebuilt `<Copilot />` — assemble from parts
 - invent an `agentId`, or leave `<Copilot agentId="">` rendering silently
 - static-import the copilot route (~2.3 MB gzipped into every page)
-- style SDK internals with your own CSS — use `appearance`
+- style SDK internals with your own CSS, or edit `copilot-theme.css` — change the app's theme
+  tokens and the bridge carries them in (§6b)
+- pass message colours in `appearance.customStyles` — `bg-primary` inside the chat is the
+  card colour, not the accent
+- rebuild the agent's greeting around the chat, or add prompt chips or a suggestion row
+  anywhere near a Path A copilot — above it, under the composer, in its header. The agent's
+  starters are the only ones; change them on the agent
+- leave a copilot in a drawer or side panel at the default `size` — pass `size="sm"`
 - "fix" an unstyled copilot with CSS overrides — that is a stale vendored SDK, say so (§6d)
 - put a copilot part or hook outside `<CopilotProvider>`
-- render two `<CopilotChat>` inside one provider
+- uncomment New chat or History "just in case" — leave them off unless this assistant needs
+  them, and never float either over the conversation or give it a row of its own
+- stack your own heading, card header or `SheetHeader` on a copilot — pass `title`; its bar is
+  the title bar
+- wrap the copilot in a white card or a `bg-popover` sheet on a themed page — it paints the
+  app's page background, so give its container the same
+- invent a provider prop — §4 is the whole surface
+- render two `<CopilotChat>` — or two `<CopilotHistory>` — inside one provider
 - pull the SDK copilot into a Path B mock
-- set `messageVariant: 'BUBBLE'` without an explicit `backgroundColor` on BOTH
-  `customStyles.userMessage` and `customStyles.brandMessage`
 - give the copilot its own radius / spacing / type scale instead of the app's
 - hardcode hex colours anywhere in either build

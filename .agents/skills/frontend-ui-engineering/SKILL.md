@@ -1,7 +1,7 @@
 ---
 name: frontend-ui-engineering
 description: Builds production-quality, accessible, responsive user-facing UIs. Use when building or modifying interfaces and pages, creating components, implementing layouts, meeting WCAG accessibility requirements, managing state, or when the output needs to look and feel production-quality rather than AI-generated.
-version: 4
+version: 5
 ---
 
 # Frontend UI Engineering
@@ -299,6 +299,7 @@ function useToggleTask() {
     },
     onError: (_err, _taskId, context) => {
       queryClient.setQueryData(['tasks'], context?.previous);
+      toast.error('Could not update the task'); // a silent rollback looks like a glitch
     },
   });
 }

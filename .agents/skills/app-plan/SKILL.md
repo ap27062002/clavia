@@ -1,7 +1,7 @@
 ---
 name: app-plan
 description: PLAN.md format for specifying a web app before building it
-version: 12
+version: 21
 ---
 
 # App plan skill
@@ -48,6 +48,12 @@ bare `# Plan`, a name that differs from `Name:`, a missing description, or a gen
   criteria, the permission group id and key the brief gave for it — and the automation that
   runs it, when the brief names one — as written: "Approve shows only to holders of key
   `approve_request` in group `<group id>`, and runs automation `<automation id>`".
+- **A feature where users draw an area on a map and ask an AI agent about it** says it uses the
+  prebuilt `<MapAreaTools>` (MAPS → AREA TOOLS): the points it counts, the metric, the agent
+  that answers, and what the screen does with the selection. Never draw modes, vertex handles,
+  a containment test or a selection panel: the component has them, and a feature that lists
+  them gets them built twice. With no agent to answer, the drawing is hand-rolled and the
+  feature spells out its draw modes and selection.
 
 ## SCREENS
 - Every screen/view with its purpose and what's on it. Include empty states.
@@ -66,7 +72,7 @@ otherwise, and never add a map to an app that did not ask for one.
 placeholder. A heading that announces its own absence is the section, present. On a
 non-geographic app the reader goes straight from SCREENS to DATA MODEL & STATE.
 
-When it is present it MUST pin four things, because the builder decides each of them ad hoc
+When it is present it MUST pin five things, because the builder decides each of them ad hoc
 at implementation time otherwise:
 
 - **SCREENS WITH MAPS** — which screens carry one, and at what size (full-height / panel /
@@ -78,11 +84,17 @@ at implementation time otherwise:
   the keyless providers, their attribution, Esri's reversed `{z}/{y}/{x}` path, and which
   two cannot be granted a CSP origin.
 - **GEOMETRY** — what is drawn: points, routes (polylines), areas (polygons/circles), or a
-  mix. Say whether points cluster (roughly 50+ markers).
+  mix — and **how many points each layer holds**: the exact count from the brief, or the count
+  automation or record count the builder must read. Not a rounded guess; the `performance` skill
+  picks the layer from it.
 - **GEOCODING / ROUTING** — whether the app must turn an address into coordinates or compute
   a route. Write `none` when it does not. This is not a detail: those are network calls the
   app's OWNER has to allow through CSP, so the decision belongs in the plan rather than being
   discovered mid-build. Prefer storing lat/lng on the record over geocoding at render.
+- **AREA TOOLS** — on a map, whether users draw an area and ask an AI agent
+  about the points inside it. When they do, write the prebuilt `<MapAreaTools>` (the
+  `map-actions` skill) and which AI agent answers; a drawn selection goes here, not under
+  GEOMETRY. Write `none` when no agent answers — drawing without one is hand-rolled.
 
 ```
 MAPS:
@@ -91,6 +103,7 @@ MAPS:
   — the user judges terrain and land use by eye, so imagery beats a street map
 - Geometry: parcel polygons + substation points; no clustering (12 parcels)
 - Geocoding/routing: none — parcels carry lat/lng in seed data
+- Area tools: none — parcels are picked one at a time
 ```
 
 ## DATA MODEL & STATE

@@ -1109,3 +1109,307 @@ export const SYNC_DOCUMENT_NOW = {
   overridable: ["documentId", "source", "mergeEveryChange", "fileB64", "withComments"],
 } as const
 // <<< callable 6af2b44dbee3263b44ea6eed
+
+// >>> callable 6af4cb72b9a14c13dd4fe8cd
+export const LEGAL_DOCUMENT_DOC_API_LB_561_TEST = {
+  id: "e_6af6a1dfbba6107ebbdf1f24",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4cb72b9a14c13dd4fe8cd",
+  storedInputs: {
+  "automationId": "6af4cb72b9a14c13dd4fe8cd",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "method": "{{method}}",
+    "path": "{{path}}",
+    "body": "{{body}}"
+  },
+  "synchronous": true
+},
+  overridable: ["method", "path", "body"],
+} as const
+// <<< callable 6af4cb72b9a14c13dd4fe8cd
+
+// >>> callable 6af4cc5ab9a14c13dd505758
+export const LEGAL_DOCUMENT_ADD_LB_561_TEST = {
+  id: "e_6af6a1df178a66120f7d39c5",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4cc5ab9a14c13dd505758",
+  storedInputs: {
+  "automationId": "6af4cc5ab9a14c13dd505758",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}",
+    "documentId": "{{documentId}}",
+    "file": "{{file}}",
+    "whose": "{{whose}}",
+    "name": "{{name}}",
+    "templateKey": "{{templateKey}}",
+    "op": "{{op}}",
+    "version": "{{version}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId", "documentId", "file", "whose", "name", "templateKey", "op", "version"],
+} as const
+// <<< callable 6af4cc5ab9a14c13dd505758
+
+// >>> callable 6af4cb85b9a14c13dd4ff411
+export const LEGAL_CREATE_REQUEST_GATED_LB_561_TEST = {
+  id: "e_6af6a1dfbba6107ebbdf1f27",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4cb85b9a14c13dd4ff411",
+  storedInputs: {
+  "automationId": "6af4cb85b9a14c13dd4ff411",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "title": "{{title}}",
+    "type": "{{type}}",
+    "detail": "{{detail}}",
+    "submitterName": "{{submitterName}}",
+    "submitterEmail": "{{submitterEmail}}",
+    "team": "{{team}}",
+    "source": "{{source}}",
+    "where": "{{where}}",
+    "paper": "{{paper}}",
+    "counterparty": "{{counterparty}}",
+    "counterpartyName": "{{counterpartyName}}",
+    "address": "{{address}}",
+    "deal": "{{deal}}",
+    "dealName": "{{dealName}}",
+    "files": "{{files}}",
+    "templateIds": "{{templateIds}}",
+    "thread": "{{thread}}",
+    "urgent": "{{urgent}}",
+    "received": "{{received}}",
+    "route": "{{route}}",
+    "requestId": "{{requestId}}"
+  },
+  "synchronous": true
+},
+  overridable: ["title", "type", "detail", "submitterName", "submitterEmail", "team", "source", "where", "paper", "counterparty", "counterpartyName", "address", "deal", "dealName", "files", "templateIds", "thread", "urgent", "received", "route", "requestId"],
+} as const
+// <<< callable 6af4cb85b9a14c13dd4ff411
+
+// >>> callable 6af4cb80b9a14c13dd4ff2f8
+export const LEGAL_DELETE_REQUEST_LB_561_TEST = {
+  id: "e_6af6a1df178a66120f7d39c8",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4cb80b9a14c13dd4ff2f8",
+  storedInputs: {
+  "automationId": "6af4cb80b9a14c13dd4ff2f8",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "id": "{{id}}"
+  },
+  "synchronous": true
+},
+  overridable: ["id"],
+} as const
+// <<< callable 6af4cb80b9a14c13dd4ff2f8
+
+// >>> callable 6af4cb7bb9a14c13dd4fea65
+export const LEGAL_DOCUMENT_CHANGE_LB_561_TEST = {
+  id: "e_6af6a1dfbba6107ebbdf1f2a",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4cb7bb9a14c13dd4fea65",
+  storedInputs: {
+  "automationId": "6af4cb7bb9a14c13dd4fea65",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "op": "{{op}}",
+    "title": "{{title}}",
+    "name": "{{name}}",
+    "version": "{{version}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "op", "title", "name", "version"],
+} as const
+// <<< callable 6af4cb7bb9a14c13dd4fea65
+
+// >>> callable 6af4cbb1b9a14c13dd500680
+export const LEGAL_WORD_COMMENTS_LB_561_TEST = {
+  id: "e_6af6a1e0746b8e003d0973af",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4cbb1b9a14c13dd500680",
+  storedInputs: {
+  "automationId": "6af4cbb1b9a14c13dd500680",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "documentId": "{{documentId}}",
+    "version": "{{version}}",
+    "withComments": "{{withComments}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "documentId", "version", "withComments"],
+} as const
+// <<< callable 6af4cbb1b9a14c13dd500680
+
+// >>> callable 6af4ccacb9a14c13dd509086
+export const LEGAL_SHAREPOINT_LB_561_TEST = {
+  id: "e_6af6a1e0746b8e003d0973b2",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4ccacb9a14c13dd509086",
+  storedInputs: {
+  "automationId": "6af4ccacb9a14c13dd509086",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "documentId": "{{documentId}}",
+    "version": "{{version}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "documentId", "version"],
+} as const
+// <<< callable 6af4ccacb9a14c13dd509086
+
+// >>> callable 6af4ccd3b9a14c13dd50b281
+export const LEGAL_DOCUMENT_COMPARE_LB_561_TEST = {
+  id: "e_6af6a1e0746b8e003d0973b5",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4ccd3b9a14c13dd50b281",
+  storedInputs: {
+  "automationId": "6af4ccd3b9a14c13dd50b281",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "fromDocumentId": "{{fromDocumentId}}",
+    "toDocumentId": "{{toDocumentId}}",
+    "fromVersion": "{{fromVersion}}",
+    "toVersion": "{{toVersion}}",
+    "name": "{{name}}",
+    "saveAs": "{{saveAs}}"
+  },
+  "synchronous": true
+},
+  overridable: ["fromDocumentId", "toDocumentId", "fromVersion", "toVersion", "name", "saveAs"],
+} as const
+// <<< callable 6af4ccd3b9a14c13dd50b281
+
+// >>> callable 6af4cafff8b9735b89995537
+export const LEGAL_DOCUMENT_APPROVAL_LB_561_TEST = {
+  id: "e_6af6a1e0178a66120f7d39cc",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4cafff8b9735b89995537",
+  storedInputs: {
+  "automationId": "6af4cafff8b9735b89995537",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "op": "{{op}}",
+    "version": "{{version}}",
+    "plan": "{{plan}}",
+    "by": "{{by}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "op", "version", "plan", "by"],
+} as const
+// <<< callable 6af4cafff8b9735b89995537
+
+// >>> callable 6af4cc4eb9a14c13dd504e60
+export const LEGAL_DOCUMENT_RECORD_EDIT_LB_561_TEST = {
+  id: "e_6af6a1e1746b8e003d0973c3",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4cc4eb9a14c13dd504e60",
+  storedInputs: {
+  "automationId": "6af4cc4eb9a14c13dd504e60",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "revision": "{{revision}}",
+    "version": "{{version}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "revision", "version"],
+} as const
+// <<< callable 6af4cc4eb9a14c13dd504e60
+
+// >>> callable 6af4ccc2b9a14c13dd509f6c
+export const WORD_ADDIN_SYNC_LB_561_TEST = {
+  id: "e_6af6a1e1746b8e003d0973c7",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4ccc2b9a14c13dd509f6c",
+  storedInputs: {
+  "automationId": "6af4ccc2b9a14c13dd509f6c",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "url": "{{url}}",
+    "documentId": "{{documentId}}",
+    "fileB64": "{{fileB64}}",
+    "comments": "{{comments}}",
+    "word": "{{word}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "url", "documentId", "fileB64", "comments", "word"],
+} as const
+// <<< callable 6af4ccc2b9a14c13dd509f6c
+
+// >>> callable 6af4cc9f791dfa57d5bf9bf7
+export const SYNC_DOCUMENT_NOW_LB_561_TEST = {
+  id: "e_6af6a1e2bba6107ebbdf1f45",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af4cc9f791dfa57d5bf9bf7",
+  storedInputs: {
+  "automationId": "6af4cc9f791dfa57d5bf9bf7",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "source": "{{source}}",
+    "mergeEveryChange": "{{mergeEveryChange}}",
+    "fileB64": "{{fileB64}}",
+    "withComments": "{{withComments}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "source", "mergeEveryChange", "fileB64", "withComments"],
+} as const
+// <<< callable 6af4cc9f791dfa57d5bf9bf7
+
+// >>> callable 6af6980a256c981bec39a757
+export const LEGAL_INTAKE_SIGNING_LB_561_TEST = {
+  id: "e_6af6a1e2746b8e003d0973cc",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3232},
+  automationId: "6af6980a256c981bec39a757",
+  storedInputs: {
+  "automationId": "6af6980a256c981bec39a757",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "requestId": "{{requestId}}",
+    "op": "{{op}}",
+    "documents": "{{documents}}",
+    "signers": "{{signers}}",
+    "levels": "{{levels}}",
+    "order": "{{order}}",
+    "provider": "{{provider}}",
+    "envelopeId": "{{envelopeId}}",
+    "reason": "{{reason}}",
+    "signer": "{{signer}}",
+    "self": "{{self}}",
+    "to": "{{to}}",
+    "via": "{{via}}"
+  },
+  "synchronous": true
+},
+  overridable: ["requestId", "op", "documents", "signers", "levels", "order", "provider", "envelopeId", "reason", "signer", "self", "to", "via"],
+} as const
+// <<< callable 6af6980a256c981bec39a757

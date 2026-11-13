@@ -1,14 +1,15 @@
 ---
 name: document-assets
 description: How the app ships and renders a file the user attached in chat (a PDF, a logo, a CSV, any document), and how ANY static asset the app ships gets referenced, whoever added it. Attachment bytes already sit on this server in the session's attachments folder, named by the [attachments] note on the message. MANDATORY whenever the user attaches a file the app should display or bundle, pastes a storage/presigned URL ("render this PDF", "use this logo") and asks you to use it, or whenever you add an image or document to app/public/ or app/src/assets/ yourself. Copy the bytes into app/public/ and reference them through import.meta.env.BASE_URL; render PDFs with react-pdf. NEVER write a presigned URL (anything carrying X-Amz-*, Signature=, Expires= or a token query param) into source, and never render a PDF with <iframe>, <embed> or <object>.
-version: 3
+version: 4
 ---
 
 # Document assets: bundle the bytes, render with pdf.js
 
 A file the user attaches in chat is not an upload the app performs at runtime. It is an
-asset the app should SHIP. The bytes are already on disk next to the workspace; your job
-is to copy them into `app/public/` and reference them by a mount-safe path. The
+asset the app should SHIP. The bytes are already on disk, in the folder the
+`[attachments]` note names; your job is to copy them into `app/public/` and reference
+them by a mount-safe path. The
 `file-upload` skill covers the other case, files an END USER of the running app picks at
 runtime; do not reach for `useUppy` here.
 
@@ -19,19 +20,19 @@ user or from you.
 
 ## Where the file already is
 
-The `[attachments]` note on the user's message names the absolute folder, e.g.
-`/app/workspaces/<appId>/<sessionId>/attachments/`. For a PDF the note lists a `.txt`
-sidecar (the extracted text, for you to read); the `.pdf` binary sits beside it under the
-same name without the `.txt`. If the user refers to a file attached earlier or in another
-chat on this app, look under the sibling session folders:
-`ls ../*/attachments/` from the app tree finds them.
+The `[attachments]` note on the user's message names the absolute folder. Use that path
+verbatim: it is the copy inside the sandbox bind, so `cp` and `cat` reach it. For a PDF
+the note lists a `.txt` sidecar (the extracted text, for you to read); the `.pdf` binary
+sits beside it under the same name without the `.txt`. Another chat on this app keeps
+its uploads in a sibling folder, which the note does not name — if the user means a file
+from an earlier chat, ask for its name rather than guessing at a path.
 
 ## Ship it: copy into app/public
 
 ```bash
+ATT=<the absolute folder from the [attachments] note>
 mkdir -p app/public/documents
-cp "/app/workspaces/<appId>/<sessionId>/attachments/<original name>.pdf" \
-   app/public/documents/vendor-agreement.pdf
+cp "$ATT/<original name>.pdf" app/public/documents/vendor-agreement.pdf
 ```
 
 Rename to a short kebab-case ASCII name. The original name often carries a UUID prefix,

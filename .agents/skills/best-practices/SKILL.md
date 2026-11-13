@@ -1,7 +1,7 @@
 ---
 name: best-practices
-description: Twelve code shapes that keep shipping wrong in built apps — the signed-in user hardcoded instead of read from user context, dates and ranges written down at build time instead of derived from the clock, a figure, id or status written into the screen instead of read from the data, related-record ids leaking into the UI, forms with no validation or invented values pre-filled into their inputs, saves that leave the list on screen stale, charts with no legend, stat cards that print every digit instead of a compact figure, a filter widened or dropped because it matched nothing, hand-rolled or misaligned dropdowns, dialogs that never close after a successful submit, and a mobile-only drawer hidden with `lg:hidden` that blurs and freezes the desktop page. Each one compiles and looks plausible, so the build gate never catches it.
-version: 18
+description: Thirteen code shapes that keep shipping wrong in built apps — the signed-in user hardcoded instead of read from user context, dates and ranges written down at build time instead of derived from the clock, a figure, id or status written into the screen instead of read from the data, related-record ids leaking into the UI, forms with no validation or invented values pre-filled into their inputs, saves that leave the list on screen stale, a success message for a write that never happened, charts with no legend, stat cards that print every digit instead of a compact figure, a filter widened or dropped because it matched nothing, hand-rolled or misaligned dropdowns, dialogs that never close after a successful submit, and a mobile-only drawer hidden with `lg:hidden` that blurs and freezes the desktop page. Each one compiles and looks plausible, so the build gate never catches it.
+version: 25
 ---
 
 # Best practices — the defects that pass the build
@@ -51,10 +51,21 @@ instant you store or send.
 The same rule, for everything else the screen presents as the reader's own — an id, count,
 status, score or "live" badge. It is a value the app READ, or one computed from what it read;
 a literal written to fill the space is indistinguishable, to the reader, from one their data
-gave. Where the data cannot answer, the empty state names what is missing ("Not available —
-needs <field>", "No runs yet"), never a plausible stand-in. Seeded rows are sample content, as
-above — but a badge calling the data live, measured or synced is a claim about their data, and
-needs the same backing as a number.
+gave. Where the data cannot answer — the call failed, has not returned, or left the field
+empty — the screen says which: the error, a skeleton, or what is missing (`—` in one field;
+"Not available — needs <field>" or "No runs yet" for a figure or a section), never a plausible
+stand-in. A literal behind a condition is the same literal: `total || 1200`, `total ?? 1200`, a
+`.catch()` that sets a sample result. Seeded rows are sample content, as above — but a badge
+calling the data live, measured or synced is a claim about their data, and needs the same
+backing as a number.
+
+Motion is a claim too. A spinner, pulse or progress bar says something is in progress right
+now, so it runs only while the data says so: a row whose status is in flight, a count above
+zero, a request still pending. A status shown as a category (a summary card, a filter chip, a
+legend, a column header) heads its rows whether there are any or not, so it is drawn still
+unless its count is above zero. A badge that animates one status takes that condition from its
+caller, `<StatusBadge status="sending" active={count > 0} />`, and does not read it off the
+status name, or a "Sending" card over 0 rows spins as if mail were going out.
 
 ## A filter that matches nothing shows its empty state
 
@@ -108,8 +119,8 @@ For forms where the user enters their own data — see the exception at the end.
   starts empty even when the record holds the previous one. Nothing is substituted on the way
   to storage either — `approverName.trim() || 'Finance Approver'`, or an
   `approverName = 'Jane Miller'` default parameter one layer down, files a record under a name
-  nobody typed: block the submit, or send nothing and let the server stamp it. A `??` fallback
-  for DISPLAY is a different thing and stays.
+  nobody typed: block the submit, or send nothing and let the server stamp it. A value the
+  record lacks shows `—` where it is displayed and leaves an input empty.
 - **Validate before submitting.** Every required field filled, and every field whose NAME
   implies a format checked against that format — not only the ones the brief called out.
   Hoist each pattern as a named constant beside the form:
@@ -163,6 +174,15 @@ For forms where the user enters their own data — see the exception at the end.
 **Not the sign-in form.** Username and password there are never format-checked (see the
 `authentication` and `password-policy` skills) — validating them locks people out of their own
 app. Free-text notes fields are never format-checked either.
+
+## Say "saved" only after it is saved
+
+Show a success message only after the call that stores the value has returned. Updating the
+screen early is fine, but it is not the save — and neither is a log or audit call.
+
+If a save or load fails, show it: `toast.error()` for a save, an error state for a load. Don't
+navigate away, close the dialog or show success. Leave a `catch` empty only for background
+work nobody is waiting on.
 
 ## A write refreshes what it changed
 
