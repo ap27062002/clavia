@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Open in Word, or Open in Word (read only) on a locked document" on A request's document beside a chat (the panel's header, drawn for a lawyer or a legal admin only); "Open in Word, or Open in Word (read only) on a locked document" on Request page (the toolbar of the document pane and the document row's ⋯ menu, drawn for a lawyer or a legal admin only. It calls Legal Document | SharePoint `op: "open"` and opens the document's one SharePoint file in Word for the web, in a new tab; with no SharePoint in the workspace it gives the Word copy instead (legal-document.download). Target, no code yet (feat.every-version-editable): the version on show opens as its own working Word file (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file)).
+- **Started from:** "Open in Word, or Open in Word (read only) on a locked document" on A request's document beside a chat (the panel's header, drawn for a lawyer or a legal admin only); "Open in Word, or Open in Word (read only) on a locked document" on Request page (the toolbar of the document pane and the document row's ⋯ menu, drawn for a lawyer or a legal admin only. It calls Legal Document | SharePoint `op: "open"` and opens the file in Word for the web, in a new tab; with no SharePoint in the workspace it gives the Word copy instead (legal-document.download). Built in code on feat/lb-561-every-version-editable, not yet proven: the page names the version on show in the call, so that version opens as its own working Word file (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file), built in draft Legal Document | SharePoint v40, not deployed; the deployed one still opens the document's one file. A version stored before every version was editable is given as its own Word file instead (legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file), and the read only label shows, on a locked document, on every version that opens as its working file).
 - **Where the code starts it:** `screen.request-page.open-in-word`.
-- **Its own rules:** 10 (8 decided, 2 unknown).
+- **Its own rules:** 12 (10 decided, 2 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 2 rows.
 - **At a glance:** legal-document.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -34,6 +34,13 @@ after, and the edits made in it come back into that version
 (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). An older version
 stored before then still opens as a Word copy of itself, as today
 (legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file).
+
+Every Word file is opened and synced through one SharePoint connection of the workspace, not the
+request's and not each person's
+(legal-document.open-in-editor.r.word-sync-signs-in-through-one-workspace-connection). When its
+sign-in expires, the Word sync of every document pauses at once
+(legal-document.open-in-editor.r.an-expired-sign-in-pauses-every-session), and the request page
+says what to do (legal-document.reconnect-editor).
 
 (from [part-4-requests/legal-document/open-in-editor.md](../part-4-requests/legal-document/open-in-editor.md))
 
@@ -88,6 +95,16 @@ stored before then still opens as a Word copy of itself, as today
 **While** somebody has a document open in Word and the shared `editor-file` does not have every word on the page yet, **the system shall** make the file again from the page at the next Open in Word after everyone has closed it, reading any Word text not read yet first, so nothing typed on either side is lost, and **shall not** show a note about it on the request page (LB-598). The file is behind when `editor-file.behind` is set, when Open in Word answers `behind`, or when a save lands on the page during the session.
 - Status: decided; answered: q.legal-document-word-behind-band-removed.
 - Example legal-document.open-in-editor.x.page-edits-reach-word-after-everyone-closes-it: Given Roger has the Northwind NDA open in Word; Ana has v3, the latest version, open on RQ-1052's page. When Ana types a new sentence into v3 on the page. Then the page shows no "Changes made here reach Word after everyone closes it." note, above v3 or anywhere; Roger's Word window does not get the sentence while he has it open; read back: once Roger closes Word and the session closes, Ana presses Open in Word, and the file holds her sentence and anything Roger typed.
+
+#### legal-document.open-in-editor.r.word-sync-signs-in-through-one-workspace-connection · Word sync signs in to SharePoint through one workspace connection
+**The system shall** open, sync and write every document's Word file through one SharePoint connection of the workspace, the same one for every request, every document and every person: not a connection of the request, and not the signed-in person's own. Today Legal Document | SharePoint names that one connection on every SharePoint step, and the request, the document and the intake settings store no connection of their own.
+- Status: decided.
+- Example legal-document.open-in-editor.x.one-expired-sign-in-pauses-every-document: Given the Northwind NDA on RQ-1052 is open in Word at v1 and v3, and the MSA on RQ-1060 is open in Word at v2; the workspace's SharePoint sign-in expires. When the next Word sync runs. Then v1 and v3 of the NDA and v2 of the MSA are each marked paused; what was typed in Word stays in the files; each row shows "Word sync paused", and nothing is lost or counted as a clash; read back: opening RQ-1060 afterwards shows its MSA row paused too, though nobody touched RQ-1060.
+
+#### legal-document.open-in-editor.r.an-expired-sign-in-pauses-every-session · An expired SharePoint sign-in pauses the Word sync of every document
+**If** a Word sync meets the workspace's SharePoint sign-in expired or revoked, **then the system shall** mark that version's Word session paused, keep what changed on either side, and stop syncing it until the catch-up (legal-document.reconnect-editor); because every document signs in through the one workspace connection (legal-document.open-in-editor.r.word-sync-signs-in-through-one-workspace-connection), every open Word session of every document pauses the same way. A pause is never a clash and never a failed sync of one file. Not built in anything deployed: only the v40 draft of the SharePoint automation, which nobody has deployed, marks a pause, and proving it needs a real expired sign-in.
+- Status: decided.
+- Example legal-document.open-in-editor.x.one-expired-sign-in-pauses-every-document: Given the Northwind NDA on RQ-1052 is open in Word at v1 and v3, and the MSA on RQ-1060 is open in Word at v2; the workspace's SharePoint sign-in expires. When the next Word sync runs. Then v1 and v3 of the NDA and v2 of the MSA are each marked paused; what was typed in Word stays in the files; each row shows "Word sync paused", and nothing is lost or counted as a clash; read back: opening RQ-1060 afterwards shows its MSA row paused too, though nobody touched RQ-1060.
 
 ## 3. What happens to linked things
 

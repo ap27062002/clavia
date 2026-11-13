@@ -139,6 +139,13 @@ describe('which threads the open Word file holds', () => {
     expect(wordVersionOf({ versions, editor: { by: ['Ana'] } })).toBe(3)
     expect(wordVersionOf({ versions: [], editor: { by: [] } })).toBeUndefined()
   })
+  // LB-561: an older version open in Word as its own file holds that version's threads
+  it('is the version on show while its own Word session is open', () => {
+    const sessions = [{ version: 1, by: ['Ben'] }]
+    expect(wordVersionOf({ versions, wordSessions: sessions }, 1)).toBe(1)
+    expect(wordVersionOf({ versions, wordSessions: sessions }, 2)).toBeUndefined()
+    expect(wordVersionOf({ versions, editor: { by: ['Ana'] }, wordSessions: [...sessions, { version: 3, by: ['Ana'] }] }, 1)).toBe(1)
+  })
   it('holds a thread on that version and no other', () => {
     expect(heldByWord(3, 3)).toBe(true)
     expect(heldByWord(2, 3)).toBe(false)

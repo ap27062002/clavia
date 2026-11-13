@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** Clavia (agent).
 - **Where the code starts it:** `screen.request-page.ask-clavia`, `screen.home-screen.send`.
-- **Its own rules:** 7 (4 decided, 3 unknown).
+- **Its own rules:** 7 (5 decided, 2 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-document.l.artifact → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -100,9 +100,9 @@ own download tool is not a request document and keeps its own card, which she sa
 - Example legal-document.propose-edits-by-chat.x.a-deleted-document-reopened: Given Clavia proposed a change to the Northwind NDA from a New Chat, and the NDA was later deleted from RQ-1750. When Ana reopens that chat from History. Then what q.legal-document-chat-edits-panel-document-gone decides.
 
 #### legal-document.propose-edits-by-chat.r.which-version-a-chat-proposes-into · Which version Clavia's chat proposals go into once every version is editable
-**When** a person asks Clavia in a chat to change a request's document whose older versions are editable, **the system shall** do what q.legal-document-propose-edits-by-chat-which-version decides. The request asks for every action of the newest version on every version (pm:request-2026-11-10-every-version-editable.md), and a chat has no version on show. The recommended option: the newest version, as today; to have Clavia change an older version, the person uses Ask Clavia in that version's side pane (dec.2026-11-10.the-side-pane-works-on-the-version-on-show). Not built yet.
-- Status: unknown; open: q.legal-document-propose-edits-by-chat-which-version.
-- Example legal-document.propose-edits-by-chat.x.ana-asks-for-a-change-to-v1: Given the Northwind NDA has v1 and v2, both added after every version became editable; Ana has v1 on show on RQ-1750. When Ana asks Clavia in the request page's Ask chat to make the term clause mutual. Then whether Clavia's tracked change goes into v1 or v2 waits on q.legal-document-propose-edits-by-chat-which-version; read back: after a reload, Show changes on the version the answer names lists Clavia's change, and the other version shows none.
+**When** a person asks Clavia in a chat (the request page's Ask chat, or New Chat) to change a request's document whose older versions are editable, **the system shall** propose the edits into the newest version, as today, and name that version in the proposal, whatever version is on show on the request page; to have Clavia change an older version, the person uses Ask Clavia in that version's side pane (dec.2026-11-10.the-side-pane-works-on-the-version-on-show). Not built yet.
+- Status: decided; answered: q.legal-document-propose-edits-by-chat-which-version.
+- Example legal-document.propose-edits-by-chat.x.ana-asks-for-a-change-to-v1: Given the Northwind NDA has v1 and v2, both added after every version became editable; Ana has v1 on show on RQ-1750. When Ana asks Clavia in the request page's Ask chat to make the term clause mutual. Then Clavia's tracked change goes into v2, the newest, and the proposal names v2; v1's words stay as they were; read back: after a reload, Show changes on the version the answer names lists Clavia's change, and the other version shows none.
 
 ## 3. What happens to linked things
 
@@ -152,6 +152,6 @@ None: no row on its page says the screen and the system disagree.
 - [q.legal-document-chat-edits-inside-a-pending-change](../part-4-requests/legal-document/propose-edits-by-chat.md) (two-way door, open): A person asks Clavia to change words that sit inside a tracked change nobody has accepted or rejected yet, Clavia's own earlier proposal or a person's tracked edit. What should Clavia do? If no answer: the recommended option, as built (LB-536).
 - [q.legal-document-chat-edits-panel-document-gone](../part-4-requests/legal-document/propose-edits-by-chat.md) (two-way door, open): A chat where Clavia proposed edits is reopened after that document was deleted from the request. What does the panel beside the chat show? If no answer: it says This document is no longer on the request, with Open RQ-n, as built.
 - [q.legal-document-chat-edits-the-panel-is-the-request-editor](../part-4-requests/legal-document/propose-edits-by-chat.md) (two-way door, answered): When Clavia edits a request's document from a chat, what opens in the panel beside the chat? If no answer: the request's own document in the request page's editor.
-- [q.legal-document-propose-edits-by-chat-which-version](../part-4-requests/legal-document/propose-edits-by-chat.md) (two-way door, open): Once every version is editable, the request asks for every action of the newest version on every version. Clavia's edits proposed from a chat (the request page's Ask chat, or New Chat) go into the newest version today, and a chat has no version on show. Which version do they go into? If no answer: the newest version, as today; to have Clavia change an older version, the person uses Ask Clavia in that version's side pane.
+- [q.legal-document-propose-edits-by-chat-which-version](../part-4-requests/legal-document/propose-edits-by-chat.md) (two-way door, answered): Once every version is editable, the request asks for every action of the newest version on every version. Clavia's edits proposed from a chat (the request page's Ask chat, or New Chat) go into the newest version today, and a chat has no version on show. Which version do they go into? If no answer: the newest version, as today; to have Clavia change an older version, the person uses Ask Clavia in that version's side pane.
 
 See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

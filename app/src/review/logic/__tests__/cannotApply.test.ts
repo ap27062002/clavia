@@ -1,4 +1,5 @@
-// LB-542 0B, found in the LB-557 end-to-end pass: with an older version on show Apply is off, and
+// LB-542 0B, found in the LB-557 end-to-end pass: with the version on show read only (since the PM's
+// 9 Nov rulings, the version out for signature or signed; no longer an older version) Apply is off, and
 // the card says why in the page's own words where Apply would be, not by leaving a gap.
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -7,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import SuggestionCard from '../../parts/SuggestionCard'
 import type { ClauseSuggestion } from '../../types'
 
-const OLDER = 'This is an older version. Go back to the latest to edit.'
+const READ_ONLY = 'Out for signature or signed, so it is read only.'
 
 const suggestion: ClauseSuggestion = {
   redlineJoin: ' ',
@@ -22,13 +23,13 @@ const render = (props: Record<string, unknown>) =>
 
 describe('a card whose Apply is off', () => {
   it('says why where Apply would be', () => {
-    const html = render({ cannotApplyWhy: OLDER, onEditWithAi: () => Promise.resolve({ ok: true }) })
-    expect(html).toContain(`<span class="word-rv-cannot-apply">${OLDER}</span>`)
+    const html = render({ cannotApplyWhy: READ_ONLY, onEditWithAi: () => Promise.resolve({ ok: true }) })
+    expect(html).toContain(`<span class="word-rv-cannot-apply">${READ_ONLY}</span>`)
     expect(html).not.toContain('Apply as tracked change')
   })
 
   it('shows the line even with no Edit with AI', () => {
-    expect(render({ cannotApplyWhy: OLDER })).toContain(OLDER)
+    expect(render({ cannotApplyWhy: READ_ONLY })).toContain(READ_ONLY)
   })
 
   it('draws no line when Apply is on', () => {

@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Delete" on Request page (the same ⋯ menu, drawn as a danger item).
 - **Where the code starts it:** `screen.request-page.delete-document`.
-- **Its own rules:** 9 (4 decided, 5 today).
+- **Its own rules:** 10 (5 decided, 5 today).
 - **Linked things it reaches:** 9 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-comment.l.document → cascade; legal-document.l.artifact → cascade; legal-email.l.attachment-document → keep; legal-email.l.document → keep; legal-request.l.main-document → clear; legal-comment.l.document → cascade; legal-email.l.attachment-document → keep; legal-email.l.document → keep; legal-request.l.main-document → clear. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -61,6 +61,11 @@ follows offers no Undo. Delete is offered only to a Legal role, as the server ch
 **When** someone with a Legal role deletes a document, **the system shall** erase every version's own editable doc with it, the newest version's live doc among them, in the same run and before the document row goes, so a run that stops part way can be run again and finishes the rest, as legal-document.delete.r.a-delete-takes-the-threads-and-the-row does. Not built yet: today the live doc stays in the platform's store after the row is gone.
 - Status: decided; answered: q.every-version-editable-history-and-delete.
 - Example legal-document.delete.x.every-versions-doc-goes: Given RQ-1750's Northwind NDA has v1, v2 and v3, all added after every version became editable, and Ana typed into v1 and v3. When Ana deletes the Northwind NDA and confirms. Then the row, all three versions and each version's editable doc are gone in the same run; read back: a read of any of the three editable docs by its handle finds nothing, and RQ-1750's Documents tab no longer lists the NDA.
+
+#### legal-document.delete.r.refused-until-every-copy-can-be-erased · A delete is refused until every version's editable copy can be fully erased
+**If** someone deletes a document and the platform cannot fully erase one of its versions' editable copies, **then the system shall** refuse the delete before anything is erased, keep the document, its versions, its threads and its Word files as they are, and tell the person "This document cannot be deleted yet: one of its versions' copies cannot be fully erased.", until a full erase is possible. Since the platform's erase call is not proven (o.06), deleting a document that has per-version editable copies **shall** be refused until it is; a document with no per-version copy (every version stored before every version was editable) is deleted as legal-document.delete.r.a-delete-takes-the-threads-and-the-row says. Not built yet.
+- Status: decided; answered: q.legal-document-delete-when-a-copy-cannot-be-erased.
+- Example legal-document.delete.x.a-copy-that-cannot-be-erased: Given RQ-1750's Northwind NDA has v1 to v3, all added after every version became editable, and the platform's erase call for a doc is not available. When Ana deletes the Northwind NDA and confirms. Then the delete is refused with "This document cannot be deleted yet: one of its versions' copies cannot be fully erased."; read back: the NDA, its three versions, their editable docs and its threads are all still there.
 
 #### legal-document.delete.r.each-versions-word-file-on-delete · A delete removes each version's working Word file
 **When** a document whose versions have working Word files in the request's folder is deleted, **the system shall** delete each version's working Word file from the request's folder in the same run, and a Word session open on one of them **shall** end with the file. Not built yet.
@@ -127,6 +132,7 @@ History types it writes, and the triggers that listen to them:
 
 ## 7. Other cases
 
+- **call-fails**: [legal-document.delete.r.refused-until-every-copy-can-be-erased](../part-4-requests/legal-document/delete.md) · A delete is refused until every version's editable copy can be fully erased (decided; answered: q.legal-document-delete-when-a-copy-cannot-be-erased).
 - **changed-while-open**: n/a, the request page reloads its document list after the delete call, so the deleted document simply disappears from the tab; there is no unsaved edit on the Delete menu item itself to lose.
 - **copy**: n/a, deleting copies nothing.
 - **input-while-busy**: n/a, `docGate` gates the whole document pane to one call at a time, so a second Delete (or any other document action) while one is still running does not start a second call.
@@ -155,6 +161,7 @@ History types it writes, and the triggers that listen to them:
 - [q.legal-document-delete-is-reversible-after-all](../part-4-requests/legal-document/delete.md) (one-way door, answered): Answering the Restore question just above, the PM accepted the 10-second Undo window as enough and the loss past it as acceptable — which only makes sense if a document's own delete is meant to be reversible for those 10 seconds. That is the opposite of legal-document.delete.r.the-decided-rule-is-permanent-not-this, decided on 2026-10-28 and confirmed on 2026-10-30, which says a document's own delete must destroy the row and every version for good, with no undo at all — not even for 10 seconds. Does today's answer quietly reverse that decision for a document's own delete, or does the permanent rule still stand as the target and this answer only settles what happens inside a 10-second window a future permanent delete will not have? If no answer: wait.
 - [q.legal-document-delete-no-restore-after-the-toast](../part-4-requests/legal-document/delete.md) (one-way door, answered): Once the delete toast is gone (10 seconds, or the person navigates away, or dismisses it), there is no way back to an undeleted document through the app, even though the automation's own `restore` op still works. Is a standalone Restore control owed somewhere — a filtered "Deleted" view, a row on the document list — or does closing this gap mean building the decided permanent delete instead, which would remove restore altogether rather than exposing it further? If no answer: wait.
 - [q.legal-document-delete-out-for-signature](../part-4-requests/legal-document/delete.md) (one-way door, answered): May a document that is out for signature, or signed, be deleted? If no answer: wait.
+- [q.legal-document-delete-when-a-copy-cannot-be-erased](../part-4-requests/legal-document/delete.md) (one-way door, answered): Once every version is editable, deleting a document must erase every version's own editable doc, and whether the platform can erase a doc at all is not proven (o.06). If a version's editable copy cannot be fully erased, what does the delete do? If no answer: wait.
 - [q.legal-document-delete-who-may](../part-4-requests/legal-document/delete.md) (one-way door, answered): The server tests nobody: anyone with a documentId could delete. Once the delete is permanent, who may run it? If no answer: wait.
 
 See also: [the legal-document page](../part-4-requests/legal-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

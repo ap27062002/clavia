@@ -81,6 +81,26 @@ sources:
   - pm:answers.md "refuse the delete while a contract opened from it exists"
 ```
 
+#### legal-request.delete.r.refused-while-a-copy-cannot-be-erased · A request delete is refused while a document's per-version copy cannot be fully erased
+**If** a legal admin deletes a request and any document on it has a version whose own editable copy the platform cannot fully erase, **then the system shall** refuse the delete before anything is deleted, keep the request, its thread, its documents with all their versions and their comments as they are, and tell the person "This request cannot be deleted yet: a version's copy on one of its documents cannot be fully erased.", until a full erase is possible, as legal-document.delete.r.refused-until-every-copy-can-be-erased does for one document. Since the platform's erase call is not proven (o.06), a request with any per-version editable copy **shall** be refused until it is; a request whose documents have no per-version copy is deleted as legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract says. Not built yet.
+
+```rule
+id: legal-request.delete.r.refused-while-a-copy-cannot-be-erased
+ears: unwanted
+uses: [legal-document.f.request-id, legal-document.f.versions, legal-document.f.artifact-id]
+cases: [call-fails]
+states: []
+level: edge
+status: decided
+decision: dec.2026-11-11.a-request-delete-is-refused-until-every-copy-can-be-erased
+questions: [q.legal-request-delete-refused-while-a-copy-cannot-be-erased]
+examples: [legal-request.delete.x.a-copy-that-cannot-be-erased]
+proofs: []
+sources:
+  - pm:answers.md "deleting the request is refused, with the reason, while any of its documents has a per-version editable copy that cannot be fully erased"
+  - pm:answers.md "deleting the document is refused until a full erase is possible"
+```
+
 #### legal-request.delete.r.a-number-is-never-used-again · A deleted number is never handed out again
 **When** a request has been deleted, **the system shall** never give its number to another request. Numbers now come from a counter on the settings row that only moves on, so the code already holds to this.
 
@@ -155,6 +175,20 @@ proof: none
 ```
 
 ```example
+id: legal-request.delete.x.a-copy-that-cannot-be-erased
+rules: [legal-request.delete.r.refused-while-a-copy-cannot-be-erased]
+case: call-fails
+states: []
+given:
+  - RQ-1750's Northwind NDA has v1 to v3, all added after every version became editable, and the platform's erase call for a doc is not available
+when: Lena, a legal admin, deletes RQ-1750 and confirms
+then:
+  - the delete is refused with "This request cannot be deleted yet: a version's copy on one of its documents cannot be fully erased."
+  - read back: RQ-1750, its thread, the NDA, its three versions, their editable docs and its comments are all still there
+proof: none
+```
+
+```example
 id: legal-request.delete.x.the-number-stays-used
 rules: [legal-request.delete.r.a-number-is-never-used-again]
 case: same-time
@@ -172,7 +206,7 @@ proof: none
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
 | legal-request.delete~legal-activity.l.request | legal-activity.l.request | cascade | every line of the thread is deleted in the same run | legal-request.delete.r.takes-the-thread | decided | pm:answers.md "its thread, its documents and their versions away for good at once" |
-| legal-request.delete~legal-document.l.request | legal-document.l.request | cascade | every document on the request is deleted with its versions | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md "its thread, its documents and their versions away for good at once" |
+| legal-request.delete~legal-document.l.request | legal-document.l.request | cascade | every document on the request is deleted with its versions; while any of them has a per-version editable copy that cannot be fully erased, the whole delete is refused first (legal-request.delete.r.refused-while-a-copy-cannot-be-erased) | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md "its thread, its documents and their versions away for good at once" |
 | legal-request.delete~legal-comment.l.request | legal-comment.l.request | cascade | every comment on the request's documents is deleted | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md "its thread, its documents and their versions away for good at once" |
 | legal-request.delete~legal-email.l.request | legal-email.l.request | keep | the request's emails are left untouched: each is a record of something that may already have reached the counterparty, so it stays readable after the request is gone | legal-email.r.an-email-survives-its-request | decided | see legal-email.r.an-email-survives-its-request |
 
@@ -189,6 +223,7 @@ None: a delete takes the request away, so nobody is left waiting on it.
 | legal-request.delete.k.time | time | legal-request.delete.r.takes-the-thread |
 | legal-request.delete.k.input-while-busy | input-while-busy | q.obj-lb-request-input-while-a-call-runs |
 | legal-request.delete.k.part-done | part-done | q.legal-request-delete-is-not-atomic |
+| legal-request.delete.k.call-fails | call-fails | legal-request.delete.r.refused-while-a-copy-cannot-be-erased |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
@@ -197,7 +232,7 @@ None: a delete takes the request away, so nobody is left waiting on it.
 | legal-request.delete.t.row-item | screen.intake-list.row-delete | Delete | shown to a legal admin only. Under dec.2026-10-28.delete-is-a-hard-delete, the same dialog and the same words from a list row, where a delete is cheaper to reach than it is on the request page; the message "{key} is deleted." offers no Undo | legal-request.delete.r.takes-the-thread | yes |
 
 ## 8. Open questions
-Who may delete is answered; §1 says what the answer was, and legal-request.delete.r.only-a-legal-admin-may-delete carries it. One question is left, and it is this page's own.
+Who may delete is answered; §1 says what the answer was, and legal-request.delete.r.only-a-legal-admin-may-delete carries it. q.legal-request-delete-is-not-atomic is this page's own, answered as the developers' call. q.legal-request-delete-refused-while-a-copy-cannot-be-erased came from feat.every-version-editable and is answered: legal-request.delete.r.refused-while-a-copy-cannot-be-erased carries it.
 
 ```question
 id: q.legal-request-delete-is-not-atomic
@@ -210,4 +245,18 @@ door: two-way
 who: the PM, Apoorva Ankit, with whoever owns records in legal
 status: answered
 answer: the developers' call — pm:answers.md "developers' call". None of the three listed options is chosen; this book asserts no target
+```
+
+```question
+id: q.legal-request-delete-refused-while-a-copy-cannot-be-erased
+blocks: [legal-request.delete.r.refused-while-a-copy-cannot-be-erased]
+ask: Deleting a document is refused while one of its versions' editable copies cannot be fully erased (dec.2026-11-11.a-delete-is-refused-until-every-copy-can-be-erased). Deleting a request deletes every document on it with all its versions, and had no such refusal. When a request's documents have per-version editable copies that cannot be fully erased, what does deleting the request do?
+options: [deleting the request is refused, with the reason, while any of its documents has a per-version editable copy that cannot be fully erased, as 9B does for one document; the request delete goes ahead and leaves those copies on the platform with nothing naming them; keep today: the request delete deletes no more than it does today]
+recommended: deleting the request is refused, with the reason, while any of its documents has a per-version editable copy that cannot be fully erased, as 9B does for one document
+default_if_no_answer: deleting the request is refused, with the reason, while any of its documents has a per-version editable copy that cannot be fully erased, as 9B does for one document
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit, and Sujal Aggarwal
+status: answered
+answer: the recommended option — pm:answers.md "deleting the request is refused, with the reason, while any of its documents has a per-version editable copy that cannot be fully erased". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.a-request-delete-is-refused-until-every-copy-can-be-erased, carried by legal-request.delete.r.refused-while-a-copy-cannot-be-erased
 ```

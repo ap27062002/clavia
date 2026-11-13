@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
-  KEEP_MS,
-  keptRestarts,
+  marksToAsk,
   namesLine,
   restartCalls,
   restartHalfDone,
-  restartKey,
   restartPlan,
   restartQuestion,
   shouldAskRestart,
-  sortKept,
 } from '@/data/restartApproval'
 
 const pending = {
@@ -109,41 +106,27 @@ describe('the question’s words (legal-document.edit-in-place.t.restart-approva
   })
 })
 
-describe('questions kept for the next visit (the tab was closed after editing)', () => {
-  const now = 10 * KEEP_MS
-  it('are kept per person, document and version, with when the words were saved', () => {
-    const k = restartKey('106758', { docId: 'e_6ab.x', version: 3 })
-    expect(k).toBe('clavia.restartApproval.106758.e_6ab.x.3')
-    expect(
-      keptRestarts(
-        [
-          [k, '2000'],
-          [restartKey('999', { docId: 'd', version: 1 }), '1'],
-          ['clavia.liveDoc.trackChanges', 'on'],
-          ['clavia.restartApproval.106758.bad', '1'],
-        ],
-        '106758',
-      ),
-    ).toEqual([{ docId: 'e_6ab.x', version: 3, editedAt: 2000 }])
+// LB-561: the mark is stored on the version entry, per person (task:page-asks-at-the-next-open-after-a-closed-tab)
+describe('marks kept on the version for the next open (the tab was closed after editing)', () => {
+  const now = 9000
+  const v1 = { docId: 'd1', version: 1, label: 'v1', pending: { ...pending, asked: 1000 }, askRestart: ['ana'] }
+  it('asks the person who typed into v1 while its approval waited, and only them', () => {
+    expect(marksToAsk([v1], 'ana', true, now)).toEqual({ e: { docId: 'd1', version: 1, editedAt: now }, pending: v1.pending, label: 'v1' })
+    expect(marksToAsk([v1], 'priya', true, now)).toBeNull()
   })
-  it('waits while the versions are not read yet, and decides nothing', () => {
-    const e = { docId: 'd1', version: 3, editedAt: now - 1000 }
-    expect(sortKept([e], now, () => 'unknown', true)).toEqual({ forget: [], wait: true })
+  it('asks on an older version as on the newest, the first one now', () => {
+    const v3 = { ...v1, version: 3, label: 'v3' }
+    expect(marksToAsk([v3, v1], 'ana', true, now)?.label).toBe('v3')
   })
-  it('asks the first that still waits, and leaves another request’s alone', () => {
-    const mine = { docId: 'd1', version: 3, editedAt: now - 1000 }
-    const elsewhere = { docId: 'd9', version: 1, editedAt: now - 1000 }
-    expect(sortKept([elsewhere, mine], now, (e) => (e.docId === 'd9' ? 'other' : { ...pending, asked: now - 5000 }), true)).toEqual({
-      ask: { e: mine, pending: { ...pending, asked: now - 5000 } },
-      forget: [],
-      wait: false,
-    })
+  it('passes over a mark on a version with nothing waiting any more', () => {
+    expect(marksToAsk([{ ...v1, pending: undefined }], 'ana', true, now)).toBeNull()
   })
-  it('forgets ones with nothing waiting, covered by a later ask, or older than 30 days', () => {
-    const none = { docId: 'd1', version: 1, editedAt: now - 1000 }
-    const covered = { docId: 'd1', version: 2, editedAt: now - 1000 }
-    const old = { docId: 'd9', version: 1, editedAt: now - KEEP_MS - 1 }
-    const out = sortKept([none, covered, old], now, (e) => (e.version === 1 ? null : { ...pending, asked: now }), true)
-    expect(out).toEqual({ forget: [none, covered, old], wait: false })
+  it('asks nothing of someone who cannot edit, or when nobody is signed in', () => {
+    expect(marksToAsk([v1], 'ana', false, now)).toBeNull()
+    expect(marksToAsk([v1], undefined, true, now)).toBeNull()
+  })
+  it('asks once its question is answered, as shouldAskRestart reads it: a mark reads as words saved now', () => {
+    const e = marksToAsk([v1], 'ana', true, now)!.e
+    expect(shouldAskRestart({ legal: true, edited: e, docId: 'd1', version: 1, pending: v1.pending })).toBe(true)
   })
 })

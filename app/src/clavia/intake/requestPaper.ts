@@ -40,3 +40,18 @@ export function paperOf({ templates, theirFiles }: PaperChoice): Paper | undefin
   if (templates > 0) return 'ours'
   return undefined
 }
+
+/**
+ * The papers the submit could not add, named with their reason (LB-561, legal-document.add.k.
+ * asker-still-submitting): the submit run adds the asker's papers itself and answers one entry
+ * per paper sent, in order. `null` when it answered none, a server from before: the form then
+ * adds them one by one, as it did.
+ */
+export function papersNotAdded(sent: { name: string }[], answered: { name?: string; documentId?: string; error?: string }[] | undefined): string[] | null {
+  if (!Array.isArray(answered)) return null
+  return sent.flatMap((p, i) => {
+    const a = answered[i]
+    if (a?.documentId && !a.error) return []
+    return [`${a?.name || p.name}: ${a?.error || 'could not be added'}`]
+  })
+}

@@ -83,7 +83,7 @@ removed the band: the page shows it at no time, so this place no longer applies
 - Inside the "Editing in Word" line. One line, but it would then show on older versions and locked documents too.
 
 When the connector is failing (`editor.error` set), the document row adds "· Word’s edits are not
-coming back" (fe:clavia/intake/RequestPage.tsx "Word’s edits are not coming back"). Under the pick the
+coming back" (fe:clavia/intake/wordSessions.ts "Word’s edits are not coming back"). Under the pick the
 note still shows above the latest version. The two do not say different things: the row speaks of
 Word's words coming back to the page, the note of the page's words going to Word. If the next open's
 rebuild is then refused too, what the note adds about why is q.legal-document-word-rebuild-error-shown,

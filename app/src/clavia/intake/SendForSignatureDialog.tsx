@@ -32,6 +32,7 @@ import {
   pickedVersion,
   numberAt,
   sendableVersion,
+  sendableVersions,
   shownNumber,
 } from './sendSignature'
 
@@ -279,18 +280,20 @@ export default function SendForSignatureDialog({
                   label="Which version"
                   ruled={false}
                   onClose={() => setMenu(null)}
-                  // every version may go, comparisons too, newest first (legal-request.r.a-send-offers-every-version)
+                  // every version may go, comparisons too, newest first (legal-request.r.a-send-offers-every-version);
+                  // one already out for signature or signed is not offered again (PM ruling 5: the lock is that version's)
                   rows={d.versions
-                    .map((v, i) => {
+                    .flatMap((v, i) => {
                       const n = numberAt(d, i)
-                      return {
+                      if (!sendableVersions(d).includes(n)) return []
+                      return [{
                         key: String(n),
                         on: p.v === n,
                         lead: <span className="rqp-ver-v">v{shownNumber(d, n)}</span>,
                         name: v.name,
                         sub: [v.by, v.when ? pbWhen(v.when) : ''].filter(Boolean).join(' · '),
                         run: () => setPicked((xs) => xs.map((x) => (x.docId === p.docId ? { docId: x.docId, v: n } : x))),
-                      }
+                      }]
                     })
                     .reverse()}
                 />

@@ -15,6 +15,12 @@
 //             they differ from the last ones sent, Word's file goes with `comments: true`; else
 //             `comments` answers the changes Word lacks, which are made, then the file is sent.
 //
+// LB-561: a document has one working Word file per version, so `find` also answers which version
+// this file is, and every apply, changes and comments says it (`version`), so Word's edits and
+// comments go into that version alone, never into another version open in Word
+// (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). When `find`
+// names no version, none is sent and the automation keeps its own default; the pane never guesses.
+//
 // One call is in flight at a time. A `busy` apply is sent again after ~1 s. A hidden pane makes no
 // calls; it catches up when it is shown. A failed poll waits longer each time, up to 30 s.
 import type { WordAddinComment, WordAddinSyncInput, WordAddinSyncResult } from '@/data/automationTypes'
@@ -44,7 +50,8 @@ export type AddinCall = (input: WordAddinSyncInput) => Promise<WordAddinSyncResu
 
 export type LiveSyncState =
   | { k: 'starting' }
-  | { k: 'live'; documentId: string; title?: string }
+  /** `version`: the version this Word file is, as `find` answered it (LB-561); absent when it named none */
+  | { k: 'live'; documentId: string; title?: string; version?: number }
   /** not a Clavia document, read only, or never saved: the loop has stopped for good */
   | { k: 'off'; why: string }
   /** the last poll failed; the loop tries again */
@@ -60,6 +67,15 @@ export interface LiveSyncDeps {
   now?: () => number
   setTimer?: (fn: () => void, ms: number) => unknown
   clearTimer?: (handle: unknown) => void
+}
+
+/**
+ * The version `find` answered, when it is a stored version number (1 or more; the automation
+ * declares an integer, digits as text are taken too); else none, and nothing is guessed.
+ */
+export function versionOf(found: { version?: unknown }): number | undefined {
+  const v = typeof found.version === 'string' && /^\d+$/.test(found.version.trim()) ? Number(found.version.trim()) : found.version
+  return typeof v === 'number' && Number.isSafeInteger(v) && v >= 1 ? v : undefined
 }
 
 /** How often the pane polls while it is shown. */
@@ -90,6 +106,10 @@ export function createLiveSync(deps: LiveSyncDeps): LiveSync {
   const report = (s: LiveSyncState) => deps.onState?.(s)
 
   let documentId = ''
+  /** the version this Word file is (LB-561), from `find`; undefined when it named none */
+  let version: number | undefined
+  /** `version` on a call, only when there is one: a call without it keeps the automation's default */
+  const ofVersion = (): { version?: number } => (version === undefined ? {} : { version })
   let stopped = false
   let running = false
   let fails = 0
@@ -116,7 +136,9 @@ export function createLiveSync(deps: LiveSyncDeps): LiveSync {
       const read = comments ? await port.readComments() : null
       const fileB64 = await port.readFile()
       const res = await call(
-        comments ? { op: 'apply', documentId, fileB64, comments: true } : { op: 'apply', documentId, fileB64 },
+        comments
+          ? { op: 'apply', documentId, fileB64, comments: true, ...ofVersion() }
+          : { op: 'apply', documentId, fileB64, ...ofVersion() },
       )
       if (res.busy === true) {
         await wait(BUSY_RETRY_MS)
@@ -139,7 +161,7 @@ export function createLiveSync(deps: LiveSyncDeps): LiveSync {
     try {
       await task()
       fails = 0
-      if (!stopped) report({ k: 'live', documentId })
+      if (!stopped) report({ k: 'live', documentId, ...ofVersion() })
     } catch (failure) {
       fails++
       report({
@@ -171,7 +193,7 @@ export function createLiveSync(deps: LiveSyncDeps): LiveSync {
     }
 
     // app → Word
-    const ch = await call({ op: 'changes', documentId })
+    const ch = await call({ op: 'changes', documentId, ...ofVersion() })
     if (ch.readOnly === true) {
       halt('This document is out for signature or signed, so Word’s changes are not taken back.')
       return
@@ -198,7 +220,7 @@ export function createLiveSync(deps: LiveSyncDeps): LiveSync {
       await apply(true)
       return
     }
-    const res = await call({ op: 'comments', documentId, word })
+    const res = await call({ op: 'comments', documentId, word, ...ofVersion() })
     if (res.ok !== true) throw new Error(res.error || 'The comments could not be read.')
     const ops = readCommentOps(res.ops)
     if (!ops.length) return
@@ -257,6 +279,7 @@ export function createLiveSync(deps: LiveSyncDeps): LiveSync {
       return false
     }
     documentId = found.documentId
+    version = versionOf(found)
     return true
   }
 

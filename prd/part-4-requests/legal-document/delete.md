@@ -134,6 +134,26 @@ sources:
   - pm:answers.md "deleting a document erases every version's copy"
 ```
 
+#### legal-document.delete.r.refused-until-every-copy-can-be-erased · A delete is refused until every version's editable copy can be fully erased
+**If** someone deletes a document and the platform cannot fully erase one of its versions' editable copies, **then the system shall** refuse the delete before anything is erased, keep the document, its versions, its threads and its Word files as they are, and tell the person "This document cannot be deleted yet: one of its versions' copies cannot be fully erased.", until a full erase is possible. Since the platform's erase call is not proven (o.06), deleting a document that has per-version editable copies **shall** be refused until it is; a document with no per-version copy (every version stored before every version was editable) is deleted as legal-document.delete.r.a-delete-takes-the-threads-and-the-row says. Not built yet.
+
+```rule
+id: legal-document.delete.r.refused-until-every-copy-can-be-erased
+ears: unwanted
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: [call-fails]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-11.a-delete-is-refused-until-every-copy-can-be-erased
+questions: [q.legal-document-delete-when-a-copy-cannot-be-erased]
+examples: [legal-document.delete.x.a-copy-that-cannot-be-erased]
+proofs: []
+sources:
+  - pm:answers.md "if the platform cannot fully erase a version's editable copy, deleting the document is refused until a full erase is possible"
+  - pm:answers.md "deleting a document erases every version's copy"
+```
+
 The uploaded file each version came from is not its editable doc; it stays in cloud storage as a delete leaves it today (`f.2026-11-03-delete-leaves-stored-files`).
 
 #### legal-document.delete.r.each-versions-word-file-on-delete · A delete removes each version's working Word file
@@ -340,6 +360,20 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.delete.x.a-copy-that-cannot-be-erased
+rules: [legal-document.delete.r.refused-until-every-copy-can-be-erased]
+case: call-fails
+states: [legal-document.s.live]
+given:
+  - RQ-1750's Northwind NDA has v1 to v3, all added after every version became editable, and the platform's erase call for a doc is not available
+when: Ana deletes the Northwind NDA and confirms
+then:
+  - the delete is refused with "This document cannot be deleted yet: one of its versions' copies cannot be fully erased."
+  - read back: the NDA, its three versions, their editable docs and its threads are all still there
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -362,6 +396,7 @@ newest; a Word session open on a version ends with its file (legal-document.dele
 | legal-document.delete.k.same-time | same-time | legal-document.delete.r.a-missing-document-is-refused |
 | legal-document.delete.k.copy | copy | n/a: deleting copies nothing |
 | legal-document.delete.k.part-done | part-done | legal-document.delete.r.a-delete-erases-every-versions-editable-doc |
+| legal-document.delete.k.call-fails | call-fails | legal-document.delete.r.refused-until-every-copy-can-be-erased |
 | legal-document.delete.k.outside | outside | legal-document.delete.x.undo-on-the-toast-fails |
 | legal-document.delete.k.who-may | who-may | legal-document.delete.r.only-legal-may-delete |
 | legal-document.delete.k.time | time | n/a: it takes effect the moment the question's Delete is pressed; the toast offers no Undo |
@@ -479,4 +514,18 @@ level: edge
 who: [product]
 status: answered
 answer: the recommended option — pm:answers.md "yes: each version's working Word file is deleted from the request's folder in the same run, and a session open on it ends with the file". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.a-delete-removes-each-versions-word-file.
+```
+
+```question
+id: q.legal-document-delete-when-a-copy-cannot-be-erased
+blocks: [legal-document.delete.r.refused-until-every-copy-can-be-erased]
+ask: Once every version is editable, deleting a document must erase every version's own editable doc, and whether the platform can erase a doc at all is not proven (o.06). If a version's editable copy cannot be fully erased, what does the delete do?
+options: [blank its words: the delete overwrites the copy with nothing and then takes the row; refuse the delete: the document is not deleted, and the person is told why, until a full erase is possible; leave the copy unreachable: the row goes and the copy stays on the platform with nothing naming it]
+recommended: refuse the delete: the document is not deleted, and the person is told why, until a full erase is possible
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: answered
+answer: refuse the delete — pm:answers.md "if the platform cannot fully erase a version's editable copy, deleting the document is refused until a full erase is possible". Apoorva Ankit, Atlas LB-561, 2026-11-11 ("9B"). Recorded as dec.2026-11-11.a-delete-is-refused-until-every-copy-can-be-erased, carried by legal-document.delete.r.refused-until-every-copy-can-be-erased
 ```

@@ -51,6 +51,8 @@ describe('applying a suggestion through the Doc API', () => {
             'This Agreement lasts for <del data-by="116448" data-name="Sujal" data-at="1794310000000" data-kind="person">two</del><ins data-by="116448" data-name="Sujal" data-at="1794310000000" data-kind="person">three</ins> years.',
         },
       ],
+      // LB-561: the doc it went into, so its Undo goes back there after a version switch
+      artifactId: 'art_1',
     })
   })
 

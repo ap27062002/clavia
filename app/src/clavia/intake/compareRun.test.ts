@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
+import { comparableVersions } from './CompareDialog'
 import { compareBusyLine, compareInput, compareWork, showsPendingRow } from './compareRun'
 
 const v = (name: string, n?: number) => ({ name, by: 'Ana', when: '2026-11-01', ...(n != null ? { n } : {}) })
@@ -96,6 +97,27 @@ describe('compareWork', () => {
 
   it('answers null when a side is gone', () => {
     expect(compareWork(docs, { di: 0, k: 9 }, { di: 1, k: 0 }, false, 'x', short)).toBeNull()
+  })
+})
+
+// LB-561: each side as it stands now (task:compare-dialog-shows-sides-as-they-stand)
+describe('the sides a compare can take, as they stand now', () => {
+  it('takes a version with its own editable doc, an older one too', () => {
+    const d: IntakeDocument = {
+      id: 'nda',
+      title: 'NDA',
+      artifactId: 'doc_v3',
+      // v1 stored before with no text; v2 the last stored before (kept the old live doc); v3 added since
+      versions: [{ ...v('Draft', 1), hasText: false }, { ...v('Theirs', 2), artifactId: 'doc_old' }, { ...v('Ours', 3), artifactId: 'doc_v3' }],
+    }
+    expect(comparableVersions([d])).toEqual([
+      { di: 0, k: 1 },
+      { di: 0, k: 2 },
+    ])
+  })
+  it('takes a version with its own doc even when the row has none', () => {
+    const d: IntakeDocument = { id: 'x', title: 'X', versions: [{ ...v('A', 1), artifactId: 'doc_a' }, v('B', 2)] }
+    expect(comparableVersions([d])).toEqual([{ di: 0, k: 0 }])
   })
 })
 

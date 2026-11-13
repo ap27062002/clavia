@@ -4,9 +4,9 @@
 //
 // Submit sends the request to Legal Intake | Create Request (gated), which routes it on the
 // server by Settings › Routing rules (Legal Intake | Route Request, LB-113) — the screen no
-// longer routes anything — then adds each template and each uploaded file through Legal
-// Document | Add, one call each, so a document that fails is reported by name with the
-// automation's own reason.
+// longer routes anything. Each template and each uploaded file goes with the submit, and the
+// submit run adds them itself (LB-561), answering per paper, so a document that fails is
+// reported by name with the automation's own reason.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
@@ -21,6 +21,7 @@ import {
   useCreateRequest,
   useIntakeUpload,
   useRefresh,
+  type SubmitPaper,
   type UploadedFile,
 } from '@/data'
 import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
@@ -30,7 +31,7 @@ import { Tile, extOf } from '@/clavia/shared/cells'
 import { AddMenu } from '@/clavia/shared/Menus'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { uploadWhy } from '@/clavia/shared/waitCards'
-import { paperOf } from './requestPaper'
+import { paperOf, papersNotAdded } from './requestPaper'
 import { pickerTop } from './requestFormPicker'
 
 const PLUS = (
@@ -192,6 +193,13 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
     // document that will never be added. Undefined when neither route was taken: the key is
     // dropped and Create Request reads the type, which is all that is left to read.
     const paper = paperOf({ templates: picked.length, theirFiles: files.length })
+    // LB-561 (legal-document.add.k.asker-still-submitting): the papers go WITH the submit, and the
+    // submit run adds them in the run that makes the request, so the asker never calls Legal
+    // Document | Add, which refuses everyone but legal (legal-document.add.r.who-may-add)
+    const papers: SubmitPaper[] = [
+      ...picked.map((t): SubmitPaper => ({ templateKey: t.id, whose: 'clavia', name: t.name })),
+      ...files.map((f): SubmitPaper => ({ file: toLegalFile(f), whose: 'theirs', name: f.name })),
+    ]
     let created
     try {
       created = await createRequest({
@@ -203,27 +211,25 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
         // app's own says which team they are on (dec.2026-10-31.intake-people-are-platform-users)
         counterpartyName: cp.trim() || undefined,
         address: address.trim() || undefined,
+        papers,
       })
     } catch (failure) {
       toast.error(failureMessage(failure, 'This request could not be submitted.'))
       return
     }
     const number = created.number!
-    // Each document is its own call, so one that fails is named with its reason and the
-    // rest still land. The request itself is already submitted either way.
-    const failed: string[] = []
-    for (const t of picked) {
-      try {
-        await addDocument({ requestId: created.id, templateKey: t.id, whose: 'clavia' })
-      } catch (failure) {
-        failed.push(`${t.name}: ${failureMessage(failure, 'could not be added')}`)
-      }
-    }
-    for (const f of files) {
-      try {
-        await addDocument({ requestId: created.id, file: toLegalFile(f), whose: 'theirs' })
-      } catch (failure) {
-        failed.push(`${f.name}: ${failureMessage(failure, 'could not be added')}`)
+    // A paper the submit could not add is named with its reason; the request itself is already
+    // submitted either way.
+    let failed = papersNotAdded(papers, created.papers)
+    if (failed === null) {
+      // a submit run from before LB-561 takes no papers: each is added on its own, as before
+      failed = []
+      for (const p of papers) {
+        try {
+          await addDocument('templateKey' in p ? { requestId: created.id, templateKey: p.templateKey, whose: p.whose } : { requestId: created.id, file: p.file, whose: p.whose })
+        } catch (failure) {
+          failed.push(`${p.name}: ${failureMessage(failure, 'could not be added')}`)
+        }
       }
     }
     refresh(ENTITY.legalRequest, ENTITY.legalDocument, ENTITY.legalActivity)

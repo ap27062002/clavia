@@ -1,0 +1,238 @@
+{
+ "build items": 17,
+ "data moves": 0,
+ "layers": 2,
+ "rows to cover": 102,
+ "rows that need no build": 31,
+ "rows to build": 71,
+ "proofs": 53,
+ "feature": "feat.every-version-editable",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-4-requests",
+ "rows per task at most": 3,
+ "range": [
+  77,
+  247
+ ],
+ "moves": [
+  {
+   "range": [
+    78,
+    249
+   ],
+   "changed": {
+    "proofs": [
+     53,
+     54
+    ]
+   },
+   "why": "one proof row added after S4 for the removed Save as Version rule the slice reaches"
+  },
+  {
+   "range": [
+    78,
+    251
+   ],
+   "changed": {
+    "build items": [
+     null,
+     17
+    ],
+    "data moves": [
+     null,
+     0
+    ],
+    "layers": [
+     null,
+     2
+    ],
+    "rows to cover": [
+     null,
+     102
+    ],
+    "rows that need no build": [
+     null,
+     30
+    ],
+    "rows to build": [
+     null,
+     72
+    ],
+    "proofs": [
+     null,
+     54
+    ],
+    "rows per task at most": [
+     null,
+     3
+    ]
+   },
+   "why": "size check round 2: legal-document.reconnect-editor~legal-document.l.request moved from no build to two build tasks (SharePoint reconnect op and the page's Not syncing band), since Reconnect has no code today"
+  },
+  {
+   "range": [
+    89,
+    295
+   ],
+   "changed": {
+    "build items": [
+     null,
+     17
+    ],
+    "data moves": [
+     null,
+     0
+    ],
+    "layers": [
+     null,
+     2
+    ],
+    "rows to cover": [
+     null,
+     112
+    ],
+    "rows that need no build": [
+     null,
+     23
+    ],
+    "rows to build": [
+     null,
+     89
+    ],
+    "proofs": [
+     null,
+     59
+    ],
+    "rows per task at most": [
+     null,
+     3
+    ]
+   },
+   "why": "PM answers on LB-561 carried in: 10 rows and 5 proofs added, build follows the answers"
+  },
+  {
+   "range": [
+    89,
+    297
+   ],
+   "changed": {
+    "build items": [
+     null,
+     17
+    ],
+    "data moves": [
+     null,
+     0
+    ],
+    "layers": [
+     null,
+     2
+    ],
+    "rows to cover": [
+     null,
+     113
+    ],
+    "rows that need no build": [
+     null,
+     23
+    ],
+    "rows to build": [
+     null,
+     90
+    ],
+    "proofs": [
+     null,
+     59
+    ],
+    "rows per task at most": [
+     null,
+     3
+    ]
+   },
+   "why": "size check round 1 (tasks-review-round-1.md): the open one-way q.legal-document-add-who-is-still-submitting adds the row legal-document.add.k.asker-still-submitting (113 rows to cover, 90 to build); f.1 adds task:request-form-sends-its-papers-with-the-submit and f.2 adds task:docusign-sends-the-version-picked-and-refuses-a-comparison"
+  },
+  {
+   "range": [
+    90,
+    299
+   ],
+   "changed": {
+    "build items": [
+     null,
+     17
+    ],
+    "data moves": [
+     null,
+     0
+    ],
+    "layers": [
+     null,
+     2
+    ],
+    "rows to cover": [
+     null,
+     113
+    ],
+    "rows that need no build": [
+     null,
+     23
+    ],
+    "rows to build": [
+     null,
+     90
+    ],
+    "proofs": [
+     null,
+     60
+    ],
+    "rows per task at most": [
+     null,
+     3
+    ]
+   },
+   "why": "size check c2r2: DocuSign re-pointed to v18 and DocuSign actions; one send-dialog proof added"
+  },
+  {
+   "range": [
+    92,
+    307
+   ],
+   "changed": {
+    "build items": [
+     null,
+     20
+    ],
+    "data moves": [
+     null,
+     0
+    ],
+    "layers": [
+     null,
+     2
+    ],
+    "rows to cover": [
+     null,
+     118
+    ],
+    "rows that need no build": [
+     null,
+     25
+    ],
+    "rows to build": [
+     null,
+     93
+    ],
+    "proofs": [
+     null,
+     61
+    ],
+    "rows per task at most": [
+     null,
+     3
+    ]
+   },
+   "why": "Sujal's three answers, signing follows LB-595, comparison remake deferred"
+  }
+ ]
+}

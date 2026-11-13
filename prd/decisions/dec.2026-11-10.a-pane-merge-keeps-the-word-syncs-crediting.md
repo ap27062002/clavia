@@ -48,6 +48,7 @@ may_change_if: the PM wants the Word user Word reports credited instead of the o
 ```
 
 ## 3. Why
+Changed for one feature on 2026-11-11: for a document whose versions are all editable (feat.every-version-editable), the "edited <title> in Word" line is one per person per version per 10 minutes and names the version, in place of the per-document burst kept here. Apoorva Ankit answered "5A" on Atlas LB-561; dec.2026-11-11.a-word-edit-line-per-version carries it, in the rule legal-document.edit-in-place.r.a-word-edit-line-per-version. Who the line credits is unchanged.
 
 ### 1. Restate the case
 Roger opened the Northwind NDA in Word from Clavia and has the pane open. He types in 3 clauses over

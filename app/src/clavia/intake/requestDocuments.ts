@@ -15,23 +15,32 @@ import {
   liveEditorFile,
   toIso,
   useOpenInWord,
+  useOwnVersionDoc,
   useRefresh,
   useWordFile,
   type DocumentVersionRow,
   type RequestDocumentRow,
 } from '@/data'
-import { isLatestVersion } from '@/data/intakeRecords'
 import { safeFileName, saveBlob, saveFromUrl } from '@/lib/saveFile'
 import { versionName } from './versionName'
 import { readClashes } from '@/data/liveSync'
+import { versionDocOf, versionLocked } from './versionDoc'
+import { wordSessionsOf } from './wordSessions'
 
 /** A version as the pane reads it, with the stored file's address when it has one. */
 export type LiveVersion = DocVersion & { url?: string; position?: number; redline?: RedlineRow[]; certificate?: string }
 
-/** Out for signature or signed, Word gets a view link (Legal Document | SharePoint `readOnly`). An
- *  older version is its own Word file, not the shared one, so it is never read only (LB-491). */
+/** The place in the list of `v`, from 0; the newest when `v` is not given or not found. */
+const indexOf = (d: IntakeDocument, v?: DocVersion) => {
+  const i = v ? d.versions.indexOf(v) : -1
+  return i >= 0 ? i : d.versions.length - 1
+}
+
+/** Out for signature or signed, Word gets a view link (Legal Document | SharePoint `readOnly`): only
+ *  for the version sent (PM ruling 5 of 2026-11-09, legal-document.r.the-signing-lock-covers-the-
+ *  version-sent). With no version named, the newest's. */
 export const wordLabel = (d: IntakeDocument, v?: LiveVersion) =>
-  d.locked && (!v || isLatestVersion(d.versions, v)) ? 'Open in Word (read only)' : 'Open in Word'
+  versionLocked(d, indexOf(d, v)) ? 'Open in Word (read only)' : 'Open in Word'
 /** A comparison saved as a PDF, before comparisons were Word files (LB-194): no Word file behind it */
 export const pdfComparison = (v: DocVersion) => isRedlineVersion(v) && !/\.docx$/i.test(v.file ?? '')
 export const NO_WORD_FOR_REDLINE = 'Saved as a PDF before comparisons were Word files. Compare again to open it in Word.'
@@ -66,8 +75,14 @@ export function readDocuments(docs: RequestDocumentRow[], versions: DocumentVers
       pending: v.approval_pending,
       revision: v.revision,
       hasText: v.has_text,
+      // LB-561: the version's own editable doc, absent for one stored before every version was editable
+      artifactId: v.artifact_id,
       edits: v.edits,
       note: v.note,
+      // LB-561: who is still to be asked to restart its approval
+      askRestart: v.ask_restart,
+      // PM ruling 5: out for signature or signed, this version alone is read only
+      locked: v.locked,
       // A saved comparison (LB-194): its paragraphs with the struck and new words marked, and
       // `cmp` set on every redline version, even one whose rows can't be read (Compare takes
       // one once it has text, LB-480; Send for Signature offers it like any other version)
@@ -107,6 +122,8 @@ export function readDocuments(docs: RequestDocumentRow[], versions: DocumentVers
       wordClosedAt: d.editorFile?.reclaimedAt,
       wordRebuiltAt: d.editorFile?.rebuiltAt,
       wordClashes: readClashes(d.editorFile?.clashes),
+      // LB-561: every version's Word session, for the row's lines and its Word sync paused band
+      wordSessions: wordSessionsOf(d.editorFile, mine[mine.length - 1]?.number ?? mine.length),
       versions: mine.length ? mine.map(asVersion) : [],
     }
   })
@@ -116,10 +133,17 @@ export function readDocuments(docs: RequestDocumentRow[], versions: DocumentVers
  * The pane's Download and Open in Word, one Word file at a time
  * (dec.2026-10-29.one-call-at-a-time-per-control). `busy` is true while one runs.
  */
-export function useDocumentFiles() {
+export function useDocumentFiles(
+  /** makes the version its own doc when it has none (./ownVersionDoc `useVersionDocs().ensure`), so the page and Word make it once */
+  ensureDoc?: (d: IntakeDocument, index: number) => Promise<string>,
+) {
   const refresh = useRefresh()
   const { writeWordFile } = useWordFile()
   const { openInWord } = useOpenInWord()
+  const { ownVersionDoc } = useOwnVersionDoc()
+  // a caller that keeps no state for it makes the version's doc here (`op: "ownDoc"`, idempotent)
+  const makeDoc =
+    ensureDoc ?? ((d: IntakeDocument, i: number) => ownVersionDoc({ documentId: d.id, version: (d.versions[i] as LiveVersion | undefined)?.position ?? i + 1 }))
   const gate = useOneAtATime()
 
   // the version as stored: its file when it has one (named by its own type), its text otherwise,
@@ -178,26 +202,38 @@ export function useDocumentFiles() {
   const download = (d: IntakeDocument, v: LiveVersion) => void gate.run(() => wordFile(d, v))
 
   /**
-   * Open in Word (legal-document.open-in-editor): the document's one SharePoint file, made on the
-   * first open and the same file for everyone in legal after, in Word for the web. The tab is
-   * opened at the click and pointed at the file once it answers, so no popup blocker stops it.
-   * With no SharePoint in this workspace it gives the Word file instead, through the same body
-   * Download runs, inside this one gate
+   * Open in Word (legal-document.open-in-editor): the version on show's own working SharePoint file
+   * (LB-561), made from that version on its first open and the same file for everyone in legal after,
+   * in Word for the web. The tab is opened at the click and pointed at the file once it answers, so
+   * no popup blocker stops it. With no SharePoint in this workspace it gives the Word file instead,
+   * through the same body Download runs, inside this one gate
    * (legal-document.open-in-editor.r.no-editor-connected-falls-back-to-download); any other
-   * refusal is shown as it comes. The shared file is the latest version: an older version on
-   * screen is given as its own Word file, as Download gives it
-   * (legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file, LB-491).
+   * refusal is shown as it comes. Every version opens as its own working file, the exact version
+   * on show, comparisons included (PM ruling 3 of 2026-11-09): a version stored before every
+   * version was editable is first given its own doc (`op: "ownDoc"`, PM ruling 2), and when that
+   * cannot be made, the reason is shown and nothing opens.
    */
   const openWord = (d: IntakeDocument, v: LiveVersion) =>
     void gate.run(async () => {
-      if (!isLatestVersion(d.versions, v)) {
-        toast.info(`v${d.versions.indexOf(v) + 1} is an older version, so here is its own Word file. Word for the web holds the latest version.`)
-        return await wordFile(d, v)
-      }
+      const index = indexOf(d, v)
+      const place = index + 1
+      const readOnly = versionLocked(d, index)
+      // the tab is opened at the click, before any await, so no popup blocker stops it
       const tab = window.open('', '_blank')
-      const toastId = toast.loading(d.locked ? 'Opening it in Word, read only…' : 'Opening it in Word…')
+      if (!versionDocOf(d, index)) {
+        const making = toast.loading(`Making v${place} editable…`)
+        try {
+          await makeDoc(d, index)
+          toast.dismiss(making)
+        } catch (failure) {
+          tab?.close()
+          toast.dismiss(making)
+          return void toast.error(`v${place} could not be made editable: ${failureMessage(failure, 'Try again.')}`)
+        }
+      }
+      const toastId = toast.loading(readOnly ? 'Opening it in Word, read only…' : 'Opening it in Word…')
       try {
-        const result = await openInWord({ documentId: d.id })
+        const result = await openInWord({ documentId: d.id, version: v.n ?? place })
         toast.dismiss(toastId)
         if (result.ok && result.url) {
           sendTab(tab, result.url)

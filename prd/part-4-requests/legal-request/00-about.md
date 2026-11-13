@@ -174,7 +174,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-document.edit-in-place (Type into a request's document on the request page) | legal-activity.l.request | keep | the request keeps its thread and gains at most one "edited <title> in place" line per person per document per 10 minutes | legal-document.edit-in-place.r.each-save-records-its-editor | [open](../../answers/legal-document-edit-in-place.md) |
 | legal-document.open-in-editor (Open a document in Word or Google Docs) | legal-document.l.request | keep | the request gains an editor folder if it did not have one; the document itself is unchanged apart from its new editor-file | legal-document.open-in-editor.r.a-requests-folder-is-made-once | [open](../../answers/legal-document-open-in-editor.md) |
 | legal-document.reclaim-as-version (Close an idle editor session) | legal-document.l.request | keep | the request is unaffected: the close stamps a time on the one document's editor-file and writes nothing else | legal-document.reclaim-as-version.r.a-session-close-makes-no-version | [open](../../answers/legal-document-reclaim-as-version.md) |
-| legal-document.reconnect-editor (Reconnect the editor connector after a token expires) | legal-document.l.request | keep | the request is unaffected; only the one document's connector state and whatever queued on it are caught up | legal-document.reconnect-editor.r.reconnecting-catches-up-what-was-queued | [open](../../answers/legal-document-reconnect-editor.md) |
+| legal-document.reconnect-editor (Catch Word up after the workspace's SharePoint sign-in is renewed) | legal-document.l.request | keep | the request is unaffected; only its documents' paused Word sessions, and whatever queued on them, are caught up | legal-document.reconnect-editor.r.reconnecting-catches-up-what-was-queued | [open](../../answers/legal-document-reconnect-editor.md) |
 | legal-document.save-version (Save a document's live doc as its next version) | legal-activity.l.request | keep | the request keeps its thread and gains one Version line; a refused save writes no line | legal-document.save-version.r.save-as-version-freezes-the-live-doc | [open](../../answers/legal-document-save-version.md) |
 | legal-document.save-version (Save a document's live doc as its next version) | legal-document.l.request | keep | the request is not changed; one of its documents gains a version | legal-document.save-version.r.save-as-version-freezes-the-live-doc | [open](../../answers/legal-document-save-version.md) |
 | legal-email.create (Draft and hand a document email to Outlook) | legal-email.l.request | keep | the request's own row is never written by this action; only its thread gains an activity line | legal-email.create.r.writes-the-draft-created-line | [open](../../answers/legal-email-create.md) |
@@ -1997,7 +1997,7 @@ answer: the recommended option, in her words — pm:request-2026-11-03-signing-4
 ```
 
 #### legal-request.r.a-send-starts-two-places-on-any-open-request · A send starts from the header or a document's menu, on any open request
-**When** legal starts a send, **the system shall** offer it in two places — Send for Signature in each document's ⋯ menu, on any open request, and the request header's Select docs for signature, only while the request is Out for signature (LB-487) — moving the status on as the documents go out. Which versions the dialog then offers is legal-request.r.a-send-offers-every-version: the latest-non-comparison half of this rule was overruled by the PM on 2026-11-09.
+**When** legal starts a send, **the system shall** offer it in two places — Send for Signature in each document's ⋯ menu, on any open request, and the request header's Select docs for signature, only while the request is Out for signature (LB-487) — moving the status on as the documents go out. Which versions the dialog then offers is legal-request.r.a-send-offers-every-version: the latest-non-comparison half of this rule was overruled by the PM on 2026-11-09. A version is sent as it stands now, with its edits (legal-document.download.r.an-edited-older-version-leaves-as-it-stands, dec.2026-11-11.an-edited-version-leaves-as-it-stands), and a send is refused while the picked version is open in Word (legal-document.reclaim-as-version.r.a-session-on-any-version-refuses-the-send).
 
 ```rule
 id: legal-request.r.a-send-starts-two-places-on-any-open-request
@@ -2022,8 +2022,9 @@ rules: [legal-request.r.a-send-starts-two-places-on-any-open-request]
 case: outside
 states: []
 given:
-  - RQ-1056 is in Drafting with one document at v3, whose v2 is a comparison
-when: Grace opens the document's ⋯ menu and picks Send for Signature
+  - RQ-1056 is in Drafting with one document at v3, stored before every version was editable, whose v2 is a comparison
+  - RQ-1056 also has the Northwind NDA at v1 to v4, all added once every version is editable, whose v3 is a comparison, and v1 has been typed into since it was made
+when: Grace opens each document's ⋯ menu and picks Send for Signature
 then:
   - the Send dialog opens on that document, with every version offered on its version pill (legal-request.r.a-send-offers-every-version)
   - the request header has no Select docs for signature while it is in Drafting; that button shows only once the request is Out for signature (LB-487)

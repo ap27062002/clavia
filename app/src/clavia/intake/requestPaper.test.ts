@@ -4,7 +4,7 @@
 // `paper` picks the pipeline and feeds the routing conditions, and nothing downstream can
 // tell a decided value from a guessed one.
 import { describe, expect, it } from 'vitest'
-import { paperOf } from './requestPaper'
+import { papersNotAdded, paperOf } from './requestPaper'
 
 describe('paperOf', () => {
   it('is ours when only our templates were picked', () => {
@@ -36,5 +36,24 @@ describe('paperOf', () => {
       const paper = paperOf(ask)
       expect(paper === undefined || paper === 'ours' || paper === 'theirs').toBe(true)
     }
+  })
+})
+
+// LB-561: the submit run adds the asker's papers (task:request-form-sends-its-papers-with-the-submit)
+describe('papersNotAdded', () => {
+  const sent = [{ name: 'Mutual NDA' }, { name: 'Northwind Paper.docx' }]
+  it('names each paper the submit could not add, with its reason', () => {
+    expect(papersNotAdded(sent, [{ name: 'Mutual NDA', documentId: 'e_1' }, { name: 'Northwind Paper.docx', error: 'it has no text' }])).toEqual([
+      'Northwind Paper.docx: it has no text',
+    ])
+  })
+  it('is empty when every paper went', () => {
+    expect(papersNotAdded(sent, [{ documentId: 'e_1' }, { documentId: 'e_2' }])).toEqual([])
+  })
+  it('names a paper the answer left out', () => {
+    expect(papersNotAdded(sent, [{ documentId: 'e_1' }])).toEqual(['Northwind Paper.docx: could not be added'])
+  })
+  it('is null when the run took no papers (a server from before)', () => {
+    expect(papersNotAdded(sent, undefined)).toBeNull()
   })
 })

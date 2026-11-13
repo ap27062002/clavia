@@ -27,7 +27,7 @@ Intake does now. This note is the plan for that.
 
 | id | added, changed or removed | page | what |
 |---|---|---|---|
-| legal-request | added | part-4-requests/legal-request/00-about.md | the request record Intake reads and writes today: `be:entities/ENTITY_TYPE/legal_request_3.json "legal_request"` |
+| legal-request | added | part-4-requests/legal-request/00-about.md | the request record Intake reads and writes today: `be:entities/ENTITY_TYPE/legal_request_5.json "legal_request"` |
 | legal-request.f.* (58 rows) | added | part-4-requests/legal-request/00-about.md | one field row per top-level property of `legal_request_1.json`, with type, personal mark and meaning |
 | legal-request.s.draft | added | part-4-requests/legal-request/00-about.md | `be:entities/ENTITY_TYPE/legal_request_1.json "const\": \"draft\""` — a state the old record had no value for |
 | legal-request.s.new | added | part-4-requests/legal-request/00-about.md | the opening state |
@@ -50,7 +50,7 @@ Intake does now. This note is the plan for that.
 | legal-request.l.playbook | added | part-4-requests/legal-request/00-about.md | `playbookId -> obj-lb-playbook` |
 | legal-request.history.* | added | part-4-requests/legal-request/00-about.md | K09 wants a history rule; every write goes to `legal_activity`, so the row names that thing |
 | legal-request.keep.* | added | part-4-requests/legal-request/00-about.md | K09 wants a keep-and-erase rule. It must say what `dec.2026-10-29.kept-for-ever-and-only-free-text-masked` decided |
-| legal-activity | added | part-4-requests/legal-activity/00-about.md | the activity thread: `be:entities/ENTITY_TYPE/legal_activity_1.json "legal_activity"` |
+| legal-activity | added | part-4-requests/legal-activity/00-about.md | the activity thread: `be:entities/ENTITY_TYPE/legal_activity_5.json "legal_activity"` |
 | legal-activity.f.* (14 rows) | added | part-4-requests/legal-activity/00-about.md | one row per top-level property. `who.name`, `who.email`, `msg.body` and `what` are personal |
 | legal-activity.l.request | added | part-4-requests/legal-activity/00-about.md | `requestId -> legal-request` |
 | legal-activity.l.who | added | part-4-requests/legal-activity/00-about.md | `who.userId`, `points_to: unknown` — INV3 |

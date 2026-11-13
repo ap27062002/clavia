@@ -269,22 +269,65 @@ sources:
 ```
 
 #### legal-document.add.r.a-versions-editable-doc-cannot-be-made · The new version's editable doc cannot be made
-**If** the file of a new version is stored but its own editable doc cannot be made, **then the system shall** do what q.legal-document-add-a-versions-editable-doc-cannot-be-made decides. The recommended option: nothing is added, the stored file is not named by any version, and the person is told why and may try again. Not built yet.
+**If** the file of a new version, or of a new document's first version, is stored but its own editable doc cannot be made (the doc call fails, or the .docx has no words in it), **then the system shall** add nothing: an existing document **shall** get no new version and a new document **shall not** be made, no version **shall** name the stored file, and the person **shall** be told the version could not be added and why (for an empty file, that it has no text) and may try again; what the run already made is removed as legal-document.add.r.a-failed-add-removes-what-it-made says. A comparison, a PDF and the signed PDF DocuSign adds get no editable doc by design and are added as today. Not built yet: today the version is added with no editable doc and its text cut at 200,000 characters.
 
 ```rule
 id: legal-document.add.r.a-versions-editable-doc-cannot-be-made
 ears: unwanted
 uses: [legal-document.f.versions, legal-document.f.artifact-id]
-cases: [call-fails, part-done]
+cases: [call-fails, part-done, empty-input]
 states: [legal-document.s.live]
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-11.nothing-is-added-when-a-versions-doc-cannot-be-made
 questions: [q.legal-document-add-a-versions-editable-doc-cannot-be-made]
 examples: [legal-document.add.x.the-editable-doc-fails]
 proofs: []
 sources:
+  - pm:answers.md "nothing is added: no version names the stored file, the person is told the version could not be added and why, and may try again"
   - pm:answers.md "only versions added from now on are editable; versions stored today stay read only and get no editable copy"
+```
+
+#### legal-document.add.r.a-failed-add-removes-what-it-made · A failed add removes what it made and says it failed
+**If** an add stops part way and adds no version (the editable doc cannot be made, or the doc is made but the version write fails or loses a race), **then the system shall** in the same run remove the uploaded file it stored, **shall** remove the editable doc it made once the platform's erase call is proven to exist (o.06), and **shall** tell the person the add failed. Until that erase call is proven, removing the doc is the one step that stays blocked: the build **shall not** ship an add that makes a per-version doc it cannot remove. Not built yet: today nothing is removed.
+
+```rule
+id: legal-document.add.r.a-failed-add-removes-what-it-made
+ears: unwanted
+uses: [legal-document.f.versions, legal-document.f.artifact-id]
+cases: [part-done]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-11.a-failed-add-removes-what-it-made
+questions: [q.legal-document-add-a-doc-left-when-the-version-write-fails]
+examples: [legal-document.add.x.a-failed-write-leaves-nothing]
+proofs: []
+sources:
+  - pm:answers.md "the same run removes what it made, the stored file and the editable doc"
+  - pm:answers.md "2A, but give user the message that it failed"
+```
+
+Apoorva Ankit chose this on Atlas LB-561 on 2026-11-11, in his words "2A, but give user the message that it failed" (dec.2026-11-11.a-failed-add-removes-what-it-made).
+
+#### legal-document.add.r.who-may-add · Only legal adds a document or a version, plus the person who asked while they submit
+**When** `Legal Document | Add` is called, **the system shall** run it only for a person who holds an app Legal role, and **shall** refuse every other caller, the deal team and the person who asked included, with the reason, adding nothing and making no editable doc. The person who asked adds papers only while they submit: Submit Request from the New Request dialog **shall** itself add their templates and Their paper in the same run that makes the request, with no new stored field, so a later Add by them is refused; a paper that fails in that run fails the whole submission, which is undone and the person told, as legal-intake-settings.legal-intake-create-request.r.a-failed-run-leaves-nothing-behind says. The check **shall** be made by the automation from the platform's caller, not from what the caller passes. Not built yet: today Add checks nothing about who calls it, and the dialog calls Add once per paper after the request is made.
+
+```rule
+id: legal-document.add.r.who-may-add
+ears: event
+uses: [legal-document.f.request-id, legal-document.f.versions]
+cases: [who-may]
+states: [legal-document.s.live]
+level: main
+status: decided
+decision: dec.2026-11-11.only-legal-adds-and-the-asker-while-submitting
+questions: [q.legal-document-add-who-may, q.legal-document-add-who-is-still-submitting]
+examples: [legal-document.add.x.only-legal-and-the-asker-at-submit-add]
+proofs: []
+sources:
+  - pm:answers.md "legal only, plus the person who asked while they submit"
+  - pm:answers.md "the submit call itself adds the asker's templates and files in the same run that makes the request"
 ```
 
 ## 3. Examples
@@ -437,7 +480,36 @@ given:
   - the Northwind NDA's newest version is v4
 when: Roger uploads v5, and making v5's editable doc fails after its file is stored
 then:
-  - whether v5 is added at all, and what Roger is told, waits on q.legal-document-add-a-versions-editable-doc-cannot-be-made
+  - v5 is not added: the Northwind NDA still has v1 to v4, and Roger is told the version could not be added and why, and may try again
+  - read back: no version names the file Roger uploaded
+proof: none
+```
+
+```example
+id: legal-document.add.x.a-failed-write-leaves-nothing
+rules: [legal-document.add.r.a-failed-add-removes-what-it-made]
+case: part-done
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA's newest version is v4
+when: Roger uploads v5, its editable doc is made, and the write of v5 onto the version list fails
+then:
+  - the Northwind NDA still has v1 to v4, and Roger is told the add failed
+  - read back: the file Roger uploaded is gone from storage, and once the platform's erase call is proven (o.06) the doc made for v5 is gone too
+proof: none
+```
+
+```example
+id: legal-document.add.x.only-legal-and-the-asker-at-submit-add
+rules: [legal-document.add.r.who-may-add]
+case: who-may
+states: [legal-document.s.live]
+given:
+  - RQ-1750 has Ana holding an app Legal role, Roger as the person who asked, and Dee on its deal team
+when: Roger submits RQ-1750 with Their paper, then Ana, Dee and Roger each upload a .docx to it
+then:
+  - Roger's paper and Ana's file are added; Roger's paper is added by the submit itself, in the run that makes RQ-1750
+  - Dee's upload and Roger's later upload are refused with the reason, and add nothing
 proof: none
 ```
 
@@ -456,11 +528,11 @@ None: adding a document puts nobody into a wait and takes nobody out of one. Onc
 | legal-document.add.k.same-time | same-time | q.legal-document-add-same-time |
 | legal-document.add.k.copy | copy | n/a: a document is never copied; a second draft is a second version on the same row |
 | legal-document.add.k.outside | outside | legal-document.add.x.a-pdf-is-refused |
-| legal-document.add.k.who-may | who-may | q.legal-document-add-who-may |
+| legal-document.add.k.who-may | who-may | legal-document.add.r.who-may-add |
 | legal-document.add.k.time | time | n/a: the document or version is written at once |
 | legal-document.add.k.call-fails | call-fails | legal-document.add.r.a-versions-editable-doc-cannot-be-made |
 | legal-document.add.k.deleted-link | deleted-link | legal-document.add.r.refuses-a-deleted-document |
-| legal-document.add.k.empty-input | empty-input | legal-document.add.r.refuses-a-deleted-document |
+| legal-document.add.k.empty-input | empty-input | legal-document.add.r.a-versions-editable-doc-cannot-be-made |
 | legal-document.add.k.changed-while-open | changed-while-open | n/a: settled by dec.2026-10-29.a-stale-write-is-refused, which answered q.obj-lb-request-another-writer-changes-it-while-open |
 | legal-document.add.k.input-while-busy | input-while-busy | n/a: settled by dec.2026-10-29.one-call-at-a-time-per-control, which answered q.obj-lb-request-input-while-a-call-runs; Upload a document is disabled while a file goes up and while it is added |
 
@@ -534,9 +606,23 @@ recommended: the people on the request — legal, the person who asked and the d
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: legal only, plus the person who asked while they submit — pm:answers.md "legal only, plus the person who asked while they submit". Apoorva Ankit, Atlas LB-561, 2026-11-11 ("3B"); not the recommended option. Recorded as dec.2026-11-11.only-legal-adds-and-the-asker-while-submitting, carried by legal-document.add.r.who-may-add
 level: main
+```
+
+```question
+id: q.legal-document-add-who-is-still-submitting
+blocks: [legal-document.add.r.who-may-add]
+ask: The PM chose that only legal adds a document or a version, plus the person who asked while they submit (dec.2026-11-11.only-legal-adds-and-the-asker-while-submitting). The New Request dialog makes the request first and then calls Add once per template or file, so on the server the asker's Add during the submit looks the same as a later Add by the asker. How is "while they submit" told apart from later?
+options: [the submit call itself adds the asker's templates and files in the same run that makes the request, so a later Add by the asker is refused, with no new stored field; a new "submitting until" mark on the request, set when the request is made and cleared when the submit finishes, read by Add; keep today: Add checks no caller, and nothing new is written]
+recommended: the submit call itself adds the asker's templates and files in the same run that makes the request, so a later Add by the asker is refused, with no new stored field
+default_if_no_answer: keep today: Add checks no caller, and nothing new is written
+door: one-way
+level: edge
+who: Sujal Aggarwal
+status: answered
+answer: the recommended option — pm:answers.md "the submit call itself adds the asker's templates and files in the same run that makes the request". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.the-submit-run-adds-the-askers-papers, carried by legal-document.add.r.who-may-add
 ```
 
 ```question
@@ -571,12 +657,26 @@ answer: the recommended option — pm:answers.md "it keeps that live doc as its 
 id: q.legal-document-add-a-versions-editable-doc-cannot-be-made
 blocks: [legal-document.add.r.a-versions-editable-doc-cannot-be-made]
 ask: Once every version is editable, adding a version stores its file and then makes its own editable doc. If the file is stored and the editable doc cannot be made, what happens?
-options: [nothing is added: no version names the stored file, the person is told the version could not be added and why, and may try again (recommended); the version is added read only, with a line saying it could not be made editable]
+options: [nothing is added: no version names the stored file, the person is told the version could not be added and why, and may try again (recommended); the version is added read only, with a line saying it could not be made editable; keep today: the version is added with no editable doc, its stored file named on it and its text cut at 200,000 characters]
 recommended: nothing is added: no version names the stored file, the person is told the version could not be added and why, and may try again
-default_if_no_answer: nothing is added: no version names the stored file, the person is told the version could not be added and why, and may try again
-door: two-way
+default_if_no_answer: keep today: the version is added with no editable doc, its stored file named on it and its text cut at 200,000 characters
+door: one-way
 level: edge
-who: [engineering, product]
-status: open
-answer: none
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "nothing is added: no version names the stored file, the person is told the version could not be added and why, and may try again". Apoorva Ankit, Atlas LB-561, 2026-11-11 ("1A"). Recorded as dec.2026-11-11.nothing-is-added-when-a-versions-doc-cannot-be-made; what the run already made is removed (dec.2026-11-11.a-failed-add-removes-what-it-made)
+```
+
+```question
+id: q.legal-document-add-a-doc-left-when-the-version-write-fails
+blocks: [legal-document.add.r.a-failed-add-removes-what-it-made]
+ask: Once every version is editable, if an add stops part way, no version is added and the uploaded stored file, and the editable doc if it was made, are named by nothing. What should happen to them?
+options: [the same run erases both, the stored file and the editable doc, the doc once the platform erase call is proven to exist (o.06); both are recorded as made but unused on the document row, or on the request row for a new document, so that row's delete erases them later; keep today: write nothing and delete nothing]
+recommended: the same run erases both, the stored file and the editable doc, the doc once the platform erase call is proven to exist (o.06)
+default_if_no_answer: keep today: write nothing and delete nothing
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option, with the failure said — pm:answers.md "2A, but give user the message that it failed". Apoorva Ankit, Atlas LB-561, 2026-11-11. Recorded as dec.2026-11-11.a-failed-add-removes-what-it-made, carried by legal-document.add.r.a-failed-add-removes-what-it-made
 ```

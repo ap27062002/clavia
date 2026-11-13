@@ -3,6 +3,10 @@
 // and proposes edits through the document tools this tab hands the copilot (documentHost/web
 // askTools, LB-554); it never changes the document itself (legal-document.ask-in-pane.r.is-the-agent).
 // The legal side only: the page passes it in only for them (r.who-may-ask).
+//
+// LB-561: the tools read, and propose into, the version on show's own editable doc, so Clavia
+// answers quoting that version's words (legal-document.ask-in-pane.r.clavia-answers-from-the-document).
+// The chats stay one list per document; a new chat's context names the version on show.
 
 import { Suspense, useEffect, useMemo, type RefObject } from 'react'
 import { lazyWithReload } from '@/lib/lazyWithReload'
@@ -12,7 +16,6 @@ import { startClientTools } from '@/documentHost/web/clientTools'
 import { markClause } from '@/documentHost/web/mark'
 import { askDocAccess, useWebHost } from '@/documentHost/web/webHost'
 import { useDocApi, useSignedInUser } from '@/data'
-import { editBlockedBy } from '@/data/liveDoc'
 
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { AskPlace } from '@/ask/AskScreen'
@@ -20,6 +23,7 @@ import type { AskPlace } from '@/ask/AskScreen'
 import '@/word/word.css'
 
 import requestDocPrompt from './requestDocPrompt.txt?raw'
+import { paneVersion, paneWriteBlocked } from './versionDoc'
 
 // lazy: the copilot brings the platform's block runtime (see App.tsx)
 const AskScreen = lazyWithReload(() => import('@/ask/AskScreen'))
@@ -57,29 +61,31 @@ export default function DocAsk({
   doc,
   request,
   pageRef,
-  latest = true,
+  at,
 }: {
   doc: IntakeDocument
   request: { id: string; request_key?: string }
   pageRef: RefObject<HTMLElement | null>
-  /** the version on show is the document's newest: only then can the pane write (LB-542 0B) */
-  latest?: boolean
+  /** where the version on show sits in `doc.versions`; the newest when left out */
+  at?: number
 }) {
   const me = useSignedInUser()
   const { callDoc } = useDocApi()
-  const newest = doc.versions[doc.versions.length - 1]
-  const version = newest?.n ?? doc.versions.length
+  const on = paneVersion(doc, at ?? doc.versions.length - 1)
+  const version = on.n
+  const artifactId = on.artifactId
+  // the page's own reason the version on show cannot take an edit: one stored before every version
+  // was editable, out for signature or signed, or added before editing (legal-document.apply-suggestion)
+  const locked = paneWriteBlocked(doc, on)
   const requestKey = request.request_key || request.id
   const webDoc = useMemo(
-    () => ({ id: doc.id, title: doc.title, requestId: requestKey, requestRowId: request.id, version, artifactId: doc.artifactId }),
-    [doc.id, doc.title, requestKey, request.id, version, doc.artifactId],
+    () => ({ id: doc.id, title: doc.title, requestId: requestKey, requestRowId: request.id, version, artifactId }),
+    [doc.id, doc.title, requestKey, request.id, version, artifactId],
   )
   const host = useWebHost(webDoc, {
     me: { userId: me.userId, name: me.name },
     page: () => pageRef.current,
-    // the page's own reason the document cannot take an edit: an older version on show (LB-542 0B),
-      // out for signature or signed, or added before editing (legal-document.apply-suggestion)
-      locked: editBlockedBy({ legal: true, latest, artifactId: doc.artifactId, locked: doc.locked }),
+    locked,
     marker: () => ({ markClause: (ids, text) => (pageRef.current ? markClause(pageRef.current, ids, text) : false) }),
   })
   // the document tools, for this tab's copilot only, while the tab is open

@@ -5,9 +5,9 @@
 // withdraws the waiting ask (the approvers are told) and asks the same people again on the same
 // version, both through `Legal Document | Approval`; Keep it changes nothing.
 //
-// What is here needs no browser: whether to ask, the words, the calls to make, and the
-// questions kept in this browser when the page could not ask (the tab closed, the reader went to
-// another page): they are asked the next time this person opens the request.
+// What is here needs no browser: whether to ask, the words, the calls to make, and the marks
+// stored on the version entry when the page could not ask (the tab closed, the reader went to
+// another page, LB-561): they are asked the next time this person opens the request.
 
 import type { LegalDocumentApprovalInput } from '@/data/automationTypes'
 
@@ -85,51 +85,38 @@ export function restartQuestion(label: string, p: PendingAsk): { line: string; a
   return { line: `${label} is waiting for approval from ${namesLine(who)}. You edited it.`, ask: 'Restart the approval?' }
 }
 
-const PREFIX = 'clavia.restartApproval.'
-/** A kept question older than this is dropped, never asked. */
-export const KEEP_MS = 30 * 24 * 60 * 60 * 1000
-
-/** Where a question that could not be asked on the page is kept, per person, document and version; its value is `editedAt`. */
-export const restartKey = (userId: string, e: Pick<EditedVersion, 'docId' | 'version'>) => `${PREFIX}${userId}.${e.docId}.${e.version}`
-
-/** The questions kept for this person, from the stored keys and their values (`editedAt`). */
-export function keptRestarts(entries: [string, string | null][], userId: string): EditedVersion[] {
-  const mine = `${PREFIX}${userId}.`
-  return entries.flatMap(([k, v]) => {
-    if (!k.startsWith(mine)) return []
-    const m = /^(.+)\.(\d+)$/.exec(k.slice(mine.length))
-    const at = Number(v)
-    return m ? [{ docId: m[1], version: Number(m[2]), editedAt: Number.isFinite(at) && at > 0 ? at : 0 }] : []
-  })
+/** A version as the page reads it for its stored "ask at next open" marks (LB-561). */
+export interface MarkedVersion {
+  docId: string
+  /** its stored place in the document's list, from 1 */
+  version: number
+  /** how the page names it ("v3") */
+  label: string
+  pending?: PendingAsk
+  /** the user ids marked on it (`versions[i].askRestart`) */
+  askRestart?: string[]
 }
 
 /**
- * What to do with the kept questions when a request is opened. `look` says, for one, whether its
- * document is on another request (`other`), its versions are not read yet or do not reach that
- * version yet (`unknown`), or what waits on it (a pending ask, or null). The first that should be
- * asked is asked; ones too old, with nothing waiting, or covered by a later ask are forgotten;
- * `wait` says some could not be decided yet, so the decision is made again once they can.
+ * What to do with this person's stored marks when they open a request (LB-561, legal-document.
+ * edit-in-place.r.restart-approval-after-a-closed-tab, Sujal Aggarwal's answer: a per-person,
+ * per-version mark on the version entry). Their mark on a version whose approval still waits is
+ * asked; the first such is asked now and the rest at the next opening. The server drops a mark
+ * once the approval stops waiting or is asked again, so a mark on a version with nothing waiting
+ * (read before the server dropped it) is passed over unasked.
  */
-export function sortKept(
-  kept: EditedVersion[],
-  now: number,
-  look: (e: EditedVersion) => 'other' | 'unknown' | PendingAsk | null,
+export function marksToAsk(
+  versions: MarkedVersion[],
+  userId: string | undefined,
   legal: boolean,
-): { ask?: { e: EditedVersion; pending: PendingAsk }; forget: EditedVersion[]; wait: boolean } {
-  const out: { ask?: { e: EditedVersion; pending: PendingAsk }; forget: EditedVersion[]; wait: boolean } = { forget: [], wait: false }
-  for (const e of kept) {
-    if (!e.editedAt || now - e.editedAt > KEEP_MS) {
-      out.forget.push(e)
-      continue
-    }
-    const seen = look(e)
-    if (seen === 'other') continue
-    if (seen === 'unknown') {
-      out.wait = true
-      continue
-    }
-    if (!out.ask && seen && shouldAskRestart({ legal, edited: e, docId: e.docId, version: e.version, pending: seen })) out.ask = { e, pending: seen }
-    else if (!seen || !shouldAskRestart({ legal, edited: e, docId: e.docId, version: e.version, pending: seen })) out.forget.push(e)
+  now: number,
+): { e: EditedVersion; pending: PendingAsk; label: string } | null {
+  if (!userId || !legal) return null
+  for (const v of versions) {
+    if (!v.pending?.levels.length || !v.askRestart?.includes(userId)) continue
+    // the mark keeps no time: it stands for words saved since the approval was asked (an ask made
+    // since drops it), so it reads as saved now
+    return { e: { docId: v.docId, version: v.version, editedAt: now }, pending: v.pending, label: v.label }
   }
-  return out
+  return null
 }

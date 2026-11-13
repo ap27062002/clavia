@@ -20,12 +20,18 @@ export function useWordAddinSync(): WordAddinCall {
   return call
 }
 
-export function useSyncDocumentNow(): (documentId: string) => Promise<SyncDocumentNowResult> {
+export function useSyncDocumentNow(): (documentId: string, version?: number) => Promise<SyncDocumentNowResult> {
   const { call } = useCallable<SyncDocumentNowResult & AutomationOutcome, SyncDocumentNowInput>(SYNC_DOCUMENT_NOW, 'Word’s edits could not be read.')
-  return useCallback((documentId: string) => call(syncNowParameters(documentId)), [call])
+  return useCallback((documentId: string, version?: number) => call(syncNowParameters(documentId, version)), [call])
 }
 
-/** What the request page sends: its own sync, taking every Word change in without waiting for idle. */
-export function syncNowParameters(documentId: string): SyncDocumentNowInput {
-  return { documentId, source: 'page', mergeEveryChange: true }
+/**
+ * What the request page sends: its own sync, taking every Word change in without waiting for idle.
+ * `version` (LB-561): the stored number of the version on show whose own Word session is live
+ * (`editorFile.versions["<n>"]`), so the sync takes that version's file; left out when there is
+ * none, and the automation then takes the session opened last, as before.
+ */
+export function syncNowParameters(documentId: string, version?: number): SyncDocumentNowInput {
+  const base: SyncDocumentNowInput = { documentId, source: 'page', mergeEveryChange: true }
+  return typeof version === 'number' && Number.isSafeInteger(version) && version >= 1 ? { ...base, version } : base
 }

@@ -146,7 +146,7 @@ examples: [legal-comment.sync-comment.x.with-the-pane-open-a-reply-reaches-word-
 proofs: []
 sources:
   - pm:request-2026-11-10-lb-535-lb-433-sync-under-10-seconds.md "these sync time is still very high make it less than 10 s"
-  - fe:word/live/loop.ts "const res = await call({ op: 'comments', documentId, word })"
+  - fe:word/live/loop.ts "const res = await call({ op: 'comments', documentId, word, ...ofVersion() })"
   - fe:word/live/loop.ts "if (commentsSignature(word) !== sentComments) {"
 ```
 
@@ -244,7 +244,7 @@ sources:
 ```
 
 #### legal-comment.sync-comment.r.token-expiry-pauses-sync-and-queues-changes · A connector token expiring pauses the sync and queues what happens meanwhile
-**When** the SharePoint or Google connector token expires, **the system shall** stop syncing and show "Not syncing, reconnect" on the document row, and **shall** carry over every comment made on either side while it was paused once legal-document.reconnect-editor runs.
+**When** the workspace's SharePoint connection sign-in expires (Word sync signs in through that one connection for every document, legal-document.open-in-editor.r.word-sync-signs-in-through-one-workspace-connection), **the system shall** stop syncing every paused version and show "Word sync paused" on its document row, and **shall** carry over every comment made on either side while it was paused once legal-document.reconnect-editor runs (Check again, after a legal admin renews the connection in the platform).
 
 ```rule
 id: legal-comment.sync-comment.r.token-expiry-pauses-sync-and-queues-changes
@@ -399,10 +399,10 @@ rules: [legal-comment.sync-comment.r.token-expiry-pauses-sync-and-queues-changes
 case: outside
 states: []
 given:
-  - RQ-1052's SharePoint connection token has expired
+  - the workspace's SharePoint connection sign-in has expired
 when: Ana adds a comment in Word, and separately Roger adds one in Clavia
 then:
-  - neither comment reaches the other side yet; the document row shows "Not syncing, reconnect"
+  - neither comment reaches the other side yet; the document row shows "Word sync paused"
   - once legal-document.reconnect-editor runs, both comments sync across in whichever order they were made
   - read back: reopening the comments panel after reconnecting shows both Ana's and Roger's comments, on both sides
 proof: none

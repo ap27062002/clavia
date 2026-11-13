@@ -198,7 +198,13 @@ export function webEngine({ callDoc, changeComment, doc, me, locked }: WebEngine
       const ids = Array.isArray(r.newIds) ? (r.newIds as string[]) : [e.id]
       return [{ id: e.id, ids, before: e.before, after: e.after }]
     })
-    const web: Applied = { revision: typeof answer.revision === 'number' ? answer.revision : read.revision, tracked: false, at: '', written }
+    const web: Applied = {
+      revision: typeof answer.revision === 'number' ? answer.revision : read.revision,
+      tracked: false,
+      at: '',
+      written,
+      artifactId: doc.artifactId,
+    }
     return exit(ok === edits.length ? 'done' : 'partial', ok === edits.length ? '' : PART_WRITTEN, { web })
   }
 

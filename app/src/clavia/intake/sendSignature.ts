@@ -9,6 +9,7 @@
 //   * the service is Settings › Signing's, DocuSign by default (pm:answers.md:85).
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LegalEnvelope, LegalSigningSettings } from '@/data/intakeRecords'
+import { versionLocked } from './versionDoc'
 
 export interface SignatureDoc {
   docId: string
@@ -17,6 +18,8 @@ export interface SignatureDoc {
   /** nobody picked a version and it started at the latest: it follows a version added meanwhile */
   latest?: boolean
 }
+
+type SendDoc = Pick<IntakeDocument, 'versions' | 'locked' | 'signing'>
 
 /**
  * A version's number as the automations take it: its place in the stored `versions` list, from 1
@@ -36,44 +39,56 @@ export function shownNumber(d: Pick<IntakeDocument, 'versions'>, v: number): num
 }
 
 /**
- * Every version legal may pick on the dialog's version pill, newest first: the older ones and the
- * comparisons as well as the latest (legal-request.r.a-send-offers-every-version).
+ * A version that may go: not itself out for signature or signed. Only the version sent is locked
+ * (PM ruling 5 of 2026-11-09, legal-document.r.the-signing-lock-covers-the-version-sent), so
+ * sending v3 leaves v1 and v2 free to go on their own; a lock that names no version still holds
+ * every one (`versionLocked`).
  */
-export const sendableVersions = (d: Pick<IntakeDocument, 'versions'>): number[] =>
-  d.versions.map((_, i) => numberAt(d, i)).reverse()
+const freeAt = (d: SendDoc, i: number) => !versionLocked(d, i)
+
+/**
+ * Every version legal may pick on the dialog's version pill, newest first: the older ones and the
+ * comparisons as well as the latest (legal-request.r.a-send-offers-every-version), each on its
+ * own, the ones locked for signing left out.
+ */
+export const sendableVersions = (d: SendDoc): number[] =>
+  d.versions.flatMap((_, i) => (freeAt(d, i) ? [numberAt(d, i)] : [])).reverse()
 
 /**
  * The version a document starts at in the dialog, as Email does: the one on screen (`at`, its
- * place in `versions`) when given, else the latest. Null when it has no version.
+ * place in `versions`) when given and free, else the latest that is free. Null when none may go.
  */
-export function sendableVersion(d: Pick<IntakeDocument, 'versions'>, at?: number): number | null {
-  if (at != null && d.versions[at]) return numberAt(d, at)
-  return d.versions.length ? numberAt(d, d.versions.length - 1) : null
+export function sendableVersion(d: SendDoc, at?: number): number | null {
+  if (at != null && d.versions[at] && freeAt(d, at)) return numberAt(d, at)
+  for (let i = d.versions.length - 1; i >= 0; i--) if (freeAt(d, i)) return numberAt(d, i)
+  return null
 }
 
 /**
- * The version this pick sends: the latest when nobody picked one and it started there, so a
- * version added meanwhile is the one sent; else the one picked while the document still has it,
- * else the latest.
+ * The version this pick sends: the latest free one when nobody picked one and it started there,
+ * so a version added meanwhile is the one sent; else the one picked while the document still has
+ * it free, else the latest free one.
  */
-export function pickedVersion(d: Pick<IntakeDocument, 'versions'>, p: Pick<SignatureDoc, 'v' | 'latest'>): number | null {
+export function pickedVersion(d: SendDoc, p: Pick<SignatureDoc, 'v' | 'latest'>): number | null {
   if (!p.latest && sendableVersions(d).includes(p.v)) return p.v
   return sendableVersion(d)
 }
 
-/** Locked, out for signature or signed: not offered again (spec §10.2, "Locked documents aren't offered"). */
-export const isSendable = (d: Pick<IntakeDocument, 'signing' | 'versions' | 'locked'>) =>
-  !d.locked && d.versions.length > 0 && d.signing !== 'out' && d.signing !== 'signed'
+/**
+ * A document with a version that may go. Every version locked (out for signature or signed, or a
+ * document-level lock naming none): not offered again (spec §10.2, "Locked documents aren't offered").
+ */
+export const isSendable = (d: SendDoc) => sendableVersion(d) != null
 
 /**
- * The document opened with: the one on screen when it may go, at the version on screen (`at`),
- * else the first that may, at its latest.
+ * The document opened with: the one on screen when it may go, at the version on screen (`at`)
+ * when that version is free, else the first that may, at its latest free one.
  */
 export function firstPick(docs: IntakeDocument[], onScreen?: string | null, at?: number): SignatureDoc[] {
   const here = docs.find((x) => x.id === onScreen && isSendable(x))
   const d = here ?? docs.find(isSendable)
   if (!d) return []
-  const shown = here && at != null && d.versions[at] && at < d.versions.length - 1 ? at : undefined
+  const shown = here && at != null && d.versions[at] && at < d.versions.length - 1 && freeAt(d, at) ? at : undefined
   return [{ docId: d.id, v: sendableVersion(d, shown)!, latest: shown == null }]
 }
 
@@ -163,10 +178,15 @@ export function newVersionBlock(d: Pick<IntakeDocument, 'id' | 'signing'>, envel
 export const deleteBlock = (d: Pick<IntakeDocument, 'signing'>): string | null =>
   d.signing === 'out' ? 'It is out for signature. Void the signature request first.' : d.signing === 'expired' ? EXPIRED : null
 
-/** Why Send for Signature in a document's menu is off, or null when the document may go. */
-export function sendMenuBlock(d: Pick<IntakeDocument, 'signing' | 'versions' | 'locked'>): string | null {
+/**
+ * Why Send for Signature in a document's menu is off, or null when the document may go: while one
+ * version is out or signed another may still go on its own (PM ruling 5), so it is off only once
+ * no version is free.
+ */
+export function sendMenuBlock(d: SendDoc): string | null {
+  if (isSendable(d)) return null
   if (d.signing === 'out') return 'It is out for signature already.'
   if (d.signing === 'signed') return 'It is signed already.'
   if (d.signing === 'expired') return EXPIRED
-  return isSendable(d) ? null : 'It has no version that can be sent.'
+  return 'It has no version that can be sent.'
 }

@@ -1,0 +1,83 @@
+---
+slice: slice.legal-document-every-version-editable
+kind: decision-review
+round: 2
+reviewer: decision-reviewer-r2 (fresh; wrote no decision and no question of this slice)
+judged: a1e0c0e0c834ef7d613709808f3c4de444e0b0ca3ffd7b37a42d2e651523e4d6
+status: done
+skill_version: git:none files:e3b0c442
+---
+
+# Decision review, round 2: slice.legal-document-every-version-editable
+
+| measure | count |
+|---|---|
+| outcomes checked | 31 |
+| reference quotes opened | 31 |
+| two-way doors re-tested | 3 |
+| pre-mortems written | 31 |
+
+Outcomes: the 13 decisions on chg.md's `decisions:` line and the 18 question blocks of questions.md. Reference quotes: 31 `reference:` lines (20 distinct texts), each found on the line of the question it names (pm/answers.md lines 16, 18, 30, 255, 293, 345, 365, 367, 369, 370, 372-376, 378; request-2026-11-01-email-with-outlook.md:15; request-2026-11-10-every-version-editable.md:16). check.py (not final) had 0 blocking lines before this pass.
+
+## Blind door tests
+Written from blind-doors/ before any maker page was opened this round.
+
+| outcome | stored data | people part way | deletes data | sends to real people | money | law or privacy | permissions |
+|---|---|---|---|---|---|---|---|
+| dec.2026-11-11.a-chat-proposes-into-the-newest | no, a tracked change into the newest version's existing doc, as today; no new field | no, an open chat keeps proposing into the newest, as today | no | no, Clavia's proposal stays in the app | no | no, same people, same document, nothing new kept | no |
+| dec.2026-11-11.a-version-switch-shows-that-versions-run | no, runs per version live in page memory only; the stored run row keeps its key | no, a run going finishes on the version it read; nothing stored changes for it | no, Undo removes only the card's own apply, as today | no | no | no | no |
+| dec.2026-11-11.a-version-write-reads-the-list-again-first | no, entry shape unchanged; only the read moves later | no, nobody waits and nothing in flight changes shape | no, it makes a lost entry less likely | no | no | no | no |
+
+Blind results compared with the makers' after the table above was written: all 3 rows agree with the makers' door_tests (every cell no on both sides). No wrong-door finding from the blind pass. The one-way pages were also re-read for door words in the choice text: the send decision now carries sends and law yes (rv1.01), and the withdrawn agent decision on a doc that cannot be made is now a one-way question (rv1.02).
+
+## Findings
+| id | outcome | kind | evidence | blocking | status |
+|---|---|---|---|---|---|
+| rv1.01 | dec.2026-11-03.a-send-starts-in-two-places-and-offers-only-the-latest | wrong-door | Re-checked: prd/decisions/dec.2026-11-03.a-send-starts-in-two-places-and-offers-only-the-latest.md:22 "door: one-way", :23 "decided_by: person: Apoorva Ankit, 2026-11-03", :36 sends to real people yes, :38 law or privacy yes, quoting pm:answers.md:255 "only the latest version that isn't a comparison". | yes | fixed |
+| rv1.02 | dec.2026-11-11.a-version-whose-doc-cannot-be-made-adds-nothing | wrong-door | Re-checked: the page is gone from prd/decisions and from chg.md's decisions: line; q.legal-document-add-a-versions-editable-doc-cannot-be-made is open, one-way, batch 1, for the PM, law or privacy yes, default "keep today: the version, or a new document's first version, is added with no editable doc, its stored file named on it" (questions.md), and the book block agrees (prd/part-4-requests/legal-document/add.md:493-502, door: one-way, status: open, same default). q.legal-document-add-a-doc-left-when-the-version-write-fails is one-way with default "keep today: write nothing and delete nothing". But see rv2.01: the slice's build notes still say to build the recommended option. | yes | fixed |
+| rv1.03 | dec.2026-11-11.a-version-write-reads-the-list-again-first | pick-lands-nowhere | Re-checked: reason and step 9 now cover two writers only, Add and the approval clear, and name the rest (rename, the Word sync, reclaim) as a gap under hp.whole-list-writes-lose-a-handle and q.legal-document-update-rename-race (pm:answers.md:107 "the developers' own judgement, once there is a real multi-user test to run against"). The pick lands on chg.md:73 and :166 (legal-document.add.k.same-time) and cases.md:88 (legal-document.edit-in-place.k.same-time-whole-list). | yes | fixed |
+| rv1.04 | dec.2026-11-11.a-version-whose-doc-cannot-be-made-adds-nothing | unclear | Re-checked: the decision is withdrawn; its question now names the exceptions ("A comparison, a PDF and the signed PDF DocuSign adds never get a doc by design and are not part of this question") and the create case ("a new document is not made when its first version's doc cannot be made") in its ask and options. | no | fixed |
+| rv1.05 | dec.2026-11-10.older-version-edits-are-logged-and-delete-erases-every-copy | unclear | Re-checked: unchanged. The page still assumes a platform doc erase call that today.md o.06 says is not known to exist (only GET, POST, PUT through the app's door). q.legal-document-add-a-doc-left-when-the-version-write-fails now also hangs on it ("the doc once the platform erase call is proven to exist (o.06)"). Fix (plan-tasks / S5): prove the erase call first; if there is none, back to the PM, Apoorva Ankit. | no | open |
+| rv1.06 | dec.2026-11-11.an-edited-version-leaves-as-it-stands | unclear | Re-checked: unchanged; the rule (line 30) narrows "in all three" to "sends the newest for signature", which matches pm:answers.md:255. Optional one-line confirmation by Sujal that "in all three" did not lift the newest-only signing rule. | no | open |
+| rv1.07 | q.legal-document-run-playbook-one-contract-per-version | unclear | Re-checked: questions.md line 10 now reads "18 one-way questions. 7 are open ... 10 were answered ... and q.legal-request-signing-where-and-what-may-be-sent ... is carried as answered in batch 4"; the table holds 18 rows, 7 open (6 in batch 1, 1 in batch 4). | no | fixed |
+| rv2.01 | q.legal-document-add-a-versions-editable-doc-cannot-be-made | pick-lands-nowhere | The question is one-way and open, and its default is keep today, but the build notes still carry the unsafe recommended option as what gets built: chg.md:39 "built on the recommended option of the open question unless the PM answers (o.02)"; chg.md:40 legal-document.add.k.call-fails "the code must follow it (o.02)"; today.md o.02 "is open and runs on its recommended option, nothing added"; cases.md:41 and :42 still call it "(o.02, two-way, open)". Built that way, a failed doc leaves the stored contract file named by no version while q.legal-document-add-a-doc-left-when-the-version-write-fails waits, which is exactly the GDPR Art. 17 gap rv1.02 closed. The default (keep today) lands in no row. Fix (maker / main session, S3): chg.md:39-40 say the rule waits on the question and, until the PM answers, the build keeps today (version added with no editable doc, file named on it); cases.md:41-42 say one-way; today.md o.02 is S1's and only needs a pointer in chg.md. | yes | open |
+| rv2.02 | dec.2026-11-11.a-version-write-reads-the-list-again-first | unclear | The narrowing leaves a named gap that this slice makes worse: after the change a version entry is the only handle to its editable doc (hard-parts.md:26), so a rename racing a Word sync can orphan a doc and turn a version read only. The gap is held only by hp.whole-list-writes-lose-a-handle and an answered "developers' judgement" (pm:answers.md:107); no task or findings line carries it forward. Fix (plan-tasks): one task or prd-work/findings.md line naming the remaining whole-list writers. | no | open |
+| rv2.03 | questions.md | unclear | check.py R5: batch 1 holds 6 questions (more than 5). The PM gets one round (memory: one round of questions); fine to send as one batch, but the batch is over the skill's size. | no | open |
+
+## Pre-mortems
+- It is 3 months later and dec.2026-11-03.a-send-starts-in-two-places-and-offers-only-the-latest failed. The likely reason: a builder reads "every action on every version" and offers Send for signature on v1. Guarded: yes, one-way, person-decided, and the proof checks v1's menu and the direct call.
+- It is 3 months later and dec.2026-11-10.a-thread-stays-on-its-version failed. The likely reason: an edit deletes the quoted paragraph and the thread shows beside nothing. Guarded: yes, the thread keeps its quote (legal-comment.f.quote) and the proof edits that paragraph.
+- It is 3 months later and dec.2026-11-10.an-edit-clears-a-versions-approval failed. The likely reason: one save path (Apply, Undo, Accept) writes without clearing. Guarded: yes, each save path is proven.
+- It is 3 months later and dec.2026-11-10.older-version-edits-are-logged-and-delete-erases-every-copy failed. The likely reason: the platform has no doc erase call. Guarded: no, rv1.05 (open, unclear).
+- It is 3 months later and dec.2026-11-11.a-chat-proposes-into-the-newest failed. The likely reason: Ana asks the page chat for a change with v1 on show and it lands in v2 unseen. Guarded: partly, the proposal names its version; a warning line when an older version is on show is left to S5. Option left out: the chat proposes into the version on show only when it was opened from that version's pane; part-way: a chat opened before the build ships, which keeps proposing into the newest, as today.
+- It is 3 months later and dec.2026-11-11.a-cleared-approval-writes-one-line-and-tells-nobody failed. The likely reason: an approver relies on a stale approval. Guarded: yes, the version list stops showing it approved.
+- It is 3 months later and dec.2026-11-11.a-delete-removes-each-versions-word-file failed. The likely reason: a file locked by an open Word session refuses delete. Guarded: yes, a refused delete stops the run before the row (legal-document.delete.k.erase-stops-part-way).
+- It is 3 months later and dec.2026-11-11.a-version-switch-shows-that-versions-run failed. The likely reason: Re-run on an older version checks the newest (5A) while 9A says the version on show. Guarded: partly; the rule names Run on the version on show, Re-run is not named. Not blocking; worth one line in S5. Option left out: keep the run on show and offer "Run on this version"; part-way: a run going when the build ships ends on the version it read under every option.
+- It is 3 months later and dec.2026-11-11.a-version-write-reads-the-list-again-first failed. The likely reason: a rename and a Word sync still write whole lists and drop a version's doc handle. Guarded: no, named as a gap, rv2.02 (unclear). Second: two writes still land between read and write; the proof holds both runs there, and a guarded write is the developers' call.
+- It is 3 months later and dec.2026-11-11.a-word-edit-clears-an-approval failed. The likely reason: the timer sync path writes words without the clear. Guarded: yes, close and timer paths are proven separately.
+- It is 3 months later and dec.2026-11-11.an-edited-version-leaves-as-it-stands failed. The likely reason: one of the nine reader copies still reads the row's doc. Guarded: yes, the proof runs every copy; what was mailed is q.legal-email-attachment-keeps-the-words-sent (open).
+- It is 3 months later and dec.2026-11-11.one-edit-line-per-version failed. The likely reason: the burst lookup misses the version. Guarded: yes, it filters by document, person and version.
+- It is 3 months later and dec.2026-11-11.the-last-stored-version-keeps-its-live-doc failed. The likely reason: the row's artifact id still names the old doc after an add. Guarded: yes, it moves in the same write (legal-document.add.k.which-doc-the-row-names).
+- It is 3 months later and q.legal-document-add-a-versions-editable-doc-cannot-be-made failed. The likely reason: the build followed chg.md:39 and shipped the recommended option before the PM answered, leaving stored files named by nothing. Guarded: no, rv2.01 (blocking).
+- It is 3 months later and q.legal-document-add-a-doc-left-when-the-version-write-fails failed. The likely reason: nobody answered and orphan docs from failed version writes stay out of every delete. Guarded: with the PM; the default writes and deletes nothing, the safe choice; the risk is limited to the doc-made-then-write-fails case while the cannot-be-made default keeps today.
+- It is 3 months later and q.legal-document-add-who-may failed. The likely reason: Add stays open to any caller and each call now makes a lasting editable doc. Guarded: with the PM; default keep today.
+- It is 3 months later and q.legal-document-restart-approval-on-tab-close failed. The likely reason: an approver approves words changed after a closed tab. Guarded: with the PM; default sends nothing.
+- It is 3 months later and q.legal-document-word-edit-line-per-version failed. The likely reason: the Word line names no version while the page line does. Guarded: with the PM; default keep today.
+- It is 3 months later and q.legal-email-attachment-keeps-the-words-sent failed. The likely reason: nobody can show which words were mailed after v1 was edited. Guarded: with the PM; default writes nothing; the pick differs from the reference and says why (R1).
+- It is 3 months later and q.legal-document-add-the-last-version-stored-before failed. Likely reason: see dec.2026-11-11.the-last-stored-version-keeps-its-live-doc. Guarded: yes.
+- It is 3 months later and q.legal-document-edit-in-place-burst-per-version failed. Likely reason: see dec.2026-11-11.one-edit-line-per-version. Guarded: yes.
+- It is 3 months later and q.legal-document-edit-in-place-a-cleared-approval-who-is-told failed. Likely reason: see dec.2026-11-11.a-cleared-approval-writes-one-line-and-tells-nobody. Guarded: yes.
+- It is 3 months later and q.every-version-editable-approvals failed. Likely reason: see dec.2026-11-10.an-edit-clears-a-versions-approval. Guarded: yes.
+- It is 3 months later and q.legal-document-edit-in-place-a-word-edit-and-an-approval failed. Likely reason: see dec.2026-11-11.a-word-edit-clears-an-approval. Guarded: yes.
+- It is 3 months later and q.every-version-editable-comments failed. Likely reason: see dec.2026-11-10.a-thread-stays-on-its-version. Guarded: yes.
+- It is 3 months later and q.every-version-editable-history-and-delete failed. Likely reason: the erase call does not exist. Guarded: no, rv1.05.
+- It is 3 months later and q.legal-document-delete-each-versions-word-file failed. Likely reason: see dec.2026-11-11.a-delete-removes-each-versions-word-file. Guarded: yes.
+- It is 3 months later and q.legal-document-download-an-edited-older-version failed. Likely reason: the question let an older version be signed; the rule keeps signing on the newest (rv1.06). Guarded: yes.
+- It is 3 months later and q.legal-document-run-playbook-where-a-run-is-kept failed. Likely reason: a delete misses runs on older versions. Guarded: yes, legal-document.delete.k.run-contracts.
+- It is 3 months later and q.legal-document-run-playbook-one-contract-per-version failed. Likely reason: under the default a run on v2 overwrites v1's stored results. Guarded: with the PM (batch 4); the pane does not read stored runs back after a reload (pm:answers.md:345).
+- It is 3 months later and q.legal-request-signing-where-and-what-may-be-sent failed. Likely reason: see dec.2026-11-03.a-send-starts-in-two-places-and-offers-only-the-latest. Guarded: yes, answered by Apoorva Ankit.
+
+## Open findings
+| finding | what | why left open |
+| --- | --- | --- |
+| rv2.01 | The question is one-way and open, and its default is keep today, but the build notes still carry the unsafe recommended option as what gets built: chg.md:39 "built on the recommended option of the open question unless the PM answers (o.02)"; chg.md:40 legal-document.add.k.call-fails "the code must follow it (o.02)"; today.md o.02 "is open and runs on its recommended option, nothing added"; cases.md:41 and :42 still call it "(o.02, two-way, open)". Built that way, a failed doc leaves the stored contract file named by no version while q.legal-document-add-a-doc-left-when-the-version-write-fails waits, which is exactly the GDPR Art. 17 gap rv1.02 closed. The default (keep today) lands in no row. Fix (maker / main session, S3): chg.md:39-40 say the rule waits on the question and, until the PM answers, the build keeps today (version added with no editable doc, file named on it); cases.md:41-42 say one-way; today.md o.02 is S1's and only needs a pointer in chg.md. | the main session fixed chg.md and cases.md after round 2 so the rule waits on the one-way question and the build keeps today until the PM answers; round 2 is the last review round, so the person confirms the fix |

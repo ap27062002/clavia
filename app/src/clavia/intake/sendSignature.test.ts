@@ -9,6 +9,40 @@ const doc = (id: string, versions: number, signing?: string): IntakeDocument => 
   versions: Array.from({ length: versions }, (_, i) => ({ name: `v${i + 1}`, by: 'Clavia', when: '2026-11-01T00:00:00Z', blocks: [] })),
 })
 
+describe('only the version sent is locked, so the others may still go (PM ruling 5)', () => {
+  const sentV3 = (): IntakeDocument => {
+    const d = doc('a', 3, 'out')
+    d.locked = true
+    d.versions = d.versions.map((v, i) => ({ ...v, locked: i === 2 }))
+    return d
+  }
+  it('offers every version but the one out, newest first', () => {
+    const d = sentV3()
+    expect(sendableVersions(d)).toEqual([2, 1])
+    expect(isSendable(d)).toBe(true)
+    expect(sendMenuBlock(d)).toBeNull()
+  })
+  it('starts at the version on screen when it is free, else the latest free one', () => {
+    const d = sentV3()
+    expect(firstPick([d], 'a', 0)).toEqual([{ docId: 'a', v: 1, latest: false }])
+    // the version on screen is the one out: the latest free one, following the latest
+    expect(firstPick([d], 'a', 2)).toEqual([{ docId: 'a', v: 2, latest: true }])
+    // a pick of the version now out falls back to the latest free one
+    expect(pickedVersion(d, { v: 3 })).toBe(2)
+  })
+  it('offers nothing once every version is locked, and says why', () => {
+    const d = sentV3()
+    d.versions = d.versions.map((v) => ({ ...v, locked: true }))
+    expect(isSendable(d)).toBe(false)
+    expect(sendMenuBlock(d)).toBe('It is out for signature already.')
+  })
+  it('falls back to every version locked under a document lock with no per-version reading', () => {
+    const d = { ...doc('a', 2), locked: true }
+    expect(sendableVersions(d)).toEqual([])
+    expect(isSendable(d)).toBe(false)
+  })
+})
+
 describe('which documents may go', () => {
   it('a document out for signature or signed is not offered; declined and voided go again', () => {
     expect(isSendable(doc('a', 1, 'out'))).toBe(false)
@@ -18,11 +52,13 @@ describe('which documents may go', () => {
     expect(isSendable(doc('a', 0))).toBe(false)
     expect(isSendable({ ...doc('a', 1), locked: true })).toBe(false)
   })
-  it('starts at the latest version, a comparison included', () => {
+  it('starts at the latest version, a comparison included, by its stored number', () => {
     const d = doc('a', 3)
-    d.versions[2] = { ...d.versions[2], cmp: {} }
-    expect(sendableVersion(d)).toBe(3)
-    expect(firstPick([d], 'a')).toEqual([{ docId: 'a', v: 3, latest: true }])
+    d.versions[0].n = 1
+    d.versions[1].n = 4
+    d.versions[2] = { ...d.versions[2], n: 5, cmp: {} }
+    expect(sendableVersion(d)).toBe(5)
+    expect(firstPick([d], 'a')).toEqual([{ docId: 'a', v: 5, latest: true }])
     expect(sendableVersion(doc('z', 0))).toBeNull()
   })
   it('legal-request.r.a-send-offers-every-version: every version may be picked, comparisons too, newest first', () => {
@@ -34,6 +70,13 @@ describe('which documents may go', () => {
     expect(pickedVersion(d, { v: 2 })).toBe(2)
     // a pick the document no longer has falls back to its latest
     expect(pickedVersion(d, { v: 9 })).toBe(3)
+    // stored numbers, not places, are what is offered and sent
+    const n = doc('n', 2)
+    n.versions[0].n = 2
+    n.versions[1].n = 5
+    expect(sendableVersions(n)).toEqual([5, 2])
+    expect(pickedVersion(n, { v: 2 })).toBe(2)
+    expect(pickedVersion(n, { v: 1 })).toBe(5)
     // a document whose only version is a comparison may go too, at that version
     const c = { ...doc('b', 1), versions: [{ ...doc('b', 1).versions[0], cmp: {} }] }
     expect(isSendable(c)).toBe(true)

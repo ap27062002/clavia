@@ -29,6 +29,11 @@ export interface Applied {
   /** the time on the marks (`data-at`): which tracked marks are this apply's */
   at: string
   written: WrittenBlock[]
+  /**
+   * the editable doc it went into (LB-561): each version has its own, so an Undo goes back to this
+   * one even when another version is on show by then (legal-document.undo-suggestion.k.version-switched)
+   */
+  artifactId?: string
 }
 
 export const CHANGED_SINCE = 'Someone changed this clause since it was read. Nothing was overwritten. Run the review again to see it as it is now.'
@@ -78,6 +83,7 @@ export function webReplace(callDoc: CallDoc, doc: Pick<WebDocument, 'artifactId'
       tracked: options.tracked,
       at,
       written,
+      artifactId: doc.artifactId,
     }
     if (!refused.length) return { ok: true, error: null, data: applied }
     if (written.length) return { ok: false, error: PART_WRITTEN, data: applied }

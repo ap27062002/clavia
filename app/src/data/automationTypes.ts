@@ -522,8 +522,15 @@ export type LegalDocumentSaveVersionResult = {
  */
 export type LegalDocumentApprovalInput = {
   documentId: string
-  /** `withdraw` stops a waiting ask and tells the approvers; `ask` asks on a version with none waiting */
-  op: 'ask' | 'replace' | 'withdraw'
+  /**
+   * `withdraw` stops a waiting ask and tells the approvers; `ask` asks on a version with none waiting.
+   * LB-561 (legal-document.edit-in-place.r.restart-approval-after-a-closed-tab, builder D's Approval
+   * v1): a page save into a version whose approval waits adds the saver to that version's
+   * `askRestart` (Record Edit calls `clear`); `asked` drops the caller's mark once the page asked
+   * them and they picked Restart approval or Keep it. It names the caller from the platform and
+   * sends nothing.
+   */
+  op: 'ask' | 'replace' | 'withdraw' | 'asked'
   /** 1-based: the version the op is about */
   version: number
   plan?: { levels: { rule: 'any' | 'all'; who: string[] }[]; days?: number; rules?: string[] }
@@ -547,6 +554,12 @@ export type LegalDocumentRecordEditInput = {
   documentId: string
   /** the live doc's revision after the save */
   revision?: number
+  /**
+   * LB-561: the version the save wrote into, by its stored place in the document's list (1-based,
+   * as `Legal Document | Approval` names a version). The edited line names and points at it, one
+   * line per person per version per 10 minutes, and its approval is cleared. Absent: the newest.
+   */
+  version?: number
 }
 
 export type LegalDocumentRecordEditResult = {
@@ -909,14 +922,21 @@ export type WordAddinComment = {
   replies: { author: string; text: string }[]
 }
 
+/**
+ * LB-561: `version` is the version `find` answered for this Word file, the stored number of the
+ * version whose working file it is (its session is `editorFile.versions["<n>"]`). Sent on every
+ * apply, changes and comments, so Word's file goes into its own version
+ * (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file). Left out when
+ * `find` gave none: the automation then takes the session opened last, as before LB-561.
+ */
 export type WordAddinSyncInput =
   /** [described] Office.context.document.url */
   | { op: 'find'; url: string }
   /** fileB64: the open document as a .docx (getFileAsync Compressed), base64 */
-  | { op: 'apply'; documentId: string; fileB64: string; comments?: boolean }
-  | { op: 'changes'; documentId: string }
+  | { op: 'apply'; documentId: string; fileB64: string; comments?: boolean; version?: number }
+  | { op: 'changes'; documentId: string; version?: number }
   /** word: Word's comments as the add-in read them, replies without the comment itself */
-  | { op: 'comments'; documentId: string; word: WordAddinComment[] }
+  | { op: 'comments'; documentId: string; word: WordAddinComment[]; version?: number }
 
 export type WordAddinSyncResult = {
   ok?: boolean
@@ -929,6 +949,7 @@ export type WordAddinSyncResult = {
   readOnly?: boolean
   live?: boolean
   requestId?: string
+  /** find: the version whose working file this Word file is (LB-561) */
   version?: number
   /** apply: another sync of this document is running; nothing was done, send again */
   busy?: boolean
@@ -966,6 +987,11 @@ export type SyncDocumentNowInput = {
   fileB64?: string
   /** source addin only */
   withComments?: boolean
+  /**
+   * LB-561: the stored number of the version whose Word session to sync (`editorFile.versions["<n>"]`);
+   * left out, the session opened last
+   */
+  version?: number
 }
 
 export type SyncDocumentNowResult = {

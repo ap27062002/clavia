@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WordAddinComment, WordAddinSyncInput, WordAddinSyncResult } from '@/data/automationTypes'
-import { createLiveSync, type LiveSyncState, type WordPort } from '../loop'
+import { createLiveSync, versionOf, type LiveSyncState, type WordPort } from '../loop'
 import type { AddinEdit, CommentOp } from '../protocol'
 
 // The loop on a made-up Word and a scripted automation: when it calls, in what order, one at a time.
@@ -303,5 +303,83 @@ describe('the add-in’s live sync loop', () => {
     await vi.advanceTimersByTimeAsync(3500)
     expect(auto.ops()).toEqual(['find', 'apply', 'changes', 'apply'])
     loop.stop()
+  })
+})
+
+// LB-561: each version opens as its own working Word file
+// (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file), and its session
+// is editorFile.versions["<n>"]. `find` names the version of the open file; every later call says it,
+// so with v1 and v2 both open in Word, v1's file never lands in v2's session (or the reverse).
+describe('the version the open Word file is (LB-561)', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  const run = (found: WordAddinSyncResult, extra: Parameters<typeof automation>[0] = {}) => {
+    const port = fakeWord()
+    port.comments = [{ id: '1', author: 'Dev', text: 'Why?', quote: 'Hello', resolved: false, replies: [] }]
+    const auto = automation({ find: [found], comments: [{ ok: true, ops: [{ op: 'resolve', id: '1' }] }], ...extra })
+    const states: LiveSyncState[] = []
+    const loop = createLiveSync({ port, call: auto.call, url: 'https://contoso.sharepoint.com/sites/legal/Clavia/RQ-1 NDA v1.docx', visible: () => true, onState: (s) => states.push(s) })
+    void loop.start()
+    return { port, auto, loop, states }
+  }
+
+  it('sends the version find gave on every apply, changes and comments', async () => {
+    const { auto, loop, states } = run({ ok: true, documentId: 'e_doc', readOnly: false, version: 1 })
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(auto.ops()).toEqual(['find', 'apply', 'changes', 'apply+c', 'changes', 'comments', 'apply+c'])
+    expect(auto.calls[0]).toEqual({ op: 'find', url: 'https://contoso.sharepoint.com/sites/legal/Clavia/RQ-1 NDA v1.docx' })
+    expect(auto.calls[1]).toEqual({ op: 'apply', documentId: 'e_doc', fileB64: btoa('Hello'), version: 1 })
+    expect(auto.calls[2]).toEqual({ op: 'changes', documentId: 'e_doc', version: 1 })
+    expect(auto.calls[3]).toEqual({ op: 'apply', documentId: 'e_doc', fileB64: btoa('Hello'), comments: true, version: 1 })
+    expect(auto.calls[5]).toEqual({ op: 'comments', documentId: 'e_doc', word: [expect.objectContaining({ id: '1' })], version: 1 })
+    expect(auto.calls.slice(1).every((c) => 'version' in c && c.version === 1)).toBe(true)
+    expect(states.at(-1)).toEqual({ k: 'live', documentId: 'e_doc', version: 1 })
+    loop.stop()
+  })
+
+  it('a needApply apply and a Word edit’s apply say the version too', async () => {
+    const { port, auto, loop } = run({ ok: true, documentId: 'e_doc', readOnly: false, version: 2 }, { changes: [{ ok: true, needApply: true, edits: [] }] })
+    await vi.advanceTimersByTimeAsync(2400)
+    expect(auto.ops().slice(0, 4)).toEqual(['find', 'apply', 'changes', 'apply'])
+    expect(auto.calls[3]).toEqual({ op: 'apply', documentId: 'e_doc', fileB64: btoa('Hello'), version: 2 })
+    port.text = 'Hello there'
+    port.onEdit!()
+    await vi.advanceTimersByTimeAsync(3000)
+    const applies = auto.calls.filter((c) => c.op === 'apply')
+    expect(applies.some((c) => c.op === 'apply' && c.fileB64 === btoa('Hello there'))).toBe(true)
+    expect(applies.every((c) => c.op === 'apply' && c.version === 2)).toBe(true)
+    loop.stop()
+  })
+
+  it('find names no version: none is sent, so the automation keeps its default; nothing is guessed', async () => {
+    for (const version of [undefined, 0, -1, 1.5, Number.NaN]) {
+      const { auto, loop } = run({ ok: true, documentId: 'e_doc', readOnly: false, ...(version === undefined ? {} : { version }) })
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(auto.ops()).toEqual(['find', 'apply', 'changes', 'apply+c', 'changes', 'comments', 'apply+c'])
+      for (const c of auto.calls) expect(c).not.toHaveProperty('version')
+      loop.stop()
+    }
+  })
+
+  it('two Word files of one document, v1 and v2: each pane sends only its own version', async () => {
+    const one = run({ ok: true, documentId: 'e_doc', readOnly: false, version: 1 })
+    const two = run({ ok: true, documentId: 'e_doc', readOnly: false, version: 2 })
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(one.auto.calls.slice(1).map((c) => ('version' in c ? c.version : undefined))).toEqual(Array(6).fill(1))
+    expect(two.auto.calls.slice(1).map((c) => ('version' in c ? c.version : undefined))).toEqual(Array(6).fill(2))
+    one.loop.stop()
+    two.loop.stop()
+  })
+
+  it('versionOf takes a stored version number only', () => {
+    expect(versionOf({ version: 3 })).toBe(3)
+    expect(versionOf({ version: '2' })).toBe(2)
+    expect(versionOf({})).toBeUndefined()
+    expect(versionOf({ version: 0 })).toBeUndefined()
+    expect(versionOf({ version: '' })).toBeUndefined()
+    expect(versionOf({ version: 'v1' })).toBeUndefined()
+    expect(versionOf({ version: null })).toBeUndefined()
+    expect(versionOf({ version: 2.5 })).toBeUndefined()
   })
 })

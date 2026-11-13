@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 96. Rules: 969 (decided 540, removed 119, today 248, unknown 62). Ripple rows: 123. Part-way rows: 23. Questions: 586.
+Things: 23. Actions: 96. Rules: 981 (decided 556, removed 119, today 248, unknown 58). Ripple rows: 123. Part-way rows: 23. Questions: 595.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 23. Actions: 96. Rules: 969 (decided 540, removed 119, today 248, unknow
 | part-1-chat | 122 | 2 | 24 |
 | part-2-playbooks | 188 | 11 | 85 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 432 | 13 | 324 |
+| part-4-requests | 444 | 9 | 333 |
 | part-6-vault | 163 | 23 | 95 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
@@ -87,18 +87,18 @@ Things: 23. Actions: 96. Rules: 969 (decided 540, removed 119, today 248, unknow
 | part-4-requests/legal-comment/sync-comment.md | 11 | 1 | 7 |
 | part-4-requests/legal-document/00-about.md | 12 | 0 | 14 |
 | part-4-requests/legal-document/accept-reject-change.md | 5 | 0 | 3 |
-| part-4-requests/legal-document/add.md | 10 | 1 | 8 |
+| part-4-requests/legal-document/add.md | 12 | 0 | 10 |
 | part-4-requests/legal-document/apply-suggestion.md | 11 | 0 | 10 |
 | part-4-requests/legal-document/ask-in-pane.md | 8 | 0 | 7 |
-| part-4-requests/legal-document/delete.md | 9 | 0 | 8 |
-| part-4-requests/legal-document/download.md | 7 | 0 | 4 |
-| part-4-requests/legal-document/edit-in-place.md | 30 | 3 | 21 |
-| part-4-requests/legal-document/open-in-editor.md | 10 | 2 | 10 |
-| part-4-requests/legal-document/propose-edits-by-chat.md | 7 | 3 | 7 |
+| part-4-requests/legal-document/delete.md | 10 | 0 | 9 |
+| part-4-requests/legal-document/download.md | 7 | 0 | 5 |
+| part-4-requests/legal-document/edit-in-place.md | 31 | 2 | 23 |
+| part-4-requests/legal-document/open-in-editor.md | 12 | 2 | 10 |
+| part-4-requests/legal-document/propose-edits-by-chat.md | 7 | 2 | 7 |
 | part-4-requests/legal-document/reclaim-as-version.md | 7 | 0 | 8 |
-| part-4-requests/legal-document/reconnect-editor.md | 2 | 0 | 2 |
+| part-4-requests/legal-document/reconnect-editor.md | 7 | 0 | 3 |
 | part-4-requests/legal-document/refine-suggestion.md | 2 | 0 | 0 |
-| part-4-requests/legal-document/run-playbook.md | 13 | 1 | 9 |
+| part-4-requests/legal-document/run-playbook.md | 13 | 0 | 10 |
 | part-4-requests/legal-document/save-version.md | 7 | 0 | 4 |
 | part-4-requests/legal-document/track-changes.md | 4 | 0 | 6 |
 | part-4-requests/legal-document/undo-suggestion.md | 3 | 0 | 0 |
@@ -108,7 +108,7 @@ Things: 23. Actions: 96. Rules: 969 (decided 540, removed 119, today 248, unknow
 | part-4-requests/legal-email/log-reply.md | 3 | 0 | 2 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
 | part-4-requests/legal-request/00-about.md | 56 | 1 | 62 |
-| part-4-requests/legal-request/delete.md | 4 | 0 | 1 |
+| part-4-requests/legal-request/delete.md | 5 | 0 | 2 |
 | part-4-requests/legal-request/legal-intake-update-draft.md | 16 | 0 | 8 |
 | part-4-requests/obj-lb-request/00-about.md | 4 | 0 | 11 |
 | part-4-requests/obj-lb-request/add-stakeholder.md | 3 | 0 | 3 |

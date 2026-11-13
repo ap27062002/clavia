@@ -27,19 +27,44 @@ export interface DocVersion {
   approved?: boolean
   /** an approval waiting on this version, and who it asked (LB-76: restart it after an edit) */
   pending?: { days?: number; levels: { rule: 'any' | 'all'; who: string[] }[]; waiting?: string[]; rules?: string[]; asked?: number; by?: string }
+  /** the user ids of who typed into it while its approval waited and is still to be asked to restart it (LB-561) */
+  askRestart?: string[]
   /** the live doc's revision this version froze */
   revision?: number
   /** has text Compare can read (an editable doc version behind it) */
   hasText?: boolean
   /** words typed in place into this version before the next was uploaded, kept as a snapshot (LB-459) */
   edits?: { docVersion: number; revision?: number; byName?: string; at?: number }
+  /** LB-561: this version's own editable doc; absent for a version stored before every version was editable (made on first edit, `op: "ownDoc"`) */
+  artifactId?: string
+  /**
+   * out for signature or signed: this version alone is read only (PM ruling 5 of 2026-11-09,
+   * legal-document.r.the-signing-lock-covers-the-version-sent; `versionLockedOf`). Left out, the
+   * document's own `locked` stands for every version.
+   */
+  locked?: boolean
+}
+
+/** One version's Word session, as the document row reads it (LB-561). */
+export interface WordSession {
+  /** the version the Word file holds (its stored number) */
+  version: number
+  since?: number
+  by: string[]
+  error?: string
+  /** epoch ms: its sync met an expired sign-in and is paused until Check again catches it up */
+  paused?: number
 }
 
 export interface IntakeDocument {
   id: string
   title: string
   source?: string
-  /** opens in Word read only: out for signature or signed */
+  /**
+   * some lock is on the document (out for signature or signed, or its newest a signed copy or PDF):
+   * what blocks a new version and a delete. Which version is read only is each version's own
+   * `locked` (PM ruling 5), read with `versionLocked`
+   */
   locked?: boolean
   /** where it stands with the signers: out | signed | declined | voided, absent when never sent */
   signing?: string
@@ -63,6 +88,11 @@ export interface IntakeDocument {
    * nothing here redraws the editor.
    */
   wordClashes?: WordClash[]
+  /**
+   * LB-561: every Word session of the document, one per version open in Word (the top-level one
+   * and each version's own), oldest version first; `paused` when its sync is paused on an expired sign-in
+   */
+  wordSessions?: WordSession[]
   /** the editable doc behind it (`legal_document.artifactId`); absent for one added before /api/doc answered */
   artifactId?: string
   versions: DocVersion[]

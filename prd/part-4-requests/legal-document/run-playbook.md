@@ -29,7 +29,7 @@ On a request's Documents tab, a person opens the Playbook tab of the open docume
 
 The code does not do this yet. Today the pane draws the Playbook tab turned off, with the reason fe:clavia/intake/CommentsPane.tsx "Playbook runs the Word add-in's Playbook review on the document". The Word add-in runs the same check through `LB | review.analyse_document`, which writes one `OBJ_lb_contract` and its `OBJ_lb_contract_review_clause` rows (fe:data/wordPlaybooks.ts "finds or makes the reader's OBJ_lb_contract for this document"); a run on a request's document is kept the same way (dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it). Apoorva Ankit answered on Atlas LB-542 on 2026-11-10: the Word add-in's Playbook tab is the reference, its states and behaviour with no change, the prototype only for the look (dec.2026-11-10.the-word-add-in-is-the-reference); only the legal side runs, checked on the server (dec.2026-11-10.only-legal-runs-and-applies-playbooks); and a person who is not legal sees no results (dec.2026-11-10.non-legal-sees-no-playbook-results). His second round the same day (comment e_6af2ef89fca19c09b4bf55d3) settles the rest of this page: a run is stored as the Word add-in stores one, and a document's delete takes it (dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it); a person who is not legal gets no Playbook tab (dec.2026-11-10.no-playbook-tab-for-non-legal); a new version keeps the run on show (dec.2026-11-10.a-new-version-keeps-the-run-on-show); Run is off in a pane while its run goes (dec.2026-11-10.one-run-at-a-time-in-a-pane); and a run writes no Activity line (dec.2026-11-10.a-run-writes-no-activity-line).
 
-**Since LB-551 the pane is built on the request page** (fe:clavia/intake/RequestPage.tsx "playbook={legal ? <DocPlaybook doc={doc} request={r} pageRef={pageRef} latest={at === doc.versions.length - 1} />"), so the sentence above that the code does not do this yet is out of date, and this page's `ours: no-code-yet` mark with it; that is LB-551's to settle, not this change's. What this change adds is not built: the built pane always reads the newest version, and writes only while the newest is on show (fe:clavia/intake/DocPlaybook.tsx "the live document is always the newest version: that is what a run reads and an apply writes"), where every version editable wants the version on show (dec.2026-11-10.the-side-pane-works-on-the-version-on-show).
+**Since LB-551 the pane is built on the request page** (fe:clavia/intake/RequestPage.tsx "<DocPlaybook doc={paneDoc ?? doc} request={r} pageRef={pageRef} at={at} />"), so the sentence above that the code does not do this yet is out of date, and this page's `ours: no-code-yet` mark with it; that is LB-551's to settle, not this change's. Before LB-561 the pane always read the newest version, and wrote only while the newest was on show. Built in code on feat/lb-561-every-version-editable, not yet proven: the pane works on the version on show, through that version's own doc (fe:clavia/intake/DocPlaybook.tsx "the version on show and its own doc"), as every version editable wants (dec.2026-11-10.the-side-pane-works-on-the-version-on-show).
 
 ## 2. Rules
 
@@ -228,7 +228,7 @@ sources:
 ```
 
 #### legal-document.run-playbook.r.switching-the-version-on-show · What the Playbook tab shows when the person switches versions
-**When** the person switches the document pane to another version while the Playbook tab shows a run, **the system shall** do what q.legal-document-run-playbook-switching-versions decides. The recommended option: the tab shows the last run of the version now on show, or the empty tab with Run, and a card applies into the version its run read. Not built yet.
+**When** the person switches the document pane to another version while the Playbook tab shows a run, **the system shall** show the last run of the version now on show in this pane, or the empty tab with Run when that version has none; a run still going **shall** finish on the version it read and show when that version is on show; and a card **shall** always apply into the version its run read, which is the version on show, and its Undo **shall** take the apply out of that same version. Not built yet.
 
 ```rule
 id: legal-document.run-playbook.r.switching-the-version-on-show
@@ -237,8 +237,8 @@ uses: [legal-document.f.versions]
 cases: [changed-while-open]
 states: [legal-document.s.live]
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-11.a-version-switch-shows-that-versions-run
 questions: [q.legal-document-run-playbook-switching-versions]
 examples: [legal-document.run-playbook.x.ana-goes-back-to-v1]
 proofs: []
@@ -433,7 +433,7 @@ given:
   - the Northwind NDA has v1 and v2, both added after every version became editable; Ana ran the NDA playbook on v2 and its list is on show
 when: Ana picks v1 in the version menu
 then:
-  - what the Playbook tab shows, and where the v2 run's cards apply, waits on q.legal-document-run-playbook-switching-versions
+  - the Playbook tab shows v1's last run, or the empty tab with Run when v1 has none; the v2 run's cards stay with v2 and apply into v2 only
   - read back: v1 and v2 hold the same words as before the switch; switching writes nothing
 proof: none
 ```
@@ -607,6 +607,20 @@ default_if_no_answer: the tab shows the last run of the version now on show in t
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: the recommended option, decided two-way by make-decisions on 2026-11-11 (dec.2026-11-11.a-version-switch-shows-that-versions-run): the tab shows the last run of the version now on show in this pane, or the empty tab with Run when it has none, a run still going finishes on the version it read, and a card always applies into the version its run read, which is the version on show
+```
+
+```question
+id: q.legal-document-run-playbook-one-contract-per-version
+blocks: [legal-document.run-playbook.r.where-a-run-is-kept]
+ask: Once every version is editable, should a playbook run record be kept per version, so a run on one version never replaces another's?
+options: [one run record per reader, document, version and playbook, so a run on one version never replaces another's; keep today: one per reader, document and playbook, a run on any version replaces the last]
+recommended: one run record per reader, document, version and playbook, so a run on one version never replaces another's
+default_if_no_answer: keep today: one per reader, document and playbook, a run on any version replaces the last
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: answered
+answer: keep today, not the recommended option — pm:answers.md "one run record per reader, document and playbook, and a run on any version replaces the last". Apoorva Ankit, Atlas LB-561, 2026-11-11 ("7B"). Recorded as dec.2026-11-11.one-run-record-per-document-and-playbook; the key is not changed
 ```

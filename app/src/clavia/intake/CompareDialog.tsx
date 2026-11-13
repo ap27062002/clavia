@@ -5,7 +5,8 @@
 // ON SINCE 2026-11-03 (LB-194, LB-76). The version menu and a document's ⋯ menu open it, for the
 // legal side: `onRun` reaches `Legal Document | Compare` (`6add049d4c0e205463f2d4de`) through
 // `useCompareDocuments`, and that automation reads both sides' text through `/api/doc`, so a
-// version added before editing was ready (no editable doc) cannot be a side.
+// version added before editing was ready (no editable doc) cannot be a side. Each side is read as
+// it stands now, from its own editable doc when it has one (LB-561).
 // `compareRun.ts` turns the two sides into the automation's input.
 //
 // The reference's last picker row, "Upload a document", is not here yet: an upload from inside
@@ -43,8 +44,10 @@ export const isComparisonDoc = (d: IntakeDocument) => d.versions.length > 0 && d
 // a side needs text Compare can read: an editable doc behind it (a version added before editing was
 // ready, a PDF, or a comparison saved before LB-480 has none and would only be refused after the
 // dialog closed). A comparison is compared like any version (legal-document.add.r.a-comparison-takes-new-versions).
+// LB-561: a version with its own editable doc is a side as it stands now, typed words and all
+// (legal-document.r.a-comparison-shows-each-version-as-it-stands-now); Compare reads it there.
 const usable = (d: IntakeDocument | undefined) =>
-  d ? d.versions.flatMap((v, k) => (!d.artifactId || v.hasText === false ? [] : [k])) : []
+  d ? d.versions.flatMap((v, k) => (v.artifactId || (d.artifactId && v.hasText !== false) ? [k] : [])) : []
 
 /** Every version a compare can start from: one of these short of two, and there is nothing to compare. */
 export const comparableVersions = (docs: IntakeDocument[]): Side[] => docs.flatMap((d, di) => usable(d).map((k) => ({ di, k })))

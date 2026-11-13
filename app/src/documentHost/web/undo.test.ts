@@ -43,6 +43,15 @@ describe('undoing an applied suggestion', () => {
     expect(result).toEqual({ ok: true, error: null, data: { undone: ['b2m'] } })
   })
 
+  // LB-561 (task:undo-takes-the-apply-out-of-its-version, proof.switching-to-v1-shows-v1s-own-run):
+  // each version has its own doc, so an Undo goes to the one the apply wrote, not the one on show
+  it('takes the apply out of the version it went into, even with another version on show', async () => {
+    const callDoc = service([{ id: 'b2n', md: after }], () => ({ revision: 7, results: [{ ok: true, newIds: ['b2m'] }] }))
+    const result = await webUndo(callDoc, { artifactId: 'art_v1' })(applied({ artifactId: 'art_v2' }))
+    expect(callDoc.mock.calls.map(([c]) => c.path)).toEqual(['/api/doc/art_v2', '/api/doc/art_v2/outline', '/api/doc/art_v2/ops'])
+    expect(result.ok).toBe(true)
+  })
+
   it('takes back only its own marks when someone has typed in the paragraph since', async () => {
     const since = `${after} Either party may renew it.`
     const callDoc = service([{ id: 'b2n', md: since }], () => ({ revision: 7, results: [{ ok: true, newIds: ['b2n'] }] }))

@@ -211,8 +211,8 @@ export function useReviewSession(sessionKey: string) {
       : undefined
   // reading and running need the document; writing also needs it to take an edit (LB-542 0B)
   const canWrite = host.available && !host.writeBlocked?.()
-  // why, in the page's own words, when the host says (LB-542 0B: "This is an older version. Go
-  // back to the latest to edit."); the Word pane has no such line
+  // why, in the page's own words, when the host says (LB-542 0B; since the PM's 9 Nov rulings:
+  // "Out for signature or signed, so it is read only."); the Word pane has no such line
   const cannotWriteWhy = (host.available && host.writeBlocked?.()) || undefined
 
   return {
@@ -228,8 +228,8 @@ export function useReviewSession(sessionKey: string) {
     runStartedAt: isRunning ? watched?.startedAt : undefined,
     runFailure,
     /** Runs need Word: outside it there is no document to read. */
-    // a run only reads the document: on the web it runs while writing is off (an older version on
-    // show, a signed document); in Word the two are the same test (LB-542 0B)
+    // a run only reads the document: on the web it runs while writing is off (a version out for
+    // signature or signed); in Word the two are the same test (LB-542 0B)
     onRunPlaybook: host.available ? runPlaybookById : undefined,
     /** why a run cannot start here, in words; the Word pane's own line when absent */
     cannotRunWhy: host.kind === 'web' && !host.available ? "Can't read this document. Upload it again as a new version to review it here." : undefined,

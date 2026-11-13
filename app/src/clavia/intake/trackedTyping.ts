@@ -49,6 +49,39 @@ export function setCaret(node: Node, offset: number): Range {
   return r
 }
 
+/**
+ * Whether the character beside `offset` in `text`, before it for Backspace (`back`) or after it
+ * for Delete, is white space. Such a space at the end of a line is not drawn (the browser folds
+ * it away), so the browser's own one-character step (`Selection.modify`) passes over it and takes
+ * the letter before instead: Backspace through a person's own tracked insertion then left its
+ * spaces behind, and once the letters ran out it struck the words before it. The page takes that
+ * one space itself (`extendOverSpace`).
+ */
+export function spaceBeside(text: string, offset: number, back: boolean): boolean {
+  const c = back ? text[offset - 1] : text[offset]
+  return c !== undefined && /\s/.test(c)
+}
+
+/**
+ * Extends the selection over the one white-space character beside the caret, when there is one
+ * (`spaceBeside`), and says whether it did; otherwise leaves it for the browser's own step.
+ */
+export function extendOverSpace(sel: Selection, back: boolean): boolean {
+  let node = sel.focusNode
+  let off = sel.focusOffset
+  if (node && node.nodeType !== Node.TEXT_NODE) {
+    let c: Node | null | undefined = back ? node.childNodes[off - 1] : node.childNodes[off]
+    while (c && c.nodeType !== Node.TEXT_NODE) c = back ? c.lastChild : c.firstChild
+    if (!c) return false
+    node = c
+    off = back ? (c as Text).length : 0
+  }
+  if (!node || node.nodeType !== Node.TEXT_NODE) return false
+  if (!spaceBeside((node as Text).data, off, back)) return false
+  sel.extend(node, back ? off - 1 : off + 1)
+  return true
+}
+
 /** The text nodes a range touches, in page order. */
 export function textNodesIn(r: Range): Text[] {
   const c = r.commonAncestorContainer

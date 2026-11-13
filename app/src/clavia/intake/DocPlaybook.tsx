@@ -3,6 +3,12 @@
 // (documentHost/web). Its states and behaviour are the Word add-in's, with no change
 // (legal-document.run-playbook.r.same-as-word); the legal side only (the page passes it in only
 // for them, legal-document.run-playbook.r.the-tab-for-non-legal).
+//
+// LB-561: it works on the version on show, through that version's own editable doc: Run and
+// Re-run check it, Apply writes into it and Undo takes an apply out of the doc it went into
+// (legal-document.run-playbook.r.switching-the-version-on-show). Each version keeps its last run
+// while the page is open (./versionDoc `paneSessionKey`); the stored run stays one per reader,
+// document and playbook, naming the version it read (7B, legal-document.run-playbook.r.where-a-run-is-kept).
 
 import { Suspense, useState, type RefObject } from 'react'
 import { lazyWithReload } from '@/lib/lazyWithReload'
@@ -11,8 +17,9 @@ import { DocumentHostProvider } from '@/documentHost/context'
 import { markClause } from '@/documentHost/web/mark'
 import { useWebHost } from '@/documentHost/web/webHost'
 import { useSignedInUser } from '@/data'
-import { editBlockedBy } from '@/data/liveDoc'
 import { ReviewSheetContainer } from '@/review/sheetContainer'
+
+import { paneSessionKey, paneVersion, paneWriteBlocked } from './versionDoc'
 
 import type { IntakeDocument } from '@/clavia/data/intake'
 
@@ -23,47 +30,48 @@ export default function DocPlaybook({
   doc,
   request,
   pageRef,
-  latest = true,
+  at,
 }: {
   doc: IntakeDocument
   request: { id: string; request_key?: string }
   /** the page's editor root, where a clause is marked when its row is opened */
   pageRef: RefObject<HTMLElement | null>
-  /** the version on show is the document's newest: only then can the pane write (LB-542 0B) */
-  latest?: boolean
+  /** where the version on show sits in `doc.versions`; the newest when left out */
+  at?: number
 }) {
   const me = useSignedInUser()
   // the pane's own box: the review's sheets open inside it, not across the whole page (LB-541)
   const [sheets, setSheets] = useState<HTMLDivElement | null>(null)
-  const newest = doc.versions[doc.versions.length - 1]
+  const on = paneVersion(doc, at ?? doc.versions.length - 1)
   const host = useWebHost(
     {
       id: doc.id,
       title: doc.title,
       requestId: request.request_key || request.id,
       requestRowId: request.id,
-      // the live document is always the newest version: that is what a run reads and an apply writes
-      version: newest?.n ?? doc.versions.length,
-      artifactId: doc.artifactId,
+      // the version on show and its own doc: what a run reads and names, and what an apply writes
+      version: on.n,
+      artifactId: on.artifactId,
     },
     {
       me: { userId: me.userId, name: me.name },
       page: () => pageRef.current,
-      // out for signature or signed: Apply is off with the page's own reason
-      // (legal-document.apply-suggestion.r.a-read-only-document-is-refused)
-      // the page's own reason the document cannot take an edit: an older version on show (LB-542 0B),
-      // out for signature or signed, or added before editing (legal-document.apply-suggestion)
-      locked: editBlockedBy({ legal: true, latest, artifactId: doc.artifactId, locked: doc.locked }),
+      // the page's own reason the version on show cannot take an edit: one stored before every
+      // version was editable, out for signature or signed (every version), or added before editing
+      // (legal-document.apply-suggestion.r.apply-works-on-the-version-on-show)
+      locked: paneWriteBlocked(doc, on),
       marker: () => ({ markClause: (ids, text) => (pageRef.current ? markClause(pageRef.current, ids, text) : false) }),
     },
   )
+  const sessionKey = paneSessionKey(doc.id, on)
   return (
     <DocumentHostProvider host={host}>
       <ReviewSheetContainer.Provider value={sheets}>
         <div className="rqp-cp-sheets" ref={setSheets}>
           <Suspense fallback={<p className="rqp-cp-none">Opening the playbook review…</p>}>
-            {/* one review per document, kept while the page is open and not after a reload */}
-            <PlaybookReviewScreen sessionKey={`request-doc:${doc.id}`} />
+            {/* one review per version on show, kept while the page is open and not after a reload;
+                a run going finishes into the key it started under, whatever is on show by then */}
+            <PlaybookReviewScreen key={sessionKey} sessionKey={sessionKey} />
           </Suspense>
         </div>
       </ReviewSheetContainer.Provider>

@@ -8,7 +8,7 @@
 //
 // It shows the newest version only: that is the one Clavia proposes into and the one edited in
 // place. Comments, the version list and the document menu stay on the request page.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
@@ -17,6 +17,8 @@ import { isComparisonDoc, isRedlineVersion } from '@/clavia/intake/CompareDialog
 import EmailWithOutlook from '@/clavia/intake/EmailWithOutlook'
 import LiveDocEditor from '@/clavia/intake/LiveDocEditor'
 import { NO_WORD_FOR_REDLINE, pdfComparison, readDocuments, shortTitle, useDocumentFiles, wordLabel, type LiveVersion } from '@/clavia/intake/requestDocuments'
+import { versionLocked } from '@/clavia/intake/versionDoc'
+import { needsOwnDoc, ownDocLine, useVersionDocs } from '@/clavia/intake/ownVersionDoc'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { Tip } from '@/clavia/shared/Tip'
 import word from '@/clavia/icons/brand/word.svg'
@@ -37,7 +39,6 @@ import {
   useRequestDocuments,
   useSignedInUser,
 } from '@/data'
-import { restartKey } from '@/data/restartApproval'
 import { requestDocumentHref } from '@/data/proposeEdit'
 
 const DOWN_D = '<path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 19.5h14"/>'
@@ -58,7 +59,9 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
   const doc = docs.find((d) => d.id === documentId) ?? null
   const at = doc ? doc.versions.length - 1 : -1
   const ver: LiveVersion | null = doc && at >= 0 ? (doc.versions[at] as LiveVersion) : null
-  const { download, openWord, busy } = useDocumentFiles()
+  // PM ruling 2: a version with no doc of its own is made one before its first edit (./ownVersionDoc)
+  const versionDocs = useVersionDocs()
+  const { download, openWord, busy } = useDocumentFiles(versionDocs.ensure)
   const { data: settingsRows } = useIntakeSettings()
   const mailFrom = settingsRows?.[0]?.outlook
   const { whatChanged } = useEmailWhatChanged()
@@ -71,33 +74,24 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
 
   const cpName = r?.counterparty_info?.name ?? null
   const title = doc ? shortTitle(doc, cpName) : 'Document'
-  const editWhy =
-    doc && ver
-      ? editBlockedBy({
-          legal,
-          latest: true,
-          artifactId: doc.artifactId,
-          locked: doc.locked,
-        })
-      : null
-  const typesHere = !!doc?.artifactId && !!ver && editWhy === null
+  // the newest version, and its own doc (LB-561: each version has its own; made here when it has none, PM ruling 2)
+  const verDoc = doc && ver ? versionDocs.docOf(doc, at) : undefined
+  // only the version sent for signature is locked (PM ruling 5)
+  const verLocked = doc && ver ? versionLocked(doc, at) : false
+  const ownDocState = doc && ver ? versionDocs.stateOf(doc, at) : undefined
+  const makeOwnDoc = !!doc && !!ver && !pdfComparison(ver) && needsOwnDoc(doc, at, { legal, state: ownDocState })
+  useEffect(() => {
+    if (makeOwnDoc && doc) void versionDocs.ensure(doc, at).catch(() => undefined)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [makeOwnDoc, doc?.id, at])
+  const ownLine = legal && !verDoc && !verLocked ? ownDocLine(ownDocState ?? (makeOwnDoc ? { making: true } : undefined), `v${at + 1}`) : null
+  const editWhy = doc && ver ? (ownLine ?? editBlockedBy({ legal, artifactId: verDoc, locked: verLocked })) : null
+  const typesHere = !!verDoc && !!ver && editWhy === null
   // not typed into here (outside legal, or locked): the live doc read only, its tracked changes on
   // show, as the request page shows it outside legal (LB-76 step 1)
-  const readsLive = !typesHere && !signedIn.loading && !!doc?.artifactId && !!ver && !isComparisonDoc(doc) && !isRedlineVersion(ver) && !unreadable
+  const readsLive = !typesHere && !signedIn.loading && !!doc && !!verDoc && !!ver && !isComparisonDoc(doc) && !isRedlineVersion(ver) && !unreadable
   const docxUrl = ver?.url && /\.docx$/i.test(ver.file ?? '') && !ver.redline?.length ? ver.url : undefined
   const goToRequest = () => navigate(requestDocumentHref(requestNumber, documentId))
-
-  // A save that wrote words is kept as the request page keeps it, so opening the request asks
-  // to restart a waiting approval (legal-document.edit-in-place.r.leaving-after-edits-asks-to-
-  // restart-an-approval): this panel cannot ask, so the request page does, on its next opening.
-  const wrote = () => {
-    if (!doc || !ver || !signedIn.userId) return
-    try {
-      window.localStorage.setItem(restartKey(signedIn.userId, { docId: doc.id, version: ver.position ?? at + 1 }), String(Date.now()))
-    } catch {
-      // storage refused: the edit is saved; only the later question is lost
-    }
-  }
 
   const body = (() => {
     if (error || docsError) {
@@ -116,16 +110,18 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
         />
       )
     }
-    if (typesHere && doc.artifactId) {
+    if (typesHere && verDoc) {
       return (
         <LiveDocEditor
-          key={`${doc.id}:${doc.versions.length}`}
-          artifactId={doc.artifactId}
+          key={`${doc.id}:${doc.versions.length}:${verDoc}`}
+          artifactId={verDoc}
           documentId={doc.id}
+          // the save is recorded on this version; on one whose approval waits, the server marks this
+          // person so the request page asks to restart it at their next open (LB-561)
+          version={ver.position ?? at + 1}
           docxUrl={docxUrl}
           onActivity={() => refresh(ENTITY.legalActivity)}
           onSaveLine={setSaveLine}
-          onWrote={wrote}
           userId={signedIn.userId}
           userName={signedIn.name}
           canResolve={legal}
@@ -134,12 +130,12 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
         />
       )
     }
-    if (readsLive && doc.artifactId) {
+    if (readsLive && verDoc) {
       return (
         <LiveDocEditor
-          key={`ro:${doc.id}:${doc.versions.length}`}
+          key={`ro:${doc.id}:${doc.versions.length}:${verDoc}`}
           readOnly
-          artifactId={doc.artifactId}
+          artifactId={verDoc}
           documentId={doc.id}
           docxUrl={docxUrl}
           userId={signedIn.userId}
@@ -155,7 +151,11 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
       <EmptyState
         size="box"
         title={editWhy ?? 'This document is shown on the request page'}
-        actions={[{ label: `Open ${r.request_key}`, onClick: goToRequest, primary: true }]}
+        actions={[
+          { label: `Open ${r.request_key}`, onClick: goToRequest, primary: true },
+          // its own doc could not be made: ask again (PM ruling 2)
+          ...(ownDocState && 'error' in ownDocState ? [{ label: 'Try again', onClick: () => versionDocs.retry(doc, at) }] : []),
+        ]}
       />
     )
   })()

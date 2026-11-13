@@ -49,10 +49,12 @@ function backTo(block: WrittenBlock, now: { md: string } | undefined, applied: A
 export function webUndo(callDoc: CallDoc, doc: Pick<WebDocument, 'artifactId'>) {
   return async (applied: Applied | null | undefined): Promise<HostResult> => {
     if (!applied?.written.length) return { ok: false, error: NOTHING_TO_UNDO, data: null }
-    if (!doc.artifactId) return { ok: false, error: UNREADABLE, data: null }
+    // the doc the apply went into, not the one on show now (LB-561: each version has its own)
+    const artifactId = applied.artifactId || doc.artifactId
+    if (!artifactId) return { ok: false, error: UNREADABLE, data: null }
     let read: Awaited<ReturnType<typeof readWebDoc>>
     try {
-      read = await readWebDoc(callDoc, doc.artifactId)
+      read = await readWebDoc(callDoc, artifactId)
     } catch (e) {
       return { ok: false, error: e instanceof Error ? e.message : UNREADABLE, data: null }
     }
@@ -71,7 +73,7 @@ export function webUndo(callDoc: CallDoc, doc: Pick<WebDocument, 'artifactId'>) 
     try {
       answer = await callDoc({
         method: 'POST',
-        path: `/api/doc/${doc.artifactId}/ops`,
+        path: `/api/doc/${artifactId}/ops`,
         body: {
           readRevision: read.revision,
           ops: plan.map((p) => ({

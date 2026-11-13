@@ -4,8 +4,9 @@ import { editBlockedBy } from '@/data/liveDoc'
 
 import { documentSelection, webHostFrom, type SelectionNow, type WebHostOptions } from './webHost'
 
-// LB-542 0B (Apoorva Ankit): while an older version is on show, Apply is off with the page's own
-// reason, as typing is; so are a document out for signature or signed, and one added before editing.
+// LB-542 0B (Apoorva Ankit): while the version on show cannot be typed into, Apply is off with the
+// page's own reason, as typing is: the version out for signature or signed, and one with no doc yet.
+// Since the PM's 9 Nov rulings (PR #496) an older version is typed into and takes an apply like the newest.
 
 const host = (locked: string | null, artifactId: string | null = 'art_1') =>
   webHostFrom({
@@ -26,9 +27,13 @@ describe('writing only to a document that can take an edit', () => {
     expect(host(null).writeBlocked?.()).toBeNull()
   })
 
-  it('is off on an older version, with the page’s own reason, and writes nothing', async () => {
-    const why = editBlockedBy({ legal: true, latest: false, artifactId: 'art_1' })
-    expect(why).toBe('This is an older version. Go back to the latest to edit.')
+  it('is on for an older version with its own doc (PM ruling 2)', () => {
+    expect(editBlockedBy({ legal: true, artifactId: 'art_v1' })).toBeNull()
+  })
+
+  it('is off on the version sent for signature, with the page’s own reason, and writes nothing', async () => {
+    const why = editBlockedBy({ legal: true, artifactId: 'art_1', locked: true })
+    expect(why).toBe('Out for signature or signed, so it is read only.')
     const h = host(why)
     // it can still be read and a playbook run on it; it cannot be written
     expect(h.available).toBe(true)
@@ -39,8 +44,8 @@ describe('writing only to a document that can take an edit', () => {
   })
 
   it('is off while out for signature or signed, and on a document added before editing', () => {
-    expect(host(editBlockedBy({ legal: true, latest: true, artifactId: 'art_1', locked: true })).writeBlocked?.()).toBe('Out for signature or signed, so it is read only.')
-    const notEditable = host(editBlockedBy({ legal: true, latest: true, artifactId: undefined }), null)
+    expect(host(editBlockedBy({ legal: true, artifactId: 'art_1', locked: true })).writeBlocked?.()).toBe('Out for signature or signed, so it is read only.')
+    const notEditable = host(editBlockedBy({ legal: true, artifactId: undefined }), null)
     expect(notEditable.available).toBe(false)
     expect(notEditable.writeBlocked?.()).toContain('added before editing')
   })
@@ -81,5 +86,58 @@ describe('the selection Ask Clavia shows as its chip', () => {
     expect(documentSelection(page, now(node(false)))).toBe('')
     expect(documentSelection(page, now(null))).toBe('')
     expect(documentSelection(null, now(node(false)))).toBe('')
+  })
+})
+
+// LB-561: the pane works on the version on show through its own doc
+// (task:apply-writes-into-the-version-on-show, task:a-run-names-the-version-it-read)
+describe('working on the version on show', () => {
+  type Call = { method: string; path: string; body?: unknown }
+  const v1Doc = (calls: Call[], comments: unknown[] = []) =>
+    webHostFrom({
+      callDoc: async (input: Call) => {
+        calls.push(input)
+        if (input.method === 'POST') return { revision: 3, results: [{ ok: true, newIds: ['b1'] }] }
+        return input.path.endsWith('/outline')
+          ? { revision: 2, blocks: [{ id: 'b1', type: 'paragraph', text: 'It lasts two years.', hash: 'h1' }] }
+          : { revision: 2, doc: { tabs: [{ blocks: [{ id: 'b1', content: 'It lasts two years.' }] }] } }
+      },
+      changeComment: async (input: unknown) => {
+        comments.push(input)
+        return {}
+      },
+      doc: { id: 'DOC-1', title: 'NDA', requestId: 'RQ-1', requestRowId: 'e_rq', version: 1, artifactId: 'art_v1' },
+      me: () => ({ name: 'Ana' }),
+      page: () => null,
+      locked: () => null,
+      marker: () => null,
+    } as unknown as WebHostOptions)
+
+  it('applies into the doc of the version on show, and keeps it on the card for its Undo', async () => {
+    const calls: Call[] = []
+    const outcome = await v1Doc(calls).apply({ clause: { id: 'c', title: 'Term', diffHtml: 'It lasts <del>two</del><ins>three</ins> years.' }, records: {}, mode: 'tracked' })
+    expect(outcome.code).toBe('done')
+    expect(calls.filter((c) => c.method === 'POST').map((c) => c.path)).toEqual(['/api/doc/art_v1/ops'])
+    expect((outcome.records.c.web as { artifactId?: string }).artifactId).toBe('art_v1')
+  })
+
+  // task:a-thread-stays-on-its-version: Apply with comment starts its thread on the version on show
+  it('starts an Apply with comment’s thread on the version it applied into', async () => {
+    const comments: unknown[] = []
+    const outcome = await v1Doc([], comments).apply({
+      clause: { id: 'c', title: 'Term', diffHtml: 'It lasts <del>two</del><ins>three</ins> years.' },
+      records: {},
+      mode: 'tracked+comment',
+      commentText: 'Our term, per the playbook',
+    })
+    expect(outcome.code).toBe('done')
+    expect(comments).toEqual([expect.objectContaining({ op: 'add', documentId: 'DOC-1', version: 1, text: 'Our term, per the playbook' })])
+  })
+
+  it('names the version the run read, at the document’s one address (one record per reader, document and playbook)', () => {
+    const source = v1Doc([]).source()
+    expect(source.version).toBe(1)
+    expect(source.documentId).toBe('DOC-1')
+    expect(source.url).not.toMatch(/v=|version/)
   })
 })

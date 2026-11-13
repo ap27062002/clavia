@@ -268,6 +268,14 @@ export interface LegalDocumentVersion {
   /** the live doc's revision this version froze (Save Version, Document Add) */
   revision?: number
   /**
+   * the people who typed into this version on the page while its approval waited and were not
+   * asked yet whether to restart it (LB-561, legal-document.edit-in-place.r.restart-approval-after-
+   * a-closed-tab): their platform user ids. `Legal Document | Approval` adds the saver on a page
+   * save (`clear`), drops them on `asked`, and drops every mark once the approval stops waiting or
+   * is asked again.
+   */
+  askRestart?: unknown[]
+  /**
    * words typed in place into this version before the next was uploaded (LB-459), kept by
    * `Legal Document | Add` as a snapshot of the live doc: its own version number there, the
    * revision, who typed, and when. Read with `versionEdits`.
@@ -275,6 +283,20 @@ export interface LegalDocumentVersion {
   edits?: unknown
   /** the editable doc's own version number for this version: none means it has no text to compare */
   docVersion?: number
+  /**
+   * LB-561: the handle of this version's own editable doc, kept on every version added once every
+   * version is editable (legal-document.f.artifact-id; the key is the developers'). A version stored
+   * before has none, except the last one, which keeps the row's old live doc here once a newer one comes.
+   */
+  artifactId?: string
+  /**
+   * PM ruling 5 of 2026-11-09 (legal-document.r.the-signing-lock-covers-the-version-sent): this
+   * version's own signing, once Legal Intake | Signing keeps it per version. Out or signed, it is
+   * locked; declined or voided, it is not. Read with `versionLockedOf`.
+   */
+  signing?: { state?: string; envelopeId?: string } | string
+  /** this version's own lock flag, beside its `signing` (the same reading as SharePoint's `lockedOf`) */
+  locked?: boolean
   at?: number
 }
 
@@ -293,7 +315,14 @@ export interface LegalDocumentRow {
   locked?: boolean
   /** where it stands with the signers, as Legal Intake | Signing keeps it: absent when it has
    *  never gone out (legal-document.f.signing) */
-  signing?: { state?: 'out' | 'signed' | 'declined' | 'voided' | string; envelopeId?: string }
+  signing?: {
+    state?: 'out' | 'signed' | 'declined' | 'voided' | string
+    envelopeId?: string
+    /** the version the envelope carried, by its place from 1: the document-level lock then locks only it (PM ruling 5) */
+    v?: number | string
+    /** the versions the envelope carried, when more than one (PM ruling 5) */
+    versions?: (number | string)[]
+  }
   /** the document's working copy in SharePoint, set by Legal Document | SharePoint */
   editorFile?: LegalEditorFile
   /** the editable doc the platform keeps for it (`/api/doc/<artifactId>`); empty when none was made */
@@ -337,6 +366,22 @@ export interface LegalEditorFile {
    * (`word` empty when Word took the paragraph out) until legal settles each (LB-507)
    */
   clashes?: { blockId?: string; word?: string; by?: string; at?: number }[]
+  /**
+   * LB-561: when SharePoint's sync met an expired or revoked sign-in (epoch ms): the session is
+   * paused, keeping what changed on either side, until Check again catches it up (legal-document.reconnect-editor)
+   */
+  pausedAt?: number
+  /** LB-535: when a Clavia pane in Word last called in for this file, and when the server last saw it (epoch ms) */
+  addinAt?: number
+  addinSeenAt?: number
+  /**
+   * LB-561: the Word session of each version that has its own working file, by version number
+   * (`editorFile.versions["<n>"]`, the PM's 9 Nov ruling 6): the same fields as the document's one
+   * session (openedAt, openedBy, addinAt, addinSeenAt, …); a session opened before LB-561 stays at
+   * the top for the version `version` names
+   * (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file)
+   */
+  versions?: Record<string, LegalEditorFile>
 }
 
 /** One reply inside a thread's `replies[]`. The automation ids them `r<epoch-ms>`. */
@@ -657,6 +702,12 @@ export interface RequestDocumentRow {
   locked?: boolean
   /** `signing.state` as stored: out | signed | declined | voided, absent when never sent */
   signing_state?: string
+  /**
+   * The document-level signing lock as stored (`locked`, or `signing.state` out or signed), and the
+   * versions it names (`signing.v` / `signing.versions`, by place from 1): read per version by
+   * `versionLockedOf` (PM ruling 5, legal-document.r.the-signing-lock-covers-the-version-sent).
+   */
+  signing_lock?: { on: boolean; versions: number[] }
   editorFile?: LegalEditorFile
   /** the editable doc behind it, what editing in place reads and writes (LB-76) */
   artifact_id?: string
@@ -705,10 +756,16 @@ export interface DocumentVersionRow {
   }
   /** the live doc's revision this version froze */
   revision?: number
+  /** the user ids of who typed into it while its approval waited and is still to be asked to restart it (LB-561) */
+  ask_restart?: string[]
   /** has an editable doc behind it (`docVersion`): a side Compare can read */
   has_text?: boolean
+  /** LB-561: the version's own editable doc (`versions[].artifactId`), absent for one stored before */
+  artifact_id?: string
   /** words typed in place into this version before the next was uploaded (LB-459) */
   edits?: VersionEdits
+  /** out for signature or signed: this version alone is read only (PM ruling 5, `versionLockedOf`) */
+  locked?: boolean
 }
 
 /** A reply as a card draws it. */
@@ -1770,6 +1827,7 @@ export function adaptDocument(row: LegalDocumentRow): RequestDocumentRow {
     shared: row.shared,
     locked: opensReadOnly(row),
     signing_state: row.signing?.state || undefined,
+    signing_lock: documentSigningLock(row),
     editorFile: row.editorFile,
     artifact_id: row.artifactId || undefined,
     versions: row.versions,
@@ -1786,9 +1844,47 @@ export function opensReadOnly(row: Pick<LegalDocumentRow, 'locked' | 'versions'>
   return row.locked === true || (current?.signedCopy != null && current.signedCopy !== '') || current?.pdf === true
 }
 
+const signingState = (sg: unknown): string =>
+  String(sg && typeof sg === 'object' ? ((sg as { state?: unknown }).state ?? '') : (sg ?? '')).trim().toLowerCase()
+
+const placeOf = (x: unknown): number | null => {
+  const k = typeof x === 'number' ? x : typeof x === 'string' && /^\d+$/.test(x.trim()) ? Number(x.trim()) : NaN
+  return Number.isInteger(k) && k >= 1 ? k : null
+}
+
 /**
- * The version Open in Word's shared file holds: the latest one only. An older version on screen is
- * given as its own Word file instead (legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file, LB-491).
+ * The document-level signing lock (`locked`, or `signing.state` out or signed) and the versions it
+ * names (`signing.v`, `signing.versions`, by place from 1). One that names none was written before
+ * the lock was per version, and still locks every version (the fallback of PM ruling 5).
+ */
+export function documentSigningLock(row: Pick<LegalDocumentRow, 'locked' | 'signing'>): { on: boolean; versions: number[] } {
+  const sg = row.signing
+  const named = [...(Array.isArray(sg?.versions) ? sg.versions : []), ...(sg?.v != null ? [sg.v] : [])].flatMap((x) => {
+    const k = placeOf(x)
+    return k ? [k] : []
+  })
+  const on = row.locked === true || String(row.locked) === 'true' || ['out', 'signed'].includes(signingState(sg))
+  return { on, versions: [...new Set(named)] }
+}
+
+/**
+ * Whether the version at `position` (its place from 1) is locked: PM ruling 5 of 2026-11-09, the
+ * signing lock covers only the version sent (legal-document.r.the-signing-lock-covers-the-version-sent).
+ * Locked while its own envelope is out or once signed (`versions[n].signing`, `versions[n].locked`),
+ * when it is a signed copy or a PDF, or under a document-level lock that names it; a document-level
+ * lock naming no version still locks every version. Declined or voided is unlocked. The same
+ * reading as Legal Document | SharePoint's `lockedOf`.
+ */
+export function versionLockedOf(lock: { on: boolean; versions: number[] } | undefined, v: LegalDocumentVersion | undefined, position: number): boolean {
+  if (lock?.on && (lock.versions.length ? lock.versions.includes(position) : true)) return true
+  if (!v) return false
+  return v.locked === true || ['out', 'signed'].includes(signingState(v.signing)) || (v.signedCopy != null && v.signedCopy !== '') || v.pdf === true
+}
+
+/**
+ * Whether `v` is the document's newest version, by identity or by its stored number. (Before
+ * LB-561 this decided which version Open in Word's one shared file held; since the PM's 9 Nov
+ * ruling 3 every version opens as its own file, so it only names the newest.)
  */
 export const isLatestVersion = <V extends { n?: number }>(versions: readonly V[], v: V): boolean => {
   const last = versions[versions.length - 1]
@@ -1896,6 +1992,13 @@ export function pendingApproval(v: LegalDocumentVersion): DocumentVersionRow['ap
   }
 }
 
+/** The stored "ask at next open" marks on a version (LB-561): the user ids, each once. */
+export function restartMarks(raw: unknown): DocumentVersionRow['ask_restart'] {
+  if (!Array.isArray(raw)) return undefined
+  const out = [...new Set(raw.flatMap((m) => (typeof m === 'string' && m ? [m] : typeof m === 'number' ? [String(m)] : [])))]
+  return out.length ? out : undefined
+}
+
 export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionRow[] {
   return docs.flatMap((d) =>
     (d.versions ?? [])
@@ -1919,10 +2022,15 @@ export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionR
           is_redline: Array.isArray(v.redline) && v.redline.length > 0,
           redline: Array.isArray(v.redline) ? v.redline : undefined,
           approved: (v.ap ?? v.approval)?.state === 'approved',
+          // LB-561: who is still to be asked to restart its approval
+          ask_restart: restartMarks(v.askRestart),
           approval_pending: pendingApproval(v),
           revision: typeof v.revision === 'number' ? v.revision : undefined,
           has_text: typeof v.docVersion === 'number',
+          artifact_id: typeof v.artifactId === 'string' && v.artifactId ? v.artifactId : undefined,
           edits: versionEdits(v.edits),
+          // PM ruling 5: only the version sent is locked
+          locked: versionLockedOf(d.signing_lock ?? { on: d.locked === true, versions: [] }, v, i + 1),
         } satisfies DocumentVersionRow
       })
       .sort((a, b) => (a.number ?? 0) - (b.number ?? 0)),

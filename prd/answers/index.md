@@ -106,7 +106,7 @@ Thing page: [part-4-requests/legal-document/00-about.md](../part-4-requests/lega
 - [Open a document in Word or Google Docs](legal-document-open-in-editor.md) (`legal-document.open-in-editor`)
 - [Clavia proposes edits to a request's document from a chat](legal-document-propose-edits-by-chat.md) (`legal-document.propose-edits-by-chat`)
 - [Close an idle editor session](legal-document-reclaim-as-version.md) (`legal-document.reclaim-as-version`)
-- [Reconnect the editor connector after a token expires](legal-document-reconnect-editor.md) (`legal-document.reconnect-editor`)
+- [Catch Word up after the workspace's SharePoint sign-in is renewed](legal-document-reconnect-editor.md) (`legal-document.reconnect-editor`)
 - [Ask Clavia for other wording on a playbook suggestion (Edit with AI)](legal-document-refine-suggestion.md) (`legal-document.refine-suggestion`)
 - [Run a playbook on a request's document from its side pane](legal-document-run-playbook.md) (`legal-document.run-playbook`)
 - [Save a document's live doc as its next version](legal-document-save-version.md) (`legal-document.save-version`)

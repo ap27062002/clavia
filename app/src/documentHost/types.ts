@@ -62,8 +62,9 @@ export interface DocumentHost {
   available: boolean
   /**
    * Why the document cannot take an edit right now, in the page's own words, or null. The web
-   * host's request document: an older version on show (LB-542 0B), out for signature or signed,
-   * added before editing. Reading and running stay open; Apply, Undo and Accept are not drawn.
+   * host's request document: the version on show out for signature or signed (PM ruling 5), or
+   * not yet given its own editable doc. No older-version reason since every version is editable
+   * (PM ruling 2 of 2026-11-09). Reading and running stay open; Apply, Undo and Accept are not drawn.
    * The Word host has none.
    */
   writeBlocked?: () => string | null

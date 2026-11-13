@@ -30,7 +30,7 @@ import LiveDocEditor, { type LiveDocHandle } from '@/clavia/intake/LiveDocEditor
 import { useBlankMarks } from '@/clavia/intake/docBlanks'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import SnapshotView from '@/clavia/intake/SnapshotView'
-import { keptRestarts, restartKey, restartQuestion, shouldAskRestart, sortKept, type EditedVersion, type PendingAsk } from '@/data/restartApproval'
+import { marksToAsk, restartQuestion, shouldAskRestart, type EditedVersion, type PendingAsk } from '@/data/restartApproval'
 import type { RedlineRow } from '@/clavia/intake/redlineMarks'
 import { docsView } from '@/clavia/intake/docsView'
 import { wordVersionOf } from '@/clavia/intake/commentWays'
@@ -69,6 +69,8 @@ import { Tile, extOf } from '@/clavia/shared/cells'
 import { isTall } from './composerHeight'
 import { measureCaret } from './caretPoint'
 import { Words } from './mentionWords'
+import WordPausedDialog from './WordPausedDialog'
+import { PAUSE_POPUP_START, WORD_PAUSED_BAND_ACT, closePausePopup, pausePopupShows, pausedDocuments, reopenPausePopup } from './wordPause'
 import {
   dealTeamAsk,
   dealTeamRefusal,
@@ -176,6 +178,7 @@ import {
   useCompareDocuments,
   useRestartApproval,
   editBlockedBy,
+  snapshotDocOf,
   unresolvedComments,
   counterpartyEdit,
   counterpartyNameEdit,
@@ -191,6 +194,7 @@ import {
 } from '@/data'
 import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
 import { NO_WORD_FOR_REDLINE, pdfComparison, readDocuments, shortTitle, titleOf, useDocumentFiles, wordLabel, type LiveVersion } from './requestDocuments'
+import { versionInWord, wordLines } from './wordSessions'
 import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import EmailWithOutlook from './EmailWithOutlook'
@@ -200,6 +204,8 @@ import { ChangeSignerDialog, useRemindSigners, VoidDialog } from './SigningDialo
 import { docSigning, docSigningMenu, envelopeForDoc, liveEnvelopes, readyToComplete, remindableEnvelopeFor, type DocSigning } from './envelopeCard'
 import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, newVersionBlock, sendMenuBlock, providerOf, type SignatureDoc } from './sendSignature'
 import { lookingAt } from './versionName'
+import { versionLocked, withVersionDoc } from './versionDoc'
+import { needsOwnDoc, ownDocLine, useVersionDocs } from './ownVersionDoc'
 import { useVersionWords } from './versionWords'
 import { remoteDocs, type RemoteDocs } from './remoteDocs'
 import { LEGAL_INTAKE_DOCUSIGN_CALL, sendBindingFor, useDocuSignHandoff, useEnvelopeAction, useEnvelopeSync, useSendForSignature } from '@/data/signing'
@@ -255,15 +261,15 @@ const DOTS = <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="3.5" cy="8
 const DOWN_D = '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>'
 
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
-/** Open in Word reads the document's working version. A comparison is saved as a Word file now
- *  (LB-194); one saved before that is a PDF, with no Word file behind it, so Word is not offered for it */
-const redlineLatest = (d: IntakeDocument) => {
-  const v = d.versions[d.versions.length - 1]
+/** Open in Word opens the version the row shows, exactly (PM ruling 3). A comparison is saved as a
+ *  Word file now (LB-194); one saved before that is a PDF, with no Word file behind it, so Word is not offered for it */
+const pdfAt = (d: IntakeDocument, i: number) => {
+  const v = d.versions[i]
   return !!v && pdfComparison(v)
 }
 /** A menu's Open in Word, off for an old PDF comparison, says why on hover (LB-194). */
-const wordWhy = (d: IntakeDocument, items: MenuEntry[]): MenuEntry[] =>
-  redlineLatest(d) ? items.map((e) => ('label' in e && e.label === wordLabel(d) ? { ...e, why: NO_WORD_FOR_REDLINE } : e)) : items
+const wordWhy = (d: IntakeDocument, i: number, items: MenuEntry[]): MenuEntry[] =>
+  pdfAt(d, i) ? items.map((e) => ('label' in e && e.label === wordLabel(d, d.versions[i] as LiveVersion) ? { ...e, why: NO_WORD_FOR_REDLINE } : e)) : items
 const hm = (epoch: number) => new Date(epoch).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 const longDate = (epoch?: number) =>
   typeof epoch === 'number' && Number.isFinite(epoch)
@@ -595,6 +601,7 @@ function DocRow({
   onMore,
   signing,
   onChangeSigner,
+  onPauseHelp,
   busy = null,
 }: {
   d: IntakeDocument
@@ -613,11 +620,21 @@ function DocRow({
   signing: DocSigning | null
   /** Change signer for a bounced signer, by their place in the envelope; absent for anyone else */
   onChangeSigner?: (signer: number) => void
+  /** LB-561: reopens the Word sync paused popup from the row's band; absent for anyone who may not open it in Word */
+  onPauseHelp?: () => void
   /** a comparison being made as its next version: the line says so, with the ring turning */
   busy?: string | null
 }) {
   const v = d.versions[d.versions.length - 1]
   const when = v ? pbWhen(v.when) : null
+  // LB-561: one line per version open in Word, and a band per paused one (./wordSessions)
+  const word = wordLines(
+    d.wordSessions ?? [],
+    v?.n ?? d.versions.length,
+    (n) => `v${Math.max(0, d.versions.findIndex((x) => (x.n ?? 0) === n)) + 1}`,
+    (ms) => pbWhen(new Date(ms).toISOString()),
+  )
+  const editing = word.filter((l) => !l.paused)
   return (
     <div
       className={`rqp-dc${on ? ' is-on' : ''}${busy ? ' is-busy' : ''}`}
@@ -639,19 +656,45 @@ function DocRow({
       <Tile kind="file" ext={extOf(v?.file || d.title)} />
       <span className="rqp-person-t" title={titleOf(d)}>
         <span className="rqp-pc-n">{shortTitle(d, cpName)}</span>
-        <span className="rqp-pc-r" title={d.editor?.error}>
+        <span className="rqp-pc-r" title={editing.find((l) => l.error)?.error}>
           {busy
             ? busy
-            : d.editor
-            ? // Open in Word's SharePoint file is live: Word's changes come back on their own, unless
-              // the sync says they cannot (LB-493: its reason is the tooltip)
-              `Editing in Word${d.editor.since ? ` since ${pbWhen(new Date(d.editor.since).toISOString())}` : ''}${d.editor.by.length ? ` by ${d.editor.by.join(', ')}` : ''}${d.editor.error ? ' · Word’s edits are not coming back' : ''}`
+            : editing.length
+            ? // Open in Word's SharePoint files are live: Word's changes come back on their own, unless
+              // the sync says they cannot (LB-493: its reason is the tooltip); one line per version (LB-561)
+              editing.map((l, i) => (
+                <span key={l.version}>
+                  {i > 0 && <br />}
+                  {l.text}
+                </span>
+              ))
             : when
               ? /,/.test(when)
                 ? when
                 : `${when}, ${hm(new Date(v!.when).getTime())}`
               : 'No version yet'}
         </span>
+        {/* LB-561: a Word file whose sync is paused on the workspace's expired SharePoint sign-in:
+            "Word sync paused", whose action reopens the popup (legal-document.reconnect-editor) */}
+        {word
+          .filter((l) => l.paused)
+          .map((l) => (
+            <span key={`word-${l.version}`} className="rqp-dc-warn" role="note">
+              <span className="rqp-dc-warn-t">{l.text}</span>
+              {onPauseHelp && (
+                <button
+                  className="rqp-dc-warn-act"
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onPauseHelp()
+                  }}
+                >
+                  {WORD_PAUSED_BAND_ACT}
+                </button>
+              )}
+            </span>
+          ))}
         {/* THE ROW'S SIGNING WARNINGS (LB-540): a bounced email, with Change signer for the assignee
             or a legal admin (legal-request.r.a-bounce-tells-the-assignee-and-offers-change-signer),
             an envelope changed inside DocuSign, a decline or an expiry */}
@@ -882,8 +925,11 @@ export default function RequestPage() {
   const docGate = useOneAtATime()
   // Try again on a wait's red step: one press, one call (dec.2026-10-29.one-call-at-a-time-per-control)
   const addGate = useOneAtATime()
+  // PM ruling 2 of 2026-11-09: a version stored before every version was editable gets its own doc
+  // before its first edit or open for editing (`op: "ownDoc"`), once, however it is reached (./ownVersionDoc)
+  const versionDocs = useVersionDocs()
   // Download and Open in Word, one Word file at a time (dec.2026-10-29.one-call-at-a-time-per-control)
-  const { download, openWord, busy: wordBusy } = useDocumentFiles()
+  const { download, openWord, busy: wordBusy } = useDocumentFiles(versionDocs.ensure)
   const [confirmDeleteDoc, setConfirmDeleteDoc] = useState<IntakeDocument | null>(null)
   // THE ONE RENAME renames the version on show, never the document's title (LB-348): QA's
   // answer, and the prototype's renameVersion. Held here because the ⋯ menu that opened it has
@@ -1500,6 +1546,9 @@ export default function RequestPage() {
     [docRows, versionRows],
   )
   const events = useMemo(() => readActivity(activityRows ?? [], r, new Set(docs.map((d) => d.id))), [activityRows, r, docs])
+  // LB-561: while Word sync is paused, a popup says what to do, once per paused document (./wordPause)
+  const [pausePopup, setPausePopup] = useState(PAUSE_POPUP_START)
+  const pausedIds = pausedDocuments(docs).map((d) => d.id)
 
   // WHILE A DOCUMENT IS OPEN IN WORD, Word's edits and comments come back on their own (the
   // SharePoint sync, every minute: comments at once, the text once the file has been idle). The
@@ -1508,7 +1557,8 @@ export default function RequestPage() {
   // show without a reload. Whenever the window gets focus or the tab comes back into view they are
   // read too, Word session or not: a session that closed while Word stayed open (its tab hidden)
   // opens again from Word, and the page must see it open without a reload (LB-535).
-  const editingInWord = docs.some((d) => d.editor)
+  // any version's Word session, not only the newest's (LB-561, r.the-page-re-reads-while-word-has-the-file)
+  const editingInWord = docs.some((d) => d.editor || d.wordSessions?.length)
   useEffect(() => {
     let last = 0
     // a tab switch fires both focus and visibilitychange: one read for the two
@@ -1536,16 +1586,14 @@ export default function RequestPage() {
   const latestI = doc ? doc.versions.length - 1 : 0
   const at = doc ? Math.min(vi ?? latestI, Math.max(0, latestI)) : 0
   const ver: LiveVersion | null = doc ? (doc.versions[at] ?? null) : null
+  // LB-561: the editable doc of the version on show, older ones too (legal-document.edit-in-place.
+  // r.every-version-added-since-is-typed-into); for a version stored before then, the one `op:
+  // "ownDoc"` made for it on this page (PM ruling 2 of 2026-11-09), before the row is read again
+  const verDoc = doc && ver ? versionDocs.docOf(doc, at) : undefined
+  // only the version sent for signature is locked (PM ruling 5, legal-document.r.the-signing-lock-covers-the-version-sent)
+  const verLocked = doc && ver ? versionLocked(doc, at) : false
   // Why the version on show cannot be typed into, or null when it can (legal-document.edit-in-place)
-  const editWhy =
-    doc && ver
-      ? editBlockedBy({
-          legal,
-          latest: at === latestI,
-          artifactId: doc.artifactId,
-          locked: doc.locked,
-        })
-      : null
+  const editWhy = doc && ver ? editBlockedBy({ legal, artifactId: verDoc, locked: verLocked }) : null
   // A VERSION TYPED INTO BEFORE THE NEXT UPLOAD (LB-459, LB-590): it is shown with the words typed
   // into it, read only, from the snapshot `Legal Document | Add` kept. Only an upload makes a
   // version (pm:answers.md "a new version comes only from a user's own act"), so those words are
@@ -1559,26 +1607,46 @@ export default function RequestPage() {
   useEffect(() => {
     if (asUploadedAt && asUploadedAt !== verKey) setAsUploadedAt(null)
   }, [verKey, asUploadedAt])
-  const snapEdits = ver?.edits && doc?.artifactId && !asUploaded ? ver.edits : undefined
+  // the snapshot is read from the live doc every version stored before shared (LB-561: the last of
+  // them keeps it as its own, so it is no longer the row's `artifactId`)
+  const snapDoc = doc ? snapshotDocOf(doc) : undefined
+  const snapEdits = ver?.edits && snapDoc && !asUploaded ? ver.edits : undefined
+  // A VERSION WITH NO DOC OF ITS OWN IS MADE ONE AS LEGAL OPENS IT (PM ruling 2): the page then
+  // types into that version's own doc. While it is made the page says so; when it cannot be, why,
+  // with Try again, and the version stays read only. Not while its typed words are on show (read
+  // only, LB-590; Show as uploaded is the version that is typed into) nor an old PDF comparison
+  // (no words to make it from)
+  const ownDocState = doc && ver ? versionDocs.stateOf(doc, at) : undefined
+  const makeOwnDoc = !!doc && !!ver && !snapEdits && !pdfComparison(ver) && needsOwnDoc(doc, at, { legal, state: ownDocState })
+  useEffect(() => {
+    if (makeOwnDoc && doc) void versionDocs.ensure(doc, at).catch(() => undefined)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [makeOwnDoc, doc?.id, at])
+  const ownLine = legal && !verDoc && !verLocked ? ownDocLine(ownDocState ?? (makeOwnDoc ? { making: true } : undefined), `v${at + 1}`) : null
+  const ownFailed = !!ownDocState && 'error' in ownDocState
+  // the side pane's Playbook and Ask Clavia work on the version's doc just made, too
+  const paneDoc = useMemo(() => (doc ? withVersionDoc(doc, at, verDoc) : null), [doc, at, verDoc])
   // v=<n>e on a version with no edits (an old link, a removed snapshot): the address drops the e
   useEffect(() => {
     if (at0.edits && !docsLoading && docRows && ver && !ver.edits) go({ edits: undefined }, true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at0.edits, docsLoading, docRows, ver])
-  const typesHere = !snapEdits && !!doc?.artifactId && !!ver && editWhy === null
+  const typesHere = !snapEdits && !!verDoc && !!ver && editWhy === null
   // EVERYONE SEES THE TRACKED CHANGES (LB-76 step 1). The marks live in the live doc, not in
-  // the Word file, so a reader outside legal on the newest version is shown the live doc, read
-  // only, instead of the Word preview. A live doc that cannot be read falls back to the preview.
+  // the Word file, so a reader outside legal is shown the version's live doc, read only, instead
+  // of the Word preview: the newest, and since LB-561 any version with its own doc, whose marks
+  // are its own (legal-document.track-changes.r.each-version-keeps-its-own-marks). A live doc
+  // that cannot be read falls back to the preview.
   const [liveUnreadable, setLiveUnreadable] = useState<Set<string>>(() => new Set())
   const readsLive =
     !legal &&
     !signedIn.loading &&
-    !!doc?.artifactId &&
+    !snapEdits &&
+    !!verDoc &&
     !!ver &&
-    at === latestI &&
     !isComparisonDoc(doc) &&
     !isRedlineVersion(ver) &&
-    !liveUnreadable.has(doc.artifactId)
+    !liveUnreadable.has(verDoc)
 
   // ASK TO RESTART AN APPROVAL AFTER EDITING (LB-460, legal-document.edit-in-place.r.leaving-after-
   // edits-asks-to-restart-an-approval). A save that wrote words marks the version typed into, by
@@ -1586,12 +1654,16 @@ export default function RequestPage() {
   // document or version) first saves what is typed, and when that version has an approval that
   // was asked before those words were saved, asks "v<n> is waiting for approval from <names>. You
   // edited it. Restart the approval?". One question at a time: while one is open (or being
-  // decided) nothing starts another. The question is also kept in this browser (`restartKey`,
-  // its value the time of the save): when the page cannot ask (the tab closed, or the reader went
-  // to another page of the app, which this router cannot hold back), it is asked the next time
-  // this person opens the request (`sortKept`). Answering forgets it.
+  // decided) nothing starts another. Any version, older ones too (LB-561).
+  // A CLOSED TAB ASKS AT THE NEXT OPEN (LB-561, legal-document.edit-in-place.r.restart-approval-
+  // after-a-closed-tab): a save into a version whose approval waits keeps a mark of this person on
+  // that version entry (`versions[i].askRestart`, written by the server as Record Edit records the
+  // save), so when the page cannot ask (the tab closed, a reload, another page of the app, which
+  // this router cannot hold back) it is asked the next time this person opens the request
+  // (`marksToAsk`). Their pick drops it (`Legal Document | Approval` op `asked`), as does the
+  // approval being answered; nothing goes to the approvers until Restart approval.
   const liveHandle = useRef<LiveDocHandle>(null)
-  const { restartApproval } = useRestartApproval()
+  const { restartApproval, askedRestart } = useRestartApproval()
   type RestartQuestion = { e: EditedVersion; pending: PendingAsk; label: string; then?: () => void; busy?: boolean; error?: string }
   const [restart, setRestartShown] = useState<RestartQuestion | null>(null)
   // read at once by leaving and by a late save, which run between renders
@@ -1601,16 +1673,15 @@ export default function RequestPage() {
     setRestartShown(q)
   }
   const deciding = useRef(false)
-  const storeKey = (e: Pick<EditedVersion, 'docId' | 'version'>) => (signedIn.userId ? restartKey(signedIn.userId, e) : null)
   const forget = (e: EditedVersion) => {
     const cur = editedRef.current
     if (cur && cur.docId === e.docId && cur.version === e.version) editedRef.current = null
-    const k = storeKey(e)
-    try {
-      if (k) window.localStorage.removeItem(k)
-    } catch {
-      // storage refused: nothing kept to forget
-    }
+  }
+  /** Asked, and they picked: their stored mark on that version goes (a failure leaves it, and the
+   *  server drops it once the approval is answered or asked again). */
+  const pickedRestart = (e: EditedVersion) => {
+    forget(e)
+    void askedRestart(e.docId, e.version).catch(() => undefined)
   }
   /** A version by its stored place in its document's list, and how the page names it ("v3"). */
   const versionAt = (e: Pick<EditedVersion, 'docId' | 'version'>) => {
@@ -1646,12 +1717,6 @@ export default function RequestPage() {
   }
   const wroteInto = (e: EditedVersion) => {
     editedRef.current = e
-    const k = storeKey(e)
-    try {
-      if (k) window.localStorage.setItem(k, String(e.editedAt))
-    } catch {
-      // not kept: the page still asks when the reader leaves it here
-    }
     // the save landed after the reader had already left that version (Back, say): ask now
     const s = shownRef.current
     if (s.hidden || s.docId !== e.docId || s.position !== e.version) leaveRef.current(() => undefined)
@@ -1664,34 +1729,27 @@ export default function RequestPage() {
     if (s.hidden || s.docId !== e.docId || s.position !== e.version) leaveRef.current(() => undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doc?.id, at, docHidden])
-  // questions kept from an earlier visit (the tab was closed after editing): decided once the
+  // marks kept from an earlier visit (the tab was closed after editing): decided once the
   // documents and their versions are read, and asked on opening
   const keptDone = useRef(false)
   useEffect(() => {
     if (keptDone.current || !legal || !signedIn.userId || docsLoading || !docRows || restartRef.current) return
-    let entries: [string, string | null][] = []
-    try {
-      entries = Object.keys(window.localStorage).map((k) => [k, window.localStorage.getItem(k)])
-    } catch {
-      keptDone.current = true
-      return
-    }
-    const kept = sortKept(
-      keptRestarts(entries, signedIn.userId),
-      Date.now(),
-      (e) => {
-        if (!docs.some((d) => d.id === e.docId)) return 'other'
-        const found = versionAt(e)
-        return found ? (found.v.pending ?? null) : 'unknown'
-      },
+    keptDone.current = true
+    const ask = marksToAsk(
+      docs.flatMap((d) =>
+        d.versions.map((v, i) => ({
+          docId: d.id,
+          version: (v as LiveVersion).position ?? i + 1,
+          label: `v${i + 1}`,
+          pending: v.pending,
+          askRestart: v.askRestart,
+        })),
+      ),
+      signedIn.userId,
       legal,
+      Date.now(),
     )
-    kept.forget.forEach(forget)
-    if (kept.ask) {
-      const found = versionAt(kept.ask.e)
-      if (found) setRestart({ ...kept.ask, label: found.label })
-    }
-    if (kept.ask || !kept.wait) keptDone.current = true
+    if (ask) setRestart(ask)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [docs, docsLoading, docRows, legal, signedIn.userId])
   /** The answer: Restart approval withdraws the waiting ask and asks the same people again; Keep it changes nothing. */
@@ -1709,7 +1767,7 @@ export default function RequestPage() {
         return
       }
     }
-    forget(q.e)
+    pickedRestart(q.e)
     setRestart(null)
     q.then?.()
   }
@@ -1717,7 +1775,7 @@ export default function RequestPage() {
   const leaveWithoutRestart = () => {
     const q = restartRef.current
     if (!q) return
-    forget(q.e)
+    pickedRestart(q.e)
     setRestart(null)
     q.then?.()
   }
@@ -2700,12 +2758,22 @@ export default function RequestPage() {
   // a new document's card, in the pane while it is open (LB-559)
   const addingHere = adding && adding.requestId === r.id && doc && !docHidden && !workHere ? adding : null
   addingShown.current = !!addingHere
-  // why the newest version cannot be typed into (editBlockedBy), one line
-  const readOnlyLine = editWhy ? (
-    <div className="rqp-live-bar is-ro" role="note">
-      <span>{editWhy}</span>
-    </div>
-  ) : null
+  // why the version on show is read only (legal-document.edit-in-place.r.a-read-only-document-says-why),
+  // one line: the signing line on the version sent for signature or signed alone (PM ruling 5). No
+  // older-version line: every version is editable (PM ruling 2); one stored before says while its
+  // own doc is made, or why it could not be, with Try again. Not on a version shown with its typed
+  // words (LB-590), whose own line says what it is
+  const readOnlyLine =
+    doc && (ownLine || editWhy) && !snapEdits ? (
+      <div className="rqp-live-bar is-ro" role={ownFailed ? 'alert' : 'note'} aria-busy={ownLine && !ownFailed ? true : undefined}>
+        <span>{ownLine ?? editWhy}</span>
+        {ownLine && ownFailed && (
+          <button className="mx-link" type="button" onClick={() => versionDocs.retry(doc, at)}>
+            Try again
+          </button>
+        )}
+      </div>
+    ) : null
   // the line over an older version: what it is, Show as uploaded / with edits, and Back to the latest (LB-590)
   const oldLine =
     doc && ver ? (
@@ -2715,7 +2783,7 @@ export default function RequestPage() {
             LB-590 follow-up); Show as uploaded is the file as it came in */}
         <span>{lookingAt(at + 1, ver.name)}</span>
         {/* the typed words and the file as uploaded are one version, read two ways (LB-590) */}
-        {ver.edits && doc.artifactId && (
+        {ver.edits && snapDoc && (
           <button className="mx-link" type="button" onClick={() => setAsUploadedAt(snapEdits ? verKey : null)}>
             {snapEdits ? 'Show as uploaded' : 'Show with edits'}
           </button>
@@ -2756,6 +2824,7 @@ export default function RequestPage() {
             const e = envelopeForDoc(r.envelopes, d.id)
             if (e) setChanging({ e, choices: [i] })
           }}
+          onPauseHelp={legal ? () => setPausePopup(reopenPausePopup) : undefined}
         />
         )
       })}
@@ -3493,28 +3562,30 @@ export default function RequestPage() {
                   />
                 ) : (
                 <>
+                {/* why the version on show is read only, any version (LB-561): above the page, or, in the
+                    read-only editor, under its toolbar with the other bars. Above the looking-at line of an older one */}
+                {!(readsLive && verDoc) && readOnlyLine}
                 {/* an older version's line: above the page, or on the typed words under their toolbar (SnapshotView) */}
-                {at !== latestI && !(snapEdits && doc.artifactId) && oldLine}
-                {/* on the latest version, a reason it is read only (an older one has its own line above): above the
-                    page, or, in the read-only editor, under its toolbar with the other bars */}
-                {editWhy && at === latestI && !(readsLive && doc.artifactId) && readOnlyLine}
-                {snapEdits && doc.artifactId ? (
+                {at !== latestI && !(snapEdits && snapDoc) && oldLine}
+                {snapEdits && snapDoc ? (
                   <SnapshotView
                     key={`${doc.id}:${at}:${snapEdits.docVersion}`}
-                    artifactId={doc.artifactId}
+                    artifactId={snapDoc}
                     docVersion={snapEdits.docVersion}
                     // the requester side reads it as it reads the live doc: people's tracked edits not drawn, Clavia's drawn
                     peoplePlain={!legal}
                     notice={at !== latestI ? oldLine : null}
                   />
-                ) : typesHere && doc.artifactId ? (
+                ) : typesHere && verDoc ? (
                   <LiveDocEditor
-                    // a new version (an upload) replaces the live doc's words: the editor is drawn again
-                    // from them, and unsaved typing is sent as the old one closes. Word's text landing
-                    // is not in the key (LB-507): it reaches the open page paragraph by paragraph
-                    key={`${doc.id}:${doc.versions.length}`}
-                    artifactId={doc.artifactId}
+                    // one editor per version's doc (LB-561): switching version draws it again, and the
+                    // save waiting on the old one is sent into the version it was typed into as it
+                    // closes. A new version (an upload) draws it again too. Word's text landing is
+                    // not in the key (LB-507): it reaches the open page paragraph by paragraph
+                    key={`${doc.id}:${doc.versions.length}:${at}:${verDoc}`}
+                    artifactId={verDoc}
                     documentId={doc.id}
+                    version={ver.position ?? at + 1}
                     docxUrl={docxUrl}
                     pageRef={pageRef}
                     onActivity={() => refresh(ENTITY.legalActivity)}
@@ -3536,14 +3607,19 @@ export default function RequestPage() {
                     nameOf={nameOf}
                     onRemoteChange={onRemoteChange}
                     // the row's "Editing in Word" line: the page asks for a sync every 2 s (LB-535)
-                    wordLive={!!doc.editor}
+                    // this version's own Word session (`editorFile.versions["<n>"]`, PM ruling 6)
+                    wordLive={versionInWord(doc.wordSessions ?? [], ver.n ?? at + 1)}
+                    // and the page's sync asks for that version's session (LB-561) while more than one
+                    // version is in Word; with one, the sync's own default (the session opened last) is
+                    // that one, which also covers a session from before LB-561 that names no version
+                    wordVersion={(doc.wordSessions ?? []).length > 1 ? (ver.n ?? at + 1) : undefined}
                   />
-                ) : readsLive && doc.artifactId ? (
+                ) : readsLive && verDoc ? (
                   <LiveDocEditor
-                    key={`ro:${doc.id}:${doc.versions.length}`}
+                    key={`ro:${doc.id}:${doc.versions.length}:${at}:${verDoc}`}
                     readOnly
-                    notice={editWhy && at === latestI ? readOnlyLine : null}
-                    artifactId={doc.artifactId}
+                    notice={readOnlyLine}
+                    artifactId={verDoc}
                     documentId={doc.id}
                     docxUrl={docxUrl}
                     pageRef={pageRef}
@@ -3555,7 +3631,7 @@ export default function RequestPage() {
                     }}
                     changesSlot={chgSlot}
                     onUnavailable={() => {
-                      const id = doc.artifactId
+                      const id = verDoc
                       if (id) setLiveUnreadable((s) => new Set(s).add(id))
                     }}
                   />
@@ -3603,15 +3679,15 @@ export default function RequestPage() {
                   scrollRef={docScrollRef}
                   text={verText}
                   anchorable={anchorable}
-                  wordVersion={wordVersionOf(doc)}
+                  wordVersion={wordVersionOf(doc, ver.n ?? at + 1)}
                   request={r}
                   draft={draft}
                   onDraft={setDraft}
                   error={commentsError ? failureMessage(commentsError, 'The comments could not be read.') : undefined}
                   // the Playbook tab: the legal side's only (LB-551)
-                  playbook={legal ? <DocPlaybook doc={doc} request={r} pageRef={pageRef} latest={at === doc.versions.length - 1} /> : undefined}
+                  playbook={legal ? <DocPlaybook doc={paneDoc ?? doc} request={r} pageRef={pageRef} at={at} /> : undefined}
                   // the Ask Clavia tab: the legal side's only (LB-553)
-                  ask={legal ? <DocAsk doc={doc} request={r} pageRef={pageRef} latest={at === doc.versions.length - 1} /> : undefined}
+                  ask={legal ? <DocAsk doc={paneDoc ?? doc} request={r} pageRef={pageRef} at={at} /> : undefined}
                   onClose={() => {
                     setCmtPane(false)
                     setDraft(null)
@@ -3912,16 +3988,17 @@ export default function RequestPage() {
         <PopMenu
           anchor={menu.anchor}
           onClose={() => setMenu(null)}
-          items={wordWhy(menu.d, (() => {
+          items={wordWhy(menu.d, doc?.id === menu.d.id ? at : menu.d.versions.length - 1, (() => {
             const d = menu.d
             const last = d.versions[d.versions.length - 1] as LiveVersion | undefined
             // the version this row shows, which Rename renames
             const shownAt = doc?.id === d.id ? at : d.versions.length - 1
             const shownVer = d.versions[shownAt]
-            // the version Word opens: none when the working version is an old comparison PDF (LB-194)
-            const v = redlineLatest(d) ? undefined : last
+            // the version Word opens: the one this row shows, exactly, comparisons included (PM ruling 3);
+            // none when it is an old comparison PDF (LB-194)
+            const v = shownVer && !pdfAt(d, shownAt) ? (shownVer as LiveVersion) : undefined
             return [
-              ...(legal ? [{ label: wordLabel(d), img: word, disabled: !v || wordBusy, run: () => v && openWord(d, v) }] : []),
+              ...(legal ? [{ label: wordLabel(d, shownVer as LiveVersion | undefined), img: word, disabled: !v || wordBusy, run: () => v && openWord(d, v) }] : []),
               {
                 label: 'Download',
                 icon: 'download' as const,
@@ -4117,6 +4194,10 @@ export default function RequestPage() {
           onConfirm={() => void addThenPost(addFirst)}
           onClose={() => setAddFirst(null)}
         />
+      )}
+
+      {pausePopupShows(pausePopup, pausedIds, legal) && (
+        <WordPausedDialog docs={docs} legalAdmin={isLegalAdmin(signedIn)} onClose={() => setPausePopup((s) => closePausePopup(s, pausedIds))} />
       )}
 
       {restart && (

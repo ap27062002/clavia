@@ -180,7 +180,7 @@ sources:
 ```
 
 #### legal-document.download.r.an-edited-older-version-leaves-as-it-stands · An edited older version leaves the app as it stands now
-**When** somebody downloads, emails or sends for signature an older version that was typed into after it was added, once every version is editable, **the system shall** send that version as it stands now, with its edits: the same words the page shows on that version, in all three. Not built yet.
+**When** somebody downloads a version, attaches it to an email or sends it for signature, once every version is editable, **the system shall** send that version as it stands now, with its edits: the same words the page shows on that version, in all three; any version, a comparison included, **may** be sent for signature, picked from the dropdown of versions in the send dialog, not only the newest, under the lock of legal-document.r.the-signing-lock-covers-every-version, and a send **shall** be refused while that version is open in Word (legal-document.reclaim-as-version.r.a-session-on-any-version-refuses-the-send). This follows legal-request.r.a-send-starts-two-places-on-any-open-request, which offers any version since the PM's LB-595 answer. LB-595 builds that dropdown and the send of any version; on top of it, once its Signing is deployed, feat.every-version-editable puts the lock of every version and the Word refusal. Not built yet.
 
 ```rule
 id: legal-document.download.r.an-edited-older-version-leaves-as-it-stands
@@ -191,10 +191,12 @@ states: [legal-document.s.live]
 status: decided
 decision: dec.2026-11-11.an-edited-version-leaves-as-it-stands
 questions: [q.legal-document-download-an-edited-older-version]
-examples: [legal-document.download.x.ana-downloads-an-edited-v1]
+examples: [legal-document.download.x.ana-downloads-an-edited-v1, legal-document.download.x.ana-sends-an-edited-v1-for-signature]
 proofs: []
 sources:
   - pm:answers.md "as it stands now, with its edits: the same words the page shows on that version, in all three"
+  - pm:answers.md "any version, as it stands now with its edits, may be sent for signature, not only the newest"
+  - pm:answers.md "any version may be sent for signature, comparisons included, chosen from a dropdown of versions in the send dialog"
   - pm:request-2026-11-10-every-version-editable.md "every version is editable and user can perform all the actions as in the latest version"
 ```
 
@@ -307,6 +309,21 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.download.x.ana-sends-an-edited-v1-for-signature
+rules: [legal-document.download.r.an-edited-older-version-leaves-as-it-stands]
+case: outside
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA has v1 and v2, both added after every version became editable, and Ana has typed "two years" into v1
+when: Ana opens the send dialog, picks v1 from its dropdown of versions and sends it for signature
+then:
+  - v1 is offered and sent, and the envelope's file reads "two years"
+  - read back: had v1 been open in Word, the send would have been refused and no envelope made
+  - read back: while the envelope is out, v1 and v2 are both read only with "Out for signature or signed, so it is read only."
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -387,5 +404,19 @@ door: one-way
 level: main
 who: [product]
 status: answered
-answer: the recommended option — pm:answers.md "as it stands now, with its edits: the same words the page shows on that version, in all three". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.an-edited-version-leaves-as-it-stands.
+answer: the recommended option — pm:answers.md "as it stands now, with its edits: the same words the page shows on that version, in all three". Sujal Aggarwal, in chat, 2026-11-11; for signing, Apoorva Ankit on Atlas LB-561 on 2026-11-11 ("8B"): pm:answers.md "any version, as it stands now with its edits, may be sent for signature, not only the newest", widened on Atlas LB-595 on 2026-11-11 to comparisons too: pm:answers.md "any version may be sent for signature, comparisons included, chosen from a dropdown of versions in the send dialog". Recorded as dec.2026-11-11.an-edited-version-leaves-as-it-stands, now decided by Apoorva Ankit.
+```
+
+```question
+id: q.legal-email-attachment-keeps-the-words-sent
+blocks: [legal-document.download.r.an-edited-older-version-leaves-as-it-stands]
+ask: Once a version can be edited after it was mailed, should the email keep a record of the exact words that left?
+options: [keep today: the email keeps only the document id and the version number, and nothing new is written; the email also keeps the revision of that version's editable doc at the moment it was sent, so the sent words can be read back while the document exists; the email keeps its own copy of the file it attached, kept as long as the email]
+recommended: the email also keeps the revision of that version's editable doc at the moment it was sent, so the sent words can be read back while the document exists
+default_if_no_answer: keep today: the email keeps only the document id and the version number, and nothing new is written
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: answered
+answer: keep today, not the recommended option — pm:answers.md "The email is live thing keep it live". Apoorva Ankit, Atlas LB-561, 2026-11-11. Recorded as dec.2026-11-11.an-email-shows-its-version-as-it-stands; nothing is built for it
 ```

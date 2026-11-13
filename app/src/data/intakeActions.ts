@@ -148,6 +148,12 @@ export interface CreateRequestResult {
    */
   route?: RouteRequestResult
   /**
+   * LB-561: what became of each paper sent with the submit (`papers`), in the order sent: the
+   * document it made, or the reason it did not go. Absent when the run did not take the papers
+   * (a server from before), and the form then adds them one by one as before.
+   */
+  papers?: { name?: string; documentId?: string; error?: string }[]
+  /**
    * Present only on a submission that broke part way (LB-93): what the run took back — the
    * request it made (or the draft it put back), its thread lines, its documents, and
    * whether its number was given back. `error` then says the submission failed.
@@ -176,7 +182,18 @@ export interface CreateRequestResult {
 type CreateRequestParams = Omit<LegalCreateRequestInput, 'type' | 'source'> & {
   type?: string
   source?: string
+  papers?: SubmitPaper[]
 }
+
+/**
+ * A paper the asker sends with the submit (LB-561, legal-document.add.k.asker-still-submitting):
+ * a template's first draft, or their own file. The submit run adds it in the run that makes the
+ * request, so the asker never calls `Legal Document | Add` (which refuses them after the submit,
+ * legal-document.add.r.who-may-add); `name` is how the dialog names it in a failure.
+ */
+export type SubmitPaper =
+  | { templateKey: string; whose: 'clavia'; name: string }
+  | { file: LegalFile; whose: 'theirs'; name: string }
 
 /**
  * Submit a new request.
@@ -233,6 +250,8 @@ export function useCreateRequest() {
       urgent?: boolean
       /** submit this draft instead of making a new request */
       requestId?: string
+      /** the asker's papers, added by the submit run itself (LB-561) */
+      papers?: SubmitPaper[]
     }) => {
       // Typed as the automation's own parameters, then spread, so `__internals__` stays
       // out of the type — and so a value in the wrong type is a compile error here.
@@ -250,6 +269,7 @@ export function useCreateRequest() {
         // boolean on the automation side — never String(b)
         urgent: input.urgent,
         requestId: input.requestId,
+        papers: input.papers?.length ? input.papers : undefined,
       }
       const envelope = await mutateAsync({
         data: {
@@ -584,6 +604,54 @@ export function useAddLegalDocument() {
   )
 
   return { addDocument, isPending, error, reset }
+}
+
+/**
+ * The parameters of `Legal Document | Add` `op: "ownDoc"` (PM ruling 2 of 2026-11-09, PR #496):
+ * give the version at `version` (its place in the document's stored list, from 1, as the
+ * automation reads `versions[version - 1]`) its own editable doc when it has none, made from its
+ * own words as they read today. Nothing else is added or changed, and a version that already has
+ * one answers it as it is, so the call is safe to repeat.
+ */
+export const ownDocCall = (documentId: string, version: number) => ({ op: 'ownDoc', documentId, version }) as const
+
+/** What `op: "ownDoc"` answers: the version's own doc, or why it could not be made (`code`: not-allowed, removed, no-version, no-words). */
+export interface OwnDocResult {
+  ok?: boolean
+  error?: string
+  code?: string
+  documentId?: string
+  versionN?: number
+  artifactId?: string
+}
+
+/**
+ * Give a version stored before every version was editable its own editable doc, before its first
+ * edit or open for editing (PM ruling 2; ownVersionDoc.ts holds the page's state for it). Throws
+ * the automation's own reason when it could not, so the screen can show it and stay read only.
+ */
+export function useOwnVersionDoc() {
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const ownVersionDoc = useCallback(
+    async (input: { documentId: string; version: number }): Promise<string> => {
+      const envelope = await mutateAsync({
+        data: {
+          context: LEGAL_DOCUMENT_ADD.context,
+          id: LEGAL_DOCUMENT_ADD.id,
+          inputs: {
+            ...LEGAL_DOCUMENT_ADD.storedInputs,
+            parameters: { __internals__: internals(), ...ownDocCall(input.documentId, input.version) },
+          },
+          options: {},
+        },
+      })
+      const result = responseOf<OwnDocResult>(envelope)
+      if (notOk(result) || !result.artifactId) throw new Error(result.error || 'Its editable copy could not be made.')
+      return result.artifactId
+    },
+    [mutateAsync],
+  )
+  return { ownVersionDoc, isPending }
 }
 
 // ─── Files for Legal Document | Add ──────────────────────────────────────────
@@ -1268,6 +1336,9 @@ export interface OpenInWordResult {
   behind?: boolean
 }
 
+/** LB-561: the parameters of SharePoint's catch-up for one document (`op: "reconnect"`), as Check again sends them. */
+export const reconnectWordCall = (documentId: string) => ({ op: 'reconnect', documentId }) as const
+
 /** The refusal that means "no SharePoint in this workspace": fall back to Download. */
 export const SHAREPOINT_NOT_SET_UP = 'no-sharepoint'
 
@@ -1281,15 +1352,15 @@ export const SHAREPOINT_NOT_SET_UP = 'no-sharepoint'
  */
 export function useOpenInWord() {
   const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
-  const openInWord = useCallback(
-    async (input: { documentId: string }): Promise<OpenInWordResult> => {
+  const call = useCallback(
+    async (parameters: Record<string, unknown>): Promise<OpenInWordResult> => {
       const envelope = await mutateAsync({
         data: {
           context: LEGAL_SHAREPOINT.context,
           id: LEGAL_SHAREPOINT.id,
           inputs: {
             ...LEGAL_SHAREPOINT.storedInputs,
-            parameters: { __internals__: internals(), op: 'open', documentId: input.documentId },
+            parameters: { __internals__: internals(), ...parameters },
           },
           options: {},
         },
@@ -1298,7 +1369,24 @@ export function useOpenInWord() {
     },
     [mutateAsync],
   )
-  return { openInWord, isPending }
+  /**
+   * LB-561: `version` (the version on show's stored number) opens that version's own working file
+   * (legal-document.open-in-editor.r.each-version-opens-as-its-own-working-word-file); left out, the
+   * automation opens the current version's, as before. The input's name is this app's choice.
+   */
+  const openInWord = useCallback(
+    (input: { documentId: string; version?: number }) =>
+      call({ op: 'open', documentId: input.documentId, ...only({ version: input.version }) }),
+    [call],
+  )
+  /**
+   * LB-561: SharePoint `op: "reconnect"` for one document, pressed as Check again once a legal admin
+   * renewed the workspace's SharePoint connection: each paused version's session catches up what
+   * changed on either side while it was paused, then is live again; a version whose file still
+   * cannot be read stays paused, and the answer says why (legal-document.reconnect-editor).
+   */
+  const reconnectWord = useCallback((input: { documentId: string }) => call(reconnectWordCall(input.documentId)), [call])
+  return { openInWord, reconnectWord, isPending }
 }
 
 // ─── Legal Email: What Changed, Create, Reply To Version ─────────────────────
@@ -1593,7 +1681,20 @@ export function useRestartApproval() {
     [call],
   )
 
-  return { restartApproval, isPending }
+  /**
+   * The person was asked whether to restart the approval of this version, and picked (LB-561,
+   * legal-document.edit-in-place.r.restart-approval-after-a-closed-tab): their stored "ask at next
+   * open" mark (`askRestart`, written by the server on their save) is dropped (op `asked`). The
+   * server names the person from the caller. Nothing goes to the approvers.
+   */
+  const askedRestart = useCallback(
+    async (documentId: string, version: number) => {
+      await call({ documentId, op: 'asked', version })
+    },
+    [call],
+  )
+
+  return { restartApproval, askedRestart, isPending }
 }
 
 /**
@@ -1611,7 +1712,7 @@ export function useRecordEdit() {
           id: LEGAL_DOCUMENT_RECORD_EDIT.id,
           inputs: {
             ...LEGAL_DOCUMENT_RECORD_EDIT.storedInputs,
-            parameters: { __internals__: internals(), ...only({ documentId: input.documentId, revision: input.revision }) },
+            parameters: { __internals__: internals(), ...only({ documentId: input.documentId, revision: input.revision, version: input.version }) },
           },
           options: {},
         },

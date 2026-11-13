@@ -355,7 +355,7 @@ sources:
   - fe:data/liveSync.ts "export const SYNC_EVERY_MS = 5000"
   - fe:data/liveSync.ts "export const CARET_TYPING_MS = 2000"
   - fe:data/liveSync.ts "export function planRemote(page: SyncPage, read: ReadBlock[], removed: string[], order: string[] = []): RemotePlan {"
-  - fe:clavia/intake/RequestPage.tsx "key={`${doc.id}:${doc.versions.length}`}"
+  - fe:clavia/intake/RequestPage.tsx "key={`${doc.id}:${doc.versions.length}:${at}:${verDoc}`}"
 ```
 
 A tab out of view asks nothing and catches up at once when it comes back. A round that fails waits
@@ -423,7 +423,9 @@ is shown again. The manifest's `TaskpaneId` is `Office.AutoShowTaskpaneWithDocum
 **Who a pane merge credits, and sessions already open** (Apoorva Ankit, LB-433, 2026-11-10). Word's
 words the pane sends go through the same Word sync as before: the person who opened the file in
 Clavia is the last editor, with at most one "edited <title> in Word" Activity line per person per
-document per 10 minutes (dec.2026-11-10.a-pane-merge-keeps-the-word-syncs-crediting). A document
+document per 10 minutes (dec.2026-11-10.a-pane-merge-keeps-the-word-syncs-crediting); once every
+version is editable that line is one per person per version per 10 minutes, naming the version
+(legal-document.edit-in-place.r.a-word-edit-line-per-version, Apoorva Ankit, LB-561, 2026-11-11). A document
 already open in Word when the pane ships gets the seconds timing as soon as its user opens the pane,
 and nothing else changes for them (dec.2026-11-10.word-sessions-already-open-get-the-pane-timing).
 
@@ -453,7 +455,7 @@ sources:
   - pm:request-2026-11-10-lb-535-lb-433-sync-under-10-seconds.md "make it even less than 10s"
   - fe:data/liveSync.ts "export const WORD_LIVE_SYNC_EVERY_MS = 2000"
   - fe:data/liveSync.ts "export const syncEvery = (wordLive: boolean) => (wordLive ? WORD_LIVE_SYNC_EVERY_MS : SYNC_EVERY_MS)"
-  - fe:clavia/intake/RequestPage.tsx "wordLive={!!doc.editor}"
+  - fe:clavia/intake/RequestPage.tsx "wordLive={versionInWord(doc.wordSessions ?? [], ver.n ?? at + 1)}"
 ```
 
 The ask is `Legal Document | Sync Now` (`SYNC_DOCUMENT_NOW`) with `source: "page"` and
@@ -588,7 +590,7 @@ sources:
 ```
 
 #### legal-document.edit-in-place.r.restart-approval-after-a-closed-tab · A person who closes the tab or reloads after editing a version waiting for approval
-**When** a person who typed into a version that has an approval waiting closes the browser tab or reloads the page, so the page's own question cannot show, **the system shall** do what q.legal-document-restart-approval-on-tab-close decides. Not built yet.
+**When** a person who typed into a version that has an approval waiting closes the browser tab or reloads the page, so the page's own question cannot show, **the system shall** keep on that version's entry an "ask at next open" mark naming that person, one per person per version, and the next time that person opens that request, on any device, while the approval still waits, **shall** ask "v<n> is waiting for approval from <names>. You edited it. Restart the approval?" with Restart approval and Keep it, as legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval does; nothing **shall** be sent to the approvers until they pick Restart approval. Once the person picks, or the approval is answered, the mark **shall** be cleared and nothing asked; every writer of the version list **shall** keep the mark it does not change, and a document delete **shall** erase it with the version entry. This holds on every editable version, not only the newest. Not built yet.
 
 ```rule
 id: legal-document.edit-in-place.r.restart-approval-after-a-closed-tab
@@ -596,12 +598,14 @@ ears: event
 uses: [legal-document.f.versions]
 cases: [time]
 states: [legal-document.s.live]
-status: unknown
-decision: none
-questions: [q.legal-document-restart-approval-on-tab-close]
+status: decided
+decision: dec.2026-11-11.a-closed-tab-asks-at-the-next-open
+questions: [q.legal-document-restart-approval-on-tab-close, q.legal-document-restart-approval-ask-is-stored]
 examples: [legal-document.edit-in-place.x.closing-the-tab-after-edits]
 proofs: []
 sources:
+  - pm:answers.md "ask it the next time they open that request"
+  - pm:answers.md "cleared when the approval is answered or the person picks, and erased with the document"
   - pm:answers.md "done editing = when they leave the document (close the pane, switch document or version, leave the page) after edits"
 ```
 
@@ -740,6 +744,26 @@ sources:
   - pm:answers.md "one line per person per version per 10 minutes, so each line names one version, and the last editor is set as on any save"
   - pm:answers.md "an edit to an older version writes the usual edited line naming the version"
   - pm:answers.md "one per editing burst: one Activity line per person per document per 10 minutes of editing"
+```
+
+#### legal-document.edit-in-place.r.a-word-edit-line-per-version · The Word edited line is one per person per version per 10 minutes, naming the version
+**When** a Word session's edits come back into a version, once every version is editable, **the system shall** write at most one "edited <title> in Word" line on the request's Activity per person per version per 10 minutes, naming the version (v<n>), with one burst key (person, document, version) shared by the pane's timed sync and the close, as the page's edited line does (legal-document.edit-in-place.r.one-edit-line-per-version-or-per-document). For a document whose versions are all editable this replaces the per-document burst of dec.2026-11-10.a-pane-merge-keeps-the-word-syncs-crediting; who the line credits is unchanged. Not built yet.
+
+```rule
+id: legal-document.edit-in-place.r.a-word-edit-line-per-version
+ears: event
+uses: [legal-document.f.versions, legal-document.f.last-edited]
+cases: [time]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-11.a-word-edit-line-per-version
+questions: [q.legal-document-word-edit-line-per-version]
+examples: [legal-document.edit-in-place.x.roger-edits-v2-and-v3-in-word]
+proofs: []
+sources:
+  - pm:answers.md "one Word line per person per version per 10 minutes, naming the version, as the page line does"
+  - pm:answers.md "an edit to an older version writes the usual edited line naming the version"
 ```
 
 ## 3. Examples
@@ -1039,10 +1063,24 @@ states: [legal-document.s.live]
 given:
   - v4 of the Northwind NDA is waiting for approval from Priya
   - Ana types into v4 and it saves
-when: Ana closes the browser tab
+when: Ana closes the browser tab, and later opens the request again while Priya has not answered
 then:
-  - what Ana is asked, and when, waits on q.legal-document-restart-approval-on-tab-close
-  - Priya's ask on v4 is unchanged until Ana answers
+  - Ana is asked "v4 is waiting for approval from Priya. You edited it. Restart the approval?" with Restart approval and Keep it
+  - Priya's ask on v4 is unchanged, and nothing is sent to her, until Ana picks Restart approval
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.roger-edits-v2-and-v3-in-word
+rules: [legal-document.edit-in-place.r.a-word-edit-line-per-version]
+case: time
+states: [legal-document.s.live]
+given:
+  - v2 and v3 of the Northwind NDA, both added after every version became editable, are each open in Word for Roger as their own file
+when: Roger edits v2, closes it, then edits v3 and closes it, all within 10 minutes
+then:
+  - the request's Activity has two "edited Northwind NDA in Word" lines by Roger, one naming v2 and one naming v3
+  - read back: a second edit of v2 within the same 10 minutes adds no third line
 proof: none
 ```
 
@@ -1401,8 +1439,23 @@ recommended: ask it the next time they open that request
 default_if_no_answer: wait
 door: one-way
 who: the PM, relayed by Vinay Khatri
-status: open
+status: answered
+answer: the recommended option — pm:answers.md "ask it the next time they open that request". Apoorva Ankit, Atlas LB-561, 2026-11-11 ("4A"). Recorded as dec.2026-11-11.a-closed-tab-asks-at-the-next-open
 level: edge
+```
+
+```question
+id: q.legal-document-restart-approval-ask-is-stored
+blocks: [legal-document.edit-in-place.r.restart-approval-after-a-closed-tab]
+ask: The PM chose that a person who typed into a version waiting for approval, and then closed the tab or reloaded, is asked "Restart the approval?" the next time they open that request (dec.2026-11-11.a-closed-tab-asks-at-the-next-open). To ask later, the app must remember that this person edited this version while its approval waited and has not been asked yet. Where is that kept?
+options: [a per-person, per-version "ask at next open" mark kept on the version entry, cleared when the approval is answered or the person picks, and erased with the document; kept in the person's own browser storage only, so it is lost on another device or browser; keep today: nothing is stored, so a closed tab never asks]
+recommended: a per-person, per-version "ask at next open" mark kept on the version entry, cleared when the approval is answered or the person picks, and erased with the document
+default_if_no_answer: keep today: nothing is stored, so a closed tab never asks
+door: one-way
+level: edge
+who: Sujal Aggarwal
+status: answered
+answer: the recommended option — pm:answers.md "cleared when the approval is answered or the person picks, and erased with the document". Sujal Aggarwal, in chat, 2026-11-11. Recorded as dec.2026-11-11.the-next-open-ask-is-a-mark-on-the-version, carried by legal-document.edit-in-place.r.restart-approval-after-a-closed-tab and legal-document.f.versions
 ```
 
 ```question
@@ -1485,6 +1538,20 @@ who: the PM, Apoorva Ankit
 status: answered
 answer: yes, the recommended option — pm:answers.md "yes: keep it, Clavia shows the true author and Word shows the Word user, with the name in front of comments and replies". Apoorva Ankit, Atlas LB-433, 2026-11-10 ("1>1"). Recorded as dec.2026-11-10.the-clavia-pane-writes-under-the-word-users-name.
 level: main
+```
+
+```question
+id: q.legal-document-word-edit-line-per-version
+blocks: [legal-document.edit-in-place.r.a-word-edit-line-per-version]
+ask: Should the "edited <title> in Word" line be one per person per version per 10 minutes, naming the version, as the page's edited line now is?
+options: [one Word line per person per version per 10 minutes, naming the version, as the page line does; keep today: one Word line per person per document per 10 minutes, naming no version]
+recommended: one Word line per person per version per 10 minutes, naming the version, as the page line does
+default_if_no_answer: keep today: one Word line per person per document per 10 minutes, naming no version
+door: one-way
+level: edge
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "one Word line per person per version per 10 minutes, naming the version, as the page line does". Apoorva Ankit, Atlas LB-561, 2026-11-11 ("5A"). Recorded as dec.2026-11-11.a-word-edit-line-per-version, carried by legal-document.edit-in-place.r.a-word-edit-line-per-version
 ```
 
 ```question

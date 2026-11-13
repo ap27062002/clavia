@@ -38,6 +38,13 @@ after, and the edits made in it come back into that version
 stored before then still opens as a Word copy of itself, as today
 (legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file).
 
+Every Word file is opened and synced through one SharePoint connection of the workspace, not the
+request's and not each person's
+(legal-document.open-in-editor.r.word-sync-signs-in-through-one-workspace-connection). When its
+sign-in expires, the Word sync of every document pauses at once
+(legal-document.open-in-editor.r.an-expired-sign-in-pauses-every-session), and the request page
+says what to do (legal-document.reconnect-editor).
+
 ## 2. Rules
 
 #### legal-document.open-in-editor.r.a-requests-folder-is-made-once · A request's editor folder is made once and reused by every document on it
@@ -237,7 +244,7 @@ questions: [q.legal-document-open-in-editor-re-read-while-open]
 examples: [legal-document.open-in-editor.x.words-from-word-show-without-a-reload]
 proofs: []
 sources:
-  - fe:clavia/intake/RequestPage.tsx "const editingInWord = docs.some((d) => d.editor)"
+  - fe:clavia/intake/RequestPage.tsx "const editingInWord = docs.some((d) => d.editor || d.wordSessions?.length)"
 ```
 
 #### legal-document.open-in-editor.r.the-page-says-word-gets-its-changes-later · While Word has the file, its changes reach Word after everyone closes it, and the page shows no note
@@ -264,6 +271,45 @@ The page used to say "Changes made here reach Word after everyone closes it." ab
 version (LB-514). The PM removed that band on LB-598: it shows at no time, to anyone. The document
 row's "Editing in Word since … by …" line is unchanged. Why a file was not made again
 (`editor-file.rebuildError`) is not shown yet: q.legal-document-word-rebuild-error-shown asks.
+
+#### legal-document.open-in-editor.r.word-sync-signs-in-through-one-workspace-connection · Word sync signs in to SharePoint through one workspace connection
+**The system shall** open, sync and write every document's Word file through one SharePoint connection of the workspace, the same one for every request, every document and every person: not a connection of the request, and not the signed-in person's own. Today Legal Document | SharePoint names that one connection on every SharePoint step, and the request, the document and the intake settings store no connection of their own.
+
+```rule
+id: legal-document.open-in-editor.r.word-sync-signs-in-through-one-workspace-connection
+ears: ubiquitous
+uses: [legal-document.f.editor-file]
+cases: []
+states: []
+level: main
+status: decided
+decision: dec.2026-11-11.word-sync-pause-shows-instructions
+questions: []
+examples: [legal-document.open-in-editor.x.one-expired-sign-in-pauses-every-document]
+proofs: []
+sources:
+  - pm:answers.md "popup with instructions on what to do"
+  - be:entities/WORKFLOW_DEFINITION/6ae5fdc8bd879d1920878b09_26.json "6a5dd9741001c143f099d23d"
+```
+
+#### legal-document.open-in-editor.r.an-expired-sign-in-pauses-every-session · An expired SharePoint sign-in pauses the Word sync of every document
+**If** a Word sync meets the workspace's SharePoint sign-in expired or revoked, **then the system shall** mark that version's Word session paused, keep what changed on either side, and stop syncing it until the catch-up (legal-document.reconnect-editor); because every document signs in through the one workspace connection (legal-document.open-in-editor.r.word-sync-signs-in-through-one-workspace-connection), every open Word session of every document pauses the same way. A pause is never a clash and never a failed sync of one file. Not built in anything deployed: only the v40 draft of the SharePoint automation, which nobody has deployed, marks a pause, and proving it needs a real expired sign-in.
+
+```rule
+id: legal-document.open-in-editor.r.an-expired-sign-in-pauses-every-session
+ears: unwanted
+uses: [legal-document.f.editor-file]
+cases: [call-fails]
+states: [legal-document.s.live]
+level: main
+status: decided
+decision: dec.2026-11-11.word-sync-pause-shows-instructions
+questions: []
+examples: [legal-document.open-in-editor.x.one-expired-sign-in-pauses-every-document]
+proofs: []
+sources:
+  - pm:answers.md "popup with instructions on what to do"
+```
 
 ## 3. Examples
 
@@ -411,6 +457,22 @@ when: Ana has v1 open in Word and Roger has v3 open in Word, at once
 then:
   - what the document's row says of the two sessions waits on q.legal-document-open-in-editor-the-band-names-the-version
   - read back: a lawyer on the request reloads its Documents tab and reads the line or lines on the NDA's row
+proof: none
+```
+
+```example
+id: legal-document.open-in-editor.x.one-expired-sign-in-pauses-every-document
+rules: [legal-document.open-in-editor.r.word-sync-signs-in-through-one-workspace-connection, legal-document.open-in-editor.r.an-expired-sign-in-pauses-every-session]
+case: call-fails
+states: [legal-document.s.live]
+given:
+  - the Northwind NDA on RQ-1052 is open in Word at v1 and v3, and the MSA on RQ-1060 is open in Word at v2
+  - the workspace's SharePoint sign-in expires
+when: the next Word sync runs
+then:
+  - v1 and v3 of the NDA and v2 of the MSA are each marked paused; what was typed in Word stays in the files
+  - each row shows "Word sync paused", and nothing is lost or counted as a clash
+  - read back: opening RQ-1060 afterwards shows its MSA row paused too, though nobody touched RQ-1060
 proof: none
 ```
 

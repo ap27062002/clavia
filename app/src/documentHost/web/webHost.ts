@@ -13,7 +13,7 @@ import { webGoto, type ClauseMarker } from './goto'
 import { readWebDoc, readWebText, UNREADABLE, webSource, type CallDoc, type WebDocument } from './read'
 import type { AskDocAccess } from './askTools'
 import type { ChangeComment } from './undo'
-import { webReplace, type Writer } from './write'
+import { webReplace, type Applied, type Writer } from './write'
 import { announceWrite } from './written'
 
 export interface WebHostOptions {
@@ -112,9 +112,9 @@ export function webHostFrom(o: WebHostOptions): DocumentHost {
   return {
     kind: 'web',
     available: Boolean(o.doc.artifactId),
-    // the page's own reason the document cannot take an edit (an older version on show, out for
-    // signature or signed, added before editing): Apply, Undo and Accept are not drawn, as the page
-    // cannot be typed into either (legal-document.apply-suggestion.r.an-older-version-takes-an-apply)
+    // the page's own reason the version on show cannot take an edit (out for signature or signed,
+    // not yet given its own doc): Apply, Undo and Accept are not drawn, as the page cannot be typed
+    // into either. Every version takes an apply, older ones too (PM ruling 2 of 2026-11-09)
     writeBlocked: o.locked,
     source: () => webSource(o.doc),
     readText: () => readWebText(o.callDoc, o.doc),
@@ -133,7 +133,12 @@ export function webHostFrom(o: WebHostOptions): DocumentHost {
     },
     // each write is told to the page, so the document's own editor shows it at once (LB-556)
     apply: async (args) => announced(await engine.apply(args)),
-    undo: async (args) => announced(await engine.undo(args)),
+    // an undo is told for the doc the apply went into, which may be another version's (LB-561)
+    undo: async (args) => {
+      const outcome = await engine.undo(args)
+      announceWrite((args.records[args.clause.id]?.web as Applied | undefined)?.artifactId || o.doc.artifactId, o.doc.id)
+      return outcome
+    },
     accept: async (args) => announced(await engine.accept(args)),
     undoAccept: async (args) => announced(await engine.undoAccept(args)),
     hasUndoableAccept: engine.hasUndoableAccept,

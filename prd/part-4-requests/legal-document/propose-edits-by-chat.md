@@ -189,7 +189,7 @@ sources:
 ```
 
 #### legal-document.propose-edits-by-chat.r.which-version-a-chat-proposes-into · Which version Clavia's chat proposals go into once every version is editable
-**When** a person asks Clavia in a chat to change a request's document whose older versions are editable, **the system shall** do what q.legal-document-propose-edits-by-chat-which-version decides. The request asks for every action of the newest version on every version (pm:request-2026-11-10-every-version-editable.md), and a chat has no version on show. The recommended option: the newest version, as today; to have Clavia change an older version, the person uses Ask Clavia in that version's side pane (dec.2026-11-10.the-side-pane-works-on-the-version-on-show). Not built yet.
+**When** a person asks Clavia in a chat (the request page's Ask chat, or New Chat) to change a request's document whose older versions are editable, **the system shall** propose the edits into the newest version, as today, and name that version in the proposal, whatever version is on show on the request page; to have Clavia change an older version, the person uses Ask Clavia in that version's side pane (dec.2026-11-10.the-side-pane-works-on-the-version-on-show). Not built yet.
 
 ```rule
 id: legal-document.propose-edits-by-chat.r.which-version-a-chat-proposes-into
@@ -198,8 +198,8 @@ uses: [legal-document.f.versions, legal-document.f.artifact-id]
 cases: []
 states: [legal-document.s.live]
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-11.a-chat-proposes-into-the-newest
 questions: [q.legal-document-propose-edits-by-chat-which-version]
 examples: [legal-document.propose-edits-by-chat.x.ana-asks-for-a-change-to-v1]
 proofs: []
@@ -342,7 +342,7 @@ given:
   - the Northwind NDA has v1 and v2, both added after every version became editable; Ana has v1 on show on RQ-1750
 when: Ana asks Clavia in the request page's Ask chat to make the term clause mutual
 then:
-  - whether Clavia's tracked change goes into v1 or v2 waits on q.legal-document-propose-edits-by-chat-which-version
+  - Clavia's tracked change goes into v2, the newest, and the proposal names v2; v1's words stay as they were
   - read back: after a reload, Show changes on the version the answer names lists Clavia's change, and the other version shows none
 proof: none
 ```
@@ -454,8 +454,8 @@ default_if_no_answer: the newest version, as today; to have Clavia change an old
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: the recommended option, decided two-way by make-decisions on 2026-11-11 (dec.2026-11-11.a-chat-proposes-into-the-newest): the newest version, as today, and to have Clavia change an older version the person uses Ask Clavia in that version's side pane
 ```
 
 ```question

@@ -1,4 +1,6 @@
-// The latest version of a request's document, edited in place like a word processor (LB-76).
+// A version of a request's document, edited in place like a word processor (LB-76): the newest,
+// or since LB-561 any older version with an editable doc of its own (its marks, its saves and its
+// edited line stay on that version).
 //
 // As in the reference (clavia-main and clavia-main12 `renderDoc`, and their `doc-tb` toolbar):
 // no Edit button, no Save, no Cancel, no bar over the page. The whole page is one editable
@@ -12,7 +14,7 @@
 // words changed is replaced, a block that was emptied is deleted, and a split block becomes
 // several (`planSave`). Every op carries the block's revision and hash as read, so when someone
 // else changed the same block first the service refuses it and the reader chooses whose words
-// stay. Versions come from uploads and from Word; the live doc is always the newest words.
+// stay. Versions come from uploads and from Word; each version's doc holds that version's words.
 //
 // The markdown is tenant data: `blockToHtml` escapes everything it does not turn into one of a
 // handful of tags, so a document cannot put script or markup of its own on the page.
@@ -67,6 +69,7 @@ import {
   crossesBlocks,
   deletePlain,
   holdsChars,
+  extendOverSpace,
   inListItem,
   insertPlain,
   insertPlainLines,
@@ -179,6 +182,7 @@ const readPage = (root: HTMLElement): { els: HTMLElement[]; page: PageEl[] } => 
 export default function LiveDocEditor({
   artifactId,
   documentId,
+  version,
   docxUrl,
   pageRef,
   handle,
@@ -198,10 +202,18 @@ export default function LiveDocEditor({
   nameOf,
   onRemoteChange,
   wordLive = false,
+  wordVersion,
 }: {
   artifactId: string
   /** the legal_document row: who last edited it, and its Activity line, are recorded on it */
   documentId: string
+  /**
+   * the version this doc is, by its stored place in the document's list (1-based): every save is
+   * recorded on it (LB-561, legal-document.edit-in-place.r.an-older-versions-edit-line-names-it).
+   * The editor is drawn again for another version (its key), so a save waiting when the reader
+   * switches goes into the version it was typed into, never the next one.
+   */
+  version?: number
   /** the newest version's Word file, whose look the page is drawn in */
   docxUrl?: string
   /** the page element, so a comment can be anchored to selected words as on any version */
@@ -247,6 +259,11 @@ export default function LiveDocEditor({
    * asks for a sync every 2 s and reads what changed (LB-535)
    */
   wordLive?: boolean
+  /**
+   * LB-561: the stored number of the version whose own Word session `wordLive` is
+   * (`editorFile.versions["<n>"]`); the page's sync asks for that session, never the one opened last
+   */
+  wordVersion?: number
 }) {
   const { callDoc } = useDocApi()
   const { recordEdit } = useRecordEdit()
@@ -648,7 +665,7 @@ export default function LiveDocEditor({
         if (written.size) wrote.current?.()
         // recorded with the revision after the save, so not when that could not be read
         if (written.size && hashesRead) {
-          recordEdit({ documentId, revision: revision.current }).then(
+          recordEdit({ documentId, revision: revision.current, version }).then(
             () => activity.current?.(),
             (failure) => {
               const gone = lostReason(failureMessage(failure, ''))
@@ -692,7 +709,7 @@ export default function LiveDocEditor({
     } finally {
       if (saving.current === run) saving.current = null
     }
-  }, [artifactId, callDoc, documentId, readHashes, recordEdit, setLost])
+  }, [artifactId, callDoc, documentId, version, readHashes, recordEdit, setLost])
 
   const flush = useCallback(async () => {
     window.clearTimeout(timer.current)
@@ -937,12 +954,12 @@ export default function LiveDocEditor({
     if (!live.current || Date.now() < f.next) return
     let outcome: 'done' | 'busy' | 'failed'
     try {
-      outcome = syncNowOutcome(await syncDocumentNow(documentId))
+      outcome = syncNowOutcome(await syncDocumentNow(documentId, wordVersion))
     } catch {
       outcome = 'failed'
     }
     nowFails.current = outcome === 'failed' ? { n: f.n + 1, next: Date.now() + nextSyncDelay(f.n + 1) } : { n: 0, next: 0 }
-  }, [documentId, syncDocumentNow])
+  }, [documentId, wordVersion, syncDocumentNow])
   const askWordSyncNow = useRef(askWordSync)
   askWordSyncNow.current = askWordSync
 
@@ -1264,6 +1281,8 @@ export default function LiveDocEditor({
         }
         const by = /Word/.test(t) ? 'word' : /Line/.test(t) ? 'lineboundary' : 'character'
         const extend = () => {
+          // a space at a line's end is not drawn, and the browser's step passes over it: the page takes it
+          if (by === 'character' && extendOverSpace(sel, back)) return
           try {
             sel.modify('extend', back ? 'backward' : 'forward', by)
           } catch {

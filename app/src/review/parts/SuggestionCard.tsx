@@ -26,7 +26,7 @@ export interface SuggestionActions {
   onRestore?: () => void
   onEditWithAi?: (instruction: string) => Promise<RefineResult>
   onViewPlaybookClause?: () => void
-  /** Why Apply is off, in words, drawn where Apply would be (an older version on show, LB-542 0B). */
+  /** Why Apply is off, in words, drawn where Apply would be (the version out for signature or signed; LB-542 0B). */
   cannotApplyWhy?: string
 }
 

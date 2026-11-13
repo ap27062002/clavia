@@ -305,9 +305,13 @@ sources:
 ```
 
 **On the one path a person can reach, this loop never runs at all.** The form sends neither the
-templates it ticked nor the files it uploaded to this automation; it submits the request and then
-calls the document automation itself, once per template and once per file
-(`fe:clavia/intake/RequestForm.tsx "Each document is its own call, so one that fails is named with its reason and the"`).
+templates it ticked nor the files it uploaded to this automation. Built in code on
+feat/lb-561-every-version-editable, not yet proven: it sends them as `papers` to the gated submit run
+(`fe:data/intakeActions.ts "papers: input.papers?.length ? input.papers : undefined,"`), which adds each one
+through the document automation itself rather than through this loop, built in draft Legal Intake |
+Create Request (gated) v8, not deployed, so the count here stays nought either way. While
+the deployed run answers no papers, the form calls the document automation itself, once per template
+and once per file (`fe:clavia/intake/RequestForm.tsx "a submit run from before LB-561 takes no papers"`).
 So a form submission stores a document count of nought and then has documents, and the count is wrong
 from the moment the first one lands. The agent's draft path does send both, and there the loop runs
 and the count is right. q.legal-intake-settings-create-document-count-is-a-promise asks which of the

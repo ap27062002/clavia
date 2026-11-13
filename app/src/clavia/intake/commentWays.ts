@@ -105,7 +105,13 @@ export const RESOLVED_WHILE_IN_WORD =
  * The file holds one version, `editorFile.version`, the newest when it is not stored (as
  * `Legal Document | SharePoint` reads it); a thread on any other version is not in the file at all.
  */
-export function wordVersionOf(doc: Pick<IntakeDocument, 'editor' | 'versions'> | null | undefined): number | undefined {
+export function wordVersionOf(
+  doc: Pick<IntakeDocument, 'editor' | 'versions' | 'wordSessions'> | null | undefined,
+  shown?: number,
+): number | undefined {
+  // LB-561: each version opens as its own Word file, so the version on show is in Word when a
+  // session of its own is open (a thread stays on its version, legal-comment.r.a-thread-stays-on-its-version-when-it-is-edited)
+  if (shown != null && doc?.wordSessions?.some((s) => s.version === shown && !s.paused)) return shown
   if (!doc?.editor) return undefined
   return doc.editor.version ?? (doc.versions.length || undefined)
 }
