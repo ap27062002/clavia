@@ -1,0 +1,549 @@
+[
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Repository details",
+     "description": "**14 tickets, 37 gaps.** 14 ready to build, 0 wait for a PM answer first.\n\n**Ready to build**\n- A new counterparty name saved anywhere joins the company list\n- A chat draft's counterparty name joins the list only on submit\n- Legal users can close a document's details and get the list back\n- Legal users can switch to another document from its details page\n- Legal users can read every page of the signed file on its details\n- Legal users can change a Repository document's counterparty\n- Legal users can change or clear a Repository document's end date\n- A changed end date counts the 7 years of keeping from the new date\n- Legal users can set a Repository document's renewal to Auto or Manual\n- Legal users can mark a Repository document terminated, or undo it\n- Legal users can change a Repository document's type\n- Legal users can correct a document's custom field values\n- A custom field save on a deleted document is refused\n- Clicking a custom field shows where its value was read in the file\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 9ec11a7cfcaf\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "feat.repository-details"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "priority": "low",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:feat.repository-details",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Repository details | Custom fields | Document details page › a date value | Legal users can correct a document's custom field values",
+     "description": "**What is wrong today**\n- The inventory has no action legal-repository-field.edit, no automation and no legal_repository_field table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- Correct the value of one custom field. On a document's details page, a Legal user clicks a custom field's value and corrects it: a text value in a small box with Cancel and Save, a date value on a small calendar. The new value is saved on the custom field, the document's Last updated moves (legal-repository-document.r.last-updated-moves-on-every-change), and a short message confirms it. Only the value changes: the key, its kind, its place in the list and the passage it was read from stay. No one may add or remove a custom field (legal-repository-field.r.values-are-edited-never-added-or-removed), and only one editor is open at a time (legal-repository-field.r.only-one-editor-is-open). Nothing of this is built yet. Started from: screen.repository-details.custom-text-save, screen.repository-details.custom-text-input, screen.repository-details.custom-date-day, screen.repository-details.custom-date-today.\n- control \"a date value\" on ours: Custom Fields, the value side of a date field calls no action: opens a small calendar on the month of the current value\n- control \"Next month\" on ours: the custom date calendar, beside the month title; Intake's own date picker (see screen.intake-list.due-button) calls no action: shows the month after\n- control \"Previous month\" on ours: the custom date calendar, beside the month title; Intake's own date picker (see screen.intake-list.due-button) calls no action: shows the month before\n- control \"a text value, shown as a small button\" on ours: Custom Fields, the value side of a text field calls no action: opens its box with the value, Cancel and Save\n- control \"Cancel\" on ours: the box under the value calls no action: closes the box and drops the change\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-details.custom-date`, `screen.repository-details.custom-date-next-month`, `screen.repository-details.custom-date-prev-month`, `screen.repository-details.custom-text`, `screen.repository-details.custom-text-cancel`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-field-edit` · `part-6-vault/legal-repository-field/edit.md`, `screens/part-6-vault.md`\nRules: `legal-repository-field.edit`, `screen.repository-details.custom-date`, `screen.repository-details.custom-date-next-month`, `screen.repository-details.custom-date-prev-month`, `screen.repository-details.custom-text`, `screen.repository-details.custom-text-cancel`\n\nBook text version: cba008d85954\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-field-edit"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-field-edit",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Custom fields | Document details page › Save | A custom field save on a deleted document is refused",
+     "description": "**What is wrong today**\n- Nothing follows this rule: legal-repository-field.edit has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n- Nothing follows this rule: legal-repository-field.edit has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n- Nothing follows this rule: legal-repository-field.edit has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n- Nothing follows this rule: legal-repository-field.edit has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n\n**What it should do**\n- A save on a document that was deleted is refused: If the document was deleted or erased while its details page was open, then the system shall refuse the save, keep nothing, and show the page's document as deleted (conv.deleted-link.r.a-deleted-link-reads-as-deleted).\n- Picking the day already saved changes nothing: If the person picks the day the value already holds, then the system shall close the calendar with no save, no message and no move of Last updated.\n- Spaces around a text value are trimmed: If a typed text value has spaces at its start or end, then the system shall trim them before it compares and saves, so a value of only spaces counts as empty and a value that differs only by those spaces counts as unchanged.\n- The calendar's Today link picks and saves today, as Intake's picker does: When the person clicks the calendar's \"Today\" link, the system shall pick today and save it at once, as picking that day does and as Intake's own date picker does.\n\n**How to check it**\n1. Given Ravi has the \"Birch NDA\" open and is typing a new Term; Priya deletes the \"Birch NDA\" from the list, and its Undo message goes. When Ravi presses Save:\n   - the save is refused and nothing is written\n   - his page shows the document as deleted\n2. Given First payment date is 15 Jan 2027, and Last updated is 1 Nov 2026. When Priya opens the calendar and picks 15 Jan 2027:\n   - the calendar closes, no message shows, and Last updated stays 1 Nov 2026\n3. Given Payment terms reads \"Net 30\". When Ravi types \"  Net 30  \" in one try, then only spaces in another:\n   - both times Save stays off, and the value stays \"Net 30\"\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-field-edit-edge` · `part-6-vault/legal-repository-field/edit.md`\nRules: `legal-repository-field.edit.r.a-save-on-a-document-that-is-gone`, `legal-repository-field.edit.r.picking-the-same-day`, `legal-repository-field.edit.r.spaces-around-a-value`, `legal-repository-field.edit.r.the-today-link-saves-today-as-intake-does`\n\nBook text version: 94426f917ff8\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "low",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-field-edit-edge"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-field-edit-edge",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Document fields | A new counterparty name saved anywhere joins the company list",
+     "description": "**What is wrong today**\n- The inventory has no action legal-counterparty-name.add, no automation and no legal_counterparty_name table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n\n**What it should do**\n- Put a new counterparty name in the stored list. Four actions set a counterparty name that joins the list: on a Repository document, legal-repository-document.add and legal-repository-document.set-counterparty; on an Intake request, legal-activity.legal-intake-update-field and legal-intake-settings.legal-intake-create-request. A name on Clavia's chat draft joins only when the request is submitted, so legal-request.legal-intake-update-draft does not start it (legal-counterparty-name.add.r.a-drafts-name-joins-on-submit). Each hands this action every counterparty name it saves, matched or not, and this action is the one place that decides whether the name is new: it reads the stored names and compares (legal-repository-document.c.names-match, legal-counterparty-name.r.names-only-never-removed). No person starts it from a screen, and nothing on a screen tells anyone it ran; see legal-counterparty-name.r.only-the-counterparty-dropdown-shows-it for where the names are seen. Nothing of this is built yet. Started from: nothing named.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-counterparty-name-add` · `part-6-vault/legal-counterparty-name/add.md`\nRules: `legal-counterparty-name.add`\n\nBook text version: b1af2385edeb\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-counterparty-name-add"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-counterparty-name-add",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Document fields | A chat draft's counterparty name joins the list only on submit",
+     "description": "**What is wrong today**\n- Nothing follows this rule: legal-counterparty-name.add has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n- Nothing follows this rule: legal-counterparty-name.add has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n\n**What it should do**\n- A name on a chat draft request joins the list only when the request is submitted: When Clavia's draft request in a chat is given a counterparty name, the system shall add nothing to the list until the request is submitted; on submit (legal-intake-settings.legal-intake-create-request) the name joins as for any request, and a draft never submitted adds nothing.\n- Spaces around a name are trimmed before the match: If the saved name has spaces at its start or end, or is only spaces, then the system shall trim them before it matches and stores, so a name of only spaces is blank and adds nothing.\n\n**How to check it**\n1. Given Priya tells Clavia in a chat that she needs an NDA with \"Northwind Traders\", a name the list does not hold. When Clavia's draft request is given that counterparty, and Priya never submits it:\n   - nothing is stored in the list\n   - read back: a Legal user's Counterparty dropdown on a Repository document does not offer \"Northwind Traders\"\n   - if Priya later submits the request, \"Northwind Traders\" is stored then\n2. Given no stored name is like \"Kestrel Ltd\". When a document is saved with the counterparty \"  Kestrel Ltd \", and another with \"   \":\n   - \"Kestrel Ltd\" is stored, with no spaces around it\n   - nothing is stored for the name of only spaces\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-counterparty-name-add-edge` · `part-6-vault/legal-counterparty-name/add.md`\nRules: `legal-counterparty-name.add.r.a-drafts-name-joins-on-submit`, `legal-counterparty-name.add.r.spaces-around-a-name`\n\nBook text version: 8cdda0764573\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "low",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-counterparty-name-add-edge"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-counterparty-name-add-edge",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Document fields | Document details page › the Counterparty value with a chevron | Legal users can change a Repository document's counterparty",
+     "description": "**What is wrong today**\n- The inventory has no action legal-repository-document.set-counterparty, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- Change a document's counterparty. A Legal user fixes who a document was signed with: in the Counterparty field of its details page, they pick another name from the company's list of counterparty names, or types a name and saves it. The document's counterparty changes and Last updated moves. Every saved name, picked or typed, goes to legal-counterparty-name.add, which alone decides whether it is new. Nothing of this is built yet (`ours: no-code-yet`). Started from: screen.repository-details.counterparty-option, screen.repository-details.counterparty-input.\n- control \"the Counterparty value with a chevron\" on ours: Document Fields, first line calls no action: opens the Counterparty dropdown\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-details.counterparty`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-set-counterparty` · `part-6-vault/legal-repository-document/set-counterparty.md`, `screens/part-6-vault.md`\nRules: `legal-repository-document.set-counterparty`, `screen.repository-details.counterparty`\n\nBook text version: eb1653525d70\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-set-counterparty"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-document-set-counterparty",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Document fields | Document details page › the End date | Legal users can change or clear a Repository document's end date",
+     "description": "**What is wrong today**\n- The inventory has no action legal-repository-document.set-end-date, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- Change a document's End date. A Legal user corrects when a document ends: they pick a day in the End date calendar of its details page, or Clear it. The day is saved at once as the End date, Last updated moves, and the status and Last renewal are worked out again from it. Nothing of this is built yet (`ours: no-code-yet`). Started from: screen.repository-details.end-date-day, screen.repository-details.end-date-today, screen.repository-details.end-date-clear.\n- control \"the End date, or blank\" on ours: Document Fields, fourth line calls no action: opens the End date calendar\n- control \"Next month\" on ours: the End date calendar, beside the month title; Intake's own date picker (see screen.intake-list.due-button) calls no action: shows the month after\n- control \"Previous month\" on ours: the End date calendar, beside the month title; Intake's own date picker (see screen.intake-list.due-button) calls no action: shows the month before\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-details.end-date`, `screen.repository-details.end-date-next-month`, `screen.repository-details.end-date-prev-month`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-set-end-date` · `part-6-vault/legal-repository-document/set-end-date.md`, `screens/part-6-vault.md`\nRules: `legal-repository-document.set-end-date`, `screen.repository-details.end-date`, `screen.repository-details.end-date-next-month`, `screen.repository-details.end-date-prev-month`\n\nBook text version: 57bdfcb7d00a\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-set-end-date"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-document-set-end-date",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Document fields | Document details page › Today | A changed end date counts the 7 years of keeping from the new date",
+     "description": "**What is wrong today**\n- Nothing follows this rule: legal-repository-document.set-end-date has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n- Nothing follows this rule: legal-repository-document.set-end-date has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n\n**What it should do**\n- A changed End date re-works the 7 years from the new expiry: When a Legal user changes or clears the End date of a document whose Renewal left Auto after its old End date, the system shall empty the day Renewal left Auto, so its 7 years count from the new expiry, the day after the new End date; while the document is Terminated, its termination date still governs.\n- The calendar's Today link saves today, as Intake's picker does: When a Legal user clicks Today in a document's End date calendar, the system shall save today as the End date and close the calendar, as picking today's day does, the way Intake's date picker does.\n\n**How to check it**\n1. Given \"Alpen Bank AG NDA\" had End date 31 Dec 2016 and Renewal Auto; on 13 Nov 2026 Meera set Renewal None, so it reads Expired and its day Renewal left Auto is 13 Nov 2026. When on 20 Nov 2026, after an extension is signed, Lena, a Legal Senior, sets its End date to 31 Dec 2030:\n   - the day Renewal left Auto is emptied, and the document reads Active until 31 Dec 2030 and Expired from 1 Jan 2031\n   - its 7 years count from 1 Jan 2031, not from 13 Nov 2026\n   - read back: on 14 Nov 2033 the list still shows \"Alpen Bank AG NDA\", Expired since 1 Jan 2031\n2. Given \"Orbit SOW\" has End date 31 Mar 2025 and Renewal None, so it reads Expired; it is 13 Nov 2026 in Ana's browser. When Ana, a Legal Senior, opens its End date calendar, which opens on March 2025, and clicks Today:\n   - the calendar closes and the message reads \"End date set to 13 Nov 2026 by Ana Silva.\"\n   - it reads Active, since its End date is today\n   - read back: Ana reopens \"Orbit SOW\"; End date reads 13 Nov 2026 and Status Active\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-set-end-date-edge` · `part-6-vault/legal-repository-document/set-end-date.md`\nRules: `legal-repository-document.set-end-date.r.a-new-end-date-reworks-the-clock`, `legal-repository-document.set-end-date.r.today-saves-today-as-intake-does`\n\nBook text version: c45a895ee044\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "low",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-set-end-date-edge"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-document-set-end-date-edge",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Document fields | Document details page › the Renewal value with a chevron | Legal users can set a Repository document's renewal to Auto or Manual",
+     "description": "**What is wrong today**\n- The inventory has no action legal-repository-document.set-renewal, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- Change a document's Renewal. A Legal user records how a document renews: Auto, Manual or None, picked in the Renewal field of its details page. The value is saved at once, Last updated moves, and the status and Last renewal are worked out again, since Expired depends on Renewal too. Nothing of this is built yet (`ours: no-code-yet`). Started from: screen.repository-details.renewal-option.\n- control \"the Renewal value with a chevron, or blank\" on ours: Document Fields, fifth line calls no action: opens the Renewal dropdown\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-details.renewal`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-set-renewal` · `part-6-vault/legal-repository-document/set-renewal.md`, `screens/part-6-vault.md`\nRules: `legal-repository-document.set-renewal`, `screen.repository-details.renewal`\n\nBook text version: b23a23d22e90\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-set-renewal"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-document-set-renewal",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Document fields | Document details page › the Type value with a chevron | Legal users can change a Repository document's type",
+     "description": "**What is wrong today**\n- The inventory has no action legal-repository-document.set-type, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- Change a document's type. A Legal user corrects what kind of document it is, by picking another of the eight types in the Type field of its details page: the seven fixed ones or Other. The document's type changes and Last updated moves. Nothing of this is built yet (`ours: no-code-yet`). Started from: screen.repository-details.type-option.\n- control \"the Type value with a chevron\" on ours: Document Fields, second line calls no action: opens the Type dropdown\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-details.type`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-set-type` · `part-6-vault/legal-repository-document/set-type.md`, `screens/part-6-vault.md`\nRules: `legal-repository-document.set-type`, `screen.repository-details.type`\n\nBook text version: 903f3826f27c\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-set-type"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-document-set-type",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Highlight | Document details page › a custom field's label and value | Clicking a custom field shows where its value was read in the file",
+     "description": "**What is wrong today**\n- the app has no Repository details page, so no custom field line is drawn and nothing highlights its passage; no code in app/src names the Repository\n\n**What it should do**\n- control \"a custom field's label and value\" on ours: Custom Fields, one line each, in document order calls no action: view only; highlights where the value was read (legal-repository-field.r.a-click-highlights-the-source-passage)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-details.custom-field`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-field-highlight` · `screens/part-6-vault.md`\nRules: `screen.repository-details.custom-field`\n\nBook text version: 8b967afcda7b\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-field-highlight"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-field-highlight",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Repository details | Layout | Document details page › ← Repository | Legal users can close a document's details and get the list back",
+     "description": "**What is wrong today**\n- the app has no Repository details page, so there is no ← Repository link; the rail still has the old Vault item, hidden this phase, and no code in app/src names the Repository\n- the app has no Repository details page, so there is no divider between a details pane and a document pane; no code in app/src names the Repository\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- control \"← Repository\" on ours: the top left of the details pane calls no action: brings the list back as it was (legal-repository-document.r.the-details-page-opens-in-place)\n- control \"the divider between the panes, no tooltip\" on ours: between the details pane and the document pane calls no action: resizes the panes, screen state only (legal-repository-document.r.the-divider-keeps-25-to-75-percent)\n- control \"× (Close document)\" on ours: the top right of the document pane calls no action: brings the list back as it was\n- control \"Keyboard: Escape (event: auto)\" on ours: anywhere on the details page calls no action: closes an open menu, editor, calendar or dialog first; else brings the list back\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-details.back`, `screen.repository-details.close`, `screen.repository-details.divider`, `screen.repository-details.escape`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-details-layout` · `screens/part-6-vault.md`\nRules: `screen.repository-details.back`, `screen.repository-details.divider`, `screen.repository-details.close`, `screen.repository-details.escape`\n\nBook text version: cbd5f990233f\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-details-layout"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-details-layout",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Status | Document details page | Legal users can mark a Repository document terminated, or undo it",
+     "description": "**What is wrong today**\n- The inventory has no action legal-repository-document.set-terminated, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- Mark a document terminated, or undo it. Any Legal user may end a document early. Its Status field, on the details page, offers two choices: the status the system works out (Active or Expired) and Terminated. Picking Terminated ends the document early, on that day. On a terminated document, picking the other choice undoes it, and the status is worked out again. Either way Last updated moves. Nothing of this is built yet (`ours: no-code-yet`). Started from: screen.repository-details.status-option.\n- control \"the Status value with a chevron; a terminated document reads Terminated · its date\" on ours: Document Fields, third line calls no action: opens the Status dropdown\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-details.status`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-set-terminated` · `part-6-vault/legal-repository-document/set-terminated.md`, `screens/part-6-vault.md`\nRules: `legal-repository-document.set-terminated`, `screen.repository-details.status`\n\nBook text version: 18f0d2b9e635\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-set-terminated"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-document-set-terminated",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Switcher | Document details page › Search documents | Legal users can switch to another document from its details page",
+     "description": "**What is wrong today**\n- the app has no Repository details page, so there is no switcher and no Search documents box in it; no code in app/src names the Repository\n- the app has no Repository details page and no switcher, so no record opens another document in place; the rail still holds the old Vault item, hidden this phase, and no code in app/src names the Repository\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- control \"Search documents\" on ours: the top of the switcher calls no action: narrows the switcher's list, searched on the server (legal-repository-document.r.what-the-switcher-lists)\n- The switcher opens another document in place: When a Legal user picks a document in the switcher (opened from the document's name), the system shall open that document's details page in place; the switcher lists documents by name with \"<Counterparty> · <Type>\", narrows as its search is typed, and says \"No documents match.\" when nothing does.\n- control \"the document's name with a chevron\" on ours: the document pane's header, on the left calls no action: opens the switcher with its search box and its list of added documents\n- control \"a document's name, then its counterparty · type\" on ours: the switcher's list calls no action: opens that document's details page in place\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-details.switcher`, `screen.repository-details.switcher-item`, `screen.repository-details.switcher-search`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-details-switcher` · `screens/part-6-vault.md`\nRules: `screen.repository-details.switcher-search`, `screen.repository-details`, `screen.repository-details.switcher`, `screen.repository-details.switcher-item`\n\nBook text version: 53058a5f6de8\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-details-switcher"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-details-switcher",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository details | Viewer | Document details page › the signed file | Legal users can read every page of the signed file on its details",
+     "description": "**What is wrong today**\n- the app has no Repository details page, so no document pane shows the signed file; no code in app/src names the Repository\n\n**What it should do**\n- control \"the signed file, every page as it is\" on ours: the document pane's body, scrolling down calls no action: read-only (legal-repository-document.r.the-viewer-shows-the-signed-file-as-it-is)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-details.document`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-details-viewer` · `screens/part-6-vault.md`\nRules: `screen.repository-details.document`\n\nBook text version: 9cd7b51a9eb1\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-details-viewer"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-details:slice.legal-repository-details-viewer",
+     "parent": "{{key:feature:feat.repository-details:feat.repository-details}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    }
+   ]
+  }
+ }
+]

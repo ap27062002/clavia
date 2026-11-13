@@ -163,9 +163,10 @@ Set 2 more things in the same `update_issues` call:
 
 - **Priority**, from the Severity: `atlas.priority_by_severity` in `product-book.json`. Today Law,
   One-way door and Privacy are high, and Part-way and Normal are medium.
-- **Assignee**, from the book part: `atlas.assignee_by_part` in `product-book.json`. Today
-  part-2-playbooks and part-6-vault (Repository) go to Sujal Aggarwal, and part-4-requests (intake) to Vinay Khatri. A part with no row there is left unassigned, for a
-  person to hand out.
+- **Assignee**, from the Dev Category: `atlas.assignee_by_dev_category` in `product-book.json`.
+  Today UI goes to Sujal Aggarwal, BE to Pranshu Lakhotia, UI+BE to both, and Product to Hitansh
+  Chandra. The skills set no owner by Dev Category, so set it in the same `update_issues` call,
+  or on the create call. A feature ticket with no Dev Category gets the UI+BE owners.
 
 ## When a skill gets something wrong
 

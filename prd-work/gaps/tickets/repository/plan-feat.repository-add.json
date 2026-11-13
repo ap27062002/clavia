@@ -1,0 +1,360 @@
+[
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Repository add",
+     "description": "**9 tickets, 19 gaps.** 7 ready to build, 2 wait for a PM answer first.\n\n**Waiting for the PM**\n- A document signed by all in DocuSign lands in the Repository once\n- Only files signed by all that can be read join the Repository\n\n**Ready to build**\n- A file that passes every check becomes one Repository document\n- A duplicate document gets its number once and keeps it\n- Legal users can add signed files from SharePoint or Google Drive\n- A picked file that cannot be copied in shows as Not added\n- Legal users can upload signed files from their computer\n- A second upload while one is running becomes a batch of its own\n- Legal users can hide the upload card while imports go on\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 58d037b827e6\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "feat.repository-add"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "priority": "low",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-add:feat.repository-add",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Repository add | Add from drive | Google's Google Drive picker › the picker's own cancel button | Legal users can add signed files from SharePoint or Google Drive",
+     "description": "**What is wrong today**\n- The old Vault's SharePoint and Google Drive choices only show a toast that this comes later. Nothing opens a picker on the company connection or copies a picked file in as an import.\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- Add signed files from SharePoint or Google Drive through the company connection. A Legal user opens Upload and picks SharePoint or Google Drive under \"Add from\". Microsoft's or Google's own file picker opens on the one company connection that the platform team set up. The person picks files, or a folder, and confirms. Each accepted file is copied into the Repository as one import, In process, from that source, all of one pick in one batch. From there it runs exactly as an upload does: the same message, progress card, In process rows and checks (legal-repository-import.check). Nothing of this is built yet. Started from: screen.repository-sharepoint-picker.confirm, screen.repository-google-drive-picker.confirm.\n- control \"the picker's own cancel button, in Google's words\" on ours: Google's picker calls no action: closes the picker and adds nothing\n- control \"the picker's own cancel button, in Microsoft's words\" on ours: Microsoft's picker calls no action: closes the picker and adds nothing\n- control \"Google Drive\" on ours: the Upload menu, under the label Add from, only while the platform has Google Drive connected calls no action: opens screen.repository-google-drive-picker\n- control \"SharePoint\" on ours: the Upload menu, under the label Add from, only while the platform has SharePoint connected calls no action: opens screen.repository-sharepoint-picker\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-google-drive-picker.cancel`, `screen.repository-sharepoint-picker.cancel`, `screen.repository-upload-menu.google-drive`, `screen.repository-upload-menu.sharepoint`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-import-add-from-connection` · `part-6-vault/legal-repository-import/add-from-connection.md`, `screens/part-6-vault.md`\nRules: `legal-repository-import.add-from-connection`, `screen.repository-google-drive-picker.cancel`, `screen.repository-sharepoint-picker.cancel`, `screen.repository-upload-menu.google-drive`, `screen.repository-upload-menu.sharepoint`\n\nBook text version: bd050dc43d48\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-import-add-from-connection"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-add:slice.legal-repository-import-add-from-connection",
+     "parent": "{{key:feature:feat.repository-add:feat.repository-add}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository add | Add from drive | Microsoft's SharePoint picker › the picker's own confirm button | A picked file that cannot be copied in shows as Not added",
+     "description": "**What is wrong today**\n- No file is ever copied in from SharePoint or Google Drive, so no picked file that cannot be copied is marked Not added with Could not be read. The Vault only shows a later-phase toast.\n- No folder is ever picked from SharePoint or Google Drive, so nothing counts only its PDF, DOC and DOCX files or warns about the rest. The Vault only shows a later-phase toast.\n\n**What it should do**\n- A file that cannot be copied in is Not added: If a picked file cannot be copied in (it was removed or moved at the source after it was picked, or the company connection refuses or does not answer), then the system shall make that file's line Not added with \"Could not be read\", keep nothing of it, and go on with the other files of the pick.\n- Only a folder's PDF, DOC and DOCX files are counted, and a warning says the rest were skipped: When a picked folder holds files of other types or folders inside it, the system shall give them no import, count only the PDF, DOC and DOCX files in \"Uploading N files\", and show a warning on the progress card that the remaining files were skipped because they were not PDF, DOC or DOCX.\n\n**How to check it**\n1. Given Ravi picked \"Lease.pdf\" and \"Kestrel MSA.pdf\" in SharePoint, and someone deletes \"Lease.pdf\" there a moment later. When the copy reaches \"Lease.pdf\":\n   - its line reads Not added, \"Could not be read\", and nothing of it is kept\n   - \"Kestrel MSA.pdf\" goes on through the checks\n2. Given the SharePoint folder \"Kestrel\" holds \"Kestrel MSA.pdf\", \"Kestrel DPA.docx\", \"Rates.xlsx\" and a folder \"Old\". When Ravi picks the folder \"Kestrel\" and confirms:\n   - two imports are made, source SharePoint, one batch; the message reads \"Uploading 2 files. They show as In process until done.\"\n   - the card shows a line for each of the two files, and a warning that the other files were skipped because they were not PDF, DOC or DOCX\n   - read back: once their checks pass, the list shows both documents with Source SharePoint\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-import-add-from-connection-edge` · `part-6-vault/legal-repository-import/add-from-connection.md`\nRules: `legal-repository-import.add-from-connection.r.a-file-that-cannot-be-copied`, `legal-repository-import.add-from-connection.r.what-a-folders-other-files-show`\n\nBook text version: 2b797cc60d0d\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "low",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-import-add-from-connection-edge"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-add:slice.legal-repository-import-add-from-connection-edge",
+     "parent": "{{key:feature:feat.repository-add:feat.repository-add}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository add | Checks | Only files signed by all that can be read join the Repository",
+     "description": "**What is wrong today**\n- The old Vault adds every file at once and fakes a page count after a timer. No check reads the file, checks signatures, finds duplicates or extracts fields, and no file is ever refused.\n\n**What it should do**\n- Check an incoming file, and add it only if it is signed by all and readable. Every import the three adds make runs through the checks, one step after another, while it is In process: reading the file, recognising text in scans, checking signatures, checking for duplicates, matching type and counterparty, and extracting fields. A file that is not signed by all its parties, or cannot be read, is Not added, with its reason in the uploader's progress card, and nothing of it is kept (legal-repository-import.r.a-file-not-added-keeps-nothing). A file that passes starts legal-repository-document.add, which makes the document, and the import is Added. A duplicate is never a reason to refuse: it is added under a numbered name by legal-repository-document.add. Nothing of this is built yet. Started from: nothing named.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.legal-repository-import-what-the-ai-keeps`: The checks send each signed file, or its text, to OCR and to AI programs that read text and images. A signed contract holds signers' names and the company's terms. Which service reads it, and may that service keep anything?\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.legal-repository-import-check` · `part-6-vault/legal-repository-import/check.md`\nRules: `legal-repository-import.check`\n\nBook text version: e54b5d5d1c48\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-import-check"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "Product"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Awaiting Customer",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-add:slice.legal-repository-import-check",
+     "parent": "{{key:feature:feat.repository-add:feat.repository-add}}",
+     "assignees": [
+      "hitansh.chandra@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository add | Extraction | A file that passes every check becomes one Repository document",
+     "description": "**What is wrong today**\n- The inventory has no action legal-repository-document.add, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n\n**What it should do**\n- Make a Repository document from a file that passed its checks. No person presses anything. legal-repository-import.check starts this action the moment an incoming file passes every check, whichever way it came in: uploaded from a computer, picked in SharePoint or Google Drive, or signed by everyone in DocuSign. It makes the one Repository document the file becomes: its name, its stored file, its source, the fields the extractor read, the type the matcher set, and its custom fields. It hands the new document's id back to the check, which marks the import Added and points it at the document (legal-repository-import.check.r.a-pass-starts-the-add). Nothing of this is built yet (`ours: no-code-yet`). Started from: nothing named.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-add` · `part-6-vault/legal-repository-document/add.md`\nRules: `legal-repository-document.add`\n\nBook text version: cdf6263f3049\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-add"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-add:slice.legal-repository-document-add",
+     "parent": "{{key:feature:feat.repository-add:feat.repository-add}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository add | Extraction | A duplicate document gets its number once and keeps it",
+     "description": "**What is wrong today**\n- Nothing follows this rule: legal-repository-document.add has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n- Nothing follows this rule: legal-repository-document.add has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n- Nothing follows this rule: legal-repository-document.add has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n\n**What it should do**\n- A duplicate's number is given once and never changes: The system shall give a duplicate its number once, when it is added: a later change to any document's counterparty or type, or the delete of another copy, renames no document, and a new copy takes the lowest number not in use.\n- The type matcher's confidence is used once and dropped: When the type matcher has given its type, the system shall keep the type only and store no confidence score anywhere.\n- In one batch, the duplicate that finishes first keeps the plain name: When two duplicates come in the same batch, the system shall give the plain name to the one whose checks finish first, and \"(1)\" to the one that finishes next.\n\n**How to check it**\n1. Given the Repository holds \"Acme MSA\", \"Acme MSA (1)\" and \"Acme MSA (2)\", all Acme Corp and MSA; Meera deletes \"Acme MSA (1)\" for good, and Raj changes the counterparty of \"Acme MSA (2)\" to Acme GmbH. When Ana uploads one more \"Acme MSA.pdf\", read as Acme Corp and MSA:\n   - \"Acme MSA (2)\" keeps its name, though it is no longer a duplicate\n   - the new document is \"Acme MSA (1)\", the lowest number not in use\n   - read back: the list shows \"Acme MSA\", \"Acme MSA (1)\" (the new one, Created on today) and \"Acme MSA (2)\" (Acme GmbH)\n2. Given Ana, a Legal Senior, uploads \"Acme MSA.pdf\", signed by both parties; the extractor reads counterparty Acme Corp, End date 31 Dec 2027, Renewal Auto, Signed date 2 Jan 2025, and the custom fields Notice period (90 days) then Governing law (England); the type matcher says MSA, with a confidence of 72%. When legal-repository-import.check passes the file:\n   - one document \"Acme MSA\" is made, Source Device upload, format PDF, Type MSA, Counterparty Acme Corp, Created on and Last updated set to now\n   - its custom fields are Notice period, then Governing law; no confidence score is stored\n   - read back: Raj, a Legal Junior, opens the Repository list and sees the row \"Acme MSA · Acme Corp · MSA · Active · 31 Dec 2027 · Device upload\"; opening it shows Notice period above Governing law, and nothing says 72%\n3. Given no \"Orbit SOW\" is in the Repository; Ana picks \"Orbit SOW.pdf\" (12 pages, a scan) and then \"Orbit SOW.docx\" (2 pages) in one upload, both read as Orbit Ltd and SoW. When the short DOCX finishes its checks first:\n   - the DOCX is \"Orbit SOW\" and the scanned PDF, which finishes later, is \"Orbit SOW (1)\"\n   - read back: Ana reloads the list and sees \"Orbit SOW\" with format DOCX and \"Orbit SOW (1)\" with format PDF\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-add-edge` · `part-6-vault/legal-repository-document/add.md`\nRules: `legal-repository-document.add.r.a-number-is-given-once`, `legal-repository-document.add.r.the-confidence-is-not-kept`, `legal-repository-document.add.r.the-first-to-finish-keeps-the-plain-name`\n\nBook text version: b89e4c6cf95a\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "low",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-add-edge"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-add:slice.legal-repository-document-add-edge",
+     "parent": "{{key:feature:feat.repository-add:feat.repository-add}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository add | Progress | Upload progress card › Close | Legal users can hide the upload card while imports go on",
+     "description": "**What is wrong today**\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- control \"Close\" on ours: the card's corner calls no action: hides the card; the imports go on and their In process rows stay\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-upload-progress.close`\n\n**Who starts**\nDev\n\n**Book**\n`slice.repository-upload-progress-close` · `screens/part-6-vault.md`\nRules: `screen.repository-upload-progress.close`\n\nBook text version: 55722d97151a\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.repository-upload-progress-close"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-add:slice.repository-upload-progress-close",
+     "parent": "{{key:feature:feat.repository-add:feat.repository-add}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository add | Signed in clavia | A document signed by all in DocuSign lands in the Repository once",
+     "description": "**What is wrong today**\n- Intake's DocuSign everyone-signed automation only calls Intake's own read-back. Nothing brings each signed document into the Repository as an import, once per envelope.\n\n**What it should do**\n- A document every signer signed in DocuSign lands in the Repository, exactly once. Clavia learns that an envelope Intake sent out for signature is complete the way Intake does (legal-repository-import.r.signed-documents-are-fetched-like-intake): two ways in. DocuSign's Connect event (actor.docusign-connect), received by Intake's `Legal Intake | DocuSign Event | everyone signed` (6aeb754d03b6cd105ecc1f74), drives it, and a fetch of the envelope's status every 20 minutes, Intake's `Legal Intake | DocuSign Sync` (6ae5ad503687116aeda74a8d), is the backstop for an event that never came. When either finds every signer has signed, each signed document of the envelope is brought in as one import, with source Clavia, named as the request's document and with no link to the request (legal-repository-import.r.one-import-per-signed-document). Each import then goes through legal-repository-import.check like any other file. An envelope adds its documents once only, however often an event or a fetch reports it. No person starts this action, and no person sees its In process row (legal-repository-import.r.a-clavia-import-shows-no-in-process-row). Nothing of this is built yet. Started from: actor.docusign-connect, 6aeb754d03b6cd105ecc1f74, 6ae5ad503687116aeda74a8d.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.legal-repository-import-clavia-after-delete`: A document that came in from a DocuSign envelope is deleted for good, or erased at the end of its 7 years, and DocuSign events or the fetch every 20 minutes keep reporting its envelope signed. The person asked that a deleted one is never brought in again (pm:request-2026-11-12-repository.md \"I leave this for the devs to solve.\"), and also that an erase leaves nothing to show the document existed (pm:request-2026-11-12-repository.md \"Nothing shows the record ever existed, note it we can solve it later\"). Keeping the envelope and document ids to skip them is such a trace. What is kept, and does it differ for a person's delete and for the retention erase?\n- `q.legal-repository-import-clavia-event-is-proven`: DocuSign's Connect events drive the updates, with a fetch every 20 minutes as backstop. Anyone who learns the address the events are sent to could send a made-up one and put a file of their own into the Repository. How is an event proven to come from DocuSign for an envelope this app sent?\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.legal-repository-import-add-signed-in-clavia` · `part-6-vault/legal-repository-import/add-signed-in-clavia.md`\nRules: `legal-repository-import.add-signed-in-clavia`\n\nBook text version: 2ce8d46a95a0\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-import-add-signed-in-clavia"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "Product"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Awaiting Customer",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-add:slice.legal-repository-import-add-signed-in-clavia",
+     "parent": "{{key:feature:feat.repository-add:feat.repository-add}}",
+     "assignees": [
+      "hitansh.chandra@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository add | Upload files | Repository list › Upload | Legal users can upload signed files from their computer",
+     "description": "**What is wrong today**\n- The old Vault upload keeps only each file's name in browser memory and later shows a made-up page count. No import is made: no In process row, no batch, no start message and no checks.\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- Upload signed files from the computer into the Repository. A Legal user opens Upload, picks \"Upload Files\", and chooses one file or many in the computer's own file chooser. Each chosen file becomes one import, In process, from the Device upload source, and all the files of that one choice share a batch. Each import then goes through legal-repository-import.check, which adds the files that pass. Nothing of this is built yet. Started from: screen.repository-upload-menu.upload-files.\n- control \"Upload\" on ours: the header row, on the right; the page's only primary button calls no action: opens screen.repository-upload-menu\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-list.upload`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-import-add-from-device` · `part-6-vault/legal-repository-import/add-from-device.md`, `screens/part-6-vault.md`\nRules: `legal-repository-import.add-from-device`, `screen.repository-list.upload`\n\nBook text version: 6ccfc61eb6b9\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-import-add-from-device"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-add:slice.legal-repository-import-add-from-device",
+     "parent": "{{key:feature:feat.repository-add:feat.repository-add}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository add | Upload files | Upload menu › Upload Files | A second upload while one is running becomes a batch of its own",
+     "description": "**What is wrong today**\n- The Vault upload has no batch and no progress card, so a second upload is not a batch of its own. It only adds more names to the same browser list.\n- The Vault upload sends nothing to a server, so nothing handles a person leaving while files are still sent. The names live only in the open browser tab.\n- The Vault upload shows no start message at all, so one file never reads Uploading 1 file.\n\n**What it should do**\n- A second upload while one runs is a batch of its own: While a batch is still being checked, when the same Legal user uploads more files, the system shall make the new files a batch of their own, with a progress card of their own, and leave the first batch running.\n- Leaving while files are still being sent: If the person leaves or reloads the page while some chosen files are still being sent from their computer, then the system shall first warn them in the browser; if they leave, the files already sent go on through the checks, and the files not yet sent are dropped with no import.\n- One file reads \"Uploading 1 file\": When only one file is chosen or picked, the system shall word the start message \"Uploading 1 file. It shows as In process until done.\" and title the progress card \"Uploading 1 file\", in the singular, and use the plural for any other number.\n\n**How to check it**\n1. Given Priya's first batch of 10 files is at Checking signatures. When she uploads 2 more files:\n   - a second card reads \"Uploading 2 files\", and the first card goes on with its 10\n   - read back: after a reload her list shows 12 In process rows until their checks finish\n2. Given Priya chose 10 large files, and 5 have been sent from her computer. When she closes the tab and confirms the browser's warning:\n   - the 5 files already sent go on through the checks\n   - the other 5 make no import and leave nothing\n3. Given Ravi has the Repository list open. When he picks Upload Files and chooses only \"Orion SOW.pdf\":\n   - the message reads \"Uploading 1 file. It shows as In process until done.\"\n   - the progress card's title reads \"Uploading 1 file\"\n   - read back: after a reload, one In process row sits at the top of his list until its checks finish\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-import-add-from-device-edge` · `part-6-vault/legal-repository-import/add-from-device.md`\nRules: `legal-repository-import.add-from-device.r.a-second-upload-while-one-runs`, `legal-repository-import.add-from-device.r.leaving-while-files-are-sent`, `legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file`\n\nBook text version: b780daf9861f\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "low",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-import-add-from-device-edge"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-add:slice.legal-repository-import-add-from-device-edge",
+     "parent": "{{key:feature:feat.repository-add:feat.repository-add}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    }
+   ]
+  }
+ }
+]

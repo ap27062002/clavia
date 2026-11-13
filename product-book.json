@@ -72,17 +72,27 @@
         "part-9-settings": "Settings"
       }
     },
-    "assignee_by_part": {
-      "part-2-playbooks": "sujal.aggarwal@unifyapps.com",
-      "part-4-requests": "vinay.khatri@unifyapps.com",
-      "part-6-vault": "sujal.aggarwal@unifyapps.com"
-    },
     "priority_by_severity": {
       "Law": "high",
       "One-way door": "high",
       "Privacy": "high",
       "Part-way": "medium",
       "Normal": "medium"
+    },
+    "assignee_by_dev_category": {
+      "UI": [
+        "sujal.aggarwal@unifyapps.com"
+      ],
+      "BE": [
+        "pranshu.lakhotia@unifyapps.com"
+      ],
+      "UI+BE": [
+        "sujal.aggarwal@unifyapps.com",
+        "pranshu.lakhotia@unifyapps.com"
+      ],
+      "Product": [
+        "hitansh.chandra@unifyapps.com"
+      ]
     }
   },
   "plain": {
@@ -132,7 +142,13 @@
       "template",
       "templates",
       "reopened",
-      "tagged"
+      "tagged",
+      "duplicate",
+      "renewal",
+      "auto",
+      "manual",
+      "terminated",
+      "Google"
     ]
   }
 }

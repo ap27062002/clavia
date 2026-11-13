@@ -1,0 +1,253 @@
+[
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Repository download and delete",
+     "description": "**6 tickets, 15 gaps.** 5 ready to build, 1 wait for a PM answer first.\n\n**Waiting for the PM**\n- Repository documents are erased for good when 7 years of keeping end\n\n**Ready to build**\n- Legal users can delete a Repository document, with Undo\n- A Repository document still being imported cannot be deleted\n- Legal users can download a Repository document in its stored format\n- Legal users can download a whole group of documents as one .zip\n- Files in a downloaded .zip never share a name\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 1a3e39d2a80b\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "feat.repository-download-and-delete"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "priority": "medium",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-download-and-delete:feat.repository-download-and-delete",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Repository download and delete | Delete | The deleted message with Undo › Undo | Legal users can delete a Repository document, with Undo",
+     "description": "**What is wrong today**\n- The inventory has no action legal-repository-document.delete, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n- the app has no Repository, so no delete message with Undo shows; no code in app/src names the Repository\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- Delete a document, with Undo while the message shows. A Legal user picks Delete in a row's ⋯ menu on the list; only the row menu offers it. A dialog asks first. On Delete, the row leaves the list at once and a message \"<name> deleted.\" offers Undo. Undo, while the message shows, puts the document back as it was. Once the message is gone, the document, its custom fields, its import and its stored file are gone for good, for everyone. Nothing of this is built yet (`ours: no-code-yet`). Started from: screen.repository-delete-dialog.delete.\n- control \"Undo\" on ours: on the message \"<name> deleted.\", only while it shows calls no action: keeps the document; the delete is never sent (legal-repository-document.delete.r.the-row-goes-and-undo-shows)\n- control \"Cancel\" on ours: the dialog's buttons, first calls no action: closes the dialog and changes nothing\n- control \"Delete\" on ours: the row menu, last item, after a divider calls no action: opens screen.repository-delete-dialog\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-delete-dialog.cancel`, `screen.repository-list.row-delete`, `screen.repository-toast.undo`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-delete` · `part-6-vault/legal-repository-document/delete.md`, `screens/part-6-vault.md`\nRules: `legal-repository-document.delete`, `screen.repository-toast.undo`, `screen.repository-delete-dialog.cancel`, `screen.repository-list.row-delete`\n\nBook text version: f7bd9af5127b\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-delete"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-download-and-delete:slice.legal-repository-document-delete",
+     "parent": "{{key:feature:feat.repository-download-and-delete:feat.repository-download-and-delete}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository download and delete | Delete | Delete dialog › Delete | A Repository document still being imported cannot be deleted",
+     "description": "**What is wrong today**\n- Nothing follows this rule: legal-repository-document.delete has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n- Nothing follows this rule: legal-repository-document.delete has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n- Nothing follows this rule: legal-repository-document.delete has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n\n**What it should do**\n- A gone document refuses what a page still showing it sends: If a save, a download or a second delete arrives for a document that is already gone (deleted for good or erased), then the system shall refuse it with \"This document was deleted.\", change nothing, and the page that sent it shall show the document as deleted, with the way back to the list.\n- A row still In process cannot be deleted: If a Legal user picks Delete on a row still In process, then the system shall refuse with \"<name> is still being imported.\" and open no dialog.\n- Leaving the page or closing the browser while the message shows deletes the document: When a Legal user leaves the Repository, opens a document, or closes the browser while the \"<name> deleted.\" message still shows, the system shall delete the document for good then, as if the message had gone, and the message shall go with it, so Undo is no longer offered.\n\n**How to check it**\n1. Given Raj has \"Orbit SOW\" open on its details page; Ana deletes it, and her Undo message goes. When Raj picks Renewal None on his open page:\n   - the save is refused with \"This document was deleted.\" and nothing is stored\n   - his page shows \"Orbit SOW\" as deleted, with \"← Repository\" to go back\n2. Given Ana and Raj both have the list open on \"Orbit SOW\". When both delete it, and Ana's message goes first:\n   - Ana's delete takes the document; Raj's, when his message goes, is refused as deleted and changes nothing\n3. Given Ana's upload \"Kestrel DPA.pdf\" is still In process at the top of her list. When Ana opens that row's ⋯ menu and picks Delete:\n   - the message reads \"Kestrel DPA is still being imported.\" and no dialog opens; the import goes on\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-delete-edge` · `part-6-vault/legal-repository-document/delete.md`\nRules: `legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends`, `legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted`, `legal-repository-document.delete.r.leaving-the-page-sends-it`\n\nBook text version: b883b93fac40\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "low",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-delete-edge"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-download-and-delete:slice.legal-repository-document-delete-edge",
+     "parent": "{{key:feature:feat.repository-download-and-delete:feat.repository-download-and-delete}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository download and delete | Download | Repository list › Download | Legal users can download a Repository document in its stored format",
+     "description": "**What is wrong today**\n- The inventory has no action legal-repository-document.download, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n\n**What it should do**\n- Download one document. A Legal user picks Download in a row's ⋯ menu on the list, or Download on a document's details page. The browser saves the document's stored file, in the format it was stored in, and a message says which file is coming. Nothing on the document changes, Last updated included. Nothing of this is built yet (`ours: no-code-yet`). Started from: screen.repository-list.row-download, screen.repository-details.download.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-download` · `part-6-vault/legal-repository-document/download.md`\nRules: `legal-repository-document.download`\n\nBook text version: 42ca65e714e3\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-download"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-download-and-delete:slice.legal-repository-document-download",
+     "parent": "{{key:feature:feat.repository-download-and-delete:feat.repository-download-and-delete}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository download and delete | Download zip | Repository list › ⋯ | Legal users can download a whole group of documents as one .zip",
+     "description": "**What is wrong today**\n- The inventory has no action legal-repository-document.download-group, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- Download a whole group as one .zip. While the list is grouped by Counterparty or Type, a Legal user opens a group header's ⋯ menu and picks Download ZIP. The browser saves one .zip holding the group's documents that the list shows now, with its filters and search on, each file in its stored format. A message names how many documents and which group. Nothing on any document changes. Nothing of this is built yet (`ours: no-code-yet`). Started from: screen.repository-list.group-download-zip.\n- control \"⋯\" on ours: the right end of each group header calls no action: opens the group menu, which holds Download ZIP\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-list.group-more`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-download-group` · `part-6-vault/legal-repository-document/download-group.md`, `screens/part-6-vault.md`\nRules: `legal-repository-document.download-group`, `screen.repository-list.group-more`\n\nBook text version: 58fc0ac962aa\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-download-group"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-download-and-delete:slice.legal-repository-document-download-group",
+     "parent": "{{key:feature:feat.repository-download-and-delete:feat.repository-download-and-delete}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository download and delete | Download zip | Repository list › Download ZIP | Files in a downloaded .zip never share a name",
+     "description": "**What is wrong today**\n- Nothing follows this rule: legal-repository-document.download-group has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n- Nothing follows this rule: legal-repository-document.download-group has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser.\n\n**What it should do**\n- Files in a .zip never share a name: When a .zip is built, the system shall name it after the group, \"<group>.zip\", name each file after its document with its format's extension, and give a second file of the same name \" (1)\" before the extension, as a computer does.\n- A group with nothing left to put in the .zip says so: If none of the group's documents is left to put in the .zip by the time it is built (each one was deleted or erased since the list was drawn), then the system shall save no file and show \"Nothing to download yet.\"\n\n**How to check it**\n1. Given \"Acme NDA\" (Acme Corp, PDF) and \"Acme NDA\" (Acme GmbH, PDF) are both of type Mutual NDA. When Ana picks Download ZIP on the Mutual NDA group:\n   - the browser saves Mutual NDA.zip\n   - it holds Acme NDA.pdf and Acme NDA (1).pdf, and no file overwrites the other\n   - read back: Ana opens the .zip and finds both files, each with its own signatures\n2. Given grouped by Counterparty, Raj's list shows the group Birch Labs with 1 document, \"Birch Labs NDA\"; Ana deletes \"Birch Labs NDA\", and her Undo message goes, while Raj's list stays as it was. When Raj picks Download ZIP on Birch Labs:\n   - no file is saved and the message reads \"Nothing to download yet.\"\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-document-download-group-edge` · `part-6-vault/legal-repository-document/download-group.md`\nRules: `legal-repository-document.download-group.r.files-in-the-zip-are-named-apart`, `legal-repository-document.download-group.r.nothing-ready-says-so`\n\nBook text version: 70566f3e79ce\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "low",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-download-group-edge"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-download-and-delete:slice.legal-repository-document-download-group-edge",
+     "parent": "{{key:feature:feat.repository-download-and-delete:feat.repository-download-and-delete}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com",
+      "naman.kumar@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository download and delete | Retention erase | Erase warning › Cancel | Repository documents are erased for good when 7 years of keeping end",
+     "description": "**What is wrong today**\n- The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n- the app has no Repository, so there is no erase warning dialog and no Cancel on it; no code in app/src names the Repository\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer.\n- control \"Cancel\" on ours: the dialog's buttons, first calls no action: closes the warning and saves nothing (legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first)\n- control \"the button that confirms the save\" on ours: the dialog's buttons, second calls no action: saves the change already picked, through the control that opened the warning (screen.repository-details.end-date-day, screen.repository-details.renewal-option or screen.repository-details.status-option)\n\n**PM question**\n`legal-repository-document.erase-after-retention`: this gap touches a one-way door (privacy). The book says: Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer.\nA. Build it as the book decided: Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. (book's answer)\nB. Keep today's behaviour: The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.legal-repository-document-where-files-are-stored`: Where are the Repository's files stored? The person handed this to the developers.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-retention-warning.cancel`, `screen.repository-retention-warning.save`\n\n**Who starts**\nPM\n\n**Book**\n`slice.legal-repository-document-erase-after-retention` · `part-6-vault/legal-repository-document/erase-after-retention.md`, `screens/part-6-vault.md`\nRules: `legal-repository-document.erase-after-retention`, `screen.repository-retention-warning.cancel`, `screen.repository-retention-warning.save`\n\nBook text version: e18e5e5cb2c6\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "urgent",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-document-erase-after-retention"
+      },
+      {
+       "field": "Severity",
+       "value": "Privacy"
+      },
+      {
+       "field": "Dev Category",
+       "value": "Product"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      }
+     ],
+     "status": "Awaiting Customer",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-download-and-delete:slice.legal-repository-document-erase-after-retention",
+     "parent": "{{key:feature:feat.repository-download-and-delete:feat.repository-download-and-delete}}",
+     "assignees": [
+      "hitansh.chandra@unifyapps.com"
+     ]
+    }
+   ]
+  }
+ }
+]

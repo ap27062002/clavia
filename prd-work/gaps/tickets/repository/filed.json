@@ -1,0 +1,212 @@
+[
+ {
+  "ref": "feature:feat.repository-list:feat.repository-list",
+  "key": "LB-717",
+  "id": "e_c9b14a813bed45f282a32f2a"
+ },
+ {
+  "ref": "feature:feat.repository-list:slice.legal-repository-list-count",
+  "id": "e_39499312f3064620a2ae4fb0",
+  "key": "LB-718"
+ },
+ {
+  "ref": "feature:feat.repository-list:slice.repository-list-empty-clear-filters",
+  "id": "e_a71929847bcb4066bdd12839",
+  "key": "LB-719"
+ },
+ {
+  "ref": "feature:feat.repository-list:slice.legal-repository-list-end-date-range",
+  "id": "e_641f8e6ff9cc4c25955a569c",
+  "key": "LB-720"
+ },
+ {
+  "ref": "feature:feat.repository-list:slice.repository-list-filters",
+  "id": "e_a09dbaed8e494db88d0fcc8e",
+  "key": "LB-721"
+ },
+ {
+  "ref": "feature:feat.repository-list:slice.legal-repository-list-group",
+  "id": "e_70437bc6148847aa883e5d45",
+  "key": "LB-722"
+ },
+ {
+  "ref": "feature:feat.repository-list:slice.repository-list-list-end",
+  "id": "e_a55064ff62cc4d85aff3ae27",
+  "key": "LB-723"
+ },
+ {
+  "ref": "feature:feat.repository-list:slice.repository-list-search",
+  "id": "e_d37a9dc909de4b99a2eebf81",
+  "key": "LB-724"
+ },
+ {
+  "ref": "feature:feat.repository-list:slice.repository-list-column-sort",
+  "id": "e_079b370110ea44f2a9e207ff",
+  "key": "LB-725"
+ },
+ {
+  "ref": "feature:feat.repository-list:slice.legal-repository-list-table",
+  "id": "e_90c0c4dd4d35495884206846",
+  "key": "LB-726"
+ },
+ {
+  "ref": "feature:feat.repository-add:feat.repository-add",
+  "id": "e_741462f761b04bb1a3ce7352",
+  "key": "LB-727"
+ },
+ {
+  "ref": "feature:feat.repository-details:feat.repository-details",
+  "id": "e_ef818730db154250bc53946c",
+  "key": "LB-728"
+ },
+ {
+  "ref": "feature:feat.repository-download-and-delete:feat.repository-download-and-delete",
+  "id": "e_e6ff0e84ab76440d98b08b81",
+  "key": "LB-729"
+ },
+ {
+  "ref": "feature:feat.repository-add:slice.legal-repository-import-add-from-connection",
+  "id": "e_d8da8fb94b354c6383c043ad",
+  "key": "LB-730"
+ },
+ {
+  "ref": "feature:feat.repository-add:slice.legal-repository-import-add-from-connection-edge",
+  "id": "e_e9aeb7053d084f769ce15e6f",
+  "key": "LB-731"
+ },
+ {
+  "ref": "feature:feat.repository-add:slice.legal-repository-import-check",
+  "id": "e_cda6d29f0cc44d2ab7600404",
+  "key": "LB-732"
+ },
+ {
+  "ref": "feature:feat.repository-add:slice.legal-repository-document-add",
+  "id": "e_e4ee682619b0424893f73a58",
+  "key": "LB-733"
+ },
+ {
+  "ref": "feature:feat.repository-add:slice.legal-repository-document-add-edge",
+  "id": "e_18c4fbd667e041eeb0d4f663",
+  "key": "LB-734"
+ },
+ {
+  "ref": "feature:feat.repository-add:slice.repository-upload-progress-close",
+  "id": "e_e48f1ae3c1284fde906cb6f0",
+  "key": "LB-735"
+ },
+ {
+  "ref": "feature:feat.repository-add:slice.legal-repository-import-add-signed-in-clavia",
+  "id": "e_2f67088db0694d4184c97166",
+  "key": "LB-736"
+ },
+ {
+  "ref": "feature:feat.repository-add:slice.legal-repository-import-add-from-device",
+  "id": "e_57be826014cb4d57a6b5e443",
+  "key": "LB-737"
+ },
+ {
+  "ref": "feature:feat.repository-add:slice.legal-repository-import-add-from-device-edge",
+  "id": "e_2d9cecebadd0476586b08331",
+  "key": "LB-738"
+ },
+ {
+  "ref": "feature:feat.repository-download-and-delete:slice.legal-repository-document-delete",
+  "id": "e_828a8f5fad41435e9a1cade0",
+  "key": "LB-739"
+ },
+ {
+  "ref": "feature:feat.repository-download-and-delete:slice.legal-repository-document-delete-edge",
+  "id": "e_dd2abf98e77b402fa5f616a1",
+  "key": "LB-740"
+ },
+ {
+  "ref": "feature:feat.repository-download-and-delete:slice.legal-repository-document-download",
+  "id": "e_3e64dd88ff1b499589bf7bbd",
+  "key": "LB-741"
+ },
+ {
+  "ref": "feature:feat.repository-download-and-delete:slice.legal-repository-document-download-group",
+  "id": "e_e68be234909c40d1810cd7db",
+  "key": "LB-742"
+ },
+ {
+  "ref": "feature:feat.repository-download-and-delete:slice.legal-repository-document-download-group-edge",
+  "id": "e_6c58fcea9a5b400abf8192f1",
+  "key": "LB-743"
+ },
+ {
+  "ref": "feature:feat.repository-download-and-delete:slice.legal-repository-document-erase-after-retention",
+  "id": "e_3df3cea4d04243518bb0116b",
+  "key": "LB-744"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-field-edit",
+  "id": "e_468e204a0d71468cb85ec948",
+  "key": "LB-745"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-field-edit-edge",
+  "id": "e_14901cca9e67470fb6b244d0",
+  "key": "LB-746"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-counterparty-name-add",
+  "id": "e_13c8af085c344c109ed798f4",
+  "key": "LB-747"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-counterparty-name-add-edge",
+  "id": "e_393b45722a7c4a1eaf9beeef",
+  "key": "LB-748"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-document-set-counterparty",
+  "id": "e_047f57d6d3b24ca3b5404bb7",
+  "key": "LB-749"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-document-set-end-date",
+  "id": "e_b408f7dec08644368ca0ec8b",
+  "key": "LB-750"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-document-set-end-date-edge",
+  "id": "e_d3facc940ac54697b2fe0339",
+  "key": "LB-751"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-document-set-renewal",
+  "id": "e_9dc750df37a74eb1bdd3d128",
+  "key": "LB-752"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-document-set-type",
+  "id": "e_363026439c9848758a3f2b2d",
+  "key": "LB-753"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-field-highlight",
+  "id": "e_f053bf20a6084e07828b1303",
+  "key": "LB-754"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-details-layout",
+  "id": "e_4b63095ba2ec41418756d560",
+  "key": "LB-755"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-document-set-terminated",
+  "id": "e_bc27bc378bba4586ba8909c0",
+  "key": "LB-756"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-details-switcher",
+  "id": "e_65dedf1345a14d0282204622",
+  "key": "LB-757"
+ },
+ {
+  "ref": "feature:feat.repository-details:slice.legal-repository-details-viewer",
+  "id": "e_4284478f50f14472ad7f3aeb",
+  "key": "LB-758"
+ }
+]

@@ -1,0 +1,316 @@
+[
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Repository list",
+     "description": "**9 tickets, 28 gaps.** 9 ready to build, 0 wait for a PM answer first.\n\n**Ready to build**\n- Legal users can clear every Repository filter with the All N count\n- Legal users can filter Repository documents by end date range\n- Legal users can group Repository documents by counterparty or type\n- Legal users see Repository documents in a table and open their details\n- Legal users can sort Repository documents by any column\n- When no Repository document matches, Legal users can clear filters\n- Legal users can filter Repository documents by counterparty or type\n- The Repository list loads more documents as Legal users scroll\n- Legal users can search Repository documents by name or counterparty\n\nBuilt from `prd-work/gaps/gaps.json` by `sync_atlas.py plan-feature`.\n\nBook text version: 32f1390b0892\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "feat.repository-list"
+      }
+     ],
+     "priority": "low",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-list:feat.repository-list",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "tool": "create_issues",
+  "args": {
+   "issues": [
+    {
+     "project": "3549480788",
+     "title": "Repository list | Count | Repository list › All N | Legal users can clear every Repository filter with the All N count",
+     "description": "**What is wrong today**\n- the app has no Repository list, so there is no All N count to clear filters; no code in app/src names the Repository\n\n**What it should do**\n- control \"All N, N the number of documents the person can see\" on ours: the toolbar, first on the left calls no action: clears every filter and keeps search, grouping and sort (legal-repository-document.r.all-n-clears-filters-only)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-list.all`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-list-count` · `screens/part-6-vault.md`\nRules: `screen.repository-list.all`\n\nBook text version: 87acf8c18590\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-list-count"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Area",
+       "value": "Repository"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-list:slice.legal-repository-list-count",
+     "parent": "{{key:feature:feat.repository-list:feat.repository-list}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository list | Empty states | Repository list › Clear filters | When no Repository document matches, Legal users can clear filters",
+     "description": "**What is wrong today**\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- control \"Clear filters\" on ours: under \"No documents match these filters\", in place of the rows calls no action: empties all five chips\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-list.empty-clear-filters`\n\n**Who starts**\nDev\n\n**Book**\n`slice.repository-list-empty-clear-filters` · `screens/part-6-vault.md`\nRules: `screen.repository-list.empty-clear-filters`\n\nBook text version: 9286ae8740f6\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.repository-list-empty-clear-filters"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-list:slice.repository-list-empty-clear-filters",
+     "parent": "{{key:feature:feat.repository-list:feat.repository-list}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository list | End date range | End date custom range calendar › a day of the month | Legal users can filter Repository documents by end date range",
+     "description": "**What is wrong today**\n- the app has no Repository list, so there is no End date custom range calendar to pick days on; no code in app/src names the Repository\n- the app has no Repository list, so there is no End date chip; no code in app/src names the Repository\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- control \"a day of the month\" on ours: the calendar grid calls no action: picks the start, then the end, of the range (legal-repository-document.r.a-custom-range-includes-both-ends)\n- control \"End date, or End date: the first value +N\" on ours: the toolbar, fourth chip calls no action: opens its menu of windows and Custom range… (legal-repository-document.r.end-date-windows-count-from-today)\n- control \"Apply, off until both days are picked\" on ours: under the calendar calls no action: adds the range as a filter, replacing an earlier one\n- control \"Back\" on ours: under the calendar calls no action: returns to the option list and drops the picks\n- control \"Next month arrow\" on ours: beside the month title calls no action: shows the month after\n- control \"Previous month arrow\" on ours: beside the month title calls no action: shows the month before\n- control \"Custom range…, or the chosen range, from which reopening starts\" on ours: the last row of the End date chip's menu calls no action: opens screen.repository-end-date-calendar\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-end-date-calendar.apply`, `screen.repository-end-date-calendar.back`, `screen.repository-end-date-calendar.day`, `screen.repository-end-date-calendar.next-month`, `screen.repository-end-date-calendar.prev-month`, `screen.repository-list.filter-end-date`, `screen.repository-list.filter-end-date-custom`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-list-end-date-range` · `screens/part-6-vault.md`\nRules: `screen.repository-end-date-calendar.day`, `screen.repository-list.filter-end-date`, `screen.repository-end-date-calendar.apply`, `screen.repository-end-date-calendar.back`, `screen.repository-end-date-calendar.next-month`, `screen.repository-end-date-calendar.prev-month`, `screen.repository-list.filter-end-date-custom`\n\nBook text version: 0e58d209bb8c\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-list-end-date-range"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-list:slice.legal-repository-list-end-date-range",
+     "parent": "{{key:feature:feat.repository-list:feat.repository-list}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository list | Filters | Repository list › Clear filters | Legal users can filter Repository documents by counterparty or type",
+     "description": "**What is wrong today**\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- control \"Clear filters\" on ours: the toolbar, after the chips, only while anything is ticked calls no action: empties all five chips (see screen.intake-list.clear-filters)\n- control \"Counterparty, or Counterparty: the first value +N\" on ours: the toolbar, first of the five chips calls no action: opens its menu of names in use (see screen.intake-list.filter-status)\n- control \"a value and its count, with a tick box\" on ours: each chip's menu, one row per value calls no action: applies or removes that value at once (see screen.intake-list.filter-option-tick)\n- control \"Source, or Source: the first value +N\" on ours: the toolbar, fifth chip calls no action: opens its menu of the sources in use, each with its icon and count (see screen.intake-list.filter-status)\n- control \"Status, or Status: the first value +N\" on ours: the toolbar, third chip calls no action: opens its menu of Active, Expired and Terminated, those in use, each with its icon and count (see screen.intake-list.filter-status)\n- control \"Type, or Type: the first value +N\" on ours: the toolbar, second chip calls no action: opens its menu of the types in use, Other among them (see screen.intake-list.filter-status)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-list.clear-filters`, `screen.repository-list.filter-counterparty`, `screen.repository-list.filter-option-tick`, `screen.repository-list.filter-source`, `screen.repository-list.filter-status`, `screen.repository-list.filter-type`\n\n**Who starts**\nDev\n\n**Book**\n`slice.repository-list-filters` · `screens/part-6-vault.md`\nRules: `screen.repository-list.clear-filters`, `screen.repository-list.filter-counterparty`, `screen.repository-list.filter-option-tick`, `screen.repository-list.filter-source`, `screen.repository-list.filter-status`, `screen.repository-list.filter-type`\n\nBook text version: 64568135a1df\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.repository-list-filters"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-list:slice.repository-list-filters",
+     "parent": "{{key:feature:feat.repository-list:feat.repository-list}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository list | Group | Repository list › Counterparty | Legal users can group Repository documents by counterparty or type",
+     "description": "**What is wrong today**\n- the app has no Repository list, so there is no Group menu and no grouping by counterparty; no code in app/src names the Repository\n- the app has no Repository list, so there is no Group menu and no grouping by type; no code in app/src names the Repository\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- control \"Counterparty\" on ours: the Group menu, first item calls no action: groups the table by counterparty (legal-repository-document.r.one-level-of-grouping)\n- control \"Type\" on ours: the Group menu, second item calls no action: groups the table by type (legal-repository-document.r.one-level-of-grouping)\n- control \"Collapse all or Expand all, an icon button\" on ours: the toolbar, next to Group, only while the table is grouped calls no action: closes every group, or opens them all if any is closed\n- control \"Group, Group: Counterparty or Group: Type\" on ours: the toolbar, on the right calls no action: opens the Group menu\n- control \"a chevron, the group's name and its number of documents; screen readers hear the name and count, for example Birch Labs, 1 document\" on ours: a header row over each group, while grouped calls no action: closes or opens the group\n- control \"× (Remove grouping)\" on ours: the Group menu, beside the current choice calls no action: turns grouping off\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-list.collapse-all`, `screen.repository-list.group`, `screen.repository-list.group-counterparty`, `screen.repository-list.group-header`, `screen.repository-list.group-remove`, `screen.repository-list.group-type`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-list-group` · `screens/part-6-vault.md`\nRules: `screen.repository-list.group-counterparty`, `screen.repository-list.group-type`, `screen.repository-list.collapse-all`, `screen.repository-list.group`, `screen.repository-list.group-header`, `screen.repository-list.group-remove`\n\nBook text version: d1f54783161e\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-list-group"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-list:slice.legal-repository-list-group",
+     "parent": "{{key:feature:feat.repository-list:feat.repository-list}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository list | Same as intake | Repository list | The Repository list loads more documents as Legal users scroll",
+     "description": "**What is wrong today**\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- control \"the end of the rows read so far (scrolling)\" on ours: the bottom of the table calls no action: reads the next batch (see screen.intake-list.list-end)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-list.list-end`\n\n**Who starts**\nDev\n\n**Book**\n`slice.repository-list-list-end` · `screens/part-6-vault.md`\nRules: `screen.repository-list.list-end`\n\nBook text version: b40cbe76b7e5\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.repository-list-list-end"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-list:slice.repository-list-list-end",
+     "parent": "{{key:feature:feat.repository-list:feat.repository-list}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository list | Search | Repository list › Search documents | Legal users can search Repository documents by name or counterparty",
+     "description": "**What is wrong today**\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- control \"Search documents (the placeholder)\" on ours: the toolbar, at the right end calls no action: searches name, counterparty and type after a pause in typing (see screen.intake-list.search)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-list.search`\n\n**Who starts**\nDev\n\n**Book**\n`slice.repository-list-search` · `screens/part-6-vault.md`\nRules: `screen.repository-list.search`\n\nBook text version: 284dcff380eb\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.repository-list-search"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-list:slice.repository-list-search",
+     "parent": "{{key:feature:feat.repository-list:feat.repository-list}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository list | Sort | Repository list › a column heading: Name | Legal users can sort Repository documents by any column",
+     "description": "**What is wrong today**\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- control \"a column heading: Name, Counterparty, Type, Status, End date, Source\" on ours: the heading row calls no action: sorts by that column (see screen.intake-list.column-sort)\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-list.column-sort`\n\n**Who starts**\nDev\n\n**Book**\n`slice.repository-list-column-sort` · `screens/part-6-vault.md`\nRules: `screen.repository-list.column-sort`\n\nBook text version: 8d530529b406\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.repository-list-column-sort"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Feature"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-list:slice.repository-list-column-sort",
+     "parent": "{{key:feature:feat.repository-list:feat.repository-list}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com"
+     ]
+    },
+    {
+     "project": "3549480788",
+     "title": "Repository list | Table | Repository list › Repository list | Legal users see Repository documents in a table and open their details",
+     "description": "**What is wrong today**\n- the app has no Repository list, so no row opens a details page in place and nothing brings the list back; /vault opens the old Vault sample page, hidden this phase, and no code in app/src names the Repository\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n- the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control\n\n**What it should do**\n- The details page replaces the list, and closing it gives the list back as it was: When a Legal user opens a document (a row click, Enter on a row, or View details), the system shall show its details page in place of the list with the navigation kept, and on \"← Repository\", × or Escape shall bring the list back with its filters, search, grouping and sort as they were; Escape shall first close any open menu, editor, calendar or dialog.\n- control \"⋯\" on ours: the last cell of each row calls no action: opens the row menu: View details, Download, a divider, Delete\n- control \"a row: a document icon and the name, counterparty, type, a status icon and word, End date, a source icon and name; text that does not fit is cut with … and shows in full on hover\" on ours: the table, anywhere on a row but its ⋯ calls no action: opens screen.repository-details; an In process row opens nothing and says so\n- control \"View details\" on ours: the row menu, first item calls no action: opens screen.repository-details\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\nThe tests for this change are the agreed rows of `prd/proofs.md` that prove the rules below. Each row names the screen to open and the text it must show.\n\n**Screen**\n`screen.repository-list.row-more`, `screen.repository-list.row-open`, `screen.repository-list.row-view-details`\n\n**Who starts**\nDev\n\n**Book**\n`slice.legal-repository-list-table` · `screens/part-6-vault.md`\nRules: `screen.repository-list`, `screen.repository-list.row-more`, `screen.repository-list.row-open`, `screen.repository-list.row-view-details`\n\nBook text version: 69a412d33e56\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+     "priority": "high",
+     "customFields": [
+      {
+       "field": "Book id",
+       "value": "slice.legal-repository-list-table"
+      },
+      {
+       "field": "Severity",
+       "value": "Normal"
+      },
+      {
+       "field": "Dev Category",
+       "value": "UI+BE"
+      },
+      {
+       "field": "Type",
+       "value": "Bug"
+      }
+     ],
+     "status": "Dev Todo",
+     "team": "8646676203",
+     "idempotencyKey": "feature:feat.repository-list:slice.legal-repository-list-table",
+     "parent": "{{key:feature:feat.repository-list:feat.repository-list}}",
+     "assignees": [
+      "sujal.aggarwal@unifyapps.com"
+     ]
+    }
+   ]
+  }
+ }
+]
