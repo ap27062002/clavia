@@ -1,0 +1,149 @@
+---
+id: book.answer-legal-repository-import-check
+kind: generated
+title: What happens when someone does this: Check an incoming file, and add it only if it is signed by all and readable
+status: generated
+---
+
+# What happens when: Check an incoming file, and add it only if it is signed by all and readable
+
+Action `legal-repository-import.check`. Made by `build.py` from the one home of each fact. Do not edit by hand.
+Each line names where its words come from. The action's own page is [part-6-vault/legal-repository-import/check.md](../part-6-vault/legal-repository-import/check.md).
+
+## In short
+
+- **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), DocuSign Connect, and the status fetch every 20 minutes (`actor.docusign-connect`).
+- **Started from:** Field extractor (agent); Text recognition (program); Signature check (program); Type matcher (agent); the action Upload signed files from the computer into the Repository; the action Add signed files from SharePoint or Google Drive through the company connection; the action A document every signer signed in DocuSign lands in the Repository, exactly once.
+- **Its own rules:** 9 (7 decided, 2 unknown).
+- **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
+- **At a glance:** legal-repository-import.l.document → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+
+## 1. What it does
+
+Every import the three adds make runs through the checks, one step after another, while it is In
+process: reading the file, recognising text in scans, checking signatures, checking for duplicates,
+matching type and counterparty, and extracting fields. A file that is not signed by all its parties,
+or cannot be read, is Not added, with its reason in the uploader's progress card, and nothing of it
+is kept (legal-repository-import.r.a-file-not-added-keeps-nothing). A file that passes starts
+legal-repository-document.add, which makes the document, and the import is Added. A duplicate is
+never a reason to refuse: it is added under a numbered name by legal-repository-document.add.
+Nothing of this is built yet.
+
+The steps call outside programs: actor.ocr, actor.signature-check, actor.type-matcher and
+actor.field-extractor. What the type matcher and the field extractor decide is the document's
+(legal-repository-document.r.type-is-matched-once-at-50-percent,
+legal-repository-document.r.a-read-name-takes-the-matching-name-in-use,
+legal-repository-field.r.the-ai-decides-which-fields).
+
+(from [part-6-vault/legal-repository-import/check.md](../part-6-vault/legal-repository-import/check.md))
+
+## 2. Rules it follows
+
+#### legal-repository-import.check.r.the-six-steps-in-order · The file moves through six steps, each shown as it starts
+**When** an import is In process, **the system shall** run it through "Reading files", "Recognising text in scans", "Checking signatures", "Checking for duplicates", "Matching type and counterparty" and "Extracting fields", in that order, and write each step on the import as it starts, so the uploader's progress card shows where the file is.
+- Status: decided.
+- Example legal-repository-import.check.x.alpen-msa-passes: Given Priya uploaded "Alpen MSA.pdf", signed by both parties with a DocuSign certificate. When its checks run. Then her progress line moves through the six steps in order, then reads Added; her In process row is replaced by the document "Alpen MSA"; read back: Ravi, another Legal user, opens the Repository and sees "Alpen MSA" with Source Device upload.
+
+#### legal-repository-import.check.r.not-signed-by-all-is-not-added · A file not signed by all its parties is not added
+**If** legal-repository-import.c.signed-by-all does not hold (a party's signature is missing, a signature block is empty, the file is an unsigned draft, or it has neither e-signature evidence nor signatures), **then the system shall** not add it, set it Not added with the reason not-signed, shown as "Not signed by all parties", and show "<file name> was not added: it is not signed by all parties."
+- Status: decided.
+- Uses the test [legal-repository-import.c.signed-by-all](../part-6-vault/legal-repository-import/00-about.md) (is signed by all): every party that needs to sign the document has signed it, found by e-signature evidence (a DocuSign or Adobe Sign certificate, digital signatures in a PDF), or by OCR and AI finding a filled signature block for each party. A file with neither e-signature evidence nor signatures fails, and no one may override it (dec.2026-11-12.only-signed-files-enter-with-no-override). A missing party's signature, an empty signature block or an unsigned draft fails
+- Example legal-repository-import.check.x.an-empty-signature-block: Given Priya uploads "Vendor MSA.docx"; the company has signed it and the vendor's signature block is empty. When the check reaches Checking signatures. Then her progress line reads Not added, "Not signed by all parties"; the message reads "Vendor MSA.docx was not added: it is not signed by all parties."; no document is made, and nothing of the file is kept.
+- Example legal-repository-import.check.x.a-scan-with-no-certificate: Given "Birch NDA.pdf" is a scan with no e-signature certificate, and both signature blocks hold a hand signature. When its checks run. Then the signature check finds a signature for each party, and the file goes on.
+
+#### legal-repository-import.check.r.no-one-overrides-a-refusal · No one may add a file the check refused
+**The system shall** offer no one, a Legal Admin included, any way to add a file the check refused: no override control, no retry of a refused file and no call that skips the check.
+- Status: decided.
+- Uses the test [legal-repository-import.c.signed-by-all](../part-6-vault/legal-repository-import/00-about.md) (is signed by all): every party that needs to sign the document has signed it, found by e-signature evidence (a DocuSign or Adobe Sign certificate, digital signatures in a PDF), or by OCR and AI finding a filled signature block for each party. A file with neither e-signature evidence nor signatures fails, and no one may override it (dec.2026-11-12.only-signed-files-enter-with-no-override). A missing party's signature, an empty signature block or an unsigned draft fails
+- Example legal-repository-import.check.x.an-admin-cannot-override: Given Ravi, a Legal Admin, uploaded "Orion SOW.pdf", and it was Not added, "Not signed by all parties". When he looks at the progress line and at the file's place in the list. Then no control offers to add it anyway or to check it again; his only way is to upload a fully signed copy.
+
+#### legal-repository-import.check.r.unreadable-is-not-added · A file that cannot be read is not added
+**If** legal-repository-import.c.readable does not hold (the file cannot be opened, is empty, or its text cannot be read), **then the system shall** not add it, set it Not added with the reason unreadable, shown as "Could not be read", and show "<file name> could not be read."
+- Status: decided.
+- Uses the test [legal-repository-import.c.readable](../part-6-vault/legal-repository-import/00-about.md) (is readable): the file can be opened and read
+- Example legal-repository-import.check.x.an-empty-file: Given Priya uploads "Lease.pdf", a file of 0 bytes. When the check reaches Reading files. Then her progress line reads Not added, "Could not be read"; the message reads "Lease.pdf could not be read.".
+
+#### legal-repository-import.check.r.a-pass-starts-the-add · A file that passes every check becomes a document
+**When** every check passes, **the system shall** start legal-repository-document.add with the import, then set the import Added, holding the new document's id and no longer holding the file, which is now the document's.
+- Status: decided.
+- Example legal-repository-import.check.x.alpen-msa-passes: Given Priya uploaded "Alpen MSA.pdf", signed by both parties with a DocuSign certificate. When its checks run. Then her progress line moves through the six steps in order, then reads Added; her In process row is replaced by the document "Alpen MSA"; read back: Ravi, another Legal user, opens the Repository and sees "Alpen MSA" with Source Device upload.
+- Example legal-repository-import.check.x.two-duplicates-finish-together: Given "Alpen MSA" with counterparty Alpen Bank AG and type MSA is already a document; Priya's batch holds two more copies of the same file. When both copies pass their checks within the same second. Then each starts its own add, and the numbering of the two duplicates is legal-repository-document.add's; read back: the list shows three documents, "Alpen MSA", "Alpen MSA (1)" and "Alpen MSA (2)".
+
+#### legal-repository-import.check.r.a-file-already-past-retention-is-added-with-a-warning · A file already past its 7 years is added, then warned of on the progress card
+**When** a file passes and the document it becomes has already passed its 7 years, as legal-repository-document.c.past-seven-years tests with the 24 hours left aside, **the system shall** still add it and then, after adding, show on its line of the uploader's progress card "<file name> was added, but it is past the 7-year keep: it will be erased in 24 hours."; the card asks for nothing, and the person does nothing to let it go on.
+- Status: decided.
+- Uses the test [legal-repository-document.c.past-seven-years](../part-6-vault/legal-repository-document/00-about.md) (is past its 7 years): 7 years have passed since the document's end, the 24 hours left aside. Its end is one day, read from the fields as they stand now: the termination date, for a document terminated while in force (legal-repository-document.f.terminated-while-in-force), whatever End date edit follows, until Terminated is undone; the day Renewal left Auto (legal-repository-document.f.auto-renewal-ended-on), while the End date it was set against stands; else the day it expired, the day after its current End date, for any expired document, whenever it is later terminated. An End date edit re-works the clock from the new expiry (legal-repository-document.r.an-end-date-change-reworks-the-clock). A document with Renewal Auto or no End date is never past its 7 years while it stays Active. It holds from the 7th anniversary of the end day (an End date of 30 Jun 2022 means Expired from 1 Jul 2022, so it holds from 1 Jul 2029). The import's warning and the edit warning test this condition (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.renewal-none-starts-the-clock-that-day, dec.2026-11-13.an-end-date-change-reworks-the-clock)
+- Example legal-repository-import.check.x.an-nda-that-ended-in-2015: Given on 13 Nov 2026 Priya uploads "Kestrel NDA.pdf", signed by both parties, Renewal None, End date 31 Mar 2015. When its checks pass. Then it is added, and her progress line reads "Kestrel NDA.pdf was added, but it is past the 7-year keep: it will be erased in 24 hours."; read back: Ravi sees "Kestrel NDA" in the list on 13 Nov 2026, and no longer finds it after 14 Nov 2026.
+
+#### legal-repository-import.check.r.a-clavia-file-skips-the-signature-check · A Clavia-signed file skips the signature check
+**While** an import's source is Clavia, **the system shall** skip the signature check, since DocuSign's completion already shows every signer signed, and still run every other step.
+- Status: decided.
+- Uses the test [legal-repository-import.c.signed-by-all](../part-6-vault/legal-repository-import/00-about.md) (is signed by all): every party that needs to sign the document has signed it, found by e-signature evidence (a DocuSign or Adobe Sign certificate, digital signatures in a PDF), or by OCR and AI finding a filled signature block for each party. A file with neither e-signature evidence nor signatures fails, and no one may override it (dec.2026-11-12.only-signed-files-enter-with-no-override). A missing party's signature, an empty signature block or an unsigned draft fails
+- Example legal-repository-import.check.x.a-clavia-nda: Given a Clavia import "Birch NDA" came from a DocuSign envelope every signer completed. When its checks run. Then no Checking signatures step runs for it; the other five run; read back: once Added, the list shows "Birch NDA" with Source Clavia.
+
+#### legal-repository-import.check.r.a-step-that-fails · A step that fails, or an add that fails, is tried once more
+**If** a step, or the add it starts, fails, is refused or does not answer, **then the system shall** try it once more, and if it fails again set the import Not added with the reason unreadable, shown as "Could not be read" and keep nothing of it, with no document left half made.
+- Status: unknown; open: q.legal-repository-import-a-step-fails.
+- Example legal-repository-import.check.x.the-ocr-times-out: Given "Scan 0412.pdf" is at Recognising text in scans, and the OCR program does not answer, twice. When the second try times out. Then the progress line reads Not added, "Could not be read"; no document and no custom field is left behind.
+
+#### legal-repository-import.check.r.what-the-outside-programs-may-keep · The outside programs read a file and keep nothing of it
+**When** a step sends the file, or text read from it, to an outside program (OCR, the signature check, the type matcher, the field extractor), **the system shall** send it only to the AI service the company already uses for Legal Brain, and that service shall keep nothing of it once it answers; the type matcher gets the eight fixed types, the same on every install, and the matcher of names gets the stored counterparty names.
+- Status: unknown; open: q.legal-repository-import-what-the-ai-keeps.
+- Example legal-repository-import.check.x.what-the-matcher-gets: Given "Kestrel DPA.docx" reaches Matching type and counterparty. When the type matcher is called. Then it is given the file's text and the eight types, Mutual NDA to Other, and nothing else; read back: a request to the AI service the next day for that file's text finds nothing kept.
+
+## 3. What happens to linked things
+
+### Links this action changes
+
+- **legal-repository-import.l.document** (legal-repository-import → legal-repository-document): **keep**. The document the add has just made is not changed by the check; the import only points at it from then on.
+  - Rule [legal-repository-import.check.r.a-pass-starts-the-add](../part-6-vault/legal-repository-import/check.md) · A file that passes every check becomes a document (its words are above).
+
+## 4. People part way through
+
+None: no part-way state reaches this action.
+
+
+## 5. Step kinds and triggers it reaches
+
+None: no kind runs it, it edits no kind list, it writes no history type, and no kind stores a link it reaches.
+
+## 6. History rows it writes
+
+- [legal-repository-import.history.none](../part-6-vault/legal-repository-import/00-about.md): none: no history, audit, log or activity row is written for an import; a refused file leaves nothing (dec.2026-11-12.a-file-not-added-keeps-nothing). Copies: n/a: no history row is written, so no field is copied into one. Name readable after the target is deleted: n/a: no history row exists. Kept for: n/a: nothing is kept.
+
+## 7. Other cases
+
+- **call-fails**: [legal-repository-import.check.x.the-ocr-times-out](../part-6-vault/legal-repository-import/check.md). Given "Scan 0412.pdf" is at Recognising text in scans, and the OCR program does not answer, twice. When the second try times out. Then the progress line reads Not added, "Could not be read"; no document and no custom field is left behind.
+- **copy**: n/a, the check copies nothing; the add moves the file from the import to the document.
+- **deleted-link**: n/a, the check links to no record until the add has made the document; whether a file is a duplicate is read by legal-repository-document.add at the moment it writes, so a document deleted while the file was checked is simply not counted.
+- **empty-input**: [legal-repository-import.check.x.an-empty-file](../part-6-vault/legal-repository-import/check.md). Given Priya uploads "Lease.pdf", a file of 0 bytes. When the check reaches Reading files. Then her progress line reads Not added, "Could not be read"; the message reads "Lease.pdf could not be read.".
+- **outside**: [legal-repository-import.check.x.what-the-matcher-gets](../part-6-vault/legal-repository-import/check.md). Given "Kestrel DPA.docx" reaches Matching type and counterparty. When the type matcher is called. Then it is given the file's text and the eight types, Mutual NDA to Other, and nothing else; read back: a request to the AI service the next day for that file's text finds nothing kept.
+- **outside-value**: [legal-repository-import.check.r.what-the-outside-programs-may-keep](../part-6-vault/legal-repository-import/check.md) · The outside programs read a file and keep nothing of it (unknown; open: q.legal-repository-import-what-the-ai-keeps).
+- **part-done**: [legal-repository-import.check.r.a-step-that-fails](../part-6-vault/legal-repository-import/check.md) · A step that fails, or an add that fails, is tried once more (unknown; open: q.legal-repository-import-a-step-fails).
+- **read-cap**: n/a, the duplicate test asks the store for documents with one name, counterparty and type, and the name match compares one name with the stored names on the server; neither returns a list to a screen.
+- **same-time**: [legal-repository-import.check.x.two-duplicates-finish-together](../part-6-vault/legal-repository-import/check.md). Given "Alpen MSA" with counterparty Alpen Bank AG and type MSA is already a document; Priya's batch holds two more copies of the same file. When both copies pass their checks within the same second. Then each starts its own add, and the numbering of the two duplicates is legal-repository-document.add's; read back: the list shows three documents, "Alpen MSA", "Alpen MSA (1)" and "Alpen MSA (2)".
+- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- **time**: [legal-repository-import.check.r.the-six-steps-in-order](../part-6-vault/legal-repository-import/check.md) · The file moves through six steps, each shown as it starts (decided).
+- **who-may**: [legal-repository-import.check.r.no-one-overrides-a-refusal](../part-6-vault/legal-repository-import/check.md) · No one may add a file the check refused (decided).
+
+## 8. Where the screen says something else
+
+- screen.repository-upload-menu.upload-files shows: <file name> was not added: it is not signed by all parties.. What really happens: not built yet, so nothing shows today; once built, the file failed the signature check, is not added, and nothing of it is kept (rule [legal-repository-import.check.r.not-signed-by-all-is-not-added](../part-6-vault/legal-repository-import/check.md)).
+- screen.repository-upload-menu.upload-files shows: <file name> could not be read.. What really happens: not built yet, so nothing shows today; once built, the file failed the readable check, or a step failed twice, and nothing of it is kept (rule [legal-repository-import.check.r.unreadable-is-not-added](../part-6-vault/legal-repository-import/check.md)).
+- screen.repository-upload-menu.upload-files shows: Reading files, Recognising text in scans, Checking signatures, Checking for duplicates, Matching type and counterparty, Extracting fields. What really happens: not built yet, so nothing shows today; once built, the step now running; a Clavia file skips Checking signatures if q.legal-repository-import-clavia-skips-the-checks is answered so (rule [legal-repository-import.check.r.the-six-steps-in-order](../part-6-vault/legal-repository-import/check.md)).
+- screen.repository-upload-menu.upload-files shows: <file name> was added, but it is past the 7-year keep: it will be erased in 24 hours.. What really happens: not built yet, so nothing shows today; once built, the file is added and the retention erase removes it a day after it was added (rule [legal-repository-import.check.r.a-file-already-past-retention-is-added-with-a-warning](../part-6-vault/legal-repository-import/check.md)).
+
+## 9. Rules on other pages that decide part of this
+
+- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+
+## 10. Open questions on the way
+
+- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, open): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
+- [q.legal-repository-import-device-signature-evidence](../part-6-vault/legal-repository-import/check.md) (one-way door, answered): A file uploaded from a computer often has no e-signature evidence. How does it pass the signature check? If no answer: wait.
+- [q.legal-repository-import-false-not-signed-override](../part-6-vault/legal-repository-import/check.md) (one-way door, answered): The signature check may wrongly call a signed file not signed. Who may override it and add the file anyway? If no answer: wait.
+- [q.legal-repository-import-what-the-ai-keeps](../part-6-vault/legal-repository-import/check.md) (one-way door, open): The checks send each signed file, or its text, to OCR and to AI programs that read text and images. A signed contract holds signers' names and the company's terms. Which service reads it, and may that service keep anything? If no answer: wait.
+- [q.legal-repository-import-a-step-fails](../part-6-vault/legal-repository-import/check.md) (two-way door, open): A step of the checks (or the add that follows them) fails, is refused or never answers. What happens to the file? If no answer: the system tries once more, then sets it Not added with Could not be read, and keeps nothing.
+- [q.legal-repository-import-clavia-skips-the-checks](../part-6-vault/legal-repository-import/check.md) (two-way door, answered): A document signed in Clavia through DocuSign arrives once every signer has signed. Does it still run the signature check? The request names only uploads, SharePoint and Google Drive for the checks. If no answer: it skips the signature check, since DocuSign's completion is the proof, and runs every other step.
+
+See also: [the legal-repository-import page](../part-6-vault/legal-repository-import/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

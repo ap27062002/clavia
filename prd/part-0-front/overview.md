@@ -43,6 +43,10 @@ flowchart LR
 | feat.playbooks-build | write a playbook clause by clause, by hand or with Clavia | full | in |
 | feat.playbooks-publish | publish a fixed version, choose who can view it, and go back to an older one | full | in |
 | feat.playbooks-archive-and-delete | copy, put away, delete or give away a playbook without breaking reviews | full | in |
+| feat.repository-list | find a signed document among all of them by its counterparty, type, status, End date, source or a word of its name | full | in |
+| feat.repository-add | bring signed documents in from a computer, SharePoint, Google Drive or a DocuSign envelope from Intake, and keep out anything not fully signed | full | in |
+| feat.repository-details | read one signed document beside its fields, correct a field, and mark it terminated | full | in |
+| feat.repository-download-and-delete | download one document or a whole group, delete a document, and erase it when its retention ends | full | in |
 
 The full list, with the parts left out, is on [features.md](features.md).
 
@@ -51,8 +55,9 @@ The full list, with the parts left out, is on [features.md](features.md).
 |---|---|
 | routing rules and intake channels | they are Settings, and part-9-settings writes them; this run writes only the action that routes a request |
 | side-by-side version compare | out of scope: the compare dialog and its redline are in the code and nothing imports either one |
-| Agents, Vault and Projects | out of scope: no page is written for any of them |
+| Agents and Projects | out of scope: no page is written for either of them. The Vault left this row on 2026-11-12, when the Repository replaced it (dec.2026-11-12.repository-replaces-vault) |
+| the Repository's later items: change history, related documents, cancelled renewals detected by themselves, Terminate from the row menu, a settings screen for each type's fields, the types themselves in settings, ongoing sync, manual renewals, image scans, counterparty parent groups, and a trace of erased documents | planned for later, each an out row on its feature page in part-6-vault. Two were settled out by a decision: the types in settings (dec.2026-11-12.type-is-one-of-seven-or-other) and a trace of erased documents (dec.2026-11-12.an-erase-leaves-no-trace). The rest are the request's own list: pm:request-2026-11-12-repository.md "Not in this version, but expected:" |
 
 **Documents came back into scope on 2026-10-30** and are no longer in the table above. `dec.2026-10-30.intake-documents-back-in` reversed `dec.2026-10-28.intake-documents-out` and sets out why; it is not restated here. What a reader of this page needs is the consequence: the seven document action pages are **owed and not yet written**, which is a gap rather than a scope decision.
 
-**Chat, Templates and Settings are no longer out either.** `part-1-chat` holds the Chat part in full, and `part-3-templates` and `part-9-settings` were opened by the re-point with a thing page, a kinds page and a feature page each. `part-2-playbooks` holds the Playbooks part in full since 2026-11-02, and `part-7-contracts` holds some pages. `part-5-agents`, `part-6-vault` and `part-8-projects` hold no pages.
+**Chat, Templates and Settings are no longer out either.** `part-1-chat` holds the Chat part in full, and `part-3-templates` and `part-9-settings` were opened by the re-point with a thing page, a kinds page and a feature page each. `part-2-playbooks` holds the Playbooks part in full since 2026-11-02, and `part-7-contracts` holds some pages. `part-6-vault` holds the Repository since 2026-11-12, which replaced the Vault (dec.2026-11-12.repository-replaces-vault): where the company keeps its fully signed documents, for Legal roles only. `part-5-agents` and `part-8-projects` hold no pages.

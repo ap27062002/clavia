@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 131. Full grid (every action x every link of its thing, in or out): 557 pairs, 462 not answered anywhere. The full grid is only counted.
+Required pairs: 146. Full grid (every action x every link of its thing, in or out): 600 pairs, 495 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -18,6 +18,10 @@ Required pairs: 131. Full grid (every action x every link of its thing, in or ou
 | legal-document.delete | legal-email.l.attachment-document | end-of-life, link in | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-email.l.document | end-of-life, link in | keep legal-email.r.an-email-outlives-its-document |
 | legal-document.delete | legal-request.l.main-document | end-of-life, link in | clear legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
+| legal-repository-document.delete | legal-repository-field.l.document | end-of-life, link in | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.delete | legal-repository-import.l.document | end-of-life, link in | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.erase-after-retention | legal-repository-field.l.document | end-of-life, link in | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.erase-after-retention | legal-repository-import.l.document | end-of-life, link in | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
 | legal-request.delete | legal-activity.l.request | end-of-life, link in | cascade legal-activity.r.a-request-delete-takes-the-whole-thread |
 | legal-request.delete | legal-comment.l.request | end-of-life, link in | cascade legal-comment.r.a-delete-takes-the-comments-with-it |
 | legal-request.delete | legal-document.l.request | end-of-life, link in | cascade legal-document.r.a-request-delete-takes-every-document-and-version |
@@ -90,6 +94,12 @@ Required pairs: 131. Full grid (every action x every link of its thing, in or ou
 | legal-intake-settings.legal-intake-create-request | legal-activity.l.who | touches | copy legal-intake-settings.legal-intake-create-request.r.writes-two-lines |
 | legal-intake-settings.legal-intake-create-request | legal-request.l.submitter | touches | keep n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
 | legal-intake-settings.legal-intake-create-request | legal-request.l.templates | touches | keep n/a: the template row itself is not touched |
+| legal-repository-document.add | legal-repository-document.l.envelope | touches | keep legal-repository-document.add.r.one-document-per-passed-import |
+| legal-repository-document.add | legal-repository-field.l.document | touches | keep legal-repository-document.add.r.custom-fields-come-with-it |
+| legal-repository-import.add-from-connection | legal-repository-import.l.started-by | touches | keep legal-repository-import.add-from-connection.r.confirm-copies-each-accepted-file-in |
+| legal-repository-import.add-from-device | legal-repository-import.l.started-by | touches | keep legal-repository-import.add-from-device.r.each-chosen-file-becomes-an-import |
+| legal-repository-import.add-signed-in-clavia | legal-repository-import.l.envelope | touches | keep legal-repository-import.add-signed-in-clavia.r.each-envelope-lands-once |
+| legal-repository-import.check | legal-repository-import.l.document | touches | keep legal-repository-import.check.r.a-pass-starts-the-add |
 | legal-request.legal-intake-update-draft | legal-request.l.contact-crm | touches | keep legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
 | legal-request.legal-intake-update-draft | legal-request.l.deal-crm | touches | keep legal-request.legal-intake-update-draft.r.the-turn-and-what-follows-from-it-are-written-and-a-value-it-cannot-read-is-reported |
 | legal-request.legal-intake-update-draft | legal-request.l.draft-case | touches | keep legal-request.legal-intake-update-draft.r.the-chat-is-renamed-after-the-draft |
@@ -140,6 +150,11 @@ Required pairs: 131. Full grid (every action x every link of its thing, in or ou
 | legal-comment.sync-comment | kind.legal-comment-origin.in-word | part-way | n/a: not a wait state n/a: see legal-comment.sync-comment.r.a-native-comment-becomes-a-thread for what is written; there is no wait state for this step to leave anybody in |
 | legal-document.open-in-editor | kind.legal-document-editor.google | part-way | n/a: not a wait state n/a: see legal-document.open-in-editor.r.a-documents-file-is-made-once for what is written; there is no wait state for this step to leave anybody in |
 | legal-document.open-in-editor | kind.legal-document-editor.sharepoint | part-way | n/a: not a wait state n/a: see legal-document.open-in-editor.r.a-documents-file-is-made-once for what is written; there is no wait state for this step to leave anybody in |
+| legal-repository-document.delete | legal-repository-document.s.past-retention | part-way | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.erase-after-retention | legal-repository-document.s.past-retention | part-way | cascade legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
+| legal-repository-document.set-end-date | legal-repository-document.s.past-retention | part-way | clear legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
+| legal-repository-document.set-renewal | legal-repository-document.s.past-retention | part-way | clear legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
+| legal-repository-document.set-terminated | legal-repository-document.s.past-retention | part-way | clear legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
 | legal-template.open-in-editor | kind.legal-template-editor.google | part-way | n/a: not a wait state n/a: see legal-template.open-in-editor.r.a-templates-file-is-made-once |
 | legal-template.open-in-editor | kind.legal-template-editor.sharepoint | part-way | n/a: not a wait state n/a: see legal-template.open-in-editor.r.a-templates-file-is-made-once |
 | obj-lb-request.lb-intake-change-status | obj-lb-request.s.waiting-for-legal | part-way | clear obj-lb-request.lb-intake-change-status.r.sets-and-clears-the-waiting-side |

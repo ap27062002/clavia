@@ -9,27 +9,28 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 19. Actions: 80. Rules: 799 (decided 395, removed 119, today 247, unknown 38). Ripple rows: 113. Part-way rows: 18. Questions: 484.
+Things: 23. Actions: 96. Rules: 964 (decided 536, removed 119, today 248, unknown 61). Ripple rows: 123. Part-way rows: 23. Questions: 581.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
-| part-0-front | 0 | 0 | 27 |
+| part-0-front | 0 | 0 | 28 |
 | part-1-chat | 119 | 1 | 21 |
 | part-2-playbooks | 186 | 11 | 83 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 432 | 13 | 324 |
+| part-6-vault | 163 | 23 | 95 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
 | screens | 0 | 0 | 2 |
-| conventions | 11 | 0 | 3 |
+| conventions | 13 | 0 | 4 |
 
 ## Per page
 
 | page | rules | open | questions |
 |---|---|---|---|
-| part-0-front/features.md | 0 | 0 | 25 |
+| part-0-front/features.md | 0 | 0 | 26 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/canvas/00-about.md | 11 | 1 | 4 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
@@ -120,6 +121,30 @@ Things: 19. Actions: 80. Rules: 799 (decided 395, removed 119, today 247, unknow
 | part-4-requests/obj-lb-request/lb-intake-route-request.md | 11 | 0 | 6 |
 | part-4-requests/obj-lb-request-activity/00-about.md | 8 | 0 | 6 |
 | part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md | 21 | 0 | 6 |
+| part-6-vault/feature-repository-add.md | 0 | 0 | 1 |
+| part-6-vault/feature-repository-details.md | 0 | 0 | 1 |
+| part-6-vault/feature-repository-download-and-delete.md | 0 | 0 | 1 |
+| part-6-vault/feature-repository-list.md | 0 | 0 | 1 |
+| part-6-vault/legal-counterparty-name/00-about.md | 5 | 0 | 2 |
+| part-6-vault/legal-counterparty-name/add.md | 6 | 2 | 5 |
+| part-6-vault/legal-repository-document/00-about.md | 54 | 3 | 29 |
+| part-6-vault/legal-repository-document/add.md | 10 | 2 | 6 |
+| part-6-vault/legal-repository-document/delete.md | 10 | 3 | 6 |
+| part-6-vault/legal-repository-document/download-group.md | 4 | 1 | 4 |
+| part-6-vault/legal-repository-document/download.md | 1 | 0 | 0 |
+| part-6-vault/legal-repository-document/erase-after-retention.md | 8 | 3 | 5 |
+| part-6-vault/legal-repository-document/set-counterparty.md | 3 | 1 | 1 |
+| part-6-vault/legal-repository-document/set-end-date.md | 4 | 0 | 1 |
+| part-6-vault/legal-repository-document/set-renewal.md | 1 | 0 | 0 |
+| part-6-vault/legal-repository-document/set-terminated.md | 2 | 0 | 1 |
+| part-6-vault/legal-repository-document/set-type.md | 2 | 0 | 0 |
+| part-6-vault/legal-repository-field/00-about.md | 6 | 0 | 3 |
+| part-6-vault/legal-repository-field/edit.md | 9 | 1 | 5 |
+| part-6-vault/legal-repository-import/00-about.md | 13 | 1 | 7 |
+| part-6-vault/legal-repository-import/add-from-connection.md | 5 | 0 | 3 |
+| part-6-vault/legal-repository-import/add-from-device.md | 5 | 0 | 3 |
+| part-6-vault/legal-repository-import/add-signed-in-clavia.md | 6 | 4 | 5 |
+| part-6-vault/legal-repository-import/check.md | 9 | 2 | 5 |
 | part-7-contracts/obj-lb-contract-review-clause/00-about.md | 6 | 2 | 3 |
 | part-7-contracts/obj-lb-contract-review-clause/accept-all.md | 1 | 1 | 0 |
 | part-7-contracts/obj-lb-contract-review-clause/accept-suggestion.md | 1 | 1 | 0 |
@@ -133,6 +158,7 @@ Things: 19. Actions: 80. Rules: 799 (decided 395, removed 119, today 247, unknow
 | part-9-settings/legal-intake-settings/legal-intake-create-request.md | 20 | 0 | 4 |
 | screens/part-1-chat.md | 0 | 0 | 2 |
 | conventions/deleted-link.md | 3 | 0 | 1 |
+| conventions/messages.md | 2 | 0 | 1 |
 | conventions/money.md | 4 | 0 | 0 |
 | conventions/not-built-yet.md | 4 | 0 | 2 |
 

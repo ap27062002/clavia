@@ -25,14 +25,14 @@ There is one part per main menu item, in menu order:
 | `part-3-templates` | Templates |
 | `part-4-requests` | Requests |
 | `part-5-agents` | Agents |
-| `part-6-vault` | Vault |
+| `part-6-vault` | Repository (it replaced the Vault on 2026-11-12, dec.2026-11-12.repository-replaces-vault; the folder keeps its fixed name) |
 | `part-7-contracts` | Contracts |
 | `part-8-projects` | Projects |
 | `part-9-settings` | Settings |
 
 Each part maps to an Atlas Area option in `product-book.json`. A new part needs a new Area option.
 
-Only `part-0-front` and `part-4-requests` hold pages so far. Every other part is listed, with its reason, in the "Not written" table on [part-0-front/features.md](part-0-front/features.md).
+Every part holds pages except `part-5-agents` and `part-8-projects`, and some parts hold only a few. Which parts are written, and why the rest are not, is under "Not written" on [part-0-front/features.md](part-0-front/features.md).
 
 ## How to jump in
 **Any "what happens if someone does Y to X?" question: open `answers/<x>-<y>.md` first.** The list is `answers/index.md`, made by the build.

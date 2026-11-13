@@ -1,0 +1,154 @@
+---
+id: book.answer-legal-repository-document-add
+kind: generated
+title: What happens when someone does this: Make a Repository document from a file that passed its checks
+status: generated
+---
+
+# What happens when: Make a Repository document from a file that passed its checks
+
+Action `legal-repository-document.add`. Made by `build.py` from the one home of each fact. Do not edit by hand.
+Each line names where its words come from. The action's own page is [part-6-vault/legal-repository-document/add.md](../part-6-vault/legal-repository-document/add.md).
+
+## In short
+
+- **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), DocuSign Connect, and the status fetch every 20 minutes (`actor.docusign-connect`).
+- **Started from:** the action Check an incoming file, and add it only if it is signed by all and readable.
+- **Its own rules:** 10 (8 decided, 2 unknown).
+- **Linked things it reaches:** 2 rows. **People part way through:** 0 rows.
+- **At a glance:** legal-repository-document.l.envelope → keep; legal-repository-field.l.document → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
+
+## 1. What it does
+
+No person presses anything. legal-repository-import.check starts this action the moment an
+incoming file passes every check, whichever way it came in: uploaded from a computer, picked in
+SharePoint or Google Drive, or signed by everyone in DocuSign. It makes the one Repository document
+the file becomes: its name, its stored file, its source, the fields the extractor read, the type the
+matcher set, and its custom fields. It hands the new document's id back to the check, which marks the
+import Added and points it at the document (legal-repository-import.check.r.a-pass-starts-the-add). Nothing of this is built yet (`ours: no-code-yet`).
+
+What the add may fill, and what it leaves blank, are the thing's own rules:
+legal-repository-document.r.a-value-not-found-stays-blank, legal-repository-document.r.type-is-matched-once-at-50-percent
+and legal-repository-document.r.a-read-name-takes-the-matching-name-in-use. Every counterparty name the
+add stores goes to legal-counterparty-name.add, which alone decides whether it is new
+(legal-repository-document.add.r.every-stored-name-goes-to-the-name-list). Which custom fields a
+document gets is legal-repository-field.r.the-ai-decides-which-fields. A document is only ever made
+from a file that passed (legal-repository-document.r.only-fully-signed-documents-are-kept). The add
+writes no history row (legal-repository-document.history.none).
+
+(from [part-6-vault/legal-repository-document/add.md](../part-6-vault/legal-repository-document/add.md))
+
+## 2. Rules it follows
+
+#### legal-repository-document.add.r.one-document-per-passed-import · A file that passes becomes one document
+**When** legal-repository-import.check passes a file, **the system shall** make one Repository document from it, holding the file in its own format, its source, the envelope and the envelope's document it was signed as when it came from DocuSign, the fields the extractor read and the type the matcher set, with Created on and Last updated set to that moment, and shall hand the new document's id back to the check.
+- Status: decided.
+- Example legal-repository-document.add.x.acme-msa-arrives: Given Ana, a Legal Senior, uploads "Acme MSA.pdf", signed by both parties; the extractor reads counterparty Acme Corp, End date 31 Dec 2027, Renewal Auto, Signed date 2 Jan 2025, and the custom fields Notice period (90 days) then Governing law (England); the type matcher says MSA, with a confidence of 72%. When legal-repository-import.check passes the file. Then one document "Acme MSA" is made, Source Device upload, format PDF, Type MSA, Counterparty Acme Corp, Created on and Last updated set to now; its custom fields are Notice period, then Governing law; no confidence score is stored; read back: Raj, a Legal Junior, opens the Repository list and sees the row "Acme MSA · Acme Corp · MSA · Active · 31 Dec 2027 · Device upload"; opening it shows Notice period above Governing law, and nothing says 72%.
+- Example legal-repository-document.add.x.a-kestrel-dpa-from-docusign: Given an Intake request's document "Kestrel DPA" goes out through DocuSign as the file "kestrel_dpa_v4.docx"; every signer signs, and DocuSign's completion starts legal-repository-import.add-signed-in-clavia. When the import passes its checks. Then the document is named "Kestrel DPA", Source Clavia, and keeps the envelope's id; read back: Ana opens the Repository list and sees "Kestrel DPA" with Source Clavia; its details page shows Source Clavia.
+
+#### legal-repository-document.add.r.the-name-is-the-file-name · A document is named after its file
+**When** a document is made, **the system shall** name it after its file, without the extension; a document signed in Clavia takes the name of the request document it was signed from.
+- Status: decided.
+- Example legal-repository-document.add.x.birch-labs-keeps-its-file-name: Given Ana uploads "Birch Labs NDA v3 FINAL.docx", whose first page is headed "Mutual Non-Disclosure Agreement". When the file passes its checks. Then the document is named "Birch Labs NDA v3 FINAL", not "Mutual Non-Disclosure Agreement"; read back: Ana opens it from the list, and the details page title reads Birch Labs NDA v3 FINAL.
+- Example legal-repository-document.add.x.a-kestrel-dpa-from-docusign: Given an Intake request's document "Kestrel DPA" goes out through DocuSign as the file "kestrel_dpa_v4.docx"; every signer signs, and DocuSign's completion starts legal-repository-import.add-signed-in-clavia. When the import passes its checks. Then the document is named "Kestrel DPA", Source Clavia, and keeps the envelope's id; read back: Ana opens the Repository list and sees "Kestrel DPA" with Source Clavia; its details page shows Source Clavia.
+
+#### legal-repository-document.add.r.a-duplicate-is-added-with-a-number · A duplicate is still added, under a numbered name
+**When** a new document's name, counterparty and type are all the same as those of a document already in the Repository, **the system shall** still add it, numbered the way a computer numbers repeated downloads, "Name (1)", then "Name (2)"; when any of the three differs, it keeps its own name with no number.
+- Status: decided.
+- Uses the test [legal-repository-document.c.is-duplicate](../part-6-vault/legal-repository-document/00-about.md) (is a duplicate): its name, counterparty and type are all the same as a document already in the Repository. A duplicate is still added, under a numbered name
+- Example legal-repository-document.add.x.a-second-acme-msa: Given the Repository holds "Acme MSA", counterparty Acme Corp, type MSA. When Raj uploads another "Acme MSA.pdf" read as Acme Corp and MSA, and then one read as Acme GmbH and MSA. Then the first is added as "Acme MSA (1)"; the second keeps the plain name "Acme MSA", because its counterparty differs; read back: the list, searched for Acme MSA, shows "Acme MSA" (Acme Corp), "Acme MSA (1)" (Acme Corp) and "Acme MSA" (Acme GmbH).
+- Example legal-repository-document.add.x.the-first-copy-is-gone: Given the Repository held "Acme MSA" (Acme Corp, MSA), and Meera, a Legal Admin, deleted it for good this morning. When Ana uploads "Acme MSA.pdf", read as Acme Corp and MSA. Then it is no duplicate, since no document has that name, counterparty and type now; it is added as "Acme MSA", with no number; read back: the list shows one "Acme MSA" row.
+
+#### legal-repository-document.add.r.the-first-to-finish-keeps-the-plain-name · In one batch, the duplicate that finishes first keeps the plain name
+**When** two duplicates come in the same batch, **the system shall** give the plain name to the one whose checks finish first, and "(1)" to the one that finishes next.
+- Status: decided.
+- Example legal-repository-document.add.x.two-copies-in-one-batch: Given no "Orbit SOW" is in the Repository; Ana picks "Orbit SOW.pdf" (12 pages, a scan) and then "Orbit SOW.docx" (2 pages) in one upload, both read as Orbit Ltd and SoW. When the short DOCX finishes its checks first. Then the DOCX is "Orbit SOW" and the scanned PDF, which finishes later, is "Orbit SOW (1)"; read back: Ana reloads the list and sees "Orbit SOW" with format DOCX and "Orbit SOW (1)" with format PDF.
+
+#### legal-repository-document.add.r.a-number-is-given-once · A duplicate's number is given once and never changes
+**The system shall** give a duplicate its number once, when it is added: a later change to any document's counterparty or type, or the delete of another copy, renames no document, and a new copy takes the lowest number not in use.
+- Status: decided.
+- Uses the test [legal-repository-document.c.is-duplicate](../part-6-vault/legal-repository-document/00-about.md) (is a duplicate): its name, counterparty and type are all the same as a document already in the Repository. A duplicate is still added, under a numbered name
+- Example legal-repository-document.add.x.the-gap-is-filled: Given the Repository holds "Acme MSA", "Acme MSA (1)" and "Acme MSA (2)", all Acme Corp and MSA; Meera deletes "Acme MSA (1)" for good, and Raj changes the counterparty of "Acme MSA (2)" to Acme GmbH. When Ana uploads one more "Acme MSA.pdf", read as Acme Corp and MSA. Then "Acme MSA (2)" keeps its name, though it is no longer a duplicate; the new document is "Acme MSA (1)", the lowest number not in use; read back: the list shows "Acme MSA", "Acme MSA (1)" (the new one, Created on today) and "Acme MSA (2)" (Acme GmbH).
+
+#### legal-repository-document.add.r.no-two-copies-share-a-number · Two duplicates finishing at once never get the same name
+**If** two duplicates finish their checks at the same moment, **then the system shall** still give them two different names, the lowest free one to the first it writes and the next to the other, and never store one name twice.
+- Status: unknown; open: q.legal-repository-document-two-duplicates-at-the-same-moment.
+- Example legal-repository-document.add.x.ana-and-raj-at-the-same-second: Given the Repository holds "Acme MSA" (Acme Corp, MSA); Ana and Raj each upload a copy of "Acme MSA.pdf", and both finish their checks in the same second. When both adds write. Then one is "Acme MSA (1)" and the other "Acme MSA (2)"; no two documents are named "Acme MSA (1)"; read back: the list shows "Acme MSA", "Acme MSA (1)" and "Acme MSA (2)".
+
+#### legal-repository-document.add.r.the-confidence-is-not-kept · The type matcher's confidence is used once and dropped
+**When** the type matcher has given its type, **the system shall** keep the type only and store no confidence score anywhere.
+- Status: decided.
+- Example legal-repository-document.add.x.acme-msa-arrives: Given Ana, a Legal Senior, uploads "Acme MSA.pdf", signed by both parties; the extractor reads counterparty Acme Corp, End date 31 Dec 2027, Renewal Auto, Signed date 2 Jan 2025, and the custom fields Notice period (90 days) then Governing law (England); the type matcher says MSA, with a confidence of 72%. When legal-repository-import.check passes the file. Then one document "Acme MSA" is made, Source Device upload, format PDF, Type MSA, Counterparty Acme Corp, Created on and Last updated set to now; its custom fields are Notice period, then Governing law; no confidence score is stored; read back: Raj, a Legal Junior, opens the Repository list and sees the row "Acme MSA · Acme Corp · MSA · Active · 31 Dec 2027 · Device upload"; opening it shows Notice period above Governing law, and nothing says 72%.
+
+#### legal-repository-document.add.r.every-stored-name-goes-to-the-name-list · Every counterparty name the add stores is handed to the name list
+**When** a document is added with a counterparty name, matched to a stored name or not, **the system shall** start legal-counterparty-name.add with that name, and leave to that action alone whether the name is new to the list.
+- Status: decided.
+- Example legal-repository-document.add.x.kestrel-reaches-the-name-list: Given the stored list holds Acme Corp and no name like Kestrel Ventures LLP. When two documents are added, one read as Kestrel Ventures LLP and one read as ACME Corp.. Then each name is handed to legal-counterparty-name.add; that action stores Kestrel Ventures LLP, and finds ACME Corp. already matched by Acme Corp, so it stores nothing for it; read back: Raj opens any document's Counterparty dropdown; it offers Kestrel Ventures LLP once and Acme Corp once, and no ACME Corp..
+
+#### legal-repository-document.add.r.custom-fields-come-with-it · The custom fields the extractor found are kept with the document
+**When** a document is made, **the system shall** keep each key and value the extractor found as a custom field of that document, in the order they appear in the file, each with the passage it was read from.
+- Status: decided.
+- Uses the test [legal-repository-field.c.shown](../part-6-vault/legal-repository-field/00-about.md) (is shown): the custom field has a value, its key appears once on its document, and its key is not one of the nine Document Fields (no second "Counterparty" or "End date")
+- Example legal-repository-document.add.x.acme-msa-arrives: Given Ana, a Legal Senior, uploads "Acme MSA.pdf", signed by both parties; the extractor reads counterparty Acme Corp, End date 31 Dec 2027, Renewal Auto, Signed date 2 Jan 2025, and the custom fields Notice period (90 days) then Governing law (England); the type matcher says MSA, with a confidence of 72%. When legal-repository-import.check passes the file. Then one document "Acme MSA" is made, Source Device upload, format PDF, Type MSA, Counterparty Acme Corp, Created on and Last updated set to now; its custom fields are Notice period, then Governing law; no confidence score is stored; read back: Raj, a Legal Junior, opens the Repository list and sees the row "Acme MSA · Acme Corp · MSA · Active · 31 Dec 2027 · Device upload"; opening it shows Notice period above Governing law, and nothing says 72%.
+
+#### legal-repository-document.add.r.a-half-made-document-is-taken-back · An add that stops part way leaves no half-made document
+**If** a write of the add fails or never answers part way (the document is written but one of its custom fields or its stored file is not), **then the system shall** take back what it wrote, try the whole add once more, and, if that fails too, end the file as Not added with "Could not be read".
+- Status: unknown; open: q.legal-repository-document-add-is-all-or-nothing.
+- Example legal-repository-document.add.x.a-custom-field-write-fails: Given Ana uploads "Birch Labs NDA.pdf"; it passes its checks. When the add writes the document and its first custom field, and the write of the second custom field times out, on the first try and on the second. Then the document and its custom fields are taken back; Ana's progress line for the file reads Not added, Could not be read; read back: Ana reloads the list; no "Birch Labs NDA" row is there, and no In process row for it.
+
+## 3. What happens to linked things
+
+### Links this action changes
+
+- **legal-repository-document.l.envelope** (legal-repository-document → unknown): **keep**. A Clavia document keeps its envelope's id; the envelope is DocuSign's and is not changed.
+  - Rule [legal-repository-document.add.r.one-document-per-passed-import](../part-6-vault/legal-repository-document/add.md) · A file that passes becomes one document (its words are above).
+- **legal-repository-field.l.document** (legal-repository-field → legal-repository-document): **keep**. Each new custom field points at the new document; no other document's fields change.
+  - Rule [legal-repository-document.add.r.custom-fields-come-with-it](../part-6-vault/legal-repository-document/add.md) · The custom fields the extractor found are kept with the document (its words are above).
+
+## 4. People part way through
+
+None: no part-way state reaches this action.
+
+
+## 5. Step kinds and triggers it reaches
+
+Step kinds, content kinds and filters that store a link it reaches (section 3 says what happens to each link):
+
+- legal-repository-document.l.envelope: Clavia (kind.legal-repository-source.clavia).
+
+## 6. History rows it writes
+
+- [legal-repository-document.history.none](../part-6-vault/legal-repository-document/00-about.md): none: no write leaves a history, audit, log or activity row. Last updated is the only trace, and change history is planned for later (feat.repository-details.scope.change-history). The retention erase leaves nothing either: once it runs, nothing shows the document ever existed (dec.2026-11-12.an-erase-leaves-no-trace); the person noted it may be solved later (feat.repository-download-and-delete.scope.erase-trace). Copies: n/a: no history row is written, so no field is copied into one. Name readable after the target is deleted: n/a: no history row exists. Kept for: n/a: nothing is kept.
+
+## 7. Other cases
+
+- **call-fails**: [legal-repository-document.add.x.a-custom-field-write-fails](../part-6-vault/legal-repository-document/add.md). Given Ana uploads "Birch Labs NDA.pdf"; it passes its checks. When the add writes the document and its first custom field, and the write of the second custom field times out, on the first try and on the second. Then the document and its custom fields are taken back; Ana's progress line for the file reads Not added, Could not be read; read back: Ana reloads the list; no "Birch Labs NDA" row is there, and no In process row for it.
+- **copy**: [legal-repository-document.add.r.a-duplicate-is-added-with-a-number](../part-6-vault/legal-repository-document/add.md) · A duplicate is still added, under a numbered name (decided).
+- **deleted-link**: [legal-repository-document.add.x.the-first-copy-is-gone](../part-6-vault/legal-repository-document/add.md). Given the Repository held "Acme MSA" (Acme Corp, MSA), and Meera, a Legal Admin, deleted it for good this morning. When Ana uploads "Acme MSA.pdf", read as Acme Corp and MSA. Then it is no duplicate, since no document has that name, counterparty and type now; it is added as "Acme MSA", with no number; read back: the list shows one "Acme MSA" row.
+- **empty-input**: [legal-repository-document.r.a-value-not-found-stays-blank](../part-6-vault/legal-repository-document/00-about.md) · A value the document does not support stays blank (decided).
+- **numeric-range**: n/a, the one number the add writes is legal-repository-field.f.order, each custom field's place in the file, counted 1, 2, 3 in document order by the add itself; no person enters it, so there is no range to check.
+- **outside**: n/a, the add writes what legal-repository-import.check brought back from the reader, the matcher and the extractor; it calls nothing outside the app itself.
+- **part-done**: [legal-repository-document.add.r.a-half-made-document-is-taken-back](../part-6-vault/legal-repository-document/add.md) · An add that stops part way leaves no half-made document (unknown; open: q.legal-repository-document-add-is-all-or-nothing).
+- **read-cap**: n/a, the add reads the one import the check hands it, and asks whether one document with the same name, counterparty and type exists; neither read lists rows for anyone to see.
+- **same-time**: [legal-repository-document.add.r.no-two-copies-share-a-number](../part-6-vault/legal-repository-document/add.md) · Two duplicates finishing at once never get the same name (unknown; open: q.legal-repository-document-two-duplicates-at-the-same-moment).
+- **time**: n/a, the document is made the moment its checks pass; its status is worked out each time it is read, so the add stores no status.
+- **who-may**: n/a, no person starts the add; legal-repository-import.check starts it once a file passes, and who may bring a file in is on the three import pages.
+
+## 8. Where the screen says something else
+
+None: no row on its page says the screen and the system disagree.
+
+## 9. Rules on other pages that decide part of this
+
+- [legal-repository-document.r.a-value-not-found-stays-blank](../part-6-vault/legal-repository-document/00-about.md) · A value the document does not support stays blank (decided).
+
+## 10. Open questions on the way
+
+- [q.legal-repository-document-add-is-all-or-nothing](../part-6-vault/legal-repository-document/add.md) (two-way door, open): The add writes the document, its custom fields and its stored file. If one of those writes fails or never answers, what is left? If no answer: nothing: what was written is taken back, the add is tried once more, and then the file is Not added with Could not be read.
+- [q.legal-repository-document-duplicate-number-is-kept](../part-6-vault/legal-repository-document/add.md) (two-way door, answered): A duplicate is numbered "Name (1)", "Name (2)" when it is added. Later, a Legal user changes a copy's counterparty or type, or deletes one copy. Do names change, and what number does the next copy take? If no answer: no name ever changes after the add, and a new copy takes the lowest number not in use, as a computer does.
+- [q.legal-repository-document-duplicates-in-one-batch](../part-6-vault/legal-repository-document/add.md) (two-way door, answered): Two duplicates come in one batch. Which one gets "(1)"? If no answer: the one that finishes first is Name and the next is Name (1).
+- [q.legal-repository-document-keeps-the-confidence](../part-6-vault/legal-repository-document/add.md) (two-way door, answered): Is the type matcher's confidence score stored on the document? If no answer: no: it is used once, against 50 percent, and dropped.
+- [q.legal-repository-document-name-from-file-or-title](../part-6-vault/legal-repository-document/add.md) (two-way door, answered): A document's Name is "the file name, or the title read from the document". Which one, and when? If no answer: the file name without its extension, and a Clavia document takes its request document's name.
+- [q.legal-repository-document-two-duplicates-at-the-same-moment](../part-6-vault/legal-repository-document/add.md) (two-way door, open): Two duplicates of one document finish their checks in the same instant, from two people's uploads. How is it made sure they never get the same numbered name? If no answer: the store holds each name once for that counterparty and type, and the second write that finds its name taken takes the next free number.
+
+See also: [the legal-repository-document page](../part-6-vault/legal-repository-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

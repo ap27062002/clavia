@@ -55,3 +55,8 @@ slice: gaps
 | write-prd | readers/unifyapps (Way 3 step 1) | todo.48 |
 | write-prd | - | none |
 | write-prd | Way 2 step 4 | todo.418417 |
+| write-prd | SKILL.md Way 2 step 5 / front-pages-writer | todo.296190 |
+| write-prd | K47 | todo.537429 |
+| write-prd | readers/unifyapps (Way 3 step 1) | todo.823089 |
+| write-prd | Rules for every agent (quotes) | todo.466577 |
+| write-prd | agents/thing-page-writer | todo.363137 |

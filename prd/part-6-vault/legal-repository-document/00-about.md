@@ -1,0 +1,2571 @@
+---
+id: legal-repository-document
+kind: thing
+title: Repository document
+part: part-6-vault
+features: [feat.repository-list, feat.repository-add, feat.repository-details, feat.repository-download-and-delete]
+stored_as: legal_repository_document
+parent: none
+held_by: []
+runs: yes
+status: draft
+old_ids: [legal-repository-document.r.an-old-upload-is-erased-a-day-after-it-is-added -> legal-repository-document.r.a-newly-due-document-waits-a-day]
+---
+
+# Repository document
+
+## 1. What it is
+One fully signed contract or other signed document the company keeps, and one row in the
+Repository list (pm:request-2026-11-12-repository.md "One row in the list is one signed document."). It holds the
+signed file, the fields read from it (counterparty, type, End date, Renewal, Signed date), and
+the fields the system keeps (Created on, Last updated, Source). Its custom fields are rows of
+their own, on legal-repository-field.
+
+A document is only ever made from an incoming file that passed every check, or from a DocuSign
+envelope every signer completed. Until then the file is an import (legal-repository-import), not a
+document. Nothing of this record is built yet: the table name `legal_repository_document` is
+planned, and every rule below is `decided` from the request or `unknown` with a question. Status
+and Last renewal are worked out each time the document is read, and are not stored.
+
+The Repository replaces today's Vault (pm:request-2026-11-12-repository.md "Replace Vault with Repository"), which keeps sample
+data in the browser and stores nothing.
+
+## 2. Fields
+| id | name | stored as | type | required | personal | holds ids of | meaning | source |
+|---|---|---|---|---|---|---|---|---|
+| legal-repository-document.f.name | Name | `name` | text | yes | no | n/a: words, not an id | the document's title, shown first in the list and as the details page title. A duplicate (legal-repository-document.c.is-duplicate) gets a number, "Name (1)", "Name (2)", set by legal-repository-document.add. It is the file name without its extension; a Clavia document takes its request document's name | pm:request-2026-11-12-repository.md "Its name gets a number, the way a computer names repeated downloads" · pm:request-2026-11-12-repository.md "File name without its extension; a Clavia document takes its request document's name" |
+| legal-repository-document.f.counterparty | Counterparty | `counterpartyName` | text | no | no | n/a: not an id | the name of the legal entity that signed with the company, stored as words, never as a key: the company-wide list is the stored names of legal-counterparty-name (legal-repository-document.r.the-counterparty-list-is-the-names-in-use, under dec.2026-11-12.the-counterparty-list-is-stored-names). Read from the document on arrival and matched to a stored name (legal-repository-document.r.a-read-name-takes-the-matching-name-in-use), or typed by a Legal user (legal-repository-document.r.a-typed-name-joins-the-list); a new name is added to the list by legal-counterparty-name.add. Blank when none was found. The same stored name, type and mark as legal-request.f.counterparty-name | pm:request-2026-11-12-repository.md "For now make the list with the Counterparty names present across documents in Repository, playbook and Intake section documents, requests etc" |
+| legal-repository-document.f.type | Type | `documentType` | choice: mutual_nda, one_way_nda, msa, dpa, sow, order_form, notice_of_non_renewal, other | yes | no | n/a: a choice, not an id | the document's type: one of seven fixed types, or Other (dec.2026-11-12.type-is-one-of-seven-or-other). Never blank: a document the type agent cannot place at 50% or more is Other (legal-repository-document.r.type-is-matched-once-at-50-percent). The closed list and its labels are on kinds-legal-repository-type.md. A per-type settings screen is planned for later (feat.repository-details.scope.type-settings) | pm:request-2026-11-12-repository.md "For Template we would have seven hard coded for now, Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal." · pm:request-2026-11-12-repository.md "It becomes 'Other'" |
+| legal-repository-document.f.terminated-on | Terminated on | `terminatedOn` | date | no | no | n/a: a date, not an id | the day a Legal user set Terminated. Blank when the document is not terminated, and blank again when Terminated is undone (dec.2026-11-12.terminated-can-be-undone). The only stored part of the status | pm:request-2026-11-12-repository.md "the document was ended early." |
+| legal-repository-document.f.terminated-while-in-force | Terminated while in force | `terminatedWhileInForce` | bool | no | no | n/a: a yes or no, not an id | yes when Terminated was set while the document was still in force (not yet Expired), so its 7 years count from the termination date whatever End date edit follows; no when it was set on an expired document, whose 7 years count from its expiry. Blank when not terminated. Not shown; written by legal-repository-document.set-terminated (legal-repository-document.r.an-end-date-change-reworks-the-clock) | pm:request-2026-11-12-repository.md "An auto-renewing NDA switched to Renewal None in 2026, then given an End date in 2030: when do its 7 years start?" · pm:request-2026-11-12-repository.md "From the new expiry" |
+| legal-repository-document.f.end-date | End date | `endDate` | date | no | no | n/a: a date, not an id | when the document ends, read from it or set by hand. Blank when not found. Never moved forward, even after an auto-renewal (legal-repository-document.r.the-end-date-never-moves-and-last-renewal-says-so) | pm:request-2026-11-12-repository.md "The End date is never moved forward." |
+| legal-repository-document.f.renewal | Renewal | `renewal` | choice: auto, manual, none | no | no | n/a: a choice, not an id | Auto renews by itself unless notice is given; Manual renews only if both sides agree; None ends on the End date. Blank when not found. Never "Follows the main agreement" (legal-repository-document.r.no-end-date-shows-blank) | pm:request-2026-11-12-repository.md "renews by itself unless notice is given." |
+| legal-repository-document.f.signed-date | Signed date | `signedDate` | date | no | no | n/a: a date, not an id | when the document was signed, read from the document; for a Clavia document, see legal-repository-document.r.a-clavia-documents-signed-date. Read-only. Blank when not found | pm:request-2026-11-12-repository.md "Counterparty, Type, End date, Renewal, Signed date and the custom fields are filled by OCR" |
+| legal-repository-document.f.last-updated | Last updated | `lastUpdated` | date | yes | no | n/a: a timestamp, not an id | a timestamp, set at the add and moved to the latest timestamp on every change to the document, Terminated set or undone and a custom field saved included (legal-repository-document.r.last-updated-moves-on-every-change, under dec.2026-11-12.terminated-can-be-undone). Read-only. The details page shows its date | pm:request-2026-11-12-repository.md "Yes, it should update to the latest timestamp" |
+| legal-repository-document.f.created-on | Created on | `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the document entered the Repository. Not a visible column; the list's default order | pm:request-2026-11-12-repository.md "Default order: newest first by Created on" |
+| legal-repository-document.f.source | Source | `source` | choice: device-upload (none), sharepoint (none), google-drive (none), clavia | yes | no | n/a: a choice, not an id | how the document arrived. Device upload, SharePoint and Google Drive need no field of their own; Clavia fills legal-repository-document.f.envelope-id. The closed list and the action each value calls are on kinds-legal-repository-source.md. Read-only, last of the Document Fields | pm:request-2026-11-12-repository.md "uploaded from a computer." · pm:request-2026-11-12-repository.md "signed through Intake and DocuSign." |
+| legal-repository-document.f.file | File | `file` | text | yes | yes | n/a: a handle into the file store, which is no record of this book (the platform's file record is the not-written row e-asset) | the signed file itself, copied in and kept exactly as it was. Marked personal: a signed document carries the signers' names and signatures. Where it is stored is q.legal-repository-document-where-files-are-stored | pm:request-2026-11-12-repository.md "Clavia copies each file in and stores it; it does not just link to it or index it." |
+| legal-repository-document.f.file-format | File format | `fileFormat` | choice: pdf, doc, docx | yes | no | n/a: a choice, not an id | the format the file was stored in; a download gives back the same (legal-repository-document.r.files-are-pdf-doc-or-docx-and-keep-their-format) | pm:request-2026-11-12-repository.md "Upload accepts these three, and download gives back the same format." |
+| legal-repository-document.f.envelope-id | DocuSign envelope | `envelopeId` | id | when legal-repository-document.f.source = clavia | no | legal-repository-document.l.envelope | the DocuSign envelope a Clavia document was signed in. An envelope with several documents gives one Repository document each, so several documents may hold one envelope; with legal-repository-document.f.envelope-document it is the key that keeps a document from being added twice (dec.2026-11-12.one-repository-document-per-signed-document). The document keeps no link to its Intake request | pm:request-2026-11-12-repository.md "Each signed DocuSign envelope is added exactly once." · pm:request-2026-11-12-repository.md "One per document, unlinked" |
+| legal-repository-document.f.envelope-document | DocuSign document | `envelopeDocumentId` | text | when legal-repository-document.f.source = clavia | no | n/a: DocuSign's own handle for one document inside the envelope, which is no record of this book | which document of the envelope this Repository document is. Together with legal-repository-document.f.envelope-id it is unique, so a repeated completion event adds nothing twice | pm:request-2026-11-12-repository.md "One per document, unlinked" · pm:request-2026-11-12-repository.md "If the completion event arrives twice, or is retried, no second copy is made." |
+| legal-repository-document.f.status | Status | not stored: worked out when read | choice: active, expired, terminated | no | no | n/a: a choice, not an id | Terminated when legal-repository-document.f.terminated-on is set; else Expired when legal-repository-document.c.is-expired holds; else Active (legal-repository-document.r.status-is-worked-out-when-read). Only Terminated is ever written, as the termination date | pm:request-2026-11-12-repository.md "Changing Renewal or End date can change the status, because Expired depends on both." |
+| legal-repository-document.f.last-renewal | Last renewal | not stored: worked out when read | text | no | no | n/a: words, not an id | "Auto-renewed on <date>" when Renewal is Auto, the End date has passed and the document is not terminated, the date being the latest anniversary of the End date before today (legal-repository-document.r.last-renewal-names-the-latest-anniversary); else blank. Read-only (legal-repository-document.r.the-end-date-never-moves-and-last-renewal-says-so) | pm:request-2026-11-12-repository.md "Renewal is Auto, the End date has passed and the document is not terminated." |
+| legal-repository-document.f.auto-renewal-ended-on | Auto renewal ended on | `autoRenewalEndedOn` | date | no | no | n/a: a date, not an id | the day a Legal user changed Renewal from Auto to Manual or None on a document whose End date had already passed. The document was in force until that day and expires on it, so its 7 years count from it (legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day, dec.2026-11-13.renewal-none-starts-the-clock-that-day). Blank otherwise. It counts only while the End date it was set against stands: blank again if Renewal goes back to Auto, or if a Legal user changes the End date (legal-repository-document.r.an-end-date-change-reworks-the-clock). Not shown; written by legal-repository-document.set-renewal and cleared by legal-repository-document.set-end-date | pm:request-2026-11-12-repository.md "An auto-renewing agreement (End date 2016) is switched to Renewal None today. When do its 7 years start?" · pm:request-2026-11-12-repository.md "From today" |
+| legal-repository-document.f.erase-not-before | Erase not before | `eraseNotBefore` | date | no | no | n/a: a timestamp, not an id | 24 hours after the moment an add or a person's edit made the document past its 7 years; the retention erase leaves the document until then (legal-repository-document.r.a-newly-due-document-waits-a-day, dec.2026-11-13.every-newly-due-document-waits-a-day). Blank when no add or edit made it due. Not shown; written by legal-repository-document.add, set-end-date, set-renewal and set-terminated | pm:request-2026-11-12-repository.md "When an edit makes a document due for erasing and the person confirms the warning, when is it erased?" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
+
+## 3. States
+The three statuses are worked out when the document is read. Only Terminated is stored, as
+`terminatedOn`. So a state change by the calendar alone writes nothing.
+
+| id | state | meaning | stored as | enters by | leaves by | final? | source |
+|---|---|---|---|---|---|---|---|
+| legal-repository-document.s.active | Active | in force: not terminated, and legal-repository-document.c.is-expired does not hold | not stored: `terminatedOn` blank and legal-repository-document.c.is-expired false | legal-repository-document.add; legal-repository-document.set-terminated when Terminated is undone; legal-repository-document.set-end-date or legal-repository-document.set-renewal when the new value ends the expiry | legal-repository-document.set-terminated; the End date passing with Renewal not Auto (worked out, no action); legal-repository-document.delete; legal-repository-document.erase-after-retention | no | pm:request-2026-11-12-repository.md "— everything else." |
+| legal-repository-document.s.expired | Expired | the End date has passed and Renewal is not Auto | not stored: `terminatedOn` blank and legal-repository-document.c.is-expired true | legal-repository-document.add, for a document already past its End date; the End date passing (worked out, no action); legal-repository-document.set-end-date or legal-repository-document.set-renewal when the new value makes it expire; legal-repository-document.set-terminated when Terminated is undone on a document past its End date | legal-repository-document.set-terminated; legal-repository-document.set-end-date or legal-repository-document.set-renewal when the new value ends the expiry; legal-repository-document.delete; legal-repository-document.erase-after-retention | no | pm:request-2026-11-12-repository.md "the End date has passed" |
+| legal-repository-document.s.terminated | Terminated | a Legal user ended the document early | `terminatedOn` set | legal-repository-document.set-terminated | legal-repository-document.set-terminated, by undoing it (dec.2026-11-12.terminated-can-be-undone); legal-repository-document.delete; legal-repository-document.erase-after-retention | no | pm:request-2026-11-12-repository.md "Any Legal role can set this" |
+
+## 4. Part-way states
+| id | state | place stored as | how a person enters | how a person leaves | source |
+|---|---|---|---|---|---|
+| legal-repository-document.s.past-retention | Waiting for the retention erase | not stored: legal-repository-document.c.past-retention holds, read by the timer at each run | legal-repository-document.c.past-seven-years comes to hold by the calendar alone; or an add or a person's edit makes it hold, and then 24 hours pass (legal-repository-document.f.erase-not-before); a document that auto-renews or has no End date never enters while it stays Active | legal-repository-document.erase-after-retention; legal-repository-document.delete; or it stops being past its 7 years before the run (legal-repository-document.set-renewal, legal-repository-document.set-end-date, legal-repository-document.set-terminated) | pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "When an edit makes a document due for erasing and the person confirms the warning, when is it erased?" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
+
+## 5. Part-way things that reach it
+None: no other thing's people wait on a document through a link. An import that is still being
+checked stores no document id (legal-repository-import.l.document is set only once it is Added).
+
+## 6. Links it stores
+The counterparty is a name, not a link: it points at no record, so it has no row here. The type is
+one of eight fixed values, not a template, so it has none either.
+
+| id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
+|---|---|---|---|---|---|---|---|---|---|---|
+| legal-repository-document.l.envelope | unknown | `envelopeId` | one | nothing | id only | unknown q.legal-document-signing-envelope-is-the-developers-call | unknown q.legal-document-signing-envelope-is-the-developers-call | unknown q.legal-document-signing-envelope-is-the-developers-call | n/a: a document is never copied | pm:request-2026-11-12-repository.md "Each signed DocuSign envelope is added exactly once." |
+
+## 7. Points at me
+Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
+
+<!-- made by build.py: start. Do not edit by hand. -->
+**What happens when someone acts on it:** [Make a Repository document from a file that passed its checks](../../answers/legal-repository-document-add.md), [Delete a document, with Undo while the message shows](../../answers/legal-repository-document-delete.md), [Download one document](../../answers/legal-repository-document-download.md), [Download a whole group as one .zip](../../answers/legal-repository-document-download-group.md), [Erase a document when its 7 years of keeping end](../../answers/legal-repository-document-erase-after-retention.md), [Change a document's counterparty](../../answers/legal-repository-document-set-counterparty.md), [Change a document's End date](../../answers/legal-repository-document-set-end-date.md), [Change a document's Renewal](../../answers/legal-repository-document-set-renewal.md), [Mark a document terminated, or undo it](../../answers/legal-repository-document-set-terminated.md), [Change a document's type](../../answers/legal-repository-document-set-type.md).
+
+**Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
+
+| link | held by | depends on | if I am deleted | if I am archived | if I am merged |
+|---|---|---|---|---|---|
+| legal-repository-field.l.document | [legal-repository-field](../legal-repository-field/00-about.md) | id only | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: a document has no archive | n/a: documents are never merged |
+| legal-repository-import.l.document | [legal-repository-import](../legal-repository-import/00-about.md) | id only | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: a document has no archive | n/a: documents are never merged |
+
+**Everything that reaches me.** Every action on another thing that changes this thing or its members (legal-repository-import). The answer and its rule live on the page in the last column.
+
+| when someone does | through | answer | what happens | decided by | full answer |
+|---|---|---|---|---|---|
+| legal-repository-import.check (Check an incoming file, and add it only if it is signed by all and readable) | legal-repository-import.l.document | keep | the document the add has just made is not changed by the check; the import only points at it from then on | legal-repository-import.check.r.a-pass-starts-the-add | [open](../../answers/legal-repository-import-check.md) |
+
+**Its own actions that other things start:**
+
+| started by | runs | full answer |
+|---|---|---|
+| the action Check an incoming file, and add it only if it is signed by all and readable (`legal-repository-import.check`) | legal-repository-document.add | [open](../../answers/legal-repository-document-add.md) |
+| Repository retention erase (timer) (`actor.repository-retention-timer`) | legal-repository-document.erase-after-retention | [open](../../answers/legal-repository-document-erase-after-retention.md) |
+
+<!-- made by build.py: end -->
+
+## 8. Conditions
+| id | name | test, in plain words | source |
+|---|---|---|---|
+| legal-repository-document.c.may-use | may use the Repository | the person holds a Legal role: Legal Admin, Legal Senior or Legal Junior. Each may do everything in the Repository. A Non-legal Admin, Senior or Junior never does, and does not see it at all | pm:request-2026-11-12-repository.md "Legal Admin, Legal Senior, Legal Junior" · pm:request-2026-11-12-repository.md "do not see the Repository at all." |
+| legal-repository-document.c.is-expired | is expired | the End date is set and has passed, Renewal is not Auto (Manual, None or blank), and the document is not terminated. A document with no End date is never expired. On the End date itself the document is still in force; it is expired from the day after (legal-repository-document.r.expired-from-the-day-after-the-end-date) | pm:request-2026-11-12-repository.md "the End date has passed" |
+| legal-repository-document.c.is-duplicate | is a duplicate | its name, counterparty and type are all the same as a document already in the Repository. A duplicate is still added, under a numbered name | pm:request-2026-11-12-repository.md "A file counts as a duplicate when its" · pm:request-2026-11-12-repository.md "as a document already in the Repository." |
+| legal-repository-document.c.has-no-end-date | has no End date | the End date is blank. Then the End date shows blank, never "Follows the main agreement", and the status is never Expired (dec.2026-11-12.no-end-date-shows-blank). In the End date filter it is "No end date of its own" | pm:request-2026-11-12-repository.md "they would never appear as 'Follows the main agreement'" |
+| legal-repository-document.c.past-seven-years | is past its 7 years | 7 years have passed since the document's end, the 24 hours left aside. Its end is one day, read from the fields as they stand now: the termination date, for a document terminated while in force (legal-repository-document.f.terminated-while-in-force), whatever End date edit follows, until Terminated is undone; the day Renewal left Auto (legal-repository-document.f.auto-renewal-ended-on), while the End date it was set against stands; else the day it expired, the day after its current End date, for any expired document, whenever it is later terminated. An End date edit re-works the clock from the new expiry (legal-repository-document.r.an-end-date-change-reworks-the-clock). A document with Renewal Auto or no End date is never past its 7 years while it stays Active. It holds from the 7th anniversary of the end day (an End date of 30 Jun 2022 means Expired from 1 Jul 2022, so it holds from 1 Jul 2029). The import's warning and the edit warning test this condition (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.renewal-none-starts-the-clock-that-day, dec.2026-11-13.an-end-date-change-reworks-the-clock) | pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated" · pm:request-2026-11-12-repository.md "Terminating does not restart the clock: when does that apply (an MSA ends 1 Jan 2026, not renewed, marked Terminated on 1 Mar 2026)?" · pm:request-2026-11-12-repository.md "Any expired document" · pm:request-2026-11-12-repository.md "An auto-renewing agreement (End date 2016) is switched to Renewal None today. When do its 7 years start?" · pm:request-2026-11-12-repository.md "From today" · pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Yes: Expired from the day after" · pm:request-2026-11-12-repository.md "An auto-renewing NDA switched to Renewal None in 2026, then given an End date in 2030: when do its 7 years start?" · pm:request-2026-11-12-repository.md "From the new expiry" |
+| legal-repository-document.c.past-retention | is past retention | legal-repository-document.c.past-seven-years holds, and legal-repository-document.f.erase-not-before is blank or has passed: a document an add or a person's edit made past its 7 years waits 24 hours from that moment (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.an-old-upload-is-erased-after-a-day, dec.2026-11-13.every-newly-due-document-waits-a-day). Read at the moment it is asked, never remembered | pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Warn and if user still does it, delete it the next day (basically 24 hours, show the warnong accordingly)" · pm:request-2026-11-12-repository.md "When an edit makes a document due for erasing and the person confirms the warning, when is it erased?" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
+| legal-repository-document.c.names-match | the two names match | two counterparty names approximately match: they are the same once case, punctuation, extra spaces and a legal-form ending like Ltd or Inc are ignored (which other endings count is q.legal-repository-document-counterparty-fuzzy-score); or they differ by at most 1 letter at any length, or at most 2 letters for names of 8 or more letters; or a fuzzy match, scored as the developers decide, says they are the same (q.legal-repository-document-counterparty-fuzzy-score). When more than one stored name matches, the most used is taken: the one the most Repository documents and Intake requests carry. Used on arrival (legal-repository-document.r.a-read-name-takes-the-matching-name-in-use), never on a name a person types | pm:request-2026-11-12-repository.md "First try to match, if you find an approximate match then don't create a new one" · pm:request-2026-11-12-repository.md "What counts as an approximate counterparty match (ignore case, punctuation, spaces and endings like Ltd/Inc; or also small spelling differences)?" · pm:request-2026-11-12-repository.md "Both" · pm:request-2026-11-12-repository.md "Both options along with fuzzy match" · pm:request-2026-11-12-repository.md "Yes, that is the rule" · pm:request-2026-11-12-repository.md "Fuzzy counterparty matching: how close is fuzzy, and what does most used count?" · pm:request-2026-11-12-repository.md "Dev team decides the score" |
+
+## 9. Always-true rules
+
+#### legal-repository-document.r.only-fully-signed-documents-are-kept · Only fully signed documents are ever a document
+**The system shall** hold only fully signed documents in the Repository: a draft, a document in negotiation or one still waiting for a signature never becomes a document, by any of the four ways in.
+
+```rule
+id: legal-repository-document.r.only-fully-signed-documents-are-kept
+ears: ubiquitous
+uses: [legal-repository-import.c.signed-by-all]
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-draft-never-arrives]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Only fully signed documents may be stored."
+  - pm:request-2026-11-12-repository.md "Drafts, documents in negotiation and documents still waiting for a signature never enter the Repository. Every way in checks this."
+  - pm:request-2026-11-12-repository.md "A document still waiting for signatures never appears."
+```
+
+```example
+id: legal-repository-document.x.a-draft-never-arrives
+rules: [legal-repository-document.r.only-fully-signed-documents-are-kept]
+case: bad-input
+states: []
+given:
+  - Priya uploads "Vendor MSA draft.docx", which has empty signature blocks
+  - an Intake request has a DocuSign envelope that one of two signers has signed
+when: the checks run on the upload, and the envelope waits
+then:
+  - no document is made from either
+  - the Repository list has no row for either once the upload's checks finish
+proof: none
+```
+
+#### legal-repository-document.r.a-value-not-found-stays-blank · A value the document does not support stays blank
+**The system shall** fill Counterparty, Type, End date, Renewal, Signed date and the custom fields only from what the document supports, and shall leave a field blank when its value is not found, never guessing one; a Clavia document's Signed date is the one exception, see legal-repository-document.r.a-clavia-documents-signed-date.
+
+```rule
+id: legal-repository-document.r.a-value-not-found-stays-blank
+ears: ubiquitous
+uses: []
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.no-renewal-clause]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "If a value is not found in the document, the field stays blank."
+  - pm:request-2026-11-12-repository.md "The system never guesses or fills a value the document does not support."
+```
+
+```example
+id: legal-repository-document.x.no-renewal-clause
+rules: [legal-repository-document.r.a-value-not-found-stays-blank]
+case: empty-input
+states: []
+given:
+  - a signed NDA names its counterparty and its End date, and says nothing about renewal
+when: it is added to the Repository
+then:
+  - Counterparty and End date hold what the document says
+  - Renewal is blank, not None and not Auto
+proof: none
+```
+
+#### legal-repository-document.r.dates-read-d-mon-yyyy · Every date reads "D Mon YYYY"
+**The system shall** show every date of a document as "D Mon YYYY", and show a missing date as "—" in the list and as a blank on the details page.
+
+```rule
+id: legal-repository-document.r.dates-read-d-mon-yyyy
+ears: ubiquitous
+uses: []
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-missing-end-date-reads-a-dash]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "All dates read"
+  - pm:request-2026-11-12-repository.md "in the list and a blank on the details page."
+  - pm:request-2026-11-12-repository.md "D Mon YYYY"
+  - pm:request-2026-11-12-repository.md "—"
+```
+
+```example
+id: legal-repository-document.x.a-missing-end-date-reads-a-dash
+rules: [legal-repository-document.r.dates-read-d-mon-yyyy]
+case: empty-input
+states: []
+given:
+  - one document ends on 2027-01-31; another has no End date
+when: a Legal user opens the list, then the second document's details page
+then:
+  - the first row's End date reads "31 Jan 2027"
+  - the second row's End date reads "—"
+  - the second document's details page shows End date blank
+proof: none
+```
+
+#### legal-repository-document.r.only-legal-roles-use-the-repository · Only Legal roles see and use the Repository
+**Where** a person holds a Legal role, **the system shall** show them the Repository and let them do everything in it; a person with a Non-legal role shall not see the Repository at all, in the rail or anywhere else.
+
+```rule
+id: legal-repository-document.r.only-legal-roles-use-the-repository
+ears: optional
+uses: [legal-repository-document.c.may-use]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-non-legal-senior-sees-no-repository]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Legal Admin, Legal Senior, Legal Junior"
+  - pm:request-2026-11-12-repository.md "see the Repository and can do everything in it."
+  - pm:request-2026-11-12-repository.md "do not see the Repository at all."
+```
+
+Which stored roles are Legal and Non-legal is not mapped here; teams and roles decide what a person
+sees (dec.2026-11-01.teams-and-roles-decide-visibility).
+
+```example
+id: legal-repository-document.x.a-non-legal-senior-sees-no-repository
+rules: [legal-repository-document.r.only-legal-roles-use-the-repository]
+case: who-may
+states: []
+given:
+  - Ravi is a Legal Junior; Meera is a Non-legal Senior
+when: each of them opens the app
+then:
+  - Ravi sees Repository in the rail, can upload, edit, download and delete
+  - Meera sees no Repository item and no Repository page
+proof: none
+```
+
+#### legal-repository-document.r.every-call-is-checked-at-the-server · Every Repository read and write checks the role at the server
+**The system shall** check that the caller holds a Legal role at the server, on every read and write of a document, a custom field or an import, and not only by hiding the Repository from the rail.
+
+```rule
+id: legal-repository-document.r.every-call-is-checked-at-the-server
+ears: ubiquitous
+uses: [legal-repository-document.c.may-use]
+cases: [who-may, server-check]
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-repository-document-reads-are-gated]
+examples: [legal-repository-document.x.a-typed-address-is-refused]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "do not see the Repository at all."
+```
+
+```example
+id: legal-repository-document.x.a-typed-address-is-refused
+rules: [legal-repository-document.r.every-call-is-checked-at-the-server]
+case: who-may
+states: []
+given:
+  - Meera is a Non-legal Junior (actor.link-guesser)
+when: she types the Repository's address, then sends a read for the document list herself
+then:
+  - she sees no Repository page
+  - the server refuses the read, and returns no document
+proof: none
+```
+
+#### legal-repository-document.r.status-is-worked-out-when-read · Status is worked out each time the document is read
+**The system shall** show a document as Terminated while its termination date is set, else Expired while legal-repository-document.c.is-expired holds, else Active, working the status out each time the document is read (in the list, the filter counts and the details page) and storing only the termination date.
+
+```rule
+id: legal-repository-document.r.status-is-worked-out-when-read
+ears: ubiquitous
+uses: [legal-repository-document.c.is-expired, legal-repository-document.f.terminated-on]
+cases: []
+states: [legal-repository-document.s.active, legal-repository-document.s.expired, legal-repository-document.s.terminated]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.renewal-none-expires-it]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "the document was ended early."
+  - pm:request-2026-11-12-repository.md "the End date has passed"
+  - pm:request-2026-11-12-repository.md "— everything else."
+  - pm:request-2026-11-12-repository.md "Changing Renewal or End date can change the status, because Expired depends on both."
+```
+
+A cancelled auto-renewal arrives as a separate notice, which this version cannot link to its
+agreement. A Legal user sets the agreement's Renewal to None by hand, and it then expires on its End
+date (pm:request-2026-11-12-repository.md "A Legal user can set the agreement's Renewal to None by hand; it then becomes Expired when its End date passes.").
+
+```example
+id: legal-repository-document.x.renewal-none-expires-it
+rules: [legal-repository-document.r.status-is-worked-out-when-read]
+case: state
+states: [legal-repository-document.s.active, legal-repository-document.s.expired]
+given:
+  - the "Alpen Bank AG MSA" ended on 2026-09-30 and has Renewal Auto, so it reads Active
+when: a Legal user sets its Renewal to None
+then:
+  - it reads Expired in the list and on its details page
+  - Renewal None is the only field written, with Last updated
+proof: none
+```
+
+#### legal-repository-document.r.expired-from-the-day-after-the-end-date · A document is still Active on its End date
+**The system shall** count a document as in force on its End date itself, and as Expired from the day after (when Renewal is not Auto).
+
+```rule
+id: legal-repository-document.r.expired-from-the-day-after-the-end-date
+ears: ubiquitous
+uses: [legal-repository-document.c.is-expired]
+cases: [time]
+states: [legal-repository-document.s.active, legal-repository-document.s.expired]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.on-the-end-date]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "the End date has passed"
+  - pm:request-2026-11-12-repository.md "Yes: Expired from the day after"
+```
+
+```example
+id: legal-repository-document.x.on-the-end-date
+rules: [legal-repository-document.r.expired-from-the-day-after-the-end-date]
+case: time
+states: [legal-repository-document.s.active]
+given:
+  - an NDA has End date 12 Nov 2026 and Renewal None
+when: a Legal user opens the list on 12 Nov 2026, and again on 13 Nov 2026
+then:
+  - on 12 Nov it reads Active
+  - on 13 Nov it reads Expired
+proof: none
+```
+
+#### legal-repository-document.r.a-passing-day-changes-no-stored-field · Expiring or auto-renewing by date changes no stored field
+**The system shall** write nothing when a document becomes Expired or auto-renews because a day passed: Last updated stays where the last change put it.
+
+```rule
+id: legal-repository-document.r.a-passing-day-changes-no-stored-field
+ears: ubiquitous
+uses: [legal-repository-document.f.last-updated]
+cases: [time]
+states: [legal-repository-document.s.expired]
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.expiry-leaves-last-updated]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "No: only a person's edit moves Last updated"
+  - pm:request-2026-11-12-repository.md "Changing Renewal or End date can change the status, because Expired depends on both."
+```
+
+```example
+id: legal-repository-document.x.expiry-leaves-last-updated
+rules: [legal-repository-document.r.a-passing-day-changes-no-stored-field]
+case: time
+states: [legal-repository-document.s.expired]
+given:
+  - a DPA was last changed on 3 Mar 2026; its End date is 31 Oct 2026 and Renewal is None
+when: a Legal user opens it on 12 Nov 2026
+then:
+  - it reads Expired
+  - Last updated still shows 3 Mar 2026
+proof: none
+```
+
+#### legal-repository-document.r.no-end-date-shows-blank · A document with no End date shows End date and Renewal blank
+**While** a document's End date is blank, **the system shall** show End date blank and Renewal blank when it was not found, never "Follows the main agreement", and shall never count the document as Expired; a Legal user may still set Terminated or an End date by hand.
+
+```rule
+id: legal-repository-document.r.no-end-date-shows-blank
+ears: state
+uses: [legal-repository-document.c.has-no-end-date]
+cases: [empty-input]
+states: [legal-repository-document.s.active, legal-repository-document.s.terminated]
+status: decided
+decision: dec.2026-11-12.no-end-date-shows-blank
+questions: []
+examples: [legal-repository-document.x.a-dpa-with-no-end-date]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "If not found - the end date and renewal would appear blank, they would never appear as 'Follows the main agreement'."
+  - pm:request-2026-11-12-repository.md "A person can still set Terminated or an End date by hand."
+```
+
+This answer replaces the request's earlier words that such a document follows its main agreement;
+dec.2026-11-12.no-end-date-shows-blank records it. Linking a document to its main agreement is
+planned for later (feat.repository-details.scope.related-documents).
+
+```example
+id: legal-repository-document.x.a-dpa-with-no-end-date
+rules: [legal-repository-document.r.no-end-date-shows-blank]
+case: empty-input
+states: [legal-repository-document.s.active]
+given:
+  - a DPA states no End date and no renewal of its own
+when: a Legal user opens it, then filters End date by "No end date of its own"
+then:
+  - its End date and Renewal are blank, and its status is Active
+  - it is in the "No end date of its own" result
+  - it is never in "Already passed"
+proof: none
+```
+
+#### legal-repository-document.r.the-end-date-never-moves-and-last-renewal-says-so · An auto-renewal keeps the End date and shows in Last renewal
+**While** Renewal is Auto, the End date has passed and the document is not terminated, **the system shall** keep the original End date, keep the status Active, and show "Auto-renewed on <date>" in the Last renewal field, the date set by legal-repository-document.r.last-renewal-names-the-latest-anniversary; otherwise the Last renewal field is blank.
+
+```rule
+id: legal-repository-document.r.the-end-date-never-moves-and-last-renewal-says-so
+ears: state
+uses: [legal-repository-document.f.end-date, legal-repository-document.f.renewal, legal-repository-document.f.last-renewal]
+cases: [time]
+states: [legal-repository-document.s.active]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.an-auto-renewed-msa]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "An auto-renewed document keeps its original End date."
+  - pm:request-2026-11-12-repository.md "The End date is never moved forward."
+  - pm:request-2026-11-12-repository.md "Renewal is Auto, the End date has passed and the document is not terminated."
+  - pm:request-2026-11-12-repository.md "The End date itself is not changed, and Status stays Active."
+  - pm:request-2026-11-12-repository.md "until then only auto-renewals show"
+```
+
+"Manually renewed on <date>" is planned for later (feat.repository-details.scope.manual-renewals).
+
+```example
+id: legal-repository-document.x.an-auto-renewed-msa
+rules: [legal-repository-document.r.the-end-date-never-moves-and-last-renewal-says-so]
+case: time
+states: [legal-repository-document.s.active]
+given:
+  - the "TechNova UK Ltd. MSA" has End date 30 Jun 2026 and Renewal Auto
+when: a Legal user opens it on 12 Nov 2026
+then:
+  - End date still reads 30 Jun 2026
+  - the status reads Active
+  - Last renewal reads "Auto-renewed on 30 Jun 2026"
+proof: none
+```
+
+#### legal-repository-document.r.last-renewal-names-the-latest-anniversary · Last renewal names the latest anniversary of the End date before today
+**The system shall** name, in "Auto-renewed on <date>", the latest anniversary of the End date that falls before today, the End date itself counting as the first, however many terms have rolled over; the stored End date never moves.
+
+```rule
+id: legal-repository-document.r.last-renewal-names-the-latest-anniversary
+ears: ubiquitous
+uses: [legal-repository-document.f.last-renewal, legal-repository-document.f.end-date]
+cases: [time]
+states: [legal-repository-document.s.active]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.three-roll-overs]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "The latest anniversary of the End date before today"
+  - pm:request-2026-11-12-repository.md "The End date is never moved forward."
+```
+
+```example
+id: legal-repository-document.x.three-roll-overs
+rules: [legal-repository-document.r.last-renewal-names-the-latest-anniversary]
+case: time
+states: [legal-repository-document.s.active]
+given:
+  - an MSA has End date 31 Dec 2023 and Renewal Auto
+when: a Legal user opens it on 12 Nov 2026
+then:
+  - Last renewal reads "Auto-renewed on 31 Dec 2025"
+  - End date still reads 31 Dec 2023
+proof: none
+```
+
+#### legal-repository-document.r.last-updated-moves-on-every-change · Every change to a document moves Last updated
+**When** any field of a document changes (a Document Field, a custom field value, Terminated set or undone), **the system shall** move Last updated to the time of that change.
+
+```rule
+id: legal-repository-document.r.last-updated-moves-on-every-change
+ears: event
+uses: [legal-repository-document.f.last-updated]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-12.terminated-can-be-undone
+questions: []
+examples: [legal-repository-document.x.undoing-terminated-moves-last-updated]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Every edit on the details page moves"
+  - pm:request-2026-11-12-repository.md "Every save moves Last updated to today."
+  - pm:request-2026-11-12-repository.md "Yes, it should update to the latest timestamp"
+```
+
+The request says "today"; the answer makes it a timestamp. The details page may still show only its
+date. Nothing else records an earlier value: change history is planned for later
+(feat.repository-details.scope.change-history).
+
+```example
+id: legal-repository-document.x.undoing-terminated-moves-last-updated
+rules: [legal-repository-document.r.last-updated-moves-on-every-change]
+case: state
+states: [legal-repository-document.s.terminated, legal-repository-document.s.active]
+given:
+  - a Legal user set Terminated on an NDA on 10 Nov 2026
+when: on 12 Nov 2026 at 09:14 another Legal user undoes Terminated
+then:
+  - the NDA reads Active again
+  - Last updated is 12 Nov 2026 09:14
+proof: none
+```
+
+#### legal-repository-document.r.type-is-matched-once-at-50-percent · A type is matched once, on arrival; below 50% it is Other
+**When** a document arrives, **the system shall** have the type agent, acting as a legal mind, match it to the closest of the seven fixed types (Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal) and set that type when the confidence is 50% or more; below 50% it shall set Other. Type always holds one of the eight values, and the document is never matched again.
+
+```rule
+id: legal-repository-document.r.type-is-matched-once-at-50-percent
+ears: event
+uses: [legal-repository-document.f.type]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-11-12.type-is-one-of-seven-or-other
+questions: []
+examples: [legal-repository-document.x.a-low-confidence-match]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "For Template we would have seven hard coded for now, Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal."
+  - pm:request-2026-11-12-repository.md "the agent should act as a legal mind and try to identify if documents is one of these, otherwise just mention 'Other'."
+  - pm:request-2026-11-12-repository.md "It becomes 'Other'"
+  - pm:request-2026-11-12-repository.md "Confidence 50% or more:"
+  - pm:request-2026-11-12-repository.md "Documents are matched once, when they arrive."
+```
+
+dec.2026-11-12.type-is-one-of-seven-or-other records this answer. Other is a value like the rest: it is counted, filtered and grouped, and the words "No document type
+found" appear nowhere. The confidence is used once and not stored
+(pm:request-2026-11-12-repository.md "Is the type matcher's confidence score stored?" with its answer pm:request-2026-11-12-repository.md "No"). A Legal user may pick
+another type by hand (legal-repository-document.set-type).
+
+```example
+id: legal-repository-document.x.a-low-confidence-match
+rules: [legal-repository-document.r.type-is-matched-once-at-50-percent]
+case: empty-input
+states: []
+given:
+  - an uploaded side letter matches MSA at 41%, and no other type higher
+when: it is added
+then:
+  - its Type is Other, in the list and on its details page
+  - the Type chip offers Other with a count of 1 more
+proof: none
+```
+
+#### legal-repository-document.r.the-counterparty-list-is-the-names-in-use · The Counterparty dropdown offers the stored counterparty names
+**The system shall** offer, in the details page's Counterparty dropdown, every name stored in legal-counterparty-name: the names already on Repository documents and Intake requests when the list was made, every name set on one since, and every name whose records were since deleted or erased.
+
+```rule
+id: legal-repository-document.r.the-counterparty-list-is-the-names-in-use
+ears: ubiquitous
+uses: [legal-repository-document.f.counterparty, legal-counterparty-name.f.name]
+cases: [deleted-link]
+states: []
+status: decided
+decision: dec.2026-11-12.the-counterparty-list-is-stored-names
+questions: []
+examples: [legal-repository-document.x.a-name-from-intake-is-offered]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Store names only"
+  - pm:request-2026-11-12-repository.md "For now make the list with the Counterparty names present across documents in Repository, playbook and Intake section documents, requests etc"
+  - pm:request-2026-11-12-repository.md "No, it stays"
+  - pm:request-2026-11-12-repository.md "Each counterparty stands alone: filtering, grouping and the details-page dropdown all use the legal entity."
+```
+
+**"In use" now means ever used, and stored.** The rule keeps its id. The list is no longer worked
+out from the records that exist: it is the stored names of legal-counterparty-name, which keeps
+names only and never removes one (legal-counterparty-name.r.names-only-never-removed,
+legal-counterparty-name.r.starts-with-every-name-in-use), under
+dec.2026-11-12.the-counterparty-list-is-stored-names. A document still keeps its counterparty as
+words, with no link to the list. Which records fill the list at the start is
+legal-counterparty-name.r.starts-with-every-name-in-use. `OBJ_lb_counterparty` is not read.
+
+```example
+id: legal-repository-document.x.a-name-from-intake-is-offered
+rules: [legal-repository-document.r.the-counterparty-list-is-the-names-in-use]
+case: link
+states: []
+given:
+  - the stored names are "Alpen Bank AG", "Birch Labs" and "TechNova UK Ltd."; only an Intake request uses the last
+when: a Legal user opens the Counterparty dropdown on a document
+then:
+  - it offers Alpen Bank AG, Birch Labs and TechNova UK Ltd., in that order
+proof: none
+```
+
+#### legal-repository-document.r.a-read-name-takes-the-matching-name-in-use · A counterparty read on arrival takes the name already in use
+**When** a document arrives by any of the four ways and the extractor reads a counterparty name, **the system shall** first compare it with the names in use; on an approximate match (legal-repository-document.c.names-match) it shall store the existing name and add no new name, and only when nothing approximately matches shall the read name stand as a new name, added to the stored list by legal-counterparty-name.add.
+
+```rule
+id: legal-repository-document.r.a-read-name-takes-the-matching-name-in-use
+ears: event
+uses: [legal-repository-document.c.names-match, legal-repository-document.f.counterparty]
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.acme-corp-dot-becomes-acme-corp]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "First try to match, if you find an approximate match then don't create a new one"
+  - pm:request-2026-11-12-repository.md "Counterparty, Type, End date, Renewal, Signed date and the custom fields are filled by OCR"
+```
+
+```example
+id: legal-repository-document.x.acme-corp-dot-becomes-acme-corp
+rules: [legal-repository-document.r.a-read-name-takes-the-matching-name-in-use]
+case: bad-input
+states: []
+given:
+  - "Acme Corp" is in use on two documents
+when: a signed order form arrives, and the extractor reads "ACME Corp." as its counterparty
+then:
+  - the new document's Counterparty is "Acme Corp"
+  - the Counterparty filter still offers one Acme entry, now counting 3
+proof: none
+```
+
+#### legal-repository-document.r.a-typed-name-joins-the-list · A name a Legal user types is saved and joins the list
+**When** a Legal user types a counterparty name that is not in the list and saves it, **the system shall** store it as the document's counterparty and add it to the stored list (legal-counterparty-name.add), and from then on offer it in the Counterparty dropdown like any stored name.
+
+```rule
+id: legal-repository-document.r.a-typed-name-joins-the-list
+ears: event
+uses: [legal-repository-document.f.counterparty]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-new-subsidiary-is-typed]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Also if user edits and writes a new name then add that in the list"
+  - pm:request-2026-11-12-repository.md "For now make the list with the Counterparty names present across documents in Repository, playbook and Intake section documents, requests etc"
+```
+
+The request's §11.4 (row 1) describes the field as a dropdown of the company-wide list. This answer
+widens it: the field also takes a typed name. The screens page owes the control a way to type one.
+
+```example
+id: legal-repository-document.x.a-new-subsidiary-is-typed
+rules: [legal-repository-document.r.a-typed-name-joins-the-list]
+case: state
+states: []
+given:
+  - the stored list holds no Birch Labs name, in any spelling
+when: a Legal user types "Birch Labs GmbH" into a document's Counterparty and saves
+then:
+  - the document's Counterparty is "Birch Labs GmbH"
+  - read back: the Counterparty dropdown on any other document now offers "Birch Labs GmbH"
+proof: none
+```
+
+#### legal-repository-document.r.a-typed-name-near-one-in-use · A typed name shows matching stored names, and a typed copy of a stored name takes the stored spelling
+**While** a Legal user types in the Counterparty field, **the system shall** show the stored names that match what is typed in the dropdown; the person may click one to pick it, or press Enter or click outside the box to save what they typed. Whether what they typed is already stored is decided by legal-counterparty-name.add.r.a-typed-name-is-new-unless-exactly-stored: when it is, the document takes the stored spelling; when it is not, the document keeps what they typed. The arrival-time match (legal-repository-document.r.a-read-name-takes-the-matching-name-in-use) never applies to a typed name.
+
+```rule
+id: legal-repository-document.r.a-typed-name-near-one-in-use
+ears: state
+uses: [legal-repository-document.f.counterparty, legal-counterparty-name.f.name]
+cases: [bad-input]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.typed-acme-corporation]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "When user is typing the relevant search option from the list dropdown appear, then user can click if they find the relevant OR press enter / click outside the box to save the value (if exact match in this cas then dont create new duplicate, if approx match then create a new)"
+  - pm:request-2026-11-12-repository.md "Ignore case and spaces"
+  - pm:request-2026-11-12-repository.md "A typed name is an exact match of a stored name once case and spaces are ignored: what does the document's Counterparty show?"
+  - pm:request-2026-11-12-repository.md "The stored 'Acme Corp'"
+  - pm:request-2026-11-12-repository.md "Also if user edits and writes a new name then add that in the list"
+```
+
+This is not the recommended option of q.legal-repository-document-counterparty-typed-near-match, and it
+differs from the arrival-time match on purpose: arrival is automatic, typing is the person's choice.
+
+```example
+id: legal-repository-document.x.typed-acme-corporation
+rules: [legal-repository-document.r.a-typed-name-near-one-in-use]
+case: bad-input
+states: []
+given:
+  - "Acme Corp" is stored
+when: a Legal user types "  acme CORP" on one document and presses Enter, then types "Acme Corporation" on another and clicks outside
+then:
+  - the first document's Counterparty is "Acme Corp", and no new name is stored
+  - the second document's Counterparty is "Acme Corporation", stored as a new name
+  - read back: the dropdown offers "Acme Corp" and "Acme Corporation", and no "acme CORP"
+proof: none
+```
+
+#### legal-repository-document.r.a-blank-counterparty-is-not-a-name · An empty Counterparty cannot be saved
+**If** a Legal user empties the typed name in the Counterparty field, **then the system shall** keep Save off, and save nothing on Enter, until a name is entered, so a person never clears a counterparty to blank and no blank name joins the list.
+
+```rule
+id: legal-repository-document.r.a-blank-counterparty-is-not-a-name
+ears: unwanted
+uses: [legal-repository-document.f.counterparty]
+cases: [empty-input]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.counterparty-emptied]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Not allowed: Save stays off until a name is entered"
+```
+
+A blank Counterparty is left only by the extractor, when the document names none
+(legal-repository-document.r.a-value-not-found-stays-blank).
+
+```example
+id: legal-repository-document.x.counterparty-emptied
+rules: [legal-repository-document.r.a-blank-counterparty-is-not-a-name]
+case: empty-input
+states: []
+given:
+  - a document's Counterparty is "Birch Labs"
+when: a Legal user clears the typed name and presses Enter
+then:
+  - Save stays off and Enter saves nothing; the Counterparty is still "Birch Labs"
+  - grouped by Counterparty, the document still sits under Birch Labs
+proof: none
+```
+
+#### legal-repository-document.r.which-records-feed-the-counterparty-list · A name stays in the list after its records go, and every Legal user sees every name
+**The system shall** keep in the Counterparty list a name that only deleted or erased documents or requests used, and shall offer every Legal user the names from every submitted request (a chat draft's name joins only on submit, see legal-counterparty-name.add.r.a-drafts-name-joins-on-submit), including requests that person cannot open, showing the names only and never which request uses one.
+
+```rule
+id: legal-repository-document.r.which-records-feed-the-counterparty-list
+ears: ubiquitous
+uses: [legal-repository-document.f.counterparty, legal-request.f.counterparty-name]
+cases: [deleted-link, who-may]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-deleted-documents-name-stays, legal-repository-document.x.a-junior-sees-a-name-from-a-request-she-cannot-open]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "No, it stays"
+  - pm:request-2026-11-12-repository.md "Yes, names only, never which request uses one"
+  - pm:request-2026-11-12-repository.md "A counterparty on an Intake draft that is never submitted: does it join the list?"
+  - pm:request-2026-11-12-repository.md "Only once the request is submitted"
+```
+
+```example
+id: legal-repository-document.x.a-deleted-documents-name-stays
+rules: [legal-repository-document.r.which-records-feed-the-counterparty-list]
+case: deleted-link
+states: []
+given:
+  - only one document names "Kestrel Ltd", and no request does
+when: a Legal user deletes that document and the Undo message goes
+then:
+  - read back: the Counterparty dropdown on any other document still offers "Kestrel Ltd"
+proof: none
+```
+
+```example
+id: legal-repository-document.x.a-junior-sees-a-name-from-a-request-she-cannot-open
+rules: [legal-repository-document.r.which-records-feed-the-counterparty-list]
+case: who-may
+states: []
+given:
+  - Asha is a Legal Junior; only a request she cannot open names "Orion Freight"
+when: she opens the Counterparty dropdown on a document
+then:
+  - it offers "Orion Freight"
+  - nothing in the dropdown says which request uses it
+proof: none
+```
+
+#### legal-repository-document.r.a-name-outlives-its-records · A deleted or erased document leaves its counterparty name in the list
+**When** the last document or request that holds a counterparty name is deleted or erased, **the system shall** leave that name in the stored list, so the Counterparty dropdown still offers it; the document's delete or erase takes nothing out of legal-counterparty-name.
+
+```rule
+id: legal-repository-document.r.a-name-outlives-its-records
+ears: event
+uses: [legal-repository-document.f.counterparty, legal-counterparty-name.f.name]
+cases: [deleted-link]
+states: []
+level: edge
+status: decided
+decision: dec.2026-11-12.the-counterparty-list-is-stored-names
+questions: []
+examples: [legal-repository-document.x.the-last-kestrel-document-is-erased]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "No, it stays"
+  - pm:request-2026-11-12-repository.md "Store names only"
+```
+
+```example
+id: legal-repository-document.x.the-last-kestrel-document-is-erased
+rules: [legal-repository-document.r.a-name-outlives-its-records]
+case: deleted-link
+states: []
+given:
+  - the only record naming "Kestrel Ltd" is a document past retention
+when: the retention timer erases it
+then:
+  - the document, its fields and its file are gone
+  - read back: "Kestrel Ltd" is still offered in the Counterparty dropdown
+proof: none
+```
+
+#### legal-repository-document.r.files-are-pdf-doc-or-docx-and-keep-their-format · Files are PDF, DOC or DOCX, and come back in their format
+**The system shall** hold every document's file as a PDF, DOC or DOCX, exactly as it arrived, and give it back on download in the format it was stored in.
+
+```rule
+id: legal-repository-document.r.files-are-pdf-doc-or-docx-and-keep-their-format
+ears: ubiquitous
+uses: [legal-repository-document.f.file, legal-repository-document.f.file-format]
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-docx-downloads-as-docx]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Upload accepts these three, and download gives back the same format."
+  - pm:request-2026-11-12-repository.md "Image scans (JPG, PNG, TIFF) are not accepted in this version."
+```
+
+```example
+id: legal-repository-document.x.a-docx-downloads-as-docx
+rules: [legal-repository-document.r.files-are-pdf-doc-or-docx-and-keep-their-format]
+case: state
+states: []
+given:
+  - "Birch Labs DPA" was uploaded as a DOCX
+when: a Legal user downloads it
+then:
+  - the file is "Birch Labs DPA.docx", byte for byte the one uploaded
+proof: none
+```
+
+#### legal-repository-document.r.kept-seven-years-after-expiry · A document is kept 7 years after it expires, then erased
+**The system shall** keep a document, its custom fields and its file for 7 years after the document expires, and then erase them (legal-repository-document.erase-after-retention); the length holds for now and may change or become a setting.
+
+```rule
+id: legal-repository-document.r.kept-seven-years-after-expiry
+ears: ubiquitous
+uses: [legal-repository-document.c.past-retention]
+cases: [time]
+states: [legal-repository-document.s.past-retention]
+status: decided
+decision: dec.2026-11-12.documents-are-kept-seven-years-after-expiry
+questions: []
+examples: [legal-repository-document.x.an-nda-expired-in-2019]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)"
+  - pm:request-2026-11-12-repository.md "Yes, plus a retention erase"
+```
+
+The person's own words say "for now": dec.2026-11-12.documents-are-kept-seven-years-after-expiry
+names when it may change. When the 7 years start is legal-repository-document.c.past-retention
+(pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated").
+Where the file is stored is not settled (q.legal-repository-document-where-files-are-stored).
+
+```example
+id: legal-repository-document.x.an-nda-expired-in-2019
+rules: [legal-repository-document.r.kept-seven-years-after-expiry]
+case: time
+states: [legal-repository-document.s.past-retention]
+given:
+  - an NDA with Renewal None ended on 10 Nov 2019
+when: the retention timer runs on 12 Nov 2026
+then:
+  - the NDA, its custom fields and its file are erased
+  - read back: the Repository list has no row for it
+proof: none
+```
+
+#### legal-repository-document.r.the-seven-years-start-at-the-documents-end · The 7 years start at the document's end; terminating an expired document does not move them
+**The system shall** count a document's 7 years from its termination date when it was terminated while in force, and otherwise from the day it expired, the day after its End date; terminating any document that has already expired shall leave them counting from that day; and a document with Renewal Auto or no End date shall not start them while it stays Active. The day they start is the one legal-repository-document.c.past-seven-years names.
+
+```rule
+id: legal-repository-document.r.the-seven-years-start-at-the-documents-end
+ears: ubiquitous
+uses: [legal-repository-document.c.past-seven-years, legal-repository-document.f.terminated-on, legal-repository-document.f.end-date]
+cases: [time]
+states: [legal-repository-document.s.terminated, legal-repository-document.s.expired, legal-repository-document.s.past-retention]
+status: decided
+decision: dec.2026-11-13.termination-after-expiry-keeps-the-clock
+questions: []
+examples: [legal-repository-document.x.terminated-after-it-expired, legal-repository-document.x.terminated-while-in-force]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated"
+  - pm:request-2026-11-12-repository.md "No, keep the original clock"
+  - pm:request-2026-11-12-repository.md "Yes: Expired from the day after"
+  - pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)"
+  - pm:request-2026-11-12-repository.md "Terminating does not restart the clock: when does that apply (an MSA ends 1 Jan 2026, not renewed, marked Terminated on 1 Mar 2026)?"
+  - pm:request-2026-11-12-repository.md "Any expired document"
+```
+
+The person answered the last line "Any expired document": the rule holds for every document
+terminated after its End date passed, not only one already past its 7 years.
+dec.2026-11-12.retention-starts-at-the-documents-end set the start, and
+dec.2026-11-13.termination-after-expiry-keeps-the-clock carries this answer. legal-repository-document.set-terminated
+points here rather than saying it again.
+
+```example
+id: legal-repository-document.x.terminated-after-it-expired
+rules: [legal-repository-document.r.the-seven-years-start-at-the-documents-end]
+case: time
+states: [legal-repository-document.s.expired, legal-repository-document.s.terminated]
+given:
+  - an MSA with Renewal None and End date 1 Jan 2026 has read Expired since 2 Jan 2026
+when: a Legal user sets Terminated on it on 1 Mar 2026
+then:
+  - its 7 years still count from 2 Jan 2026, the day it expired, not from 1 Mar 2026
+  - read back: it is past its 7 years from 2 Jan 2033, and the first retention run from then on erases it
+proof: none
+```
+
+```example
+id: legal-repository-document.x.terminated-while-in-force
+rules: [legal-repository-document.r.the-seven-years-start-at-the-documents-end]
+case: time
+states: [legal-repository-document.s.terminated]
+given:
+  - an MSA with End date 31 Dec 2028 is terminated on 12 Nov 2026
+when: the retention timer runs on 12 Nov 2033
+then:
+  - the MSA is erased: its 7 years counted from 12 Nov 2026
+proof: none
+```
+
+#### legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day · An auto-renewing document switched off Auto after its End date starts its 7 years that day
+**When** a Legal user changes Renewal from Auto to Manual or None on a document whose End date has passed, **the system shall** treat the document as in force until that day, let it read Expired from it, and count its 7 years from that day, not from its End date.
+
+```rule
+id: legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day
+ears: event
+uses: [legal-repository-document.f.auto-renewal-ended-on, legal-repository-document.c.past-seven-years]
+cases: [time]
+states: [legal-repository-document.s.active, legal-repository-document.s.expired]
+status: decided
+decision: dec.2026-11-13.renewal-none-starts-the-clock-that-day
+questions: []
+examples: [legal-repository-document.x.alpen-bank-switched-to-none]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "An auto-renewing agreement (End date 2016) is switched to Renewal None today. When do its 7 years start?"
+  - pm:request-2026-11-12-repository.md "From today"
+  - pm:request-2026-11-12-repository.md "Switching Renewal from Auto to Manual: does that also start the 7 years that day, as Auto to None does?"
+  - pm:request-2026-11-12-repository.md "Yes, same as None"
+  - pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated"
+```
+
+Manual counts the same as None: neither is Auto, so the document expires that day either way.
+
+```example
+id: legal-repository-document.x.alpen-bank-switched-to-none
+rules: [legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day]
+case: time
+states: [legal-repository-document.s.active, legal-repository-document.s.expired]
+given:
+  - the Alpen Bank AG NDA has End date 31 Dec 2016 and Renewal Auto, so it reads Active
+when: a Legal user sets its Renewal to None on 13 Nov 2026
+then:
+  - it reads Expired from 13 Nov 2026
+  - read back: no warning shows and the next retention run keeps it; it is past its 7 years from 13 Nov 2033
+proof: none
+```
+
+#### legal-repository-document.r.a-newly-due-document-waits-a-day · A document that an add or an edit makes past its 7 years is erased 24 hours later
+**When** an add or a person's edit makes a document past its 7 years (legal-repository-document.c.past-seven-years), **the system shall** set legal-repository-document.f.erase-not-before to 24 hours from that moment, keep the document until then, and erase it at the first run of the retention erase 24 hours or more after it; an uploaded file is warned of after it is added, on its line of the progress card, with nothing to confirm, and an edit is warned of before it is saved.
+
+```rule
+id: legal-repository-document.r.a-newly-due-document-waits-a-day
+ears: event
+uses: [legal-repository-document.c.past-seven-years, legal-repository-document.f.erase-not-before, legal-repository-document.c.past-retention]
+cases: [time, bad-input]
+states: [legal-repository-document.s.past-retention]
+status: decided
+decision: dec.2026-11-13.every-newly-due-document-waits-a-day
+questions: []
+examples: [legal-repository-document.x.a-2015-lease-is-uploaded, legal-repository-document.x.a-mistyped-end-date]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)"
+  - pm:request-2026-11-12-repository.md "Warn and if user still does it, delete it the next day (basically 24 hours, show the warnong accordingly)"
+  - pm:request-2026-11-12-repository.md "When an edit makes a document due for erasing and the person confirms the warning, when is it erased?"
+  - pm:request-2026-11-12-repository.md "24 hours, like uploads"
+  - pm:request-2026-11-12-repository.md "An uploaded file is already past its 7 years. When does the warning show?"
+  - pm:request-2026-11-12-repository.md "After adding"
+  - pm:request-2026-11-12-repository.md "Warn before saving"
+```
+
+The person answered the edit card "24 hours, like uploads" and the upload card "After adding". The
+upload warning's words are legal-repository-import.check.t.past-retention; the edit warning is
+legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first, and both say
+"erased in 24 hours"; the erase's own timing is legal-repository-document.erase-after-retention.r.a-newly-due-document-waits-a-day.
+dec.2026-11-13.an-old-upload-is-erased-after-a-day set the 24 hours for uploads, and
+dec.2026-11-13.every-newly-due-document-waits-a-day widens them to edits.
+
+```example
+id: legal-repository-document.x.a-2015-lease-is-uploaded
+rules: [legal-repository-document.r.a-newly-due-document-waits-a-day]
+case: time
+states: [legal-repository-document.s.past-retention]
+given:
+  - a lease with Renewal None that ended on 31 Mar 2015 is uploaded at 16:00 on 12 Nov 2026
+when: the retention erase runs that night, and again the night after 16:00 on 13 Nov 2026
+then:
+  - once added, its line on the progress card says it will be erased in 24 hours, and asks nothing
+  - the first night's run leaves it; the first run after 16:00 on 13 Nov erases it
+  - read back: the list has no row for it after that run
+proof: none
+```
+
+```example
+id: legal-repository-document.x.a-mistyped-end-date
+rules: [legal-repository-document.r.a-newly-due-document-waits-a-day]
+case: bad-input
+states: [legal-repository-document.s.past-retention]
+given:
+  - a DPA with Renewal None has End date 31 Mar 2029
+when: at 10:00 on 12 Nov 2026 a Legal user picks 31 Mar 2019 by mistake and confirms the warning
+then:
+  - the DPA is kept until 10:00 on 13 Nov 2026, and erased at the first run after that
+  - read back: if the user sets the End date back to 31 Mar 2029 before then, the run keeps it
+proof: none
+```
+
+#### legal-repository-document.r.an-end-date-change-reworks-the-clock · An End date change re-works the 7 years from the new expiry
+**When** a Legal user changes a document's End date, **the system shall** count its 7 years from the new expiry, the day after the new End date, and clear the day Renewal left Auto, which counted only against the old End date; a document terminated while in force keeps counting from its termination date, whatever the new End date, until Terminated is undone.
+
+```rule
+id: legal-repository-document.r.an-end-date-change-reworks-the-clock
+ears: event
+uses: [legal-repository-document.c.past-seven-years, legal-repository-document.f.auto-renewal-ended-on, legal-repository-document.f.terminated-while-in-force, legal-repository-document.f.end-date]
+cases: [time]
+states: [legal-repository-document.s.active, legal-repository-document.s.expired, legal-repository-document.s.terminated]
+status: decided
+decision: dec.2026-11-13.an-end-date-change-reworks-the-clock
+questions: []
+examples: [legal-repository-document.x.alpen-bank-gets-an-extension, legal-repository-document.x.a-terminated-msa-gets-a-new-end-date]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "An auto-renewing NDA switched to Renewal None in 2026, then given an End date in 2030: when do its 7 years start?"
+  - pm:request-2026-11-12-repository.md "From the new expiry"
+  - pm:request-2026-11-12-repository.md "Yes: Expired from the day after"
+```
+
+```example
+id: legal-repository-document.x.alpen-bank-gets-an-extension
+rules: [legal-repository-document.r.an-end-date-change-reworks-the-clock]
+case: time
+states: [legal-repository-document.s.expired, legal-repository-document.s.active]
+given:
+  - the Alpen Bank AG NDA (End date 31 Dec 2016, Auto) was switched to Renewal None on 13 Nov 2026, so its 7 years ran from 13 Nov 2026
+when: an extension is signed and a Legal user sets its End date to 31 Dec 2030
+then:
+  - it reads Active until 31 Dec 2030 and Expired from 1 Jan 2031
+  - read back: its 7 years count from 1 Jan 2031, so it is past them from 1 Jan 2038, not 13 Nov 2033
+proof: none
+```
+
+```example
+id: legal-repository-document.x.a-terminated-msa-gets-a-new-end-date
+rules: [legal-repository-document.r.an-end-date-change-reworks-the-clock]
+case: time
+states: [legal-repository-document.s.terminated]
+given:
+  - an MSA with End date 31 Dec 2028 was terminated while in force on 12 Nov 2026
+when: a Legal user corrects its End date to 30 Jun 2026
+then:
+  - its 7 years still count from 12 Nov 2026, the termination date
+proof: none
+```
+
+dec.2026-11-13.an-end-date-change-reworks-the-clock records the answer.
+
+#### legal-repository-document.r.a-clavia-documents-signed-date · A Clavia document's Signed date is DocuSign's completion date
+**When** a Clavia document is added, **the system shall** set its Signed date to the day DocuSign completed its envelope, whatever the file's own text says or leaves out.
+
+```rule
+id: legal-repository-document.r.a-clavia-documents-signed-date
+ears: event
+uses: [legal-repository-document.f.signed-date, legal-repository-document.f.source]
+cases: [empty-input, outside]
+states: []
+status: unknown
+decision: none
+questions: [q.legal-repository-document-a-clavia-documents-signed-date]
+examples: [legal-repository-document.x.e-201-has-no-printed-date]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Counterparty, Type, End date, Renewal, Signed date and the custom fields are filled by OCR"
+  - pm:request-2026-11-12-repository.md "signed through Intake and DocuSign."
+```
+
+The request's §2.1 table gives Signed date as read from the document or from DocuSign, but a table
+row cannot be quoted (K47), so the rule waits on its question.
+
+```example
+id: legal-repository-document.x.e-201-has-no-printed-date
+rules: [legal-repository-document.r.a-clavia-documents-signed-date]
+case: empty-input
+states: []
+given:
+  - envelope E-201 completes on 13 Nov 2026, and its signed PDF prints no signing date
+when: the Clavia import adds it
+then:
+  - its Signed date reads 13 Nov 2026
+proof: none
+```
+
+#### legal-repository-document.r.a-document-has-its-own-address · Each document has its own address
+**The system shall** give each document's details page its own address, which can be shared and opened later by anyone who may use the Repository, as an Intake request's page has; the address of a document since deleted or erased opens to say it is deleted.
+
+```rule
+id: legal-repository-document.r.a-document-has-its-own-address
+ears: ubiquitous
+uses: [legal-repository-document.c.may-use]
+cases: [direct-link, deleted-link]
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-repository-document-its-own-address]
+examples: [legal-repository-document.x.a-shared-document-link]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Does each Repository document have its own web address that can be shared and opened later?"
+  - pm:request-2026-11-12-repository.md "Dev Team"
+```
+
+The person left this to the developers. Until it is answered, a reload of the details page, a
+shared document link and what an old document link shows all wait on it.
+
+```example
+id: legal-repository-document.x.a-shared-document-link
+rules: [legal-repository-document.r.a-document-has-its-own-address]
+case: direct-link
+states: []
+given:
+  - Priya copies the address of the "Alpen Bank AG MSA" details page to Ravi, a Legal Junior
+when: Ravi opens it, and again after the MSA is deleted
+then:
+  - the first time, the MSA's details page opens
+  - after the delete, the page says the document was deleted
+proof: none
+```
+
+#### legal-repository-document.r.two-people-change-one-document · A save made on an out-of-date page is refused
+**If** two Legal users change one document at once, **the system shall** save the first, refuse the second save with its reason, and read the document again on the second person's page, as dec.2026-10-29.a-stale-write-is-refused does elsewhere in the app.
+
+```rule
+id: legal-repository-document.r.two-people-change-one-document
+ears: unwanted
+uses: []
+cases: [same-time, changed-while-open]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.two-end-dates-at-once]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Second save is refused and the page reloads the document, as elsewhere in the app"
+```
+
+```example
+id: legal-repository-document.x.two-end-dates-at-once
+rules: [legal-repository-document.r.two-people-change-one-document]
+case: same-time
+states: []
+given:
+  - Ravi and Priya both have the "Alpen Bank AG MSA" open
+when: Ravi sets End date 31 Dec 2027, then Priya, whose page still shows the old End date, sets 30 Jun 2027
+then:
+  - End date is 31 Dec 2027
+  - Priya's save is refused with its reason, and her page shows 31 Dec 2027
+proof: none
+```
+
+#### legal-repository-document.r.the-list-loads-as-the-intake-list-does · The list loads, scrolls, keeps its address and fails as the Intake list does
+**The system shall** load, scroll, re-sort, keep its filters and search in the page address, run its search, and show its loading and error states the way the Intake list does (see legal-request.r.the-intake-list-loads-in-three-reads, legal-request.x.a-shared-link-opens-the-same-list, feat.intake-list.scope.paging, screen.intake-list.column-sort and screen.intake-list.k.piece-fails), reading documents instead of requests.
+
+```rule
+id: legal-repository-document.r.the-list-loads-as-the-intake-list-does
+ears: ubiquitous
+uses: []
+cases: [loads-in-pieces, direct-link, piece-fails]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-shared-repository-link]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "The list behaves the same as the Intake list in the app"
+  - pm:request-2026-11-12-repository.md "how it loads and scrolls, how sorting refreshes the rows, what the page address keeps, when search runs, the loading and error states, and keyboard use"
+```
+
+Intake has no row for keyboard use; the Repository's own is
+legal-repository-document.r.the-keyboard-way.
+
+```example
+id: legal-repository-document.x.a-shared-repository-link
+rules: [legal-repository-document.r.the-list-loads-as-the-intake-list-does]
+case: direct-link
+states: []
+given:
+  - Ravi filters Status Expired and searches "Alpen", then copies the page address to Priya, a Legal Senior
+when: Priya opens the address
+then:
+  - her list opens with Status Expired ticked and "Alpen" in the search, at the top
+proof: none
+```
+
+#### legal-repository-document.r.chips-or-within-and-and-across · Ticks in one chip mean OR; chips and search combine with AND
+**When** a Legal user ticks values in the five chips (Counterparty, Type, Status, End date, Source), **the system shall** apply each tick at once, match any ticked value within one chip, match every chip and the search together, label the chip with its name, a colon, the first value and " +N" for more, and show "Clear filters", which empties all five chips. A chip opens its menu under it; the menu closes on a click outside it, on Escape, on a second click on its chip, or when another chip opens; and a menu has no search box.
+
+```rule
+id: legal-repository-document.r.chips-or-within-and-and-across
+ears: event
+uses: []
+cases: [filter-cleared]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.two-types-and-one-status]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Several ticks in one chip mean OR; different chips, and the search, combine with AND."
+  - pm:request-2026-11-12-repository.md "Ticking an option applies it at once; there is no Apply button."
+  - pm:request-2026-11-12-repository.md "Once something is ticked the chip shows the chip name, a colon and the first value"
+  - pm:request-2026-11-12-repository.md "appears once anything is ticked and empties all five chips."
+  - pm:request-2026-11-12-repository.md "The menus have no search box."
+  - pm:request-2026-11-12-repository.md "Clicking a chip opens its menu under it."
+  - pm:request-2026-11-12-repository.md "presses **Escape**, clicks the chip again, or opens another chip."
+```
+
+This differs from Intake on purpose: Intake's Due chip takes one window at a time. The chips open
+and close as Intake's do (see screen.intake-list.filter-status, screen.intake-list.filter-option-tick
+and screen.intake-list.clear-filters).
+
+```example
+id: legal-repository-document.x.two-types-and-one-status
+rules: [legal-repository-document.r.chips-or-within-and-and-across]
+case: filter
+states: []
+given:
+  - the Repository holds MSAs and DPAs, some Active and some Expired
+when: a Legal user ticks Type MSA and Type DPA, then Status Active
+then:
+  - the list shows every Active document whose type is MSA or DPA
+  - the chips read "Type: MSA +1" and "Status: Active", and "Clear filters" shows
+proof: none
+```
+
+#### legal-repository-document.r.a-chip-offers-only-values-in-use · A chip offers only values some document has, each with its count
+**The system shall** list in each chip only the values that at least one added document has, with the number of documents that have each (counted by the server as Intake's are, see legal-request.r.the-intake-list-counts-what-the-server-counts), Counterparty and Type A to Z, Other counted like any type, and In process rows left out of every count.
+
+```rule
+id: legal-repository-document.r.a-chip-offers-only-values-in-use
+ears: ubiquitous
+uses: []
+cases: [figures]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.no-terminated-option]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "each with the number of documents that have it. A value no document has is not offered."
+  - pm:request-2026-11-12-repository.md "Every counterparty that appears on at least one document, A–Z, each with its count."
+  - pm:request-2026-11-12-repository.md "It is left out of the filter counts and of a group's ZIP download."
+```
+
+```example
+id: legal-repository-document.x.no-terminated-option
+rules: [legal-repository-document.r.a-chip-offers-only-values-in-use]
+case: figures
+states: [legal-repository-document.s.active, legal-repository-document.s.expired]
+given:
+  - 12 documents read Active and 3 Expired; none is Terminated; 2 files are In process
+when: a Legal user opens the Status chip
+then:
+  - it offers Active 12 and Expired 3, and no Terminated
+proof: none
+```
+
+#### legal-repository-document.r.all-n-clears-filters-only · "All N" counts what the person can see and clears only the filters
+**When** a Legal user clicks "All N", **the system shall** clear every filter and keep the search, the grouping and the sort; N is the number of documents the person can see.
+
+```rule
+id: legal-repository-document.r.all-n-clears-filters-only
+ears: event
+uses: [legal-repository-document.c.may-use]
+cases: [filter-cleared, figures]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.all-keeps-the-search]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "followed by the number of documents the person can see."
+  - pm:request-2026-11-12-repository.md "Clicking it clears all filters. It does not clear the search, the grouping or the sort."
+```
+
+```example
+id: legal-repository-document.x.all-keeps-the-search
+rules: [legal-repository-document.r.all-n-clears-filters-only]
+case: filter-cleared
+states: []
+given:
+  - the list is grouped by Type, sorted by End date, searched for "NDA" and filtered to Source SharePoint
+when: a Legal user clicks "All 48"
+then:
+  - Source SharePoint is unticked
+  - the list is still grouped by Type, sorted by End date and searched for "NDA"
+proof: none
+```
+
+#### legal-repository-document.r.end-date-windows-count-from-today · End date windows count from the day the list is opened
+**The system shall** offer, in the End date chip, these windows, each with its count: In the next 90 days, which runs from today up to and including day 90; Later, beyond that; Already passed, before today; and No end date of its own, End date blank, then Custom range…, and shall let several windows and a custom range be ticked together, counting from the day the list is opened.
+
+```rule
+id: legal-repository-document.r.end-date-windows-count-from-today
+ears: ubiquitous
+uses: [legal-repository-document.c.has-no-end-date]
+cases: [figures, time]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.next-90-days-and-passed]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Fixed windows, each with its count, then a custom range. Today is the day the list is opened."
+  - pm:request-2026-11-12-repository.md "Several windows can be ticked together, and together with a custom range."
+  - pm:request-2026-11-12-repository.md "The End date filter's first window is 'In the next 90 days'. Is 90 days right?"
+  - pm:request-2026-11-12-repository.md "Yes, 90 days"
+```
+
+The four windows' meanings are set out in the request's §6.6 table; the person confirmed the 90 days
+on a card.
+
+```example
+id: legal-repository-document.x.next-90-days-and-passed
+rules: [legal-repository-document.r.end-date-windows-count-from-today]
+case: time
+states: []
+given:
+  - today is 12 Nov 2026; documents end on 1 Nov 2026, 10 Feb 2027 and 1 Mar 2027
+when: a Legal user ticks In the next 90 days and Already passed
+then:
+  - the 1 Nov 2026 and 10 Feb 2027 documents show; the 1 Mar 2027 one does not
+proof: none
+```
+
+#### legal-repository-document.r.today-is-the-persons-own-date · "Today" is the date in the person's own browser
+**The system shall** take "today", for the End date windows and the calendars, as the date in the person's own browser.
+
+```rule
+id: legal-repository-document.r.today-is-the-persons-own-date
+ears: ubiquitous
+uses: []
+cases: [time]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.late-evening-in-new-york]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "The person's own date in their browser"
+  - pm:request-2026-11-12-repository.md "Fixed windows, each with its count, then a custom range. Today is the day the list is opened."
+```
+
+```example
+id: legal-repository-document.x.late-evening-in-new-york
+rules: [legal-repository-document.r.today-is-the-persons-own-date]
+case: time
+states: []
+given:
+  - a Legal user in New York opens the list at 22:00 on 11 Nov, when it is already 12 Nov in London
+when: they tick Already passed
+then:
+  - a document ending 11 Nov is not in it
+proof: none
+```
+
+#### legal-repository-document.r.a-custom-range-includes-both-ends · A custom End date range includes both its days
+**When** a Legal user picks a custom End date range, **the system shall** take the first click as the start and the second as the end (swapping them if the second is earlier), start over on a third click, keep Apply off until both days are picked, drop the picks on Back, replace any earlier range on Apply, and include both end days. The calendar shows Previous month and Next month arrows and the month title, starts its weeks on Monday and marks today; a line under it reads "Pick a start date", then "<start> – pick an end", then "<start> – <end>"; after Apply the chip reads "End date: <start> – <end>", the Custom range… row shows the range, and reopening it starts from that range.
+
+```rule
+id: legal-repository-document.r.a-custom-range-includes-both-ends
+ears: event
+uses: []
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.range-picked-backwards]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "First click picks the start, second click the end (if the second is earlier, they swap); a third click starts over."
+  - pm:request-2026-11-12-repository.md "returns to the option list and drops the picks."
+  - pm:request-2026-11-12-repository.md "is off until both days are picked."
+  - pm:request-2026-11-12-repository.md "Apply adds the range as a filter (replacing an earlier range). Both end days are included."
+  - pm:request-2026-11-12-repository.md "Previous month / Next month arrows and the month title; weekdays start on Monday; today is marked."
+  - pm:request-2026-11-12-repository.md "A line under the calendar reads"
+  - pm:request-2026-11-12-repository.md "row shows the chosen range, and reopening it starts from that range."
+  - pm:request-2026-11-12-repository.md "Pick a start date"
+  - pm:request-2026-11-12-repository.md "<start> – pick an end"
+  - pm:request-2026-11-12-repository.md "<start> – <end>"
+  - pm:request-2026-11-12-repository.md "End date: 1 Dec 2026 – 31 Jan 2027"
+```
+
+```example
+id: legal-repository-document.x.range-picked-backwards
+rules: [legal-repository-document.r.a-custom-range-includes-both-ends]
+case: bad-input
+states: []
+given:
+  - documents end on 1 Dec 2026 and 31 Jan 2027
+when: a Legal user clicks 31 Jan 2027, then 1 Dec 2026, then Apply
+then:
+  - the chip reads "End date: 1 Dec 2026 – 31 Jan 2027"
+  - both documents show
+proof: none
+```
+
+#### legal-repository-document.r.one-level-of-grouping · The list groups by one field at most
+**Where** a Legal user groups the list by Counterparty or Type, **the system shall** show one level of groups A to Z, hide the grouped column, order rows inside a group by the current sort, hide groups with no matching document, put documents with no counterparty in a group of their own, "No counterparty" (Type is never blank, so Other is an ordinary group), and keep filters, search and sort working.
+
+```rule
+id: legal-repository-document.r.one-level-of-grouping
+ears: optional
+uses: []
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.grouped-by-type]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "One level of grouping only. Default: no grouping."
+  - pm:request-2026-11-12-repository.md "The column being grouped by is hidden"
+  - pm:request-2026-11-12-repository.md "Groups are ordered A–Z. Inside a group, rows follow the current sort."
+  - pm:request-2026-11-12-repository.md "Groups with no matching documents are not shown."
+  - pm:request-2026-11-12-repository.md "If every group is open it collapses them all"
+```
+
+Collapse all closes every group when all are open, and Expand all opens every group when any is
+closed.
+
+```example
+id: legal-repository-document.x.grouped-by-type
+rules: [legal-repository-document.r.one-level-of-grouping]
+case: empty-input
+states: []
+given:
+  - documents of type MSA and DPA, one of type Other, and one with no counterparty
+when: a Legal user picks Group, then Type
+then:
+  - groups DPA, MSA and Other show, with no Type column; Other is an ordinary group
+  - the button reads "Group: Type"
+proof: none
+```
+
+#### legal-repository-document.r.search-matches-name-counterparty-and-type · Search matches name, counterparty and type, any case
+**When** a Legal user types in "Search documents", **the system shall** match the text in a document's name, counterparty or type, treating upper and lower case the same, combine it with the filters, and keep it when "All N" or "Clear filters" is used; Escape clears it. It runs when Intake's does (see feat.intake-list.scope.search).
+
+```rule
+id: legal-repository-document.r.search-matches-name-counterparty-and-type
+ears: event
+uses: []
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.search-finds-a-counterparty]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "It matches text in the"
+  - pm:request-2026-11-12-repository.md "Upper and lower case are treated the same."
+  - pm:request-2026-11-12-repository.md "Search combines with the filters (AND)."
+  - pm:request-2026-11-12-repository.md "clears the text."
+```
+
+```example
+id: legal-repository-document.x.search-finds-a-counterparty
+rules: [legal-repository-document.r.search-matches-name-counterparty-and-type]
+case: search
+states: []
+given:
+  - "Master Services Agreement" has counterparty "Alpen Bank AG"
+when: a Legal user searches "alpen"
+then:
+  - that document shows, though its name does not hold the word
+proof: none
+```
+
+#### legal-repository-document.r.every-heading-sorts-and-blanks-go-last · Every heading sorts, newest first by default, blanks last
+**The system shall** sort the list by any column heading, ascending then descending on later clicks, with an arrow for the direction; it shall never turn sorting off, shall start newest first by Created on, and shall keep empty values at the bottom in both directions.
+
+```rule
+id: legal-repository-document.r.every-heading-sorts-and-blanks-go-last
+ears: ubiquitous
+uses: [legal-repository-document.f.created-on]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.end-date-sorted-down]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Every column heading sorts."
+  - pm:request-2026-11-12-repository.md "A sort cannot be switched off, only moved to another column."
+  - pm:request-2026-11-12-repository.md "Default order: newest first by Created on"
+  - pm:request-2026-11-12-repository.md "Empty values stay at the bottom both ways."
+```
+
+```example
+id: legal-repository-document.x.end-date-sorted-down
+rules: [legal-repository-document.r.every-heading-sorts-and-blanks-go-last]
+case: empty-input
+states: []
+given:
+  - documents end 1 Jan 2027, 1 Jan 2028, and one has no End date
+when: a Legal user clicks End date twice
+then:
+  - the order is 1 Jan 2028, 1 Jan 2027, then the one with "—"
+proof: none
+```
+
+#### legal-repository-document.r.nothing-matches-says-why · An empty result says whether filters or search caused it
+**If** filters leave no document, **the system shall** show "No documents match these filters" with a Clear filters button; **if** a search finds nothing, it shall show "Nothing matches" with the text and a hint to clear the search.
+
+```rule
+id: legal-repository-document.r.nothing-matches-says-why
+ears: unwanted
+uses: []
+cases: [empty-input, filter-cleared]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.no-sharepoint-terminated]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "No documents match these filters"
+  - pm:request-2026-11-12-repository.md "Try another word, or clear the search."
+```
+
+```example
+id: legal-repository-document.x.no-sharepoint-terminated
+rules: [legal-repository-document.r.nothing-matches-says-why]
+case: empty-input
+states: []
+given:
+  - no SharePoint document is Terminated
+when: a Legal user ticks Source SharePoint and Status Terminated
+then:
+  - the list shows "No documents match these filters" and a Clear filters button
+proof: none
+```
+
+#### legal-repository-document.r.the-details-page-opens-in-place · The details page replaces the list, and closing it gives the list back as it was
+**When** a Legal user opens a document (a row click, Enter on a row, or View details), **the system shall** show its details page in place of the list with the navigation kept, and on "← Repository", × or Escape shall bring the list back with its filters, search, grouping and sort as they were; Escape shall first close any open menu, editor, calendar or dialog.
+
+```rule
+id: legal-repository-document.r.the-details-page-opens-in-place
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.escape-twice]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "It replaces the list in the main area; the navigation stays."
+  - pm:request-2026-11-12-repository.md "The list comes back exactly as it was (filters, search, grouping, sort)."
+  - pm:request-2026-11-12-repository.md "Escape closes that first; the next Escape goes back to the list."
+```
+
+```example
+id: legal-repository-document.x.escape-twice
+rules: [legal-repository-document.r.the-details-page-opens-in-place]
+case: keyboard
+states: []
+given:
+  - a Legal user opened a document from a list grouped by Counterparty, and has the Renewal dropdown open
+when: they press Escape, then Escape again
+then:
+  - the first Escape closes the dropdown and changes nothing
+  - the second shows the list, still grouped by Counterparty
+proof: none
+```
+
+#### legal-repository-document.r.the-divider-keeps-25-to-75-percent · The divider moves between 25% and 75%
+**The system shall** let the divider between the two panes be dragged, or moved with ← and →, Home and End, keeping the details pane between 25% and 75% of the width, reset the split on a double-click, and show no tooltip.
+
+```rule
+id: legal-repository-document.r.the-divider-keeps-25-to-75-percent
+ears: ubiquitous
+uses: []
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.dragged-past-the-limit]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "the details pane stays between 25% and 75% of the width"
+  - pm:request-2026-11-12-repository.md "resets the split"
+  - pm:request-2026-11-12-repository.md "Home and End go to the limits. It has no tooltip."
+```
+
+Not stored: the split lives on the screen only and is not kept between visits. This is ours, not
+the person's words (ours: yes); the request says nothing of keeping it.
+
+```example
+id: legal-repository-document.x.dragged-past-the-limit
+rules: [legal-repository-document.r.the-divider-keeps-25-to-75-percent]
+case: bad-input
+states: []
+given:
+  - a document's details page is open
+when: a Legal user drags the divider to 90% of the width, then double-clicks it
+then:
+  - the details pane stops at 75%
+  - the double-click puts the split back to where it started
+proof: none
+```
+
+#### legal-repository-document.r.nine-document-fields-in-order · The details page shows nine Document Fields, in a fixed order
+**The system shall** show, under "Document Fields", always these nine, in this order: Counterparty, Type, Status, End date, Renewal, Signed date, Last renewal, Last updated, Source, one line each with the label on the left; under the title it shall show "<Counterparty> · <Status>", and a terminated document's Status shall read "Terminated · <date>".
+
+```rule
+id: legal-repository-document.r.nine-document-fields-in-order
+ears: ubiquitous
+uses: []
+cases: [empty-input]
+states: [legal-repository-document.s.terminated]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-terminated-subtitle]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Document Fields — always these nine, in this order"
+  - pm:request-2026-11-12-repository.md "<Counterparty> · <Status>"
+  - pm:request-2026-11-12-repository.md "Each field is one line: label on the left, value on the right."
+```
+
+Counterparty, Type, Status, End date and Renewal are edited by the five set actions; Signed date,
+Last renewal, Last updated and Source are read-only (the request's §11.4 table).
+
+```example
+id: legal-repository-document.x.a-terminated-subtitle
+rules: [legal-repository-document.r.nine-document-fields-in-order]
+case: state
+states: [legal-repository-document.s.terminated]
+given:
+  - the "Birch Labs NDA" was terminated on 2 Nov 2026
+when: a Legal user opens it
+then:
+  - the subtitle reads "Birch Labs · Terminated"
+  - Status reads "Terminated · 2 Nov 2026", third of nine fields
+proof: none
+```
+
+#### legal-repository-document.r.a-field-dropdown-saves-at-once · A Document Field dropdown saves the moment a new value is picked
+**When** a Legal user picks a different value in a Document Field's dropdown or calendar, **the system shall** close it, save at once and show "<Field> set to <value> by <person>."; picking the current value, Escape or a click outside shall close it with no change.
+
+```rule
+id: legal-repository-document.r.a-field-dropdown-saves-at-once
+ears: event
+uses: []
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.renewal-picked-again]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Picking another value closes the list, saves at once and shows"
+  - pm:request-2026-11-12-repository.md "Picking the current value just closes it. Escape or a click outside closes it without a change."
+```
+
+```example
+id: legal-repository-document.x.renewal-picked-again
+rules: [legal-repository-document.r.a-field-dropdown-saves-at-once]
+case: empty-input
+states: []
+given:
+  - a document's Renewal is Manual
+when: a Legal user opens Renewal, picks Manual, then opens it again and picks Auto
+then:
+  - the first pick saves nothing and shows no message
+  - the second saves Auto and shows "Renewal set to Auto by Ravi Menon."
+proof: none
+```
+
+#### legal-repository-document.r.the-viewer-shows-the-signed-file-as-it-is · The right pane shows the signed file exactly, read-only
+**The system shall** show, in the right pane, the stored signed file exactly as it is (every page, font, size, alignment, signature and stamp; scans as their images), read-only and scrolling down.
+
+```rule
+id: legal-repository-document.r.the-viewer-shows-the-signed-file-as-it-is
+ears: ubiquitous
+uses: [legal-repository-document.f.file]
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-scanned-pdf]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "every page, font, size, alignment, signature and stamp as in the original. Scanned files show as the scanned images."
+  - pm:request-2026-11-12-repository.md "nothing in it can be edited."
+```
+
+```example
+id: legal-repository-document.x.a-scanned-pdf
+rules: [legal-repository-document.r.the-viewer-shows-the-signed-file-as-it-is]
+case: state
+states: []
+given:
+  - "Kestrel lease.pdf" is a 14-page scan with a wet-ink signature on page 14
+when: a Legal user opens it and scrolls to the end
+then:
+  - page 14 shows the scanned signature as the image it is
+  - nothing in the pane can be typed into
+proof: none
+```
+
+#### legal-repository-document.r.the-switcher-opens-another-document-in-place · The switcher opens another document in place
+**When** a Legal user picks a document in the switcher (opened from the document's name), **the system shall** open that document's details page in place; the switcher lists documents by name with "<Counterparty> · <Type>", narrows as its search is typed, and says "No documents match." when nothing does.
+
+```rule
+id: legal-repository-document.r.the-switcher-opens-another-document-in-place
+ears: event
+uses: []
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.switch-to-the-dpa]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "the search narrows it."
+  - pm:request-2026-11-12-repository.md "Picking one opens that document's details page in place."
+```
+
+```example
+id: legal-repository-document.x.switch-to-the-dpa
+rules: [legal-repository-document.r.the-switcher-opens-another-document-in-place]
+case: state
+states: []
+given:
+  - a Legal user has the "Alpen Bank AG MSA" open
+when: they open the switcher, type "dpa" and pick "Alpen Bank AG DPA"
+then:
+  - the DPA's details page shows in place, its fields on the left and its file on the right
+proof: none
+```
+
+#### legal-repository-document.r.what-the-switcher-lists · The switcher lists added documents, 25 at a time
+**The system shall** list in the switcher only added documents, never In process ones, read 25 at a time as it scrolls, with its search run on the server.
+
+```rule
+id: legal-repository-document.r.what-the-switcher-lists
+ears: ubiquitous
+uses: []
+cases: [read-cap]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.switcher-past-25]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "No, only added documents"
+  - pm:request-2026-11-12-repository.md "25 at a time as it scrolls, search on the server"
+```
+
+```example
+id: legal-repository-document.x.switcher-past-25
+rules: [legal-repository-document.r.what-the-switcher-lists]
+case: read-cap
+states: []
+given:
+  - the Repository holds 300 documents and 2 files In process
+when: a Legal user opens the switcher and scrolls to the end
+then:
+  - it reads more as they scroll, until all 300 are listed
+  - the 2 In process files are not listed
+proof: none
+```
+
+#### legal-repository-document.r.the-counterparty-dropdown-is-a-to-z · The Counterparty dropdown lists names A to Z
+**The system shall** list the stored names in the Counterparty dropdown A to Z, as the Counterparty chip does.
+
+```rule
+id: legal-repository-document.r.the-counterparty-dropdown-is-a-to-z
+ears: ubiquitous
+uses: [legal-counterparty-name.f.name]
+cases: [figures]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.dropdown-order]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Every counterparty that appears on at least one document, A–Z, each with its count."
+  - pm:request-2026-11-12-repository.md "The Counterparty dropdown lists the stored names A to Z, as the Counterparty chip does:"
+  - pm:request-2026-11-12-repository.md "This is correct"
+```
+
+```example
+id: legal-repository-document.x.dropdown-order
+rules: [legal-repository-document.r.the-counterparty-dropdown-is-a-to-z]
+case: figures
+states: []
+given:
+  - the stored names are "TechNova UK Ltd.", "Alpen Bank AG" and "Birch Labs"
+when: a Legal user opens a document's Counterparty dropdown
+then:
+  - it lists Alpen Bank AG, Birch Labs, TechNova UK Ltd., in that order
+proof: none
+```
+
+#### legal-repository-document.r.cut-text-shows-in-full-on-hover · Text cut to fit shows in full on hover
+**The system shall** cut a list cell's text that does not fit with "…", and show the full text when the pointer rests on it.
+
+```rule
+id: legal-repository-document.r.cut-text-shows-in-full-on-hover
+ears: ubiquitous
+uses: []
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-long-name]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Text that does not fit is cut with"
+  - pm:request-2026-11-12-repository.md "and the full text shows on hover."
+```
+
+```example
+id: legal-repository-document.x.a-long-name
+rules: [legal-repository-document.r.cut-text-shows-in-full-on-hover]
+case: bad-input
+states: []
+given:
+  - a document is named "Master Services Agreement between Alpen Bank AG and the Company, as amended in 2024"
+when: a Legal user rests the pointer on its Name cell
+then:
+  - the cell shows the start of the name, ending in "…"
+  - the full name shows beside the pointer
+proof: none
+```
+
+#### legal-repository-document.r.a-group-header-says-its-name-and-count · A group header shows and says its name and count
+**The system shall** show on each group header a chevron, the group's name, the number of documents in it and a ⋯ button, and give screen readers the group's name and its count of documents in words.
+
+```rule
+id: legal-repository-document.r.a-group-header-says-its-name-and-count
+ears: ubiquitous
+uses: []
+cases: [figures]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-screen-reader-on-a-group]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Shows a chevron, the group name, the number of documents in it, and a ⋯ button on the right."
+  - pm:request-2026-11-12-repository.md "Screen readers hear the name and count, for example"
+```
+
+```example
+id: legal-repository-document.x.a-screen-reader-on-a-group
+rules: [legal-repository-document.r.a-group-header-says-its-name-and-count]
+case: figures
+states: []
+given:
+  - the list is grouped by Counterparty, and Birch Labs has one document
+when: a screen reader user moves focus to the Birch Labs header
+then:
+  - they hear "Birch Labs, 1 document"
+proof: none
+```
+
+#### legal-repository-document.r.status-and-source-show-their-icon · Status and Source show an icon beside their word
+**The system shall** show each Status value and each Source value with its icon, in the chips' menus and in the list's cells, and show a document icon before each document's name.
+
+```rule
+id: legal-repository-document.r.status-and-source-show-their-icon
+ears: ubiquitous
+uses: [legal-repository-document.f.status, legal-repository-document.f.source]
+cases: [figures]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.the-source-chip-icons]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "The statuses that appear on at least one document (Active, Expired, Terminated), each with its icon and count."
+  - pm:request-2026-11-12-repository.md "The sources that appear on at least one document (Clavia, Device upload, Google Drive, SharePoint), each with its icon and count."
+```
+
+The cells' icons (status, source, and the document icon before the name) are in the request's §7.3
+table, which cannot be quoted (K47); the two lines above give the same icons in the chips.
+
+```example
+id: legal-repository-document.x.the-source-chip-icons
+rules: [legal-repository-document.r.status-and-source-show-their-icon]
+case: figures
+states: []
+given:
+  - documents came from Clavia and from SharePoint
+when: a Legal user opens the Source chip
+then:
+  - Clavia and SharePoint each show their icon and their count
+  - in the list, each row's Source cell shows the same icon before its name
+proof: none
+```
+
+#### legal-repository-document.r.the-keyboard-way · The list and the details page work from the keyboard
+**The system shall** let a person open a focused row with Enter; toggle a focused group header with Enter or Space, close it with ← and open it with →; close a chip menu with Escape; clear the search with Escape; move the divider with ←, →, Home and End; and, on the details page, close the open menu, editor, calendar or dialog with Escape before Escape goes back to the list.
+
+```rule
+id: legal-repository-document.r.the-keyboard-way
+ears: ubiquitous
+uses: []
+cases: [keyboard]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.a-group-from-the-keyboard]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "Enter on a focused row does the same."
+  - pm:request-2026-11-12-repository.md "On the keyboard: Enter or Space toggles, ← collapses, → opens."
+  - pm:request-2026-11-12-repository.md "presses **Escape**, clicks the chip again, or opens another chip."
+  - pm:request-2026-11-12-repository.md "clears the text."
+  - pm:request-2026-11-12-repository.md "With the keyboard: ← / → move it, Home and End go to the limits."
+```
+
+Intake's list has no keyboard row (screen.intake-list has no keyboard case), so this rule is the
+Repository's own and cites no Intake id. The request gives no keys for the Upload menu, the Document
+Field dropdowns, the calendars, the switcher or the delete dialog; those are
+legal-repository-document.r.the-keys-the-request-does-not-give.
+
+```example
+id: legal-repository-document.x.a-group-from-the-keyboard
+rules: [legal-repository-document.r.the-keyboard-way]
+case: keyboard
+states: []
+given:
+  - the list is grouped by Counterparty, and focus is on the "Birch Labs" header, which is open
+when: the person presses ←, then →, then moves to its first row and presses Enter
+then:
+  - ← closes the group and → opens it again
+  - Enter opens that document's details page
+proof: none
+```
+
+#### legal-repository-document.r.the-keys-the-request-does-not-give · Menus, dropdowns, calendars, the switcher and the delete dialog use standard keys
+**The system shall** let a person use the Upload menu, the Document Field dropdowns, the calendars, the switcher and the delete dialog from the keyboard with the Intake list's keys where it has them, and otherwise: the arrow keys move between items (days, in a calendar), Enter picks the focused one, Escape closes without a change, and focus goes back to the control that opened it, as on Intake. The person answered the keyboard card "Standard keys".
+
+```rule
+id: legal-repository-document.r.the-keys-the-request-does-not-give
+ears: ubiquitous
+uses: []
+cases: [keyboard]
+states: []
+level: edge
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.x.renewal-from-the-keyboard]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "how it loads and scrolls, how sorting refreshes the rows, what the page address keeps, when search runs, the loading and error states, and keyboard use"
+  - pm:request-2026-11-12-repository.md "Using the keyboard: when someone opens a menu or calendar with the keyboard, how do they move and choose?"
+  - pm:request-2026-11-12-repository.md "Standard keys"
+```
+
+```example
+id: legal-repository-document.x.renewal-from-the-keyboard
+rules: [legal-repository-document.r.the-keys-the-request-does-not-give]
+case: keyboard
+states: []
+given:
+  - a document's Renewal reads Auto, and focus is on the Renewal button of its details page
+when: the person presses Enter, then the down arrow twice, then Enter
+then:
+  - Enter opens the dropdown with Auto ticked; the arrows move to Manual, then None
+  - Enter picks None, the dropdown closes, Renewal is saved as None, and focus is back on the Renewal button
+proof: none
+```
+
+#### legal-repository-document.r.where-the-repository-sits · The Repository is a rail item at /repository, and old Vault links open it
+**The system shall** show Repository as a top-level rail item after Intake, where Vault was, to Legal roles only, at `/repository`; `/vault` and `/vault/:id` shall open the Repository list; and the Repository shall offer no Ask Clavia, as the Vault did.
+
+```rule
+id: legal-repository-document.r.where-the-repository-sits
+ears: ubiquitous
+uses: [legal-repository-document.c.may-use]
+cases: [direct-link]
+states: []
+level: edge
+status: decided
+decision: dec.2026-11-12.repository-is-in-the-menu-now
+questions: []
+examples: [legal-repository-document.x.an-old-vault-bookmark]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "/repository; /vault and /vault/:id open the Repository list; the item sits after Intake, where Vault was"
+  - pm:request-2026-11-12-repository.md "It goes with the Vault"
+  - pm:request-2026-11-12-repository.md "is added to the navigation as a new top-level item. Choosing it opens the list page."
+  - pm:request-2026-11-12-repository.md "Replace Vault with Repository"
+  - pm:request-2026-11-12-repository.md "Yes, add it now"
+```
+
+```example
+id: legal-repository-document.x.an-old-vault-bookmark
+rules: [legal-repository-document.r.where-the-repository-sits]
+case: direct-link
+states: []
+given:
+  - Ravi, a Legal Junior, bookmarked a vault page before the Repository came
+when: he opens the bookmark
+then:
+  - the Repository list opens
+proof: none
+```
+
+## 10. Actions
+| verb | action | source |
+|---|---|---|
+| create | legal-repository-document.add | pm:request-2026-11-12-repository.md "Each file goes through the checks in 10.4. Only files that pass are added." |
+| update | legal-repository-document.set-counterparty | pm:request-2026-11-12-repository.md "Also if user edits and writes a new name then add that in the list" |
+| update | legal-repository-document.set-type | pm:request-2026-11-12-repository.md "Picking another value closes the list, saves at once and shows" |
+| update | legal-repository-document.set-terminated | pm:request-2026-11-12-repository.md "Any Legal role can set this" |
+| update | legal-repository-document.set-end-date | pm:request-2026-11-12-repository.md "Picking a day saves at once and shows" |
+| update | legal-repository-document.set-renewal | pm:request-2026-11-12-repository.md "A Legal user can set the agreement's Renewal to None by hand; it then becomes Expired when its End date passes." |
+| delete | legal-repository-document.delete | pm:request-2026-11-12-repository.md "It is removed from the repository for everyone." |
+| delete | legal-repository-document.erase-after-retention | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" |
+| archive | n/a: a document has no archive; its row menu holds View details, Download and Delete only | pm:request-2026-11-12-repository.md "asks for confirmation first (12.2)." |
+| restore | n/a: Undo keeps the document by never sending the delete; once the message is off screen the document is gone for good (dec.2026-11-12.a-deleted-document-is-gone-for-good) | pm:request-2026-11-12-repository.md "Is a deleted document gone for good once the Undo message disappears?" · pm:request-2026-11-12-repository.md "Yes" |
+| move | n/a: the Repository is one list with no folders, so there is nowhere to move a document | pm:request-2026-11-12-repository.md "every signed document, with filters, one level of grouping, sorting, search and upload." |
+| copy | n/a: nothing copies a document; a second copy of the same file arrives as a numbered duplicate through legal-repository-document.add | pm:request-2026-11-12-repository.md "A duplicate is" |
+| merge | n/a: documents are never merged; each counterparty and each document stands alone | pm:request-2026-11-12-repository.md "Each counterparty stands alone: filtering, grouping and the details-page dropdown all use the legal entity." |
+| download | legal-repository-document.download | pm:request-2026-11-12-repository.md "Download** — downloads the file (12.1)." |
+| download a group | legal-repository-document.download-group | pm:request-2026-11-12-repository.md "downloads every document in that group as one .zip file (12.1)." |
+
+## 11. History rule
+| id | action | record written | copies fields | name readable after target delete | kept for | source |
+|---|---|---|---|---|---|---|
+| legal-repository-document.history.none | legal-repository-document.add, legal-repository-document.set-counterparty, legal-repository-document.set-type, legal-repository-document.set-terminated, legal-repository-document.set-end-date, legal-repository-document.set-renewal, legal-repository-document.delete, legal-repository-document.erase-after-retention | none: no write leaves a history, audit, log or activity row. Last updated is the only trace, and change history is planned for later (feat.repository-details.scope.change-history). The retention erase leaves nothing either: once it runs, nothing shows the document ever existed (dec.2026-11-12.an-erase-leaves-no-trace); the person noted it may be solved later (feat.repository-download-and-delete.scope.erase-trace) | n/a: no history row is written, so no field is copied into one | n/a: no history row exists | n/a: nothing is kept | pm:request-2026-11-12-repository.md "A history of changes is planned for later (13)." · pm:request-2026-11-12-repository.md "Nothing shows the record ever existed, note it we can solve it later" |
+
+## 12. Keep and erase rule
+| id | rule | duty | source |
+|---|---|---|---|
+| legal-repository-document.keep.seven-years-after-expiry | A document, its custom fields and its stored file are kept for 7 years after the document expires, for now (dec.2026-11-12.documents-are-kept-seven-years-after-expiry), and the person may later change the length or make it a setting. Two things erase them: a Legal user's delete, for good once the Undo message is off screen (legal-repository-document.delete, dec.2026-11-12.a-deleted-document-is-gone-for-good), and the retention erase once legal-repository-document.c.past-retention holds (legal-repository-document.erase-after-retention). The file is personal (it carries signers' names and signatures), so both erases take it. When the 7 years start is legal-repository-document.c.past-retention; where the file sits is q.legal-repository-document-where-files-are-stored | n/a: no duty in goals-duties-cost.md names the Repository yet; the 7-year keep is decided here | pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Is a deleted document gone for good once the Undo message disappears?" · pm:request-2026-11-12-repository.md "Yes" |
+
+## 13. Conflicts
+None: the request's earlier line on a document with no End date is replaced by the person's later
+answer (legal-repository-document.r.no-end-date-shows-blank), and its dropdown-only Counterparty is
+widened by a later answer (legal-repository-document.r.a-typed-name-joins-the-list). Neither is
+quoted as a rule.
+
+## 14. Open questions
+
+```question
+id: q.obj-lb-counterparty-is-the-company-wide-list
+blocks: [legal-repository-document.r.the-counterparty-list-is-the-names-in-use, legal-repository-document.f.counterparty]
+ask: The details page's Counterparty dropdown offers "the company-wide list of counterparties, not only those found in documents". What is that list?
+options: [the counterparty names in use across Repository documents and Intake requests, worked out when read; the stored counterparty object OBJ_lb_counterparty; a new list of its own, kept by a Legal Admin]
+recommended: the counterparty names in use across Repository documents and Intake requests, worked out when read
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: the counterparty names in use, for now — pm:request-2026-11-12-repository.md "For now make the list with the Counterparty names present across documents in Repository, playbook and Intake section documents, requests etc". Later answers made it a stored list of names only, never removed (pm:request-2026-11-12-repository.md "Store names only"), kept as legal-counterparty-name. dec.2026-11-12.the-counterparty-list-is-stored-names carries both
+```
+
+```question
+id: q.legal-repository-document-counterparty-names-match
+blocks: [legal-repository-document.r.a-read-name-takes-the-matching-name-in-use]
+ask: Counterparty names that differ only a little ("Acme Corp" and "ACME Corp."): one entry or two?
+options: [one entry: a name read on arrival takes the matching name already in use; two entries, as read]
+recommended: one entry: a name read on arrival takes the matching name already in use
+default_if_no_answer: one entry: a name read on arrival takes the matching name already in use
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: one entry — pm:request-2026-11-12-repository.md "First try to match, if you find an approximate match then don't create a new one". What approximately means, q.legal-repository-document-counterparty-what-approximate-means answers
+```
+
+```question
+id: q.legal-repository-document-counterparty-what-approximate-means
+blocks: [legal-repository-document.c.names-match]
+ask: When do two counterparty names "approximately match"?
+options: [the same after ignoring case, punctuation, extra spaces and a legal-form ending (Ltd, Limited, Inc, LLC, GmbH, AG, Corp); also when they differ by a small spelling difference; both]
+recommended: the same after ignoring case, punctuation, extra spaces and a legal-form ending (Ltd, Limited, Inc, LLC, GmbH, AG, Corp)
+default_if_no_answer: the same after ignoring case, punctuation, extra spaces and a legal-form ending (Ltd, Limited, Inc, LLC, GmbH, AG, Corp)
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: both — pm:request-2026-11-12-repository.md "Both", on the line pm:request-2026-11-12-repository.md "What counts as an approximate counterparty match (ignore case, punctuation, spaces and endings like Ltd/Inc; or also small spelling differences)?". How small a spelling difference is, q.legal-repository-document-counterparty-how-small-a-spelling-difference answers
+```
+
+```question
+id: q.legal-repository-document-counterparty-how-small-a-spelling-difference
+blocks: [legal-repository-document.c.names-match]
+ask: A small spelling difference counts as an approximate counterparty match. How small? And when two names in use both match a new name, which one is taken?
+options: [one or two letters different in names of 8 letters or more, never for shorter names, when two match, the one most documents and requests use; one letter different at any length, when two match, the first A to Z; a similarity score at or above a level an admin sets, when two match, the closest]
+recommended: one or two letters different in names of 8 letters or more, never for shorter names, when two match, the one most documents and requests use
+default_if_no_answer: one or two letters different in names of 8 letters or more, never for shorter names, when two match, the one most documents and requests use
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: names match when they differ by at most 1 letter at any length, or at most 2 letters for names of 8 or more letters, or by fuzzy matching; when more than one name in the list matches, the most used one is taken — decided by Hitansh Chandra, pm:request-2026-11-12-repository.md "Both options along with fuzzy match", confirmed on the card that stated the rule: pm:request-2026-11-12-repository.md "Yes, that is the rule". legal-repository-document.c.names-match holds it
+```
+
+```question
+id: q.legal-repository-document-counterparty-typed-near-match
+blocks: [legal-repository-document.r.a-typed-name-near-one-in-use]
+ask: A Legal user types a counterparty name that approximately matches one in use. What happens?
+options: [the existing name is offered first, and what the person typed is saved if they keep it: their edit wins; the existing name is saved instead, as on arrival; the typed name is saved with no offer]
+recommended: the existing name is offered first, and what the person typed is saved if they keep it: their edit wins
+default_if_no_answer: the existing name is offered first, and what the person typed is saved if they keep it: their edit wins
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: not the recommended option — the stored names that match show while the person types; they pick one, or Enter or a click outside saves what they typed; an exact match stores nothing new, an approximate one is stored as a new name: pm:request-2026-11-12-repository.md "When user is typing the relevant search option from the list dropdown appear, then user can click if they find the relevant OR press enter / click outside the box to save the value (if exact match in this cas then dont create new duplicate, if approx match then create a new)"
+```
+
+```question
+id: q.legal-repository-document-counterparty-typed-blank
+blocks: [legal-repository-document.r.a-blank-counterparty-is-not-a-name]
+ask: A Legal user empties the Counterparty field and confirms. What happens?
+options: [the counterparty is cleared to blank, as a missing value, and no name is added; the save is refused and the old name stays]
+recommended: the counterparty is cleared to blank, as a missing value, and no name is added
+default_if_no_answer: the counterparty is cleared to blank, as a missing value, and no name is added
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the save is refused: Save stays off until a name is entered, so the old name stays — decided by Hitansh Chandra, pm:request-2026-11-12-repository.md "Not allowed: Save stays off until a name is entered"
+```
+
+```question
+id: q.legal-repository-document-counterparty-names-of-deleted-records
+blocks: [legal-repository-document.r.which-records-feed-the-counterparty-list]
+ask: A counterparty name used only by a deleted or erased document, or a deleted request — does it drop out of the Counterparty list?
+options: [yes: the list is the names on records that exist now; no: a name once used stays]
+recommended: yes: the list is the names on records that exist now
+default_if_no_answer: yes: the list is the names on records that exist now
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: no: a name once used stays — pm:request-2026-11-12-repository.md "No, it stays". The list is now every name ever used, and how a name outlives its records is q.legal-repository-document-counterparty-names-kept-after-delete
+```
+
+```question
+id: q.legal-repository-document-counterparty-names-kept-after-delete
+blocks: [legal-repository-document.r.a-name-outlives-its-records]
+ask: A counterparty name stays in the list after every record that held it is deleted or erased. The list was to be worked out from the records that exist, so something must now keep the name. What?
+options: [a stored list of counterparty names, one row per name holding only the name, added the first time a document or request uses it and never removed by a delete or an erase; a deleted or erased document leaves a row holding only its counterparty name; the list is worked out from records that exist, and the name is lost after all (this goes against the answer)]
+recommended: a stored list of counterparty names, one row per name holding only the name, added the first time a document or request uses it and never removed by a delete or an erase
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [engineering, product]
+status: answered
+answer: the stored list of names only — pm:request-2026-11-12-repository.md "Store names only". It is legal-counterparty-name. dec.2026-11-12.the-counterparty-list-is-stored-names carries it
+```
+
+```question
+id: q.legal-repository-document-counterparty-names-a-person-cannot-see
+blocks: [legal-repository-document.r.which-records-feed-the-counterparty-list]
+ask: The Counterparty list reads every Intake request's counterparty name, while a Legal Junior sees only some requests (dec.2026-11-01.teams-and-roles-decide-visibility). Does a person's list hold names from requests they cannot open?
+options: [yes: a company name is not personal data, every Legal role uses the Repository alike, and the list shows names only, never which request uses one; no: only names from documents and requests the person can open]
+recommended: yes: a company name is not personal data, every Legal role uses the Repository alike, and the list shows names only, never which request uses one
+default_if_no_answer: yes: a company name is not personal data, every Legal role uses the Repository alike, and the list shows names only, never which request uses one
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: yes, names only — pm:request-2026-11-12-repository.md "Yes, names only, never which request uses one"
+```
+
+```question
+id: q.legal-repository-document-type-is-a-template
+blocks: [legal-repository-document.f.type, legal-repository-document.r.type-is-matched-once-at-50-percent]
+ask: What is a document's Type, and what does the document store?
+options: [one template: the document stores the template's key and shows its title; a new document-type value that several templates share; the template's kind (agreement, addendum, order form, letter); a short fixed list of types, plus Other]
+recommended: one template: the document stores the template's key and shows its title
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: a short fixed list of types, plus Other — pm:request-2026-11-12-repository.md "For Template we would have seven hard coded for now, Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal.", and below 50% pm:request-2026-11-12-repository.md "It becomes 'Other'". dec.2026-11-12.type-is-one-of-seven-or-other carries it
+```
+
+```question
+id: q.legal-repository-document-reads-are-gated
+blocks: [legal-repository-document.r.every-call-is-checked-at-the-server]
+ask: How is "Legal roles only" enforced at the server for documents, custom fields and imports?
+options: [as dec.2026-11-01.reads-go-through-gated-automations option 1: every read and write goes through a gated automation, and the objects are taken off Non-legal roles; the objects' own role permissions only; hidden in the browser only, for now]
+recommended: as dec.2026-11-01.reads-go-through-gated-automations option 1: every read and write goes through a gated automation, and the objects are taken off Non-legal roles
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [engineering]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-repository-document-where-files-are-stored
+blocks: [legal-repository-document.f.file, legal-repository-document.keep.seven-years-after-expiry, legal-repository-document.erase-after-retention.r.erases-what-is-past-retention]
+ask: Where are the Repository's files stored? The person handed this to the developers.
+options: [the platform's file storage, one file per document, erased with it; the company's SharePoint library, as the editor file is (dec.2026-10-31.editor-file-lives-in-a-per-request-sharepoint-folder); an object store of our own]
+recommended: the platform's file storage, one file per document, erased with it
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [engineering]
+status: open
+answer: none
+```
+
+The recommendation keeps copied-in files apart from their source
+(pm:request-2026-11-12-repository.md "Later changes in SharePoint or Google Drive do not reach the Repository."), and the person
+named the developers (pm:request-2026-11-12-repository.md "Where - ask dev team").
+
+```question
+id: q.legal-repository-document-how-long-files-are-kept
+blocks: [legal-repository-document.r.kept-seven-years-after-expiry, legal-repository-document.keep.seven-years-after-expiry]
+ask: How long are a document and its file kept?
+options: [7 years after the document expires, for now; for ever, until a person deletes it; a length a Legal Admin sets]
+recommended: 7 years after the document expires, for now
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: 7 years after expiry, for now — pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)". dec.2026-11-12.documents-are-kept-seven-years-after-expiry carries it
+```
+
+```question
+id: q.legal-repository-document-retention-when-it-never-expires
+blocks: [legal-repository-document.c.past-retention, legal-repository-document.s.past-retention]
+ask: "7 years after expiry" needs a start for a document that never expires: Renewal Auto, no End date, or Terminated. When do its 7 years start?
+options: [Terminated: 7 years after the termination date, Auto renewal or no End date: kept while it stays Active, and the 7 years start only once it expires or is terminated; for all three, 7 years after Created on; for all three, kept until a person deletes it]
+recommended: Terminated: 7 years after the termination date, Auto renewal or no End date: kept while it stays Active, and the 7 years start only once it expires or is terminated
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: the first option — pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated". It is a one-way door, answered by Hitansh Chandra on that line. dec.2026-11-12.retention-starts-at-the-documents-end carries it
+```
+
+```question
+id: q.legal-repository-document-expired-on-the-end-date
+blocks: [legal-repository-document.r.expired-from-the-day-after-the-end-date]
+ask: On its End date itself, is a document (Renewal not Auto) still Active?
+options: [yes: Expired from the day after; no: Expired on the End date]
+recommended: yes: Expired from the day after
+default_if_no_answer: yes: Expired from the day after
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: yes: Expired from the day after — decided by Hitansh Chandra, pm:request-2026-11-12-repository.md "Yes: Expired from the day after"
+```
+
+```question
+id: q.legal-repository-document-expiry-moves-last-updated
+blocks: [legal-repository-document.r.a-passing-day-changes-no-stored-field]
+ask: Does a document becoming Expired, or auto-renewing, by the date alone move Last updated?
+options: [no: both are worked out when read and change no stored field; yes: a nightly run moves it]
+recommended: no: both are worked out when read and change no stored field
+default_if_no_answer: no: both are worked out when read and change no stored field
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: no: both are worked out when read, and only a person's edit moves Last updated — decided by Hitansh Chandra, pm:request-2026-11-12-repository.md "No: only a person's edit moves Last updated"
+```
+
+```question
+id: q.legal-repository-document-last-renewal-after-many-terms
+blocks: [legal-repository-document.r.last-renewal-names-the-latest-anniversary]
+ask: "Auto-renewed on <date>" after several roll-overs: which date does it name?
+options: [the stored End date, the only roll-over the document states; the latest anniversary of the End date before today]
+recommended: the stored End date, the only roll-over the document states
+default_if_no_answer: the stored End date, the only roll-over the document states
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the latest anniversary of the End date before today — pm:request-2026-11-12-repository.md "The latest anniversary of the End date before today". The End date itself still never moves
+```
+
+```question
+id: q.legal-repository-document-today-whose-clock
+blocks: [legal-repository-document.r.today-is-the-persons-own-date]
+ask: "Today" for the End date windows and the calendars: whose date?
+options: [the person's own date in their browser; the company's time zone; the server's date]
+recommended: the person's own date in their browser
+default_if_no_answer: the person's own date in their browser
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the person's own date in their browser — decided by Hitansh Chandra, pm:request-2026-11-12-repository.md "The person's own date in their browser"
+```
+
+```question
+id: q.legal-repository-document-switcher-lists-in-process
+blocks: [legal-repository-document.r.what-the-switcher-lists]
+ask: Does the details page's document switcher list files still In process?
+options: [no, only added documents; yes, greyed, saying still being imported]
+recommended: no, only added documents
+default_if_no_answer: no, only added documents
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: no, only added documents — pm:request-2026-11-12-repository.md "No, only added documents"
+```
+
+```question
+id: q.legal-repository-document-switcher-read-cap
+blocks: [legal-repository-document.r.what-the-switcher-lists]
+ask: The switcher lists "every" document. How much does it read at once?
+options: [25 at a time as it scrolls, its search run on the server; every document in one read]
+recommended: 25 at a time as it scrolls, its search run on the server
+default_if_no_answer: 25 at a time as it scrolls, its search run on the server
+door: two-way
+level: edge
+who: [engineering]
+status: answered
+answer: 25 at a time — pm:request-2026-11-12-repository.md "25 at a time as it scrolls, search on the server"
+```
+
+```question
+id: q.legal-repository-document-two-people-at-once
+blocks: [legal-repository-document.r.two-people-change-one-document]
+ask: Two Legal users change one document at once. What happens?
+options: [as dec.2026-10-29.a-stale-write-is-refused: the second save is refused with its reason, and the page reads the document again; the last save wins]
+recommended: as dec.2026-10-29.a-stale-write-is-refused: the second save is refused with its reason, and the page reads the document again
+default_if_no_answer: as dec.2026-10-29.a-stale-write-is-refused: the second save is refused with its reason, and the page reads the document again
+door: two-way
+level: edge
+who: [engineering]
+status: answered
+answer: the second save is refused — pm:request-2026-11-12-repository.md "Second save is refused and the page reloads the document, as elsewhere in the app"
+```
+
+```question
+id: q.legal-repository-document-keys-the-request-does-not-give
+blocks: [legal-repository-document.r.the-keys-the-request-does-not-give]
+ask: The request gives keys for the list, the chips, the group headers, the search, the divider and Escape on the details page, but none for the Upload menu, the Document Field dropdowns, the calendars, the switcher or the delete dialog. Which keys work there?
+options: [the Intake list's keys where it has them, else the arrows move, Enter picks, Escape closes without a change, and focus goes back to the control that opened it; mouse only for these until a later version; the keys a designer sets per control]
+recommended: the Intake list's keys where it has them, else the arrows move, Enter picks, Escape closes without a change, and focus goes back to the control that opened it
+default_if_no_answer: the Intake list's keys where it has them, else the arrows move, Enter picks, Escape closes without a change, and focus goes back to the control that opened it
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the first option, standard keys as on Intake — pm:request-2026-11-12-repository.md "Standard keys", on the line pm:request-2026-11-12-repository.md "Using the keyboard: when someone opens a menu or calendar with the keyboard, how do they move and choose?"
+```
+
+```question
+id: q.legal-repository-route-and-rail-place
+blocks: [legal-repository-document.r.where-the-repository-sits]
+ask: The Repository's address, what happens to old Vault links, and where its rail item sits.
+options: [/repository, /vault and /vault/:id open the Repository list, the item sits after Intake, where Vault was; /repository, old Vault links show not found, the item sits last]
+recommended: /repository, /vault and /vault/:id open the Repository list, the item sits after Intake, where Vault was
+default_if_no_answer: /repository, /vault and /vault/:id open the Repository list, the item sits after Intake, where Vault was
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the first option — pm:request-2026-11-12-repository.md "/repository; /vault and /vault/:id open the Repository list; the item sits after Intake, where Vault was"
+```
+
+```question
+id: q.legal-repository-no-ask-clavia
+blocks: [legal-repository-document.r.where-the-repository-sits]
+ask: The Vault offered Ask Clavia on a vault and on a file. The Repository request names none. Does it go?
+options: [it goes, with the Vault; the Repository keeps Ask Clavia on a document]
+recommended: it goes, with the Vault
+default_if_no_answer: it goes, with the Vault
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: it goes — pm:request-2026-11-12-repository.md "It goes with the Vault"
+```
+
+```question
+id: q.legal-repository-document-counterparty-fuzzy-score
+blocks: [legal-repository-document.c.names-match]
+ask: Counterparty names on arrival also match by fuzzy matching, and the person left the score to the developers. What score makes two names a fuzzy match, and which legal-form endings beyond Ltd and Inc are ignored (Limited, LLC, GmbH, AG, Corp were the book's guess)? This decides which names merge in stored data.
+options: [a similarity score the developers set and prove on the stored names, with Ltd, Limited, Inc, LLC, GmbH, AG and Corp ignored; no fuzzy matching beyond the letter rules, only Ltd and Inc ignored; a score a Legal Admin sets]
+recommended: a similarity score the developers set and prove on the stored names, with Ltd, Limited, Inc, LLC, GmbH, AG and Corp ignored
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [engineering]
+status: open
+answer: none
+```
+
+The person handed this over: pm:request-2026-11-12-repository.md "Fuzzy counterparty matching: how close is fuzzy, and what does most used count?" with its answer pm:request-2026-11-12-repository.md "Dev team decides the score" (answer: "Dev team decides the score").
+
+```question
+id: q.legal-repository-document-counterparty-dropdown-order
+blocks: [legal-repository-document.r.the-counterparty-dropdown-is-a-to-z]
+ask: In what order does the Counterparty dropdown list the stored names?
+options: [A to Z, as the Counterparty chip lists them; most used first; most recently added first]
+recommended: A to Z, as the Counterparty chip lists them
+default_if_no_answer: A to Z, as the Counterparty chip lists them
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: A to Z, as the Counterparty chip lists them — decided by Hitansh Chandra, pm:request-2026-11-12-repository.md "This is correct", on the line pm:request-2026-11-12-repository.md "The Counterparty dropdown lists the stored names A to Z, as the Counterparty chip does:"
+```
+
+```question
+id: q.legal-repository-document-when-the-24-hours-start
+blocks: [legal-repository-document.f.erase-not-before]
+ask: A document that an add or an edit makes past its 7 years waits 24 hours. The book keeps the moment as a stored timestamp, written by the add and the three set actions. Is that how it is kept?
+options: [a timestamp on the document, written when an add or an edit makes it past its 7 years, cleared when it stops being so; worked out from Created on and Last updated; a row in a list the retention timer reads]
+recommended: a timestamp on the document, written when an add or an edit makes it past its 7 years, cleared when it stops being so
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [engineering]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-repository-document-a-clavia-documents-signed-date
+blocks: [legal-repository-document.r.a-clavia-documents-signed-date]
+ask: A Clavia document's signed file may or may not print a signing date. What is its Signed date?
+options: [DocuSign's completion date for the envelope, whatever the file says; the date read from the file, else DocuSign's; the date read from the file only, blank when it prints none]
+recommended: DocuSign's completion date for the envelope, whatever the file says
+default_if_no_answer: DocuSign's completion date for the envelope, whatever the file says
+door: two-way
+level: main
+who: [engineering]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-repository-document-its-own-address
+blocks: [legal-repository-document.r.a-document-has-its-own-address]
+ask: Does each Repository document have its own web address that can be shared and opened later? The person left it to the developers.
+options: [yes, as Intake's requests have one, and a deleted document's address shows it as deleted; no, the details page opens only from the list and a reload goes back to the list]
+recommended: yes, as Intake's requests have one, and a deleted document's address shows it as deleted
+default_if_no_answer: yes, as Intake's requests have one, and a deleted document's address shows it as deleted
+door: two-way
+level: edge
+who: [engineering]
+status: open
+answer: none
+```

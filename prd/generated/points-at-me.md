@@ -83,6 +83,9 @@ Actions of other things that change links this thing holds:
 | legal-document.delete~legal-comment.l.document | cascade | legal-document.delete.r.a-delete-takes-the-threads-and-the-row |
 | legal-request.delete~legal-comment.l.request | cascade | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract |
 
+## legal-counterparty-name
+None.
+
 ## legal-document
 | link | held by | depends on | if deleted | if archived | if merged |
 |---|---|---|---|---|---|
@@ -110,6 +113,43 @@ Actions of other things that change links this thing holds:
 
 ## legal-intake-settings
 None.
+
+## legal-repository-document
+| link | held by | depends on | if deleted | if archived | if merged |
+|---|---|---|---|---|---|
+| legal-repository-field.l.document | legal-repository-field | id only | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: a document has no archive | n/a: documents are never merged |
+| legal-repository-import.l.document | legal-repository-import | id only | cascade legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: a document has no archive | n/a: documents are never merged |
+
+Actions that reach people in this thing's part-way states:
+
+| part-way row | answer | rule |
+|---|---|---|
+| legal-repository-document.delete~legal-repository-document.s.past-retention | cascade | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.erase-after-retention~legal-repository-document.s.past-retention | cascade | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
+| legal-repository-document.set-end-date~legal-repository-document.s.past-retention | clear | legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
+| legal-repository-document.set-renewal~legal-repository-document.s.past-retention | clear | legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
+| legal-repository-document.set-terminated~legal-repository-document.s.past-retention | clear | legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
+
+## legal-repository-field
+None.
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-repository-document.add~legal-repository-field.l.document | keep | legal-repository-document.add.r.custom-fields-come-with-it |
+| legal-repository-document.delete~legal-repository-field.l.document | cascade | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.erase-after-retention~legal-repository-field.l.document | cascade | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
+
+## legal-repository-import
+None.
+
+Actions of other things that change links this thing holds:
+
+| ripple row | answer | rule |
+|---|---|---|
+| legal-repository-document.delete~legal-repository-import.l.document | cascade | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file |
+| legal-repository-document.erase-after-retention~legal-repository-import.l.document | cascade | legal-repository-document.erase-after-retention.r.erases-what-is-past-retention |
 
 ## legal-request
 | link | held by | depends on | if deleted | if archived | if merged |

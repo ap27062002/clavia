@@ -29,7 +29,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [Actors](part-0-front/actors.md) | book.actors | front | draft | 0 | 0 | 0 |
-| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 25 |
+| [Features](part-0-front/features.md) | book.features | front | draft | 0 | 0 | 26 |
 | [Glossary](part-0-front/glossary.md) | book.glossary | front | draft | 0 | 0 | 0 |
 | [Goals, duties and cost](part-0-front/goals-duties-cost.md) | book.goals-duties-cost | front | draft | 0 | 0 | 2 |
 | [What Legal Brain is](part-0-front/overview.md) | book.overview | front | draft | 0 | 0 | 0 |
@@ -179,6 +179,37 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Request activity](part-4-requests/obj-lb-request-activity/00-about.md) | obj-lb-request-activity | thing | removed | 8 | 0 | 6 |
 | [Post a reply, a comment or an internal note on a request](part-4-requests/obj-lb-request-activity/lb-intake-post-activity.md) | obj-lb-request-activity.lb-intake-post-activity | action | removed | 21 | 0 | 6 |
 
+## part-6-vault
+
+| page | id | kind | status | rules | open | questions |
+|---|---|---|---|---|---|---|
+| [Add signed documents](part-6-vault/feature-repository-add.md) | feat.repository-add | feature | draft | 0 | 0 | 1 |
+| [Read and correct one document](part-6-vault/feature-repository-details.md) | feat.repository-details | feature | draft | 0 | 0 | 1 |
+| [Download and delete](part-6-vault/feature-repository-download-and-delete.md) | feat.repository-download-and-delete | feature | draft | 0 | 0 | 1 |
+| [Find a signed document](part-6-vault/feature-repository-list.md) | feat.repository-list | feature | draft | 0 | 0 | 1 |
+| [Repository document sources](part-6-vault/kinds-legal-repository-source.md) | kind.legal-repository-source | kinds | draft | 0 | 0 | 0 |
+| [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 0 |
+| [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | draft | 5 | 0 | 2 |
+| [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | draft | 6 | 2 | 5 |
+| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 54 | 3 | 29 |
+| [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 10 | 2 | 6 |
+| [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 3 | 6 |
+| [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |
+| [Download one document](part-6-vault/legal-repository-document/download.md) | legal-repository-document.download | action | draft | 1 | 0 | 0 |
+| [Erase a document when its 7 years of keeping end](part-6-vault/legal-repository-document/erase-after-retention.md) | legal-repository-document.erase-after-retention | action | draft | 8 | 3 | 5 |
+| [Change a document's counterparty](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 3 | 1 | 1 |
+| [Change a document's End date](part-6-vault/legal-repository-document/set-end-date.md) | legal-repository-document.set-end-date | action | draft | 4 | 0 | 1 |
+| [Change a document's Renewal](part-6-vault/legal-repository-document/set-renewal.md) | legal-repository-document.set-renewal | action | draft | 1 | 0 | 0 |
+| [Mark a document terminated, or undo it](part-6-vault/legal-repository-document/set-terminated.md) | legal-repository-document.set-terminated | action | draft | 2 | 0 | 1 |
+| [Change a document's type](part-6-vault/legal-repository-document/set-type.md) | legal-repository-document.set-type | action | draft | 2 | 0 | 0 |
+| [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 6 | 0 | 3 |
+| [Correct the value of one custom field](part-6-vault/legal-repository-field/edit.md) | legal-repository-field.edit | action | draft | 9 | 1 | 5 |
+| [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 13 | 1 | 7 |
+| [Add signed files from SharePoint or Google Drive through the company connection](part-6-vault/legal-repository-import/add-from-connection.md) | legal-repository-import.add-from-connection | action | draft | 5 | 0 | 3 |
+| [Upload signed files from the computer into the Repository](part-6-vault/legal-repository-import/add-from-device.md) | legal-repository-import.add-from-device | action | draft | 5 | 0 | 3 |
+| [A document every signer signed in DocuSign lands in the Repository, exactly once](part-6-vault/legal-repository-import/add-signed-in-clavia.md) | legal-repository-import.add-signed-in-clavia | action | draft | 6 | 4 | 5 |
+| [Check an incoming file, and add it only if it is signed by all and readable](part-6-vault/legal-repository-import/check.md) | legal-repository-import.check | action | draft | 9 | 2 | 5 |
+
 ## part-7-contracts
 
 | page | id | kind | status | rules | open | questions |
@@ -210,6 +241,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Screens index: Playbooks](screens/part-2-playbooks.md) | book.screens-part-2-playbooks | screens | draft | 0 | 0 | 0 |
 | [Screens index: Templates](screens/part-3-templates.md) | book.screens-part-3-templates | screens | draft | 0 | 0 | 0 |
 | [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |
+| [Screens index: Repository](screens/part-6-vault.md) | book.screens-part-6-vault | screens | draft | 0 | 0 | 0 |
 | [Screens index: Contracts](screens/part-7-contracts.md) | book.screens-part-7-contracts | screens | draft | 0 | 0 | 0 |
 
 ## proofs.md
@@ -364,12 +396,37 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [One edited line per person per version per 10 minutes; an older version sets the last editor](decisions/dec.2026-11-11.one-edit-line-per-version.md) | dec.2026-11-11.one-edit-line-per-version | decision | agreed | 0 | 0 | 0 |
 | [A playbook's comments panel holds only the threads of the version on view](decisions/dec.2026-11-11.playbook-comments-show-the-version-on-view.md) | dec.2026-11-11.playbook-comments-show-the-version-on-view | decision | agreed | 0 | 0 | 0 |
 | [The newest version stored before every version was editable keeps its live doc and stays editable](decisions/dec.2026-11-11.the-last-stored-version-keeps-its-live-doc.md) | dec.2026-11-11.the-last-stored-version-keeps-its-live-doc | decision | agreed | 0 | 0 | 0 |
+| [A deleted document is gone for good once Undo is off screen](decisions/dec.2026-11-12.a-deleted-document-is-gone-for-good.md) | dec.2026-11-12.a-deleted-document-is-gone-for-good | decision | agreed | 0 | 0 | 0 |
+| [Nothing is kept of a file that was not added](decisions/dec.2026-11-12.a-file-not-added-keeps-nothing.md) | dec.2026-11-12.a-file-not-added-keeps-nothing | decision | agreed | 0 | 0 | 0 |
+| [A retention erase leaves no record that the document existed](decisions/dec.2026-11-12.an-erase-leaves-no-trace.md) | dec.2026-11-12.an-erase-leaves-no-trace | decision | agreed | 0 | 0 | 0 |
+| [A document is kept 7 years after it expires, for now](decisions/dec.2026-11-12.documents-are-kept-seven-years-after-expiry.md) | dec.2026-11-12.documents-are-kept-seven-years-after-expiry | decision | agreed | 0 | 0 | 0 |
+| [A document with no End date shows End date and Renewal blank](decisions/dec.2026-11-12.no-end-date-shows-blank.md) | dec.2026-11-12.no-end-date-shows-blank | decision | agreed | 0 | 0 | 0 |
+| [One company connection to SharePoint and Google Drive, connected by the platform team](decisions/dec.2026-11-12.one-company-connection.md) | dec.2026-11-12.one-company-connection | decision | agreed | 0 | 0 | 0 |
+| [A signed DocuSign envelope gives one Repository document per document, with no link to the request](decisions/dec.2026-11-12.one-repository-document-per-signed-document.md) | dec.2026-11-12.one-repository-document-per-signed-document | decision | agreed | 0 | 0 | 0 |
+| [Only fully signed files enter the Repository, and nobody overrides a refusal](decisions/dec.2026-11-12.only-signed-files-enter-with-no-override.md) | dec.2026-11-12.only-signed-files-enter-with-no-override | decision | agreed | 0 | 0 | 0 |
+| [All four Repository features are written at full depth](decisions/dec.2026-11-12.repository-depth.md) | dec.2026-11-12.repository-depth | decision | agreed | 0 | 0 | 0 |
+| [The Repository is in the rail now](decisions/dec.2026-11-12.repository-is-in-the-menu-now.md) | dec.2026-11-12.repository-is-in-the-menu-now | decision | agreed | 0 | 0 | 0 |
+| [The Repository replaces the Vault](decisions/dec.2026-11-12.repository-replaces-vault.md) | dec.2026-11-12.repository-replaces-vault | decision | agreed | 0 | 0 | 0 |
+| [The 7 years start at a document's end, and a document in force is never erased](decisions/dec.2026-11-12.retention-starts-at-the-documents-end.md) | dec.2026-11-12.retention-starts-at-the-documents-end | decision | agreed | 0 | 0 | 0 |
+| [Terminated can be undone, and both moves set Last updated](decisions/dec.2026-11-12.terminated-can-be-undone.md) | dec.2026-11-12.terminated-can-be-undone | decision | agreed | 0 | 0 | 0 |
+| [The counterparty list is a stored list of names only, never removed](decisions/dec.2026-11-12.the-counterparty-list-is-stored-names.md) | dec.2026-11-12.the-counterparty-list-is-stored-names | decision | agreed | 0 | 0 | 0 |
+| [A document's Type is one of seven fixed types, or Other](decisions/dec.2026-11-12.type-is-one-of-seven-or-other.md) | dec.2026-11-12.type-is-one-of-seven-or-other | decision | agreed | 0 | 0 | 0 |
+| [A counterparty that is a person keeps their name in the list like any other name](decisions/dec.2026-11-13.a-persons-counterparty-name-is-kept.md) | dec.2026-11-13.a-persons-counterparty-name-is-kept | decision | agreed | 0 | 0 | 0 |
+| [An End date change re-works a document's 7-year clock](decisions/dec.2026-11-13.an-end-date-change-reworks-the-clock.md) | dec.2026-11-13.an-end-date-change-reworks-the-clock | decision | agreed | 0 | 0 | 0 |
+| [A document already past its 7 years when added is erased 24 hours later, after a warning](decisions/dec.2026-11-13.an-old-upload-is-erased-after-a-day.md) | dec.2026-11-13.an-old-upload-is-erased-after-a-day | decision | agreed | 0 | 0 | 0 |
+| [A document that becomes due for the erase waits 24 hours, however it became due](decisions/dec.2026-11-13.every-newly-due-document-waits-a-day.md) | dec.2026-11-13.every-newly-due-document-waits-a-day | decision | agreed | 0 | 0 | 0 |
+| [An auto-renewing document switched off Auto starts its 7 years that day](decisions/dec.2026-11-13.renewal-none-starts-the-clock-that-day.md) | dec.2026-11-13.renewal-none-starts-the-clock-that-day | decision | agreed | 0 | 0 | 0 |
+| [The Repository's short messages copy Intake's](decisions/dec.2026-11-13.repository-messages-copy-intake.md) | dec.2026-11-13.repository-messages-copy-intake | decision | agreed | 0 | 0 | 0 |
+| [Signed DocuSign documents are fetched into the Repository the way Intake fetches its envelopes](decisions/dec.2026-11-13.signed-documents-are-fetched-like-intake.md) | dec.2026-11-13.signed-documents-are-fetched-like-intake | decision | agreed | 0 | 0 | 0 |
+| [Terminating an expired document does not restart its 7 years](decisions/dec.2026-11-13.termination-after-expiry-keeps-the-clock.md) | dec.2026-11-13.termination-after-expiry-keeps-the-clock | decision | agreed | 0 | 0 | 0 |
+| [An edit that makes a document due for the retention erase warns before it saves](decisions/dec.2026-11-13.warn-before-an-edit-makes-it-due.md) | dec.2026-11-13.warn-before-an-edit-makes-it-due | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
 | [What a screen shows when a linked thing is gone](conventions/deleted-link.md) | conv.deleted-link | conventions | draft | 3 | 0 | 1 |
+| [Where a short message after an action appears, and for how long](conventions/messages.md) | conv.messages | conventions | draft | 2 | 0 | 1 |
 | [How a money figure is shown, and what is behind it](conventions/money.md) | conv.money | conventions | draft | 4 | 0 | 0 |
 | [A control that is not built yet, and how to tell the three shapes apart](conventions/not-built-yet.md) | conv.not-built-yet | conventions | draft | 4 | 0 | 2 |
 

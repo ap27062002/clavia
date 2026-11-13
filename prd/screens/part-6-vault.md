@@ -1,0 +1,437 @@
+---
+id: book.screens-part-6-vault
+kind: screens
+title: Screens index: Repository
+status: draft
+---
+
+# Screens index: Repository
+
+Every control on the Repository's screens, with the one action it calls. Find the words you see in
+the app, then follow the action id. A control that calls nothing says why. Behaviour is never
+written here; it is on the action page or the thing page.
+
+Nothing of the Repository is built yet, so every `where` cell starts `ours:` and every source quotes
+the request. The Repository replaces the Vault, at `/repository`, and an old `/vault` or
+`/vault/:id` link opens its list (legal-repository-document.r.where-the-repository-sits). Part 1's
+two Vault Ask Clavia controls are not redefined here; they go with the Vault. No connect dialog is
+listed: no person connects SharePoint or Google Drive in the app
+(legal-repository-import.r.files-come-through-the-one-company-connection).
+
+Where the list behaves as Intake's does, a control's cell says `see <Intake id>` and the Repository's
+own rule is legal-repository-document.r.the-list-loads-as-the-intake-list-does.
+
+<!-- made by build.py: start. Do not edit by hand. -->
+**What happens when you press it.** Each control's action has one answer page.
+
+| control | words shown | answer page |
+|---|---|---|
+| screen.bot-turn.artifact-card | the carded thing's name, with a line under it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.bot-turn.suggestion | the suggested question, in its own words, under the heading Suggestions | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.canvas.back | Back to Playbooks (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.canvas.close | Close (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.canvas.edit-with-chat | Edit with chat | [answers/chat-thread-playbook-thread.md](../answers/chat-thread-playbook-thread.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.canvas.escape | Escape | [answers/canvas-close.md](../answers/canvas-close.md) or [answers/canvas-set-expanded.md](../answers/canvas-set-expanded.md) |
+| screen.canvas.full-screen | Full screen, or Exit full screen once it is (the aria-label and the title) | [answers/canvas-set-expanded.md](../answers/canvas-set-expanded.md) |
+| screen.canvas.resize | Resize artifact panel (the aria-label); it shows no words | [answers/canvas-set-width.md](../answers/canvas-set-width.md) |
+| screen.canvas.route-change | no words: nobody presses it | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.canvas.version-pick | one version: v<n>, its own title, and the day and time it was taken, or Latest on the newest | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
+| screen.composer.enter | Enter, without Shift | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.composer.send | Send (the aria-label), and it is off until there is something to send | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.confirm-delete-clause.delete | Delete | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
+| screen.confirm-delete-playbook.delete | Delete, under This will delete “<name>” and its clauses. If an open contract still uses it, it is archived instead. | [answers/obj-lb-playbook-lb-playbook-archive-delete.md](../answers/obj-lb-playbook-lb-playbook-archive-delete.md) |
+| screen.confirm-delete-section.delete | Delete, under This will delete “<section>” and the <n> clauses in it. | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
+| screen.intake-list.assignee-option | one app user's name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.assignee-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
+| screen.intake-list.due-button | the due date, for example 20 Nov 2026, or Set a date | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.row-delete | Delete (the request page's own menu keeps Delete Request) | [answers/legal-request-delete.md](../answers/legal-request-delete.md) |
+| screen.intake-list.row-follow | Follow, or Unfollow on a request you follow | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.row-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.row-reopen | Reopen | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.intake-list.status-option | New, Drafting, Negotiation, Waiting, Out for signature, Signed or Cancelled, the finished one named in the request's own ladder's word: Answered on an advice ask, Sent on a notice, Signed on everything else (LB-324) | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.new-playbook-menu.build-manually | Build manually, with the line An empty playbook. Add sections and clauses yourself. | [answers/obj-lb-playbook-create.md](../answers/obj-lb-playbook-create.md) |
+| screen.playbook-artifact.archive | Archive, and Archiving… while it runs | [answers/obj-lb-playbook-lb-playbook-archive-archive.md](../answers/obj-lb-playbook-lb-playbook-archive-archive.md) |
+| screen.playbook-artifact.archived-banner-restore | Restore, in a band that says "Archived · read-only. Restore it to edit or publish it." | [answers/obj-lb-playbook-lb-playbook-archive-unarchive.md](../answers/obj-lb-playbook-lb-playbook-archive-unarchive.md) |
+| screen.playbook-artifact.change-owner | Change owner | [answers/obj-lb-playbook-change-owner.md](../answers/obj-lb-playbook-change-owner.md) |
+| screen.playbook-artifact.name | the playbook's name, typed over where it is written (Rename, the tooltip) | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.playbook-artifact.rename | Rename | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.playbook-artifact.restore-to-drafts | Restore, and Restoring… while it runs | [answers/obj-lb-playbook-lb-playbook-archive-unarchive.md](../answers/obj-lb-playbook-lb-playbook-archive-unarchive.md) |
+| screen.playbook-artifact.restore-version | Restore version, and Restoring… while it runs | [answers/obj-lb-playbook-lb-playbook-restore-version.md](../answers/obj-lb-playbook-lb-playbook-restore-version.md) |
+| screen.playbook-artifact.versions | Versions, opening the list of versions, newest first | [answers/canvas-set-version.md](../answers/canvas-set-version.md) |
+| screen.playbook-chat-gate.clone | Clone, then Cloning… | [answers/obj-lb-playbook-lb-playbook-duplicate.md](../answers/obj-lb-playbook-lb-playbook-duplicate.md) |
+| screen.playbook-chat.first-turn | Autosave: the first turn | [answers/obj-lb-playbook-save-chat-id.md](../answers/obj-lb-playbook-save-chat-id.md) |
+| screen.playbook-chat.reply-card | the playbook's card under a reply | [answers/obj-lb-playbook-lb-playbook-import-from-eb.md](../answers/obj-lb-playbook-lb-playbook-import-from-eb.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.playbook-chat.reply-done | Autosave: a reply ends | [answers/obj-lb-playbook-lb-playbook-import-from-eb.md](../answers/obj-lb-playbook-lb-playbook-import-from-eb.md) |
+| screen.playbook-details-page.home | Home, or Back when the list opened it | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.playbook-view.add-clause-after | Add Clause | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbook-view.add-fallback | Add Fallback; today gone at four, though the product has no ceiling (obj-lb-playbook-clause.r.any-number-of-fallbacks), a gap | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.add-section | Add New Section | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbook-view.clause-title | the clause's title; Untitled clause when empty | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.delete-clause | Delete Clause (the tooltip), a bin | [answers/obj-lb-playbook-clause-remove.md](../answers/obj-lb-playbook-clause-remove.md) |
+| screen.playbook-view.description | When should this playbook be used? Clavia reads this to pick it for a contract. (the placeholder) | [answers/obj-lb-playbook-edit-description.md](../answers/obj-lb-playbook-edit-description.md) |
+| screen.playbook-view.drag | Drag to Reorder (the grip's tooltip); a row or heading of the clause list carries too | [answers/obj-lb-playbook-clause-reorder.md](../answers/obj-lb-playbook-clause-reorder.md) |
+| screen.playbook-view.empty-add-clause | Add a clause | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbook-view.empty-add-section | Add a section | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbook-view.fallback | Fallback when the clause has one; Fallback 1, Fallback 2 and on when it has two or more: What we can concede to. | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.fallback-remove | Delete Fallback, or Delete Fallback 1, Delete Fallback 2 and on (the tooltip, with the card's own name), a bin | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.not-acceptable | Not acceptable: What we will not accept. | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.section-add-clause | Add Clause (the tooltip), a + | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbook-view.section-name | the section's name, typed over; Rename Section (the pencil's tooltip) in the clause list | [answers/obj-lb-playbook-clause-rename-section.md](../answers/obj-lb-playbook-clause-rename-section.md) |
+| screen.playbook-view.starting-position | Starting Position: Our ideal position, in plain words. | [answers/obj-lb-playbook-clause-edit.md](../answers/obj-lb-playbook-clause-edit.md) |
+| screen.playbook-view.title | the title, typed into; Untitled playbook when empty | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.playbook-view.undo-delete | Undo | [answers/obj-lb-playbook-clause-add.md](../answers/obj-lb-playbook-clause-add.md) |
+| screen.playbooks-list-screen.duplicate | Duplicate | [answers/obj-lb-playbook-lb-playbook-duplicate.md](../answers/obj-lb-playbook-lb-playbook-duplicate.md) |
+| screen.playbooks-list-screen.edit-with-chat | Edit with Chat | [answers/chat-thread-playbook-thread.md](../answers/chat-thread-playbook-thread.md) or [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.playbooks-list-screen.open-playbook | no words: nobody presses it | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.playbooks-list-screen.row | the playbook's name, and the rest of its row | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.playbooks-list-screen.view | View | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.project-page.chat | the chat's own title | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
+| screen.project-page.open-playbook | the item's own name | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) |
+| screen.publish-playbook-dialog.link-name | the link name after /playbooks/; fixed after the first publish | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) |
+| screen.publish-playbook-dialog.publish-changes-publish | Publish, Publish Changes, Publishing… while it runs | [answers/obj-lb-playbook-set-link-name.md](../answers/obj-lb-playbook-set-link-name.md) or [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) or [answers/obj-lb-playbook-version-lb-playbook-publish.md](../answers/obj-lb-playbook-version-lb-playbook-publish.md) |
+| screen.rename-chat.enter | Enter | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
+| screen.rename-chat.update | Update, drawn off while the field is empty or a save is running | [answers/chat-thread-rename.md](../answers/chat-thread-rename.md) |
+| screen.rename-playbook-dialog.name | Playbook name (the aria-label); Untitled playbook when empty | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.rename-playbook-dialog.rename | Rename | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.rename-playbook-dialog.undo | Undo, on Renamed to “<name>” | [answers/obj-lb-playbook-rename.md](../answers/obj-lb-playbook-rename.md) |
+| screen.repository-delete-dialog.delete | Delete, shown as a dangerous action | [answers/legal-repository-document-delete.md](../answers/legal-repository-document-delete.md) |
+| screen.repository-details.counterparty-input | a box to type a name; as the person types, matching stored names show in the dropdown to click, and Enter or a click outside the box saves what was typed | [answers/legal-repository-document-set-counterparty.md](../answers/legal-repository-document-set-counterparty.md) |
+| screen.repository-details.counterparty-option | a counterparty name | [answers/legal-repository-document-set-counterparty.md](../answers/legal-repository-document-set-counterparty.md) |
+| screen.repository-details.custom-date-day | a day of the month | [answers/legal-repository-field-edit.md](../answers/legal-repository-field-edit.md) |
+| screen.repository-details.custom-date-today | Today | [answers/legal-repository-field-edit.md](../answers/legal-repository-field-edit.md) |
+| screen.repository-details.custom-text-input | the value in a text input; Enter saves | [answers/legal-repository-field-edit.md](../answers/legal-repository-field-edit.md) |
+| screen.repository-details.custom-text-save | Save, off until the text has changed and is not empty | [answers/legal-repository-field-edit.md](../answers/legal-repository-field-edit.md) |
+| screen.repository-details.download | Download | [answers/legal-repository-document-download.md](../answers/legal-repository-document-download.md) |
+| screen.repository-details.end-date-clear | Clear | [answers/legal-repository-document-set-end-date.md](../answers/legal-repository-document-set-end-date.md) |
+| screen.repository-details.end-date-day | a day of the month | [answers/legal-repository-document-set-end-date.md](../answers/legal-repository-document-set-end-date.md) |
+| screen.repository-details.end-date-today | Today | [answers/legal-repository-document-set-end-date.md](../answers/legal-repository-document-set-end-date.md) |
+| screen.repository-details.renewal-option | Auto, Manual or None | [answers/legal-repository-document-set-renewal.md](../answers/legal-repository-document-set-renewal.md) |
+| screen.repository-details.status-option | Active or Expired, as worked out, and Terminated | [answers/legal-repository-document-set-terminated.md](../answers/legal-repository-document-set-terminated.md) |
+| screen.repository-details.type-option | Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal or Other | [answers/legal-repository-document-set-type.md](../answers/legal-repository-document-set-type.md) |
+| screen.repository-google-drive-picker.confirm | the picker's own confirm button, in Google's words | [answers/legal-repository-import-add-from-connection.md](../answers/legal-repository-import-add-from-connection.md) |
+| screen.repository-list.group-download-zip | Download ZIP | [answers/legal-repository-document-download-group.md](../answers/legal-repository-document-download-group.md) |
+| screen.repository-list.row-download | Download | [answers/legal-repository-document-download.md](../answers/legal-repository-document-download.md) |
+| screen.repository-sharepoint-picker.confirm | the picker's own confirm button, in Microsoft's words | [answers/legal-repository-import-add-from-connection.md](../answers/legal-repository-import-add-from-connection.md) |
+| screen.repository-upload-menu.upload-files | Upload Files | [answers/legal-repository-import-add-from-device.md](../answers/legal-repository-import-add-from-device.md) |
+| screen.request-artifact.edit-row | the row's own value, opening a choice list, our calendar or a text box | [answers/legal-request-legal-intake-update-draft.md](../answers/legal-request-legal-intake-update-draft.md) |
+| screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
+| screen.request-doc-ask.card-apply | Apply, with the same menu as a suggestion card | [answers/legal-document-apply-suggestion.md](../answers/legal-document-apply-suggestion.md) |
+| screen.request-doc-ask.card-undo | Undo | [answers/legal-document-undo-suggestion.md](../answers/legal-document-undo-suggestion.md) |
+| screen.request-doc-ask.send | the composer, sent with Send or Enter | [answers/legal-document-ask-in-pane.md](../answers/legal-document-ask-in-pane.md) |
+| screen.request-doc-playbook.apply | Apply as tracked change, with a menu of Apply as tracked change, Apply without tracking and Apply with comment | [answers/legal-document-apply-suggestion.md](../answers/legal-document-apply-suggestion.md) |
+| screen.request-doc-playbook.edit-with-ai | Edit with AI | [answers/legal-document-refine-suggestion.md](../answers/legal-document-refine-suggestion.md) |
+| screen.request-doc-playbook.rerun | Re-run playbook, and Re-run in the tab's head | [answers/legal-document-run-playbook.md](../answers/legal-document-run-playbook.md) |
+| screen.request-doc-playbook.run | Run | [answers/legal-document-run-playbook.md](../answers/legal-document-run-playbook.md) |
+| screen.request-doc-playbook.undo | Undo | [answers/legal-document-undo-suggestion.md](../answers/legal-document-undo-suggestion.md) |
+| screen.request-document-artifact.close | Close (the aria-label and the title) | [answers/canvas-close.md](../answers/canvas-close.md) |
+| screen.request-document-artifact.download | Download (aria-label) | [answers/legal-document-download.md](../answers/legal-document-download.md) |
+| screen.request-document-artifact.email-outlook | Email with Outlook (aria-label) | [answers/legal-email-create.md](../answers/legal-email-create.md) |
+| screen.request-document-artifact.full-screen | Full screen, or Exit full screen once it is (the aria-label and the title) | [answers/canvas-set-expanded.md](../answers/canvas-set-expanded.md) |
+| screen.request-document-artifact.open-in-word | Open in Word, or Open in Word (read only) on a locked document | [answers/legal-document-open-in-editor.md](../answers/legal-document-open-in-editor.md) |
+| screen.request-document-artifact.show-changes | Show changes, on from the start, and the list of Clavia's proposed changes, each with Accept and Reject | [answers/legal-document-accept-reject-change.md](../answers/legal-document-accept-reject-change.md) |
+| screen.request-form.submit | Submit Request, with Uploading… while the chosen files go up and Submitting… while it runs | [answers/legal-intake-settings-legal-intake-create-request.md](../answers/legal-intake-settings-legal-intake-create-request.md) |
+| screen.request-page.add-stakeholder | Add a stakeholder, over a searchable picker of people | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) |
+| screen.request-page.assignee-option | one app user's name | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.check-again | Check again, and Checking… while it runs | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
+| screen.request-page.comment-add-to-deal-team | Add to the deal team?, naming each person, with Add and post (a comment or a reply) or Add and assign (the thread's Assigned to menu), and Cancel | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) |
+| screen.request-page.delete-document | Delete | [answers/legal-document-delete.md](../answers/legal-document-delete.md) |
+| screen.request-page.download | Download (aria-label), and Download on the document's ⋯ menu for the newest version | [answers/legal-document-download.md](../answers/legal-document-download.md) |
+| screen.request-page.email-review-open-in-outlook | Open in Outlook | [answers/legal-email-create.md](../answers/legal-email-create.md) |
+| screen.request-page.follow | Follow, and Unfollow once it is on | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.live-doc | the newest version's paragraphs and headings (once every version is editable, those of the version on show), typed into where they stand in the Word file's own look, with Saving… / Saved in the pane's header | [answers/legal-document-edit-in-place.md](../answers/legal-document-edit-in-place.md) |
+| screen.request-page.live-doc-clash | Someone else changed a paragraph you were editing., with Use theirs and Keep mine | [answers/legal-document-edit-in-place.md](../answers/legal-document-edit-in-place.md) |
+| screen.request-page.live-doc-more | ⋯: Accept all Clavia changes, Reject all Clavia changes, Accept all tracked edits, Reject all tracked edits, Show clean copy (Show all markup once on) | [answers/legal-document-accept-reject-change.md](../answers/legal-document-accept-reject-change.md) |
+| screen.request-page.live-doc-names | the names of the others editing a paragraph | [answers/legal-document-edit-in-place.md](../answers/legal-document-edit-in-place.md) |
+| screen.request-page.live-doc-show-changes | Show changes, and the list of Clavia's proposed changes it opens, each with Accept and Reject | [answers/legal-document-accept-reject-change.md](../answers/legal-document-accept-reject-change.md) |
+| screen.request-page.live-doc-toolbar | Undo, Redo, Bold, Italic, Underline, Strikethrough, Highlight, Decrease indent, Increase indent, Align left, Align centre, Align right | [answers/legal-document-edit-in-place.md](../answers/legal-document-edit-in-place.md) |
+| screen.request-page.live-doc-track-changes | Track changes, pressed while on | [answers/legal-document-track-changes.md](../answers/legal-document-track-changes.md) |
+| screen.request-page.live-doc-word-clash | Changed in Word by <name>, with Use Word's and Keep this | [answers/legal-document-edit-in-place.md](../answers/legal-document-edit-in-place.md) |
+| screen.request-page.more-check | Check what is missing | [answers/obj-lb-request-lb-intake-check-details.md](../answers/obj-lb-request-lb-intake-check-details.md) |
+| screen.request-page.more-delete | Delete Request | [answers/legal-request-delete.md](../answers/legal-request-delete.md) |
+| screen.request-page.more-mark-completed | Mark as Completed | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.more-message | Message <the requester's first name> | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) or [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.more-reroute | Run the routing rules again | [answers/obj-lb-request-lb-intake-route-request.md](../answers/obj-lb-request-lb-intake-route-request.md) |
+| screen.request-page.open-in-word | Open in Word, or Open in Word (read only) on a locked document | [answers/legal-document-open-in-editor.md](../answers/legal-document-open-in-editor.md) |
+| screen.request-page.reconnect-editor | Reconnect, inside a "Not syncing, reconnect" band | [answers/legal-document-reconnect-editor.md](../answers/legal-document-reconnect-editor.md) |
+| screen.request-page.remove-stakeholder | Remove, inside a ⋯ menu (More for <name>) | [answers/legal-activity-legal-intake-change-deal-team.md](../answers/legal-activity-legal-intake-change-deal-team.md) or [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.rename-document | Rename (the document's title) | [answers/legal-document-update.md](../answers/legal-document-update.md) |
+| screen.request-page.rename-version | Rename, which opens Rename v<n> with a Version name field holding the name, then Cancel and Rename | [answers/legal-document-update.md](../answers/legal-document-update.md) |
+| screen.request-page.restart-approval-prompt | v<n> is waiting for approval from <names>. You edited it. Restart the approval?, with Restart approval and Keep it | [answers/legal-document-edit-in-place.md](../answers/legal-document-edit-in-place.md) |
+| screen.request-page.say-box | Add a comment for legal (an internal note); Write to <first name> for anybody else on the page | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.request-page.say-send | Send the reply, or Post it (aria-label) | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.request-page.status-option-cancelled | Cancelled | [answers/legal-activity-legal-intake-update-field.md](../answers/legal-activity-legal-intake-update-field.md) |
+| screen.request-page.upload-document | Upload a document, with Uploading… while the file goes up and Adding… while it is put on the request | [answers/legal-document-add.md](../answers/legal-document-add.md) |
+| screen.request-page.version-upload-dialog | Upload v<n>: the file, its size and v<n> of <document>; Version name, filled with Our revision or <counterparty's first name>’s markup; Comment, optional; Cancel and Upload | [answers/legal-document-add.md](../answers/legal-document-add.md) or [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.requester-portal.line-reply | Reply, under a message line; it opens the Your reply box with Cancel and Send Reply (Sending… while it runs) | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.requester-portal.send-answer | Send Answer, and Sending… while it runs | [answers/legal-activity-legal-intake-add-note.md](../answers/legal-activity-legal-intake-add-note.md) |
+| screen.share-playbook-dialog.general-access | Restricted, or Everyone at the workspace | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
+| screen.share-playbook-dialog.invite | Invite, after Invite people | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
+| screen.share-playbook-dialog.remove-access | Remove access, under a person's Viewer | [answers/obj-lb-playbook-set-audience.md](../answers/obj-lb-playbook-set-audience.md) |
+| screen.template-page.create-draft | Create Draft | [answers/chat-thread-seed.md](../answers/chat-thread-seed.md) |
+| screen.templates-list.edit-template | "Edit" | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.templates-list.new-template | "New Template" | [answers/legal-template-create.md](../answers/legal-template-create.md) |
+| screen.templates-list.open-in-word | "Open in Word" | [answers/legal-template-open-in-editor.md](../answers/legal-template-open-in-editor.md) |
+| screen.templates-list.publish | "Publish" | [answers/legal-template-update.md](../answers/legal-template-update.md) |
+| screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.thread-screen.request-canvas | no words: nobody presses it | [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
+| screen.title.delete | Delete, with D as its key hint, drawn as a danger item | [answers/chat-thread-remove.md](../answers/chat-thread-remove.md) |
+| screen.vault-file.ask-clavia | Ask Clavia | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
+| screen.vault-page.ask-clavia | Ask Clavia | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
+| screen.web-review.accept-all | Accept all | [answers/obj-lb-contract-review-clause-accept-all.md](../answers/obj-lb-contract-review-clause-accept-all.md) |
+| screen.web-review.clause-edit-save | Save | [answers/obj-lb-contract-review-clause-edit-clause.md](../answers/obj-lb-contract-review-clause-edit-clause.md) |
+| screen.web-review.finish-review | Finish review | [answers/obj-lb-document-version-finish-review.md](../answers/obj-lb-document-version-finish-review.md) |
+| screen.web-review.reject-all | Reject all | [answers/obj-lb-contract-review-clause-reject-all.md](../answers/obj-lb-contract-review-clause-reject-all.md) |
+| screen.web-review.restore-original | Restore original | [answers/obj-lb-contract-review-clause-restore-original.md](../answers/obj-lb-contract-review-clause-restore-original.md) |
+| screen.web-review.suggestion-accept | Accept | [answers/obj-lb-contract-review-clause-accept-suggestion.md](../answers/obj-lb-contract-review-clause-accept-suggestion.md) |
+| screen.web-review.suggestion-reject | Reject | [answers/obj-lb-contract-review-clause-reject-suggestion.md](../answers/obj-lb-contract-review-clause-reject-suggestion.md) |
+
+<!-- made by build.py: end -->
+
+## Screens
+
+| id | screen | where | source |
+|---|---|---|---|
+| screen.repository-list | Repository list | ours: the Repository item in the nav rail, after Intake, route /repository; Legal roles only | pm:request-2026-11-12-repository.md "is added to the navigation as a new top-level item. Choosing it opens the list page." · pm:request-2026-11-12-repository.md "/repository; /vault and /vault/:id open the Repository list; the item sits after Intake, where Vault was" |
+| screen.repository-upload-menu | Upload menu | ours: a menu that opens under the Upload button of the list | pm:request-2026-11-12-repository.md "the page's only primary button. It opens a menu:" |
+| screen.repository-sharepoint-picker | Microsoft's SharePoint picker | ours: Microsoft's own file picker, opened over the list on the company connection; an outside screen | pm:request-2026-11-12-repository.md "Clavia opens the source's" |
+| screen.repository-google-drive-picker | Google's Google Drive picker | ours: Google's own file picker, opened over the list on the company connection; an outside screen | pm:request-2026-11-12-repository.md "Clavia opens the source's" |
+| screen.repository-end-date-calendar | End date custom range calendar | ours: in place of the option list, inside the End date chip's menu, after Custom range…; a line under it reads Pick a start date, then <start> – pick an end, then <start> – <end>; built like Intake's own date picker (see screen.intake-list.due-button) in look and keys, but with no Today link: the request gives the range calendar only its arrows, its days, Back and Apply | pm:request-2026-11-12-repository.md "swaps the option list for a calendar inside the same menu." · pm:request-2026-11-12-repository.md "A line under the calendar reads" · pm:request-2026-11-12-repository.md "but make sure this calendar picker and all is same as it is for the intake fields" |
+| screen.repository-upload-progress | Upload progress card | ours: one working card per batch, drawn where Intake draws its working card | pm:request-2026-11-12-repository.md "One working card for the batch with six steps and a line per file; Close hides it, imports go on; In process rows stay" |
+| screen.repository-delete-dialog | Delete dialog | ours: a dialog over the list, from Delete on a row's ⋯ menu | pm:request-2026-11-12-repository.md "A confirmation dialog:" |
+| screen.repository-toast | The deleted message with Undo | ours: the app's one message area, at Intake's place and for as long as Intake's message with Undo stays (conv.messages.r.repository-messages-copy-intakes) | pm:request-2026-11-12-repository.md "removes the row and shows" · pm:request-2026-11-12-repository.md "Copy the same behaviour as intake" |
+| screen.repository-retention-warning | Erase warning | ours: a dialog over the details page, before an End date, Renewal or Status change that would make the document due for the retention erase is saved; it says the document will be erased in 24 hours | pm:request-2026-11-12-repository.md "Warn before saving" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
+| screen.repository-details | Document details page | ours: in place of the list in the main area, the nav rail kept; details on the left, the signed file on the right | pm:request-2026-11-12-repository.md "It replaces the list in the main area; the navigation stays." |
+
+## Controls
+
+There are 79 controls in all. The list has 27, the Upload menu 3, each picker 2, the End date
+calendar 5, the progress card 1, the delete dialog 2, the deleted message 1, the erase warning 2 and
+the details page 34. Of the 79, 19 name an action.
+
+Three controls go beyond the request's own list. **screen.repository-details.counterparty-input**
+takes a typed counterparty name, since a Legal user may write a new one
+(legal-repository-document.r.a-typed-name-joins-the-list). **screen.repository-details.end-date-today**
+is the End date calendar's Today link: the End date calendar works as the custom date editor does,
+and that one has a Today link, which saves today as Intake's does.
+**screen.repository-details.end-date-clear** empties the End date (pm:request-2026-11-12-repository.md "Yes, a Clear link").
+Every calendar and date picker here is Intake's own (see screen.intake-list.due-button), in full,
+not only the controls listed: its heading zooms out to months and then years
+(fe:clavia/shared/DatePicker.tsx "onClick={() => setView(view === 'day' ? 'month' : 'year')}"),
+and its arrows step a month, a year or a span of years by the view shown.
+
+What a row or a control does in a state the cell cannot hold is on its rule:
+- Delete on an In process row opens no dialog
+  (legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted).
+- Leaving the page, opening a document or closing the browser while the deleted message shows
+  deletes the document for good, and the message goes
+  (legal-repository-document.delete.r.leaving-the-page-sends-it).
+- A second Download ZIP on a group while its .zip is still being built starts nothing
+  (legal-repository-document.download-group.r.the-zip-reads-the-whole-group).
+- Opening or downloading an In process row is refused with its message
+  (legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top).
+- A picked folder's other files are not counted in "Uploading N files", and a warning on the
+  progress card says they were skipped because they were not PDF, DOC or DOCX
+  (legal-repository-import.add-from-connection.r.what-a-folders-other-files-show).
+- The progress card's warning for an upload past the 7-year keep is legal-repository-import.check.t.past-retention.
+
+### Repository list
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.repository-list.upload | Upload | ours: the header row, on the right; the page's only primary button | no action: opens screen.repository-upload-menu | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "the page's only primary button. It opens a menu:" |
+| screen.repository-list.all | All N, N the number of documents the person can see | ours: the toolbar, first on the left | no action: clears every filter and keeps search, grouping and sort (legal-repository-document.r.all-n-clears-filters-only) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "followed by the number of documents the person can see." |
+| screen.repository-list.filter-counterparty | Counterparty, or Counterparty: the first value +N | ours: the toolbar, first of the five chips | no action: opens its menu of names in use (see screen.intake-list.filter-status) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Five chips, in this order:" |
+| screen.repository-list.filter-type | Type, or Type: the first value +N | ours: the toolbar, second chip | no action: opens its menu of the types in use, Other among them (see screen.intake-list.filter-status) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Five chips, in this order:" · pm:request-2026-11-12-repository.md "It becomes 'Other'" |
+| screen.repository-list.filter-status | Status, or Status: the first value +N | ours: the toolbar, third chip | no action: opens its menu of Active, Expired and Terminated, those in use, each with its icon and count (see screen.intake-list.filter-status) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Five chips, in this order:" · pm:request-2026-11-12-repository.md "each with its icon and count" |
+| screen.repository-list.filter-end-date | End date, or End date: the first value +N | ours: the toolbar, fourth chip | no action: opens its menu of windows and Custom range… (legal-repository-document.r.end-date-windows-count-from-today) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Five chips, in this order:" |
+| screen.repository-list.filter-source | Source, or Source: the first value +N | ours: the toolbar, fifth chip | no action: opens its menu of the sources in use, each with its icon and count (see screen.intake-list.filter-status) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Five chips, in this order:" · pm:request-2026-11-12-repository.md "each with its icon and count" |
+| screen.repository-list.filter-option-tick | a value and its count, with a tick box | ours: each chip's menu, one row per value | no action: applies or removes that value at once (see screen.intake-list.filter-option-tick) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Ticking an option applies it at once; there is no Apply button." |
+| screen.repository-list.filter-end-date-custom | Custom range…, or the chosen range, from which reopening starts | ours: the last row of the End date chip's menu | no action: opens screen.repository-end-date-calendar | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "swaps the option list for a calendar inside the same menu." · pm:request-2026-11-12-repository.md "reopening it starts from that range" |
+| screen.repository-list.clear-filters | Clear filters | ours: the toolbar, after the chips, only while anything is ticked | no action: empties all five chips (see screen.intake-list.clear-filters) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "appears once anything is ticked and empties all five chips." |
+| screen.repository-list.group | Group, Group: Counterparty or Group: Type | ours: the toolbar, on the right | no action: opens the Group menu | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "A button on the right of the toolbar." |
+| screen.repository-list.group-counterparty | Counterparty | ours: the Group menu, first item | no action: groups the table by counterparty (legal-repository-document.r.one-level-of-grouping) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Picking one groups the table" |
+| screen.repository-list.group-type | Type | ours: the Group menu, second item | no action: groups the table by type (legal-repository-document.r.one-level-of-grouping) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Picking one groups the table" |
+| screen.repository-list.group-remove | × (Remove grouping) | ours: the Group menu, beside the current choice | no action: turns grouping off | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "that turns grouping off." |
+| screen.repository-list.collapse-all | Collapse all or Expand all, an icon button | ours: the toolbar, next to Group, only while the table is grouped | no action: closes every group, or opens them all if any is closed | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "An icon button shown next to Group only while the table is grouped." |
+| screen.repository-list.search | Search documents (the placeholder) | ours: the toolbar, at the right end | no action: searches name, counterparty and type after a pause in typing (see screen.intake-list.search) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "A box at the right of the toolbar with the placeholder" |
+| screen.repository-list.column-sort | a column heading: Name, Counterparty, Type, Status, End date, Source | ours: the heading row | no action: sorts by that column (see screen.intake-list.column-sort) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Every column heading sorts." |
+| screen.repository-list.list-end | the end of the rows read so far (scrolling) | ours: the bottom of the table | no action: reads the next batch (see screen.intake-list.list-end) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "how it loads and scrolls" |
+| screen.repository-list.row-open | a row: a document icon and the name, counterparty, type, a status icon and word, End date, a source icon and name; text that does not fit is cut with … and shows in full on hover | ours: the table, anywhere on a row but its ⋯ | no action: opens screen.repository-details; an In process row opens nothing and says so | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Clicking anywhere on a row (except the ⋯ button) opens its details page." · pm:request-2026-11-12-repository.md "Details open when the import finishes." · pm:request-2026-11-12-repository.md "Text that does not fit is cut with" |
+| screen.repository-list.row-more | ⋯ | ours: the last cell of each row | no action: opens the row menu: View details, Download, a divider, Delete | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "actions button on each row." |
+| screen.repository-list.row-view-details | View details | ours: the row menu, first item | no action: opens screen.repository-details | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "opens the details page." |
+| screen.repository-list.row-download | Download | ours: the row menu, second item | legal-repository-document.download | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "downloads the file (12.1)." |
+| screen.repository-list.row-delete | Delete | ours: the row menu, last item, after a divider | no action: opens screen.repository-delete-dialog | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "asks for confirmation first (12.2)." |
+| screen.repository-list.group-header | a chevron, the group's name and its number of documents; screen readers hear the name and count, for example Birch Labs, 1 document | ours: a header row over each group, while grouped | no action: closes or opens the group | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "collapses or opens the group." · pm:request-2026-11-12-repository.md "Screen readers hear the name and count, for example" |
+| screen.repository-list.group-more | ⋯ | ours: the right end of each group header | no action: opens the group menu, which holds Download ZIP | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "and a ⋯ button on the right." |
+| screen.repository-list.group-download-zip | Download ZIP | ours: the group menu, its only item | legal-repository-document.download-group | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "downloads every document in that group as one .zip file (12.1)." |
+| screen.repository-list.empty-clear-filters | Clear filters | ours: under "No documents match these filters", in place of the rows | no action: empties all five chips | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Take a filter off, or clear them all to see every document in this view." |
+
+### Upload menu
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.repository-upload-menu.upload-files | Upload Files | ours: the Upload menu, first item | legal-repository-import.add-from-device | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "opens the computer's own file chooser straight away." |
+| screen.repository-upload-menu.sharepoint | SharePoint | ours: the Upload menu, under the label Add from, only while the platform has SharePoint connected | no action: opens screen.repository-sharepoint-picker | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "then one item per connected source:" |
+| screen.repository-upload-menu.google-drive | Google Drive | ours: the Upload menu, under the label Add from, only while the platform has Google Drive connected | no action: opens screen.repository-google-drive-picker | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "then one item per connected source:" |
+
+### SharePoint and Google Drive pickers
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.repository-sharepoint-picker.confirm | the picker's own confirm button, in Microsoft's words | ours: Microsoft's picker | legal-repository-import.add-from-connection | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "confirming in the picker starts the transfer." |
+| screen.repository-sharepoint-picker.cancel | the picker's own cancel button, in Microsoft's words | ours: Microsoft's picker | no action: closes the picker and adds nothing | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Cancelling closes the picker and adds nothing." |
+| screen.repository-google-drive-picker.confirm | the picker's own confirm button, in Google's words | ours: Google's picker | legal-repository-import.add-from-connection | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "confirming in the picker starts the transfer." |
+| screen.repository-google-drive-picker.cancel | the picker's own cancel button, in Google's words | ours: Google's picker | no action: closes the picker and adds nothing | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Cancelling closes the picker and adds nothing." |
+
+### End date custom range calendar
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.repository-end-date-calendar.prev-month | Previous month arrow | ours: beside the month title | no action: shows the month before | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Previous month / Next month arrows and the month title; weekdays start on Monday; today is marked." |
+| screen.repository-end-date-calendar.next-month | Next month arrow | ours: beside the month title | no action: shows the month after | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Previous month / Next month arrows and the month title; weekdays start on Monday; today is marked." |
+| screen.repository-end-date-calendar.day | a day of the month | ours: the calendar grid | no action: picks the start, then the end, of the range (legal-repository-document.r.a-custom-range-includes-both-ends) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "First click picks the start, second click the end" |
+| screen.repository-end-date-calendar.back | Back | ours: under the calendar | no action: returns to the option list and drops the picks | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "returns to the option list and drops the picks." |
+| screen.repository-end-date-calendar.apply | Apply, off until both days are picked | ours: under the calendar | no action: adds the range as a filter, replacing an earlier one | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Apply adds the range as a filter" |
+
+### Upload progress card
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.repository-upload-progress.close | Close | ours: the card's corner | no action: hides the card; the imports go on and their In process rows stay | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Close hides it, imports go on" |
+
+### Delete dialog and the deleted message
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.repository-delete-dialog.delete | Delete, shown as a dangerous action | ours: the dialog's buttons, second | legal-repository-document.delete | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "(shown as a dangerous action)." |
+| screen.repository-delete-dialog.cancel | Cancel | ours: the dialog's buttons, first | no action: closes the dialog and changes nothing | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "closes the dialog and changes nothing." |
+| screen.repository-toast.undo | Undo | ours: on the message "<name> deleted.", only while it shows | no action: keeps the document; the delete is never sent (legal-repository-document.delete.r.the-row-goes-and-undo-shows) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Undo, while the message is on screen, puts the document back." |
+
+### Erase warning
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.repository-retention-warning.save | the button that confirms the save | ours: the dialog's buttons, second | no action: saves the change already picked, through the control that opened the warning (screen.repository-details.end-date-day, screen.repository-details.renewal-option or screen.repository-details.status-option) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Warn before saving" |
+| screen.repository-retention-warning.cancel | Cancel | ours: the dialog's buttons, first | no action: closes the warning and saves nothing (legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Warn before saving" |
+
+### Document details page
+
+| id | control (words shown) | where | action | who sees it | source |
+|---|---|---|---|---|---|
+| screen.repository-details.back | ← Repository | ours: the top left of the details pane | no action: brings the list back as it was (legal-repository-document.r.the-details-page-opens-in-place) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "at the top left" · pm:request-2026-11-12-repository.md "The list comes back exactly as it was" |
+| screen.repository-details.close | × (Close document) | ours: the top right of the document pane | no action: brings the list back as it was | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "at the top right of the document pane" |
+| screen.repository-details.escape | Keyboard: Escape (event: auto) | ours: anywhere on the details page | no action: closes an open menu, editor, calendar or dialog first; else brings the list back | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "If a menu, an editor, a calendar or a dialog is open, Escape closes that first; the next Escape goes back to the list." |
+| screen.repository-details.divider | the divider between the panes, no tooltip | ours: between the details pane and the document pane | no action: resizes the panes, screen state only (legal-repository-document.r.the-divider-keeps-25-to-75-percent) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "A divider between them can be" |
+| screen.repository-details.counterparty | the Counterparty value with a chevron | ours: Document Fields, first line | no action: opens the Counterparty dropdown | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "the value is a button with a chevron." |
+| screen.repository-details.counterparty-option | a counterparty name | ours: the Counterparty dropdown, one row per stored name, the current one ticked | legal-repository-document.set-counterparty | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Picking another value closes the list, saves at once and shows" |
+| screen.repository-details.counterparty-input | a box to type a name; as the person types, matching stored names show in the dropdown to click, and Enter or a click outside the box saves what was typed | ours: the top of the Counterparty dropdown | legal-repository-document.set-counterparty | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Also if user edits and writes a new name then add that in the list" · pm:request-2026-11-12-repository.md "When user is typing the relevant search option from the list dropdown appear, then user can click if they find the relevant OR press enter / click outside the box to save the value (if exact match in this cas then dont create new duplicate, if approx match then create a new)" |
+| screen.repository-details.type | the Type value with a chevron | ours: Document Fields, second line | no action: opens the Type dropdown | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "the value is a button with a chevron." |
+| screen.repository-details.type-option | Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal or Other | ours: the Type dropdown, the eight values, the current one ticked | legal-repository-document.set-type | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "For Template we would have seven hard coded for now, Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal." · pm:request-2026-11-12-repository.md "It becomes 'Other'" |
+| screen.repository-details.status | the Status value with a chevron; a terminated document reads Terminated · its date | ours: Document Fields, third line | no action: opens the Status dropdown | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "from the Status field on the details page." |
+| screen.repository-details.status-option | Active or Expired, as worked out, and Terminated | ours: the Status dropdown, two choices | legal-repository-document.set-terminated | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Any Legal role can set this" |
+| screen.repository-details.end-date | the End date, or blank | ours: Document Fields, fourth line | no action: opens the End date calendar | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "same as the date editor in 11.6." |
+| screen.repository-details.end-date-day | a day of the month | ours: the End date calendar's grid; Intake's own date picker (see screen.intake-list.due-button) | legal-repository-document.set-end-date | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Picking a day saves at once and shows" |
+| screen.repository-details.end-date-today | Today | ours: the End date calendar, under the grid; Intake's own date picker (see screen.intake-list.due-button) | legal-repository-document.set-end-date | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "same as the date editor in 11.6." · pm:request-2026-11-12-repository.md "the current date marked, and a" · pm:request-2026-11-12-repository.md "Match Intake exactly" |
+| screen.repository-details.end-date-clear | Clear | ours: the End date calendar, under the grid, beside Today; Intake's own date picker (see screen.intake-list.due-button) | legal-repository-document.set-end-date | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Yes, a Clear link" |
+| screen.repository-details.end-date-prev-month | Previous month | ours: the End date calendar, beside the month title; Intake's own date picker (see screen.intake-list.due-button) | no action: shows the month before | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "with Previous month / Next month, weekdays Monday first" |
+| screen.repository-details.end-date-next-month | Next month | ours: the End date calendar, beside the month title; Intake's own date picker (see screen.intake-list.due-button) | no action: shows the month after | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "with Previous month / Next month, weekdays Monday first" |
+| screen.repository-details.renewal | the Renewal value with a chevron, or blank | ours: Document Fields, fifth line | no action: opens the Renewal dropdown | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "the value is a button with a chevron." |
+| screen.repository-details.renewal-option | Auto, Manual or None | ours: the Renewal dropdown, the current one ticked | legal-repository-document.set-renewal | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "A Legal user can set the agreement's Renewal to None by hand" |
+| screen.repository-details.custom-field | a custom field's label and value | ours: Custom Fields, one line each, in document order | no action: view only; highlights where the value was read (legal-repository-field.r.a-click-highlights-the-source-passage) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Clicking a custom field highlights, in the document on the right," |
+| screen.repository-details.custom-text | a text value, shown as a small button | ours: Custom Fields, the value side of a text field | no action: opens its box with the value, Cancel and Save | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "the value is shown as a small button." |
+| screen.repository-details.custom-text-input | the value in a text input; Enter saves | ours: the box under the value | legal-repository-field.edit | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Enter or Save keeps it and shows" |
+| screen.repository-details.custom-text-save | Save, off until the text has changed and is not empty | ours: the box under the value, beside Cancel | legal-repository-field.edit | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Save is off until the text has changed and is not empty." |
+| screen.repository-details.custom-text-cancel | Cancel | ours: the box under the value | no action: closes the box and drops the change | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Escape, Cancel or a click outside drops the change." |
+| screen.repository-details.custom-date | a date value | ours: Custom Fields, the value side of a date field | no action: opens a small calendar on the month of the current value | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "clicking opens a small calendar on the month of the current date" |
+| screen.repository-details.custom-date-day | a day of the month | ours: the custom date calendar's grid; Intake's own date picker (see screen.intake-list.due-button) | legal-repository-field.edit | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Picking a day saves at once and shows" |
+| screen.repository-details.custom-date-today | Today | ours: the custom date calendar, under the grid; Intake's own date picker (see screen.intake-list.due-button) | legal-repository-field.edit | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "the current date marked, and a" · pm:request-2026-11-12-repository.md "Match Intake exactly" |
+| screen.repository-details.custom-date-prev-month | Previous month | ours: the custom date calendar, beside the month title; Intake's own date picker (see screen.intake-list.due-button) | no action: shows the month before | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "with Previous month / Next month, weekdays Monday first" |
+| screen.repository-details.custom-date-next-month | Next month | ours: the custom date calendar, beside the month title; Intake's own date picker (see screen.intake-list.due-button) | no action: shows the month after | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "with Previous month / Next month, weekdays Monday first" |
+| screen.repository-details.switcher | the document's name with a chevron | ours: the document pane's header, on the left | no action: opens the switcher with its search box and its list of added documents | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "opens a switcher with a" |
+| screen.repository-details.switcher-search | Search documents | ours: the top of the switcher | no action: narrows the switcher's list, searched on the server (legal-repository-document.r.what-the-switcher-lists) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "the search narrows it." |
+| screen.repository-details.switcher-item | a document's name, then its counterparty · type | ours: the switcher's list | no action: opens that document's details page in place | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Picking one opens that document's details page in place." |
+| screen.repository-details.download | Download | ours: the document pane's header, before × | legal-repository-document.download | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "downloads the file (12.1)." |
+| screen.repository-details.document | the signed file, every page as it is | ours: the document pane's body, scrolling down | no action: read-only (legal-repository-document.r.the-viewer-shows-the-signed-file-as-it-is) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "nothing in it can be edited." |
+
+## Screen cases
+
+A screen case cell holds one id. The four keyboard rows of the Upload menu, the End date calendar,
+the delete dialog and the details page name legal-repository-document.r.the-keys-the-request-does-not-give
+for the keys the request leaves out; the keys it does give (Escape first closes what is open, the
+divider's arrows, Home and End) stay legal-repository-document.r.the-keyboard-way, which the list's
+row names.
+
+| id | case | rule, example or reason |
+|---|---|---|
+| screen.repository-list.k.figures | figures | legal-repository-document.r.a-chip-offers-only-values-in-use |
+| screen.repository-list.k.before-first-answer | before-first-answer | legal-repository-document.r.the-list-loads-as-the-intake-list-does |
+| screen.repository-list.k.loads-in-pieces | loads-in-pieces | legal-repository-document.r.the-list-loads-as-the-intake-list-does |
+| screen.repository-list.k.direct-link | direct-link | legal-repository-document.x.a-shared-repository-link |
+| screen.repository-list.k.filter-cleared | filter-cleared | legal-repository-document.x.all-keeps-the-search |
+| screen.repository-list.k.partly-loaded | partly-loaded | legal-repository-document.r.the-list-loads-as-the-intake-list-does |
+| screen.repository-list.k.piece-fails | piece-fails | legal-repository-document.r.the-list-loads-as-the-intake-list-does |
+| screen.repository-list.k.speed | speed | n/a: no Repository load target is set yet; the list reads 25 documents a time as the Intake list does under target.intake-list-page, and the Repository's own targets wait on the four feature pages' load and cost questions |
+| screen.repository-list.k.how-records-open | how-records-open | legal-repository-document.r.the-details-page-opens-in-place |
+| screen.repository-list.k.keyboard | keyboard | legal-repository-document.r.the-keyboard-way |
+| screen.repository-upload-menu.k.figures | figures | n/a: the menu shows no number or total |
+| screen.repository-upload-menu.k.before-first-answer | before-first-answer | n/a: the menu draws Upload Files at once; which sources sit under Add from comes from the platform's connections, read with the list page before the menu can be opened |
+| screen.repository-upload-menu.k.loads-in-pieces | loads-in-pieces | n/a: the menu holds at most three items and nothing in it comes in pieces |
+| screen.repository-upload-menu.k.speed | speed | n/a: the menu makes no read of its own when it opens |
+| screen.repository-upload-menu.k.how-records-open | how-records-open | n/a: the menu names no record |
+| screen.repository-upload-menu.k.keyboard | keyboard | legal-repository-document.r.the-keys-the-request-does-not-give |
+| screen.repository-sharepoint-picker.k.figures | figures | n/a: Microsoft's own screen; the app draws nothing in it |
+| screen.repository-sharepoint-picker.k.before-first-answer | before-first-answer | n/a: Microsoft's own screen; what it shows while it loads is Microsoft's |
+| screen.repository-sharepoint-picker.k.loads-in-pieces | loads-in-pieces | n/a: Microsoft's own screen; the app reads nothing in pieces for it |
+| screen.repository-sharepoint-picker.k.speed | speed | n/a: Microsoft's own screen; the app sets no target on another company's picker |
+| screen.repository-sharepoint-picker.k.how-records-open | how-records-open | n/a: it names SharePoint files, which are not records of this app until they are copied in |
+| screen.repository-sharepoint-picker.k.keyboard | keyboard | n/a: Microsoft's own picker; its keys are Microsoft's |
+| screen.repository-google-drive-picker.k.figures | figures | n/a: Google's own screen; the app draws nothing in it |
+| screen.repository-google-drive-picker.k.before-first-answer | before-first-answer | n/a: Google's own screen; what it shows while it loads is Google's |
+| screen.repository-google-drive-picker.k.loads-in-pieces | loads-in-pieces | n/a: Google's own screen; the app reads nothing in pieces for it |
+| screen.repository-google-drive-picker.k.speed | speed | n/a: Google's own screen; the app sets no target on another company's picker |
+| screen.repository-google-drive-picker.k.how-records-open | how-records-open | n/a: it names Google Drive files, which are not records of this app until they are copied in |
+| screen.repository-google-drive-picker.k.keyboard | keyboard | n/a: Google's own picker; its keys are Google's |
+| screen.repository-end-date-calendar.k.figures | figures | n/a: the calendar shows dates and the picked range, no count |
+| screen.repository-end-date-calendar.k.before-first-answer | before-first-answer | n/a: the calendar reads nothing; it draws at once |
+| screen.repository-end-date-calendar.k.loads-in-pieces | loads-in-pieces | n/a: the calendar reads nothing |
+| screen.repository-end-date-calendar.k.speed | speed | n/a: the calendar reads nothing |
+| screen.repository-end-date-calendar.k.how-records-open | how-records-open | n/a: the calendar names no record |
+| screen.repository-end-date-calendar.k.keyboard | keyboard | legal-repository-document.r.the-keys-the-request-does-not-give |
+| screen.repository-upload-progress.k.figures | figures | legal-repository-import.r.progress-is-one-card-per-batch |
+| screen.repository-upload-progress.k.before-first-answer | before-first-answer | legal-repository-import.add-from-device.r.the-start-message |
+| screen.repository-upload-progress.k.loads-in-pieces | loads-in-pieces | legal-repository-import.r.progress-is-one-card-per-batch |
+| screen.repository-upload-progress.k.direct-link | direct-link | n/a: the card has no address of its own and no link opens it |
+| screen.repository-upload-progress.k.filter-cleared | filter-cleared | n/a: the card has no filter |
+| screen.repository-upload-progress.k.partly-loaded | partly-loaded | legal-repository-import.x.closed-while-running |
+| screen.repository-upload-progress.k.piece-fails | piece-fails | legal-repository-import.check.r.a-step-that-fails |
+| screen.repository-upload-progress.k.speed | speed | n/a: no target is set for how fast a file is checked yet; it waits on the Add feature's load and cost question |
+| screen.repository-upload-progress.k.how-records-open | how-records-open | n/a: a line names a file, not yet a document; an Added file opens from its row in the list |
+| screen.repository-upload-progress.k.keyboard | keyboard | n/a: the card's one control is Close, a plain button |
+| screen.repository-delete-dialog.k.figures | figures | n/a: the dialog shows no number |
+| screen.repository-delete-dialog.k.before-first-answer | before-first-answer | n/a: the dialog reads nothing; it names the row already on screen |
+| screen.repository-delete-dialog.k.loads-in-pieces | loads-in-pieces | n/a: the dialog reads nothing |
+| screen.repository-delete-dialog.k.speed | speed | n/a: the dialog reads nothing |
+| screen.repository-delete-dialog.k.how-records-open | how-records-open | n/a: it names the document being deleted, whose row is behind it on the list |
+| screen.repository-delete-dialog.k.keyboard | keyboard | legal-repository-document.r.the-keys-the-request-does-not-give |
+| screen.repository-retention-warning.k.figures | figures | n/a: the warning shows no number |
+| screen.repository-retention-warning.k.before-first-answer | before-first-answer | n/a: the warning reads nothing; it names the change already made on the page |
+| screen.repository-retention-warning.k.loads-in-pieces | loads-in-pieces | n/a: the warning reads nothing |
+| screen.repository-retention-warning.k.speed | speed | n/a: the warning reads nothing |
+| screen.repository-retention-warning.k.how-records-open | how-records-open | n/a: it names the document already open behind it |
+| screen.repository-retention-warning.k.keyboard | keyboard | legal-repository-document.r.the-keys-the-request-does-not-give |
+| screen.repository-toast.k.figures | figures | n/a: the message shows no number |
+| screen.repository-toast.k.before-first-answer | before-first-answer | n/a: the message reads nothing |
+| screen.repository-toast.k.loads-in-pieces | loads-in-pieces | n/a: the message reads nothing |
+| screen.repository-toast.k.speed | speed | n/a: the message reads nothing; how long it stays is conv.messages.r.repository-messages-copy-intakes |
+| screen.repository-toast.k.how-records-open | how-records-open | n/a: it names the document just deleted, which has no row to open |
+| screen.repository-toast.k.keyboard | keyboard | n/a: the message's one control is Undo, a plain button |
+| screen.repository-details.k.figures | figures | n/a: the page shows words and dates, no count or total |
+| screen.repository-details.k.before-first-answer | before-first-answer | legal-repository-document.r.the-details-page-opens-in-place |
+| screen.repository-details.k.loads-in-pieces | loads-in-pieces | legal-repository-document.r.what-the-switcher-lists |
+| screen.repository-details.k.direct-link | direct-link | q.legal-repository-document-its-own-address |
+| screen.repository-details.k.filter-cleared | filter-cleared | legal-repository-document.r.the-switcher-opens-another-document-in-place |
+| screen.repository-details.k.partly-loaded | partly-loaded | legal-repository-document.x.switcher-past-25 |
+| screen.repository-details.k.piece-fails | piece-fails | conv.deleted-link.r.a-deleted-link-reads-as-deleted |
+| screen.repository-details.k.speed | speed | n/a: no load target is set for the details page yet; the switcher reads 25 documents at a time (legal-repository-document.r.what-the-switcher-lists) |
+| screen.repository-details.k.how-records-open | how-records-open | legal-repository-document.r.the-switcher-opens-another-document-in-place |
+| screen.repository-details.k.keyboard | keyboard | legal-repository-document.r.the-keys-the-request-does-not-give |

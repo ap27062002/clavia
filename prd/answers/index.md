@@ -148,6 +148,42 @@ Thing page: [part-4-requests/obj-lb-request/00-about.md](../part-4-requests/obj-
 - [Submit a request](obj-lb-request-lb-intake-create-request.md) (`obj-lb-request.lb-intake-create-request`)
 - [Run the routing rules over a request](obj-lb-request-lb-intake-route-request.md) (`obj-lb-request.lb-intake-route-request`)
 
+## legal-counterparty-name
+
+Thing page: [part-6-vault/legal-counterparty-name/00-about.md](../part-6-vault/legal-counterparty-name/00-about.md)
+
+- [Put a new counterparty name in the stored list](legal-counterparty-name-add.md) (`legal-counterparty-name.add`)
+
+## legal-repository-document
+
+Thing page: [part-6-vault/legal-repository-document/00-about.md](../part-6-vault/legal-repository-document/00-about.md)
+
+- [Make a Repository document from a file that passed its checks](legal-repository-document-add.md) (`legal-repository-document.add`)
+- [Delete a document, with Undo while the message shows](legal-repository-document-delete.md) (`legal-repository-document.delete`)
+- [Download one document](legal-repository-document-download.md) (`legal-repository-document.download`)
+- [Download a whole group as one .zip](legal-repository-document-download-group.md) (`legal-repository-document.download-group`)
+- [Erase a document when its 7 years of keeping end](legal-repository-document-erase-after-retention.md) (`legal-repository-document.erase-after-retention`)
+- [Change a document's counterparty](legal-repository-document-set-counterparty.md) (`legal-repository-document.set-counterparty`)
+- [Change a document's End date](legal-repository-document-set-end-date.md) (`legal-repository-document.set-end-date`)
+- [Change a document's Renewal](legal-repository-document-set-renewal.md) (`legal-repository-document.set-renewal`)
+- [Mark a document terminated, or undo it](legal-repository-document-set-terminated.md) (`legal-repository-document.set-terminated`)
+- [Change a document's type](legal-repository-document-set-type.md) (`legal-repository-document.set-type`)
+
+## legal-repository-field
+
+Thing page: [part-6-vault/legal-repository-field/00-about.md](../part-6-vault/legal-repository-field/00-about.md)
+
+- [Correct the value of one custom field](legal-repository-field-edit.md) (`legal-repository-field.edit`)
+
+## legal-repository-import
+
+Thing page: [part-6-vault/legal-repository-import/00-about.md](../part-6-vault/legal-repository-import/00-about.md)
+
+- [Add signed files from SharePoint or Google Drive through the company connection](legal-repository-import-add-from-connection.md) (`legal-repository-import.add-from-connection`)
+- [Upload signed files from the computer into the Repository](legal-repository-import-add-from-device.md) (`legal-repository-import.add-from-device`)
+- [A document every signer signed in DocuSign lands in the Repository, exactly once](legal-repository-import-add-signed-in-clavia.md) (`legal-repository-import.add-signed-in-clavia`)
+- [Check an incoming file, and add it only if it is signed by all and readable](legal-repository-import-check.md) (`legal-repository-import.check`)
+
 ## obj-lb-contract-review-clause
 
 Thing page: [part-7-contracts/obj-lb-contract-review-clause/00-about.md](../part-7-contracts/obj-lb-contract-review-clause/00-about.md)

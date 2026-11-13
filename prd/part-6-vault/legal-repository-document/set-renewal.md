@@ -1,0 +1,136 @@
+---
+id: legal-repository-document.set-renewal
+kind: action
+thing: legal-repository-document
+verb: update
+title: Change a document's Renewal
+feature: feat.repository-details.scope.document-fields
+who_may: [actor.lawyer, actor.legal-admin]
+started_from: [screen.repository-details.renewal-option]
+started_by: []
+touches: []
+writes_fields: [legal-repository-document.f.renewal, legal-repository-document.f.last-updated, legal-repository-document.f.erase-not-before, legal-repository-document.f.auto-renewal-ended-on]
+writes_history: []
+edits_kinds: []
+reads: []
+ours: no-code-yet
+status: draft
+old_ids: []
+---
+
+# Change a document's Renewal
+
+<!-- made by build.py: start. Do not edit by hand. -->
+> **Full answer:** [answers/legal-repository-document-set-renewal.md](../../answers/legal-repository-document-set-renewal.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
+<!-- made by build.py: end -->
+
+## 1. What it does
+A Legal user records how a document renews: Auto, Manual or None, picked in the Renewal field of its
+details page.
+The value is saved at once, Last updated moves, and the status and Last renewal are worked out again,
+since Expired depends on Renewal too. Nothing of this is built yet (`ours: no-code-yet`).
+
+This is how a Legal user records a cancelled auto-renewal in this version: the notice of
+non-renewal cannot be linked to its agreement, so the person sets the agreement's Renewal to None by
+hand, and it expires on its End date. Detecting it is planned for later
+(feat.repository-details.scope.cancelled-renewals-detected). What every Document Field edit shares
+is on the thing page: legal-repository-document.r.a-field-dropdown-saves-at-once,
+legal-repository-document.r.last-updated-moves-on-every-change and
+legal-repository-document.r.two-people-change-one-document. Switching an auto-renewing
+agreement to Manual or None starts its 7 years that day (legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day), so it never
+makes a document due at once; if another Renewal change ever does, the save first warns that the
+document will be erased in 24 hours, as
+legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first. The change
+writes no history row (legal-repository-document.history.none). A change from Auto to Manual or None
+after the End date passed stores that day in legal-repository-document.f.auto-renewal-ended-on, and a
+change back to Auto empties it (legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day).
+It sets legal-repository-document.f.erase-not-before when it makes the document past its 7 years and clears it when it ends that, as legal-repository-document.r.a-newly-due-document-waits-a-day says.
+
+## 2. Rules
+
+#### legal-repository-document.set-renewal.r.a-picked-renewal-is-saved · A Renewal picked by hand is saved, and the status follows it
+**When** a Legal user picks Auto, Manual or None as a document's Renewal, **the system shall** store it and work the status and Last renewal out again, so a document past its End date reads Active with "Auto-renewed on <date>" under Auto, and Expired under Manual or None.
+
+```rule
+id: legal-repository-document.set-renewal.r.a-picked-renewal-is-saved
+ears: event
+uses: [legal-repository-document.f.renewal, legal-repository-document.c.is-expired, legal-repository-document.f.last-renewal, legal-repository-document.f.erase-not-before, legal-repository-document.f.auto-renewal-ended-on]
+cases: [time]
+states: [legal-repository-document.s.active, legal-repository-document.s.expired, legal-repository-document.s.past-retention]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.set-renewal.x.the-acme-msa-renewal-is-cancelled, legal-repository-document.set-renewal.x.auto-saves-an-old-nda]
+proofs: []
+sources:
+  - pm:request-2026-11-12-repository.md "A Legal user can set the agreement's Renewal to None by hand; it then becomes Expired when its End date passes."
+  - pm:request-2026-11-12-repository.md "Changing Renewal or End date can change the status, because Expired depends on both."
+  - pm:request-2026-11-12-repository.md "renews by itself unless notice is given."
+  - pm:request-2026-11-12-repository.md "renews only if both sides agree."
+  - pm:request-2026-11-12-repository.md "ends on its End date."
+```
+
+## 3. Examples
+
+```example
+id: legal-repository-document.set-renewal.x.the-acme-msa-renewal-is-cancelled
+rules: [legal-repository-document.set-renewal.r.a-picked-renewal-is-saved]
+case: happy path
+states: [legal-repository-document.s.active, legal-repository-document.s.expired]
+given:
+  - "Acme MSA" has End date 31 Dec 2025 and Renewal Auto; on 12 Nov 2026 it reads Active, Last renewal "Auto-renewed on 31 Dec 2025"
+  - Acme's notice of non-renewal for that date sits in the Repository as its own document
+when: Ana, a Legal Senior, picks None in its Renewal field
+then:
+  - the message reads "Renewal set to None by Ana Silva."
+  - it reads Expired, and Last renewal is blank
+  - read back: Ana goes back to the list; the row reads Expired, and the Status chip counts it under Expired
+proof: none
+```
+
+```example
+id: legal-repository-document.set-renewal.x.auto-saves-an-old-nda
+rules: [legal-repository-document.set-renewal.r.a-picked-renewal-is-saved]
+case: time
+states: [legal-repository-document.s.expired, legal-repository-document.s.active, legal-repository-document.s.past-retention]
+given:
+  - "Birch Labs NDA" has End date 30 Apr 2018 and a blank Renewal, so it reads Expired; Ana uploaded it at 09:00 today, already past its 7 years, so it waits for the retention erase from 09:00 tomorrow
+  - the NDA in fact renews by itself
+when: before the timer runs, Raj, a Legal Junior, picks Auto in its Renewal field
+then:
+  - it reads Active, Last renewal "Auto-renewed on 30 Apr 2026"
+  - read back: the retention timer runs and does not erase it; the list still shows "Birch Labs NDA", Active
+proof: none
+```
+
+## 4. Ripple
+None: the Renewal is held on the document itself and links to nothing.
+
+## 5. People part way through
+| id | state or kind | answer | what happens to the person | rule | status | source |
+|---|---|---|---|---|---|---|
+| legal-repository-document.set-renewal~legal-repository-document.s.past-retention | legal-repository-document.s.past-retention | clear | a document waiting for the retention erase that is set to Auto, back in force, stops waiting: the next run reads the condition again and keeps it | legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased | decided | see legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased |
+
+## 6. Other cases
+| id | case | rule, example or reason |
+|---|---|---|
+| legal-repository-document.set-renewal.k.same-time | same-time | legal-repository-document.r.two-people-change-one-document |
+| legal-repository-document.set-renewal.k.copy | copy | n/a: changing a Renewal copies nothing; the value is held on the one document |
+| legal-repository-document.set-renewal.k.outside | outside | n/a: the value is saved inside the app and sent nowhere; the counterparty is not told by Clavia |
+| legal-repository-document.set-renewal.k.who-may | who-may | legal-repository-document.r.only-legal-roles-use-the-repository |
+| legal-repository-document.set-renewal.k.server-check | server-check | legal-repository-document.r.every-call-is-checked-at-the-server |
+| legal-repository-document.set-renewal.k.time | time | legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day |
+| legal-repository-document.set-renewal.k.changed-while-open | changed-while-open | legal-repository-document.r.two-people-change-one-document |
+| legal-repository-document.set-renewal.k.empty-input | empty-input | n/a: the dropdown offers Auto, Manual and None only; a blank Renewal is left only by the extractor, and once a value is picked it cannot be made blank again |
+| legal-repository-document.set-renewal.k.deleted-link | deleted-link | legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends |
+
+## 7. Screen text that must match
+| id | screen control | text shown | what really happens | rule | match |
+|---|---|---|---|---|---|
+| legal-repository-document.set-renewal.t.set-to | screen.repository-details.renewal-option | Renewal set to <value> by <person>. | the Renewal is saved, Last updated moves, and the status and Last renewal may change with it, which the message does not say | legal-repository-document.set-renewal.r.a-picked-renewal-is-saved | n/a: no code yet |
+| legal-repository-document.set-renewal.t.erase-warning | screen.repository-details.renewal-option | a warning that the document will be erased in 24 hours, with Cancel | the Renewal change is saved only when the person confirms, and the first retention run 24 hours or more later erases the document for good; Cancel saves nothing. Under legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day no change from Auto makes a document due at once, so this warning shows only if a Renewal change ever does (dec.2026-11-13.warn-before-an-edit-makes-it-due, dec.2026-11-13.every-newly-due-document-waits-a-day, dec.2026-11-13.renewal-none-starts-the-clock-that-day) | legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first | n/a: no code yet |
+
+## 8. Open questions
+
+None: the three values and their effect on the status come from the request, and every other case
+is a rule on the thing page.
