@@ -145,7 +145,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 12 | 0 | 14 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 5 | 0 | 3 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 12 | 0 | 10 |
-| [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 11 | 0 | 10 |
+| [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 12 | 0 | 11 |
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 8 | 0 | 7 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 10 | 0 | 9 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 5 |
@@ -158,7 +158,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Run a playbook on a request's document from its side pane](part-4-requests/legal-document/run-playbook.md) | legal-document.run-playbook | action | draft | 13 | 0 | 10 |
 | [Save a document's live doc as its next version](part-4-requests/legal-document/save-version.md) | legal-document.save-version | action | removed | 7 | 0 | 4 |
 | [Track the changes typed into a request's document](part-4-requests/legal-document/track-changes.md) | legal-document.track-changes | action | draft | 4 | 0 | 6 |
-| [Undo an applied suggestion on a request's document](part-4-requests/legal-document/undo-suggestion.md) | legal-document.undo-suggestion | action | draft | 3 | 0 | 0 |
+| [Undo an applied suggestion on a request's document](part-4-requests/legal-document/undo-suggestion.md) | legal-document.undo-suggestion | action | draft | 4 | 0 | 0 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 3 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 12 | 1 | 5 |

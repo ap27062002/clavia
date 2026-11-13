@@ -5,7 +5,7 @@ import { clearsRecord } from '@/word/engine/undo/messages'
 import { applyCardStateFor, unappliedCodesIn } from '@/word/unapplied/unapplied'
 import type { ReviewClause } from '../logic/reviewClauses'
 import { toEngineClause } from '../logic/reviewClauses'
-import { type AcceptButtonState, acceptStateOf, appliedIn, keepApplyTrace } from '../logic/wordRecords'
+import { type AcceptButtonState, acceptStateOf, appliedIn, appliedWithoutTracking, keepApplyTrace } from '../logic/wordRecords'
 import type { ApplyMode } from '../types'
 import { useEventCallback } from './useEventCallback'
 
@@ -102,6 +102,9 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
     return clause ? acceptStateOf(clause, records) : undefined
   }
 
+  // an apply without tracking is permanent: it offers no Undo (LB-636)
+  const canUndo = (clauseId: string) => !appliedWithoutTracking(records, clauseId)
+
   const appliedClauseIds = useMemo(() => appliedIn(records), [records])
   // the other side of the same records: applies that changed nothing, and why
   const unappliedCodes = useMemo(() => unappliedCodesIn(records), [records])
@@ -115,6 +118,7 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
     unappliedCodes,
     applySuggestion,
     undoSuggestion,
+    canUndo,
     commentSuggestion,
     acceptOrUndo,
     getAcceptState,

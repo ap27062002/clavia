@@ -158,7 +158,7 @@ function ReviewBody({
       onComment: canApply
         ? (text) => word.commentSuggestion(id, text, true).then((ok) => ok !== false)
         : undefined,
-      onUndo: canWrite ? () => { write(id, false, word.undoSuggestion(id)) } : undefined,
+      onUndo: canWrite && word.canUndo(id) ? () => { write(id, false, word.undoSuggestion(id)) } : undefined,
       onDismiss: () => { setDismissed(id, true) },
       onRestore: () => { setDismissed(id, false) },
       onEditWithAi: (instruction) => session.onEditWithAi(id, instruction),

@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Undo" on Ask Clavia tab of a request document's side pane (target, no code yet: on a clause card once it is applied); "Undo" on Playbook tab of a request document's side pane (target, no code yet: on a card once it is applied).
 - **Where the code starts it:** `screen.request-doc-playbook.undo`, `screen.request-doc-ask.card-undo`.
-- **Its own rules:** 3 (3 decided).
+- **Its own rules:** 4 (4 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-document.l.artifact → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -28,7 +28,7 @@ After a suggestion or one of Clavia's clause cards was applied (legal-document.a
 ## 2. Rules it follows
 
 #### legal-document.undo-suggestion.r.undo-takes-the-apply-back · Undo puts the clause back as it was before the apply
-**When** a person who may apply presses Undo on an applied card, **the system shall** take that apply back out of the live doc of the version it was applied to (dec.2026-11-10.the-side-pane-works-on-the-version-on-show; for an older version not built yet, as legal-document.run-playbook §1 says) (the tracked change, the plain words or the words and their comment, whichever it wrote), put the clause's words back as they were before it, and show the card open again, as the Word add-in's Undo does.
+**When** a person who may apply presses Undo on an applied card, **the system shall** take that apply back out of the live doc of the version it was applied to (dec.2026-11-10.the-side-pane-works-on-the-version-on-show; for an older version not built yet, as legal-document.run-playbook §1 says) (the tracked change, or the words and their comment, whichever it wrote; an apply without tracking offers no Undo, legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo), put the clause's words back as they were before it, and show the card open again, as the Word add-in's Undo does.
 - Status: decided; answered: q.legal-document-apply-suggestion-writes-the-document, q.legal-document-run-playbook-same-as-word.
 - Example legal-document.undo-suggestion.x.ana-undoes-fallback-1: Given Ana applied Fallback 1 to the Northwind NDA's Term clause as a tracked change. When Ana presses Undo on that card. Then the Term clause reads as it did before, with no tracked change of Ana's on it, and the card is open again; read back: the reopened document shows the Term clause with its old words.
 
@@ -41,6 +41,11 @@ After a suggestion or one of Clavia's clause cards was applied (legal-document.a
 **If** the applied words changed after the apply (someone typed in them, or accepted or rejected the tracked change), **then the system shall** refuse the undo with the Doc API's paragraph guard, overwrite nothing, and the card **shall** say the clause changed since and offer Re-run.
 - Status: decided; answered: q.legal-document-apply-suggestion-clause-changed-since.
 - Example legal-document.undo-suggestion.x.ben-accepted-it-first: Given Ana applied Fallback 1 to the Term clause as a tracked change, and Ben accepted it in Show changes. When Ana presses Undo on the card. Then the accepted words stay, and Ana's card says the clause changed since, with Re-run.
+
+#### legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo · An apply without tracking offers no Undo
+**While** a clause stays applied with Apply without tracking, **the system shall** show its applied card without Undo, also when the document is opened again; a clause applied as a tracked change or with a comment **shall** keep its Undo.
+- Status: decided; answered: q.legal-document-apply-suggestion-apply-choice-notes.
+- Example legal-document.undo-suggestion.x.ana-applies-without-tracking: Given Ana, who has the Legal app role, has the Northwind NDA's Term clause card open, with its suggestion not yet applied. When Ana picks Apply without tracking, and the wording lands. Then the card says Applied and shows no Undo; read back: Ana closes and opens the document again, and the Term card still shows Applied with no Undo.
 
 ## 3. What happens to linked things
 
@@ -88,6 +93,7 @@ None: no row on its page says the screen and the system disagree.
 
 - [q.legal-document-apply-suggestion-writes-the-document](../part-4-requests/legal-document/apply-suggestion.md) (one-way door, answered): Does Apply in a request document's side pane write into the request's live document, as the Word add-in writes into Word: Apply as tracked change in the person's name, Apply without tracking as plain words, Apply with comment as a tracked change with a comment, and Undo takes it back? If no answer: wait.
 - [q.legal-document-playbook-who-may-run-and-apply](../part-4-requests/legal-document/run-playbook.md) (one-way door, answered): Who may run a playbook on a request's document, and apply, undo or refine its suggestions? The request proposes the person who created the request and legal, checked on the server. Applying writes into the document, and dec.2026-11-03.only-legal-types-into-a-document lets only the legal side type into it. If no answer: wait.
+- [q.legal-document-apply-suggestion-apply-choice-notes](../part-4-requests/legal-document/apply-suggestion.md) (two-way door, answered): Should each Apply choice say on hover whether it can be undone, and should an apply without tracking keep its Undo? If no answer: a note beside each choice on hover, and no Undo after Apply without tracking, as the ticket asks.
 - [q.legal-document-apply-suggestion-clause-changed-since](../part-4-requests/legal-document/apply-suggestion.md) (two-way door, answered): A card's clause changed in the document after the run or Clavia read it, or another person applies to it at the same moment, or the write fails. What does Apply (or Undo) do? If no answer: the Doc API's paragraph guard refuses it, nothing is overwritten, the card says the clause changed since and offers Re-run, a failed write leaves the card open with the reason, the Apply menu is off while its write runs.
 - [q.legal-document-apply-suggestion-locked-server-refuses](../part-4-requests/legal-document/apply-suggestion.md) (two-way door, answered): On a document out for signature or signed, Apply is off on screen (dec.2026-11-10.apply-only-on-older-versions). Should the server also refuse an apply to it, so nothing can change those documents even if someone calls it directly? Asked of Apoorva Ankit in Atlas LB-542 comment e_6af2fd11fca19c09b4c036e8 (2026-11-10), question 3. If no answer: yes, the server refuses too.
 - [q.legal-document-apply-suggestion-read-only-document](../part-4-requests/legal-document/apply-suggestion.md) (two-way door, answered): A document that cannot be typed into (an older version on show, out for signature or signed, added before editing was ready) still shows a run's cards. What does Apply do there? If no answer: Apply is off on every card, with the same reason the page gives for typing, and the server refuses it too.

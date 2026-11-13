@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**166 confirmed, 0 still to check, 242 dropped.**
+**168 confirmed, 0 still to check, 242 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 4 |
-| normal | 162 |
+| normal | 164 |
 
 | kind | rows |
 |---|---|
 | missing-action | 5 |
 | marked-not-built | 3 |
 | missing-screen-control | 2 |
-| rule-differs | 128 |
+| rule-differs | 130 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -56,6 +56,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-633-close-canvas-optional | 1 |
 | slice.lb-633-new-chat-playbook-import | 1 |
 | slice.lb-633-request-chats-playbook-import | 1 |
+| slice.lb-636-apply-choice-notes | 2 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -147,7 +148,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 26 |
 | part-2-playbooks | 62 |
-| part-4-requests | 75 |
+| part-4-requests | 77 |
 | part-9-settings | 3 |
 
 ## Confirmed: privacy (4)
@@ -159,7 +160,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-the-download-run-gives-dec-2026-11 | privacy | legal-document.download.r.the-copy-holds-only-threads-the-person-may-read | q.legal-document-download-assignee-reads-all, answered no under dec.2026-11-01.teams-and-roles-decide-visibility: a Non-Legal reader, assignee or not, gets only the threads they are tagged in. | Word Comments v23 treats the request assignee or delegate like legal, so a non-legal assignee downloads a Word copy with every thread on the version. | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_23.json "boolean limited = !(legal \|\| handles)" | slice.legal-document-download |
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 
-## Confirmed: normal (162)
+## Confirmed: normal (164)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -267,6 +268,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.add.r.an-upload-shows-the-working-card | rule-differs | legal-document.add.r.an-upload-shows-the-working-card | a new document's upload shows the working card in the open pane, a new version's in the Upload v<n> dialog, red with Try again on a failure | the Upload a document control and the Upload button said Uploading… and Adding…, and a failure was a toast | fe:clavia/intake/UploadVersionDialog.tsx "onRetry={() => void go(run)}" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position.opens-on-the-suggestion | rule-differs | legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position | a suggestion card opens on the playbook's Starting Position; the wording Clavia suggested stays in the list, and a person's pick is kept | the card opens on the analysis's first wording, a Fallback 1 or 2 at times, so Apply with nothing picked puts in a fallback | fe:review/logic/reviewClauseRows.ts "...(options[0] ? { optionId: options[0].id } : {})," | slice.lb-608-card-opens-on-starting-position |
 | rule-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.duplicated-sentence | rule-differs | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | Apply puts the picked wording in place of the clause's words | the review kept one quoted sentence as the clause's original while its suggestion rewrote the whole paragraph, so Apply inserted the suggestion's copy of the next sentence and left the document's own (LB-586) | be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_15.json "Never add or repeat a sentence of the contract that is outside clauseText" | slice.legal-document-apply-replaces-the-clause-words |
+| rule-differs:legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone.no-note | rule-differs | legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone | each Apply choice says beside the menu, on hover, whether it can be undone | the Apply menu lists the three choices with no word on what each does | fe:review/parts/CardControls.tsx "Apply, with a menu for how: tracked, without tracking, or with a comment." | slice.lb-636-apply-choice-notes |
 | rule-differs:legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole.cut-at-160px | rule-differs | legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole | the Apply menu shows each choice whole, as wide as its longest choice and inside the pane | the Apply menu shares the card menus' fixed 160px width and cuts each label with an ellipsis, so Apply as tracked change reads Apply as tracked cha… | fe:word/word.css "the dropdown (common/menu MENU_SURFACE_CLASS): 160 wide" | slice.lb-628-apply-menu-shows-whole-labels |
 | rule-differs:legal-document.apply-suggestion.r.the-comment-is-a-thread.late-comment-not-added | rule-differs | legal-document.apply-suggestion.r.the-comment-is-a-thread | a comment on an applied card is a comment thread on the new words | Add comment on a card already applied ran the apply again in tracked+comment mode, which finds the clause by its old wording; after a big change of wording it answered low-match and after an untracked apply no-change, so no comment was written (LB-607) | fe:review/session/useWordActions.ts "mode: 'tracked+comment'," | slice.apply-suggestion-late-comment |
 | rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.clause-is-plain-text | rule-differs | legal-document.ask-in-pane.r.a-named-clause-is-a-chip | a clause Clavia redrafts, analyses or flags in its answer is a blue chip ("Indemnification ↗") that selects the clause in the document when clicked | on main the Ask tab draws the agent's #clause: link as a plain same-page link; a click selects nothing in the document | fe:ask/AskScreen.tsx "const runtimeContext = useMemo" | slice.ask-clavia-clause-chip |
@@ -283,6 +285,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | rule-differs | legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | when Clavia's proposal from New Chat or a request's Ask chat writes changes, the request's own document opens beside the chat in the request page's editor with Show changes, Download, Email with Outlook, Open in Word and Open <request number>; a refusal opens nothing and shows the tool's message | nothing reads the propose_edit answer: the canvas has no viewer for a request's document (its kinds are Playbook, RequestDraft and ChatRequest), so after Clavia proposes, no panel opens beside the chat; before propose_edit, edit_doc's generic doc card opened the platform's own viewer (Apoorva Ankit, LB-512) | fe:clavia/artifact/types.ts "ChatRequest: 'ChatRequest'," | slice.legal-document-propose-edits-by-chat |
 | rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.sheet-over-page | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | the Playbook tab in a request document's side pane is the Word add-in's pane, its sheets included: in Word a sheet covers the pane | the review's sheets (View playbook clause, Run a playbook) opened across the whole browser window with the whole page dimmed, not inside the side pane (LB-541) | fe:review/parts/ReviewSheet.tsx "word-rv-sheet word-review-portal" | slice.legal-document-review-sheet-in-pane |
 | rule-differs:legal-document.track-changes.r.every-edit-is-marked.colour | rule-differs | legal-document.track-changes.r.every-edit-is-marked | each person's mark is drawn green when inserted and red, struck through, when deleted, naming the person and the moment | each person's mark was drawn in one blue, inserted and deleted alike, while Clavia's were green and red; a comparison's differences, written as people's marks, showed blue | fe:clavia/clavia.css ".rqp-live ins.tc { color: #1F6E46;" | slice.legal-document-people-marks-red-green |
+| rule-differs:legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo.undo-offered | rule-differs | legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo | a clause applied without tracking shows no Undo, also after the document is opened again | every applied card shows Undo, whatever the apply's mode | fe:review/parts/SuggestionCard.tsx "Undo" | slice.lb-636-apply-choice-notes |
 | rule-differs:legal-email.log-reply.r.a-docx-reply-offers-a-new-version | rule-differs | legal-email.log-reply.r.a-docx-reply-offers-a-new-version | When a logged reply carries a .docx attachment, the system shall offer Add as new version on the request. | The thread shows Add as new version under any reply that has any attachment, a PDF or an image too. Pressing it on a reply with no Word file then fails with The reply has no Word file. | fe:clavia/intake/RequestPage.tsx "replied && e.email?.has_attachments && e.email.message_id" | slice.legal-email-log-reply |
 | rule-differs:legal-email.log-reply.r.matches-by-conversation-id | rule-differs | legal-email.log-reply.r.matches-by-conversation-id | When a new message arrives whose conversationId matches a legal-email row the request already has, the system shall log it against the request with one activity line naming who replied and showing the reply text. | Check stops looking for replies 30 days after the email was sent. A reply on day 31 or later matches the conversation but is never logged, and nothing on the screen says the watch has ended. | be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json "replies are watched for 30 days after sending" | slice.legal-email-log-reply |
 | rule-differs:legal-email.mark-sent | rule-differs | legal-email.mark-sent | Mark an email sent, and log replies. Every sent copy and every reply of a known legal-email row is found and logged. | Legal Email \| Sync reads only the newest 200 legal-email rows whose status is draft or sent, and drafts never leave draft. Once there are more than 200 such rows, older emails inside their 30-day watch are never checked, so their Emailed and replied lines are never written. | be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_0.json "Emails still watched" | slice.legal-email-mark-sent |

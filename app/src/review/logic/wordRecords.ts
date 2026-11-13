@@ -14,6 +14,15 @@ export function appliedIn(records: ClauseRecords): ReadonlySet<string> {
   return new Set(ids)
 }
 
+/**
+ * Whether the clause's apply wrote its wording without tracking (LB-636). Such an apply offers no
+ * Undo: it was applied permanently. Read from the record Word keeps, so it holds after a reload;
+ * a record from before the engine kept `tracked` says nothing, and keeps its Undo.
+ */
+export function appliedWithoutTracking(records: ClauseRecords, clauseId: string): boolean {
+  return records[clauseId]?.tracked === false
+}
+
 /** Whether the clause offers "Accept changes", its undo, or nothing. */
 export function acceptStateOf(clause: ReviewClause, records: ClauseRecords): AcceptButtonState | undefined {
   // a clause that already matches the playbook has nothing to accept

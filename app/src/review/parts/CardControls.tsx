@@ -8,7 +8,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-import { APPLY_MODE_LABEL, APPLY_MODES, DEFAULT_APPLY_MODE, POSITION_FIELD_LABEL, POSITION_INSERT_LABEL } from '../labels'
+import { APPLY_MODE_LABEL, APPLY_MODE_NOTE, APPLY_MODES, DEFAULT_APPLY_MODE, POSITION_FIELD_LABEL, POSITION_INSERT_LABEL } from '../labels'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { isInsertionOnly, redlineForDisplay } from '../logic/buildRedline'
 import type { ApplyMode, ClauseSuggestion, RedlineSpan } from '../types'
 import ClauseMark from './ClauseMark'
@@ -89,6 +90,27 @@ export function PositionChip({
   )
 }
 
+/**
+ * One choice of an Apply menu, with what it does to the document beside it on hover or focus
+ * (LB-636): whether it can be undone. Shared by the review card's menu and the chat card's.
+ */
+export function ApplyModeItem({ mode, onSelect }: { mode: ApplyMode; onSelect: () => void }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <DropdownMenuItem className="word-cp-menu-row" onSelect={onSelect}>
+          <span className="word-cp-menu-label">
+            <span className="word-cp-menu-text">{APPLY_MODE_LABEL[mode]}</span>
+          </span>
+        </DropdownMenuItem>
+      </TooltipTrigger>
+      <TooltipContent align="start" className="word-cp-apply-note" collisionPadding={8} side="left" sideOffset={10}>
+        {APPLY_MODE_NOTE[mode]}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 /** Apply, with a menu for how: tracked, without tracking, or with a comment. */
 export function ApplyMenu({
   modes,
@@ -122,17 +144,7 @@ export function ApplyMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="word-cp-menu word-cp-apply-menu" sideOffset={6}>
         {offered.map((mode) => (
-          <DropdownMenuItem
-            className="word-cp-menu-row"
-            key={mode}
-            onSelect={() => {
-              onApply(mode)
-            }}
-          >
-            <span className="word-cp-menu-label">
-              <span className="word-cp-menu-text">{APPLY_MODE_LABEL[mode]}</span>
-            </span>
-          </DropdownMenuItem>
+          <ApplyModeItem key={mode} mode={mode} onSelect={() => { onApply(mode) }} />
         ))}
       </DropdownMenuContent>
     </DropdownMenu>

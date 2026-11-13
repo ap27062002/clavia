@@ -248,6 +248,25 @@ sources:
   - pm:answers.md "Make the apply box a little bigger so that text does not cutoff"
 ```
 
+#### legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone · Each Apply choice says whether it can be undone
+**When** a person hovers over or moves to a choice in the Apply menu, on a suggestion card or on one of Clavia's clause cards, **the system shall** show beside the menu what that choice does to the document: "Edits appear as tracked changes and can be undone." for Apply as tracked change, "Edits are applied permanently and can't be undone." for Apply without tracking, and "Edits appear as tracked changes with your comment, and can be undone." for Apply with comment.
+
+```rule
+id: legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-apply-suggestion-apply-choice-notes]
+examples: [legal-document.apply-suggestion.x.ana-reads-what-each-apply-does]
+proofs: []
+sources:
+  - pm:answers.md "we want to give info when they hover on option"
+  - fe:review/labels.ts "Edits are applied permanently and can't be undone."
+```
+
 ## 3. Examples
 
 ```example
@@ -429,6 +448,21 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.apply-suggestion.x.ana-reads-what-each-apply-does
+rules: [legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - Ana, who has the Legal app role, has the Northwind NDA's Term clause card open, with its suggestion not yet applied
+when: Ana opens the Apply menu and moves the pointer over Apply without tracking
+then:
+  - beside the menu she reads "Edits are applied permanently and can't be undone."
+  - over Apply as tracked change she reads "Edits appear as tracked changes and can be undone."
+  - read back: nothing is written to the document until she picks a choice
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -599,4 +633,18 @@ level: edge
 who: [product]
 status: answered
 answer: the recommended option — pm:answers.md "Make the apply box a little bigger so that text does not cutoff". Atlas LB-628, raised by Nishtha Sharma (QA), 2026-11-13: "Apply as tracked change is not fully shown". Taken by Sujal Aggarwal on 2026-11-13.
+```
+
+```question
+id: q.legal-document-apply-suggestion-apply-choice-notes
+blocks: [legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone, legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo]
+ask: Should each Apply choice say on hover whether it can be undone, and should an apply without tracking keep its Undo?
+options: [a note beside each choice on hover, and no Undo after Apply without tracking, as the ticket asks (recommended); keep the menu as it is, and Undo for every choice]
+recommended: a note beside each choice on hover, and no Undo after Apply without tracking, as the ticket asks
+default_if_no_answer: a note beside each choice on hover, and no Undo after Apply without tracking, as the ticket asks
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "we want to give info when they hover on option" and "remove undo option which we currenlty get when we click on apply without tracking". Atlas LB-636 and its Cority copy LB-647, raised by Nishtha Sharma (QA), 2026-11-13, with the two notes drawn in its screenshots. Taken by Sujal Aggarwal on 2026-11-13.
 ```

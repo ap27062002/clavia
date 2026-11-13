@@ -41,6 +41,16 @@ export const APPLY_MODE_LABEL: Record<ApplyMode, string> = {
   comment: 'Apply with comment',
 }
 
+/**
+ * What each Apply choice does to the document, shown beside it on hover (LB-636): whether it can
+ * be undone. Without tracking writes the wording straight in, and offers no Undo once applied.
+ */
+export const APPLY_MODE_NOTE: Record<ApplyMode, string> = {
+  tracked: 'Edits appear as tracked changes and can be undone.',
+  untracked: "Edits are applied permanently and can't be undone.",
+  comment: 'Edits appear as tracked changes with your comment, and can be undone.',
+}
+
 export const DEFAULT_APPLY_MODE: ApplyMode = 'tracked'
 
 /**

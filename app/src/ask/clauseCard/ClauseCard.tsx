@@ -23,8 +23,9 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useDocumentHost } from '@/documentHost/context'
 import { clearsRecord } from '@/word/engine/undo/messages'
-import { APPLY_MODE_LABEL, APPLY_MODES } from '@/review/labels'
-import { appliedIn } from '@/review/logic/wordRecords'
+import { APPLY_MODES } from '@/review/labels'
+import { appliedIn, appliedWithoutTracking } from '@/review/logic/wordRecords'
+import { ApplyModeItem } from '@/review/parts/CardControls'
 import type { ApplyMode, RedlineSpan } from '@/review/types'
 import { UnappliedCard } from '@/word/unapplied/UnappliedCard'
 import { applyCardStateFor, applyOutcomeMessage, unappliedIn } from '@/word/unapplied/unapplied'
@@ -94,6 +95,8 @@ export default function ClauseCard({
   }
 
   const isApplied = appliedIn(state.records).has(clauseId)
+  // an apply without tracking is permanent: no Undo once it landed (LB-636)
+  const canUndo = canWrite && !appliedWithoutTracking(state.records, clauseId)
   const unapplied = unappliedIn(state.records, clauseId)
 
   if (!isApplied && state.dismissed) {
@@ -109,7 +112,7 @@ export default function ClauseCard({
         message={applyOutcomeMessage(unapplied.code)}
         onDismiss={dismiss}
         onRetry={canWrite && retryOption ? () => void apply(retryOption, lastMode.current) : undefined}
-        onUndo={canWrite ? () => void undo() : undefined}
+        onUndo={canUndo ? () => void undo() : undefined}
         state={unappliedState}
         title={<p className="word-ask-card-name">{card.subject}</p>}
       />
@@ -120,7 +123,7 @@ export default function ClauseCard({
     return (
       <div className="flex w-full flex-col gap-1">
         <SettledRow
-          canUndo={canWrite}
+          canUndo={canUndo}
           isApplied
           isUndoing={state.pending}
           onUndo={() => void undo()}
@@ -409,11 +412,7 @@ function ApplyPill({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="word-cp-menu word-cp-apply-menu" sideOffset={6}>
         {APPLY_MODES.map((mode) => (
-          <DropdownMenuItem className="word-cp-menu-row" key={mode} onSelect={() => { onApply(mode) }}>
-            <span className="word-cp-menu-label">
-              <span className="word-cp-menu-text">{APPLY_MODE_LABEL[mode]}</span>
-            </span>
-          </DropdownMenuItem>
+          <ApplyModeItem key={mode} mode={mode} onSelect={() => { onApply(mode) }} />
         ))}
       </DropdownMenuContent>
     </DropdownMenu>

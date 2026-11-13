@@ -31,7 +31,7 @@ After a suggestion or one of Clavia's clause cards was applied (legal-document.a
 ## 2. Rules
 
 #### legal-document.undo-suggestion.r.undo-takes-the-apply-back · Undo puts the clause back as it was before the apply
-**When** a person who may apply presses Undo on an applied card, **the system shall** take that apply back out of the live doc of the version it was applied to (dec.2026-11-10.the-side-pane-works-on-the-version-on-show; for an older version not built yet, as legal-document.run-playbook §1 says) (the tracked change, the plain words or the words and their comment, whichever it wrote), put the clause's words back as they were before it, and show the card open again, as the Word add-in's Undo does.
+**When** a person who may apply presses Undo on an applied card, **the system shall** take that apply back out of the live doc of the version it was applied to (dec.2026-11-10.the-side-pane-works-on-the-version-on-show; for an older version not built yet, as legal-document.run-playbook §1 says) (the tracked change, or the words and their comment, whichever it wrote; an apply without tracking offers no Undo, legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo), put the clause's words back as they were before it, and show the card open again, as the Word add-in's Undo does.
 
 ```rule
 id: legal-document.undo-suggestion.r.undo-takes-the-apply-back
@@ -90,6 +90,25 @@ sources:
   - pm:answers.md "the paragraph guard refuses it, nothing is overwritten, the card says the clause changed since and offers Re-run; a failed write leaves the card open with the reason; the Apply menu is off while its write runs"
 ```
 
+#### legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo · An apply without tracking offers no Undo
+**While** a clause stays applied with Apply without tracking, **the system shall** show its applied card without Undo, also when the document is opened again; a clause applied as a tracked change or with a comment **shall** keep its Undo.
+
+```rule
+id: legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo
+ears: state
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-apply-suggestion-apply-choice-notes]
+examples: [legal-document.undo-suggestion.x.ana-applies-without-tracking]
+proofs: []
+sources:
+  - pm:answers.md "remove undo option which we currenlty get when we click on apply without tracking"
+  - fe:review/logic/wordRecords.ts "return records[clauseId]?.tracked === false"
+```
+
 ## 3. Examples
 
 ```example
@@ -129,6 +148,20 @@ given:
 when: Ana presses Undo on the card
 then:
   - the accepted words stay, and Ana's card says the clause changed since, with Re-run
+proof: none
+```
+
+```example
+id: legal-document.undo-suggestion.x.ana-applies-without-tracking
+rules: [legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - Ana, who has the Legal app role, has the Northwind NDA's Term clause card open, with its suggestion not yet applied
+when: Ana picks Apply without tracking, and the wording lands
+then:
+  - the card says Applied and shows no Undo
+  - read back: Ana closes and opens the document again, and the Term card still shows Applied with no Undo
 proof: none
 ```
 

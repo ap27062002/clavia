@@ -787,6 +787,26 @@ button.word-cp-chip[data-open='true'] .word-cp-chip-label {
   min-width: 160px;
   max-width: calc(100vw - 16px);
 }
+/* What an Apply choice does, beside the menu on hover (LB-636): a white card with dark text,
+   as the ticket draws it, never wider than the pane. Over the tooltip's own near-black look. */
+.word-cp-apply-note[data-slot='tooltip-content'] {
+  /* as wide as the room beside the menu allows (Radix's available width), 240 at most */
+  max-width: max(120px, min(240px, calc(var(--radix-popper-available-width, 240px) - 8px)));
+  padding: 10px 12px;
+  border: 1px solid #edebe8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #201f1e;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: normal;
+  box-shadow: 0 4px 12px -2px #dbd6d1;
+}
+/* no pointer arrow: the ticket's note is a plain card. Radix sets the arrow's display inline,
+   so only !important takes it away */
+.word-cp-apply-note[data-slot='tooltip-content'] svg {
+  display: none !important;
+}
 .word-cp-menu-check {
   width: 12px;
   height: 12px;
