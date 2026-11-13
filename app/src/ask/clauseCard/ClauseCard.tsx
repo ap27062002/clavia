@@ -407,7 +407,7 @@ function ApplyPill({
           <ChevronDown aria-hidden />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="word-cp-menu" sideOffset={6}>
+      <DropdownMenuContent align="end" className="word-cp-menu word-cp-apply-menu" sideOffset={6}>
         {APPLY_MODES.map((mode) => (
           <DropdownMenuItem className="word-cp-menu-row" key={mode} onSelect={() => { onApply(mode) }}>
             <span className="word-cp-menu-label">

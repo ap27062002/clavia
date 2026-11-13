@@ -145,7 +145,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 12 | 0 | 14 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 5 | 0 | 3 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 10 | 1 | 8 |
-| [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 10 | 0 | 9 |
+| [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 11 | 0 | 10 |
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 8 | 0 | 7 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 9 | 0 | 8 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 4 |

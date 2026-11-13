@@ -780,6 +780,13 @@ button.word-cp-chip[data-open='true'] .word-cp-chip-label {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* The Apply menu (LB-628): as wide as its longest choice, "Apply as tracked change", which the
+   160px menu cut to "Apply as tracked cha…"; never under 160, never wider than the pane */
+.word-cp-menu.word-cp-apply-menu {
+  width: max-content;
+  min-width: 160px;
+  max-width: calc(100vw - 16px);
+}
 .word-cp-menu-check {
   width: 12px;
   height: 12px;

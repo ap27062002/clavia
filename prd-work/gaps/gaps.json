@@ -3913,6 +3913,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole.cut-at-160px",
+   "kind": "rule-differs",
+   "book_id": "legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole",
+   "part": "part-4-requests",
+   "target_says": "the Apply menu shows each choice whole, as wide as its longest choice and inside the pane",
+   "code_does": "the Apply menu shares the card menus' fixed 160px width and cuts each label with an ellipsis, so Apply as tracked change reads Apply as tracked cha…",
+   "source": "fe:word/word.css \"the dropdown (common/menu MENU_SURFACE_CLASS): 160 wide\"",
+   "severity": "normal",
+   "slice": "slice.lb-628-apply-menu-shows-whole-labels",
+   "feature": "feat.request-doc-playbook-ask.scope.apply",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-628 (13 Nov): make the apply box bigger so no text is cut",
+   "found_by": "check-today-lb-628",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.apply-suggestion.r.the-comment-is-a-thread.late-comment-not-added",
    "kind": "rule-differs",
    "book_id": "legal-document.apply-suggestion.r.the-comment-is-a-thread",

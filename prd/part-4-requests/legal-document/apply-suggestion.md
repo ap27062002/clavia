@@ -230,6 +230,24 @@ sources:
   - pm:answers.md "open every card on Starting Position. The suggested wording stays in the list"
 ```
 
+#### legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole · The Apply menu shows each choice's words whole
+**When** a person opens the Apply menu on a suggestion card or on one of Clavia's clause cards, **the system shall** show each choice (Apply as tracked change, Apply without tracking, Apply with comment) in full, never cut short; the menu **shall** be as wide as its longest choice and no narrower than the card's other menus, and **shall** stay inside the pane.
+
+```rule
+id: legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole
+ears: event
+uses: []
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-apply-suggestion-apply-menu-width]
+examples: [legal-document.apply-suggestion.x.ana-reads-every-apply-choice]
+proofs: []
+sources:
+  - pm:answers.md "Make the apply box a little bigger so that text does not cutoff"
+```
+
 ## 3. Examples
 
 ```example
@@ -400,6 +418,17 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.apply-suggestion.x.ana-reads-every-apply-choice
+rules: [legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole]
+given: Ana runs the NDA playbook on RQ-2048's Mutual NDA in the Word pane, and the Term clause has a suggestion card
+when: Ana opens the card's Apply menu
+then:
+  - the menu reads Apply as tracked change, Apply without tracking and Apply with comment, each in full, with no "…"
+  - the card's position menu next to it is as wide as before
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -556,4 +585,18 @@ level: edge
 who: [product]
 status: answered
 answer: option A, the recommended one — pm:answers.md "open every card on Starting Position. The suggested wording stays in the list". Asked of Apoorva Ankit on Atlas LB-608 (skip means A); Sujal Aggarwal, in chat, 2026-11-12: "make option A works".
+```
+
+```question
+id: q.legal-document-apply-suggestion-apply-menu-width
+blocks: [legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole]
+ask: The Apply menu is a fixed 160px and cuts its longest choice to "Apply as tracked cha…". Should the menu grow so each choice shows whole?
+options: [the menu is as wide as its longest choice, never under the other menus' width and never wider than the pane (recommended); keep the fixed width and shorten the words]
+recommended: the menu is as wide as its longest choice, never under the other menus' width and never wider than the pane
+default_if_no_answer: the menu is as wide as its longest choice, never under the other menus' width and never wider than the pane
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "Make the apply box a little bigger so that text does not cutoff". Atlas LB-628, raised by Nishtha Sharma (QA), 2026-11-13: "Apply as tracked change is not fully shown". Taken by Sujal Aggarwal on 2026-11-13.
 ```
