@@ -10,7 +10,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useCopilotActions, useCopilotStatus, type CopilotActions } from '@unifyapps/app-builder-sdk/copilot'
 import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/hooks/copilot'
-import { ENTITY, failureMessage, useAllPlaybooks, useEditPlaybook, useImportPlaybooksFromEb, usePlaybook, usePlaybookEdit, useRefresh } from '@/data'
+import { ENTITY, failureMessage, isOwner, useAllPlaybooks, useEditPlaybook, useImportPlaybooksFromEb, usePlaybook, usePlaybookEdit, useRefresh, useSavePlaybookChatId, useSignedInUser } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { playbookArtifact, playbookIncomingArtifact } from '@/clavia/artifact/getArtifactState'
@@ -27,6 +27,25 @@ const real = (chatId: string | undefined) => (chatId && chatId !== 'new' ? chatI
  * always did; nothing is hidden that is not closed (clavia.css uses the same selector).
  */
 const COPILOT_PLAYBOOK_CANVAS = '.copilot-canvas-floating-wrapper > div > div > .border-b img[src*="/enterprise-search/playbook-artifact"]'
+/**
+ * The copilot canvas's own close button: an icon button in its header whose glyph is an X of
+ * this path. Clicking it is what a person's click does, so the canvas closes the copilot's own
+ * way. Used where the SDK action closeCanvas is missing (a build without our SDK patch, such as
+ * the platform's publish).
+ */
+const CANVAS_CLOSE_GLYPH = 'M20 4 4 20M4 4l16 16'
+
+/** Closes the copilot's canvas on a playbook by its own X; false when there is none to click. */
+function clickCanvasClose(root: HTMLElement | null | undefined): boolean {
+  const canvas = root?.querySelector(COPILOT_PLAYBOOK_CANVAS)?.closest('.copilot-canvas-floating-wrapper')
+  const button = canvas
+    ? [...canvas.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.querySelector(`svg path[d="${CANVAS_CLOSE_GLYPH}"]`))
+    : undefined
+  if (!button) return false
+  button.click()
+  return true
+}
+
 const sigOf = (a: ReturnType<typeof agentPlaybookOf>) => (a ? `${a.entityId}:${a.at}` : '')
 
 /**
@@ -69,13 +88,21 @@ export default function ImportAgentPlaybook({
   const { pathname } = useLocation()
   const openArtifact = useArtifactStore((s) => s.openArtifact)
   const { chatId: status } = useCopilotStatus()
-  // closes the copilot's own canvas on the agent's copy, once ours holds the playbook (LB-633)
-  // closeCanvas is the SDK patch's (patches/@unifyapps%2Fapp-builder-sdk@0.10.3.patch). A build
-  // that installs the SDK without the patch (the platform's publish) has none: there the
-  // copilot's canvas is neither hidden nor closed, and New Chat moves onto the playbook's chat
-  // as Build with AI's does, rather than dock beside a canvas it cannot close.
+  // Closes the copilot's own canvas on the agent's copy (LB-633). closeCanvas is the SDK patch's
+  // (patches/@unifyapps%2Fapp-builder-sdk@0.10.3.patch); a build without the patch (the
+  // platform's publish) has none, and the canvas's own X is clicked instead (clickCanvasClose).
+  // Should neither be there, the canvas shows as it always did, and New Chat moves onto the
+  // playbook's chat as Build with AI's does, rather than dock beside a canvas it cannot close.
   const { closeCanvas } = useCopilotActions() as Omit<CopilotActions, 'closeCanvas'> & { closeCanvas?: () => void }
-  const onReply = wanted === 'dock' && !closeCanvas ? 'move' : wanted
+  const cannotClose = useRef(false)
+  const closeNow = useCallback(() => {
+    if (closeCanvas) {
+      closeCanvas()
+      return true
+    }
+    return clickCanvasClose(root?.current)
+  }, [closeCanvas, root])
+  const onReply = wanted
   // the chat has moved onto the playbook's chat: the playbook docks there, over the stand-in
   const moved = useRef(false)
   /** takes the stand-in away when no playbook of ours is coming to replace it */
@@ -109,13 +136,36 @@ export default function ImportAgentPlaybook({
     [navigate, chatId],
   )
 
+  // The chat a playbook docked here was built in is kept on the playbook, as the playbook's own
+  // chat keeps it (obj-lb-playbook.save-chat-id), so its Edit with chat opens this conversation
+  // again. The owner's only, and only while the playbook keeps none; once per playbook here.
+  const session = useSignedInUser()
+  const me = session.userId != null ? String(session.userId) : undefined
+  const { saveChatId } = useSavePlaybookChatId()
+  const keptFor = useRef(new Set<string>())
+  const keepChat = useCallback(
+    (key: string) => {
+      if (!chatId || keptFor.current.has(key)) return
+      const row = latest.current.allPlaybooks.find((p) => p.playbook_key === key)
+      // a playbook just made is not read yet: the import made it for whoever is signed in
+      if (row && (row.chat_id?.trim() || !isOwner(row, me))) return
+      keptFor.current.add(key)
+      saveChatId({ playbookKey: key, chatId })
+        .then(() => refresh(ENTITY.playbook))
+        // not shown: the playbook is fine; the next dock or reopen tries again
+        .catch(() => keptFor.current.delete(key))
+    },
+    [chatId, me, saveChatId, refresh],
+  )
+
   // the playbook beside this chat, which stays where it is: no remount, no reload (LB-633)
   const dock = useCallback(
     (key: string) => {
-      closeCanvas?.()
+      closeNow()
       openArtifact(playbookArtifact(key), { route: window.location.pathname })
+      keepChat(key)
     },
-    [closeCanvas, openArtifact],
+    [closeNow, openArtifact, keepChat],
   )
 
   const bringIn = useCallback(
@@ -170,10 +220,10 @@ export default function ImportAgentPlaybook({
         // tagged elsewhere already, or a new playbook: follow the playbook the import wrote into.
         // Otherwise show it again beside the chat, closed since or never docked (LB-218)
         if (landed.playbook_key !== playbookKey) {
-          if (mode === 'move') into(landed.playbook_key)
+          if (mode === 'move' || (mode === 'dock' && cannotClose.current)) into(landed.playbook_key)
           else if (mode === 'dock') dock(landed.playbook_key)
           else {
-            closeCanvas?.()
+            closeNow()
             toast(`${landed.name || "Clavia's playbook"} is ${landed.updated ? 'updated' : 'saved'} in Playbooks.`, { action: { label: 'Open', onClick: () => into(landed.playbook_key) } })
           }
         } else openArtifact(playbookArtifact(playbookKey), { route: pathname })
@@ -182,7 +232,7 @@ export default function ImportAgentPlaybook({
         toast(failureMessage(e, "Clavia's playbook could not be brought in."))
       }
     },
-    [isNew, playbookKey, into, dock, editPlaybook, edit, importFromEb, refresh, openArtifact, pathname, reread, closeCanvas],
+    [isNew, playbookKey, into, dock, editPlaybook, edit, importFromEb, refresh, openArtifact, pathname, reread, closeNow],
   )
 
   // A click on the reply's playbook card (LB-217): this chat's playbook, beside the chat. A
@@ -304,12 +354,12 @@ export default function ImportAgentPlaybook({
   // before the reply ends and the import can run. It is closed as it opens (clavia.css hides it
   // until then, so it never flashes); in a chat that moves onto the playbook, our playbook's
   // frame stands in its place meanwhile, and in a chat about a request the request stays.
-  const closing = useRef({ closeCanvas, onReply })
-  closing.current = { closeCanvas, onReply }
+  const closing = useRef({ closeNow, onReply })
+  closing.current = { closeNow, onReply }
   useEffect(() => {
     const el = root?.current
-    // nothing to close it with: the canvas shows as it always did, and clavia.css hides nothing
-    if (!el || !closing.current.closeCanvas) return
+    if (!el) return
+    // clavia.css keeps the canvas from being drawn while this closes it
     el.dataset.lbCloseCanvas = ''
     let seen = false
     let frame = 0
@@ -317,7 +367,13 @@ export default function ImportAgentPlaybook({
       frame = 0
       const open = !!el.querySelector(COPILOT_PLAYBOOK_CANVAS)
       if (open && !seen) {
-        closing.current.closeCanvas?.()
+        if (!closing.current.closeNow()) {
+          // nothing closes it: it shows as it always did, and New Chat moves rather than docks
+          cannotClose.current = true
+          delete el.dataset.lbCloseCanvas
+          seen = open
+          return
+        }
         if (isNew && closing.current.onReply === 'dock' && useArtifactStore.getState().open?.artifact.type !== CanvasType.Playbook) openArtifact(playbookIncomingArtifact(), { route: window.location.pathname })
       }
       seen = open

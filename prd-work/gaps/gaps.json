@@ -1804,6 +1804,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in.moves-on-qa",
+   "kind": "rule-differs",
+   "book_id": "obj-lb-playbook.lb-playbook-import-from-eb.r.a-playbook-made-in-new-chat-is-brought-in",
+   "part": "part-2-playbooks",
+   "target_says": "the copilot's canvas on the agent's copy is closed as it opens, our frame stands in, and the playbook docks beside the same chat",
+   "code_does": "where the SDK patch is not applied (QA's publish), the copilot's canvas shows for the whole reply and the chat then moves onto the playbook's chat, which remounts it",
+   "source": "fe:clavia/playbooks/ImportAgentPlaybook.tsx \"const CANVAS_CLOSE_GLYPH = 'M20 4 4 20M4 4l16 16'\"",
+   "severity": "normal",
+   "slice": "slice.lb-633-close-canvas-on-qa",
+   "feature": "feat.playbooks-build.scope.import-from-eb",
+   "level": "",
+   "status": "confirmed",
+   "reason": "QA, 13 Nov: the copilot's canvas showed from 54 s to 63 s, then the chat moved and reloaded",
+   "found_by": "check-today-lb-633-close-on-qa",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays.left-in-the-copilot-canvas",
    "kind": "rule-differs",
    "book_id": "obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays",

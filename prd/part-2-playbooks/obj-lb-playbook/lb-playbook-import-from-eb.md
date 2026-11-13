@@ -105,7 +105,7 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "Create the new playbook drafts"
   - be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "def base = prefix + slug(ebName)"
-  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "if (mode === 'move') into(landed.playbook_key)"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "if (mode === 'move' || (mode === 'dock' && cannotClose.current)) into(landed.playbook_key)"
 ```
 
 Who may make a playbook this way is obj-lb-playbook.create.r.only-the-legal-team-creates; who may import into one that exists is obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook: the same
@@ -147,7 +147,7 @@ proofs: []
 sources:
   - pm:answers.md "fix the similar gap also"
   - fe:clavia/assistant/AssistantScreen.tsx "<ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} onReply="
-  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "closeCanvas?.()"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "return clickCanvasClose(root?.current)"
 ```
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-later-import-updates-the-same-playbook · A later import writes over the same playbook's name, description and clauses

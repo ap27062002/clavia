@@ -151,8 +151,8 @@ Seeds given to find_touched.py: the gap row's own book id, obj-lb-playbook.lb-pl
 | id | claim | book id | source | agree |
 |---|---|---|---|---|
 | t.01 | closeCanvas is read as optional, so the app type-checks with or without the SDK patch. | obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays | fe:clavia/playbooks/ImportAgentPlaybook.tsx "as Omit<CopilotActions, 'closeCanvas'> & { closeCanvas?: () => void }" | yes |
-| t.02 | Without closeCanvas, New Chat moves onto the playbook's chat instead of docking beside a canvas it cannot close. | obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays | fe:clavia/playbooks/ImportAgentPlaybook.tsx "const onReply = wanted === 'dock' && !closeCanvas ? 'move' : wanted" | yes |
-| t.03 | Without closeCanvas, the canvas watcher does nothing and marks nothing, so clavia.css hides nothing. | obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays | fe:clavia/playbooks/ImportAgentPlaybook.tsx "el.dataset.lbCloseCanvas = ''" | yes |
+| t.02 | When nothing closes the canvas, New Chat moves onto the playbook's chat instead of docking beside it. | obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays | fe:clavia/playbooks/ImportAgentPlaybook.tsx "cannotClose.current = true" | yes |
+| t.03 | The canvas is marked for clavia.css to hide only while something can close it; when nothing can, the mark is taken off and it shows. | obj-lb-playbook.lb-playbook-import-from-eb.r.a-request-chat-brings-the-playbook-in-and-stays | fe:clavia/playbooks/ImportAgentPlaybook.tsx "el.dataset.lbCloseCanvas = ''" | yes |
 
 ## 5. Hidden links
 
