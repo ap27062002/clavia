@@ -34,8 +34,12 @@ PLANTED = {"missing-action:invoice.void", "stale-code:customer.merge", "rule-dif
 # when an answer is not a plain success, so the confirmer answers each question.
 SCREEN_ROWS = {f"rule-differs:screen.{s}.{case}" for s in ("customer-list", "invoice-list")
                for case in ("not-ok-answer", "where-actions-sit")}
+# The sample's customer create refuses an empty email, so its control gets a control-and-save row too (#324).
+SCREEN_ROWS |= {"rule-differs:screen.customer-list.new-customer.control-matches-save"}
 SCREEN_ANSWERS = ("refused: the screen shows the refusal's reason; failed: an error line; "
-                  "no status: treated as failed; new scope: n/a, the screen reads no scope; dialog input: n/a, no dialog")
+                  "no status: treated as failed; new scope: n/a, the screen reads no scope; dialog input: n/a, no dialog; "
+                  "offers: n/a, a typed box offers no choices; accepts: an empty email is stopped before the save; "
+                  "refuses: nothing the save takes; promises: n/a, no hint")
 
 VOID_PAGE = """---
 id: invoice.void
@@ -186,7 +190,7 @@ def main():
         expect(all(r["part"] == "part-1-billing" for r in rows.values()), "every planted gap is put in its part")
         expect(os.path.isfile(os.path.join(gaps, "todo", "part-1-billing.json")), "todo file written for the part")
         code, out = run("check.py", gaps)
-        expect(code == 1 and check_line(out, "G7") == 7, "check fails while 3 candidates and 4 screen rows are left (G7)", out)
+        expect(code == 1 and check_line(out, "G7") == 8, "check fails while 3 candidates and 5 screen rows are left (G7)", out)
 
         # 3. confirm the 3, as an agent would
         src = {"missing-action:invoice.void": "app:server/billing.py \"INVOICE_STATUSES = [\"",
@@ -438,6 +442,7 @@ def main():
     test_old_versions()
     test_id_gone()
     test_not_ok_answers()
+    test_controls_against_save()
     test_where_actions_sit()
     test_how_records_open()
     test_slice_feature()
@@ -2549,6 +2554,134 @@ def test_not_ok_answers():
             json.dump([empty_table], fh)
         code, out = run("check.py", done, "--draft")
         expect(code == 0 and check_line(out, "G11") == 0, "#91: a screen row that answers every question passes", out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+# A new-invoice form with a fixed input shape and no refusal rule on its save (#324): a number box
+# refuses a token the save takes, and a hint promises a split the save never makes.
+SHAPED_INVOICE = """// The list of invoices.
+export function InvoiceList() {
+  return <form>
+    <input type="number" value={amount} onChange={setAmount} />
+    <input value={tags} placeholder="Tags, comma separated" onChange={setTags} />
+    <Button disabled={busy} onClick={() => api.createInvoice(customer.id, amount, tags)}>New invoice</Button>
+  </form>
+}
+"""
+# Valid controls from 3 other kinds of app. None may get a control-matches-save row: a chat box whose
+# hint names no format, a video like button with no input, and a game volume slider that feeds no save.
+OTHER_KINDS = {
+    "web/ChatRoom.tsx": """// A chat room.
+export function ChatRoom() {
+  const shown = Math.max(0, unread - 1)
+  return <form><textarea type="text" placeholder="Type a message" value={text} />
+    <Button disabled={busy} onClick={() => api.sendMessage(room.id, text)}>Send</Button></form>
+}
+""",
+    "web/Player.tsx": """// A video player.
+export function Player() {
+  return <Button disabled={busy} onClick={() => api.likeVideo(video.id)}>Like</Button>
+}
+""",
+    "web/GameSettings.tsx": """// A game's sound settings.
+export function GameSettings() {
+  return <input type="range" min="0" max="100" value={volume} onChange={setVolume} />
+}
+""",
+}
+OTHER_CONTROLS = (("screen.chat-room.send", "Send", "sendMessage", "web/ChatRoom.tsx", "message.send", ["messages"]),
+                  ("screen.player.like", "Like", "likeVideo", "web/Player.tsx", "video.like", ["likes"]),
+                  ("screen.game-settings.volume", "Volume", "setVolume", "web/GameSettings.tsx", "sound.set-volume", []))
+
+
+def test_controls_against_save():
+    """#324: a control and the save rule for the same value were written apart. A picker offered a choice
+    the save refused on one kind of record, a number box refused a token the save took, and a hint said
+    "comma separated" while the save kept one value. A script cannot see what a control offers, so find.py
+    lists one row per control whose save has a refusal on a field it writes, or whose own code fixes an
+    input shape, with 4 questions. check.py G11 blocks a row that skips one."""
+    rid = "rule-differs:screen.invoice-list.new-invoice.control-matches-save"
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        run(*find)
+        got = cand(gaps)
+        expect(rid not in got, "#324: a control with no input shape, whose save refuses nothing, gets no row",
+               str(sorted(got)))
+        r = got.get("rule-differs:screen.customer-list.new-customer.control-matches-save") or {}
+        expect("customer.f.email (customer.create.r.email-needed)" in r.get("target_says", ""),
+               f"#324: a control whose save refuses a field gets a row naming the field and the rule (got {r})")
+
+        page = os.path.join(book, "part-1-billing", "invoice", "create.md")
+        edit(page, "## 3. Examples\n", needs_rule("open-status", "invoice.f.status", "the status is paid on a new invoice")
+             + needs_rule("paid-on-new", "invoice.f.status, invoice.f.customer",
+                          "the status is paid and the customer has no paid invoice yet")
+             + needs_rule("still-open", "invoice.f.customer", "the customer is closed").replace("status: today", "status: unknown")
+             + needs_rule("email-known", "customer.f.email", "the customer has no email")
+             + "## 3. Examples\n")
+        run(*find)
+        r = cand(gaps).get(rid) or {}
+        says = r.get("target_says", "")
+        expect(r.get("book_id") == "screen.invoice-list.new-invoice"
+               and all(q in says for q in ("offers:", "accepts:", "refuses:", "promises:"))
+               and "invoice.f.status (invoice.create.r.open-status)" in says,
+               f"#324: the row names the control, each refused field with its rule, and the 4 questions (got {r})")
+        expect("invoice.f.status, invoice.f.customer (invoice.create.r.paid-on-new)" in says,
+               f"#324: a refusal on 2 fields, one the control sets, is listed (got {says})")
+        expect("still-open" not in says and "email-known" not in says,
+               f"#324: an open rule, or a rule on no field the save writes, is not listed (got {says})")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    tmp, book, built, inv, gaps, find = fresh_book()
+    try:
+        with open(os.path.join(tmp, "sample-src", "web", "InvoiceList.tsx"), "w") as fh:
+            fh.write(SHAPED_INVOICE)
+        for rel, text in OTHER_KINDS.items():
+            with open(os.path.join(tmp, "sample-src", rel), "w") as fh:
+                fh.write(text)
+
+        def plant(d):
+            for cid, label, calls, rel, aid, writes in OTHER_CONTROLS:
+                d["screen_controls"].append({"id": cid, "label": label, "calls": calls, "source": f"app:{rel} \"{label}\""})
+                d["actions"].append({"id": aid, "thing": aid.split(".")[0], "verb": "domain", "writes": writes,
+                                     "writes_through_calls": [], "started_from": [{"kind": "screen", "ref": cid}],
+                                     "source": f"app:{rel} \"{calls}\""})
+        edit_inventory(inv, plant)
+        run(*find)
+        got = cand(gaps)
+        r = got.get(rid) or {}
+        says = r.get("target_says", "")
+        expect("type=\"number\"" in says and "comma separated" in says
+               and all(q in says for q in ("offers:", "accepts:", "refuses:", "promises:")),
+               f"#324: a control with a number box and a split hint gets a row, though its save refuses nothing (got {r})")
+        others = sorted(k for k in got if k.endswith(".control-matches-save") and k.split(":")[1].startswith(
+            ("screen.chat-room", "screen.player", "screen.game-settings")))
+        expect(not others, f"#324: a chat box with a plain hint, a like button and a game slider that saves "
+                           f"nothing get no row (got {others})")
+
+        # The planted faults, as a confirmer would find them in the control's code.
+        found = ("offers: n/a, no picker; "
+                 "refuses: the amount box is a number input, so it will not take a token the save takes; "
+                 "promises: the hint says comma separated, but the save keeps the whole text as one value")
+        row_ = dict(r, status="confirmed", found_by="test-agent", source="app:web/InvoiceList.tsx \"New invoice\"",
+                    code_does=found)
+        os.makedirs(os.path.join(gaps, "done"))
+        done = os.path.join(gaps, "done", "part-1-billing.json")
+        for rows, want, what in (
+                ([row_], "accepts:", "a confirmed row that skips the accepts question is blocked"),
+                ([dict(row_, code_does="offers: accepts: refuses: promises:")], "offers:, accepts:, refuses:, promises:",
+                 "a row of bare labels answers nothing"),
+                ([dict(row_, status="dropped", code_does=r.get("code_does"), reason="offers: n/a, a typed box; "
+                       "accepts: n/a; refuses: nothing")], "promises:", "a dropped row that skips the promises question is blocked")):
+            with open(done, "w") as fh:
+                json.dump(rows, fh)
+            code, out = run("check.py", done, "--draft")
+            expect(code == 1 and check_line(out, "G11") == 1 and f"skips {want}" in out, f"#324: {what} (G11)", out)
+        with open(done, "w") as fh:
+            json.dump([dict(row_, code_does=found + "; accepts: any number reaches the save, which takes it")], fh)
+        code, out = run("check.py", done, "--draft")
+        expect(code == 0 and check_line(out, "G11") == 0, "#324: a row that answers all 4 questions passes", out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

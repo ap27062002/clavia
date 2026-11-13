@@ -123,17 +123,39 @@ NOT_OK_QUESTIONS = {
 }
 
 
-def not_ok_skipped(r):
-    """The questions a checked `.not-ok-answer` row does not answer in its reason or code_does. A question is
-    answered only when some words follow its label, before the next label: a row of bare labels answers nothing."""
-    if not (r.get("id") or "").endswith(NOT_OK_SUFFIX) or r.get("status") == "candidate":
+# What a control offers, accepts and promises, against the save rule of the action it feeds (#324).
+# The control and the save rule are often written apart, so a picker offers a choice the save
+# refuses, or a box refuses a value the save takes. find.py lists one `<control>.control-matches-save`
+# row per control whose save refuses a field the control sets, or whose code fixes what can be typed
+# (a number box, a limit, a hint that names a split); the confirmer answers each question.
+SAVE_RULE_SUFFIX = ".control-matches-save"
+SAVE_RULE_QUESTIONS = {
+    "offers:": "a choice the control offers (a list, a menu, a picker) that the save refuses, for any kind "
+               "of record, also a kind marked only by a field value",
+    "accepts:": "input the control takes that the save refuses, and how the refusal shows (in plain words, "
+                "never a raw id or the engine's own words)",
+    "refuses:": "input the save takes that the control's own type or check refuses (a number box that will not take a token)",
+    "promises:": "what the control's hint, placeholder or label says the save does (split on commas, a unit, "
+                 "a range) that the save does not do",
+}
+# Each row of questions, by the end of its id. check.py G11 blocks a checked row that skips one.
+QUESTION_ROWS = {NOT_OK_SUFFIX: NOT_OK_QUESTIONS, SAVE_RULE_SUFFIX: SAVE_RULE_QUESTIONS}
+
+
+def questions_skipped(r):
+    """The questions a checked row of questions (QUESTION_ROWS) does not answer in its reason or code_does.
+    A question is answered only when some words follow its label, before the next label: a row of bare
+    labels answers nothing."""
+    rid = r.get("id") or ""
+    questions = next((q for end, q in QUESTION_ROWS.items() if rid.endswith(end)), None)
+    if questions is None or r.get("status") == "candidate":
         return []
     answered = set()
     for said in ((r.get("reason") or "").lower(), (r.get("code_does") or "").lower()):
-        labels = list(re.finditer("|".join(re.escape(q) for q in NOT_OK_QUESTIONS), said))
+        labels = list(re.finditer("|".join(re.escape(q) for q in questions), said))
         ends = [m.start() for m in labels[1:]] + [len(said)]
         answered |= {m.group(0) for m, end in zip(labels, ends) if re.search(r"\w", said[m.end():end])}
-    return [q for q in NOT_OK_QUESTIONS if q not in answered]
+    return [q for q in questions if q not in answered]
 
 
 def rows_with_no_feature(rows):

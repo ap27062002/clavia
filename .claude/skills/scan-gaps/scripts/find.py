@@ -23,7 +23,7 @@ import re
 import sys
 from collections import Counter
 
-from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, home_feature, is_edge_rule,
+from common import (NOT_OK_QUESTIONS, NOT_OK_SUFFIX, SAVE_RULE_QUESTIONS, SAVE_RULE_SUFFIX, SEVERITIES, SRC, UNPLACED, action_of, aliases, door_hits, home_feature, is_edge_rule,
                     is_removed, is_slice_id, is_write, kind_id, load_json, md, own_feature, parse, quote_found, removed_lines, row,
                     save_json, scope_folder, sections, settings, thing_of, work_dir)
 import hazards
@@ -106,6 +106,14 @@ _WHEN_MODE = re.compile(r"^\s*when\s+([a-z][\w-]*\.f\.[\w-]+)\s*(?:=|is)\s*`?([^
 # A file with none of them has no guard; one with any is only maybe guarded, so it is left alone.
 BUSY_WORDS = ("disabled", "loading", "pending", "busy", "submitting", "saving", "inflight", "in_flight",
               "in-flight")
+# What in a control's file fixes the shape of what can be typed (#324): a box type other than text,
+# an attribute that limits the input, or a hint that names a split, a format or a limit. Each is a
+# JSX or HTML attribute, so `Math.max(` and `const max = 5` are not read as one.
+INPUT_TYPES = re.compile(r"\stype=\{?[\"'](?:number|date|time|datetime-local|month|week|email|tel|url|range|file)[\"']\}?", re.I)
+INPUT_LIMITS = re.compile(r"\s(?:inputmode|pattern|maxlength|minlength|max|min|step|accept)=(?:\"[^\"]*\"|'[^']*'|\{[^}]*\})", re.I)
+INPUT_HINTS = re.compile(r"\s(?:placeholder|helpertext|hint|description)=\{?[\"'`]([^\"'`]*)[\"'`]\}?", re.I)
+HINT_WORDS = ("comma", "separated", "per line", "one per", "format", "e.g.", "yyyy", "mm/dd", "dd/mm",
+              "up to", "at most", "at least", "characters", "digits")
 # Words a link row's "if target deleted" cell, or a rule that uses the link, says when it answers
 # what a reader does with an id whose target is gone (#79).
 GONE_WORDS = ("missing", "refuse", "not found", "no longer exist", "unknown id", "marked gone", "shown as gone")
@@ -1370,32 +1378,43 @@ class Finder:
         writes (#58). Every other pass compares book text with book text; this one reads the
         control's own file. Skipped when every action it starts says input-while-busy is n/a."""
         for cid, c in sorted(self.inv_controls.items()):
-            acts = sorted({a["id"] for a in self.inv_actions.values()
-                           if any(st.get("ref") == cid for st in a.get("started_from") or [])}
-                          | set(c.get("actions") or []))
-            acts = [a for a in acts if a in self.inv_actions]
-            if not any(self.inv_actions[a].get("writes") or self.inv_actions[a].get("writes_through_calls")
-                       for a in acts):
+            acts = self.control_actions(cid, c)
+            if not self.control_writes(acts):
                 continue
             busy_case = [self.T["cases"].get(f"{a}.k.input-while-busy", {}).get("rule, example or reason", "")
                          for a in acts]
             if all(v.strip().startswith("n/a") for v in busy_case):
                 continue
-            m = SRC.fullmatch((c.get("source") or "").strip())
-            base = self.alias_map.get(m.group(1)) if m else None
-            path = os.path.join(base, m.group(2)) if base else ""
-            if not os.path.isfile(path):
+            where, text = self.control_file(c)
+            if text is None:
                 continue
-            with open(path, errors="ignore") as fh:
-                text = fh.read().lower()
-            if any(w in text for w in BUSY_WORDS):
+            if any(w in text.lower() for w in BUSY_WORDS):
                 continue
             self.new("rule-differs", cid,
                      f"a second press of \"{c.get('label', cid)}\" while its write runs is blocked, held or "
                      f"refused (input-while-busy of {', '.join(acts)})",
-                     f"{m.group(1)}:{m.group(2)} has no busy state ({', '.join(BUSY_WORDS[:4])}, ...), "
+                     f"{where} has no busy state ({', '.join(BUSY_WORDS[:4])}, ...), "
                      f"so two presses send two writes",
                      source=c["source"], rid=f"rule-differs:{cid}.second-press")
+
+    def control_actions(self, cid, c):
+        """The built actions a screen control starts: the ones that name it in started_from, and its own list."""
+        acts = {a["id"] for a in self.inv_actions.values()
+                if any(st.get("ref") == cid for st in a.get("started_from") or [])} | set(c.get("actions") or [])
+        return sorted(a for a in acts if a in self.inv_actions)
+
+    def control_writes(self, acts):
+        return any(self.inv_actions[a].get("writes") or self.inv_actions[a].get("writes_through_calls") for a in acts)
+
+    def control_file(self, c):
+        """(alias:path, text) of the code file a control's source names, or ("", None) when it cannot be read."""
+        m = SRC.fullmatch((c.get("source") or "").strip())
+        base = self.alias_map.get(m.group(1)) if m else None
+        path = os.path.join(base, m.group(2)) if base else ""
+        if not os.path.isfile(path):
+            return "", None
+        with open(path, errors="ignore") as fh:
+            return f"{m.group(1)}:{m.group(2)}", fh.read()
 
     def not_ok_answers(self):
         """One row per screen that calls something: what it shows when an answer is not a plain
@@ -1422,6 +1441,58 @@ class Finder:
                          severity=self.guess_severity(kind, first, ""), slice_=self.slice_of(first, kind),
                          feature=self.feature_of(first),
                          rid=f"{kind}:{sid}{NOT_OK_SUFFIX}"))
+
+    def controls_against_save(self):
+        """One row per screen control whose save refuses a field the control sets, or whose own code fixes
+        the shape of what can be typed (#324). The control and the save rule are written apart, so a picker
+        offers what the save refuses, a box refuses what the save takes, or a hint promises what the save
+        does not do. A script cannot see what a control offers, so the row holds the questions; the
+        confirmer answers each (check.py G11). A control with neither gets no row."""
+        refusals = {}
+        for rid, d in sorted(self.T["rules"].items()):
+            aid = action_of(rid)
+            if d.get("ears") != "unwanted" or d.get("status") in ("unknown", "conflict", "removed") \
+                    or aid not in self.inv_actions or aid not in self.target_actions:
+                continue
+            # A refusal names the field the control sets and often the record kind it is refused for
+            # (a priority refused on archived boards), so any number of fields counts, as long as one is
+            # a field the save writes. An action that lists no written fields counts every field.
+            sets = set(self.target_actions[aid].get("writes_fields") or self.T["fields"])
+            fields = [u for u in md.as_list(d.get("uses")) if u in self.T["fields"]]
+            if sets & set(fields):
+                refusals.setdefault(aid, []).append((rid, ", ".join(fields)))
+        asks = " ".join(f"{q} {why}." for q, why in SAVE_RULE_QUESTIONS.items())
+        for cid, c in sorted(self.inv_controls.items()):
+            acts = self.control_actions(cid, c)
+            pairs = [p for a in acts for p in refusals.get(a, [])]
+            shapes = self.input_shapes(c) if self.control_writes(acts) else []
+            if not pairs and not shapes:
+                continue
+            kind = "rule-differs"
+            said = []
+            if pairs:
+                said.append("the save refuses " + "; ".join(f"{f} ({r})" for r, f in pairs))
+            if shapes:
+                said.append(f"the control's code fixes what can be typed: {'; '.join(shapes)}")
+            self.add(row(kind, cid, self.part_of(cid),
+                         f"\"{c.get('label', cid)}\" offers, accepts and promises only what its save "
+                         f"({', '.join(acts)}) takes, and takes all it takes: {'. '.join(said)}. {asks}",
+                         "not read yet: find.py cannot see what a control offers or accepts",
+                         source=c.get("source", ""), severity=self.guess_severity(kind, cid, ""),
+                         slice_=self.slice_of(cid, kind), feature=self.feature_of(cid),
+                         rid=f"{kind}:{cid}{SAVE_RULE_SUFFIX}"))
+
+    def input_shapes(self, c):
+        """What in a control's file fixes the shape of what can be typed, in the file's own words (#324):
+        a box type, a limit, or a hint that names a split, a format or a limit. A plain hint is not one."""
+        where, text = self.control_file(c)
+        if text is None:
+            return []
+        found = [m.group(0).strip() for m in INPUT_TYPES.finditer(text)]
+        found += [m.group(0).strip() for m in INPUT_LIMITS.finditer(text)]
+        found += [m.group(0).strip() for m in INPUT_HINTS.finditer(text)
+                  if any(w in m.group(1).lower() for w in HINT_WORDS)]
+        return [f"{where}: {', '.join(dict.fromkeys(found))}"] if found else []
 
     def screen_places(self):
         """Two rows per screen (#182, #107): where it and its controls sit, and how each record it
@@ -1533,6 +1604,7 @@ class Finder:
         self.stored_shapes()
         self.second_press()
         self.not_ok_answers()
+        self.controls_against_save()
         self.screen_places()
         self.ids_gone()
         self.hazard_lines()

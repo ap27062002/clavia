@@ -27,7 +27,7 @@ import tempfile
 
 import join
 
-from common import (LEVELS, SRC, STATUSES, aliases, inventory_ids, is_slice_id, live_features, load_json, not_ok_skipped, parse,
+from common import (LEVELS, SRC, STATUSES, aliases, inventory_ids, is_slice_id, live_features, load_json, questions_skipped, parse,
                     quote_found, row_problems, rows_with_no_feature)
 
 BLANK = ("", "-", "n/a", "unknown")
@@ -180,9 +180,10 @@ def run(gaps_path, draft=False):
         ("G10", True, "every confirmed one-way-door row says in its reason what cannot be undone: "
                       "'cannot undo: <what is sent or lost for good>'",
          [r["id"] for r in conf if "G10" in row_problems(r)]),
-        ("G11", True, "every checked <screen>.not-ok-answer row answers each question in its reason or code_does "
-                      "(refused:, failed:, no status:, new scope:, dialog input:; n/a with why is an answer)",
-         [f"{r['id']}: skips {', '.join(not_ok_skipped(r))}" for r in rows if not_ok_skipped(r)]),
+        ("G11", True, "every checked row of questions answers each one in its reason or code_does: a <screen>.not-ok-answer "
+                      "row (refused:, failed:, no status:, new scope:, dialog input:) and a <control>.control-matches-save "
+                      "row (offers:, accepts:, refuses:, promises:); n/a with why is an answer",
+         [f"{r['id']}: skips {', '.join(questions_skipped(r))}" for r in rows if questions_skipped(r)]),
         ("G12", True, "every confirmed row names its home feature: a row marked in, in the In and out table of a "
                       "live feature page; every row of one slice names the same one; on one done file, a row with no "
                       "feature key fails too", g12),
