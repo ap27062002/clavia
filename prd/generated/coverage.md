@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 97. Rules: 1013 (decided 579, removed 129, today 245, unknown 60). Ripple rows: 121. Part-way rows: 23. Questions: 625.
+Things: 23. Actions: 97. Rules: 1013 (decided 579, removed 129, today 245, unknown 60). Ripple rows: 121. Part-way rows: 23. Questions: 628.
 
 ## Per part
 
@@ -22,7 +22,7 @@ Things: 23. Actions: 97. Rules: 1013 (decided 579, removed 129, today 245, unkno
 | part-4-requests | 464 | 11 | 351 |
 | part-6-vault | 176 | 24 | 101 |
 | part-7-contracts | 18 | 14 | 7 |
-| part-9-settings | 21 | 0 | 8 |
+| part-9-settings | 21 | 0 | 11 |
 | screens | 0 | 0 | 5 |
 | conventions | 13 | 0 | 4 |
 
@@ -156,6 +156,7 @@ Things: 23. Actions: 97. Rules: 1013 (decided 579, removed 129, today 245, unkno
 | part-7-contracts/obj-lb-contract-review-clause/restore-original.md | 1 | 1 | 1 |
 | part-7-contracts/obj-lb-document-version/00-about.md | 1 | 0 | 0 |
 | part-7-contracts/obj-lb-document-version/finish-review.md | 3 | 4 | 2 |
+| part-9-settings/feature-settings-app.md | 0 | 0 | 3 |
 | part-9-settings/legal-intake-settings/00-about.md | 1 | 0 | 4 |
 | part-9-settings/legal-intake-settings/legal-intake-create-request.md | 20 | 0 | 4 |
 | screens/part-1-chat.md | 0 | 0 | 5 |
