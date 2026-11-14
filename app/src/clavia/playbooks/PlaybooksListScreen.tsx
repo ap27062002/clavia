@@ -24,7 +24,7 @@
 // list draws 25 rows at a time as you scroll and says nothing of how many (LB-569).
 // Last updated is the date alone.
 //
-// A playbook deleted from its own page waits out an Undo (deleteWithUndo.ts), and is gone
+// A playbook deleted from its own page waits for the delete's answer (deletePlaybook.ts), and is gone
 // from this table meanwhile.
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { lazyWithReload } from '@/lib/lazyWithReload'
@@ -55,7 +55,7 @@ import ListPage, { type ListColumn, type ListTab } from '@/clavia/shared/ListPag
 import { DocStatus, NameCell, OwnerCell } from '@/clavia/shared/cells'
 import { whenOf } from '@/clavia/playbooks/playbookModel'
 import NewPlaybookDialog from '@/clavia/playbooks/NewPlaybookDialog'
-import { deleteWithUndo, flash, playbookRow, useHiddenPlaybooks } from '@/clavia/playbooks/deleteWithUndo'
+import { deletePlaybook, flash, playbookRow, useHiddenPlaybooks } from '@/clavia/playbooks/deletePlaybook'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
 import { pbThreadId } from '@/clavia/playbooks/playbookChat'
 import { clonedName } from '@/clavia/playbooks/useClonePlaybook'
@@ -126,7 +126,7 @@ export default function PlaybooksListScreen() {
     return () => clearTimeout(t)
   }, [])
 
-  // a playbook waiting out its Undo is gone from the table and from the counts, and one
+  // a playbook waiting for its delete's answer is gone from the table and from the counts, and one
   // this person may not see is never in either. While the app's settings turn sharing off,
   // only your own are listed, as the enterprise chat's page lists only "my-artifacts" then
   const hidden = useHiddenPlaybooks()
@@ -267,10 +267,10 @@ export default function PlaybooksListScreen() {
       },
       setDuplicating,
     )
-  // Delete asks first, then the row slides out with Undo, as on its page
+  // Delete asks first, then the row slides out and the delete goes out at once, as on its page
   const deleteRow = (row: Row) =>
     confirmDelete.ask(row.name, () =>
-      deleteWithUndo({ key: row.playbook_key, name: row.name, archive, refresh, row: playbookRow(row.playbook_key) }),
+      deletePlaybook({ key: row.playbook_key, name: row.name, archive, refresh, row: playbookRow(row.playbook_key) }),
     )
   // Copy Link: the row's link on the clipboard, and what happened
   const copyLink = (row: Row) => copyRowLink(row, (words) => toast(words))

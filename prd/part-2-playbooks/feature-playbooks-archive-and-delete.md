@@ -21,10 +21,10 @@ When a playbook is old, wrong, or needs a new home, I want to copy it, put it aw
 | feat.playbooks-archive-and-delete.scope.archive-unarchive | in | Restore to drafts brings an archived playbook back, always as a draft, for the owner and for an Admin on the Legal team (2026-11-09). Today a published one goes back live, which is a gap | reviews must use it again only after someone publishes it | pm:answers.md "a restored archived playbook always comes back as a draft" · pm:answers.md "so may restore an archived one to drafts" |
 | feat.playbooks-archive-and-delete.scope.archive-delete | in | Delete is complete and without any condition — published or not, contract-using or not — for the owner on their own playbook and for an Admin on the Legal team on any; nothing archives instead (2026-11-09, overruling the never-published/no-contract guard). Today's automation still guards and archives, a gap | the PM ruled a delete is complete, without any condition | pm:answers.md "completely and without any condition" · pm:request-2026-11-09-admin-deletes-playbooks.md "a legal admin can delete and archive playbook completely" |
 | feat.playbooks-archive-and-delete.scope.delete-erases | in | a real delete erases the playbook, its clauses and its versions, and writes one history row with ids only | the PM asked for a record of who deleted which playbook | pm:answers.md "keeping ids and not personal values" |
-| feat.playbooks-archive-and-delete.scope.undo | in | a 6-second Undo, kept in the browser; a closed tab still sends the delete | a person who clicks by mistake can take it back | pm:answers.md "keep it: a 6-second Undo kept in the browser" |
+| feat.playbooks-archive-and-delete.scope.undo | out | an Undo after a confirmed delete | the dialog is the one check; Harshal Kotti took the Undo out on 2026-11-14 (Atlas LB-599) | pm:answers.md "no Undo: a confirmed delete goes out at once" |
 | feat.playbooks-archive-and-delete.scope.change-owner | in | the owner, or an Admin on the Legal team, hands a playbook to a new owner; a history row records it. Not built yet | people leave and change teams | pm:answers.md "the owner, or an Admin on the Legal team, may hand a playbook to a new owner" |
 | feat.playbooks-archive-and-delete.scope.old-store | out | the old ChargePoint playbook store. It is removed once the Word add-in's agent reads Legal Brain's playbooks | it has no link to Legal Brain's playbooks | pm:answers.md "then delete the old object and its rows" |
-| feat.playbooks-archive-and-delete.scope.bin | out | a bin to bring back a deleted playbook after the Undo is gone | the PM kept a 6-second Undo and nothing more | pm:answers.md "a closed tab still sends the delete" |
+| feat.playbooks-archive-and-delete.scope.bin | out | a bin to bring back a deleted playbook | the dialog is the one check, and a delete is final | pm:answers.md "no Undo: a confirmed delete goes out at once" |
 
 ## 3. How a user does it
 | id | step | screen control | action |
@@ -38,10 +38,10 @@ When a playbook is old, wrong, or needs a new home, I want to copy it, put it aw
 | feat.playbooks-archive-and-delete.step.change-owner | give it to a new owner | screen.playbook-artifact.change-owner | obj-lb-playbook.change-owner |
 
 ## 4. Work with no screen
-None: every action here starts from a control. The delete is sent when the 6-second Undo runs out, and that wait starts from the Delete button.
+None: every action here starts from a control. The delete is sent as soon as the dialog's Delete is pressed.
 
 ## 5. Targets
-None: no target with a number has been set for Playbooks yet. The 6-second Undo is a rule on the delete page, not a target.
+None: no target with a number has been set for Playbooks yet.
 
 ## 6. Slices
 None: no slice is written yet for part-2-playbooks.

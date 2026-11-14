@@ -15,16 +15,16 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Delete, under This will permanently delete “<name>” with its clauses and versions, even if it was published or a contract uses it." on Delete Playbook (the question's foot, on the right); the Deleted kind on Playbook history rows.
 - **Where the code starts it:** `screen.playbooks-list-screen.delete`, `screen.confirm-delete-playbook.delete`.
-- **Its own rules:** 14 (8 decided, 3 removed, 3 today).
+- **Its own rules:** 15 (8 decided, 5 removed, 2 today).
 - **Linked things it reaches:** 13 rows. **People part way through:** 0 rows.
 - **At a glance:** canvas.l.playbook → keep; chat-thread.l.playbook → keep; legal-request.l.playbook → keep; obj-lb-contract-review-clause.l.playbook-clause → keep; obj-lb-playbook-clause.l.playbook → cascade; obj-lb-playbook-version.l.playbook → cascade; canvas.l.playbook → keep; chat-thread.l.playbook → keep; legal-request.l.playbook → keep; obj-lb-playbook-clause.l.playbook → cascade; obj-lb-contract-review-clause.l.playbook-clause → keep; obj-lb-playbook-version.l.snapshot-clauses → keep; obj-lb-playbook-version.l.playbook → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
 ## 1. What it does
 
 The owner, or an Admin on the Legal team, chooses Delete, on a row of the Playbooks list or in the
-playbook's title menu, and a dialog asks first. The playbook leaves the screen at once and Undo is
-offered for 6 seconds. When the 6 seconds pass, the browser calls `LB | playbook.archive` with the
-job `delete`, which removes every clause row, every version row and the playbook row — completely
+playbook's title menu, and a dialog asks first. On Delete the playbook leaves the screen and the
+browser calls `LB | playbook.archive` with the job `delete` at once, with no Undo after it
+(obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once), which removes every clause row, every version row and the playbook row — completely
 and without any condition (obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional).
 
 **The PM removed the guard on 2026-11-09.** Until then a delete was real only when the playbook was
@@ -36,7 +36,8 @@ the owner or a legal admin may delete. Automation version 4 still archived inste
 owner in — the gap `f.playbook-delete-still-conditioned-and-owner-only` in prd-work/findings.md,
 which Atlas LB-642 closes.
 
-The PM kept today's Undo, and asked for one history row of ids. The history row is
+The PM kept the Undo on 2026-11-02; on 2026-11-14 (Atlas LB-599) Harshal Kotti took it out: the
+dialog is the one check, and a confirmed delete goes out at once. The PM asked for one history row of ids. The history row is
 the gap: today none is written (f.playbook-delete-writes-no-history). Delete left the list's row
 menu in LB-309; LB-212 put it back. Today the row shows it to the owner only, while the decided
 rule adds a Legal Admin (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The
@@ -87,15 +88,20 @@ are not one transaction, so a failure part way leaves some rows gone (obj-lb-pla
 - Status: today.
 - Example obj-lb-playbook.lb-playbook-archive-delete.x.cancel-keeps-it: Given Ana owns the draft "Vendor MSA". When Ana chooses Delete in its title menu, then presses Cancel in "Delete Playbook". Then nothing is sent and nothing changes; read back: "Vendor MSA" is still in the Playbooks list.
 
+#### obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once · A confirmed delete goes out at once, with no Undo
+**When** the owner or a legal admin confirms Delete, **the system shall** take the playbook off every list and page and send the delete at once, offer no Undo, and say "Deleted “<name>”" only once the answer says the playbook was deleted; a refusal or a failure brings the playbook back with the reason.
+- Status: decided; answered: q.obj-lb-playbook-delete-has-no-undo.
+- Example obj-lb-playbook.lb-playbook-archive-delete.x.a-confirmed-delete-goes-out-at-once: Given Ana owns the published playbook "Vendor MSA". When Ana chooses Delete on its row and confirms in the dialog. Then the row leaves the list, and the delete is sent at once; the screen says "Deleted “Vendor MSA”" with no Undo; read back: the Playbooks list, read again under any status, Archived included, has no "Vendor MSA".
+
 #### obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo · The delete is sent only after 6 seconds with no Undo
-**When** the owner confirms Delete, **the system shall** take the playbook off every list and page at once, show "Deleted “<name>”" with Undo for at least 6 seconds (longer while the pointer rests on it), and send the delete only when the 6 seconds pass with no Undo; a tab that is closed or left in that time sends it at once.
-- Status: decided; answered: q.obj-lb-playbook-delete-undo-window.
+**When** the owner confirms Delete, **the system shall** take the playbook off every list and page at once, show "Deleted “<name>”" with Undo for at least 6 seconds (longer while the pointer rests on it), and send the delete only when the 6 seconds pass with no Undo; a tab that is closed or left in that time sends it at once. (Removed 2026-11-14, Atlas LB-599: obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once.)
+- Status: removed; answered: q.obj-lb-playbook-delete-undo-window.
 - Example obj-lb-playbook.lb-playbook-archive-delete.x.undo-brings-it-back: Given Ana owns the draft "Vendor MSA" and has it open over the list. When Ana confirms Delete, and presses Undo 3 seconds later. Then the page closes to the list at once, and "Deleted “Vendor MSA”" shows with Undo; after Undo the playbook page opens again, and nothing was sent to the server; read back: the Playbooks list, read again, still has "Vendor MSA" as a draft.
 - Example obj-lb-playbook.lb-playbook-archive-delete.x.a-closed-tab-still-deletes: Given Ana owns the draft "Old NDA", never published and unused. When Ana confirms Delete and closes the tab 2 seconds later. Then the delete is sent as the tab closes; read back: on a new tab, the Playbooks list has no "Old NDA".
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.undo-after-the-send-is-too-late · An Undo pressed after the delete was sent changes nothing
-**If** the owner presses Undo after the delete has been sent, **then the system shall** change nothing and say "Too late to undo — the delete has already been sent."
-- Status: today.
+**If** the owner presses Undo after the delete has been sent, **then the system shall** change nothing and say "Too late to undo — the delete has already been sent." (Removed 2026-11-14, Atlas LB-599: there is no Undo to press.)
+- Status: removed.
 - Example obj-lb-playbook.lb-playbook-archive-delete.x.undo-too-late: Given Ana confirmed Delete of "Old NDA" 6 seconds ago, and the delete has been sent. When Ana presses Undo on a toast still on screen. Then the screen says "Too late to undo — the delete has already been sent."; "Old NDA" does not come back.
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.the-screen-says-what-really-happened · When the delete became an archive, the playbook comes back and the screen says so
@@ -198,12 +204,12 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - **outside**: n/a, nothing leaves Legal Brain; the agent's own playbook is not touched.
 - **part-done**: [obj-lb-playbook.lb-playbook-archive-delete.r.a-failed-step-stops-the-run](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) · A step that fails stops the run, and pressing Delete again finishes it (decided; answered: q.obj-lb-playbook-delete-half-done).
 - **same-time**: [obj-lb-playbook.lb-playbook-archive-delete.x.two-tabs-delete-at-once](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md). Given Ana has the Playbooks list open in two tabs, and "Old NDA" is a never-used draft. When Ana deletes "Old NDA" in both tabs, one second apart, and both 6 second windows pass. Then the first delete removes it; the second is refused, and its tab shows the automation's own words, "No playbook found with key <its key>"; the row shows again in the second tab until the list is read again, then it is gone.
-- **time**: [obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) · The delete is sent only after 6 seconds with no Undo (decided; answered: q.obj-lb-playbook-delete-undo-window).
+- **time**: [obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) · The delete is sent only after 6 seconds with no Undo (removed; answered: q.obj-lb-playbook-delete-undo-window).
 - **who-may**: [obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) · The owner, or an Admin on the Legal team, deletes a playbook (decided; answered: q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely, q.obj-lb-playbook-who-deletes-confirmed).
 
 ## 8. Where the screen says something else
 
-- screen.confirm-delete-playbook.delete shows: Deleted “<name>”. What really happens: nothing is deleted yet: the delete is sent after 6 seconds, so the words say a thing not yet done (rule [obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md)).
+None: no row on its page says the screen and the system disagree.
 
 ## 9. Rules on other pages that decide part of this
 
@@ -218,6 +224,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 - [q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) (one-way door, answered): Who may delete and archive a playbook, and when is a delete real? Today delete and archive are the owner's alone, and a delete is real only when the playbook was never published and no contract uses it, else it archives instead. If no answer: wait.
 - [q.obj-lb-playbook-clause-remove-a-cited-clause](../part-2-playbooks/obj-lb-playbook-clause/remove.md) (one-way door, answered): A contract review clause names the playbook clause it was graded against, by its key. When an editor deletes that clause from the draft, what happens? Restoring a version keeps such a clause; the sheet's delete does not check. If no answer: wait.
 - [q.obj-lb-playbook-delete-half-done](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) (one-way door, answered): A real delete removes the clauses, then the versions, then the playbook, and the platform has no transaction across them. If a later step fails, the clauses are already gone for good and the draft stays, empty. Is that acceptable? If no answer: wait.
+- [q.obj-lb-playbook-delete-has-no-undo](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) (one-way door, answered): The dialog already asks before a delete. Keep the 6-second Undo after it, or send the delete at once? If no answer: wait.
 - [q.obj-lb-playbook-delete-undo-window](../part-2-playbooks/obj-lb-playbook/lb-playbook-archive-delete.md) (one-way door, answered): Keep the 6-second Undo that lives only in the browser, so a closed tab still sends the delete? If no answer: wait.
 - [q.obj-lb-playbook-history-kept-for](../part-2-playbooks/obj-lb-playbook/00-about.md) (one-way door, answered): How long are the playbook history rows kept (deleted, restored, owner changed, published)? They hold ids only. If no answer: wait.
 - [q.obj-lb-playbook-version-publish-history-row](../part-2-playbooks/obj-lb-playbook-version/lb-playbook-publish.md) (one-way door, answered): Should each publish write a history row, and what may it copy? If no answer: wait.

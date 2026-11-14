@@ -1,6 +1,5 @@
-// Deleting a playbook asks first. The prototype deletes on the click and offers Undo
-// (deleteWithUndo.ts); the team asked for a question before it as well, so a stray click on
-// Delete changes nothing. The Undo still follows a confirmed delete.
+// Deleting a playbook asks first, so a stray click on Delete changes nothing. A confirmed
+// delete goes out at once, with no Undo after it (LB-599, deletePlaybook.ts).
 import { useCallback, useState } from 'react'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 

@@ -25,9 +25,9 @@ old_ids: []
 
 ## 1. What it does
 The owner, or an Admin on the Legal team, chooses Delete, on a row of the Playbooks list or in the
-playbook's title menu, and a dialog asks first. The playbook leaves the screen at once and Undo is
-offered for 6 seconds. When the 6 seconds pass, the browser calls `LB | playbook.archive` with the
-job `delete`, which removes every clause row, every version row and the playbook row — completely
+playbook's title menu, and a dialog asks first. On Delete the playbook leaves the screen and the
+browser calls `LB | playbook.archive` with the job `delete` at once, with no Undo after it
+(obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once), which removes every clause row, every version row and the playbook row — completely
 and without any condition (obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional).
 
 **The PM removed the guard on 2026-11-09.** Until then a delete was real only when the playbook was
@@ -39,7 +39,8 @@ the owner or a legal admin may delete. Automation version 4 still archived inste
 owner in — the gap `f.playbook-delete-still-conditioned-and-owner-only` in prd-work/findings.md,
 which Atlas LB-642 closes.
 
-The PM kept today's Undo, and asked for one history row of ids. The history row is
+The PM kept the Undo on 2026-11-02; on 2026-11-14 (Atlas LB-599) Harshal Kotti took it out: the
+dialog is the one check, and a confirmed delete goes out at once. The PM asked for one history row of ids. The history row is
 the gap: today none is written (f.playbook-delete-writes-no-history). Delete left the list's row
 menu in LB-309; LB-212 put it back. Today the row shows it to the owner only, while the decided
 rule adds a Legal Admin (obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download). The
@@ -81,7 +82,7 @@ she answered "a legal admin can delete and archive playbook completely , change 
 archives instead.
 Automation version 4 deleted only a never-published playbook no contract references, and archived
 any other (the gap `f.playbook-delete-still-conditioned-and-owner-only`, closed by
-Atlas LB-642). The 6-second Undo stays as it is. The confirm
+Atlas LB-642). The 6-second Undo went on 2026-11-14 (Atlas LB-599). The confirm
 dialog no longer says the playbook is archived instead: it says the delete is permanent, takes the
 clauses and versions, and runs even when the playbook was published or a contract uses it (screen
 text row obj-lb-playbook.lb-playbook-archive-delete.t.confirm). What the contracts and reviews that
@@ -221,8 +222,31 @@ sources:
   - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "run: () => confirmDelete.ask(pb.name, onDelete)"
 ```
 
+#### obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once · A confirmed delete goes out at once, with no Undo
+**When** the owner or a legal admin confirms Delete, **the system shall** take the playbook off every list and page and send the delete at once, offer no Undo, and say "Deleted “<name>”" only once the answer says the playbook was deleted; a refusal or a failure brings the playbook back with the reason.
+
+```rule
+id: obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once
+ears: event
+uses: []
+cases: [time]
+states: []
+status: decided
+decision: dec.2026-11-14.a-playbook-delete-has-no-undo
+questions: [q.obj-lb-playbook-delete-has-no-undo]
+examples: [obj-lb-playbook.lb-playbook-archive-delete.x.a-confirmed-delete-goes-out-at-once]
+proofs: []
+sources:
+  - pm:answers.md "no Undo: a confirmed delete goes out at once"
+  - fe:clavia/playbooks/deletePlaybook.ts "if (result.action_taken === 'delete') return void toast(`Deleted “${label}”`)"
+  - fe:clavia/playbooks/deletePlaybook.ts "}, 0)"
+```
+
+The dialog before it is the one check (obj-lb-playbook.lb-playbook-archive-delete.r.delete-asks-first).
+The delete still goes through the browser's queue, so a sign out waits for its answer.
+
 #### obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo · The delete is sent only after 6 seconds with no Undo
-**When** the owner confirms Delete, **the system shall** take the playbook off every list and page at once, show "Deleted “<name>”" with Undo for at least 6 seconds (longer while the pointer rests on it), and send the delete only when the 6 seconds pass with no Undo; a tab that is closed or left in that time sends it at once.
+**When** the owner confirms Delete, **the system shall** take the playbook off every list and page at once, show "Deleted “<name>”" with Undo for at least 6 seconds (longer while the pointer rests on it), and send the delete only when the 6 seconds pass with no Undo; a tab that is closed or left in that time sends it at once. (Removed 2026-11-14, Atlas LB-599: obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once.)
 
 ```rule
 id: obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo
@@ -230,23 +254,20 @@ ears: event
 uses: []
 cases: [time]
 states: []
-status: decided
+status: removed
 decision: dec.2026-11-02.playbook-delete-and-archive
 questions: [q.obj-lb-playbook-delete-undo-window]
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.undo-brings-it-back, obj-lb-playbook.lb-playbook-archive-delete.x.a-closed-tab-still-deletes]
 proofs: []
 sources:
   - pm:answers.md "keep it: a 6-second Undo kept in the browser; a closed tab still sends the delete"
-  - fe:clavia/playbooks/pendingDelete.ts "export const UNDO_MS = 6000"
-  - fe:clavia/playbooks/pendingDelete.ts "window.addEventListener('pagehide', runPendingDeletes)"
-  - fe:clavia/screens/PlaybooksScreen.tsx "if (gone) return <Navigate to="
 ```
 
-The 6 seconds live only in the browser's memory. A second tab of the same person does not know of
-them: it still lists the playbook until the delete lands and the list is read again.
+Replaced on 2026-11-14 by obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once:
+Harshal Kotti asked for no Undo (dec.2026-11-14.a-playbook-delete-has-no-undo).
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.undo-after-the-send-is-too-late · An Undo pressed after the delete was sent changes nothing
-**If** the owner presses Undo after the delete has been sent, **then the system shall** change nothing and say "Too late to undo — the delete has already been sent."
+**If** the owner presses Undo after the delete has been sent, **then the system shall** change nothing and say "Too late to undo — the delete has already been sent." (Removed 2026-11-14, Atlas LB-599: there is no Undo to press.)
 
 ```rule
 id: obj-lb-playbook.lb-playbook-archive-delete.r.undo-after-the-send-is-too-late
@@ -254,13 +275,13 @@ ears: unwanted
 uses: []
 cases: [time]
 states: []
-status: today
-decision: none
+status: removed
+decision: dec.2026-11-14.a-playbook-delete-has-no-undo
 questions: []
 examples: [obj-lb-playbook.lb-playbook-archive-delete.x.undo-too-late]
 proofs: []
 sources:
-  - fe:clavia/playbooks/deleteWithUndo.ts "Too late to undo — the delete has already been sent."
+  - pm:answers.md "no Undo: a confirmed delete goes out at once"
 ```
 
 #### obj-lb-playbook.lb-playbook-archive-delete.r.the-screen-says-what-really-happened · When the delete became an archive, the playbook comes back and the screen says so
@@ -326,7 +347,7 @@ examples: [obj-lb-playbook.lb-playbook-archive-delete.x.two-tabs-delete-at-once]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "No playbook found with key"
-  - fe:clavia/playbooks/deleteWithUndo.ts "could not be deleted."
+  - fe:clavia/playbooks/deletePlaybook.ts "could not be deleted."
 ```
 
 The automation also refuses a blank key ("playbook_key is required") and an unknown job ("action must
@@ -372,7 +393,7 @@ sources:
   - pm:answers.md "a retry finishes it: the playbook row comes back, and pressing Delete again finishes the job"
   - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Remove a page of its clause rows"
   - be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Delete again to finish."
-  - fe:clavia/playbooks/deleteWithUndo.ts "showPlaybook(key)"
+  - fe:clavia/playbooks/deletePlaybook.ts "showPlaybook(key)"
 ```
 
 Today each step stops the run on an error, and the three deletes are not one transaction. So a
@@ -493,6 +514,21 @@ when: Ana chooses Delete in its title menu, then presses Cancel in "Delete Playb
 then:
   - nothing is sent and nothing changes
   - read back: "Vendor MSA" is still in the Playbooks list
+proof: none
+```
+
+```example
+id: obj-lb-playbook.lb-playbook-archive-delete.x.a-confirmed-delete-goes-out-at-once
+rules: [obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once]
+case: time
+states: [obj-lb-playbook.s.live]
+given:
+  - Ana owns the published playbook "Vendor MSA"
+when: Ana chooses Delete on its row and confirms in the dialog
+then:
+  - the row leaves the list, and the delete is sent at once
+  - the screen says "Deleted “Vendor MSA”" with no Undo
+  - read back: the Playbooks list, read again under any status, Archived included, has no "Vendor MSA"
 proof: none
 ```
 
@@ -621,9 +657,9 @@ playbook read as deleted
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
 | obj-lb-playbook.lb-playbook-archive-delete.t.confirm | screen.confirm-delete-playbook.delete | This will permanently delete “<name>” with its clauses and versions, even if it was published or a contract uses it. | the delete is complete, with no condition, versions included, and nothing is archived instead; the dialog no longer says it is archived instead | obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional | yes |
-| obj-lb-playbook.lb-playbook-archive-delete.t.deleted-toast | screen.confirm-delete-playbook.delete | Deleted “<name>” | nothing is deleted yet: the delete is sent after 6 seconds, so the words say a thing not yet done | obj-lb-playbook.lb-playbook-archive-delete.r.the-delete-waits-out-a-6-second-undo | no |
+| obj-lb-playbook.lb-playbook-archive-delete.t.deleted-toast | screen.confirm-delete-playbook.delete | Deleted “<name>” | shown only once the answer says the playbook was deleted, with no Undo | obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once | yes |
 | obj-lb-playbook.lb-playbook-archive-delete.t.archived-toast | screen.confirm-delete-playbook.delete | n/a: no words; LB-642 takes out the toast “<name>” was archived, not deleted | a delete never becomes an archive any more, so no screen says it did; a refused delete brings the row back with the automation's own words | obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional | yes |
-| obj-lb-playbook.lb-playbook-archive-delete.t.list-item | screen.playbooks-list-screen.delete | Delete | asks first, then deletes with Undo as the title menu's Delete does; on the row for the owner and for a legal admin, and for nobody else | obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes | yes |
+| obj-lb-playbook.lb-playbook-archive-delete.t.list-item | screen.playbooks-list-screen.delete | Delete | asks first, then deletes at once, with no Undo, as the title menu's Delete does; on the row for the owner and for a legal admin, and for nobody else | obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes | yes |
 
 ## 8. Open questions
 
@@ -692,6 +728,19 @@ door: one-way
 who: the PM, Saumya Pandey
 status: answered
 answer: the first option — pm:answers.md "a real delete erases the playbook, its clause rows and its version rows, and writes one history row of who deleted which playbook and when". dec.2026-11-02.playbook-delete-and-archive carries it
+```
+
+```question
+id: q.obj-lb-playbook-delete-has-no-undo
+blocks: [obj-lb-playbook.lb-playbook-archive-delete.r.a-confirmed-delete-goes-out-at-once]
+ask: The dialog already asks before a delete. Keep the 6-second Undo after it, or send the delete at once?
+options: [no Undo: a confirmed delete goes out at once (recommended); keep the 6-second Undo]
+recommended: no Undo: a confirmed delete goes out at once (recommended)
+default_if_no_answer: wait
+door: one-way
+who: the PM; Harshal Kotti answered for Atlas LB-599
+status: answered
+answer: the first option — pm:answers.md "no Undo: a confirmed delete goes out at once". dec.2026-11-14.a-playbook-delete-has-no-undo carries it
 ```
 
 ```question

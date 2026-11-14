@@ -26,7 +26,7 @@ import PlaybookView from '@/clavia/playbooks/PlaybookView'
 import { onVersion, openCount, PlaybookCommentButton, PlaybookCommentsPane, SelectionButton, useClauseSelection, type CommentClause, type PlaybookCommentDraft } from '@/clavia/playbooks/PlaybookComments'
 import { usePlaybookComments } from '@/data/playbookComments'
 import { useConfirmDeletePlaybook } from '@/clavia/playbooks/ConfirmDeletePlaybook'
-import { deleteWithUndo } from '@/clavia/playbooks/deleteWithUndo'
+import { deletePlaybook } from '@/clavia/playbooks/deletePlaybook'
 import { commentsBeside, playbookIsGone, snapshotClauseKeys, versionTimestamp } from '@/clavia/playbooks/playbookModel'
 import { usePlaybookEditor, type PlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
@@ -358,26 +358,13 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   })
 
   /**
-   * Delete, the prototype's way: the page closes back to the list at once and
-   * Undo is offered; the archive automation goes out only when the window
-   * passes, and its answer — a refusal brings the playbook back — is read
-   * then (deleteWithUndo.ts). The editor's unmount flushes unsaved edits, so an
-   * Undo brings back what was typed.
+   * Delete: the dialog has asked, so the page closes back to the list and the
+   * archive automation goes out at once, with no Undo (LB-599). Its answer — a
+   * refusal brings the playbook back — is read then (deletePlaybook.ts).
    */
   const onDelete = () => {
     if (!deleter) return
-    const { fromList, route } = open
-    deleteWithUndo({
-      key: pb.id,
-      name: pb.name,
-      archive,
-      refresh,
-      // back to where it was: its page over the list, or docked beside the chat
-      onUndo: () => {
-        if (fromList) navigate(`/playbooks/${pb.id}`)
-        else openArtifact(playbookArtifact(pb.id), { route })
-      },
-    })
+    deletePlaybook({ key: pb.id, name: pb.name, archive, refresh })
     doClose()
   }
 

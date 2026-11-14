@@ -26,7 +26,7 @@ import { Avatar, Dropdown, Ic, LINK_IC, PeopleList, TICK, X_IC, personOfUser, re
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import PublishPlaybookDialog from '@/clavia/playbooks/PublishPlaybookDialog'
 import { usePlaybookEditor } from '@/clavia/playbooks/usePlaybookEditor'
-import { flash } from '@/clavia/playbooks/deleteWithUndo'
+import { flash } from '@/clavia/playbooks/deletePlaybook'
 import { rowFailureWords } from '@/clavia/playbooks/playbookListRules'
 
 const UNTITLED = 'Untitled playbook'

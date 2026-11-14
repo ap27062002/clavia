@@ -1,7 +1,7 @@
-// Delete a playbook the prototype's way: gone from the screen at once, "Deleted
-// “name”" with Undo for six seconds, and the delete automation sent only when
-// the six seconds run out. The queue itself is pendingDelete.ts; this is the
-// screen half — the row's slide out, the toasts, and reading the result.
+// Delete a playbook: the confirm dialog has asked, so it leaves the screen at once and the
+// delete automation goes out at once, with no Undo (LB-599). It still goes through the queue
+// in pendingDelete.ts, so a sign out waits for its answer. This is the screen half — the
+// row's slide out, the toasts, and reading the result.
 //
 // The result still has to be read: every delete is real now
 // (obj-lb-playbook.lb-playbook-archive-delete.r.a-delete-is-unconditional), but a refusal
@@ -16,8 +16,6 @@ import {
   scheduleDelete,
   showPlaybook,
   subscribeHidden,
-  undoDelete,
-  UNDO_MS,
 } from '@/clavia/playbooks/pendingDelete'
 
 /** The playbooks waiting out their Undo, for a list to leave out. */
@@ -40,7 +38,7 @@ function leave(row: HTMLElement, done: () => void) {
   return setTimeout(done, LEAVE_MS)
 }
 
-/** An Undo's arrival: the row the list puts back glows once, as a new one does (a Duplicate's copy too). */
+/** A row's arrival: it glows once, as a new one does (a Duplicate's copy, a rename's Undo). */
 export function flash(key: string) {
   let tries = 0
   const look = () => {
@@ -62,15 +60,22 @@ interface Options {
   refresh: (...objects: string[]) => unknown
   /** The list row to slide out; without one the playbook simply leaves the lists. */
   row?: HTMLElement | null
-  /** What Undo does besides putting the row back — the page goes back to the list. */
-  onUndo?: () => void
 }
 
-export function deleteWithUndo({ key, name, archive, refresh, row, onUndo }: Options) {
+export function deletePlaybook({ key, name, archive, refresh, row }: Options) {
   const label = name || 'Untitled playbook'
   let leaving: ReturnType<typeof setTimeout> | undefined
   if (row?.isConnected) leaving = leave(row, () => hidePlaybook(key))
   else hidePlaybook(key)
+  // a refusal can answer before the slide out ends: stop it, or its end hides the row again
+  const back = () => {
+    clearTimeout(leaving)
+    if (row) {
+      row.classList.remove('is-leaving')
+      row.style.height = ''
+    }
+    showPlaybook(key)
+  }
 
   scheduleDelete(key, async () => {
     try {
@@ -78,30 +83,12 @@ export function deleteWithUndo({ key, name, archive, refresh, row, onUndo }: Opt
       await refresh(ENTITY.playbook, ENTITY.playbookClause)
       // deleted, it stays hidden: a list read from the cache before its refetch
       // would otherwise show it for a moment. Anything else, it is back.
-      if (result.action_taken === 'delete') return
-      showPlaybook(key)
+      if (result.action_taken === 'delete') return void toast(`Deleted “${label}”`)
+      back()
       toast(result.message || 'Nothing was changed.')
     } catch (failure) {
-      showPlaybook(key)
+      back()
       toast(failureMessage(failure, `“${label}” could not be deleted.`))
     }
-  })
-
-  toast(`Deleted “${label}”`, {
-    duration: UNDO_MS,
-    action: {
-      label: 'Undo',
-      onClick: () => {
-        if (!undoDelete(key)) return void toast('Too late to undo — the delete has already been sent.')
-        clearTimeout(leaving)
-        if (row) {
-          row.classList.remove('is-leaving')
-          row.style.height = ''
-        }
-        showPlaybook(key)
-        onUndo?.()
-        flash(key)
-      },
-    },
-  })
+  }, 0)
 }
