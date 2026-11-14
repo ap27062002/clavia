@@ -1281,7 +1281,7 @@ proof: none
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | obj-lb-playbook.create | fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: key })" |
+| create | obj-lb-playbook.create | fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: newPlaybookKey() })" |
 | create | obj-lb-playbook.lb-playbook-import-from-eb | be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "LB \| playbook.import_from_eb" |
 | update | obj-lb-playbook.lb-playbook-on-clause-change | be:entities/WORKFLOW_DEFINITION/6ae1882cc683b83e439326f7_1.json "LB \| playbook.on_clause_change" |
 | delete | obj-lb-playbook.lb-playbook-archive-delete | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "delete" |

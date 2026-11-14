@@ -31,7 +31,7 @@ obj-lb-playbook.lb-playbook-import-from-eb.
 
 Build manually asks `LB | playbook.create` for the draft, which makes the playbook row and its clause
 row and refuses a person who holds no Legal role or Admin
-(fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: key })"; obj-lb-playbook.r.every-write-checks-the-editor). The owner is whoever made it
+(fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: newPlaybookKey() })"; obj-lb-playbook.r.every-write-checks-the-editor). The owner is whoever made it
 (obj-lb-playbook.r.the-owner-is-who-created-it).
 
 On the server (LB-300), `LB | playbook.create` refuses an anonymous caller, then
@@ -60,7 +60,7 @@ examples: [obj-lb-playbook.create.x.ana-builds-by-hand]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: key })"
+  - fe:clavia/playbooks/NewPlaybookDialog.tsx "const created = await create({ playbookKey: newPlaybookKey() })"
   - fe:data/playbooks.ts "export const newPlaybookKey = () => `playbook-${token()}`"
   - be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "('playbook-' + token())"
 ```

@@ -222,6 +222,19 @@ export type CreatePlaybookResult = AutomationOutcome & {
   id?: string
 }
 
+const CREATE_FAILED = 'This playbook could not be created.'
+
+/**
+ * A create counts only when the server says it worked AND names the playbook it made (LB-763,
+ * screen.new-playbook-menu): an answer with no `success`, or none at all, is not a success, so
+ * the menu never opens a playbook that may not exist. Anything else is thrown as a failure.
+ */
+export function confirmCreated(result: CreatePlaybookResult | undefined): CreatePlaybookResult & { playbook_key: string } {
+  const key = result?.playbook_key?.trim()
+  if (result?.success === true && key) return { ...result, playbook_key: key }
+  throw Object.assign(new Error(CREATE_FAILED), { result })
+}
+
 /**
  * A blank draft playbook, through `LB | playbook.create`: version 1, no name or description,
  * one empty clause under General, owned by the signed-in person.
@@ -233,10 +246,10 @@ export type CreatePlaybookResult = AutomationOutcome & {
 export function useCreatePlaybookDraft() {
   const { call, isPending, error, reset } = useCallable<CreatePlaybookResult, CreatePlaybookInput>(
     CREATE_PLAYBOOK,
-    'This playbook could not be created.',
+    CREATE_FAILED,
   )
   const create = useCallback(
-    (input: { playbookKey?: string } = {}) => call({ playbook_key: input.playbookKey ?? '' }),
+    async (input: { playbookKey?: string } = {}) => confirmCreated(await call({ playbook_key: input.playbookKey ?? '' })),
     [call],
   )
   return { create, isPending, error, reset }

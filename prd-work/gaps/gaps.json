@@ -3240,6 +3240,24 @@
    ]
   },
   {
+   "id": "rule-differs:obj-lb-playbook.create.r.build-manually-makes-a-blank-draft.unconfirmed-key",
+   "kind": "rule-differs",
+   "book_id": "obj-lb-playbook.create.r.build-manually-makes-a-blank-draft",
+   "part": "part-2-playbooks",
+   "target_says": "Build manually makes a draft at version 1 with a new key `playbook-` and six letters, and opens it with the cursor in its title (screen.new-playbook-menu.build-manually)",
+   "code_does": "NewPlaybookDialog.tsx navigated to `created.playbook_key || key`, the browser's own guessed key, whenever the automation's answer carried no `playbook_key` -- including an answer with no `success` field at all -- so New Playbook could open a key the server never made",
+   "source": "fe:clavia/playbooks/NewPlaybookDialog.tsx \"navigate(`/playbooks/${created.playbook_key || key}`)\"",
+   "severity": "normal",
+   "slice": "slice.obj-lb-playbook-lb-playbook-create",
+   "feature": "feat.playbooks-build.scope.create",
+   "level": "",
+   "status": "dropped",
+   "reason": "fixed: app/src/data/confirmCreated.test.ts (chg.2026-11-14.obj-lb-playbook-lb-playbook-create) -- confirmCreated now throws unless the answer's success is true and names a playbook_key; NewPlaybookDialog.tsx navigates only to created.playbook_key",
+   "found_by": "check-today-lb763",
+   "hint": "Atlas ticket LB-763",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:obj-lb-playbook.lb-playbook-archive-archive.t.menu-item",
    "kind": "rule-differs",
    "book_id": "obj-lb-playbook.lb-playbook-archive-archive.t.menu-item",

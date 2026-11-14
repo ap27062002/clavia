@@ -50,11 +50,11 @@ export default function NewPlaybookMenu({ anchor, onClose }: { anchor: HTMLEleme
       // The prototype's blank playbook (playbooks.js startBlankPlaybook): no name yet, so the
       // title is its placeholder and the cursor waits in it, and one empty clause under
       // General to write into — both made by the automation.
-      const key = newPlaybookKey()
-      const created = await create({ playbookKey: key })
+      const created = await create({ playbookKey: newPlaybookKey() })
       // the route is keyed by playbook_key, not by the record id the create
-      // handed back — see the note at the top of @/data/playbooks
-      navigate(`/playbooks/${created.playbook_key || key}`)
+      // handed back — see the note at the top of @/data/playbooks. Only the key the server
+      // says it made: an unconfirmed create has thrown above (LB-763)
+      navigate(`/playbooks/${created.playbook_key}`)
       focusTitle()
     } catch (failure) {
       // the automation's own words: not on the Legal team, or the create stopped half way

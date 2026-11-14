@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**318 confirmed, 0 still to check, 334 dropped.**
+**318 confirmed, 0 still to check, 335 dropped.**
 
 ## Counts
 
@@ -541,7 +541,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control:screen.repository-upload-menu.sharepoint | missing-screen-control | screen.repository-upload-menu.sharepoint | control "SharePoint" on ours: the Upload menu, under the label Add from, only while the platform has SharePoint connected calls no action: opens screen.repository-sharepoint-picker | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.legal-repository-import-add-from-connection |
 | missing-screen-control:screen.repository-upload-progress.close | missing-screen-control | screen.repository-upload-progress.close | control "Close" on ours: the card's corner calls no action: hides the card; the imports go on and their In process rows stay | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.repository-upload-progress-close |
 
-## Dropped (334)
+## Dropped (335)
 
 | id | reason |
 |---|---|
@@ -659,6 +659,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control:screen.playbook-create-screen.ask | code has the control: the ask box opens the playbook chat with the brief and writes nothing at fe:clavia/playbooks/PlaybookCreateScreen.tsx "const start = (brief: string, extra?: ComposerExtra) =>" |
 | missing-screen-control:screen.playbook-details-page.clone | same as missing-screen-control:screen.playbook-artifact.clone: the link page draws the same PlaybookArtifact title menu, so one fix covers both. |
 | missing-screen-control:screen.playbook-artifact.clone | LB-600: the PM took Clone out of the title menu (obj-lb-playbook.lb-playbook-duplicate.r.the-title-menu-has-no-clone), so the control left the book; superseded by rule-differs:screen.playbook-artifact.clone.no-clone-in-title-menu |
+| rule-differs:obj-lb-playbook.create.r.build-manually-makes-a-blank-draft.unconfirmed-key | fixed: app/src/data/confirmCreated.test.ts (chg.2026-11-14.obj-lb-playbook-lb-playbook-create) -- confirmCreated now throws unless the answer's success is true and names a playbook_key; NewPlaybookDialog.tsx navigates only to created.playbook_key |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-archive.t.menu-item | same as missing-action:obj-lb-playbook.lb-playbook-archive-archive: the text row only says the control is not built. |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-delete.t.archived-toast | fixed: with 0 open contracts the toast now gives the true reason at fe:clavia/playbooks/deleteWithUndo.ts ": 'it was published, or a contract cites it'". The book text row is out of date. |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-delete.t.confirm | fixed: the dialog now names a publish and any contract, as the rule says, at fe:clavia/playbooks/ConfirmDeletePlaybook.tsx "If it was ever published, or a contract uses it". A real delete only hits a playbook never published, so it has no versions to name. The book text row is out of date. |
