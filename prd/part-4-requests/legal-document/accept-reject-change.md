@@ -36,6 +36,8 @@ rejects; everyone else sees the list without the buttons. The result is saved li
 
 **Nothing does this today**: Show changes and the More menu are being built.
 
+**Settled in Word since 2026-11-13 (dec.2026-11-13.the-request-document-is-view-only).** The view shows every tracked change, and a change is accepted or rejected in Word. Show changes, Accept, Reject and the ⋯ menu come with the editor, kept and shown only when the DOCUMENT_EDITING build switch is on (off by default).
+
 ## 2. Rules
 
 #### legal-document.accept-reject-change.r.legal-accepts-or-rejects-one-change · Show changes lists Clavia's proposed changes; legal accepts or rejects each one
@@ -47,8 +49,8 @@ ears: event
 uses: [legal-document.f.artifact-id]
 cases: [who-may, empty-input]
 states: [legal-document.s.live]
-status: decided
-decision: dec.2026-11-04.show-changes-is-clavias-and-off-hides-marks
+status: removed
+decision: dec.2026-11-13.the-request-document-is-view-only
 questions: [q.legal-document-show-changes, q.legal-document-show-changes-lists-clavias-only]
 examples: [legal-document.accept-reject-change.x.ana-accepts-clavias-change, legal-document.accept-reject-change.x.nothing-to-review]
 proofs: []
@@ -56,6 +58,8 @@ sources:
   - pm:answers.md "the show changes will be showing the changes done by the AI chat not our manual changes fix this"
   - pm:answers.md "only the legal side can accept/reject"
 ```
+
+**Not what the app does now.** Clavia's changes are marked in the view and settled in Word (dec.2026-11-13.the-request-document-is-view-only, legal-document.accept-reject-change.r.changes-are-settled-in-word); the Show changes list is in the kept editor only.
 
 #### legal-document.accept-reject-change.r.accept-all-and-reject-all · Accept all and Reject all Clavia changes settle Clavia's open changes at once
 **When** a lawyer or a legal admin picks Accept all Clavia changes or Reject all Clavia changes in the toolbar's ⋯ menu, **the system shall** accept, or reject, every open change Clavia proposed in the document as one edit and save it, leaving people's tracked edits as they are; the items **shall** be greyed out when Clavia has no open change, and **shall** not be offered to anyone else.
@@ -66,8 +70,8 @@ ears: event
 uses: [legal-document.f.artifact-id]
 cases: [who-may, empty-input]
 states: [legal-document.s.live]
-status: decided
-decision: dec.2026-11-04.track-changes-marks-manual-edits
+status: removed
+decision: dec.2026-11-13.the-request-document-is-view-only
 questions: [q.legal-document-show-changes-lists-clavias-only, q.legal-document-manual-marks-settled-from-the-menu]
 examples: [legal-document.accept-reject-change.x.reject-all]
 proofs: []
@@ -75,6 +79,8 @@ sources:
   - pm:answers.md "Accept all and Reject all act on Clavia's changes only"
   - pm:answers.md "Show changes stays Clavia-only."
 ```
+
+**Not what the app does now.** The ⋯ menu's Accept all and Reject all belong to the kept editor, built in only with DOCUMENT_EDITING; Word settles every change at once instead (dec.2026-11-13.the-request-document-is-view-only).
 
 #### legal-document.accept-reject-change.r.accept-or-reject-all-tracked-edits · Accept all and Reject all tracked edits settle people's marks at once
 **When** a lawyer or a legal admin picks Accept all tracked edits or Reject all tracked edits in the toolbar's ⋯ menu, **the system shall** accept, or reject, every mark people made with Track changes on, as one edit, and save it: Accept keeps their inserted words and drops their deleted ones, Reject does the opposite, and the marks go; Clavia's changes **shall** stay as they are; the items **shall** be greyed out when there is no tracked edit, and **shall** not be offered to anyone else.
@@ -103,14 +109,16 @@ ears: event
 uses: []
 cases: [copy]
 states: [legal-document.s.live]
-status: decided
-decision: dec.2026-11-04.tracked-changes-are-saved-with-the-document
+status: removed
+decision: dec.2026-11-13.the-request-document-is-view-only
 questions: [q.legal-document-show-changes]
 examples: [legal-document.accept-reject-change.x.a-clean-copy]
 proofs: []
 sources:
   - pm:answers.md "the More menu has Accept all, Reject all and Show clean copy"
 ```
+
+**Not what the app does now.** Tracked changes are always shown in the view (dec.2026-11-13.the-request-document-is-view-only); Show clean copy exists only in the editor kept behind DOCUMENT_EDITING.
 
 #### legal-document.accept-reject-change.r.settles-only-the-version-on-show · Show changes, Accept, Reject and the More menu act on the version on show alone
 **When** a person uses Show changes, Accept, Reject, or an item of the ⋯ menu while a version that can be typed into is on show, the newest or an older one, **the system shall** list and settle that version's own open changes and **shall** change no other version; the result **shall** be saved into that version's own editable doc like any edit. Not built yet: until every version is editable, the toolbar is drawn on the newest version alone.
@@ -129,6 +137,25 @@ examples: [legal-document.accept-reject-change.x.ana-accepts-on-v1]
 proofs: []
 sources:
   - pm:answers.md "each version keeps its own tracked changes, accepted or rejected on that version"
+```
+
+#### legal-document.accept-reject-change.r.changes-are-settled-in-word · Tracked changes are shown in the app and accepted or rejected in Word
+**The system shall** show each version's tracked changes in the view, and **shall** offer no Accept, Reject, Accept all, Reject all or Show clean copy in the app; a change **shall** be accepted or rejected in Word (Open in Word).
+
+```rule
+id: legal-document.accept-reject-change.r.changes-are-settled-in-word
+ears: ubiquitous
+uses: []
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-13.the-request-document-is-view-only
+questions: [q.legal-document-view-only-accept-reject-in-word]
+examples: [legal-document.accept-reject-change.x.ana-settles-clavias-change-in-word]
+proofs: []
+sources:
+  - pm:answers.md "a tracked change is accepted or rejected in Word only; the app shows the changes and has no Accept or Reject"
+  - fe:clavia/intake/documentEditing.ts "return editing ? blocked : VIEW_ONLY_REASON"
 ```
 
 ## 3. Examples
@@ -221,10 +248,26 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.accept-reject-change.x.ana-settles-clavias-change-in-word
+rules: [legal-document.accept-reject-change.r.changes-are-settled-in-word]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - Clavia proposed a change to RQ-1750's Northwind NDA from a chat
+  - Ana has the Legal app role
+when: Ana opens the NDA on the request page
+then:
+  - the change shows marked by Clavia, with no Accept or Reject on the page
+  - Ana picks Open in Word and accepts it there
+  - read back: after Word's sync, Ana reopens the request and the newest version shows the change accepted, with no mark
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-document.accept-reject-change~legal-document.l.artifact | legal-document.l.artifact | keep | the platform doc keeps its id; the settled words lose their marks at a higher revision | legal-document.accept-reject-change.r.legal-accepts-or-rejects-one-change | decided | see legal-document.accept-reject-change.r.legal-accepts-or-rejects-one-change |
+| legal-document.accept-reject-change~legal-document.l.artifact | legal-document.l.artifact | n/a: the app writes nothing; changes are settled in Word | the app settles no change since dec.2026-11-13.the-request-document-is-view-only: a change is accepted or rejected in Word, and Word's sync brings the settled words to the version's doc | n/a: no rule writes it from the app since dec.2026-11-13.the-request-document-is-view-only | decided | see legal-document.accept-reject-change.r.changes-are-settled-in-word |
 
 ## 5. People part way through
 None: settling a change puts nobody into a wait. An approval waiting on the version is
@@ -244,8 +287,8 @@ legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-document.accept-reject-change.t.show-changes | screen.request-page.live-doc-show-changes | Show changes, then a list of Clavia's changes each with Accept and Reject | Accept keeps Clavia's inserted words, Reject drops them; the mark goes either way; people's own marks are not listed | legal-document.accept-reject-change.r.legal-accepts-or-rejects-one-change | no |
-| legal-document.accept-reject-change.t.more | screen.request-page.live-doc-more | Accept all Clavia changes, Reject all Clavia changes, Accept all tracked edits, Reject all tracked edits, Show clean copy | the first two settle all of Clavia's open changes, the next two all of people's tracked edits; Show clean copy only hides the marks | legal-document.accept-reject-change.r.accept-all-and-reject-all | no |
+| legal-document.accept-reject-change.t.show-changes | screen.request-page.live-doc-show-changes | Show changes, then a list of Clavia's changes each with Accept and Reject | not drawn since dec.2026-11-13.the-request-document-is-view-only (only with the DOCUMENT_EDITING build switch on): Accept keeps Clavia's inserted words, Reject drops them; the mark goes either way; people's own marks are not listed | legal-document.accept-reject-change.r.changes-are-settled-in-word | no |
+| legal-document.accept-reject-change.t.more | screen.request-page.live-doc-more | Accept all Clavia changes, Reject all Clavia changes, Accept all tracked edits, Reject all tracked edits, Show clean copy | not drawn since dec.2026-11-13.the-request-document-is-view-only (only with the DOCUMENT_EDITING build switch on): the first two settle all of Clavia's open changes, the next two all of people's tracked edits; Show clean copy only hides the marks | legal-document.accept-reject-change.r.changes-are-settled-in-word | no |
 
 ## 8. Open questions
 
@@ -288,5 +331,19 @@ door: one-way
 who: Vinay Khatri, who owns Intake
 status: answered
 answer: the first option — pm:answers.md "Menu: accept/reject all mine (Recommended)". Carried by dec.2026-11-04.track-changes-marks-manual-edits
+level: main
+```
+
+```question
+id: q.legal-document-view-only-accept-reject-in-word
+blocks: [legal-document.accept-reject-change.r.changes-are-settled-in-word]
+ask: With the document pane read only (q.legal-document-view-only-docx-preview), Show changes with Accept and Reject, Accept all and Reject all, and Show clean copy have no place in the app. Tracked changes still show in the Word file's view as red and green marks with their authors (LB-581). Should accepting and rejecting move to Word only? Vinay Khatri added on 2026-11-12 (pm:request-2026-11-11-view-only-docx-preview.md "we are going to only viewing and will allow write later" and "we will be keeping the tracking on right now always"): for now view only, writing later; tracked changes always shown (no hide/clean view). Show clean copy would then not come back in the app.
+options: [yes: tracked changes are shown in the app as marks only, and are accepted or rejected in Word (Open in Word) (recommended, follows the request); keep Show changes with Accept and Reject in the app beside the read-only view]
+recommended: yes: tracked changes are shown in the app as marks only, and are accepted or rejected in Word (Open in Word)
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option — pm:answers.md "a tracked change is accepted or rejected in Word only; the app shows the changes and has no Accept or Reject". Carried by dec.2026-11-13.the-request-document-is-view-only
 level: main
 ```

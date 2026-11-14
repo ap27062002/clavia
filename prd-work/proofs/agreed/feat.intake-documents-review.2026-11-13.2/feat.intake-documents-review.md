@@ -1,0 +1,58 @@
+---
+id: proof-review.intake-documents.round-3
+kind: proof-review
+slice: feat.intake-documents
+reviewed_by: proof-reviewer-view-only-r3
+round: 3
+status: done
+---
+
+# Proof review: feat.intake-documents, round 3
+
+## 1. Counts
+| measure | count |
+|---|---|
+| proofs read | 9 |
+| proofs with a wrong build tried | 9 |
+| rules and journey steps checked against their row | 13 |
+| findings, blocking | 3 |
+| findings, not blocking | 10 |
+
+## 2. Every proof
+| proof | wrong build tried | how the setup forces it | does it still pass? | verdict |
+|---|---|---|---|---|
+| proof.v2-shows-bens-change-and-takes-no-typing | a requester or stakeholder pane that takes typing, shows Open in Word, or draws v2 as plain HTML with fewer pages; a right build whose requester pane draws Ben's change differently from Ana's | Ana, Priya and Sam each open v2 and type 'xyz'; v2's file has 6 pages and a first heading the test reads; H2, R0, the version count and A0 are read before and after; I0 is Ana's own picture compared only with her own later panes, and Priya's and Sam's panes are held to pages, heading and no 'xyz', so no tracked change is expected of them | no for the lazy builds (page count, heading, xyz, H2, R0 and the missing Open in Word catch them); a right build passes whichever way the PM answers who sees tracked changes (pr2.01 fixed) | pass |
+| proof.no-selection-or-highlight-on-v2 | a floating Ask about this selection control that shows beside the dragged words and goes away before the later compare; a pane that scrolls to the clause or highlights it | the drag on 'three years' on page 1 is followed at once by picture I1; the Governing law clause starts on page 12 in a 30-page file, so a scroll to it moves S0; I0 is Ana's own, so Ben's change drawn or not does not matter | no: I1 straight after the drag, the Ask tab check and S0 after Run and each row press catch them | pass |
+| proof.clavias-change-is-settled-in-word | Accept and Reject kept in the pane, the toolbar or the row menu; all or none of the changes settled after Word | the row looks in all three places; Word accepts the Term change and rejects the Confidentiality one, so a build that settles all or none fails the two stored counts and the kept and lost words; the look is every 30 seconds up to 10 minutes, as the journey says; only Ana, who opens Word, is made to see the marks | no: stored 2 open changes, then 0, and the words kept and lost catch it | pass |
+| proof.the-chat-panel-shows-the-nda-read-only | a build that settles by a fixed wait: Open RQ-1750 pressed 5 minutes after Word closes, while the journey allows up to 10 minutes for Word's sync; also Email with Outlook shown to Ben, v1 shown, typing taken | Ana presses Open RQ-1750 'after 5 minutes' and expects 'three years' with no mark; the rule and the journey say only 'after Word's sync', up to 10 minutes, so a right build that syncs at 7 minutes fails it (pr3.01); the per-person header rules do have a person who flips each (Ana assignee, Ben neither, Mia admin) | no for the wrong builds (header lists, version shown, the file's tracked change, the 2 versions count catch them); but a right build with a slow sync fails the row | fix |
+| proof.a-long-nda-in-the-view-and-the-panel | headers and the version list cut or pushed out at a narrow window, a version number cut, or a build that stops drawing after a few pages | the window is set to 1280 x 700 and 390 x 700 px; the 200-character title, 12 versions with 120-character names typed into Version name on the upload dialog (v1 reads the title and v1, as the book names it), a 40-page file and a 12-column table are made; page 40 and its last line must be reached; Clavia's change is retried up to 3 times | no: the version list scroll at 700 px, the ellipses and hover, and page 40 catch it (pr2.02 fixed) | pass |
+| proof.clavias-answer-on-the-view-only-build | Clavia writes into v1, writes plain words in v2, or edits the signed MSA; or a reply that holds an internal host or a tool name | v2 is newest of 2, P2 is read before, the MSA is out for signature by the hand-made call (said in the setup), M0 is read before; the expected holds exactly 1 open tracked change and every other word equal to P2; it expects only the marks Ana's own pane draws | no: the stored counts, P2 and M0 catch it | pass |
+| proof.a-chat-proposes-into-v2-while-v1-is-on-show | the proposal lands in v1 because v1 is on show; Priya's ask writes something; and the row run on the default build, where it cannot pass | v1 is on show while v2 is newest, v1's editable doc revision R1 and P2 are read before, and Priya asks from her own browser; but the setup says only 'every version is editable', never the VITE_DOCUMENT_EDITING=1 build the slice's tasks.md names, and the expected wants Show changes with Accept and Reject, which the view-only build removes (pr2.03, still open) | no for the wrong builds (R1, the 2 marks and Priya's refusal catch them); a prover on the default build records a false fail | fix |
+| proof.ana-edits-v3-twice-in-one-burst-and-once-after | one Activity line per save, or Ben's save merged into Ana's burst; the row run on the default build, where nothing can be typed | saves at minute 0, 4, 5 and 11: the 10-minute window from minute 0 holds minute 4 and ends before minute 11, and Ben's save at minute 5 is another person's, so exactly 3 lines; the setup never names the kept-editor build (pr2.03, still open) | no for the wrong builds (the 3 exact lines and the last editor catch them); a prover on the default build records a false fail | fix |
+| proof.ana-accepts-one-and-rejects-one-of-clavias-changes-on-v2 | the row run on the default build, where Show changes, Accept and Reject do not exist; a build that lists tracked changes to a requester | setup says only 'every version is editable', never the VITE_DOCUMENT_EDITING=1 build tasks.md names (same as pr2.03); Ana settles Term (accept) and Confidentiality (reject) so an all-or-none build fails the stored counts; v1 is read while v2's 2 changes are open; but the first screen part expects Priya, a requester, to be shown Clavia's tracked changes, which is the undecided legal-document.edit-in-place.r.tracked-changes-shown-to-everyone (pr3.02) | no for the lazy builds (counts, Ben's change kept, v1 untouched catch them); a right build fails if the PM decides requesters do not see tracked changes, and a default build fails falsely | fix |
+
+## 3. Findings
+Status of each earlier finding now is the first word of its "what is wrong" cell.
+| id | proof | kind | what is wrong | what to change | blocking |
+|---|---|---|---|---|---|
+| pr1.01 | proof.v2-shows-bens-change-and-takes-no-typing | weak-expected | fixed-as-not-applicable: round 1 asked the row to expect Ben's tracked change drawn on v2; who sees a version's tracked changes is legal-document.edit-in-place.r.tracked-changes-shown-to-everyone, status unknown with an open one-way PM question (q.legal-document-view-only-tracked-changes-for-everyone), so a row may not expect it. The row stays silent on it, as it must until the PM answers | nothing now; when the PM answers, a row for that rule is written then | no |
+| pr1.02 | proof.v2-shows-bens-change-and-takes-no-typing | missing-person | fixed: Priya (requester) and Sam (stakeholder) each open v2 and type 'xyz'; neither page has Open in Word; H2 and R0 are read again after them (this still covers journey step 3) | nothing | no |
+| pr1.03 | proof.v2-shows-bens-change-and-takes-no-typing | not-runnable | fixed: the pane holds 6 pages with the first heading 'Mutual Non-Disclosure Agreement', and a line above the pane says Ana is looking at v1 after she picks v1 | nothing | no |
+| pr1.04 | proof.no-selection-or-highlight-on-v2 | wrong-build-passes | fixed: picture I1 is taken straight after the drag, with a screen part and a fail if on a control, chip or menu | nothing | no |
+| pr1.05 | proof.a-long-nda-in-the-view-and-the-panel | seeded-wrong | fixed: the window is set to 1280 x 700 px and 390 x 700 px in the action, and v2 to v12 names are typed into Version name on the upload dialog (a real field, screen.request-page.version-upload-dialog). One part is left: see pr2.02 | see pr2.02 | no |
+| pr1.06 | proof.a-long-nda-in-the-view-and-the-panel | wrong-answer | fixed: the retry clause (ask again up to 3 times, then not run with Clavia's words) is in the setup | nothing | no |
+| pr1.07 | proof.a-long-nda-in-the-view-and-the-panel | weak-expected | fixed: scrolling reaches page 40 and its last line, in the view and in the panel, at both widths | nothing | no |
+| pr1.08 | proof.clavias-change-is-settled-in-word | weak-expected | fixed: the look is every 30 seconds up to 10 minutes | nothing | no |
+| pr2.01 | proof.v2-shows-bens-change-and-takes-no-typing | wrong-answer | fixed: Priya's and Sam's panes are now held to the 6 pages, the first heading, no 'xyz' and no Word comment mark, and no longer compared with I0; no tracked change is expected of them | nothing | no |
+| pr2.02 | proof.a-long-nda-in-the-view-and-the-panel | seeded-wrong | fixed: the setup now says v1 reads the 200-character title and v1, and drops the claim that its name is typed | nothing | no |
+| pr2.03 | proof.a-chat-proposes-into-v2-while-v1-is-on-show; proof.ana-edits-v3-twice-in-one-burst-and-once-after | not-runnable | still open: both rows type into the page and expect Show changes with Accept and Reject; the slice's tasks.md says they run on a build made with VITE_DOCUMENT_EDITING=1, but neither row says so, and the view-only build passes none of it. A prover who runs them on the default build records a false fail. Rows 98 and 103 are unchanged. A row that cannot be run on the build a prover uses is not-runnable, so this now blocks | name the build in each row's setup, as proof.clavias-answer-on-the-view-only-build names its own | yes |
+| pr3.01 | proof.the-chat-panel-shows-the-nda-read-only | wrong-answer | Ana presses Open RQ-1750 'after 5 minutes' and expects 'three years' with no mark. The rule and the journey (step 5) say only 'after Word's sync', looked at every minute up to 10 minutes. A right build whose sync lands at 7 minutes fails the row | wait the way proof.clavias-change-is-settled-in-word does: reload every 30 seconds, up to 10 minutes, until the Term shows no mark, then press Open RQ-1750 | yes |
+| pr3.02 | proof.ana-accepts-one-and-rejects-one-of-clavias-changes-on-v2 | wrong-answer | the first screen part expects Priya (requester) to see Clavia's 2 changes listed; who sees a version's tracked changes is undecided (legal-document.edit-in-place.r.tracked-changes-shown-to-everyone, unknown), so no row may expect it. The setup also never names the VITE_DOCUMENT_EDITING=1 build (brother of pr2.03) | drop Priya's list expectation (and her no-Accept check if it depends on it) until the PM answers; name the kept-editor build in the setup | yes |
+
+
+## Open findings
+| finding | what | why left open |
+|---|---|---|
+| pr3.01 | F-2026-11-13-237435: the chat-panel row waits a fixed 5 minutes for Word's sync, which can take up to 10 | found in round 3, the last round; the next review of the feature fixes the wait |
+| pr2.03 | F-2026-11-13-696371: two LB-561 rows do not name the VITE_DOCUMENT_EDITING=1 build | they are agreed rows of another slice; tasks.md already says they run on that build |
+| pr3.02 | F-2026-11-13-397798: the accept-one-reject-one row expects Priya to see tracked changes (undecided) and names no editing build | an agreed row of another slice; the PM has not answered who sees tracked changes, and tasks.md says it runs on the VITE_DOCUMENT_EDITING=1 build |

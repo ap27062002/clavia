@@ -65,7 +65,7 @@ Required pairs: 144. Full grid (every action x every link of its thing, in or ou
 | legal-activity.legal-intake-update-field | legal-request.l.main-document | touches | keep n/a: the document row itself is not touched, and this book has no document action page yet: the seven are owed under dec.2026-10-30.intake-documents-back-in |
 | legal-comment.sync-comment | legal-comment.l.document | touches | keep legal-comment.sync-comment.r.a-native-comment-becomes-a-thread |
 | legal-comment.sync-comment | legal-comment.l.request | touches | keep legal-comment.sync-comment.r.a-native-comment-becomes-a-thread |
-| legal-document.accept-reject-change | legal-document.l.artifact | touches | keep legal-document.accept-reject-change.r.legal-accepts-or-rejects-one-change |
+| legal-document.accept-reject-change | legal-document.l.artifact | touches | n/a: the app writes nothing; changes are settled in Word n/a: no rule writes it from the app since dec.2026-11-13.the-request-document-is-view-only |
 | legal-document.add | legal-activity.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 | legal-document.add | legal-document.l.request | touches | keep legal-document.add.r.a-file-becomes-a-document-or-the-next-version |
 | legal-document.apply-suggestion | legal-document.l.artifact | touches | keep legal-document.apply-suggestion.r.apply-writes-into-the-live-document |

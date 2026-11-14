@@ -65,6 +65,8 @@ editing engine beside the chat, as an edit does (q.legal-document-chat-adds-open
 request's documents again before it opens one, since the document is new. The .docx a chat makes with Clavia's
 own download tool is not a request document and keeps its own card, which she said was fine.
 
+**The panel is read only since 2026-11-13 (dec.2026-11-13.the-request-document-is-view-only).** It shows the newest version's Word file with Clavia's changes marked, settled in Word. The editor beside the chat is kept, and drawn only when the DOCUMENT_EDITING build switch is on (off by default).
+
 ## 2. Rules
 
 #### legal-document.propose-edits-by-chat.r.clavia-proposes-from-both-chats · Clavia's edits from either chat arrive as tracked changes in its name
@@ -137,8 +139,8 @@ ears: complex
 uses: [legal-document.f.artifact-id]
 cases: [outside]
 states: [legal-document.s.live]
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-11-13.the-request-document-is-view-only
 questions: [q.legal-document-chat-edits-the-panel-is-the-request-editor]
 examples: [legal-document.propose-edits-by-chat.x.the-panel-opens-the-nda, legal-document.propose-edits-by-chat.x.a-refusal-opens-nothing]
 proofs: []
@@ -148,6 +150,8 @@ sources:
   - fe:clavia/chat/ProposedEditPanel.tsx "openDocument(newest)"
   - fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "{r && canEmail(signedIn, r.assignee_user_id) && ("
 ```
+
+**Not what the app does now.** The panel beside the chat shows the Word file read only (dec.2026-11-13.the-request-document-is-view-only, legal-document.propose-edits-by-chat.r.the-panel-beside-the-chat-shows-the-word-file); the editor there returns only with DOCUMENT_EDITING.
 
 #### legal-document.propose-edits-by-chat.r.a-document-clavia-adds-opens-beside-the-chat · A document or comparison Clavia adds from a chat opens beside it
 **When** Clavia, asked in New Chat or the request page's Ask chat to draft, fill a template or compare versions, adds a document or a comparison to a request, **the system shall** open that document's newest version beside the chat in the same request editor and toolbar as legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat, read after the add so the new document is there; **if** nothing was added (the person said Not now, or the add was refused), **then** the system **shall** open nothing.
@@ -205,6 +209,25 @@ examples: [legal-document.propose-edits-by-chat.x.ana-asks-for-a-change-to-v1]
 proofs: []
 sources:
   - pm:request-2026-11-10-every-version-editable.md "every version is editable and user can perform all the actions as in the latest version"
+```
+
+#### legal-document.propose-edits-by-chat.r.the-panel-beside-the-chat-shows-the-word-file · The request's document opens beside the chat as its Word file, read only
+**When** Clavia's proposal from New Chat or the request page's Ask chat writes changes into a request's document, **the system shall** open that document's newest version beside the chat as its Word file, read only, with Clavia's changes marked, with Download, with Email with Outlook for the request's assignee or a legal admin, with Open in Word for the legal side, and with Open <request number>; the changes **shall** be accepted or rejected in Word.
+
+```rule
+id: legal-document.propose-edits-by-chat.r.the-panel-beside-the-chat-shows-the-word-file
+ears: event
+uses: [legal-document.f.artifact-id]
+cases: [outside]
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-13.the-request-document-is-view-only
+questions: [q.legal-document-view-only-chat-panel]
+examples: [legal-document.propose-edits-by-chat.x.the-panel-shows-the-nda-read-only]
+proofs: []
+sources:
+  - pm:answers.md "the panel beside a chat shows the document's Word file read only, Clavia's changes marked, and they are accepted in Word"
+  - fe:clavia/artifact/viewers/RequestDocumentArtifact.tsx "if (!DOCUMENT_EDITING) {"
 ```
 
 ## 3. Examples
@@ -347,6 +370,22 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.propose-edits-by-chat.x.the-panel-shows-the-nda-read-only
+rules: [legal-document.propose-edits-by-chat.r.the-panel-beside-the-chat-shows-the-word-file]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - Ana asks Clavia in New Chat to tighten the term clause of RQ-1750's Northwind NDA
+  - Ana has the Legal app role
+when: Clavia writes its change into the NDA
+then:
+  - the panel beside the chat shows the NDA's newest version as its Word file, Clavia's change marked by Clavia, and nothing can be typed
+  - Open in Word opens it in Word, where Ana accepts the change
+  - read back: after Word's sync, Ana opens RQ-1750 and the NDA shows the change accepted
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -370,8 +409,8 @@ None: a proposal puts nobody into a wait; it waits for legal in Show changes.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-document.propose-edits-by-chat.t.panel-open-request | screen.request-document-artifact.open-request | Open <request number> | goes to the request page with this document on show (`?doc=<id>`) | legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | yes |
-| legal-document.propose-edits-by-chat.t.panel-email | screen.request-document-artifact.email-outlook | Email with Outlook (aria-label) | opens the request page's Email with Outlook modal, this document first; drawn for the request's assignee or a legal admin only | legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | yes |
+| legal-document.propose-edits-by-chat.t.panel-open-request | screen.request-document-artifact.open-request | Open <request number> | goes to the request page with this document on show (`?doc=<id>`); in the read-only panel of dec.2026-11-13.the-request-document-is-view-only | legal-document.propose-edits-by-chat.r.the-panel-beside-the-chat-shows-the-word-file | yes |
+| legal-document.propose-edits-by-chat.t.panel-email | screen.request-document-artifact.email-outlook | Email with Outlook (aria-label) | opens the request page's Email with Outlook modal, this document first; drawn for the request's assignee or a legal admin only; in the read-only panel of dec.2026-11-13.the-request-document-is-view-only | legal-document.propose-edits-by-chat.r.the-panel-beside-the-chat-shows-the-word-file | yes |
 
 ## 8. Open questions
 
@@ -470,4 +509,18 @@ level: edge
 who: Apoorva Ankit, PM for Intake
 status: open
 answer: none
+```
+
+```question
+id: q.legal-document-view-only-chat-panel
+blocks: [legal-document.propose-edits-by-chat.r.the-panel-beside-the-chat-shows-the-word-file]
+ask: Clavia's proposed edits from a chat still land in the live doc as tracked changes. With the document read only in the app (q.legal-document-view-only-docx-preview), the panel beside the chat can show them as marks in the Word file's view but cannot accept or reject them. What should the panel do?
+options: [show the document's Word file read only, Clavia's changes as marks by "Clavia", with Open in Word to accept or reject them there (recommended, follows the request); keep the editor with Accept and Reject in this panel only]
+recommended: show the document's Word file read only, Clavia's changes as marks by "Clavia", with Open in Word to accept or reject them there
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option — pm:answers.md "the panel beside a chat shows the document's Word file read only, Clavia's changes marked, and they are accepted in Word". Carried by dec.2026-11-13.the-request-document-is-view-only
+level: main
 ```

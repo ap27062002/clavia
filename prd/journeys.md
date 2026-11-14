@@ -335,22 +335,21 @@ goal: start the redline of C3 again from the other side's text, and save it a se
 | 4 | obj-lb-contract-review-clause.reject-all | actor.lawyer (Ana) | change | Ana presses Reject all. Every change still open is dropped, the accepted Confidentiality change stays, and one history row is written for each change dropped | none |
 | 5 | obj-lb-document-version.finish-review | actor.lawyer (Ana) | reader | with no change open, Ana presses Finish review. A new version of C3's document is saved, one above the version saved in the first review, and no earlier version changed | none |
 
-## journey.ana-types-into-the-nda · Ana changes the NDA's words on the request page, then uploads the next version
+## journey.ana-reads-the-nda-and-edits-in-word · Ana reads the NDA on the request page, edits it in Word, then uploads the next version
 
 actor: actor.lawyer
-goal: change a few words of the newest version without leaving the request page, then add the next version
+goal: read the newest version as Word draws it on the request page, make her changes in Word, then add the next version
 
 | n | action | who | scene | must be seen | wait |
 |---|---|---|---|---|---|
-| 1 | legal-document.add | actor.lawyer (Ana) | lead-in | on RQ-1001, Ana uploads `acme-nda.docx`. A document, acme-nda, is on RQ-1001 at version 1, with a live doc behind it | none |
-| 2 | legal-document.edit-in-place | actor.lawyer (Ana) | build | Ana clicks into the Term paragraph of v1 and changes "two years" to "three years". Saving… then Saved shows above the page, and no new version and no thread line appear (legal-document.edit-in-place.r.typing-makes-no-version) | none |
-| 3 | legal-document.edit-in-place | actor.lawyer (Ben) | twice: two people, one paragraph | Ben, who read Term before Ana's save, changes it to "eighteen months". His save is refused, his words stay marked, and he is offered Use theirs or Keep mine. He picks Use theirs and sees "three years" (legal-document.edit-in-place.r.a-clash-asks-whose-words-stay) | none |
-| 4 | legal-document.edit-in-place | actor.stakeholder (Sam) | refusal: not legal | Sam opens acme-nda. Nothing is editable, and one line reads "Only the legal team edits this document." (legal-document.edit-in-place.r.who-may) | none |
-| 5 | legal-document.track-changes | actor.lawyer (Ana) | change: tracked | Track changes shows as pressed. Ana changes "Delaware" to "New York" in the Governing law paragraph. "Delaware" stays struck through in blue and "New York" is marked as hers (legal-document.track-changes.r.every-edit-is-marked). She turns Track changes off and the blue marks disappear; on again, they are back | none |
-| 6 | legal-document.propose-edits-by-chat | actor.lawyer (Ana) | change: from the chat | in Ask about RQ-1001, Ana asks Clavia to cap liability at the fees paid. The Liability paragraph shows Clavia's marked change, and Clavia says what it proposed | none |
-| 7 | legal-document.accept-reject-change | actor.lawyer (Ana) | settle | Ana presses Show changes. It lists only Clavia's Liability change; she accepts it. Then she picks Accept all tracked edits in the ⋯ menu, and "New York" stays as plain text with no mark | none |
-| 8 | legal-document.add | actor.lawyer (Ana) | reader | Ana uploads her revised acme-nda.docx as a new version. The version menu shows v2 · Latest, and one Version line is on RQ-1001's thread; v1 shows "Edited in place by Ana" and still holds "three years" (legal-document.edit-in-place.r.typed-text-stays-on-its-version) | none |
-| 9 | legal-document.edit-in-place | actor.lawyer (Ana) | reader: an older version | Ana picks v1 in the version menu. It is not editable, and the line above it says she is looking at v1 | none |
+| 1 | legal-document.add | actor.lawyer (Ana) | lead-in | on RQ-1001, Ana uploads `acme-nda.docx`. A document, acme-nda, is on RQ-1001 at version 1 | none |
+| 2 | legal-document.edit-in-place | actor.lawyer (Ana) | reader | Ana opens v1. The pane shows the Word file as Word draws it, read only; clicking into the Term paragraph types nothing (legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file) | none |
+| 3 | legal-document.edit-in-place | actor.stakeholder (Sam) | reader: not legal | Sam opens acme-nda and sees the same Word file, read only, with no Open in Word | none |
+| 4 | legal-document.propose-edits-by-chat | actor.lawyer (Ana) | change: from the chat | in Ask about RQ-1001, Ana asks Clavia to cap liability at the fees paid. The panel beside the chat shows the NDA's Word file with Clavia's change marked by Clavia (legal-document.propose-edits-by-chat.r.the-panel-beside-the-chat-shows-the-word-file) | none |
+| 5 | legal-document.accept-reject-change | actor.lawyer (Ana) | settle in Word | the request page shows no Accept or Reject. Ana picks Open in Word, accepts Clavia's change there and changes "two years" to "three years" (legal-document.accept-reject-change.r.changes-are-settled-in-word) | until Word's sync lands; look again every minute, up to 10 minutes |
+| 6 | legal-document.track-changes | actor.lawyer (Ana) | reader: marks | after Word's sync, the newest version's view shows Ana's Term change marked as hers, with her name and the date on hover, and nothing hides the marks | none |
+| 7 | legal-document.add | actor.lawyer (Ana) | reader | Ana uploads her revised acme-nda.docx as a new version. The version menu shows v2 · Latest, and one Version line is on RQ-1001's thread | none |
+| 8 | legal-document.edit-in-place | actor.lawyer (Ana) | reader: an older version | Ana picks v1 in the version menu. It shows v1's own Word file, read only, and the line above it says she is looking at v1 | none |
 
 ## journey.ana-runs-the-nda-playbook · Ana checks the NDA against the playbook from its side pane, and asks Clavia about it
 

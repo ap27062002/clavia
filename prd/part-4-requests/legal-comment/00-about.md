@@ -45,6 +45,8 @@ of it.
 (`be:entities/ENTITY_TYPE/legal_comment_4.json "required"`), so the "required" column reads `no`
 on every row below; what the automation always fills is said in each meaning instead.
 
+**Selecting words on a drawn Word file (2026-11-13).** While the DOCUMENT_EDITING build switch is off, the default, a version drawn as its Word file cannot be selected in, so a thread there is started from the pane without a quote; with the switch on, the editor's page takes a selection as before. The PM decides in q.legal-comment-view-only-anchored-comments.
+
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
@@ -1444,4 +1446,18 @@ default_if_no_answer: yes: they stay in the comment's mentions, so an edit takes
 door: one-way
 who: the PM, Apoorva Ankit and Hitansh Chandra
 status: open
+```
+
+```question
+id: q.legal-comment-view-only-anchored-comments
+blocks: [legal-comment.r.the-pane-beside-a-document-holds-the-version-on-screen]
+ask: With the document drawn as the Word file in a sealed, script-free frame (q.legal-document-view-only-docx-preview), selecting words in it cannot start a comment on those words, and a thread's quote is not highlighted on the page. Threads still list, reply and resolve in the pane, a new thread can be started without a quote. The Word file's own comments are not drawn in the view (q.legal-document-view-only-word-comments). Is that acceptable?
+options: [yes: threads in the pane without a highlight on the page; a quoted comment is made in Word, where it comes back as a thread (recommended, follows the request); no: keep selecting words to comment, which needs the frame to be readable by the page]
+recommended: yes: threads in the pane without a highlight on the page; a quoted comment is made in Word, where it comes back as a thread
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+level: main
 ```

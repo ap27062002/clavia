@@ -63,6 +63,8 @@ newest or an older one, clears its approval
 writes the usual edited line, naming the version
 (legal-document.edit-in-place.r.an-older-versions-edit-line-names-it).
 
+**View only since 2026-11-13 (dec.2026-11-13.the-request-document-is-view-only).** The PM ruled that every version is shown as its Word file, read only, and edited in Word: the first three rules below say so. The editor rules after them are kept in the code and run only with the DOCUMENT_EDITING build switch on, which is off by default, for when writing in the app comes back.
+
 ## 2. Rules
 
 #### legal-document.edit-in-place.r.the-newest-version-is-typed-into-in-place · The newest version is typed into where it stands
@@ -74,8 +76,8 @@ ears: event
 uses: [legal-document.f.artifact-id]
 cases: [who-may]
 states: [legal-document.s.live]
-status: decided
-decision: dec.2026-11-03.a-document-is-typed-into-in-place
+status: removed
+decision: dec.2026-11-13.the-request-document-is-view-only
 questions: []
 examples: [legal-document.edit-in-place.x.a-lawyer-fixes-a-word]
 proofs: []
@@ -84,6 +86,8 @@ sources:
   - pm:request-2026-11-03-edit-in-place.md "this is done directly no such options present"
   - fe:clavia/intake/LiveDocEditor.tsx "const outline = readOutline(await callDoc({ method: 'GET', path: `/api/doc/${artifactId}/outline` }))"
 ```
+
+**Not what the app does now.** Since dec.2026-11-13.the-request-document-is-view-only every version is shown as its Word file and typed into in Word (legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file); typing in place comes back only if the build sets DOCUMENT_EDITING.
 
 #### legal-document.edit-in-place.r.words-save-a-moment-after-typing-stops · The words save a moment after the typing stops
 **When** the typing stops for 1200 milliseconds, **the system shall** write each paragraph whose words changed to the live doc as one replace, guarded by the revision and the paragraph's hash as they were read, and **shall** show Saving… while it writes and Saved after; words typed while a save runs are sent by the next one.
@@ -206,8 +210,8 @@ ears: ubiquitous
 uses: [legal-document.f.artifact-id]
 cases: []
 states: [legal-document.s.live]
-status: decided
-decision: dec.2026-11-06.the-page-is-closer-to-the-file
+status: removed
+decision: dec.2026-11-13.the-request-document-is-view-only
 questions: [q.legal-document-the-page-is-closer-to-the-file]
 examples: [legal-document.edit-in-place.x.a-centred-title-and-a-hanging-clause]
 proofs: []
@@ -217,6 +221,8 @@ sources:
   - fe:clavia/intake/docxRuns.ts "l.look = paraLook(pcs.textAlign, pcs.marginLeft, i === 0 ? pcs.textIndent : '0px') || undefined"
   - fe:data/liveDocMd.ts "first !== 0 && `text-indent:${first}px`"
 ```
+
+**Not what the app does now.** The view draws the Word file itself (dec.2026-11-13.the-request-document-is-view-only), so there is no editable page to bring closer to the file; this layout work lives on in the editor kept behind DOCUMENT_EDITING.
 
 #### legal-document.edit-in-place.r.a-clash-asks-whose-words-stay · Two people changing one paragraph are asked whose words stay
 **When** a save is refused because someone else changed the same paragraph first, **the system shall** keep this person's words on the page, mark the paragraph, and offer Use theirs (drop this person's words in it and show the live doc as it is now) or Keep mine (write this person's words over theirs).
@@ -768,6 +774,83 @@ sources:
   - pm:answers.md "an edit to an older version writes the usual edited line naming the version"
 ```
 
+#### legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file · Every version is shown as its Word file, read only; edits are made in Word
+**When** a person opens a version of a request's document, **the system shall** show that version's Word file read only, drawn as Word draws it, and **shall** take no typing on the page; every edit **shall** be made in Word (Open in Word). Download, Compare, Email with Outlook, the version list and the comments pane stay.
+
+```rule
+id: legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file
+ears: event
+uses: [legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-13.the-request-document-is-view-only
+questions: [q.legal-document-view-only-docx-preview]
+examples: [legal-document.edit-in-place.x.ana-reads-v2-and-edits-in-word]
+proofs: []
+sources:
+  - pm:answers.md "the request page shows each version's Word file read only, and every edit is made in Word (Open in Word)"
+  - fe:clavia/intake/VersionDocxView.tsx "<DocxView"
+  - fe:clavia/intake/documentEditing.ts "export const DOCUMENT_EDITING: boolean = import.meta.env.VITE_DOCUMENT_EDITING === '1'"
+```
+
+#### legal-document.edit-in-place.r.a-files-own-word-comments-are-not-drawn · A Word file's own comments are not drawn; threads are read in the comments list
+**The system shall** draw none of the comments written inside a version's Word file in the view; a document's threads **shall** be read in the comments list beside it.
+
+```rule
+id: legal-document.edit-in-place.r.a-files-own-word-comments-are-not-drawn
+ears: ubiquitous
+uses: []
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-13.the-request-document-is-view-only
+questions: [q.legal-document-view-only-word-comments]
+examples: [legal-document.edit-in-place.x.ana-reads-v2-and-edits-in-word]
+proofs: []
+sources:
+  - pm:answers.md "a Word file's own comments are not drawn in the view; they are read in the comments list"
+  - fe:clavia/shared/docxView/render.ts "renderComments: false,"
+```
+
+#### legal-document.edit-in-place.r.no-selection-or-highlight-on-the-word-view · On a version drawn as its Word file, no question about selected words and no Playbook clause highlight
+**While** a version is drawn as its Word file, **the system shall** offer no Ask Clavia question about the words selected on the page and draw no Playbook clause highlight on it; the PM accepted this loss for now.
+
+```rule
+id: legal-document.edit-in-place.r.no-selection-or-highlight-on-the-word-view
+ears: state
+uses: [legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-13.the-request-document-is-view-only
+questions: [q.legal-document-view-only-ask-and-playbook-on-the-file]
+examples: [legal-document.edit-in-place.x.ana-reads-v2-and-edits-in-word]
+proofs: []
+sources:
+  - pm:answers.md "on a version drawn as its Word file, Ask Clavia about selected words and the Playbook clause highlight stop working"
+  - fe:clavia/intake/documentPane.ts "if (!editing) return !s.drawsWord && s.hasBlocks"
+```
+
+#### legal-document.edit-in-place.r.tracked-changes-shown-to-everyone · Who sees a version's tracked changes in the view
+**When** a person opens a version drawn as its Word file, **the system shall** show its tracked changes as q.legal-document-view-only-tracked-changes-for-everyone decides. The build draws every tracked change for everyone who can open the version, with who made it and when on hover (its recommended option); the PM has not answered.
+
+```rule
+id: legal-document.edit-in-place.r.tracked-changes-shown-to-everyone
+ears: event
+uses: [legal-document.f.artifact-id]
+cases: [who-may]
+states: [legal-document.s.live]
+status: unknown
+decision: none
+questions: [q.legal-document-view-only-tracked-changes-for-everyone]
+examples: [legal-document.edit-in-place.x.sam-opens-v2-with-bens-change]
+proofs: []
+sources:
+  - pm:request-2026-11-11-view-only-docx-preview.md "we will be keeping the tracking on right now always"
+  - fe:clavia/shared/docxView/render.ts "renderChanges: true,"
+```
+
 ## 3. Examples
 
 ```example
@@ -1195,6 +1278,37 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.edit-in-place.x.ana-reads-v2-and-edits-in-word
+rules: [legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file, legal-document.edit-in-place.r.a-files-own-word-comments-are-not-drawn, legal-document.edit-in-place.r.no-selection-or-highlight-on-the-word-view]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - RQ-1750's Northwind NDA has v2, a Word file with one tracked change by Ben and one Word comment
+  - Ana has the Legal app role
+when: Ana opens v2 on the request page and clicks into the term clause
+then:
+  - the pane shows v2 as Word draws it, with no Word comment mark
+  - nothing can be typed; Open in Word opens the file in Word for the web
+  - opening a clause in the Playbook tab draws no highlight on the page
+  - read back: Ana reloads the request page and v2 shows the same Word file, and v2's stored file is unchanged
+proof: none
+```
+
+```example
+id: legal-document.edit-in-place.x.sam-opens-v2-with-bens-change
+rules: [legal-document.edit-in-place.r.tracked-changes-shown-to-everyone]
+case: who-may
+states: [legal-document.s.live]
+given:
+  - RQ-1750's Northwind NDA has v2, a Word file with one tracked change by Ben
+  - Sam is the requester, not legal
+when: Sam opens v2 on the request page
+then:
+  - what Sam sees of Ben's change is what q.legal-document-view-only-tracked-changes-for-everyone decides
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -1572,4 +1686,74 @@ level: main
 who: the PM, Apoorva Ankit
 status: answered
 answer: every version is editable — pm:request-2026-11-09-versioning-five-rulings.md "all the version shoud be editable and user can perform actions independently" and pm:answers.md "every version of a document is editable, the versions stored before included". Apoorva Ankit, in chat, 2026-11-09, carried in on 2026-11-11, overriding his own one-way answer of 2026-11-10 that left the stored-before versions read only. The developers owe those versions their editable docs. Recorded as dec.2026-11-09.every-version-is-editable-the-stored-before-included
+```
+
+```question
+id: q.legal-document-view-only-docx-preview
+blocks: [legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file]
+ask: Vinay Khatri asked (pm:request-2026-11-11-view-only-docx-preview.md) for the document pane to only show the version's Word file, drawn by docx-preview with the platform's tweaks, read only, and to take out typing in the app where it costs the Word look. That reverses dec.2026-11-03.a-document-is-typed-into-in-place and option 2 of q.legal-document-the-page-is-closer-to-the-file. Should the request page stop editing in place, with every edit made in Word (Open in Word), while Download, Compare and the version list stay? Vinay Khatri added on 2026-11-12 (pm:request-2026-11-11-view-only-docx-preview.md "we are going to only viewing and will allow write later" and "we will be keeping the tracking on right now always"): for now view only, writing later; tracked changes always shown (no hide/clean view). Vinay Khatri added on 2026-11-13 (pm:request-2026-11-11-view-only-docx-preview.md "can we make it hidden for now so that when this requirement comes we dont have to do all this again"): the editor's code is kept, hidden behind one build switch, DOCUMENT_EDITING, off by default; the view-only pane is what everyone sees, and turning the switch on brings today's editing back unchanged.
+options: [yes: the pane shows the Word file read only (each version shows its stored file; when the live doc has words the newest version's file lacks, a line says so and Show with latest edits makes the Word file with them, as Download makes it, only on that click; a file's own Word comments are not drawn), and every edit is made in Word; typing in place, Show changes and the Saving line go (recommended, as asked); keep typing in place as decided, and draw the read-only views with the platform's docx-preview tweaks only; a Word view by default with an Edit button that opens today's editor]
+recommended: yes: the pane shows the Word file read only (each version shows its stored file; when the live doc has words the newest version's file lacks, a line says so and Show with latest edits makes the Word file with them, as Download makes it, only on that click; a file's own Word comments are not drawn), and every edit is made in Word; typing in place, Show changes and the Saving line go
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option (yes) — pm:answers.md "the request page shows each version's Word file read only, and every edit is made in Word (Open in Word)". Carried by dec.2026-11-13.the-request-document-is-view-only
+level: main
+```
+
+```question
+id: q.legal-document-view-only-word-comments
+blocks: [legal-document.edit-in-place.r.a-files-own-word-comments-are-not-drawn]
+ask: In the view-only pane (q.legal-document-view-only-docx-preview), should a Word file's own comments be drawn? The platform's viewer draws them as 💬 marks with their text on hover. A stored file carries every Word comment written into it, so drawing them would show each one to everyone who opens the version, where Download gives each person only the threads they may read (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned). The draft draws none.
+options: [off: no Word comment is drawn in the view; threads are read in the comments pane (recommended, as built); on for the legal side only; on for everyone, each person seeing only the threads they may read, which needs the file made per person on every view]
+recommended: off: no Word comment is drawn in the view; threads are read in the comments pane
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option (off), in her words "comments list" — pm:answers.md "a Word file's own comments are not drawn in the view; they are read in the comments list". Carried by dec.2026-11-13.the-request-document-is-view-only
+level: main
+```
+
+```question
+id: q.legal-document-view-only-ask-and-playbook-on-the-file
+blocks: [legal-document.edit-in-place.r.no-selection-or-highlight-on-the-word-view]
+ask: In the view-only pane (q.legal-document-view-only-docx-preview), the Word file sits in a sealed, script-free frame the page cannot read or select in. So Ask Clavia's question about the selected words and its go-to-clause, and the Playbook pane's clause highlight, do nothing on a version drawn as its Word file; they still work on a version shown as plain text. Is that acceptable?
+options: [yes: accept the loss while the view is read only; Ask and Playbook answer about the whole document (recommended, as built); no: keep the editor's page under the Ask and Playbook tabs; no: a frame the page can read (same origin, still no scripts), built later]
+recommended: yes: accept the loss while the view is read only; Ask and Playbook answer about the whole document
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option (yes) — pm:answers.md "on a version drawn as its Word file, Ask Clavia about selected words and the Playbook clause highlight stop working". Carried by dec.2026-11-13.the-request-document-is-view-only
+level: main
+```
+
+```question
+id: q.legal-document-view-only-tracked-changes-for-everyone
+blocks: [legal-document.edit-in-place.r.tracked-changes-shown-to-everyone]
+ask: In the view-only pane (q.legal-document-view-only-docx-preview), every version's tracked changes are drawn for everyone who can open it, older stored versions and requesters included, following Vinay Khatri's "we will be keeping the tracking on right now always" (pm:request-2026-11-11-view-only-docx-preview.md). On main an older version's Word preview drew none of its tracked changes, and a requester read the live doc with people's tracked edits plain and only Clavia's drawn. Should everyone see every version's tracked changes, with who made each and when?
+options: [yes: every version's tracked changes for everyone who can open it, with author and date on hover (recommended, as built); only the legal side sees people's tracked changes, requesters see the words as they now read; older versions drawn without their tracked changes, as on main]
+recommended: yes: every version's tracked changes for everyone who can open it, with author and date on hover
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+level: main
+```
+
+```question
+id: q.legal-document-view-only-apply-from-the-tabs
+blocks: [legal-document.apply-suggestion.r.apply-writes-into-the-live-document]
+ask: With the document view only and every edit made in Word (dec.2026-11-13.the-request-document-is-view-only), should the Playbook and Ask Clavia tabs still Apply a suggestion, Accept a clause's changes or Undo, all of which write into the version's doc from the app? The build refuses them while the document is view only, saying "This document is view only here for now. Open it in Word to edit it."
+options: [refuse them while the document is view only, with that line, and apply the suggestion in Word (recommended, as built) | keep Apply, Accept and Undo in the tabs as decided for LB-542, the one way to write from the app]
+recommended: refuse them while the document is view only, with that line, and apply the suggestion in Word
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+answer: none
+level: main
 ```

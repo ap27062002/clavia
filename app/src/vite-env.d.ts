@@ -16,6 +16,9 @@ interface ImportMetaEnv {
   readonly VITE_APP_AUTH_TOKEN: string
   // "1" in the engine-hosted preview, unset in a deploy build. Engine-owned.
   readonly VITE_IS_PREVIEW?: string
+  // "1" turns editing a request's document in the app back on (src/clavia/intake/documentEditing.ts);
+  // unset, the document is view only
+  readonly VITE_DOCUMENT_EDITING?: string
 }
 
 interface ImportMeta {

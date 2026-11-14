@@ -8,6 +8,11 @@
 //
 // It shows the newest version only: that is the one Clavia proposes into and the one edited in
 // place. Comments, the version list and the document menu stay on the request page.
+//
+// VIEW ONLY FOR NOW (request 2026-11-11, q.legal-document-view-only-chat-panel): with the
+// DOCUMENT_EDITING switch off (./documentEditing, the default) the panel shows the newest version's
+// Word file, drawn by docx-preview (VersionDocxView), and the editor above is not drawn. The editor
+// code is kept: turning the switch on brings today's editing back unchanged.
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -15,7 +20,11 @@ import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { CLOSE_D, CONTRACT_D, EXPAND_D, Ic } from '@/clavia/artifact/components/icons'
 import { isComparisonDoc, isRedlineVersion } from '@/clavia/intake/CompareDialog'
 import EmailWithOutlook from '@/clavia/intake/EmailWithOutlook'
-import LiveDocEditor from '@/clavia/intake/LiveDocEditor'
+// the editor loads only with DOCUMENT_EDITING on (./editorParts)
+import { LiveDocEditor, preloadEditorParts } from '@/clavia/intake/editorParts'
+import VersionDocxView from '@/clavia/intake/VersionDocxView'
+import { DOCUMENT_EDITING } from '@/clavia/intake/documentEditing'
+import { makesOwnDocOnOpen } from '@/clavia/intake/documentPane'
 import { NO_WORD_FOR_REDLINE, pdfComparison, readDocuments, shortTitle, useDocumentFiles, wordLabel, type LiveVersion } from '@/clavia/intake/requestDocuments'
 import { versionLocked } from '@/clavia/intake/versionDoc'
 import { needsOwnDoc, ownDocLine, useVersionDocs } from '@/clavia/intake/ownVersionDoc'
@@ -71,6 +80,10 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
   const [changes, setChanges] = useState(true)
   const [saveLine, setSaveLine] = useState('')
   const [unreadable, setUnreadable] = useState(false)
+  // the editor, fetched as the panel opens when DOCUMENT_EDITING is on (./editorParts)
+  useEffect(() => {
+    void preloadEditorParts()
+  }, [])
 
   const cpName = r?.counterparty_info?.name ?? null
   const title = doc ? shortTitle(doc, cpName) : 'Document'
@@ -79,17 +92,18 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
   // only the version sent for signature is locked (PM ruling 5)
   const verLocked = doc && ver ? versionLocked(doc, at) : false
   const ownDocState = doc && ver ? versionDocs.stateOf(doc, at) : undefined
-  const makeOwnDoc = !!doc && !!ver && !pdfComparison(ver) && needsOwnDoc(doc, at, { legal, state: ownDocState })
+  // not while the panel is view only (DOCUMENT_EDITING off): opening it makes nothing
+  const makeOwnDoc = makesOwnDocOnOpen(!!doc && !!ver && !pdfComparison(ver) && needsOwnDoc(doc, at, { legal, state: ownDocState }))
   useEffect(() => {
     if (makeOwnDoc && doc) void versionDocs.ensure(doc, at).catch(() => undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [makeOwnDoc, doc?.id, at])
   const ownLine = legal && !verDoc && !verLocked ? ownDocLine(ownDocState ?? (makeOwnDoc ? { making: true } : undefined), `v${at + 1}`) : null
   const editWhy = doc && ver ? (ownLine ?? editBlockedBy({ legal, artifactId: verDoc, locked: verLocked })) : null
-  const typesHere = !!verDoc && !!ver && editWhy === null
+  const typesHere = DOCUMENT_EDITING && !!verDoc && !!ver && editWhy === null
   // not typed into here (outside legal, or locked): the live doc read only, its tracked changes on
   // show, as the request page shows it outside legal (LB-76 step 1)
-  const readsLive = !typesHere && !signedIn.loading && !!doc && !!verDoc && !!ver && !isComparisonDoc(doc) && !isRedlineVersion(ver) && !unreadable
+  const readsLive = DOCUMENT_EDITING && !typesHere && !signedIn.loading && !!doc && !!verDoc && !!ver && !isComparisonDoc(doc) && !isRedlineVersion(ver) && !unreadable
   const docxUrl = ver?.url && /\.docx$/i.test(ver.file ?? '') && !ver.redline?.length ? ver.url : undefined
   const goToRequest = () => navigate(requestDocumentHref(requestNumber, documentId))
 
@@ -107,6 +121,27 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
           title="This document is no longer on the request"
           line={r ? `It was removed from ${r.request_key}.` : `There is no request numbered “${requestNumber}”.`}
           actions={r ? [{ label: `Open ${r.request_key}`, onClick: goToRequest, primary: true }] : undefined}
+        />
+      )
+    }
+    // the editor is hidden (DOCUMENT_EDITING off): the newest version's Word file, view only
+    if (!DOCUMENT_EDITING) {
+      return (
+        <VersionDocxView
+          key={`${doc.id}:${doc.versions.length}`}
+          doc={doc}
+          ver={ver}
+          latest
+          label={`v${at + 1}`}
+          userId={signedIn.userId}
+          // read again after Clavia's next proposal or Word's sync: the newest words are looked at again
+          again={docRows}
+          title={title}
+          fallback={
+            // no Word file to draw (a version with no .docx and no live doc): the request page shows
+            // its stored text, so the panel says so and goes there
+            <EmptyState size="box" title="This document is shown on the request page" actions={[{ label: `Open ${r.request_key}`, onClick: goToRequest, primary: true }]} />
+          }
         />
       )
     }
@@ -216,8 +251,8 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
       </header>
       <div className="rqp-right lb-rqdoc">
         <div className="rqp-docbody">
-          <div className="rqp-scroll">
-            {editWhy && (typesHere || readsLive) && (
+          <div className={DOCUMENT_EDITING ? 'rqp-scroll' : 'rqp-scroll is-frame'}>
+            {DOCUMENT_EDITING && editWhy && (typesHere || readsLive) && (
               <div className="rqp-live-bar is-ro" role="note">
                 <span>{editWhy}</span>
               </div>

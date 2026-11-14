@@ -1,0 +1,215 @@
+// A .docx drawn as one self-contained html page, for a sandboxed frame (view only).
+//
+// Ported from the platform's DocViewer (unify-apps/www, packages/carbon/src/components/DocViewer/
+// adapters/docx/renderDocxHtml.ts): the same docx-preview options, the same parsed-tree and DOM
+// fixups, the same frame CSP and styles. Added here, from this app's own preview (LB-140, #475,
+// #477) and from checking real files: Word's stand-in fonts as data URIs, the file's hyphenation
+// setting, symbol bullets and each level's number format from numbering.xml, light words on a dark
+// table fill, each tracked change's author on hover, and the check that the drawn body text is the
+// file's, to the character. Not taken: the platform's comment markers (comments are off, see OPTIONS).
+import JSZip from 'jszip'
+import { fixBulletStyles } from '@/clavia/shared/docxBullets'
+import { compareDocxText, docxBodyText, type TextCheck } from '@/clavia/shared/docxText'
+import { cellFill, darkFill } from '@/data/liveDocMd'
+import { markChangeAuthors, trackedChanges } from './changeAuthors'
+import { fillLastColumnsPageSequentially, mapSymbolBullets, suppressUnnumberedLevelIndents } from './fidelityFixups'
+import { frameFontCss } from './frameFonts'
+import { neutralizeDocxLinks } from './neutralizeDocxLinks'
+import { collectSectionProps, inheritHeaderFooterRefs } from './sectionInheritance'
+import { collectSplitContinuationLeads, markSplitContinuations, SPLIT_CONTINUATION_CLASS } from './splitContinuations'
+import { hoistRunFontSizes } from './styleOverrides'
+import { DOC_STYLES_MARKER, orderNumberingBeforeStyles } from './styleSheetOrder'
+
+export const CLASS_NAME = 'docx'
+
+// Isolate untrusted docx content in a sandboxed iframe: the sandbox disables all scripts and gives
+// it an opaque origin, and the CSP blocks every external fetch (only self-contained data: images
+// and fonts, and inline styles). Link navigation is handled by neutralizeDocxLinks.
+export const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; media-src data:"
+
+// The platform's frame styles, one entry per rule (renderDocxHtml.ts FRAME_STYLE), then ours:
+// - pages on the app's paper: a soft shadow and a gap between pages instead of the library's grey
+// - a shaded cell whose fill is dark draws Word's automatic-colour words light (#477)
+// - people's tracked changes in the app's red/green, not the platform's blue (LB-581, pm:answers.md
+//   "inserted words green and underlined, deleted words red and struck through")
+export const FRAME_STYLE = `
+html,body{margin:0;padding:0;background:transparent}
+body .${CLASS_NAME}-wrapper{background:transparent;padding:12px 12px 24px}
+body .${CLASS_NAME}-wrapper>section.${CLASS_NAME}{box-shadow:0 1px 2px rgba(20,20,19,.08),0 12px 28px -18px rgba(20,20,19,.3);margin-bottom:24px}
+body .${CLASS_NAME}-wrapper>section.${CLASS_NAME}:last-child{margin-bottom:0}
+.${CLASS_NAME} ins{text-decoration:underline;text-decoration-color:rgba(31,110,70,.45);text-underline-offset:3px;color:#1F6E46;background:#E8F2EC;border-radius:2px}
+.${CLASS_NAME} del{text-decoration:line-through;text-decoration-color:rgba(180,72,60,.6);color:#B4483C}
+.${CLASS_NAME} :where(td,th){padding:4pt 5.4pt}
+.${CLASS_NAME} p.${SPLIT_CONTINUATION_CLASS}::before{content:none}
+.${CLASS_NAME} p.${SPLIT_CONTINUATION_CLASS}{text-indent:0}
+.${CLASS_NAME} td[data-dark-fill]{color:#fff}
+.${CLASS_NAME} td[data-dark-fill] :is(p,span):not([style^="color"]):not([style*=" color"]):not([style*=";color"]){color:#fff}
+`
+
+// docx-preview registers comment ranges in the HOST document's CSS highlight registry under this
+// key (comments are off here, but the release stays, as in the platform's copy, should they be
+// turned on). It cannot cross into the frame and would pin the staging tree in memory: dropped after.
+const COMMENT_HIGHLIGHT_KEY = `${CLASS_NAME}-comments`
+
+const PT_TO_PX = 96 / 72
+// .docx-wrapper's side padding (FRAME_STYLE): part of the page's natural width
+const WRAPPER_GUTTER_PX = 12
+
+/** The platform's docx-preview options (renderDocxHtml.ts OPTIONS), word for word. */
+export const OPTIONS = {
+  className: CLASS_NAME,
+  inWrapper: true,
+  breakPages: true,
+  // Must be false despite the name: true puts every <w:sectPr> on its own page, where Word flows
+  // continuous sections onto the same page. Off, Word's own cached page-break markers are used.
+  ignoreLastRenderedPageBreak: false,
+  // Off, a redline is silently flattened: <w:ins> reads as accepted and <w:del> text vanishes.
+  renderChanges: true,
+  // ON in the platform; OFF here until the PM decides (q.legal-document-view-only-word-comments). A
+  // stored file carries its own Word comments, and drawing them would show every one to everyone who
+  // opens the version, where Download gives each person only the threads they may read.
+  renderComments: false,
+  // base64 keeps images inside the srcdoc: object URLs are unreachable from an opaque origin
+  useBase64URL: true,
+}
+
+export interface DocxRender {
+  srcDoc: string
+  /** Undefined when the page width cannot be read; the frame is then not scaled. */
+  naturalWidth: number | undefined
+  /** whether the drawn body text is the file's, character for character */
+  check: TextCheck
+}
+
+function measureNaturalWidth(staging: HTMLElement): number | undefined {
+  const width = staging.querySelector<HTMLElement>(`section.${CLASS_NAME}`)?.style.width
+  if (!width?.endsWith('pt')) return undefined
+  const points = Number.parseFloat(width)
+  if (!Number.isFinite(points) || points <= 0) return undefined
+  return Math.round(points * PT_TO_PX) + WRAPPER_GUTTER_PX * 2
+}
+
+function releaseCommentHighlight() {
+  const highlights = (globalThis.CSS as { highlights?: { delete: (key: string) => void } } | undefined)?.highlights
+  highlights?.delete(COMMENT_HIGHLIGHT_KEY)
+}
+
+function throwIfAborted(signal?: AbortSignal) {
+  if (signal?.aborted) throw new DOMException('docx render aborted', 'AbortError')
+}
+
+/**
+ * The body text docx-preview drew: every text node under each page's <article>, in order, leaving
+ * out deleted tracked text (a <del>, which the file's body text leaves out too).
+ */
+export function drawnBodyText(root: HTMLElement): string {
+  let out = ''
+  const doc = root.ownerDocument
+  for (const article of root.querySelectorAll(`section.${CLASS_NAME} > article`)) {
+    const walker = doc.createTreeWalker(article, NodeFilter.SHOW_TEXT)
+    while (walker.nextNode()) {
+      const text = walker.currentNode as Text
+      if (text.parentElement?.closest('del')) continue
+      out += text.data
+    }
+  }
+  return out
+}
+
+/**
+ * A shaded cell whose fill is dark is marked, so its words in Word's automatic colour are drawn
+ * light (#477). Read off the cell's own style: the staging tree is never laid out.
+ */
+export function markDarkFills(root: HTMLElement): void {
+  for (const cell of root.querySelectorAll<HTMLElement>(`section.${CLASS_NAME} td`)) {
+    const fill = cellFill(cell.style.backgroundColor)
+    if (fill && darkFill(fill)) cell.dataset.darkFill = ''
+  }
+}
+
+/** Word hyphenates only when the document turns it on; docx-preview's own sheet turns it on always. */
+export function autoHyphenation(settingsXml: string): boolean {
+  return /<w:autoHyphenation(?![^>]*w:val="(?:0|false|off)")[^>]*\/>/.test(settingsXml)
+}
+
+/**
+ * Style text with every `<` written as the CSS escape `\3c `, so nothing from the file (a style id
+ * holding `</style>`) can close the <style> element once the tree is serialized into the srcdoc.
+ * In CSS, `\3c ` is the same character, so a selector keeps its meaning.
+ */
+export function sealStyleText(css: string): string {
+  return css.replace(/</g, '\\3c ')
+}
+
+/** Seals the text of every <style> in the drawn tree (sealStyleText). */
+export function sealStyles(root: ParentNode): void {
+  for (const style of root.querySelectorAll('style')) {
+    const text = style.textContent ?? ''
+    if (text.includes('<')) style.textContent = sealStyleText(text)
+  }
+}
+
+/**
+ * The srcdoc as the frame will parse it, with its links neutralized again on that parse: whatever
+ * the serialization let through (it should be nothing once styles are sealed) cannot navigate the
+ * frame. Without a DOMParser (no DOM), the srcdoc is returned as it is.
+ */
+export function finishSrcDoc(srcDoc: string): string {
+  if (typeof DOMParser === 'undefined') return srcDoc
+  const parsed = new DOMParser().parseFromString(srcDoc, 'text/html')
+  neutralizeDocxLinks(parsed.documentElement)
+  return `<!doctype html>${parsed.documentElement.outerHTML}`
+}
+
+export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal): Promise<DocxRender> {
+  throwIfAborted(signal)
+  const { parseAsync, renderDocument } = await import('docx-preview')
+  const zip = await JSZip.loadAsync(buffer)
+  const documentXml = await zip.file('word/document.xml')?.async('string')
+  if (!documentXml) throw new Error('This is not a Word document: it has no word/document.xml.')
+  const settingsXml = (await zip.file('word/settings.xml')?.async('string')) ?? ''
+  const numberingXml = await zip.file('word/numbering.xml')?.async('string')
+  const staging = document.createElement('div')
+
+  throwIfAborted(signal)
+  // renderAsync is these two steps; splitting them is the one place the parsed tree can be repaired
+  const parsed = await parseAsync(buffer, OPTIONS)
+  throwIfAborted(signal)
+  inheritHeaderFooterRefs(collectSectionProps(parsed))
+  suppressUnnumberedLevelIndents(parsed)
+  mapSymbolBullets(parsed)
+  const splitLeads = collectSplitContinuationLeads(parsed)
+  try {
+    const nodes = await renderDocument(parsed, OPTIONS)
+    throwIfAborted(signal)
+    for (const node of orderNumberingBeforeStyles(nodes)) staging.appendChild(node)
+
+    hoistRunFontSizes(staging, DOC_STYLES_MARKER, CLASS_NAME)
+    // ours: the bullets mapSymbolBullets does not know, and each level's own number format
+    fixBulletStyles(staging, numberingXml)
+    markSplitContinuations(staging, splitLeads)
+    fillLastColumnsPageSequentially(staging)
+    neutralizeDocxLinks(staging)
+    markDarkFills(staging)
+    markChangeAuthors(staging, trackedChanges(documentXml), CLASS_NAME)
+    const check = compareDocxText(docxBodyText(documentXml), drawnBodyText(staging))
+
+    // a style id from the file must not close a <style> when the tree is serialized (review of #478)
+    sealStyles(staging)
+
+    throwIfAborted(signal)
+    const body = staging.innerHTML
+    const fonts = await frameFontCss(body)
+    const hyphens = autoHyphenation(settingsXml) ? '' : `body .${CLASS_NAME}{hyphens:manual}`
+    throwIfAborted(signal)
+    return {
+      srcDoc: finishSrcDoc(
+        `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${CSP}"><style>${fonts}\n${FRAME_STYLE}${hyphens}</style></head><body>${body}</body></html>`,
+      ),
+      naturalWidth: measureNaturalWidth(staging),
+      check,
+    }
+  } finally {
+    releaseCommentHighlight()
+  }
+}

@@ -15,6 +15,10 @@ describe('docxBodyText (LB-140)', () => {
     expect(docxBodyText(xml)).toBe('1.1 Terms§')
   })
 
+  it('does not read a paragraph’s tab stops as tabs', () => {
+    const xml = '<w:body><w:p><w:pPr><w:tabs><w:tab w:val="clear" w:pos="1134"/><w:tab w:val="left" w:pos="709"/></w:tabs></w:pPr><w:r><w:t>a</w:t><w:tab/><w:t>b</w:t></w:r></w:p></w:body>'
+    expect(docxBodyText(xml)).toBe('a\u2003b')
+  })
   it('leaves out deleted tracked text and field instructions, and numbers footnotes', () => {
     const xml = doc(
       '<w:p><w:r><w:t>Cap</w:t></w:r><w:del><w:r><w:delText> old</w:delText></w:r></w:del>' +

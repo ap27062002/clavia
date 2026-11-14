@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 97. Rules: 1001 (decided 572, removed 121, today 248, unknown 60). Ripple rows: 121. Part-way rows: 23. Questions: 612.
+Things: 23. Actions: 97. Rules: 1007 (decided 571, removed 127, today 248, unknown 61). Ripple rows: 121. Part-way rows: 23. Questions: 620.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 23. Actions: 97. Rules: 1001 (decided 572, removed 121, today 248, unkno
 | part-1-chat | 122 | 2 | 24 |
 | part-2-playbooks | 188 | 10 | 87 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 451 | 11 | 339 |
+| part-4-requests | 457 | 12 | 347 |
 | part-6-vault | 176 | 24 | 101 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 8 |
@@ -84,18 +84,18 @@ Things: 23. Actions: 97. Rules: 1001 (decided 572, removed 121, today 248, unkno
 | part-4-requests/legal-activity/legal-intake-add-note.md | 17 | 0 | 3 |
 | part-4-requests/legal-activity/legal-intake-change-deal-team.md | 4 | 0 | 3 |
 | part-4-requests/legal-activity/legal-intake-update-field.md | 26 | 0 | 7 |
-| part-4-requests/legal-comment/00-about.md | 20 | 0 | 28 |
+| part-4-requests/legal-comment/00-about.md | 20 | 0 | 29 |
 | part-4-requests/legal-comment/sync-comment.md | 11 | 1 | 7 |
 | part-4-requests/legal-document/00-about.md | 12 | 0 | 14 |
-| part-4-requests/legal-document/accept-reject-change.md | 5 | 0 | 3 |
+| part-4-requests/legal-document/accept-reject-change.md | 6 | 0 | 4 |
 | part-4-requests/legal-document/add.md | 13 | 1 | 11 |
 | part-4-requests/legal-document/apply-suggestion.md | 12 | 0 | 11 |
 | part-4-requests/legal-document/ask-in-pane.md | 8 | 0 | 7 |
 | part-4-requests/legal-document/delete.md | 11 | 0 | 10 |
 | part-4-requests/legal-document/download.md | 7 | 0 | 5 |
-| part-4-requests/legal-document/edit-in-place.md | 31 | 2 | 23 |
+| part-4-requests/legal-document/edit-in-place.md | 35 | 3 | 28 |
 | part-4-requests/legal-document/open-in-editor.md | 12 | 2 | 10 |
-| part-4-requests/legal-document/propose-edits-by-chat.md | 7 | 2 | 7 |
+| part-4-requests/legal-document/propose-edits-by-chat.md | 8 | 2 | 8 |
 | part-4-requests/legal-document/reclaim-as-version.md | 7 | 1 | 9 |
 | part-4-requests/legal-document/reconnect-editor.md | 7 | 0 | 3 |
 | part-4-requests/legal-document/refine-suggestion.md | 2 | 0 | 0 |

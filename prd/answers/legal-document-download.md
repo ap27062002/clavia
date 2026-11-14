@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`), Stakeholder (`actor.stakeholder`).
-- **Started from:** "Download (aria-label)" on A request's document beside a chat (the panel's header); "Download (aria-label), and Download on the document's ⋯ menu for the newest version" on Request page (the toolbar of the document pane).
+- **Started from:** "Download (aria-label)" on A request's document beside a chat (the panel's header); "Download (aria-label), and Download on the document's ⋯ menu for the newest version" on Request page (the toolbar of the document pane); "a line saying the file on show lacks edits the app has, with Show with edits (a version typed into before the next upload) or Show with latest edits (the newest version)" on Request page (above the version's Word file, only when the stored file lacks words the app has; Making the Word file… while it runs, and Try again with the reason when it fails; decided by dec.2026-11-13.the-request-document-is-view-only; drawn while the DOCUMENT_EDITING build switch is off (the default); with it on, the kept editor is drawn instead (screen.request-page.live-doc); the click makes the Word file Download gives (`Legal Document | Word Comments` op write), for the person who clicked).
 - **Where the code starts it:** `screen.request-page.download`.
 - **Its own rules:** 7 (1 decided, 6 today).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.

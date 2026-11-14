@@ -16,6 +16,8 @@ import { startClientTools } from '@/documentHost/web/clientTools'
 import { markClause } from '@/documentHost/web/mark'
 import { askDocAccess, useWebHost } from '@/documentHost/web/webHost'
 import { useDocApi, useSignedInUser } from '@/data'
+import { writeLock } from '@/clavia/intake/documentEditing'
+import { olderVersionPaneLine } from '@/clavia/intake/documentPane'
 
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { AskPlace } from '@/ask/AskScreen'
@@ -85,7 +87,8 @@ export default function DocAsk({
   const host = useWebHost(webDoc, {
     me: { userId: me.userId, name: me.name },
     page: () => pageRef.current,
-    locked,
+    // with DOCUMENT_EDITING off (view only) every version is locked: no Apply, Accept or Undo
+    locked: writeLock(locked),
     marker: () => ({ markClause: (ids, text) => (pageRef.current ? markClause(pageRef.current, ids, text) : false) }),
   })
   // the document tools, for this tab's copilot only, while the tab is open
@@ -98,6 +101,9 @@ export default function DocAsk({
     }
   }, [callDoc, webDoc, pageRef])
   const place = useMemo(() => askPlaceFor({ id: doc.id, title: doc.title, requestKey, version }), [doc.id, doc.title, requestKey, version])
+  // view only: an older version with no editable copy is not read here; the tab says where to go
+  const olderLine = olderVersionPaneLine('ask', { hasDoc: !!on.artifactId, newest: on.newest, newestLabel: `v${doc.versions.length}` })
+  if (olderLine) return <p className="rqp-cp-none">{olderLine}</p>
   return (
     <DocumentHostProvider host={host}>
       <Suspense fallback={<p className="rqp-cp-none">Opening Ask Clavia…</p>}>

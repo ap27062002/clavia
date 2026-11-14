@@ -62,7 +62,7 @@ she picked the first, recommended option, as `chosen:` above says; her answer is
 
 ### 4. What our code does today
 Nothing on the PR branch tells an old Word session from a new one: the request page switches to
-the 2 s ask from the editor session alone, since LB-561 the version on show's own (fe:clavia/intake/RequestPage.tsx "wordLive={versionInWord(doc.wordSessions ?? [], ver.n ?? at + 1)}"),
+the 2 s ask from the editor session alone, since LB-561 the version on show's own (fe:clavia/intake/RequestPage.tsx "wordLive={versionInWord(doc.wordSessions ?? [], ver.n ?? at + 1)}"; since the view-only change only with the DOCUMENT_EDITING switch on),
 and the pane's 2 s loop begins whenever it is opened (fe:word/live/loop.ts "export const POLL_EVERY_MS = 2000").
 
 ### 5. Options

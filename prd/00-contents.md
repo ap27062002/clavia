@@ -140,18 +140,18 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Say something on a request: a reply the person who asked will read, or a note that stays inside legal](part-4-requests/legal-activity/legal-intake-add-note.md) | legal-activity.legal-intake-add-note | action | draft | 17 | 0 | 3 |
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
-| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 20 | 0 | 28 |
+| [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 20 | 0 | 29 |
 | [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 11 | 1 | 7 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 12 | 0 | 14 |
-| [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 5 | 0 | 3 |
+| [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
 | [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 12 | 0 | 11 |
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 8 | 0 | 7 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 11 | 0 | 10 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 5 |
-| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 31 | 2 | 23 |
+| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 35 | 3 | 28 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 12 | 2 | 10 |
-| [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 7 | 2 | 7 |
+| [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 8 | 2 | 8 |
 | [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 7 | 1 | 9 |
 | [Catch Word up after the workspace's SharePoint sign-in is renewed](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 7 | 0 | 3 |
 | [Ask Clavia for other wording on a playbook suggestion (Edit with AI)](part-4-requests/legal-document/refine-suggestion.md) | legal-document.refine-suggestion | action | draft | 2 | 0 | 0 |
@@ -443,6 +443,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Repository's short messages copy Intake's](decisions/dec.2026-11-13.repository-messages-copy-intake.md) | dec.2026-11-13.repository-messages-copy-intake | decision | agreed | 0 | 0 | 0 |
 | [Signed DocuSign documents are fetched into the Repository the way Intake fetches its envelopes](decisions/dec.2026-11-13.signed-documents-are-fetched-like-intake.md) | dec.2026-11-13.signed-documents-are-fetched-like-intake | decision | agreed | 0 | 0 | 0 |
 | [Terminating an expired document does not restart its 7 years](decisions/dec.2026-11-13.termination-after-expiry-keeps-the-clock.md) | dec.2026-11-13.termination-after-expiry-keeps-the-clock | decision | agreed | 0 | 0 | 0 |
+| [A request's document is view only, shown as its Word file; every edit, accept and reject is made in Word](decisions/dec.2026-11-13.the-request-document-is-view-only.md) | dec.2026-11-13.the-request-document-is-view-only | decision | agreed | 0 | 0 | 0 |
 | [An edit that makes a document due for the retention erase warns before it saves](decisions/dec.2026-11-13.warn-before-an-edit-makes-it-due.md) | dec.2026-11-13.warn-before-an-edit-makes-it-due | decision | agreed | 0 | 0 | 0 |
 | [A delete goes ahead while the platform cannot erase a version's copy; the copies wait inside the platform for a purge](decisions/dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge.md) | dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge | decision | agreed | 0 | 0 | 0 |
 | [The username and password boxes are off while a sign-in runs, and after a refusal the cursor goes back to the Password box](decisions/dec.2026-11-14.login-boxes-off-while-signing-in.md) | dec.2026-11-14.login-boxes-off-while-signing-in | decision | agreed | 0 | 0 | 0 |

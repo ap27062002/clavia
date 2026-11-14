@@ -17,6 +17,8 @@ import { DocumentHostProvider } from '@/documentHost/context'
 import { markClause } from '@/documentHost/web/mark'
 import { useWebHost } from '@/documentHost/web/webHost'
 import { useSignedInUser } from '@/data'
+import { writeLock } from '@/clavia/intake/documentEditing'
+import { olderVersionPaneLine } from '@/clavia/intake/documentPane'
 import { ReviewSheetContainer } from '@/review/sheetContainer'
 
 import { paneSessionKey, paneVersion, paneWriteBlocked } from './versionDoc'
@@ -59,11 +61,15 @@ export default function DocPlaybook({
       // the page's own reason the version on show cannot take an edit: one stored before every
       // version was editable, out for signature or signed (every version), or added before editing
       // (legal-document.apply-suggestion.r.apply-works-on-the-version-on-show)
-      locked: paneWriteBlocked(doc, on),
+      // with DOCUMENT_EDITING off (view only) every version is locked: no Apply, Accept or Undo
+      locked: writeLock(paneWriteBlocked(doc, on)),
       marker: () => ({ markClause: (ids, text) => (pageRef.current ? markClause(pageRef.current, ids, text) : false) }),
     },
   )
   const sessionKey = paneSessionKey(doc.id, on)
+  // view only: an older version with no editable copy is not read here; the tab says where to go
+  const olderLine = olderVersionPaneLine('playbook', { hasDoc: !!on.artifactId, newest: on.newest, newestLabel: `v${doc.versions.length}` })
+  if (olderLine) return <p className="rqp-cp-none">{olderLine}</p>
   return (
     <DocumentHostProvider host={host}>
       <ReviewSheetContainer.Provider value={sheets}>

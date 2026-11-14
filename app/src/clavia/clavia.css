@@ -2813,6 +2813,19 @@ body[data-bare] .br-pane { display: none; }
 .rqp-docx td[data-dark-fill] { color: #fff; }
 .rqp-docx td[data-dark-fill] :is(p, span):not([style^="color"]):not([style*=" color"]):not([style*=";color"]) { color: #fff; }
 .rqp-docx .docx-wrapper > section.docx { overflow-wrap: break-word; margin: 0 auto 24px; box-shadow: 0 1px 2px rgba(20,20,19,.08), 0 12px 28px -18px rgba(20,20,19,.3); border-radius: 3px; }
+/* A version's Word file, VIEW ONLY (DocxView): docx-preview draws it inside a sandboxed frame, which
+   scrolls on its own and is scaled down to the pane's width; only the frame around it is ours. */
+.rqp-scroll.is-frame { display: flex; flex-direction: column; overflow: hidden; padding: 12px 0 0; }
+/* beats `.rqp-right.has-cmts .rqp-scroll`'s padding, which comes later and is more specific */
+.rqp-right.has-cmts .rqp-scroll.is-frame { padding: 12px 0 0; }
+.rqp-scroll.is-frame > .rqp-old, .rqp-scroll.is-frame > .rqp-live-bar, .rqp-scroll.is-frame > .docx-preview-warn { flex: none; margin-left: 16px; margin-right: 16px; }
+.docx-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.docx-view > .docx-preview-warn { flex: none; margin: 0 16px 12px; }
+.docx-view-box { flex: 1; min-height: 0; overflow: hidden; }
+.docx-view-frame { border: 0; display: block; background: transparent; }
+/* a version with no Word file yet shows its stored text in the frame's pane (VersionDocxView `text`): it scrolls itself */
+.rqp-scroll.is-frame > .rqp-page { flex: 1; min-height: 0; overflow-y: auto; }
+.docx-view--note { align-items: center; justify-content: flex-start; gap: 8px; padding-top: 24px; }
 .docx-preview-note { font-size: 13px; color: var(--text-faint); text-align: center; margin: 24px 0; }
 .docx-preview-warn { font-size: 13px; color: var(--text); background: #f9eeda; border-radius: 6px; padding: 8px 12px; margin: 0 auto 16px; max-width: 720px; }
 .artifact-shell[data-commenting="true"] .slide,

@@ -25,7 +25,8 @@ const TOKEN =
 
 /** The body text of a document.xml, as docx-preview draws it. */
 export function docxBodyText(documentXml: string): string {
-  const body = documentXml.match(/<w:body>([\s\S]*)<\/w:body>/)?.[1] ?? ''
+  // a paragraph's tab STOPS (<w:tabs><w:tab w:pos=…/></w:tabs>) are not tab characters: left out
+  const body = (documentXml.match(/<w:body>([\s\S]*)<\/w:body>/)?.[1] ?? '').replace(/<w:tabs>[\s\S]*?<\/w:tabs>/g, '')
   let out = ''
   let footnotes = 0
   let endnotes = 0

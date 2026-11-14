@@ -1,0 +1,82 @@
+{
+ "build items": 0,
+ "data moves": 0,
+ "layers": 0,
+ "rows to cover": 11,
+ "rows that need no build": 11,
+ "rows to build": 0,
+ "proofs": 5,
+ "feature": "feat.intake-documents",
+ "depth": "small",
+ "depth how": "chosen",
+ "feature part": "part-4-requests",
+ "rows per task at most": 8,
+ "range": [
+  5,
+  8
+ ],
+ "moves": [
+  {
+   "range": [
+    8,
+    14
+   ],
+   "changed": {
+    "rows to cover": [
+     11,
+     15
+    ],
+    "rows that need no build": [
+     11,
+     15
+    ],
+    "proofs": [
+     5,
+     8
+    ]
+   },
+   "why": "the PM's decision made chg.md touch three actions: four ripple rows (all keep, no build) and three more agreed proofs, on rules whose code is behind DOCUMENT_EDITING"
+  },
+  {
+   "range": [
+    9,
+    16
+   ],
+   "changed": {
+    "build items": [
+     null,
+     0
+    ],
+    "data moves": [
+     null,
+     0
+    ],
+    "layers": [
+     null,
+     0
+    ],
+    "rows to cover": [
+     null,
+     15
+    ],
+    "rows that need no build": [
+     null,
+     15
+    ],
+    "rows to build": [
+     null,
+     0
+    ],
+    "proofs": [
+     null,
+     9
+    ],
+    "rows per task at most": [
+     null,
+     8
+    ]
+   },
+   "why": "proofs went 8 to 9: a new agreed proof for Clavia's answer on the view-only build; the ask-and-playbook proof was renamed"
+  }
+ ]
+}

@@ -12,6 +12,7 @@ import { resolveInputs, resolveMode } from '@/word/engine/apply/plan/inputs'
 import { CODE_LEVEL, type ApplyCode } from '@/word/engine/apply/outcome/messages'
 import { ACCEPT_LEVELS, type AcceptCode } from '@/word/engine/accept/messages'
 import { UNDO_LEVELS, type UndoCode, type UndoOutcome } from '@/word/engine/undo/messages'
+import { VIEW_ONLY_REASON } from '@/clavia/intake/documentEditing'
 
 import type { ApplyArgs, ClauseArgs, HostResult } from '../types'
 import { locateClause } from './locate'
@@ -135,6 +136,10 @@ export function webEngine({ callDoc, changeComment, doc, me, locked }: WebEngine
   }
 
   async function undo({ clause, records }: ClauseArgs): Promise<UndoOutcome> {
+    // the document is view only (DOCUMENT_EDITING off): nothing is written, the record stays
+    if (locked() === VIEW_ONLY_REASON) {
+      return { code: 'unsafe', level: UNDO_LEVELS.unsafe, reason: VIEW_ONLY_REASON, diag: '', rejected: 0, removed: 0, acceptedGone: 0, records }
+    }
     const applied = records[clause.id]?.web as Applied | undefined
     const result = await undoWrite(applied)
     const code = undoCodeFor(result)
@@ -210,6 +215,8 @@ export function webEngine({ callDoc, changeComment, doc, me, locked }: WebEngine
 
   async function undoAccept({ records, clause }: ClauseArgs): Promise<EngineOutcome> {
     const key = acceptRecordKey(clause.id)
+    // the document is view only (DOCUMENT_EDITING off): nothing is written, the record stays
+    if (locked() === VIEW_ONLY_REASON) return { code: 'read-only', level: 'error', records }
     const applied = records[key]?.web as Applied | undefined
     if (!applied) return { code: 'no-record', level: 'info', records: without(records, key) }
     const result = await undoWrite(applied)

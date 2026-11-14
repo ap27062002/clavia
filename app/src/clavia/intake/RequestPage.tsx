@@ -26,12 +26,15 @@ import { ReadingCard } from '@/clavia/intake/ReadingCard'
 import { WAIT, pickedFor, readWork, uploadDocWork, uploadWhy, type Work } from '@/clavia/shared/waitCards'
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { FINISH_HOLD_MS, failRun, finishRun, retryRun, startRun, type WorkRun } from '@/clavia/shared/workingSteps'
-import LiveDocEditor, { type LiveDocHandle } from '@/clavia/intake/LiveDocEditor'
+import type { LiveDocHandle } from '@/clavia/intake/LiveDocEditor'
+// the editor's parts load only with DOCUMENT_EDITING on (./editorParts)
+import { DocxPreview, LiveDocEditor, SnapshotView, preloadEditorParts, useEditorPartsReady } from '@/clavia/intake/editorParts'
 import { useBlankMarks } from '@/clavia/intake/docBlanks'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
-import SnapshotView from '@/clavia/intake/SnapshotView'
+import VersionDocxView from '@/clavia/intake/VersionDocxView'
+import { anchorableFor, makesOwnDocOnOpen, viewPane, wantsWords } from '@/clavia/intake/documentPane'
+import { DOCUMENT_EDITING } from '@/clavia/intake/documentEditing'
 import { marksToAsk, restartQuestion, shouldAskRestart, type EditedVersion, type PendingAsk } from '@/data/restartApproval'
-import type { RedlineRow } from '@/clavia/intake/redlineMarks'
 import { docsView } from '@/clavia/intake/docsView'
 import { wordVersionOf } from '@/clavia/intake/commentWays'
 import { documentDeleteLead, documentDeleteTitle } from '@/clavia/intake/documentDelete'
@@ -62,7 +65,7 @@ import { dragSplit } from '@/clavia/shared/splitDrag'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import EmptyState from '@/clavia/shared/EmptyState'
 import PageLoader from '@/clavia/shared/PageLoader'
-import { DocxPreview, type DocxState } from '@/clavia/shared/DocxPreview'
+import type { DocxState } from '@/clavia/shared/DocxPreview'
 import { Face } from '@/clavia/shared/Face'
 import { isImeKey } from '@/clavia/shared/ime'
 import { Tile, extOf } from '@/clavia/shared/cells'
@@ -193,6 +196,8 @@ import {
   type RequestRow,
 } from '@/data'
 import { DOCX_ACCEPT, splitDocx } from '@/data/docxOnly'
+import { VersionText } from './VersionText'
+import { isDocxFailure } from '@/clavia/shared/docxView/DocxView'
 import { NO_WORD_FOR_REDLINE, pdfComparison, readDocuments, shortTitle, titleOf, useDocumentFiles, wordLabel, type LiveVersion } from './requestDocuments'
 import { versionInWord, wordLines } from './wordSessions'
 import word from '@/clavia/icons/brand/word.svg'
@@ -324,18 +329,6 @@ interface Said {
 
 const SAID_KINDS = ['reply', 'note']
 
-
-/** One paragraph of a saved comparison, as the reference paints it (`paintComparison`): a
- *  heading stays a heading, and `rqp-rl` gives the struck and new words their tint. */
-function RedlineLine({ row }: { row: RedlineRow }) {
-  // screen readers do not announce <del>/<ins>: `.rqp-rl` gives each a hidden spoken label in CSS,
-  // which stays out of the page's text (a comment's quote, a selection)
-  const marks = row.spans.map((sp, j) => (sp.k === 'del' ? <del key={j}>{sp.s}</del> : sp.k === 'ins' ? <ins key={j}>{sp.s}</ins> : sp.s))
-  // the document's headings sit under the page's own h1, so they are drawn one level down
-  if (row.t === 'h1') return <h2 className="doc-h1 rqp-rl">{marks}</h2>
-  if (row.t === 'h2' || row.t === 'h3') return <h3 className="doc-h2 rqp-rl">{marks}</h3>
-  return <p className="doc-p rqp-rl">{marks}</p>
-}
 
 /**
  * The thread, with names. A line is LEGAL'S unless the requester's side wrote it — the
@@ -812,6 +805,11 @@ export default function RequestPage() {
   const signedIn = useSignedInUser()
   const legal = isLegalUser(signedIn.roleIds)
   const refreshNow = useRefresh()
+  // the editor's parts, fetched as the page opens when DOCUMENT_EDITING is on, so the editor draws
+  // in the same render as the page around it (./editorParts); nothing with the switch off
+  useEffect(() => {
+    void preloadEditorParts()
+  }, [])
   // one documents read per upload (LB-580, ./remoteDocs): the editor's reports of someone else's
   // change are gathered into one read, and the page's own read answers those that came with it
   const ownDocWork = useRef(false)
@@ -1617,7 +1615,8 @@ export default function RequestPage() {
   // only, LB-590; Show as uploaded is the version that is typed into) nor an old PDF comparison
   // (no words to make it from)
   const ownDocState = doc && ver ? versionDocs.stateOf(doc, at) : undefined
-  const makeOwnDoc = !!doc && !!ver && !snapEdits && !pdfComparison(ver) && needsOwnDoc(doc, at, { legal, state: ownDocState })
+  // not while the document is view only (DOCUMENT_EDITING off): opening a version makes nothing
+  const makeOwnDoc = makesOwnDocOnOpen(!!doc && !!ver && !snapEdits && !pdfComparison(ver) && needsOwnDoc(doc, at, { legal, state: ownDocState }))
   useEffect(() => {
     if (makeOwnDoc && doc) void versionDocs.ensure(doc, at).catch(() => undefined)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1631,7 +1630,8 @@ export default function RequestPage() {
     if (at0.edits && !docsLoading && docRows && ver && !ver.edits) go({ edits: undefined }, true)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at0.edits, docsLoading, docRows, ver])
-  const typesHere = !snapEdits && !!verDoc && !!ver && editWhy === null
+  // the editor is drawn only with DOCUMENT_EDITING on (./documentEditing); off, the pane is view only
+  const typesHere = DOCUMENT_EDITING && !snapEdits && !!verDoc && !!ver && editWhy === null
   // EVERYONE SEES THE TRACKED CHANGES (LB-76 step 1). The marks live in the live doc, not in
   // the Word file, so a reader outside legal is shown the version's live doc, read only, instead
   // of the Word preview: the newest, and since LB-561 any version with its own doc, whose marks
@@ -1639,6 +1639,7 @@ export default function RequestPage() {
   // that cannot be read falls back to the preview.
   const [liveUnreadable, setLiveUnreadable] = useState<Set<string>>(() => new Set())
   const readsLive =
+    DOCUMENT_EDITING &&
     !legal &&
     !signedIn.loading &&
     !snapEdits &&
@@ -1647,6 +1648,16 @@ export default function RequestPage() {
     !isComparisonDoc(doc) &&
     !isRedlineVersion(ver) &&
     !liveUnreadable.has(verDoc)
+  // THE DOCUMENT IS VIEW ONLY while DOCUMENT_EDITING is off (request 2026-11-11,
+  // q.legal-document-view-only-docx-preview): the version's Word file, drawn by docx-preview
+  // (VersionDocxView). Nothing is typed into here; Word is where the document is edited (Open in
+  // Word). `pane.choice` says which file the version shows; with the switch on, `pane` is null.
+  const pane = viewPane({ doc, ver, latest: at === latestI, withEdits: !!snapEdits })
+  // the version is drawn as its Word file; otherwise its stored text (or why there is none) is shown
+  const drawsWord = !!pane?.drawsWord
+  // the view-only pane's key; its Word file that could not be fetched or drawn (LB-580, below)
+  const paneKey = doc && ver ? `${doc.id}:${at}:${snapEdits ? 'e' : ''}` : ''
+  const [docxFailedAt, setDocxFailedAt] = useState<string | null>(null)
 
   // ASK TO RESTART AN APPROVAL AFTER EDITING (LB-460, legal-document.edit-in-place.r.leaving-after-
   // edits-asks-to-restart-an-approval). A save that wrote words marks the version typed into, by
@@ -1733,6 +1744,7 @@ export default function RequestPage() {
   // documents and their versions are read, and asked on opening
   const keptDone = useRef(false)
   useEffect(() => {
+    // asked with the switch off too: a save made in Word can mark a version whose approval waits
     if (keptDone.current || !legal || !signedIn.userId || docsLoading || !docRows || restartRef.current) return
     keptDone.current = true
     const ask = marksToAsk(
@@ -1798,7 +1810,9 @@ export default function RequestPage() {
   // fetch or draw the file falls back to the version's words, read at that moment from its named
   // revision of the live doc. Until they land, or if they cannot be read, the page says the
   // version is a file to download, as it did before.
-  const wordsWanted = !!docxUrl && docxState === 'failed' && !typesHere && !readsLive && !ver?.blocks?.length
+  // View only (DOCUMENT_EDITING off): read when the viewer cannot fetch or draw the Word file, and
+  // shown under the viewer's line, tracked changes and all (VersionText)
+  const wordsWanted = wantsWords({ typesHere, readsLive, docxUrl, docxState, drawsWord, viewFailed: docxFailedAt === paneKey, hasBlocks: !!ver?.blocks?.length })
   const fallbackWords = useVersionWords(doc?.artifactId, ver?.revision, wordsWanted)
   const verBlocks = ver?.blocks?.length ? ver.blocks : fallbackWords.blocks
   // The version's rendered text, which is what a quote is searched in. Read back from the page
@@ -1812,13 +1826,28 @@ export default function RequestPage() {
   // is PDF-only and the pane renders "Download it to read it": there is nothing to select, so
   // the selection gesture is not armed rather than armed and silently doing nothing.
   // "v<n> with edits" takes no comments: a comment is filed against the version as uploaded (LB-459)
-  const anchorable = !snapEdits && (typesHere || readsLive || (showDocx ? docxState === 'drawn' : !!verBlocks?.length))
+  // View only (DOCUMENT_EDITING off): a version drawn as its Word file is not anchorable either: its
+  // words are in a sandboxed frame the page cannot read or select in
+  // (q.legal-comment-view-only-anchored-comments); a thread is still started from the pane
+  const anchorable = anchorableFor({
+    snapEdits: !!snapEdits,
+    typesHere,
+    readsLive,
+    showDocx,
+    docxState,
+    hasText: !!verBlocks?.length,
+    drawsWord,
+    hasBlocks: !!ver?.blocks?.length,
+  })
   // Armed whenever the version HAS text, not only while the pane is open: selecting words is
   // how the feature is discovered, and the prototype opens the pane from the button rather
   // than requiring it open first.
   // Only legal starts a thread (`only legal can start a comment thread`), so for anyone else
   // selecting words offers nothing.
-  const { selected, clear: clearSelection } = useSelectionComment(pageRef, docScrollRef, anchorable && (legal || signedIn.loading))
+  // with DOCUMENT_EDITING on, armed only once the editor's parts have landed: armed earlier, the
+  // editor's element would not exist yet and the selection would never be armed (./editorParts)
+  const partsReady = useEditorPartsReady()
+  const { selected, clear: clearSelection } = useSelectionComment(pageRef, docScrollRef, anchorable && (legal || signedIn.loading) && partsReady)
   // a template's unfilled blanks are marked on the page, whichever way it is drawn (LB-464)
   useBlankMarks(host, '.rqp-scroll')
   // A DRAFT DOES NOT FOLLOW THE READER TO ANOTHER VERSION. Its quote is words from the version
@@ -2783,7 +2812,7 @@ export default function RequestPage() {
             LB-590 follow-up); Show as uploaded is the file as it came in */}
         <span>{lookingAt(at + 1, ver.name)}</span>
         {/* the typed words and the file as uploaded are one version, read two ways (LB-590) */}
-        {ver.edits && snapDoc && (
+        {DOCUMENT_EDITING && ver.edits && snapDoc && (
           <button className="mx-link" type="button" onClick={() => setAsUploadedAt(snapEdits ? verKey : null)}>
             {snapEdits ? 'Show as uploaded' : 'Show with edits'}
           </button>
@@ -3543,7 +3572,7 @@ export default function RequestPage() {
               </div>
             </header>
             <div className="rqp-docbody">
-              <div className={`rqp-scroll${workHere || addingHere ? ' is-working' : ''}`} ref={docScrollRef}>
+              <div className={`rqp-scroll${workHere || addingHere ? ' is-working' : drawsWord ? ' is-frame' : ''}`} ref={docScrollRef}>
                 {workHere ? (
                   // the version on show as the compare began: its steps in its place (LB-481)
                   <CompareWorkCard work={workHere.work} run={workHere.run} onRetry={workHere.retry} onClose={() => setComparing(null)} />
@@ -3560,7 +3589,7 @@ export default function RequestPage() {
                       setAdding(null)
                     }}
                   />
-                ) : (
+                ) : DOCUMENT_EDITING ? (
                 <>
                 {/* why the version on show is read only, any version (LB-561): above the page, or, in the
                     read-only editor, under its toolbar with the other bars. Above the looking-at line of an older one */}
@@ -3640,29 +3669,33 @@ export default function RequestPage() {
                     <DocxPreview url={docxUrl} onState={(state) => setDocx({ url: docxUrl, state })} />
                   </div>
                 ) : (
-                <div className="doc-page rqp-page" ref={pageRef}>
-                  {/* a saved comparison: only its <del>/<ins> marks are read, the words stay text */}
-                  {(ver as LiveVersion).redline?.map((row, i) => (
-                    <RedlineLine key={`r${i}`} row={row} />
-                  ))}
-                  {/* stored text, rendered AS TEXT: a document's content is tenant data */}
-                  {!(ver as LiveVersion).redline?.length && (verBlocks ?? []).map((b, i) => (
-                    <p key={i} className="doc-p">
-                      {b.v}
-                    </p>
-                  ))}
-                  {!verBlocks?.length && !(ver as LiveVersion).redline?.length && (
-                    <p className="doc-p">
-                      {fallbackWords.loading
-                        ? 'Reading the words of this version…'
-                        : ver.note ??
-                        (ver.file
-                          ? `This version is the file “${ver.file}”. Download it to read it.`
-                          : 'This version has no text to show.')}
-                    </p>
-                  )}
-                </div>
+                <VersionText ver={ver} blocks={verBlocks} loading={fallbackWords.loading} tracked={false} pageRef={pageRef} />
                 )}
+                </>
+                ) : (
+                // VIEW ONLY (DOCUMENT_EDITING off): the version's Word file, drawn by docx-preview
+                <>
+                {/* an older version's line: what it is, and Back to the latest (LB-590) */}
+                {at !== latestI && oldLine}
+                <VersionDocxView
+                  // another document or version is another file; the newest one is looked at again
+                  // whenever the documents are read again (Word's sync, Clavia's edits)
+                  key={paneKey}
+                  choice={pane?.choice}
+                  doc={doc}
+                  ver={ver}
+                  latest={at === latestI}
+                  label={`v${at + 1}`}
+                  userId={signedIn.userId}
+                  withEdits={!!snapEdits}
+                  again={docRows}
+                  title={shortTitle(doc, cpName)}
+                  onState={(k) => setDocxFailedAt(isDocxFailure(k) ? paneKey : null)}
+                  fallback={
+                    // its stored text, tracked changes always shown (2026-11-12)
+                    <VersionText ver={ver} blocks={verBlocks} loading={fallbackWords.loading} tracked pageRef={pageRef} />
+                  }
+                />
                 </>
                 )}
               </div>
