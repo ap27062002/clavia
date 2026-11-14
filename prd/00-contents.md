@@ -141,7 +141,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 23 | 0 | 31 |
-| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 11 | 1 | 7 |
+| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 15 | 3 | 10 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 12 | 0 | 14 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
@@ -458,6 +458,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The requester view reads the whole intake settings row to show the company name](decisions/dec.2026-11-14.the-requester-view-reads-the-whole-settings-row.md) | dec.2026-11-14.the-requester-view-reads-the-whole-settings-row | decision | agreed | 0 | 0 | 0 |
 | [The Word view draws moved words, each page's own number, and no empty page](decisions/dec.2026-11-14.the-word-view-draws-moves-and-page-numbers.md) | dec.2026-11-14.the-word-view-draws-moves-and-page-numbers | decision | agreed | 0 | 0 | 0 |
 | [The Word sign-in dialog shows only the card, with no brand half](decisions/dec.2026-11-14.word-dialog-shows-only-the-card.md) | dec.2026-11-14.word-dialog-shows-only-the-card | decision | agreed | 0 | 0 | 0 |
+| [A Word comment's author and @mentions are the app users they match, not outside people](decisions/dec.2026-11-14.word-people-are-app-users.md) | dec.2026-11-14.word-people-are-app-users | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

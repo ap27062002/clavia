@@ -1,0 +1,11 @@
+{
+  "slice": "slice.legal-comment-word-people-are-app-users",
+  "decision": "short",
+  "reasons": [
+    "a code error against rules already decided, plus the PM's LB-506 answer recorded as two rules",
+    "one automation changed (Legal Document | Word Comments), no new field and no stored-data shape change",
+    "the one-way door (who a mention lets read a thread) was decided by the PM on LB-506"
+  ],
+  "gap_row_ids": [],
+  "gap_row_count": 0
+}

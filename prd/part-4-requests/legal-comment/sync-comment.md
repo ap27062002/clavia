@@ -213,17 +213,95 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-word-author-matches-by-unique-name, legal-comment.sync-comment.x.a-word-author-with-a-shared-name-stays-external]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "name, trimmed, inner spaces collapsed and in any case, when exactly one app user has that full name"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "name, trimmed, inner spaces collapsed and in any case, when exactly one app user has that full name"
   - pm:answers.md "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
 ```
 
-**What the matcher compares against, since 2026-11-02.** `Legal Document | Word Comments` version 23's
+**What the matcher compares against, since LB-506 (2026-11-14).** The people are the platform users a
+search by name finds (`Legal Intake | Add Note`'s search) and the request's own people; the 2026-11-02
+search by email and name under the app's id found nobody inside a run. See
+legal-comment.sync-comment.r.a-word-author-who-is-an-app-user-is-that-user and
+legal-comment.sync-comment.r.a-word-mention-names-the-app-user-it-matches.
+
+**What the matcher compared against, from 2026-11-02 to LB-506.** `Legal Document | Word Comments` version 23's
 `memberOf` reads the app's platform users in one lookup, not member records
 (dec.2026-11-02.no-member-records), and matches by email first, then by the full name (trimmed, inner
 spaces collapsed, any case) when exactly one app user has it; never by a first name or initials
-(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_25.json "initials; a name two or more app users share, or nobody has, or an empty name: external."`).
+(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "initials; a name two or more app users share, or nobody has, or an empty name: external."`).
 A matched author is stored as that platform user's id, name and email. The file's `@mention` matcher,
 which also takes a first name only one app user has, reads the same users.
+
+#### legal-comment.sync-comment.r.a-word-author-who-is-an-app-user-is-that-user · A Word author who is an app user is stored as that user, not as an outside person
+**When** a Word comment or a reply to one is read in, **the system shall** store its author as the app user they are, by that user's platform id, name and email, and not mark them external, whenever legal-comment.sync-comment.r.a-word-author-may-also-match-by-exact-unique-name's tests pick out exactly one person: an email the file gives for them that exactly one of them has, else an exact full name exactly one of them has. The people compared are the platform users a search by name finds and the request's own people (its submitter, deal team and assignee), so the request's people are found even when the search answers nothing. An email two of them share, a deleted user, a first name and initials match nobody, and the author stays external by name and email; whether an email the file gives that matches nobody keeps the author external without trying the name is legal-comment.sync-comment.r.an-unknown-email-is-not-tried-by-name. Asked on LB-506; before it, every Word author read since 2026-11-02 was stored external (f.2026-11-14-word-comment-people-matched-nobody).
+
+```rule
+id: legal-comment.sync-comment.r.a-word-author-who-is-an-app-user-is-that-user
+ears: event
+uses: [legal-comment.f.author, legal-comment.f.replies]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-14.word-people-are-app-users
+questions: []
+examples: [legal-comment.sync-comment.x.a-word-author-on-the-request-is-that-user]
+proofs: [proof.a-word-author-who-is-an-app-user-is-that-user]
+sources:
+  - pm:answers.md "no marking , yes"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "the request's own people (its submitter, deal team and assignee"
+```
+
+#### legal-comment.sync-comment.r.an-unknown-email-is-not-tried-by-name · A Word author whose email no app user has stays external, open
+**When** a Word comment's author comes with an email that no app user has, **the system shall** keep the author external by name and email and not try their full name, if the PM answers q.legal-comment-word-author-unknown-email that way; it is open. dec.2026-11-01.word-author-exact-name-matching-allowed lets a full name match when the email "matches no app user", which also lets an outside person who shares an app user's full name, writing from their own email, be stored as that user. The step prepared for LB-506 keeps such an author external and does not try the name (`ours`, not yet deployed); the PM decides which stands.
+
+```rule
+id: legal-comment.sync-comment.r.an-unknown-email-is-not-tried-by-name
+ears: event
+uses: [legal-comment.f.author]
+cases: [outside]
+states: []
+status: unknown
+questions: [q.legal-comment-word-author-unknown-email]
+examples: [legal-comment.sync-comment.x.an-outsider-sharing-a-name-stays-external]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "an email the file gives that no app user or two of them have picks out nobody"
+```
+
+#### legal-comment.sync-comment.r.a-thread-stored-external-is-rematched-on-the-next-read · A thread stored with outside people before LB-506 is matched again on its next read, open
+**When** a Word file is read again that carries a thread stored before LB-506 with an external author or no Word mentions, **the system shall** store the app users its author, reply authors and @mentions now match, adding mentions and taking none out, if the PM answers q.legal-comment-word-rematch-stored-threads that way; it is open. Threads read since 2026-11-02 are stored with external authors and no Word mentions. Whether the next read of their file changes the stored author and reply authors, and adds mentions (never taking one out), is a one-way door on stored data and on who may read those threads. The step prepared for LB-506 can do it but ships with it off (`REMATCH_STORED = false`); until answered, a stored thread keeps what it was stored with, as before.
+
+```rule
+id: legal-comment.sync-comment.r.a-thread-stored-external-is-rematched-on-the-next-read
+ears: event
+uses: [legal-comment.f.author, legal-comment.f.replies, legal-comment.f.mentions]
+cases: [outside]
+states: []
+status: unknown
+questions: [q.legal-comment-word-rematch-stored-threads]
+examples: [legal-comment.sync-comment.x.a-thread-stored-external-is-put-right]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "boolean REMATCH_STORED = false"
+```
+
+#### legal-comment.sync-comment.r.a-word-mention-names-the-app-user-it-matches · A Word @mention names the app user it picks out, and nobody when it is unsure
+**When** a Word comment names someone with @, **the system shall** add that person to the thread's mentions, which is what lets someone outside legal read it, only when it picks out exactly one app user: when Word's mention picker links an email to the name, by that email alone, when exactly one of them has it, and nobody otherwise (the name is not tried); with no email, by the name, trimmed, inner spaces of any kind collapsed and in any case, when exactly one of them has that full name; else, for a one-word typed "@First", when exactly one of the request's own people (its submitter, deal team and assignee) has that first name. A first name alone is never matched against anyone outside the request, and a two-word name is never matched by its first word. An email or a name two people share, an email nobody has, and a deleted user name nobody, and the words stay as typed. A person a mention names still reads the thread only if they may read the request (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
+
+```rule
+id: legal-comment.sync-comment.r.a-word-mention-names-the-app-user-it-matches
+ears: event
+uses: [legal-comment.f.mentions]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-14.word-people-are-app-users
+questions: []
+examples: [legal-comment.sync-comment.x.a-word-mention-of-a-deal-team-member, legal-comment.sync-comment.x.a-word-mention-of-a-shared-name-names-nobody]
+proofs: [proof.a-word-mention-reaches-the-person-it-names, proof.a-word-mention-with-an-unknown-email-names-nobody]
+sources:
+  - pm:answers.md "no marking , yes"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "a first name alone is never matched against anyone outside the request"
+```
 
 #### legal-comment.sync-comment.r.commented-text-removed-in-the-editor-keeps-the-thread · Deleting the commented text in the editor keeps the thread, marked
 **When** the words a synced thread is anchored on are deleted inside the editor, **the system shall** keep the thread and mark it "text removed", still quoting what it was on, rather than drop the thread or leave it silently unanchored.
@@ -439,6 +517,76 @@ then:
 proof: none
 ```
 
+```example
+id: legal-comment.sync-comment.x.a-word-author-on-the-request-is-that-user
+rules: [legal-comment.sync-comment.r.a-word-author-who-is-an-app-user-is-that-user]
+case: outside
+states: []
+given:
+  - Riya Sen asked for the request, and her Word comment "Please check the term" is in the .docx she uploads, under her name with her work email in the file's people list
+when: the file is added to the request and its comments are read in
+then:
+  - the thread is stored with Riya Sen's platform user id, name and email as its author, and is not marked external
+  - read back: reopening the comments pane shows the thread under Riya Sen, and she may edit or delete it as her own
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-thread-stored-external-is-put-right
+rules: [legal-comment.sync-comment.r.a-thread-stored-external-is-rematched-on-the-next-read]
+case: outside
+states: []
+given:
+  - a thread read from Word on 2026-11-05 is stored with its author "Vinay Khatri" marked external, and exactly one app user is named Vinay Khatri
+when: the document's Word file is read again with the thread still in it
+then:
+  - the thread's author becomes that app user, with their id, name and email
+  - read back: the stored author carries the user id and no external mark
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.an-outsider-sharing-a-name-stays-external
+rules: [legal-comment.sync-comment.r.an-unknown-email-is-not-tried-by-name]
+case: outside
+states: []
+given:
+  - an outside lawyer named Vinay Khatri writes a Word comment from vinay@northwind-legal.com, an email no app user has, and exactly one app user is named Vinay Khatri
+when: the file's comments are read in
+then:
+  - the thread's author is stored external, as Vinay Khatri with vinay@northwind-legal.com, and carries no user id
+  - read back: reopening the comments pane shows the thread under Vinay Khatri, and the app user Vinay Khatri is not offered Edit or Delete on it
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-word-mention-of-a-deal-team-member
+rules: [legal-comment.sync-comment.r.a-word-mention-names-the-app-user-it-matches]
+case: outside
+states: []
+given:
+  - Tom Hale is on the request's deal team and is not legal; a counterparty's Word comment says "@Tom, can you confirm?" typed with no picker, and no one else on the request is called Tom
+when: the file's comments are read in
+then:
+  - the thread's mentions hold Tom Hale's user id and name
+  - read back: signed in as Tom Hale, the request's comments pane lists that thread
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-word-mention-of-a-shared-name-names-nobody
+rules: [legal-comment.sync-comment.r.a-word-mention-names-the-app-user-it-matches]
+case: outside
+states: []
+given:
+  - two app users are named Sam Patel; a Word comment says "@Sam Patel to review" with no email behind the name
+when: the file's comments are read in
+then:
+  - the thread's mentions name nobody, and the words stay as typed
+  - read back: signed in as either Sam Patel, if they are not legal, the comments pane does not list that thread
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -570,6 +718,51 @@ blocks: [legal-comment.sync-comment.r.a-reopen-while-open-in-word]
 ask: A reopen in Clavia is held back from an open Word file by the same lock as a resolve. Your LB-433 answer gave the words for a resolve. Should a reopen say the same kind of thing?
 options: [yes: "Reopened in Clavia. Word will show it after everyone has closed the document. To see it in Word now, reopen it in Word." (recommended); no: keep "Thread reopened."]
 recommended: yes: "Reopened in Clavia. Word will show it after everyone has closed the document. To see it in Word now, reopen it in Word."
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+level: main
+```
+
+Raised on LB-506 (2026-11-14), where a Word file's comments were checked before Monday's release:
+every Word comment read since 2026-11-02 came in with its author marked as an outside person, app
+users' included (f.2026-11-14-word-comment-people-matched-nobody).
+
+```question
+id: q.legal-comment-word-people-are-app-users
+blocks: [legal-comment.sync-comment.r.a-word-author-who-is-an-app-user-is-that-user, legal-comment.sync-comment.r.a-word-mention-names-the-app-user-it-matches]
+ask: Comments written in Word come in with their authors marked as outside people. We have not checked that a person named with @ in Word is matched to the right app user. This matters because people outside legal only see threads that name them. Check and fix before Monday?
+options: [yes: match a Word author and a Word @mention to the app user they are, and fix it before Monday (recommended); no: leave Word authors marked as outside people for now]
+recommended: yes: match a Word author and a Word @mention to the app user they are, and fix it before Monday
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: yes, pm:answers.md "no marking , yes". The recommended option. See dec.2026-11-14.word-people-are-app-users, carried by legal-comment.sync-comment.r.a-word-author-who-is-an-app-user-is-that-user and legal-comment.sync-comment.r.a-word-mention-names-the-app-user-it-matches
+```
+
+Two follow-ups of LB-506 that her answer does not settle, both one-way doors (a privacy review of PR 605, 2026-11-14):
+
+```question
+id: q.legal-comment-word-rematch-stored-threads
+blocks: [legal-comment.sync-comment.r.a-thread-stored-external-is-rematched-on-the-next-read]
+ask: Threads read from Word since 2 Nov are saved with their authors as outside people and with no Word @mentions. When their Word file is read again, should Clavia put them right: the author and reply authors become the app users they match, and people now matched by an @mention are added (none taken out), so those people can start reading the thread?
+options: [yes, on the next read of each file, adding mentions and never taking one out (recommended); no, leave threads saved before the fix as they are]
+recommended: yes, on the next read of each file, adding mentions and never taking one out
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+level: main
+```
+
+```question
+id: q.legal-comment-word-author-unknown-email
+blocks: [legal-comment.sync-comment.r.an-unknown-email-is-not-tried-by-name]
+ask: A Word comment's author comes with an email no app user has, but with the exact full name of one app user (say an outside lawyer also called Vinay Khatri). Today's rule tries the name and saves them as the app user, who can then edit or delete it. Should an email that matches nobody keep the author as an outside person instead?
+options: [yes, an email that matches nobody keeps them outside; the name is tried only when the file gives no email (recommended); no, try the full name as the 1 Nov answer allows]
+recommended: yes, an email that matches nobody keeps them outside; the name is tried only when the file gives no email
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
