@@ -2871,6 +2871,125 @@ status: answered
 answer: the recommended option — ask first, then pm:answers.md "voids every live envelope with the reason Request cancelled"
 ```
 
+#### legal-request.r.a-fully-signed-request-moves-itself · When every document is signed, the request moves itself to Signed and leaves the dashboard
+**When** the last document on a request that needs signing is signed, **the system shall** move the request to Signed itself, with nobody pressing anything, and **shall** take it off the dashboard's default view and leave it in the list under the Signed filter, where legal finds it and finishes whatever is still open on it — so what is listed by default is the work in hand, and nothing is lost by moving. Which documents are out, and the Negotiation it waits at until they all are, do not change (legal-request.r.the-status-moves-when-all-documents-are-out): a request with some signed and some still out stays Out for signature until the last one lands.
+
+```rule
+id: legal-request.r.a-fully-signed-request-moves-itself
+ears: event
+uses: [legal-request.f.status, legal-request.f.signed-count]
+cases: []
+states: [legal-request.s.done]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-request-a-signed-request-moves-itself]
+examples: [legal-request.x.the-last-signature-closes-it]
+proofs: []
+sources:
+  - pm:request-2026-11-14-signed-moves-itself.md "once all the documents inside the request is signed move the status to signed automtically and hid ethe intake from dashboard"
+  - pm:answers.md "once every document on a request is signed the request moves itself to Signed, with nobody pressing anything, and a signed request is hidden from the dashboard"
+```
+
+**This overrules her own answer of 2026-11-03, and turns the code over twice.** S-30 was a one-way
+door answered "legal closes it by hand", and the automatic move the signing run used to make was
+taken out for it; the live run writes an Activity line instead. Putting the move back is the
+developers' (f.2026-11-14-the-signing-run-no-longer-moves-the-status), and so is taking a signed
+request off the dashboard, which nothing does today
+(f.2026-11-14-a-signed-request-still-sits-on-the-dashboard).
+
+Signed is the end — nothing reopens it — so this makes the one move nobody can undo an automatic
+one. That was her stated reason for ruling the other way in November; she has not said what happens
+to a request that signs itself and should not have, and it is asked rather than assumed
+(q.legal-request-a-request-that-signs-itself-by-mistake).
+
+```example
+id: legal-request.x.the-last-signature-closes-it
+rules: [legal-request.r.a-fully-signed-request-moves-itself]
+case: time
+states: [legal-request.s.done]
+given:
+  - RQ-1613 has two documents out for signature, and one of them came back signed yesterday
+when: the second one is signed in DocuSign
+then:
+  - the request reads Signed, without anybody opening it or pressing anything
+  - it is no longer on the dashboard's default view, and the Signed filter still lists it
+  - read back: while only the first was signed it still read Out for signature, not Negotiation
+  - today the run writes an Activity line and leaves the status alone, which is the gap and not the rule
+proof: none
+```
+
+```question
+id: q.legal-request-a-signed-request-moves-itself
+blocks: [legal-request.r.a-fully-signed-request-moves-itself]
+ask: When every document on a request is signed, does the request move itself to Signed, or does the assignee close it by hand as S-30 had it?
+options: [it moves itself to Signed and leaves the dashboard; the assignee is prompted and presses Mark as completed, as S-30 of 2026-11-03 had it]
+recommended: the assignee is prompted and presses Mark as completed, as S-30 of 2026-11-03 had it
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: it moves itself — pm:request-2026-11-14-signed-moves-itself.md "once all the documents inside the request is signed move the status to signed automtically and hid ethe intake from dashboard". Apoorva Ankit, 2026-11-14, with the status menu in front of her and no Mark as completed on it, overruling her own S-30 of 2026-11-03
+```
+
+#### legal-request.r.a-request-that-signs-itself-by-mistake · What becomes of a request that signed itself and should not have
+**When** a request moves itself to Signed and should not have, **the system shall** — it is not settled what, and the question is with the PM: Signed is the end, nothing reopens it, and the move is nobody's press to withhold.
+
+```rule
+id: legal-request.r.a-request-that-signs-itself-by-mistake
+ears: event
+uses: [legal-request.f.status]
+cases: []
+states: [legal-request.s.done]
+status: unknown
+decision: none
+questions: [q.legal-request-a-request-that-signs-itself-by-mistake]
+examples: [legal-request.x.a-request-signs-itself-too-soon]
+proofs: []
+sources:
+  - pm:request-2026-11-14-signed-moves-itself.md "move the status to signed automtically"
+```
+
+```example
+id: legal-request.x.a-request-signs-itself-too-soon
+rules: [legal-request.r.a-request-that-signs-itself-by-mistake]
+case: n/a: not settled yet, so nothing is promised
+states: []
+given:
+  - RQ-1613's documents are all signed, but legal still has work to do on it
+when: the request moves itself to Signed
+then:
+  - not settled: whether anything can take it back, whether a new request must be raised, or whether it simply stands
+proof: none
+```
+
+```question
+id: q.legal-request-a-request-that-signs-itself-by-mistake
+blocks: [legal-request.r.a-request-that-signs-itself-by-mistake]
+ask: Signed is the end and nothing reopens it, and from 2026-11-14 a request moves itself there once its documents are signed. You keep it under the Signed filter so legal can finish work still open on it — but the signed papers themselves are locked for ever, so that work cannot touch them. What should a request that signed itself too soon allow: another document, a note, a comment and an email, with the status standing at Signed? Or should the status be able to move back, which would mean Signed is no longer the end?
+options: [nothing: it stands as Signed, and anything further is a new request; the assignee may move it back, which would mean Signed is no longer the end; it waits a short while before moving, so somebody who is watching can stop it]
+recommended: nothing: it stands as Signed, and anything further is a new request
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
+id: q.legal-request-where-a-signed-request-can-still-be-found
+blocks: [legal-request.r.a-fully-signed-request-moves-itself]
+ask: A signed request leaves the dashboard. Is it gone from every list, or only from the default view — still found through the Status filter, which already offers Signed?
+options: [only from the default view: the Status filter still finds it; from every list: a signed request is reached from the contract or the Repository, not from Intake]
+recommended: only from the default view: the Status filter still finds it
+default_if_no_answer: only from the default view: the Status filter still finds it
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: only from the default view — pm:answers.md "a signed request leaves the default view of the dashboard but stays in the list under the Signed filter". Apoorva Ankit, 2026-11-14, and she gave the reason: "keep the request under signed filter so that legal can do their incomplete work there". So Signed is where a request is found and worked on, not where it goes to be forgotten
+```
+
 #### legal-request.r.legal-closes-a-signed-request-by-hand · Nothing moves a request to Done on its own: when everything is signed, the assignee is prompted and closes it by hand
 **When** every document that needs signing on a request is signed, **the system shall** prompt the assignee that it is ready to be marked completed, and **shall not** move the status to Done itself: legal closes it by hand, because Done is final — legal-activity.legal-intake-update-field.r.done-is-the-end refuses every move off it and Reopen is gone — so the one move nobody can take back is a move only a person makes.
 
@@ -2880,8 +2999,8 @@ ears: event
 uses: [legal-request.f.status, legal-request.f.signed-count]
 cases: []
 states: [legal-request.s.done]
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: none
 questions: []
 examples: [legal-request.x.everything-signed-and-nobody-moved-it]
 proofs: []
@@ -2889,6 +3008,8 @@ sources:
   - pm:answers.md "legal closes it by hand"
   - pm:answers.md "the backend's auto-move to Done is switched off"
 ```
+
+**Overruled on 2026-11-14.** The PM ruled the other way with the status menu in front of her and no Mark as completed on it: a fully signed request moves itself. This is kept as the record of the press that was to have closed it, and what holds now is legal-request.r.a-fully-signed-request-moves-itself.
 
 **Chosen knowingly against the code that runs today.** The signing run that was deployed then (Signing v9) moved the status itself the moment the last signature landed, and the PM was shown that and answered B anyway, as a one-way door: Done is final and LB-324's refusal wording assumes a person closes it. The auto-move is now off: the live run (Signing v12) writes an Activity line instead and leaves the status alone (`be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "everything on this request is signed: mark it completed when you are ready"`), and the request page shows Mark as completed (LB-286). `f.the-signing-run-auto-moves-a-request-to-done` in `prd-work/findings.md` carried it.
 
