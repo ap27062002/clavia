@@ -17,6 +17,9 @@
 //   on an archived one the same place offers Restore instead.
 // - Delete, for the owner and for a legal admin on any playbook, below a rule
 //   (screen.playbook-artifact.delete, obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes).
+// - A legal admin who is not the owner and may not edit it still gets Archive (or Restore) and
+//   Delete, the same `deleter` test as Delete's: no field to type in, no Publish, Rename or
+//   Share, but the playbook is theirs to put away (obj-lb-playbook.r.an-admin-reads-drafts-too).
 
 import type { ArchiveResult, RestoreResult } from '@/data/playbookActions'
 
@@ -42,7 +45,12 @@ export interface TitleMenuState {
 export function titleMenuItems(s: TitleMenuState): TitleMenuItem[] {
   const restoreVersion = s.editor && s.viewingOld && !s.archived
   const del = s.deleter ? (['delete'] as const) : []
-  if (!s.mine) return [...(restoreVersion ? (['restore-version'] as const) : []), ...del]
+  if (!s.mine) {
+    // a legal admin who is not the owner still archives or restores, the same test as Delete
+    // (obj-lb-playbook.r.an-admin-reads-drafts-too); nobody else gets either without owning it
+    const archiveOrRestore = s.deleter ? ([s.archived ? 'restore' : 'archive'] as const) : []
+    return [...(restoreVersion ? (['restore-version'] as const) : []), ...archiveOrRestore, ...del]
+  }
   return [
     ...(s.editable ? (['rename'] as const) : []),
     ...(s.hasVersions ? (['versions'] as const) : []),

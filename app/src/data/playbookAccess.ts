@@ -39,17 +39,17 @@ export function audienceOf(row: Access): Audience | undefined {
 }
 
 /**
- * May this person see the playbook? The owner always; anybody else only once it is
- * published, and then only if the audience takes them in. A draft and an archived
- * playbook are the owner's alone.
- *
- * Whether an Admin on the Legal team sees more is an open PM question
- * (q.playbook-sharing-who-else-sees reopened obj-lb-playbook.r.who-may-see-a-playbook), so no
- * Admin case is drawn here until it is answered.
+ * May this person see the playbook? The owner always; an Admin on the Legal team always, draft
+ * and archived included (`admin`, obj-lb-playbook.r.an-admin-reads-drafts-too); anybody the
+ * playbook's chat is shared with, in every state; anybody else only once it is published, and
+ * then only if the audience takes them in. A draft and an archived playbook with none of these
+ * are the owner's alone.
  */
-export function canSee(row: Access, me: string | undefined, chat?: PlaybookChatRights): boolean {
+export function canSee(row: Access, me: string | undefined, chat?: PlaybookChatRights, admin?: boolean): boolean {
   if (!clean(me)) return false
   if (isOwner(row, me)) return true
+  // an Admin on the Legal team sees every playbook, whoever it is shared with (obj-lb-playbook.r.an-admin-reads-drafts-too)
+  if (admin) return true
   // anyone the playbook's chat is shared with sees the playbook (obj-lb-playbook.c.may-see, LB-637)
   if (chat) return true
   const audience = audienceOf(row)

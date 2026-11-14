@@ -45,12 +45,13 @@ describe('titleMenuItems', () => {
     expect(titleMenuItems({ ...reader, editor: true, viewingOld: true })).toEqual(['restore-version'])
   })
 
-  // obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes (LB-642)
-  it('a legal admin who is not the owner gets Delete alone, archived or not', () => {
+  // obj-lb-playbook.lb-playbook-archive-delete.r.the-owner-or-a-legal-admin-deletes (LB-642),
+  // obj-lb-playbook.r.an-admin-reads-drafts-too (LB-766): Archive/Restore beside Delete
+  it('a legal admin who is not the owner gets Archive (or Restore) beside Delete, no Rename, Versions or Share', () => {
     const admin = { ...reader, deleter: true }
-    expect(titleMenuItems(admin)).toEqual(['delete'])
-    expect(titleMenuItems({ ...admin, archived: true })).toEqual(['delete'])
-    expect(titleMenuItems({ ...admin, editor: true, viewingOld: true })).toEqual(['restore-version', 'delete'])
+    expect(titleMenuItems(admin)).toEqual(['archive', 'delete'])
+    expect(titleMenuItems({ ...admin, archived: true })).toEqual(['restore', 'delete'])
+    expect(titleMenuItems({ ...admin, editor: true, viewingOld: true })).toEqual(['restore-version', 'archive', 'delete'])
   })
 
   it('no Versions item before there is a version', () => {

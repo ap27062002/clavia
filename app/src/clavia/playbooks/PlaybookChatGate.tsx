@@ -9,7 +9,7 @@
 // obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).
 import type { ReactNode } from 'react'
 
-import { canEdit, canSee, mayClonePlaybook, OWNER_ONLY_CHAT, usePlaybook, useSignedInUser } from '@/data'
+import { canEdit, canSee, isLegalAdmin, mayClonePlaybook, OWNER_ONLY_CHAT, usePlaybook, useSignedInUser } from '@/data'
 import { usePlaybookChatRights } from '@/data/chatShare'
 import ArtifactBlocked from '@/clavia/playbooks/ArtifactBlocked'
 import PageLoader from '@/clavia/shared/PageLoader'
@@ -24,7 +24,9 @@ export default function PlaybookChatGate({ playbookKey, children }: { playbookKe
   // a playbook not stored yet is one Build with AI is still making: the person making it owns it;
   // anyone the playbook's chat is shared with opens it, a Commenter to read and comment only
   if (!row || canEdit(row, me.userId, chat.rights) || chat.rights) return <>{children}</>
-  if (!canSee(row, me.userId, chat.rights)) return <ArtifactBlocked kind="access" />
+  // an Admin on the Legal team sees the playbook, but may not open its chat unless they may
+  // also edit it (obj-lb-playbook.r.an-admin-reads-drafts-too): the "owner's alone" message below
+  if (!canSee(row, me.userId, chat.rights, isLegalAdmin(me))) return <ArtifactBlocked kind="access" />
   return (
     <div className="pb-blocked" role="alert">
       <h2 className="pb-blocked-t">This chat is the owner's</h2>

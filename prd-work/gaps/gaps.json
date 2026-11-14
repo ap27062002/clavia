@@ -2782,8 +2782,8 @@
    "slice": "slice.obj-lb-playbook-admin-sees",
    "feature": "feat.playbooks-list.scope.who-sees-what",
    "level": "",
-   "status": "confirmed",
-   "reason": "",
+   "status": "dropped",
+   "reason": "fixed: LB-766 adds the Admin case to canSee (a 4th `admin` argument) and to the title menu's Archive/Restore, called from the Playbooks list and the playbook page with isLegalAdmin(me); PR fix/lb-766-admin-sees-all (2026-11-15)",
    "found_by": "find.py",
    "hint": "",
    "keep_near": ""

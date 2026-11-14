@@ -34,6 +34,7 @@ import {
   CLAUSE_COUNT_LIMIT,
   ENTITY,
   canSee,
+  isLegalAdmin,
   isOwner,
   mayCreatePlaybook,
   playbookPath,
@@ -133,12 +134,14 @@ export default function PlaybooksListScreen() {
   const { playbooks: every, loading: loadingRows, error, hasMore: playbooksCut } = useAllPlaybooks()
   const loading = loadingRows || me.loading
   const sharing = sharingOn()
+  // an Admin on the Legal team sees every playbook, draft and archived too (obj-lb-playbook.r.an-admin-reads-drafts-too)
+  const admin = isLegalAdmin(me)
   const playbooks = useMemo(
     () =>
       me.loading
         ? []
-        : every.filter((p) => !hidden.has(p.playbook_key) && (sharing ? canSee(p, me.userId) : isOwner(p, me.userId))),
-    [every, hidden, me.loading, me.userId, sharing],
+        : every.filter((p) => !hidden.has(p.playbook_key) && (sharing ? canSee(p, me.userId, undefined, admin) : isOwner(p, me.userId))),
+    [every, hidden, me.loading, me.userId, sharing, admin],
   )
   // the owner and the last editor are the platform's own stamps on the row, by user id
   const { lookup } = useUserNames(playbooks.map((p) => p.ownerUserId))

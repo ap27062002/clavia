@@ -71,6 +71,28 @@ describe('who may see a playbook', () => {
   })
 })
 
+// obj-lb-playbook.r.an-admin-reads-drafts-too (LB-766): a Legal Admin sees every playbook,
+// draft and archived included, whoever it is shared with
+describe('an Admin on the Legal team sees every playbook', () => {
+  it("sees someone else's draft, live and archived playbook with the admin flag", () => {
+    for (const status of ['draft', 'live', 'archived'] as const) {
+      expect(canSee({ ownerUserId: OTHER, status }, ME, undefined, true)).toBe(true)
+    }
+  })
+  it('sees a restricted playbook even when not on its shared_with list, with the admin flag', () => {
+    const row = { ownerUserId: OTHER, status: 'live' as const, audience: 'restricted' as const, shared_with: ['116052'] }
+    expect(canSee(row, ME, undefined, true)).toBe(true)
+    expect(canSee(row, ME, undefined, false)).toBe(false)
+  })
+  it('still needs someone signed in: the admin flag alone does not let an anonymous caller in', () => {
+    expect(canSee({ ownerUserId: OTHER, status: 'draft' }, undefined, undefined, true)).toBe(false)
+  })
+  it('a non-admin, non-owner, non-chat caller still sees nothing of a draft or archive', () => {
+    expect(canSee({ ownerUserId: OTHER, status: 'draft' }, ME, undefined, false)).toBe(false)
+    expect(canSee({ ownerUserId: OTHER, status: 'archived' }, ME)).toBe(false)
+  })
+})
+
 describe("the list's Shared / Private chip", () => {
   it('is Private while only the owner can see it', () => {
     expect(sharingOf({ ownerUserId: ME, status: 'draft', audience: 'workspace' })).toBe('Private')

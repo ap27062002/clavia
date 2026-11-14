@@ -1,0 +1,50 @@
+{
+ "slice": "slice.obj-lb-playbook-admin-sees",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T22:52:51Z",
+ "seeds": [
+  "obj-lb-playbook.c.may-see",
+  "obj-lb-playbook.r.an-admin-reads-drafts-too",
+  "obj-lb-playbook.c.may-edit",
+  "obj-lb-playbook.r.an-admin-reads-drafts-too"
+ ],
+ "rows": [
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.c.may-see",
+    "thing of obj-lb-playbook.r.an-admin-reads-drafts-too",
+    "thing of obj-lb-playbook.c.may-edit"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.c.may-edit",
+   "kind": "condition",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.c.may-see",
+   "kind": "condition",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.r.an-admin-reads-drafts-too",
+   "kind": "rule",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

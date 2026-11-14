@@ -7,14 +7,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**332 confirmed, 0 still to check, 441 dropped.**
+**331 confirmed, 0 still to check, 442 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 327 |
+| normal | 326 |
 
 | kind | rows |
 |---|---|
@@ -23,7 +23,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control | 62 |
 | rule-differs | 185 |
 | privacy | 1 |
-| access | 18 |
+| access | 17 |
 | stale-code | 7 |
 | missing-automation-file | 1 |
 | sibling-differs | 3 |
@@ -142,7 +142,6 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-request-signing | 2 |
 | slice.legal-request-working-card-every-wait | 7 |
 | slice.main-restore-automation-types | 1 |
-| slice.obj-lb-playbook-admin-sees | 1 |
 | slice.obj-lb-playbook-agent-tools | 2 |
 | slice.obj-lb-playbook-autosave | 1 |
 | slice.obj-lb-playbook-change-owner | 1 |
@@ -214,7 +213,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 36 |
-| part-2-playbooks | 73 |
+| part-2-playbooks | 72 |
 | part-4-requests | 118 |
 | part-6-vault | 51 |
 | part-9-settings | 4 |
@@ -230,7 +229,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (327)
+## Confirmed: normal (326)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -276,7 +275,6 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores | access | obj-lb-playbook.lb-playbook-archive-unarchive.r.the-owner-or-a-legal-admin-restores | [decided] The owner, or an Admin on the Legal team, restores an archived playbook: When the restore comes from the playbook's owner, or from an Admin on the Legal team, the system shall restore it to drafts; if it comes from anyone else, then it shall turn it down with no write. | The automation refuses a restore from anyone but the owner: its legal-admin test lets an admin past only for a delete. The title menu and the Archived band offer Restore to the owner alone. | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Not the playbook's owner, and not a legal admin asking for a delete?" | slice.obj-lb-playbook-lb-playbook-archive-unarchive |
 | rule-differs:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | access | obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | [decided] Only someone on the Legal team may copy a playbook: If a person who holds no Legal role asks to copy a playbook, then the system shall refuse and write nothing, because a copy is a new playbook; they may still view and download the playbooks shared with them. | The duplicate automation has no Legal role test: anyone who calls it gets a copy, as its own comment says. Only the screens hide Clone and Duplicate from a Non-Legal person. | be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_1.json "// Anyone may copy a playbook, but someone who does not own it may copy only its published version." | slice.obj-lb-playbook-lb-playbook-duplicate |
 | rule-differs:obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook | access | obj-lb-playbook.lb-playbook-import-from-eb.r.any-editor-imports-into-the-playbook | [decided] Anyone who may edit the playbook may bring the agent's changes into it: When a person who may edit the playbook (obj-lb-playbook.c.may-edit) runs a later import, the system shall write the agent's copy into that playbook; if the person may not edit it, then it shall skip it, write nothing for it, and give the reason. | A later import is the owner's alone: anyone else is skipped with Only the owner of playbook <key> can import into it. An editor who opens the shared chat never gets the agent's change into the sheet. | be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "if (isUpdate && (caller.isEmpty() \|\| ownerBySource[entityId] != caller)) {" | slice.obj-lb-playbook-lb-playbook-import-from-eb |
-| rule-differs:obj-lb-playbook.r.an-admin-reads-drafts-too | access | obj-lb-playbook.r.an-admin-reads-drafts-too | [decided] An Admin sees every playbook, drafts too, and only reads it unless also an editor: While a person is an Admin on the Legal team, the system shall let them see every playbook, draft, published or archived, and shall let them only read it, with no field to type in and, beyond Delete, Archive, Restore and Change owner, no owner's control, unless they may also edit it. | An Admin on the Legal team sees no more than anyone else: canSee lets in the owner and the published audience only, so an Admin never sees another person's draft or archived playbook, and so cannot reach its Delete either. | fe:data/playbookAccess.ts "export function canSee(row: Access, me: string \| undefined): boolean {" | slice.obj-lb-playbook-admin-sees |
 | rule-differs:obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | access | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | [decided] The owner, and anyone who may open the playbook's chat, may edit it: The system shall let a playbook's owner, and anyone who may open the chat behind it, edit the playbook: its clauses, sections, name and description; and shall let anyone else who may see it only read it, and clone it only when they hold a Legal role (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy). | The app counts the owner alone as an editor, so a person who may open the playbook's shared chat is still only a reader. The edit and import automations also let only the owner write. | fe:data/playbookAccess.ts "export const canEdit = isOwner" | slice.obj-lb-playbook-rules |
 | rule-differs:obj-lb-playbook.r.every-write-checks-the-editor | access | obj-lb-playbook.r.every-write-checks-the-editor | [decided] Every playbook write goes through an automation that checks the person may edit: The system shall make every write to a playbook and its clauses go through an automation that refuses a person who may not edit it (obj-lb-playbook.c.may-edit), as publish already does: the name, the description, the clauses and sections, who can view it and the link name; and who can view it and the link name, which ride on Publish, are the owner's alone. Today's browser checks move into those automations, and the browser no longer writes these rows itself. | Name, description and clauses now go through LB \| playbook.edit. Who can view and the link name are still written from the browser by the Publish and Share dialogs, and the import writes source_eb_playbook_id straight onto the row, with no server check. | fe:clavia/playbooks/PublishPlaybookDialog.tsx "await updatePlaybook(before.id, {" | slice.obj-lb-playbook-rules |
 | rule-differs:obj-lb-playbook.r.the-agent-reads-only-what-the-person-could-open | access | obj-lb-playbook.r.the-agent-reads-only-what-the-person-could-open | [decided] The agent's tools read only what the person could open on screen: When the agent reads playbooks for a person, the system shall return only the playbooks that person could open on screen, so while sharing is off the agent reads only that person's own. | Clavia \| Read playbooks v9 returns every live playbook whose audience is not restricted, plus the caller's own and those shared with them. It never reads the sharing setting, so with sharing off the agent still reads other people's playbooks. | be:entities/WORKFLOW_DEFINITION/6ae66c7b659a54485dfe7843_9.json "Published playbooks the user may see" | slice.obj-lb-playbook-agent-tools |
@@ -562,7 +560,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.share-playbook-dialog.not-ok-answer | rule-differs | screen.share-playbook-dialog | for every call this screen makes (none: browser only, record update_record_by_id OBJ_lb_playbook), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: the update's answer is never read (updatePlaybook returns extractRecord and throws only when the request fails), so a refused update keeps the new choice on screen as if saved; a request that throws shows Something went wrong, never the reason; a refused read shows Couldn’t load who has access with no reason. failed: a failed write puts the old choice back with Something went wrong; a failed reread before the write falls back to the row read on open ((await reread()) ?? row) and the query keeps its old data, so the write that replaces the whole properties map can put older values back. no status: an update answer with no success flag is taken as success. new scope: n/a, the dialog reads one playbook. dialog input: the invite step keeps its picked people after a failure, as resetCompose runs only on success. | fe:clavia/playbooks/playbookRowDialogs.tsx "await updatePlaybook(now.id, {" | slice.obj-lb-playbook-set-audience |
 | rule-differs:screen.share-playbook-dialog.where-actions-sit | rule-differs | screen.share-playbook-dialog | Where each thing sits, as a person sees it: This screen: a dialog over the list, from a row's Share; Back (the aria-label), an arrow: the invite step's header; Close (the aria-label), an ×: the dialog's header; Copy Link: the dialog's header; Restricted, or Everyone at the workspace: General access; Invite, after Invite people: the foot of the invite step; Publish, beside Not published yet: the people with access, on a draft; Remove access, under a person's Viewer: the people with access. | Copy Link is drawn in the dialog's foot on both steps, never in its header: the header holds only the title, Back on the invite step, and Close. The other controls sit where the book says. | fe:clavia/playbooks/playbookRowDialogs.tsx "{copyBtn}</footer>" | slice.share-playbook-dialog-copy-link |
 
-## Dropped (441)
+## Dropped (442)
 
 | id | reason |
 |---|---|
@@ -672,6 +670,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.f.last-renewal.decided-differently | the two tests answer questions about other things, a chat edit being read (ProposedEditPanel) and an Intake list row (IntakeListScreen); neither reads legal-repository-document.f.last-renewal, which has no code yet |
 | rule-differs:legal-repository-import.f.state.decided-differently | the two tests answer a different question: fe:clavia/intake/envelopeCard.ts tests the DocuSign signer state of an Intake request envelope at "if (s.state === 'declined') return", one test for a signer row and one for the envelope; neither reads legal-repository-import.f.state, which is not built (its book page says "Nothing of this record is built yet"). |
 | missing-screen-control:screen.request-page.ask-clavia | the control is in the code. Enter calls askClavia, which goes to /intake/<key>/ask with the typed words as ?q= and starts no master-chat thread, at fe:clavia/intake/RequestPage.tsx "onKeyDown={(e) => e.key === 'Enter' && askClavia()}". The inventory only misses it because it calls no automation. |
+| rule-differs:obj-lb-playbook.r.an-admin-reads-drafts-too | fixed: LB-766 adds the Admin case to canSee (a 4th `admin` argument) and to the title menu's Archive/Restore, called from the Playbooks list and the playbook page with isLegalAdmin(me); PR fix/lb-766-admin-sees-all (2026-11-15) |
 | missing-action:obj-lb-playbook-clause.add | fixed: LB-295 (2026-11-15) |
 | missing-action:obj-lb-playbook-clause.edit | fixed: LB-296 (2026-11-15) |
 | missing-action:obj-lb-playbook-clause.remove | fixed: LB-297 (2026-11-15) |

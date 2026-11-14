@@ -344,7 +344,7 @@ sources:
   - pm:answers.md "anyone who may edit a playbook also sees it while it is a draft and while it is archived, besides its owner and an Admin"
   - pm:answers.md "the audience only adds viewers and never takes an editor away"
   - pm:answers.md "as decided: editors see it in every state, and a Legal Admin sees every playbook"
-  - fe:data/playbookAccess.ts "May this person see the playbook? The owner always; anybody else only once it is"
+  - fe:data/playbookAccess.ts "May this person see the playbook? The owner always; an Admin on the Legal team always"
 ```
 
 A draft stays private to its owner, its editors and an Admin until it is published, as
@@ -382,7 +382,7 @@ proof: none
 ```
 
 #### obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything · Today the screens hide what a person may not see, and the server returns every playbook
-**The system shall**, today, return every playbook row to anyone signed in, because the app's role grants every user every record, and shall leave it to the list, the playbook page, the link page and the Word add-in to hide a row that fails the screens' own test; an Admin gets no more than anyone else.
+**The system shall**, today, return every playbook row to anyone signed in, because the app's role grants every user every record, and shall leave it to the list, the playbook page, the link page and the Word add-in to hide a row that fails the screens' own test. Since LB-766 the list and the playbook page carry the Admin case (obj-lb-playbook.r.an-admin-reads-drafts-too); the link page and the Word add-in still do not, so an Admin gets no more than anyone else there.
 
 ```rule
 id: obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything
@@ -397,8 +397,8 @@ examples: [obj-lb-playbook.x.a-direct-read-gets-a-restricted-playbook]
 proofs: [proof.playbook-today-a-direct-read-returns-a-restricted-playbook]
 sources:
   - fe:data/playbookAccess.ts "THIS IS THE APP'S RULE, NOT THE PLATFORM'S. The app's role grants every user every"
-  - fe:clavia/playbooks/PlaybooksListScreen.tsx "every.filter((p) => !hidden.has(p.playbook_key) && (sharing ? canSee(p, me.userId) : isOwner(p, me.userId))),"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (playbook && row && !me.loading && !chat.loading && !canSee(row, me.userId, chat.rights)) {"
+  - fe:clavia/playbooks/PlaybooksListScreen.tsx "sharing ? canSee(p, me.userId, undefined, admin) : isOwner(p, me.userId)"
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "!canSee(row, me.userId, chat.rights, isLegalAdmin(me))"
   - fe:review/logic/livePlaybooks.ts "return rows.filter((row) => row.status === 'live' && (sharing ? canSee(row, me) : isOwner(row, me)))"
 ```
 
@@ -449,8 +449,10 @@ Contributor. Who may publish, restore a version, delete or hand a playbook over 
 those action pages. On the screens, Publish and the title menu's Rename, Versions and Archive stay
 the owner's (fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const mine = owner && !!row && isOwner(row, me.userId)");
 an editor who is not the owner gets only Restore version there, on an older version
-(fe:clavia/playbooks/playbookTitleMenu.ts "if (!s.mine) return [...(restoreVersion"), and changes the
-name in the playbook's own title, as an editor of its name.
+(fe:clavia/playbooks/playbookTitleMenu.ts "const restoreVersion = s.editor && s.viewingOld"), and changes the
+name in the playbook's own title, as an editor of its name. A legal admin who is not the owner
+gets Archive or Restore beside Delete even without editing it
+(obj-lb-playbook.r.an-admin-reads-drafts-too).
 
 ```example
 id: obj-lb-playbook.x.a-viewer-clones-instead
@@ -1025,11 +1027,12 @@ sources:
   - pm:answers.md "yes, drafts too: an admin sees every playbook, draft or live, read only unless they are also an editor"
 ```
 
-Today an Admin sees no more than anyone else (obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything).
 Since 2026-11-09 an Admin may also delete, archive and restore any playbook
 (q.obj-lb-playbook-a-legal-admin-deletes-and-archives-completely), beside handing it over
 (obj-lb-playbook.change-owner.r.the-owner-or-an-admin-hands-it-over); everything else of the
-owner's stays the owner's.
+owner's stays the owner's. Since LB-766, `canSee` and the title menu carry the Admin case on the
+list and the playbook page (obj-lb-playbook.r.the-screens-hide-and-the-server-returns-everything);
+Change owner is not built yet (`ours: no-code-yet`).
 
 ```example
 id: obj-lb-playbook.x.priya-reads-a-draft
@@ -1043,7 +1046,7 @@ when: Priya opens the Playbooks list, then "Vendor MSA"
 then:
   - "Vendor MSA" is in Priya's list
   - Priya reads it, with no field to type in, and its title menu offers no Publish, Rename or Share
-  - Delete and Archive are hers even so (decided 2026-11-09); today the menu offers her neither, which is the gap and not the rule
+  - Delete and Archive are hers even so (decided 2026-11-09), fixed LB-766
 proof: none
 ```
 

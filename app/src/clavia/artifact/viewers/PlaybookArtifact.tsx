@@ -14,7 +14,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { usePlaybookChatRights } from '@/data/chatShare'
-import { canEdit, canSee, ENTITY, failureMessage, isOwner, mayDeletePlaybook, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSignedInUser } from '@/data'
+import { canEdit, canSee, ENTITY, failureMessage, isLegalAdmin, isOwner, mayDeletePlaybook, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { leadButton } from '@/clavia/artifact/viewers/leadButton'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
@@ -374,7 +374,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // playbook and the list are read again either way (.r.the-screen-reads-it-again-and-says-so).
   const restore = () =>
     oneAtATime(busy, setRunning, 'restore', async () => {
-      if (!mine || !archived) return
+      // the owner, or a legal admin on any playbook (obj-lb-playbook.r.an-admin-reads-drafts-too)
+      if (!(mine || deleter) || !archived) return
       try {
         const result = await archive({ playbookKey: pb.id, action: 'unarchive' })
         toast(unarchiveWords(result).words)
@@ -392,7 +393,8 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   // "Archiving…".
   const onArchive = () =>
     oneAtATime(busy, setRunning, 'archive', async () => {
-      if (!mine || archived || archiveLanding) return
+      // the owner, or a legal admin on any playbook (obj-lb-playbook.r.an-admin-reads-drafts-too)
+      if (!(mine || deleter) || archived || archiveLanding) return
       if (await saveNow()) {
         clearSaveError()
         return void toast("Couldn't save your last changes, so the playbook was not archived. Try again.")
@@ -731,8 +733,9 @@ export default function PlaybookArtifactLive({ entityId: playbookKey }: { entity
     return <div className="pbv-gone">This playbook could not be loaded. Check your connection and try again.</div>
   }
   // a playbook this person may not see is not shown, however they got here (the app's
-  // rule: see `@/data/playbookAccess`)
-  if (playbook && row && !me.loading && !chat.loading && !canSee(row, me.userId, chat.rights)) {
+  // rule: see `@/data/playbookAccess`); an Admin on the Legal team sees every playbook
+  // (obj-lb-playbook.r.an-admin-reads-drafts-too)
+  if (playbook && row && !me.loading && !chat.loading && !canSee(row, me.userId, chat.rights, isLegalAdmin(me))) {
     return <ArtifactBlocked kind="access" />
   }
   if (playbook && me.loading) {
