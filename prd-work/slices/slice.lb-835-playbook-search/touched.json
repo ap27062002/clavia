@@ -1,0 +1,21 @@
+{
+ "slice": "slice.lb-835-playbook-search",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T21:52:44Z",
+ "seeds": [
+  "screen.playbook-view.search"
+ ],
+ "rows": [
+  {
+   "id": "screen.playbook-view.search",
+   "kind": "control",
+   "page": "screens/part-2-playbooks.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

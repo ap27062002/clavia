@@ -6340,6 +6340,24 @@
    "keep_near": ""
   },
   {
+   "id": "sibling-differs:screen.playbook-view.search.performance",
+   "kind": "sibling-differs",
+   "book_id": "screen.playbook-view.search",
+   "part": "part-2-playbooks",
+   "target_says": "screen.playbook-view.search: no action: view only; it shows the clauses that hold the words, marks each place they sit, and Enter or Shift+Enter moves between the marks (LB-207). The row is silent on how fast a keystroke must be marked, on a playbook of any size.",
+   "code_does": "Typing the first character unfolded every clause at once (fold bypassed by a single `q` flag) and painted marks field by field with each field's layout read right after the previous field's mirror was inserted, forcing one synchronous layout recompute per matching field; on a 100-clause playbook (up to ~700 fields) this froze the sheet. Fixed: fold-bypass and the search filter now run on a value React may defer (useDeferredValue) instead of blocking the keystroke, and findMarks.ts's paint() measures every field before inserting any mirror, so the reflow cost no longer scales with matching-field count.",
+   "source": "fe:clavia/playbooks/findMarks.ts \"keystroke froze the sheet (LB-835). Measuring every field first\"",
+   "severity": "normal",
+   "slice": "slice.lb-835-playbook-search",
+   "feature": "feat.playbooks-build.scope.clauses",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "request",
+   "hint": "Atlas ticket LB-835",
+   "keep_near": ""
+  },
+  {
    "id": "stale-code:obj-lb-playbook-clause.lb-playbook-add-clause",
    "kind": "stale-code",
    "book_id": "obj-lb-playbook-clause.lb-playbook-add-clause",

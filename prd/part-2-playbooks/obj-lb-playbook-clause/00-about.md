@@ -426,8 +426,8 @@ examples: [obj-lb-playbook-clause.x.fee-finds-two]
 proofs: []
 sources:
   - fe:clavia/playbooks/PlaybookView.tsx "{src.clauses.length}</span>"
-  - fe:clavia/playbooks/PlaybookView.tsx "const hit = (g: Group, c: Clause) => !q || has(g.name) || has(c.topic) || has(c.preferred) || has(c.walkaway) || c.fallbacks.some((f) => has(f.text))"
-  - fe:clavia/playbooks/PlaybookView.tsx "{findCount(q, shown, src.clauses.length, finds.n, finds.cur)}"
+  - fe:clavia/playbooks/PlaybookView.tsx "const hit = (g: Group, c: Clause) => !dq || has(g.name) || has(c.topic) || has(c.preferred) || has(c.walkaway) || c.fallbacks.some((f) => has(f.text))"
+  - fe:clavia/playbooks/PlaybookView.tsx "{findCount(dq, shown, src.clauses.length, finds.n, finds.cur)}"
   - fe:clavia/playbooks/findMarks.ts "return cur >= 0 ? `${cur + 1} of ${marks}` : `${marks} ${marks === 1 ? 'match' : 'matches'}`"
 ```
 

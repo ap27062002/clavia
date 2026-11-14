@@ -5,7 +5,7 @@
 // then Fallback, or Fallback 1, Fallback 2 … when there are two or more (positionCards, LB-494).
 // Every text is typed into where it is read; an older version, or an archived
 // playbook (`readOnly`), reads only.
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { MAX_FALLBACKS } from '@/data'
@@ -314,10 +314,15 @@ export default function PlaybookView({
   const qIn = useRef<HTMLInputElement>(null)
   const idxRef = useRef<HTMLElement>(null)
 
-  /* a search looks at what you can read: a section's name, a clause's title, every position */
+  /* a search looks at what you can read: a section's name, a clause's title, every position.
+     The box itself (`q`) stays instant; filtering every clause, unfolding the sheet and painting
+     the marks are the slow part on a long playbook, so they run against `dq`, which React may
+     keep one render behind `q` rather than block the keystroke on them (LB-835). What a search
+     finds and shows once it settles is the same either way. */
   const q = query.trim().toLowerCase()
-  const has = (t: string) => (t || '').toLowerCase().includes(q)
-  const hit = (g: Group, c: Clause) => !q || has(g.name) || has(c.topic) || has(c.preferred) || has(c.walkaway) || c.fallbacks.some((f) => has(f.text))
+  const dq = useDeferredValue(q)
+  const has = (t: string) => (t || '').toLowerCase().includes(dq)
+  const hit = (g: Group, c: Clause) => !dq || has(g.name) || has(c.topic) || has(c.preferred) || has(c.walkaway) || c.fallbacks.some((f) => has(f.text))
   const shown = groups.reduce((n, g) => n + g.clauses.filter((c) => hit(g, c)).length, 0)
 
   const scrollToEl = (el: Element | null | undefined) => {
@@ -629,7 +634,7 @@ export default function PlaybookView({
   const [opening, setOpening] = useState(false)
   const clsRef = useRef<HTMLDivElement>(null)
   // the words the search found, marked in the sheet and the clause list (LB-207)
-  const finds = useFindMarks(clsRef, idxRef, scroll, q, src)
+  const finds = useFindMarks(clsRef, idxRef, scroll, dq, src)
   const ghostRef = useRef<HTMLDivElement>(null)
   /* what a change displaces slides to its new place rather than jumping: the
      rows' tops are taken before a render and played back after it */
@@ -861,11 +866,11 @@ export default function PlaybookView({
       <div className={`pbv-idx-list${drag?.sec != null ? ' is-sec-drag' : ''}`}>
         {/* the index says so too, rather than a bare heading over nothing */}
         {src.clauses.length === 0 && <EmptyState size="inline" line="No clauses yet." />}
-        {q && src.clauses.length > 0 && shown === 0 && <EmptyState size="inline" line="No match." />}
+        {dq && src.clauses.length > 0 && shown === 0 && <EmptyState size="inline" line="No match." />}
         {idxGroups.map((g, si) => {
           const visible = g.clauses.filter((c) => hit(g, c))
-          if (q && !visible.length) return null
-          const open = !!q || !idxFolded.has(g.name)
+          if (dq && !visible.length) return null
+          const open = !!dq || !idxFolded.has(g.name)
           return (
             <div key={secKey(g)} className={`pbv-idx-group${drag?.sec === g.name ? ' is-slot' : ''}`} data-group={g.name}>
               <div
@@ -923,7 +928,7 @@ export default function PlaybookView({
                 </button>
               </div>
               <div className="pbv-idx-items" hidden={!open}>
-                {(q ? visible : g.clauses).map((c, ci) => (
+                {(dq ? visible : g.clauses).map((c, ci) => (
                   <button
                     key={c.id}
                     className={`pbv-idx-it${drag?.id === c.id ? ' is-slot' : ''}`}
@@ -984,7 +989,7 @@ export default function PlaybookView({
   )
 
   const clauseEl = (c: Clause, n: string) => {
-    const folded = !q && clFolded.has(c.id)
+    const folded = !dq && clFolded.has(c.id)
     const slot = !!sdrag && !sdrag.sec && sdrag.key === c.id
     const cls = `pbv-cl${folded ? ' is-folded' : ''}${slot ? ' is-slot' : ''}${fresh?.id === c.id ? ` ${fresh.how}` : ''}`
     return (
@@ -1127,7 +1132,7 @@ export default function PlaybookView({
           <span className="pbv-find-ct" aria-live="polite">
             {/* the prototype's words (playbook-view.js findCt): "N matches", "2 of N" once Enter
                 moves through them, "No matches"; "3 of 20" clauses only when no field holds it */}
-            {findCount(q, shown, src.clauses.length, finds.n, finds.cur)}
+            {findCount(dq, shown, src.clauses.length, finds.n, finds.cur)}
           </span>
           <button
             className="pbv-find-x"
@@ -1189,12 +1194,12 @@ export default function PlaybookView({
         ) : null}
         <div
           ref={clsRef}
-          className={`pbv-cls${q ? ' is-searching' : ''}${sdrag ? (sdrag.sec ? ' is-sec-outline' : ' is-outline') : ''}${opening ? ' is-opening' : ''}`}
+          className={`pbv-cls${dq ? ' is-searching' : ''}${sdrag ? (sdrag.sec ? ' is-sec-outline' : ' is-outline') : ''}${opening ? ' is-opening' : ''}`}
         >
           {sheetGroups.map((g, si) => {
             const visible = g.clauses.filter((c) => hit(g, c))
-            if (q && !visible.length) return null
-            const folded = !q && secFolded.has(g.name)
+            if (dq && !visible.length) return null
+            const folded = !dq && secFolded.has(g.name)
             const slot = !!sdrag?.sec && sdrag.key === g.name
             return (
               <section
@@ -1237,14 +1242,14 @@ export default function PlaybookView({
                   )}
                 </header>
                 <div className="pbv-sec-wrap" inert={folded}>
-                  <div className="pbv-sec-body">{(q ? visible : g.clauses).map((c) => clauseEl(c, `${si + 1}.${g.clauses.indexOf(c) + 1}`))}</div>
+                  <div className="pbv-sec-body">{(dq ? visible : g.clauses).map((c) => clauseEl(c, `${si + 1}.${g.clauses.indexOf(c) + 1}`))}</div>
                 </div>
               </section>
             )
           })}
         </div>
         {/* the prototype's one plain line (playbook-view.js .pbv-none); the clause list is left empty */}
-        {q && shown === 0 && <p className="pbv-none">No clause matches that search.</p>}
+        {dq && shown === 0 && <p className="pbv-none">No clause matches that search.</p>}
         {/* a playbook with nothing in it yet says what to do, rather than leaving a title
             over empty space (LB-185), and offers the two ways the + in the bar does */}
         {!q && src.clauses.length === 0 &&

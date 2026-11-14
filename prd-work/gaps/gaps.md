@@ -7,14 +7,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**329 confirmed, 0 still to check, 441 dropped.**
+**330 confirmed, 0 still to check, 441 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 324 |
+| normal | 325 |
 
 | kind | rows |
 |---|---|
@@ -26,7 +26,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | access | 18 |
 | stale-code | 7 |
 | missing-automation-file | 1 |
-| sibling-differs | 2 |
+| sibling-differs | 3 |
 
 | slice | rows |
 |---|---|
@@ -75,6 +75,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-779-login-page-look | 3 |
 | slice.lb-780-settings-modal | 2 |
 | slice.lb-819-word-search-any-case | 1 |
+| slice.lb-835-playbook-search | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -212,7 +213,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 36 |
-| part-2-playbooks | 72 |
+| part-2-playbooks | 73 |
 | part-4-requests | 116 |
 | part-6-vault | 51 |
 | part-9-settings | 4 |
@@ -228,7 +229,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (324)
+## Confirmed: normal (325)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -339,6 +340,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:obj-lb-playbook-the-list-row | rule-differs | obj-lb-playbook.r.the-list-row-menu-holds-copy-link-and-download | A list row menu holds Copy Link and Download only. | The row menu holds View, Edit with Chat, Rename, Share, Duplicate and Delete, and no Copy Link or Download. Every copy is already named "<name> copy" (useClonePlaybook.ts clonedName), so that part is fixed. | fe:clavia/playbooks/PlaybooksListScreen.tsx "{ label: 'View', icon: 'look', onSelect: view }," | slice.obj-lb-playbook-list-row-menu |
 | seed:obj-lb-playbook-the-sheet-s | rule-differs | obj-lb-playbook.rename.r.a-blank-name | An emptied name keeps the old name, in every rename control. | The sheet title field writes whatever is typed into the draft, an empty name too, and the save writes it. The dialog and the header keep the old name. | fe:clavia/playbooks/PlaybookView.tsx "onChange={(v) => change((p) => void (p.name = v))}" | slice.obj-lb-playbook-rename |
 | seed:obj-lb-playbook-today-s-share | rule-differs | obj-lb-playbook.set-audience.r.the-publish-dialog-decides-who-can-view | Who can view is chosen in the Publish dialog only; there is no other place to change it. | The list row menu still has Share, which opens the separate Share dialog. That dialog writes the audience and the people at once, on a draft too. | fe:clavia/playbooks/PlaybooksListScreen.tsx "onSelect: (r) => setSharingKey(r.playbook_key)," | slice.obj-lb-playbook-set-audience |
+| sibling-differs:screen.playbook-view.search.performance | sibling-differs | screen.playbook-view.search | screen.playbook-view.search: no action: view only; it shows the clauses that hold the words, marks each place they sit, and Enter or Shift+Enter moves between the marks (LB-207). The row is silent on how fast a keystroke must be marked, on a playbook of any size. | Typing the first character unfolded every clause at once (fold bypassed by a single `q` flag) and painted marks field by field with each field's layout read right after the previous field's mirror was inserted, forcing one synchronous layout recompute per matching field; on a 100-clause playbook (up to ~700 fields) this froze the sheet. Fixed: fold-bypass and the search filter now run on a value React may defer (useDeferredValue) instead of blocking the keystroke, and findMarks.ts's paint() measures every field before inserting any mirror, so the reflow cost no longer scales with matching-field count. | fe:clavia/playbooks/findMarks.ts "keystroke froze the sheet (LB-835). Measuring every field first" | slice.lb-835-playbook-search |
 | seed:legal-activity-add-a-stakeholder-fails | access | legal-activity.legal-intake-change-deal-team.r.add-a-known-user-once | A lawyer or legal admin adds a known platform user to the deal team once (who_may: lawyer, legal admin). | Change Deal Team (version 0, unchanged) reads the added person through the platform Fetch User step. A caller without VIEW on platform users is refused by the platform before the run starts, so they cannot add anyone. Seen on orbit UAT on 2026-10-31. | be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_0.json "standard_entities_fetch_user" | slice.legal-activity-legal-intake-change-deal-team |
 | seed:legal-activity-legal-intake-add-note | access | legal-activity.legal-intake-add-note.r.only-people-on-the-request-may-post | Only the people on a request may post on it: the person who asked, the assignee, the deal team and legal. Anyone else is refused and nothing is written (decided). | Add Note version 5 checks only that someone is signed in and that the request can be read. It never compares the caller with the request, so any signed-in user can post a reply or a note on any request whose id they hold. | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_5.json "no member record is read and no role is checked" | slice.legal-activity-legal-intake-add-note |
 | marked-not-built:screen.request-doc-ask.send.place | marked-not-built | screen.request-doc-ask.send | target, no code yet: the foot of the Ask Clavia tab | the Ask Clavia tab is built: the pane draws DocAsk, the chat's AskScreen with its own send | fe:clavia/intake/RequestPage.tsx "ask={legal ? <DocAsk doc={paneDoc ?? doc}" | slice.request-doc-playbook-ask-ask-tab-control-places |

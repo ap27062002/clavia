@@ -27,21 +27,47 @@ const PLAIN_SHEET = 'h2.pbv-sec-t, h3.pbv-cl-t, p.pbv-pos-t'
 const PLAIN_LIST = '.pbv-idx-t, .pbv-idx-sec-name'
 const SHEET = 'pbv-hl'
 
-/** A sheet laid exactly over a field: the field's own type and wrapping. */
-function layMirror(m: HTMLElement, f: HTMLInputElement | HTMLTextAreaElement) {
-  const cs = getComputedStyle(f)
+/** What a mirror needs from its field, read once, before anything is written (LB-835). */
+type Laid = {
+  f: HTMLInputElement | HTMLTextAreaElement
+  parent: Element
+  spans: [number, number][]
+  left: number
+  top: number
+  width: number
+  height: number
+  font: string
+  letterSpacing: string
+  padding: string
+  textAlign: string
+}
+
+/** The mirror for one field, built from the measurement `paint()`'s first pass already took. */
+function buildMirror(l: Laid): HTMLElement {
+  const m = document.createElement('div')
+  m.className = SHEET
+  m.setAttribute('aria-hidden', 'true')
+  let i = 0
+  for (const [a, b] of l.spans) {
+    m.append(l.f.value.slice(i, a))
+    const mark = document.createElement('mark')
+    mark.textContent = l.f.value.slice(a, b)
+    m.append(mark)
+    i = b
+  }
+  m.append(l.f.value.slice(i))
   Object.assign(m.style, {
-    left: `${f.offsetLeft}px`,
-    top: `${f.offsetTop}px`,
-    width: `${f.offsetWidth}px`,
-    height: `${f.offsetHeight}px`,
-    font: cs.font,
-    letterSpacing: cs.letterSpacing,
-    padding: cs.padding,
-    textAlign: cs.textAlign,
-    whiteSpace: f.tagName === 'TEXTAREA' ? 'pre-wrap' : 'pre',
+    left: `${l.left}px`,
+    top: `${l.top}px`,
+    width: `${l.width}px`,
+    height: `${l.height}px`,
+    font: l.font,
+    letterSpacing: l.letterSpacing,
+    padding: l.padding,
+    textAlign: l.textAlign,
+    whiteSpace: l.f.tagName === 'TEXTAREA' ? 'pre-wrap' : 'pre',
   })
-  f.offsetParent?.append(m)
+  return m
 }
 
 function clear(sheet: HTMLElement | null) {
@@ -50,27 +76,42 @@ function clear(sheet: HTMLElement | null) {
   ;(globalThis as { CSS?: { highlights?: Map<string, unknown> } }).CSS?.highlights?.delete('pbv-find')
 }
 
-/** Lays the marks for `q` and returns them in reading order. */
-function paint(sheet: HTMLElement, list: HTMLElement | null, q: string): HTMLElement[] {
+/**
+ * Lays the marks for `q` and returns them in reading order.
+ *
+ * A field's `offsetLeft`/`offsetWidth`/… and `getComputedStyle` force the browser to recompute
+ * layout; inserting a mirror does too. Reading one field right after inserting another's mirror
+ * (the old code: measure, insert, measure, insert, …) forces one full layout recompute per
+ * matching field — on a 100-clause playbook that can be hundreds, and it is why the first
+ * keystroke froze the sheet (LB-835). Measuring every field first, then inserting every mirror,
+ * forces at most one recompute for the reads and one for the writes, however many fields match.
+ */
+export function paint(sheet: HTMLElement, list: HTMLElement | null, q: string): HTMLElement[] {
   clear(sheet)
   if (!q) return []
+  // pass 1: read every field's layout before any mirror is inserted
+  const laid: Laid[] = []
   for (const f of sheet.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(FIELDS)) {
     const spans = matchSpans(f.value, q)
-    if (!spans.length || !f.offsetParent) continue
-    const m = document.createElement('div')
-    m.className = SHEET
-    m.setAttribute('aria-hidden', 'true')
-    let i = 0
-    for (const [a, b] of spans) {
-      m.append(f.value.slice(i, a))
-      const mark = document.createElement('mark')
-      mark.textContent = f.value.slice(a, b)
-      m.append(mark)
-      i = b
-    }
-    m.append(f.value.slice(i))
-    layMirror(m, f)
+    const parent = f.offsetParent
+    if (!spans.length || !parent) continue
+    const cs = getComputedStyle(f)
+    laid.push({
+      f,
+      parent,
+      spans,
+      left: f.offsetLeft,
+      top: f.offsetTop,
+      width: f.offsetWidth,
+      height: f.offsetHeight,
+      font: cs.font,
+      letterSpacing: cs.letterSpacing,
+      padding: cs.padding,
+      textAlign: cs.textAlign,
+    })
   }
+  // pass 2: insert every mirror where pass 1 already found its parent; nothing here reads layout
+  for (const l of laid) l.parent.append(buildMirror(l))
   const marks = [...sheet.querySelectorAll<HTMLElement>(`.${SHEET} mark`)].sort((a, b) =>
     a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
   )
