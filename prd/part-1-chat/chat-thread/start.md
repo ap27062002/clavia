@@ -6,8 +6,10 @@ verb: create
 title: Start a conversation from a message
 feature: feat.chat-flows.scope.one-surface
 who_may: [actor.lawyer, actor.requester]
-started_from: [screen.vault-page.ask-clavia, screen.vault-file.ask-clavia]
+started_from: []
 not_started_from:
+  - screen.vault-page.ask-clavia: it started this action until the Vault was taken out. The Repository replaces the Vault (dec.2026-11-12.repository-replaces-vault) and has no Ask Clavia: pm:request-2026-11-12-repository.md "It goes with the Vault" (q.legal-repository-no-ask-clavia). An old vault address now opens the Repository list (`fe:App.tsx "an old /vault or /vault/:id link opens its list"`)
+  - screen.vault-file.ask-clavia: it started this action until the Vault was taken out. The Repository replaces the Vault (dec.2026-11-12.repository-replaces-vault) and has no Ask Clavia: pm:request-2026-11-12-repository.md "It goes with the Vault" (q.legal-repository-no-ask-clavia). An old vault address now opens the Repository list (`fe:App.tsx "an old /vault or /vault/:id link opens its list"`)
   - screen.home-screen.send: it started this action until 2026-10-31. New Chat is now the Clavia agent through the platform's own copilot, which draws its own ask box and hands what is typed to the agent, so the greeting starts no conversation of the chat store (`fe:clavia/home/HomeScreen.tsx "<ClaviaCopilot"`)
   - screen.composer.send: the ask box is no longer drawn on the greeting, so the one place it is drawn in this part, under a conversation, sends to chat-thread.ask
   - screen.request-page.ask-clavia: it started this action until LB-81. The box now navigates to the real agent's own screen instead, carrying the typed question in the address and starting no conversation here (`fe:clavia/intake/RequestPage.tsx "/ask?q=${encodeURIComponent(t)}"`), which is chat-thread.start.r.a-request-page-ask-leaves-this-surface
@@ -16,11 +18,22 @@ touches: []
 writes_fields: [chat-thread.f.id, chat-thread.f.title, chat-thread.f.meta, chat-thread.f.messages]
 writes_history: []
 edits_kinds: []
-status: draft
+status: removed
 old_ids: [chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of-it]
 ---
 
 # Start a conversation from a message
+
+**Nothing starts this action now.** Its last two controls, Ask Clavia on a vault and on one of its
+files, went with the Vault: the Repository replaces it
+([dec.2026-11-12.repository-replaces-vault](../../decisions/dec.2026-11-12.repository-replaces-vault.md)),
+and the PM's answer to q.legal-repository-no-ask-clavia is pm:request-2026-11-12-repository.md "It goes with the Vault".
+The store's maker is still in the code, whole and uncalled
+(`fe:clavia/chat/chatStore.ts "start: (text) => {"`): no screen, hook or store in the frontend source
+calls it (`f.chat-store-start-is-uncalled`). This page is kept at `status: removed` as the record of
+what it did, as chat-thread.request-thread is. The one rule on it that was not about starting,
+chat-thread.r.a-hidden-section-address-opens-new-chat, moved to [00-about.md](00-about.md) on
+2026-11-14 (chg.2026-11-14.vault-ask-goes-with-the-vault).
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/chat-thread-start.md](../../answers/chat-thread-start.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -30,11 +43,12 @@ old_ids: [chat-thread.start.r.a-request-page-ask-carries-the-request-in-front-of
 A first message is sent and a conversation comes into being around it: the message becomes its first
 turn, the conversation goes to the front of the store's list, the browser moves to it, and the
 assistant's turn begins. Since 2026-10-31 the rail's History does not list it
-(chat-thread.r.history-lists-only-the-agents-conversations), and asking a vault the same thing again
-goes back to it instead of starting another
-(chat-thread.start.r.the-same-vault-question-reopens-its-conversation). **Since 2026-10-31 only two controls do this, both on a vault**: Ask Clavia on the vault and
-Ask Clavia on one file in it, and both compose the message themselves rather than taking what somebody
-typed. The home screen's box did it until then; New Chat is now the Clavia agent through the
+(chat-thread.r.history-lists-only-the-agents-conversations). **Since the Vault was taken out, no
+control does this.** The last two were Ask Clavia on a vault and Ask Clavia on one file in it, and
+they went with the Vault (dec.2026-11-12.repository-replaces-vault; the PM's answer to
+q.legal-repository-no-ask-clavia is pm:request-2026-11-12-repository.md "It goes with the Vault").
+The store's maker is still in the code, uncalled (`fe:clavia/chat/chatStore.ts "start: (text) => {"`).
+The home screen's box did it until 2026-10-31; New Chat is now the Clavia agent through the
 platform's own copilot (`fe:clavia/home/HomeScreen.tsx "New Chat: the Clavia agent, through the platform's own copilot."`),
 so nothing a person types on the greeting reaches this action. A request page's own ask box did it
 until LB-81, and now leaves this surface altogether
@@ -44,26 +58,8 @@ no flow prefix, so every conversation it makes is answered by the written planne
 
 ## 2. Rules
 
-#### chat-thread.start.r.a-hidden-section-address-opens-new-chat · An address in a section hidden this phase opens New Chat
-**When** the browser opens an address in a section hidden this phase (Templates, Agents, Vault, Contracts or Projects: the section's own page or any page under it), typed, bookmarked or returned to after sign-in, **the system shall** open New Chat at `/` in its place, so nobody lands on a page the menu hides; the sections not hidden (New Chat, a conversation, History, Playbooks, Intake and a request, Review, Settings) **shall** open as addressed, including after sign-in. Sign-in's return to the address someone started from is unchanged. A section that comes back into scope opens as addressed again.
-
-```rule
-id: chat-thread.start.r.a-hidden-section-address-opens-new-chat
-ears: event
-uses: []
-cases: []
-states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.chat-thread-start-hidden-section-address]
-examples: [chat-thread.start.x.nishtha-signs-in-on-a-contracts-address]
-proofs: []
-sources:
-  - pm:answers.md "an address in a section hidden this phase opens New Chat"
-```
-
 #### chat-thread.start.r.puts-the-message-first-and-then-runs · The message becomes the first turn, and the turn begins at once
-**When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** put a new conversation at the front of the store's list with the message that control composes as its only turn, hand its handle back so the screen can open it, and begin the assistant's turn on it without waiting for anything else.
+**When** a conversation is started from a first message, **the system shall** put a new conversation at the front of the store's list with that message as its only turn, hand its handle back so the screen can open it, and begin the assistant's turn on it without waiting for anything else.
 
 ```rule
 id: chat-thread.start.r.puts-the-message-first-and-then-runs
@@ -79,7 +75,6 @@ proofs: []
 sources:
   - fe:clavia/chat/chatStore.ts "start: (text) => {"
   - fe:clavia/chat/chatStore.ts "run(id, text)"
-  - fe:clavia/vault/VaultPage.tsx "navigate(`/chat/${asked ? asked.id : start(question)}`)"
 ```
 
 #### chat-thread.start.r.the-handle-counts-up-and-starts-again · The handle is a number that starts again every time the app loads
@@ -177,56 +172,6 @@ now because the question leaves this part entirely rather than because it became
 Where it goes is part-4-requests': the screen behind `/intake/<request key>/ask` is the real Clavia
 agent's, under dec.2026-10-29.submit-with-ai-opens-the-agent, and this part defines no control on it.
 
-#### chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed · Ask Clavia on a vault sends a question the app wrote
-**When** somebody presses Ask Clavia on a vault or on one of its files, **the system shall** send a question composed from that vault's or that file's name, which is the whole of the first turn, because neither control gives anybody anywhere to type.
-
-```rule
-id: chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed
-ears: event
-uses: [chat-thread.f.messages]
-cases: []
-states: []
-status: today
-decision: none
-questions: []
-examples: [chat-thread.start.x.a-vault-ask-sends-a-sentence-nobody-typed]
-proofs: []
-sources:
-  - fe:clavia/vault/VaultPage.tsx "const question = f ? `What does ${f.name} say, and what should I watch for?` : `Summarise what is in the ${v.name} vault.`"
-  - fe:clavia/vault/VaultPage.tsx "onClick={() => ask(v)}>"
-  - fe:clavia/vault/VaultPage.tsx "{ label: 'Ask Clavia', onSelect: (f) => ask(v, f) },"
-```
-
-Both sentences then go to the written planner like any other message, so the vault's name decides
-nothing: neither of the two matches any plan unless the name happens to carry one of the planner's
-words, and the file's own contents are never read.
-
-#### chat-thread.start.r.the-same-vault-question-reopens-its-conversation · Asking a vault the same thing again goes back to the first conversation
-**When** somebody presses Ask Clavia on a vault or a file whose composed question already opens a conversation of this visit, **the system shall** open that conversation and start no new one.
-
-```rule
-id: chat-thread.start.r.the-same-vault-question-reopens-its-conversation
-ears: event
-uses: [chat-thread.f.id, chat-thread.f.messages]
-cases: []
-states: []
-status: today
-decision: none
-questions: []
-examples: [chat-thread.start.x.the-same-vault-question-reopens-its-conversation]
-proofs: []
-sources:
-  - fe:clavia/vault/VaultPage.tsx "const asked = useChatStore.getState().threads.find((t) => t.id.startsWith('live-') && t.messages[0]?.role === 'user' && t.messages[0].text === question)"
-  - fe:clavia/vault/VaultPage.tsx "navigate(`/chat/${asked ? asked.id : start(question)}`)"
-```
-
-Added on 2026-10-31 with the History parity pass, because the rail stopped listing this store's
-conversations and this ask was left with no other way back into one it made. The match is on the
-first message's exact words, so a conversation counts as the same only while the vault's or the
-file's name is unchanged, and a conversation renamed since still matches. Nothing outlives a reload:
-after one, the store is empty again and the ask starts a new one. The PM
-did not ask for this; it is the code's call (`f.vault-ask-reopens-by-question`).
-
 ## 3. Examples
 
 ```example
@@ -235,14 +180,14 @@ rules: [chat-thread.start.r.puts-the-message-first-and-then-runs]
 case: outside
 states: []
 given:
-  - Ana is on the Acme Corp vault, and has not asked it anything this visit
-when: Ana presses Ask Clavia in the vault's header
+  - Ana has started no conversation this visit
+when: a conversation is started with her message "Summarise the Acme Corp NDA."
 then:
   - a new conversation is made, and the rail's History does not list it
-  - its only turn is in Ana's own bubble, asking for a summary of what is in the Acme Corp vault
+  - its only turn is in Ana's own bubble, with that message
   - the browser is on that conversation and its reply has already started
   - nothing left the browser, and no record anywhere outside the page changed
-  - read back: Ana goes back to the vault and presses Ask Clavia again, and the same conversation opens with her turn and its reply
+  - read back: opening the conversation's address again, in the same visit, shows her turn and its reply
 proof: none
 ```
 
@@ -269,13 +214,13 @@ rules: [chat-thread.start.r.title-is-cut-at-38]
 case: n/a: a plain behaviour, not a case
 states: []
 given:
-  - Ana can see two vaults, Acme Corp and HR
-when: Ana presses Ask Clavia on the Acme Corp vault, and then on the HR vault
+  - Ana has started no conversation this visit
+when: one conversation is started with "Summarise what is in the Acme Corp vault." and then one with "Summarise what is in the HR vault."
 then:
   - the first conversation is named "Summarise what is in the Acme Corp…", because its message runs past 38 characters
   - the part-word that the cut landed in the middle of is not shown, because there was a space to cut back to
   - the second is named "Summarise what is in the HR vault.", whole, because its message is 34 characters
-  - read back: each conversation's header shows its name, when it is opened again by pressing the same Ask Clavia
+  - read back: each conversation's header shows its name, when it is opened again by its address
 proof: none
 ```
 
@@ -286,58 +231,13 @@ case: n/a: a plain behaviour, not a case
 states: []
 given:
   - Roger is reading request REQ-149, titled Review Acme's redline of our MSA
-  - Roger asked a vault two things earlier in the visit, so the store holds two conversations
+  - Roger started two conversations earlier in the visit, so the store holds two
 when: Roger types "what is still open?" in the page's ask box and presses Enter
 then:
   - no conversation is made: the store still holds the same two, and nothing on this surface has his question
   - the browser is on REQ-149's own ask screen, whose address holds REQ-149 and the words he typed
   - the request's title is in none of it, so the one thing the page knew that the address cannot carry is dropped
   - nothing is written on REQ-149, and its timeline does not record that he asked
-proof: none
-```
-
-```example
-id: chat-thread.start.x.a-vault-ask-sends-a-sentence-nobody-typed
-rules: [chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed]
-case: n/a: a plain behaviour, not a case
-states: []
-given:
-  - Ana is looking at the Acme Corp vault, which holds a file named `Acme redline – MSA v3.docx`
-when: Ana presses Ask Clavia on the vault, and then on that one file
-then:
-  - the first conversation opens with a message asking for a summary of what is in the Acme Corp vault
-  - the second opens with a message asking what that file says and what to watch for
-  - neither message is anything Ana typed, and neither reads the file
-  - read back: pressing each Ask Clavia again opens its conversation, with its composed message as its first turn
-proof: none
-```
-
-```example
-id: chat-thread.start.x.the-same-vault-question-reopens-its-conversation
-rules: [chat-thread.start.r.the-same-vault-question-reopens-its-conversation]
-case: n/a: a plain behaviour, not a case
-states: []
-given:
-  - Ana pressed Ask Clavia on the Acme Corp vault an hour ago, renamed that conversation Acme summary, and went on to other work
-when: she comes back to the vault and presses Ask Clavia again
-then:
-  - the browser opens the Acme summary conversation, with its turns as she left them
-  - no new conversation is made, and no new reply starts
-  - read back: the address bar holds the same handle as the first time
-proof: none
-```
-
-```example
-id: chat-thread.start.x.nishtha-signs-in-on-a-contracts-address
-rules: [chat-thread.start.r.a-hidden-section-address-opens-new-chat]
-case: n/a: a plain behaviour, not a case
-states: []
-given:
-  - Nishtha's session has ended, and the last address she had open was Contracts' New Request page, `/requests/new`
-when: she opens the app at that address and signs in
-then:
-  - New Chat opens, at `/`, and not the Contracts page
-  - read back: the address bar reads `/`; opening `/intake/RQ-1` or `/playbooks` the same way opens that page as addressed
 proof: none
 ```
 
@@ -361,27 +261,13 @@ nothing else points at it until a reply in it produces a card.
 | chat-thread.start.k.input-while-busy | input-while-busy | n/a: the start writes the new conversation into the browser store and navigates in the same tick, so it has no call of its own to be busy during. The reply that then runs inside the new conversation is chat-thread.ask's, and what a second message meets while it runs is that action's input-while-busy row |
 
 ## 7. Screen text that must match
-| id | screen control | text shown | what really happens | rule | match |
-|---|---|---|---|---|---|
-| chat-thread.start.t.vault-ask-clavia | screen.vault-page.ask-clavia | Ask Clavia | nothing is asked of the person: the question is composed from the vault's name and sent, and the vault's files are not read | chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed | no |
+None: no control starts this action since the Vault's two Ask Clavia controls went with the Vault
+(dec.2026-11-12.repository-replaces-vault), so it shows no words of its own.
 
 ## 8. Open questions
 None of its own. q.chat-model-picker-does-nothing, on chat-thread/ask.md, used to reach this action
-through the home screen's box; neither Ask Clavia has a box, so it reaches it no longer. The one thing
+through the home screen's box; no control starts this action now, so it reaches it no longer. The one thing
 that still reaches it is settled rather than open:
 chat-thread.r.a-conversation-is-kept requires the handle this action hands out to mean something
 after the visit, which the counter it uses today cannot do.
 
-```question
-id: q.chat-thread-start-hidden-section-address
-blocks: [chat-thread.start.r.a-hidden-section-address-opens-new-chat]
-ask: Signing in returns a person to the address they started from, and the sections hidden this phase (Templates, Agents, Vault, Contracts, Projects) still open by address, so a person can land on a page the menu hides. What should such an address open?
-options: [an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in (recommended); always open New Chat after sign-in, whatever the address; keep opening the hidden page]
-recommended: an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in
-default_if_no_answer: an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in
-door: two-way
-level: edge
-who: [product]
-status: answered
-answer: the recommended option — pm:answers.md "an address in a section hidden this phase opens New Chat". Sujal Aggarwal, in chat, 2026-11-12, chose "Hidden sections go to New Chat" for Atlas LB-623, whose words are "First Page should open new chat … Expected : New chat opened".
-```

@@ -1,0 +1,101 @@
+// What the Repository list draws, decided without a component in the way so it can be tested
+// (the app's tests run in node, with no DOM).
+import { formatDay, type RepositoryGroupBy, type RepositorySort, type RepositorySortField } from '@/data/repository'
+
+export interface RepositoryColumn {
+  key: 'name' | 'counterparty' | 'type' | 'status' | 'endDate' | 'source'
+  label: string
+  sort: RepositorySortField
+  /** its grid track, as the prototype sizes it (repository.js RP_COLS) */
+  track: string
+}
+
+/** Name, Counterparty, Type, Status, End date, Source (feat.repository-list.scope.table). */
+export const COLUMNS: RepositoryColumn[] = [
+  { key: 'name', label: 'Name', sort: 'name', track: 'minmax(180px, 2.4fr)' },
+  { key: 'counterparty', label: 'Counterparty', sort: 'counterparty', track: 'minmax(120px, 1.4fr)' },
+  { key: 'type', label: 'Type', sort: 'type', track: 'minmax(96px, 1fr)' },
+  { key: 'status', label: 'Status', sort: 'status', track: 'minmax(100px, 0.9fr)' },
+  { key: 'endDate', label: 'End date', sort: 'endDate', track: 'minmax(96px, 0.9fr)' },
+  { key: 'source', label: 'Source', sort: 'source', track: 'minmax(120px, 1fr)' },
+]
+
+/** The column you group by is the group's name, so it leaves the table (legal-repository-document.r.one-level-of-grouping). */
+export function columnsFor(group: RepositoryGroupBy | ''): RepositoryColumn[] {
+  return COLUMNS.filter((c) => c.key !== group)
+}
+
+/** The grid: the columns shown, then the ⋯. */
+export const gridOf = (cols: RepositoryColumn[]) => `${cols.map((c) => c.track).join(' ')} 32px`
+
+/**
+ * A heading's click: a new column sorts A to Z first, the same one again turns it round, and
+ * no click goes back to unsorted (legal-repository-document.r.every-heading-sorts-and-blanks-go-last).
+ */
+export function nextSort(now: RepositorySort, field: RepositorySortField): RepositorySort {
+  return now.field === field ? { field, dir: now.dir === 'asc' ? 'desc' : 'asc' } : { field, dir: 'asc' }
+}
+
+export type ListBody =
+  | 'not-connected'
+  | 'forbidden'
+  | 'error'
+  | 'loading'
+  /** the Repository holds nothing the person can see */
+  | 'none-yet'
+  | 'no-match-filters'
+  | 'no-match-search'
+  | 'rows'
+
+/**
+ * Which of the list's states shows in place of the rows
+ * (legal-repository-document.r.nothing-matches-says-why). The server states only the combined
+ * total, so a search that finds nothing is said as a search even when filters are on too: the
+ * text typed is the last thing the person did, and Clear filters is offered beside it.
+ */
+export function listBody(s: {
+  available: boolean
+  forbidden: boolean
+  error: boolean
+  loading: boolean
+  /** rows, or groups when grouped, that the answer holds */
+  shown: number
+  all: number
+  filtersOn: boolean
+  query: string
+}): ListBody {
+  if (!s.available) return 'not-connected'
+  if (s.forbidden) return 'forbidden'
+  if (s.error) return 'error'
+  if (s.loading) return 'loading'
+  if (s.shown > 0) return 'rows'
+  if (s.query.trim()) return 'no-match-search'
+  if (s.filtersOn) return 'no-match-filters'
+  return 'none-yet'
+}
+
+/** "1 document", "3 documents": what a group header says to a screen reader. */
+export const documentsWord = (n: number) => `${n} ${n === 1 ? 'document' : 'documents'}`
+
+// ─── The custom End date range (legal-repository-document.r.a-custom-range-includes-both-ends) ──
+
+export interface RangePicks {
+  start: string
+  end: string
+}
+
+/** A day's click: the first picks the start, the second the end (swapped if earlier), a third starts over. */
+export function pickDay(now: RangePicks, day: string): RangePicks {
+  if (!now.start || now.end) return { start: day, end: '' }
+  return day < now.start ? { start: day, end: now.start } : { start: now.start, end: day }
+}
+
+/** The line under the calendar. */
+export function rangeLine(p: RangePicks): string {
+  if (!p.start) return 'Pick a start date'
+  if (!p.end) return `${formatDay(p.start)} – pick an end`
+  return `${formatDay(p.start)} – ${formatDay(p.end)}`
+}
+
+/** Whether a day sits inside the picked range, both ends included. */
+export const inRange = (p: RangePicks, day: string) => !!p.start && !!p.end && day >= p.start && day <= p.end

@@ -7,7 +7,7 @@ import { StatusGlyph, type StatusMark } from '@/clavia/icons'
 export const fmtDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
 /** The name cell. `tile` picks the reference's mx-tile variant; none draws the playbook's page. */
-export function NameCell({ name, tile, ext }: { name: string; tile?: 'tpl' | 'vault' | 'proj' | 'file' | 'chat' | 'req'; ext?: string }) {
+export function NameCell({ name, tile, ext }: { name: string; tile?: 'tpl' | 'proj' | 'file' | 'chat' | 'req'; ext?: string }) {
   return (
     <>
       {tile ? <Tile kind={tile} ext={ext} /> : <span className="pb-doc-ic" aria-hidden="true" />}
@@ -19,8 +19,8 @@ export function NameCell({ name, tile, ext }: { name: string; tile?: 'tpl' | 'va
 const ASK_IC = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 0 1-8 4.9L2.5 13.5l.8-2.9A5.5 5.5 0 1 1 13.5 8z"/></svg>'
 const REQ_IC = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5 4 3.5h8l1.5 6v2.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 9.5h3l.8 1.5h3.4l.8-1.5h3"/></svg>'
 
-/** The reference's mxTile: a vault, a project, a template, or a file with its extension on it. */
-export function Tile({ kind, ext }: { kind: 'tpl' | 'vault' | 'proj' | 'file' | 'chat' | 'req'; ext?: string }) {
+/** The reference's mxTile: a project, a template, or a file with its extension on it. */
+export function Tile({ kind, ext }: { kind: 'tpl' | 'proj' | 'file' | 'chat' | 'req'; ext?: string }) {
   if (kind === 'chat' || kind === 'req')
     return <span className={`mx-tile mx-tile--${kind}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: kind === 'chat' ? ASK_IC : REQ_IC }} />
   return (

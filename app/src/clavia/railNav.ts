@@ -6,17 +6,25 @@ export interface NavItem {
   label: string
   icon: NavIconName
   primary?: boolean
+  /**
+   * Shown to Legal roles only. A person without one does not see the item at all, and its
+   * address opens New Chat (legal-repository-document.r.only-legal-roles-use-the-repository).
+   */
+  legalOnly?: boolean
 }
 
 // The reference's NAV (app.js). Contracts is the module once called Requests;
 // its route keeps the old name, as it does in the reference.
+// REPOSITORY sits after Intake, where the Vault was, and replaces it
+// (legal-repository-document.r.where-the-repository-sits). It keeps the Vault's glyph, as the
+// prototype draws it (prototype/src/app.js NAV); an old /vault link opens it (App.tsx).
 const ALL_NAV: NavItem[] = [
   { to: '/', label: 'New Chat', icon: 'plus', primary: true },
   { to: '/playbooks', label: 'Playbooks', icon: 'playbooks' },
   { to: '/templates', label: 'Templates', icon: 'templates' },
   { to: '/intake', label: 'Intake', icon: 'intake' },
+  { to: '/repository', label: 'Repository', icon: 'vault', legalOnly: true },
   { to: '/agents', label: 'Agents', icon: 'agents' },
-  { to: '/vault', label: 'Vault', icon: 'vault' },
   { to: '/requests', label: 'Contracts', icon: 'requests' },
   { to: '/projects', label: 'Projects', icon: 'projects' },
 ]
@@ -25,8 +33,9 @@ const ALL_NAV: NavItem[] = [
  * Sections out of this phase (LB-573). Their menu entries go, and since LB-623 so do their
  * addresses: one typed, bookmarked or returned to after sign-in opens New Chat (App.tsx). A
  * request's form still reads the templates' data. A section comes back by leaving this list.
+ * The Vault is not here: it is gone, and its old addresses open the Repository instead.
  */
-export const HIDDEN_THIS_PHASE: ReadonlySet<string> = new Set(['/templates', '/agents', '/vault', '/requests', '/projects'])
+export const HIDDEN_THIS_PHASE: ReadonlySet<string> = new Set(['/templates', '/agents', '/requests', '/projects'])
 
 /** Whether an address is in a section out of this phase: the section's own page or any under it. */
 export function inHiddenSection(pathname: string): boolean {
@@ -36,4 +45,16 @@ export function inHiddenSection(pathname: string): boolean {
   return false
 }
 
+/** Every item this phase shows to someone; the Legal-only ones are among them. */
 export const NAV: NavItem[] = ALL_NAV.filter((item) => !HIDDEN_THIS_PHASE.has(item.to))
+
+/** The menu one person sees: the Legal-only items only for a Legal role. */
+export function navFor(isLegal: boolean): NavItem[] {
+  return NAV.filter((item) => isLegal || !item.legalOnly)
+}
+
+/** Whether an address is in a section only Legal roles may open: its own page or any under it. */
+export function inLegalOnlySection(pathname: string): boolean {
+  const path = pathname.toLowerCase()
+  return NAV.some((item) => item.legalOnly && (path === item.to || path.startsWith(`${item.to}/`)))
+}

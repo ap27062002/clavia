@@ -1,0 +1,85 @@
+{
+ "slice": "slice.legal-repository-list-table",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-13T21:52:21Z",
+ "seeds": [
+  "legal-repository-document.r.the-details-page-opens-in-place",
+  "legal-repository-document.r.cut-text-shows-in-full-on-hover",
+  "legal-repository-document.r.status-and-source-show-their-icon",
+  "screen.repository-list",
+  "screen.repository-list.row-more",
+  "screen.repository-list.row-open",
+  "screen.repository-list.row-view-details"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.the-details-page-opens-in-place",
+    "thing of legal-repository-document.r.cut-text-shows-in-full-on-hover",
+    "thing of legal-repository-document.r.status-and-source-show-their-icon"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.cut-text-shows-in-full-on-hover",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.status-and-source-show-their-icon",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.the-details-page-opens-in-place",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list",
+   "kind": "screen",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.row-more",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.row-open",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.row-view-details",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

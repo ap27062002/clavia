@@ -1,0 +1,93 @@
+{
+ "slice": "slice.repository-list-filters",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-13T21:52:22Z",
+ "seeds": [
+  "legal-repository-document.r.chips-or-within-and-and-across",
+  "legal-repository-document.r.a-chip-offers-only-values-in-use",
+  "screen.repository-list.clear-filters",
+  "screen.repository-list.filter-counterparty",
+  "screen.repository-list.filter-option-tick",
+  "screen.repository-list.filter-source",
+  "screen.repository-list.filter-status",
+  "screen.repository-list.filter-type"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.chips-or-within-and-and-across",
+    "thing of legal-repository-document.r.a-chip-offers-only-values-in-use"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.a-chip-offers-only-values-in-use",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.chips-or-within-and-and-across",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.clear-filters",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.filter-counterparty",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.filter-option-tick",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.filter-source",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.filter-status",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.filter-type",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

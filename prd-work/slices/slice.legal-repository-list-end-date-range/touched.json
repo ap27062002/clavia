@@ -1,0 +1,112 @@
+{
+ "slice": "slice.legal-repository-list-end-date-range",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-13T21:52:23Z",
+ "seeds": [
+  "legal-repository-document.r.end-date-windows-count-from-today",
+  "legal-repository-document.r.a-custom-range-includes-both-ends",
+  "legal-repository-document.r.today-is-the-persons-own-date",
+  "screen.repository-end-date-calendar.day",
+  "screen.repository-list.filter-end-date",
+  "screen.repository-end-date-calendar.apply",
+  "screen.repository-end-date-calendar.back",
+  "screen.repository-end-date-calendar.next-month",
+  "screen.repository-end-date-calendar.prev-month",
+  "screen.repository-list.filter-end-date-custom"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.end-date-windows-count-from-today",
+    "thing of legal-repository-document.r.a-custom-range-includes-both-ends",
+    "thing of legal-repository-document.r.today-is-the-persons-own-date"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.a-custom-range-includes-both-ends",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.end-date-windows-count-from-today",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.today-is-the-persons-own-date",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-end-date-calendar.apply",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-end-date-calendar.back",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-end-date-calendar.day",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-end-date-calendar.next-month",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-end-date-calendar.prev-month",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.filter-end-date",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.filter-end-date-custom",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

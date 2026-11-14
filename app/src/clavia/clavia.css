@@ -664,12 +664,6 @@
   transition: border-color var(--fast) var(--ease), transform var(--base) var(--ease-out);
 }
 .pb-row:hover .mx-tile, .mx-rev-row:hover .mx-tile { border-color: var(--line-strong); transform: translateY(-1px); }
-.mx-tile--vault { width: 22px; height: 27px; margin: 2px 2px 0 0; box-shadow: 2.5px -2.5px 0 -1px #FCFCFB, 2.5px -2.5px 0 0 var(--line); }
-.mx-tile--vault::after {
-  content: ''; position: absolute; left: 5px; right: 5px; top: 7px; height: 10px;
-  background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 4px);
-}
-.pb-row:hover .mx-tile--vault { box-shadow: 2.5px -2.5px 0 -1px #FCFCFB, 2.5px -2.5px 0 0 var(--line-strong); }
 .mx-tile--tpl::before, .mx-tile--tpl::after { content: ''; position: absolute; left: 5px; height: 1px; }
 .mx-tile--tpl::before { right: 5px; top: 7px; height: 5px; background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 4px); }
 .mx-tile--tpl::after { right: 5px; top: 16px; height: 5px; border: 1px dashed var(--line-strong); border-radius: 1.5px; box-sizing: border-box; }
@@ -727,7 +721,7 @@
 /* ---- table measuring pass (playbooks.css), used by useFitColumns ---- */
 .pb-card .pb-table.is-measuring .pb-tr { grid-template-columns: var(--pb-fit); column-gap: 0; }
 
-/* ---- brand logos and the upload clip in the Vault source column ---- */
+/* ---- brand logos and the upload clip in a source column ---- */
 .ic-brand { width: 16px; height: 16px; flex: none; display: block; }
 .ic-clip { flex: none; }
 

@@ -1,0 +1,18 @@
+{
+ "build items": 1,
+ "data moves": 0,
+ "layers": 1,
+ "rows to cover": 4,
+ "rows that need no build": 0,
+ "rows to build": 4,
+ "proofs": 1,
+ "feature": "feat.repository-list",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-6-vault",
+ "rows per task at most": 3,
+ "range": [
+  3,
+  5
+ ]
+}

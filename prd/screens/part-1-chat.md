@@ -204,8 +204,6 @@ Both rows stay on part-4-requests.md, which is the part that owns what they do n
 | screen.thread-screen.artifact-shortcut | Open <the thing's name> (the aria-label) | [answers/canvas-open-playbook.md](../answers/canvas-open-playbook.md) or [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.thread-screen.request-canvas | no words: nobody presses it | [answers/canvas-open-request.md](../answers/canvas-open-request.md) |
 | screen.title.delete | Delete, with D as its key hint, drawn as a danger item | [answers/chat-thread-remove.md](../answers/chat-thread-remove.md) |
-| screen.vault-file.ask-clavia | Ask Clavia | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
-| screen.vault-page.ask-clavia | Ask Clavia | [answers/chat-thread-start.md](../answers/chat-thread-start.md) |
 | screen.web-review.accept-all | Accept all | [answers/obj-lb-contract-review-clause-accept-all.md](../answers/obj-lb-contract-review-clause-accept-all.md) |
 | screen.web-review.clause-edit-save | Save | [answers/obj-lb-contract-review-clause-edit-clause.md](../answers/obj-lb-contract-review-clause-edit-clause.md) |
 | screen.web-review.finish-review | Finish review | [answers/obj-lb-document-version-finish-review.md](../answers/obj-lb-document-version-finish-review.md) |
@@ -608,11 +606,11 @@ is written.
 | screen.project-page.open-playbook | the item's own name | other part: part-8-projects. One item of a project's list, when that item is a playbook | canvas.open-playbook | actor.lawyer, actor.legal-admin | fe:clavia/projects/ProjectPage.tsx "openArtifact(playbookArtifact(it.ref), { route:" |
 | screen.project-page.chat | the chat's own title | other part: part-8-projects. The same item control as screen.project-page.open-playbook, taking a different branch when the item is a chat. Two ids for one button, because the two branches start two different actions | chat-thread.seed | actor.lawyer, actor.legal-admin | fe:clavia/projects/ProjectPage.tsx "if (it.type === 'chat') return openChat(" |
 | screen.template-page.create-draft | Create Draft | other part: part-3-templates. The foot of one template's page | chat-thread.seed | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/templates/TemplatePage.tsx "onClick={createDraft}>" |
-| screen.vault-page.ask-clavia | Ask Clavia | other part: part-6-vault. The header of one vault's page | chat-thread.start | actor.lawyer, actor.legal-admin | fe:clavia/vault/VaultPage.tsx "Ask Clavia" |
-| screen.vault-file.ask-clavia | Ask Clavia | other part: part-6-vault. One file's row menu, and the same control is drawn a second time in the quick-look footer at fe:clavia/vault/VaultPage.tsx "Ask Clavia" | chat-thread.start | actor.lawyer, actor.legal-admin | fe:clavia/vault/VaultPage.tsx "label: 'Ask Clavia', onSelect: (f) => ask(v, f)" |
+| screen.vault-page.ask-clavia | Ask Clavia | other part: part-6-vault. The header of one vault's page, until the Vault was taken out | no action: gone: the Vault page was taken out, and the Repository replaces it with no Ask Clavia (dec.2026-11-12.repository-replaces-vault, q.legal-repository-no-ask-clavia) | actor.lawyer, actor.legal-admin | fe:App.tsx "an old /vault or /vault/:id link opens its list" |
+| screen.vault-file.ask-clavia | Ask Clavia | other part: part-6-vault. One file's row menu, and again in the quick-look footer, until the Vault was taken out | no action: gone: the Vault page was taken out, and the Repository replaces it with no Ask Clavia (dec.2026-11-12.repository-replaces-vault, q.legal-repository-no-ask-clavia) | actor.lawyer, actor.legal-admin | fe:App.tsx "an old /vault or /vault/:id link opens its list" |
 
-Neither Ask Clavia sends what anybody typed: each builds a sentence in the code and starts a
-conversation with it (chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed).
+The two Ask Clavia rows are kept for their ids only: both went with the Vault, and neither starts
+anything now.
 
 ### Four starts the plan did not have
 

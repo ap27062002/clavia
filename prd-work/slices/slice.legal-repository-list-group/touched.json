@@ -1,0 +1,93 @@
+{
+ "slice": "slice.legal-repository-list-group",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-13T21:52:26Z",
+ "seeds": [
+  "legal-repository-document.r.one-level-of-grouping",
+  "legal-repository-document.r.a-group-header-says-its-name-and-count",
+  "screen.repository-list.group-counterparty",
+  "screen.repository-list.group-type",
+  "screen.repository-list.collapse-all",
+  "screen.repository-list.group",
+  "screen.repository-list.group-header",
+  "screen.repository-list.group-remove"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.one-level-of-grouping",
+    "thing of legal-repository-document.r.a-group-header-says-its-name-and-count"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.a-group-header-says-its-name-and-count",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.one-level-of-grouping",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.collapse-all",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.group",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.group-counterparty",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.group-header",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.group-remove",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.group-type",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

@@ -1,0 +1,38 @@
+{
+ "slice": "slice.repository-list-search",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-13T21:52:27Z",
+ "seeds": [
+  "legal-repository-document.r.search-matches-name-counterparty-and-type",
+  "screen.repository-list.search"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.search-matches-name-counterparty-and-type"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.search-matches-name-counterparty-and-type",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.search",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

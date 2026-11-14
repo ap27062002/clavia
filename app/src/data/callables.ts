@@ -1109,3 +1109,140 @@ export const SYNC_DOCUMENT_NOW = {
   overridable: ["documentId", "source", "mergeEveryChange", "fileB64", "withComments"],
 } as const
 // <<< callable 6af2b44dbee3263b44ea6eed
+
+// >>> callable 6af6f0d52b51f02afcc9084b
+export const LEGAL_REPOSITORY_LIST = {
+  id: "e_6af78154bba6107ebbf1bd88",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3233},
+  automationId: "6af6f0d52b51f02afcc9084b",
+  storedInputs: {
+  "automationId": "6af6f0d52b51f02afcc9084b",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "mode": "{{mode}}",
+    "today": "{{today}}",
+    "filters": "{{filters}}",
+    "search": "{{search}}",
+    "sort": "{{sort}}",
+    "groupBy": "{{groupBy}}",
+    "group": "{{group}}",
+    "offset": "{{offset}}",
+    "limit": "{{limit}}"
+  },
+  "synchronous": true
+},
+  overridable: ["mode", "today", "filters", "search", "sort", "groupBy", "group", "offset", "limit"],
+} as const
+// <<< callable 6af6f0d52b51f02afcc9084b
+
+// >>> callable 6af6f0d72b51f02afcc908f1
+export const LEGAL_REPOSITORY_GET = {
+  id: "e_6af78154746b8e003d208eba",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3233},
+  automationId: "6af6f0d72b51f02afcc908f1",
+  storedInputs: {
+  "automationId": "6af6f0d72b51f02afcc908f1",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "today": "{{today}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "today"],
+} as const
+// <<< callable 6af6f0d72b51f02afcc908f1
+
+// >>> callable 6af6f0d8f3a78544d06d12fe
+export const LEGAL_REPOSITORY_UPDATE = {
+  id: "e_6af78154bba6107ebbf1bd8c",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3233},
+  automationId: "6af6f0d8f3a78544d06d12fe",
+  storedInputs: {
+  "automationId": "6af6f0d8f3a78544d06d12fe",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "op": "{{op}}",
+    "value": "{{value}}",
+    "key": "{{key}}",
+    "today": "{{today}}",
+    "expectedLastUpdated": "{{expectedLastUpdated}}",
+    "confirm": "{{confirm}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "op", "value", "key", "today", "expectedLastUpdated", "confirm"],
+} as const
+// <<< callable 6af6f0d8f3a78544d06d12fe
+
+// >>> callable 6af6f0e9f3a78544d06d173a
+export const LEGAL_REPOSITORY_IMPORT = {
+  id: "e_6af78154bba6107ebbf1bd8f",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3233},
+  automationId: "6af6f0e9f3a78544d06d173a",
+  storedInputs: {
+  "automationId": "6af6f0e9f3a78544d06d173a",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "files": "{{files}}",
+    "source": "{{source}}",
+    "skipped": "{{skipped}}",
+    "batch": "{{batch}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "files", "source", "skipped", "batch"],
+} as const
+// <<< callable 6af6f0e9f3a78544d06d173a
+
+// >>> callable 6af6f0e72b51f02afcc90e53
+export const LEGAL_REPOSITORY_DOWNLOAD = {
+  id: "e_6af78155bba6107ebbf1bd92",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3233},
+  automationId: "6af6f0e72b51f02afcc90e53",
+  storedInputs: {
+  "automationId": "6af6f0e72b51f02afcc90e53",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "documentId": "{{documentId}}",
+    "groupBy": "{{groupBy}}",
+    "group": "{{group}}",
+    "filters": "{{filters}}",
+    "search": "{{search}}",
+    "today": "{{today}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "documentId", "groupBy", "group", "filters", "search", "today"],
+} as const
+// <<< callable 6af6f0e72b51f02afcc90e53
+
+// >>> callable 6af6f0ddf3a78544d06d13b3
+export const LEGAL_REPOSITORY_DELETE = {
+  id: "e_6af78155bba6107ebbf1bd98",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3233},
+  automationId: "6af6f0ddf3a78544d06d13b3",
+  storedInputs: {
+  "automationId": "6af6f0ddf3a78544d06d13b3",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "op": "{{op}}",
+    "holdId": "{{holdId}}",
+    "holdSeconds": "{{holdSeconds}}",
+    "today": "{{today}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "op", "holdId", "holdSeconds", "today"],
+} as const
+// <<< callable 6af6f0ddf3a78544d06d13b3

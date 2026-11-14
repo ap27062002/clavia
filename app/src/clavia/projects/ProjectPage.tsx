@@ -1,6 +1,7 @@
 // A project (the reference's projectPage, projectChat): what it is about, a box
-// to ask about it, and everything it gathers — its chats, and the vaults,
-// playbooks and contracts it points at — as one list.
+// to ask about it, and everything it gathers — its chats, and the playbooks
+// and contracts it points at — as one list. (Vaults went with the Vault, which the
+// Repository replaced: legal-repository-document.r.where-the-repository-sits.)
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -16,7 +17,6 @@ import { useProjectStore } from '@/clavia/data/projectStore'
 import type { Project, ProjectChat } from '@/clavia/data/projects'
 import { CONTRACT_STATUS_LABEL, labelOf, useContracts } from '@/data'
 import { useAllPlaybooks, usePlaybookClauseCounts } from '@/data/playbooks'
-import { useVaultStore } from '@/clavia/data/vaultStore'
 import { NavIcon } from '@/clavia/icons'
 import DetailPage from '@/clavia/shared/DetailPage'
 import { Face } from '@/clavia/shared/Face'
@@ -27,7 +27,7 @@ import { useSignedInName } from '@/data/signedInName'
 import { StatusMenu } from '@/clavia/projects/ProjectsListScreen'
 import { playbookChoices, projectPlaybookItems } from '@/clavia/projects/projectPlaybooks'
 
-type ItemType = 'chat' | 'vault' | 'playbook' | 'request'
+type ItemType = 'chat' | 'playbook' | 'request'
 interface Item {
   id: string
   type: ItemType
@@ -36,8 +36,8 @@ interface Item {
   updated: string
   ref: string
 }
-const TYPE: Record<ItemType, string> = { chat: 'Chat', vault: 'Vault', playbook: 'Playbook', request: 'Contract' }
-const KEY = { chat: 'chats', vault: 'vaults', playbook: 'playbooks', request: 'requests' } as const
+const TYPE: Record<ItemType, string> = { chat: 'Chat', playbook: 'Playbook', request: 'Contract' }
+const KEY = { chat: 'chats', playbook: 'playbooks', request: 'requests' } as const
 const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`
 // the project seed names contracts by their key (REQ-149), which is OBJ_lb_contract's handle
 const iso = (epoch: number | undefined) => (typeof epoch === 'number' ? new Date(epoch).toISOString() : '')
@@ -57,7 +57,7 @@ function projectThread(p: Project, c: ProjectChat, names: string[]): Thread {
           c.a ||
           (names.length
             ? `I read this against what the project holds — ${names.join(', ')}.\n\nThere is no model behind this yet, so I cannot answer a new question for real. The earlier chats in this project show what an answer looks like.`
-            : 'This project has nothing attached yet. Add a vault or a playbook to it, and I will answer from what they hold.'),
+            : 'This project has nothing attached yet. Add a playbook to it, and I will answer from what they hold.'),
       },
     ],
   }
@@ -67,8 +67,7 @@ export default function ProjectPage() {
   const { projectId } = useParams()
   const p = useProjectStore((s) => s.projects.find((x) => x.id === projectId))
   const update = useProjectStore((s) => s.update)
-  const vaults = useVaultStore((s) => s.vaults)
-  // contracts (LB-40) and playbooks (LB-49) are read live, playbooks by key; the project itself and its vaults are still the prototype's
+  // contracts (LB-40) and playbooks (LB-49) are read live, playbooks by key; the project itself is still the prototype's
   const { playbooks } = useAllPlaybooks()
   const { contracts } = useContracts()
   const seed = useChatStore((s) => s.seed)
@@ -76,7 +75,7 @@ export default function ProjectPage() {
   const navigate = useNavigate()
   const me = useSignedInName()
   const [addMenu, setAddMenu] = useState<HTMLElement | null>(null)
-  const [picking, setPicking] = useState<'vaults' | 'playbooks' | 'requests' | null>(null)
+  const [picking, setPicking] = useState<'playbooks' | 'requests' | null>(null)
   // clauses are counted for what is on screen: the project's own, or every playbook while the picker is open
   const { counts } = usePlaybookClauseCounts(picking === 'playbooks' ? playbooks.map((b) => b.playbook_key) : (p?.playbooks ?? []))
 
@@ -85,16 +84,14 @@ export default function ProjectPage() {
   /* everything in the project as one list: what it is, a line about it, when it last moved */
   const items: Item[] = [
     ...p.chats.map((c) => ({ id: `chat:${c.id}`, type: 'chat' as const, name: c.title, about: `${c.by.split(' ')[0]} asked`, updated: c.when, ref: c.id })),
-    ...p.vaults.flatMap((id) => vaults.filter((v) => v.id === id).map((v) => ({ id: `vault:${id}`, type: 'vault' as const, name: v.name, about: plural(v.files.length, 'file'), updated: v.updated, ref: id }))),
     ...projectPlaybookItems(p.playbooks, playbooks, counts),
     ...p.requests.flatMap((id) => contracts.filter((c) => c.contract_key === id).map((c) => ({ id: `req:${id}`, type: 'request' as const, name: c.title ?? id, about: labelOf(CONTRACT_STATUS_LABEL, c.status), updated: iso(c.updated_at ?? c.created_at), ref: id }))),
   ]
-  const names = [...p.vaults.map((id) => vaults.find((v) => v.id === id)?.name), ...p.playbooks.map((id) => playbooks.find((b) => b.playbook_key === id)?.name)].filter(Boolean) as string[]
+  const names = [...p.playbooks.map((id) => playbooks.find((b) => b.playbook_key === id)?.name)].filter(Boolean) as string[]
 
   const openChat = (c: ProjectChat) => navigate(`/chat/${seed(projectThread(p, c, names))}`)
   const open = (it: Item) => {
     if (it.type === 'chat') return openChat(p.chats.find((c) => c.id === it.ref)!)
-    if (it.type === 'vault') return navigate(`/vault/${it.ref}`)
     if (it.type === 'request') return navigate(`/requests/${it.ref}`)
     navigate(`/playbooks/${it.ref}`)
     openArtifact(playbookArtifact(it.ref), { route: `/playbooks/${it.ref}`, full: true, fromList: true })
@@ -110,12 +107,10 @@ export default function ProjectPage() {
       action: { label: 'Undo', onClick: () => update(p.id, (x) => Object.assign(x, before)) },
     })
   }
-  const pickFrom = (what: 'vaults' | 'playbooks' | 'requests') =>
-    (what === 'vaults'
-      ? vaults.map((v) => ({ id: v.id, label: v.name || 'Untitled vault', sub: plural(v.files.length, 'file') }))
-      : what === 'playbooks'
-        ? playbookChoices(playbooks, counts)
-        : contracts.map((c) => ({ id: c.contract_key, label: c.title ?? c.contract_key, sub: c.contract_key }))
+  const pickFrom = (what: 'playbooks' | 'requests') =>
+    (what === 'playbooks'
+      ? playbookChoices(playbooks, counts)
+      : contracts.map((c) => ({ id: c.contract_key, label: c.title ?? c.contract_key, sub: c.contract_key }))
     ).filter((x) => !p[what].includes(x.id))
 
   const columns: ListColumn<Item>[] = [
@@ -190,7 +185,7 @@ export default function ProjectPage() {
           items={items}
           getId={(it) => it.id}
           columns={columns}
-          tabs={(['chat', 'vault', 'playbook', 'request'] as ItemType[]).map((k) => ({ key: k, label: `${TYPE[k]}s`, match: (it: Item) => it.type === k }))}
+          tabs={(['chat', 'playbook', 'request'] as ItemType[]).map((k) => ({ key: k, label: `${TYPE[k]}s`, match: (it: Item) => it.type === k }))}
           cols="minmax(300px, 2.2fr) minmax(100px, 1fr) minmax(140px, 1fr) minmax(110px, 1fr) 36px"
           searchPlaceholder="Search items"
           searchText={(it) => `${it.name} ${TYPE[it.type]} ${it.about}`}
@@ -203,14 +198,13 @@ export default function ProjectPage() {
           ]}
         />
       ) : (
-        <p className="mx-proj-none">Nothing in this project yet. Ask something above, or add a vault, a playbook or a contract.</p>
+        <p className="mx-proj-none">Nothing in this project yet. Ask something above, or add a playbook or a contract.</p>
       )}
       {addMenu && (
         <PopMenu
           anchor={addMenu}
           onClose={() => setAddMenu(null)}
           items={[
-            { label: 'Vault', run: () => setPicking('vaults') },
             { label: 'Playbook', run: () => setPicking('playbooks') },
             { label: 'Contract', run: () => setPicking('requests') },
           ]}
@@ -218,7 +212,7 @@ export default function ProjectPage() {
       )}
       {picking && (
         <PickDialog
-          title={`Add ${{ vaults: 'a Vault', playbooks: 'a Playbook', requests: 'a Contract' }[picking]}`}
+          title={`Add ${{ playbooks: 'a Playbook', requests: 'a Contract' }[picking]}`}
           sub={p.name || 'Untitled project'}
           groups={[{ items: pickFrom(picking) }]}
           onClose={() => setPicking(null)}

@@ -1,0 +1,1058 @@
+// The Repository list (feat.repository-list, screen.repository-list): every fully signed
+// document the company keeps, one row each, read through `Legal Repository | List`. It replaces
+// the Vault, and behaves as the Intake list does (legal-repository-document.r.the-list-loads-
+// as-the-intake-list-does): server filters, search and sort, 25 rows a batch as you scroll, and
+// everything it shows kept in the address.
+//
+// The look is the prototype's (prototype/src/repository.js rpList), built from the Intake list's
+// own parts: its chips and their menus, its table classes, its empty, loading and error states.
+//
+// NOT IN THIS SLICE, and drawn off: Upload (the Upload menu, the pickers and the progress card,
+// feat.repository-add) and a row's or a group's Download and Delete
+// (feat.repository-download-and-delete). The details page is a placeholder (RepositoryDocumentPage).
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { toast } from 'sonner'
+import {
+  END_WINDOWS,
+  END_WINDOW_LABEL,
+  NO_FILTERS,
+  REPOSITORY_LIST,
+  REPOSITORY_PAGE_SIZE,
+  SOURCE_LABEL,
+  STATUS_LABEL,
+  TYPE_LABEL,
+  activeFilterCount,
+  chipLabel,
+  endDateValues,
+  formatDay,
+  listParams,
+  orBlank,
+  rangeLabel,
+  readRepositoryUrl,
+  todayIso,
+  useRepositoryList,
+  writeRepositoryUrl,
+  type EndWindow,
+  type InProcessRow,
+  type RepositoryFacet,
+  type RepositoryFilters,
+  type RepositoryGroup,
+  type RepositoryGroupBy,
+  type RepositoryList,
+  type RepositoryRow,
+  type RepositoryUrlState,
+} from '@/data/repository'
+import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
+import EmptyState from '@/clavia/shared/EmptyState'
+import { FilterPop, Popover, TICK } from '@/clavia/shared/Menus'
+import { ScrollMore } from '@/clavia/shared/ScrollMore'
+import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
+import { Tile } from '@/clavia/shared/cells'
+import { MONTHS_SHORT, WEEKDAYS, monthGrid } from '@/clavia/shared/DatePicker'
+import { MoreDots, SearchGlyph, SortArrow } from '@/clavia/icons'
+import { SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
+import {
+  columnsFor,
+  documentsWord,
+  gridOf,
+  inRange,
+  listBody,
+  nextSort,
+  pickDay,
+  rangeLine,
+  type RangePicks,
+  type RepositoryColumn,
+} from './repositoryView'
+import './repository.css'
+
+/** How long the search box waits after the last keystroke before it reads, as Intake's does. */
+const SEARCH_PAUSE_MS = 300
+
+type ChipKey = 'counterparty' | 'type' | 'status' | 'endDate' | 'source'
+const CHIPS: { key: ChipKey; label: string }[] = [
+  { key: 'counterparty', label: 'Counterparty' },
+  { key: 'type', label: 'Type' },
+  { key: 'status', label: 'Status' },
+  { key: 'endDate', label: 'End date' },
+  { key: 'source', label: 'Source' },
+]
+const GROUP_LABEL: Record<RepositoryGroupBy, string> = { counterparty: 'Counterparty', type: 'Type' }
+/** What a menu item not built yet says, as its tooltip. */
+const NEXT = 'Not available yet.'
+
+const Chev = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4.5 6.5 8 10l3.5-3.5" />
+  </svg>
+)
+const GroupChev = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6 3.5 10.5 8 6 12.5" />
+  </svg>
+)
+const X = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+    <path d="M4 4l8 8M12 4l-8 8" />
+  </svg>
+)
+const FoldIc = ({ open }: { open: boolean }) => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+    <path d={open ? 'm7 14 5-5 5 5M7 19.5l5-5 5 5' : 'm7 10 5 5 5-5M7 4.5l5 5 5-5'} />
+  </svg>
+)
+const Spinner = () => (
+  <svg className="wc-ic wc-spin" viewBox="0 0 18 18" aria-hidden="true">
+    <circle cx="9" cy="9" r="7" fill="none" stroke="var(--line)" strokeWidth="1.8" />
+    <path d="M9 2a7 7 0 0 1 7 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+)
+const UploadIc = () => (
+  <svg className="ico ico-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 15.5V3.5M8 7.5l4-4 4 4" />
+    <path d="M4 14v5a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-5" />
+  </svg>
+)
+
+/** One batch's read, with the whole answer the first batch carries (counts, facets, groups, In process). */
+type ListBatchRead = BatchRead<RepositoryRow> & { answer?: RepositoryList; forbidden?: boolean; reason?: string }
+type Batches = { asked: string; at: number; batches: Record<number, ListBatchRead> }
+
+/**
+ * Batches read as you scroll, kept against what was asked: a new filter, search or sort starts
+ * again at the first batch in the same render (IntakeListScreen's own pattern).
+ */
+function useBatches(asked: string) {
+  const [store, setStore] = useState<Batches>({ asked, at: 0, batches: {} })
+  const now = store.asked === asked ? store : { asked, at: 0, batches: {} }
+  const fresh = useCallback((s: Batches): Batches => (s.asked === asked ? s : { asked, at: 0, batches: {} }), [asked])
+  const loadMore = useCallback(() => setStore((s) => ({ ...fresh(s), at: fresh(s).at + 1 })), [fresh])
+  const onBatch = useCallback(
+    (at: number, read: ListBatchRead) => setStore((s) => ({ ...fresh(s), batches: { ...fresh(s).batches, [at]: read } })),
+    [fresh],
+  )
+  const list = useMemo(
+    () => mergeBatches(Array.from({ length: now.at + 1 }, (_, i) => now.batches[i]), (r) => r.id),
+    [now.batches, now.at],
+  )
+  return { at: now.at, first: now.batches[0], list, loadMore, onBatch }
+}
+
+/** One batch of the list, read and handed up; it draws nothing. */
+function ListBatch({
+  at,
+  state,
+  today,
+  group,
+  onRead,
+}: {
+  at: number
+  state: RepositoryUrlState
+  today: string
+  group?: string
+  onRead: (at: number, read: ListBatchRead) => void
+}) {
+  const params = useMemo(
+    () => listParams(state, today, { offset: at * REPOSITORY_PAGE_SIZE, group }),
+    [state, today, at, group],
+  )
+  const read = useRepositoryList(params)
+  useEffect(
+    () =>
+      onRead(at, {
+        rows: read.data?.rows,
+        loading: read.loading,
+        error: read.error ? new Error(read.error) : undefined,
+        hasMore: read.data?.hasMore,
+        total: read.data?.total,
+        refetch: read.refetch,
+        answer: read.data,
+        forbidden: read.forbidden,
+        reason: read.error,
+      }),
+    [at, read, onRead],
+  )
+  return null
+}
+
+export default function RepositoryListScreen() {
+  if (!REPOSITORY_LIST) return <NotConnected />
+  return <ConnectedList />
+}
+
+/** The data source does not exist yet: a calm word, and no request at all. */
+function NotConnected() {
+  return (
+    <div className="pb mx is-list rp">
+      <Head />
+      <div className="pb-card rp-card">
+        <EmptyState
+          size="page"
+          icon="doc"
+          title="The Repository isn't connected yet."
+          line="Signed documents will show here once it is."
+          className="mx-alt"
+        />
+      </div>
+    </div>
+  )
+}
+
+/** The title, and Upload: off until the next slice (feat.repository-add) brings the Upload menu. */
+function Head() {
+  return (
+    <header className="lib-head pb-head">
+      <h1 className="view-title">Repository</h1>
+      <div className="mx-head-ctas">
+        {/* TODO(feat.repository-add): Upload opens the Upload menu (Upload Files, SharePoint,
+            Google Drive) and the progress card. Drawn, and off, until that slice. */}
+        <button className="btn btn--primary pb-new" type="button" disabled title="Upload is not available yet.">
+          <UploadIc />
+          Upload
+        </button>
+      </div>
+    </header>
+  )
+}
+
+function ConnectedList() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  // "Today" is the person's own date, taken when the list is opened
+  // (legal-repository-document.r.today-is-the-persons-own-date, end-date-windows-count-from-today)
+  const [today] = useState(todayIso)
+  const [params, setParams] = useSearchParams()
+  const state = useMemo(() => readRepositoryUrl(params), [params])
+  const { filters, q: query, sort, group } = state
+  // A patch, or a function of the address AS IT IS NOW, so two changes in one tick never drop one
+  const setList = useCallback(
+    (patch: Partial<RepositoryUrlState> | ((now: RepositoryUrlState) => Partial<RepositoryUrlState>), replace = false) =>
+      setParams(
+        (p) => {
+          const now = readRepositoryUrl(p)
+          return writeRepositoryUrl(p, { ...now, ...(typeof patch === 'function' ? patch(now) : patch) })
+        },
+        { replace },
+      ),
+    [setParams],
+  )
+  const setFilters = (change: (f: RepositoryFilters) => RepositoryFilters) => setList((now) => ({ filters: change(now.filters) }))
+  // "All N" and Clear filters empty the five chips and keep the search, grouping and sort
+  // (legal-repository-document.r.all-n-clears-filters-only)
+  const clearFilters = () => setList({ filters: NO_FILTERS })
+
+  // What is typed, and what has been sent: the read waits for a pause in typing (as Intake's)
+  const [typed, setTyped] = useState(query)
+  const sent = useRef(query)
+  if (query !== sent.current) {
+    sent.current = query
+    if (typed !== query) setTyped(query)
+  }
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (typed === sent.current) return
+      sent.current = typed
+      setList({ q: typed }, true)
+    }, SEARCH_PAUSE_MS)
+    return () => clearTimeout(t)
+  }, [typed, setList])
+
+  const [pop, setPop] = useState<{ key: ChipKey | 'group'; anchor: HTMLElement } | null>(null)
+  const closePop = useCallback(() => setPop(null), [])
+  const openPop = (key: ChipKey | 'group') => (e: React.MouseEvent<HTMLElement>) => {
+    e.stopPropagation()
+    const el = e.currentTarget
+    // a second click on its chip closes it; another chip opens in its place
+    setPop((p) => (p?.key === key ? null : { key, anchor: el }))
+  }
+
+  // ── the reads ──
+  const asked = JSON.stringify([state, today])
+  const { at, first, list, loadMore, onBatch } = useBatches(asked)
+  // A new sort, filter or search keeps what is on screen until its first batch answers, drawn
+  // faded and taking no clicks (as Intake's does): the table blanking on every click read as lost.
+  const held = useRef<{ rows: RepositoryRow[]; answer?: RepositoryList }>({ rows: [] })
+  if (!list.loading && !list.failed && first?.answer) held.current = { rows: list.rows, answer: first.answer }
+  const stale = list.loading && !!held.current.answer
+  const rows = stale ? held.current.rows : list.rows
+  const answer = first?.answer ?? (stale ? held.current.answer : undefined)
+
+  const filtersOn = activeFilterCount(filters) > 0
+  const groups = group ? (answer?.groups ?? []) : []
+  const body = listBody({
+    available: true,
+    forbidden: !!first?.forbidden,
+    error: list.failed && !first?.forbidden,
+    loading: list.loading && !stale,
+    shown: group ? groups.length : rows.length,
+    all: answer?.all ?? 0,
+    filtersOn,
+    query,
+  })
+  const inProcess = answer?.inProcess ?? []
+  const cols = columnsFor(group)
+
+  // ── groups: one level, each open or closed, all open to start ──
+  const [closed, setClosed] = useState<Record<string, true>>({})
+  const groupKey = (g: RepositoryGroup) => g.value || '~none'
+  const anyShut = groups.some((g) => closed[groupKey(g)])
+  const toggleGroup = (g: RepositoryGroup, to?: boolean) =>
+    setClosed((c) => {
+      const k = groupKey(g)
+      const open = to ?? !!c[k]
+      const next = { ...c }
+      if (open) delete next[k]
+      else next[k] = true
+      return next
+    })
+
+  const from = location.search
+  const openRow = (r: RepositoryRow) => navigate(`/repository/${encodeURIComponent(r.id)}`, { state: { from } })
+
+  // ── the toolbar ──
+  const facets = answer?.facets
+  const nameOf = (key: ChipKey, v: string): string => {
+    const f = facets?.[key].find((x) => x.value === v)
+    if (f?.label) return f.label
+    if (key === 'type') return (TYPE_LABEL as Record<string, string>)[v] ?? v
+    if (key === 'status') return (STATUS_LABEL as Record<string, string>)[v] ?? v
+    if (key === 'source') return (SOURCE_LABEL as Record<string, string>)[v] ?? v
+    return v
+  }
+  const chipValues = (key: ChipKey): string[] =>
+    key === 'endDate' ? endDateValues(filters.endDate) : filters[key].map((v) => nameOf(key, v))
+
+  const toolbar = (
+    <div className="pb-bar-list has-drops rp-bar">
+      <div className="mx-drops">
+        <button className="mx-dd is-view rp-all" type="button" onClick={clearFilters}>
+          All
+          <span className={`mx-dd-n${answer ? '' : ' is-reading'}`}>{answer?.all ?? 0}</span>
+        </button>
+        <span className="mx-drops-sep" />
+        {CHIPS.map((c) => {
+          const values = chipValues(c.key)
+          return (
+            <button
+              key={c.key}
+              className={`mx-dd${values.length ? ' is-on' : ''}`}
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={pop?.key === c.key}
+              onClick={openPop(c.key)}
+            >
+              {chipLabel(c.label, values)}
+              <span className="mx-dd-c">
+                <Chev />
+              </span>
+            </button>
+          )
+        })}
+        {filtersOn && (
+          <button className="mx-dd rp-clear" type="button" onClick={clearFilters}>
+            Clear filters
+          </button>
+        )}
+      </div>
+      <div className="rp-bar-r">
+        <button
+          className={`mx-dd rp-group${group ? ' is-on' : ''}`}
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={pop?.key === 'group'}
+          onClick={openPop('group')}
+        >
+          {group ? `Group: ${GROUP_LABEL[group]}` : 'Group'}
+          <span className="mx-dd-c">
+            <Chev />
+          </span>
+        </button>
+        {group && (
+          <button
+            className="pbv-icon rp-fold"
+            type="button"
+            aria-label={anyShut ? 'Expand all' : 'Collapse all'}
+            title={anyShut ? 'Expand all' : 'Collapse all'}
+            onClick={() => setClosed(anyShut ? {} : Object.fromEntries(groups.map((g) => [groupKey(g), true as const])))}
+          >
+            <FoldIc open={!anyShut} />
+          </button>
+        )}
+        <div className="pb-find pb-list-find">
+          <button className="pb-find-btn" type="button" aria-hidden="true" tabIndex={-1}>
+            <SearchGlyph />
+          </button>
+          <input
+            type="search"
+            placeholder="Search documents"
+            aria-label="Search documents"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            onKeyDown={(e) => {
+              // Escape clears the search (legal-repository-document.r.search-matches-name-counterparty-and-type)
+              if (e.key === 'Escape' && typed) {
+                e.stopPropagation()
+                setTyped('')
+                sent.current = ''
+                setList({ q: '' }, true)
+              }
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  )
+
+  // ── the chip menus ──
+  const menu = (() => {
+    if (!pop) return null
+    if (pop.key === 'group')
+      return (
+        <Popover anchor={pop.anchor} onClose={closePop} className="mx-fpop is-one rp-gpop" label="Group">
+          <div className="mx-fpop-secs" role="menu" aria-label="Group">
+            <div className="mx-fpop-sec">
+              {(['counterparty', 'type'] as const).map((k) => {
+                const on = group === k
+                return (
+                  <div key={k} className="rp-gopt">
+                    <button
+                      className={`mx-fpop-opt${on ? ' is-on' : ''}`}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={on}
+                      onClick={() => {
+                        closePop()
+                        if (!on) {
+                          setClosed({})
+                          setList({ group: k })
+                        }
+                      }}
+                    >
+                      <span className="mx-fpop-box">{TICK}</span>
+                      <span className="mx-fpop-t">{GROUP_LABEL[k]}</span>
+                    </button>
+                    {on && (
+                      <button
+                        className="rp-gx"
+                        type="button"
+                        aria-label="Remove grouping"
+                        title="Remove grouping"
+                        onClick={() => {
+                          closePop()
+                          setList({ group: '' })
+                        }}
+                      >
+                        <X />
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </Popover>
+      )
+    if (pop.key === 'endDate')
+      return (
+        <EndDateMenu
+          anchor={pop.anchor}
+          onClose={closePop}
+          value={filters.endDate}
+          facets={facets?.endDate ?? []}
+          today={today}
+          onChange={(endDate) => setFilters((f) => ({ ...f, endDate }))}
+        />
+      )
+    const key = pop.key
+    const chip = CHIPS.find((c) => c.key === key)!
+    const on = filters[key]
+    // only the values some document has, with their counts (legal-repository-document.r.a-chip-offers-only-values-in-use);
+    // a ticked value no document has now stays, so it can be unticked
+    const offered: RepositoryFacet[] = [
+      ...(facets?.[key] ?? []),
+      ...on.filter((v) => !facets?.[key].some((f) => f.value === v)).map((v) => ({ value: v, label: nameOf(key, v), count: 0 })),
+    ]
+    const markOf = (v: string): ReactNode =>
+      key === 'status' ? (
+        <StatusIcon status={v} />
+      ) : key === 'source' ? (
+        <span className="mx-fpop-av rp-fpop-src">
+          <SourceIcon source={v} />
+        </span>
+      ) : undefined
+    return (
+      <FilterPop
+        anchor={pop.anchor}
+        onClose={closePop}
+        label={chip.label}
+        note={!answer ? 'Loading…' : offered.length ? undefined : 'No values yet'}
+        options={offered.map((f) => ({
+          key: f.value,
+          label: f.label || nameOf(key, f.value),
+          on: on.includes(f.value),
+          mark: markOf(f.value),
+          n: <span className="mx-fpop-n">{f.count}</span>,
+        }))}
+        onToggle={(v) => setFilters((f) => ({ ...f, [key]: f[key].includes(v) ? f[key].filter((x) => x !== v) : [...f[key], v] }))}
+      />
+    )
+  })()
+
+  // ── the table ──
+  const head = (
+    <div className="pb-tr pb-thead" role="row">
+      {cols.map((c) => {
+        const on = sort.field === c.sort
+        return (
+          <button
+            key={c.key}
+            className={`pb-th rp-c-${c.key}${on ? ' is-on' : ''}`}
+            type="button"
+            role="columnheader"
+            aria-sort={on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
+            onClick={() => setList({ sort: nextSort(sort, c.sort) })}
+          >
+            {c.label}
+            <span className="pb-th-ar" data-dir={on ? (sort.dir === 'asc' ? 1 : -1) : 0}>
+              <SortArrow />
+            </span>
+          </button>
+        )
+      })}
+      <span className="pb-th pb-th-act" role="columnheader" aria-label="Actions" />
+    </div>
+  )
+
+  const shownBody = (() => {
+    switch (body) {
+      case 'forbidden':
+        return <EmptyState size="page" icon="lock" title="The Repository is not available" line="It is open to the legal team only." className="mx-alt" />
+      case 'error':
+        return (
+          <EmptyState
+            size="page"
+            tone="error"
+            title="The Repository could not be loaded"
+            line={first?.reason || 'Try again in a moment.'}
+            actions={[{ label: 'Retry', onClick: list.retry }]}
+            className="mx-alt"
+          />
+        )
+      case 'loading':
+        return (
+          <div className="pb-loading" role="status" aria-label="Loading">
+            <span className="pb-loading-spin" />
+          </div>
+        )
+      case 'none-yet':
+        return <EmptyState size="page" icon="doc" title="No documents yet." className="mx-alt" />
+      case 'no-match-filters':
+        return (
+          <EmptyState
+            size="page"
+            icon="search"
+            title="No documents match these filters"
+            line="Take a filter off, or clear them all to see every document in this view."
+            actions={[{ label: 'Clear filters', onClick: clearFilters }]}
+            className="mx-alt"
+          />
+        )
+      case 'no-match-search':
+        return (
+          <EmptyState
+            size="page"
+            icon="search"
+            title={`Nothing matches “${query.trim()}”`}
+            line="Try another word, or clear the search."
+            actions={filtersOn ? [{ label: 'Clear filters', onClick: clearFilters }] : undefined}
+            className="mx-alt"
+          />
+        )
+      default:
+        return null
+    }
+  })()
+
+  // the table shows while it has In process rows or rows to draw
+  const showTable = (body === 'rows' || inProcess.length > 0) && body !== 'forbidden' && body !== 'error' && body !== 'loading'
+
+  return (
+    <div className="pb mx is-list rp">
+      <Head />
+      <div className={`pb-card has-filters rp-card${stale ? ' is-stale' : ''}`}>
+        {toolbar}
+        <div
+          className="pb-table rp-table"
+          role="table"
+          aria-label="Repository"
+          hidden={!showTable}
+          style={{ '--pb-cols': gridOf(cols) } as CSSProperties}
+        >
+          {head}
+          <div className="pb-tbody" role="rowgroup">
+            {/* the uploader's own files still being checked: always at the top, whatever the
+                filter, search or grouping (legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top) */}
+            {inProcess.map((x) => (
+              <InProcessLine key={x.importId} x={x} cols={cols} />
+            ))}
+            {body === 'rows' &&
+              (group
+                ? groups.map((g) => {
+                    const k = groupKey(g)
+                    const open = !closed[k]
+                    return (
+                      <GroupSection
+                        key={k}
+                        g={g}
+                        open={open}
+                        onToggle={(to) => toggleGroup(g, to)}
+                        state={state}
+                        today={today}
+                        cols={cols}
+                        onOpen={openRow}
+                      />
+                    )
+                  })
+                : rows.map((r) => <RowLine key={r.id} r={r} cols={cols} onOpen={openRow} />))}
+          </div>
+        </div>
+        {shownBody}
+        {/* ONE BATCH AHEAD, as Intake reads: the batch after the last one shown is asked for
+            only once the last batch says there is one. Grouped, the groups read their own rows. */}
+        {Array.from({ length: group ? 1 : at + (list.hasMore ? 2 : 1) }, (_, i) => (
+          <ListBatch key={`${asked}:${i}`} at={i} state={state} today={today} onRead={onBatch} />
+        ))}
+        {!group && body === 'rows' && (
+          <ScrollMore hasMore={list.hasMore} loadingMore={list.loadingMore} failed={list.moreFailed} onMore={loadMore} onRetry={list.retry} count={rows.length} />
+        )}
+      </div>
+      {menu}
+    </div>
+  )
+}
+
+// ─── Rows ────────────────────────────────────────────────────────────────────────
+
+/** Text cut to fit with "…", shown in full on hover (legal-repository-document.r.cut-text-shows-in-full-on-hover). */
+const Cut = ({ text }: { text: string }) =>
+  text ? (
+    <span className="rp-cut" title={text}>
+      {text}
+    </span>
+  ) : (
+    <span className="rqv-none">—</span>
+  )
+
+function cellOf(c: RepositoryColumn, r: RepositoryRow): ReactNode {
+  switch (c.key) {
+    case 'name':
+      return (
+        <>
+          <Tile kind="file" ext={r.fileFormat === 'docx' ? 'doc' : r.fileFormat || 'pdf'} />
+          <span className="pb-row-name" title={r.name}>
+            {orBlank(r.name)}
+          </span>
+        </>
+      )
+    case 'counterparty':
+      return <Cut text={r.counterparty} />
+    case 'type':
+      return <Cut text={r.typeLabel} />
+    case 'status':
+      return <StatusCell status={r.status} label={r.statusLabel} />
+    case 'endDate':
+      return r.endDate ? <span className="mx-due">{formatDay(r.endDate)}</span> : <span className="rqv-none">—</span>
+    case 'source':
+      return <SourceCell source={r.source} label={r.sourceLabel} />
+  }
+}
+
+function RowLine({ r, cols, onOpen }: { r: RepositoryRow; cols: RepositoryColumn[]; onOpen: (r: RepositoryRow) => void }) {
+  return (
+    <div
+      className="pb-tr pb-row"
+      role="row"
+      tabIndex={0}
+      onClick={() => onOpen(r)}
+      onKeyDown={(e) => {
+        // Enter on a focused row opens it (legal-repository-document.r.the-keyboard-way)
+        if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(r)
+      }}
+    >
+      {cols.map((c, i) => (
+        <span key={c.key} className={`pb-td rp-c-${c.key}${i === 0 ? ' pb-td-name' : ''}`} role="cell">
+          {cellOf(c, r)}
+        </span>
+      ))}
+      <span className="pb-td pb-td-act" role="cell" onClick={(e) => e.stopPropagation()}>
+        <RowMore
+          label={`Actions for ${r.name}`}
+          items={[
+            { label: 'View details', icon: 'files', run: () => onOpen(r) },
+            // TODO(feat.repository-download-and-delete): Download (Legal Repository | Download, op "one")
+            // and Delete (Legal Repository | Delete, op "hold", with Undo) come in the next slice
+            { label: 'Download', icon: 'download', disabled: true, why: NEXT, run: () => {} },
+            { rule: true },
+            { label: 'Delete', icon: 'trash', danger: true, disabled: true, why: NEXT, run: () => {} },
+          ]}
+        />
+      </span>
+    </div>
+  )
+}
+
+/** A ⋯ and its menu. */
+function RowMore({ label, items }: { label: string; items: MenuEntry[] }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  return (
+    <>
+      <button
+        className="pb-row-more"
+        type="button"
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={!!anchor}
+        onClick={(e) => {
+          e.stopPropagation()
+          const el = e.currentTarget
+          setAnchor((a) => (a ? null : el))
+        }}
+      >
+        <MoreDots />
+      </button>
+      {anchor && <PopMenu anchor={anchor} items={items} onClose={() => setAnchor(null)} />}
+    </>
+  )
+}
+
+/** One of your files still being checked: its name and In process, nothing else, and it does not open. */
+function InProcessLine({ x, cols }: { x: InProcessRow; cols: RepositoryColumn[] }) {
+  const say = () => toast(`${x.fileName} is still being imported.`)
+  const ext = /\.([a-z0-9]{2,4})$/i.exec(x.fileName)?.[1]?.toLowerCase()
+  return (
+    <div
+      className="pb-tr pb-row is-proc"
+      role="row"
+      tabIndex={0}
+      aria-disabled="true"
+      onClick={say}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && e.target === e.currentTarget) say()
+      }}
+    >
+      {cols.map((c, i) => (
+        <span key={c.key} className={`pb-td rp-c-${c.key}${i === 0 ? ' pb-td-name' : ''}`} role="cell">
+          {i === 0 && (
+            <>
+              <Tile kind="file" ext={ext === 'docx' ? 'doc' : ext || 'pdf'} />
+              <span className="pb-row-name" title={x.fileName}>
+                {x.fileName}
+              </span>
+              <span className="rp-proc" role="status" title={x.stepLabel || undefined}>
+                <span className="rp-proc-ic">
+                  <Spinner />
+                </span>
+                In process
+              </span>
+            </>
+          )}
+        </span>
+      ))}
+      {/* no Download and no Delete on a file still being imported (the backend contract) */}
+      <span className="pb-td pb-td-act" role="cell" />
+    </div>
+  )
+}
+
+// ─── Groups ──────────────────────────────────────────────────────────────────────
+
+/**
+ * One group: its header, then its rows, read with `group` set to its value, 25 at a time, and
+ * only once the header comes within reach, so grouping by a long list of counterparties does not
+ * read every group at once.
+ */
+function GroupSection({
+  g,
+  open,
+  onToggle,
+  state,
+  today,
+  cols,
+  onOpen,
+}: {
+  g: RepositoryGroup
+  open: boolean
+  onToggle: (to?: boolean) => void
+  state: RepositoryUrlState
+  today: string
+  cols: RepositoryColumn[]
+  onOpen: (r: RepositoryRow) => void
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const reached = useInReach(ref, open)
+  const name = g.name || (state.group === 'counterparty' ? 'No counterparty' : g.value)
+  return (
+    <>
+      <div
+        ref={ref}
+        className={`pb-tr rp-grp${open ? '' : ' is-shut'}`}
+        role="row"
+        tabIndex={0}
+        aria-expanded={open}
+        // screen readers hear the name and its count (legal-repository-document.r.a-group-header-says-its-name-and-count)
+        aria-label={`${name}, ${documentsWord(g.count)}`}
+        onClick={() => onToggle()}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return
+          // Enter or Space toggles, ← closes, → opens (legal-repository-document.r.the-keyboard-way)
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onToggle()
+          } else if (e.key === 'ArrowLeft' && open) onToggle(false)
+          else if (e.key === 'ArrowRight' && !open) onToggle(true)
+        }}
+      >
+        <span className="rp-grp-in" role="cell">
+          <span className="rp-grp-chev">
+            <GroupChev />
+          </span>
+          <span className="rp-grp-t">{name}</span>
+          <span className="rp-grp-n" aria-hidden="true">
+            {g.count}
+          </span>
+          <span className="rp-grp-act" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+            <RowMore
+              label={`Actions for ${name}`}
+              // TODO(feat.repository-download-and-delete): Download ZIP (Legal Repository | Download, op "group")
+              items={[{ label: 'Download ZIP', icon: 'download', disabled: true, why: NEXT, run: () => {} }]}
+            />
+          </span>
+        </span>
+      </div>
+      {open && reached && <GroupRows g={g} state={state} today={today} cols={cols} onOpen={onOpen} />}
+    </>
+  )
+}
+
+function GroupRows({
+  g,
+  state,
+  today,
+  cols,
+  onOpen,
+}: {
+  g: RepositoryGroup
+  state: RepositoryUrlState
+  today: string
+  cols: RepositoryColumn[]
+  onOpen: (r: RepositoryRow) => void
+}) {
+  const asked = JSON.stringify([state, today, g.value])
+  const { at, list, loadMore, onBatch } = useBatches(asked)
+  return (
+    <>
+      {list.rows.map((r) => (
+        <RowLine key={r.id} r={r} cols={cols} onOpen={onOpen} />
+      ))}
+      {list.loading && (
+        <div className="rp-grp-wait" role="status">
+          Loading…
+        </div>
+      )}
+      {list.failed && (
+        <div className="rp-grp-wait" role="alert">
+          This group could not be loaded.{' '}
+          <button className="pb-btn" type="button" onClick={list.retry}>
+            Retry
+          </button>
+        </div>
+      )}
+      {Array.from({ length: at + (list.hasMore ? 2 : 1) }, (_, i) => (
+        <ListBatch key={`${asked}:${i}`} at={i} state={state} today={today} group={g.value} onRead={onBatch} />
+      ))}
+      {!list.loading && !list.failed && (
+        <ScrollMore hasMore={list.hasMore} loadingMore={list.loadingMore} failed={list.moreFailed} onMore={loadMore} onRetry={list.retry} count={list.rows.length} />
+      )}
+    </>
+  )
+}
+
+/** True once the element has come within about a screen of the list's scroller; stays true. */
+function useInReach(ref: React.RefObject<HTMLElement | null>, active: boolean) {
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || seen || !active) return
+    let root: HTMLElement | null = null
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      const y = getComputedStyle(p).overflowY
+      if (y === 'auto' || y === 'scroll') {
+        root = p
+        break
+      }
+    }
+    const io = new IntersectionObserver((s) => s.some((x) => x.isIntersecting) && setSeen(true), { root, rootMargin: '800px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [ref, seen, active])
+  return seen
+}
+
+// ─── The End date menu (legal-repository-document.r.end-date-windows-count-from-today) ──
+
+const iso = (d: Date) => todayIso(d)
+
+function EndDateMenu({
+  anchor,
+  onClose,
+  value,
+  facets,
+  today,
+  onChange,
+}: {
+  anchor: HTMLElement
+  onClose: () => void
+  value: RepositoryFilters['endDate']
+  facets: RepositoryFacet[]
+  today: string
+  onChange: (v: RepositoryFilters['endDate']) => void
+}) {
+  const [view, setView] = useState<'list' | 'calendar'>('list')
+  const hasRange = !!value.from && !!value.to
+  const countOf = (w: EndWindow) => facets.find((f) => f.value === w)?.count ?? 0
+  const toggle = (w: EndWindow) =>
+    onChange({ ...value, windows: value.windows.includes(w) ? value.windows.filter((x) => x !== w) : [...value.windows, w] })
+  return (
+    <Popover anchor={anchor} onClose={onClose} className="mx-fpop is-one rp-endpop" label="End date">
+      {view === 'list' ? (
+        <div className="mx-fpop-secs">
+          <div className="mx-fpop-sec">
+            {END_WINDOWS.map((w) => {
+              const on = value.windows.includes(w)
+              return (
+                <button key={w} className={`mx-fpop-opt${on ? ' is-on' : ''}`} type="button" role="menuitemcheckbox" aria-checked={on} onClick={() => toggle(w)}>
+                  <span className="mx-fpop-box">{TICK}</span>
+                  <span className="mx-fpop-t">{END_WINDOW_LABEL[w]}</span>
+                  <span className="mx-fpop-n">{countOf(w)}</span>
+                </button>
+              )
+            })}
+          </div>
+          <div className="mx-fpop-sec">
+            <div className="rp-gopt">
+              <button
+                className={`mx-fpop-opt${hasRange ? ' is-on' : ''}`}
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setView('calendar')}
+              >
+                <span className="mx-fpop-box">{TICK}</span>
+                <span className="mx-fpop-t">{hasRange ? rangeLabel(value.from, value.to) : 'Custom range…'}</span>
+              </button>
+              {hasRange && (
+                <button className="rp-gx" type="button" aria-label="Remove the range" title="Remove the range" onClick={() => onChange({ ...value, from: '', to: '' })}>
+                  <X />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <RangeCalendar
+          today={today}
+          start={{ start: value.from, end: value.to }}
+          onBack={() => setView('list')}
+          onApply={(p) => {
+            onChange({ ...value, from: p.start, to: p.end })
+            setView('list')
+          }}
+        />
+      )}
+    </Popover>
+  )
+}
+
+/** The range calendar, inside the End date menu: built like the app's own date picker, with no Today link. */
+function RangeCalendar({
+  today,
+  start,
+  onBack,
+  onApply,
+}: {
+  today: string
+  start: RangePicks
+  onBack: () => void
+  onApply: (p: RangePicks) => void
+}) {
+  // reopening a range starts from it
+  const [picks, setPicks] = useState<RangePicks>(start)
+  const first = start.start || today
+  const [shown, setShown] = useState(() => new Date(Number(first.slice(0, 4)), Number(first.slice(5, 7)) - 1, 1))
+  const grid = monthGrid(shown.getFullYear(), shown.getMonth())
+  const step = (n: number) => setShown((d) => new Date(d.getFullYear(), d.getMonth() + n, 1))
+  const gridRef = useRef<HTMLDivElement>(null)
+  // arrow keys move between days, a week up or down (legal-repository-document.r.the-keys-the-request-does-not-give)
+  const arrows = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]
+    if (!by) return
+    const days = [...(gridRef.current?.querySelectorAll<HTMLButtonElement>('.cv-cal-d') ?? [])]
+    const i = days.indexOf(document.activeElement as HTMLButtonElement)
+    if (i < 0) return
+    e.preventDefault()
+    days[Math.max(0, Math.min(days.length - 1, i + by))]?.focus()
+  }
+  return (
+    <div className="rp-cal">
+      <div className="cv-cal-head">
+        <button className="cv-cal-nav" type="button" aria-label="Previous month" onClick={() => step(-1)}>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10 3.5 5.5 8l4.5 4.5" />
+          </svg>
+        </button>
+        <span className="cv-cal-m">
+          {MONTHS_SHORT[shown.getMonth()]} {shown.getFullYear()}
+        </span>
+        <button className="cv-cal-nav" type="button" aria-label="Next month" onClick={() => step(1)}>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 3.5 10.5 8 6 12.5" />
+          </svg>
+        </button>
+      </div>
+      <div className="cv-cal-wk" aria-hidden="true">
+        {WEEKDAYS.map((d) => (
+          <span key={d}>{d}</span>
+        ))}
+      </div>
+      <div className="cv-cal-grid" role="grid" ref={gridRef} onKeyDown={arrows}>
+        {grid.map(({ date, inMonth }) => {
+          const day = iso(date)
+          const end = day === picks.start || day === picks.end
+          return (
+            <button
+              key={day}
+              className={`cv-cal-d${inMonth ? '' : ' is-out'}${end ? ' is-on' : inRange(picks, day) ? ' rp-in' : ''}${day === today ? ' is-today' : ''}`}
+              type="button"
+              aria-label={formatDay(day)}
+              aria-pressed={end}
+              onClick={() => setPicks((p) => pickDay(p, day))}
+            >
+              {date.getDate()}
+            </button>
+          )
+        })}
+      </div>
+      <p className="rp-cal-line" aria-live="polite">
+        {rangeLine(picks)}
+      </p>
+      <div className="rp-cal-foot">
+        <button className="pb-btn" type="button" onClick={onBack}>
+          Back
+        </button>
+        <button className="pb-btn pb-btn--primary" type="button" disabled={!picks.start || !picks.end} onClick={() => onApply(picks)}>
+          Apply
+        </button>
+      </div>
+    </div>
+  )
+}
+

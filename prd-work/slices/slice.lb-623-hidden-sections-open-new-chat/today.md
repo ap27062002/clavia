@@ -28,9 +28,9 @@ frame now passes through one gate, ThisPhaseOnly, which reads railNav's HIDDEN_T
 
 | gap id | kind | book id | code does |
 |---|---|---|---|
-| rule-differs:chat-thread.start.r.a-hidden-section-address-opens-new-chat.hidden-page-opens | rule-differs | chat-thread.start.r.a-hidden-section-address-opens-new-chat | a hidden section's routes still open by address, so sign-in's return lands on a page the menu hides |
+| rule-differs:chat-thread.start.r.a-hidden-section-address-opens-new-chat.hidden-page-opens | rule-differs | chat-thread.r.a-hidden-section-address-opens-new-chat | a hidden section's routes still open by address, so sign-in's return lands on a page the menu hides |
 
-Seeds given to find_touched.py: chat-thread.start.r.a-hidden-section-address-opens-new-chat (and the gap row's own book id, the same rule).
+Seeds given to find_touched.py: chat-thread.r.a-hidden-section-address-opens-new-chat (and the gap row's own book id, the same rule).
 
 ## 2. Rows it touches
 | id | page | role | why | claims |
@@ -52,14 +52,11 @@ Seeds given to find_touched.py: chat-thread.start.r.a-hidden-section-address-ope
 | chat-thread.start.k.same-time | part-1-chat/chat-thread/start.md | not touched | reached through chat-thread (row of chat-thread.start); the change is which page an address opens, in the router only | n/a: not touched |
 | chat-thread.start.k.time | part-1-chat/chat-thread/start.md | not touched | reached through chat-thread (row of chat-thread.start); the change is which page an address opens, in the router only | n/a: not touched |
 | chat-thread.start.k.who-may | part-1-chat/chat-thread/start.md | not touched | reached through chat-thread (row of chat-thread.start); the change is which page an address opens, in the router only | n/a: not touched |
-| chat-thread.start.r.a-hidden-section-address-opens-new-chat | part-1-chat/chat-thread/start.md | changes | the gap row's rule: an address in a hidden section must open New Chat; target text kept | t.01, t.02, t.03 |
+| chat-thread.r.a-hidden-section-address-opens-new-chat | part-1-chat/chat-thread/00-about.md | changes | the gap row's rule: an address in a hidden section must open New Chat; target text kept | t.01, t.02, t.03 |
 | chat-thread.start.r.a-request-page-ask-leaves-this-surface | part-1-chat/chat-thread/start.md | not touched | reached through chat-thread (row of chat-thread.start); the change is which page an address opens, in the router only | n/a: not touched |
-| chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed | part-1-chat/chat-thread/start.md | not touched | reached through chat-thread (row of chat-thread.start); the change is which page an address opens, in the router only | n/a: not touched |
 | chat-thread.start.r.puts-the-message-first-and-then-runs | part-1-chat/chat-thread/start.md | not touched | reached through chat-thread (row of chat-thread.start); the change is which page an address opens, in the router only | n/a: not touched |
 | chat-thread.start.r.the-handle-counts-up-and-starts-again | part-1-chat/chat-thread/start.md | not touched | reached through chat-thread (row of chat-thread.start); the change is which page an address opens, in the router only | n/a: not touched |
-| chat-thread.start.r.the-same-vault-question-reopens-its-conversation | part-1-chat/chat-thread/start.md | not touched | reached through chat-thread (row of chat-thread.start); the change is which page an address opens, in the router only | n/a: not touched |
 | chat-thread.start.r.title-is-cut-at-38 | part-1-chat/chat-thread/start.md | not touched | reached through chat-thread (row of chat-thread.start); the change is which page an address opens, in the router only | n/a: not touched |
-| chat-thread.start.t.vault-ask-clavia | part-1-chat/chat-thread/start.md | not touched | reached through chat-thread (row of chat-thread.start); the change is which page an address opens, in the router only | n/a: not touched |
 | chat-thread.start~chat-turn.s.running | part-1-chat/chat-thread/start.md | not touched | reached through chat-thread (row of chat-thread.start); the change is which page an address opens, in the router only | n/a: not touched |
 | chat-turn.l.artifact-thread | part-1-chat/chat-turn/00-about.md | not touched | reached through chat-thread (points at chat-thread); the change is which page an address opens, in the router only | n/a: not touched |
 | chat-turn.s.running | part-1-chat/chat-turn/00-about.md | not touched | reached through chat-thread (part-way state that reaches chat-thread); the change is which page an address opens, in the router only | n/a: not touched |
@@ -79,9 +76,9 @@ Seeds given to find_touched.py: chat-thread.start.r.a-hidden-section-address-ope
 ## 4. What the code does now
 | id | claim | book id | source | agree |
 |---|---|---|---|---|
-| t.01 | An address in a section hidden this phase opens New Chat at `/`, replacing the address in history. | chat-thread.start.r.a-hidden-section-address-opens-new-chat | fe:App.tsx "return inHiddenSection(pathname) ?" | yes |
-| t.02 | A hidden section's own page and every page under it count, whatever the case of the address; a section that only starts with the same letters does not. | chat-thread.start.r.a-hidden-section-address-opens-new-chat | fe:clavia/railNav.ts "path.startsWith(`${to}/`)) return true" | yes |
-| t.03 | The gate wraps every page inside the app's frame, so the sections not hidden (New Chat, a conversation, History, Playbooks, Intake, Review, Settings) open as addressed. | chat-thread.start.r.a-hidden-section-address-opens-new-chat | fe:App.tsx "function ThisPhaseOnly({ children }: { children: ReactNode })" | yes |
+| t.01 | An address in a section hidden this phase opens New Chat at `/`, replacing the address in history. | chat-thread.r.a-hidden-section-address-opens-new-chat | fe:App.tsx "return inHiddenSection(pathname) ?" | yes |
+| t.02 | A hidden section's own page and every page under it count, whatever the case of the address; a section that only starts with the same letters does not. | chat-thread.r.a-hidden-section-address-opens-new-chat | fe:clavia/railNav.ts "path.startsWith(`${to}/`)) return true" | yes |
+| t.03 | The gate wraps every page inside the app's frame, so the sections not hidden (New Chat, a conversation, History, Playbooks, Intake, Review, Settings) open as addressed. | chat-thread.r.a-hidden-section-address-opens-new-chat | fe:App.tsx "function ThisPhaseOnly({ children }: { children: ReactNode })" | yes |
 
 ## 5. Hidden links
 

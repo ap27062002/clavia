@@ -2,8 +2,9 @@
 // the document itself beside its fields — its wording typed where it is read,
 // every blank a chip named by its field, and Add Field puts a new blank where
 // the caret was. Used, it is a document being made: the blanks fill as the
-// fields are typed, from a sentence about the deal, or from a document in a
-// vault, and Create Draft hands it to a conversation.
+// fields are typed or from a sentence about the deal, and Create Draft hands it
+// to a conversation. (Fill from a document in a vault went with the Vault, which
+// the Repository replaced.)
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -11,9 +12,7 @@ import { useChatStore } from '@/clavia/chat/chatStore'
 import { pbUid } from '@/clavia/data/pbFormat'
 import { useTemplateStore } from '@/clavia/data/templateStore'
 import type { Template, TemplateBlock } from '@/clavia/data/templates'
-import { useVaultStore } from '@/clavia/data/vaultStore'
 import { BackLink } from '@/clavia/shared/DetailPage'
-import PickDialog from '@/clavia/shared/PickDialog'
 import { DocStatus } from '@/clavia/shared/cells'
 import { readDeal } from '@/clavia/templates/readDeal'
 import word from '@/clavia/icons/brand/word.svg'
@@ -129,7 +128,6 @@ export default function TemplatePage({ use = false }: { use?: boolean }) {
   const t = useTemplateStore((s) => s.templates.find((x) => x.id === templateId))
   const edit = useTemplateStore((s) => s.edit)
   const update = useTemplateStore((s) => s.update)
-  const vaults = useVaultStore((s) => s.vaults)
   const seed = useChatStore((s) => s.seed)
   const navigate = useNavigate()
   const [vals, setVals] = useState<Record<string, string>>({})
@@ -137,7 +135,6 @@ export default function TemplatePage({ use = false }: { use?: boolean }) {
   const [lit, setLit] = useState<string | null>(null)
   const [deal, setDeal] = useState('')
   const [miss, setMiss] = useState(0)
-  const [picking, setPicking] = useState(false)
   const caret = useRef<Range | null>(null)
   const sheet = useRef<HTMLElement>(null)
   const docScroll = useRef<HTMLDivElement>(null)
@@ -184,30 +181,6 @@ export default function TemplatePage({ use = false }: { use?: boolean }) {
     if (!deal.trim()) return
     if (putVals(readDeal(t, deal))) setDeal('')
     else setMiss((m) => m + 1)
-  }
-  /* only what the document really states for that blank: a wrong guess in a contract is worse than a blank */
-  const fillFromFile = (id: string) => {
-    const [vid, fid] = id.split('|')
-    const f = vaults.find((v) => v.id === vid)?.files.find((x) => x.id === fid)
-    if (!f?.facts) return
-    const F = f.facts
-    const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-    const READ: [RegExp, () => string | null | undefined][] = [
-      [/^(counterparty|customer|supplier|recipient|reseller)$/, () => F.Counterparty],
-      [/^governing_law$/, () => F['Governing law']],
-      [/^(initial_term|term)$/, () => (/^\d+ months$/.test(F.Term ?? '') ? F.Term : null)],
-      [/^cap_months$/, () => /^(\d+) months/.exec(F['Liability cap'] ?? '')?.[1]],
-      [/^payment_days$/, () => /(\d+)/.exec(F.Payment ?? '')?.[1]],
-      [/^seats$/, () => F.Seats],
-      [/(^|_)date$/, () => today],
-    ]
-    const got: Record<string, string> = {}
-    for (const fd of t.fields) {
-      const v = READ.find(([re]) => re.test(fd.key))?.[1]()
-      if (v) got[fd.key] = v
-    }
-    const n = putVals(got)
-    toast(n ? `Filled ${plural(n, 'field')} from “${f.name}”` : `Nothing in “${f.name}” matched these fields`)
   }
 
   /* a new blank goes where the caret last was in the document */
@@ -362,7 +335,7 @@ export default function TemplatePage({ use = false }: { use?: boolean }) {
             <textarea
               className="mx-fa-in"
               rows={2}
-              placeholder="Describe the deal, or attach a document"
+              placeholder="Describe the deal"
               aria-label="Describe the deal"
               value={deal}
               onChange={(e) => setDeal(e.target.value)}
@@ -374,11 +347,6 @@ export default function TemplatePage({ use = false }: { use?: boolean }) {
               }}
             />
             <div className="mx-fa-row">
-              <button className="mx-fa-clip" type="button" aria-label="Attach a document" title="Fill from a document in your Vault" onClick={() => setPicking(true)}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="m20.5 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9" />
-                </svg>
-              </button>
               <span className="pb-grow" />
               <button className="mx-fa-send" type="button" disabled={!deal.trim()} aria-label="Fill" title="Fill" onClick={fillFromDeal}>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
@@ -496,17 +464,6 @@ export default function TemplatePage({ use = false }: { use?: boolean }) {
           </article>
         </div>
       </div>
-      {picking && (
-        <PickDialog
-          title="Fill from a document"
-          sub="Clavia reads it and fills what it can"
-          one
-          action="Fill"
-          groups={vaults.map((v) => ({ label: v.name, items: v.files.filter((f) => f.facts).map((f) => ({ id: `${v.id}|${f.id}`, label: f.name, sub: f.size })) }))}
-          onClose={() => setPicking(false)}
-          onDone={([id]) => id && fillFromFile(id)}
-        />
-      )}
     </div>
   )
 }

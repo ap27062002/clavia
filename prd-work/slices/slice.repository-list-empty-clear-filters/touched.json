@@ -1,0 +1,38 @@
+{
+ "slice": "slice.repository-list-empty-clear-filters",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-13T21:52:18Z",
+ "seeds": [
+  "legal-repository-document.r.nothing-matches-says-why",
+  "screen.repository-list.empty-clear-filters"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.nothing-matches-says-why"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.nothing-matches-says-why",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-list.empty-clear-filters",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

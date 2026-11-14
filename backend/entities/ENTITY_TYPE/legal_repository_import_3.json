@@ -1,0 +1,729 @@
+{
+  "schemaVersion": 1,
+  "key": "ENTITY_TYPE:legal_repository_import",
+  "entityType": "ENTITY_TYPE",
+  "id": "legal_repository_import",
+  "version": 3,
+  "cachedAt": "2026-11-13T21:30:37.718Z",
+  "source": "Legal Repository moved from QA",
+  "ref": {
+    "kind": "object",
+    "id": "legal_repository_import"
+  },
+  "entity": {
+    "columnCounts": 20,
+    "createdTime": 1794601541938,
+    "deleted": false,
+    "description": "One incoming file while it is checked, and the record of how a document arrived.",
+    "id": "legal_repository_import",
+    "input": {
+      "type": "SCHEMA_AND_LAYOUT",
+      "dynamic": false,
+      "layout": {
+        "startedBy": {
+          "ui:widget": "LookupWidget",
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "USER",
+              "type": "ByQuery"
+            }
+          }
+        },
+        "requestId": {
+          "ui:widget": "LookupWidget",
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "ENTITY_ID:legal_request",
+              "type": "ByQuery"
+            }
+          }
+        },
+        "ui:order": [
+          "fileName",
+          "source",
+          "batch",
+          "state",
+          "step",
+          "reason",
+          "file",
+          "repositoryDocumentId",
+          "documentName",
+          "envelopeId",
+          "envelopeDocumentId",
+          "requestId",
+          "requestDocumentId",
+          "signedOn",
+          "startedBy",
+          "createdOn",
+          "finishedOn",
+          "warning",
+          "attempts",
+          "retried"
+        ],
+        "repositoryDocumentId": {
+          "ui:widget": "LookupWidget",
+          "ui:options": {
+            "multiple": false,
+            "ua:payload": {
+              "lookupType": "ENTITY_ID:legal_repository_document",
+              "type": "ByQuery"
+            }
+          }
+        }
+      },
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "title": "File name",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "device-upload",
+                "title": "Device upload"
+              },
+              {
+                "const": "sharepoint",
+                "title": "SharePoint"
+              },
+              {
+                "const": "google-drive",
+                "title": "Google Drive"
+              },
+              {
+                "const": "clavia",
+                "title": "Clavia"
+              }
+            ]
+          },
+          "batch": {
+            "type": "string",
+            "title": "Batch",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "in-process",
+                "title": "In process"
+              },
+              {
+                "const": "added",
+                "title": "Added"
+              },
+              {
+                "const": "not-added",
+                "title": "Not added"
+              },
+              {
+                "const": "gone",
+                "title": "Gone: a Clavia document deleted or erased, kept so it is not fetched again"
+              }
+            ]
+          },
+          "step": {
+            "type": "string",
+            "title": "Step",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "reading",
+                "title": "Reading files"
+              },
+              {
+                "const": "recognising-text",
+                "title": "Recognising text in scans"
+              },
+              {
+                "const": "checking-signatures",
+                "title": "Checking signatures"
+              },
+              {
+                "const": "checking-duplicates",
+                "title": "Checking for duplicates"
+              },
+              {
+                "const": "matching",
+                "title": "Matching type and counterparty"
+              },
+              {
+                "const": "extracting",
+                "title": "Extracting fields"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "not-signed",
+                "title": "Not signed by all parties"
+              },
+              {
+                "const": "unreadable",
+                "title": "Could not be read"
+              }
+            ]
+          },
+          "file": {
+            "type": "object",
+            "title": "File",
+            "additionalProperties": true,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "sourceType": {
+                "type": "string"
+              },
+              "fileType": {
+                "type": "string"
+              },
+              "mimeType": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "repositoryDocumentId": {
+            "type": "string",
+            "title": "Document",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_repository_document"
+            },
+            "foreignKeyConstraintEnforced": false
+          },
+          "documentName": {
+            "type": "string",
+            "title": "Document name",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "envelopeId": {
+            "type": "string",
+            "title": "DocuSign envelope",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "envelopeDocumentId": {
+            "type": "string",
+            "title": "DocuSign document",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "requestId": {
+            "type": "string",
+            "title": "Request",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false
+          },
+          "requestDocumentId": {
+            "type": "string",
+            "title": "Request document",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "signedOn": {
+            "type": "string",
+            "title": "Signed on (DocuSign completion)",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "description": "YYYY-MM-DD"
+          },
+          "startedBy": {
+            "type": "string",
+            "title": "Started by",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "USER"
+            },
+            "foreignKeyConstraintEnforced": false
+          },
+          "createdOn": {
+            "type": "integer",
+            "title": "Created on",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "filterable": true,
+            "sortable": true
+          },
+          "finishedOn": {
+            "type": "integer",
+            "title": "Finished on",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "filterable": true,
+            "sortable": true
+          },
+          "warning": {
+            "type": "string",
+            "title": "Warning",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts",
+            "filterable": true,
+            "sortable": true
+          },
+          "retried": {
+            "type": "boolean",
+            "title": "Sent again by Retry, once, after it could not be read",
+            "filterable": true,
+            "sortable": true
+          }
+        },
+        "required": []
+      }
+    },
+    "lastModifiedBy": 109625,
+    "lastPlatformUpdateBy": 109625,
+    "lastPlatformUpdateOn": 1794604226427,
+    "lcName": "legal | repository import",
+    "metadata": {
+      "additionalSearchStoreEnabled": false,
+      "auditable": false,
+      "autoGeneratedFields": [],
+      "cacheable": false,
+      "captureActivity": false,
+      "captureReferences": false,
+      "captureReporting": false,
+      "dateFields": [
+        "finishedOn",
+        "createdOn"
+      ],
+      "deleteStaleEntitiesOnConfigSync": false,
+      "deployable": false,
+      "derivedEdgeEntity": false,
+      "encryptedFields": [],
+      "external": false,
+      "filterableFields": [
+        "fileName",
+        "source",
+        "batch",
+        "state",
+        "step",
+        "reason",
+        "file",
+        "file.size",
+        "file.sourceType",
+        "file.name",
+        "file.source",
+        "file.mimeType",
+        "file.fileType",
+        "file.url",
+        "repositoryDocumentId",
+        "documentName",
+        "envelopeId",
+        "envelopeDocumentId",
+        "requestId",
+        "requestDocumentId",
+        "signedOn",
+        "startedBy",
+        "createdOn",
+        "finishedOn",
+        "warning",
+        "attempts",
+        "retried"
+      ],
+      "graphType": "LEGACY_MDM",
+      "hasTimeSeriesRecords": true,
+      "hashedFields": [],
+      "inaccessibleFromUI": false,
+      "includeInDependency": false,
+      "nameField": "",
+      "partFields": [],
+      "piiFields": [],
+      "primaryKeyField": "",
+      "referenceKeys": [
+        {
+          "key": "properties.repositoryDocumentId",
+          "referenceType": "legal_repository_document"
+        },
+        {
+          "key": "properties.requestId",
+          "referenceType": "legal_request"
+        }
+      ],
+      "scdType2Enabled": false,
+      "schemaValidationEnabled": true,
+      "searchableFields": [
+        "fileName",
+        "source",
+        "batch",
+        "state",
+        "step",
+        "reason",
+        "repositoryDocumentId",
+        "documentName",
+        "envelopeId",
+        "envelopeDocumentId",
+        "requestId",
+        "requestDocumentId",
+        "signedOn",
+        "startedBy",
+        "warning"
+      ],
+      "sessionBackedStorageEnabled": false,
+      "skipConfigSyncIfModified": false,
+      "skipDeletedEntityBackup": false,
+      "skipFetchBeforeUpdate": false,
+      "skipIndexLimitValidation": false,
+      "skipPermissionCheckForAggregation": false,
+      "skipPermissionsFilter": false,
+      "skipReportingEventsOrdering": false,
+      "skipRoutineLoad": false,
+      "skipTotalHitsInAggregation": false,
+      "skipVersionIncrementOnUpdate": false,
+      "storeDetails": {
+        "store": "MONGO",
+        "uniqueKeySupported": true
+      },
+      "supportsDistinctValues": false,
+      "supportsWebhook": false,
+      "syncFromSourceCustomer": false,
+      "translateStandardRecordsOnly": false,
+      "translationsEnabled": false,
+      "uniqueKeyFields": [],
+      "urlValidationEnabledFields": [],
+      "useCachedEntityStoreForAutomations": false,
+      "userLevelEncryption": false,
+      "vectorFields": [],
+      "versioningEnabled": false
+    },
+    "modifiedTime": 1794604226427,
+    "name": "Legal | Repository import",
+    "ownerUserId": 86416,
+    "packaged": false,
+    "pluralName": "Legal | Repository imports",
+    "schema": {
+      "type": "SCHEMA",
+      "dynamic": false,
+      "schema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "title": "File name",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "device-upload",
+                "title": "Device upload"
+              },
+              {
+                "const": "sharepoint",
+                "title": "SharePoint"
+              },
+              {
+                "const": "google-drive",
+                "title": "Google Drive"
+              },
+              {
+                "const": "clavia",
+                "title": "Clavia"
+              }
+            ]
+          },
+          "batch": {
+            "type": "string",
+            "title": "Batch",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "in-process",
+                "title": "In process"
+              },
+              {
+                "const": "added",
+                "title": "Added"
+              },
+              {
+                "const": "not-added",
+                "title": "Not added"
+              },
+              {
+                "const": "gone",
+                "title": "Gone: a Clavia document deleted or erased, kept so it is not fetched again"
+              }
+            ]
+          },
+          "step": {
+            "type": "string",
+            "title": "Step",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "reading",
+                "title": "Reading files"
+              },
+              {
+                "const": "recognising-text",
+                "title": "Recognising text in scans"
+              },
+              {
+                "const": "checking-signatures",
+                "title": "Checking signatures"
+              },
+              {
+                "const": "checking-duplicates",
+                "title": "Checking for duplicates"
+              },
+              {
+                "const": "matching",
+                "title": "Matching type and counterparty"
+              },
+              {
+                "const": "extracting",
+                "title": "Extracting fields"
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "oneOf": [
+              {
+                "const": "not-signed",
+                "title": "Not signed by all parties"
+              },
+              {
+                "const": "unreadable",
+                "title": "Could not be read"
+              }
+            ]
+          },
+          "file": {
+            "type": "object",
+            "title": "File",
+            "additionalProperties": true,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "sourceType": {
+                "type": "string"
+              },
+              "fileType": {
+                "type": "string"
+              },
+              "mimeType": {
+                "type": "string"
+              },
+              "size": {
+                "type": "number"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "repositoryDocumentId": {
+            "type": "string",
+            "title": "Document",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_repository_document"
+            },
+            "foreignKeyConstraintEnforced": false
+          },
+          "documentName": {
+            "type": "string",
+            "title": "Document name",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "envelopeId": {
+            "type": "string",
+            "title": "DocuSign envelope",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "envelopeDocumentId": {
+            "type": "string",
+            "title": "DocuSign document",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "requestId": {
+            "type": "string",
+            "title": "Request",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "ENTITY_ID:legal_request"
+            },
+            "foreignKeyConstraintEnforced": false
+          },
+          "requestDocumentId": {
+            "type": "string",
+            "title": "Request document",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "signedOn": {
+            "type": "string",
+            "title": "Signed on (DocuSign completion)",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "description": "YYYY-MM-DD"
+          },
+          "startedBy": {
+            "type": "string",
+            "title": "Started by",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true,
+            "format": "single-select",
+            "foreignKey": {
+              "reference": "USER"
+            },
+            "foreignKeyConstraintEnforced": false
+          },
+          "createdOn": {
+            "type": "integer",
+            "title": "Created on",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "filterable": true,
+            "sortable": true
+          },
+          "finishedOn": {
+            "type": "integer",
+            "title": "Finished on",
+            "format": "date-time",
+            "dateFormat": "epoch",
+            "filterable": true,
+            "sortable": true
+          },
+          "warning": {
+            "type": "string",
+            "title": "Warning",
+            "filterable": true,
+            "searchable": true,
+            "sortable": true
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts",
+            "filterable": true,
+            "sortable": true
+          },
+          "retried": {
+            "type": "boolean",
+            "title": "Sent again by Retry, once, after it could not be read",
+            "filterable": true,
+            "sortable": true
+          }
+        },
+        "required": []
+      }
+    },
+    "standard": false,
+    "tags": [
+      "legal",
+      "repository"
+    ],
+    "version": 3,
+    "entityType": "ENTITY_TYPE"
+  }
+}

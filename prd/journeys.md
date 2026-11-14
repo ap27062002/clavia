@@ -220,31 +220,28 @@ goal: rename, edit and comment on the other side's draft in Word, and keep every
 
 also check: legal-document.open-in-editor~kind.legal-document-editor.sharepoint (step 7), legal-comment.sync-comment~kind.legal-comment-origin.in-word (step 8)
 
-## journey.ben-asks-a-vault-and-tidies-his-chats · Ben asks Clavia about a vault, renames and deletes chats, and sizes the canvas
+## journey.ben-asks-a-vault-and-tidies-his-chats · Ben renames and deletes chats, and sizes the canvas
 
 actor: actor.lawyer
-goal: ask Clavia about a vault, keep his conversations tidy, and read a playbook beside the chat at a width he likes
+goal: keep his conversations tidy, and read a playbook beside the chat at a width he likes
 
 | n | action | who | scene | must be seen | wait |
 |---|---|---|---|---|---|
-| 1 | chat-thread.start | actor.lawyer (Ben) | lead-in | Ben presses Ask Clavia on the Acme vault. A conversation opens with a question the app wrote from the vault's name as its only turn, and Clavia's reply starts at once. Its name is the question, cut at 38 characters on a word with an ellipsis (chat-thread.start.r.a-vault-ask-sends-a-sentence-nobody-typed, chat-thread.start.r.title-is-cut-at-38) | none |
-| 2 | chat-thread.start | actor.lawyer (Ben) | twice | while the reply still runs, Ben goes back and presses Ask Clavia on the Acme vault again. The same conversation opens, and no second one is made. The first reply goes on (chat-thread.start.r.the-same-vault-question-reopens-its-conversation) | none |
-| 3 | chat-thread.rename | actor.lawyer (Ben) | build | Ben picks Rename in the title menu. The Rename Chat dialog opens with the name in the field and the caret after it, and nothing is saved yet (chat-thread.rename.r.the-menu-item-only-opens-the-box) | none |
-| 4 | chat-thread.rename | actor.lawyer (Ben) | refusal: a blank name | Ben clears the field. Update is off, and Enter does nothing. The dialog stays open (chat-thread.rename.r.a-blank-name-is-not-saved) | none |
-| 5 | chat-thread.rename | actor.lawyer (Ben) | undo of the typing | Ben types "Acme" and presses Escape. The dialog closes, and the name is as it was (chat-thread.rename.r.escape-leaves-the-name-alone) | none |
-| 6 | chat-thread.rename | actor.lawyer (Ben) | build | Ben opens Rename again, types "  Acme vault questions about the 2025 supply deal  " and presses Update. The header shows the whole name, with the spaces at each end dropped and nothing cut (chat-thread.rename.r.sets-the-name, chat-thread.rename.r.a-typed-name-is-not-cut) | none |
-| 7 | chat-thread.start | actor.lawyer (Ben) | build | Ben presses Ask Clavia on one file in the Acme vault. A new conversation opens and its reply starts | none |
-| 8 | chat-thread.remove | actor.lawyer (Ben) | change: delete while a reply runs | while that reply still runs, Ben picks Delete in the title menu. Nothing asks first. The conversation is gone, the home screen shows, and a message says it was deleted, with no Undo. The reply never shows anywhere (chat-thread.remove.r.nothing-asks-first, chat-thread.remove.r.takes-its-turns) | none |
-| 9 | chat-thread.playbook-thread | actor.lawyer (Ben) | lead-in for the canvas | Ben picks Edit with chat on Vendor MSA. Its conversation opens, with Vendor MSA in the canvas beside it | none |
-| 10 | canvas.set-width | actor.lawyer (Ben) | build | Ben drags the line between the chat and the canvas to the left, past the limit. The line stops with the conversation at 360 pixels, and the width is kept when he lets go (canvas.set-width.r.neither-side-may-be-squeezed-away, canvas.set-width.r.the-width-is-kept-when-the-drag-ends) | none |
-| 11 | canvas.set-expanded | actor.lawyer (Ben) | build | Ben presses Full screen. The canvas has the whole view, the conversation is not on the screen, and the control now says Exit full screen (canvas.set-expanded.r.full-screen-takes-the-conversation-off-the-screen) | none |
-| 12 | canvas.set-width | actor.lawyer (Ben) | refusal: no drag while full screen | the line takes no pointer, and no width is written (canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen) | none |
-| 13 | canvas.set-expanded | actor.lawyer (Ben) | undo of full screen | Ben presses Escape outside any text box. The canvas is back beside the conversation, at the width from step 10, and stays open (canvas.set-expanded.r.escape-leaves-full-screen-on-a-playbook) | none |
-| 14 | canvas.set-expanded | actor.lawyer (Ben) | twice | Ben presses Full screen twice quickly. The layout ends where it started: beside the conversation (canvas.set-expanded.r.each-press-flips-what-is-on-screen) | none |
-| 15 | canvas.close | actor.lawyer (Ben) | leave the canvas | Ben presses Close. The canvas closes, and the conversation has the whole view | none |
-| 16 | canvas.open-request | actor.lawyer (Ben) | tests the decided target; nothing reaches it today | a conversation whose id begins with `rq-ses-` opens its draft request beside itself, never over it, before the first turn. While the draft has no request type, the canvas says the request takes shape there (canvas.open-request.r.a-request-conversation-opens-its-own-draft, canvas.open-request.r.an-empty-draft-says-the-request-takes-shape-here) | none |
+| 1 | chat-thread.rename | actor.lawyer (Ben) | lead-in | in a conversation of the chat store, Ben picks Rename in the title menu. The Rename Chat dialog opens with the name in the field and the caret after it, and nothing is saved yet (chat-thread.rename.r.the-menu-item-only-opens-the-box) | none |
+| 2 | chat-thread.rename | actor.lawyer (Ben) | refusal: a blank name | Ben clears the field. Update is off, and Enter does nothing. The dialog stays open (chat-thread.rename.r.a-blank-name-is-not-saved) | none |
+| 3 | chat-thread.rename | actor.lawyer (Ben) | undo of the typing | Ben types "Acme" and presses Escape. The dialog closes, and the name is as it was (chat-thread.rename.r.escape-leaves-the-name-alone) | none |
+| 4 | chat-thread.rename | actor.lawyer (Ben) | build | Ben opens Rename again, types "  Acme vault questions about the 2025 supply deal  " and presses Update. The header shows the whole name, with the spaces at each end dropped and nothing cut (chat-thread.rename.r.sets-the-name, chat-thread.rename.r.a-typed-name-is-not-cut) | none |
+| 5 | chat-thread.remove | actor.lawyer (Ben) | change: delete while a reply runs | while a reply in that conversation still runs, Ben picks Delete in the title menu. Nothing asks first. The conversation is gone, the home screen shows, and a message says it was deleted, with no Undo. The reply never shows anywhere (chat-thread.remove.r.nothing-asks-first, chat-thread.remove.r.takes-its-turns) | none |
+| 6 | chat-thread.playbook-thread | actor.lawyer (Ben) | lead-in for the canvas | Ben picks Edit with chat on Vendor MSA. Its conversation opens, with Vendor MSA in the canvas beside it | none |
+| 7 | canvas.set-width | actor.lawyer (Ben) | build | Ben drags the line between the chat and the canvas to the left, past the limit. The line stops with the conversation at 360 pixels, and the width is kept when he lets go (canvas.set-width.r.neither-side-may-be-squeezed-away, canvas.set-width.r.the-width-is-kept-when-the-drag-ends) | none |
+| 8 | canvas.set-expanded | actor.lawyer (Ben) | build | Ben presses Full screen. The canvas has the whole view, the conversation is not on the screen, and the control now says Exit full screen (canvas.set-expanded.r.full-screen-takes-the-conversation-off-the-screen) | none |
+| 9 | canvas.set-width | actor.lawyer (Ben) | refusal: no drag while full screen | the line takes no pointer, and no width is written (canvas.set-width.r.the-line-takes-no-pointer-with-nothing-open-or-while-full-screen) | none |
+| 10 | canvas.set-expanded | actor.lawyer (Ben) | undo of full screen | Ben presses Escape outside any text box. The canvas is back beside the conversation, at the width from step 7, and stays open (canvas.set-expanded.r.escape-leaves-full-screen-on-a-playbook) | none |
+| 11 | canvas.set-expanded | actor.lawyer (Ben) | twice | Ben presses Full screen twice quickly. The layout ends where it started: beside the conversation (canvas.set-expanded.r.each-press-flips-what-is-on-screen) | none |
+| 12 | canvas.close | actor.lawyer (Ben) | leave the canvas | Ben presses Close. The canvas closes, and the conversation has the whole view | none |
+| 13 | canvas.open-request | actor.lawyer (Ben) | tests the decided target; nothing reaches it today | a conversation whose id begins with `rq-ses-` opens its draft request beside itself, never over it, before the first turn. While the draft has no request type, the canvas says the request takes shape there (canvas.open-request.r.a-request-conversation-opens-its-own-draft, canvas.open-request.r.an-empty-draft-says-the-request-takes-shape-here) | none |
 
-also check: chat-thread.start~chat-turn.s.running (step 1), chat-thread.rename~chat-turn.s.running (step 3), chat-thread.remove~chat-turn.s.running (step 8)
+also check: chat-thread.rename~chat-turn.s.running (step 1), chat-thread.remove~chat-turn.s.running (step 5)
 
 ## journey.lena-reads-drafts-and-hands-over · Lena reads every playbook and hands one to a new owner
 

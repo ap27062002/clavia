@@ -140,12 +140,12 @@ export const ST_CONNECTORS: ConnectorDef[] = [
   {
     id: 'imanage', name: 'iManage', group: 'docs',
     tagline: 'Work on matter documents in iManage without downloading them, as each lawyer.',
-    uses: ['Vault', 'Playbooks', 'Review'],
+    uses: ['Playbooks', 'Review'],
     why: [
       ['Start from the matter', 'Pick documents straight from an iManage workspace.'],
       ['Ethical walls still hold', 'Clavia acts as the lawyer who is signed in.'],
     ],
-    shows: [{ where: 'Vault', what: 'Vaults made from iManage show it as their source.' }],
+    shows: [],
     sees: ['What each signed-in lawyer can see in the libraries you choose'],
     does: ['Saves new versions where the lawyer is allowed to'],
     never: ['Uses a shared account to read documents', 'Sees anything behind an ethical wall for that lawyer'],
@@ -155,8 +155,8 @@ export const ST_CONNECTORS: ConnectorDef[] = [
   },
   {
     id: 'sharepoint', name: 'SharePoint', group: 'docs',
-    tagline: 'Use the legal team’s SharePoint sites as a source for reviews, vaults and playbooks.',
-    uses: ['Vault', 'Playbooks', 'Review', 'Chat'],
+    tagline: 'Use the legal team’s SharePoint sites as a source for reviews, the Repository and playbooks.',
+    uses: ['Repository', 'Playbooks', 'Review', 'Chat'],
     why: [
       ['Your precedents, in reach', 'Pick playbooks, templates and signed contracts from the Legal site.'],
       ['Only the sites you choose', 'Clavia is granted the Legal and Deal Desk sites, not the whole tenant.'],

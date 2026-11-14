@@ -1,5 +1,5 @@
-// Projects: a project gathers what already lives elsewhere in the app — vaults,
-// playbooks, contracts — and the chats held about them. ProjectPage is one.
+// Projects: a project gathers what already lives elsewhere in the app — playbooks,
+// contracts — and the chats held about them. ProjectPage is one.
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import type { Project, ProjectStatus } from '@/clavia/data/projects'
@@ -48,7 +48,7 @@ export function StatusMenu({ p }: { p: Project }) {
   )
 }
 
-const count = (p: Project) => p.vaults.length + p.playbooks.length + p.requests.length + p.chats.length
+const count = (p: Project) => p.playbooks.length + p.requests.length + p.chats.length
 
 const columns: ListColumn<Project>[] = [
   { key: 'name', label: 'Name', cellClass: 'pb-td-name', render: (p) => <NameCell name={p.name || 'Untitled project'} tile="proj" />, sortValue: (p) => p.name.toLowerCase() },
@@ -74,7 +74,7 @@ export default function ProjectsListScreen() {
   // a new project is a page with its name waiting to be typed, not a form
   const create = () => {
     const id = pbUid('proj')
-    add({ id, name: '', kind: 'Matter', status: 'active', lead: me, updated: new Date().toISOString(), description: '', vaults: [], playbooks: [], requests: [], chats: [] })
+    add({ id, name: '', kind: 'Matter', status: 'active', lead: me, updated: new Date().toISOString(), description: '', playbooks: [], requests: [], chats: [] })
     navigate(`/projects/${id}`)
   }
   return (

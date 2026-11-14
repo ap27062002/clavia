@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { MoreDots, NavIcon } from '@/clavia/icons'
-import { NAV } from '@/clavia/railNav'
+import { navFor } from '@/clavia/railNav'
 import { RailUser } from '@/clavia/RailUser'
-import { useSignedInUser } from '@/data'
+import { isLegalUser, useSignedInUser } from '@/data'
 import { useSignedInName } from '@/data/signedInName'
 import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
 import { useChatStore } from '@/clavia/chat/chatStore'
@@ -130,7 +130,8 @@ export default function Shell() {
 
         <div className="rail-scroll">
           <div className="rail-group">
-            {NAV.map((item) => (
+            {/* Repository is for Legal roles only: nobody else sees it in the rail */}
+            {navFor(isLegalUser(me.roleIds)).map((item) => (
               <button
                 key={item.to}
                 className={`rail-item${item.primary ? ' rail-item-new' : ''}`}

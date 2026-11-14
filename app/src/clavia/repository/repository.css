@@ -1,0 +1,64 @@
+/* ==================================================================
+   The Repository list (RepositoryListScreen). Almost everything it shows
+   is drawn by classes clavia.css already has: the Intake list's table,
+   chips and chip menus, the empty states, the date picker's grid. This
+   file holds only what those do not, ported from the prototype's
+   repository.css: the toolbar's right side, the In process mark, group
+   headers, and the End date range calendar, in the app's tokens.
+   ================================================================== */
+
+/* ── the toolbar: All N and the chips on the left; Group, Collapse all and search on the right ── */
+.rp-bar { flex-wrap: wrap; row-gap: 8px; }
+.rp-bar .mx-drops { flex: 1 1 auto; flex-wrap: wrap; }
+.rp-bar-r { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.rp-bar-r .pb-find.pb-list-find { order: 0; margin: 0; }
+.rp-all .mx-dd-n { margin-left: 2px; }
+.rp-clear { margin-left: 6px; }
+.rp-fold { width: 34px; height: 34px; display: grid; place-items: center; }
+.rp-group.is-on { color: var(--text); font-weight: 500; }
+.rp .btn[disabled] { opacity: .5; cursor: default; }
+
+/* the Group menu, and the custom range row: a choice, and × beside the one in use */
+.rp-gpop { width: 220px; }
+.rp-gopt { display: flex; align-items: center; gap: 2px; }
+.rp-gopt .mx-fpop-opt { flex: 1; min-width: 0; }
+.rp-gx { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--text-faint); cursor: pointer; }
+.rp-gx:hover, .rp-gx:focus-visible { background: var(--tint); color: var(--text); outline: 0; }
+.rp-gx svg { width: 12px; height: 12px; }
+
+/* ── the table ── */
+.rp-card .pb-td { min-width: 0; }
+.rp-card .pb-td > .pb-row-name, .rp-cut { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-src-up { display: grid; place-items: center; width: 15px; height: 15px; color: var(--text-soft); }
+.rp-src-up svg { width: 15px; height: 15px; display: block; }
+.rp-fpop-src { display: grid; place-items: center; }
+.rp-fpop-src img, .rp-fpop-src svg { width: 15px; height: 15px; display: block; }
+.rp-fpop-src .mx-dlg-q { width: 18px; height: 18px; }
+.rp-card.is-stale .pb-tbody { opacity: .55; pointer-events: none; }
+
+/* a file of yours still being checked */
+.pb-row.is-proc { cursor: default; }
+.pb-row.is-proc .pb-row-name { color: var(--text-soft); }
+.rp-proc { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 22px; margin-left: 8px; padding: 0 9px 0 7px; border-radius: 999px; background: var(--bg-sunk); color: var(--text-soft); font-size: 12px; white-space: nowrap; }
+.rp-proc-ic { display: grid; color: #C28A1E; }
+.rp-proc-ic .wc-ic { width: 12px; height: 12px; margin: 0; }
+
+/* a group: one line across every column */
+.rp-grp { cursor: pointer; outline: 0; }
+.rp-grp:focus-visible .rp-grp-in { box-shadow: inset 0 0 0 2px var(--line-strong); }
+.rp-grp-in { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; height: 42px; padding: 0 0 0 2px; border-top: 1px solid var(--line-soft); border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.rp-grp:hover .rp-grp-in { background: var(--tint); }
+.rp-grp-chev { display: grid; width: 14px; height: 14px; color: var(--text-faint); transform: rotate(90deg); transition: transform var(--base) var(--ease-out); }
+.rp-grp-chev svg { width: 14px; height: 14px; }
+.rp-grp.is-shut .rp-grp-chev { transform: none; }
+.rp-grp-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-grp-n { font-weight: 400; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.rp-grp-act { margin-left: auto; padding-right: 2px; }
+.rp-grp-wait { display: flex; align-items: center; gap: 10px; padding: 10px 24px; font-size: 13px; color: var(--text-faint); }
+
+/* ── the End date range calendar, in place of the option list ── */
+.rp-endpop { width: 268px; }
+.rp-cal { padding: 10px; }
+.cv-cal-d.rp-in { background: var(--tint); border-radius: 0; }
+.rp-cal-line { margin: 8px 2px 0; font-size: 12.5px; color: var(--text-soft); }
+.rp-cal-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 10px; }

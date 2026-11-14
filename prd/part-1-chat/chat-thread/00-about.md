@@ -9,7 +9,7 @@ parent: none
 held_by: []
 runs: no
 status: draft
-old_ids: []
+old_ids: [chat-thread.start.r.a-hidden-section-address-opens-new-chat -> chat-thread.r.a-hidden-section-address-opens-new-chat, chat-thread.start.x.nishtha-signs-in-on-a-contracts-address -> chat-thread.x.nishtha-signs-in-on-a-contracts-address]
 ---
 
 # Conversation
@@ -320,8 +320,7 @@ sources:
 
 The PM asked for the order and for complete parity with the enterprise chat; she did not say that
 this store's conversations leave the rail. That is the code's call, made to match the enterprise
-chat, and it leaves three ways a conversation of this store is reached again: by its address, by
-asking the same thing on a vault again (chat-thread.start.r.the-same-vault-question-reopens-its-conversation),
+chat, and it leaves two ways a conversation of this store is reached again: by its address,
 or from the screen that made it (a project's chat list, a playbook's Edit with chat). A draft's
 conversation from a template's Create Draft has no way back at all once it is left. Asked as
 q.chat-history-leaves-out-the-chat-store, and recorded as `f.chat-history-hides-the-chat-store`.
@@ -1257,10 +1256,44 @@ then:
 proof: none
 ```
 
+#### chat-thread.r.a-hidden-section-address-opens-new-chat · An address in a section hidden this phase opens New Chat
+**When** the browser opens an address in a section hidden this phase (Templates, Agents, Vault, Contracts or Projects: the section's own page or any page under it), typed, bookmarked or returned to after sign-in, **the system shall** open New Chat at `/` in its place, so nobody lands on a page the menu hides; the sections not hidden (New Chat, a conversation, History, Playbooks, Intake and a request, Review, Settings) **shall** open as addressed, including after sign-in. Sign-in's return to the address someone started from is unchanged. A section that comes back into scope opens as addressed again.
+
+```rule
+id: chat-thread.r.a-hidden-section-address-opens-new-chat
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.chat-thread-start-hidden-section-address]
+examples: [chat-thread.x.nishtha-signs-in-on-a-contracts-address]
+proofs: []
+sources:
+  - pm:answers.md "an address in a section hidden this phase opens New Chat"
+```
+
+Moved here from chat-thread.start on 2026-11-14, when that page was removed with the Vault's Ask Clavia (chg.2026-11-14.vault-ask-goes-with-the-vault): it says what any address opens, so it belongs to the app's frame, beside chat-thread.r.the-screens-follow-the-persons-own-access, and not to one action.
+
+```example
+id: chat-thread.x.nishtha-signs-in-on-a-contracts-address
+rules: [chat-thread.r.a-hidden-section-address-opens-new-chat]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - Nishtha's session has ended, and the last address she had open was Contracts' New Request page, `/requests/new`
+when: she opens the app at that address and signs in
+then:
+  - New Chat opens, at `/`, and not the Contracts page
+  - read back: the address bar reads `/`; opening `/intake/RQ-1` or `/playbooks` the same way opens that page as addressed
+proof: none
+```
+
 ## 10. Actions
 | verb | action | source |
 |---|---|---|
-| create | chat-thread.start | fe:clavia/vault/VaultPage.tsx "navigate(`/chat/${asked ? asked.id : start(question)}`)" |
+| create | chat-thread.start | fe:clavia/chat/chatStore.ts "start: (text) => {" |
 | create | chat-thread.seed | fe:clavia/templates/TemplatePage.tsx "const id = seed({" |
 | create | chat-thread.playbook-thread | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "const id = playbookThread(pb)" |
 | update | chat-thread.rename | fe:clavia/chat/ThreadScreen.tsx "onSave={(name) => (chatCase ? chatCase.rename(name) : rename(thread.id, name))}" |
@@ -1500,4 +1533,18 @@ level: edge
 who: [product]
 status: answered
 answer: take them out, the recommended option — pm:answers.md "These are placeholder chats, not created by user. Please remove this." Atlas LB-625 (QA), 2026-11-12.
+```
+
+```question
+id: q.chat-thread-start-hidden-section-address
+blocks: [chat-thread.r.a-hidden-section-address-opens-new-chat]
+ask: Signing in returns a person to the address they started from, and the sections hidden this phase (Templates, Agents, Vault, Contracts, Projects) still open by address, so a person can land on a page the menu hides. What should such an address open?
+options: [an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in (recommended); always open New Chat after sign-in, whatever the address; keep opening the hidden page]
+recommended: an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in
+default_if_no_answer: an address in a section hidden this phase opens New Chat; the sections not hidden open as addressed, including after sign-in
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "an address in a section hidden this phase opens New Chat". Sujal Aggarwal, in chat, 2026-11-12, chose "Hidden sections go to New Chat" for Atlas LB-623, whose words are "First Page should open new chat … Expected : New chat opened".
 ```

@@ -39,8 +39,8 @@ When I want Clavia to do a piece of legal work rather than answer a question, I 
 | feat.chat-flows.step.submit | submit the request from the canvas beside the conversation | screen.request-artifact.submit | chat-thread.ask |
 | feat.chat-flows.step.start-a-playbook | open a playbook's own conversation from the canvas | screen.canvas.edit-with-chat | chat-thread.playbook-thread |
 | feat.chat-flows.step.ask-about-a-request | ask about one request from its own page: since LB-81 the box carries the question to the Ask-about-this-request screen and not to a conversation here | screen.request-page.ask-clavia | n/a: the box no longer starts a conversation on this surface. It navigates to `/intake/<request key>/ask` with the typed words in the address, which is the real agent's screen and part-4-requests' to describe (chat-thread.start.r.a-request-page-ask-leaves-this-surface says what the box does now) |
-| feat.chat-flows.step.ask-about-a-vault | ask about a whole vault | screen.vault-page.ask-clavia | chat-thread.start |
-| feat.chat-flows.step.ask-about-a-file | ask about one file in a vault, from its row or from the quick look at it | screen.vault-file.ask-clavia | chat-thread.start |
+| feat.chat-flows.step.ask-about-a-vault | there is no step here any more: Ask Clavia on a vault went with the Vault | screen.vault-page.ask-clavia | n/a: the control went with the Vault (dec.2026-11-12.repository-replaces-vault), and the Repository has no Ask Clavia (q.legal-repository-no-ask-clavia) |
+| feat.chat-flows.step.ask-about-a-file | there is no step here any more: Ask Clavia on a vault's file went with the Vault | screen.vault-file.ask-clavia | n/a: the control went with the Vault (dec.2026-11-12.repository-replaces-vault), and the Repository has no Ask Clavia (q.legal-repository-no-ask-clavia) |
 
 ## 4. Work with no screen
 | id | what | actor | action |

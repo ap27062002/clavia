@@ -15,13 +15,14 @@ import SettingsScreen from '@/clavia/screens/SettingsScreen'
 import HomeScreen from '@/clavia/home/HomeScreen'
 import HistoryScreen from '@/clavia/history/HistoryScreen'
 import ThreadScreen from '@/clavia/chat/ThreadScreen'
-import VaultListScreen from '@/clavia/vault/VaultListScreen'
 import ProjectsListScreen from '@/clavia/projects/ProjectsListScreen'
 import ProjectPage from '@/clavia/projects/ProjectPage'
-import VaultPage from '@/clavia/vault/VaultPage'
 import IntakeListScreen from '@/clavia/intake/IntakeListScreen'
 import RequestPage from '@/clavia/intake/RequestPage'
 import RequesterPortal from '@/clavia/intake/RequesterPortal'
+import RepositoryListScreen from '@/clavia/repository/RepositoryListScreen'
+import RepositoryDocumentPage from '@/clavia/repository/RepositoryDocumentPage'
+import LegalOnly from '@/clavia/repository/LegalOnly'
 import PlaybookDetailsPage from '@/clavia/playbooks/PlaybookDetailsPage'
 import { appBase } from '@/lib/appBase'
 import DraftCanvas from '@/clavia/assistant/DraftCanvas'
@@ -156,8 +157,26 @@ export default function App() {
               path="/agents/*"
               element={<PlannedPage title="Agents" phase={5} what="Agents that review, redline and research on legal's behalf." />}
             />
-            <Route path="/vault" element={<VaultListScreen />} />
-            <Route path="/vault/:vaultId" element={<VaultPage />} />
+            {/* The Repository: every fully signed document, for Legal roles only. It replaces
+                the Vault, and an old /vault or /vault/:id link opens its list
+                (legal-repository-document.r.where-the-repository-sits). */}
+            <Route
+              path="/repository"
+              element={
+                <LegalOnly>
+                  <RepositoryListScreen />
+                </LegalOnly>
+              }
+            />
+            <Route
+              path="/repository/:documentId"
+              element={
+                <LegalOnly>
+                  <RepositoryDocumentPage />
+                </LegalOnly>
+              }
+            />
+            <Route path="/vault/*" element={<Navigate to="/repository" replace />} />
             {/* Contracts: the module the reference once called Requests keeps its route */}
             <Route path="/requests/*" element={<RequestsScreen />} />
             <Route path="/projects" element={<ProjectsListScreen />} />

@@ -1,6 +1,6 @@
 // Projects, generated from src/modules-data.js (MX_SEED.projects) in the Clavia
 // reference app. A project gathers things that live elsewhere in the app —
-// vaults, playbooks, contracts — plus the chats held about them.
+// playbooks, contracts — plus the chats held about them.
 
 export type ProjectStatus = 'active' | 'hold' | 'closed'
 
@@ -21,7 +21,6 @@ export interface Project {
   lead: string
   updated: string
   description: string
-  vaults: string[]
   playbooks: string[]
   requests: string[]
   chats: ProjectChat[]
@@ -36,9 +35,6 @@ export const SEED_PROJECTS: Project[] = [
     "lead": "Roger Bennett",
     "updated": "2026-10-01T18:05:00Z",
     "description": "Closing the Master Services Agreement with Acme before quarter end. Open points: the liability cap and termination for convenience.",
-    "vaults": [
-      "acme-msa"
-    ],
     "playbooks": [
       "saas",
       "dpa"
@@ -82,9 +78,6 @@ export const SEED_PROJECTS: Project[] = [
     "lead": "Grace Coleman",
     "updated": "2026-09-30T10:20:00Z",
     "description": "Legal diligence on Northwind’s material contracts, and the paper for the talks themselves.",
-    "vaults": [
-      "northwind-dataroom"
-    ],
     "playbooks": [
       "nda"
     ],
@@ -118,9 +111,6 @@ export const SEED_PROJECTS: Project[] = [
     "lead": "Matt Rivera",
     "updated": "2026-10-01T10:20:00Z",
     "description": "Moving every supplier onto this year’s paper as contracts come up for renewal.",
-    "vaults": [
-      "suppliers-2026"
-    ],
     "playbooks": [
       "supplier"
     ],
@@ -148,9 +138,6 @@ export const SEED_PROJECTS: Project[] = [
     "lead": "Roger Bennett",
     "updated": "2026-09-19T09:30:00Z",
     "description": "Getting every customer onto the current Data Processing Addendum. Paused until the Harbor review closes.",
-    "vaults": [
-      "customer-dpas"
-    ],
     "playbooks": [
       "dpa"
     ],
@@ -167,7 +154,6 @@ export const SEED_PROJECTS: Project[] = [
     "lead": "Matt Rivera",
     "updated": "2026-09-27T17:25:00Z",
     "description": "First channel partners in the UAE and Saudi Arabia. Needs reseller paper before anything can be signed.",
-    "vaults": [],
     "playbooks": [],
     "requests": [
       "REQ-142"
@@ -182,7 +168,6 @@ export const SEED_PROJECTS: Project[] = [
     "lead": "Grace Coleman",
     "updated": "2026-09-26T09:20:00Z",
     "description": "Expansion order on existing terms. Signed 26 September.",
-    "vaults": [],
     "playbooks": [
       "saas"
     ],

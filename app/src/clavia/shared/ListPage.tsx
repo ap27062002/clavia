@@ -48,7 +48,7 @@ export interface ListMenuItem<T> {
   done?: string
 }
 
-/** A tab that shows something other than the table (a vault's Review). */
+/** A tab that shows something other than the table. */
 export interface ListBodyTab {
   key: string
   label: string
@@ -58,7 +58,7 @@ export interface ListBodyTab {
 export interface ListTableProps<T> {
   /** The table's accessible name. */
   label: string
-  /** The first tab's name; "All" on a list page, "Files" in a vault. */
+  /** The first tab's name; "All" on a list page. */
   allLabel?: string
   items: T[]
   getId: (row: T) => string
