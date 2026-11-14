@@ -107,12 +107,105 @@ export function addPointFor(paragraphs: NumberedParagraph[], place: { number?: s
   if (!heading) return { after: lastOfDoc.text.trim() }
   const sectionNumber = paragraphNumber(heading.paragraph)
   let last = heading
+  // the section's own clauses, one level down (2.1, 2.2, 2.3 under 2): the new clause follows the last
+  let lastClause: { paragraph: NumberedParagraph; number: string } | undefined
+  // clauses lettered by hand inside the section, "(a)", "(iv)", "A.", read when no numbered one is
+  let lettered: { paragraph: NumberedParagraph; marks: string[] } | undefined
+  const depth = sectionNumber ? sectionNumber.split('.').length : 0
   for (const entry of filled.slice(filled.indexOf(heading) + 1)) {
     const number = paragraphNumber(entry.paragraph)
     if (number && (!sectionNumber || !isInside(number, sectionNumber))) break
+    if (number && number.split('.').length === depth + 1) lastClause = { paragraph: entry.paragraph, number }
+    const mark = number ? undefined : letterMark(entry.paragraph)
+    if (mark) lettered = { paragraph: entry.paragraph, marks: [...(lettered?.marks ?? []), mark] }
     last = entry
   }
-  // a typed number is written by hand; a list number Word draws for the new paragraph itself
-  const typed = sectionNumber && !(heading.paragraph.list ?? '').trim() ? `${nextNumber(sectionNumber)} ` : undefined
+  // It takes the next number after the clause before it, inside the section, so it never repeats a
+  // number below it (LB-632: "3" after 2.3 clashed with "3. Term"): 2.4 after 2.3, or 2.1 in a
+  // section with no numbered clause yet. A typed number is written by hand; a list number Word draws
+  // for the new paragraph itself.
+  // A list number Word draws for the new paragraph itself; only a number typed by hand is written,
+  // in the clause-before's own style ("Section 4.3", "2.4.", "(b)").
+  const typedBy = (paragraph: NumberedParagraph) => !(paragraph.list ?? '').trim()
+  let typed: string | undefined
+  if (lastClause) {
+    if (typedBy(lastClause.paragraph)) typed = restyle(lastClause.paragraph.text, nextNumber(lastClause.number))
+  } else if (lettered && typedBy(lettered.paragraph)) {
+    typed = nextLetterPrefix(lettered.paragraph.text, lettered.marks)
+  } else if (sectionNumber && typedBy(heading.paragraph)) {
+    typed = `${sectionNumber}.1 `
+  }
   return { after: last.paragraph.text.trim(), ...(typed ? { prefix: typed } : {}) }
+}
+
+/**
+ * The next number written the way the clause before writes its own: "Section 4.2 " gives
+ * "Section 4.3 ", "2.3. " gives "2.4. ", "2.3 " gives "2.4 " (LB-632).
+ */
+export function restyle(textBefore: string, next: string): string {
+  const m = /^\s*((?:section|article|clause)\s+)?\d+(?:\.\d+)*([.)]?)/i.exec(textBefore)
+  return `${m?.[1] ?? ''}${next}${m?.[2] ?? ''} `
+}
+
+/** A clause lettered by hand at the start of a paragraph: "(a)", "a)", "A.", "(iv)". */
+const LETTER_MARK = /^\s*(\(?)([a-z]|[ivxlcdm]{2,6})([.)])\s/i
+
+const isRoman = (mark: string) => /^[ivxlcdm]+$/i.test(mark)
+
+function letterMark(paragraph: NumberedParagraph): string | undefined {
+  if ((paragraph.list ?? '').trim()) return undefined
+  return LETTER_MARK.exec(paragraph.text)?.[2]
+}
+
+const ROMAN: [number, string][] = [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]
+
+function fromRoman(mark: string): number {
+  let rest = mark.toLowerCase()
+  let total = 0
+  for (const [value, letters] of ROMAN) {
+    while (rest.startsWith(letters)) {
+      total += value
+      rest = rest.slice(letters.length)
+    }
+  }
+  return total
+}
+
+function toRoman(value: number): string {
+  let rest = value
+  let out = ''
+  for (const [n, letters] of ROMAN) {
+    while (rest >= n) {
+      out += letters
+      rest -= n
+    }
+  }
+  return out
+}
+
+/** a → b, z → aa, keeping the case. */
+function nextLetter(mark: string): string {
+  const upper = mark === mark.toUpperCase()
+  const chars = mark.toLowerCase().split('')
+  let i = chars.length - 1
+  while (i >= 0 && chars[i] === 'z') chars[i--] = 'a'
+  if (i < 0) chars.unshift('a')
+  else chars[i] = String.fromCharCode(chars[i]!.charCodeAt(0) + 1)
+  const next = chars.join('')
+  return upper ? next.toUpperCase() : next
+}
+
+/**
+ * The next hand-typed letter after the section's lettered clauses, in their own wrapping: "(a)" gives
+ * "(b)", "A." gives "B.", and a run that starts at "i" counts in roman numerals, "(iv)" giving "(v)".
+ */
+export function nextLetterPrefix(textBefore: string, marks: string[]): string | undefined {
+  const m = LETTER_MARK.exec(textBefore)
+  const last = marks[marks.length - 1]
+  if (!m || !last) return undefined
+  const roman = /^i$/i.test(marks[0]!) && marks.every(isRoman) && (marks.length > 1 || last.toLowerCase() === 'i')
+  const upper = last === last.toUpperCase()
+  const next = roman ? toRoman(fromRoman(last) + 1) : nextLetter(last)
+  const cased = roman ? (upper ? next.toUpperCase() : next) : next
+  return `${m[1]}${cased}${m[3]} `
 }

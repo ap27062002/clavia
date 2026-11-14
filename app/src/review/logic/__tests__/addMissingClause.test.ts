@@ -68,9 +68,69 @@ describe('where a missing clause is added', () => {
     expect(addPointFor(doc, { number: '12', title: 'Nothing like it' })).toEqual({ after: 'Each party keeps it secret.' });
   });
 
-  it('leads with the next typed number when the document types its numbers', () => {
-    expect(addPointFor(doc, { number: '1', title: 'Definitions' })).toEqual({ after: 'Words have these meanings.', prefix: '2 ' });
+  it('takes the next number after the clause before it, inside the section, never the next section', () => {
+    const nda: NumberedParagraph[] = [
+      { text: '2. Obligations of the Receiving Party' },
+      { text: '2.1 The Receiving Party shall:' },
+      { text: 'use Confidential Information solely for the Purpose;', list: '•' },
+      { text: '2.2 The Receiving Party may disclose to its Representatives.' },
+      { text: '2.3 The Receiving Party shall notify the Disclosing Party promptly.' },
+      { text: '3. Term and Survival' },
+      { text: 'This Agreement remains in force for two years.' },
+    ];
+    // after 2.3 as 2.4, never "3", which would repeat "3. Term and Survival" below it
+    expect(addPointFor(nda, { number: '2', title: 'Obligations of the Receiving Party' })).toEqual({
+      after: '2.3 The Receiving Party shall notify the Disclosing Party promptly.',
+      prefix: '2.4 ',
+    });
+    // a section with no numbered clause yet gets its first one
+    expect(addPointFor(nda, { number: '3', title: 'Term and Survival' })).toEqual({
+      after: 'This Agreement remains in force for two years.',
+      prefix: '3.1 ',
+    });
     expect(nextNumber('3.2')).toBe('3.3');
+  });
+
+  it("writes the next number in the clause-before's own style", () => {
+    const sec: NumberedParagraph[] = [
+      { text: 'Section 4 Fees' },
+      { text: 'Section 4.1 Fees are due monthly.' },
+      { text: 'Section 4.2 Late fees accrue.' },
+      { text: 'Section 5 Term' },
+    ];
+    expect(addPointFor(sec, { number: '4', title: 'Fees' })?.prefix).toBe('Section 4.3 ');
+    const dotted: NumberedParagraph[] = [{ text: '2. Obligations' }, { text: '2.1. Keep it secret.' }, { text: '2.2. Tell us of a breach.' }, { text: '3. Term' }];
+    expect(addPointFor(dotted, { number: '2' })?.prefix).toBe('2.3. ');
+  });
+
+  it('continues letters and roman numerals typed by hand', () => {
+    const letters: NumberedParagraph[] = [
+      { text: '2. Obligations' },
+      { text: '(a) use it only for the Purpose;' },
+      { text: '(b) keep it secret;' },
+      { text: '3. Term' },
+    ];
+    expect(addPointFor(letters, { number: '2' })).toEqual({ after: '(b) keep it secret;', prefix: '(c) ' });
+    const roman: NumberedParagraph[] = [
+      { text: '5. Remedies' },
+      { text: '(i) injunction;' },
+      { text: '(ii) damages;' },
+      { text: '(iii) costs;' },
+      { text: '(iv) fees;' },
+      { text: '6. General' },
+    ];
+    expect(addPointFor(roman, { number: '5' })?.prefix).toBe('(v) ');
+    const upper: NumberedParagraph[] = [{ text: '7. Notices' }, { text: 'A. By hand.' }, { text: 'B. By email.' }, { text: '8. Law' }];
+    expect(addPointFor(upper, { number: '7' })?.prefix).toBe('C. ');
+    // a sentence that only starts like a letter is not one
+    const notLettered: NumberedParagraph[] = [{ text: '9. Payment' }, { text: 'No. 5 invoices are due monthly.' }, { text: '10. Law' }];
+    expect(addPointFor(notLettered, { number: '9' })?.prefix).toBe('9.1 ');
+  });
+
+  it('leaves the number to Word where Word numbers the clauses', () => {
+    expect(addPointFor(doc, { number: '3.2', title: 'Late Payment and Disputed Fees' })).toEqual({
+      after: 'Disputes are raised in writing.',
+    });
   });
 
   it('has nowhere to go in an empty document', () => {
