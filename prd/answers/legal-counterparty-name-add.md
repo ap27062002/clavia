@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`), Clavia (`actor.clavia`).
 - **Started from:** the action Make a Repository document from a file that passed its checks; the action Change a document's counterparty; the action Change one field of a request; the action Submit a request.
-- **Its own rules:** 6 (4 decided, 2 unknown).
+- **Its own rules:** 6 (6 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -60,13 +60,13 @@ Nothing of this is built yet.
 
 #### legal-counterparty-name.add.r.two-near-names-at-once · Two near names saved at once store one name
 **If** two actions save approximately matching new names at the same moment, **then the system shall** store only the first to reach the list, and the second shall add nothing.
-- Status: unknown; open: q.legal-counterparty-name-add-two-at-once.
+- Status: decided; answered: q.legal-counterparty-name-add-two-at-once.
 - Uses the test [legal-repository-document.c.names-match](../part-6-vault/legal-repository-document/00-about.md) (the two names match): two counterparty names approximately match: they are the same once case, punctuation, extra spaces and a legal-form ending like Ltd or Inc are ignored (which other endings count is q.legal-repository-document-counterparty-fuzzy-score); or they differ by at most 1 letter at any length, or at most 2 letters for names of 8 or more letters; or a fuzzy match, scored as the developers decide, says they are the same (q.legal-repository-document-counterparty-fuzzy-score). When more than one stored name matches, the most used is taken: the one the most Repository documents and Intake requests carry. Used on arrival (legal-repository-document.r.a-read-name-takes-the-matching-name-in-use), never on a name a person types
 - Example legal-counterparty-name.add.x.acme-twice-in-one-second: Given no stored name is like "Acme Corp". When within one second, a document is added with "Acme Corp" and an Intake request is saved with "ACME Corp.". Then one Acme name is stored, and the other save adds none.
 
 #### legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved · A failed add leaves the document or request saved
 **If** storing the name fails or does not answer, **then the system shall** keep the document or request saved with its name, and add the name the next time any record is saved with it.
-- Status: unknown; open: q.legal-counterparty-name-add-fails.
+- Status: decided; answered: q.legal-counterparty-name-add-fails.
 - Example legal-counterparty-name.add.x.the-list-does-not-answer: Given a requester submits a request with the counterparty "Orion Freight", a name the list does not hold, and the list does not answer. When the request is saved. Then the request is saved with "Orion Freight", and the requester sees no error; the name is stored the next time a document or request is saved with it.
 
 ## 3. What happens to linked things
@@ -93,9 +93,9 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **deleted-link**: n/a, it stores only the name and links to no record; a document or request deleted after it saved the name leaves the name in the list (legal-counterparty-name.r.names-only-never-removed).
 - **empty-input**: [legal-counterparty-name.r.names-only-never-removed](../part-6-vault/legal-counterparty-name/00-about.md) · The list keeps names only, adds a new one once, and never removes one (decided).
 - **outside**: n/a, the name is stored in the app, and nothing is sent out of it.
-- **part-done**: [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved](../part-6-vault/legal-counterparty-name/add.md) · A failed add leaves the document or request saved (unknown; open: q.legal-counterparty-name-add-fails).
+- **part-done**: [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved](../part-6-vault/legal-counterparty-name/add.md) · A failed add leaves the document or request saved (decided; answered: q.legal-counterparty-name-add-fails).
 - **read-cap**: n/a, the match reads every stored name on the server to compare one name with them, with no row cap, and returns no list to a screen.
-- **same-time**: [legal-counterparty-name.add.r.two-near-names-at-once](../part-6-vault/legal-counterparty-name/add.md) · Two near names saved at once store one name (unknown; open: q.legal-counterparty-name-add-two-at-once).
+- **same-time**: [legal-counterparty-name.add.r.two-near-names-at-once](../part-6-vault/legal-counterparty-name/add.md) · Two near names saved at once store one name (decided; answered: q.legal-counterparty-name-add-two-at-once).
 - **time**: n/a, the name is stored in the same moment its record is saved.
 - **who-may**: n/a, no person calls it; it runs inside the four actions that start it, each of which checks its own who-may on the server.
 
@@ -109,10 +109,10 @@ None: no row on its page says the screen and the system disagree.
 
 ## 10. Open questions on the way
 
-- [q.legal-counterparty-name-add-fails](../part-6-vault/legal-counterparty-name/add.md) (two-way door, open): A document or request is saved with a new counterparty name, and storing the name in the list fails. What happens? If no answer: the record stays saved with no error shown, and the name is added the next time any record is saved with it.
+- [q.legal-counterparty-name-add-fails](../part-6-vault/legal-counterparty-name/add.md) (two-way door, answered): A document or request is saved with a new counterparty name, and storing the name in the list fails. What happens? If no answer: the record stays saved with no error shown, and the name is added the next time any record is saved with it.
 - [q.legal-counterparty-name-add-from-a-draft](../part-6-vault/legal-counterparty-name/add.md) (two-way door, answered): Clavia builds a draft request in a chat, and a person may never submit it. Does a counterparty name on such a draft join the stored list? If no answer: yes, at once, since the answer names requests and a draft is one.
 - [q.legal-counterparty-name-add-spaces](../part-6-vault/legal-counterparty-name/add.md) (two-way door, answered): A counterparty name is saved with spaces at its start or end, or is only spaces. What goes in the stored list? If no answer: the spaces at both ends are trimmed before the match, and a name of only spaces is blank and adds nothing.
-- [q.legal-counterparty-name-add-two-at-once](../part-6-vault/legal-counterparty-name/add.md) (two-way door, open): Two saves at the same moment bring two new names that approximately match each other, such as "Acme Corp" and "ACME Corp.". How many names are stored? If no answer: one: the store refuses a name that matches one written a moment before, and the second adds nothing.
+- [q.legal-counterparty-name-add-two-at-once](../part-6-vault/legal-counterparty-name/add.md) (two-way door, answered): Two saves at the same moment bring two new names that approximately match each other, such as "Acme Corp" and "ACME Corp.". How many names are stored? If no answer: one: the store refuses a name that matches one written a moment before, and the second adds nothing.
 - [q.legal-counterparty-name-add-what-exact-means](../part-6-vault/legal-counterparty-name/add.md) (two-way door, answered): A typed counterparty name adds no new name only when it is an exact match of a stored one. Is "kestrel ltd" an exact match of "Kestrel Ltd"? If no answer: yes: letter case is ignored, and spaces at the ends are trimmed, nothing else.
 
 See also: [the legal-counterparty-name page](../part-6-vault/legal-counterparty-name/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

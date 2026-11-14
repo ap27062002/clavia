@@ -37,7 +37,7 @@ reason: the PM answered on 2026-10-29, pm:answers.md "a request and its activity
 door: one-way
 decided_by: Apoorva Ankit
 date: 2026-10-29
-answers: [q.intake-keep-years]
+answers: [q.intake-keep-years, q.obj-lb-request-embedded-people-kept-for-ever]
 changes: [obj-lb-request.r.history-keeps-every-word-for-ever, obj-lb-request.keep.for-ever, obj-lb-request.history.submitted, obj-lb-request.history.status-moves, obj-lb-request.history.routed, obj-lb-request.conflict.history-personal, obj-lb-request.f.detail, obj-lb-request-activity.r.names-are-kept-then-erased, obj-lb-request-activity.keep.with-request, obj-lb-request-activity.history.timeline, obj-lb-request-activity.conflict.history-personal, duty.intake-keep-request, legal-request.keep.for-ever, legal-request.history.activity, legal-activity.r.a-thread-row-is-kept-whole-and-for-ever, legal-activity.history.thread, legal-activity.keep.with-request, legal-comment.keep.with-request]
 may_change_if: a records rule is named that requires a request to be destroyed at a date, or a staff erasure request has to be met and no erase exists to meet it with
 ```
@@ -56,6 +56,16 @@ What survives from the older decision is the part this one does not touch: that 
 
 ### Delete is now the only erasure there is
 Retention never sweeps, so `obj-lb-request.delete` under [dec.2026-10-28.delete-is-a-hard-delete](dec.2026-10-28.delete-is-a-hard-delete.md) becomes the book's only erasure. `duty.intake-keep-request` is where that is set out in full, and it recorded a clash between the two when the delete was decided; this answer dissolves the clash, because a delete cannot be early when nothing has a date.
+
+### Reconfirmed on 2026-10-29, once people were embedded rather than pointed at
+Later the same day, once the code embedded a submitter and an activity actor as a copied map (id, name,
+email, team) rather than a pointer to a member row, Apoorva Ankit was asked whether this keeping
+decision still stood on those larger facts. It does: pm:answers.md "the keeping decision stands as it
+is, now that people are copied into the rows rather than pointed at: a name and an email sit on every
+request row and a name on every thread entry, they are kept for ever, only the free text is masked at
+completion, and no operation removes any of them. The wider exposure is accepted and is to be recorded
+where a reader will meet it, not softened" (q.obj-lb-request-embedded-people-kept-for-ever). Nothing
+here is undone: the wider exposure is accepted knowingly rather than softened.
 
 ### The exposure this leaves, stated rather than worked around
 No erase of its own reaches a member's name, in the book or in the code. Every status row a departed colleague moved still carries their name in a field, and every routing sentence that gave them work still carries it inside free words. Staff may demand erasure as anybody may, so the gap is a real one. The choice was made knowingly and `q.obj-lb-request-member-name-erasure` carries what is left of it; the rows that hold the fact state it plainly, and were not reworded to quieten a check.

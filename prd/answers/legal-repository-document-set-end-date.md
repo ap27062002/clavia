@@ -94,7 +94,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **empty-input**: [legal-repository-document.set-end-date.r.clear-empties-the-end-date](../part-6-vault/legal-repository-document/set-end-date.md) · Clear empties the End date (decided).
 - **outside**: n/a, the date is saved inside the app and sent nowhere.
 - **same-time**: [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
-- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: [legal-repository-document.set-end-date.x.a-later-end-date-brings-it-back](../part-6-vault/legal-repository-document/set-end-date.md). Given "Orbit MSA" has End date 31 Mar 2018 and Renewal None; it reads Expired, and its 7 years end in 2025, so it waits for the retention erase. When before the timer runs, Meera, a Legal Admin, finds the extension and picks 31 Mar 2028 as its End date. Then it reads Active; read back: the retention timer runs that night and does not erase "Orbit MSA"; the list still shows it, Active, End date 31 Mar 2028.
 - **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 
@@ -110,13 +110,13 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - [legal-repository-document.erase-after-retention.r.a-document-back-in-force-is-not-erased](../part-6-vault/legal-repository-document/erase-after-retention.md) · A document back in force by the run is not erased (decided).
 - [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
 - [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
-- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 - [legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first](../part-6-vault/legal-repository-document/erase-after-retention.md) · A change that would make a document due for the erase asks first (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, open): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
+- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, answered): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
 - [q.legal-repository-document-end-date-can-be-cleared](../part-6-vault/legal-repository-document/set-end-date.md) (two-way door, answered): The End date calendar picks a day. A Legal user who set an End date by mistake on a document with no end of its own (a notice, a DPA) cannot make it blank again. Should the calendar have a way to clear it? If no answer: no: the calendar only picks a day, as the request describes.
 
 See also: [the legal-repository-document page](../part-6-vault/legal-repository-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

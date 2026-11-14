@@ -102,6 +102,8 @@ read:
 - pm:request-2026-11-02-intake-column-sort.md
 - pm:request-2026-11-03-lb-291-deleted-user.md
 - pm:request-2026-11-03-lb-423-comment-tags.md
+- pm:request-2026-11-11-lb-566-manual-intake-form.md
+- pm:request-2026-11-12-lb-590-one-v1.md
 reference_option: none
 door: one-way
 door_tests:
@@ -116,7 +118,7 @@ blocks: [legal-activity.legal-intake-update-field~legal-activity.history.thread,
 who: the PM, Apoorva Ankit
 batch: 1
 status: answered
-answer: the keeping decision stands as it is, and the wider exposure is accepted knowingly (dec.2026-10-29.kept-for-ever-and-only-free-text-masked, pm:answers.md "The wider exposure is accepted and is to be recorded where a reader will meet it, not softened"); nothing is masked (dec.2026-10-29.nothing-is-masked-access-is-the-protection)
+answer: forever, with the personal values masked once the request is done (dec.2026-10-29.kept-for-ever-and-only-free-text-masked)
 ```
 
 ### 1. Restate the case

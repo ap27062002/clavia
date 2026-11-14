@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "a box to type a name; as the person types, matching stored names show in the dropdown to click, and Enter or a click outside the box saves what was typed" on Document details page (ours: the top of the Counterparty dropdown); "a counterparty name" on Document details page (ours: the Counterparty dropdown, one row per stored name, the current one ticked).
 - **Where the code starts it:** `screen.repository-details.counterparty-option`, `screen.repository-details.counterparty-input`.
-- **Its own rules:** 3 (2 decided, 1 unknown).
+- **Its own rules:** 3 (3 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -52,7 +52,7 @@ writes no history row (legal-repository-document.history.none).
 
 #### legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time · The Counterparty dropdown reads 25 names at a time
 **The system shall** read the Counterparty dropdown's names 25 at a time as the person scrolls, and narrow them on the server as the person types, so no name past the first 25 is out of reach.
-- Status: unknown; open: q.legal-repository-document-counterparty-dropdown-read-cap.
+- Status: decided; answered: q.legal-repository-document-counterparty-dropdown-read-cap.
 - Example legal-repository-document.set-counterparty.x.the-300th-name: Given the stored list holds 300 names, and Zephyr Holdings is the last A to Z. When Ana opens the Counterparty dropdown, then types zeph. Then the dropdown first shows 25 names, and more come as she scrolls; after she types, the server narrows the names and Zephyr Holdings is offered; read back: Ana picks it, and reopening the document shows Counterparty Zephyr Holdings.
 
 ## 3. What happens to linked things
@@ -74,16 +74,16 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 7. Other cases
 
-- **call-fails**: [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved](../part-6-vault/legal-counterparty-name/add.md) · A failed add leaves the document or request saved (unknown; open: q.legal-counterparty-name-add-fails).
+- **call-fails**: [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved](../part-6-vault/legal-counterparty-name/add.md) · A failed add leaves the document or request saved (decided; answered: q.legal-counterparty-name-add-fails).
 - **changed-while-open**: [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
 - **copy**: n/a, changing a counterparty copies nothing; the name is held on the one document.
 - **deleted-link**: [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
 - **empty-input**: [legal-repository-document.r.a-blank-counterparty-is-not-a-name](../part-6-vault/legal-repository-document/00-about.md) · An empty Counterparty cannot be saved (decided).
 - **outside**: n/a, the name is saved inside the app and sent nowhere.
-- **part-done**: [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved](../part-6-vault/legal-counterparty-name/add.md) · A failed add leaves the document or request saved (unknown; open: q.legal-counterparty-name-add-fails).
-- **read-cap**: [legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time](../part-6-vault/legal-repository-document/set-counterparty.md) · The Counterparty dropdown reads 25 names at a time (unknown; open: q.legal-repository-document-counterparty-dropdown-read-cap).
+- **part-done**: [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved](../part-6-vault/legal-counterparty-name/add.md) · A failed add leaves the document or request saved (decided; answered: q.legal-counterparty-name-add-fails).
+- **read-cap**: [legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time](../part-6-vault/legal-repository-document/set-counterparty.md) · The Counterparty dropdown reads 25 names at a time (decided; answered: q.legal-repository-document-counterparty-dropdown-read-cap).
 - **same-time**: [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
-- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: n/a, the name is saved the moment it is picked or typed and saved; nothing about it depends on a date.
 - **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 
@@ -93,17 +93,17 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved](../part-6-vault/legal-counterparty-name/add.md) · A failed add leaves the document or request saved (unknown; open: q.legal-counterparty-name-add-fails).
+- [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved](../part-6-vault/legal-counterparty-name/add.md) · A failed add leaves the document or request saved (decided; answered: q.legal-counterparty-name-add-fails).
 - [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
 - [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
 - [legal-repository-document.r.a-blank-counterparty-is-not-a-name](../part-6-vault/legal-repository-document/00-about.md) · An empty Counterparty cannot be saved (decided).
-- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, open): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
-- [q.legal-counterparty-name-add-fails](../part-6-vault/legal-counterparty-name/add.md) (two-way door, open): A document or request is saved with a new counterparty name, and storing the name in the list fails. What happens? If no answer: the record stays saved with no error shown, and the name is added the next time any record is saved with it.
-- [q.legal-repository-document-counterparty-dropdown-read-cap](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, open): The stored counterparty list only grows, since no name is ever removed. How many names does the Counterparty dropdown read at once, and how does a person reach the rest? If no answer: 25 at a time as the person scrolls, narrowed on the server as they type, as the document switcher does.
+- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, answered): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
+- [q.legal-counterparty-name-add-fails](../part-6-vault/legal-counterparty-name/add.md) (two-way door, answered): A document or request is saved with a new counterparty name, and storing the name in the list fails. What happens? If no answer: the record stays saved with no error shown, and the name is added the next time any record is saved with it.
+- [q.legal-repository-document-counterparty-dropdown-read-cap](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, answered): The stored counterparty list only grows, since no name is ever removed. How many names does the Counterparty dropdown read at once, and how does a person reach the rest? If no answer: 25 at a time as the person scrolls, narrowed on the server as they type, as the document switcher does.
 
 See also: [the legal-repository-document page](../part-6-vault/legal-repository-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

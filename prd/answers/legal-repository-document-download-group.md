@@ -84,7 +84,7 @@ None: no history rule names this action.
 - **read-cap**: [legal-repository-document.download-group.r.the-zip-reads-the-whole-group](../part-6-vault/legal-repository-document/download-group.md) · The .zip reads every matching document, however many (unknown; open: q.legal-repository-document-zip-reads-the-whole-group).
 - **same-time**: n/a, a .zip writes nothing, so two people downloading one group at once each get their own; a .zip while the retention erase runs is legal-repository-document.erase-after-retention.r.a-download-already-started-finishes.
 - **scope**: [legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered](../part-6-vault/legal-repository-document/download-group.md) · The .zip holds the group's documents as the list filters them (decided).
-- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: n/a, the .zip holds the files as they are stored when it is built; the End date filter's today is the list's own (legal-repository-document.r.end-date-windows-count-from-today).
 - **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 
@@ -96,13 +96,13 @@ None: no history rule names this action.
 ## 9. Rules on other pages that decide part of this
 
 - [legal-repository-document.erase-after-retention.r.a-download-already-started-finishes](../part-6-vault/legal-repository-document/erase-after-retention.md) · A download already under way when the erase runs finishes (unknown; open: q.legal-repository-document-erase-during-a-download).
-- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - [legal-repository-document.r.end-date-windows-count-from-today](../part-6-vault/legal-repository-document/00-about.md) · End date windows count from the day the list is opened (decided).
 - [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, open): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
+- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, answered): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
 - [q.legal-repository-document-erase-during-a-download](../part-6-vault/legal-repository-document/erase-after-retention.md) (two-way door, open): A person is downloading a document, or a .zip that holds it, at the moment the timer erases it. What happens? If no answer: a download already under way finishes, and one asked for after the erase is refused as deleted.
 - [q.legal-repository-document-group-zip-follows-filters](../part-6-vault/legal-repository-document/download-group.md) (two-way door, answered): Download ZIP on a group - does it hold the group's documents shown now (filters and search on), or every document of that group? If no answer: the group's documents shown now, with filters and search on, without In process ones.
 - [q.legal-repository-document-nothing-to-download-yet](../part-6-vault/legal-repository-document/download-group.md) (two-way door, answered): The request shows "Nothing to download yet." when every document in a group is still In process. Since In process rows now sit at the top of the uploader's list and in no group, that never happens. Should the message stay for a group whose documents were all deleted or erased while the list was open? If no answer: yes: it shows when none of the group's documents is left by the time the .zip is built.

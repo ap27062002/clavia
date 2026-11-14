@@ -1,0 +1,11 @@
+# Rules in code: the details page's layout (back, divider, close, escape)
+
+| code | what it does | source |
+|---|---|---|
+| app/src/clavia/repository/RepositoryDocumentPage.tsx:410-434 `RepositoryDocumentPage`, `back` built from `from`, the `esc` keydown handler | the list's own address rides in navigation state (`{ state: { from } }`) and Back, the fold (×) button and Escape all `navigate(back)`, giving the list back exactly as it was, never a fresh /repository | legal-repository-document.r.the-details-page-opens-in-place |
+| app/src/clavia/repository/RepositoryDocumentPage.tsx:426-434 `addEventListener('keydown', esc)`, guarded by `!e.defaultPrevented` | Escape closes the whole page only when no menu, popover, date picker or text editor consumed it first (those all stop propagation in `Menus.tsx`'s capture-phase handler) | screen.repository-details.escape |
+| app/src/clavia/repository/RepositoryDocumentPage.tsx:58-60 `MIN_SPLIT = 25`, `MAX_SPLIT = 75`, `DEFAULT_SPLIT = 48` | the divider's percent is clamped between 25 and 75, and defaults to 48 | legal-repository-document.r.the-divider-keeps-25-to-75-percent |
+| app/src/clavia/repository/RepositoryDocumentPage.tsx:420-423, 436-450 `split`/`dragging` state, the `pointermove`/`pointerup` effect | the divider moves with the pointer while dragging, clamped to [25, 75]; `split` is component state only — nothing writes it to storage or to the server, so a reload always starts at `DEFAULT_SPLIT` | legal-repository-document.r.the-divider-keeps-25-to-75-percent |
+| app/src/clavia/repository/RepositoryDocumentPage.tsx:633-638 the divider's `onKeyDown` (ArrowLeft/ArrowRight ±2, Home, End) | the keyboard moves the same clamped split by 2 points, or jumps to the 25/75 ends | screen.repository-details.divider |
+| app/src/clavia/repository/RepositoryDocumentPage.tsx:632 `onDoubleClick={() => setSplit(DEFAULT_SPLIT)}` | a double-click resets the split to 48%, the same default a reload gives | screen.repository-details.divider |
+| app/src/clavia/repository/RepositoryDocumentPage.tsx:621-627 `role="separator"`, `aria-valuemin`/`aria-valuemax`/`aria-valuenow`, no `title` | the divider is a plain separator with no tooltip, and reports the clamped range through ARIA | screen.repository-details.divider |

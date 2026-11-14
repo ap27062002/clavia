@@ -42,8 +42,8 @@ door_tests:
 blocks: [screen.rail.sign-out.k.browser-data]
 who: the PM, Apoorva Ankit
 batch: 1
-status: open
-answer: none
+status: answered
+answer: keep them all as they are today (dec.2026-11-14.sign-out-keeps-every-browser-value)
 ```
 
 ### 1. Restate the case
@@ -106,8 +106,8 @@ door_tests:
 blocks: [screen.rail.sign-out.k.unsaved-work]
 who: the PM, Apoorva Ankit
 batch: 1
-status: open
-answer: none
+status: answered
+answer: save what is unsaved first, then always ask are you sure, then sign out and land on the sign-in page; the question looks like the app's other dialogs (dec.2026-11-14.sign-out-saves-then-always-asks-are-you-sure)
 ```
 
 ### 1. Restate the case

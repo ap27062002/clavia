@@ -1,40 +1,709 @@
-// One Repository document's page, at /repository/:id (screen.repository-details). A placeholder
-// in this slice: the details page (feat.repository-details: the Document Fields, the custom
-// fields, the viewer and the switcher) comes next. It keeps the way back, and Escape, which
-// bring the list back with its filters, search, grouping and sort as they were
-// (legal-repository-document.r.the-details-page-opens-in-place): the list's address rides in the
-// navigation state.
-import { useEffect, useState } from 'react'
+// One Repository document's page, at /repository/:id (screen.repository-details,
+// feat.repository-details). Left pane: Document Fields and Custom Fields, each editable in
+// place. Right pane: the signed file, read-only (FileViewer). A drag-or-keyboard divider keeps
+// the split between 25% and 75% (screen state only, never saved). The way back and Escape give
+// the list back as it was (legal-repository-document.r.the-details-page-opens-in-place): the
+// list's address rides in the navigation state, exactly as the placeholder kept it.
+//
+// Document Fields reuse Intake's own row controls (FieldText, FieldPicker, the date popover) so
+// a Repository row behaves exactly as a Request row does. Every save goes through
+// `Legal Repository | Update` (op switch: counterparty/type/terminated/endDate/renewal/field),
+// which also writes the matching Activity-free "Last updated" move; a stale page (someone else
+// changed it a moment ago) or a deleted document is read back and shown, never silently retried.
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { toast } from 'sonner'
+import { FileViewer } from '@/components/FileViewer'
 import { BackLink } from '@/clavia/shared/DetailPage'
-import { todayIso, useRepositoryDocument } from '@/data/repository'
+import EmptyState from '@/clavia/shared/EmptyState'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
+import { FieldText, FieldPicker } from '@/clavia/intake/common'
+import { ChoiceMenu, Popover, TICK, useMenuAnchor } from '@/clavia/shared/Menus'
+import { DatePicker } from '@/clavia/shared/DatePicker'
+import { ScrollMore } from '@/clavia/shared/ScrollMore'
+import { StatusCell, SourceCell } from './marks'
+import {
+  REPOSITORY_PAGE_SIZE,
+  REPOSITORY_TYPES,
+  TYPE_LABEL,
+  formatDay,
+  mergeNamesPage,
+  mergeRowsPage,
+  orBlank,
+  shownFields,
+  todayIso,
+  withSelectedName,
+  useRepositoryDocument,
+  useRepositoryNames,
+  useRepositorySwitcher,
+  useRepositoryUpdate,
+  type RepositoryDocument,
+  type RepositoryField,
+  type RepositoryRow,
+  type RepositoryUpdateOp,
+  type RepositoryUpdateResult,
+} from '@/data/repository'
 
+/** How long typing in a server-searched box waits for a pause before asking (as the Repository
+ * list's own search does, RepositoryListScreen's `SEARCH_PAUSE_MS`). */
+const SEARCH_PAUSE_MS = 300
+
+const RENEWAL_OPTIONS = [
+  { code: 'auto', label: 'Auto' },
+  { code: 'manual', label: 'Manual' },
+  { code: 'none', label: 'None' },
+]
+const TYPE_OPTIONS = REPOSITORY_TYPES.map((t) => ({ code: t, label: TYPE_LABEL[t] }))
+
+const MIN_SPLIT = 25
+const MAX_SPLIT = 75
+const DEFAULT_SPLIT = 48
+
+/** A YYYY-MM-DD string's Date, at local midnight, for the shared `DatePicker`. */
+export function dayToDate(iso: string): Date | undefined {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!m) return undefined
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+}
+/** The inverse: a picked `Date` back to YYYY-MM-DD — never an epoch timestamp
+ * (hp.date-shape-for-field-save: the Update automation's `endDate`/`field` ops take this
+ * exact shape and refuse anything else with "Pick a day on the calendar."). */
+export function dateToDay(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** A Document Fields row: a label and its value/control (the Intake detail row, `.rqd-c`). */
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="rqd-c">
+      <span className="rqd-l" title={label}>{label}</span>
+      <span className="rqd-v">{children}</span>
+    </div>
+  )
+}
+
+/** A date field's value as a clickable control, opening our own calendar (Today + Clear). */
+function DateField({
+  value,
+  busy,
+  onPick,
+  onClear,
+}: {
+  value: string
+  busy?: boolean
+  onPick: (iso: string) => void
+  onClear?: () => void
+}) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  return (
+    <>
+      <button className="pb-st mx-st mx-st-btn mx-st-text" type="button" disabled={busy} onClick={toggle}>
+        {value ? formatDay(value) : <span className="rqv-none">Set</span>}
+      </button>
+      {anchor && (
+        <DatePicker
+          anchor={anchor}
+          value={dayToDate(value)}
+          onPick={(d) => onPick(dateToDay(d))}
+          onClose={close}
+          onClear={onClear}
+        />
+      )}
+    </>
+  )
+}
+
+/** The Status row: the worked-out status, or Terminated with its date and an Undo. */
+function StatusField({
+  d,
+  busy,
+  onPickTerminated,
+  onUndo,
+}: {
+  d: RepositoryDocument
+  busy?: boolean
+  onPickTerminated: () => void
+  onUndo: () => void
+}) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  if (d.status === 'terminated')
+    return (
+      <span className="pb-st mx-st rp-st-term">
+        <StatusCell status={d.status} label={`Terminated · ${formatDay(d.terminatedOn)}`} />
+        <button className="mx-link rp-st-undo" type="button" disabled={busy} onClick={onUndo}>
+          Undo
+        </button>
+      </span>
+    )
+  return (
+    <>
+      <button className="pb-st mx-st mx-st-btn" type="button" disabled={busy} onClick={toggle} aria-haspopup="menu">
+        <StatusCell status={d.status} label={d.statusLabel} />
+      </button>
+      {anchor && (
+        <ChoiceMenu
+          anchor={anchor}
+          onClose={close}
+          choices={[
+            { key: d.status, name: d.statusLabel, on: true },
+            { key: 'terminated', name: 'Terminated' },
+          ]}
+          onPick={(k) => k === 'terminated' && onPickTerminated()}
+        />
+      )}
+    </>
+  )
+}
+
+/** The Counterparty row: the Repository's own stored names, read 25 at a time and narrowed on
+ * the server as the person types (`mode: 'names'`, legal-repository-document.set-counterparty.
+ * r.the-dropdown-reads-25-names-at-a-time), and a box to type a name that is not there yet
+ * (legal-counterparty-name.add runs inside the Update automation's own save). */
+function CounterpartyField({
+  value,
+  busy,
+  onPick,
+}: {
+  value: string
+  busy?: boolean
+  onPick: (name: string) => void
+}) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  const [q, setQ] = useState('')
+  // what has been asked for: a pause in typing settles `search` from `q`, as the list's own
+  // search does (RepositoryListScreen, SEARCH_PAUSE_MS)
+  const [search, setSearch] = useState('')
+  const [offset, setOffset] = useState(0)
+  const [names, setNames] = useState<string[]>([])
+  // the last answer already folded into `names`, so a repeat of the same answer (a cached
+  // re-read on reopening) is not merged twice
+  const [merged, setMerged] = useState<unknown>(undefined)
+  const sent = useRef('')
+
+  const open = (e: React.SyntheticEvent<HTMLElement>) => {
+    setQ('')
+    setSearch('')
+    setOffset(0)
+    setNames([])
+    setMerged(undefined)
+    sent.current = ''
+    toggle(e)
+  }
+
+  useEffect(() => {
+    if (!anchor) return
+    const t = setTimeout(() => {
+      const next = q.trim()
+      if (next === sent.current) return
+      sent.current = next
+      setSearch(next)
+      setOffset(0)
+      setNames([])
+    }, SEARCH_PAUSE_MS)
+    return () => clearTimeout(t)
+  }, [q, anchor])
+
+  const read = useRepositoryNames(anchor ? { mode: 'names', search, offset, limit: REPOSITORY_PAGE_SIZE } : null)
+  // a later page's answer is folded into `names` during render (not an effect: this merge is
+  // pure and guarded by identity, so it runs once per answer, as `typed`/`sent` do elsewhere)
+  if (read.data && read.data !== merged) {
+    setMerged(read.data)
+    setNames((prev) => mergeNamesPage(prev, read.data!.names))
+  }
+
+  const shown = useMemo(() => withSelectedName(names, value, search), [names, value, search])
+  const loadingFirst = read.loading && !names.length
+  const loadingMore = read.loading && offset > 0
+
+  const commit = (name: string) => {
+    close()
+    const trimmed = name.trim()
+    if (!trimmed || trimmed === value) return
+    onPick(trimmed)
+  }
+  return (
+    <>
+      <button className="pb-st mx-st mx-st-btn mx-st-text" type="button" disabled={busy} onClick={open} title={value || undefined}>
+        {value || <span className="rqv-none">Set</span>}
+      </button>
+      {anchor && (
+        <Popover anchor={anchor} onClose={(how) => (how === 'escape' ? close() : commit(q))} className="mx-fpop is-one rp-cp" label="Choose Counterparty">
+          <div className="mx-fpop-head">
+            <input
+              className="mx-fpop-q"
+              type="text"
+              autoFocus
+              value={q}
+              placeholder="Type a name"
+              aria-label="Counterparty"
+              autoComplete="off"
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  commit(q || value)
+                }
+              }}
+            />
+          </div>
+          <div className="mx-fpop-secs">
+            <div className="mx-fpop-sec">
+              {loadingFirst && <div className="rp-switcher-note">Loading…</div>}
+              {!loadingFirst && read.error && <div className="rp-switcher-note">{read.error}</div>}
+              {!loadingFirst &&
+                !read.error &&
+                shown.map((n) => (
+                  <button
+                    key={n}
+                    className={`mx-fpop-opt${n === value ? ' is-on' : ''}`}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={n === value}
+                    onClick={() => commit(n)}
+                  >
+                    <span className="mx-fpop-t">{n}</span>
+                    {n === value && <span className="rp-cp-tick">{TICK}</span>}
+                  </button>
+                ))}
+              {!loadingFirst && !read.error && !shown.length && q.trim() && (
+                <div className="mx-fpop-opt rp-cp-new">
+                  Press Enter to add &ldquo;{q.trim()}&rdquo;
+                </div>
+              )}
+              {!loadingFirst && !read.error && (
+                <ScrollMore
+                  reach="0px"
+                  hasMore={!!read.data?.hasMore}
+                  loadingMore={loadingMore}
+                  failed={false}
+                  onMore={() => setOffset((o) => o + REPOSITORY_PAGE_SIZE)}
+                />
+              )}
+            </div>
+          </div>
+        </Popover>
+      )}
+    </>
+  )
+}
+
+/** A custom text field: `FieldText` already gives Save-off-until-changed, trimming, Enter
+ * saves, Escape/Cancel/click-outside drops (legal-repository-field.edit.r.*). */
+function CustomTextField({ f, busy, highlighted, onSave, onHighlight }: { f: RepositoryField; busy?: boolean; highlighted: boolean; onSave: (v: string) => void; onHighlight: () => void }) {
+  return (
+    <div className={`rqd-c rp-cf${highlighted ? ' is-hl' : ''}`} onClick={onHighlight} role="presentation">
+      <span className="rqd-l" title={f.key}>{f.key}</span>
+      <span className="rqd-v" title={f.value}>
+        <FieldText value={f.value} label={f.key} busy={busy} onSave={onSave} />
+      </span>
+    </div>
+  )
+}
+
+/** A custom date field: the shared calendar, saving a YYYY-MM-DD string (hp.date-shape-for-field-save). */
+function CustomDateField({ f, busy, highlighted, onSave, onHighlight }: { f: RepositoryField; busy?: boolean; highlighted: boolean; onSave: (v: string) => void; onHighlight: () => void }) {
+  return (
+    <div className={`rqd-c rp-cf${highlighted ? ' is-hl' : ''}`} onClick={onHighlight} role="presentation">
+      <span className="rqd-l" title={f.key}>{f.key}</span>
+      <span className="rqd-v">
+        <DateField value={f.value} busy={busy} onPick={onSave} />
+      </span>
+    </div>
+  )
+}
+
+/** The document switcher (screen.repository-details.switcher): search every document, A to Z,
+ * 25 at a time, picking one opens it in place. */
+function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; onOpen: (row: RepositoryRow) => void }) {
+  const { anchor, toggle, close } = useMenuAnchor()
+  const [search, setSearch] = useState('')
+  const [offset, setOffset] = useState(0)
+  const [rows, setRows] = useState<RepositoryRow[]>([])
+  // the last answer already folded into `rows`, so a repeat of the same answer is not merged
+  // twice (as CounterpartyField's own `merged` guards its `names`)
+  const [merged, setMerged] = useState<unknown>(undefined)
+
+  const open = (e: React.SyntheticEvent<HTMLElement>) => {
+    setSearch('')
+    setOffset(0)
+    setRows([])
+    setMerged(undefined)
+    toggle(e)
+  }
+
+  const resetSearch = (next: string) => {
+    setSearch(next)
+    setOffset(0)
+    setRows([])
+    setMerged(undefined)
+  }
+
+  const read = useRepositorySwitcher(anchor ? { mode: 'switcher', search: search.trim(), offset, limit: REPOSITORY_PAGE_SIZE } : null)
+  // one page read 25 at a time, each page added once (legal-repository-document.00-about.md
+  // "the switcher ... 25 at a time, A to Z"): never a growing `limit` re-reading what was
+  // already read, so a scroll's own call carries only the next page, not all of them again.
+  if (read.data && read.data !== merged) {
+    setMerged(read.data)
+    setRows((prev) => mergeRowsPage(prev, read.data!.rows))
+  }
+  const loadingFirst = read.loading && !rows.length
+  const loadingMore = read.loading && offset > 0
+
+  return (
+    <>
+      <button className="rqp-docsw" type="button" aria-haspopup="dialog" aria-expanded={!!anchor} onClick={open} title={current.name}>
+        <span className="rqp-doc-n">{current.name}</span>
+        <span className="rqp-ver-c">{TICK}</span>
+      </button>
+      {anchor && (
+        <Popover anchor={anchor} onClose={close} className="mx-fpop is-one rp-switcher" label="Switch document">
+          <div className="mx-fpop-head">
+            <input
+              className="mx-fpop-q"
+              type="text"
+              autoFocus
+              value={search}
+              placeholder="Search documents"
+              aria-label="Search documents"
+              autoComplete="off"
+              onChange={(e) => resetSearch(e.target.value)}
+            />
+          </div>
+          <div className="mx-fpop-secs rp-switcher-list">
+            <div className="mx-fpop-sec">
+              {loadingFirst && <div className="rp-switcher-note">Loading…</div>}
+              {!loadingFirst && !rows.length && <div className="rp-switcher-note">No documents match.</div>}
+              {rows.map((row) => (
+                <button
+                  key={row.id}
+                  className={`mx-fpop-opt rp-switcher-row${row.id === current.id ? ' is-on' : ''}`}
+                  type="button"
+                  title={row.name}
+                  onClick={() => {
+                    close()
+                    if (row.id !== current.id) onOpen(row)
+                  }}
+                >
+                  <span className="mx-fpop-t">{row.name}</span>
+                  <span className="rp-switcher-sub">
+                    {[row.counterparty, row.typeLabel].filter(Boolean).join(' · ')}
+                  </span>
+                </button>
+              ))}
+              {!loadingFirst && (
+                <ScrollMore
+                  reach="0px"
+                  hasMore={!!read.data?.hasMore}
+                  loadingMore={loadingMore}
+                  failed={false}
+                  onMore={() => setOffset((o) => o + REPOSITORY_PAGE_SIZE)}
+                />
+              )}
+            </div>
+          </div>
+        </Popover>
+      )}
+    </>
+  )
+}
+
+// A new document id draws a fresh page: an open editor, the highlight and the split never carry
+// over to another document, however it was reached (switcher, Back or Forward, a pasted address)
+// (dec.2026-11-14.legal-repository-field-highlight-clears-on-switch).
 export default function RepositoryDocumentPage() {
+  const { documentId } = useParams()
+  return <DocumentPage key={documentId} />
+}
+
+function DocumentPage() {
   const { documentId } = useParams()
   const navigate = useNavigate()
   const from = (useLocation().state as { from?: string } | null)?.from ?? ''
   const back = `/repository${from}`
   const [today] = useState(todayIso)
   const doc = useRepositoryDocument(documentId, today)
+  const { save, saving } = useRepositoryUpdate()
+  const [hlKey, setHlKey] = useState<string | null>(null)
+  const [confirm, setConfirm] = useState<{ op: RepositoryUpdateOp; value: string; key?: string; warning: string } | null>(null)
+  // the retention warning asked about the LAST document: a switch drops it rather than let
+  // its Save confirm that edit onto this one (`run` reads the id the page shows now)
+  const [shownId, setShownId] = useState(documentId)
+  if (shownId !== documentId) {
+    setShownId(documentId)
+    setConfirm(null)
+  }
+  const [split, setSplit] = useState(DEFAULT_SPLIT)
+  // STATE, not a ref: a ref's change triggers no render, so the effect below would never
+  // re-subscribe once dragging started — `onPointerDown` sets this through `setDragging`.
+  const [dragging, setDragging] = useState(false)
+
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
+      // every open menu, popover, date picker and text editor on this page closes on Escape
+      // BEFORE this fires: they all use `Popover`'s own capture-phase Escape, which calls
+      // `stopPropagation`, so this bubble-phase handler never sees that keystroke at all.
       if (e.key === 'Escape' && !e.defaultPrevented) navigate(back)
     }
     addEventListener('keydown', esc)
     return () => removeEventListener('keydown', esc)
   }, [navigate, back])
-  const name = doc.data?.document?.name
+
+  // the divider: drag with the pointer, or the arrow keys, Home and End, clamped 25%-75%
+  useEffect(() => {
+    if (!dragging) return
+    const move = (e: PointerEvent) => {
+      const pct = (e.clientX / innerWidth) * 100
+      setSplit(Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, pct)))
+    }
+    const up = () => setDragging(false)
+    addEventListener('pointermove', move)
+    addEventListener('pointerup', up, { once: true })
+    return () => {
+      removeEventListener('pointermove', move)
+      removeEventListener('pointerup', up)
+    }
+  }, [dragging])
+
+  const d = doc.data?.document
+  const expected = d?.lastUpdated ? Number(d.lastUpdated) : undefined
+  const fields = doc.data?.fields ?? []
+  // legal-repository-field.c.shown: a value, its key kept once (the document's own order), and
+  // never the name of a Document Field — never what `fields` itself holds (legal-repository-
+  // field.00-about.md "never one with a blank value, never one key twice, never a key that
+  // repeats a Document Field").
+  const visibleFields = shownFields(fields)
+  // legal-repository-field.r.a-click-highlights-the-source-passage: only the clicked custom
+  // field's own passage, and only while the server says the value is still close enough to
+  // what it read (`highlight`) — otherwise (false, or no passage found in the file) nothing in
+  // the document is highlighted. A Document Field never sets `hlKey`, so this stays empty for
+  // those (legal-repository-field.r.a-click-highlights-the-source-passage: "a Document Field
+  // highlights nothing").
+  const hlField = fields.find((f) => f.key === hlKey)
+  const highlightText = hlField?.highlight ? hlField.sourceSentence : ''
+
+  const run = async (op: RepositoryUpdateOp, value: string, key?: string, confirmed?: boolean) => {
+    if (!documentId) return
+    const res: RepositoryUpdateResult = await save({ documentId, op, value, key, today, expectedLastUpdated: expected, confirm: confirmed })
+    if (!res.ok) {
+      toast.error(res.error)
+      return
+    }
+    if (res.deleted) {
+      toast.error(res.message)
+      void doc.refetch()
+      return
+    }
+    if (res.stale) {
+      toast.error(res.message)
+      void doc.refetch()
+      return
+    }
+    if (res.needsConfirm) {
+      setConfirm({ op, value, key, warning: res.warning })
+      return
+    }
+    if (res.message) toast.success(res.message)
+    void doc.refetch()
+  }
+
+  if (!doc.available)
+    return (
+      <div className="pb mx mx-page">
+        <BackLink to={back} label="Repository" />
+        <EmptyState size="page" icon="lock" title="The Repository is not connected yet" line="Ask an admin to connect it." />
+      </div>
+    )
+
+  if (doc.forbidden)
+    return (
+      <div className="pb mx mx-page">
+        <BackLink to={back} label="Repository" />
+        <EmptyState size="page" icon="lock" title="You don't have access to the Repository" line="Legal roles only." />
+      </div>
+    )
+
+  if (doc.loading)
+    return (
+      <div className="pb mx mx-page">
+        <BackLink to={back} label="Repository" />
+        <div className="rqp-page-loading">Loading…</div>
+      </div>
+    )
+
+  if (doc.error)
+    return (
+      <div className="pb mx mx-page">
+        <BackLink to={back} label="Repository" />
+        <EmptyState size="page" icon="alert" title="This document could not be read" line={doc.error} actions={[{ label: 'Try again', onClick: () => doc.refetch() }]} />
+      </div>
+    )
+
+  if (doc.data?.deleted)
+    return (
+      <div className="pb mx mx-page">
+        <BackLink to={back} label="Repository" />
+        <EmptyState size="page" icon="doc" title="This document was deleted" line={doc.data.message || 'This document was deleted.'} />
+      </div>
+    )
+
+  if (!d) return null
+
+  // a file the viewer draws with no text layer (a .doc) can highlight nothing, so the click says why
+  // (dec.2026-11-14.legal-repository-field-highlight-doc-file-kind-note)
+  const pickHighlight = (key: string) => {
+    setHlKey(key)
+    if (d.fileFormat === 'doc') toast("Preview isn't available for this file, so nothing can be highlighted")
+  }
+  const mimeFromFormat: Record<string, string> = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
+
   return (
-    <div className="pb mx mx-page">
-      <BackLink to={back} label="Repository" />
-      <header className="mx-head">
-        <div className="mx-head-main">
-          <h1 className="view-title">{name || 'Document'}</h1>
+    <div className="rqp rp-doc" style={{ '--rp-split': `${split}%` } as CSSProperties}>
+      <div className="rqp-left">
+        <div className="rqp-left-in">
+          {/* One page serves every /repository/:documentId, so the switcher (or Back and
+              Forward) changes the id WITHOUT a remount. Keyed by the id, every editor below
+              (a typed counterparty name, a custom field's draft) is dropped on a switch,
+              never saved onto the next document under the same key. A Fragment, not the
+              scrolling box itself, so the pane's scroll and the divider's split stay. */}
+          <Fragment key={documentId}>
+          <div className="br-top">
+            <BackLink to={back} label="Repository" />
+          </div>
+          <h1 className="br-title rp-title">{d.name}</h1>
+
+          <section className="rqv">
+            <h3 className="rqv-h">Document Fields</h3>
+            <div className="rqv-rows">
+              <Row label="Counterparty">
+                <CounterpartyField value={d.counterparty} busy={saving} onPick={(v) => void run('counterparty', v)} />
+              </Row>
+              <Row label="Type">
+                <FieldPicker cell value={d.type} options={TYPE_OPTIONS} disabled={saving} onPick={(v) => void run('type', v)} />
+              </Row>
+              <Row label="Status">
+                <StatusField
+                  d={d}
+                  busy={saving}
+                  onPickTerminated={() => void run('terminated', 'terminated')}
+                  onUndo={() => void run('terminated', '')}
+                />
+              </Row>
+              <Row label="End date">
+                <DateField
+                  value={d.endDate}
+                  busy={saving}
+                  onPick={(v) => void run('endDate', v)}
+                  onClear={() => void run('endDate', '')}
+                />
+              </Row>
+              <Row label="Renewal">
+                <FieldPicker cell value={d.renewal} options={RENEWAL_OPTIONS} disabled={saving} onPick={(v) => void run('renewal', v)} />
+              </Row>
+              <Row label="Signed date">
+                <span>{formatDay(d.signedDate)}</span>
+              </Row>
+              <Row label="Last renewal">
+                <span>{orBlank(d.lastRenewal)}</span>
+              </Row>
+              <Row label="Last updated">
+                <span>{formatDay(Number(d.lastUpdated) || d.lastUpdated)}</span>
+              </Row>
+              <Row label="Source">
+                <SourceCell source={d.source} label={d.sourceLabel} />
+              </Row>
+            </div>
+          </section>
+
+          {visibleFields.length > 0 && (
+            <section className="rqv rp-cfs">
+              <h3 className="rqv-h">Custom Fields</h3>
+              <div className="rqv-rows">
+                {visibleFields.map((f) =>
+                  f.kind === 'date' ? (
+                    <CustomDateField
+                      key={f.key}
+                      f={f}
+                      busy={saving}
+                      highlighted={hlKey === f.key}
+                      onSave={(v) => void run('field', v, f.key)}
+                      onHighlight={() => pickHighlight(f.key)}
+                    />
+                  ) : (
+                    <CustomTextField
+                      key={f.key}
+                      f={f}
+                      busy={saving}
+                      highlighted={hlKey === f.key}
+                      onSave={(v) => void run('field', v, f.key)}
+                      onHighlight={() => pickHighlight(f.key)}
+                    />
+                  ),
+                )}
+              </div>
+            </section>
+          )}
+          </Fragment>
         </div>
-      </header>
-      <p className="mx-proj-none">
-        {doc.data?.deleted ? doc.data.message || 'This document was deleted.' : 'The details of this document come next.'}
-      </p>
+      </div>
+
+      <div
+        className="rp-divider"
+        role="separator"
+        aria-orientation="vertical"
+        aria-valuemin={MIN_SPLIT}
+        aria-valuemax={MAX_SPLIT}
+        aria-valuenow={Math.round(split)}
+        tabIndex={0}
+        onPointerDown={() => {
+          setDragging(true)
+        }}
+        onDoubleClick={() => setSplit(DEFAULT_SPLIT)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft') setSplit((s) => Math.max(MIN_SPLIT, s - 2))
+          else if (e.key === 'ArrowRight') setSplit((s) => Math.min(MAX_SPLIT, s + 2))
+          else if (e.key === 'Home') setSplit(MIN_SPLIT)
+          else if (e.key === 'End') setSplit(MAX_SPLIT)
+        }}
+      />
+
+      <section className="rqp-right">
+        <header className="rqp-bar">
+          <div className="rqp-bar-l">
+            <DocumentSwitcher
+              current={d}
+              onOpen={(row) => navigate(`/repository/${row.id}`, { state: { from } })}
+            />
+          </div>
+          <div className="rqp-bar-r">
+            <button className="rp-fold" type="button" aria-label="Close" onClick={() => navigate(back)}>
+              ×
+            </button>
+          </div>
+        </header>
+        <div className="rqp-scroll is-frame">
+          {d.fileUrl ? (
+            <FileViewer
+              url={d.fileUrl}
+              name={`${d.name}.${d.fileFormat || 'pdf'}`}
+              mimeType={mimeFromFormat[d.fileFormat] ?? undefined}
+              highlightText={highlightText}
+            />
+          ) : (
+            <EmptyState size="box" icon="doc" title="No file" line="This document has no stored file to show." />
+          )}
+        </div>
+      </section>
+
+      {confirm && (
+        <ClaviaConfirm
+          title="Erase this document in 24 hours?"
+          lead={confirm.warning}
+          action="Save"
+          disabled={saving}
+          onConfirm={() => void run(confirm.op, confirm.value, confirm.key, true)}
+          onClose={() => setConfirm(null)}
+        />
+      )}
     </div>
   )
 }

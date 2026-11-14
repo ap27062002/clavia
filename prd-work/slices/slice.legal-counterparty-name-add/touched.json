@@ -1,0 +1,23 @@
+{
+ "slice": "slice.legal-counterparty-name-add",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T00:00:00Z",
+ "seeds": [
+  "missing-action:legal-counterparty-name.add",
+  "legal-counterparty-name.add.r.a-new-name-is-stored-as-saved",
+  "legal-counterparty-name.add.r.a-typed-name-is-new-unless-exactly-stored"
+ ],
+ "rows": [
+  {"id": "legal-counterparty-name", "kind": "thing", "page": "part-6-vault/legal-counterparty-name/00-about.md", "why": ["thing of the seed rows"]},
+  {"id": "legal-counterparty-name.add", "kind": "action", "page": "part-6-vault/legal-counterparty-name/add.md", "why": ["seed"]},
+  {"id": "legal-counterparty-name.add.r.a-new-name-is-stored-as-saved", "kind": "rule", "page": "part-6-vault/legal-counterparty-name/add.md", "why": ["seed"]},
+  {"id": "legal-counterparty-name.add.r.a-typed-name-is-new-unless-exactly-stored", "kind": "rule", "page": "part-6-vault/legal-counterparty-name/add.md", "why": ["seed"]}
+ ],
+ "code": [
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json#n_plan",
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json#n_names",
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json#n_nameW"
+ ],
+ "json_paths": []
+}

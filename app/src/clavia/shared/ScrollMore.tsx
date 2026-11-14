@@ -14,6 +14,7 @@ export function ScrollMore({
   onMore,
   onRetry,
   count,
+  reach,
 }: {
   /** what is shown, "1–50 of 132"; nothing to leave it out */
   say?: string
@@ -24,6 +25,8 @@ export function ScrollMore({
   onRetry?: () => void
   /** how many rows are drawn: the reach is checked again after each reveal */
   count?: number
+  /** how far ahead of the end the next batch is asked for; a list asks 800px ahead, a small popover only at its own end ('0px') */
+  reach?: string
 }) {
   const end = useRef<HTMLDivElement>(null)
   // asks only while there is more and nothing is out or failed — a failed batch waits for
@@ -37,14 +40,14 @@ export function ScrollMore({
     // window's root never reached past it
     const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && onMore(), {
       root: scrollerOf(el),
-      rootMargin: '800px',
+      ...(reach === undefined ? { rootMargin: '800px' } : { rootMargin: reach }),
     })
     io.observe(el)
     return () => io.disconnect()
     // `count`: an observer only reports a change, so after a reveal that leaves the end still
     // in reach a fresh one is made, and its first report asks again
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, onMore, count])
+  }, [ready, onMore, count, reach])
 
   if (!say && !hasMore && !loadingMore && !failed) return null
   return (

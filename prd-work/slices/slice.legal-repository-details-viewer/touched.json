@@ -1,0 +1,20 @@
+{
+ "slice": "slice.legal-repository-details-viewer",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T00:00:00Z",
+ "seeds": [
+  "missing-screen-control:screen.repository-details.document"
+ ],
+ "rows": [
+  {"id": "feat.repository-details.scope.viewer", "kind": "feature-row", "page": "part-6-vault/feature-repository-details.md", "why": ["seed"]},
+  {"id": "legal-repository-document.r.the-viewer-shows-every-page-read-only", "kind": "rule", "page": "part-6-vault/legal-repository-document/00-about.md", "why": ["seed"]},
+  {"id": "screen.repository-details.document", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]}
+ ],
+ "code": [
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_8.json#n_path",
+  "fe:app/src/components/FileViewer.tsx",
+  "fe:app/src/clavia/repository/RepositoryDocumentPage.tsx"
+ ],
+ "json_paths": []
+}

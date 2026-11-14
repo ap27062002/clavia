@@ -272,13 +272,14 @@ uses: [legal-repository-document.c.may-use]
 cases: [who-may, server-check]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-14.repository-reads-go-through-gated-automations
 questions: [q.legal-repository-document-reads-are-gated]
 examples: [legal-repository-document.x.a-typed-address-is-refused]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "do not see the Repository at all."
+  - pm:answers.md "as dec.2026-11-01.reads-go-through-gated-automations option 1: every read and write goes through a gated automation, and the objects are taken off Non-legal roles"
 ```
 
 ```example
@@ -1180,14 +1181,15 @@ uses: [legal-repository-document.c.may-use]
 cases: [direct-link, deleted-link]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-repository-document-its-own-address]
 examples: [legal-repository-document.x.a-shared-document-link]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Does each Repository document have its own web address that can be shared and opened later?"
   - pm:request-2026-11-12-repository.md "Dev Team"
+  - pm:answers.md "yes, as Intake's requests have one, and a deleted document's address shows it as deleted"
 ```
 
 The person left this to the developers. Until it is answered, a reload of the details page, a
@@ -1639,6 +1641,7 @@ proof: none
 
 ```rule
 id: legal-repository-document.r.the-details-page-opens-in-place
+feature: feat.repository-details.scope.layout
 ears: event
 uses: []
 cases: []
@@ -1673,6 +1676,7 @@ proof: none
 
 ```rule
 id: legal-repository-document.r.the-divider-keeps-25-to-75-percent
+feature: feat.repository-details.scope.layout
 ears: ubiquitous
 uses: []
 cases: [bad-input]
@@ -1813,6 +1817,7 @@ proof: none
 
 ```rule
 id: legal-repository-document.r.the-switcher-opens-another-document-in-place
+feature: feat.repository-details.scope.switcher
 ears: event
 uses: []
 cases: [empty-input]
@@ -1845,6 +1850,7 @@ proof: none
 
 ```rule
 id: legal-repository-document.r.what-the-switcher-lists
+feature: feat.repository-details.scope.switcher
 ears: ubiquitous
 uses: []
 cases: [read-cap]
@@ -2308,8 +2314,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: as dec.2026-11-01.reads-go-through-gated-automations option 1: every read and write goes through a gated automation, and the objects are taken off Non-legal roles — pm:answers.md "as dec.2026-11-01.reads-go-through-gated-automations option 1: every read and write goes through a gated automation, and the objects are taken off Non-legal roles". dec.2026-11-14.repository-reads-go-through-gated-automations carries it
 ```
 
 ```question
@@ -2566,6 +2572,6 @@ default_if_no_answer: yes, as Intake's requests have one, and a deleted document
 door: two-way
 level: edge
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: yes, as Intake's requests have one, and a deleted document's address shows it as deleted — pm:answers.md "yes, as Intake's requests have one, and a deleted document's address shows it as deleted". Decided by Sujal Aggarwal, 2026-11-14
 ```

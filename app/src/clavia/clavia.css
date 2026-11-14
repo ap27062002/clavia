@@ -5336,7 +5336,7 @@ body[data-bare] .br-pane { display: none; }
 .cv-cal-m:hover:enabled, .cv-cal-m:focus-visible { background: var(--tint); outline: 0; }
 .cv-cal-m:disabled { cursor: default; }
 
-.cv-cal-foot { display: flex; justify-content: flex-end; padding-top: 8px; }
+.cv-cal-foot { display: flex; justify-content: flex-end; gap: 14px; padding-top: 8px; }
 
 /* Ask about a request: the copilot pads its composer 16px a side but its message rows
    40px / 28px (+ a 15px scrollbar gutter), so in a narrow window the two columns sit at

@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "a day of the month" on Document details page (ours: the custom date calendar's grid; Intake's own date picker (see screen.intake-list.due-button)); "Today" on Document details page (ours: the custom date calendar, under the grid; Intake's own date picker (see screen.intake-list.due-button)); "the value in a text input; Enter saves" on Document details page (ours: the box under the value); "Save, off until the text has changed and is not empty" on Document details page (ours: the box under the value, beside Cancel).
 - **Where the code starts it:** `screen.repository-details.custom-text-save`, `screen.repository-details.custom-text-input`, `screen.repository-details.custom-date-day`, `screen.repository-details.custom-date-today`.
-- **Its own rules:** 9 (8 decided, 1 unknown).
+- **Its own rules:** 9 (9 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -72,11 +72,11 @@ at a time (legal-repository-field.r.only-one-editor-is-open). Nothing of this is
 
 #### legal-repository-field.edit.r.the-value-and-last-updated-save-together · The value and Last updated are saved in one write of the document row
 **When** a value is saved, **the system shall** write the item's new value and the document's Last updated in one write of the document's row, so either both change or neither does; a write that fails leaves the old value on screen with the reason.
-- Status: unknown; open: q.legal-repository-field-edit-half-saved.
+- Status: decided; answered: q.legal-repository-field-edit-half-saved.
 - Example legal-repository-field.edit.x.the-write-fails: Given Liability cap reads "1,000,000", and Last updated is 1 Nov 2026. When Ravi saves "2,000,000" and the write does not reach the store. Then the page shows "1,000,000" again with the reason the save failed; read back: on reopening the document, Liability cap is "1,000,000" and Last updated is still 1 Nov 2026.
 
 #### legal-repository-field.edit.r.a-save-on-a-document-that-is-gone · A save on a document that was deleted is refused
-**If** the document was deleted or erased while its details page was open, **then the system shall** refuse the save, keep nothing, and show the page's document as deleted (conv.deleted-link.r.a-deleted-link-reads-as-deleted).
+**If** the document was deleted or erased, or is held for delete inside the Undo window, while its details page was open, **then the system shall** refuse the save, keep nothing, and show the page's document as deleted (conv.deleted-link.r.a-deleted-link-reads-as-deleted).
 - Status: decided.
 - Example legal-repository-field.edit.x.deleted-while-editing: Given Ravi has the "Birch NDA" open and is typing a new Term; Priya deletes the "Birch NDA" from the list, and its Undo message goes. When Ravi presses Save. Then the save is refused and nothing is written; his page shows the document as deleted.
 
@@ -106,10 +106,10 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **empty-input**: [legal-repository-field.edit.r.save-is-off-until-the-text-changes](../part-6-vault/legal-repository-field/edit.md) · Save is off until the text has changed and is not empty (decided).
 - **input-while-busy**: [legal-repository-field.edit.r.a-text-edit-is-dropped](../part-6-vault/legal-repository-field/edit.md) · Escape, Cancel or a click outside drops a text edit (decided).
 - **outside**: n/a, the value is saved in the app, and nothing is sent out of it.
-- **part-done**: [legal-repository-field.edit.r.the-value-and-last-updated-save-together](../part-6-vault/legal-repository-field/edit.md) · The value and Last updated are saved in one write of the document row (unknown; open: q.legal-repository-field-edit-half-saved).
+- **part-done**: [legal-repository-field.edit.r.the-value-and-last-updated-save-together](../part-6-vault/legal-repository-field/edit.md) · The value and Last updated are saved in one write of the document row (decided; answered: q.legal-repository-field-edit-half-saved).
 - **read-cap**: n/a, it reads the one document row whose list holds the custom field, to check it is still there and unchanged; one row.
 - **same-time**: [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
-- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: n/a, the value is saved at once, and nothing about it waits on a clock.
 - **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 
@@ -123,14 +123,14 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 - [legal-repository-document.r.last-updated-moves-on-every-change](../part-6-vault/legal-repository-document/00-about.md) · Every change to a document moves Last updated (decided).
 - [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
-- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, open): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
+- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, answered): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
 - [q.legal-repository-field-edit-document-gone](../part-6-vault/legal-repository-field/edit.md) (two-way door, answered): A Legal user saves a custom field while another has deleted the document for good, or the retention erase has taken it. What happens? If no answer: the save is refused, nothing is written, and the page shows the document as deleted.
-- [q.legal-repository-field-edit-half-saved](../part-6-vault/legal-repository-field/edit.md) (two-way door, open): A custom field is an item of its document's list, kept in the document row beside Last updated. Saving one writes the item's value and Last updated. Is that one write of the row, or can one be saved without the other? If no answer: one write of the document row, and a failed write leaves both as they were, with the reason on screen.
+- [q.legal-repository-field-edit-half-saved](../part-6-vault/legal-repository-field/edit.md) (two-way door, answered): A custom field is an item of its document's list, kept in the document row beside Last updated. Saving one writes the item's value and Last updated. Is that one write of the row, or can one be saved without the other? If no answer: one write of the document row, and a failed write leaves both as they were, with the reason on screen.
 - [q.legal-repository-field-edit-same-day](../part-6-vault/legal-repository-field/edit.md) (two-way door, answered): On a custom date value's calendar, the person picks the day the value already holds. Is that a save? If no answer: no: the calendar closes with no save, no message and no move of Last updated, as picking the current value in a Document Field's dropdown does.
 - [q.legal-repository-field-edit-spaces](../part-6-vault/legal-repository-field/edit.md) (two-way door, answered): A Legal user types a custom text value with spaces at its start or end, or only spaces. What is saved? If no answer: the spaces at both ends are trimmed first, so only spaces counts as empty and Save stays off.
 - [q.legal-repository-field-today-link-saves](../part-6-vault/legal-repository-field/edit.md) (two-way door, answered): A custom date value's calendar has a Today link. Does it pick and save today, or only move the calendar to this month? If no answer: it picks and saves today, as picking a day does.

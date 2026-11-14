@@ -1,0 +1,9 @@
+# Rules in code: editing a custom field
+
+| code | what it does | source |
+|---|---|---|
+| app/src/clavia/repository/RepositoryDocumentPage.tsx:292-301 `CustomTextField`, calling the shared `FieldText` | a text value saves on Enter or Save, Save stays off until the text changes, and Escape/Cancel/click-outside drops the edit — all given by the reused `FieldText` control, called the same way Intake calls it | legal-repository-field.edit.r.a-text-value-saves-on-enter-or-save, legal-repository-field.edit.r.save-is-off-until-the-text-changes, legal-repository-field.edit.r.a-text-edit-is-dropped |
+| app/src/clavia/repository/RepositoryDocumentPage.tsx:304-313, 86-114 `CustomDateField`/`DateField`, the shared `DatePicker` | a date field saves when a day is picked on the calendar, or Today is clicked | legal-repository-field.edit.r.a-date-saves-when-a-day-is-picked |
+| app/src/data/repository.ts:258-270 `RepositoryUpdateParams.expectedLastUpdated`; RepositoryDocumentPage.tsx:453,471 `expected`, `run()` | every save sends the page's last-read `lastUpdated`, so the server can refuse a stale write and the value and its "Last updated" move are kept in step | legal-repository-field.edit.r.the-value-and-last-updated-save-together |
+| app/src/data/repository.ts:644-656, RepositoryDocumentPage.tsx:481-485 `parseUpdateAnswer`'s `stale` branch, `run()`'s `if (res.stale)` | a stale save (someone else changed it a moment ago) shows the server's message and re-reads the document instead of silently retrying the write | legal-repository-field.edit.r.the-value-and-last-updated-save-together |
+| app/src/data/repository.ts:643, 663-673, RepositoryDocumentPage.tsx:476-479 `parseUpdateAnswer`'s `deleted` branch, `run()`'s `if (res.deleted)` | a save on a document that was deleted (or is held for delete) is refused, writes nothing, and the page re-reads and shows the document as deleted | legal-repository-field.edit.r.a-save-on-a-document-that-is-gone |

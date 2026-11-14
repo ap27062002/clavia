@@ -691,8 +691,8 @@ recommended: the second run reads the list again just before it writes and adds 
 default_if_no_answer: the second run reads the list again just before it writes and adds its one version there
 door: two-way
 who: the developers who own the Legal Document automations (LB-68)
-status: open
-answer: none
+status: answered
+answer: the second run reads the list again just before it writes and adds its one version there (dec.2026-11-11.a-version-write-reads-the-list-again-first)
 level: edge
 ```
 

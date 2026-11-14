@@ -1,0 +1,23 @@
+{
+ "slice": "slice.legal-repository-document-set-counterparty",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T00:00:00Z",
+ "seeds": [
+  "missing-action:legal-repository-document.set-counterparty",
+  "missing-screen-control:screen.repository-details.counterparty"
+ ],
+ "rows": [
+  {"id": "legal-repository-document.set-counterparty", "kind": "action", "page": "part-6-vault/legal-repository-document/set-counterparty.md", "why": ["seed"]},
+  {"id": "legal-repository-document.set-counterparty.r.a-picked-name-becomes-the-counterparty", "kind": "rule", "page": "part-6-vault/legal-repository-document/set-counterparty.md", "why": ["action's rules"]},
+  {"id": "legal-repository-document.set-counterparty.r.every-saved-name-goes-to-the-name-list", "kind": "rule", "page": "part-6-vault/legal-repository-document/set-counterparty.md", "why": ["action's rules"]},
+  {"id": "screen.repository-details.counterparty", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]}
+ ],
+ "code": [
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json#n_plan",
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json",
+  "fe:app/src/data/repository.ts",
+  "fe:app/src/clavia/repository/RepositoryDocumentPage.tsx"
+ ],
+ "json_paths": []
+}

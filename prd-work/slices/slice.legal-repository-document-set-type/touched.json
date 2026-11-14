@@ -1,0 +1,21 @@
+{
+ "slice": "slice.legal-repository-document-set-type",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T00:00:00Z",
+ "seeds": [
+  "missing-action:legal-repository-document.set-type",
+  "missing-screen-control:screen.repository-details.type"
+ ],
+ "rows": [
+  {"id": "legal-repository-document.set-type", "kind": "action", "page": "part-6-vault/legal-repository-document/set-type.md", "why": ["seed"]},
+  {"id": "legal-repository-document.set-type.r.the-dropdown-offers-the-eight-types", "kind": "rule", "page": "part-6-vault/legal-repository-document/set-type.md", "why": ["action's rule"]},
+  {"id": "screen.repository-details.type", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]}
+ ],
+ "code": [
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json#n_plan",
+  "fe:app/src/data/repository.ts#REPOSITORY_TYPES",
+  "fe:app/src/clavia/repository/RepositoryDocumentPage.tsx"
+ ],
+ "json_paths": []
+}

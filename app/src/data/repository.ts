@@ -12,16 +12,19 @@
 // to `null` to switch it off: the hook then answers `{available: false}` and makes no request at
 // all, and the screen says the Repository is not connected yet (as playbookComments does).
 import { useMemo } from 'react'
-import { useExecuteWorkflowNode } from '@unifyapps/app-builder-sdk/hooks/workflow'
+import { useExecuteWorkflowNode, useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
 import { internals, type CallableBinding } from './callable'
-import { LEGAL_REPOSITORY_GET, LEGAL_REPOSITORY_LIST } from './callables'
+import { LEGAL_REPOSITORY_GET, LEGAL_REPOSITORY_LIST, LEGAL_REPOSITORY_UPDATE } from './callables'
 
 /** `Legal Repository | List` (6af6f0d52b51f02afcc9084b), through data source e_6af78154bba6107ebbf1bd88. */
 export const REPOSITORY_LIST: CallableBinding | null = LEGAL_REPOSITORY_LIST
 
 /** `Legal Repository | Get` (6af6f0d72b51f02afcc908f1), through data source e_6af78154746b8e003d208eba. */
 export const REPOSITORY_GET: CallableBinding | null = LEGAL_REPOSITORY_GET
+
+/** `Legal Repository | Update` (6af6f0d8f3a78544d06d12fe), through data source e_6af78154bba6107ebbf1bd8c. */
+export const REPOSITORY_UPDATE: CallableBinding | null = LEGAL_REPOSITORY_UPDATE
 
 /** The list reads 25 documents at a time, as the Intake list does (feat.repository-list.scope.same-as-intake). */
 export const REPOSITORY_PAGE_SIZE = 25
@@ -182,6 +185,15 @@ export interface RepositoryList {
   hasMore: boolean
 }
 
+/** List's answer in mode `names` (the Counterparty dropdown, legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time). */
+export interface RepositoryNamesAnswer {
+  /** A to Z, 25 at a time, narrowed by `search` on the server */
+  names: string[]
+  /** how many stored names match `search` */
+  total: number
+  hasMore: boolean
+}
+
 /** A refusal: `forbidden` when the caller holds no Legal role. */
 export interface RepositoryRefusal {
   forbidden: boolean
@@ -239,6 +251,37 @@ export interface RepositoryGetAnswer {
   message: string
 }
 
+// ─── What Update takes and answers (`Legal Repository | Update`, op switch) ────────
+
+export type RepositoryUpdateOp = 'counterparty' | 'type' | 'terminated' | 'endDate' | 'renewal' | 'field'
+
+export interface RepositoryUpdateParams {
+  documentId: string
+  op: RepositoryUpdateOp
+  /** the new value: a counterparty name, a type code, 'terminated'/'' , a YYYY-MM-DD day or '', a renewal code, or a field's text/date value */
+  value: string
+  /** only for op 'field': the custom field's key */
+  key?: string
+  today: string
+  /** the document's Last updated this page last read, so a stale save is refused and re-read (not sent on the first save of a session) */
+  expectedLastUpdated?: number
+  /** true once the person has agreed to the retention-erase warning */
+  confirm?: boolean
+}
+
+export interface RepositoryUpdateAnswer {
+  /** the document was deleted, or held for delete: nothing was written */
+  deleted: boolean
+  /** the page was stale: nothing was written; `document` is the document as it really stands */
+  stale: boolean
+  /** the edit would make the document newly due for the 7-year erase; ask first, then resend with `confirm: true` */
+  needsConfirm: boolean
+  warning: string
+  changed: boolean
+  document?: RepositoryDocument
+  message: string
+}
+
 // ─── Pure helpers ─────────────────────────────────────────────────────────────────
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -274,6 +317,73 @@ export function formatDay(value: string | number | null | undefined): string {
 
 /** A cell's text, or "—" when the document states nothing. */
 export const orBlank = (text: string | null | undefined) => (text && text.trim() ? text : BLANK)
+
+/**
+ * The Counterparty dropdown's own pages, appended in order (legal-repository-document.set-
+ * counterparty.r.the-dropdown-reads-25-names-at-a-time): a later page's names are added after
+ * the ones already held, each name once. Returns `prev` itself when `page` adds nothing, so a
+ * caller can skip a render.
+ */
+export function mergeNamesPage(prev: string[], page: string[]): string[] {
+  const seen = new Set(prev)
+  const extra = page.filter((n) => !seen.has(n))
+  return extra.length ? [...prev, ...extra] : prev
+}
+
+/**
+ * Keeps the document's current Counterparty visible even when its page has not loaded it yet
+ * (not while searching for something else, where only the server's own matches show).
+ */
+export function withSelectedName(names: string[], value: string, search: string): string[] {
+  if (!value || search || names.includes(value)) return names
+  return [value, ...names]
+}
+
+/**
+ * The document switcher's own pages, appended in order (legal-repository-document.00-about.md
+ * "picking it opens that document's details page in place"; the switcher reads 25 at a time, A
+ * to Z, as the Counterparty dropdown's own pages do, `mergeNamesPage`): a later page's rows are
+ * added after the ones already held, each document once. Returns `prev` itself when `page` adds
+ * nothing, so a caller can skip a render.
+ */
+export function mergeRowsPage(prev: RepositoryRow[], page: RepositoryRow[]): RepositoryRow[] {
+  const seen = new Set(prev.map((r) => r.id))
+  const extra = page.filter((r) => !seen.has(r.id))
+  return extra.length ? [...prev, ...extra] : prev
+}
+
+/** The nine Document Fields (legal-repository-field.00-about.md "never a key that repeats a
+ * Document Field"), as RepositoryDocumentPage's own Row labels name them. */
+export const DOCUMENT_FIELD_NAMES = [
+  'Counterparty',
+  'Type',
+  'Status',
+  'End date',
+  'Renewal',
+  'Signed date',
+  'Last renewal',
+  'Last updated',
+  'Source',
+] as const
+
+/**
+ * Only the custom fields "Custom Fields" shows (legal-repository-field.c.shown,
+ * legal-repository-field.00-about.md "never one with a blank value, never one key twice, never
+ * a key that repeats a Document Field, in the order of the document's list"): a value, its key
+ * kept once (the first occurrence, document order), and never the name of a Document Field.
+ */
+export function shownFields(fields: RepositoryField[]): RepositoryField[] {
+  const seen = new Set<string>()
+  const out: RepositoryField[] = []
+  for (const f of fields) {
+    if (!f.value) continue
+    if ((DOCUMENT_FIELD_NAMES as readonly string[]).includes(f.key)) continue
+    if (seen.has(f.key)) continue
+    seen.add(f.key)
+    out.push(f)
+  }
+  return out
+}
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -487,6 +597,19 @@ export function parseListAnswer(envelope: unknown): Parsed<RepositoryList> {
   }
 }
 
+/** List's answer in mode `names` (the Counterparty dropdown's own search). */
+export function parseNamesAnswer(envelope: unknown): Parsed<RepositoryNamesAnswer> {
+  const out = responseOf(envelope)
+  const refused = refusalOf(out, 'The Repository could not be read.')
+  if (refused) return { ok: false, ...refused }
+  return {
+    ok: true,
+    names: arr(out.names).map(str).filter(Boolean),
+    total: num(out.total),
+    hasMore: out.hasMore === true,
+  }
+}
+
 /** Get's answer for one document. */
 export function parseGetAnswer(envelope: unknown): Parsed<RepositoryGetAnswer> {
   const out = responseOf(envelope)
@@ -509,20 +632,60 @@ export function parseGetAnswer(envelope: unknown): Parsed<RepositoryGetAnswer> {
       },
     ]
   })
-  const document: RepositoryDocument | undefined = d
-    ? {
-        ...(toRow(d) ?? { id: '', name: '', counterparty: '', type: '', typeLabel: '', status: '', statusLabel: '', endDate: '', source: '', sourceLabel: '', fileFormat: '' }),
-        terminatedOn: str(d.terminatedOn),
-        renewal: str(d.renewal),
-        renewalLabel: str(d.renewalLabel),
-        signedDate: str(d.signedDate),
-        lastRenewal: str(d.lastRenewal),
-        lastUpdated: str(d.lastUpdated),
-        createdOn: str(d.createdOn),
-        fileUrl: str(d.fileUrl),
-      }
-    : undefined
+  const document: RepositoryDocument | undefined = d ? documentOf(d) : undefined
   return { ok: true, document, fields, deleted: false, message: str(out.message) }
+}
+
+/** Update's answer for one save (`Legal Repository | Update`'s `n_plan` op switch). */
+export function parseUpdateAnswer(envelope: unknown): Parsed<RepositoryUpdateAnswer> {
+  const out = responseOf(envelope)
+  // deleted, stale and needsConfirm are all answers, never refusals: the page reads them and acts
+  if (out.deleted === true) return { ok: true, deleted: true, stale: false, needsConfirm: false, warning: '', changed: false, message: str(out.message) || str(out.error) || 'This document was deleted.' }
+  if (out.stale === true) {
+    const d = flat(out.document)
+    return {
+      ok: true,
+      deleted: false,
+      stale: true,
+      needsConfirm: false,
+      warning: '',
+      changed: false,
+      document: d ? documentOf(d) : undefined,
+      message: str(out.message) || str(out.error) || 'Someone else changed this document a moment ago. It has been read again.',
+    }
+  }
+  if (out.needsConfirm === true) {
+    const d = flat(out.document)
+    return { ok: true, deleted: false, stale: false, needsConfirm: true, warning: str(out.warning), changed: false, document: d ? documentOf(d) : undefined, message: '' }
+  }
+  const refused = refusalOf(out, 'This could not be saved.')
+  if (refused) return { ok: false, ...refused }
+  const d = flat(out.document)
+  return {
+    ok: true,
+    deleted: false,
+    stale: false,
+    needsConfirm: false,
+    warning: str(out.warning),
+    changed: out.changed === true,
+    document: d ? documentOf(d) : undefined,
+    message: str(out.message),
+  }
+}
+
+/** `document` as both `parseGetAnswer` and `parseUpdateAnswer` build it from a flat record. */
+function documentOf(d: Raw): RepositoryDocument {
+  return {
+    ...(toRow(d) ?? { id: '', name: '', counterparty: '', type: '', typeLabel: '', status: '', statusLabel: '', endDate: '', source: '', sourceLabel: '', fileFormat: '' }),
+    terminatedOn: str(d.terminatedOn),
+    renewal: str(d.renewal),
+    renewalLabel: str(d.renewalLabel),
+    signedDate: str(d.signedDate),
+    lastRenewal: str(d.lastRenewal),
+    lastUpdated: str(d.lastUpdated),
+    createdOn: str(d.createdOn),
+    fileUrl: str(d.fileUrl),
+  }
 }
 
 // ─── Calling ───────────────────────────────────────────────────────────────────────
@@ -600,3 +763,74 @@ export const useRepositoryList: (params: RepositoryListParams | null) => Reposit
 export const useRepositoryDocument: (documentId: string | undefined, today: string) => RepositoryRead<RepositoryGetAnswer> = REPOSITORY_GET
   ? useLiveDocument
   : useNoDocument
+
+// ─── The switcher (screen.repository-details.switcher) ────────────────────────────
+
+function useLiveSwitcher(params: RepositorySwitcherParams | null): RepositoryRead<RepositoryList> {
+  const binding = REPOSITORY_LIST!
+  const key = JSON.stringify(params)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const request = useMemo(() => callRequest(binding, params ?? {}), [binding, key])
+  const { data, isLoading, error, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!params } })
+  return useMemo(
+    () => readOf(data === undefined ? undefined : parseListAnswer(data), isLoading, error, refetch, 'The Repository could not be read.'),
+    [data, isLoading, error, refetch],
+  )
+}
+const useNoSwitcher = (_params: RepositorySwitcherParams | null): RepositoryRead<RepositoryList> => UNAVAILABLE
+
+/** The document switcher's own page (`mode: 'switcher'`), 25 documents at a time, A to Z. */
+export const useRepositorySwitcher: (params: RepositorySwitcherParams | null) => RepositoryRead<RepositoryList> = REPOSITORY_LIST
+  ? useLiveSwitcher
+  : useNoSwitcher
+
+// ─── The Counterparty dropdown (screen.repository-details.counterparty) ───────────
+
+function useLiveNames(params: RepositoryNamesParams | null): RepositoryRead<RepositoryNamesAnswer> {
+  const binding = REPOSITORY_LIST!
+  const key = JSON.stringify(params)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const request = useMemo(() => callRequest(binding, params ?? {}), [binding, key])
+  const { data, isLoading, error, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!params } })
+  return useMemo(
+    () => readOf(data === undefined ? undefined : parseNamesAnswer(data), isLoading, error, refetch, 'The Repository could not be read.'),
+    [data, isLoading, error, refetch],
+  )
+}
+const useNoNames = (_params: RepositoryNamesParams | null): RepositoryRead<RepositoryNamesAnswer> => UNAVAILABLE
+
+/** The Counterparty dropdown's own page (`mode: 'names'`), 25 stored names at a time, A to Z,
+ * narrowed on the server as the person types. Chosen once, as `useRepositorySwitcher` is. */
+export const useRepositoryNames: (params: RepositoryNamesParams | null) => RepositoryRead<RepositoryNamesAnswer> = REPOSITORY_LIST
+  ? useLiveNames
+  : useNoNames
+
+// ─── Saving one edit (`Legal Repository | Update`) ─────────────────────────────────
+
+/** What `useRepositoryUpdate`'s `save` resolves to: the same `{ok, ...}` shape every Repository read uses. */
+export type RepositoryUpdateResult = Parsed<RepositoryUpdateAnswer>
+
+function useLiveUpdate() {
+  const binding = REPOSITORY_UPDATE!
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const save = async (params: RepositoryUpdateParams): Promise<RepositoryUpdateResult> => {
+    try {
+      const envelope = await mutateAsync({ data: callRequest(binding, params) })
+      return parseUpdateAnswer(envelope)
+    } catch (failure) {
+      const payload = (failure as { payload?: { message?: string; errorMessage?: string } })?.payload
+      const said = payload?.message || payload?.errorMessage || (failure instanceof Error && !failure.message.startsWith('[') ? failure.message : '')
+      return { ok: false, forbidden: false, error: said || 'This could not be saved.' }
+    }
+  }
+  return { save, saving: isPending }
+}
+const useNoUpdate = () => ({
+  save: async (_params: RepositoryUpdateParams): Promise<RepositoryUpdateResult> => ({ ok: false, forbidden: false, error: 'The Repository is not connected yet.' }),
+  saving: false,
+})
+
+/** One save on the details page (Document Fields or a custom field). Chosen once, as the other hooks are. */
+export const useRepositoryUpdate: () => { save: (params: RepositoryUpdateParams) => Promise<RepositoryUpdateResult>; saving: boolean } = REPOSITORY_UPDATE
+  ? useLiveUpdate
+  : useNoUpdate

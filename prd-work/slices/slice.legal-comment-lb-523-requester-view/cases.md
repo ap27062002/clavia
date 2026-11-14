@@ -32,8 +32,8 @@ None: no history rule names a touched action, and no trigger listens to what it 
 ## 7. Other rows
 | id | row kind | other end | book says | answer | reason | question | door | source |
 |---|---|---|---|---|---|---|---|---|
-| legal-comment.k.assignee-reads-and-replies | other | legal-comment.f.assignee | legal-comment.r.a-non-legal-assignee-may-read-and-reply (unknown) | unknown | o.01: a thread assigned to a Non-Legal person and not naming them never reaches them; giving them sight is a privacy and permission door | q.legal-comment-a-non-legal-assignee-may-reply | one-way | see legal-comment.r.a-non-legal-assignee-may-read-and-reply |
-| legal-comment.k.tag-outside-the-deal-team | other | legal-comment.f.mentions | none | unknown | o.02: a person tagged in a doc comment while off the deal team is refused the whole request; who may see the request is a permission door | q.legal-comment-a-doc-comment-tag-outside-the-deal-team | one-way | see q.legal-comment-a-doc-comment-tag-outside-the-deal-team |
+| legal-comment.k.assignee-reads-and-replies | other | legal-comment.f.assignee | legal-comment.r.a-non-legal-assignee-may-read-and-reply (unknown) | keep | o.01: a thread assigned to a Non-Legal person and not naming them never reaches them; giving them sight is a privacy and permission door. Decided: dec.2026-11-06.a-non-legal-assignee-is-tagged. | q.legal-comment-a-non-legal-assignee-may-reply | one-way | see legal-comment.r.a-non-legal-assignee-may-read-and-reply |
+| legal-comment.k.tag-outside-the-deal-team | other | legal-comment.f.mentions | none | block | o.02: a person tagged in a doc comment while off the deal team is refused the whole request; who may see the request is a permission door. Decided: dec.2026-11-06.a-comment-tag-off-the-deal-team-asks-to-add-them. | q.legal-comment-a-doc-comment-tag-outside-the-deal-team | one-way | see q.legal-comment-a-doc-comment-tag-outside-the-deal-team |
 | screen.requester-portal.k.banner-names-the-session | other | screen.requester-portal.signed-in-as | none | keep | o.03: the banner shows whoever the session is, legal previewing included, as the PM's words ask; it reads the session only and shows no one else's data | none | two-way | fe:clavia/intake/RequesterPortal.tsx "Signed in as {signedInAs(me)}" |
 | screen.requester-portal.k.one-list-newest-first | other | screen.requester-portal.comment-reply | none | keep | comments and lines are drawn in one list ordered by when each thread started, newest first; both reads are unchanged, so nobody sees an item they did not see before | none | two-way | fe:clavia/intake/RequesterPortal.tsx "const feed = oneFeed(" |
 | screen.requester-portal.k.legal-preview-shows-what-reaches-the-requester | other | screen.requester-portal.comment-reply | none | keep | legal previewing the view sees only the threads that mention the person who asked or that they wrote, what the gated read sends them today, so the preview never shows more than they get | none | two-way | fe:clavia/intake/RequesterPortal.tsx "reachesNonLegal(c, r?.submitter_user_id)" |
@@ -55,8 +55,8 @@ default_if_no_answer: no, an assignment is a label, and legal must also @mention
 level: main
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: assigning a thread to a Non-Legal person also @mentions them, so the mention stays the one grant of sight and they keep the thread after a resolve or a reassign (dec.2026-11-06.a-non-legal-assignee-is-tagged)
 ```
 
 ```question
@@ -69,7 +69,7 @@ default_if_no_answer: leave it as it is, and legal adds them to the deal team by
 level: main
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: yes, as a note: legal is asked to add them to the deal team first, the tag lands once they are on it, and a Non-Legal writer cannot tag someone off the deal team (dec.2026-11-06.a-comment-tag-off-the-deal-team-asks-to-add-them)
 ```
 

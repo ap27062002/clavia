@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Document, Page, pdfjs } from 'react-pdf'
+import type { PDFDocumentProxy } from 'pdfjs-dist'
 import 'react-pdf/dist/esm/Page/AnnotationLayer.css'
 import 'react-pdf/dist/esm/Page/TextLayer.css'
 // eslint-disable-next-line import/default -- Vite's `?url` returns the worker file's URL as the default export; the linter doesn't parse the query suffix
@@ -20,6 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
+import { applyHighlightToContainer, findSentenceAcrossSpans } from '@/lib/textHighlight'
 
 // react-pdf's worker, bundled by Vite (?url) and version-pinned to react-pdf's OWN pdfjs-dist
 // (4.4.168 — see package.json). The worker build version MUST equal the API version or pdf.js
@@ -60,6 +62,12 @@ export interface FileViewerProps {
   name: string
   mimeType?: string
   className?: string
+  /** A sentence to highlight and scroll into view in the rendered file (PDF or DOCX), as
+   * read from the server (legal-repository-field.r.a-click-highlights-the-source-passage).
+   * Matching tolerates whitespace, case and hyphen-glyph differences, and the sentence may
+   * span several lines or text fragments. Empty/omitted clears any highlight. Other formats
+   * (sheet, image, text, office, unknown) ignore it — a no-op there. */
+  highlightText?: string
 }
 
 type Kind = 'pdf' | 'docx' | 'sheet' | 'image' | 'text' | 'office' | 'unknown'
@@ -179,10 +187,11 @@ function useFileData(url: string, as: 'array' | 'text') {
   return { data, loading: isLoading, error: isError }
 }
 
-function DocxView({ url, name }: { url: string; name: string }) {
+function DocxView({ url, name, highlightText }: { url: string; name: string; highlightText?: string }) {
   const { data, loading, error } = useFileData(url, 'array')
   const hostRef = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
+  const [drawn, setDrawn] = useState(0)
 
   useEffect(() => {
     const host = hostRef.current
@@ -198,13 +207,24 @@ function DocxView({ url, name }: { url: string; name: string }) {
       renderChanges: true,
       // the file's own fonts and images inline: a blob: address is not one the app's CSP loads
       useBase64URL: true,
-    }).catch(() => {
-      if (!cancelled) setFailed(true)
     })
+      .then(() => {
+        if (!cancelled) setDrawn((n) => n + 1)
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true)
+      })
     return () => {
       cancelled = true
     }
   }, [data])
+
+  // The whole document is drawn into `host` at once (breakPages), so a highlight needs no page
+  // search — just a fresh scan of its text nodes, re-run whenever the target changes or the
+  // document is (re)drawn (legal-repository-field.r.a-click-highlights-the-source-passage).
+  useEffect(() => {
+    applyHighlightToContainer(hostRef.current, highlightText ?? '')
+  }, [highlightText, drawn])
 
   if (loading) return <Loading />
   if (error || failed)
@@ -259,13 +279,76 @@ function SheetView({ url, name }: { url: string; name: string }) {
   )
 }
 
-function PdfView({ url, name }: { url: string; name: string }) {
+function PdfView({ url, name, highlightText }: { url: string; name: string; highlightText?: string }) {
   const [numPages, setNumPages] = useState(0)
   const [page, setPage] = useState(1)
   const [failed, setFailed] = useState(false)
+  const target = highlightText ?? ''
+  // the page `target` was found on, once the search below locates it — null while searching,
+  // not found, or no target
+  const [highlightPage, setHighlightPage] = useState<number | null>(null)
+  // which target `highlightPage` belongs to — React's own "reset state when a prop changes"
+  // pattern (adjusted during render, not an effect): a new target invalidates a page found for
+  // the old one immediately, rather than showing a stale highlight for one extra render.
+  const [searchedFor, setSearchedFor] = useState('')
+  if (target !== searchedFor) {
+    setSearchedFor(target)
+    setHighlightPage(null)
+  }
   // Same credential rule as the fetch path (FETCH_CREDENTIALS) so PDFs and other formats agree.
   // Memoised so react-pdf doesn't re-fetch every render.
   const file = useMemo(() => ({ url, withCredentials: Boolean(API_BASE) }), [url])
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const textLayerRef = useRef<HTMLElement | null>(null)
+  // the already-loaded document, reused by the per-page text search below instead of a second
+  // `getDocument` fetch/parse of the same file
+  const pdfRef = useRef<PDFDocumentProxy | null>(null)
+  // the page actually on screen right now, read from inside the async search below (which can
+  // outlive several renders) without making `page` itself a dependency of that effect
+  const pageRef = useRef(page)
+  useEffect(() => {
+    pageRef.current = page
+  }, [page])
+
+  // Finds which page `target` reads from, one page at a time, stopping at the first match — the
+  // viewer only renders the page on screen, so a 150-page file's other 149 pages are read
+  // through pdf.js's own text content, not the DOM (legal-repository-field.r.a-click-highlights-
+  // the-source-passage; the "liability cap on page 7" example). Already on the matched page —
+  // apply the highlight directly; otherwise jump there, and `onRenderTextLayerSuccess` applies
+  // it once that page's text layer renders.
+  useEffect(() => {
+    if (!target) {
+      applyHighlightToContainer(textLayerRef.current, '')
+      return
+    }
+    let cancelled = false
+    void (async () => {
+      try {
+        const pdf = pdfRef.current ?? (await pdfjs.getDocument(file).promise)
+        pdfRef.current = pdf
+        for (let n = 1; n <= pdf.numPages; n += 1) {
+          if (cancelled) return
+          const pg = await pdf.getPage(n)
+          const content = await pg.getTextContent()
+          const items = content.items
+            .map((it) => ('str' in it ? it.str : ''))
+            .filter(Boolean)
+          if (findSentenceAcrossSpans(items, target)) {
+            if (cancelled) return
+            setHighlightPage(n)
+            if (pageRef.current === n) applyHighlightToContainer(textLayerRef.current, target)
+            else setPage(n)
+            return
+          }
+        }
+      } catch {
+        // can't load/search the file's text — leave nothing highlighted
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [target, file])
 
   if (failed) return <DownloadCard url={url} name={name} note="This PDF couldn't be previewed." />
 
@@ -287,15 +370,29 @@ function PdfView({ url, name }: { url: string; name: string }) {
           <ChevronRight className="size-4" />
         </Button>
       </div>
-      <div className="bg-muted flex-1 overflow-auto p-4">
+      <div ref={scrollRef} className="bg-muted flex-1 overflow-auto p-4">
         <Document
           file={file}
           loading={<Loading />}
-          onLoadSuccess={(doc) => setNumPages(doc.numPages)}
+          onLoadSuccess={(doc) => {
+            setNumPages(doc.numPages)
+            pdfRef.current = doc
+          }}
           onLoadError={() => setFailed(true)}
           className="flex justify-center"
         >
-          <Page pageNumber={page} renderTextLayer renderAnnotationLayer />
+          <Page
+            pageNumber={page}
+            renderTextLayer
+            renderAnnotationLayer
+            onRenderTextLayerSuccess={() => {
+              const layer = scrollRef.current?.querySelector<HTMLElement>('.react-pdf__Page__textContent')
+              textLayerRef.current = layer ?? null
+              if (highlightPage !== null && page === highlightPage) {
+                applyHighlightToContainer(textLayerRef.current, target)
+              }
+            }}
+          />
         </Document>
       </div>
     </div>
@@ -334,7 +431,7 @@ function ImageView({ url, name }: { url: string; name: string }) {
   )
 }
 
-export function FileViewer({ url, name, mimeType, className }: FileViewerProps) {
+export function FileViewer({ url, name, mimeType, className, highlightText }: FileViewerProps) {
   // Nothing to fetch or render without a url — show an empty state, not an endless skeleton.
   if (!url) {
     return (
@@ -349,8 +446,8 @@ export function FileViewer({ url, name, mimeType, className }: FileViewerProps) 
       {/* key={url}: PdfView/DocxView hold per-file error and page state; without a remount a
           failed render or a mid-document page index leaks into the next file and strands a valid
           file on the download card. */}
-      {kind === 'pdf' && <PdfView key={url} url={url} name={name} />}
-      {kind === 'docx' && <DocxView key={url} url={url} name={name} />}
+      {kind === 'pdf' && <PdfView key={url} url={url} name={name} highlightText={highlightText} />}
+      {kind === 'docx' && <DocxView key={url} url={url} name={name} highlightText={highlightText} />}
       {kind === 'sheet' && <SheetView url={url} name={name} />}
       {kind === 'image' && <ImageView key={url} url={url} name={name} />}
       {kind === 'text' && <TextView url={url} name={name} />}

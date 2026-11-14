@@ -98,7 +98,7 @@ Kinds that run this action:
 - **outside-value**: [legal-repository-import.add-from-connection.r.the-picker-opens-on-the-company-connection](../part-6-vault/legal-repository-import/add-from-connection.md) · Choosing a source opens its own picker, already signed in (decided).
 - **part-done**: n/a, the action writes only imports; a file that cannot be copied is its own Not added line and the others stand on their own.
 - **same-time**: [legal-repository-import.add-from-connection.x.two-people-pick-one-file](../part-6-vault/legal-repository-import/add-from-connection.md). Given "Alpen MSA.pdf" sits in the company's Google Drive. When Priya and Ravi each pick it and confirm in the same second. Then two copies are brought in, one import each, in two batches; the one added second is named apart as a duplicate by legal-repository-document.add; read back: the list shows two documents, both with Source Google Drive.
-- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: n/a, files are copied in once, when the pick is confirmed; there is no later sync (feat.repository-add.scope.ongoing-sync is out).
 - **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 
@@ -111,13 +111,13 @@ Kinds that run this action:
 ## 9. Rules on other pages that decide part of this
 
 - [legal-repository-import.add-from-device.r.a-second-upload-while-one-runs](../part-6-vault/legal-repository-import/add-from-device.md) · A second upload while one runs is a batch of its own (decided).
-- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 - [legal-repository-import.r.files-come-through-the-one-company-connection](../part-6-vault/legal-repository-import/00-about.md) · SharePoint and Google Drive are reached through one company connection (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, open): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
+- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, answered): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
 - [q.legal-repository-import-whose-connection](../part-6-vault/legal-repository-import/add-from-connection.md) (one-way door, answered): The request says both the company's SharePoint and Google Drive connection, and asking the person to connect. Whose connection is used when someone adds files? If no answer: wait.
 - [q.legal-repository-import-connection-copy-fails](../part-6-vault/legal-repository-import/add-from-connection.md) (two-way door, answered): A file picked in SharePoint or Google Drive cannot be copied in (removed at the source after the pick, or the company connection refuses or does not answer). What does its progress line say? If no answer: Not added, Could not be read, and the other files go on.
 - [q.legal-repository-import-connection-folder-failures](../part-6-vault/legal-repository-import/add-from-connection.md) (two-way door, answered): A Legal user picks a folder in SharePoint or Google Drive. What does the progress card show for its files that are folders or not PDF, DOC or DOCX? If no answer: one line counting them, N skipped: not PDF, DOC or DOCX, and a line per accepted file.

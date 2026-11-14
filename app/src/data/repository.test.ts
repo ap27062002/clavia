@@ -4,20 +4,29 @@ import {
   NO_FILTERS,
   REPOSITORY_GET,
   REPOSITORY_LIST,
+  REPOSITORY_UPDATE,
   activeFilterCount,
   callRequest,
   chipLabel,
   endDateValues,
   formatDay,
   listParams,
+  mergeNamesPage,
+  mergeRowsPage,
   orBlank,
   parseGetAnswer,
   parseListAnswer,
+  parseNamesAnswer,
+  parseUpdateAnswer,
   readOf,
   readRepositoryUrl,
+  shownFields,
   todayIso,
   toRow,
+  withSelectedName,
   writeRepositoryUrl,
+  type RepositoryField,
+  type RepositoryRow,
   type RepositoryUrlState,
 } from './repository'
 
@@ -198,6 +207,91 @@ describe("List's answer", () => {
   })
 })
 
+describe("List's answer in mode 'names' (the Counterparty dropdown, legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time)", () => {
+  it('reads the names, total and hasMore', () => {
+    const p = parseNamesAnswer({ response: { ok: true, names: ['Acme Corp', 'Birch Labs'], total: 2, hasMore: true } })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.names).toEqual(['Acme Corp', 'Birch Labs'])
+    expect(p.total).toBe(2)
+    expect(p.hasMore).toBe(true)
+  })
+
+  it('drops a blank or non-string name', () => {
+    const p = parseNamesAnswer({ response: { ok: true, names: ['Acme Corp', '', { odd: true }], total: 1, hasMore: false } })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.names).toEqual(['Acme Corp'])
+    expect(p.hasMore).toBe(false)
+  })
+
+  it('takes {ok:false, error} as a refusal with its reason', () => {
+    expect(parseNamesAnswer({ response: { ok: false, error: 'Something broke.' } })).toEqual({ ok: false, forbidden: false, error: 'Something broke.' })
+  })
+
+  it('takes {ok:false, forbidden:true} as no Legal role', () => {
+    expect(parseNamesAnswer({ response: { ok: false, forbidden: true } })).toEqual({ ok: false, forbidden: true, error: 'The Repository could not be read.' })
+  })
+
+  it('never takes an answer with no ok as success', () => {
+    expect(parseNamesAnswer({ response: {} }).ok).toBe(false)
+    expect(parseNamesAnswer(null).ok).toBe(false)
+  })
+})
+
+describe('the Counterparty dropdown\'s own pages (mergeNamesPage)', () => {
+  it('appends a later page after the names already held, each name once', () => {
+    expect(mergeNamesPage(['Acme Corp', 'Birch Labs'], ['Birch Labs', 'Cresto Ltd'])).toEqual(['Acme Corp', 'Birch Labs', 'Cresto Ltd'])
+  })
+
+  it('returns the same array when the page adds nothing', () => {
+    const prev = ['Acme Corp']
+    expect(mergeNamesPage(prev, ['Acme Corp'])).toBe(prev)
+    expect(mergeNamesPage(prev, [])).toBe(prev)
+  })
+})
+
+describe('the document switcher\'s own pages (mergeRowsPage)', () => {
+  const row = (id: string): RepositoryRow => ({
+    id,
+    name: id,
+    counterparty: '',
+    type: '',
+    typeLabel: '',
+    status: '',
+    statusLabel: '',
+    endDate: '',
+    source: '',
+    sourceLabel: '',
+    fileFormat: '',
+  })
+
+  it('appends a later page after the rows already held, each document once', () => {
+    expect(mergeRowsPage([row('D1'), row('D2')], [row('D2'), row('D3')]).map((r) => r.id)).toEqual(['D1', 'D2', 'D3'])
+  })
+
+  it('returns the same array when the page adds nothing', () => {
+    const prev = [row('D1')]
+    expect(mergeRowsPage(prev, [row('D1')])).toBe(prev)
+    expect(mergeRowsPage(prev, [])).toBe(prev)
+  })
+})
+
+describe('keeping the current Counterparty visible (withSelectedName)', () => {
+  it('leaves the page alone once the current value is already in it', () => {
+    expect(withSelectedName(['Acme Corp', 'Birch Labs'], 'Acme Corp', '')).toEqual(['Acme Corp', 'Birch Labs'])
+  })
+
+  it('adds the current value to the front when it has not loaded yet, and only while not searching', () => {
+    expect(withSelectedName(['Birch Labs'], 'Zephyr Holdings', '')).toEqual(['Zephyr Holdings', 'Birch Labs'])
+    expect(withSelectedName(['Birch Labs'], 'Zephyr Holdings', 'birch')).toEqual(['Birch Labs'])
+  })
+
+  it('adds nothing when there is no current value', () => {
+    expect(withSelectedName(['Birch Labs'], '', '')).toEqual(['Birch Labs'])
+  })
+})
+
 describe("Get's answer", () => {
   it('reads the document and its fields in order', () => {
     const p = parseGetAnswer({
@@ -231,6 +325,31 @@ describe("Get's answer", () => {
   })
 })
 
+// legal-repository-field.c.shown: a value, its key kept once (document order), never the name
+// of one of the nine Document Fields (legal-repository-field.00-about.md "never one with a
+// blank value, never one key twice, never a key that repeats a Document Field").
+describe('what "Custom Fields" shows (shownFields)', () => {
+  const f = (key: string, value = 'x'): RepositoryField => ({ key, kind: 'text', value, read: value, sourceSentence: '', highlight: false })
+
+  it('drops a blank value', () => {
+    expect(shownFields([f('Term', '4 years'), f('Notice period', '')]).map((x) => x.key)).toEqual(['Term'])
+  })
+
+  it('keeps a repeated key once, in its first (document) place', () => {
+    const governing1 = f('Governing law', 'England and Wales')
+    const governing2 = f('Governing law', 'England and Wales')
+    expect(shownFields([f('Term', '4 years'), governing1, governing2]).map((x) => x.key)).toEqual(['Term', 'Governing law'])
+  })
+
+  it('never shows a key that names one of the nine Document Fields', () => {
+    expect(shownFields([f('Term', '4 years'), f('End date', '2030-01-01'), f('Counterparty', 'Acme')]).map((x) => x.key)).toEqual(['Term'])
+  })
+
+  it('keeps the document\'s own order', () => {
+    expect(shownFields([f('Payment terms'), f('Liability cap'), f('Governing law')]).map((x) => x.key)).toEqual(['Payment terms', 'Liability cap', 'Governing law'])
+  })
+})
+
 describe('a read, folded for the screen', () => {
   const refetch = () => undefined
   it('is loading until the answer comes', () => {
@@ -254,6 +373,59 @@ describe('the data sources', () => {
     expect(REPOSITORY_LIST?.automationId).toBe('6af6f0d52b51f02afcc9084b')
     expect(REPOSITORY_GET?.id).toBe('e_6af78154746b8e003d208eba')
     expect(REPOSITORY_GET?.automationId).toBe('6af6f0d72b51f02afcc908f1')
+  })
+  it('Update goes through its own data source', () => {
+    expect(REPOSITORY_UPDATE?.automationId).toBe('6af6f0d8f3a78544d06d12fe')
+  })
+})
+
+describe('Update\'s answer (Legal Repository | Update, the n_plan op switch)', () => {
+  it('a normal save: changed, the new document, and the said message', () => {
+    const p = parseUpdateAnswer({
+      response: { ok: true, changed: true, document: { id: 'd1', name: 'MSA', counterparty: 'Acme', type: 'msa', status: 'active' }, message: 'Type set to MSA by Ravi.' },
+    })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.changed).toBe(true)
+    expect(p.deleted).toBe(false)
+    expect(p.stale).toBe(false)
+    expect(p.needsConfirm).toBe(false)
+    expect(p.document).toMatchObject({ id: 'd1', typeLabel: 'MSA' })
+    expect(p.message).toBe('Type set to MSA by Ravi.')
+  })
+  it('an unchanged save (the picked value already stood): ok, not changed', () => {
+    const p = parseUpdateAnswer({ response: { ok: true, changed: false, document: { id: 'd1' } } })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.changed).toBe(false)
+  })
+  // legal-repository-field.edit.r.a-save-on-a-document-that-is-gone
+  it('a save on a deleted or held document: an answer, not a refusal, with the deleted flag set', () => {
+    const p = parseUpdateAnswer({ response: { ok: false, deleted: true, error: 'This document was deleted.' } })
+    expect(p).toEqual({ ok: true, deleted: true, stale: false, needsConfirm: false, warning: '', changed: false, message: 'This document was deleted.' })
+  })
+  // legal-repository-document.r.two-people-change-one-document
+  it('a stale page: an answer with the document read again, not a refusal', () => {
+    const p = parseUpdateAnswer({
+      response: { ok: false, stale: true, error: 'Someone else changed this document a moment ago. It has been read again.', document: { id: 'd1', name: 'MSA', lastUpdated: 2000 } },
+    })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.stale).toBe(true)
+    expect(p.document).toMatchObject({ id: 'd1', lastUpdated: '2000' })
+    expect(p.message).toBe('Someone else changed this document a moment ago. It has been read again.')
+  })
+  // the retention-erase guard (legal-repository-document.r.the-value-and-last-updated-save-together neighbourhood)
+  it('needsConfirm: the warning and the document as it stands, waiting for confirm:true', () => {
+    const p = parseUpdateAnswer({ response: { ok: false, needsConfirm: true, warning: 'X ended more than 7 years ago.', document: { id: 'd1' } } })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.needsConfirm).toBe(true)
+    expect(p.warning).toBe('X ended more than 7 years ago.')
+  })
+  it('an ordinary refusal (no Legal role, or a bad value) is a refusal', () => {
+    expect(parseUpdateAnswer({ response: { ok: false, forbidden: true, error: 'no' } })).toMatchObject({ ok: false, forbidden: true, error: 'no' })
+    expect(parseUpdateAnswer({ response: { ok: false, error: 'Pick a day on the calendar.' } })).toMatchObject({ ok: false, error: 'Pick a day on the calendar.' })
   })
 })
 

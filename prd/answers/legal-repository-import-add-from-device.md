@@ -95,7 +95,7 @@ Kinds that run this action:
 - **outside**: n/a, the files come from the person's own computer into the app, and nothing is sent out of it here; the checks that call outside programs are legal-repository-import.check.
 - **part-done**: n/a, the action writes only imports; a file whose import cannot be made leaves no row, and the others stand on their own.
 - **same-time**: [legal-repository-import.add-from-device.x.two-people-upload-one-file](../part-6-vault/legal-repository-import/add-from-device.md). Given Priya and Ravi each have "Alpen MSA.pdf" on their computer. When both upload it in the same second. Then two imports are made, each in its own batch, and each person sees only their own In process row; both files go through the checks; the one added second is named apart as a duplicate by legal-repository-document.add; read back: once both are checked, the list shows two documents for the file.
-- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: n/a, the imports are made the moment the files are chosen; how long their checks take is legal-repository-import.check.
 - **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 
@@ -107,12 +107,12 @@ Kinds that run this action:
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
 
 ## 10. Open questions on the way
 
-- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, open): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
+- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, answered): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
 - [q.legal-repository-import-leaving-mid-upload](../part-6-vault/legal-repository-import/add-from-device.md) (two-way door, answered): A Legal user leaves or reloads the page while some of the files they chose are still being sent from their computer. What happens? If no answer: the browser warns first, files already sent go on through the checks, and files not yet sent are dropped with no import.
 - [q.legal-repository-import-one-file-wording](../part-6-vault/legal-repository-import/add-from-device.md) (two-way door, answered): The request words the start message and the progress card "Uploading N files". With one file that reads "Uploading 1 files". How should one file read? If no answer: in the singular: Uploading 1 file. It shows as In process until done.
 - [q.legal-repository-import-second-batch-while-one-runs](../part-6-vault/legal-repository-import/add-from-device.md) (two-way door, answered): While one batch is still being checked, the same person uploads or picks more files. What happens? If no answer: the new files are a batch of their own with their own progress card, and the first batch goes on.

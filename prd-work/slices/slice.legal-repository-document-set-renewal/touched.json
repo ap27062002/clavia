@@ -1,0 +1,20 @@
+{
+ "slice": "slice.legal-repository-document-set-renewal",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T00:00:00Z",
+ "seeds": [
+  "missing-action:legal-repository-document.set-renewal",
+  "missing-screen-control:screen.repository-details.renewal"
+ ],
+ "rows": [
+  {"id": "legal-repository-document.set-renewal", "kind": "action", "page": "part-6-vault/legal-repository-document/set-renewal.md", "why": ["seed"]},
+  {"id": "legal-repository-document.set-renewal.r.a-picked-renewal-is-saved", "kind": "rule", "page": "part-6-vault/legal-repository-document/set-renewal.md", "why": ["action's rule"]},
+  {"id": "screen.repository-details.renewal", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]}
+ ],
+ "code": [
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json#n_plan",
+  "fe:app/src/clavia/repository/RepositoryDocumentPage.tsx"
+ ],
+ "json_paths": []
+}

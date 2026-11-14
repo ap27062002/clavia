@@ -128,7 +128,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **part-done**: [legal-repository-import.check.r.a-step-that-fails](../part-6-vault/legal-repository-import/check.md) · A step that fails, or an add that fails, is tried once more (unknown; open: q.legal-repository-import-a-step-fails).
 - **read-cap**: n/a, the duplicate test asks the store for documents with one name, counterparty and type, and the name match compares one name with the stored names on the server; neither returns a list to a screen.
 - **same-time**: [legal-repository-import.check.x.two-duplicates-finish-together](../part-6-vault/legal-repository-import/check.md). Given "Alpen MSA" with counterparty Alpen Bank AG and type MSA is already a document; Priya's batch holds two more copies of the same file. When both copies pass their checks within the same second. Then each starts its own add, and the numbering of the two duplicates is legal-repository-document.add's; read back: the list shows three documents, "Alpen MSA", "Alpen MSA (1)" and "Alpen MSA (2)".
-- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: [legal-repository-import.check.r.the-six-steps-in-order](../part-6-vault/legal-repository-import/check.md) · The file moves through six steps, each shown as it starts (decided).
 - **who-may**: [legal-repository-import.check.r.no-one-overrides-a-refusal](../part-6-vault/legal-repository-import/check.md) · No one may add a file the check refused (decided).
 
@@ -141,11 +141,11 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (unknown; open: q.legal-repository-document-reads-are-gated).
+- [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 
 ## 10. Open questions on the way
 
-- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, open): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
+- [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, answered): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
 - [q.legal-repository-import-device-signature-evidence](../part-6-vault/legal-repository-import/check.md) (one-way door, answered): A file uploaded from a computer often has no e-signature evidence. How does it pass the signature check? If no answer: wait.
 - [q.legal-repository-import-false-not-signed-override](../part-6-vault/legal-repository-import/check.md) (one-way door, answered): The signature check may wrongly call a signed file not signed. Who may override it and add the file anyway? If no answer: wait.
 - [q.legal-repository-import-what-the-ai-keeps](../part-6-vault/legal-repository-import/check.md) (one-way door, open): The checks send each signed file, or its text, to OCR and to AI programs that read text and images. A signed contract holds signers' names and the company's terms. Which service reads it, and may that service keep anything? If no answer: wait.

@@ -247,7 +247,7 @@ proof: none
 ```
 
 #### legal-repository-field.r.a-click-highlights-the-source-passage · Clicking a custom field highlights where it was read
-**When** a Legal user clicks a custom field, **the system shall** highlight, in the document on the right, the passage its value was read from, scroll it into view, and keep the highlight until another custom field is clicked or the page is left; a Document Field highlights nothing, and no hint line shows under the document.
+**When** a Legal user clicks a custom field, **the system shall** highlight, in the document on the right, the passage its value was read from, scroll it into view, and keep the highlight until another custom field is clicked, the open document changes by any means (the in-page switcher, the browser's Back or Forward buttons, or any other navigation to a different document), or the page is left; a Document Field highlights nothing, and no hint line shows under the document. A `.doc` document's own download card has nothing to highlight, so a click there says "Preview isn't available for this file, so nothing can be highlighted" (dec.2026-11-14.legal-repository-field-highlight-doc-file-kind-note).
 
 ```rule
 id: legal-repository-field.r.a-click-highlights-the-source-passage
@@ -284,7 +284,7 @@ proof: none
 ```
 
 #### legal-repository-field.r.an-edited-value-highlights-only-while-close · An edited value highlights its passage only while it stays close to what was read
-**When** a Legal user clicks a custom field whose value was changed, **the system shall** highlight the passage it was read from only while the value is still close to the value read from the document (legal-repository-field.f.read-value), and highlight nothing once it has changed a lot.
+**When** a Legal user clicks a custom field whose value was changed, **the system shall** highlight the passage it was read from only while the value is still close to the value read from the document (legal-repository-field.f.read-value) — a text similarity of 70% or more between the edited value and the value read — and highlight nothing once it has changed by more than that. Unchanged by this slice: `dec.2026-11-14.legal-repository-field-how-close-an-edit-is` records that the person's existing answer (`q.legal-repository-field-how-close-an-edit-is`) already settles this wording; `hp.closeto-vs-70-percent` (a mismatch between this wording and the server's shipped `closeTo` formula) is left for the PM team, not corrected by this slice.
 
 ```rule
 id: legal-repository-field.r.an-edited-value-highlights-only-while-close
@@ -295,15 +295,17 @@ states: []
 level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
+questions: [q.legal-repository-field-how-close-an-edit-is]
 examples: [legal-repository-field.x.notice-period-corrected-a-lot, legal-repository-field.x.a-typo-fixed]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "If the value does not change by much then we can show in the highlighted passage, basically more or less the same, but if it changes a lot then don't highlight. We would be tracking these field edits using the activity feature being built later"
+  - pm:answers.md "a text similarity of 70% or more between the edited value and the value read"
 ```
 
-How close is close is q.legal-repository-field-how-close-an-edit-is, for the developers. A record of
-each edit is not kept now: it comes with the activity feature planned for later
+How close is close is a text similarity of 70% or more between the edited value and the value read
+(pm:answers.md "a text similarity of 70% or more between the edited value and the value read"). A
+record of each edit is not kept now: it comes with the activity feature planned for later
 (feat.repository-details.scope.change-history).
 
 ```example
@@ -397,6 +399,6 @@ default_if_no_answer: a text similarity of 70% or more between the edited value 
 door: two-way
 level: edge
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: a text similarity of 70% or more between the edited value and the value read — pm:answers.md "a text similarity of 70% or more between the edited value and the value read". Decided by Sujal Aggarwal, 2026-11-14
 ```

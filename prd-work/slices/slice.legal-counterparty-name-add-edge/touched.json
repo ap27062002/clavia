@@ -1,0 +1,18 @@
+{
+ "slice": "slice.legal-counterparty-name-add-edge",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T00:00:00Z",
+ "seeds": [
+  "legal-counterparty-name.add.r.a-drafts-name-joins-on-submit",
+  "legal-counterparty-name.add.r.spaces-around-a-name"
+ ],
+ "rows": [
+  {"id": "legal-counterparty-name.add.r.a-drafts-name-joins-on-submit", "kind": "rule", "page": "part-6-vault/legal-counterparty-name/add.md", "why": ["seed"]},
+  {"id": "legal-counterparty-name.add.r.spaces-around-a-name", "kind": "rule", "page": "part-6-vault/legal-counterparty-name/add.md", "why": ["seed"]}
+ ],
+ "code": [
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json#n_plan"
+ ],
+ "json_paths": []
+}

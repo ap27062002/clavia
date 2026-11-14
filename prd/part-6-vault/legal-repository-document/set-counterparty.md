@@ -96,13 +96,14 @@ uses: [legal-counterparty-name.f.name]
 cases: [read-cap]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-repository-document-counterparty-dropdown-read-cap]
 examples: [legal-repository-document.set-counterparty.x.the-300th-name]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Store names only"
+  - pm:answers.md "25 at a time as the person scrolls, narrowed on the server as they type, as the document switcher does"
 ```
 
 ## 3. Examples
@@ -193,8 +194,8 @@ default_if_no_answer: 25 at a time as the person scrolls, narrowed on the server
 door: two-way
 level: edge
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: 25 at a time as the person scrolls, narrowed on the server as they type, as the document switcher does — pm:answers.md "25 at a time as the person scrolls, narrowed on the server as they type, as the document switcher does". Decided by Sujal Aggarwal, 2026-11-14
 ```
 
 It is recommended because the switcher on the same page already reads that way

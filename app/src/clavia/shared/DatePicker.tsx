@@ -93,12 +93,16 @@ export function DatePicker({
   value,
   onPick,
   onClose,
+  onClear,
 }: {
   anchor: HTMLElement
   /** the day currently chosen, if any */
   value?: Date
   onPick: (day: Date) => void
   onClose: () => void
+  /** when given (and a value is chosen), a "Clear" link sits beside "Today" (e.g. Repository's
+   * End date: legal-repository-document.set-end-date.r.clear-empties-the-end-date) */
+  onClear?: () => void
 }) {
   const today = new Date()
   // open on the chosen month, or on this one when nothing is chosen yet
@@ -229,6 +233,18 @@ export function DatePicker({
         <button className="mx-link" type="button" onClick={() => choose(new Date())}>
           Today
         </button>
+        {onClear && value && (
+          <button
+            className="mx-link"
+            type="button"
+            onClick={() => {
+              onClear()
+              onClose()
+            }}
+          >
+            Clear
+          </button>
+        )}
       </div>
     </Popover>
   )

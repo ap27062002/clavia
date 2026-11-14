@@ -25,7 +25,7 @@ Atlas LB-573 asks for logout and for five sections to leave the nav bar. The row
 ```change
 id: chg.2026-11-11.lb-573-slice
 why: Atlas LB-573 asks for logout and for five sections to leave the menu for this phase
-decisions: []
+decisions: [dec.2026-11-14.sign-out-keeps-every-browser-value, dec.2026-11-14.sign-out-saves-then-always-asks-are-you-sure]
 added: []
 changed: [screen.rail, screen.rail.account, screen.rail.account-settings, screen.rail.sign-out, screen.templates-list]
 removed: []

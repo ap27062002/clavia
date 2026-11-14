@@ -1,0 +1,25 @@
+{
+ "slice": "slice.legal-repository-field-edit",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T00:00:00Z",
+ "seeds": [
+  "missing-action:legal-repository-field.edit",
+  "missing-screen-control:screen.repository-details.custom-text"
+ ],
+ "rows": [
+  {"id": "legal-repository-field.edit", "kind": "action", "page": "part-6-vault/legal-repository-field/edit.md", "why": ["seed"]},
+  {"id": "legal-repository-field.edit.r.a-text-value-saves-on-enter-or-save", "kind": "rule", "page": "part-6-vault/legal-repository-field/edit.md", "why": ["action's rule"]},
+  {"id": "legal-repository-field.edit.r.save-is-off-until-the-text-changes", "kind": "rule", "page": "part-6-vault/legal-repository-field/edit.md", "why": ["action's rule"]},
+  {"id": "legal-repository-field.edit.r.a-date-saves-when-a-day-is-picked", "kind": "rule", "page": "part-6-vault/legal-repository-field/edit.md", "why": ["action's rule"]},
+  {"id": "legal-repository-field.edit.r.the-value-and-last-updated-save-together", "kind": "rule", "page": "part-6-vault/legal-repository-field/edit.md", "why": ["q.legal-repository-field-edit-half-saved, open"]},
+  {"id": "legal-repository-field.edit.r.a-save-on-a-document-that-is-gone", "kind": "rule", "page": "part-6-vault/legal-repository-field/edit.md", "why": ["action's rule"]}
+ ],
+ "code": [
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json#n_plan",
+  "fe:app/src/clavia/intake/common.tsx#FieldText",
+  "fe:app/src/clavia/intake/common.tsx#useDatePicker",
+  "fe:app/src/clavia/repository/RepositoryDocumentPage.tsx"
+ ],
+ "json_paths": []
+}

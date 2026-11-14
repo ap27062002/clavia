@@ -190,17 +190,18 @@ uses: [legal-repository-field.f.value, legal-repository-document.f.custom-fields
 cases: [part-done, call-fails]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-repository-field-edit-half-saved]
 examples: [legal-repository-field.edit.x.the-write-fails]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Every save moves Last updated to today."
+  - pm:answers.md "one write of the document row, and a failed write leaves both as they were, with the reason on screen"
 ```
 
 #### legal-repository-field.edit.r.a-save-on-a-document-that-is-gone · A save on a document that was deleted is refused
-**If** the document was deleted or erased while its details page was open, **then the system shall** refuse the save, keep nothing, and show the page's document as deleted (conv.deleted-link.r.a-deleted-link-reads-as-deleted).
+**If** the document was deleted or erased, or is held for delete inside the Undo window, while its details page was open, **then the system shall** refuse the save, keep nothing, and show the page's document as deleted (conv.deleted-link.r.a-deleted-link-reads-as-deleted).
 
 ```rule
 id: legal-repository-field.edit.r.a-save-on-a-document-that-is-gone
@@ -430,8 +431,8 @@ default_if_no_answer: one write of the document row, and a failed write leaves b
 door: two-way
 level: edge
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: one write of the document row, and a failed write leaves both as they were, with the reason on screen — pm:answers.md "one write of the document row, and a failed write leaves both as they were, with the reason on screen". Decided by Sujal Aggarwal, 2026-11-14
 ```
 
 ```question

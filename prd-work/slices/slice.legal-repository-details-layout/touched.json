@@ -1,0 +1,26 @@
+{
+ "slice": "slice.legal-repository-details-layout",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T00:00:00Z",
+ "seeds": [
+  "missing-screen-control:screen.repository-details.back",
+  "missing-screen-control:screen.repository-details.divider",
+  "missing-screen-control:screen.repository-details.close",
+  "missing-screen-control:screen.repository-details.escape"
+ ],
+ "rows": [
+  {"id": "feat.repository-details.scope.layout", "kind": "feature-row", "page": "part-6-vault/feature-repository-details.md", "why": ["seed"]},
+  {"id": "screen.repository-details.back", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]},
+  {"id": "screen.repository-details.divider", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]},
+  {"id": "screen.repository-details.close", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]},
+  {"id": "screen.repository-details.escape", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]},
+  {"id": "legal-repository-document.r.the-details-page-opens-in-place", "kind": "rule", "page": "part-6-vault/legal-repository-document/00-about.md", "why": ["read by RepositoryDocumentPage's own comment"]}
+ ],
+ "code": [
+  "fe:app/src/clavia/repository/RepositoryDocumentPage.tsx",
+  "fe:app/src/clavia/shared/DetailPage.tsx#BackLink",
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d72b51f02afcc908f1_8.json#n_roles"
+ ],
+ "json_paths": []
+}

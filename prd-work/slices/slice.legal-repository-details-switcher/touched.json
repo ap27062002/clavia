@@ -1,0 +1,25 @@
+{
+ "slice": "slice.legal-repository-details-switcher",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T00:00:00Z",
+ "seeds": [
+  "missing-screen-control:screen.repository-details.switcher-search",
+  "rule-differs:screen.repository-details.how-records-open",
+  "missing-screen-control:screen.repository-details.switcher",
+  "missing-screen-control:screen.repository-details.switcher-item"
+ ],
+ "rows": [
+  {"id": "feat.repository-details.scope.switcher", "kind": "feature-row", "page": "part-6-vault/feature-repository-details.md", "why": ["seed"]},
+  {"id": "screen.repository-details.switcher-search", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]},
+  {"id": "screen.repository-details.switcher", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]},
+  {"id": "screen.repository-details.switcher-item", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]},
+  {"id": "screen.repository-details.how-records-open", "kind": "rule-row", "page": "screens/part-6-vault.md", "why": ["seed"]}
+ ],
+ "code": [
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d52b51f02afcc9084b_8.json",
+  "fe:app/src/data/repository.ts#RepositorySwitcherParams",
+  "fe:app/src/clavia/repository/RepositoryDocumentPage.tsx"
+ ],
+ "json_paths": []
+}

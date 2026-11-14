@@ -1,0 +1,22 @@
+{
+ "slice": "slice.legal-repository-document-set-terminated",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T00:00:00Z",
+ "seeds": [
+  "missing-action:legal-repository-document.set-terminated",
+  "missing-screen-control:screen.repository-details.status"
+ ],
+ "rows": [
+  {"id": "legal-repository-document.set-terminated", "kind": "action", "page": "part-6-vault/legal-repository-document/set-terminated.md", "why": ["seed"]},
+  {"id": "legal-repository-document.set-terminated.r.terminated-ends-it-that-day", "kind": "rule", "page": "part-6-vault/legal-repository-document/set-terminated.md", "why": ["action's rule"]},
+  {"id": "legal-repository-document.set-terminated.r.undo-clears-the-date", "kind": "rule", "page": "part-6-vault/legal-repository-document/set-terminated.md", "why": ["decision dec.2026-11-12.terminated-can-be-undone"]},
+  {"id": "screen.repository-details.status", "kind": "control", "page": "screens/part-6-vault.md", "why": ["seed"]}
+ ],
+ "code": [
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json#n_plan",
+  "fe:app/src/clavia/intake/common.tsx#StatusButton",
+  "fe:app/src/clavia/repository/RepositoryDocumentPage.tsx"
+ ],
+ "json_paths": []
+}

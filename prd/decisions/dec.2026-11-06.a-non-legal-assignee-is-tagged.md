@@ -22,9 +22,10 @@ options: [assigning a thread to a Non-Legal person also @mentions them, so the m
 chosen: assigning a thread to a Non-Legal person also @mentions them, so the mention stays the one grant of sight and they keep the thread after a resolve or a reassign
 reason: pm:answers.md "When legal assigns a thread to a Non-Legal person, should that also tag them, so they can see it and reply? This is the recommended option.>> yes"
 door: one-way
-decided_by: Apoorva Ankit
+decided_by: person: Apoorva Ankit (Atlas LB-523 reply, comment e_6aeddc86fca19c09b49a43e4, to e_6aedd916fca19c09b49a31a7), 2026-11-06
 date: 2026-11-06
 answers: [q.legal-comment-a-non-legal-assignee-may-reply]
+row_answer: keep
 changes: [legal-comment.r.a-non-legal-assignee-may-read-and-reply]
 may_change_if: the PM wants an assignment to stop reaching a person once the thread is handed to somebody else
 ```

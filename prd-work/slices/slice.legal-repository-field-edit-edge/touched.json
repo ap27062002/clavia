@@ -1,0 +1,23 @@
+{
+ "slice": "slice.legal-repository-field-edit-edge",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T00:00:00Z",
+ "seeds": [
+  "legal-repository-field.edit.r.a-save-on-a-document-that-is-gone",
+  "legal-repository-field.edit.r.picking-the-same-day",
+  "legal-repository-field.edit.r.spaces-around-a-value",
+  "legal-repository-field.edit.r.the-today-link-saves-today-as-intake-does"
+ ],
+ "rows": [
+  {"id": "legal-repository-field.edit.r.a-save-on-a-document-that-is-gone", "kind": "rule", "page": "part-6-vault/legal-repository-field/edit.md", "why": ["seed"]},
+  {"id": "legal-repository-field.edit.r.picking-the-same-day", "kind": "rule", "page": "part-6-vault/legal-repository-field/edit.md", "why": ["seed"]},
+  {"id": "legal-repository-field.edit.r.spaces-around-a-value", "kind": "rule", "page": "part-6-vault/legal-repository-field/edit.md", "why": ["seed"]},
+  {"id": "legal-repository-field.edit.r.the-today-link-saves-today-as-intake-does", "kind": "rule", "page": "part-6-vault/legal-repository-field/edit.md", "why": ["seed"]}
+ ],
+ "code": [
+  "be:backend/entities/WORKFLOW_DEFINITION/6af6f0d8f3a78544d06d12fe_8.json#n_plan",
+  "fe:app/src/clavia/shared/DatePicker.tsx"
+ ],
+ "json_paths": []
+}

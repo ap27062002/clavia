@@ -17,17 +17,18 @@ Apoorva Ankit reported on LB-523 that the requester view's banner names the requ
 | screen.requester-portal.signed-in-as | changed | screens/part-4-requests.md | target text kept; the code must follow it; why: request, t.01, d.01 |
 | screen.requester-portal.comment-reply | changed | screens/part-4-requests.md | target text kept; the code must follow it; why: request, t.02, t.03, d.02 |
 | legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags | changed | part-4-requests/legal-activity/00-about.md | target text kept; the code must follow it; why: request, d.02 |
-| legal-comment.r.a-non-legal-assignee-may-read-and-reply | changed | part-4-requests/legal-comment/00-about.md | target text kept: unknown, nothing is built until the PM answers; why: request, t.05, t.06, d.03 |
+| legal-comment.r.a-non-legal-assignee-may-read-and-reply | changed | part-4-requests/legal-comment/00-about.md | target text kept: unknown, nothing is built until the PM answers; why: request, t.05, t.06, d.03; decided: dec.2026-11-06.a-non-legal-assignee-is-tagged: assigning a thread to a Non-Legal person also @mentions them, so the mention stays the one grant of sight and they keep the thread after a resolve or a reassign |
 | q.legal-comment-a-doc-comment-tag-outside-the-deal-team | changed | part-4-requests/legal-comment/00-about.md | target text kept: asked, nothing is built until the PM answers; why: t.07, d.04 |
+| legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them | changed | part-4-requests/legal-comment/00-about.md | decided: dec.2026-11-06.a-comment-tag-off-the-deal-team-asks-to-add-them: yes, as a note: legal is asked to add them to the deal team first, the tag lands once they are on it, and a Non-Legal writer cannot tag someone off the deal team |
 
 ## 3. New and changed rows in full
 
 ```change
 id: chg.2026-11-06.lb-523-requester-view
 why: the PM reported the requester view's banner, its two sections and that a tagged or assigned person cannot respond, on LB-523
-decisions: []
+decisions: [dec.2026-11-06.a-comment-tag-off-the-deal-team-asks-to-add-them, dec.2026-11-06.a-non-legal-assignee-is-tagged]
 added: []
-changed: [screen.requester-portal.signed-in-as, screen.requester-portal.comment-reply, legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags, legal-comment.r.a-non-legal-assignee-may-read-and-reply, q.legal-comment-a-doc-comment-tag-outside-the-deal-team]
+changed: [screen.requester-portal.signed-in-as, screen.requester-portal.comment-reply, legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags, legal-comment.r.a-non-legal-assignee-may-read-and-reply, q.legal-comment-a-doc-comment-tag-outside-the-deal-team, legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them]
 removed: []
 ```
 

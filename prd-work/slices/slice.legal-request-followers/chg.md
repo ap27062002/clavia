@@ -34,15 +34,32 @@ The fix touches `backend/` (Update Field v12) and `app/src/data/` (types and com
 | legal-request.f.main-document-id | changed | part-4-requests/legal-request/00-about.md | one of twenty fields; why: t.04 |
 | legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both | changed | part-4-requests/legal-request/00-about.md | the note under the rule says the last write path is gone and the column is not dropped; the rule's words are unchanged; why: seed:legal-request-legal-request-keeps-the, t.05, t.06 |
 | kind.legal-activity-ev.field | changed | part-4-requests/kinds-legal-activity-ev.md | source quotes a v12 field line; why: t.01 |
+| obj-lb-request.r.history-keeps-every-word-for-ever | changed | part-4-requests/obj-lb-request/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| obj-lb-request.keep.for-ever | changed | part-4-requests/obj-lb-request/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| obj-lb-request.history.submitted | changed | part-4-requests/obj-lb-request/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| obj-lb-request.history.status-moves | changed | part-4-requests/obj-lb-request/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| obj-lb-request.history.routed | changed | part-4-requests/obj-lb-request/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| obj-lb-request.conflict.history-personal | changed | part-4-requests/obj-lb-request/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| obj-lb-request.f.detail | changed | part-4-requests/obj-lb-request/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| obj-lb-request-activity.keep.with-request | changed | part-4-requests/obj-lb-request-activity/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| obj-lb-request-activity.history.timeline | changed | part-4-requests/obj-lb-request-activity/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| obj-lb-request-activity.conflict.history-personal | changed | part-4-requests/obj-lb-request-activity/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| duty.intake-keep-request | changed | part-0-front/goals-duties-cost.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| legal-request.keep.for-ever | changed | part-4-requests/legal-request/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| legal-request.history.activity | changed | part-4-requests/legal-request/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| legal-activity.r.a-thread-row-is-kept-whole-and-for-ever | changed | part-4-requests/legal-activity/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| legal-activity.history.thread | changed | part-4-requests/legal-activity/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| legal-activity.keep.with-request | changed | part-4-requests/legal-activity/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
+| legal-comment.keep.with-request | changed | part-4-requests/legal-comment/00-about.md | decided: dec.2026-10-29.kept-for-ever-and-only-free-text-masked: forever, with the personal values masked once the request is done |
 
 ## 3. New and changed rows in full
 
 ```change
 id: chg.2026-11-11.legal-request-followers
 why: Update Field v12 refuses followers (LB-337, PR #291), so the deal team is the one list of the people on a request, as the PM decided
-decisions: []
+decisions: [dec.2026-10-29.kept-for-ever-and-only-free-text-masked]
 added: []
-changed: [legal-activity.legal-intake-update-field, legal-activity.legal-intake-update-field.r.followers-is-the-whole-list, legal-activity.legal-intake-update-field.x.follow-adds-tom, legal-activity.legal-intake-update-field.r.changes-one-named-field-and-refuses-any-other, legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line, q.legal-activity-update-field-silent-changes, legal-request.f.followers, legal-request.f.pipe, legal-request.f.main-document-id, legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both, kind.legal-activity-ev.field]
+changed: [legal-activity.legal-intake-update-field, legal-activity.legal-intake-update-field.r.followers-is-the-whole-list, legal-activity.legal-intake-update-field.x.follow-adds-tom, legal-activity.legal-intake-update-field.r.changes-one-named-field-and-refuses-any-other, legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line, q.legal-activity-update-field-silent-changes, legal-request.f.followers, legal-request.f.pipe, legal-request.f.main-document-id, legal-request.r.a-follower-is-a-stakeholder-and-one-list-carries-both, kind.legal-activity-ev.field, obj-lb-request.r.history-keeps-every-word-for-ever, obj-lb-request.keep.for-ever, obj-lb-request.history.submitted, obj-lb-request.history.status-moves, obj-lb-request.history.routed, obj-lb-request.conflict.history-personal, obj-lb-request.f.detail, obj-lb-request-activity.keep.with-request, obj-lb-request-activity.history.timeline, obj-lb-request-activity.conflict.history-personal, duty.intake-keep-request, legal-request.keep.for-ever, legal-request.history.activity, legal-activity.r.a-thread-row-is-kept-whole-and-for-ever, legal-activity.history.thread, legal-activity.keep.with-request, legal-comment.keep.with-request]
 removed: [legal-activity.legal-intake-update-field~legal-request.l.followers]
 ```
 

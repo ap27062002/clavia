@@ -43,7 +43,10 @@ export interface PopoverPoint {
    anchor's, as pbWaysMenu does; otherwise its left edge, as mxAssignPicker does.
    `at` puts it under a point inside the anchor rather than under the whole of it. `span` opens it
    exactly as wide as the anchor, edge to edge, as a detail row's list does (modules-work.js span). */
-function usePopover(anchor: HTMLElement, onClose: () => void, alignRight: boolean, at?: PopoverPoint, span = false) {
+/** How a popover was closed, for the few that save on a click outside but not on Escape. */
+export type PopoverClose = 'outside' | 'escape'
+
+function usePopover(anchor: HTMLElement, onClose: (how: PopoverClose) => void, alignRight: boolean, at?: PopoverPoint, span = false) {
   const el = useRef<HTMLDivElement>(null)
   // Read apart so the effect re-runs as the point MOVES. A caret moves on every keystroke, and an
   // object identity in the dependency list would either re-run on every render or never.
@@ -75,12 +78,12 @@ function usePopover(anchor: HTMLElement, onClose: () => void, alignRight: boolea
   useEffect(() => {
     const out = (e: MouseEvent) => {
       const t = e.target as Node
-      if (!el.current?.contains(t) && !anchor.contains(t)) onClose()
+      if (!el.current?.contains(t) && !anchor.contains(t)) onClose('outside')
     }
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
-        onClose()
+        onClose('escape')
       }
     }
     addEventListener('mousedown', out, true)
@@ -642,7 +645,8 @@ export function Popover({
   children,
 }: {
   anchor: HTMLElement
-  onClose: () => void
+  /** `how` tells a click outside from Escape; most popovers close the same either way */
+  onClose: (how: PopoverClose) => void
   className: string
   label: string
   alignRight?: boolean

@@ -6,8 +6,8 @@ part: part-6-vault
 depth: full
 status: draft
 actors: [actor.lawyer, actor.legal-admin]
-load: [q.feat-repository-details-load-and-cost]
-cost: [q.feat-repository-details-load-and-cost]
+load: [target.repository-details-load]
+cost: [cost.repository-details-open, cost.repository-details-save]
 ---
 
 # Read and correct one document
@@ -55,7 +55,9 @@ When I open a signed document, I want to read it exactly as it was signed beside
 | feat.repository-details.work.counterparty-name | a counterparty name no stored name approximately matches is kept in the list, whichever action set it | n/a: started by the action that set the name, with no actor of its own | legal-counterparty-name.add |
 
 ## 5. Targets
-None: no target with a number is set for the Repository yet. How many people correct documents at once, how often, and what a save may cost is the question below.
+| target | why it matters here |
+|---|---|
+| target.repository-details-load | the details page carries its expected use with no open or save refused or queued for load: 20 people at once, 1000 page opens and 300 saves a day; the cost of one open and one save is cost.repository-details-open and cost.repository-details-save (dec.2026-11-14.repository-details-load-and-cost) |
 
 ## 6. Slices
 None: no slice is written yet for part-6-vault.
@@ -73,6 +75,6 @@ default_if_no_answer: 20 people at once, 1000 page opens and 300 saves a day, an
 door: two-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: 20 people at once, 1000 page opens and 300 saves a day, an open or a save under 0.1 cent — pm:answers.md "20 people at once, 1000 page opens and 300 saves a day, an open or a save under 0.1 cent". dec.2026-11-14.repository-details-load-and-cost carries it
 ```

@@ -133,13 +133,14 @@ uses: [legal-counterparty-name.f.name, legal-repository-document.c.names-match]
 cases: [same-time]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-counterparty-name-add-two-at-once]
 examples: [legal-counterparty-name.add.x.acme-twice-in-one-second]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "First try to match, if you find an approximate match then don't create a new one"
+  - pm:answers.md "one: the store refuses a name that matches one written a moment before, and the second adds nothing"
 ```
 
 #### legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved · A failed add leaves the document or request saved
@@ -152,13 +153,14 @@ uses: [legal-counterparty-name.f.name]
 cases: [call-fails, part-done]
 states: []
 level: edge
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-counterparty-name-add-fails]
 examples: [legal-counterparty-name.add.x.the-list-does-not-answer]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Store names only"
+  - pm:answers.md "the record stays saved with no error shown, and the name is added the next time any record is saved with it"
 ```
 
 ## 3. Examples
@@ -329,8 +331,8 @@ default_if_no_answer: one: the store refuses a name that matches one written a m
 door: two-way
 level: edge
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: one: the store refuses a name that matches one written a moment before, and the second adds nothing — pm:answers.md "one: the store refuses a name that matches one written a moment before, and the second adds nothing". Decided by Sujal Aggarwal, 2026-11-14
 ```
 
 ```question
@@ -343,8 +345,8 @@ default_if_no_answer: the record stays saved with no error shown, and the name i
 door: two-way
 level: edge
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the record stays saved with no error shown, and the name is added the next time any record is saved with it — pm:answers.md "the record stays saved with no error shown, and the name is added the next time any record is saved with it". Decided by Sujal Aggarwal, 2026-11-14
 ```
 
 ```question

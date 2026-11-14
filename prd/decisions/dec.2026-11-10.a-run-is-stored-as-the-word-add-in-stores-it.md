@@ -14,16 +14,15 @@ The Word add-in's analysis keeps one OBJ_lb_contract per reader, document and pl
 
 ```decision
 id: dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it
-slice: slice.legal-document-doc-playbook-ask
 question: Where is a playbook run on a request's document stored, and what does a document's delete do to it?
 options: [as the Word add-in: the same analysis automation writes one OBJ_lb_contract per reader, document and playbook (source request, naming the document and its version) with its review clause rows, the pane does not reopen them after a reload, and a document's delete takes them with it; one shared OBJ_lb_contract per document and playbook, named on the document's contract column; nothing stored: the run's result lives in the pane only]
 chosen: as the Word add-in: the same analysis automation writes one OBJ_lb_contract per reader, document and playbook (source request, naming the document and its version) with its review clause rows, the pane does not reopen them after a reload, and a document's delete takes them with it
 reason: pm:answers.md "the same analysis automation writes one OBJ_lb_contract per reader, document and playbook (source request, naming the document and its version) with its review clause rows; the pane does not reopen them after a reload, and a document's delete takes them with it"
 door: one-way
-decided_by: person: Apoorva Ankit
+decided_by: person: Apoorva Ankit (Atlas LB-542 reply, comment e_6af2ef89fca19c09b4bf55d3, to e_6af2eb5c2a78505607cd144d), 2026-11-10
 date: 2026-11-10
 answers: [q.legal-document-run-playbook-where-a-run-is-kept]
-cases: [legal-document.run-playbook~legal-document.l.contract, hp.run-contracts-outlive-document-delete, hp.run-contract-shape-shared-with-word]
+cases: [legal-document.run-playbook~legal-document.l.contract, hp.run-contracts-outlive-document-delete, hp.run-contract-shape-shared-with-word, legal-document.delete.k.run-contracts, hp.doc-delete-has-no-row-for-run-contracts]
 row_answer: keep
 reference: pm:answers.md "as the Word add-in, option A: the same analysis automation writes one OBJ_lb_contract per reader, document and playbook"
 reference_option: as the Word add-in: the same analysis automation writes one OBJ_lb_contract per reader, document and playbook (source request, naming the document and its version) with its review clause rows, the pane does not reopen them after a reload, and a document's delete takes them with it

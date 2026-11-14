@@ -1172,7 +1172,7 @@ blocks: [legal-document.delete.k.run-contracts, legal-document.run-playbook.r.wh
 who: the PM, Apoorva Ankit
 batch: 3
 status: answered
-answer: Apoorva Ankit, 2026-11-10, Atlas LB-542 comment e_6af2ef89fca19c09b4bf55d3, his words "3A": the first option. Carried by dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it, which belongs to slice.legal-document-doc-playbook-ask; this block records the same answer for this slice's row legal-document.delete.k.run-contracts
+answer: as the Word add-in: the same analysis automation writes one OBJ_lb_contract per reader, document and playbook (source request, naming the document and its version) with its review clause rows, the pane does not reopen them after a reload, and a document's delete takes them with it (dec.2026-11-10.a-run-is-stored-as-the-word-add-in-stores-it)
 ```
 
 ### 1. Restate the case

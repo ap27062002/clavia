@@ -38,8 +38,8 @@ door_tests:
 blocks: [legal-comment.k.assignee-reads-and-replies]
 who: the PM, Apoorva Ankit
 batch: 1
-status: open
-answer: none
+status: answered
+answer: assigning a thread to a Non-Legal person also @mentions them, so the mention stays the one grant of sight and they keep the thread after a resolve or a reassign (dec.2026-11-06.a-non-legal-assignee-is-tagged)
 ```
 
 ### 1. Restate the case
@@ -102,8 +102,8 @@ door_tests:
 blocks: [legal-comment.k.tag-outside-the-deal-team]
 who: the PM, Apoorva Ankit
 batch: 1
-status: open
-answer: none
+status: answered
+answer: yes, as a note: legal is asked to add them to the deal team first, the tag lands once they are on it, and a Non-Legal writer cannot tag someone off the deal team (dec.2026-11-06.a-comment-tag-off-the-deal-team-asks-to-add-them)
 ```
 
 ### 1. Restate the case
