@@ -40,6 +40,21 @@ with the document open when it goes meets legal-repository-document.delete.r.a-g
 A trace of erased documents is planned for later
 (feat.repository-download-and-delete.scope.erase-trace).
 
+**The erase takes only the Repository copy.** Atlas LB-782: the same signed file may also sit on
+the Intake request it was signed from (legal-document), and DocuSign keeps the completed envelope.
+For now the retention erase removes only the Repository document; the request keeping its own copy
+after the 7 years end is a known gap, written down on purpose rather than missed
+(legal-repository-document.erase-after-retention.r.erase-is-repository-only-for-now).
+
+**No Legal hold.** Atlas LB-783: nothing lets a Legal Admin put a document on hold so the erase
+skips it; every document is erased strictly when its 7 years end
+(legal-repository-document.erase-after-retention.r.no-legal-hold-for-now).
+
+**No warning before the timer erases a document.** Atlas LB-784: unlike a hand edit that makes a
+document newly due (legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first),
+nobody is told ahead of a document becoming due by time passing alone
+(legal-repository-document.erase-after-retention.r.no-advance-warning-for-now).
+
 ## 2. Rules
 
 #### legal-repository-document.erase-after-retention.r.erases-what-is-past-retention · Each run erases every document past retention, with its fields, import and file
@@ -131,6 +146,69 @@ proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Yes, plus a retention erase"
 ```
+
+#### legal-repository-document.erase-after-retention.r.erase-is-repository-only-for-now · The retention erase removes only the Repository copy, for now
+**When** the retention timer erases a document, **the system shall** remove only the Repository copy; the same signed file kept on the Intake request it was signed from, and the completed envelope at DocuSign, are not removed by this run, and that gap is a written-down known gap, not a miss.
+
+```rule
+id: legal-repository-document.erase-after-retention.r.erase-is-repository-only-for-now
+ears: event
+uses: []
+cases: [link]
+states: [legal-repository-document.s.past-retention]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.erase-after-retention.x.the-request-copy-survives-the-erase]
+proofs: []
+sources:
+  - pm:request-2026-11-14-repository-hitansh-answers.md "A. Only the Repository copy for now, and the request keeping its own copy is written down as a known gap"
+```
+
+Atlas LB-782. feat.repository-download-and-delete.scope.erase-trace already writes down that an
+erase leaves no trace; this is the same kind of accepted gap, for the request's own copy and
+DocuSign's envelope rather than for a trace.
+
+#### legal-repository-document.erase-after-retention.r.no-legal-hold-for-now · There is no Legal hold; every document is erased strictly on its 7 years
+**The system shall** offer no Legal hold switch, or any other way, for a Legal Admin to make the retention timer skip a document; every document is erased strictly when its 7 years end, the same as dec.2026-11-13.every-newly-due-document-waits-a-day.
+
+```rule
+id: legal-repository-document.erase-after-retention.r.no-legal-hold-for-now
+ears: ubiquitous
+uses: []
+cases: [who-may]
+states: [legal-repository-document.s.past-retention]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.erase-after-retention.x.no-hold-stops-the-erase]
+proofs: []
+sources:
+  - pm:request-2026-11-14-repository-hitansh-answers.md "B: no hold for now. Documents are erased strictly when their 7 years end (same as LB-744)."
+```
+
+Atlas LB-783.
+
+#### legal-repository-document.erase-after-retention.r.no-advance-warning-for-now · Nobody is told ahead of a document becoming due by time passing
+**When** the passing of time alone makes documents due for the retention erase, **the system shall** warn nobody ahead of the run; no email, and nothing shown inside the Repository.
+
+```rule
+id: legal-repository-document.erase-after-retention.r.no-advance-warning-for-now
+ears: event
+uses: []
+cases: [time]
+states: [legal-repository-document.s.past-retention]
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: []
+examples: [legal-repository-document.erase-after-retention.x.no-email-before-the-erase]
+proofs: []
+sources:
+  - pm:request-2026-11-14-repository-hitansh-answers.md "C"
+```
+
+Atlas LB-784, answered C: no warning, over the recommended option (an email to the Legal Admins 30
+days ahead). This is unlike legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first, which warns when a person's own edit makes a document newly due.
 
 #### legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first · A change that would make a document due for the erase asks first
 **If** a Legal user's change to a document's End date or Renewal, or an undo of its Terminated, would make legal-repository-document.c.past-seven-years hold, **then the system shall** warn before saving, in the erase warning dialog, saying the document will be erased in 24 hours, and save the change only if the person confirms; Cancel saves nothing.
@@ -238,6 +316,49 @@ then:
   - the document, its 2 custom fields, its import and its PDF are erased
   - no history, audit, log or activity row is written about it
   - read back: on 2 Jul 2024 Ana searches the list for Birch Labs NDA 2016 and finds nothing; the Counterparty dropdown still offers Birch Labs; no screen anywhere shows the document existed
+proof: none
+```
+
+```example
+id: legal-repository-document.erase-after-retention.x.the-request-copy-survives-the-erase
+rules: [legal-repository-document.erase-after-retention.r.erase-is-repository-only-for-now]
+case: link
+states: [legal-repository-document.s.past-retention]
+given:
+  - "Birch Labs NDA 2016" was fetched into the Repository once signed, from Intake request RQ-900
+  - its 7 years end, and the retention timer runs
+when: the document is erased
+then:
+  - the Repository document, its custom fields, its import and its file are gone
+  - read back: RQ-900 still shows its own copy of the signed file in Intake, untouched; the Repository has nothing with that name
+proof: none
+```
+
+```example
+id: legal-repository-document.erase-after-retention.x.no-hold-stops-the-erase
+rules: [legal-repository-document.erase-after-retention.r.no-legal-hold-for-now]
+case: who-may
+states: [legal-repository-document.s.past-retention]
+given:
+  - "Birch Labs NDA 2016" is past its 7 years; Ana is a Legal Admin
+when: Ana opens the document, looking for a way to stop the erase
+then:
+  - no Legal hold switch or control of any kind exists on the details page
+  - read back: the retention timer still erases it that night; nothing Ana could have clicked would have stopped it
+proof: none
+```
+
+```example
+id: legal-repository-document.erase-after-retention.x.no-email-before-the-erase
+rules: [legal-repository-document.erase-after-retention.r.no-advance-warning-for-now]
+case: time
+states: [legal-repository-document.s.past-retention]
+given:
+  - "Birch Labs NDA 2016" will become past its 7 years on 1 Jul, by the passing of time alone
+when: the days before 1 Jul pass, and then the retention timer runs that night
+then:
+  - no email is sent to any Legal Admin, and nothing inside the Repository shows it was coming
+  - read back: the first anyone sees of it is the document missing from the list the next morning
 proof: none
 ```
 

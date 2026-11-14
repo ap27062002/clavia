@@ -139,6 +139,28 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "INCREMENT"
 ```
 
+#### legal-request.delete.r.also-deletes-the-repository-copy · Deleting a request also deletes its signed copy in the Repository
+**When** a request is deleted and one or more of its documents was fetched into the Repository once signed (legal-repository-import.add-signed-in-clavia), **the system shall** delete that Repository document too, with its custom fields, its import and its stored file, found by the envelope and document ids it keeps (legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document), the same pair a DocuSign fetch uses; the Repository document holds no stored link back to the request (dec.2026-11-12.one-repository-document-per-signed-document), so this is the only way the two are tied together.
+
+```rule
+id: legal-request.delete.r.also-deletes-the-repository-copy
+ears: event
+uses: [legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document]
+cases: [link]
+states: []
+status: decided
+decision: dec.2026-11-14.a-request-delete-also-deletes-its-repository-copy
+questions: []
+examples: [legal-request.delete.x.the-repository-copy-goes-with-it]
+proofs: []
+sources:
+  - pm:request-2026-11-14-repository-hitansh-answers.md "B, with a warning: the signed copy is deleted with the request."
+```
+
+Atlas LB-781. Before this delete runs, the confirming dialog must warn that the Repository copy
+goes too and suggest downloading or exporting it first: legal-request.delete.t.menu-item and
+legal-request.delete.t.row-item carry that warning.
+
 #### legal-request.delete.r.only-a-legal-admin-may-delete · Only a legal admin may delete a request, and nobody else sees Delete
 **If** the caller is not both on the Legal team and holding its Teams by Roles Admin role, **the system shall** refuse the delete with "Only a legal admin can delete a request, so nothing was deleted." before it deletes anything, **and shall** show Delete, on the request menu and on a list row, to nobody but a legal admin.
 
@@ -194,6 +216,21 @@ proof: none
 ```
 
 ```example
+id: legal-request.delete.x.the-repository-copy-goes-with-it
+rules: [legal-request.delete.r.also-deletes-the-repository-copy]
+case: link
+states: []
+given:
+  - RQ-1070's document was signed by every party and fetched into the Repository as "Acme MSA", by its envelope and document ids
+when: a legal admin picks Delete on RQ-1070 and confirms
+then:
+  - the dialog warned first that the Repository copy would go too, and suggested downloading it
+  - RQ-1070 and the Repository document "Acme MSA", with its custom fields, its import and its file, are all gone for good
+  - read back: the Repository list, opened next, has no "Acme MSA"; a search for it finds nothing
+proof: none
+```
+
+```example
 id: legal-request.delete.x.a-copy-that-cannot-be-erased
 rules: [legal-request.delete.r.goes-ahead-while-a-copy-cannot-be-erased]
 case: call-fails
@@ -230,6 +267,11 @@ proof: none
 | legal-request.delete~legal-comment.l.request | legal-comment.l.request | cascade | every comment on the request's documents is deleted | legal-request.delete.r.takes-the-documents-and-comments-and-waits-for-a-contract | decided | pm:answers.md "its thread, its documents and their versions away for good at once" |
 | legal-request.delete~legal-email.l.request | legal-email.l.request | keep | the request's emails are left untouched: each is a record of something that may already have reached the counterparty, so it stays readable after the request is gone | legal-email.r.an-email-survives-its-request | decided | see legal-email.r.an-email-survives-its-request |
 
+The Repository document holds no stored link back to the request
+(dec.2026-11-12.one-repository-document-per-signed-document), so it has no row of its own here;
+legal-request.delete.r.also-deletes-the-repository-copy still cascades to it, found by the
+envelope and document ids it keeps, and the delete dialog warns of this first (Atlas LB-781).
+
 ## 5. People part way through
 None: a delete takes the request away, so nobody is left waiting on it.
 
@@ -248,8 +290,8 @@ None: a delete takes the request away, so nobody is left waiting on it.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | shown to a legal admin only. Under dec.2026-10-28.delete-is-a-hard-delete the item opens a dialog and never deletes. The dialog is titled "Delete {key}?" and says, in the prototype's words (LB-577, proto:src/modules-work.js "its documents and its history are deleted"): "“{title}”, its documents and its history are deleted. {requester's first name} is not told." `Legal Intake \| Delete Request` sends nothing to anybody, so the second sentence is true. Only its Delete calls `Legal Intake \| Delete Request`; the message "{key} is deleted." offers no Undo. | legal-request.delete.r.takes-the-thread | yes |
-| legal-request.delete.t.row-item | screen.intake-list.row-delete | Delete | shown to a legal admin only. Under dec.2026-10-28.delete-is-a-hard-delete, the same dialog and the same words from a list row, where a delete is cheaper to reach than it is on the request page; the message "{key} is deleted." offers no Undo | legal-request.delete.r.takes-the-thread | yes |
+| legal-request.delete.t.menu-item | screen.request-page.more-delete | Delete Request | shown to a legal admin only. Under dec.2026-10-28.delete-is-a-hard-delete the item opens a dialog and never deletes. The dialog is titled "Delete {key}?" and says, in the prototype's words (LB-577, proto:src/modules-work.js "its documents and its history are deleted"): "“{title}”, its documents and its history are deleted. {requester's first name} is not told." Since Atlas LB-781 (2026-11-14), when the request has a document fetched into the Repository once signed, the dialog also warns that its signed copy in the Repository is removed too and suggests downloading or exporting it first. `Legal Intake \| Delete Request` sends nothing to anybody, so the second sentence is true. Only its Delete calls `Legal Intake \| Delete Request`; the message "{key} is deleted." offers no Undo. | legal-request.delete.r.takes-the-thread, legal-request.delete.r.also-deletes-the-repository-copy | yes |
+| legal-request.delete.t.row-item | screen.intake-list.row-delete | Delete | shown to a legal admin only. Under dec.2026-10-28.delete-is-a-hard-delete, the same dialog and the same words from a list row, where a delete is cheaper to reach than it is on the request page, including the Repository warning since Atlas LB-781; the message "{key} is deleted." offers no Undo | legal-request.delete.r.takes-the-thread, legal-request.delete.r.also-deletes-the-repository-copy | yes |
 
 ## 8. Open questions
 Who may delete is answered; §1 says what the answer was, and legal-request.delete.r.only-a-legal-admin-may-delete carries it. q.legal-request-delete-is-not-atomic is this page's own, answered as the developers' call. q.legal-request-delete-refused-while-a-copy-cannot-be-erased came from feat.every-version-editable and was answered on 2026-11-11; the PM overruled it on 2026-11-14 with q.legal-document-delete-with-no-platform-doc-delete (on legal-document.delete), and legal-request.delete.r.goes-ahead-while-a-copy-cannot-be-erased carries that.

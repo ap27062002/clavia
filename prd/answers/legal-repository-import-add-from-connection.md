@@ -100,7 +100,7 @@ Kinds that run this action:
 - **same-time**: [legal-repository-import.add-from-connection.x.two-people-pick-one-file](../part-6-vault/legal-repository-import/add-from-connection.md). Given "Alpen MSA.pdf" sits in the company's Google Drive. When Priya and Ravi each pick it and confirm in the same second. Then two copies are brought in, one import each, in two batches; the one added second is named apart as a duplicate by legal-repository-document.add; read back: the list shows two documents, both with Source Google Drive.
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: n/a, files are copied in once, when the pick is confirmed; there is no later sync (feat.repository-add.scope.ongoing-sync is out).
-- **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
+- **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
 
 ## 8. Where the screen says something else
 
@@ -112,7 +112,7 @@ Kinds that run this action:
 
 - [legal-repository-import.add-from-device.r.a-second-upload-while-one-runs](../part-6-vault/legal-repository-import/add-from-device.md) · A second upload while one runs is a batch of its own (decided).
 - [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
-- [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
+- [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
 - [legal-repository-import.r.files-come-through-the-one-company-connection](../part-6-vault/legal-repository-import/00-about.md) · SharePoint and Google Drive are reached through one company connection (decided).
 
 ## 10. Open questions on the way

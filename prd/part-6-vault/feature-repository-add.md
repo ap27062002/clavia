@@ -29,6 +29,7 @@ When a contract has been signed, wherever it was signed, I want to bring it into
 | feat.repository-add.scope.extraction | in | the name, counterparty, type, End date, Renewal, Signed date and custom fields are read from the document; a value the document does not hold stays blank; a type below 50% confidence is Other | nobody should type in what the document already says | pm:request-2026-11-12-repository.md "If a value is not found in the document, the field stays blank." · pm:request-2026-11-12-repository.md "It becomes 'Other'" |
 | feat.repository-add.scope.ongoing-sync | out | keeping a document in step with its file in SharePoint or Google Drive after it is copied in | planned for later; a file is copied in once | pm:request-2026-11-12-repository.md "There is no ongoing sync in this version." |
 | feat.repository-add.scope.image-scans | out | JPG, PNG and TIFF scans as upload types | planned for later | pm:request-2026-11-12-repository.md "Image scans (JPG, PNG, TIFF) are not accepted in this version." |
+| feat.repository-add.scope.docusign-outside-clavia | out | a one-time bring-in of signed DocuSign envelopes that were not sent from Clavia | not for now; upload them as files instead (Atlas LB-798) | pm:request-2026-11-14-repository-hitansh-answers.md "A" |
 
 ## 3. How a user does it
 | id | step | screen control | action |

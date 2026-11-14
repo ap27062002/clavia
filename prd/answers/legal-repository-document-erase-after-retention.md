@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Who may:** Repository retention erase (`actor.repository-retention-timer`).
 - **Started from:** Repository retention erase (timer).
 - **Where the code starts it:** `actor.repository-retention-timer`.
-- **Its own rules:** 8 (5 decided, 3 unknown).
+- **Its own rules:** 11 (8 decided, 3 unknown).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** legal-repository-import.l.document → cascade; legal-repository-import.l.document → cascade; people in legal-repository-document.s.past-retention → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -35,6 +35,21 @@ envelope is still known after the erase is q.legal-repository-import-clavia-afte
 with the document open when it goes meets legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends.
 A trace of erased documents is planned for later
 (feat.repository-download-and-delete.scope.erase-trace).
+
+**The erase takes only the Repository copy.** Atlas LB-782: the same signed file may also sit on
+the Intake request it was signed from (legal-document), and DocuSign keeps the completed envelope.
+For now the retention erase removes only the Repository document; the request keeping its own copy
+after the 7 years end is a known gap, written down on purpose rather than missed
+(legal-repository-document.erase-after-retention.r.erase-is-repository-only-for-now).
+
+**No Legal hold.** Atlas LB-783: nothing lets a Legal Admin put a document on hold so the erase
+skips it; every document is erased strictly when its 7 years end
+(legal-repository-document.erase-after-retention.r.no-legal-hold-for-now).
+
+**No warning before the timer erases a document.** Atlas LB-784: unlike a hand edit that makes a
+document newly due (legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first),
+nobody is told ahead of a document becoming due by time passing alone
+(legal-repository-document.erase-after-retention.r.no-advance-warning-for-now).
 
 (from [part-6-vault/legal-repository-document/erase-after-retention.md](../part-6-vault/legal-repository-document/erase-after-retention.md))
 
@@ -62,10 +77,25 @@ A trace of erased documents is planned for later
 - Status: unknown; open: q.legal-repository-document-erase-how-often.
 - Example legal-repository-document.erase-after-retention.x.a-2017-nda-is-erased: Given "Birch Labs NDA 2016" has End date 30 Jun 2017 and Renewal None, so it expired on 1 Jul 2017; it has 2 custom fields, its import and its stored PDF; Birch Labs is also the counterparty of other documents. When the retention timer runs on the night of 1 Jul 2024. Then the document, its 2 custom fields, its import and its PDF are erased; no history, audit, log or activity row is written about it; read back: on 2 Jul 2024 Ana searches the list for Birch Labs NDA 2016 and finds nothing; the Counterparty dropdown still offers Birch Labs; no screen anywhere shows the document existed.
 
+#### legal-repository-document.erase-after-retention.r.erase-is-repository-only-for-now · The retention erase removes only the Repository copy, for now
+**When** the retention timer erases a document, **the system shall** remove only the Repository copy; the same signed file kept on the Intake request it was signed from, and the completed envelope at DocuSign, are not removed by this run, and that gap is a written-down known gap, not a miss.
+- Status: decided.
+- Example legal-repository-document.erase-after-retention.x.the-request-copy-survives-the-erase: Given "Birch Labs NDA 2016" was fetched into the Repository once signed, from Intake request RQ-900; its 7 years end, and the retention timer runs. When the document is erased. Then the Repository document, its custom fields, its import and its file are gone; read back: RQ-900 still shows its own copy of the signed file in Intake, untouched; the Repository has nothing with that name.
+
+#### legal-repository-document.erase-after-retention.r.no-legal-hold-for-now · There is no Legal hold; every document is erased strictly on its 7 years
+**The system shall** offer no Legal hold switch, or any other way, for a Legal Admin to make the retention timer skip a document; every document is erased strictly when its 7 years end, the same as dec.2026-11-13.every-newly-due-document-waits-a-day.
+- Status: decided.
+- Example legal-repository-document.erase-after-retention.x.no-hold-stops-the-erase: Given "Birch Labs NDA 2016" is past its 7 years; Ana is a Legal Admin. When Ana opens the document, looking for a way to stop the erase. Then no Legal hold switch or control of any kind exists on the details page; read back: the retention timer still erases it that night; nothing Ana could have clicked would have stopped it.
+
+#### legal-repository-document.erase-after-retention.r.no-advance-warning-for-now · Nobody is told ahead of a document becoming due by time passing
+**When** the passing of time alone makes documents due for the retention erase, **the system shall** warn nobody ahead of the run; no email, and nothing shown inside the Repository.
+- Status: decided.
+- Example legal-repository-document.erase-after-retention.x.no-email-before-the-erase: Given "Birch Labs NDA 2016" will become past its 7 years on 1 Jul, by the passing of time alone. When the days before 1 Jul pass, and then the retention timer runs that night. Then no email is sent to any Legal Admin, and nothing inside the Repository shows it was coming; read back: the first anyone sees of it is the document missing from the list the next morning.
+
 #### legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first · A change that would make a document due for the erase asks first
 **If** a Legal user's change to a document's End date or Renewal, or an undo of its Terminated, would make legal-repository-document.c.past-seven-years hold, **then the system shall** warn before saving, in the erase warning dialog, saying the document will be erased in 24 hours, and save the change only if the person confirms; Cancel saves nothing.
 - Status: decided.
-- Uses the test [legal-repository-document.c.past-seven-years](../part-6-vault/legal-repository-document/00-about.md) (is past its 7 years): 7 years have passed since the document's end, the 24 hours left aside. Its end is one day, read from the fields as they stand now: the termination date, for a document terminated while in force (legal-repository-document.f.terminated-while-in-force), whatever End date edit follows, until Terminated is undone; the day Renewal left Auto (legal-repository-document.f.auto-renewal-ended-on), while the End date it was set against stands; else the day it expired, the day after its current End date, for any expired document, whenever it is later terminated. An End date edit re-works the clock from the new expiry (legal-repository-document.r.an-end-date-change-reworks-the-clock). A document with Renewal Auto or no End date is never past its 7 years while it stays Active. It holds from the 7th anniversary of the end day (an End date of 30 Jun 2022 means Expired from 1 Jul 2022, so it holds from 1 Jul 2029). The import's warning and the edit warning test this condition (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.renewal-none-starts-the-clock-that-day, dec.2026-11-13.an-end-date-change-reworks-the-clock)
+- Uses the test [legal-repository-document.c.past-seven-years](../part-6-vault/legal-repository-document/00-about.md) (is past its 7 years): 7 years have passed since the document's end, the 24 hours left aside. Its end is one day, read from the fields as they stand now: the termination date, for a document terminated while in force (legal-repository-document.f.terminated-while-in-force), whatever End date edit follows, until Terminated is undone; the day Renewal left Auto (legal-repository-document.f.auto-renewal-ended-on), while the End date it was set against stands; else the day it expired, the day after its current End date, for any expired document, whenever it is later terminated. An End date edit re-works the clock from the new expiry (legal-repository-document.r.an-end-date-change-reworks-the-clock). A document with Renewal Auto or no End date is never past its 7 years while it stays Active. It holds from the 7th anniversary of the end day (an End date of 30 Jun 2022 means Expired from 1 Jul 2022, so it holds from 1 Jul 2029). Since Atlas LB-785 (dec.2026-11-14.the-renewal-field-holds-its-own-term), wherever this clock reads a renewal cycle of an Auto or Manual document, it reads the document's own stored renewal term rather than assuming 12 months. The import's warning and the edit warning test this condition (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.renewal-none-starts-the-clock-that-day, dec.2026-11-13.an-end-date-change-reworks-the-clock)
 - Example legal-repository-document.erase-after-retention.x.a-typo-of-2016: Given "Acme MSA" has End date 31 Dec 2026 and Renewal None. When on 12 Nov 2026, Raj, a Legal Junior, means to pick 31 Dec 2027 in its End date calendar and picks 31 Dec 2017 by mistake. Then before anything is saved, he is warned that the document will be erased in 24 hours; he cancels, and the End date stays 31 Dec 2026.
 - Example legal-repository-document.erase-after-retention.x.raj-confirms-an-old-end-date: Given "Orbit NDA" has End date 31 Dec 2026 and Renewal None, and its paper copy shows it really ended on 30 Jun 2017. When on 12 Nov 2026, Raj picks 30 Jun 2017 in its End date calendar, reads the warning, and confirms. Then the End date is saved as 30 Jun 2017, and the document reads Expired; the retention run on the night of 12 Nov leaves it, since 24 hours have not passed since his edit; read back: on the morning of 13 Nov the list still shows "Orbit NDA"; on the morning of 14 Nov, after the run on the night of 13 Nov, it is gone for good.
 

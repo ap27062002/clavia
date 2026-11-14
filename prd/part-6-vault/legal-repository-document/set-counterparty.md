@@ -201,3 +201,49 @@ answer: 25 at a time as the person scrolls, narrowed on the server as they type,
 It is recommended because the switcher on the same page already reads that way
 (pm:request-2026-11-12-repository.md "25 at a time as it scrolls, search on the server"), and one
 read of a list that never shrinks would grow without end.
+
+Since Atlas LB-788 (dec.2026-11-14.a-document-may-hold-several-counterparty-names), a document may
+hold several Counterparty names. How the list screen, the matching on arrival and a group's .zip
+file names treat that are open.
+
+```question
+id: q.legal-repository-document-several-counterparty-names-filters-and-groups
+blocks: [legal-repository-document.r.the-counterparty-list-is-the-names-in-use, legal-repository-document.r.chips-or-within-and-and-across, legal-repository-document.r.one-level-of-grouping]
+ask: A document can now hold several Counterparty names (Atlas LB-788). When the Counterparty filter chip, the Counterparty search, or grouping by Counterparty is used, does a document with several names match or group under every one of them, or only its first name?
+options: [match or group under every one of its names; match or group under its first name only]
+recommended: match or group under every one of its names
+default_if_no_answer: match or group under every one of its names
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-repository-document-several-counterparty-names-matching-on-arrival
+blocks: [legal-repository-document.r.a-read-name-takes-the-matching-name-in-use, legal-repository-document.r.a-typed-name-joins-the-list]
+ask: On arrival, a document's counterparty names are each matched to the stored list the same way a single name was (legal-repository-document.c.names-match), one match per name read. Is that right for several names, and can a Legal user add or remove one of several names by hand on the details page the same way Counterparty is set today?
+options: [yes: each name read is matched or added on its own, and a Legal user adds or removes one name at a time on the details page; names are matched and edited together, as one typed list]
+recommended: yes: each name read is matched or added on its own, and a Legal user adds or removes one name at a time on the details page
+default_if_no_answer: yes: each name read is matched or added on its own, and a Legal user adds or removes one name at a time on the details page
+door: two-way
+level: main
+who: [product]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-repository-document-several-counterparty-names-zip-names
+blocks: [legal-repository-document.download-group.r.files-in-the-zip-are-named-apart]
+ask: A group's .zip download names each file, and a group can be grouped by Counterparty. For a document with several Counterparty names, which name does a .zip grouped by Counterparty file it under, and does the file name itself show more than one name?
+options: [filed under every one of its names, once per name, with the file name unchanged; filed under its first name only, with the file name unchanged; filed under every name, with every name joined into the file name]
+recommended: filed under every one of its names, once per name, with the file name unchanged
+default_if_no_answer: filed under every one of its names, once per name, with the file name unchanged
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```

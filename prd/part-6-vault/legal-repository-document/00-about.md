@@ -34,12 +34,12 @@ data in the browser and stores nothing.
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
 | legal-repository-document.f.name | Name | `name` | text | yes | no | n/a: words, not an id | the document's title, shown first in the list and as the details page title. A duplicate (legal-repository-document.c.is-duplicate) gets a number, "Name (1)", "Name (2)", set by legal-repository-document.add. It is the file name without its extension; a Clavia document takes its request document's name | pm:request-2026-11-12-repository.md "Its name gets a number, the way a computer names repeated downloads" · pm:request-2026-11-12-repository.md "File name without its extension; a Clavia document takes its request document's name" |
-| legal-repository-document.f.counterparty | Counterparty | `counterpartyName` | text | no | no | n/a: not an id | the name of the legal entity that signed with the company, stored as words, never as a key: the company-wide list is the stored names of legal-counterparty-name (legal-repository-document.r.the-counterparty-list-is-the-names-in-use, under dec.2026-11-12.the-counterparty-list-is-stored-names). Read from the document on arrival and matched to a stored name (legal-repository-document.r.a-read-name-takes-the-matching-name-in-use), or typed by a Legal user (legal-repository-document.r.a-typed-name-joins-the-list); a new name is added to the list by legal-counterparty-name.add. Blank when none was found. The same stored name, type and mark as legal-request.f.counterparty-name | pm:request-2026-11-12-repository.md "For now make the list with the Counterparty names present across documents in Repository, playbook and Intake section documents, requests etc" |
+| legal-repository-document.f.counterparty | Counterparty | `counterpartyName` | list | no | yes | n/a: each item a name, never a key | the names of the legal entities that signed with the company, stored as words, never as keys: the company-wide list is the stored names of legal-counterparty-name (legal-repository-document.r.the-counterparty-list-is-the-names-in-use, under dec.2026-11-12.the-counterparty-list-is-stored-names). Since Atlas LB-788 (dec.2026-11-14.a-document-may-hold-several-counterparty-names) a document may hold several names, for a contract signed by more than one other company; until then it held one. Each name is read from the document on arrival and matched to a stored name (legal-repository-document.r.a-read-name-takes-the-matching-name-in-use), or typed by a Legal user (legal-repository-document.r.a-typed-name-joins-the-list); a new name is added to the list by legal-counterparty-name.add. Empty when none was found. The same stored names, type and mark as legal-request.f.counterparty-name. How the Counterparty filter chip and grouping, matching on arrival, and a group's .zip file names treat several names are open (q.legal-repository-document-several-counterparty-names-filters-and-groups, q.legal-repository-document-several-counterparty-names-matching-on-arrival, q.legal-repository-document-several-counterparty-names-zip-names) | pm:request-2026-11-12-repository.md "For now make the list with the Counterparty names present across documents in Repository, playbook and Intake section documents, requests etc" · pm:request-2026-11-14-repository-hitansh-answers.md "B: allow several Counterparty names on one document (same as LB-772)." |
 | legal-repository-document.f.type | Type | `documentType` | choice: mutual_nda, one_way_nda, msa, dpa, sow, order_form, notice_of_non_renewal, other | yes | no | n/a: a choice, not an id | the document's type: one of seven fixed types, or Other (dec.2026-11-12.type-is-one-of-seven-or-other). Never blank: a document the type agent cannot place at 50% or more is Other (legal-repository-document.r.type-is-matched-once-at-50-percent). The closed list and its labels are on kinds-legal-repository-type.md. A per-type settings screen is planned for later (feat.repository-details.scope.type-settings) | pm:request-2026-11-12-repository.md "For Template we would have seven hard coded for now, Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal." · pm:request-2026-11-12-repository.md "It becomes 'Other'" |
 | legal-repository-document.f.terminated-on | Terminated on | `terminatedOn` | date | no | no | n/a: a date, not an id | the day a Legal user set Terminated. Blank when the document is not terminated, and blank again when Terminated is undone (dec.2026-11-12.terminated-can-be-undone). The only stored part of the status | pm:request-2026-11-12-repository.md "the document was ended early." |
 | legal-repository-document.f.terminated-while-in-force | Terminated while in force | `terminatedWhileInForce` | bool | no | no | n/a: a yes or no, not an id | yes when Terminated was set while the document was still in force (not yet Expired), so its 7 years count from the termination date whatever End date edit follows; no when it was set on an expired document, whose 7 years count from its expiry. Blank when not terminated. Not shown; written by legal-repository-document.set-terminated (legal-repository-document.r.an-end-date-change-reworks-the-clock) | pm:request-2026-11-12-repository.md "An auto-renewing NDA switched to Renewal None in 2026, then given an End date in 2030: when do its 7 years start?" · pm:request-2026-11-12-repository.md "From the new expiry" |
 | legal-repository-document.f.end-date | End date | `endDate` | date | no | no | n/a: a date, not an id | when the document ends, read from it or set by hand. Blank when not found. Never moved forward, even after an auto-renewal (legal-repository-document.r.the-end-date-never-moves-and-last-renewal-says-so) | pm:request-2026-11-12-repository.md "The End date is never moved forward." |
-| legal-repository-document.f.renewal | Renewal | `renewal` | choice: auto, manual, none | no | no | n/a: a choice, not an id | Auto renews by itself unless notice is given; Manual renews only if both sides agree; None ends on the End date. Blank when not found. Never "Follows the main agreement" (legal-repository-document.r.no-end-date-shows-blank) | pm:request-2026-11-12-repository.md "renews by itself unless notice is given." |
+| legal-repository-document.f.renewal | Renewal | `renewal` | choice: auto, manual, none, plus a renewal term when the choice is auto or manual | no | no | n/a: a choice plus a term, not an id | Auto renews by itself unless notice is given; Manual renews only if both sides agree; None ends on the End date, with no term. Since Atlas LB-785 (dec.2026-11-14.the-renewal-field-holds-its-own-term) the field also holds the renewal term, shown with the choice, for example "Auto, 12 months" or "Manual, 15 months": no document is assumed to renew for 12 months any more. Blank when not found. Never "Follows the main agreement" (legal-repository-document.r.no-end-date-shows-blank). The term's units and how a Legal user edits it are open (q.legal-repository-document-renewal-term-units-and-editing) | pm:request-2026-11-12-repository.md "renews by itself unless notice is given." · pm:request-2026-11-14-repository-hitansh-answers.md "Last renewal, the In the next 90 days filter and the 7-year clock should use this term instead of assuming 12 months." |
 | legal-repository-document.f.signed-date | Signed date | `signedDate` | date | no | no | n/a: a date, not an id | when the document was signed, read from the document; for a Clavia document, see legal-repository-document.r.a-clavia-documents-signed-date. Read-only. Blank when not found | pm:request-2026-11-12-repository.md "Counterparty, Type, End date, Renewal, Signed date and the custom fields are filled by OCR" |
 | legal-repository-document.f.last-updated | Last updated | `lastUpdated` | date | yes | no | n/a: a timestamp, not an id | a timestamp, set at the add and moved to the latest timestamp on every change to the document, Terminated set or undone and a custom field saved included (legal-repository-document.r.last-updated-moves-on-every-change, under dec.2026-11-12.terminated-can-be-undone). Read-only. The details page shows its date | pm:request-2026-11-12-repository.md "Yes, it should update to the latest timestamp" |
 | legal-repository-document.f.created-on | Created on | `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the document entered the Repository. Not a visible column; the list's default order | pm:request-2026-11-12-repository.md "Default order: newest first by Created on" |
@@ -115,7 +115,7 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 | legal-repository-document.c.is-expired | is expired | the End date is set and has passed, Renewal is not Auto (Manual, None or blank), and the document is not terminated. A document with no End date is never expired. On the End date itself the document is still in force; it is expired from the day after (legal-repository-document.r.expired-from-the-day-after-the-end-date) | pm:request-2026-11-12-repository.md "the End date has passed" |
 | legal-repository-document.c.is-duplicate | is a duplicate | its name, counterparty and type are all the same as a document already in the Repository. A duplicate is still added, under a numbered name | pm:request-2026-11-12-repository.md "A file counts as a duplicate when its" · pm:request-2026-11-12-repository.md "as a document already in the Repository." |
 | legal-repository-document.c.has-no-end-date | has no End date | the End date is blank. Then the End date shows blank, never "Follows the main agreement", and the status is never Expired (dec.2026-11-12.no-end-date-shows-blank). In the End date filter it is "No end date of its own" | pm:request-2026-11-12-repository.md "they would never appear as 'Follows the main agreement'" |
-| legal-repository-document.c.past-seven-years | is past its 7 years | 7 years have passed since the document's end, the 24 hours left aside. Its end is one day, read from the fields as they stand now: the termination date, for a document terminated while in force (legal-repository-document.f.terminated-while-in-force), whatever End date edit follows, until Terminated is undone; the day Renewal left Auto (legal-repository-document.f.auto-renewal-ended-on), while the End date it was set against stands; else the day it expired, the day after its current End date, for any expired document, whenever it is later terminated. An End date edit re-works the clock from the new expiry (legal-repository-document.r.an-end-date-change-reworks-the-clock). A document with Renewal Auto or no End date is never past its 7 years while it stays Active. It holds from the 7th anniversary of the end day (an End date of 30 Jun 2022 means Expired from 1 Jul 2022, so it holds from 1 Jul 2029). The import's warning and the edit warning test this condition (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.renewal-none-starts-the-clock-that-day, dec.2026-11-13.an-end-date-change-reworks-the-clock) | pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated" · pm:request-2026-11-12-repository.md "Terminating does not restart the clock: when does that apply (an MSA ends 1 Jan 2026, not renewed, marked Terminated on 1 Mar 2026)?" · pm:request-2026-11-12-repository.md "Any expired document" · pm:request-2026-11-12-repository.md "An auto-renewing agreement (End date 2016) is switched to Renewal None today. When do its 7 years start?" · pm:request-2026-11-12-repository.md "From today" · pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Yes: Expired from the day after" · pm:request-2026-11-12-repository.md "An auto-renewing NDA switched to Renewal None in 2026, then given an End date in 2030: when do its 7 years start?" · pm:request-2026-11-12-repository.md "From the new expiry" |
+| legal-repository-document.c.past-seven-years | is past its 7 years | 7 years have passed since the document's end, the 24 hours left aside. Its end is one day, read from the fields as they stand now: the termination date, for a document terminated while in force (legal-repository-document.f.terminated-while-in-force), whatever End date edit follows, until Terminated is undone; the day Renewal left Auto (legal-repository-document.f.auto-renewal-ended-on), while the End date it was set against stands; else the day it expired, the day after its current End date, for any expired document, whenever it is later terminated. An End date edit re-works the clock from the new expiry (legal-repository-document.r.an-end-date-change-reworks-the-clock). A document with Renewal Auto or no End date is never past its 7 years while it stays Active. It holds from the 7th anniversary of the end day (an End date of 30 Jun 2022 means Expired from 1 Jul 2022, so it holds from 1 Jul 2029). Since Atlas LB-785 (dec.2026-11-14.the-renewal-field-holds-its-own-term), wherever this clock reads a renewal cycle of an Auto or Manual document, it reads the document's own stored renewal term rather than assuming 12 months. The import's warning and the edit warning test this condition (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.renewal-none-starts-the-clock-that-day, dec.2026-11-13.an-end-date-change-reworks-the-clock) | pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated" · pm:request-2026-11-12-repository.md "Terminating does not restart the clock: when does that apply (an MSA ends 1 Jan 2026, not renewed, marked Terminated on 1 Mar 2026)?" · pm:request-2026-11-12-repository.md "Any expired document" · pm:request-2026-11-12-repository.md "An auto-renewing agreement (End date 2016) is switched to Renewal None today. When do its 7 years start?" · pm:request-2026-11-12-repository.md "From today" · pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Yes: Expired from the day after" · pm:request-2026-11-12-repository.md "An auto-renewing NDA switched to Renewal None in 2026, then given an End date in 2030: when do its 7 years start?" · pm:request-2026-11-12-repository.md "From the new expiry" · pm:request-2026-11-14-repository-hitansh-answers.md "Last renewal, the In the next 90 days filter and the 7-year clock should use this term instead of assuming 12 months." |
 | legal-repository-document.c.past-retention | is past retention | legal-repository-document.c.past-seven-years holds, and legal-repository-document.f.erase-not-before is blank or has passed: a document an add or a person's edit made past its 7 years waits 24 hours from that moment (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.an-old-upload-is-erased-after-a-day, dec.2026-11-13.every-newly-due-document-waits-a-day). Read at the moment it is asked, never remembered | pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Warn and if user still does it, delete it the next day (basically 24 hours, show the warnong accordingly)" · pm:request-2026-11-12-repository.md "When an edit makes a document due for erasing and the person confirms the warning, when is it erased?" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
 | legal-repository-document.c.names-match | the two names match | two counterparty names approximately match: they are the same once case, punctuation, extra spaces and a legal-form ending like Ltd or Inc are ignored (which other endings count is q.legal-repository-document-counterparty-fuzzy-score); or they differ by at most 1 letter at any length, or at most 2 letters for names of 8 or more letters; or a fuzzy match, scored as the developers decide, says they are the same (q.legal-repository-document-counterparty-fuzzy-score). When more than one stored name matches, the most used is taken: the one the most Repository documents and Intake requests carry. Used on arrival (legal-repository-document.r.a-read-name-takes-the-matching-name-in-use), never on a name a person types | pm:request-2026-11-12-repository.md "First try to match, if you find an approximate match then don't create a new one" · pm:request-2026-11-12-repository.md "What counts as an approximate counterparty match (ignore case, punctuation, spaces and endings like Ltd/Inc; or also small spelling differences)?" · pm:request-2026-11-12-repository.md "Both" · pm:request-2026-11-12-repository.md "Both options along with fuzzy match" · pm:request-2026-11-12-repository.md "Yes, that is the rule" · pm:request-2026-11-12-repository.md "Fuzzy counterparty matching: how close is fuzzy, and what does most used count?" · pm:request-2026-11-12-repository.md "Dev team decides the score" |
 
@@ -225,8 +225,8 @@ then:
 proof: none
 ```
 
-#### legal-repository-document.r.only-legal-roles-use-the-repository · Only Legal roles see and use the Repository
-**Where** a person holds a Legal role, **the system shall** show them the Repository and let them do everything in it; a person with a Non-legal role shall not see the Repository at all, in the rail or anywhere else.
+#### legal-repository-document.r.only-legal-roles-use-the-repository · Only Legal roles see and use the Repository at all
+**Where** a person holds a Non-legal role, **the system shall** not show them the Repository at all, in the rail or anywhere else; a person with a Legal role sees the Repository, though since Atlas LB-789 which documents inside it they see is decided by legal-repository-document.r.access-by-source-and-share, not by holding a Legal role alone.
 
 ```rule
 id: legal-repository-document.r.only-legal-roles-use-the-repository
@@ -235,18 +235,45 @@ uses: [legal-repository-document.c.may-use]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-14.repository-access-follows-source-and-share-not-every-legal-role
 questions: []
 examples: [legal-repository-document.x.a-non-legal-senior-sees-no-repository]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Legal Admin, Legal Senior, Legal Junior"
-  - pm:request-2026-11-12-repository.md "see the Repository and can do everything in it."
   - pm:request-2026-11-12-repository.md "do not see the Repository at all."
+  - pm:request-2026-11-14-repository-hitansh-answers.md "for now."
 ```
 
 Which stored roles are Legal and Non-legal is not mapped here; teams and roles decide what a person
 sees (dec.2026-11-01.teams-and-roles-decide-visibility).
+
+#### legal-repository-document.r.access-by-source-and-share · Which Legal users see a document depends on its source and who it was shared with
+**Where** the caller is Legal Admin, **the system shall** show them every document. **Where** a document's source is Clavia (fetched in once signed from an Intake request), **the system shall** also show it to the request's assignee, the request's deal team members who hold a Legal role, the request owner if they hold a Legal role, and everyone the request is shared with who holds a Legal role. **Where** a document did not come from Clavia — it was uploaded from a device, SharePoint or Google Drive — **the system shall** also show it to whoever uploaded it. **Where** a document, of any source, was shared from the Repository through Share, **the system shall** also show it to everyone it was shared with; Share gives no access to the Intake request itself.
+
+```rule
+id: legal-repository-document.r.access-by-source-and-share
+ears: optional
+uses: [legal-request.f.assignee, legal-request.f.deal-team]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-14.repository-access-follows-source-and-share-not-every-legal-role
+questions: [q.legal-repository-document-who-may-share, q.legal-repository-document-what-share-looks-like, q.legal-repository-document-share-and-a-changed-deal-team]
+examples: [legal-repository-document.x.access-by-source-and-share]
+proofs: []
+sources:
+  - pm:request-2026-11-14-repository-hitansh-answers.md "can see every document."
+  - pm:request-2026-11-14-repository-hitansh-answers.md "by default, Legal Admin, the assignee, the request's deal team members (Legal roles only), the request owner (if Legal), and everyone the request is shared with (Legal roles only)."
+  - pm:request-2026-11-14-repository-hitansh-answers.md "the person who uploaded it, Legal Admin, and whoever they share it with."
+  - pm:request-2026-11-14-repository-hitansh-answers.md "add a Share option in the three-dot menu of each row in the Repository list. A document can be shared from the Repository with other Legal roles, but they do not automatically get access to the Intake request."
+```
+
+Atlas LB-789. This replaces every Legal role seeing every document. A Share option is added to
+each row's ⋯ menu in the Repository list and to the details page's own menu, by the same kind of
+control screen.repository-list.row-share names. Three things about Share are still unsettled:
+q.legal-repository-document-who-may-share, q.legal-repository-document-what-share-looks-like and
+q.legal-repository-document-share-and-a-changed-deal-team.
 
 ```example
 id: legal-repository-document.x.a-non-legal-senior-sees-no-repository
@@ -259,6 +286,23 @@ when: each of them opens the app
 then:
   - Ravi sees Repository in the rail, can upload, edit, download and delete
   - Meera sees no Repository item and no Repository page
+proof: none
+```
+
+```example
+id: legal-repository-document.x.access-by-source-and-share
+rules: [legal-repository-document.r.access-by-source-and-share]
+case: who-may
+states: []
+given:
+  - "Acme MSA" was fetched into the Repository from Intake request RQ-900, whose assignee is Ravi and whose deal team includes Priya (a Legal Senior)
+  - "Birch Labs NDA" was uploaded from a computer by Ana
+  - Sujal is a Legal Admin; Meera is a Legal Junior on neither request nor upload
+when: each of them opens the Repository list
+then:
+  - Sujal sees both documents
+  - Ravi and Priya see "Acme MSA"; Ana sees "Birch Labs NDA"
+  - Meera sees neither, until one is shared with her through Share
 proof: none
 ```
 
@@ -480,24 +524,28 @@ then:
 proof: none
 ```
 
-#### legal-repository-document.r.last-renewal-names-the-latest-anniversary · Last renewal names the latest anniversary of the End date before today
-**The system shall** name, in "Auto-renewed on <date>", the latest anniversary of the End date that falls before today, the End date itself counting as the first, however many terms have rolled over; the stored End date never moves.
+#### legal-repository-document.r.last-renewal-names-the-latest-anniversary · Last renewal names the latest renewal date before today, by the document's own term
+**The system shall** name, in "Auto-renewed on <date>", the latest renewal date that falls before today, counted from the End date in steps of the document's own stored renewal term (legal-repository-document.f.renewal), the End date itself counting as the first, however many terms have rolled over; the stored End date never moves. Until Atlas LB-785 every term was assumed to be 12 months; now the document's own term is used.
 
 ```rule
 id: legal-repository-document.r.last-renewal-names-the-latest-anniversary
 ears: ubiquitous
-uses: [legal-repository-document.f.last-renewal, legal-repository-document.f.end-date]
+uses: [legal-repository-document.f.last-renewal, legal-repository-document.f.end-date, legal-repository-document.f.renewal]
 cases: [time]
 states: [legal-repository-document.s.active]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-14.the-renewal-field-holds-its-own-term
 questions: []
 examples: [legal-repository-document.x.three-roll-overs]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "The latest anniversary of the End date before today"
   - pm:request-2026-11-12-repository.md "The End date is never moved forward."
+  - pm:request-2026-11-14-repository-hitansh-answers.md "Last renewal, the In the next 90 days filter and the 7-year clock should use this term instead of assuming 12 months."
 ```
+
+legal-repository-document.x.three-roll-overs assumed a 12-month term throughout; it is stale under
+this change and needs a renewal term to stay a true example (P24).
 
 ```example
 id: legal-repository-document.x.three-roll-overs
@@ -1385,17 +1433,17 @@ then:
 proof: none
 ```
 
-#### legal-repository-document.r.end-date-windows-count-from-today · End date windows count from the day the list is opened
-**The system shall** offer, in the End date chip, these windows, each with its count: In the next 90 days, which runs from today up to and including day 90; Later, beyond that; Already passed, before today; and No end date of its own, End date blank, then Custom range…, and shall let several windows and a custom range be ticked together, counting from the day the list is opened.
+#### legal-repository-document.r.end-date-windows-count-from-today · End date windows count from the day the list is opened, by each document's own renewal term
+**The system shall** offer, in the End date chip, these windows, each with its count: In the next 90 days, which runs from today up to and including day 90; Later, beyond that; Already passed, before today; and No end date of its own, End date blank, then Custom range…, and shall let several windows and a custom range be ticked together, counting from the day the list is opened. For a document whose Renewal is Auto, which window it falls in is read against its next renewal date, worked out from the End date in steps of the document's own stored renewal term (legal-repository-document.f.renewal); until Atlas LB-785 every term was assumed to be 12 months.
 
 ```rule
 id: legal-repository-document.r.end-date-windows-count-from-today
 ears: ubiquitous
-uses: [legal-repository-document.c.has-no-end-date]
+uses: [legal-repository-document.c.has-no-end-date, legal-repository-document.f.renewal]
 cases: [figures, time]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-14.the-renewal-field-holds-its-own-term
 questions: []
 examples: [legal-repository-document.x.next-90-days-and-passed]
 proofs: []
@@ -1404,6 +1452,7 @@ sources:
   - pm:request-2026-11-12-repository.md "Several windows can be ticked together, and together with a custom range."
   - pm:request-2026-11-12-repository.md "The End date filter's first window is 'In the next 90 days'. Is 90 days right?"
   - pm:request-2026-11-12-repository.md "Yes, 90 days"
+  - pm:request-2026-11-14-repository-hitansh-answers.md "Last renewal, the In the next 90 days filter and the 7-year clock should use this term instead of assuming 12 months."
 ```
 
 The four windows' meanings are set out in the request's §6.6 table; the person confirmed the 90 days
@@ -2288,6 +2337,54 @@ level: main
 who: [product]
 status: answered
 answer: yes, names only — pm:request-2026-11-12-repository.md "Yes, names only, never which request uses one"
+```
+
+This answer's own reasoning rested on every Legal role using the Repository alike; Atlas LB-789
+(dec.2026-11-14.repository-access-follows-source-and-share-not-every-legal-role) replaced that with
+access by source and Share. Whether the Counterparty list itself still shows every name to every
+Legal role, now that document access differs by person, is a brother of LB-789 not yet raised with
+the PM; prd-work/findings.md carries it.
+
+```question
+id: q.legal-repository-document-who-may-share
+blocks: [legal-repository-document.r.access-by-source-and-share]
+ask: Atlas LB-789 adds a Share option to each Repository row's ⋯ menu, sharing a document with other Legal roles. Who may use it: only Legal Admin, whoever already has access to the document, or any Legal role?
+options: [whoever already has access to the document (by source or an earlier Share); Legal Admin only; any Legal role, whether or not they can already see the document]
+recommended: whoever already has access to the document (by source or an earlier Share)
+default_if_no_answer: whoever already has access to the document (by source or an earlier Share)
+door: two-way
+level: main
+who: [product]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-repository-document-what-share-looks-like
+blocks: [legal-repository-document.r.access-by-source-and-share]
+ask: What does Share look like: a dialog that picks one or more Legal users or teams, and can access be taken away again once given, by Share or by anyone else?
+options: [a dialog that picks one or more Legal users, added to a stored list on the document, removable the same way; a dialog that picks Legal users or whole teams; shared with every Legal role at once, with no picker]
+recommended: a dialog that picks one or more Legal users, added to a stored list on the document, removable the same way
+default_if_no_answer: a dialog that picks one or more Legal users, added to a stored list on the document, removable the same way
+door: two-way
+level: main
+who: [product]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-repository-document-share-and-a-changed-deal-team
+blocks: [legal-repository-document.r.access-by-source-and-share]
+ask: An Intake document's access follows its request's deal team, assignee and sharing. When the request's deal team changes, or the request itself is shared with someone new or un-shared, does the Repository document's access change with it at once, or only at the next read?
+options: [worked out afresh at every read, from the request as it now stands, the same way legal-repository-document.r.status-is-worked-out-when-read reads the document's own status; copied onto the document when the request changes, and kept until the next change]
+recommended: worked out afresh at every read, from the request as it now stands, the same way legal-repository-document.r.status-is-worked-out-when-read reads the document's own status
+default_if_no_answer: worked out afresh at every read, from the request as it now stands, the same way legal-repository-document.r.status-is-worked-out-when-read reads the document's own status
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
 ```
 
 ```question

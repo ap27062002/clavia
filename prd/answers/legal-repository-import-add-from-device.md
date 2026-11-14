@@ -97,7 +97,7 @@ Kinds that run this action:
 - **same-time**: [legal-repository-import.add-from-device.x.two-people-upload-one-file](../part-6-vault/legal-repository-import/add-from-device.md). Given Priya and Ravi each have "Alpen MSA.pdf" on their computer. When both upload it in the same second. Then two imports are made, each in its own batch, and each person sees only their own In process row; both files go through the checks; the one added second is named apart as a duplicate by legal-repository-document.add; read back: once both are checked, the list shows two documents for the file.
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: n/a, the imports are made the moment the files are chosen; how long their checks take is legal-repository-import.check.
-- **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
+- **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
 
 ## 8. Where the screen says something else
 
@@ -108,7 +108,7 @@ Kinds that run this action:
 ## 9. Rules on other pages that decide part of this
 
 - [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
-- [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
+- [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
 
 ## 10. Open questions on the way
 

@@ -443,6 +443,42 @@ legal-repository-import.s.mid-check, and the rules above say how it leaves: Adde
 ## 8. Open questions
 
 ```question
+id: q.legal-repository-import-witness-and-optional-blocks
+blocks: [legal-repository-import.c.signed-by-all, legal-repository-import.check.r.not-signed-by-all-is-not-added]
+ask: Every party that must sign has signed, but the file also has an empty witness line, initials box or optional signer's block. Is it added?
+options: [added: only the parties that must sign count; witness, initials and optional blocks are ignored; added when only a witness line or initials box is empty; refused when an optional signer's block is empty; refused: any empty block keeps the file out]
+recommended: added: only the parties that must sign count; witness, initials and optional blocks are ignored
+default_if_no_answer: added: only the parties that must sign count; witness, initials and optional blocks are ignored
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: A — pm:request-2026-11-13-repository-lb-771-and-lb-773.md "A". dec.2026-11-13.witness-initials-and-optional-signer-blocks-are-ignored carries it
+```
+
+Atlas LB-771, raised from the Repository backend review on 2026-11-13; not read literally, the
+book's "an empty signature block … fails" reaches only a party that must sign.
+
+```question
+id: q.legal-repository-import-not-in-english
+blocks: [legal-repository-field.r.the-ai-decides-which-fields, legal-repository-document.r.type-is-matched-once-at-50-percent]
+ask: The book does not say how a signed document that is not in English is read: whether its type is still matched, what language its custom field labels are in, and how its dates are read.
+options: [read the same way; custom field labels in English, values copied as the document writes them; read the same way; labels and values in the document's own language; added with its Document Fields only (type, counterparty, dates), with no custom fields; not supported for now: Not added, as "Could not be read"]
+recommended: read the same way; custom field labels in English, values copied as the document writes them
+default_if_no_answer: read the same way; custom field labels in English, values copied as the document writes them
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: A — pm:request-2026-11-13-repository-lb-771-and-lb-773.md "A". Read the same way; custom field labels in English, values copied as the document writes them
+```
+
+Atlas LB-773, raised from the Repository backend review on 2026-11-13; the Document Fields and the
+custom fields are extracted the same way for any language, with labels in English and values
+copied as the document itself writes them. legal-repository-field.00-about.md carries the same
+answer for custom field labels.
+
+```question
 id: q.legal-repository-import-device-signature-evidence
 blocks: [legal-repository-import.check.r.not-signed-by-all-is-not-added]
 ask: A file uploaded from a computer often has no e-signature evidence. How does it pass the signature check?

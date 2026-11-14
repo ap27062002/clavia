@@ -31,6 +31,10 @@ When I need a contract the company has signed, I want to find it among every sig
 | feat.repository-list.scope.empty-states | in | the two nothing-matches states: one for filters, with Clear filters, and one for a search | an empty list must say why it is empty | pm:request-2026-11-12-repository.md "Take a filter off, or clear them all to see every document in this view." · pm:request-2026-11-12-repository.md "Try another word, or clear the search." |
 | feat.repository-list.scope.terminate-from-row-menu | out | Terminate from a row's menu | planned for later; Terminated is set on the details page in this version | pm:request-2026-11-12-repository.md "Terminate from the row ⋯ menu." |
 | feat.repository-list.scope.counterparty-parent-groups | out | grouping related legal entities under one parent, so filters and groups roll a company and its subsidiaries up | planned for later; each counterparty stands alone in this version | pm:request-2026-11-12-repository.md "a settings screen where related legal entities can be grouped under one parent" |
+| feat.repository-list.scope.search-custom-fields | out | searching or filtering by custom field values, such as governing law or contract value | not for now, planned for later (Atlas LB-793) | pm:request-2026-11-14-repository-hitansh-answers.md "A" |
+| feat.repository-list.scope.export | out | exporting the list, as filtered, to a CSV file | not for now, kept in the plan for later (Atlas LB-795) | pm:request-2026-11-14-repository-hitansh-answers.md "A: not for now. Keep it in the plan for later." |
+| feat.repository-list.scope.bulk-row-actions | out | picking several rows to delete, download, or set a type or counterparty on all of them at once | not for now; a group's .zip already covers downloading many at once (Atlas LB-796) | pm:request-2026-11-14-repository-hitansh-answers.md "A" |
+| feat.repository-list.scope.phones | out | the Repository drawn for a phone screen | computer screens only, like Intake, as a scope row rather than a miss (Atlas LB-799) | pm:request-2026-11-14-repository-hitansh-answers.md "A" |
 
 ## 3. How a user does it
 | id | step | screen control | action |

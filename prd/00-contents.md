@@ -165,7 +165,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 59 | 2 | 65 |
-| [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 6 | 0 | 2 |
+| [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 2 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 8 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
 | [Add a stakeholder to a request](part-4-requests/obj-lb-request/add-stakeholder.md) | obj-lb-request.add-stakeholder | action | removed | 3 | 0 | 3 |
@@ -191,15 +191,15 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 0 |
 | [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | draft | 5 | 0 | 2 |
 | [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | draft | 6 | 0 | 5 |
-| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 54 | 1 | 29 |
-| [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 10 | 2 | 6 |
+| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 55 | 1 | 32 |
+| [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 11 | 2 | 7 |
 | [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 3 | 6 |
 | [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |
 | [Download one document](part-6-vault/legal-repository-document/download.md) | legal-repository-document.download | action | draft | 1 | 0 | 0 |
-| [Erase a document when its 7 years of keeping end](part-6-vault/legal-repository-document/erase-after-retention.md) | legal-repository-document.erase-after-retention | action | draft | 8 | 3 | 5 |
-| [Change a document's counterparty](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 3 | 0 | 1 |
+| [Erase a document when its 7 years of keeping end](part-6-vault/legal-repository-document/erase-after-retention.md) | legal-repository-document.erase-after-retention | action | draft | 11 | 3 | 5 |
+| [Change a document's counterparty](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 3 | 0 | 4 |
 | [Change a document's End date](part-6-vault/legal-repository-document/set-end-date.md) | legal-repository-document.set-end-date | action | draft | 4 | 0 | 1 |
-| [Change a document's Renewal](part-6-vault/legal-repository-document/set-renewal.md) | legal-repository-document.set-renewal | action | draft | 1 | 0 | 0 |
+| [Change a document's Renewal](part-6-vault/legal-repository-document/set-renewal.md) | legal-repository-document.set-renewal | action | draft | 1 | 0 | 1 |
 | [Mark a document terminated, or undo it](part-6-vault/legal-repository-document/set-terminated.md) | legal-repository-document.set-terminated | action | draft | 2 | 0 | 1 |
 | [Change a document's type](part-6-vault/legal-repository-document/set-type.md) | legal-repository-document.set-type | action | draft | 2 | 0 | 0 |
 | [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 7 | 0 | 3 |
@@ -208,7 +208,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add signed files from SharePoint or Google Drive through the company connection](part-6-vault/legal-repository-import/add-from-connection.md) | legal-repository-import.add-from-connection | action | draft | 5 | 0 | 3 |
 | [Upload signed files from the computer into the Repository](part-6-vault/legal-repository-import/add-from-device.md) | legal-repository-import.add-from-device | action | draft | 5 | 0 | 3 |
 | [A document every signer signed in DocuSign lands in the Repository, exactly once](part-6-vault/legal-repository-import/add-signed-in-clavia.md) | legal-repository-import.add-signed-in-clavia | action | draft | 6 | 4 | 5 |
-| [Check an incoming file, and add it only if it is signed by all and readable](part-6-vault/legal-repository-import/check.md) | legal-repository-import.check | action | draft | 10 | 2 | 5 |
+| [Check an incoming file, and add it only if it is signed by all and readable](part-6-vault/legal-repository-import/check.md) | legal-repository-import.check | action | draft | 10 | 2 | 7 |
 | [Retry a file that could not be read, from the progress card](part-6-vault/legal-repository-import/retry.md) | legal-repository-import.retry | action | draft | 9 | 0 | 4 |
 
 ## part-7-contracts
@@ -448,9 +448,12 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Terminating an expired document does not restart its 7 years](decisions/dec.2026-11-13.termination-after-expiry-keeps-the-clock.md) | dec.2026-11-13.termination-after-expiry-keeps-the-clock | decision | agreed | 0 | 0 | 0 |
 | [A request's document is view only, shown as its Word file; every edit, accept and reject is made in Word](decisions/dec.2026-11-13.the-request-document-is-view-only.md) | dec.2026-11-13.the-request-document-is-view-only | decision | agreed | 0 | 0 | 0 |
 | [An edit that makes a document due for the retention erase warns before it saves](decisions/dec.2026-11-13.warn-before-an-edit-makes-it-due.md) | dec.2026-11-13.warn-before-an-edit-makes-it-due | decision | agreed | 0 | 0 | 0 |
+| [An empty witness, initials or optional-signer block does not keep a signed file out](decisions/dec.2026-11-13.witness-initials-and-optional-signer-blocks-are-ignored.md) | dec.2026-11-13.witness-initials-and-optional-signer-blocks-are-ignored | decision | agreed | 0 | 0 | 0 |
 | [A delete goes ahead while the platform cannot erase a version's copy; the copies wait inside the platform for a purge](decisions/dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge.md) | dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge | decision | agreed | 0 | 0 | 0 |
+| [A Repository document may hold several Counterparty names](decisions/dec.2026-11-14.a-document-may-hold-several-counterparty-names.md) | dec.2026-11-14.a-document-may-hold-several-counterparty-names | decision | agreed | 0 | 0 | 0 |
 | [A run names a place for each missing clause, and with no place the clause goes at the end of the document](decisions/dec.2026-11-14.a-missing-clause-goes-where-the-run-places-it.md) | dec.2026-11-14.a-missing-clause-goes-where-the-run-places-it | decision | agreed | 0 | 0 | 0 |
 | [A confirmed playbook delete goes out at once, with no Undo](decisions/dec.2026-11-14.a-playbook-delete-has-no-undo.md) | dec.2026-11-14.a-playbook-delete-has-no-undo | decision | agreed | 0 | 0 | 0 |
+| [Deleting a request also deletes its signed copy in the Repository, with a warning first](decisions/dec.2026-11-14.a-request-delete-also-deletes-its-repository-copy.md) | dec.2026-11-14.a-request-delete-also-deletes-its-repository-copy | decision | agreed | 0 | 0 | 0 |
 | [Every version's tracked changes show to everyone who can open it, with who and when on hover](decisions/dec.2026-11-14.every-versions-tracked-changes-show-to-everyone.md) | dec.2026-11-14.every-versions-tracked-changes-show-to-everyone | decision | agreed | 0 | 0 | 0 |
 | [Any chat role reads, comments, replies, resolves and reopens a playbook's comments, as anyone who may see a live playbook does today](decisions/dec.2026-11-14.lb-621-commenter-comment-ops.md) | dec.2026-11-14.lb-621-commenter-comment-ops | decision | agreed | 0 | 0 | 0 |
 | [Until the chat and a Commenter's own grant are read, every control shows; a changed role's old controls stand until the chat reopens](decisions/dec.2026-11-14.lb-621-controls-while-the-grant-is-not-current.md) | dec.2026-11-14.lb-621-controls-while-the-grant-is-not-current | decision | agreed | 0 | 0 | 0 |
@@ -463,6 +466,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The sign-in reason goes when the card turns to another view, and the view cannot turn while a sign-in runs](decisions/dec.2026-11-14.login-reason-clears-on-view-switch.md) | dec.2026-11-14.login-reason-clears-on-view-switch | decision | agreed | 0 | 0 | 0 |
 | [Phase 1 turns off the side pane beside a request's document and makes its comments read only; the document's other actions stay](decisions/dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only.md) | dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only | decision | agreed | 0 | 0 | 0 |
 | [Besides who the owner picks, an editor sees a playbook in every state and a Legal Admin sees every playbook](decisions/dec.2026-11-14.playbook-sharing-who-else-sees.md) | dec.2026-11-14.playbook-sharing-who-else-sees | decision | agreed | 0 | 0 | 0 |
+| [A Repository document is seen by its source's people and whoever it is shared with, not by every Legal role](decisions/dec.2026-11-14.repository-access-follows-source-and-share-not-every-legal-role.md) | dec.2026-11-14.repository-access-follows-source-and-share-not-every-legal-role | decision | agreed | 0 | 0 | 0 |
 | [Repository details page: 20 people at once, 1000 opens and 300 saves a day, under 0.1 cent an open or a save](decisions/dec.2026-11-14.repository-details-load-and-cost.md) | dec.2026-11-14.repository-details-load-and-cost | decision | agreed | 0 | 0 | 0 |
 | [Repository reads and writes go through gated automations too, then the roles take direct access away](decisions/dec.2026-11-14.repository-reads-go-through-gated-automations.md) | dec.2026-11-14.repository-reads-go-through-gated-automations | decision | agreed | 0 | 0 | 0 |
 | [On the forgot and update password pages the reason goes as soon as the person types](decisions/dec.2026-11-14.reset-pages-reason-clears-on-typing.md) | dec.2026-11-14.reset-pages-reason-clears-on-typing | decision | agreed | 0 | 0 | 0 |
@@ -471,6 +475,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The company name is set once per environment by the team, and no screen edits it for now](decisions/dec.2026-11-14.the-company-name-is-set-per-environment-and-no-screen-edits-it.md) | dec.2026-11-14.the-company-name-is-set-per-environment-and-no-screen-edits-it | decision | agreed | 0 | 0 | 0 |
 | [Email with Outlook picks documents only, and the draft opens with nothing else](decisions/dec.2026-11-14.the-email-modal-picks-documents-only.md) | dec.2026-11-14.the-email-modal-picks-documents-only | decision | agreed | 0 | 0 | 0 |
 | [The latest edits to a request's document show on their own, as soon as they reach the app](decisions/dec.2026-11-14.the-latest-edits-show-on-their-own.md) | dec.2026-11-14.the-latest-edits-show-on-their-own | decision | agreed | 0 | 0 | 0 |
+| [Renewal holds its own term, not an assumed 12 months](decisions/dec.2026-11-14.the-renewal-field-holds-its-own-term.md) | dec.2026-11-14.the-renewal-field-holds-its-own-term | decision | agreed | 0 | 0 | 0 |
 | [The requester view reads the whole intake settings row to show the company name](decisions/dec.2026-11-14.the-requester-view-reads-the-whole-settings-row.md) | dec.2026-11-14.the-requester-view-reads-the-whole-settings-row | decision | agreed | 0 | 0 | 0 |
 | [The Word view draws moved words, each page's own number, and no empty page](decisions/dec.2026-11-14.the-word-view-draws-moves-and-page-numbers.md) | dec.2026-11-14.the-word-view-draws-moves-and-page-numbers | decision | agreed | 0 | 0 | 0 |
 | [The Word sign-in dialog shows only the card, with no brand half](decisions/dec.2026-11-14.word-dialog-shows-only-the-card.md) | dec.2026-11-14.word-dialog-shows-only-the-card | decision | agreed | 0 | 0 | 0 |

@@ -85,7 +85,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **same-time**: [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: n/a, the name is saved the moment it is picked or typed and saved; nothing about it depends on a date.
-- **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
+- **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
 
 ## 8. Where the screen says something else
 
@@ -98,12 +98,15 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
 - [legal-repository-document.r.a-blank-counterparty-is-not-a-name](../part-6-vault/legal-repository-document/00-about.md) · An empty Counterparty cannot be saved (decided).
 - [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
-- [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository (decided).
+- [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, answered): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
 - [q.legal-counterparty-name-add-fails](../part-6-vault/legal-counterparty-name/add.md) (two-way door, answered): A document or request is saved with a new counterparty name, and storing the name in the list fails. What happens? If no answer: the record stays saved with no error shown, and the name is added the next time any record is saved with it.
 - [q.legal-repository-document-counterparty-dropdown-read-cap](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, answered): The stored counterparty list only grows, since no name is ever removed. How many names does the Counterparty dropdown read at once, and how does a person reach the rest? If no answer: 25 at a time as the person scrolls, narrowed on the server as they type, as the document switcher does.
+- [q.legal-repository-document-several-counterparty-names-filters-and-groups](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, open): A document can now hold several Counterparty names (Atlas LB-788). When the Counterparty filter chip, the Counterparty search, or grouping by Counterparty is used, does a document with several names match or group under every one of them, or only its first name? If no answer: match or group under every one of its names.
+- [q.legal-repository-document-several-counterparty-names-matching-on-arrival](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, open): On arrival, a document's counterparty names are each matched to the stored list the same way a single name was (legal-repository-document.c.names-match), one match per name read. Is that right for several names, and can a Legal user add or remove one of several names by hand on the details page the same way Counterparty is set today? If no answer: yes: each name read is matched or added on its own, and a Legal user adds or removes one name at a time on the details page.
+- [q.legal-repository-document-several-counterparty-names-zip-names](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, open): A group's .zip download names each file, and a group can be grouped by Counterparty. For a document with several Counterparty names, which name does a .zip grouped by Counterparty file it under, and does the file name itself show more than one name? If no answer: filed under every one of its names, once per name, with the file name unchanged.
 
 See also: [the legal-repository-document page](../part-6-vault/legal-repository-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

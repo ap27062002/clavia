@@ -131,6 +131,11 @@ sources:
 A per-type settings screen that picks which custom fields apply is planned for later
 (feat.repository-details.scope.field-settings-screen).
 
+**A document not in English is read the same way.** Atlas LB-773, raised from the Repository
+backend review on 2026-11-13: a key's label comes out in English, and its value is copied as the
+document itself writes it, whatever language the document is in; the type matcher and the
+Document Fields are read the same way too (legal-repository-document.r.type-is-matched-once-at-50-percent). pm:request-2026-11-13-repository-lb-771-and-lb-773.md "A" (Read the same way; custom field labels in English, values copied as the document writes them). q.legal-repository-import-not-in-english on legal-repository-import/check.md carries the same answer.
+
 ```example
 id: legal-repository-field.x.an-msa-and-an-nda-differ
 rules: [legal-repository-field.r.the-ai-decides-which-fields]

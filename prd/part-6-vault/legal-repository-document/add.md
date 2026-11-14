@@ -113,6 +113,47 @@ sources:
 
 The test runs when the document is made, against the documents that exist at that moment.
 
+Atlas LB-800 asked separately: when an incoming file's content is exactly the same as a file
+already stored (not only the same name, counterparty and type that
+legal-repository-document.c.is-duplicate tests), should it still be added? It is, numbered the
+same way.
+
+#### legal-repository-document.add.r.an-identical-file-is-still-added-for-now · A file identical to one already stored is still added, numbered, for now
+**When** an incoming file's content is exactly the same as a file already stored in the Repository, **the system shall** still add it, numbered the same way as a name-counterparty-type duplicate.
+
+```rule
+id: legal-repository-document.add.r.an-identical-file-is-still-added-for-now
+ears: event
+uses: [legal-repository-document.f.file, legal-repository-document.f.name]
+cases: [copy]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-repository-document-how-exact-file-duplicates-are-told-apart]
+examples: [legal-repository-document.add.x.the-exact-same-file-again]
+proofs: []
+sources:
+  - pm:request-2026-11-14-repository-hitansh-answers.md "Add it as a numbered copy for now. We will decide later exactly how duplicates are handled."
+```
+
+Atlas LB-800. Exactly how a file's content is compared, and whether this test runs beside or
+instead of legal-repository-document.c.is-duplicate's name-counterparty-type test, is left to the
+developers for later, in the PM's own words.
+
+```question
+id: q.legal-repository-document-how-exact-file-duplicates-are-told-apart
+blocks: [legal-repository-document.add.r.an-identical-file-is-still-added-for-now]
+ask: Two files may be exactly the same even when their name, counterparty or type reads differently (or the same file re-uploaded). How is "exactly the same file" told, and does that test replace, or run beside, legal-repository-document.c.is-duplicate's name-counterparty-type test for numbering?
+options: [a hash of the file's bytes, checked beside the existing name-counterparty-type test, each one able to trigger a number on its own; a hash of the file's bytes, replacing the name-counterparty-type test; left to the developers to decide later, as the PM said]
+recommended: left to the developers to decide later, as the PM said
+default_if_no_answer: left to the developers to decide later, as the PM said
+door: two-way
+level: edge
+who: [engineering]
+status: open
+answer: none
+```
+
 #### legal-repository-document.add.r.the-first-to-finish-keeps-the-plain-name · In one batch, the duplicate that finishes first keeps the plain name
 **When** two duplicates come in the same batch, **the system shall** give the plain name to the one whose checks finish first, and "(1)" to the one that finishes next.
 
@@ -278,6 +319,21 @@ then:
   - one document "Acme MSA" is made, Source Device upload, format PDF, Type MSA, Counterparty Acme Corp, Created on and Last updated set to now
   - its custom fields are Notice period, then Governing law; no confidence score is stored
   - read back: Raj, a Legal Junior, opens the Repository list and sees the row "Acme MSA · Acme Corp · MSA · Active · 31 Dec 2027 · Device upload"; opening it shows Notice period above Governing law, and nothing says 72%
+proof: none
+```
+
+```example
+id: legal-repository-document.add.x.the-exact-same-file-again
+rules: [legal-repository-document.add.r.an-identical-file-is-still-added-for-now]
+case: copy
+states: [legal-repository-document.s.active]
+given:
+  - "Acme MSA.pdf" is already a document in the Repository
+  - Ana uploads the exact same file again, byte for byte, under the same name
+when: it passes the checks
+then:
+  - it is still added, as its own document "Acme MSA (1)"
+  - read back: Raj opens the Repository list and sees both "Acme MSA" and "Acme MSA (1)", each its own row and its own copy of the file
 proof: none
 ```
 

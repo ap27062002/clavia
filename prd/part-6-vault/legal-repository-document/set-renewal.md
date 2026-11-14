@@ -132,5 +132,21 @@ None: the Renewal is held on the document itself and links to nothing.
 
 ## 8. Open questions
 
-None: the three values and their effect on the status come from the request, and every other case
-is a rule on the thing page.
+The three values and their effect on the status come from the request, and every other case is a
+rule on the thing page. Since Atlas LB-785 (dec.2026-11-14.the-renewal-field-holds-its-own-term)
+the field also holds a renewal term for Auto and Manual, and how a Legal user picks or types it is
+open.
+
+```question
+id: q.legal-repository-document-renewal-term-units-and-editing
+blocks: [legal-repository-document.f.renewal, legal-repository-document.set-renewal.r.a-picked-renewal-is-saved]
+ask: Atlas LB-785 moved the renewal term into the Renewal field itself, alongside Auto, Manual or None. What units does the term take (months only, or months and years), and how does a Legal user set it on the details page: typed beside the dropdown, a second small field, or a short picker of common terms?
+options: [whole months only, typed into a small field beside the Renewal dropdown, shown once Auto or Manual is picked; months or years, picked from a short list of common terms (12 months, 24 months, 1 year, …) plus a typed option; months only, picked from a short list of common terms]
+recommended: whole months only, typed into a small field beside the Renewal dropdown, shown once Auto or Manual is picked
+default_if_no_answer: whole months only, typed into a small field beside the Renewal dropdown, shown once Auto or Manual is picked
+door: two-way
+level: main
+who: [product]
+status: open
+answer: none
+```
