@@ -113,6 +113,26 @@ export function canWorkRequest(
   return isLegalAdmin(me)
 }
 
+/**
+ * Who is asked about a Word tag of someone off the deal team ("Tagged in Word: <name> is not on the
+ * deal team", ../clavia/intake/wordTagPrompt): legal admins and the request's assignee, nobody else
+ * (q.legal-comment-word-tag-who-is-asked, Apoorva Ankit 2026-11-14: "Lawyer admin and assignee").
+ * The same people as `canWorkRequest` (the assignee, or a legal admin by `isLegalAdmin`: the Legal
+ * team's Admin), plus a holder of an Admin role (`ADMIN_ROLE_IDS`, as `canEmail` counts one). The
+ * assignee is asked only while they are legal (the Legal or an Admin role, or on the Legal team).
+ * The app's helpers hold these ids in code; none reads Settings `legalAccess` overrides.
+ * Another lawyer reads the thread as it is, with no prompt. This only decides what a screen draws;
+ * the gated read gives nobody outside legal the list.
+ */
+export function asksAboutWordTags(
+  me: { userId?: string; roleIds?: readonly string[]; teamIds?: readonly string[] },
+  assigneeUserId: string | undefined | null,
+): boolean {
+  if (isLegalAdmin(me) || (me.roleIds ?? []).some((id) => ADMIN_ROLE_IDS.has(id))) return true
+  const legal = isLegalUser(me.roleIds) || onLegalTeam(me)
+  return legal && canWorkRequest(me, assigneeUserId)
+}
+
 /** Who may assign a request (same answer): a legal admin only. */
 export function canAssign(me: { roleIds?: readonly string[]; teamIds?: readonly string[] }): boolean {
   return isLegalAdmin(me)

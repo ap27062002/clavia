@@ -89,6 +89,7 @@ import { measureCaret } from './caretPoint'
 import { Words } from './mentionWords'
 import { COMMENT_WRITING, commentRights, mayStartComment } from './commentWriting'
 import { useDealTeamStep, type DealTeamRequest } from './dealTeamStep'
+import { WordTagPrompt, useDismissedWordTags } from './wordTagPrompt'
 import {
   commentNamed,
   editMentions,
@@ -98,6 +99,7 @@ import {
   mentionRows,
   replyMentions,
   scanMention,
+  wordTagsToAsk,
   type Mention,
   type MentionPerson,
   type MentionScan,
@@ -988,6 +990,7 @@ export function CommentCard({
   replyTags = false,
   onSend,
   onReassign,
+  notice,
 }: {
   comment: CommentRow
   people: People
@@ -1028,6 +1031,8 @@ export function CommentCard({
   onSend?: () => void
   /** "Assigned to ▾": hand the thread to someone else, or to nobody (`op: 'assign'`) */
   onReassign?: (to: { userId: string; name: string } | null) => void
+  /** drawn under the words, open or shut: legal's "Tagged in Word" prompt (./wordTagPrompt) */
+  notice?: React.ReactNode
 }) {
   // the band's "Assigned to ▾" menu (proto src/modules-work.js:3582 `wd-band-who`)
   const [whoAt, setWhoAt] = useState<HTMLElement | null>(null)
@@ -1263,6 +1268,7 @@ export function CommentCard({
         {band}
         {head}
         {text}
+        {notice}
         {ctx && <div className="wd-ctx">{ctx}</div>}
       </div>
     )
@@ -1348,6 +1354,7 @@ export function CommentCard({
       {band}
       {head}
       {text}
+      {notice}
       {!row ? (
         replies.length ? <div className="wd-thread">{replies}</div> : null
       ) : (
@@ -1869,6 +1876,15 @@ export function CommentsPane({
 
   // A send that names somebody off the deal team asks first (LB-523, `useDealTeamStep`).
   const dealTeam = useDealTeamStep(request, legal)
+  // A Word tag of someone off the deal team asks legal to add them, on the thread itself (./wordTagPrompt).
+  // Legal admins and the request's assignee only, once the session's roles are in (`asksAboutWordTags`);
+  // another lawyer reads the thread with no prompt. It is shown whether or not writing is on.
+  const dismissedWordTags = useDismissedWordTags(meId)
+  const wordTagNotice = (comment: CommentRow) => {
+    if (!request) return undefined
+    const outside = wordTagsToAsk({ ...people.me, rolesKnown }, comment, request, dismissedWordTags, people.users)
+    return outside.length ? <WordTagPrompt commentId={comment.id} requestId={request.id} outside={outside} userId={meId} /> : undefined
+  }
   const throughDealTeam = dealTeam.through
 
   const post = (body: string, assignTo: { userId: string; name: string } | null, mentions: Mention[]) =>
@@ -2132,6 +2148,7 @@ export function CommentsPane({
         : {})}
       {...commentRights(comment, legal, meId, writing)}
       replyTags={legal}
+      notice={wordTagNotice(comment)}
     />
   )
 

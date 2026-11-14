@@ -16,6 +16,7 @@
 // Everything here is pure so the parts that can actually be wrong are testable: where the at sign
 // token starts, who the list offers, what survives an edit, and where the highlight falls. The
 // composer itself only holds the caret and the picked set.
+import { asksAboutWordTags } from '@/data/members'
 
 /** How many characters of a name may be typed after the at sign before the list gives up. */
 export const MENTION_MAX = 24
@@ -120,12 +121,33 @@ export function keptMentions(text: string, picked: readonly MentionPerson[]): Me
 
 /** Where `@name` appears in the text, or -1. The name is matched whole, never inside a longer one. */
 function mentionIndex(text: string, name: string): number {
-  const needle = `@${name}`
+  return wordsIndex(text, `@${name}`)
+}
+
+/**
+ * Where these exact words appear in the text, or -1, matched whole: never inside a longer word,
+ * at either end. "Tom Hale" is not found in "Atom Hale", nor "@Tom" in "ana@Tom".
+ */
+function wordsIndex(text: string, needle: string): number {
+  if (!needle) return -1
   for (let i = text.indexOf(needle); i >= 0; i = text.indexOf(needle, i + 1)) {
+    const before = i > 0 ? text[i - 1] : undefined
     const next = text[i + needle.length]
-    if (next === undefined || !/[^\s,.;:!?)"']/.test(next)) return i
+    const startsClean = before === undefined || !/[\p{L}\p{N}_@.]/u.test(before)
+    const endsClean = next === undefined || !/[^\s,.;:!?)"']/.test(next)
+    if (startsClean && endsClean) return i
   }
   return -1
+}
+
+/**
+ * Whether a refused deal-team add only says the person is on it already (Change Deal Team's
+ * "<name> is already on the deal team"). Two lawyers adding the same person at once is then not a
+ * failure: the person is on the team, which is what was asked for.
+ */
+export function alreadyOnDealTeam(failure: unknown): boolean {
+  const said = failure instanceof Error ? failure.message : typeof failure === 'string' ? failure : ''
+  return /is already on the deal team/i.test(said)
 }
 
 /** A run of a posted line: ordinary words, or a name the line mentions. */
@@ -143,25 +165,35 @@ export interface MentionPart {
  * nobody the app offered, stays plain words — which is honest, because no id was stored for them and
  * nothing reaches them. Longer names are matched first so "@Ana Beltran" never draws as "@Ana".
  */
-export function mentionParts(text: string, mentions: readonly { name?: string }[] = []): MentionPart[] {
-  const names = [...new Set(mentions.flatMap((m) => (m?.name?.trim() ? [m.name.trim()] : [])))].sort(
-    (a, b) => b.length - a.length,
-  )
-  if (!text || !names.length) return text ? [{ text }] : []
+export function mentionParts(
+  text: string,
+  mentions: readonly { name?: string; said?: string }[] = [],
+): MentionPart[] {
+  // What to look for: "@Name" for every stored name, and, for a mention read from Word, the words
+  // Word shows for it (`said`: "@Riya" for Riya Sen, or the name its picker wrote), as they are
+  const needles = [
+    ...new Set(
+      mentions.flatMap((m) => [
+        ...(m?.name?.trim() ? [`@${m.name.trim()}`] : []),
+        ...(m?.said?.trim() ? [m.said.trim()] : []),
+      ]),
+    ),
+  ].sort((a, b) => b.length - a.length)
+  if (!text || !needles.length) return text ? [{ text }] : []
 
   const out: MentionPart[] = []
   let rest = text
   while (rest) {
-    const hit = names
-      .flatMap((name) => {
-        const at = mentionIndex(rest, name)
-        return at < 0 ? [] : [{ at, name }]
+    const hit = needles
+      .flatMap((needle) => {
+        const at = wordsIndex(rest, needle)
+        return at < 0 ? [] : [{ at, needle }]
       })
-      .sort((a, b) => a.at - b.at || b.name.length - a.name.length)[0]
+      .sort((a, b) => a.at - b.at || b.needle.length - a.needle.length)[0]
     if (!hit) break
     if (hit.at) out.push({ text: rest.slice(0, hit.at) })
-    out.push({ text: `@${hit.name}`, at: true })
-    rest = rest.slice(hit.at + hit.name.length + 1)
+    out.push({ text: hit.needle, at: true })
+    rest = rest.slice(hit.at + hit.needle.length)
   }
   if (rest) out.push({ text: rest })
   return out
@@ -190,16 +222,25 @@ export function outsideDealTeam<P extends { userId: string; email?: string }>(
   request: RequestParties,
 ): P[] {
   const ids = new Set(
-    [request.submitter_user_id, request.assignee_user_id, ...(request.deal_team ?? []).map((p) => p?.user_id)].filter(
-      (x): x is string => !!x,
-    ),
+    [request.submitter_user_id, request.assignee_user_id, ...(request.deal_team ?? []).map((p) => p?.user_id)]
+      .map(userIdKey)
+      .filter((x) => !!x),
   )
   const emails = new Set(
     [request.submitter_email, ...(request.deal_team ?? []).map((p) => p?.email)].flatMap((e) =>
       e ? [e.toLowerCase()] : [],
     ),
   )
-  return named.filter((p) => !ids.has(p.userId) && !(p.email && emails.has(p.email.toLowerCase())))
+  return named.filter((p) => !ids.has(userIdKey(p.userId)) && !(p.email && emails.has(p.email.toLowerCase())))
+}
+
+/**
+ * A platform user id as one text, however a row carries it: a number, a string, or the "116650.0" a
+ * number read through Groovy becomes. So the same person is never two people to the deal team test.
+ */
+export function userIdKey(id: unknown): string {
+  if (id === null || id === undefined) return ''
+  return String(id).trim().replace(/\.0+$/, '')
 }
 
 /** What a post that names people does: go, be refused, or first offer to add who is missing. */
@@ -223,6 +264,55 @@ export function mentionGate<P extends { userId: string; email?: string }>(
   const outside = outsideDealTeam(named, request)
   if (!outside.length) return { kind: 'post' }
   return writer.legal ? { kind: 'offer', outside } : { kind: 'refuse', outside }
+}
+
+/**
+ * Who a thread read from Word tags off the deal team, still to be asked about (Word tags off the
+ * deal team, 2026-11-14, legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them).
+ *
+ * Legal Document | Word Comments lists them on the thread (`word.mentionsOutside`) when it reads
+ * the file. The list is checked again here against the deal team as it is now, so someone added
+ * since (from this prompt, the Deal Team tab, or another tag) drops off at once, before the next
+ * read of the file takes them off the stored list. A person this reader dismissed is left out.
+ * Only legal admins and the request's assignee are asked (`asksAboutWordTags`, the PM's answer to
+ * q.legal-comment-word-tag-who-is-asked): another lawyer sees the thread with no prompt, and nobody
+ * outside legal is ever asked, since the gated read gives them no list.
+ */
+export function wordTagsToAsk(
+  /** the signed-in reader; asked only once the session's roles are in */
+  reader: { userId?: string; roleIds?: readonly string[]; teamIds?: readonly string[]; rolesKnown?: boolean },
+  comment: { id: string; word_tags_outside?: readonly { user_id?: string; name?: string }[] },
+  request: RequestParties | null | undefined,
+  dismissed: ReadonlySet<string> = new Set(),
+  users: readonly { id: string; email?: string }[] = [],
+): Mention[] {
+  if (reader.rolesKnown === false || !request || !asksAboutWordTags(reader, request.assignee_user_id)) return []
+  const listed = (comment.word_tags_outside ?? []).flatMap((m) =>
+    userIdKey(m?.user_id) && !dismissed.has(wordTagKey(comment.id, userIdKey(m.user_id)))
+      ? [
+          {
+            userId: userIdKey(m.user_id),
+            name: m.name?.trim() || 'Someone',
+            email: users.find((u) => userIdKey(u.id) === userIdKey(m.user_id))?.email,
+          },
+        ]
+      : [],
+  )
+  const seen = new Set<string>()
+  return outsideDealTeam(listed, request)
+    .filter((p) => !seen.has(p.userId) && !!seen.add(p.userId))
+    .map(({ userId, name }) => ({ userId, name }))
+}
+
+/** One dismissed Word tag: the thread and the person, as this reader's browser keeps it. */
+export function wordTagKey(commentId: string, userId: string): string {
+  return `${commentId}:${userId}`
+}
+
+/** The words of the Word-tag prompt on a thread: who, and why they cannot read it yet. */
+export function wordTagLine(outside: readonly { name: string }[]): string {
+  const are = outside.length > 1 ? 'are' : 'is'
+  return `Tagged in Word: ${namesList(outside)} ${are} not on the deal team, so they cannot read this thread yet.`
 }
 
 /**

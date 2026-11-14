@@ -3,33 +3,31 @@
   "key": "WORKFLOW_DEFINITION:6add009bf14ba609d4f885d9",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6add009bf14ba609d4f885d9",
-  "version": 6,
-  "cachedAt": "2026-11-04T15:39:36.000Z",
-  "source": "lb-479",
+  "version": 7,
+  "cachedAt": "2026-11-14T15:04:49.188Z",
+  "source": "cache-refresh",
   "ref": {
     "kind": "automation",
-    "id": "6add009bf14ba609d4f885d9",
-    "name": "Legal Intake | Change Deal Team"
+    "id": "6add009bf14ba609d4f885d9"
   },
   "entity": {
     "appsUsed": [],
     "createdTime": 1793182469987,
     "deleted": false,
-    "deployedVersion": 5,
+    "deployedVersion": 6,
     "deploymentState": {
-      "deployedAt": 1793806776105,
-      "deployedBy": 86073,
-      "deployedDefinitionId": "6aeb51b7a3092015b26e1b45",
-      "deploymentNotes": "LB-479: n_plan reads the USER lookup's rows through plain(): in a real run response is a Hits bean, not a map, so v2 found no rows and refused every add. Lookup scope unchanged (not pinned to the app).",
+      "deployedAt": 1794667096062,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6af872573c7dcf7860a462ee",
+      "deploymentNotes": "LB-612: the user lookup is app-scoped (applicationId app-7d0745e1e831), so Add to deal team finds app users. Tested on copy 6af871fc476fd532fa02f78b (add run 6af87213ff4f103062d69f03, remove run 6af8721bff4f103062d69fe2).",
       "status": "DEPLOYED",
-      "version": 5,
-      "workflowVersion": 6
+      "version": 6,
+      "workflowVersion": 7
     },
     "description": "Adds a UnifyApps user to a request's deal team or removes one.",
     "edges": [
       {
         "fromNodeId": "n_start",
-        "id": "next@n_start@n_req",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_req",
@@ -37,7 +35,6 @@
       },
       {
         "fromNodeId": "n_req",
-        "id": "next@n_req@n_user",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_user",
@@ -45,7 +42,6 @@
       },
       {
         "fromNodeId": "n_user",
-        "id": "next@n_user@n_plan",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_plan",
@@ -53,15 +49,13 @@
       },
       {
         "fromNodeId": "n_plan",
-        "id": "next@n_plan@n_ok",
         "priority": 0,
         "skip": false,
-        "toNodeId": "n_ok",
+        "toNodeId": "n_8ngh1",
         "type": "next"
       },
       {
-        "fromNodeId": "n_ok",
-        "id": "if@n_ok@n_save",
+        "fromNodeId": "n_8ngh1",
         "name": "yes",
         "priority": 0,
         "skip": false,
@@ -69,8 +63,7 @@
         "type": "if"
       },
       {
-        "fromNodeId": "n_ok",
-        "id": "next@n_ok@n_stopE",
+        "fromNodeId": "n_8ngh1",
         "name": "no",
         "priority": 0,
         "skip": false,
@@ -79,7 +72,6 @@
       },
       {
         "fromNodeId": "n_save",
-        "id": "next@n_save@n_act",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_act",
@@ -87,7 +79,6 @@
       },
       {
         "fromNodeId": "n_act",
-        "id": "next@n_act@n_stop",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_stop",
@@ -95,11 +86,11 @@
       }
     ],
     "id": "6add009bf14ba609d4f885d9",
-    "lastModifiedBy": 86073,
-    "lastPlatformUpdateBy": 86073,
-    "lastPlatformUpdateOn": 1793806776106,
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1794667096063,
     "lcName": "legal intake | change deal team",
-    "modifiedTime": 1793806776106,
+    "modifiedTime": 1794667096063,
     "name": "Legal Intake | Change Deal Team",
     "nodes": [
       {
@@ -163,6 +154,11 @@
             "type": "object"
           }
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Callable",
         "title": "Trigger via automation",
@@ -191,6 +187,11 @@
           "translationsOption": "DEFAULT",
           "id": "{{ n_start.outputs.id }}",
           "readThroughSessionVariables": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
@@ -222,6 +223,9 @@
               }
             ]
           },
+          "options": {
+            "applicationId": "app-7d0745e1e831"
+          },
           "lookupType": "USER",
           "page": {
             "limit": 1,
@@ -234,6 +238,11 @@
             "username",
             "deleted"
           ]
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
         },
         "skip": false,
         "subTitle": "Lookup Request",
@@ -318,6 +327,11 @@
             "userName": "{{ __USER__.outputs.name }}"
           }
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Groovy",
         "title": "Add or remove",
@@ -325,8 +339,7 @@
       },
       {
         "context": {
-          "appName": "conditions",
-          "resourceVersion": 195,
+          "appName": "if_else",
           "resourceName": "if_else_condition",
           "type": "APPLICATION"
         },
@@ -334,23 +347,28 @@
         "dirty": false,
         "fallbackMode": "STOP",
         "groupId": "_rr-1",
-        "id": "n_ok",
+        "id": "n_8ngh1",
         "index": 5,
         "inputs": {
           "filters": [
             {
+              "property": "{{ n_plan.outputs.result.ok }}",
               "filter": {
                 "operator": "EQUAL",
                 "value": "true"
-              },
-              "property": "{{ n_plan.outputs.result.ok }}"
+              }
             }
           ],
           "operator": "AND"
         },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
         "skip": false,
         "subTitle": "Condition",
-        "title": "Allowed?",
+        "title": "Condition",
         "type": "IF_ELSE"
       },
       {
@@ -363,7 +381,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_ok@_rr-1@y",
+        "groupId": "n_8ngh1@_rr-1@y",
         "id": "n_save",
         "index": 6,
         "inputs": {
@@ -372,9 +390,22 @@
           "object_type": "legal_request",
           "skipIfBlank": false,
           "skipPermissionCheck": false,
-          "updateFields": "{{ n_plan.outputs.result.updates }}",
+          "updateFields": {
+            "ua:type": "mappedArray",
+            "source": "{{ n_plan.outputs.result.updates }}",
+            "items": {
+              "fieldName": "{{ n_plan.outputs.result.updates[0].fieldName }}",
+              "actionType": "{{ n_plan.outputs.result.updates[0].actionType }}",
+              "setValue": "{{ n_plan.outputs.result.updates[0].setValue }}"
+            }
+          },
           "skipSchemaValidation": true,
           "unsetIfNull": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
@@ -391,7 +422,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_ok@_rr-1@y",
+        "groupId": "n_8ngh1@_rr-1@y",
         "id": "n_act",
         "index": 7,
         "inputs": {
@@ -403,6 +434,11 @@
           "skipIfBlank": false,
           "useUuid": false,
           "batching": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Storage",
@@ -419,14 +455,19 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_ok@_rr-1@y",
+        "groupId": "n_8ngh1@_rr-1@y",
         "id": "n_stop",
         "index": 8,
         "inputs": {
           "result": {
-            "error": "",
+            "error": "=\"\"",
             "ok": true
           }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Callable",
@@ -443,7 +484,7 @@
         "debug": false,
         "dirty": false,
         "fallbackMode": "STOP",
-        "groupId": "n_ok@_rr-1@n",
+        "groupId": "n_8ngh1@_rr-1@n",
         "id": "n_stopE",
         "index": 9,
         "inputs": {
@@ -451,6 +492,11 @@
             "error": "{{ n_plan.outputs.result.error }}",
             "ok": false
           }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
         },
         "skip": false,
         "subTitle": "Callable",
@@ -472,7 +518,7 @@
     "tags": [
       "AI Generated"
     ],
-    "version": 6,
+    "version": 7,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

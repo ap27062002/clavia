@@ -7,7 +7,7 @@ entities: [{"kind":"automation","name":"Legal Document | Word Comments"}]
 planIds: []
 updatedAt: "2026-11-14T18:15:00.000Z"
 ---
-Automation id `6ae5dd923687116aedc93336`, saved version 33, deployed as definition 33 (deployment 23) on orbit UAT (2026-11-14, LB-506). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with solution locate on 2026-11-14. Export: `backend/entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json` (UAT, the deployed one). QA's older copy (`_25`, from #523) is no longer kept here, since the backend copy keeps one file per item; QA has not been changed.
+Automation id `6ae5dd923687116aedc93336`, saved version 35, deployed as definition 35 (deployment 25) on orbit UAT (2026-11-14, LB-506 and PR #612 step 3). Linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`); read back with solution locate on 2026-11-14. Export: `backend/entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json` (UAT, the deployed one). QA's older copy (`_25`, from #523) is no longer kept here, since the backend copy keeps one file per item; QA has not been changed.
 
 ## Deployed v33 (2026-11-14, LB-506): Word people are app users, as proven on orbit
 
@@ -77,6 +77,74 @@ read path change; the export file keeps its name until the draft is saved on orb
 - To prove on orbit: upload a .docx whose comments are by known app users (one with the email in people.xml, one by
   exact name only), with an @mention through Word's picker and a typed "@First" of a deal team member; check each
   thread's `author.userId` and `mentions`, and that the mentioned non-legal person sees the thread.
+
+## Next draft (2026-11-14, LB-506, prepared in the export, not yet saved or deployed on orbit): Word people are app users
+
+The PM answered on LB-506: "no marking , yes" (dec.2026-11-14.word-people-are-app-users). Four steps of the
+read path change; the export file keeps its name until the draft is saved on orbit.
+
+- `n_jbqw0` (the people the file names): returns `{any, filter}`, a USER search filter `OR` of `name` CONTAINS each
+  author's, reply author's and mention's name, each email, and each email's part before the @ (at most 100 terms;
+  a file that names nobody searches `id` EQUAL `__nobody__`). Before: `{emails, nameRe}`.
+- `n_g67ih` (the search): `filter: {{ n_jbqw0.outputs.result.filter }}`, fields `id, name, username, contactDetails,
+  deleted`, still under the app's `applicationId` (kept after the privacy review, so only the app's users are
+  candidates). The filter is the one `Legal Intake | Add Note` uses. Still "continue on error". Whether the app scope
+  was itself why the old search found nobody is unproven (f.2026-11-14-word-people-search-cause-unproven).
+- `n_1m5rp` (the request, read path only): fields `submitter, dealTeam, assignee, assigneeName` (was `submitter`).
+- `n_w4ypr` (as the request's threads): new parameter `requests` (`n_1m5rp.outputs.objects`). The candidates are
+  the search's users (email: `contactDetails.email`, else a `username` with an @; deleted users left out) and the
+  request's submitter, deal team and assignee, one entry per user id; a user the search returns as deleted is left
+  out, on the request too. Names are compared with every kind of space (no-break spaces included) as one space.
+  Author: an email the file gives decides alone (exactly one candidate has it, else external; the name is not tried,
+  q.legal-comment-word-author-unknown-email); with no email, an exact full name exactly one has; else external.
+  @mention: a picker email decides alone; with no email, an exact unique full name, then a one-word "@First" only
+  when exactly one of the request's own people has that first name. Re-matching threads stored before is in the
+  step behind `REMATCH_STORED = false`, off until q.legal-comment-word-rematch-stored-threads is answered.
+- Offline tests: `python3 backend/tests/word-comments-people/test_word_comments_people.py` (28 cases; runs `n_parse`
+  with python3 + lxml and the Groovy steps with `groovy`).
+- To prove on orbit: upload a .docx whose comments are by known app users (one with the email in people.xml, one by
+  exact name only), with an @mention through Word's picker and a typed "@First" of a deal team member; check each
+  thread's `author.userId` and `mentions`, and that the mentioned non-legal person sees the thread.
+
+## Deployed v35 (2026-11-14, PR #612 step 3): Word tags off the deal team
+
+Built on v33. v34 (deployment 24) was an interim legal filter from the same session and is replaced by v35.
+v35 = PR #612's draft (`cc555cb3`, `n_parse`, `n_w4ypr` with `legalIds`, `LIST_TAGS_OF_LEGAL = false`, and the
+`n_lgVar` → `n_lgLoop` → `n_lgRoles`/`n_lgAdd`/`n_lgSet` role reads) plus ONE fix: a Groovy step before the loop that
+turns the name search's answer into `{users:[{id,name}]}`. The lookup answers a Java `Hits` object, so the draft's loop
+over `response.objects` ran 0 times on orbit (run `6af87510476fd532fa032985`: legal user 116648 listed). The compiler
+gives the new nodes its own ids, and saves the loop with `captureIterations: true` whatever the code says.
+
+Proof (RQ-2027, assignee LB QA Lawyer B 116647, the test file tagging LB QA Requester 116650 (non-legal) in T1 and
+LB QA Lawyer C 116648 (legal) in T4, plus an unknown-email mention):
+
+| run | what | result |
+|---|---|---|
+| copy `6af8744dff88c6211406639d` run `6af876c8c1f45d3dd822a8e1` | first read | T1 `mentionsOutside [116650]`; T4 none (legal); unknown email names nobody; the loop read roles once per search hit |
+| same copy, run `6af876dfa4faa01687c89f73` | after Change Deal Team v7 added 116650 | T1 `mentionsOutside` cleared, mention kept (`updated: 1`) |
+| deployed v35 through Add (doc `e_6af8774b2d46782e06322fc6`) | go-live | T1 `[116650]`, T4 none, `said` kept on mentions |
+
+Also deployed: `Legal Intake | Change Deal Team` v7 (deployment 6): its user lookup is app-scoped, so Add to deal team
+finds app users (it answered "no UnifyApps user 116650" before). Known gaps, recorded and not fixed: the gated read
+(List Comments v5) ignores the Settings `legalRoleIds` override; Change Deal Team has no server-side legal check.
+
+## The PR #612 draft as written (superseded on orbit by v35 above): Word tags off the deal team (step 3)
+
+The draft was the v33 export with the steps below changed. It was deployed as v35 (above) with its loop nodes renamed
+and one step added (`n_qiqo2`, the search's Hits as a list), so the draft file is deleted; the node names below are the
+draft's.
+
+| step | change |
+|---|---|
+| n_parse | each mention also carries `said`: the hyperlink's own words for a picker mention, or the typed `@Name` |
+| n_w4ypr | a stored mention keeps `said`. The request's deal team (submitter, assignee and `dealTeam`, by user id, or by email for a stakeholder saved by email only, as the app's `outsideDealTeam`) is worked out once; a new thread whose mentions name anyone off it gets `word.mentionsOutside: [{userId, name}]`. On every read of the file a stored thread's list is worked out again from its mentions, and `word` is written only when the list changed, so a person added since is taken off and an empty list removes the key |
+| n_w4ypr (2026-11-14, assumption) | a legal person (in the new `legalIds` input) is not listed: legal already reads every thread. Behind `boolean LIST_TAGS_OF_LEGAL = false`, until the PM answers q.legal-comment-word-tag-other-lawyers-count. No `legalIds` (every role read failed) counts nobody as legal |
+| new, between n_g67ih and n_w4ypr | `n_lgVar` (create variable `legalIds` = ""), `n_lgLoop` (for each of `n_g67ih.outputs.response.objects`), in it `n_lgRoles` (`standard_entities_fetch_users_roles` for the item, app from Settings legalAccess.applicationId else app-7d0745e1e831, on error CONTINUE), `n_lgAdd` (Groovy: legal = holds the Legal or an Admin role, `6ae6e7c2bb03e47586493e1f`, `66f6619ee1b7374cd11869e1`, `69d62dc61f85b1915f7de6fd`, or Settings legalAccess.legalRoleIds when it names any; the gated comments read's test; a team alone is not legal) and `n_lgSet` (update `legalIds`, loopback). Every person a mention can match off the deal team comes from that search, so their roles are read |
+
+`word` already takes any key (`additionalProperties: true` on legal_comment), so the object is unchanged.
+Offline tests, both on the deployed v35: `python3 backend/tests/word-comments-people/test_word_tags_deal_team.py` (27)
+and `test_word_comments_people.py` (28). Rule ids: legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them,
+legal-comment.sync-comment.r.a-word-mention-keeps-the-words-word-shows.
 
 ## Draft v24 (2026-11-03, deployed as v19): LB-422, a Word comment's time and its author's email
 

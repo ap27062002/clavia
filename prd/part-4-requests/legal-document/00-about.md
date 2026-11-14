@@ -605,7 +605,7 @@ Seven automations write this object. One has a page, [legal-document.add](add.md
 | open in an editor | legal-document.open-in-editor | pm:request-2026-10-31-sharepoint.md "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
 | close an idle editor session (a version until 2026-11-05) | legal-document.reclaim-as-version | pm:request-2026-11-05-concurrent-editing.md "this is wrong it should be the same version" |
 | reconnect after a token expires | legal-document.reconnect-editor | pm:request-2026-10-31-sharepoint.md "you will be able to open in Word, or make workflows to fetch comments from Word or send them there" |
-| download a version with its comments | legal-document.download | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see" |
+| download a version with its comments | legal-document.download | be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "op write: a Word copy for the person asking, made now and stored nowhere, with the threads they may see" |
 | run a playbook on it, from its side pane | legal-document.run-playbook | pm:request-2026-11-10-doc-playbook-ask.md "Playbook runs a playbook analysis on the request's live document" |
 | apply a playbook suggestion or a clause card from its side pane | legal-document.apply-suggestion | pm:request-2026-11-10-doc-playbook-ask.md "Apply as tracked change / Apply without tracking / Apply with comment, Undo" |
 | undo an applied suggestion | legal-document.undo-suggestion | pm:request-2026-11-10-doc-playbook-ask.md "Apply with comment, Undo" |

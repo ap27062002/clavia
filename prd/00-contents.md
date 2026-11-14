@@ -141,7 +141,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Add a person to a request's deal team, or take them off](part-4-requests/legal-activity/legal-intake-change-deal-team.md) | legal-activity.legal-intake-change-deal-team | action | draft | 4 | 0 | 3 |
 | [Change one field of a request](part-4-requests/legal-activity/legal-intake-update-field.md) | legal-activity.legal-intake-update-field | action | draft | 26 | 0 | 7 |
 | [Legal comment](part-4-requests/legal-comment/00-about.md) | legal-comment | thing | draft | 23 | 0 | 31 |
-| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 15 | 3 | 10 |
+| [Sync a comment with Word or Google Docs](part-4-requests/legal-comment/sync-comment.md) | legal-comment.sync-comment | action | draft | 20 | 6 | 19 |
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 12 | 0 | 14 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
@@ -467,6 +467,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Word view draws moved words, each page's own number, and no empty page](decisions/dec.2026-11-14.the-word-view-draws-moves-and-page-numbers.md) | dec.2026-11-14.the-word-view-draws-moves-and-page-numbers | decision | agreed | 0 | 0 | 0 |
 | [The Word sign-in dialog shows only the card, with no brand half](decisions/dec.2026-11-14.word-dialog-shows-only-the-card.md) | dec.2026-11-14.word-dialog-shows-only-the-card | decision | agreed | 0 | 0 | 0 |
 | [A Word comment's author and @mentions are the app users they match, not outside people](decisions/dec.2026-11-14.word-people-are-app-users.md) | dec.2026-11-14.word-people-are-app-users | decision | agreed | 0 | 0 | 0 |
+| [Add to deal team from a Word tag makes the person a stakeholder on the whole request](decisions/dec.2026-11-14.word-tag-add-is-to-the-whole-request.md) | dec.2026-11-14.word-tag-add-is-to-the-whole-request | decision | agreed | 0 | 0 | 0 |
+| [Dismiss hides the Word tag prompt for the person who pressed it, and keeps the tag](decisions/dec.2026-11-14.word-tag-dismiss-hides-the-prompt.md) | dec.2026-11-14.word-tag-dismiss-hides-the-prompt | decision | agreed | 0 | 0 | 0 |
+| [A Word tag of someone off the deal team is kept, and legal is asked to add them](decisions/dec.2026-11-14.word-tag-off-the-team-is-kept.md) | dec.2026-11-14.word-tag-off-the-team-is-kept | decision | agreed | 0 | 0 | 0 |
+| [The person a Word tag names is told in the app and by email](decisions/dec.2026-11-14.word-tag-person-told-in-app-and-email.md) | dec.2026-11-14.word-tag-person-told-in-app-and-email | decision | agreed | 0 | 0 | 0 |
+| [Only legal admins and the request's assignee are asked about a Word tag off the deal team](decisions/dec.2026-11-14.word-tag-prompt-legal-admins-and-assignee.md) | dec.2026-11-14.word-tag-prompt-legal-admins-and-assignee | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

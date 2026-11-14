@@ -724,7 +724,7 @@ Three of the automations that write a line change nothing else but the request, 
 | merge | n/a: lines are never merged | be:entities/ENTITY_TYPE/legal_activity_5.json "One line of a request's history" |
 | change a field | legal-activity.legal-intake-update-field | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "Legal Intake \| Update Field" |
 | add a note or a reply | legal-activity.legal-intake-add-note | be:entities/WORKFLOW_DEFINITION/6add009a4c0e205463f23018_7.json "Legal Intake \| Add Note" |
-| change the deal team | legal-activity.legal-intake-change-deal-team | be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_6.json "Legal Intake \| Change Deal Team" |
+| change the deal team | legal-activity.legal-intake-change-deal-team | be:entities/WORKFLOW_DEFINITION/6add009bf14ba609d4f885d9_7.json "Legal Intake \| Change Deal Team" |
 
 **Why no core verb names an action.** Read from this object's own side nothing updates a line at
 all: of the saved automations that name it, every write node is a create and every other node only

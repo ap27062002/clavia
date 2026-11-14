@@ -8,7 +8,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { ENTITY, failureMessage, useChangeDealTeam, useRefresh } from '@/data'
-import { dealTeamAsk, dealTeamRefusal, mentionGate, type Mention, type RequestParties } from './mentions'
+import { alreadyOnDealTeam, dealTeamAsk, dealTeamRefusal, mentionGate, type Mention, type RequestParties } from './mentions'
 
 /** The request a comment is on, as far as the step needs it: its id, its key and its deal team. */
 export type DealTeamRequest = RequestParties & { id: string; request_key?: string }
@@ -46,6 +46,8 @@ export function useDealTeamStep(request: DealTeamRequest | null | undefined, leg
         try {
           await changeDealTeam({ id: request.id, userId: person.userId, op: 'add' })
         } catch (failure) {
+          // added by someone else a moment ago: on the team, which is what was asked
+          if (alreadyOnDealTeam(failure)) continue
           refresh(ENTITY.legalRequest, ENTITY.legalActivity)
           toast.error(
             `${person.name} could not be added to the deal team, so nothing was ${h.what === 'assign' ? 'assigned' : 'posted'}. ${failureMessage(failure, '')}`.trim(),

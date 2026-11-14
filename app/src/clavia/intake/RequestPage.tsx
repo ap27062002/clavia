@@ -34,6 +34,7 @@ import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import VersionDocxView from '@/clavia/intake/VersionDocxView'
 import { anchorableFor, makesOwnDocOnOpen, viewPane, wantsWords } from '@/clavia/intake/documentPane'
 import { DOCUMENT_EDITING } from '@/clavia/intake/documentEditing'
+import { useDismissedWordTags } from '@/clavia/intake/wordTagPrompt'
 import { COMMENTS_POLL_MS, SIDE_PANE, pollReads, pollsComments, rowCommentsOpen, rowCommentsTab, selectionStartsComment } from '@/clavia/intake/commentWriting'
 import { marksToAsk, restartQuestion, shouldAskRestart, type EditedVersion, type PendingAsk } from '@/data/restartApproval'
 import { docsView } from '@/clavia/intake/docsView'
@@ -87,6 +88,7 @@ import {
   type Mention,
   type MentionPerson,
   type MentionScan,
+  wordTagsToAsk,
 } from './mentions'
 import { gistToShow } from './summary'
 import { notePostedToast, noteReaches } from './noteReach'
@@ -1861,6 +1863,8 @@ export default function RequestPage() {
   }
 
   const comments = useMemo(() => commentRows ?? [], [commentRows])
+  // the Word tags this reader dismissed: the Comments tab's count leaves them out (./wordTagPrompt)
+  const dismissedWordTags = useDismissedWordTags(signedIn.userId)
   // A .docx version is drawn from the ORIGINAL FILE (LB-140), never from text taken out of it:
   // the preview has to be the document, to the space. Its stored text is only the fallback when
   // the file cannot be fetched or drawn.
@@ -2070,6 +2074,11 @@ export default function RequestPage() {
   }
 
   const status = statusOf(r)
+  // Word tags off the deal team still to be asked about, one per thread (legal admins and the
+  // assignee only, ./wordTagPrompt)
+  const wordTagThreads = comments.filter(
+    (c) => wordTagsToAsk({ ...signedIn, rolesKnown: !signedIn.loading }, c, r, dismissedWordTags, people.users).length > 0,
+  ).length
   const submitter = personName(people, r.submitter_user_id, r.submitter_name)
   const assignee = personName(people, r.assignee_user_id, r.assignee_name)
   const channel = channelByKey(r.source)
@@ -3525,6 +3534,12 @@ export default function RequestPage() {
               {TABS.filter(([k]) => k !== 'comments' || comments.length > 0 || tab === 'comments').map(([k, label]) => (
                 <button key={k} className="br-tab" type="button" role="tab" data-k={k} aria-selected={tab === k} onClick={() => setTab(k)}>
                   {label}
+                  {/* legal only: the threads whose Word tags name someone off the deal team, still to be asked about */}
+                  {k === 'comments' && wordTagThreads > 0 && (
+                    <span className="rqp-tab-n rqp-tab-n--ask" title={`${wordTagThreads} Word ${wordTagThreads === 1 ? 'tag needs' : 'tags need'} a deal-team decision`}>
+                      {wordTagThreads}
+                    </span>
+                  )}
                 </button>
               ))}
               <span ref={inkRef} className="br-ink" aria-hidden="true" />

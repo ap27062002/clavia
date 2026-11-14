@@ -5,7 +5,7 @@ name: "Gated reads for legal requests (LB-109)"
 summary: "Legal reads every request; the requester and the deal team read only their own; everyone else sees nothing."
 entities: [{"kind":"automation","name":"Legal Intake | List Requests (gated)"},{"kind":"automation","name":"Legal Intake | Get Request (gated)"},{"kind":"automation","name":"Legal Intake | List Activity (gated)"},{"kind":"automation","name":"Legal Intake | List Documents (gated)"},{"kind":"automation","name":"Legal Intake | List Comments (gated)"}]
 planIds: []
-updatedAt: "2026-11-01T12:25:06.179Z"
+updatedAt: "2026-11-14T18:20:00.000Z"
 ---
 ## What it does
 Replaces the app's generic storage reads of legal_* rows with automations that check who is asking. PM decision dec.2026-10-31.simple-request-accessibility: legal reads every request; the requester and the deal team read only the requests they are on; everyone else sees nothing.
@@ -37,6 +37,29 @@ Replaces the app's generic storage reads of legal_* rows with automations that c
 | Legal Intake \| List Documents (gated) | e_6ae72f397a5baa53a9d672a8 | LEGAL_INTAKE_LIST_DOCUMENTS_GATED |
 | Legal Intake \| List Comments (gated) | e_6ae72f39b4f0d14b27e2e1be | LEGAL_INTAKE_LIST_COMMENTS_GATED |
 All use callables_call_automation, resourceVersion 3197, version "-1", synchronous true. Data sources cannot be linked to the solution.
+
+## Deployed 14 Nov 2026 on orbit UAT (#612 step 2): Word tags off the deal team
+
+- List Comments (gated) `6ae7293f2d67f044dba616d4`: saved v4 to v5, deployed (definition 5, deployment 3). Export `6ae7293f2d67f044dba616d4_5.json`.
+- Get Request `6adca357a9322f77ca4a339d`: saved v8 to v9, deployed on **orbit UAT** (definition 9, deployment 8). The change:
+  `n_assemble` takes `word.mentionsOutside` off every comment it gives a reader outside legal (`k != 'mentionsOutside'`).
+  The UAT export is kept at `backend/docs/automations/exports/6adca357a9322f77ca4a339d_9.UAT.json`, **not** in
+  `backend/entities/`: the entity file stays main's `6adca357a9322f77ca4a339d_7.json`, a QA-tenant export that carries the
+  Settings `legalAccess` overrides (uacode #60653, node `n_v4n2c`), which UAT v9 does not have. One file per item, and
+  neither export holds both changes (finding f.2026-11-14-get-request-uat-and-qa-differ).
+- Each change is only the step below; the live step was the PR's before-code character for character. Tested first on copies
+  `6af855053255d81963115255` (run `6af85529ff88c62114d6213a`) and `6af855104058583f0ce5b37c` (run `6af8552d3255d81963115b4c`),
+  as legal (34 comments, none yet with `mentionsOutside`); the non-legal branch run offline on a row holding it: removed for
+  a non-legal reader, kept for legal. In the app as `vinayrequest` (non-legal, on RQ-2027's deal team) the Messages show only
+  the Word threads that @mention them.
+- `Legal Intake | Get Request (gated)` returns only the request row, never comment rows, so it needs no change.
+
+### The change
+List Comments (gated), step `n_n1s46` (a reader outside legal): takes `word.mentionsOutside` off every row, so only
+legal reads who a Word tag left off the deal team (legal-comment.sync-comment.r.only-legal-reads-who-a-word-tag-left-off-the-deal-team).
+Legal Intake | Get Request (6adca357a9322f77ca4a339d), step `n_assemble`: with `includeComments`, the same key is taken
+off for a reader outside legal.
+Offline test: `python3 backend/tests/word-comments-people/test_word_tags_deal_team.py` (GatedRead, GetRequest).
 
 ## Changes, 1 Nov 2026 (Word comments)
 | Automation | Version | Change |

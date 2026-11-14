@@ -3,9 +3,9 @@
   "key": "WORKFLOW_DEFINITION:6ae7293f2d67f044dba616d4",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6ae7293f2d67f044dba616d4",
-  "version": 4,
-  "cachedAt": "2026-11-01T14:56:15.303Z",
-  "source": "read",
+  "version": 5,
+  "cachedAt": "2026-11-14T12:45:28.364Z",
+  "source": "cache-refresh",
   "ref": {
     "kind": "automation",
     "id": "6ae7293f2d67f044dba616d4"
@@ -14,15 +14,15 @@
     "appsUsed": [],
     "createdTime": 1793534271191,
     "deleted": false,
-    "deployedVersion": 2,
+    "deployedVersion": 3,
     "deploymentState": {
-      "deployedAt": 1793543936608,
-      "deployedBy": 51870,
-      "deployedDefinitionId": "6ae74f00662b51356cbd0e40",
-      "deploymentNotes": "Leave out threads of a deleted document; legal is the Legal or Admin app role; read userRoles whatever list type the platform hands over.",
+      "deployedAt": 1794660208057,
+      "deployedBy": 87133,
+      "deployedDefinitionId": "6af8576f4058583f0ce5f378",
+      "deploymentNotes": "#612 step 2a: non-legal readers never get word.mentionsOutside on comment rows (n_n1s46). Tested on copy 6af855053255d81963115255.",
       "status": "DEPLOYED",
-      "version": 2,
-      "workflowVersion": 4
+      "version": 3,
+      "workflowVersion": 5
     },
     "description": "A request's comment threads (not removed, and not on a deleted document) for the signed-in user: Legal (the Legal or Admin app role) sees every thread, the submitter and deal team see only threads that mention them. Anyone else, or a request that does not exist, gets Request not found.",
     "edges": [
@@ -183,11 +183,11 @@
       }
     ],
     "id": "6ae7293f2d67f044dba616d4",
-    "lastModifiedBy": 51870,
-    "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1793543936609,
+    "lastModifiedBy": 87133,
+    "lastPlatformUpdateBy": 87133,
+    "lastPlatformUpdateOn": 1794660208058,
     "lcName": "legal intake | list comments (gated)",
-    "modifiedTime": 1793543936609,
+    "modifiedTime": 1794660208058,
     "name": "Legal Intake | List Comments (gated)",
     "nodes": [
       {
@@ -1022,7 +1022,7 @@
             "required": []
           },
           "compile_static": false,
-          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\nMap f = asMap(binding.hasVariable('fetched') ? fetched : null)\ndef goneRows = asMap(binding.hasVariable('gone') ? gone : null).objects\nSet goneIds = ((goneRows instanceof Collection || goneRows instanceof Object[]) ? goneRows.collect { it } : []).collect { asMap(it).id?.toString() }.findAll { it } as Set\nList kept = asList(f.objects).findAll { Object o -> !goneIds.contains(asMap(asMap(o).properties).documentId?.toString()) }\nList rows = kept.collect { Object o ->\n    Map m = asMap(o)\n    Map p = new LinkedHashMap(asMap(m.properties))\n    p.remove('portalToken')\n    [id: m.id] + p\n}\ndef total = f.total instanceof Number ? ((Number) f.total).longValue() - (asList(f.objects).size() - kept.size()) : rows.size()\nreturn [rows: rows, total: total, hasMore: f.hasMore == true]\n",
+          "code": "def asMap = { Object v -> (v instanceof Map) ? (Map) v : [:] }\ndef asList = { Object v -> (v instanceof List) ? (List) v : [] }\nMap f = asMap(binding.hasVariable('fetched') ? fetched : null)\ndef goneRows = asMap(binding.hasVariable('gone') ? gone : null).objects\nSet goneIds = ((goneRows instanceof Collection || goneRows instanceof Object[]) ? goneRows.collect { it } : []).collect { asMap(it).id?.toString() }.findAll { it } as Set\nList kept = asList(f.objects).findAll { Object o -> !goneIds.contains(asMap(asMap(o).properties).documentId?.toString()) }\nList rows = kept.collect { Object o ->\n    Map m = asMap(o)\n    Map p = new LinkedHashMap(asMap(m.properties))\n    p.remove('portalToken')\n    // legal's own prompt (word.mentionsOutside: who a Word tag names off the deal team) is not this reader's\n    if (p.word instanceof Map) { Map w = new LinkedHashMap((Map) p.word); w.remove('mentionsOutside'); p.word = w }\n    [id: m.id] + p\n}\ndef total = f.total instanceof Number ? ((Number) f.total).longValue() - (asList(f.objects).size() - kept.size()) : rows.size()\nreturn [rows: rows, total: total, hasMore: f.hasMore == true]\n",
           "captureStdOutput": false,
           "parameters": {
             "fetched": "{{ n_9x041.outputs }}",
@@ -1090,7 +1090,7 @@
       "AI Generated",
       "Nebula"
     ],
-    "version": 4,
+    "version": 5,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

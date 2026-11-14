@@ -213,7 +213,7 @@ questions: []
 examples: [legal-comment.sync-comment.x.a-word-author-matches-by-unique-name, legal-comment.sync-comment.x.a-word-author-with-a-shared-name-stays-external]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "name, trimmed, inner spaces collapsed and in any case, when exactly one app user has that full name"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "name, trimmed, inner spaces collapsed and in any case, when exactly one app user has that full name"
   - pm:answers.md "allow exact unique-name matching too, widening matching to full name when it is unambiguous"
 ```
 
@@ -227,7 +227,7 @@ legal-comment.sync-comment.r.a-word-mention-names-the-app-user-it-matches.
 `memberOf` reads the app's platform users in one lookup, not member records
 (dec.2026-11-02.no-member-records), and matches by email first, then by the full name (trimmed, inner
 spaces collapsed, any case) when exactly one app user has it; never by a first name or initials
-(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "initials; a name two or more app users share, or nobody has, or an empty name: external."`).
+(`be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "initials; a name two or more app users share, or nobody has, or an empty name: external."`).
 A matched author is stored as that platform user's id, name and email. The file's `@mention` matcher,
 which also takes a first name only one app user has, reads the same users.
 
@@ -247,7 +247,7 @@ examples: [legal-comment.sync-comment.x.a-word-author-on-the-request-is-that-use
 proofs: [proof.a-word-author-who-is-an-app-user-is-that-user]
 sources:
   - pm:answers.md "no marking , yes"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "the request's own people (its submitter, deal team and assignee"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "the request's own people (its submitter, deal team and assignee"
 ```
 
 #### legal-comment.sync-comment.r.an-unknown-email-is-not-tried-by-name · A Word author whose email no app user has stays external, open
@@ -264,7 +264,7 @@ questions: [q.legal-comment-word-author-unknown-email]
 examples: [legal-comment.sync-comment.x.an-outsider-sharing-a-name-stays-external]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "an email the file gives that no app user or two of them have picks out nobody"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "an email the file gives that no app user or two of them have picks out nobody"
 ```
 
 #### legal-comment.sync-comment.r.a-thread-stored-external-is-rematched-on-the-next-read · A thread stored with outside people before LB-506 is matched again on its next read, open
@@ -281,7 +281,7 @@ questions: [q.legal-comment-word-rematch-stored-threads]
 examples: [legal-comment.sync-comment.x.a-thread-stored-external-is-put-right]
 proofs: []
 sources:
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "boolean REMATCH_STORED = false"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "boolean REMATCH_STORED = false"
 ```
 
 #### legal-comment.sync-comment.r.a-word-mention-names-the-app-user-it-matches · A Word @mention names the app user it picks out, and nobody when it is unsure
@@ -300,7 +300,114 @@ examples: [legal-comment.sync-comment.x.a-word-mention-of-a-deal-team-member, le
 proofs: [proof.a-word-mention-reaches-the-person-it-names, proof.a-word-mention-with-an-unknown-email-names-nobody]
 sources:
   - pm:answers.md "no marking , yes"
-  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json "a first name alone is never matched against anyone outside the request"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "a first name alone is never matched against anyone outside the request"
+```
+
+**Word tags of people off the deal team (Vinay Khatri's request of 2026-11-14,
+`prd-work/pm/request-2026-11-14-word-tags-and-deal-team.md`).** In Phase 1 comments are written in Word only,
+so the composer's "Add to the deal team?" step (legal-comment.r.a-tag-outside-the-deal-team-asks-legal-to-add-them)
+is never reached. The five rules below carry the same PM answer to a tag made in Word. The PM, Apoorva Ankit, answered
+five of their questions on 2026-11-14 (in chat, relayed by Vinay Khatri): keep the tag and ask for the person to be added,
+Dismiss hides the prompt, legal admins and the request's assignee are asked, the add is to the whole request, and the
+person is told in the app and by email. Still open: whether a tag of another lawyer counts (Word Comments v35 assumes not, behind `LIST_TAGS_OF_LEGAL = false`),
+whether the email may quote the comment, and whether the prompt may go live now the Word people fix is live on orbit UAT.
+
+#### legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them · A Word tag of someone off the deal team asks legal admins and the assignee, on the thread, to add them, open
+**When** a Word comment read in tags an app user who is not the person who asked, the assignee or a stakeholder of the request (matched by user id, or by email for a stakeholder saved by email only, as the Deal Team tab draws it), **the system shall** keep the mention (never drop it), list that person on the thread for legal (`word.mentionsOutside`, worked out again on every read of the file), and show legal admins and the request's assignee, on that thread in the request's Comments tab and as a count on the tab, "Tagged in Word: <name> is not on the deal team, so they cannot read this thread yet." with **Add to deal team** and **Dismiss**. The PM answered keep the tag (pm:answers.md "Do not drop tha tag ask the user to add them"), who is asked (pm:answers.md "Lawyer admin and assignee") and the add (pm:answers.md "Yes on the whole request"). It stays open on q.legal-comment-word-tag-other-lawyers-count: until it is answered, a person who is legal (the Legal or an Admin role in the app, the gated comments read's own test, with Settings legalAccess.legalRoleIds when it names any) is not listed, an assumption behind one switch. It also stays open on q.legal-comment-word-tag-before-word-people-proven: the Word people fix it waits on is live on orbit UAT, and the PM has not yet confirmed that this is enough. Add to deal team makes the same Change Deal Team add as the Deal Team tab, so the person becomes a stakeholder on the whole request; once the person is on it the prompt goes at once and the thread reaches them as any thread that tags them does. A failed add says who and why, and anyone added before it stays added. Until added, the gated read refuses them the thread, as today. The PM's answer for a comment written in the app: pm:answers.md "When a doc comment tags someone outside the deal team, should legal be asked to add them to the deal team first, as with notes? >> yes".
+
+```rule
+id: legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them
+ears: event
+uses: [legal-comment.f.mentions]
+cases: [outside]
+states: []
+status: unknown
+questions: [q.legal-comment-word-tag-other-lawyers-count, q.legal-comment-word-tag-before-word-people-proven]
+examples: [legal-comment.sync-comment.x.a-word-tag-off-the-deal-team-is-added-from-the-thread]
+proofs: []
+sources:
+  - pm:answers.md "When a doc comment tags someone outside the deal team, should legal be asked to add them to the deal team first, as with notes? >> yes"
+  - pm:answers.md "Do not drop tha tag ask the user to add them"
+  - pm:answers.md "Lawyer admin and assignee"
+  - pm:answers.md "Yes on the whole request"
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "the request's deal team as the"
+  - fe:clavia/intake/wordTagPrompt.tsx "Add to deal team"
+```
+
+#### legal-comment.sync-comment.r.only-legal-reads-who-a-word-tag-left-off-the-deal-team · Only legal admins and the assignee are asked about who a Word tag left off the deal team
+**When** someone reads a request's comments, **the system shall** draw the "Tagged in Word" prompt and its count only for a legal admin (an Admin role, or the Legal team's Admin) and for the request's assignee, who is legal; another lawyer sees the thread as it is, with no prompt and no count, and someone outside legal is given no list of who a Word tag left off the deal team at all. The PM: pm:answers.md "Lawyer admin and assignee". The gated comments read and Get Request (its comments, with `includeComments`) take `word.mentionsOutside` off every thread they give a reader outside legal, and the app draws the prompt once the session's roles are in. The mention itself is drawn as today (legal-comment.r.a-comment-is-legals-own-unless-you-are-mentioned).
+
+```rule
+id: legal-comment.sync-comment.r.only-legal-reads-who-a-word-tag-left-off-the-deal-team
+ears: event
+uses: [legal-comment.f.mentions]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-14.word-tag-prompt-legal-admins-and-assignee
+questions: []
+examples: [legal-comment.sync-comment.x.a-word-tag-prompt-is-legals-only]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae7293f2d67f044dba616d4_5.json "w.remove('mentionsOutside')"
+  - be:docs/automations/exports/6adca357a9322f77ca4a339d_9.UAT.json "k != 'mentionsOutside'"
+  - pm:answers.md "Lawyer admin and assignee"
+  - fe:data/members.ts "export function asksAboutWordTags("
+```
+
+#### legal-comment.sync-comment.r.dismissing-a-word-tag-prompt-keeps-the-mention · Dismiss hides the Word tag prompt and keeps the mention
+**When** a legal admin or the assignee presses Dismiss on a thread's "Tagged in Word" prompt, **the system shall** hide the prompt for that reader in that browser, and keep the mention stored, so the person still cannot read the thread until someone adds them to the deal team. The PM: pm:answers.md "Dismiss hides the prompt". Nothing is written. Another reader who is asked still sees the prompt.
+
+```rule
+id: legal-comment.sync-comment.r.dismissing-a-word-tag-prompt-keeps-the-mention
+ears: event
+uses: [legal-comment.f.mentions]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-11-14.word-tag-dismiss-hides-the-prompt
+questions: []
+examples: [legal-comment.sync-comment.x.a-dismissed-word-tag-prompt]
+proofs: []
+sources:
+  - fe:clavia/intake/wordTagPrompt.tsx "Dismiss: hides the prompt for this reader (by user id), in this browser"
+  - pm:answers.md "Dismiss hides the prompt"
+```
+
+#### legal-comment.sync-comment.r.the-person-a-word-tag-names-is-told · The person a Word tag names is told, open
+**When** a Word comment read in tags an app user who may read it, **the system shall** tell that person they were tagged, in the app and by email (pm:answers.md "In the app and email"). It is not built in this slice: the notice is built separately. It stays open on q.legal-comment-word-tag-email-quotes-the-comment, whether the email may quote the comment's words. Today nobody is told: the thread only shows in their Messages list (legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags). The PM's answer for a tag in a note, pm:answers.md "the name is stored, and the person named is told", has no notification behind it yet (owed with LB-42).
+
+```rule
+id: legal-comment.sync-comment.r.the-person-a-word-tag-names-is-told
+ears: event
+uses: [legal-comment.f.mentions]
+cases: [outside]
+states: []
+status: unknown
+questions: [q.legal-comment-word-tag-email-quotes-the-comment]
+examples: [legal-comment.sync-comment.x.a-word-tag-tells-the-person]
+proofs: []
+sources:
+  - pm:answers.md "the name is stored, and the person named is told"
+  - pm:answers.md "In the app and email"
+```
+
+#### legal-comment.sync-comment.r.a-word-mention-keeps-the-words-word-shows · A Word mention is drawn as the words Word shows for it, open
+**When** a thread read from Word names someone with @, **the system shall** keep, with the mention, the words Word shows for it (a typed "@Riya" matched to Riya Sen, or the name Word's picker wrote), and draw those words as the name in the Comments tab and in the person's Messages list, if the PM answers q.legal-comment-word-mention-drawn-as-written that way; it is open. Before, only "@" and the stored full name were drawn as a name, so "@Riya" stayed plain words.
+
+```rule
+id: legal-comment.sync-comment.r.a-word-mention-keeps-the-words-word-shows
+ears: event
+uses: [legal-comment.f.mentions]
+cases: [outside]
+states: []
+status: unknown
+questions: [q.legal-comment-word-mention-drawn-as-written]
+examples: [legal-comment.sync-comment.x.a-typed-word-mention-is-drawn-as-a-name]
+proofs: []
+sources:
+  - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "'said': m.group(0)"
+  - fe:clavia/intake/mentions.ts "Word shows for it (`said`"
 ```
 
 #### legal-comment.sync-comment.r.commented-text-removed-in-the-editor-keeps-the-thread · Deleting the commented text in the editor keeps the thread, marked
@@ -587,6 +694,81 @@ then:
 proof: none
 ```
 
+```example
+id: legal-comment.sync-comment.x.a-word-tag-off-the-deal-team-is-added-from-the-thread
+rules: [legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them]
+case: outside
+states: []
+given:
+  - Priya asked for the request and Ana is its assignee; Tom Grey is an app user on neither the request nor its deal team
+  - in the request's Word file Ana writes "Please confirm the cap, @Tom Grey" with Word's mention picker
+when: the file's comments are read in, and Ana opens the request's Comments tab and presses Add to deal team on the thread
+then:
+  - before the press the thread shows "Tagged in Word: Tom Grey is not on the deal team, so they cannot read this thread yet." and the Comments tab shows 1
+  - after it Tom Grey is a stakeholder on the Deal Team tab, the prompt and the count are gone, and the toast says "Tom Grey added to the deal team."
+  - read back: signed in as Tom Grey, the thread is in the request's Messages list with "@Tom Grey" drawn as a name
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-word-tag-prompt-is-legals-only
+rules: [legal-comment.sync-comment.r.only-legal-reads-who-a-word-tag-left-off-the-deal-team]
+case: outside
+states: []
+given:
+  - the thread of legal-comment.sync-comment.x.a-word-tag-off-the-deal-team-is-added-from-the-thread also tags Priya, before Tom Grey is added
+  - Lena is a legal admin; Mia is legal but neither an admin nor the assignee
+when: Priya, Mia, Lena and Ana each open the request
+then:
+  - Priya's Messages list shows the thread with no "Tagged in Word" prompt
+  - Mia's Comments tab shows the thread with no prompt and no count
+  - Lena and Ana each see the prompt and the count 1
+  - read back: the comments read Priya is given carries no list of people off the deal team
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-dismissed-word-tag-prompt
+rules: [legal-comment.sync-comment.r.dismissing-a-word-tag-prompt-keeps-the-mention]
+case: outside
+states: []
+given:
+  - the thread of legal-comment.sync-comment.x.a-word-tag-off-the-deal-team-is-added-from-the-thread, before Tom Grey is added
+when: Ana presses Dismiss on its prompt
+then:
+  - the prompt and the Comments tab's count go for Ana; Lena, a legal admin, still sees them
+  - read back: the thread still names Tom Grey as a mention, and signed in as Tom Grey the request is not found
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-word-tag-tells-the-person
+rules: [legal-comment.sync-comment.r.the-person-a-word-tag-names-is-told]
+case: outside
+states: []
+given:
+  - Priya is the person who asked; Ana writes "@Priya can you confirm the dates?" in the Word file
+when: the file's comments are read in
+then:
+  - Priya is told she was tagged, in the app and by email; whether the email quotes the comment waits on q.legal-comment-word-tag-email-quotes-the-comment
+  - read back: the thread is in Priya's Messages list
+proof: none
+```
+
+```example
+id: legal-comment.sync-comment.x.a-typed-word-mention-is-drawn-as-a-name
+rules: [legal-comment.sync-comment.r.a-word-mention-keeps-the-words-word-shows]
+case: outside
+states: []
+given:
+  - Riya Sen asked for the request; in its Word file Ana types "Agreed @Riya, ship it" without the mention picker
+when: the file's comments are read in and Riya opens the request
+then:
+  - the thread names Riya Sen, and "@Riya" is drawn as a name in Riya's Messages list and in legal's Comments tab
+  - read back: the stored mention is Riya Sen's user id and name, with "@Riya" as the words Word shows
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -765,6 +947,136 @@ options: [yes, an email that matches nobody keeps them outside; the name is trie
 recommended: yes, an email that matches nobody keeps them outside; the name is tried only when the file gives no email
 default_if_no_answer: wait
 door: one-way
+who: the PM, Apoorva Ankit
+status: open
+level: main
+```
+
+The questions below come from Vinay Khatri's request of 2026-11-14 (`prd-work/pm/request-2026-11-14-word-tags-and-deal-team.md`),
+for a Word tag of someone off the deal team. The build takes each recommended option until answered.
+
+```question
+id: q.legal-comment-word-tag-off-the-team-stored
+blocks: [legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them]
+ask: In Word, a comment can tag someone who is not on the request's deal team. The app cannot stop the tag, as it does for a comment written in the app. Should Clavia keep that tag on the thread and ask legal to add the person, or drop it?
+options: [keep it: the tag is saved, the person cannot read the thread until added, and legal is asked on the thread to add them (recommended); drop it: the tag is not saved, and legal must add the person and tag them again in Word]
+recommended: keep it: the tag is saved, the person cannot read the thread until added, and legal is asked on the thread to add them
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: keep it: the tag is saved and the user is asked to add the person (pm:answers.md "Do not drop tha tag ask the user to add them"), given by Apoorva Ankit on 2026-11-14, chat, relayed by Vinay Khatri. The recommended option. Carried by legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them under dec.2026-11-14.word-tag-off-the-team-is-kept
+level: main
+```
+
+```question
+id: q.legal-comment-word-tag-dismiss
+blocks: [legal-comment.sync-comment.r.dismissing-a-word-tag-prompt-keeps-the-mention]
+ask: On a thread that tags someone off the deal team, legal can press Dismiss instead of adding them. What should Dismiss do?
+options: [hide the prompt for the person who pressed it only; the tag stays saved, and the tagged person still cannot read the thread (recommended); hide it for all of legal; remove the tag from the thread]
+recommended: hide the prompt for the person who pressed it only; the tag stays saved, and the tagged person still cannot read the thread
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: Dismiss only hides the prompt; the tag stays saved (pm:answers.md "Dismiss hides the prompt"), given by Apoorva Ankit on 2026-11-14, chat, relayed by Vinay Khatri. Read as the recommended option, for the person who pressed it. Carried by legal-comment.sync-comment.r.dismissing-a-word-tag-prompt-keeps-the-mention under dec.2026-11-14.word-tag-dismiss-hides-the-prompt
+level: main
+```
+
+```question
+id: q.legal-comment-word-tag-who-is-asked
+blocks: [legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them, legal-comment.sync-comment.r.only-legal-reads-who-a-word-tag-left-off-the-deal-team]
+ask: Who should see "Tagged in Word: <name> is not on the deal team" with Add to deal team? A lawyer who is tagged but is not on the deal team counts as off it too, as in the app's own comments.
+options: [everyone in legal who opens the request; nobody outside legal (recommended); only the request's assignee; everyone in legal, but never for a tag of another lawyer]
+recommended: everyone in legal who opens the request; nobody outside legal
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: legal admins and the request's assignee only, not all of legal (pm:answers.md "Lawyer admin and assignee"), given by Apoorva Ankit on 2026-11-14, chat, relayed by Vinay Khatri. **Not the recommended option** (everyone in legal). Whether a tag of another lawyer counts was not answered and is asked again in q.legal-comment-word-tag-other-lawyers-count. Carried by legal-comment.sync-comment.r.only-legal-reads-who-a-word-tag-left-off-the-deal-team under dec.2026-11-14.word-tag-prompt-legal-admins-and-assignee
+level: main
+```
+
+```question
+id: q.legal-comment-word-tag-add-grants-the-request
+blocks: [legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them]
+ask: Add to deal team makes the tagged person a stakeholder on the whole request, the same as adding them on the Deal Team tab. They then see the request and every thread that tags them, not only this one. Is that right?
+options: [yes, the same add as the Deal Team tab (recommended); no, let them see only this thread without joining the deal team]
+recommended: yes, the same add as the Deal Team tab
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: yes, the same add as the Deal Team tab, on the whole request (pm:answers.md "Yes on the whole request"), given by Apoorva Ankit on 2026-11-14, chat, relayed by Vinay Khatri. The recommended option. Carried by legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them under dec.2026-11-14.word-tag-add-is-to-the-whole-request
+level: main
+```
+
+```question
+id: q.legal-comment-word-tag-tell-the-person
+blocks: [legal-comment.sync-comment.r.the-person-a-word-tag-names-is-told]
+ask: You said the person a tag names is told. Today nobody is: a tagged person finds the thread only in the request's Messages list. How should they be told, and may the message quote the comment's words?
+options: [an in-app notice only, with no comment words (recommended for Phase 1); an email naming the request and document, without the comment's words; an email that quotes the comment; a Teams message]
+recommended: an in-app notice only, with no comment words
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: in the app and by email (pm:answers.md "In the app and email"), given by Apoorva Ankit on 2026-11-14, chat, relayed by Vinay Khatri. Whether the email may quote the comment was not answered and is asked again in q.legal-comment-word-tag-email-quotes-the-comment. Carried by legal-comment.sync-comment.r.the-person-a-word-tag-names-is-told under dec.2026-11-14.word-tag-person-told-in-app-and-email
+level: main
+```
+
+```question
+id: q.legal-comment-word-tag-other-lawyers-count
+blocks: [legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them]
+ask: A Word comment can tag another lawyer who is not on this request's deal team. Legal already reads every thread, so that lawyer can read it either way. Should a tag of a lawyer still ask legal admins and the assignee to add them to the deal team?
+options: [no, a lawyer is never listed, since legal reads everything (recommended, and what Word Comments v35 does until you answer); yes, list them like anyone else, so the deal team shows who is working on it]
+recommended: no, a lawyer is never listed, since legal reads everything
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+level: main
+```
+
+```question
+id: q.legal-comment-word-tag-email-quotes-the-comment
+blocks: [legal-comment.sync-comment.r.the-person-a-word-tag-names-is-told]
+ask: A person tagged in a Word comment is told in the app and by email. May the email quote the comment's words, or only name the request and the document?
+options: [no words: the email names the request and the document, and the person opens the app to read the comment (recommended); quote the comment's words in the email]
+recommended: no words: the email names the request and the document, and the person opens the app to read the comment
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+level: main
+```
+
+```question
+id: q.legal-comment-word-tag-before-word-people-proven
+blocks: [legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them]
+ask: The prompt depends on Word tags being matched to app users, a fix not yet proven on the live workspace. Should the prompt go live only after that fix is proven there?
+options: [yes, after the matching fix is proven on the live workspace (recommended); with the matching fix, in the same release]
+recommended: yes, after the matching fix is proven on the live workspace
+default_if_no_answer: yes, after the matching fix is proven on the live workspace
+door: one-way
+who: the PM, Apoorva Ankit
+status: open
+level: main
+```
+
+Evidence for the PM on q.legal-comment-word-tag-before-word-people-proven, not an answer: the Word people fix (#605, LB-506)
+is merged and live on orbit UAT, as Legal Document | Word Comments v33 (deployment 23) and now v35 (deployment 25), and its
+go-live run matched Word authors and mentions to app users (be:docs/automations/lb-document-word-comments.md "go-live, deployed v33").
+The question stays open until the PM confirms the prompt may go live on that proof.
+
+```question
+id: q.legal-comment-word-mention-drawn-as-written
+blocks: [legal-comment.sync-comment.r.a-word-mention-keeps-the-words-word-shows]
+ask: A Word tag typed as "@Riya" is saved as Riya Sen. Should the thread show "@Riya" as a name, as written in Word?
+options: [yes, the words as written in Word, drawn as a name (recommended); show the saved full name "@Riya Sen" instead]
+recommended: yes, the words as written in Word, drawn as a name
+default_if_no_answer: yes, the words as written in Word, drawn as a name
+door: two-way
 who: the PM, Apoorva Ankit
 status: open
 level: main

@@ -436,7 +436,8 @@ export interface LegalCommentRow {
   clause?: string
   author?: LegalPerson
   text?: string
-  mentions?: LegalPerson[]
+  /** `said`: on a mention read from Word, the words Word shows for it ("@Riya" for Riya Sen) */
+  mentions?: (LegalPerson & { said?: string })[]
   /** a platform USER id */
   assignee?: string
   assigneeName?: string
@@ -447,6 +448,12 @@ export interface LegalCommentRow {
   at?: number
   editedAt?: number
   removed?: boolean
+  /**
+   * Set on a thread read from a Word file (Legal Document | Word Comments). Only what the app reads
+   * is declared: `mentionsOutside`, the people its Word tags name who were off the deal team at the
+   * last read, which the gated read gives legal only.
+   */
+  word?: { mentionsOutside?: LegalPerson[] }
 }
 
 export interface LegalSigningSettings {
@@ -807,9 +814,12 @@ export interface CommentRow {
    *  for something Clavia wrote for somebody — the person it wrote for (`author.onBehalfOf`) */
   owner_user_id?: string
   text: string
-  mentions: { user_id?: string; name?: string }[]
+  /** `said`: the words Word shows for a mention read from Word, drawn as the name */
+  mentions: { user_id?: string; name?: string; said?: string }[]
   /** the thread came from Word (`author.external`); no tag is drawn for it (LB-423) */
   external?: boolean
+  /** who its Word tags named off the deal team at the last read of the file (legal only, `word.mentionsOutside`) */
+  word_tags_outside?: { user_id?: string; name?: string }[]
   /** a platform USER id */
   assignee?: string
   assignee_name?: string
@@ -2074,8 +2084,15 @@ export function adaptComment(row: LegalCommentRow): CommentRow {
     text: row.text ?? '',
     external: row.author?.external === true || undefined,
     mentions: (row.mentions ?? []).flatMap((m) =>
-      m?.userId || m?.name ? [{ user_id: m.userId, name: m.name }] : [],
+      m?.userId || m?.name ? [{ user_id: m.userId, name: m.name, ...(m.said?.trim() ? { said: m.said } : {}) }] : [],
     ),
+    ...(row.word?.mentionsOutside?.length
+      ? {
+          word_tags_outside: row.word.mentionsOutside.flatMap((m) =>
+            m?.userId ? [{ user_id: m.userId, name: m.name }] : [],
+          ),
+        }
+      : {}),
     assignee: row.assignee?.trim() || undefined,
     assignee_name: row.assigneeName?.trim() || undefined,
     status: commentStatus(row.status),

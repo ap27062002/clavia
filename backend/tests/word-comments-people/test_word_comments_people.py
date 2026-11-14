@@ -22,7 +22,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-EXPORT = os.path.join(ROOT, 'backend/entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_33.json')
+EXPORT = os.path.join(ROOT, 'backend/entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json')
 with open(EXPORT) as _f:
     NODES = {n['id']: n for n in json.load(_f)['entity']['nodes']}
 
@@ -120,9 +120,9 @@ class Reader(unittest.TestCase):
         self.assertEqual(r['error'], '')
         t1, t2 = r['threads']
         self.assertEqual(t1['email'], 'vinay@acme.com')
-        self.assertEqual(t1['mentions'], [{'email': 'tom.hale@acme.com', 'name': 'Tom Hale'}])
+        self.assertEqual(t1['mentions'], [{'email': 'tom.hale@acme.com', 'name': 'Tom Hale', 'said': '@Tom Hale'}])  # v35 keeps Word's words, said
         self.assertEqual(t2['email'], '')
-        self.assertEqual(t2['mentions'], [{'email': '', 'name': 'Riya'}])
+        self.assertEqual(t2['mentions'], [{'email': '', 'name': 'Riya', 'said': '@Riya'}])
 
 
 class SearchTerms(unittest.TestCase):

@@ -462,3 +462,8 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.playbook-sharing-who-else-sees | Sujal Aggarwal | 2026-11-14 | as decided: editors see it in every state, and a Legal Admin sees every playbook |
 | q.legal-email-what-the-handed-off-body-carries | Harshal Kotti | 2026-11-14 | the draft opens with only the attachments: no summary, no message and no subject; the person writes the subject and the body in Outlook |
 | q.legal-email-the-modal-offers-a-summary | Harshal Kotti | 2026-11-14 | the documents and their versions only, with Cancel and Open in Outlook on the one page and no next step. His words: "I only want to keep attachments. I want to remove the summary part" |
+| q.legal-comment-word-tag-off-the-team-stored | Apoorva Ankit (chat, relayed by Vinay Khatri, 2026-11-14) | 2026-11-14 | Do not drop tha tag ask the user to add them |
+| q.legal-comment-word-tag-dismiss | Apoorva Ankit (chat, relayed by Vinay Khatri, 2026-11-14) | 2026-11-14 | Dismiss hides the prompt |
+| q.legal-comment-word-tag-who-is-asked | Apoorva Ankit (chat, relayed by Vinay Khatri, 2026-11-14) | 2026-11-14 | Lawyer admin and assignee |
+| q.legal-comment-word-tag-add-grants-the-request | Apoorva Ankit (chat, relayed by Vinay Khatri, 2026-11-14) | 2026-11-14 | Yes on the whole request |
+| q.legal-comment-word-tag-tell-the-person | Apoorva Ankit (chat, relayed by Vinay Khatri, 2026-11-14) | 2026-11-14 | In the app and email |
