@@ -1,4 +1,5 @@
 /// <reference types="office-js" />
+import { runWord } from '../../office';
 
 type TrackSetting = Word.Document['changeTrackingMode'];
 
@@ -11,14 +12,39 @@ export interface TrackTarget {
   userTrackMode: TrackSetting | null;
 }
 
-/** The reader's own Track Changes setting, read before anything in the run switches it. */
+/**
+ * The reader's own Track Changes setting, read before anything in the run switches it. A read
+ * that fails is tried once more (LB-618): without the setting, the run cannot put it back.
+ */
 export async function readUserTrackMode(run: TrackTarget) {
+  for (let tries = 0; tries < 2; tries++) {
+    try {
+      run.context.document.load('changeTrackingMode');
+      await run.context.sync();
+      return run.context.document.changeTrackingMode;
+    } catch {
+      // try again
+    }
+  }
+  return null;
+}
+
+/**
+ * [LB-618] After a batch that failed or never answered: puts the reader's setting back from a
+ * batch of its own, if it was read and the document no longer has it. Never throws.
+ */
+export async function putTrackModeBackAfterFailure(userTrackMode: TrackSetting | null) {
+  if (userTrackMode === null) return;
   try {
-    run.context.document.load('changeTrackingMode');
-    await run.context.sync();
-    return run.context.document.changeTrackingMode;
+    await runWord(async (context) => {
+      context.document.load('changeTrackingMode');
+      await context.sync();
+      if (context.document.changeTrackingMode === userTrackMode) return;
+      context.document.changeTrackingMode = userTrackMode;
+      await context.sync();
+    });
   } catch {
-    return null;
+    // best effort: Word is not answering
   }
 }
 

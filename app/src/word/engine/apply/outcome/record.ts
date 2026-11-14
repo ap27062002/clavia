@@ -1,7 +1,7 @@
 import type { ClauseRecord, ClauseRecords, EngineClause, EngineOutcome } from '../../types';
 import type { ApplyResult, CommentOutcome } from '../types';
 import { codeFor } from './codeFor';
-import { CODE_LEVEL } from './messages';
+import { type ApplyCode, CODE_LEVEL } from './messages';
 import type { ApplyTrace } from './trace';
 
 export const APPLY_DEBUG = false;
@@ -24,9 +24,34 @@ interface OutcomeArgs {
   state: RunState;
 }
 
+// the codes whose sentence says the document did not change
+const SAYS_UNCHANGED: ReadonlySet<ApplyCode> = new Set<ApplyCode>([
+  'no-change',
+  'not-found',
+  'ambiguous',
+  'low-match',
+  'too-large',
+  'old-word',
+  'unmatched-part',
+  'already-elsewhere',
+  'read-only',
+  'save-problem',
+  'error',
+  'track-unknown',
+]);
+
+/**
+ * [LB-618] The other side's matching changes are accepted before the edit is written (C-08). An
+ * apply that stops after that has changed the document, so it never says "unchanged": it says
+ * Word stopped part way, which offers Undo.
+ */
+function acceptedThenStopped(code: ApplyCode, state: RunState): ApplyCode {
+  return state.accepted > 0 && SAYS_UNCHANGED.has(code) ? 'partial' : code;
+}
+
 /** The single exit every apply goes through: the record to keep and the code to show. */
 export function buildOutcome({ clause, records, result, state }: OutcomeArgs): EngineOutcome {
-  const code = codeFor(result);
+  const code = acceptedThenStopped(codeFor(result), state);
   const level = CODE_LEVEL[code];
   const diag = state.trace.toString();
   const record: ClauseRecord = {

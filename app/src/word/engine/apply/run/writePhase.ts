@@ -64,9 +64,10 @@ async function afterRejectedWrite(
 
 async function commit(run: RunContext, args: WriteArgs): Promise<Queued | ApplyResult> {
   const writeMode = run.mode.track ? 'TrackAll' : 'Off';
-  run.context.document.changeTrackingMode = writeMode;
-  await run.context.sync();
   try {
+    // [LB-618] inside the try: a sync that fails after Word switched Track Changes still puts it back
+    run.context.document.changeTrackingMode = writeMode;
+    await run.context.sync();
     const queued = queueWrites(
       { ...args.word.target, lastInDoc: args.located.lastInDoc },
       args.word.finalPlan,
@@ -140,9 +141,11 @@ export async function writeAndVerify(run: RunContext, args: WriteArgs): Promise<
     }
     return { ...base, afterWrite: undefined, status: 'verified' };
   } catch (error) {
+    // [LB-618] written, but not checked: not shown as done
     return {
       ...base,
       status: 'applied',
+      code: 'unconfirmed',
       reason: `Could not re-read the clause: ${errorMessage(error)}`,
     };
   }

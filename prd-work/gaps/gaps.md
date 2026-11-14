@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**301 confirmed, 0 still to check, 334 dropped.**
+**304 confirmed, 0 still to check, 334 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 296 |
+| normal | 299 |
 
 | kind | rows |
 |---|---|
 | missing-action | 42 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 155 |
+| rule-differs | 158 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -57,6 +57,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.intake-work-status-control-places | 1 |
 | slice.intake-work-tabs-control-places | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
+| slice.lb-618-word-writes-fail-honestly | 3 |
 | slice.lb-622-no-legal-admin-switch | 1 |
 | slice.lb-623-hidden-sections-open-new-chat | 1 |
 | slice.lb-625-no-sample-chats | 1 |
@@ -200,7 +201,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 35 |
 | part-2-playbooks | 62 |
-| part-4-requests | 102 |
+| part-4-requests | 105 |
 | part-6-vault | 51 |
 | part-9-settings | 3 |
 | screens | 48 |
@@ -215,7 +216,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (296)
+## Confirmed: normal (299)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -344,6 +345,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.add.r.a-comparison-takes-new-versions | rule-differs | legal-document.add.r.a-comparison-takes-new-versions | A comparison takes new versions like any document, is edited like any document and is compared again (decided, the PM's 2026-11-04 ruling). | The backend takes them since #372, but the request page still shows a comparison read only ("A comparison is not edited. Edit one of the documents it compares."), offers no Upload a New Version on a comparison document, and the Compare dialog leaves every comparison version out. | fe:data/liveDoc.ts "A comparison is not edited. Edit one of the documents it compares." | slice.legal-document-comparison-editable |
 | rule-differs:legal-document.add.r.an-upload-shows-the-working-card | rule-differs | legal-document.add.r.an-upload-shows-the-working-card | a new document's upload shows the working card in the open pane, a new version's in the Upload v<n> dialog, red with Try again on a failure | the Upload a document control and the Upload button said Uploading… and Adding…, and a failure was a toast | fe:clavia/intake/UploadVersionDialog.tsx "onRetry={() => void go(run)}" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position.opens-on-the-suggestion | rule-differs | legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position | a suggestion card opens on the playbook's Starting Position; the wording Clavia suggested stays in the list, and a person's pick is kept | the card opens on the analysis's first wording, a Fallback 1 or 2 at times, so Apply with nothing picked puts in a fallback | fe:review/logic/reviewClauseRows.ts "...(options[0] ? { optionId: options[0].id } : {})," | slice.lb-608-card-opens-on-starting-position |
+| rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-track-changes-left-wrong | rule-differs | legal-document.apply-suggestion.r.a-changed-clause-is-refused | a write that fails shall leave the card open with the reason, and the card's Apply menu shall be off while its write runs | when Word does not report the reader's Track Changes setting, an Apply writes anyway and leaves Track Changes as its write left it: on for everyone after a tracked Apply, off after an untracked one (LB-618 #6) | fe:word/engine/apply/run/trackMode.ts "if (run.userTrackMode === null) return;" | slice.lb-618-word-writes-fail-honestly |
+| rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-write-has-no-time-limit | rule-differs | legal-document.apply-suggestion.r.a-changed-clause-is-refused | a write that fails shall leave the card open with the reason, and the card's Apply menu shall be off while its write runs | a Word batch that never answers leaves Apply and Undo waiting forever with the card spinning, and a write that stops after accepting the other side's changes, or whose read-back fails, says the document is unchanged or done (LB-618 #7, #13, #15) | fe:word/engine/apply/outcome/codeFor.ts "return 'save-problem';" | slice.lb-618-word-writes-fail-honestly |
+| rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-writes-run-side-by-side | rule-differs | legal-document.apply-suggestion.r.a-changed-clause-is-refused | a write that fails shall leave the card open with the reason, and the card's Apply menu shall be off while its write runs | the Word add-in runs each Apply, Undo and live-sync write in its own Word batch with no lock, so two writes interleave and one can write in the other's Track Changes mode (LB-618 #4) | fe:word/engine/office.ts "return word.run(batch);" | slice.lb-618-word-writes-fail-honestly |
 | rule-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.duplicated-sentence | rule-differs | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | Apply puts the picked wording in place of the clause's words | the review kept one quoted sentence as the clause's original while its suggestion rewrote the whole paragraph, so Apply inserted the suggestion's copy of the next sentence and left the document's own (LB-586) | be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_15.json "Never add or repeat a sentence of the contract that is outside clauseText" | slice.legal-document-apply-replaces-the-clause-words |
 | rule-differs:legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone.no-note | rule-differs | legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone | each Apply choice says beside the menu, on hover, whether it can be undone | the Apply menu lists the three choices with no word on what each does | fe:review/parts/CardControls.tsx "Apply, with a menu for how: tracked, without tracking, or with a comment." | slice.lb-636-apply-choice-notes |
 | rule-differs:legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole.cut-at-160px | rule-differs | legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole | the Apply menu shows each choice whole, as wide as its longest choice and inside the pane | the Apply menu shares the card menus' fixed 160px width and cuts each label with an ellipsis, so Apply as tracked change reads Apply as tracked cha… | fe:word/word.css "the dropdown (common/menu MENU_SURFACE_CLASS): 160 wide" | slice.lb-628-apply-menu-shows-whole-labels |

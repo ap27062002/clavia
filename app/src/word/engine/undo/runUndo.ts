@@ -38,6 +38,13 @@ export async function runUndo(
   const canReview = isApiSupported('1.4');
   const canListChanges = isApiSupported('1.6');
   traceStep(trace, 'api', { review: canReview, changes: canListChanges });
+  // [LB-618] the probes switch Track Changes on: without the reader's setting it could not be put back
+  if (userTrackMode === null && canReview) {
+    return {
+      status: 'error',
+      reason: 'Word did not report the Track Changes setting, so nothing was undone',
+    };
+  }
   if (!canListChanges) {
     return {
       status: 'error',

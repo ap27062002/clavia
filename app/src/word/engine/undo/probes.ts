@@ -8,15 +8,21 @@ import { debugLog, errorText, traceStep } from './trace';
 
 type TrackMode = Word.Document['changeTrackingMode'];
 
-/** [P3] The probes switch Track Changes on; this is what to put back afterwards. */
+/**
+ * [P3] The probes switch Track Changes on; this is what to put back afterwards. A read that fails
+ * is tried once more (LB-618).
+ */
 export async function readTrackMode(context: Word.RequestContext): Promise<TrackMode | null> {
-  try {
-    context.document.load('changeTrackingMode');
-    await context.sync();
-    return context.document.changeTrackingMode;
-  } catch {
-    return null;
+  for (let tries = 0; tries < 2; tries++) {
+    try {
+      context.document.load('changeTrackingMode');
+      await context.sync();
+      return context.document.changeTrackingMode;
+    } catch {
+      // try again
+    }
   }
+  return null;
 }
 
 export async function restoreTrackMode(context: Word.RequestContext, userMode: TrackMode | null) {

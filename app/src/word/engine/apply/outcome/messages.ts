@@ -22,6 +22,7 @@ export const APPLY_CODES = [
   'no-row',
   'already-elsewhere',
   'unconfirmed',
+  'track-unknown',
 ] as const;
 
 export type ApplyCode = (typeof APPLY_CODES)[number];
@@ -49,4 +50,5 @@ export const CODE_LEVEL: Record<ApplyCode, EngineLevel> = {
   'save-problem': 'error',
   error: 'error',
   unconfirmed: 'error',
+  'track-unknown': 'error',
 };

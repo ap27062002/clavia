@@ -1,4 +1,4 @@
-import { runWord } from '../office';
+import { isWordTimeout, runWord } from '../office';
 import { isNullish } from '../text/normalize';
 import type { ClauseRecord, ClauseRecords, EngineClause } from '../types';
 import { commentKeys, resolveUndoTexts } from './inputs';
@@ -61,6 +61,8 @@ export async function undoApply({ clause, records }: UndoArgs): Promise<UndoOutc
     if (settled && (settled.status === 'reverted' || settled.status === 'nothing')) {
       return finish(settled);
     }
+    // [LB-618] Word never answered: some redlines may already be rejected, so the row stays applied
+    if (isWordTimeout(error)) return finish({ status: 'unsafe', reason: error.message });
     return finish({ status: 'error', reason: errorText(error) });
   }
 }

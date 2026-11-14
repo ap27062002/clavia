@@ -10,10 +10,23 @@ import { readUserTrackMode } from './trackMode';
 import { writeAndVerify } from './writePhase';
 
 /** The Word body of one apply: STEPS 5-12. Every refusal is an outcome, never a throw. */
-export async function runApply(run: RunContext): Promise<ApplyResult> {
+export async function runApply(
+  run: RunContext,
+  onTrackModeRead?: (mode: RunContext['userTrackMode']) => void,
+): Promise<ApplyResult> {
   // read FIRST, before the author probe or the write switches it, so every mode puts it back exactly
   run.userTrackMode = await readUserTrackMode(run);
+  onTrackModeRead?.(run.userTrackMode);
   run.state.trace.add('api', { review: run.canReview, changes: run.canListChanges });
+  // [LB-618] a Word that has the setting (WordApi 1.4) but would not say it: the run would leave
+  // Track Changes as its write left it, on for everyone or off for everyone. Nothing is written.
+  if (run.userTrackMode === null && run.canReview) {
+    return {
+      status: 'preflight-failed',
+      code: 'track-unknown',
+      reason: 'Word did not report the Track Changes setting',
+    };
+  }
   // a document open in Viewing mode cannot take edits: say so up front, not half-way
   const mode = documentMode();
   if (mode && /readonly/i.test(mode)) {

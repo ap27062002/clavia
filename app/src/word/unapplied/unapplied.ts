@@ -66,6 +66,7 @@ const CARD_STATE: Record<string, ApplyCardState | undefined> = {
   'save-problem': 'failed',
   error: 'failed',
   unconfirmed: 'may-have-changed',
+  'track-unknown': 'failed',
 } satisfies Record<ApplyCode, ApplyCardState | undefined>;
 
 /** The card one apply code gets, or nothing where the edit reached the document. */
@@ -124,6 +125,7 @@ export const APPLY_MESSAGES: Record<ApplyCode, string> = {
   error: 'Something went wrong in Word. The document is unchanged.',
   'already-elsewhere': 'This wording is already somewhere else in the document, so nothing was changed.',
   unconfirmed: 'Word did not confirm the change. Some of it may be in the clause. Check it, then undo what landed.',
+  'track-unknown': 'Word did not say whether Track Changes is on, so nothing was changed. Try again.',
 };
 
 /** What happened, as a sentence. An unknown code gets a general sentence. */

@@ -1,10 +1,12 @@
-import { isApiSupported, runWord } from '../office';
+import { isApiSupported, isWordTimeout, runWord } from '../office';
 import { isNullish } from '../text/normalize';
 import type { ApplyMode, ClauseRecords, EngineClause, EngineOutcome } from '../types';
 import { buildOutcome, type RunState } from './outcome/record';
 import { ApplyTrace } from './outcome/trace';
 import { resolveInputs, resolveMode } from './plan/inputs';
+import type { RunContext } from './run/runContext';
 import { runApply } from './run/runApply';
+import { putTrackModeBackAfterFailure } from './run/trackMode';
 import type { ApplyResult } from './types';
 import { errorWithCode } from './word/errors';
 
@@ -63,9 +65,11 @@ export async function applyClause({
   if (refused) return finish(refused);
   const attempt = async (runInputs: typeof inputs, runFlags: typeof flags): Promise<ApplyResult> => {
     let settled: ApplyResult | undefined;
+    // read by runApply first thing; kept here so a failed batch can still put it back
+    let userTrackMode: RunContext['userTrackMode'] = null;
     try {
       return await runWord(async (context) => {
-        settled = await runApply({
+        const run: RunContext = {
           context,
           clause,
           records,
@@ -75,11 +79,19 @@ export async function applyClause({
           canReview: isApiSupported('1.4'),
           canListChanges: isApiSupported('1.6'),
           userTrackMode: null,
+        };
+        settled = await runApply(run, (mode) => {
+          userTrackMode = mode;
         });
         return settled;
       });
     } catch (error) {
+      await putTrackModeBackAfterFailure(userTrackMode);
       if (settled && SETTLED_RE.test(settled.status)) return settled;
+      // [LB-618] Word never answered: some of the edit may be in the clause, so never "unchanged"
+      if (isWordTimeout(error)) {
+        return { status: 'unsafe', afterWrite: true, code: 'unconfirmed', reason: error.message };
+      }
       return { status: 'error', reason: errorWithCode(error) };
     }
   };
