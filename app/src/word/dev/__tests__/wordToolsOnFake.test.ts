@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { sectionNumbersFor } from '@/review/logic/sectionNumbers';
+import { installSearchAnyCase } from '@/word/bridge/searchAnyCase';
 import { PARAGRAPHS_CODE } from '@/word/bridge/wordActions';
 import type { FakeDocument } from '../fakeWord';
 import { READER } from '../sampleContract';
@@ -70,6 +71,16 @@ describe.skipIf(!bundle)('the word.js tools on the fake document', () => {
     const answer = await call('search_doc_text', { query: 'injunctive relief' });
     expect(answer.success).not.toBe(false);
     expect(JSON.stringify(answer)).toContain('injunctive relief');
+  });
+
+  // LB-819: word.js searches with matchCase: true; our wrapper asks again in other cases
+  it('search_doc_text misses a heading in another case, and finds it once wrapped', async () => {
+    const before = await call('search_doc_text', { query: 'GOVERNING LAW' });
+    expect((before.result as { total_matches: number }).total_matches).toBe(0);
+    installSearchAnyCase(tools);
+    const after = await call('search_doc_text', { query: 'GOVERNING LAW' });
+    expect((after.result as { total_matches: number }).total_matches).toBeGreaterThan(0);
+    expect(JSON.stringify(after)).toContain('Governing Law');
   });
 
   it('read_doc_section reads paragraphs', async () => {

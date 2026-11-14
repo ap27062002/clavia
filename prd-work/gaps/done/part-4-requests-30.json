@@ -88,5 +88,23 @@
   "code_does": "when Word does not report the reader's Track Changes setting, an Apply writes anyway and leaves Track Changes as its write left it: on for everyone after a tracked Apply, off after an untracked one (LB-618 #6)",
   "source": "fe:word/engine/apply/run/trackMode.ts \"if (run.userTrackMode === null) return;\"",
   "reason": "LB-618: code error: the apply must not change the reader's setting; with the setting unknown it now refuses with the reason (sandbox K1)"
+ },
+ {
+  "id": "sibling-differs:legal-document.ask-in-pane.r.clavia-answers-from-the-document.word-search-misses-other-case",
+  "kind": "sibling-differs",
+  "book_id": "legal-document.ask-in-pane.r.clavia-answers-from-the-document",
+  "part": "part-4-requests",
+  "target_says": "Clavia reads the document and answers quoting it",
+  "code_does": "in the Word add-in, the hosted word.js search tool (search_doc_text) matches case exactly, so a section title in capitals is not found and Clavia says the section is not in the contract (Atlas LB-819, Cority UAT, 14 Nov)",
+  "source": "fe:word/bridge/wordTools.ts \"which publishes itself as\"",
+  "severity": "normal",
+  "slice": "slice.lb-819-word-search-any-case",
+  "feature": "feat.request-doc-playbook-ask.scope.ask-tab",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-819: book missed: the Word add-in's Ask tab has no page (f.2026-11-13-word-ask-tab-has-no-book-page); the side pane's rule says Clavia answers from the document. word.js is the add-in team's; our pane now asks again in other cases",
+  "found_by": "dev-loop LB-819",
+  "hint": "",
+  "keep_near": ""
  }
 ]

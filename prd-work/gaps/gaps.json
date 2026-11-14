@@ -8359,6 +8359,24 @@
    "keep_near": ""
   },
   {
+   "id": "sibling-differs:legal-document.ask-in-pane.r.clavia-answers-from-the-document.word-search-misses-other-case",
+   "kind": "sibling-differs",
+   "book_id": "legal-document.ask-in-pane.r.clavia-answers-from-the-document",
+   "part": "part-4-requests",
+   "target_says": "Clavia reads the document and answers quoting it",
+   "code_does": "in the Word add-in, the hosted word.js search tool (search_doc_text) matches case exactly, so a section title in capitals is not found and Clavia says the section is not in the contract (Atlas LB-819, Cority UAT, 14 Nov)",
+   "source": "fe:word/bridge/wordTools.ts \"which publishes itself as\"",
+   "severity": "normal",
+   "slice": "slice.lb-819-word-search-any-case",
+   "feature": "feat.request-doc-playbook-ask.scope.ask-tab",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-819: book missed: the Word add-in's Ask tab has no page (f.2026-11-13-word-ask-tab-has-no-book-page); the side pane's rule says Clavia answers from the document. word.js is the add-in team's; our pane now asks again in other cases",
+   "found_by": "dev-loop LB-819",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "sibling-differs:legal-document.ask-in-pane.r.where-the-chat-is-kept.word-one-chat-per-tab",
    "kind": "sibling-differs",
    "book_id": "legal-document.ask-in-pane.r.where-the-chat-is-kept",

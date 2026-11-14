@@ -7,14 +7,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**318 confirmed, 0 still to check, 335 dropped.**
+**319 confirmed, 0 still to check, 335 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 313 |
+| normal | 314 |
 
 | kind | rows |
 |---|---|
@@ -26,7 +26,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | access | 19 |
 | stale-code | 7 |
 | missing-automation-file | 1 |
-| sibling-differs | 1 |
+| sibling-differs | 2 |
 
 | slice | rows |
 |---|---|
@@ -74,6 +74,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-652-account-menu-look | 3 |
 | slice.lb-779-login-page-look | 3 |
 | slice.lb-780-settings-modal | 2 |
+| slice.lb-819-word-search-any-case | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -208,7 +209,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 36 |
 | part-2-playbooks | 64 |
-| part-4-requests | 115 |
+| part-4-requests | 116 |
 | part-6-vault | 51 |
 | part-9-settings | 4 |
 | screens | 48 |
@@ -223,7 +224,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (313)
+## Confirmed: normal (314)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -430,6 +431,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-legal-document-lastedited-is | rule-differs | legal-document.f.last-edited | q.legal-document-last-edited-by, answered: lastEdited holds the platform user, written whenever a person saves a version. | No automation and no screen writes lastEdited. The version writer in Document Add records who made the version on the version only, and never sets lastEdited on the document. | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "Map version = [n: n, name: vname" | slice.legal-document-reclaim-as-version |
 | seed:legal-document-the-deployed-send-picks | rule-differs | legal-request.f.envelopes | q.legal-request-signing-service-default, answered: DocuSign is the default, and nobody may send for signature until DocuSign is connected. | Signing v9 sends with Clavia e-sign when the caller names no service, and never checks that any service is connected. It then locks the documents and writes a sent-for-signature line. Nothing in the app calls this run yet. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_9.json "provider: str(p.provider) ?: 'clavia'" | slice.legal-request-signing |
 | seed:legal-request-status-stayed-new-unassigned | rule-differs | screen.requester-portal | feat.intake-requester-view.scope.status-words: the plain-language status the requester page shows never disagrees with the timeline (pm:request-2026-10-28.md "The status contradicted the activity"). | The requester page reads only the assignee: with no assignee it says Waiting to be picked up by legal. It never reads handling or delegatedTo, so a request a routing rule handed to Clavia (handling ai) still reads as not picked up, and its status stays New, since routing does not set the status. | fe:clavia/intake/RequesterPortal.tsx "Waiting to be picked up by legal" | slice.requester-portal-status-words |
+| sibling-differs:legal-document.ask-in-pane.r.clavia-answers-from-the-document.word-search-misses-other-case | sibling-differs | legal-document.ask-in-pane.r.clavia-answers-from-the-document | Clavia reads the document and answers quoting it | in the Word add-in, the hosted word.js search tool (search_doc_text) matches case exactly, so a section title in capitals is not found and Clavia says the section is not in the contract (Atlas LB-819, Cority UAT, 14 Nov) | fe:word/bridge/wordTools.ts "which publishes itself as" | slice.lb-819-word-search-any-case |
 | sibling-differs:legal-document.ask-in-pane.r.where-the-chat-is-kept.word-one-chat-per-tab | sibling-differs | legal-document.ask-in-pane.r.where-the-chat-is-kept | a chat in a document's Ask Clavia tab is kept for the person who had it, and reopens only in that document's Ask Clavia tab | the Word add-in's Ask Clavia tab keeps one chat for the whole browser tab with no tie to a document, so opening a second document in Word on the web reopens the first document's chat and Clavia answers about the wrong contract (Atlas LB-759, Cority case 654139) | fe:ask/AskScreen.tsx "const CHAT_ID_KEY = 'word-pane-chat-id'" | slice.word-ask-chat-per-document |
 | stale-code:legal-activity.legal-intake-docusign-send | stale-code | legal-activity.legal-intake-docusign-send | the target book has no page for legal-activity.legal-intake-docusign-send. | Legal Intake \| DocuSign v5 is deployed and can send a real DocuSign envelope, sync it and remind, but no screen, no callable and no other run calls it, and the book has no page for it. The decided ruling makes DocuSign the default way to send for signature, so either this run is owed a start and a page, or it should go. | be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_5.json "Legal Intake \| DocuSign" | slice.legal-activity-legal-intake-docusign-send |
 | stale-code:legal-activity.legal-intake-mask-at-completion | stale-code | legal-activity.legal-intake-mask-at-completion | the target book has no page for legal-activity.legal-intake-mask-at-completion. | Legal Intake \| Mask at completion is still saved and replaces a Done request's detail and its note and reply words for good. Nothing calls it any more (Update Field v11 and Signing do not), and the book says nothing is masked, so it is code the target does not want and it is not deleted. | be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json "Legal Intake \| Mask at completion" | slice.legal-activity-legal-intake-mask-at-completion |

@@ -1,3 +1,4 @@
+import { installSearchAnyCase } from './searchAnyCase';
 import type { BridgeResult } from './types';
 
 // The add-in's app script loads office.js and the Word tool bundle, which publishes itself as
@@ -15,7 +16,10 @@ const REPLY_TIMEOUT_MS = 15000;
 
 function getWordTools(): WordTool[] | undefined {
   const tools = (window as { WORD_TOOLS?: unknown }).WORD_TOOLS;
-  return Array.isArray(tools) && tools.length > 0 ? (tools as WordTool[]) : undefined;
+  if (!Array.isArray(tools) || tools.length === 0) return undefined;
+  // the pane polls this from its first render, so the agent's searches are wrapped before its first turn (LB-819)
+  installSearchAnyCase(tools as WordTool[]);
+  return tools as WordTool[];
 }
 
 export function isWordReady(): boolean {
