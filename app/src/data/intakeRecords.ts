@@ -480,7 +480,7 @@ export interface LegalEnvelopeSigner {
 /** One signature request as Legal Intake | Signing keeps it (legal-request.f.envelopes). */
 export interface LegalEnvelope {
   id?: string
-  /** out | signed | declined | voided | expired */
+  /** draft | out | signed | declined | voided | expired | discarded */
   state?: string
   sent?: number
   /** epoch ms: when it stopped being out */
@@ -490,6 +490,8 @@ export interface LegalEnvelope {
   by?: { userId?: string; name?: string; email?: string }
   provider?: string
   docs?: { documentId?: string; v?: number }[]
+  /** LB-616: a draft's documents while it waits in DocuSign; `docs` takes them once it is sent */
+  handoff?: { docs?: { documentId?: string; v?: number }[]; at?: number }
   signers?: LegalEnvelopeSigner[]
   /** the DocuSign side, kept by Legal Intake | DocuSign: its envelope, its status, and when the
    *  signed PDF and the certificate were kept (`keptAt`), when the sync found it changed inside

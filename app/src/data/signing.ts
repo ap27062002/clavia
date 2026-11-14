@@ -161,21 +161,14 @@ export function useEnvelopeSync() {
 }
 
 /**
- * LB-616: opens the draft's prepare page in a new tab, once DocuSign has made the draft. Nothing
- * opens before that, so a handoff that fails leaves the person on the request page with the reason
- * and no stray tab. A browser that refuses a tab opened this long after the click answers false:
- * the caller offers the link instead, which the person's own click always opens.
+ * LB-616, LB-620: takes this tab to DocuSign's send page, once DocuSign has made the draft. Nothing
+ * leaves before that, so a handoff that fails keeps the person on the request page with the reason.
+ * DocuSign brings this same tab back to the request after Send, Save or Cancel, and the request page
+ * reads it then. No second tab: a browser blocks a tab opened ten seconds after the click, and two
+ * copies of the request would be open once DocuSign returns.
  */
-export function openDocuSign(url: string): boolean {
-  const tab = typeof window !== 'undefined' ? window.open(url, '_blank') : null
-  if (!tab) return false
-  try {
-    // the draft's page is DocuSign's: it gets no handle back to this one
-    tab.opener = null
-  } catch {
-    // a tab that already left this origin has no handle to drop
-  }
-  return true
+export function goToDocuSign(url: string) {
+  window.location.assign(url)
 }
 
 export function useSendForSignature() {

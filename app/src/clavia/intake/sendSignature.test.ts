@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
-import { canSendOn, deleteBlock, draftBlock, draftLabel, headerSendOn, firstPick, isSendable, newVersionBlock, openCommentsWarning, sendMenuBlock, pickedVersion, sendableVersion, sendableVersions, shownNumber, sentVersion, providerOf, signerProblem } from './sendSignature'
+import { canSendOn, deleteBlock, draftBlock, draftLabel, headerSendOn, firstPick, isSendable, newVersionBlock, openCommentsWarning, sendMenuBlock, pickedVersion, sendableVersion, sendableVersions, shownNumber, sentVersion, providerOf, signerProblem, docusignReturn } from './sendSignature'
 
 const doc = (id: string, versions: number, signing?: string): IntakeDocument => ({
   id,
@@ -202,5 +202,22 @@ describe('LB-616: the dialog picks the documents and opens a DocuSign draft', ()
   it('counts the documents on the button', () => {
     expect(draftLabel(1)).toBe('Open in DocuSign')
     expect(draftLabel(3)).toBe('Open 3 in DocuSign')
+  })
+})
+
+describe("DocuSign's send page returning to the request (LB-620)", () => {
+  it('reads DocuSign for a send only, whatever the case DocuSign writes it in', () => {
+    expect(docusignReturn('Send')).toMatchObject({ read: true, reopen: false })
+    expect(docusignReturn('send')?.read).toBe(true)
+  })
+
+  it('reads nothing for a save, a cancel, a closed session or an error, and offers to open it again', () => {
+    for (const e of ['Save', 'Cancel', 'SessionEnd', 'Error', 'TTL']) expect(docusignReturn(e)).toMatchObject({ read: false, reopen: true })
+    expect(docusignReturn('Save')?.said).toBe('Saved in DocuSign as a draft. Send it there, or open it again.')
+  })
+
+  it('does nothing when the address carries no event', () => {
+    expect(docusignReturn('')).toBeNull()
+    expect(docusignReturn('  ')).toBeNull()
   })
 })

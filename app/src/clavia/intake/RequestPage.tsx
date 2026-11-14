@@ -208,13 +208,13 @@ import SendForSignatureDialog from './SendForSignatureDialog'
 import { safeFileName, saveFromUrl } from '@/lib/saveFile'
 import { ChangeSignerDialog, useRemindSigners, VoidDialog } from './SigningDialogs'
 import { docSigning, docSigningMenu, envelopeForDoc, liveEnvelopes, readyToComplete, remindableEnvelopeFor, type DocSigning } from './envelopeCard'
-import { canSendOn, deleteBlock, headerSendOn, firstPick, isSendable, newVersionBlock, sendMenuBlock, providerOf, type SignatureDoc } from './sendSignature'
+import { canSendOn, deleteBlock, docusignReturn, headerSendOn, firstPick, isSendable, newVersionBlock, sendMenuBlock, providerOf, type SignatureDoc } from './sendSignature'
 import { lookingAt } from './versionName'
 import { versionLocked, withVersionDoc } from './versionDoc'
 import { needsOwnDoc, ownDocLine, useVersionDocs } from './ownVersionDoc'
 import { useVersionWords } from './versionWords'
 import { remoteDocs, type RemoteDocs } from './remoteDocs'
-import { LEGAL_INTAKE_DOCUSIGN_CALL, sendBindingFor, useDocuSignHandoff, useEnvelopeAction, useEnvelopeSync, useSendForSignature } from '@/data/signing'
+import { LEGAL_INTAKE_DOCUSIGN_CALL, goToDocuSign, sendBindingFor, useDocuSignHandoff, useEnvelopeAction, useEnvelopeSync, useSendForSignature } from '@/data/signing'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
 
@@ -1416,26 +1416,85 @@ export default function RequestPage() {
   // null: closed; otherwise the document it opens with, '' for the one on screen
   const [sigOpen, setSigOpen] = useState<string | null>(null)
   const { send: sendForSignature } = useSendForSignature()
-  // LB-616, the handoff: the picked documents go to DocuSign as one draft and DocuSign's prepare
-  // page opens in a new tab. The envelope handed off, so the request reads it from DocuSign once
-  // when the person comes back to this tab, and shows Out for signature at once if they sent it.
+  // LB-616, the handoff: the picked documents go to DocuSign as one draft and this tab goes to its
+  // send page (LB-620). DocuSign is read when that page sends the tab back (below) and by its events;
+  // never before Send, which would find the draft and hold the real read for DocuSign's 15 minutes.
   const { handoff: handToDocuSign } = useDocuSignHandoff()
   const syncEnvelope = useEnvelopeSync()
-  const [handedOff, setHandedOff] = useState<{ requestId: string; envelopeId: string } | null>(null)
+  // LB-620: after Send, Save or Cancel on DocuSign's send page, DocuSign sends that tab back here
+  // with our envelope (dsEnv), its own (envelopeId) and what happened (event). A send is read from
+  // DocuSign once, which confirms it and keeps its signers; the backend takes the state from
+  // DocuSign's answer, never from the address. The three are taken out of the address first, so a
+  // reload or Back does not read again.
+  const returnedFrom = useRef('')
   useEffect(() => {
-    if (!handedOff) return
-    const back = () => {
-      if (document.visibilityState !== 'visible') return
-      setHandedOff(null)
-      syncEnvelope(handedOff.requestId, handedOff.envelopeId)
+    const back = docusignReturn(params.get('event') ?? '')
+    const dsEnv = params.get('dsEnv') ?? ''
+    // once the address is clean, the same draft saved or closed again later is a new return
+    if (!back) returnedFrom.current = ''
+    if (!back || !r?.id) return
+    const key = `${r.id}:${dsEnv}:${params.get('event')}`
+    if (returnedFrom.current === key) return
+    returnedFrom.current = key
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p)
+        for (const k of ['event', 'dsEnv', 'envelopeId']) next.delete(k)
+        return next
+      },
+      { replace: true },
+    )
+    if (back.read && dsEnv) {
+      toast.success(back.said)
+      syncEnvelope(r.id, dsEnv)
         .catch(() => {
-          // the hourly read and DocuSign's own events still bring it; nothing to tell the person
+          // DocuSign's events and the scheduled read still bring it; nothing to tell the person
         })
         .finally(() => refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument))
+      return
     }
-    document.addEventListener('visibilitychange', back)
-    return () => document.removeEventListener('visibilitychange', back)
-  }, [handedOff, syncEnvelope, refresh])
+    // still a draft: nothing to read. Open it again hands the same documents over once more, and
+    // the backend reopens that draft with a fresh link rather than making a second one
+    const draft = (r.envelopes ?? []).find((e) => e.id === dsEnv && e.state === 'draft')
+    const documents = (draft?.handoff?.docs ?? []).flatMap((x) => (x.documentId && x.v ? [{ documentId: x.documentId, v: x.v }] : []))
+    const requestId = r.id
+    toast(back.said, {
+      duration: Infinity,
+      ...(back.reopen && documents.length
+        ? {
+            action: {
+              label: 'Open DocuSign again',
+              onClick: () => {
+                handToDocuSign({ requestId, documents })
+                  .then(({ prepareUrl }) => goToDocuSign(prepareUrl))
+                  .catch((e: unknown) => toast.error(e instanceof Error && e.message ? e.message : 'DocuSign could not be opened again.'))
+              },
+            },
+          }
+        : {}),
+    })
+  }, [params, r?.id, r?.envelopes, setParams, syncEnvelope, handToDocuSign, refresh])
+  // LB-620: signatures, declines and the signed copy reach our records from DocuSign's events with
+  // nobody on the page. While an envelope here is a draft or out, a visible page re-reads our
+  // records every 45 seconds and when it comes back into view; never DocuSign itself.
+  const envelopePending = (r?.envelopes ?? []).some((e) => e.state === 'draft' || e.state === 'out')
+  useEffect(() => {
+    if (!envelopePending) return
+    let last = 0
+    const again = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 1000) return
+      last = Date.now()
+      refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+    }
+    const timer = setInterval(again, 45_000)
+    window.addEventListener('focus', again)
+    document.addEventListener('visibilitychange', again)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', again)
+      document.removeEventListener('visibilitychange', again)
+    }
+  }, [envelopePending, refresh])
   const { run: envelopeAction } = useEnvelopeAction()
   // Remind signers in a document's ⋯ menu (LB-521)
   const { remind: remindSigners, isPending: reminding } = useRemindSigners(r?.id ?? '', () => refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument))
@@ -3838,11 +3897,10 @@ export default function RequestPage() {
           // LB-616: the documents alone go to DocuSign (legal-request.r.the-send-hands-the-documents-to-docusign);
           // nobody is named here (legal-request.r.the-send-dialog-picks-documents-alone)
           onSend={async (picked: SignatureDoc[]) => {
-            const { prepareUrl, envelopeId } = await handToDocuSign({
+            const { prepareUrl } = await handToDocuSign({
               requestId: r.id,
               documents: picked.map((p) => ({ documentId: p.docId, v: p.v })),
             })
-            setHandedOff({ requestId: r.id, envelopeId })
             return prepareUrl
           }}
         />

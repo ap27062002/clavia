@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.send-shows-late",
+  "kind": "rule-differs",
+  "book_id": "legal-request.r.the-send-hands-the-documents-to-docusign",
+  "part": "part-4-requests",
+  "target_says": "the app keeps the envelope's id so it can follow what happens to it afterwards; nothing is out until the person presses send in DocuSign, and the status moves when DocuSign reports it sent",
+  "code_does": "the page read DocuSign the first time its tab was visible again, often before Send, which held the real read for DocuSign's 15 minutes; the tab DocuSign's send page returns to with event=Send read nothing; the toast reused DocuSign's one-time link for ever; an open page showed signatures only after a reload",
+  "source": "fe:clavia/intake/RequestPage.tsx \"syncEnvelope(handedOff.requestId, handedOff.envelopeId)\"",
+  "severity": "normal",
+  "slice": "slice.legal-request-docusign-send-page-returns",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-620 UI asks from the backend team, 2026-11-14 (Legal Intake | DocuSign actions v10, uacode #61892, tested on QA RQ-9971): Send at 13:27:23 showed at 13:28:37 only after another tab read DocuSign; a read at 13:22:16, before Send, would have held the next read until 13:38",
+  "found_by": "check-today-lb-620",
+  "hint": "",
+  "keep_near": ""
+ }
+]

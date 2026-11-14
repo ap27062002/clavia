@@ -139,11 +139,25 @@ export function draftBlock(args: { docs: SignatureDoc[]; connected: boolean }): 
 /** LB-616: the dialog's button. The envelope is made as a DocuSign draft and opened there. */
 export const draftLabel = (n: number) => (n > 1 ? `Open ${n} in DocuSign` : 'Open in DocuSign')
 
-/** LB-616: the toast once the draft is open in its own tab. */
-export const draftSaid = 'The draft is open in DocuSign. Add the signers, place the fields and send it there.'
-
-/** LB-616: the toast when the browser refused the new tab: the draft is made, and its link is on the toast. */
-export const draftReadySaid = 'The DocuSign draft is ready. Open it to add the signers, place the fields and send it.'
+/**
+ * LB-620: what the request page says when DocuSign's send page sends its tab back here, by the
+ * `event` DocuSign adds to the address (Send, Save, Cancel, SessionEnd, Error), compared without
+ * case. `read` says whether the page reads DocuSign for it: only a send has anything new to read.
+ */
+export function docusignReturn(event: string): { said: string; read: boolean; reopen: boolean } | null {
+  switch (event.trim().toLowerCase()) {
+    case '':
+      return null
+    case 'send':
+      return { said: 'Sent from DocuSign. It shows as out for signature in a moment.', read: true, reopen: false }
+    case 'save':
+      return { said: 'Saved in DocuSign as a draft. Send it there, or open it again.', read: false, reopen: true }
+    case 'cancel':
+      return { said: 'Closed in DocuSign without sending. It is still a draft there.', read: false, reopen: true }
+    default:
+      return { said: 'DocuSign closed before the draft was sent. Open it again to send it.', read: false, reopen: true }
+  }
+}
 
 /** What stops a document whose envelope expired: it stays locked, and Send again restarts it. */
 const EXPIRED = 'The signing link expired, so it stays locked. Use Send again in the document’s ⋯ menu.'

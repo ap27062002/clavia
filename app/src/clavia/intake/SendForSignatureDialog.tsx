@@ -16,7 +16,7 @@ import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { RunCard } from '@/clavia/shared/WorkingCard'
 import { WAIT, draftWork, samePicks, type Work } from '@/clavia/shared/waitCards'
 import { toast } from 'sonner'
-import { EnvelopeAlreadyOut, openDocuSign } from '@/data/signing'
+import { EnvelopeAlreadyOut, goToDocuSign } from '@/data/signing'
 import { FINISH_HOLD_MS, runWork, type WorkRun } from '@/clavia/shared/workingSteps'
 import { ListFrom } from '@/clavia/shared/Menus'
 import { Tile, extOf } from '@/clavia/shared/cells'
@@ -25,8 +25,6 @@ import {
   type SignatureDoc,
   draftBlock,
   draftLabel,
-  draftReadySaid,
-  draftSaid,
   isSendable,
   openCommentsWarning,
   pickedVersion,
@@ -60,6 +58,7 @@ const PLUS = (
 const versionsSaid = (n: number) => (n === 1 ? '1 version' : `${n} versions`)
 
 type Menu = { kind: 'add' | 'doc' | 'ver'; at: number; anchor: HTMLElement } | null
+
 
 export default function SendForSignatureDialog({
   docs,
@@ -117,7 +116,8 @@ export default function SendForSignatureDialog({
       setAlreadyOut(false)
       setWork(draftWork(picked.map((p) => ({ name: byId.get(p.docId) ? short(byId.get(p.docId)!) : '', v: shownNumber(byId.get(p.docId)!, p.v) }))))
     }
-    // the person stays on this page while the draft is made; DocuSign opens only once it exists
+    // the person stays on this page while the draft is made; this tab goes to DocuSign only once it
+    // exists, and DocuSign brings it back to the request after Send (LB-620)
     let url = ''
     const end = await runWork(
       async () => {
@@ -135,9 +135,7 @@ export default function SendForSignatureDialog({
       },
     )
     if (!end.done) return
-    // the browser refused the tab: the toast carries the link instead
-    if (openDocuSign(url)) toast.success(draftSaid)
-    else toast.success(draftReadySaid, { duration: Infinity, action: { label: 'Open DocuSign', onClick: () => window.open(url, '_blank', 'noopener') } })
+    goToDocuSign(url)
     hold.current = setTimeout(close, FINISH_HOLD_MS)
   }
 
