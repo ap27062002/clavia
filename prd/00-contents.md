@@ -149,7 +149,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 8 | 0 | 7 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 11 | 0 | 10 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 5 |
-| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 35 | 3 | 28 |
+| [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 36 | 3 | 29 |
 | [Open a document in Word or Google Docs](part-4-requests/legal-document/open-in-editor.md) | legal-document.open-in-editor | action | draft | 12 | 2 | 10 |
 | [Clavia proposes edits to a request's document from a chat](part-4-requests/legal-document/propose-edits-by-chat.md) | legal-document.propose-edits-by-chat | action | draft | 8 | 2 | 8 |
 | [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 7 | 1 | 9 |
@@ -451,6 +451,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Phase 1 turns off the side pane beside a request's document and makes its comments read only; the document's other actions stay](decisions/dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only.md) | dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only | decision | agreed | 0 | 0 | 0 |
 | [On the forgot and update password pages the reason goes as soon as the person types](decisions/dec.2026-11-14.reset-pages-reason-clears-on-typing.md) | dec.2026-11-14.reset-pages-reason-clears-on-typing | decision | agreed | 0 | 0 | 0 |
 | [The company name is set once per environment by the team, and no screen edits it for now](decisions/dec.2026-11-14.the-company-name-is-set-per-environment-and-no-screen-edits-it.md) | dec.2026-11-14.the-company-name-is-set-per-environment-and-no-screen-edits-it | decision | agreed | 0 | 0 | 0 |
+| [The latest edits to a request's document show on their own, as soon as they reach the app](decisions/dec.2026-11-14.the-latest-edits-show-on-their-own.md) | dec.2026-11-14.the-latest-edits-show-on-their-own | decision | agreed | 0 | 0 | 0 |
 | [The requester view reads the whole intake settings row to show the company name](decisions/dec.2026-11-14.the-requester-view-reads-the-whole-settings-row.md) | dec.2026-11-14.the-requester-view-reads-the-whole-settings-row | decision | agreed | 0 | 0 | 0 |
 | [The Word sign-in dialog shows only the card, with no brand half](decisions/dec.2026-11-14.word-dialog-shows-only-the-card.md) | dec.2026-11-14.word-dialog-shows-only-the-card | decision | agreed | 0 | 0 | 0 |
 

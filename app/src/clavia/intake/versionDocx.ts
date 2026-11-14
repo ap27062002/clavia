@@ -4,24 +4,27 @@
 // stored file (what was uploaded, or the comparison Compare saved), and the live doc behind the
 // document (`artifactId`), which takes Word's synced edits, Clavia's applied edits and anything typed
 // before this change. Opening a version NEVER makes a file: it shows the stored file, and when the
-// live doc has words that file lacks, it says so, with a button that makes a Word file with them
-// (`Legal Document | Word Comments` op write, the file Download gives) for the person who clicks.
+// live doc has words that file lacks, the Word file with them is made (`Legal Document | Word
+// Comments` op write, the file Download gives) for the person viewing, with no click (LB-506).
 //
 //   - a saved comparison: its stored .docx, the redline in it as w:ins/w:del (the file Download
 //     gives); an old comparison with no .docx has no Word file and is drawn from its marks
 //   - an older version as uploaded: its stored file
 //   - "v<n> with edits": the stored file, saying the edits made in it are not shown; Show with edits
 //     makes the Word file from the snapshot kept when the next version came (LB-459)
-//   - the newest version: its stored file. While the live doc is still at the revision the version
-//     was stored at, that is all; once it has moved on (or cannot be read), a line says the file is
-//     as uploaded, and Show with latest edits makes the Word file from the live doc
+//   - the newest version, or any version with a live doc of its own (LB-561): its stored file while
+//     the live doc is still at the revision the version was stored at. Once the live doc moves on
+//     (Word's sync, Clavia's applied edits), the Word file with the latest words is made and swapped
+//     in ON ITS OWN, a few seconds after the edits settle (LB-506, Apoorva Ankit 2026-11-14: "show as
+//     soon as changes are done"); the file on show stays meanwhile, with a quiet Updating line. When
+//     the revision cannot be read, a line says the edits may not be shown, with its button
 //   - no stored .docx and no live doc: nothing to draw as Word; the pane shows the stored text
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import { isRedlineVersion } from '@/clavia/intake/CompareDialog'
 import type { LiveVersion } from '@/clavia/intake/requestDocuments'
 import { onWrite } from '@/documentHost/web/written'
-import { failureMessage, readOutline, useDocApi, useWordFile } from '@/data'
+import { failureMessage, useDocApi, useWordFile } from '@/data'
 
 export const isDocxFile = (v: Pick<LiveVersion, 'file' | 'url'>) => !!v.url && /\.docx$/i.test(v.file ?? '')
 
@@ -128,21 +131,343 @@ export function paneBody(view: Pick<VersionDocx, 'url' | 'checking'>): 'file' | 
   return view.checking ? 'checking' : 'text'
 }
 
-/** Made files, by `madeKey`: one click per person and per words in this tab. A failure is never kept. */
+/**
+ * Made files and makes in flight, by `madeKey`: one make per person and per words in this tab,
+ * shared by every pane on show (the request page and the panel beside a chat). A failure is never kept.
+ */
 const made = new Map<string, string>()
+const making = new Map<string, Promise<MadeCopy>>()
+
+// Every make stores a new file (`/api/file/asset/download/<id>`, a lasting address read with the
+// session's cookie, as a stored version's file is), so a made file is also kept in sessionStorage:
+// a reload in this tab uses it again instead of making another. A store that throws keeps nothing.
+const MADE_PREFIX = 'lb.madeDocx:'
+export const madeStorageKey = (key: string) => MADE_PREFIX + key
+function session(): Storage | null {
+  try {
+    return typeof sessionStorage === 'undefined' ? null : sessionStorage
+  } catch {
+    return null
+  }
+}
+function keptFile(key: string): string | undefined {
+  const mem = made.get(key)
+  if (mem) return mem
+  try {
+    const url = session()?.getItem(madeStorageKey(key))
+    if (url) made.set(key, url)
+    return url || undefined
+  } catch {
+    return undefined
+  }
+}
+function keepFile(key: string, url: string) {
+  made.set(key, url)
+  try {
+    session()?.setItem(madeStorageKey(key), url)
+  } catch {
+    // not kept past this tab's memory
+  }
+}
+
+/** A made file that can no longer be fetched or drawn: forgotten, so the next ask makes it again. */
+export function forgetMade(url: string) {
+  for (const [k, u] of made) if (u === url) made.delete(k)
+  try {
+    const s = session()
+    if (!s) return
+    const gone: string[] = []
+    for (let i = 0; i < s.length; i++) {
+      const k = s.key(i)
+      if (k?.startsWith(MADE_PREFIX) && s.getItem(k) === url) gone.push(k)
+    }
+    gone.forEach((k) => s.removeItem(k))
+  } catch {
+    // nothing kept to forget
+  }
+}
+
+export type MadeCopy = { url: string } | { error: string }
+
+/** Makes the Word file for `key` once: a second ask, during the make or after it, gets the same file. */
+export function makeOnce(key: string | null, make: () => Promise<MadeCopy>): Promise<MadeCopy> {
+  if (!key) return make()
+  const kept = keptFile(key)
+  if (kept) return Promise.resolve({ url: kept })
+  const running = making.get(key)
+  if (running) return running
+  const p = make()
+    .then((r) => {
+      if ('url' in r) keepFile(key, r.url)
+      return r
+    })
+    .finally(() => making.delete(key))
+  making.set(key, p)
+  return p
+}
 
 const NOT_MADE = 'the Word file could not be made'
+
+// ── following the live doc (LB-506) ──
+//
+// Word's edits reach the live doc through the Editor Sync (about every 30 s); Clavia's applied
+// edits at once. The pane asks the live doc's revision every FOLLOW_POLL_MS while it is in view
+// (a `?sinceRev=` read: only what changed, so an unchanged doc answers a few bytes), and at once when
+// the tab is shown or focused again, or this page writes to it. When the revision has moved past the
+// file on show, the Word file is made FOLLOW_SETTLE_MS after the last move, one make at a time.
+
+/** How often a pane on show asks the live doc's revision: 5 light reads a minute. */
+export const FOLLOW_POLL_MS = 12_000
+/** The wait after the live doc's last move before the Word file is made, so a burst of edits makes one file. */
+export const FOLLOW_SETTLE_MS = 4_000
+/** The same wait while the version is open in Word: its autosaves move the revision every ~30 s, so wait for a quiet. */
+export const FOLLOW_SETTLE_WORD_MS = 10_000
+/** The longest wait between reads after failures (the wait doubles from FOLLOW_POLL_MS). */
+export const FOLLOW_POLL_MAX_MS = 120_000
+/** Reads asked this close together (a tab shown and focused at once) are one read. */
+const COALESCE_MS = 1_000
+
+/** The wait before the next read, after `failures` failed reads in a row (a refusal, a 429, no network). */
+export const nextPollDelay = (failures: number) => Math.min(FOLLOW_POLL_MAX_MS, FOLLOW_POLL_MS * 2 ** Math.max(0, Math.min(failures, 8)))
+
+/** The light read of the live doc's revision: only what changed since `known`, or the outline when none is known. */
+export const revisionPath = (artifactId: string, known: number | null) =>
+  known === null ? `/api/doc/${artifactId}/outline` : `/api/doc/${artifactId}?sinceRev=${known}`
+
+/** The revision in an outline or a `?sinceRev=` answer, or null. */
+export function readRevision(body: unknown): number | null {
+  const r = body && typeof body === 'object' ? (body as { revision?: unknown }).revision : undefined
+  return typeof r === 'number' ? r : null
+}
+
+/** What the page tells the poll: whether it is in view, and when it is shown or focused again. */
+export interface PageSignals {
+  visible: () => boolean
+  on: (event: 'visibilitychange' | 'focus', fn: () => void) => () => void
+}
+
+/** The browser's own signals; a page with no document (a test, the server) is always in view and never told. */
+export function browserPage(): PageSignals {
+  return {
+    visible: () => typeof document === 'undefined' || document.visibilityState !== 'hidden',
+    on: (event, fn) => {
+      const target: EventTarget | undefined = event === 'focus' ? (typeof window === 'undefined' ? undefined : window) : typeof document === 'undefined' ? undefined : document
+      if (!target) return () => {}
+      target.addEventListener(event, fn)
+      return () => target.removeEventListener(event, fn)
+    },
+  }
+}
+
+/**
+ * Calls `read` every `everyMs` while the page is in view, and at once when it is shown or focused
+ * again (the two together are one read). `read` answers whether it worked: after failures the wait
+ * doubles up to FOLLOW_POLL_MAX_MS, and a good read brings it back to `everyMs`. Returns stop.
+ */
+export function pollWhileVisible({ read, everyMs, page }: { read: () => Promise<boolean>; everyMs: number; page: PageSignals }): () => void {
+  let stopped = false
+  let failures = 0
+  let running = false
+  let lastAt = -Infinity
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const delay = () => Math.min(FOLLOW_POLL_MAX_MS, everyMs * 2 ** Math.min(failures, 8))
+  const schedule = () => {
+    if (timer) clearTimeout(timer)
+    timer = stopped ? null : setTimeout(tick, delay())
+  }
+  const run = () => {
+    running = true
+    lastAt = Date.now()
+    void read()
+      .then(
+        (ok) => ok,
+        () => false,
+      )
+      .then((ok) => {
+        running = false
+        failures = ok ? 0 : failures + 1
+        schedule()
+      })
+  }
+  function tick() {
+    timer = null
+    if (stopped) return
+    if (page.visible() && !running) run()
+    else schedule()
+  }
+  const now = () => {
+    if (stopped || running || !page.visible() || Date.now() - lastAt < COALESCE_MS) return
+    run()
+  }
+  schedule()
+  const offShown = page.on('visibilitychange', now)
+  const offFocus = page.on('focus', now)
+  return () => {
+    stopped = true
+    if (timer) clearTimeout(timer)
+    offShown()
+    offFocus()
+  }
+}
+
+export interface FollowState {
+  /** the up-to-date Word file is being made */
+  building: boolean
+  /** the last good made file, and the revision it was made from */
+  made: { url: string; revision: number } | null
+  /** the last make failed, for this revision; the file on show is kept */
+  failed: { revision: number; why: string } | null
+}
+
+/**
+ * Makes the up-to-date Word file on its own when the live doc moves past the file on show: after
+ * `settleMs` with no newer revision, never two at once, once per revision (a failed revision waits
+ * for Try again, `retry`, or a newer revision). Plain timers, no React, so it is tested with fake timers.
+ */
+export class LiveFollower {
+  private state: FollowState = { building: false, made: null, failed: null }
+  private target: number | null = null
+  private timer: ReturnType<typeof setTimeout> | null = null
+  private stopped = false
+  private readonly settleMs: () => number
+  private readonly make: (revision: number) => Promise<MadeCopy>
+  private readonly onChange: (s: FollowState) => void
+
+  constructor({ make, onChange, settleMs = FOLLOW_SETTLE_MS }: { make: (revision: number) => Promise<MadeCopy>; onChange: (s: FollowState) => void; settleMs?: number | (() => number) }) {
+    this.make = make
+    this.onChange = onChange
+    this.settleMs = typeof settleMs === 'number' ? () => settleMs : settleMs
+  }
+
+  /** The live doc is at `revision`; `lacks` is true when the stored file lacks its words (`wordCopyFrom` is `latest`). */
+  saw(revision: number | null, lacks: boolean) {
+    if (this.stopped) return
+    if (revision === null || !lacks) {
+      this.target = null
+      this.clear()
+      return
+    }
+    if (revision === this.target && (this.timer || this.state.building)) return
+    this.target = revision
+    if (this.state.made?.revision === revision || this.state.failed?.revision === revision) return this.clear()
+    this.clear()
+    if (!this.state.building) this.timer = setTimeout(() => this.fire(), this.settleMs())
+  }
+
+  /** Try again: makes the file for the latest revision seen, now. */
+  retry() {
+    if (this.stopped || this.state.building) return
+    const revision = this.target ?? this.state.failed?.revision ?? null
+    if (revision === null) return
+    this.clear()
+    this.run(revision)
+  }
+
+  stop() {
+    this.stopped = true
+    this.clear()
+  }
+
+  private clear() {
+    if (this.timer) clearTimeout(this.timer)
+    this.timer = null
+  }
+
+  private fire() {
+    this.timer = null
+    if (this.target !== null && !this.state.building) this.run(this.target)
+  }
+
+  private set(next: Partial<FollowState>) {
+    this.state = { ...this.state, ...next }
+    if (!this.stopped) this.onChange(this.state)
+  }
+
+  private run(revision: number) {
+    this.set({ building: true, failed: null })
+    void this.make(revision)
+      .then(
+        (r) => r,
+        (failure: unknown): MadeCopy => ({ error: failureMessage(failure, NOT_MADE) }),
+      )
+      .then((r) => {
+        if (this.stopped) return
+        if ('url' in r) this.set({ building: false, made: { url: r.url, revision }, failed: null })
+        else this.set({ building: false, failed: { revision, why: r.error } })
+        // a newer revision came while it was made: made after the settle, once
+        const next = this.target
+        if (next !== null && next !== revision) {
+          this.target = null
+          this.saw(next, true)
+        }
+      })
+  }
+}
+
+/** The quiet line while the up-to-date file is made; the file on show stays under it. */
+export const UPDATING_LINE = 'Updating to the latest edits…'
+
+/** A failed make: the reason, and the file on show is kept (with Try again beside it). */
+export function latestFailedLine(why: string): string {
+  const t = why.trim().replace(/\.+$/, '')
+  return t ? `The latest edits couldn’t be shown: ${t}.` : 'The latest edits couldn’t be shown.'
+}
+
+/**
+ * Which Word copy the pane shows: the stored upload (`stored`, with its own headers, footers and
+ * fonts) while the live doc has not moved, or cannot be read; the latest copy (`latest`) only once
+ * it has. Today the latest copy is rebuilt from the live doc's words (export.md), which loses the
+ * upload's headers, footers and fonts, so it is used only when it carries words the upload lacks.
+ */
+export function wordCopyFrom(choice: DocxChoice, liveRevision: number | null): 'stored' | 'latest' {
+  if (choice.k !== 'live') return 'stored'
+  return isBehind(choice, liveRevision) === true ? 'latest' : 'stored'
+}
+
+/** What a source of the latest Word copy is given. */
+export interface WordCopyInput {
+  documentId: string
+  /** the version's position */
+  position: number
+  /** the live doc the words are in */
+  artifactId: string | undefined
+  /** the live doc's revision the copy must carry; null when it could not be read (a click) */
+  revision: number | null
+}
+
+/** Where the latest Word copy comes from. */
+export type WordCopySource = (input: WordCopyInput) => Promise<MadeCopy>
+
+/**
+ * THE SEAM for the latest Word copy. Today: made from the live doc's words by `Legal Document |
+ * Word Comments` op write (the file Download gives; the person's own threads in it; the upload's
+ * headers, footers and fonts are lost). A future source, Word's own copy read from SharePoint (which
+ * keeps the layout), plugs in here and nothing else changes.
+ */
+export function useWordCopySource(): WordCopySource {
+  const { writeWordFile } = useWordFile()
+  return useCallback(
+    async ({ documentId, position }: WordCopyInput): Promise<MadeCopy> => {
+      const r = await writeWordFile({ documentId, version: position })
+      if (r.ok && r.url) return { url: r.url }
+      return { error: r.ok && r.skipped ? 'there is nothing to make it from' : r.error || NOT_MADE }
+    },
+    [writeWordFile],
+  )
+}
 
 export interface VersionDocx {
   /** the file to draw now, or none */
   url?: string
   from: 'file' | 'export'
-  /** what the file on show lacks, and the button that makes one with it; null when it lacks nothing */
+  /** what the file on show lacks, and the button that makes one with it; null when it lacks nothing or it is being made on its own */
   behind: { line: string; action: string } | null
-  /** makes the Word file with the edits (on a click only) */
+  /** makes the Word file with the edits: a click on the line's button, or Try again */
   build: () => void
   building: boolean
-  /** the make failed: the edits are NOT on show, said by what is on show (`failedLine`) */
+  /** the up-to-date file is on its way (LB-506): the file on show stays, under a quiet line */
+  updating: boolean
+  /** the make failed: the edits are NOT on show, said by what is on show */
   buildError?: string
   /** the live doc's revision is being read */
   checking: boolean
@@ -150,86 +475,141 @@ export interface VersionDocx {
 
 /**
  * The file the pane draws for `choice`, and what it lacks. The live doc's revision is read when the
- * version opens, when the documents are read again (`again`: Word's sync, a new version) and when
- * this page writes to the live doc (`onWrite`: with DOCUMENT_EDITING on, the editor or a Clavia Apply;
- * with it off the app writes nothing, and Word's sync and Clavia's chat edits arrive with the next
- * documents read, `again`), so the line above the file follows.
- * Nothing is made until `build` is called.
+ * version opens, when the documents are read again (`again`: Word's sync, a new version), when this
+ * page writes to the live doc (`onWrite`), every FOLLOW_POLL_MS while the pane is in view, and when
+ * the tab is shown or focused again. When it has moved past the file on show, the Word file with the
+ * latest words is made and swapped in on its own (LB-506). A snapshot ("v<n> with edits") and a
+ * revision that cannot be read are made on the click only, as before.
  */
 export function useVersionDocx(
   choice: DocxChoice,
-  { documentId, artifactId, userId, label, again }: { documentId: string; artifactId: string | undefined; userId: string | undefined; label: string; again: unknown },
+  {
+    documentId,
+    artifactId,
+    userId,
+    label,
+    again,
+    wordLive = false,
+  }: {
+    documentId: string
+    artifactId: string | undefined
+    userId: string | undefined
+    label: string
+    again: unknown
+    /** the version is open in Word now: its autosaves move the revision, so the file waits FOLLOW_SETTLE_WORD_MS */
+    wordLive?: boolean
+  },
 ): VersionDocx {
   const { callDoc } = useDocApi()
-  const { writeWordFile } = useWordFile()
+  const source = useWordCopySource()
   const key = JSON.stringify(choice)
+  const follows = choice.k === 'live' && !!artifactId
   const [rev, setRev] = useState<{ key: string; revision: number | null } | null>(null)
   const [wrote, setWrote] = useState(0)
   const [built, setBuilt] = useState<{ key: string; url: string; revision: number | 'snap' | null } | null>(null)
   const [building, setBuilding] = useState(false)
   const [buildError, setBuildError] = useState<{ key: string; why: string } | null>(null)
+  const [follow, setFollow] = useState<{ key: string; s: FollowState } | null>(null)
+  const known = useRef<{ key: string; revision: number } | null>(null)
 
-  // this page wrote to the live doc (with DOCUMENT_EDITING on: a Clavia Apply, an undo): read its revision again
-  useEffect(() => (artifactId ? onWrite(artifactId, () => setWrote((n) => n + 1)) : undefined), [artifactId])
-
-  useEffect(() => {
-    if (choice.k !== 'live' || !artifactId) return
-    let current = true
-    void (async () => {
-      let revision: number | null = null
-      try {
-        revision = readOutline(await callDoc({ method: 'GET', path: `/api/doc/${artifactId}/outline` }))?.revision ?? null
-      } catch {
-        // not read: the line says the edits "may not be" shown
-      }
-      if (current) setRev({ key, revision })
-    })()
-    return () => {
-      current = false
+  // reads the live doc's revision (only what changed since the one known); answers whether it worked
+  const readNow = useRef<() => Promise<boolean>>(async () => true)
+  readNow.current = async () => {
+    if (!follows || !artifactId) return true
+    const at = key
+    const since = known.current?.key === at ? known.current.revision : null
+    let revision: number | null = null
+    try {
+      revision = readRevision(await callDoc({ method: 'GET', path: revisionPath(artifactId, since) }))
+    } catch {
+      // not read: a revision read before stands; with none, the line says the edits "may not be" shown
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const ok = revision !== null
+    if (revision === null && since !== null) revision = since
+    if (revision !== null) known.current = { key: at, revision }
+    setRev((was) => (was?.key === at && was.revision === revision ? was : { key: at, revision }))
+    return ok
+  }
+
+  // this page wrote to the live doc (a Clavia Apply, an undo): read its revision again
+  useEffect(() => (artifactId ? onWrite(artifactId, () => setWrote((n) => n + 1)) : undefined), [artifactId])
+  // on open, when the documents are read again, and after this page wrote
+  useEffect(() => {
+    void readNow.current()
   }, [key, artifactId, again, wrote])
+  // while the pane is in view, every FOLLOW_POLL_MS (backing off after failures) and when the tab comes back (LB-506)
+  useEffect(() => (follows ? pollWhileVisible({ read: () => readNow.current(), everyMs: FOLLOW_POLL_MS, page: browserPage() }) : undefined), [follows, key])
 
   const liveRevision = rev?.key === key ? rev.revision : null
-  const checking = choice.k === 'live' && !!artifactId && rev?.key !== key
+  const checking = follows && rev?.key !== key
   const wordsNow: number | 'snap' | null = choice.k === 'snapshot' ? 'snap' : liveRevision
+  const position = choice.k === 'live' || choice.k === 'snapshot' ? choice.position : 1
+  const lacks = follows && wordCopyFrom(choice, liveRevision) === 'latest'
 
+  // the follower, one per version on show: makes the up-to-date file on its own
+  const follower = useRef<LiveFollower | null>(null)
+  const settle = useRef(wordLive)
+  settle.current = wordLive
+  const seen = useRef({ liveRevision, lacks })
+  seen.current = { liveRevision, lacks }
+  useEffect(() => {
+    if (!follows) return
+    const f = new LiveFollower({
+      make: (revision) => makeOnce(madeKey({ userId, documentId, position, revision }), () => source({ documentId, position, artifactId, revision })),
+      onChange: (s) => setFollow({ key, s }),
+      settleMs: () => (settle.current ? FOLLOW_SETTLE_WORD_MS : FOLLOW_SETTLE_MS),
+    })
+    follower.current = f
+    // a follower made again (another person signed in, another doc) starts from the revision known now
+    f.saw(seen.current.liveRevision, seen.current.lacks)
+    return () => {
+      f.stop()
+      if (follower.current === f) follower.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, follows, userId, documentId, artifactId])
+  useEffect(() => {
+    follower.current?.saw(liveRevision, lacks)
+  }, [liveRevision, lacks, key])
+
+  // the click: "v<n> with edits", or a live doc whose revision cannot be read
   const build = useCallback(() => {
+    if (follows && liveRevision !== null) return follower.current?.retry()
     if (building || (choice.k !== 'live' && choice.k !== 'snapshot')) return
-    const k = madeKey({ userId, documentId, position: choice.position, revision: wordsNow })
-    const kept = k ? made.get(k) : undefined
-    if (kept) return setBuilt({ key, url: kept, revision: wordsNow })
     setBuilding(true)
     setBuildError(null)
-    void writeWordFile({ documentId, version: choice.position })
+    void makeOnce(madeKey({ userId, documentId, position, revision: wordsNow }), () => source({ documentId, position, artifactId, revision: null }))
       .then(
-        (r) => {
-          if (r.ok && r.url) {
-            if (k) made.set(k, r.url)
-            setBuilt({ key, url: r.url, revision: wordsNow })
-          } else setBuildError({ key, why: r.ok && r.skipped ? 'there is nothing to make it from' : r.error || NOT_MADE })
-        },
+        (r) => ('url' in r ? setBuilt({ key, url: r.url, revision: wordsNow }) : setBuildError({ key, why: r.error })),
         (failure: unknown) => setBuildError({ key, why: failureMessage(failure, NOT_MADE) }),
       )
       .finally(() => setBuilding(false))
-  }, [building, choice, documentId, key, userId, wordsNow, writeWordFile])
+  }, [artifactId, building, choice.k, documentId, follows, key, liveRevision, position, source, userId, wordsNow])
 
-  const mine = built?.key === key ? built : null
+  const auto = follow?.key === key ? follow.s : null
   const stored = choice.k === 'file' ? choice.url : choice.k === 'live' || choice.k === 'snapshot' ? choice.url : undefined
-  const failed = buildError?.key === key ? buildError.why : undefined
+  const mine = built?.key === key ? built : null
 
-  if (mine) {
-    // the made file is current until the live doc moves past the words it was made from
-    const moved = choice.k === 'live' && madeIsBehind(mine.revision, liveRevision)
+  if (follows && liveRevision !== null) {
+    // LB-506: the stored upload while nothing moved; the latest made file once the live doc moved
+    const madeFile = lacks ? (auto?.made ?? (mine?.revision !== null && mine ? { url: mine.url, revision: mine.revision as number } : null)) : null
+    const failedNow = auto?.failed && auto.failed.revision === liveRevision ? auto.failed : null
+    const current = madeFile?.revision === liveRevision
     return {
-      url: mine.url,
-      from: 'export',
-      behind: moved ? { line: 'This shows the Word file made earlier. Newer edits were made since.', action: 'Show with latest edits' } : null,
+      url: madeFile?.url ?? stored,
+      from: madeFile ? 'export' : 'file',
+      behind: null,
       build,
-      building,
-      buildError: failed && failedLine(failed, 'made'),
+      building: !!auto?.building,
+      updating: lacks && !current && !failedNow,
+      buildError: failedNow ? latestFailedLine(failedNow.why) : undefined,
       checking,
     }
+  }
+
+  const failed = buildError?.key === key ? buildError.why : undefined
+  if (mine) {
+    return { url: mine.url, from: 'export', behind: null, build, building, updating: false, buildError: failed && failedLine(failed, 'made'), checking }
   }
   return {
     url: stored,
@@ -237,6 +617,7 @@ export function useVersionDocx(
     behind: checking ? null : behindLine(choice, isBehind(choice, liveRevision), label),
     build,
     building,
+    updating: false,
     buildError: failed && failedLine(failed, stored ? 'stored' : 'none'),
     checking,
   }

@@ -2820,6 +2820,10 @@ body[data-bare] .br-pane { display: none; }
 .rqp-right.has-cmts .rqp-scroll.is-frame { padding: 12px 0 0; }
 .rqp-scroll.is-frame > .rqp-old, .rqp-scroll.is-frame > .rqp-live-bar, .rqp-scroll.is-frame > .docx-preview-warn { flex: none; margin-left: 16px; margin-right: 16px; }
 .docx-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* LB-506: the file on show and the next one, swapped once the next is drawn; the slot adds no box of its own */
+.docx-view-slot { display: contents; }
+.docx-view-slot.is-next { display: flex; flex-direction: column; flex: none; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+.docx-view-live-idle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .docx-view > .docx-preview-warn { flex: none; margin: 0 16px 12px; }
 .docx-view-box { flex: 1; min-height: 0; overflow: hidden; }
 .docx-view-frame { border: 0; display: block; background: transparent; }

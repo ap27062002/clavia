@@ -42,6 +42,11 @@ Vinay Khatri asked on 2026-11-13 to keep it hidden (pm:request-2026-11-11-view-o
 and the app builds it in only when DOCUMENT_EDITING is set at build time, which it is not by
 default. The rest of legal-document.edit-in-place's rules are that kept editor.
 
+**Since changed in part.** That a Word file with the newer edits is made only on a click of Show
+with latest edits (the option text of q.legal-document-view-only-docx-preview) is superseded by
+dec.2026-11-14.the-latest-edits-show-on-their-own (Apoorva Ankit, Atlas LB-506, 2026-11-14): the
+latest edits now show on their own. The rest of this decision stands.
+
 **Still open.** Whether every version's tracked changes are shown to everyone, older versions and
 requesters included (q.legal-document-view-only-tracked-changes-for-everyone), and whether a thread
 can start on words selected in a drawn file (q.legal-comment-view-only-anchored-comments), were not

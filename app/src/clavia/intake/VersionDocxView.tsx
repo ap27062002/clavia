@@ -1,13 +1,15 @@
 // A version of a request's document, VIEW ONLY: the Word file `docxChoice` picks, drawn as Word
 // draws it (DocxView). Shared by the request page's document pane and the request-document panel
-// beside a chat (LB-512), so both show the same file. When the file on show lacks words the app
-// has, a line says so; its button makes a Word file with them, on the click only. When the file
-// cannot be fetched or drawn, the viewer says why and `fallback` (the version's words) shows under
-// it (LB-580: words when the Word preview fails).
+// beside a chat (LB-512), so both show the same file. When the live doc moves past the file on
+// show, the Word file with the latest words is made and swapped in on its own (LB-506): the file on
+// show stays, under a quiet Updating line, until the new one is drawn, so the pane never goes blank.
+// A failed make keeps the file on show and says why, with Try again. When the file cannot be
+// fetched or drawn, the viewer says why and `fallback` (the version's words) shows under it (LB-580).
 import { useState, type ReactNode } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LiveVersion } from '@/clavia/intake/requestDocuments'
-import { docxChoice, liveDocOf, paneBody, useVersionDocx, type DocxChoice } from '@/clavia/intake/versionDocx'
+import { docxChoice, forgetMade, liveDocOf, paneBody, UPDATING_LINE, useVersionDocx, type DocxChoice } from '@/clavia/intake/versionDocx'
+import { versionInWord } from '@/clavia/intake/wordSessions'
 import { DocxView, isDocxFailure, type DocxViewState } from '@/clavia/shared/docxView/DocxView'
 
 export default function VersionDocxView({
@@ -41,12 +43,20 @@ export default function VersionDocxView({
   onState?: (state: DocxViewState['k']) => void
 }) {
   const choice = picked ?? docxChoice({ doc, ver, latest, withEdits })
-  const view = useVersionDocx(choice, { documentId: doc.id, artifactId: liveDocOf({ doc, ver, latest }), userId, label, again })
+  const wordLive = versionInWord(doc.wordSessions ?? [], ver.n ?? ver.position ?? 1)
+  const view = useVersionDocx(choice, { documentId: doc.id, artifactId: liveDocOf({ doc, ver, latest }), userId, label, again, wordLive })
   // the file whose drawing failed: its words show under the viewer's line (LB-580)
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  // the file last drawn: kept on screen while the next one loads out of sight, so a swap never blanks the pane
+  const [drawn, setDrawn] = useState<string | null>(null)
   if (choice.k === 'none') return <>{fallback}</>
+  const keep = drawn && view.url && drawn !== view.url ? drawn : null
   return (
     <>
+      {/* one live region, always there, so a reader is told each time the file is being updated */}
+      <div className={view.updating ? 'rqp-live-bar is-ro docx-view-behind' : 'docx-view-live-idle'} role="status" aria-live="polite">
+        <span>{view.updating ? UPDATING_LINE : ''}</span>
+      </div>
       {view.buildError ? (
         <div className="rqp-live-bar is-failed docx-view-behind" role="alert">
           <span>{view.buildError}</span>
@@ -66,16 +76,26 @@ export default function VersionDocxView({
       )}
       {paneBody(view) === 'file' && view.url ? (
         <>
-          <DocxView
-            key={view.url}
-            url={view.url}
-            title={title}
-            from={view.from}
-            onState={(k) => {
-              setFailedUrl(isDocxFailure(k) ? (view.url ?? null) : null)
-              onState?.(k)
-            }}
-          />
+          {(keep ? [keep, view.url] : [view.url]).map((url) => (
+            // each file in its own slot, keyed by its address, so the swap keeps both views mounted; the
+            // next one is drawn out of sight at the pane's own width, so it does not jump on the swap
+            <div key={url} className={keep && url === view.url ? 'docx-view-slot is-next' : 'docx-view-slot'} aria-hidden={keep && url === view.url ? true : undefined}>
+              <DocxView
+                url={url}
+                title={title}
+                from={url === view.url ? view.from : 'file'}
+                onState={(k) => {
+                  if (url !== view.url) return
+                  if (k === 'drawn') setDrawn(url)
+                  else if (k !== 'loading') setDrawn(null)
+                  // a made file kept from earlier that is gone: made again next time
+                  if (isDocxFailure(k) && view.from === 'export') forgetMade(url)
+                  setFailedUrl(isDocxFailure(k) ? url : null)
+                  onState?.(k)
+                }}
+              />
+            </div>
+          ))}
           {failedUrl === view.url && fallback}
         </>
       ) : paneBody(view) === 'text' ? (

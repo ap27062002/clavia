@@ -794,6 +794,27 @@ sources:
   - fe:clavia/intake/documentEditing.ts "export const DOCUMENT_EDITING: boolean = import.meta.env.VITE_DOCUMENT_EDITING === '1'"
 ```
 
+#### legal-document.edit-in-place.r.the-latest-edits-show-on-their-own · The latest edits show on their own, as soon as they reach the app
+**When** the live doc behind the version on show moves past the Word file on show (Word's edits brought in by the sync, Clavia's applied edits), **the system shall** make the Word file with the latest words and show it in place of the one on show, with no click, a few seconds after the edits stop (4 seconds, or 10 while the version is open in Word); **shall** keep the file on show, under the line "Updating to the latest edits…", until the new one is drawn; **shall** make at most one file at a time and one per person per revision; and, when the make fails, **shall** keep the file on show and say "The latest edits couldn’t be shown: <reason>", with Try again. While the live doc has not moved, the stored upload is shown, with its own headers, footers and fonts; the made file is rebuilt from the app's words and loses them. The pane asks the live doc's revision every 12 seconds while it is in view (waiting longer after failed reads, up to 2 minutes), at once when the tab is shown or focused again, and never while it is hidden; a file made for a person is used again after a reload of the same tab. The request page and the panel beside a chat both follow it.
+
+```rule
+id: legal-document.edit-in-place.r.the-latest-edits-show-on-their-own
+ears: event
+uses: [legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-14.the-latest-edits-show-on-their-own
+questions: [q.legal-document-latest-edits-show-on-their-own]
+examples: [legal-document.edit-in-place.x.ana-sees-bens-word-edit-without-a-click]
+proofs: []
+sources:
+  - pm:answers.md "show as soon as changes are done"
+  - fe:clavia/intake/versionDocx.ts "export class LiveFollower"
+  - fe:clavia/intake/versionDocx.ts "export const FOLLOW_POLL_MS = 12_000"
+  - fe:clavia/intake/versionDocx.ts "export const UPDATING_LINE = 'Updating to the latest edits…'"
+```
+
 #### legal-document.edit-in-place.r.a-files-own-word-comments-are-not-drawn · A Word file's own comments are not drawn; threads are read in the comments list
 **The system shall** draw none of the comments written inside a version's Word file in the view; a document's threads **shall** be read in the comments list beside it.
 
@@ -1279,6 +1300,23 @@ proof: none
 ```
 
 ```example
+id: legal-document.edit-in-place.x.ana-sees-bens-word-edit-without-a-click
+rules: [legal-document.edit-in-place.r.the-latest-edits-show-on-their-own]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - RQ-1750's Northwind NDA shows v2, its stored Word file, on Ana's request page; nothing has moved since v2 was stored
+  - Ben has v2 open in Word for the web
+when: Ben changes "30 days" to "45 days" in the term clause, and the sync brings it into the app
+then:
+  - within the next poll and a few seconds, Ana's pane says "Updating to the latest edits…" over the file she was reading
+  - then the pane shows v2 with "45 days", with no click; the file is the one Download gives, without the upload's header and footer
+  - if the file cannot be made, the pane keeps what it showed and says "The latest edits couldn’t be shown: <reason>", with Try again
+  - read back: Ana reloads the request page and, once the revision is read, v2 shows "45 days" again, made once for her for that revision
+proof: none
+```
+
+```example
 id: legal-document.edit-in-place.x.ana-reads-v2-and-edits-in-word
 rules: [legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file, legal-document.edit-in-place.r.a-files-own-word-comments-are-not-drawn, legal-document.edit-in-place.r.no-selection-or-highlight-on-the-word-view]
 case: n/a: the main path, not a case
@@ -1699,6 +1737,20 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the first option (yes) — pm:answers.md "the request page shows each version's Word file read only, and every edit is made in Word (Open in Word)". Carried by dec.2026-11-13.the-request-document-is-view-only
+level: main
+```
+
+```question
+id: q.legal-document-latest-edits-show-on-their-own
+blocks: [legal-document.edit-in-place.r.the-latest-edits-show-on-their-own]
+ask: Edits made in Word show only after a click today. Show them on their own: made quickly with some page look lost, or the Word copy itself in about a day? Recommended: the Word copy. (Asked of Apoorva Ankit on Atlas LB-506 on 2026-11-14, after Vinay Khatri's ask "the user should be able to see whatever change is being made in the doc inside the app". Today, under dec.2026-11-13.the-request-document-is-view-only, the newest version shows its stored file, and a Word file with the newer edits is made only on a click of Show with latest edits.)
+options: [the Word copy itself, read from SharePoint, the page look kept, in about a day (recommended); made quickly from the app's words, some page look lost (headers, footers and fonts), shown on their own as soon as the edits reach the app; keep the click]
+recommended: the Word copy itself, read from SharePoint, the page look kept, in about a day
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: on their own, as soon as the edits reach the app — pm:answers.md "show as soon as changes are done". Apoorva Ankit, Atlas LB-506, 2026-11-14. Recorded as dec.2026-11-14.the-latest-edits-show-on-their-own; the Word copy read from SharePoint is left as a later source of the same file
 level: main
 ```
 
