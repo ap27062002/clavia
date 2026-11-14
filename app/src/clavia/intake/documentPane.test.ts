@@ -49,7 +49,6 @@ describe('writing from the Playbook and Ask tabs follows the switch', () => {
     const clause = { id: 'c', title: 'Term', diffHtml: 'lasts <del>two</del><ins>three</ins> years' }
     const outcome = await host.apply({ clause, records: {}, mode: 'tracked' } as never)
     expect(outcome.code).toBe('read-only')
-    expect(await host.applyToSelection('three')).toBe(false)
     expect(callDoc).not.toHaveBeenCalled()
   })
 

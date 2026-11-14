@@ -109,10 +109,6 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
   // the other side of the same records: applies that changed nothing, and why
   const unappliedCodes = useMemo(() => unappliedCodesIn(records), [records])
 
-  const putWordingOnSelection = useEventCallback((wording: string, clauseText?: string) =>
-    host.applyToSelection(wording, clauseText),
-  )
-
   return {
     appliedClauseIds,
     unappliedCodes,
@@ -122,7 +118,6 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
     commentSuggestion,
     acceptOrUndo,
     getAcceptState,
-    putWordingOnSelection,
   }
 }
 

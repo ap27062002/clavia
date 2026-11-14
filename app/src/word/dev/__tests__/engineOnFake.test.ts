@@ -7,7 +7,7 @@ import { undoApply } from '../../engine/undo/undoApply';
 import type { FakeDocument } from '../fakeWord';
 import { FakeBody } from '../fakeWord/ranges';
 import { COUNTERPARTY, READER } from '../sampleContract';
-import { currentParagraphs, freshDocument, installExecuteOfficeJs, paragraphWith } from './helpers';
+import { freshDocument, installExecuteOfficeJs, paragraphWith } from './helpers';
 
 // The REAL Word engine (apply, undo, accept, undo accept) and bridge, run against the fake Word.
 
@@ -186,23 +186,5 @@ describe('the Word engine on the fake document', () => {
     expect(result.ok).toBe(true);
     const { start, end } = doc.selection;
     expect(doc.currentText(start, end)).toContain('injunctive relief without posting a bond');
-  });
-
-  it('replaces wording without tracking and leaves Track Changes as it was', async () => {
-    installExecuteOfficeJs();
-    doc.trackingMode = 'TrackAll';
-    const result = await WORD_ACTIONS.replaceUntracked('State of Ohio', 'State of New York');
-    expect(result.ok).toBe(true);
-    expect(currentParagraphs(doc).join('\n')).toContain('laws of the State of New York');
-    expect(changesBy(READER)).toEqual([]);
-    expect(doc.trackingMode).toBe('TrackAll');
-  });
-
-  it('puts a comment on a passage through the bridge', async () => {
-    installExecuteOfficeJs();
-    const result = await WORD_ACTIONS.comment('exclusive jurisdiction', 'We prefer Delaware.');
-    expect(result.ok).toBe(true);
-    const comment = doc.comments.find((entry) => entry.content === 'We prefer Delaware.');
-    expect(comment && doc.displayText(comment.span.start, comment.span.end)).toBe('exclusive jurisdiction');
   });
 });

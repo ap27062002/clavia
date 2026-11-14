@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import { acceptChanges, hasUndoableAccept, undoAccept } from '@/word/engine/accept/acceptChanges'
 import { applyClause } from '@/word/engine/apply/applyClause'
-import { applyToSelection } from '@/word/engine/applyToSelection'
 import { undoApply } from '@/word/engine/undo/undoApply'
 import type { PlaybookBridge } from '@/word/bridge/types'
 import { openDocument, watchWordSelection } from '@/word/office'
@@ -16,9 +15,6 @@ const answer = async () => ({ ok: true, error: null, data: null })
 const bridge = (available: boolean): PlaybookBridge => ({
   available,
   goto: answer,
-  replace: answer,
-  replaceUntracked: answer,
-  comment: answer,
   documentText: answer,
   trackedChanges: answer,
 })
@@ -40,7 +36,6 @@ describe('the Word document host', () => {
     expect(host.accept).toBe(acceptChanges)
     expect(host.undoAccept).toBe(undoAccept)
     expect(host.hasUndoableAccept).toBe(hasUndoableAccept)
-    expect(host.applyToSelection).toBe(applyToSelection)
   })
 
   it('names the file and follows the selection through Office.js', () => {

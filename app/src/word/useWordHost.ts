@@ -10,7 +10,6 @@ import { type NumberedParagraph, sectionNumbersFor } from '@/review/logic/sectio
 import type { PlaybookBridge } from '@/word/bridge/types'
 import { acceptChanges, hasUndoableAccept, undoAccept } from '@/word/engine/accept/acceptChanges'
 import { applyClause } from '@/word/engine/apply/applyClause'
-import { applyToSelection } from '@/word/engine/applyToSelection'
 import { undoApply } from '@/word/engine/undo/undoApply'
 import { openDocument, watchWordSelection } from '@/word/office'
 import { useWordBridge } from '@/word/useWordBridge'
@@ -30,7 +29,6 @@ export function wordHostFrom(bridge: PlaybookBridge): DocumentHost {
     accept: acceptChanges,
     undoAccept,
     hasUndoableAccept,
-    applyToSelection,
     sectionNumbers: async (clauseTexts) => {
       const answer = bridge.available && bridge.paragraphs ? await bridge.paragraphs() : undefined
       const paragraphs = (answer?.ok ? (answer.data as { paragraphs?: NumberedParagraph[] } | null)?.paragraphs : undefined) ?? []

@@ -88,8 +88,6 @@ export interface DocumentHost {
   undoAccept: (args: ClauseArgs) => Promise<EngineOutcome>
   /** Whether `undoAccept` has something to reverse for this clause. */
   hasUndoableAccept: (records: ClauseRecords, clauseId: string) => boolean
-  /** Puts a wording over the current selection; true when it landed. */
-  applyToSelection: (wording: string, clauseText?: string) => Promise<boolean>
   /**
    * The section number the document shows for each clause, by its wording (LB-644); undefined
    * where none is found. Only Word has it: a request document's live doc carries no numbering

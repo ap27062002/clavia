@@ -13,7 +13,7 @@ import { webGoto, type ClauseMarker } from './goto'
 import { readWebDoc, readWebText, UNREADABLE, webSource, type CallDoc, type WebDocument } from './read'
 import type { AskDocAccess } from './askTools'
 import type { ChangeComment } from './undo'
-import { webReplace, type Applied, type Writer } from './write'
+import { type Applied, type Writer } from './write'
 import { announceWrite } from './written'
 
 export interface WebHostOptions {
@@ -103,7 +103,6 @@ function lastSelectionIn(page: () => HTMLElement | null) {
 
 export function webHostFrom(o: WebHostOptions): DocumentHost {
   const engine = webEngine({ callDoc: o.callDoc, changeComment: o.changeComment, doc: o.doc, me: o.me, locked: o.locked })
-  const replace = webReplace(o.callDoc, o.doc, o.me)
   let lastSelection = ''
   const announced = <T,>(outcome: T): T => {
     announceWrite(o.doc.artifactId, o.doc.id)
@@ -142,15 +141,6 @@ export function webHostFrom(o: WebHostOptions): DocumentHost {
     accept: async (args) => announced(await engine.accept(args)),
     undoAccept: async (args) => announced(await engine.undoAccept(args)),
     hasUndoableAccept: engine.hasUndoableAccept,
-    // a wording put over the words selected on the page, as a tracked change named for the reader
-    applyToSelection: async (wording: string) => {
-      if (o.locked()) return false
-      const selected = selectionIn(o.page()) || lastSelection
-      if (!selected || !wording.trim()) return false
-      const done = (await replace(selected, wording, { tracked: true })).ok
-      if (done) announceWrite(o.doc.artifactId, o.doc.id)
-      return done
-    },
   }
 }
 
