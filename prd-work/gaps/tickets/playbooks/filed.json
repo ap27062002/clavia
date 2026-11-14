@@ -1,0 +1,10 @@
+[{"ref":"feature:feat.playbooks-archive-and-delete:slice.obj-lb-playbook-lb-playbook-duplicate","id":"e_9400af2d849c4ffcae0e9264","key":"LB-761"},
+{"ref":"feature:feat.playbooks-build:slice.obj-lb-playbook-clause-fallbacks","id":"e_757bbcd1ba7849c583368e23","key":"LB-762"},
+{"ref":"feature:feat.playbooks-build:slice.obj-lb-playbook-lb-playbook-create","id":"e_63acfef755fd49e19178f83c","key":"LB-763"},
+{"ref":"feature:feat.playbooks-build:slice.obj-lb-playbook-lb-playbook-on-clause-change","id":"e_adba29e379cc4f08a00c7979","key":"LB-764"},
+{"ref":"feature:feat.playbooks-build:slice.obj-lb-playbook-rules","id":"e_6926d2312c904498b8b74ff2","key":"LB-765"},
+{"ref":"feature:feat.playbooks-list:slice.obj-lb-playbook-admin-sees","id":"e_cc568a675c474fa59d6ecaf1","key":"LB-766"},
+{"ref":"feature:feat.playbooks-publish:slice.obj-lb-playbook-publish-rules","id":"e_84d7fe257e584e6e97a665b7","key":"LB-767"},
+{"ref":"feature:feat.playbooks-publish:slice.obj-lb-playbook-agent-tools","id":"e_784f53e9a7ed454f883150ed","key":"LB-768"},
+{"ref":"feature:feat.playbooks-publish:slice.share-playbook-dialog-copy-link","id":"e_5bb83ad23ca3485cad526109","key":"LB-769"},
+{"ref":"feature:feat.playbooks-publish:slice.obj-lb-playbook-old-member-fields","id":"e_48070d46d92543fa9dcdfb51","key":"LB-770"}]

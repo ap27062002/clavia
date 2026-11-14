@@ -1,6 +1,6 @@
 {
  "stack": "unifyapps",
- "made_at": "2026-11-13T13:22:36Z",
+ "made_at": "2026-11-13T14:50:14Z",
  "sources": [
   {
    "root": "../backend",
@@ -11105,11 +11105,7 @@
    "screen.user-turn.copy"
   ],
   "screens_not_read": [],
-  "control_ids_kept_apart": [
-   "screen.playbook-comments-pane.attempt-5: screen.playbook-comments-pane.attempt named another control in the previous inventory (fe:clavia/playbooks/PlaybookComments.tsx \"onReply={(text) => void attempt(replyGate, () => act.reply(t\")",
-   "screen.request-page.try-again-4: screen.request-page.try-again named another control in the previous inventory (fe:clavia/intake/RequestPage.tsx \"actions={[{ label: 'Try again', onClick: () => refetchActivity() }]}\")",
-   "screen.requester-portal.try-again-3: screen.requester-portal.try-again named another control in the previous inventory (fe:clavia/intake/RequesterPortal.tsx \"actions={[{ label: 'Try again', onClick: retryMessages }]}\")"
-  ],
+  "control_ids_kept_apart": [],
   "called_reads_with_no_thing": [
    {
     "automation": "6ae5f8112d67f044db3938c9",

@@ -1,0 +1,12 @@
+[
+ "slice.obj-lb-playbook-admin-sees",
+ "slice.obj-lb-playbook-rules",
+ "slice.obj-lb-playbook-agent-tools",
+ "slice.obj-lb-playbook-clause-fallbacks",
+ "slice.obj-lb-playbook-lb-playbook-on-clause-change",
+ "slice.obj-lb-playbook-old-member-fields",
+ "slice.obj-lb-playbook-lb-playbook-create",
+ "slice.share-playbook-dialog-copy-link",
+ "slice.obj-lb-playbook-lb-playbook-duplicate",
+ "slice.obj-lb-playbook-publish-rules"
+]

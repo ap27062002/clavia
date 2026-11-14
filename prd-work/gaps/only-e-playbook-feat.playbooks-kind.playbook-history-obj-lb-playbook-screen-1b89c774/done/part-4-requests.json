@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.playbook-comments-pane.not-ok-answer",
+  "kind": "rule-differs",
+  "book_id": "screen.playbook-comments-pane",
+  "part": "part-4-requests",
+  "target_says": "for every call this screen makes (6ae85901f6f76639f80ab5ec), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer.",
+  "code_does": "not read yet: find.py cannot see what a screen shows",
+  "source": "fe:clavia/playbooks/PlaybookComments.tsx \"onResolve={() => void attempt(statusGate, () => act.resolve(\"",
+  "severity": "normal",
+  "slice": "slice.legal-comment-legal-playbook-comments-resolve",
+  "feature": "",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed (LB-341): refused: a refused write throws with the run's own words, shown in a toast (attempt -> toast.error(failureMessage(e, fallback))); a refused read drops every thread and the pane says The comments could not be loaded with its reason. failed: a failed read keeps no old thread (fe:data/playbookComments.ts \"if (error) return { ...NO_THREADS, error }\"), so the error line shows in place of the threads; a failed write is a toast. no status: not success, for reads (if (out?.success !== true) {) and writes (fe:data/playbookComments.ts \"if (result.success !== true) throw new Error(fallback)\"). new scope: another playbook is a new query with no data, so the pane says Loading the comments…; a version switch filters the one read in the browser. dialog input: the new-comment box keeps its words after a failure (onSend returns false, PB-23); the Delete question has no typed input",
+  "found_by": "find.py",
+  "hint": "",
+  "keep_near": ""
+ }
+]

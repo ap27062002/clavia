@@ -1,0 +1,351 @@
+[
+ {
+  "project": "3549480788",
+  "title": "Playbooks archive and delete | Duplicate | Playbooks list › Duplicate | Only Legal team members can copy a playbook, even by direct call",
+  "description": "**What is wrong today**\n- Duplicate v2 checks no Legal role. Anyone may copy a published playbook, and its owner any version.\n- The duplicate automation has no Legal role test: anyone who calls it gets a copy, as its own comment says. Only the screens hide Clone and Duplicate from a Non-Legal person.\n- Duplicate v2 lets a non-owner copy the published version and never checks the audience or shared_with, so a direct call copies a restricted playbook the person may not see.\n- Each run picks a free key from the keys it read before writing, and nothing checks again after. Two copies with one name made at once both pick the same key, and the second create's fate is not handled.\n- refused: a playbook read the server refuses comes back empty, and the gate then opens the chat as if Build with AI were still making it; a refused Clone drops the reason. failed: the read's error is never looked at, so a failed read also opens the chat with no error. no status: an answer with no success field is taken as success. new scope: n/a, one playbook. dialog input: n/a, no typed input.\n\n**What it should do**\n- Only someone on the Legal team may copy a playbook; anyone else is refused and nothing is written.\n- Only someone on the Legal team may copy a playbook: If a person who holds no Legal role asks to copy a playbook, then the system shall refuse and write nothing, because a copy is a new playbook; they may still view and download the playbooks shared with them.\n- The server shows a playbook, to any direct call too, only to a person who may see it.\n- Two copies with one name at once each get a key of their own: If two copies with the same name are made at the same moment, then the system shall give the second one the next free key, with -2, so both copies exist.\n- for every call this screen makes (6ae185aef0959a6e5a716110), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer.\n\n**Waits on the PM**\nThe PM answers these in /next-step. A dev cannot start before.\n- `q.playbook-sharing-who-else-sees`: Besides the people the owner picks to view a playbook, who else may see it? Today's decision: anyone who may edit it sees it in every state (draft, published, archived), and an Admin on the Legal team sees every playbook, whoever it is shared with. The check runs on the server.\n\n**How to check it**\n1. Given Ana's \"Vendor MSA\" is published to the workspace; Nora works in Sales, holds no Legal role, and may see it. When Nora asks to clone \"Vendor MSA\":\n   - the copy is refused, and nothing is written\n   - Nora can still read \"Vendor MSA\" and download it\n2. Given Ana published \"Vendor MSA\" to Restricted, shared with Ben only; Sam is a Junior on the Legal team, not Ana, not Ben, not an Admin. When Sam opens the Playbooks list, and then calls the playbook read directly:\n   - the list Sam gets back has no \"Vendor MSA\" row\n   - the direct read returns nothing for \"Vendor MSA\"\n3. Given Ana published \"Vendor MSA\" to Restricted, shared with Ben only; Priya is an Admin on the Legal team. When Priya opens the Playbooks list:\n   - \"Vendor MSA\" is in Priya's list\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nPM\n\n**Book**\n`slice.obj-lb-playbook-lb-playbook-duplicate` · `part-2-playbooks/obj-lb-playbook/00-about.md`, `part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md`, `screens/part-2-playbooks.md`\nRules: `obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy`, `obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy`, `obj-lb-playbook.r.who-may-see-a-playbook`, `obj-lb-playbook.lb-playbook-duplicate.r.two-copies-at-once`, `screen.playbook-chat-gate`\n\nBook text version: 713222761db4\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+  "priority": "high",
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "slice.obj-lb-playbook-lb-playbook-duplicate"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Area",
+    "value": "Playbooks"
+   },
+   {
+    "field": "Dev Category",
+    "value": "Product"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   }
+  ],
+  "status": "Awaiting Customer",
+  "team": "8646676203",
+  "idempotencyKey": "feature:feat.playbooks-archive-and-delete:slice.obj-lb-playbook-lb-playbook-duplicate",
+  "assignees": [
+   "hitansh.chandra@unifyapps.com"
+  ]
+ },
+ {
+  "project": "3549480788",
+  "title": "Playbooks build | Clauses | Playbook sheet › Playbook sheet | A clause can have any number of fallbacks, not just four",
+  "description": "**What is wrong today**\n- A clause still stops at four fallbacks. The sheet hides Add Fallback at four, LB | playbook.edit refuses fallback_5 and up, and the import joins every fallback past the third into fallback_4.\n- Add Fallback under a clause's cards is drawn only while the clause has fewer than four fallbacks, so it is gone at four. The book says a clause may carry any number of fallbacks and Add Fallback is offered however many it holds. The other controls sit where the book says.\n\n**What it should do**\n- A clause carries any number of fallbacks, in order: The system shall let a clause carry any number of fallbacks, ordered Fallback 1, 2, 3 and on, with no product ceiling: the sheet offers Add Fallback however many fallbacks a clause holds, and an import writes every fallback the agent's copy holds as its own fallback, in order, folding nothing.\n- Where each thing sits, as a person sees it: This screen: the clause list on the left and the sheet of clauses, under the header; Add Clause: under a clause's cards; Add Fallback; today gone at four, though the product has no ceiling (obj-lb-playbook-clause.r.any-number-of-fallbacks), a gap: under a clause's cards; Add New Section: the small menu under the + (Add Clause or Section) in the sheet's bar; the clause's title; Untitled clause when empty: each clause's heading; Delete Clause (the tooltip), a bin: each clause's heading; Delete Section (the tooltip), a bin: each section's heading; When should this playbook be used? Clavia reads this to pick it for a contract. (the placeholder): under the title, on the newest version; read only while the playbook is archived (obj-lb-playbook.edit-description.r.an-archived-description-is-read-only); Drag to Reorder (the grip's tooltip); a row or heading of the clause list carries too: each clause and section heading on the sheet, and each row and heading of the clause list; Add a clause: the empty sheet; Add a section: the empty sheet; Fallback when the clause has one; Fallback 1, Fallback 2 and on when it has two or more: What we can concede to.: each fallback card, after Starting Position and Not acceptable, as the reference app has them (LB-494); Delete Fallback, or Delete Fallback 1, Delete Fallback 2 and on (the tooltip, with the card's own name), a bin: each fallback card's corner; Collapse Clause, Collapse Section, Collapse All Clauses, and their Expand: each clause and section heading, and the sheet's bar; a clause's number and title, or a section's name: each row of the clause list; Hide Clause List, and Show Clause List: the clause list's head, and the sheet's edge; Not acceptable: What we will not accept.: each clause's second card, after Starting Position and before the fallbacks (LB-494); Search clauses, or the / key: the sheet's bar; Add Clause (the tooltip), a +: each section's heading; the section's name, typed over; Rename Section (the pencil's tooltip) in the clause list: each section's heading on the sheet, and in the clause list by the pencil or a double click; Starting Position: Our ideal position, in plain words.: each clause's first card; the title, typed into; Untitled playbook when empty: the top of the sheet, on the newest version; read only while the playbook is archived (obj-lb-playbook.rename.r.an-archived-playbook-is-not-renamed); Undo: the message after a clause or section is deleted.\n\n**How to check it**\n1. Given the agent's playbook has a clause with six fallbacks, F1 to F6. When the agent's playbook is brought in:\n   - the clause holds six fallbacks, F1 to F6, each its own, in order\n   - the sheet shows six fallback cards and still offers Add Fallback\n   - today the deployed import folds F5 and F6 into Fallback 4 and the sheet stops at four, which is the gap and not the rule\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.obj-lb-playbook-clause-fallbacks` · `part-2-playbooks/obj-lb-playbook-clause/00-about.md`, `screens/part-2-playbooks.md`\nRules: `obj-lb-playbook-clause.r.any-number-of-fallbacks`, `screen.playbook-view`\n\nBook text version: 67b45c68dfd9\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+  "priority": "high",
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "slice.obj-lb-playbook-clause-fallbacks"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Area",
+    "value": "Playbooks"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   }
+  ],
+  "status": "Dev Todo",
+  "team": "8646676203",
+  "idempotencyKey": "feature:feat.playbooks-build:slice.obj-lb-playbook-clause-fallbacks",
+  "assignees": [
+   "sujal.aggarwal@unifyapps.com",
+   "pranshu.lakhotia@unifyapps.com"
+  ]
+ },
+ {
+  "project": "3549480788",
+  "title": "Playbooks build | Create | New Playbook menu › New Playbook menu | A new playbook opens only after the server says it was made",
+  "description": "**What is wrong today**\n- refused: a toast with the automation's own words, such as Only the Legal team can create a playbook. failed: a toast, This playbook could not be created. no status: an answer with no success field is taken as success (callable.ts tests only success === false), and the menu goes to /playbooks/<the key it made up>, a playbook that may not exist. new scope: n/a, the menu reads nothing. dialog input: n/a, no typed input.\n\n**What it should do**\n- for every call this screen makes (6ae9156156566c7449e7fec5), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.obj-lb-playbook-lb-playbook-create` · `screens/part-2-playbooks.md`\nRules: `screen.new-playbook-menu`\n\nBook text version: 41d12edabb43\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+  "priority": "high",
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "slice.obj-lb-playbook-lb-playbook-create"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Area",
+    "value": "Playbooks"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   }
+  ],
+  "status": "Dev Todo",
+  "team": "8646676203",
+  "idempotencyKey": "feature:feat.playbooks-build:slice.obj-lb-playbook-lb-playbook-create",
+  "assignees": [
+   "sujal.aggarwal@unifyapps.com",
+   "pranshu.lakhotia@unifyapps.com"
+  ]
+ },
+ {
+  "project": "3549480788",
+  "title": "Playbooks build | On clause change | A clause change on a deleted playbook ends quietly with no error",
+  "description": "**What is wrong today**\n- The run does not look for the playbook before it stamps it: it updates by key, and that step stops the run on any error. A clause DELETED event during a real delete has never been seen to run, so the run may end in an error.\n\n**What it should do**\n- A clause change of a playbook that is gone writes nothing and ends without an error: If the playbook a changed clause row names no longer exists, as during a real delete, then the system shall write nothing, leave no playbook row behind, and end the run without an error.\n\n**How to check it**\n1. Given Ana's draft \"Old NDA\" has 5 clauses and is never published or used. When a real delete removes its clause rows and then its playbook row, and the trigger runs for each clause:\n   - no stamp is written, and no run ends in an error\n   - read back: the Playbooks list, read again, has no \"Old NDA\" and no row in its place\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.obj-lb-playbook-lb-playbook-on-clause-change` · `part-2-playbooks/obj-lb-playbook/lb-playbook-on-clause-change.md`\nRules: `obj-lb-playbook.lb-playbook-on-clause-change.r.a-gone-playbook-is-not-stamped`\n\nBook text version: c7c83f97ba92\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+  "priority": "high",
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "slice.obj-lb-playbook-lb-playbook-on-clause-change"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Area",
+    "value": "Playbooks"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   }
+  ],
+  "status": "Dev Todo",
+  "team": "8646676203",
+  "idempotencyKey": "feature:feat.playbooks-build:slice.obj-lb-playbook-lb-playbook-on-clause-change",
+  "assignees": [
+   "sujal.aggarwal@unifyapps.com",
+   "pranshu.lakhotia@unifyapps.com"
+  ]
+ },
+ {
+  "project": "3549480788",
+  "title": "Playbooks build | Server checks the editor | Anyone who may open a playbook's chat may edit the playbook too",
+  "description": "**What is wrong today**\n- The app counts the owner alone as an editor, so a person who may open the playbook's shared chat is still only a reader. The edit and import automations also let only the owner write.\n- Name, description and clauses now go through LB | playbook.edit. Who can view and the link name are still written from the browser by the Publish and Share dialogs, and the import writes source_eb_playbook_id straight onto the row, with no server check.\n\n**What it should do**\n- The owner, and anyone who may open the playbook's chat, may edit it: The system shall let a playbook's owner, and anyone who may open the chat behind it, edit the playbook: its clauses, sections, name and description; and shall let anyone else who may see it only read it, and clone it only when they hold a Legal role (obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy).\n- Every playbook write goes through an automation that checks the person may edit: The system shall make every write to a playbook and its clauses go through an automation that refuses a person who may not edit it (obj-lb-playbook.c.may-edit), as publish already does: the name, the description, the clauses and sections, who can view it and the link name; and who can view it and the link name, which ride on Publish, are the owner's alone. Today's browser checks move into those automations, and the browser no longer writes these rows itself.\n\n**How to check it**\n1. Given Ana owns \"Vendor MSA\", published to the workspace; Ben is a Junior on the Legal team, may see it, and may not open its chat. When Ben opens \"Vendor MSA\":\n   - Ben reads the published version, with no field he can type in\n   - Ben may copy it with Duplicate on its row in the Playbooks list\n2. Given Ana owns the draft playbook \"Vendor MSA\"; Sam is signed in, may not edit it, and calls the server directly. When Sam calls the rename automation for \"Vendor MSA\" with the name \"Old MSA\":\n   - the call is refused, with the reason that Sam may not edit this playbook\n   - the playbook is still named \"Vendor MSA\"\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.obj-lb-playbook-rules` · `part-2-playbooks/obj-lb-playbook/00-about.md`\nRules: `obj-lb-playbook.r.editors-are-the-owner-and-chat-openers`, `obj-lb-playbook.r.every-write-checks-the-editor`\n\nBook text version: 438ea2fe42cc\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+  "priority": "high",
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "slice.obj-lb-playbook-rules"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Area",
+    "value": "Playbooks"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   }
+  ],
+  "status": "Dev Todo",
+  "team": "8646676203",
+  "idempotencyKey": "feature:feat.playbooks-build:slice.obj-lb-playbook-rules",
+  "assignees": [
+   "sujal.aggarwal@unifyapps.com",
+   "pranshu.lakhotia@unifyapps.com"
+  ]
+ },
+ {
+  "project": "3549480788",
+  "title": "Playbooks list | Who sees what | A Legal Admin sees every playbook, drafts and archived ones too",
+  "description": "**What is wrong today**\n- An Admin on the Legal team sees no more than anyone else: canSee lets in the owner and the published audience only, so an Admin never sees another person's draft or archived playbook, and so cannot reach its Delete either.\n\n**What it should do**\n- An Admin sees every playbook, drafts too, and only reads it unless also an editor: While a person is an Admin on the Legal team, the system shall let them see every playbook, draft, published or archived, and shall let them only read it, with no field to type in and, beyond Delete, Archive, Restore and Change owner, no owner's control, unless they may also edit it.\n\n**How to check it**\n1. Given Ana owns the draft \"Vendor MSA\", never published; Priya is an Admin on the Legal team and may not open its chat. When Priya opens the Playbooks list, then \"Vendor MSA\":\n   - \"Vendor MSA\" is in Priya's list\n   - Priya reads it, with no field to type in, and its title menu offers no Publish, Rename or Share\n   - Delete and Archive are hers even so (decided 2026-11-09); today the menu offers her neither, which is the gap and not the rule\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.obj-lb-playbook-admin-sees` · `part-2-playbooks/obj-lb-playbook/00-about.md`\nRules: `obj-lb-playbook.r.an-admin-reads-drafts-too`\n\nBook text version: 28ab135f0822\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+  "priority": "high",
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "slice.obj-lb-playbook-admin-sees"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Area",
+    "value": "Playbooks"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   }
+  ],
+  "status": "Dev Todo",
+  "team": "8646676203",
+  "idempotencyKey": "feature:feat.playbooks-list:slice.obj-lb-playbook-admin-sees",
+  "assignees": [
+   "sujal.aggarwal@unifyapps.com",
+   "pranshu.lakhotia@unifyapps.com"
+  ]
+ },
+ {
+  "project": "3549480788",
+  "title": "Playbooks publish | Publish | An archived playbook cannot be published, and names stay unique",
+  "description": "**What is wrong today**\n- Publish refuses a name another live playbook has, but rename does not: LB | playbook.edit checks only that the new name is not blank, so a published playbook can be renamed to another published one's name.\n- The screen hides Publish on an archived playbook, but LB | playbook.publish (v8) never reads the status: a direct call on an archived playbook puts it live again, and reviews use it at once.\n\n**What it should do**\n- Two published playbooks may not share a name: The system shall refuse to publish or rename a playbook when another published playbook already has the same name, so the agent's lookup by name always finds the right one.\n- Publish refuses an archived playbook: If the owner publishes a playbook that is archived, then the system shall refuse, write nothing, and say to restore it to a draft first, so a playbook comes back from the archive only as a draft.\n\n**How to check it**\n1. Given the published playbook \"NDA\" exists; Ana's draft is also named \"NDA\". When Ana publishes her draft:\n   - the publish is refused, with the reason that a published playbook is already named \"NDA\"\n   - Ana's draft stays a draft\n2. Given Ana archived \"Vendor MSA\" so reviews would stop using it. When Ana opens it and presses Publish, which runs obj-lb-playbook-version.lb-playbook-publish:\n   - the publish is refused with words that say to restore it to a draft first\n   - \"Vendor MSA\" stays archived, and no version is written\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.obj-lb-playbook-publish-rules` · `part-2-playbooks/obj-lb-playbook/00-about.md`\nRules: `obj-lb-playbook.r.live-names-are-unique`, `obj-lb-playbook.r.publish-from-archived`\n\nBook text version: 480329a1ce26\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+  "priority": "high",
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "slice.obj-lb-playbook-publish-rules"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Area",
+    "value": "Playbooks"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   }
+  ],
+  "status": "Dev Todo",
+  "team": "8646676203",
+  "idempotencyKey": "feature:feat.playbooks-publish:slice.obj-lb-playbook-publish-rules",
+  "assignees": [
+   "sujal.aggarwal@unifyapps.com",
+   "pranshu.lakhotia@unifyapps.com"
+  ]
+ },
+ {
+  "project": "3549480788",
+  "title": "Playbooks publish | Server enforces | The agent reads only the playbooks the person could open on screen",
+  "description": "**What is wrong today**\n- Clavia | Read playbooks v9 returns every live playbook whose audience is not restricted, plus the caller's own and those shared with them. It never reads the sharing setting, so with sharing off the agent still reads other people's playbooks.\n- The old chargepoint_legal_playbook_final object is still saved, and the saved Word add-in agent (Ask Clavia v70) still tells the model to call Get ChargePoint playbook filtered by playbookName, the old store's shape. Neither step of the move is done in the saved code.\n\n**What it should do**\n- The agent's tools read only what the person could open on screen: When the agent reads playbooks for a person, the system shall return only the playbooks that person could open on screen, so while sharing is off the agent reads only that person's own.\n- The old ChargePoint playbook store is removed once the Word add-in reads ours: The system shall first point the Word add-in's agent at this app's playbooks, and then delete the old `chargepoint_legal_playbook_final` object and its rows.\n\n**How to check it**\n1. Given \"Vendor MSA\" is Ana's, published to the workspace; the app's sharing setting is turned off. When Ben asks the agent for the vendor playbook:\n   - the agent's tool returns no \"Vendor MSA\"\n   - the agent says it found no playbook Ben may use\n2. Given the Word add-in's agent still calls a tool shaped for the old store. When the old store is to be removed:\n   - the agent is changed to read Legal Brain's playbooks first\n   - only then is `chargepoint_legal_playbook_final` deleted, with its rows\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.obj-lb-playbook-agent-tools` · `part-2-playbooks/obj-lb-playbook/00-about.md`\nRules: `obj-lb-playbook.r.the-agent-reads-only-what-the-person-could-open`, `obj-lb-playbook.r.the-old-chargepoint-store-goes-after-the-move`\n\nBook text version: 9000db0e4e5c\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+  "priority": "high",
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "slice.obj-lb-playbook-agent-tools"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Area",
+    "value": "Playbooks"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   }
+  ],
+  "status": "Dev Todo",
+  "team": "8646676203",
+  "idempotencyKey": "feature:feat.playbooks-publish:slice.obj-lb-playbook-agent-tools",
+  "assignees": [
+   "sujal.aggarwal@unifyapps.com",
+   "pranshu.lakhotia@unifyapps.com"
+  ]
+ },
+ {
+  "project": "3549480788",
+  "title": "Playbooks publish | Set audience | Share “<name>” › Share “<name>” | Copy Link sits in the Share dialog's header, not its foot",
+  "description": "**What is wrong today**\n- Copy Link is drawn in the dialog's foot on both steps, never in its header: the header holds only the title, Back on the invite step, and Close. The other controls sit where the book says.\n\n**What it should do**\n- Where each thing sits, as a person sees it: This screen: a dialog over the list, from a row's Share; Back (the aria-label), an arrow: the invite step's header; Close (the aria-label), an ×: the dialog's header; Copy Link: the dialog's header; Restricted, or Everyone at the workspace: General access; Invite, after Invite people: the foot of the invite step; Publish, beside Not published yet: the people with access, on a draft; Remove access, under a person's Viewer: the people with access.\n\n**How to check it**\nThe book has no worked example for these rules yet. Write one in the book first.\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.share-playbook-dialog-copy-link` · `screens/part-2-playbooks.md`\nRules: `screen.share-playbook-dialog`\n\nBook text version: ef7aed34ac33\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+  "priority": "high",
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "slice.share-playbook-dialog-copy-link"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   },
+   {
+    "field": "Area",
+    "value": "Playbooks"
+   }
+  ],
+  "status": "Dev Todo",
+  "team": "8646676203",
+  "idempotencyKey": "feature:feat.playbooks-publish:slice.share-playbook-dialog-copy-link",
+  "assignees": [
+   "sujal.aggarwal@unifyapps.com",
+   "pranshu.lakhotia@unifyapps.com"
+  ]
+ },
+ {
+  "project": "3549480788",
+  "title": "Playbooks publish | Versions | Old owner and by name fields are removed from playbooks",
+  "description": "**What is wrong today**\n- The old fields are still there: the playbook object keeps owner, the version object keeps by and by_label, publish and duplicate still write by_label, and the Versions list still reads it.\n\n**What it should do**\n- The old member fields are dropped once any needed value is moved: The system shall copy any value still needed from the old member fields onto the platform user id, and then remove `owner` from the playbook and `by` and `by_label` from the version.\n\n**How to check it**\n1. Given an old version row has `by_label` \"Ana Ruiz\" and an author id the platform cannot name. When the old member fields are moved and dropped:\n   - the version row has no `by` and no `by_label`\n   - its author is a platform user id, and the Versions list names it, or shows the plain deleted state\n\n**Screen**\nno screen (backend only)\n\n**Who starts**\nDev\n\n**Book**\n`slice.obj-lb-playbook-old-member-fields` · `part-2-playbooks/obj-lb-playbook/00-about.md`\nRules: `obj-lb-playbook.r.old-member-fields-go-after-the-move`\n\nBook text version: 93271e3a8246\n\n**Notes**\nAdd your notes here. An update from the book keeps them.",
+  "priority": "high",
+  "customFields": [
+   {
+    "field": "Book id",
+    "value": "slice.obj-lb-playbook-old-member-fields"
+   },
+   {
+    "field": "Severity",
+    "value": "Normal"
+   },
+   {
+    "field": "Area",
+    "value": "Playbooks"
+   },
+   {
+    "field": "Dev Category",
+    "value": "UI+BE"
+   },
+   {
+    "field": "Type",
+    "value": "Bug"
+   }
+  ],
+  "status": "Dev Todo",
+  "team": "8646676203",
+  "idempotencyKey": "feature:feat.playbooks-publish:slice.obj-lb-playbook-old-member-fields",
+  "assignees": [
+   "sujal.aggarwal@unifyapps.com",
+   "pranshu.lakhotia@unifyapps.com"
+  ]
+ }
+]

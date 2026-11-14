@@ -149,7 +149,13 @@
       "manual",
       "terminated",
       "Google",
-      "playbook's"
+      "playbook's",
+      "archived",
+      "fallbacks",
+      "fallback",
+      "archive",
+      "clone",
+      "canvas"
     ]
   }
 }
