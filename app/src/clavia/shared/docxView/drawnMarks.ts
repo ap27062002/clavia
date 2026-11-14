@@ -149,13 +149,17 @@ function markHeaderFooterAuthors(pages: HTMLElement[], prepared: PreparedDocx, c
   }
 }
 
-/** Finishes the drawn pages from the marks, then removes every mark. */
-export function finishDrawnMarks(root: HTMLElement, prepared: PreparedDocx, className: string) {
+/**
+ * Finishes the drawn pages from the marks, then removes every mark, unless `keepMarks`: the pages
+ * are then finished again once cut (paginate.ts), which this does the same way a second time.
+ */
+export function finishDrawnMarks(root: HTMLElement, prepared: PreparedDocx, className: string, { keepMarks = false } = {}) {
   if (!prepared.marked) return
   const pages = [...root.querySelectorAll<HTMLElement>(`section.${className}`)]
   numberPages(pages, prepared)
   numberFootnotes(pages)
   markFormatting(root, prepared)
   markHeaderFooterAuthors(pages, prepared, className)
+  if (keepMarks) return
   for (const mark of marks(root, '')) mark.remove()
 }

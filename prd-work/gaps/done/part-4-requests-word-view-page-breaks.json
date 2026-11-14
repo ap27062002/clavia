@@ -1,0 +1,38 @@
+[
+ {
+  "kind": "rule-differs",
+  "part": "part-4-requests",
+  "severity": "normal",
+  "slice": "slice.legal-document-word-view-page-breaks",
+  "feature": "feat.intake-documents.scope.edit-in-place",
+  "level": "",
+  "status": "confirmed",
+  "found_by": "fidword comparison of 14 public contracts with Word, 2026-11-14",
+  "hint": "",
+  "keep_near": "",
+  "book_id": "legal-document.edit-in-place.r.the-word-view-numbers-each-page",
+  "target_says": "each page carries its own page number, and the page count where the file asks for it (pm:answers.md \"gives each page its own page number\")",
+  "id": "rule-differs:legal-document.edit-in-place.r.the-word-view-numbers-each-page.page-count-without-saved-breaks",
+  "code_does": "a file saved without Word's page marks is drawn as a few very long pages (Template Lease 1 page, Word 41; MSC schedules 131, Word 712), so each page's number and the page count are those of the long pages",
+  "source": "fe:clavia/shared/docxView/paginate.ts \"export function planBreaks(units: Unit[], limit: number): number[] {\"",
+  "reason": "a code error: the rule is right and the drawn pages were docx-preview's, which are Word's only where the file saved its breaks (f.2026-11-14-the-word-view-cannot-lay-out-pages-itself). Severity normal: display only, nothing stored"
+ },
+ {
+  "kind": "rule-differs",
+  "part": "part-4-requests",
+  "severity": "normal",
+  "slice": "slice.legal-document-word-view-page-breaks",
+  "feature": "feat.intake-documents.scope.edit-in-place",
+  "level": "",
+  "status": "confirmed",
+  "found_by": "fidword comparison of 14 public contracts with Word, 2026-11-14",
+  "hint": "",
+  "keep_near": "",
+  "book_id": "legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file",
+  "target_says": "every version is shown as its Word file, read only, drawn as Word draws it",
+  "id": "rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.header-pictures-and-watermarks",
+  "code_does": "a header's floating logo is floated left inside the header's flow whatever its place (the DCMS logo of the Template Funding Agreement); a WordArt watermark (\"DRAFT\") is drawn as an empty shape",
+  "source": "fe:clavia/shared/docxView/headerImages.ts \"export function watermarksInPart(xml: string): Map<string, Watermark> {\"",
+  "reason": "a code error: docx-preview drops a VML text path and an anchor's offset. Severity normal: display only, nothing stored"
+ }
+]

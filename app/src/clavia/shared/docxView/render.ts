@@ -15,7 +15,9 @@ import { markChangeAuthors, trackedChanges } from './changeAuthors'
 import { finishDrawnMarks, FORMAT_ATTR, ROW_ATTR } from './drawnMarks'
 import { fillLastColumnsPageSequentially, mapSymbolBullets, suppressUnnumberedLevelIndents } from './fidelityFixups'
 import { frameFontCss } from './frameFonts'
+import { finishHeaderArt, placeHeaderArt } from './headerImages'
 import { neutralizeDocxLinks } from './neutralizeDocxLinks'
+import { markHeadingRows, markKeepNext, paginate, REPEAT_ATTR } from './paginate'
 import { prepareDocx } from './prepareDocx'
 import { collectSectionProps, inheritHeaderFooterRefs } from './sectionInheritance'
 import { collectSplitContinuationLeads, markSplitContinuations, SPLIT_CONTINUATION_CLASS } from './splitContinuations'
@@ -118,7 +120,8 @@ export function drawnBodyText(root: HTMLElement): string {
     const walker = doc.createTreeWalker(article, NodeFilter.SHOW_TEXT)
     while (walker.nextNode()) {
       const text = walker.currentNode as Text
-      if (text.parentElement?.closest('del')) continue
+      // a table's heading row repeated on the next page (paginate.ts) is the file's text once
+      if (text.parentElement?.closest(`del, [${REPEAT_ATTR}]`)) continue
       out += text.data
     }
   }
@@ -178,7 +181,8 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
   if (!fileXml) throw new Error('This is not a Word document: it has no word/document.xml.')
   const settingsXml = (await zip.file('word/settings.xml')?.async('string')) ?? ''
   const numberingXml = await zip.file('word/numbering.xml')?.async('string')
-  const staging = document.createElement('div')
+  // `let`: once its pages are cut, the tree to finish is the measuring frame's (paginate.ts)
+  let staging: HTMLElement = document.createElement('div')
 
   throwIfAborted(signal)
   // moves, simple fields and doubled page breaks rewritten, page numbers and changes marked (LB-506)
@@ -192,6 +196,11 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
   suppressUnnumberedLevelIndents(parsed)
   mapSymbolBullets(parsed)
   const splitLeads = collectSplitContinuationLeads(parsed)
+  // what the page cut needs to find in the drawn tree (paginate.ts)
+  markKeepNext(parsed)
+  markHeadingRows(parsed, documentXml)
+  // a header's floating pictures placed as Word places them, and its watermark (headerImages.ts)
+  await placeHeaderArt(parsed, async (path) => await zip.file(path)?.async('string'))
   try {
     const nodes = await renderDocument(parsed, OPTIONS)
     throwIfAborted(signal)
@@ -205,22 +214,44 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
     neutralizeDocxLinks(staging)
     markDarkFills(staging)
     markChangeAuthors(staging, trackedChanges(documentXml), CLASS_NAME)
-    // page numbers, footnote numbers, formatting changes and header/footer authors; marks removed
-    finishDrawnMarks(staging, prepared, CLASS_NAME)
+    finishHeaderArt(staging)
+
+    // In this order (PR #615):
+    //   1. the marks finished once, kept: footnote numbers the text check counts
+    //   2. the text check, on the pages as docx-preview drew them
+    //   3. any layout fix that moves words or changes heights (tabs, line heights): before the cut
+    //   4. the cut (paginate.ts), measured as the frame will draw the pages
+    //   5. the marks finished again on the cut pages (page numbers, NUMPAGES), then removed
+    finishDrawnMarks(staging, prepared, CLASS_NAME, { keepMarks: true })
     // against the FILE's own text: words moved away are drawn as deleted, so they are left out (LB-506)
     const check = compareDocxText(docxBodyText(fileXml, { movesDrawn: true }), drawnBodyText(staging))
 
-    // a style id from the file must not close a <style> when the tree is serialized (review of #478)
+    // a style id from the file must not close a <style> when the tree is serialized (review of #478);
+    // sealed before the cut, which parses the markup again in its measuring frame
+    sealStyles(staging)
+    const drawn = staging.innerHTML
+    const fonts = await frameFontCss(drawn)
+    const hyphens = autoHyphenation(settingsXml) ? '' : `body .${CLASS_NAME}{hyphens:manual}`
+    const frameCss = `${fonts}\n${FRAME_STYLE}${hyphens}`
+    throwIfAborted(signal)
+    const draw = {
+      options: OPTIONS,
+      finish: (root: HTMLElement) => {
+        neutralizeDocxLinks(root)
+        finishHeaderArt(root)
+      },
+    }
+    staging = (await paginate(staging, drawn, { className: CLASS_NAME, css: frameCss, csp: CSP, signal, document: parsed, draw })).tree
+    throwIfAborted(signal)
+    // page numbers, footnote numbers, formatting changes and header/footer authors; marks removed
+    finishDrawnMarks(staging, prepared, CLASS_NAME)
     sealStyles(staging)
 
     throwIfAborted(signal)
     const body = staging.innerHTML
-    const fonts = await frameFontCss(body)
-    const hyphens = autoHyphenation(settingsXml) ? '' : `body .${CLASS_NAME}{hyphens:manual}`
-    throwIfAborted(signal)
     return {
       srcDoc: finishSrcDoc(
-        `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${CSP}"><style>${fonts}\n${FRAME_STYLE}${hyphens}</style></head><body>${body}</body></html>`,
+        `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="${CSP}"><style>${frameCss}</style></head><body>${body}</body></html>`,
       ),
       naturalWidth: measureNaturalWidth(staging),
       check,
