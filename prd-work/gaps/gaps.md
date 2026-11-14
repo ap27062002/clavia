@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**296 confirmed, 0 still to check, 334 dropped.**
+**298 confirmed, 0 still to check, 334 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 291 |
+| normal | 293 |
 
 | kind | rows |
 |---|---|
 | missing-action | 42 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 150 |
+| rule-differs | 152 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -162,6 +162,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.obj-lb-request-lb-intake-check-details | 1 |
 | slice.obj-lb-request-lb-intake-create-request | 1 |
 | slice.obj-lb-request-lb-intake-route-request | 1 |
+| slice.phase-1-side-pane-off-comments-read-only | 2 |
 | slice.playbook-chat-composer-placeholder | 1 |
 | slice.playbook-chat-switch-settles | 1 |
 | slice.playbook-comments-pane-not-ok-answer | 1 |
@@ -198,7 +199,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 35 |
 | part-2-playbooks | 62 |
-| part-4-requests | 97 |
+| part-4-requests | 99 |
 | part-6-vault | 51 |
 | part-9-settings | 3 |
 | screens | 48 |
@@ -213,7 +214,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (291)
+## Confirmed: normal (293)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -336,6 +337,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | rule-differs | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen text: "Or reply to the <channel>; it lands here too.". Real effect: nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere | the requester view tells the person asked that a reply on the channel they first used lands on the request. Nothing in the app reads or watches a channel for replies, so such a reply is lost and legal never sees it. | fe:clavia/intake/RequesterPortal.tsx "Or reply to the {via}; it lands here too." | slice.legal-activity-legal-intake-add-note |
 | rule-differs:legal-activity.legal-intake-add-note.t.sent-to-the-assignee | rule-differs | legal-activity.legal-intake-add-note.t.sent-to-the-assignee | screen text: "Sent to <first name>, naming whoever has the request, or Sent to legal when nobody has it (fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ")". Real effect: the line is written and that person is told nothing: no message goes to them and no field anywhere records that they were meant to be told | after the requester answers, the toast says Sent to <first name of whoever has the request>, or Sent to legal. The run only writes a reply line on the request. No message goes to that person and nobody is told. | fe:clavia/intake/RequesterPortal.tsx "toast.success(`Sent to ${assignee ? assignee.split" | slice.legal-activity-legal-intake-add-note |
 | rule-differs:legal-activity.legal-intake-update-field.t.row-mark-completed | rule-differs | legal-activity.legal-intake-update-field.t.row-mark-completed | screen text: "Mark as Completed". Real effect: the request is stored as done, which the screens show as Done; while fewer of its documents are signed than are out to be signed the run refuses, and the screen offers no way to pass the force the refusal asks for. The thread records answered, sent or signed depending on the request's ladder, and never the word completed | Mark as Completed moves the request to done, which every menu and toast names Signed (REQUEST_STATUS_LABEL.done), also on an advice ask or a notice. On a request with documents not yet signed the run refuses with its own words, pass force=true to mark it signed, and the screen shows those words with no way to pass force. | fe:clavia/intake/IntakeListScreen.tsx "label: 'Mark as Completed', icon: 'use'" | slice.legal-activity-legal-intake-update-field |
+| rule-differs:legal-comment.r.phase-1-comments-are-read-only.writes-offered | rule-differs | legal-comment.r.phase-1-comments-are-read-only | in Phase 1 a thread is read only everywhere it shows, with replies nested, mentions as names and the filters working, and the Comments tab reads statuses again once a minute while on screen | the Comments tab and the requester view offered reply, resolve, reopen, edit, delete and reassign, and the comments were read again only on focus or while a Word session was open | fe:clavia/intake/commentWriting.ts "if (!writing) return { canReply: false, canChangeStatus: false }" | slice.phase-1-side-pane-off-comments-read-only |
+| rule-differs:legal-comment.r.phase-1-the-side-pane-is-off.pane-drawn | rule-differs | legal-comment.r.phase-1-the-side-pane-is-off | in Phase 1 no side pane is drawn beside a request's document (Comments, Playbook, Ask Clavia), nor any way into it; a document row's comment count opens the Comments tab | the document bar drew the Comment button that opened the side pane with its Comments, Playbook and Ask Clavia tabs; a row's count and selecting words opened it too | fe:clavia/intake/RequestPage.tsx "{SIDE_PANE && cmtShown && !chgOpen && (" | slice.phase-1-side-pane-off-comments-read-only |
 | rule-differs:legal-comment.sync-comment.r.a-native-comment-becomes-a-thread.quote-found | rule-differs | legal-comment.sync-comment.r.a-native-comment-becomes-a-thread | a Word comment becomes a thread anchored on the same words, and clicking a thread restores the highlight on its words (pm:answers.md "clicking a resolved thread from the list already restores its highlight"; Atlas LB-591) | clicking a thread in the request's live editor marked nothing: the mark was painted once, before the live editor drew its page, and never again; and a Word comment's quote with a line break or tab was never found on the page, which runs paragraphs together and draws a tab as spaces | fe:clavia/intake/quoteRange.ts "export function findQuote(text: string, quote: string \| undefined)" | slice.legal-comment-quote-mark-live-editor |
 | rule-differs:legal-document.add.r.a-comparison-takes-new-versions | rule-differs | legal-document.add.r.a-comparison-takes-new-versions | A comparison takes new versions like any document, is edited like any document and is compared again (decided, the PM's 2026-11-04 ruling). | The backend takes them since #372, but the request page still shows a comparison read only ("A comparison is not edited. Edit one of the documents it compares."), offers no Upload a New Version on a comparison document, and the Compare dialog leaves every comparison version out. | fe:data/liveDoc.ts "A comparison is not edited. Edit one of the documents it compares." | slice.legal-document-comparison-editable |
 | rule-differs:legal-document.add.r.an-upload-shows-the-working-card | rule-differs | legal-document.add.r.an-upload-shows-the-working-card | a new document's upload shows the working card in the open pane, a new version's in the Upload v<n> dialog, red with Try again on a failure | the Upload a document control and the Upload button said Uploading… and Adding…, and a failure was a toast | fe:clavia/intake/UploadVersionDialog.tsx "onRetry={() => void go(run)}" | slice.legal-request-working-card-every-wait |

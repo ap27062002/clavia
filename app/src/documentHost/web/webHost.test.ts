@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+// these tests write comments: comment writing on (Phase 2), off by default (clavia/intake/commentWriting)
+import { describe, expect, it, vi } from 'vitest'
+vi.mock('@/clavia/intake/commentWriting', async (actual) => ({ ...(await actual<object>()), COMMENT_WRITING: true }))
 
 import { editBlockedBy } from '@/data/liveDoc'
 

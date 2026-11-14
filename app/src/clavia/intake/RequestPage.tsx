@@ -34,6 +34,7 @@ import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import VersionDocxView from '@/clavia/intake/VersionDocxView'
 import { anchorableFor, makesOwnDocOnOpen, viewPane, wantsWords } from '@/clavia/intake/documentPane'
 import { DOCUMENT_EDITING } from '@/clavia/intake/documentEditing'
+import { COMMENTS_POLL_MS, SIDE_PANE, pollReads, pollsComments, rowCommentsOpen, rowCommentsTab, selectionStartsComment } from '@/clavia/intake/commentWriting'
 import { marksToAsk, restartQuestion, shouldAskRestart, type EditedVersion, type PendingAsk } from '@/data/restartApproval'
 import { docsView } from '@/clavia/intake/docsView'
 import { wordVersionOf } from '@/clavia/intake/commentWays'
@@ -1557,6 +1558,10 @@ export default function RequestPage() {
   // opens again from Word, and the page must see it open without a reload (LB-535).
   // any version's Word session, not only the newest's (LB-561, r.the-page-re-reads-while-word-has-the-file)
   const editingInWord = docs.some((d) => d.editor || d.wordSessions?.length)
+  // PHASE 1 (./commentWriting): while the Comments tab is on screen its threads are read once a
+  // minute too, so a status or a reply made elsewhere (Word, another person) shows without a
+  // reload; never while the browser tab is hidden, and once more the moment it is back in view
+  const commentsTab = tab === 'comments'
   useEffect(() => {
     let last = 0
     // a tab switch fires both focus and visibilitychange: one read for the two
@@ -1568,7 +1573,14 @@ export default function RequestPage() {
     const onView = () => {
       if (document.visibilityState === 'visible') again()
     }
-    const timer = editingInWord ? setInterval(again, 60_000) : undefined
+    // the minute's read: the Comments tab's alone takes the comments only (its counts come from
+    // them); a Word session's takes the documents too (pollReads)
+    const tick = () => {
+      if (!pollsComments({ editingInWord, commentsTab, visible: document.visibilityState === 'visible' })) return
+      const reads = pollReads({ editingInWord })
+      refresh(...(reads.includes('documents') ? [ENTITY.legalDocument, ENTITY.legalComment] : [ENTITY.legalComment]))
+    }
+    const timer = editingInWord || commentsTab ? setInterval(tick, COMMENTS_POLL_MS) : undefined
     window.addEventListener('focus', again)
     document.addEventListener('visibilitychange', onView)
     return () => {
@@ -1576,7 +1588,7 @@ export default function RequestPage() {
       window.removeEventListener('focus', again)
       document.removeEventListener('visibilitychange', onView)
     }
-  }, [editingInWord, refresh])
+  }, [editingInWord, commentsTab, refresh])
 
   // WHICH DOCUMENT AND VERSION IS ON SCREEN, derived above the early returns below because
   // the comments pane's hooks need it and a hook cannot be called conditionally.
@@ -1847,7 +1859,12 @@ export default function RequestPage() {
   // with DOCUMENT_EDITING on, armed only once the editor's parts have landed: armed earlier, the
   // editor's element would not exist yet and the selection would never be armed (./editorParts)
   const partsReady = useEditorPartsReady()
-  const { selected, clear: clearSelection } = useSelectionComment(pageRef, docScrollRef, anchorable && (legal || signedIn.loading) && partsReady)
+  const { selected, clear: clearSelection } = useSelectionComment(
+    pageRef,
+    docScrollRef,
+    // Phase 1 (./commentWriting): selecting words starts nothing while the side pane or comment writing is off
+    selectionStartsComment() && anchorable && (legal || signedIn.loading) && partsReady,
+  )
   // a template's unfilled blanks are marked on the page, whichever way it is drawn (LB-464)
   useBlankMarks(host, '.rqp-scroll')
   // A DRAFT DOES NOT FOLLOW THE READER TO ANOTHER VERSION. Its quote is words from the version
@@ -2841,6 +2858,13 @@ export default function RequestPage() {
           onOpen={() => openDoc(d.id)}
           // the version the row counted is the one that opens, so the pane lists what the count said
           onComments={() => {
+            // with the side pane off (Phase 1, ./commentWriting) the count opens the request's
+            // Comments tab on this document and the version it counted, instead of the pane beside it
+            if (rowCommentsOpen() === 'tab') {
+              setCmtDocId(d.id)
+              moveTo(rowCommentsTab(d.id, shown))
+              return
+            }
             openDoc(d.id, shown + 1)
             setCmtPane(true)
           }}
@@ -3267,7 +3291,8 @@ export default function RequestPage() {
             >
               <Tile kind="file" ext={extOf(cmtDoc.title)} />
               <span className="rqp-cp-doc-n">{shortTitle(cmtDoc, cpName)}</span>
-              <span className="rqp-cp-doc-v">v{cmtDoc.versions.length}</span>
+              {/* the version the tab lists as this one's: the one beside it when it is this document */}
+              <span className="rqp-cp-doc-v">v{cmtBeside ? at + 1 : cmtDoc.versions.length}</span>
               <span className="wd-asg-c">
                 <S d={CHEV_D} />
               </span>
@@ -3509,6 +3534,8 @@ export default function RequestPage() {
                     document that are not resolved — a replied thread is not finished, so it
                     counts too (`unresolvedComments`). First in the bar, as the reference
                     puts it (proto:src/modules-work.js:3944). */}
+                {/* Phase 1 (./commentWriting): no side pane, so no button that opens it */}
+                {SIDE_PANE && (
                 <Tip label="Comment">
                   <button
                     className="rqp-tool rqp-tool--icon rqp-cmt-btn"
@@ -3523,6 +3550,7 @@ export default function RequestPage() {
                     </span>
                   </button>
                 </Tip>
+                )}
                 <Tip label="Download">
                   <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" disabled={wordBusy} onClick={() => download(doc, ver)}>
                     <span>
@@ -3701,7 +3729,8 @@ export default function RequestPage() {
               </div>
               {/* the changes column, filled by the editor (its change cards); in the comments' place */}
               {chgShown && !cmtPane && <aside className="rqp-cpanel rqp-tc-pane" aria-label="Changes" ref={setChgSlot} />}
-              {cmtShown && !chgOpen && (
+              {/* the side pane: Comments, Playbook and Ask Clavia, off in Phase 1 (./commentWriting) */}
+              {SIDE_PANE && cmtShown && !chgOpen && (
                 <CommentsPane
                   documentId={doc.id}
                   version={at + 1}
@@ -3739,7 +3768,7 @@ export default function RequestPage() {
       {/* Select words in the document and this appears beside them; pressing it opens the pane
           with a draft on those words. Never offered on a version with no text to select — see
           `anchorable`. */}
-      {selected && legal && (
+      {selected && legal && selectionStartsComment() && (
         <SelectionButton
           at={selected}
           onPick={() => {

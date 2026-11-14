@@ -56,7 +56,8 @@ import {
 import { CommentCard } from './CommentsPane'
 import { useDealTeamStep } from './dealTeamStep'
 import { commentNamed } from './mentions'
-import { mayChangeStatus, mayReply, reachesNonLegal } from './commentWays'
+import { reachesNonLegal } from './commentWays'
+import { commentRights } from './commentWriting'
 import { groupAnswers, linesReachBack, oneFeed, signedInAs } from './requesterFeed'
 import { whoHasIt } from './whoHasIt'
 import { Face } from '@/clavia/shared/Face'
@@ -390,8 +391,8 @@ export default function RequesterPortal() {
         onReply={replyTo(c)}
         onResolve={() => setStatus(c, 'resolve')}
         onReopen={() => setStatus(c, 'reopen')}
-        canReply={mayReply(c, isLegal, meId)}
-        canChangeStatus={mayChangeStatus(c, isLegal, meId)}
+        // read only while writing on comments is off (Phase 1, ./commentWriting)
+        {...commentRights(c, isLegal, meId)}
       />
     </div>
   )

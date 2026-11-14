@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { LegalDocumentDocApiInput } from '@/data/automationTypes'
 
 import { blockText } from './docText'
-import { COMMENT_NOT_ADDED, newWordsOf, NOTHING_TO_UNDO, rejectOwn, UNDO_CHANGED, UNDO_GONE, UNDO_PART, webApplyWithComment, webComment, webUndo } from './undo'
+import { COMMENT_NOT_ADDED, COMMENT_WRITING_OFF, newWordsOf, NOTHING_TO_UNDO, rejectOwn, UNDO_CHANGED, UNDO_GONE, UNDO_PART, webApplyWithComment, webComment, webUndo } from './undo'
 import type { Applied } from './write'
 
 // LB-549: Undo puts an applied suggestion back, guarded, and never overwrites words it did not
@@ -117,7 +117,7 @@ describe('Apply with comment', () => {
 
   it('adds a document comment through Change Comment', async () => {
     const changeComment = vi.fn(async () => ({ ok: true, commentId: 'c1' }))
-    const result = await webComment(changeComment, { id: 'DOC-1', version: 3 })('three years', ' We prefer three. ', 'Term')
+    const result = await webComment(changeComment, { id: 'DOC-1', version: 3 }, true)('three years', ' We prefer three. ', 'Term')
     expect(changeComment).toHaveBeenCalledWith({ op: 'add', documentId: 'DOC-1', version: 3, quote: 'three years', clause: 'Term', text: 'We prefer three.' })
     expect(result.ok).toBe(true)
   })
@@ -125,7 +125,7 @@ describe('Apply with comment', () => {
   it('writes the tracked change, then the comment on its new words', async () => {
     const callDoc = service([{ id: 'b2', md: before }], () => ({ revision: 7, results: [{ ok: true, newIds: ['b2'] }] }))
     const changeComment = vi.fn(async () => ({ ok: true }))
-    const result = await webApplyWithComment(callDoc, changeComment, { artifactId: 'art_1', id: 'DOC-1', version: 3 }, () => ({ userId: '116448', name: 'Sujal' }))(
+    const result = await webApplyWithComment(callDoc, changeComment, { artifactId: 'art_1', id: 'DOC-1', version: 3 }, () => ({ userId: '116448', name: 'Sujal' }), true)(
       'lasts for two years',
       'lasts for three years',
       'We prefer three.',
@@ -139,7 +139,7 @@ describe('Apply with comment', () => {
     const changeComment = vi.fn(async () => {
       throw new Error('no such document')
     })
-    const result = await webApplyWithComment(callDoc, changeComment, { artifactId: 'art_1', id: 'DOC-1' }, () => ({ userId: '1', name: 'S' }))('two years', 'three years', 'Why three')
+    const result = await webApplyWithComment(callDoc, changeComment, { artifactId: 'art_1', id: 'DOC-1' }, () => ({ userId: '1', name: 'S' }), true)('two years', 'three years', 'Why three')
     expect(result.ok).toBe(false)
     expect(result.error).toBe(`${COMMENT_NOT_ADDED}: no such document`)
     expect((result.data as Applied).written[0].id).toBe('b2')
@@ -147,8 +147,25 @@ describe('Apply with comment', () => {
 
   it('does not apply when the comment is empty', async () => {
     const callDoc = vi.fn()
-    const result = await webApplyWithComment(callDoc, vi.fn(), { artifactId: 'art_1', id: 'DOC-1' }, () => ({}))('two', 'three', '   ')
+    const result = await webApplyWithComment(callDoc, vi.fn(), { artifactId: 'art_1', id: 'DOC-1' }, () => ({}), true)('two', 'three', '   ')
     expect(result).toEqual({ ok: false, error: 'Write the comment first.', data: null })
     expect(callDoc).not.toHaveBeenCalled()
+  })
+  // Phase 1 (clavia/intake/commentWriting): with comment writing off nothing writes a comment, even
+  // with DOCUMENT_EDITING on
+  it('adds no comment while comment writing is off', async () => {
+    const changeComment = vi.fn(async () => ({ ok: true }))
+    const result = await webComment(changeComment, { id: 'DOC-1', version: 3 }, false)('three years', 'We prefer three.', 'Term')
+    expect(result).toEqual({ ok: false, error: COMMENT_WRITING_OFF, data: null })
+    expect(changeComment).not.toHaveBeenCalled()
+  })
+
+  it('writes nothing for Apply with comment while comment writing is off', async () => {
+    const callDoc = vi.fn()
+    const changeComment = vi.fn()
+    const result = await webApplyWithComment(callDoc, changeComment, { artifactId: 'art_1', id: 'DOC-1' }, () => ({}), false)('two', 'three', 'Why three')
+    expect(result).toEqual({ ok: false, error: COMMENT_WRITING_OFF, data: null })
+    expect(callDoc).not.toHaveBeenCalled()
+    expect(changeComment).not.toHaveBeenCalled()
   })
 })

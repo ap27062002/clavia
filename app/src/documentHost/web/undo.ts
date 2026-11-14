@@ -15,6 +15,7 @@
 import type { LegalChangeCommentInput } from '@/data/automationTypes'
 import { isConflict } from '@/data/liveDoc'
 import { idsWritten } from '@/data/liveDocMd'
+import { COMMENT_WRITING } from '@/clavia/intake/commentWriting'
 
 import type { HostResult } from '../types'
 import { blockText } from './docText'
@@ -105,9 +106,16 @@ export function webUndo(callDoc: CallDoc, doc: Pick<WebDocument, 'artifactId'>) 
 /** One call to `Legal Intake | Change Comment`, as `useChangeComment().changeComment` makes it. */
 export type ChangeComment = (input: LegalChangeCommentInput) => Promise<unknown>
 
-/** A comment on these words of the request document, the kind the Comments pane shows. */
-export function webComment(changeComment: ChangeComment, doc: Pick<WebDocument, 'id' | 'version'>) {
+/** Why no comment is written while comment writing is off (Phase 1, clavia/intake/commentWriting). */
+export const COMMENT_WRITING_OFF = 'Comments are read only here for now.'
+
+/**
+ * A comment on these words of the request document, the kind the Comments pane shows. Nothing is
+ * written while comment writing is off (Phase 1), even with DOCUMENT_EDITING on.
+ */
+export function webComment(changeComment: ChangeComment, doc: Pick<WebDocument, 'id' | 'version'>, writing: boolean = COMMENT_WRITING) {
   return async (anchorText: string, text: string, clause?: string): Promise<HostResult> => {
+    if (!writing) return { ok: false, error: COMMENT_WRITING_OFF, data: null }
     const words = text.trim()
     if (!words) return { ok: false, error: 'Write the comment first.', data: null }
     try {
@@ -141,11 +149,18 @@ export function newWordsOf(applied: Applied, newText: string): string {
 
 export const COMMENT_NOT_ADDED = 'The change was written, but the comment could not be added'
 
-/** Apply with comment: the tracked apply, then the comment on its new words. */
-export function webApplyWithComment(callDoc: CallDoc, changeComment: ChangeComment, doc: Pick<WebDocument, 'artifactId' | 'id' | 'version'>, me: () => Writer) {
+/** Apply with comment: the tracked apply, then the comment on its new words. Neither while comment writing is off. */
+export function webApplyWithComment(
+  callDoc: CallDoc,
+  changeComment: ChangeComment,
+  doc: Pick<WebDocument, 'artifactId' | 'id' | 'version'>,
+  me: () => Writer,
+  writing: boolean = COMMENT_WRITING,
+) {
   const replace = webReplace(callDoc, doc, me)
-  const comment = webComment(changeComment, doc)
+  const comment = webComment(changeComment, doc, writing)
   return async (oldText: string, newText: string, commentText: string, clause?: string): Promise<HostResult> => {
+    if (!writing) return { ok: false, error: COMMENT_WRITING_OFF, data: null }
     if (!commentText.trim()) return { ok: false, error: 'Write the comment first.', data: null }
     const applied = await replace(oldText, newText, { tracked: true })
     if (!applied.ok) return applied

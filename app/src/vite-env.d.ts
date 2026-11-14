@@ -19,6 +19,10 @@ interface ImportMetaEnv {
   // "1" turns editing a request's document in the app back on (src/clavia/intake/documentEditing.ts);
   // unset, the document is view only
   readonly VITE_DOCUMENT_EDITING?: string
+  // "1" brings back the side pane beside a request's document (Comments, Playbook, Ask Clavia), and
+  // "1" brings back writing on its comments (src/clavia/intake/commentWriting.ts); unset, both are off
+  readonly VITE_SIDE_PANE?: string
+  readonly VITE_COMMENT_WRITING?: string
 }
 
 interface ImportMeta {

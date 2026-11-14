@@ -76,8 +76,6 @@ import { pbWhen } from '@/clavia/data/pbFormat'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import {
   isAuthor,
-  mayChangeStatus,
-  mayReply,
   heldByWord,
   replyWays,
   statusSavedMessage,
@@ -89,6 +87,7 @@ import {
 import { quoteSpan } from './quoteRange'
 import { measureCaret } from './caretPoint'
 import { Words } from './mentionWords'
+import { COMMENT_WRITING, commentRights, mayStartComment } from './commentWriting'
 import { useDealTeamStep, type DealTeamRequest } from './dealTeamStep'
 import {
   commentNamed,
@@ -1370,7 +1369,16 @@ const BUBBLE_D = 'M6.5 4.5h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.2 3.3a.5.5 0 0
  *
  * Pure, and exported, so a story can show it beside a full thread.
  */
-export function CommentsEmpty({ anchorable, canStart = true }: { anchorable: boolean; canStart?: boolean }) {
+export function CommentsEmpty({
+  anchorable,
+  canStart = true,
+  writing = COMMENT_WRITING,
+}: {
+  anchorable: boolean
+  canStart?: boolean
+  /** off (Phase 1, ./commentWriting): nobody writes here, so the line offers nothing to do */
+  writing?: boolean
+}) {
   return (
     <div className="rqp-cp-empty">
       <span className="rqp-cp-empty-ic">
@@ -1381,7 +1389,9 @@ export function CommentsEmpty({ anchorable, canStart = true }: { anchorable: boo
       <b>No comments yet</b>
       {/* Never "select any words" on a version that has none to select. */}
       <p>
-        {!canStart
+        {!writing
+          ? COMMENTS_READ_ONLY_EMPTY
+          : !canStart
           ? 'A comment that mentions you shows here, and you can reply to it.'
           : anchorable
           ? 'Select any words in the document and choose Comment.'
@@ -1390,6 +1400,9 @@ export function CommentsEmpty({ anchorable, canStart = true }: { anchorable: boo
     </div>
   )
 }
+
+/** The empty Comments line while comments are read only (Phase 1, ./commentWriting). */
+export const COMMENTS_READ_ONLY_EMPTY = 'Comments on this document show here.'
 
 /**
  * Where the threads on this document stand, as tabs: All, Open, Replied, Resolved, each with
@@ -1750,6 +1763,7 @@ export function CommentsPane({
   request,
   playbook,
   ask,
+  writing = COMMENT_WRITING,
 }: {
   documentId: string
   version: number
@@ -1791,6 +1805,12 @@ export function CommentsPane({
   playbook?: React.ReactNode
   /** The Ask Clavia tab's screen (LB-553); left out for someone not legal, who sees the tab off. */
   ask?: React.ReactNode
+  /**
+   * Whether anyone may write here (./commentWriting, COMMENT_WRITING). Off (Phase 1): the threads
+   * are read only: no new comment, reply, @mention, resolve, reopen, edit, delete or reassign. The
+   * replies, the names and the filters are drawn as before.
+   */
+  writing?: boolean
 }) {
   const { changeComment } = useChangeComment()
   // which of the side pane's tabs is open; a document opens on its comments
@@ -2099,20 +2119,24 @@ export function CommentsPane({
       onReply={reply(comment)}
       onResolve={() => setStatus(comment, 'resolve')}
       onReopen={() => setStatus(comment, 'reopen')}
-      onReassign={(to) => reassign(comment, to)}
       editing={editGate.busy}
-      onEdit={(body, named) => edit(comment, null, body, named)}
-      onEditReply={(replyId, body) => edit(comment, replyId, body)}
-      onDelete={() => setDeleting(comment)}
-      onDeleteReply={(replyId) => setDeletingReply({ comment, replyId })}
-      canReply={mayReply(comment, legal, meId)}
-      canChangeStatus={mayChangeStatus(comment, legal, meId)}
+      // read only while writing is off (Phase 1): no handler, so no Edit, Delete or reassign is offered
+      {...(writing
+        ? {
+            onReassign: (to: { userId: string; name: string } | null) => reassign(comment, to),
+            onEdit: (body: string, named: Mention[]) => edit(comment, null, body, named),
+            onEditReply: (replyId: string, body: string) => edit(comment, replyId, body),
+            onDelete: () => setDeleting(comment),
+            onDeleteReply: (replyId: string) => setDeletingReply({ comment, replyId }),
+          }
+        : {})}
+      {...commentRights(comment, legal, meId, writing)}
       replyTags={legal}
     />
   )
 
   // Only legal starts a thread (`only legal can start a comment thread`).
-  const draftCard = legal && draft && (
+  const draftCard = mayStartComment(legal, writing) && draft && (
     <div className="wd-card is-on is-draft">
       <div className="wd-top">
         <Face name={myName(people)} className="pb-av wd-av" />
@@ -2212,7 +2236,7 @@ export function CommentsPane({
           )}
           {loading && !error && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
           {error && total === 0 && <p className="rqp-cp-none">The comments could not be loaded: {error}</p>}
-          {!loading && !error && rolesKnown && total === 0 && <CommentsEmpty anchorable={anchorable} canStart={legal} />}
+          {!loading && !error && rolesKnown && total === 0 && <CommentsEmpty anchorable={anchorable} canStart={mayStartComment(legal, writing)} writing={writing} />}
           {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
         </div>
         {confirms}
@@ -2243,7 +2267,7 @@ export function CommentsPane({
       <div className="rqp-cp-head">
         <b>Comments</b>
         <span className="pb-grow" />
-        {legal && (
+        {mayStartComment(legal, writing) && (
         <button
           className="rqp-cp-add"
           type="button"
@@ -2286,7 +2310,7 @@ export function CommentsPane({
         {loading && !error && total === 0 && <p className="rqp-cp-none">Loading the comments…</p>}
         {/* the empty state steps aside while a first comment is being written */}
         {error && total === 0 && <p className="rqp-cp-none">The comments could not be loaded: {error}</p>}
-        {!loading && !error && rolesKnown && total === 0 && !draftCard && <CommentsEmpty anchorable={anchorable} canStart={legal} />}
+        {!loading && !error && rolesKnown && total === 0 && !draftCard && <CommentsEmpty anchorable={anchorable} canStart={mayStartComment(legal, writing)} writing={writing} />}
         {total > 0 && visibleHere.length === 0 && visibleElsewhere.length === 0 && <p className="rqp-cp-none">{noMatch}</p>}
       </div>
 

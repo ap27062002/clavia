@@ -5,7 +5,7 @@ import { acceptRecordKey, type EngineClause } from '@/word/engine/types'
 
 import { acceptAll, applyCodeFor, undoCodeFor, webEngine } from './engine'
 import { FIXED, NO_CHANGE, NOT_FOUND, TWICE } from './replace'
-import { NOTHING_TO_UNDO, UNDO_CHANGED, UNDO_GONE } from './undo'
+import { COMMENT_WRITING_OFF, NOTHING_TO_UNDO, UNDO_CHANGED, UNDO_GONE } from './undo'
 import { CHANGED_SINCE, PART_WRITTEN } from './write'
 
 // LB-551: the web host answers in the Word engine's own codes and records, so the shared review
@@ -27,13 +27,14 @@ function service(md: string, ops = () => ({ revision: 2, results: [{ ok: true, n
       : { revision: 1, doc: { tabs: [{ blocks: [{ id: 'b1', content: md }] }] } }
   })
 }
-const engineOn = (callDoc: ReturnType<typeof service>, over: { locked?: string | null; changeComment?: () => Promise<unknown> } = {}) =>
+const engineOn = (callDoc: ReturnType<typeof service>, over: { locked?: string | null; changeComment?: () => Promise<unknown>; writing?: boolean } = {}) =>
   webEngine({
     callDoc,
     changeComment: over.changeComment ?? (async () => ({ ok: true })),
     doc: { artifactId: 'art', id: 'DOC-1', version: 3 },
     me: () => ({ userId: '7', name: 'Ana' }),
     locked: () => over.locked ?? null,
+    writing: over.writing ?? true,
   })
 
 describe('the web host in the Word engine’s words', () => {
@@ -86,6 +87,18 @@ describe('the web host in the Word engine’s words', () => {
     const outcome = await engineOn(callDoc, { changeComment }).apply({ clause, records, mode: 'tracked+comment', commentText: 'Why three' })
     expect(outcome.code).toBe('comment-only')
     expect(changeComment).toHaveBeenCalledWith(expect.objectContaining({ op: 'add', documentId: 'DOC-1', quote: 'three', text: 'Why three' }))
+    expect(callDoc).not.toHaveBeenCalled()
+  })
+
+  // Phase 1 (clavia/intake/commentWriting): with comment writing off an apply that carries a
+  // comment writes nothing, words or comment, even with DOCUMENT_EDITING on
+  it('an apply with a comment writes nothing while comment writing is off', async () => {
+    const changeComment = vi.fn(async () => ({ ok: true }))
+    const callDoc = service('x')
+    const outcome = await engineOn(callDoc, { changeComment, writing: false }).apply({ clause, records: {}, mode: 'tracked+comment', commentText: 'Why three' })
+    expect(outcome.code).toBe('read-only')
+    expect(outcome.records[clause.id].reason).toBe(COMMENT_WRITING_OFF)
+    expect(changeComment).not.toHaveBeenCalled()
     expect(callDoc).not.toHaveBeenCalled()
   })
 

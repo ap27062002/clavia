@@ -13,12 +13,13 @@ import { CODE_LEVEL, type ApplyCode } from '@/word/engine/apply/outcome/messages
 import { ACCEPT_LEVELS, type AcceptCode } from '@/word/engine/accept/messages'
 import { UNDO_LEVELS, type UndoCode, type UndoOutcome } from '@/word/engine/undo/messages'
 import { VIEW_ONLY_REASON } from '@/clavia/intake/documentEditing'
+import { COMMENT_WRITING } from '@/clavia/intake/commentWriting'
 
 import type { ApplyArgs, ClauseArgs, HostResult } from '../types'
 import { locateClause } from './locate'
 import { readWebDoc, UNREADABLE, type CallDoc, type WebDocument } from './read'
 import { FIXED, NO_CHANGE, NOT_FOUND, TWICE } from './replace'
-import { NOTHING_TO_UNDO, UNDO_CHANGED, UNDO_GONE, UNDO_PART, newWordsOf, webComment, webUndo, type ChangeComment } from './undo'
+import { COMMENT_WRITING_OFF, NOTHING_TO_UNDO, UNDO_CHANGED, UNDO_GONE, UNDO_PART, newWordsOf, webComment, webUndo, type ChangeComment } from './undo'
 import { CHANGED_SINCE, PART_WRITTEN, webReplace, type Applied, type Writer } from './write'
 
 /** Why the document on show cannot take an apply (out for signature, signed), or null. */
@@ -30,6 +31,8 @@ interface WebEngineOptions {
   doc: Pick<WebDocument, 'artifactId' | 'id' | 'version'>
   me: () => Writer
   locked: Locked
+  /** writing on comments (clavia/intake/commentWriting); off (Phase 1), an apply that carries a comment writes nothing */
+  writing?: boolean
 }
 
 /** The Word engine's apply code for what a web write answered. */
@@ -85,9 +88,9 @@ export function acceptAll(md: string): string {
   return md.replace(/<del\b[^>]*>[\s\S]*?<\/del>/gi, '').replace(/<ins\b[^>]*>([\s\S]*?)<\/ins>/gi, '$1')
 }
 
-export function webEngine({ callDoc, changeComment, doc, me, locked }: WebEngineOptions) {
+export function webEngine({ callDoc, changeComment, doc, me, locked, writing = COMMENT_WRITING }: WebEngineOptions) {
   const replace = webReplace(callDoc, doc, me)
-  const comment = webComment(changeComment, doc)
+  const comment = webComment(changeComment, doc, writing)
   const undoWrite = webUndo(callDoc, doc)
 
   async function apply({ clause, records, mode, commentText }: ApplyArgs): Promise<EngineOutcome> {
@@ -102,6 +105,8 @@ export function webEngine({ callDoc, changeComment, doc, me, locked }: WebEngine
     if (!inputs.originalText) return exit('no-original', 'The analysis gave no wording to find this clause by.')
     if (!inputs.updatedText && !inputs.hasEdit) return exit('no-proposal', 'There is no suggested wording to apply.')
     const flags = resolveMode(mode, commentText, clause.rationale)
+    // Phase 1: comments are read only, so an apply that carries one writes nothing, words or comment
+    if (flags.wantComment && !writing) return exit('read-only', COMMENT_WRITING_OFF)
     const earlier = records[clause.id]
     const earlierWrite = earlier?.level === 'success' ? (earlier.web as Applied | undefined) : undefined
     // a comment on a clause already applied writes no words: the comment goes on what was put in

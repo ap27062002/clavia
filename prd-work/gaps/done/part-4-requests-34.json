@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-comment.r.phase-1-the-side-pane-is-off.pane-drawn",
+  "kind": "rule-differs",
+  "book_id": "legal-comment.r.phase-1-the-side-pane-is-off",
+  "part": "part-4-requests",
+  "target_says": "in Phase 1 no side pane is drawn beside a request's document (Comments, Playbook, Ask Clavia), nor any way into it; a document row's comment count opens the Comments tab",
+  "code_does": "the document bar drew the Comment button that opened the side pane with its Comments, Playbook and Ask Clavia tabs; a row's count and selecting words opened it too",
+  "source": "fe:clavia/intake/RequestPage.tsx \"{SIDE_PANE && cmtShown && !chgOpen && (\"",
+  "severity": "normal",
+  "slice": "slice.phase-1-side-pane-off-comments-read-only",
+  "feature": "feat.intake-documents.scope.edit-in-place",
+  "level": "",
+  "status": "confirmed",
+  "reason": "a new decided rule (dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only, Apoorva Ankit on LB-506) the code did not follow yet; no stored data, access rule or automation changes",
+  "found_by": "check-today-phase-1-side-pane-off",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-comment.r.phase-1-comments-are-read-only.writes-offered",
+  "kind": "rule-differs",
+  "book_id": "legal-comment.r.phase-1-comments-are-read-only",
+  "part": "part-4-requests",
+  "target_says": "in Phase 1 a thread is read only everywhere it shows, with replies nested, mentions as names and the filters working, and the Comments tab reads statuses again once a minute while on screen",
+  "code_does": "the Comments tab and the requester view offered reply, resolve, reopen, edit, delete and reassign, and the comments were read again only on focus or while a Word session was open",
+  "source": "fe:clavia/intake/commentWriting.ts \"if (!writing) return { canReply: false, canChangeStatus: false }\"",
+  "severity": "normal",
+  "slice": "slice.phase-1-side-pane-off-comments-read-only",
+  "feature": "feat.intake-documents.scope.edit-in-place",
+  "level": "",
+  "status": "confirmed",
+  "reason": "a new decided rule (dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only, Apoorva Ankit on LB-506) the code did not follow yet; who may read a thread is unchanged, and no stored data or automation changes",
+  "found_by": "check-today-phase-1-side-pane-off",
+  "hint": "",
+  "keep_near": ""
+ }
+]

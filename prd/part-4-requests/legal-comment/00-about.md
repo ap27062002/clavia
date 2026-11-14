@@ -148,6 +148,8 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "only its author can change a reply"
 ```
 
+**Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only, dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only); the rule stands, and comes back with the build switch in Phase 2.
+
 **`delete` also has a second way in, dormant until Word sync lands.** The automation's own delete
 branch lets whoever imported a Word-synced thread remove it too — `boolean importer = meId &&
 str(asMap(asMap(c.word).importedBy).userId) == meId` — but `legal-comment.f.origin` and the
@@ -181,6 +183,8 @@ sources:
   - fe:clavia/intake/CommentsPane.tsx "mentioned={mentions ? comment.mentions : undefined}"
 ```
 
+**Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only, dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only); the rule stands, and comes back with the build switch in Phase 2.
+
 **Until LB-434 an edit kept only the words.** `op edit` saved the new text and the time of the edit and dropped any
 mentions it was sent, so a person named in an edit could not see the comment. Since Change Comment version 16 it adds
 each name it is sent that the comment does not already have, matched by user id, or by name when there is no id. A
@@ -209,6 +213,8 @@ proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "if (added) set('mentions', had + added)"
 ```
+
+**Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only, dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only); the rule stands, and comes back with the build switch in Phase 2.
 
 **This is what the code does while the question is open, and it is the default.** Only names are added; none is ever
 removed, so the person keeps the thread. If the PM decides an edit takes sight away, the edit replaces the list instead.
@@ -262,6 +268,8 @@ sources:
   - be:entities/ENTITY_TYPE/legal_comment_4.json "removed"
 ```
 
+**Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only, dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only); the rule stands, and comes back with the build switch in Phase 2.
+
 Nothing clears the flag, so there is no undo and no restore: the thread's words, its author's name
 and email, every reply and every mentioned person's name all stay stored for ever and only stop
 being offered. No automation on disk deletes a `legal_comment` row outright — every write node on
@@ -287,6 +295,8 @@ sources:
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "if (str(to.userId)) { set('assignee', str(to.userId)); set('assigneeName', str(to.name)) }"
   - be:entities/WORKFLOW_DEFINITION/6add009cf14ba609d4f88640_18.json "an empty reply"
 ```
+
+**Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only, dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only); the rule stands, and comes back with the build switch in Phase 2.
 
 A reply with no words is refused before anything is written. The move to Replied happens from every
 status, including Resolved, so replying on a resolved thread reopens the question without going
@@ -611,6 +621,8 @@ sources:
   - pm:answers.md "both: confirm first, and still offer Undo after"
 ```
 
+**Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only, dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only); the rule stands, and comes back with the build switch in Phase 2.
+
 **Not built as such anywhere.** The prototype's own Delete thread confirms nothing and only offers
 Undo after (`proto:src/modules-work.js "pbToast('Thread deleted'"`); the real backend's delete
 has neither a confirm step nor an Undo — it is a true one-way soft delete today
@@ -652,6 +664,8 @@ proofs: []
 sources:
   - pm:answers.md "the assignee field is the task: resolving a thread clears legal-comment.f.assignee, and nothing new is built"
 ```
+
+**Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only, dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only); the rule stands, and comes back with the build switch in Phase 2.
 
 **Not built yet (`ours: no-code-yet`).** Neither build clears the assignee on resolve today: the real
 backend's `resolve` branch only sets `status`, and the prototype's `wcSet` does the same. No separate
@@ -839,6 +853,8 @@ sources:
   - fe:clavia/intake/mentions.ts "export function replyMentions"
 ```
 
+**Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only, dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only); the rule stands, and comes back with the build switch in Phase 2.
+
 **Until LB-523 a tag in a reply was words only.** `Legal Intake | Change Comment` ignored `mentions` on
 `op: "reply"`, so a person legal tagged in a reply never saw the thread, and their own reply was refused.
 Since v18 (deployed v13, PR #420) the run adds the tags a Legal writer's reply sends to the thread's
@@ -897,6 +913,8 @@ sources:
   - fe:clavia/intake/mentions.ts "export function commentNamed"
   - fe:clavia/intake/CommentsPane.tsx "const throughDealTeam = "
 ```
+
+**Hidden in Phase 1, not removed.** No screen reaches this while comments are read only in Phase 1 (legal-comment.r.phase-1-comments-are-read-only, dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only); the rule stands, and comes back with the build switch in Phase 2.
 
 **The note box's step, reused.** The people who count as on the deal team, the words and the add are the
 note box's own (legal-activity.legal-intake-add-note.r.a-mention-outside-the-deal-team-is-refused-or-adds-them):
@@ -990,6 +1008,8 @@ sources:
   - pm:answers.md "for now leave the comments tab as it is"
 ```
 
+**Hidden in Phase 1, not removed.** No screen reaches this while the side pane is off in Phase 1 (legal-comment.r.phase-1-the-side-pane-is-off, dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only); the rule stands, and comes back with the build switch in Phase 2.
+
 ```example
 id: legal-comment.x.an-older-versions-threads-stay-out-of-the-pane
 rules: [legal-comment.r.the-pane-beside-a-document-holds-the-version-on-screen]
@@ -1037,6 +1057,110 @@ then:
   - Roger's thread is still on v1, beside the term clause, still quoting "one year"
   - the comments pane on v2 does not list it
   - read back: after a reload the comments pane on v1 lists Roger's thread on the term clause, and the Comments tab names it as v1's
+proof: none
+```
+
+#### legal-comment.r.phase-1-the-side-pane-is-off · Phase 1: no side pane beside the document; comments are read in the Comments tab
+**While** the request page is built for Phase 1 (the SIDE_PANE build switch off, the default), **the system shall not** draw the side pane beside a request's document, with its Comments, Playbook and Ask Clavia tabs, nor any way into it: no Comment button in the document bar, and no Comment beside selected words. A document row's comment count **shall** open the request's Comments tab on that document, on the version it counted, instead. The pane is kept, not removed: Phase 2 turns the switch on.
+
+```rule
+id: legal-comment.r.phase-1-the-side-pane-is-off
+ears: state
+uses: [legal-comment.f.document-id, legal-comment.f.status]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only
+questions: [q.legal-comment-phase-1-side-pane-off]
+examples: [legal-comment.x.phase-1-the-count-opens-the-comments-tab]
+proofs: []
+sources:
+  - pm:answers.md "the side pane next to the document (Comments, Playbook and Ask) is off, all of it"
+  - fe:clavia/intake/commentWriting.ts "export const SIDE_PANE: boolean = import.meta.env.VITE_SIDE_PANE === '1'"
+  - fe:clavia/intake/RequestPage.tsx "{SIDE_PANE && cmtShown && !chgOpen && ("
+  - fe:clavia/intake/RequestPage.tsx "if (rowCommentsOpen() === 'tab') {"
+```
+
+```example
+id: legal-comment.x.phase-1-the-count-opens-the-comments-tab
+rules: [legal-comment.r.phase-1-the-side-pane-is-off]
+case: n/a: the rule's own state, the Phase 1 build
+states: []
+given:
+  - RQ-1047's MSA has two open threads on its newest version
+when: Grace opens the Documents tab and presses the MSA's comment count, 2
+then:
+  - the Comments tab opens on the MSA and lists its threads
+  - the document bar has no Comment button, and nothing opens beside the document
+  - selecting words in the document offers no Comment
+proof: none
+```
+
+#### legal-comment.r.phase-1-comments-are-read-only · Phase 1: comments are read only, and their statuses stay live
+**While** the request page is built for Phase 1 (the COMMENT_WRITING build switch off, the default), **the system shall** show every thread a person may read (legal-comment.r.legal-reads-every-comment-and-non-legal-reads-their-tags, unchanged) with its replies nested under it, its mentions drawn as names, who it is assigned to and its status, filtered by status with counts, by assignee and by document as the Comments tab filters, and **shall not** offer any write on it: no new comment, no reply box or @mention input, no resolve or reopen, no edit, no delete, no reassign, on the request page and in the requester view alike. **While** the Comments tab is on screen and the browser tab is in view, **the system shall** read the comments again once a minute (the comments alone; the documents too only while one is open in Word), and at once when the window comes back into view, so a status or a reply made elsewhere (Word, another person) shows without a reload. With no thread, the tab says Comments on this document show here. Writing comes back in Phase 2 with the switch on.
+
+```rule
+id: legal-comment.r.phase-1-comments-are-read-only
+ears: state
+uses: [legal-comment.f.status, legal-comment.f.replies, legal-comment.f.mentions, legal-comment.f.assignee]
+cases: []
+states: [legal-comment.s.open, legal-comment.s.replied, legal-comment.s.resolved]
+status: decided
+decision: dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only
+questions: [q.legal-comment-phase-1-side-pane-off]
+examples: [legal-comment.x.phase-1-a-thread-reads-but-takes-no-reply]
+proofs: []
+sources:
+  - pm:answers.md "comments stay in the Comments tab, read only"
+  - fe:clavia/intake/commentWriting.ts "if (!writing) return { canReply: false, canChangeStatus: false }"
+  - fe:clavia/intake/CommentsPane.tsx "{...commentRights(comment, legal, meId, writing)}"
+  - fe:clavia/intake/RequesterPortal.tsx "{...commentRights(c, isLegal, meId)}"
+  - fe:clavia/intake/commentWriting.ts "return s.visible && (s.editingInWord || s.commentsTab)"
+```
+
+```example
+id: legal-comment.x.phase-1-a-thread-reads-but-takes-no-reply
+rules: [legal-comment.r.phase-1-comments-are-read-only]
+case: n/a: the rule's own state, the Phase 1 build
+states: [legal-comment.s.replied]
+given:
+  - on RQ-1047, Grace's thread names Matt and is assigned to him; Matt replied "Two years is fine." from Word
+when: Grace opens the Comments tab and opens the thread
+then:
+  - Matt's reply shows nested under the thread, and Matt shows as a name, with Assigned to Matt
+  - there is no reply box, no status menu, no ⋯ and no Change assignee
+  - when Matt resolves the thread in Word, the tab shows it Resolved within a minute, with no reload
+proof: none
+```
+
+#### legal-comment.r.phase-1-the-document-keeps-its-other-actions · Phase 1: the document's other actions stay on
+**While** the request page is built for Phase 1, with editing and comment writing off, **the system shall** keep on the request page, as they are, upload a new version, Compare, Open in Word, delete a document, and signing.
+
+```rule
+id: legal-comment.r.phase-1-the-document-keeps-its-other-actions
+ears: state
+uses: [legal-comment.f.document-id]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only
+questions: [q.legal-comment-phase-1-keeps-the-document-actions]
+examples: [legal-comment.x.phase-1-a-new-version-still-uploads]
+proofs: []
+sources:
+  - pm:answers.md "upload a new version, Compare, Open in Word, delete a document and signing stay on"
+```
+
+```example
+id: legal-comment.x.phase-1-a-new-version-still-uploads
+rules: [legal-comment.r.phase-1-the-document-keeps-its-other-actions]
+case: n/a: the rule's own state, the Phase 1 build
+states: []
+given:
+  - RQ-1047's MSA has v1, and Grace is its assignee
+when: Grace uploads v2, compares v1 with v2, opens v2 in Word, and sends v2 for signature
+then:
+  - each works as before Phase 1; only the side pane and comment writing are gone
 proof: none
 ```
 
@@ -1459,5 +1583,33 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: open
 answer: none
+level: main
+```
+
+```question
+id: q.legal-comment-phase-1-side-pane-off
+blocks: [legal-comment.r.phase-1-the-side-pane-is-off, legal-comment.r.phase-1-comments-are-read-only]
+ask: "Right panel off" means the side area next to the document with Comments, Playbook and Ask. Turn all of it off? Comments stay in the Comments tab.
+options: [yes: the side pane and every way it opens are off in Phase 1; comments are read, read only, in the Comments tab (recommended); keep the side pane, read only]
+recommended: yes: the side pane and every way it opens are off in Phase 1; comments are read, read only, in the Comments tab
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "the side pane next to the document (Comments, Playbook and Ask) is off, all of it". Apoorva Ankit on Atlas LB-506, 2026-11-14, her words "yes". Carried by dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only
+level: main
+```
+
+```question
+id: q.legal-comment-phase-1-keeps-the-document-actions
+blocks: [legal-comment.r.phase-1-the-document-keeps-its-other-actions]
+ask: Editing and writing comments are off. Should these stay on: upload a new version, Compare, Open in Word, delete a document, and signing?
+options: [yes, keep all five (recommended); turn some of them off too]
+recommended: yes, keep all five
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "upload a new version, Compare, Open in Word, delete a document and signing stay on". Apoorva Ankit on Atlas LB-506, 2026-11-14, her words "yes, keep all five". Carried by dec.2026-11-14.phase-1-side-pane-off-and-comments-read-only
 level: main
 ```
