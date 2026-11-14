@@ -1,0 +1,84 @@
+---
+id: proof-review.feature-repository-add.round-2
+kind: proof-review
+slice: feat.repository-add
+reviewed_by: proof-reviewer-repo-upload-r2
+round: 2
+status: done
+---
+
+# Proof review: feat.repository-add, round 2
+
+Scope: the 16 draft rows `proof.repository-upload-*` and the states rows of screen.repository-upload-menu,
+screen.repository-upload-progress and screen.repository-sharepoint-picker, for slices
+slice.legal-repository-import-add-from-device and slice.repository-upload-progress-close. Judged from the
+book alone (add-from-device.md, legal-repository-import 00-about.md, add-from-connection.md, retry.md, check.md,
+legal-repository-document 00-about.md and add.md, screens/part-6-vault.md). A fresh reviewer: wrote no row and
+did not review round 1. Round 1 is feat.repository-add-review-round-1.md.
+
+Round 1 re-check: pr1.01 to pr1.14 (shared counts, empty-tenant stop) fixed by the run tag. pr1.15 to pr1.23
+(check held with no means) fixed by long scans, but the long scans bring a new fault (pr2.02 to pr2.07).
+pr1.24, pr1.25, pr1.38 to pr1.42 fixed before the reload; after a reload the list starts newest first again
+(legal-repository-document.r.every-heading-sorts-and-blanks-go-last), see pr2.14 to pr2.19. pr1.26 fixed.
+pr1.27 written, but the row reloads the very tab it later reads the cards in (pr2.01). pr1.28 fixed. pr1.29
+written, but the expected now asks more than the book says (pr2.09). pr1.30, pr1.31 fixed. pr1.32 written, but
+the long name holds a double space (pr2.10). pr1.33 fixed. pr1.34 written, but the new import of a 2 KB random
+file may be erased before the read (pr2.11). pr1.35, pr1.36, pr1.37 fixed. pr1.43 to pr1.54 (not blocking)
+answered or accepted.
+
+## 1. Counts
+| measure | count |
+|---|---|
+| proofs read | 16 |
+| proofs with a wrong build tried | 16 |
+| rules and journey steps checked against their row | 9 |
+| findings, blocking | 12 |
+| findings, not blocking | 7 |
+
+## 2. Every proof
+| proof | wrong build tried | how the setup forces it | does it still pass? | verdict |
+|---|---|---|---|---|
+| proof.repository-upload-three-files-each-become-an-in-process-import | (a) In process rows placed by sort among documents; (b) one batch value per person; (c) In process rows shown to all; (d) In process rows pinned only on the client, sorted with the documents after a reload | 2 seed documents made by upload, list sorted A to Z so Aardvark sits first; 3 files of 3 types in one choice; Ben on a second browser; rule walked: 3 files give 3 imports, 1 new batch not the seed's, startedBy Ana, N = 3 | (a) no before the reload; (b) no, seed batch differs; (c) no, Ben's read; (d) yes after the reload, which starts newest first again; and the reload within 5 s of Open may land while 150-page scans are still being sent, so the leave warning fires and the row cannot run on a right build | fix |
+| proof.repository-upload-one-file-reads-in-the-singular | "Uploading 1 files" on the card; Cancel makes an empty batch; In process row not pinned | Cancel with nothing chosen first, then exactly 1 file so N = 1; list sorted A to Z | no for the words and Cancel; the reload within 5 s may land while the 150-page scan is still being sent (leave warning) | fix |
+| proof.repository-upload-a-second-upload-is-a-batch-of-its-own | only the newest card updates, the first freezes at In process | first batch of 10 long scans still In process when 2 more are chosen within 30 s; 2 batch values read; both cards read after the checks | the action reloads the page after the second Open, then the expected reads both cards in "the first tab, never reloaded"; the card lives in page memory only (legal-repository-import.r.where-a-not-added-line-is-held), so a right build has no card to read and fails; and the reload may land while 10 long scans are still sent | fix |
+| proof.repository-upload-two-people-upload-the-same-file | batch key from the time cut to the second; one person sees the other's row | one test presses Open in both browsers in the same second, createdOn within 1 s read; a name no other row uses | no for the batch key and the rows; the reload within 5 s may land while the 150-page scan is still being sent | fix |
+| proof.repository-upload-leaving-while-files-are-sent | (a) no warning; (b) unsent files dropped as soon as the warning shows, even on Stay; (c) imports left In process for files never sent | a route lets 01 to 05 through and holds 06 to 10; reload then Stay; 06 released after Stay; tab closed with 07 to 10 held | no: 6 documents and no import for 07 to 10 catch (b) and (c); the warning is read twice | pass |
+| proof.repository-upload-the-file-chooser-offers-only-pdf-doc-and-docx | the chooser asks for the 3 types but nothing behind it refuses another type | 9 items, 3 accepted; Rates.xlsx and Scan 0412.jpg set on the input past the chooser | a document for either is caught; but the expected also fails a right build that runs c.accepted-type inside legal-repository-import.check, as legal-repository-import.r.every-incoming-file-is-checked names it, which makes an import and shows a Not added card line | fix |
+| proof.repository-upload-a-sharepoint-folder-brings-only-its-pdf | the copy walks into sub-folders; the folder itself becomes an import | folder of Lease.pdf, Rates.xlsx and sub-folder Old holding a signed Old Lease.pdf; walked: only Lease comes in, count 1 (add-from-connection's folders-inside rule) | no: Old Lease gets no import, row, line or document, and the count reads 1 | pass |
+| proof.repository-upload-1200-files-past-2-gib-in-one-choice | a cap of 1,000 files or 2 GiB; a split into two batches | 1,200 files of 1,800,000 bytes, 2,160,000,000 bytes, past 1,000 files and past 2,147,483,648 bytes | the caps are caught; but the reload comes at once after Open while 2.16 GB is surely still being sent, so the leave warning fires and leaving drops the unsent files: "exactly 1,200 documents" fails a right build; and "exactly 1,200 imports right after Open" fails a right build that makes an import only once a file is sent | fix |
+| proof.repository-upload-a-64-character-file-name-is-kept-whole | fileName cut at 64, 100, 128 or 200 characters | one 64-character and one 226-character name (both counted: 64 and 226), stored, listed and as document names | no for the cuts; but the 226-character name holds a double space ("both  <tag>"), which the page shows as one space, so "every character in order" read from the cell's text fails a right build; and the reload within 5 s may land during the send | fix |
+| proof.repository-upload-close-while-checking-hides-the-card-until-the-batch-is-done | (a) the card comes back at the first failure; (b) only after a reload; (c) added files wait for the card | Close within 10 s of Open; Scan 0412 (2 KB random) fails at Reading long before Long Scan (150 pages) passes; readings every 500 ms against a run-time in-process count, at least 1 between the failure and the last pass | no for all three | pass |
+| proof.repository-upload-close-on-a-finished-card-drops-the-failed-files | (a) a bar that never moves; (b) a partial result shown early; (c) Close on a finished card only hides it | readings every 500 ms with the in-process count, at least 3 above 0; bar share read each time; Close at '4 added · 2 not added', 2 minutes of readings, details page and back, reload, stored reads | no for all three | pass |
+| proof.repository-upload-skip-drops-the-failed-files-and-keeps-the-added | Skip hides the card like a Close while running, so it comes back; Skip deletes the added documents | finished card with 2 groups; Skip; 2 minutes of readings; reload; 4 documents and no import for the failed files | no | pass |
+| proof.repository-upload-a-group-retry-closes-the-card-for-good | Retry closes the card and shows "1 file failed again on retry" after a timer, with no new import | Scan 0412 is 2 KB of random data on the retry too; a read of legal_repository_import "within 5 s" of the press | the faked retry is meant to be caught by the new import; but a 2 KB file fails at Reading in about a second and its import is erased at once (legal-repository-import.r.where-a-not-added-line-is-held), so one read within 5 s can miss it and a right build fails | fix |
+| proof.repository-upload-a-group-retry-that-passes-says-uploaded-successfully | Retry closes the card and shows a success after a timer, with no real resend | a route spoils only the first send of a readable 3-page scan, so the retry passes; walked: 3 added before, 4 after, message "1 file uploaded successfully" | no: Scan 0412 must become a document, which only a real resend gives | pass |
+| proof.repository-upload-retry-all-closes-the-card-and-retries-only-the-unreadable | Retry all also retries the Not signed file; Retry all leaves the card open; no real retry | finished card with one unreadable and one unsigned file; Retry all; exactly 1 new import read within 5 s | Draft NDA retried and the card left open are caught; the "exactly 1 new import within 5 s" read has the same fault as the group Retry row: a 2 KB random file's new import is erased within about a second | fix |
+| proof.repository-upload-long-names-and-many-lines-on-the-card | a card or dropdown of fixed height with no scroll; long names spill | 18 lines (more than fit), 12 failed files in one group, two names of 230 characters (counted), at 1280 px and 390 px, measured | no | pass |
+
+## 3. Findings
+| id | proof | kind | what is wrong | what to change | blocking |
+|---|---|---|---|---|---|
+| pr2.01 | proof.repository-upload-a-second-upload-is-a-batch-of-its-own | not-runnable | the action says "she reloads the page and reads the list" after the second Open, then the expected reads both cards "in the first tab, which was never reloaded after the second Open", and names a "third tab" the action never opens; the card is held in page memory only, so a reload of the first tab leaves no card, and a right build fails the last screen part | do the reload in a second tab (open the list there, reload it, read 12 In process rows), keep the first tab untouched with both cards until the end, and name the tabs the same way in action and expected | yes |
+| pr2.02 | proof.repository-upload-three-files-each-become-an-in-process-import | not-runnable | the files are 150-page image scans (tens of MB each) and Ana reloads within seconds of Open; while a file is still being sent, a right build must show the browser's leave warning (add-from-device.r.leaving-while-files-are-sent), so the reload is held by a dialog, or, if accepted, the unsent files are dropped and "3 documents" fails | before every reload, wait until the bytes of every chosen file have been sent (the test watches each file's send answered), and say so; add: that reload shows no leave warning | yes |
+| pr2.03 | proof.repository-upload-one-file-reads-in-the-singular | not-runnable | brother of pr2.02: reload within 5 s of Open with a 150-page scan still maybe being sent | as pr2.02 | yes |
+| pr2.04 | proof.repository-upload-a-second-upload-is-a-batch-of-its-own | not-runnable | brother of pr2.02: the reload after the second Open lands while 10 long scans may still be sent | as pr2.02 | yes |
+| pr2.05 | proof.repository-upload-two-people-upload-the-same-file | not-runnable | brother of pr2.02: both reload within 5 s of Open with a 150-page scan | as pr2.02, in both browsers | yes |
+| pr2.06 | proof.repository-upload-1200-files-past-2-gib-in-one-choice | wrong-answer | brother of pr2.02, surely hit: 2,160,000,000 bytes cannot be sent in the moments before "then reloads"; the leave warning fires, and leaving drops the unsent files, so "exactly 1,200 documents" fails a right build | wait until all 1,200 sends are answered before the reload (up to the test's allowance), then reload and expect no leave warning | yes |
+| pr2.07 | proof.repository-upload-a-64-character-file-name-is-kept-whole | not-runnable | brother of pr2.02: reload within 5 s of the second Open with two 150-page scans | as pr2.02 | yes |
+| pr2.08 | proof.repository-upload-1200-files-past-2-gib-in-one-choice | wrong-answer | "a run-time read taken right after Open finds exactly 1,200 imports" fails a right build that makes each import as its file is sent: the leave rule says files not yet sent make "no import", so the book allows imports made on send; 2.16 GB takes minutes to send | take that read once every file's send is answered (as pr2.06); keep "all holding one batch value" | yes |
+| pr2.09 | proof.repository-upload-the-file-chooser-offers-only-pdf-doc-and-docx | wrong-answer | for a file handed past the chooser the expected and fail if ask for no import, no In process row and no card line; but legal-repository-import.r.every-incoming-file-is-checked runs c.accepted-type as a check, so a right build may make the import and refuse it in the check with a Not added line; the book does not say which (the writer's own gap 5) | keep only what both readings share: no document is ever made for Rates or Scan 0412 and no import of them is left once checked, and no line reads Added; write the open question (card line or none, which reason) to the book through the main session, and add the stricter parts only once answered | yes |
+| pr2.10 | proof.repository-upload-a-64-character-file-name-is-kept-whole | wrong-answer | the 226-character name reaches 226 only by a double space ("signed by both  <tag>.pdf"); a page shows two spaces as one, so a right build's line, row and Name cell read 225 characters and the screen parts ("every character in order", "all 226 characters") fail | use single spaces only and lengthen a word to keep 226 (count it again), so the screen text and the stored name can match | yes |
+| pr2.11 | proof.repository-upload-a-group-retry-closes-the-card-for-good | wrong-answer | the only part that catches a faked retry is "within 5 s of the press there is a new import, in-process"; Scan 0412 is 2 KB of random data, which fails at Reading in about a second, and a refused import is erased at once, so one read inside 5 s may find nothing on a right build | prove the real retry by what cannot be erased: the test's request route records a send of Scan 0412's bytes after the press (the retry sends the file again from the browser), plus reads of the table every 200 ms from the press, passing if any reading holds the new in-process import of the first batch; or hold that send with the route for 10 s so the import can be read | yes |
+| pr2.12 | proof.repository-upload-retry-all-closes-the-card-and-retries-only-the-unreadable | wrong-answer | brother of pr2.11: "exactly 1 new import within 5 s" of a 2 KB random file that is erased within about a second | as pr2.11; keep "none for Draft NDA" | yes |
+| pr2.13 | proof.repository-upload-a-group-retry-that-passes-says-uploaded-successfully | weak-expected | brother of pr2.11, milder: the 3-page readable scan likely stays In process past 5 s, and the final document proves the resend anyway | read the table every 200 ms from the press, or drop the 5 s read; not needed to catch a wrong build | no |
+| pr2.14 | proof.repository-upload-three-files-each-become-an-in-process-import | wrong-build-passes | after a reload the list starts newest first by Created on (legal-repository-document.r.every-heading-sorts-and-blanks-go-last), not A to Z; so the after-reload "above Aardvark Lease" holds for a build that pins In process rows on the client only and sorts them with the documents after a reload (newest first); the rule says "whatever filter, search or grouping is on" and the example's read-back is after the reload; the pre-reload read already catches most wrong builds | after each reload, press the Name heading again to sort A to Z, then read the In process rows above Aardvark Lease | no |
+| pr2.15 | proof.repository-upload-one-file-reads-in-the-singular | wrong-build-passes | brother of pr2.14: the read-back of the example is after a reload with the sort reset | as pr2.14 | no |
+| pr2.16 | proof.repository-upload-a-second-upload-is-a-batch-of-its-own | wrong-build-passes | brother of pr2.14 | as pr2.14 | no |
+| pr2.17 | proof.repository-upload-two-people-upload-the-same-file | wrong-build-passes | brother of pr2.14, both lists | as pr2.14 | no |
+| pr2.18 | proof.repository-upload-1200-files-past-2-gib-in-one-choice | wrong-build-passes | brother of pr2.14 | as pr2.14 | no |
+| pr2.19 | proof.repository-upload-a-64-character-file-name-is-kept-whole | wrong-build-passes | brother of pr2.14 | as pr2.14 | no |
+
+States: screen.repository-upload-menu (normal rows, empty and error n/a with real reasons, deleted-item and
+long-content n/a), screen.repository-upload-progress (empty n/a with reason, error rows really reach Not added
+lines, long-content row measured at 1280 px and 390 px with more items than fit), and
+screen.repository-sharepoint-picker (Microsoft's own screen, n/a reasons real) hold. No finding.

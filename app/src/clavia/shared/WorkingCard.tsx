@@ -17,7 +17,7 @@ import {
 } from '@/clavia/shared/workingSteps'
 
 // the four step marks, drawn small: green tick, turning ring, dashed circle, red cross
-const MARK: Record<StepState, ReactElement> = {
+export const MARK: Record<StepState, ReactElement> = {
   done: (
     <svg className="wc-ic" viewBox="0 0 18 18" aria-hidden="true">
       <circle cx="9" cy="9" r="8" fill="currentColor" />

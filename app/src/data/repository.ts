@@ -409,7 +409,7 @@ const labelFrom = <K extends string>(labels: Record<K, string>, value: string, g
   str(given) || (labels as Record<string, string>)[value] || value
 
 /** The automation's output: the envelope's `response`, or the answer itself when it came bare. */
-function responseOf(envelope: unknown): Raw {
+export function responseOf(envelope: unknown): Raw {
   const e = envelope as { response?: unknown } | null | undefined
   const out = e && typeof e === 'object' && 'response' in e ? e.response : envelope
   return out && typeof out === 'object' ? (out as Raw) : {}
@@ -419,7 +419,7 @@ function responseOf(envelope: unknown): Raw {
  * Anything but `ok === true` is a refusal (the `notOk` rule): an answer with no `ok` at all is
  * not taken as success. `forbidden: true` is the server saying the caller holds no Legal role.
  */
-function refusalOf(out: Raw, fallback: string): RepositoryRefusal | null {
+export function refusalOf(out: Raw, fallback: string): RepositoryRefusal | null {
   if (out.ok === true) return null
   return { forbidden: out.forbidden === true, error: str(out.error).trim() || fallback }
 }

@@ -17,6 +17,7 @@ import { caseChatPath, useAgentConversations, useRereadCaseLists, type RailConve
 import { useChatRowMenu } from '@/clavia/history/chatRowActions'
 import { railHiddenFor, useRailStore } from '@/clavia/railStore'
 import { useNewChat } from '@/clavia/home/newChat'
+import { RepositoryUploadsProvider } from '@/clavia/repository/RepositoryUploads'
 
 /**
  * One conversation, as the enterprise chat's sidebar row draws it (ChatRow): its name and, on
@@ -233,7 +234,11 @@ export default function Shell() {
         style={artifactW ? ({ '--artifact-w': `${artifactW}px` } as React.CSSProperties) : undefined}
       >
         <section className="view">
-          <Outlet />
+          {/* the Repository's uploads outlive its page: a card closed while its files are
+              checked comes back, and Retry still has the files (RepositoryUploads.tsx) */}
+          <RepositoryUploadsProvider>
+            <Outlet />
+          </RepositoryUploadsProvider>
         </section>
         <ArtifactPanel />
       </main>

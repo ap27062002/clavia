@@ -7,9 +7,12 @@
 // The look is the prototype's (prototype/src/repository.js rpList), built from the Intake list's
 // own parts: its chips and their menus, its table classes, its empty, loading and error states.
 //
-// NOT IN THIS SLICE, and drawn off: Upload (the Upload menu, the pickers and the progress card,
-// feat.repository-add) and a row's or a group's Download and Delete
-// (feat.repository-download-and-delete). The details page is a placeholder (RepositoryDocumentPage).
+// Upload (feat.repository-add) opens the Upload menu; the uploads and their progress cards are
+// kept by RepositoryUploads.tsx, around the Shell's pages.
+//
+// NOT IN THIS SLICE, and drawn off: a row's or a group's Download and Delete
+// (feat.repository-download-and-delete), and the SharePoint and Google Drive pickers. The details
+// page is a placeholder (RepositoryDocumentPage).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -52,6 +55,9 @@ import { Tile } from '@/clavia/shared/cells'
 import { MONTHS_SHORT, WEEKDAYS, monthGrid } from '@/clavia/shared/DatePicker'
 import { MoreDots, SearchGlyph, SortArrow } from '@/clavia/icons'
 import { SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
+import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT } from '@/data/repositoryImport'
+import { UploadCards } from './RepositoryUploads'
+import { useRepositoryUploads, type UploadsApi } from './uploadsContext'
 import {
   columnsFor,
   documentsWord,
@@ -198,18 +204,69 @@ function NotConnected() {
   )
 }
 
-/** The title, and Upload: off until the next slice (feat.repository-add) brings the Upload menu. */
-function Head() {
+/**
+ * The title, and Upload: the page's only primary button, opening the Upload menu
+ * (screen.repository-list.upload, screen.repository-upload-menu). Off while the uploader starts,
+ * or when there is no Import to call.
+ */
+function Head({ uploads, uploadRef }: { uploads?: UploadsApi | null; uploadRef?: React.RefObject<HTMLButtonElement | null> }) {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const ready = !!uploads?.ready
+  const items: MenuEntry[] = [
+    // the computer's own file chooser, straight away (screen.repository-upload-menu.upload-files)
+    { label: 'Upload Files', icon: 'upload', run: () => input.current?.click() },
+  ]
+  // only the sources the platform has connected for the company, under "Add from"
+  // (legal-repository-import.r.files-come-through-the-one-company-connection)
+  // TODO(LB-803, LB-730): open Microsoft's or Google's picker on the company connection
+  // (`sources.*.connectionId`), copy the picked files (a folder's PDF, DOC and DOCX) through the
+  // uploader, and call add-files with source "sharepoint" / "google-drive" and `skipped`.
+  const drives = [
+    uploads?.sources.sharepoint.connected && { label: 'SharePoint' },
+    uploads?.sources.googleDrive.connected && { label: 'Google Drive' },
+  ].filter((d): d is { label: string } => !!d)
+  if (drives.length) {
+    items.push({ rule: true })
+    for (const d of drives) items.push({ label: d.label, disabled: true, why: NEXT, run: () => {} })
+  }
   return (
     <header className="lib-head pb-head">
       <h1 className="view-title">Repository</h1>
       <div className="mx-head-ctas">
-        {/* TODO(feat.repository-add): Upload opens the Upload menu (Upload Files, SharePoint,
-            Google Drive) and the progress card. Drawn, and off, until that slice. */}
-        <button className="btn btn--primary pb-new" type="button" disabled title="Upload is not available yet.">
+        <button
+          ref={uploadRef}
+          className="btn btn--primary pb-new rp-upload"
+          type="button"
+          disabled={!ready}
+          title={ready ? undefined : REPOSITORY_IMPORT ? 'Upload is starting…' : 'Upload is not available yet.'}
+          aria-haspopup="menu"
+          aria-expanded={!!anchor}
+          onClick={(e) => {
+            const el = e.currentTarget
+            setAnchor((a) => (a ? null : el))
+          }}
+        >
           <UploadIc />
           Upload
         </button>
+        {/* one file or many, PDF, DOC or DOCX, with no limit on the number or the size */}
+        <input
+          ref={input}
+          type="file"
+          multiple
+          accept={REPOSITORY_ACCEPT}
+          hidden
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => {
+            const picked = [...(e.currentTarget.files ?? [])]
+            // the same files may be chosen again later
+            e.currentTarget.value = ''
+            if (picked.length) uploads?.choose(picked)
+          }}
+        />
+        {anchor && <PopMenu anchor={anchor} items={items} onClose={() => setAnchor(null)} />}
       </div>
     </header>
   )
@@ -217,6 +274,8 @@ function Head() {
 
 function ConnectedList() {
   const navigate = useNavigate()
+  const uploads = useRepositoryUploads()
+  const uploadRef = useRef<HTMLButtonElement>(null)
   const location = useLocation()
   // "Today" is the person's own date, taken when the list is opened
   // (legal-repository-document.r.today-is-the-persons-own-date, end-date-windows-count-from-today)
@@ -578,7 +637,9 @@ function ConnectedList() {
 
   return (
     <div className="pb mx is-list rp">
-      <Head />
+      <Head uploads={uploads} uploadRef={uploadRef} />
+      {/* one progress card per batch, newest on top, above the table where the rows arrive */}
+      {uploads && <UploadCards api={uploads} onGone={() => uploadRef.current?.focus()} />}
       <div className={`pb-card has-filters rp-card${stale ? ' is-stale' : ''}`}>
         {toolbar}
         <div

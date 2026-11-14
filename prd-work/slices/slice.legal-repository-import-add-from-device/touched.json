@@ -1,0 +1,312 @@
+{
+ "slice": "slice.legal-repository-import-add-from-device",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T07:10:04Z",
+ "seeds": [
+  "legal-repository-import.add-from-device",
+  "screen.repository-list.upload"
+ ],
+ "rows": [
+  {
+   "id": "kind.legal-repository-source.device-upload",
+   "kind": "kind",
+   "page": "part-6-vault/kinds-legal-repository-source.md",
+   "why": [
+    "kind calls legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.call-fails",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.copy",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.deleted-link",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.empty-input",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.input-while-busy",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.outside",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.part-done",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.same-time",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.server-check",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.time",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.who-may",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.r.a-second-upload-while-one-runs",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.r.each-chosen-file-becomes-an-import",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.r.leaving-while-files-are-sent",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.r.the-start-message",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.t.started",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.t.started-one",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.t.upload-files",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device~legal-repository-import.l.started-by",
+   "kind": "ripple",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "row of legal-repository-import.add-from-device"
+   ]
+  },
+  {
+   "id": "legal-repository-import.c.accepted-type",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "row of legal-repository-import"
+   ]
+  },
+  {
+   "id": "legal-repository-import.c.readable",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "row of legal-repository-import"
+   ]
+  },
+  {
+   "id": "legal-repository-import.c.signed-by-all",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "row of legal-repository-import"
+   ]
+  },
+  {
+   "id": "legal-repository-import.history.none",
+   "kind": "history",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "history row written by legal-repository-import.add-from-device",
+    "history rule of legal-repository-import"
+   ]
+  },
+  {
+   "id": "legal-repository-import.keep.until-checked-then-with-its-document",
+   "kind": "keep",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "keep rule of legal-repository-import"
+   ]
+  },
+  {
+   "id": "legal-repository-import.l.document",
+   "kind": "link",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "row of legal-repository-import"
+   ]
+  },
+  {
+   "id": "legal-repository-import.l.envelope",
+   "kind": "link",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "row of legal-repository-import"
+   ]
+  },
+  {
+   "id": "legal-repository-import.l.started-by",
+   "kind": "link",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "row of legal-repository-import"
+   ]
+  },
+  {
+   "id": "legal-repository-import.s.added",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "row of legal-repository-import"
+   ]
+  },
+  {
+   "id": "legal-repository-import.s.in-process",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "row of legal-repository-import"
+   ]
+  },
+  {
+   "id": "legal-repository-import.s.mid-check",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "row of legal-repository-import"
+   ]
+  },
+  {
+   "id": "legal-repository-import.s.not-added",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "row of legal-repository-import"
+   ]
+  },
+  {
+   "id": "screen.repository-list.upload",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-upload-menu.upload-files",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "control calls legal-repository-import.add-from-device"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

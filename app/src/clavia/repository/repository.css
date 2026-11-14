@@ -62,3 +62,28 @@
 .cv-cal-d.rp-in { background: var(--tint); border-radius: 0; }
 .rp-cal-line { margin: 8px 2px 0; font-size: 12.5px; color: var(--text-soft); }
 .rp-cal-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 10px; }
+
+/* ── the upload progress cards, above the table where the rows arrive (prototype repository.css) ── */
+.rp-cards { display: grid; gap: 12px; margin: 0 0 18px; }
+.rp-cards .rp-wc { position: relative; width: min(100%, 520px); margin: 0; }
+.rp-wc-x { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; display: grid; place-items: center; }
+.rp-wc .wc-head { padding-right: 32px; }
+.rp-wc-bar { display: block; height: 4px; margin-left: 34px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.rp-wc-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--rail-bg); transition: width var(--slow) var(--ease-out); }
+.rp-wc-files { padding-top: 12px; border-top: 1px solid var(--line-soft); max-height: 260px; overflow-y: auto; }
+.rp-wc-foot { display: grid; gap: 4px; padding-left: 34px; }
+.rp-wc-foot:empty { display: none; }
+.rp-wc-warn, .rp-wc-res, .rp-wc-err { margin: 0; font-size: 12.5px; color: var(--text-soft); }
+.rp-wc-res { font-weight: 500; color: var(--text); }
+.rp-wc-err { color: #B4483C; }
+.wc-note.rp-wc-warn-note { color: #9A6A12; }
+
+/* the failed files, one group per reason, each with its dropdown; Retry all and Skip at the bottom right */
+.rp-wc-sum { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.rp-wc-grp-h { display: flex; align-items: center; gap: 8px; }
+.rp-wc-grp-t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.rp-wc-grp-t:hover, .rp-wc-grp-t:focus-visible { background: var(--tint); outline: 0; }
+.rp-wc-grp-chev { display: grid; flex: none; color: var(--text-faint); transition: transform var(--base) var(--ease-out); }
+.rp-wc-grp-t.is-open .rp-wc-grp-chev { transform: rotate(90deg); }
+.rp-wc-retry { flex: none; }
+.rp-wc-grp-files { margin: 0; padding: 2px 0 4px 30px; list-style: none; display: grid; gap: 3px; font-size: 12.5px; color: var(--text-soft); overflow-wrap: anywhere; }

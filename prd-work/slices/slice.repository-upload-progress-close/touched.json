@@ -1,0 +1,38 @@
+{
+ "slice": "slice.repository-upload-progress-close",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T07:10:13Z",
+ "seeds": [
+  "screen.repository-upload-progress.close",
+  "legal-repository-import.r.progress-is-one-card-per-batch"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-import",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "thing of legal-repository-import.r.progress-is-one-card-per-batch"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.progress-is-one-card-per-batch",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-upload-progress.close",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
