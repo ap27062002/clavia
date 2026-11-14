@@ -25,7 +25,26 @@ function decode(s: string): string {
 }
 
 const TOKEN =
-  /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:t(?:\s[^>]*)?\/>|<w:tab\/>|<w:tab\s[^>]*\/>|<w:sym\s([^>]*)\/>|<w:(footnote|endnote)Reference\s[^>]*\/>/g
+  /<w:t(?:\s[^>]*?)?(?<!\/)>([\s\S]*?)<\/w:t>|<w:t(?:\s[^>]*)?\/>|<w:tab\/>|<w:tab\s[^>]*\/>|<w:sym\s([^>]*)\/>|<w:(footnote|endnote)Reference\s[^>]*\/>/g
+
+/**
+ * The body with its equations (m:oMath, and each one in an m:oMathPara) cut out. docx-preview draws
+ * an equation with characters the file holds only as properties (brackets, a sum's sign), so its
+ * drawn text cannot be read back from the file: both sides of the check leave equations out
+ * (drawnBodyText skips <math>). One forward scan: an equation with no end is left as it is.
+ */
+function withoutEquations(body: string): string {
+  if (!body.includes('<m:oMath')) return body
+  let out = ''
+  let from = 0
+  for (;;) {
+    const at = body.indexOf('<m:oMath', from)
+    const end = at < 0 ? -1 : body.indexOf('</m:oMath>', at)
+    if (end < 0) return out + body.slice(from)
+    out += body.slice(from, at)
+    from = end + '</m:oMath>'.length
+  }
+}
 
 /**
  * The body text of a document.xml, as docx-preview draws it. With `movesDrawn`, words moved away
@@ -34,6 +53,7 @@ const TOKEN =
 export function docxBodyText(documentXml: string, { movesDrawn = false, footnotes: notes }: { movesDrawn?: boolean; footnotes?: NoteNumbering } = {}): string {
   // a paragraph's tab STOPS (<w:tabs><w:tab w:pos=…/></w:tabs>) are not tab characters: left out
   let body = (documentXml.match(/<w:body>([\s\S]*)<\/w:body>/)?.[1] ?? '').replace(/<w:tabs>[\s\S]*?<\/w:tabs>/g, '')
+  body = withoutEquations(body)
   if (movesDrawn) body = body.replace(/<w:moveFrom\b[^>]*?(?:\/>|>[\s\S]*?<\/w:moveFrom>)/g, '')
   let out = ''
   let footnotes = 0

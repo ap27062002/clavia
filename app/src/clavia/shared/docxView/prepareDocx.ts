@@ -13,6 +13,7 @@ import {
   prepareBodyXml,
   stripOwnMarks,
   UnpreparedMarkup,
+  unwrapContentControls,
   type FormatMark,
   type SectionNumbering,
 } from './wordMarkup'
@@ -52,6 +53,16 @@ function prepareBody(documentXml: string, stylesXml: string) {
   }
 }
 
+/** A part's content controls unwrapped (unwrapContentControls), or the part as it is when refused. */
+function unwrapOrKeep(xml: string): string {
+  try {
+    return unwrapContentControls(xml)
+  } catch (failure) {
+    if (failure instanceof UnpreparedMarkup) return xml
+    throw failure
+  }
+}
+
 /**
  * Rewrites the parts of an opened .docx in place and returns the new file with what was marked.
  * A part the passes refuse (UnpreparedMarkup) is left as it is; a body they refuse leaves the whole
@@ -72,13 +83,13 @@ export async function prepareDocx(zip: JSZip, documentXml: string, original: Arr
     if (!file) continue
     const xml = await file.async('string')
     if (NOTES.test(xml.slice(0, 4000))) {
-      // a note's own mark kept for its number (noteMarks.ts)
-      zip.file(name, markNoteRefs(xml), STORED)
+      // a note's own mark kept for its number (noteMarks.ts), its content controls' words kept
+      zip.file(name, markNoteRefs(unwrapOrKeep(xml)), STORED)
       continue
     }
     if (!HEADER_OR_FOOTER.test(xml.slice(0, 4000))) continue
     try {
-      let part = markPageFields(convertMoves(expandSimpleFields(stripOwnMarks(xml))))
+      let part = markPageFields(convertMoves(expandSimpleFields(unwrapContentControls(stripOwnMarks(xml)))))
       const partFormats = markFormatChanges(part, formatMarks.length)
       part = markPositionalTabs(markPart(partFormats.xml, partChanges.length))
       formatMarks.push(...partFormats.marks)

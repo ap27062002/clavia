@@ -113,7 +113,7 @@ function throwIfAborted(signal?: AbortSignal) {
 
 /**
  * The body text docx-preview drew: every text node under each page's <article>, in order, leaving
- * out deleted tracked text (a <del>, which the file's body text leaves out too).
+ * out deleted tracked text (a <del>) and equations (<math>), which the file's body text leaves out too.
  */
 export function drawnBodyText(root: HTMLElement, { footnoteNumbers = true } = {}): string {
   let out = ''
@@ -125,7 +125,8 @@ export function drawnBodyText(root: HTMLElement, { footnoteNumbers = true } = {}
     while (walker.nextNode()) {
       const text = walker.currentNode as Text
       // a table's heading row repeated on the next page (paginate.ts) is the file's text once
-      if (text.parentElement?.closest(`del, [${REPEAT_ATTR}]`)) continue
+      // an equation is left out on both sides (docxBodyText): its drawn signs are not the file's text
+      if (text.parentElement?.closest(`del, math, [${REPEAT_ATTR}]`)) continue
       if (skip && skip.has(text.parentElement?.closest('sup') as Element)) continue
       out += text.data
     }

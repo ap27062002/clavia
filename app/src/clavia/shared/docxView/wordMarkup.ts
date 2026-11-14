@@ -166,6 +166,149 @@ export function convertMoves(xml: string): string {
   return applyEdits(xml, edits)
 }
 
+/**
+ * Each content control (w:sdt) replaced by what it holds (w:sdtContent), its properties dropped.
+ * docx-preview reads a control only in the body or a paragraph: one around a table row, a cell, a
+ * cell's paragraphs or a link's runs is skipped with all its words (a form's rows, "Insert the
+ * business address"). The control draws nothing of its own, so unwrapping it everywhere draws what
+ * docx-preview drew before where it read the control, and the words where it did not. Placeholder
+ * text (w:showingPlcHdr) is the control's content, so it stays, in the file's own placeholder style.
+ */
+export function unwrapContentControls(xml: string): string {
+  if (!xml.includes('<w:sdt')) return xml
+  const edits: Edit[] = []
+  const open: { start: number; inner?: number; close?: number }[] = []
+  walk(xml, (tag, stack) => {
+    if (tag.name === 'w:sdt') {
+      if (tag.self) edits.push({ at: tag.start, cut: tag.end - tag.start, put: '' })
+      else if (!tag.close) open.push({ start: tag.start })
+      else {
+        const control = open.pop()
+        if (!control) return
+        if (control.inner === undefined || control.close === undefined) edits.push({ at: control.start, cut: tag.end - control.start, put: '' })
+        else {
+          edits.push({ at: control.start, cut: control.inner - control.start, put: '' })
+          edits.push({ at: control.close, cut: tag.end - control.close, put: '' })
+        }
+      }
+      return
+    }
+    if (tag.name !== 'w:sdtContent' || tag.self) return
+    const control = open[open.length - 1]
+    // the content's own tag is a child of the control (the stack's top on open, under it on close)
+    if (!control || parent(stack, tag.close ? 2 : 1) !== 'w:sdt') return
+    if (tag.close) control.close = tag.start
+    else control.inner = tag.end
+  })
+  return applyEdits(xml, edits)
+}
+
+/**
+ * A note reference is drawn with no w:vertAlign of its run's own. docx-preview draws such a run's
+ * contents twice (once thrown away) to wrap them in <sup>, so each reference was counted twice:
+ * notes numbered 2, 4, 6 and drawn twice at the foot. The reference is drawn as a <sup> anyway. A
+ * run holding only the reference loses its w:vertAlign; one holding words too is split, the
+ * reference put in a run of its own with the same properties less w:vertAlign, so the words keep
+ * their superscript.
+ */
+export function plainNoteRefRuns(xml: string): string {
+  if (!xml.includes('vertAlign') || !/<w:(?:footnote|endnote)Reference\b/.test(xml)) return xml
+  const edits: Edit[] = []
+  type Run = { aligns: Tag[]; refs: Tag[]; others: number; rPr?: { start: number; end: number } }
+  let run: Run | undefined
+  walk(xml, (tag, stack) => {
+    if (tag.name === 'w:r' && !tag.self) {
+      if (!tag.close) run = { aligns: [], refs: [], others: 0 }
+      else {
+        if (run && run.refs.length > 0 && run.aligns.length > 0) {
+          if (run.others === 0) for (const a of run.aligns) edits.push({ at: a.start, cut: a.end - a.start, put: '' })
+          else {
+            const rPr = run.rPr ? xml.slice(run.rPr.start, run.rPr.end) : ''
+            const plain = rPr.replace(/<w:vertAlign\b[^>]*\/>/g, '')
+            for (const ref of run.refs) edits.push({ at: ref.start, cut: ref.end - ref.start, put: `</w:r><w:r>${plain}${xml.slice(ref.start, ref.end)}</w:r><w:r>${rPr}` })
+          }
+        }
+        run = undefined
+      }
+      return
+    }
+    if (!run) return
+    // a direct child of the run (on a close tag the element itself is the stack's top)
+    const child = parent(stack, tag.close ? 2 : 1) === 'w:r'
+    if (tag.name === 'w:rPr' && child && !tag.self) {
+      if (!tag.close) run.rPr = { start: tag.start, end: tag.end }
+      else if (run.rPr) run.rPr.end = tag.end
+    } else if (tag.close) return
+    else if (tag.name === 'w:vertAlign' && parent(stack) === 'w:rPr' && parent(stack, 2) === 'w:r') run.aligns.push(tag)
+    else if ((tag.name === 'w:footnoteReference' || tag.name === 'w:endnoteReference') && child) run.refs.push(tag)
+    else if (child && tag.name !== 'w:rPr') run.others++
+  })
+  return applyEdits(xml, edits)
+}
+
+// a w:val that switches an on/off property off
+const OFF = new Set(['0', 'false', 'off'])
+
+// what may sit between a style separator's paragraph and the next one, kept inside the joined paragraph
+const BETWEEN_PARAGRAPHS = new Set(['w:bookmarkStart', 'w:bookmarkEnd', 'w:commentRangeStart', 'w:commentRangeEnd', 'w:proofErr', 'w:permStart', 'w:permEnd'])
+
+/**
+ * Word's style separator: a paragraph whose mark is hidden as a separator (w:specVanish in the
+ * mark's w:rPr) runs on into the next paragraph, on one line ("5.3 Heading. Text…"). docx-preview
+ * draws two paragraphs, and numbers the second too ("5.4", then "5.5 ."). The next paragraph's runs
+ * are moved into the first, which keeps its own properties and number. Nothing is joined across a
+ * table, a cell's end or a section break.
+ */
+export function joinStyleSeparators(xml: string): string {
+  if (!xml.includes('specVanish')) return xml
+  const edits: Edit[] = []
+  type Para = { start: number; inner: number; depth: number; sep: boolean; sect: boolean; pPrEnd?: number; after?: { at: number; end: number } }
+  const paras: Para[] = []
+  // a separator's paragraph just closed, waiting for its next paragraph at the same depth
+  let waiting: { at: number; end: number; depth: number } | undefined
+  walk(xml, (tag, stack) => {
+    if (waiting && !(tag.name === 'w:p' && !tag.close && stack.length === waiting.depth)) {
+      if (!(BETWEEN_PARAGRAPHS.has(tag.name) && stack.length === waiting.depth)) waiting = undefined
+    }
+    if (tag.name === 'w:p') {
+      if (!tag.close) {
+        const after = waiting
+        waiting = undefined
+        if (tag.self) {
+          // an empty paragraph joined: it simply goes
+          if (after) edits.push({ at: tag.start, cut: tag.end - tag.start, put: '' })
+          return
+        }
+        paras.push({ start: tag.start, inner: tag.end, depth: stack.length, sep: false, sect: false, after: after && { at: after.at, end: after.end } })
+        return
+      }
+      const p = paras.pop()
+      if (!p) return
+      if (p.after && p.pPrEnd === undefined) join(p, p.inner)
+      if (p.sep && !p.sect) waiting = { at: tag.start, end: tag.end, depth: p.depth }
+      return
+    }
+    const p = paras[paras.length - 1]
+    if (!p) return
+    // only the paragraph's own properties: the stack is [..., w:p, w:pPr(, w:rPr)]
+    const inOwnPPr = stack.length >= p.depth + 2 && stack[p.depth + 1]?.name === 'w:pPr'
+    if (tag.name === 'w:specVanish' && inOwnPPr && parent(stack) === 'w:rPr' && stack.length === p.depth + 3) p.sep = !OFF.has(attr(tag.attrs, 'val') ?? '')
+    else if (tag.name === 'w:sectPr' && !tag.close && stack.length === p.depth + 2 && inOwnPPr) p.sect = true
+    else if (tag.name === 'w:pPr' && tag.close && stack.length === p.depth + 2) {
+      p.pPrEnd = tag.end
+      if (p.after) join(p, tag.end)
+    } else if (p.after && p.pPrEnd === undefined && !tag.close && stack.length === p.depth + 1 && tag.name !== 'w:pPr') join(p, p.inner)
+  })
+  function join(p: Para, cutTo: number) {
+    const after = p.after
+    p.after = undefined
+    if (!after || p.sect) return
+    edits.push({ at: after.at, cut: after.end - after.at, put: '' })
+    edits.push({ at: p.start, cut: cutTo - p.start, put: '' })
+  }
+  return applyEdits(xml, edits)
+}
+
 const escapeXml = (s: string) => s.replace(/&(?!(?:[a-z]+|#\d+|#x[0-9a-f]+);)/gi, '&amp;').replace(/</g, '&lt;')
 
 /** A w:fldSimple, which docx-preview drops with its words, as the complex field it stands for. */
@@ -513,7 +656,7 @@ export function dropDoubledPageBreaks(documentXml: string, stylesXml: string): s
  * converted first, as they change the text the others read.
  */
 export function prepareBodyXml(documentXml: string, stylesXml: string): { xml: string; sections: SectionNumbering[]; marks: FormatMark[] } {
-  const xml = convertMoves(expandSimpleFields(stripOwnMarks(documentXml)))
+  const xml = convertMoves(expandSimpleFields(joinStyleSeparators(plainNoteRefRuns(unwrapContentControls(stripOwnMarks(documentXml))))))
   const passes: { visit: Visit; edits: Edit[] }[] = []
   if (needsBreaks(xml, stylesXml)) passes.push(breaksPass(xml, stylesXml))
   if (xml.includes('<w:footnoteReference')) passes.push(footnotesPass(xml))
