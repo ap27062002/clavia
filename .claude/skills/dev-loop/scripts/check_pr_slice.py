@@ -53,7 +53,7 @@ CLOSED_BY_TICKET = re.compile(r"^fixed: [A-Z][A-Z0-9]*-\d+ \(\d{4}-\d{2}-\d{2}\)
 
 HOW = ("Add this to the PR description, with one box ticked:\n"
        "  ## Slice path\n"
-       "  - [ ] **short**: size_slice.py said short; S1 ran (today.md, chg.md, size.json)\n"
+       "  - [ ] **short**: size_slice.py said short; S1 and the code finder ran (today.md, chg.md, size.json, finders/code.md)\n"
        "  - [ ] **full**: S1 to S5 ran (cases.md, hard-parts.md, decisions-review.md, questions.md, tasks.md)")
 
 # A change the book never records, such as styling only, has no slice. Such a PR is not written up as one.

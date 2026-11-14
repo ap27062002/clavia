@@ -24,8 +24,18 @@ def write_today(d, slice_kind):
         f.write(f"---\nslice_kind: {slice_kind}\n---\n\n# today\n")
 
 
-def run(d, extra=()):
-    cmd = [sys.executable, SCRIPT, "--slice-dir", d, "--issue-status", "In Dev", "--assignee-count", "1", *extra]
+def write_plan(d, ticket="TB-1", path="short"):
+    plan = os.path.join(d, "batch-plan.json")
+    json.dump({"batches": [{"tickets": [ticket], "path": path, "reason": "x"}]}, open(plan, "w"))
+    return plan
+
+
+def run(d, extra=(), ticket="TB-1", plan=None):
+    plan = plan or write_plan(d)
+    cmd = [sys.executable, SCRIPT, "--slice-dir", d, "--issue-status", "In Dev", "--assignee-count", "1",
+           "--batch-plan", plan, *extra]
+    if "--ticket" not in extra:
+        cmd += ["--ticket", ticket]
     p = subprocess.run(cmd, capture_output=True, text=True)
     return p.returncode, p.stdout + p.stderr
 
@@ -46,7 +56,7 @@ with tempfile.TemporaryDirectory() as d:
     open(os.path.join(d, "chg.md"), "w").write("x")
     size_path = os.path.join(d, "size.json")
     json.dump({"slice": "slice.x", "decision": "full", "reasons": ["4 gap rows"]}, open(size_path, "w"))
-    rc, out = run(d, ["--size-json", size_path])
+    rc, out = run(d, ["--size-json", size_path], plan=write_plan(d, path="full"))
     check("P5 planted fault: a plan claiming 'short' when the script's saved answer is "
           "'full' fails, naming both", rc == 1 and "P5 FAIL" in out and "short" in out and "full" in out)
 
@@ -64,7 +74,7 @@ with tempfile.TemporaryDirectory() as d:
               open(batch_path, "w"))
     rc, out = run(d, ["--batch-json", batch_path, "--ticket", "TB-1"])
     check("P6: a ticket present in a group passes", rc == 0 and "P6 PASS" in out)
-    rc, out = run(d, ["--batch-json", batch_path, "--ticket", "TB-3"])
+    rc, out = run(d, ["--batch-json", batch_path, "--ticket", "TB-3"], plan=write_plan(d, ticket="TB-3"))
     check("P6: a ticket present in ungrouped (with a reason) also passes", rc == 0 and "P6 PASS" in out)
 
 with tempfile.TemporaryDirectory() as d:
@@ -82,11 +92,25 @@ with tempfile.TemporaryDirectory() as d:
     write_today(d, "short")
     open(os.path.join(d, "chg.md"), "w").write("x")
     rc, out = run(d)
-    check("P6 is skipped (never guessed) when --batch-json/--ticket are not given", rc == 0 and "P6" not in out)
+    check("P6 is skipped (never guessed) when --batch-json is not given", rc == 0 and "P6" not in out)
+
+with tempfile.TemporaryDirectory() as d:
+    write_today(d, "short")
+    open(os.path.join(d, "chg.md"), "w").write("x")
+    rc, out = run(d, plan=os.path.join(d, "no-plan.json"))
+    check("P7 planted fault: no saved batch plan fails (the PR #624 skip)", rc == 1 and "P7 FAIL" in out)
+    rc, out = run(d, ticket="TB-9")
+    check("P7 planted fault: a ticket in no batch of the plan fails", rc == 1 and "P7 FAIL" in out and "TB-9" in out)
+    size_path = os.path.join(d, "size.json")
+    json.dump({"slice": "slice.x", "decision": "short"}, open(size_path, "w"))
+    rc, out = run(d, ["--size-json", size_path], plan=write_plan(d, path="full"))
+    check("P7 planted fault: a short slice placed in a full batch fails", rc == 1 and "P7 FAIL" in out)
+    rc, out = run(d, ["--size-json", size_path])
+    check("P7: a short slice in a short batch passes", rc == 0 and "P7 PASS" in out)
 
 if fails:
     print("FAILED:")
     for f in fails:
         print(" -", f)
     sys.exit(1)
-print(f"check_pick.py: all checks passed ({7} cases)")
+print(f"check_pick.py: all checks passed ({11} cases)")

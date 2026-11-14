@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts"))
 from run_script import run_script  # noqa: E402  a script run in a fork: same result, no slow start
 SCRIPT = os.path.join(HERE, "check_pr_slice.py")
 SETTINGS = os.path.join(HERE, "..", "fixtures", "taskboard.product-book.json")
-SHORT_FILES = ("today.md", "chg.md", "size.json")
+SHORT_FILES = ("today.md", "chg.md", "size.json", "finders/code.md")
 FULL_FILES = ("today.md", "chg.md", "cases.md", "hard-parts.md", "decisions-review.md", "questions.md", "tasks.md")
 
 
@@ -31,6 +31,7 @@ def run(text, files, slice_files=(), decision="short", author="", slice_id="slic
         folder = os.path.join(d, "work", "slices", slice_id)
         os.makedirs(folder)
         for f in slice_files:
+            os.makedirs(os.path.dirname(os.path.join(folder, f)), exist_ok=True)
             with open(os.path.join(folder, f), "w") as fh:
                 fh.write(json.dumps({"decision": decision}) if f == "size.json" else "x")
         open(os.path.join(d, "body.md"), "w").write(text)
@@ -80,6 +81,10 @@ def main():
 
     rc, out = run(body(), code, SHORT_FILES)
     check("pass: short tick, size.json short, short files committed", rc == 0, out)
+
+    rc, out = run(body(), code, SHORT_FILES[:3])
+    check("fault: a short slice with no code finder file (PR #624's #626 hid in a short slice)",
+          rc == 1 and "finders/code.md" in out, out)
 
     rc, out = run(body(ticks=("full",)), code, FULL_FILES)
     check("pass: full tick with the full files", rc == 0, out)

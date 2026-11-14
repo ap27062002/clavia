@@ -2,7 +2,7 @@
 """dev-loop pick's own check: did the Atlas-side part of 'pick' actually happen for real.
 
     python3 <plugin>/skills/dev-loop/scripts/check_pick.py --slice-dir <dir> --issue-status <status name> --assignee-count <n>
-        [--size-json <size.json>] [--batch-json <batch.json>] [--ticket <TB-123>]
+        --batch-plan <batch-plan.json> --ticket <TB-123> [--size-json <size.json>] [--batch-json <batch.json>]
 
 A script count, not an agent's word (LINE.md rule 3). Checks:
   P1: today.md exists in slice-dir with front matter slice_kind set.
@@ -16,7 +16,11 @@ A script count, not an agent's word (LINE.md rule 3). Checks:
   P6 (with --batch-json and --ticket): the ticket is actually present somewhere in pick.py's
       saved batch.json (a group's "tickets" list, or "ungrouped") -- a plan cannot claim to have
       been grouped by a run that never placed it anywhere.
-A copy this check is not given (no --size-json, or no --batch-json/--ticket) is not checked --
+  P7: the ticket is in one batch of batch_plan.py's saved output, and (with --size-json) that
+      batch's path is size_slice.py's answer for this slice. Required: in legal-brain PR #624 the
+      batch plan was skipped, 14 tickets of both paths went into one PR, and check_pr_slice.py
+      refused it only at the end, so 9 short slices then ran the full line.
+A copy this check is not given (no --size-json, or no --batch-json) is not checked --
 unchecked, never guessed as agreeing or disagreeing.
 Prints one line per check, PASS or FAIL <why>. Exit 1 if any FAIL.
 """
@@ -40,7 +44,8 @@ def main():
     ap.add_argument("--assignee-count", required=True, type=int)
     ap.add_argument("--size-json", default=None, help="size_slice.py's saved --out file for this slice")
     ap.add_argument("--batch-json", default=None, help="pick.py's saved --out batch.json")
-    ap.add_argument("--ticket", default=None, help="this slice's own ticket key, to find in --batch-json")
+    ap.add_argument("--ticket", required=True, help="this slice's own ticket key")
+    ap.add_argument("--batch-plan", required=True, help="batch_plan.py's saved stdout JSON")
     args = ap.parse_args()
 
     fails = []
@@ -87,10 +92,8 @@ def main():
             else:
                 print(f"P5 PASS: slice_kind matches size_slice.py's saved decision ({want})")
 
-    if args.batch_json or args.ticket:
-        if not (args.batch_json and args.ticket):
-            fails.append("P6 FAIL: --batch-json and --ticket must be given together")
-        elif not os.path.isfile(args.batch_json):
+    if args.batch_json:
+        if not os.path.isfile(args.batch_json):
             fails.append(f"P6 FAIL: --batch-json given but {args.batch_json} does not exist")
         else:
             batch = json.load(open(args.batch_json))
@@ -103,6 +106,22 @@ def main():
                              "pick.py's real run never made")
             else:
                 print(f"P6 PASS: {args.ticket} is present in pick.py's saved batch.json")
+
+    if not os.path.isfile(args.batch_plan):
+        fails.append(f"P7 FAIL: {args.batch_plan} does not exist; run batch_plan.py and save its output first")
+    else:
+        batches = [b for b in json.load(open(args.batch_plan)).get("batches") or []
+                   if args.ticket in (b.get("tickets") or [])]
+        size_path = (json.load(open(args.size_json)).get("decision")
+                     if args.size_json and os.path.isfile(args.size_json) else None)
+        if len(batches) != 1:
+            fails.append(f"P7 FAIL: {args.ticket} is in {len(batches)} batches of {args.batch_plan}; "
+                         "it must be in exactly 1")
+        elif size_path and batches[0].get("path") != size_path:
+            fails.append(f"P7 FAIL: {args.ticket}'s batch is {batches[0].get('path')!r}, but "
+                         f"size_slice.py said {size_path!r}")
+        else:
+            print(f"P7 PASS: {args.ticket} is in 1 {batches[0].get('path')} batch of the batch plan")
 
     for f in fails:
         print(f)

@@ -38,7 +38,7 @@ Edge rules of `legal-repository-document.set-end-date`, held by this slice via `
 | id | claim | book id | source | agree |
 |---|---|---|---|---|
 | t.01 | (same evidence as LB-750 t.02) Every End date change clears `autoRenewalEndedOn`, re-basing the clock from the new date. | legal-repository-document.set-end-date.r.a-new-end-date-reworks-the-clock | be:...6af6f0d8f3a78544d06d12fe_8.json "if (day(d.autoRenewalEndedOn) != null) unset('autoRenewalEndedOn')" | yes |
-| t.02 | The backend takes any ISO day string as `val` for `op: 'endDate'` and treats it the same whether it came from a picked day or a Today click; the Today-link behaviour itself is `DatePicker.tsx`'s, already built and already used by Intake via `useDatePicker` — no backend change needed, and the frontend only needs to call the same hook, not build a new one. | legal-repository-document.set-end-date.r.today-saves-today-as-intake-does | fe:clavia/shared/DatePicker.tsx · fe:clavia/intake/common.tsx:552 "export function useDatePicker(value: number \| undefined, onPick: (ms: number) => void)" | yes |
+| t.02 | The backend takes any ISO day string as `val` for `op: 'endDate'` and treats it the same whether it came from a picked day or a Today click; the Today-link behaviour itself is `DatePicker.tsx`'s, already built and already used by Intake via `useDatePicker` — no backend change needed, and the frontend only needs to call the same hook, not build a new one. | legal-repository-document.set-end-date.r.today-saves-today-as-intake-does | fe:clavia/shared/DatePicker.tsx · fe:clavia/intake/common.tsx "export function useDatePicker(value: number \| undefined, onPick: (ms: number) => void)" | yes |
 
 ## 5. Hidden links
 

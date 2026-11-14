@@ -6,7 +6,7 @@ Your file in `finders/` is the input `check.py` and the judge read. It is not a 
 
 ## 2. Reads
 Do not start without these.
-- `<slice-dir>/chg.md` and the list of touched actions in `<slice-dir>/cases.md` section 2. Do not read the answers in `cases.md`.
+- `<slice-dir>/chg.md` and the list of touched actions in `<slice-dir>/cases.md` section 2. Do not read the answers in `cases.md`. On dev-loop's short path there is no `cases.md`: you are the code finder for every short slice of the batch, so read each slice's `chg.md` and `touched.json`, and write one `finders/code.md` per slice folder.
 - `<slice-dir>/touched.json` (from check-today): every book row, code file and JSON id path the change reaches. Section 2 of `cases.md` may list only one action; `touched.json` shows the rest. In the second run the findings finder missed rows because its card did not name this file.
 - For every link that points at a touched thing: the writers of the holder (the actions and automations that save that link). A holder the book's touches never reach is where a missed ripple hides; the second run found the transition-rule holder only by luck.
 - `prompts.md` in this skill. It is a prompt to start thinking. It is never the answer.

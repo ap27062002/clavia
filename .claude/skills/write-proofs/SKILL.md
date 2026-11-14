@@ -128,6 +128,8 @@ LINE.md lesson 8: a skill change says which finished steps run again.
 - An expected result comes from the book, never from what today's code does.
 - A number in expected is read from what the setup made, or from a query at run time. Never copy a number from data others write.
 - Make links in a setup the way a user makes them. Write rows straight to the store only for old data, and say so.
+- A test run signs in as one test user. So a setup's person is that user, named by actor id only (`actor.lawyer`), with no first name. A row that needs a second person, or a second role, says `needs a second test user` in its setup: dev-loop's `test` leaves it blocked for the nightly run, and no one tries it on a shared tenant.
+- A setup makes every record it names, with a name the run makes unique. It never counts on records already on the tenant, and it never writes for good to data other people share (a shared list, a settings row) without writing it back at the end. In legal-brain PR #624, 17 of 24 blocked rows waited on people and records that were not on the test tenant.
 - Plain English. Short sentences. Exact names, numbers and words. No `|` inside a cell (write `\|` if one is needed).
 
 ## Time and the skill version

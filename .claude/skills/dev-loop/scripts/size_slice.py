@@ -64,7 +64,7 @@ MAX_CALLERS = 1
 # The files each path writes in the slice folder (SKILL.md, pick "Writes"). check_pr_slice.py
 # reads this list, so a PR's tick is checked against the same files pick writes.
 FILES_BY_PATH = {
-    "short": ("today.md", "chg.md", "size.json"),
+    "short": ("today.md", "chg.md", "size.json", "finders/code.md"),
     "full": ("today.md", "chg.md", "cases.md", "hard-parts.md", "decisions-review.md",
              "questions.md", "tasks.md"),
 }

@@ -227,16 +227,24 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   5. If `tasks.md` already exists: read it, confirm every row has a task naming a proof, done.
   6. Else, run `<plugin>/skills/dev-loop/scripts/size_slice.py <slice-id> --gaps <work>/gaps/gaps.json --chg <slice-dir>/chg.md --inventory <work>/inventory.json --out <slice-dir>/size.json` (always pass `--out`: the
      saved file is what `check_pick.py`'s P5 checks a plan's own `slice_kind` against, instead of
-     trusting an agent's memory of what the script said). **short**: run `check-today` (S1) only — write `today.md` and `chg.md`
-     for real, through its own `check.py`, 0 blocking, then `write_short_slice.py` (see "Writes (short path)"). **full**: run check-today through
+     trusting an agent's memory of what the script said). **short**: run `check-today` (S1) — write `today.md` and `chg.md`
+     for real, through its own `check.py`, 0 blocking, then `write_short_slice.py` (see "Writes (short path)").
+     Then start one code finder for all the batch's short slices together: decide-cases' `agents/hard-part-finder.md`,
+     source `code`. It writes `finders/code.md` in each short slice folder (`status: done`, even with 0 rows).
+     Every row goes into the batch's hazard list, so each build brief carries it and the builder answers it
+     (edge-case line 6), and `review` blocks one left unanswered. The short path skips the other four finders,
+     the cases grid, decisions and tasks, but not this one: in legal-brain PR #624 a short-sized slice hid
+     the one bug that saved data onto the wrong document, and the code finder found its cause. **full**: run check-today through
      plan-tasks (S1-S5) for real, each through its own `check.py`, in order.
-- **Writes:** `today.md`, `chg.md`, `size.json` (always); `cases.md`, `hard-parts.md`,
+- **Writes:** `today.md`, `chg.md`, `size.json` (always); `finders/code.md` (short path); `cases.md`, `hard-parts.md`,
   `decisions-review.md`, `questions.md`, `tasks.md` (full line only); Atlas assignee
   + status; `batch.json` (pick.py's own grouping, already saved as step 4's first action).
 - **Judged by:** `check.py` of each line skill that ran, 0 blocking; `<plugin>/skills/dev-loop/scripts/check_pick.py` for the
   Atlas-side checks (assignee set, status is In Dev, no open PM question, and with `--size-json`/
-  `--batch-json --ticket`: the plan's claimed sizing and grouping actually match what
-  `size_slice.py` and `pick.py` really answered); no ticket that moved
+  `--batch-json`: the plan's claimed sizing and grouping actually match what
+  `size_slice.py` and `pick.py` really answered). P7 needs `--batch-plan <work>/batch-plan.json --ticket <key>`
+  every time: the ticket is in exactly one batch of `batch_plan.py`'s saved output, on its own path.
+  Run it before S2 starts, so a skipped batch plan stops the run at the start, not at the PR; no ticket that moved
   to In Dev is in `batch.json`'s `ungrouped`.
 - **Decides alone:** short vs. full (a script decision, see above); which seeds to give
   `find_touched.py`.
@@ -295,7 +303,7 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     with one box ticked:
     ```
     ## Slice path
-    - [ ] **short**: size_slice.py said short; S1 ran (today.md, chg.md, size.json)
+    - [ ] **short**: size_slice.py said short; S1 and the code finder ran (today.md, chg.md, size.json, finders/code.md)
     - [ ] **full**: S1 to S5 ran (cases.md, hard-parts.md, decisions-review.md, questions.md, tasks.md)
     ```
     Commit that path's files in each slice folder. The PR check (`check_pr_slice.py`, job "slice
@@ -459,6 +467,10 @@ door-word list exists exactly to catch "this looks small but touches someone alr
     The book holds no URL. The test author turns the `screen.` id in the row's action into a start
     address (the book's screens page, or opening the app once), and writes it in `evidence.md`.
     No address means stop and say so; never explore by clicking.
+    - Make the row's own setup through the app before the run, as its setup cell says. Never run a row
+      on another record you already have: a run on a stand-in is not that row's run, so it is not a pass.
+      Only a row whose setup says `needs a second test user`, or that would write for good to shared data,
+      stays blocked, with that reason.
     - Run each screen row against the live backend, never with mock or demo data on. A mock run shows a
       control the live app may hide. So a pass of a row that reads or writes stored data copies one call
       the page made during the run from the browser's network list (a fetch, XHR or WebSocket) into
@@ -781,8 +793,10 @@ ticket's slice severity (the worst of its confirmed gap rows, the same rule
 flag into:
 
 ```
-python3 <plugin>/skills/dev-loop/scripts/batch_plan.py --tickets tickets.json
+python3 <plugin>/skills/dev-loop/scripts/batch_plan.py --tickets tickets.json > <work>/batch-plan.json
 ```
+
+Save its output there: `check_pick.py` P7 refuses a ticket that is not in it.
 
 `tickets.json` is a small list `pick` writes from what it already read — one record per ticket,
 `{ticket, slice, module, path, severity, pm_question_open, files}`, where `files` is every code
