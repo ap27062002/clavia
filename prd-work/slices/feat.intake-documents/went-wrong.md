@@ -7,3 +7,4 @@ slice: feat.intake-documents
 | skill | step | todo |
 |---|---|---|
 | write-proofs | - | none |
+| write-proofs | P30 | todo.703656 |

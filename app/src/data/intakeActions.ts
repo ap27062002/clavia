@@ -84,7 +84,6 @@ import {
   LEGAL_DOCUMENT_CHANGE,
   LEGAL_EMAIL_CREATE,
   LEGAL_EMAIL_REPLY_TO_VERSION,
-  LEGAL_EMAIL_WHAT_CHANGED,
   LEGAL_ROUTE_REQUEST,
   LEGAL_UPDATE_FIELD,
   LEGAL_SHAREPOINT,
@@ -1396,56 +1395,6 @@ export interface EmailAttachment {
   docId: string
   /** the version's stored `n` (DocumentVersionRow.number), not its place in the list */
   version: number
-}
-
-/** One ticked document's "What changed, for them" block. */
-export interface WhatChangedBlock {
-  docId: string
-  version: number
-  /** "Master Services Agreement v4", ready to show */
-  heading?: string
-  /** can be empty: a first version has nothing to compare with */
-  bullets?: string[]
-  /** the version it was compared with */
-  since?: number | null
-  /** whether `since` is the one this request last sent of the document */
-  sinceIsSent?: boolean
-  /** stored | model | same | none | failed */
-  from?: string
-}
-
-export interface WhatChangedResult {
-  ok?: boolean
-  error?: string
-  /** ready | failed */
-  status?: string
-  blocks?: WhatChangedBlock[]
-}
-
-/**
- * What changed in each ticked version, for the other side (the dialog's "What changed, for
- * them" panel). Read-only: a summary written once is kept on its version and read back.
- */
-export function useEmailWhatChanged() {
-  const { mutateAsync } = useExecuteWorkflowNodeMutation()
-  const whatChanged = useCallback(
-    async (input: { requestId: string; attachments: EmailAttachment[] }): Promise<WhatChangedResult> => {
-      const envelope = await mutateAsync({
-        data: {
-          context: LEGAL_EMAIL_WHAT_CHANGED.context,
-          id: LEGAL_EMAIL_WHAT_CHANGED.id,
-          inputs: {
-            ...LEGAL_EMAIL_WHAT_CHANGED.storedInputs,
-            parameters: { __internals__: internals(), requestId: input.requestId, attachments: input.attachments },
-          },
-          options: {},
-        },
-      })
-      return responseOf<WhatChangedResult>(envelope)
-    },
-    [mutateAsync],
-  )
-  return { whatChanged }
 }
 
 /** Someone the email goes to, as Create takes them. */

@@ -161,7 +161,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Undo an applied suggestion on a request's document](part-4-requests/legal-document/undo-suggestion.md) | legal-document.undo-suggestion | action | draft | 5 | 0 | 0 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 3 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
-| [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 12 | 1 | 5 |
+| [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 13 | 0 | 6 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 57 | 1 | 62 |
@@ -460,6 +460,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Besides who the owner picks, an editor sees a playbook in every state and a Legal Admin sees every playbook](decisions/dec.2026-11-14.playbook-sharing-who-else-sees.md) | dec.2026-11-14.playbook-sharing-who-else-sees | decision | agreed | 0 | 0 | 0 |
 | [On the forgot and update password pages the reason goes as soon as the person types](decisions/dec.2026-11-14.reset-pages-reason-clears-on-typing.md) | dec.2026-11-14.reset-pages-reason-clears-on-typing | decision | agreed | 0 | 0 | 0 |
 | [The company name is set once per environment by the team, and no screen edits it for now](decisions/dec.2026-11-14.the-company-name-is-set-per-environment-and-no-screen-edits-it.md) | dec.2026-11-14.the-company-name-is-set-per-environment-and-no-screen-edits-it | decision | agreed | 0 | 0 | 0 |
+| [Email with Outlook picks documents only, and the draft opens with nothing else](decisions/dec.2026-11-14.the-email-modal-picks-documents-only.md) | dec.2026-11-14.the-email-modal-picks-documents-only | decision | agreed | 0 | 0 | 0 |
 | [The latest edits to a request's document show on their own, as soon as they reach the app](decisions/dec.2026-11-14.the-latest-edits-show-on-their-own.md) | dec.2026-11-14.the-latest-edits-show-on-their-own | decision | agreed | 0 | 0 | 0 |
 | [The requester view reads the whole intake settings row to show the company name](decisions/dec.2026-11-14.the-requester-view-reads-the-whole-settings-row.md) | dec.2026-11-14.the-requester-view-reads-the-whole-settings-row | decision | agreed | 0 | 0 | 0 |
 | [The Word view draws moved words, each page's own number, and no empty page](decisions/dec.2026-11-14.the-word-view-draws-moves-and-page-numbers.md) | dec.2026-11-14.the-word-view-draws-moves-and-page-numbers | decision | agreed | 0 | 0 | 0 |

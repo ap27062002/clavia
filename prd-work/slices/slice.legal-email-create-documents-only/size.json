@@ -1,0 +1,13 @@
+{
+  "slice": "slice.legal-email-create-documents-only",
+  "decision": "full",
+  "reasons": [
+    "0 confirmed gap rows for slice.legal-email-create-documents-only in prd-work/gaps/gaps.json (expected 1 to 3)",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits door word(s): [('law or privacy', 'personal'), ('permissions', 'role')]",
+    "chg.md's change block adds, changes or removes stored shape: ['legal-email.f.to']"
+  ],
+  "gap_row_ids": [],
+  "gap_row_count": 0
+}

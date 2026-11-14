@@ -170,7 +170,6 @@ import {
   canWorkRequest,
   requestView,
   useIntakeSettings,
-  useEmailWhatChanged,
   useEmailCreate,
   useEmailReplyToVersion,
   useSignedInUser,
@@ -1400,14 +1399,12 @@ export default function RequestPage() {
   // the Email with Outlook dialog (prd-work/pm/request-2026-10-31-email-with-outlook.md)
   const [emailing, setEmailing] = useState(false)
   // Email with Outlook's calls (legal-email.create) and the mailbox drafts go to (settings.outlook)
-  const { whatChanged } = useEmailWhatChanged()
   const { emailCreate } = useEmailCreate()
   const { replyToVersion } = useEmailReplyToVersion()
   const replyGate = useOneAtATime()
   // "Add as new version" under a reply that attached several documents: which one
   const [replyPick, setReplyPick] = useState<{ anchor: HTMLElement; e: Said } | null>(null)
   const { data: settingsRows } = useIntakeSettings()
-  const mailFrom = settingsRows?.[0]?.outlook
   // Send for signature (LB-286): open from "Select docs for signature" in the header, or from
   // Send for Signature in a document's ⋯ menu with that document picked, on any open request
   // (legal-request.r.a-send-starts-two-places-on-any-open-request). The service comes from
@@ -3966,12 +3963,6 @@ export default function RequestPage() {
           docs={docs}
           docId={doc.id}
           at={at}
-          // the draft goes to the workspace's one Outlook mailbox for now, not the signed-in person's
-          from={{ name: mailFrom?.name || people.me.name || '', mailbox: mailFrom?.mailbox }}
-          cpName={cpName}
-          requestKey={r.request_key}
-          shortTitle={(d) => shortTitle(d, cpName)}
-          whatChanged={(attachments) => whatChanged({ requestId: r.id, attachments })}
           create={(m) => emailCreate({ requestId: r.id, documentId: doc.id, ...m })}
           onDone={(say) => {
             toast.success(say)

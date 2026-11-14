@@ -45,7 +45,6 @@ vi.mock('@/data', () => ({
   isLegalUser: (ids: string[]) => ids.includes('legal'),
   useDocumentVersions: () => ({ data: [] }),
   useEmailCreate: () => ({ emailCreate: () => undefined }),
-  useEmailWhatChanged: () => ({ whatChanged: () => undefined }),
   useIntakeSettings: () => ({ data: [] }),
   usePeople: () => ({ me: { name: 'Asha' }, users: [] }),
   useRefresh: () => () => undefined,

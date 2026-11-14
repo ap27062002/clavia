@@ -40,9 +40,6 @@ import {
   isLegalUser,
   useDocumentVersions,
   useEmailCreate,
-  useEmailWhatChanged,
-  useIntakeSettings,
-  usePeople,
   useRefresh,
   useRequest,
   useRequestDocuments,
@@ -59,7 +56,6 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
   const signedIn = useSignedInUser()
   const legal = isLegalUser(signedIn.roleIds)
   const refresh = useRefresh()
-  const people = usePeople()
   const { data: found, loading, error } = useRequest(requestNumber)
   const r = found?.[0]
   const { data: docRows, loading: docsLoading, error: docsError } = useRequestDocuments(r?.id)
@@ -71,9 +67,6 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
   // PM ruling 2: a version with no doc of its own is made one before its first edit (./ownVersionDoc)
   const versionDocs = useVersionDocs()
   const { download, openWord, busy } = useDocumentFiles(versionDocs.ensure)
-  const { data: settingsRows } = useIntakeSettings()
-  const mailFrom = settingsRows?.[0]?.outlook
-  const { whatChanged } = useEmailWhatChanged()
   const { emailCreate } = useEmailCreate()
   const [emailing, setEmailing] = useState(false)
   // opened for a proposal, so its changes are what the panel shows first (Accept and Reject)
@@ -266,12 +259,6 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
           docs={docs}
           docId={doc.id}
           at={at}
-          // the draft goes to the workspace's one Outlook mailbox, as on the request page
-          from={{ name: mailFrom?.name || people.me.name || '', mailbox: mailFrom?.mailbox }}
-          cpName={cpName}
-          requestKey={r.request_key}
-          shortTitle={(d) => shortTitle(d, cpName)}
-          whatChanged={(attachments) => whatChanged({ requestId: r.id, attachments })}
           create={(m) => emailCreate({ requestId: r.id, documentId: doc.id, ...m })}
           onDone={(say) => {
             toast.success(say)

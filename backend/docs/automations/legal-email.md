@@ -5,14 +5,14 @@ name: "Legal Email (Email with Outlook)"
 summary: "Seven automations behind Email with Outlook: What Changed for the dialog's panel, Create on Open in Outlook (a draft with clean copies of the ticked versions, never sent), Reply To Version on a reply's Add as new version, and Clean Copy, Outlook, Check and Sync on the server's side."
 entities: [{"kind":"automation","name":"Legal Email | What Changed"},{"kind":"automation","name":"Legal Email | Create"},{"kind":"automation","name":"Legal Email | Reply To Version"},{"kind":"automation","name":"Legal Email | Clean Copy"},{"kind":"automation","name":"Legal Email | Outlook"},{"kind":"automation","name":"Legal Email | Check"},{"kind":"automation","name":"Legal Email | Sync"}]
 planIds: []
-updatedAt: "2026-11-06T12:00:00.000Z"
+updatedAt: "2026-11-14T14:00:00.000Z"
 ---
 Book: `prd/part-4-requests/legal-email/` (legal-email.create, legal-email.mark-sent, legal-email.log-reply). Every automation is linked to the Legal Brain solution (`e_6ad809ea14919005cd488483`) by `entity read` on 2026-11-01. Exports are in `backend/entities/WORKFLOW_DEFINITION/`.
 
 | Automation | Id | Export | Who calls it |
 |---|---|---|---|
-| Legal Email \| What Changed | `6ae729e1659a54485df3983a` | `_3.json` | the app, when the dialog opens and on every tick or version change |
-| Legal Email \| Create | `6ae729e16db84f2d754854ee` | `_3.json` | the app, on Open in Outlook |
+| Legal Email \| What Changed | `6ae729e1659a54485df3983a` | `_3.json` | nobody since 2026-11-14: the one-page modal offers no summary (dec.2026-11-14.the-email-modal-picks-documents-only). Kept, not deleted |
+| Legal Email \| Create | `6ae729e16db84f2d754854ee` | `_4.json` | the app, on Open in Outlook |
 | Legal Email \| Reply To Version | `6ae729e36db84f2d754854f6` | `_1.json` | the app, on "Add as new version" under a reply |
 | Legal Email \| Clean Copy | `6ae729e13687116aed75546c` | `_5.json` | Create: a Word file of the version with no comments (also a .docx with no `word/_rels/document.xml.rels`), or, for a version made in the app, of its words in the live doc |
 | Legal Email \| Outlook | `6ae729e0bd879d1920d2a88d` | `_0.json` | Create, Check, Reply To Version: the Microsoft Graph calls |
@@ -27,7 +27,7 @@ Book: `prd/part-4-requests/legal-email/` (legal-email.create, legal-email.mark-s
 | `LEGAL_EMAIL_CREATE` | `e_6ae74038417713780e559897` | Create |
 | `LEGAL_EMAIL_REPLY_TO_VERSION` | `e_6ae74038417713780e55989a` | Reply To Version |
 
-The app wraps them in `useEmailWhatChanged`, `useEmailCreate` and `useEmailReplyToVersion` (`app/src/data/intakeActions.ts`).
+The app wraps them in `useEmailCreate` and `useEmailReplyToVersion` (`app/src/data/intakeActions.ts`). `useEmailWhatChanged` went with the summary on 2026-11-14; `LEGAL_EMAIL_WHAT_CHANGED` stays in the generated `callables.ts`.
 
 ## What Changed
 
@@ -37,13 +37,13 @@ Since 2026-11-06 (LB-518, draft v3, deployed as v4), a side whose version keeps 
 
 ## Create
 
-To is typed on the Review step (legal-email.create.r.to-is-typed-on-review, 2026-11-02): the app sends each typed address as `{name: <address>, email: <address>, kind: "external"}`. Create still refuses an empty To, so the app keeps Open in Outlook off until one is typed.
+Since 2026-11-14 (draft v4, deployed as v5; dec.2026-11-14.the-email-modal-picks-documents-only) the modal is one page of documents: the app sends `to: []`, `subject: ""` and `message: ""`, and the person addresses, titles and writes the draft in Outlook. Create no longer refuses an empty To or an empty subject; the trigger requires only `requestId` and `attachments`. With nobody in To, the toast is "Opened in Outlook as a draft" and the history line is "Draft created: <documents>", with no " to …". A caller that still sends To gets the old behaviour, names included. Test run `6af8675e9dc78e2f47a98fcd` on 2026-11-14 made a draft with empty To and subject.
 
 In: `requestId`, `documentId`, `to: [{name, email, userId, kind}]` (`kind` is `deal-team` or `external`), `subject`, `message`, `attachments: [{docId, version}]`. Out: `{ok, emailId, webLink, toast}` or `{ok: false, error}`.
 
 Who may: the request's assignee (`assignee.userId`) or a legal admin, the Admin app role (`66f6619ee1b7374cd11869e1`, `69d62dc61f85b1915f7de6fd`), read by the node "Who is asking: their roles" (`standard_entities_fetch_users_roles`). The member record is not read (Harshal Kotti, 2026-11-01). The app draws the Outlook icon from the same test (`canEmail`, `app/src/data/members.ts`).
 
-Any version may be attached since 2026-11-06 (LB-518, draft v3, deployed as v4; legal-email.create.r.any-version-may-be-attached): the check that refused an unapproved version is gone. It still refuses a document from another request, nobody in To, someone with no email, an empty subject, and a second handoff for the same request and document within 2 minutes. On any failure after the draft exists, the draft is deleted from Outlook and no row is kept. On success it writes a `legal_email` row (status `draft`) and a `legal_activity` line with `ev: "email"`, `via: "outlook"`, "Draft created: …".
+Any version may be attached since 2026-11-06 (LB-518, draft v3, deployed as v4; legal-email.create.r.any-version-may-be-attached): the check that refused an unapproved version is gone. It still refuses a document from another request, someone in To with no email, and a second handoff for the same request and document within 2 minutes. On any failure after the draft exists, the draft is deleted from Outlook and no row is kept. On success it writes a `legal_email` row (status `draft`) and a `legal_activity` line with `ev: "email"`, `via: "outlook"`, "Draft created: …".
 
 Every draft goes to the one mailbox in `legal_intake_settings.outlook` (`connectionId`, `mailbox`, `name`): a test mailbox for now.
 

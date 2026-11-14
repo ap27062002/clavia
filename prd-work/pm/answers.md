@@ -460,3 +460,5 @@ Copy a question's answer line from questions.md into the table, then fill in who
 | q.lb-621-commenter-comment-ops | Sujal Aggarwal | 2026-11-14 | keep as built: any chat role reads, comments, replies, resolves and reopens, as anyone who may see a live playbook does today |
 | q.lb-621-link-opens-draft-comments | Sujal Aggarwal | 2026-11-14 | keep as built: the link's role counts for the comments, as it does for the chat and the playbook |
 | q.playbook-sharing-who-else-sees | Sujal Aggarwal | 2026-11-14 | as decided: editors see it in every state, and a Legal Admin sees every playbook |
+| q.legal-email-what-the-handed-off-body-carries | Harshal Kotti | 2026-11-14 | the draft opens with only the attachments: no summary, no message and no subject; the person writes the subject and the body in Outlook |
+| q.legal-email-the-modal-offers-a-summary | Harshal Kotti | 2026-11-14 | the documents and their versions only, with Cancel and Open in Outlook on the one page and no next step. His words: "I only want to keep attachments. I want to remove the summary part" |

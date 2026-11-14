@@ -29,10 +29,11 @@ Built 2026-11-01: the dialog is the app's
 (be:6ae729e16db84f2d754854ee). For now every draft goes to one test mailbox named in
 `legal_intake_settings.outlook`, not the signed-in person's own: each lawyer connecting their own
 Outlook is a later scope. The request's assignee or a legal admin opens the Email with Outlook modal
-from a document's viewer toolbar, picks recipients and which document versions to attach, reviews
-the subject and message Clavia drafted, and presses Open in Outlook. This writes one `legal-email`
-row, creates a matching draft message in the signed-in person's own mailbox over Microsoft Graph,
-opens it in a new tab, and logs a "Draft created" line on the request's thread. It never sends
+from a document's viewer toolbar, ticks which documents to attach and the version of each, and
+presses Open in Outlook on that one page. This writes one `legal-email` row, creates a draft in the
+mailbox over Microsoft Graph with only those files attached, opens it in a new tab, and logs a
+"Draft created" line on the request's thread. The person adds To, the subject and the body in
+Outlook and sends it from there (legal-email.create.r.the-modal-picks-documents). It never sends
 anything itself — see legal-email.r.never-sends-only-drafts on [00-about.md](00-about.md).
 
 ## 2. Rules
@@ -280,9 +281,9 @@ ears: state
 uses: [legal-email.f.attachments, legal-email.f.message]
 cases: []
 states: []
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: [q.legal-email-outlook-prepares-and-sends]
+status: removed
+decision: dec.2026-11-14.the-email-modal-picks-documents-only
+questions: []
 examples: [legal-email.create.x.the-modal-asks-for-no-address]
 proofs: []
 sources:
@@ -290,10 +291,63 @@ sources:
   - pm:answers.md "the Email with Outlook modal picks the documents and an AI summary to carry in the body as text"
 ```
 
-Three rules went with this, each the PM's own: the From and To on Review, the redraft banner and
-its block, and the subject and message the app drafted. Each is kept at `status: removed` as the
-record. The built modal still composes and addresses in the app, which is the gap and not the rule
-(f.2026-11-11-the-email-modal-still-composes-and-addresses in `prd-work/findings.md`).
+**The summary went on 2026-11-14.** Harshal Kotti took the AI summary out of the modal
+(q.legal-email-the-modal-offers-a-summary), so this rule is kept only as the record, and
+legal-email.create.r.the-modal-picks-documents is what holds.
+
+Three rules went with the 2026-11-11 handoff, each the PM's own: the From and To on Review, the
+redraft banner and its block, and the subject and message the app drafted. Each is kept at
+`status: removed` as the record.
+
+#### legal-email.create.r.the-modal-picks-documents · The modal picks documents and their versions, and asks for nothing else
+**While** the Email with Outlook modal is open, **the system shall** show, on one page, the request's documents with a tick and a version for each (legal-email.create.r.any-version-may-be-attached), a Cancel button and an Open in Outlook button, **shall** let Open in Outlook run once at least one document is ticked, and **shall not** offer an AI summary, a recipient, a sender, a subject, a message or a second step.
+
+```rule
+id: legal-email.create.r.the-modal-picks-documents
+ears: state
+uses: [legal-email.f.attachments]
+cases: [empty]
+states: []
+status: decided
+decision: dec.2026-11-14.the-email-modal-picks-documents-only
+questions: [q.legal-email-the-modal-offers-a-summary]
+examples: [legal-email.create.x.the-modal-is-one-page-of-documents, legal-email.create.x.nothing-ticked-nothing-opens]
+proofs: []
+sources:
+  - pm:request-2026-11-14-email-outlook-attachments-only.md "I only want to keep attachments. I want to remove the summary part. I want to remove the message part. I want to remove the subject part."
+  - pm:request-2026-11-14-email-outlook-attachments-only.md "First page itself should have a open in Outlook button with cancel button."
+  - pm:answers.md "the documents and their versions only, with Cancel and Open in Outlook on the one page and no next step"
+```
+
+```example
+id: legal-email.create.x.the-modal-is-one-page-of-documents
+rules: [legal-email.create.r.the-modal-picks-documents]
+case: n/a: an always-true rule, not a case
+states: []
+given:
+  - RQ-1050 has the Mutual NDA (v1 to v3) and Schedule 1 (v1); Roger is its assignee
+when: Roger opens the Mutual NDA at v3 and presses Email with Outlook
+then:
+  - the modal shows Attach with both documents, the Mutual NDA ticked at v3, and Cancel and Open in Outlook at the bottom
+  - there is no summary, no subject, no message, no To or From, and no Review button
+  - Roger ticks Schedule 1 and presses Open in Outlook; the draft opens with both files attached
+  - read back: RQ-1050's Activity tab shows one "Draft created" line naming Mutual NDA v3 and Schedule 1 v1
+proof: none
+```
+
+```example
+id: legal-email.create.x.nothing-ticked-nothing-opens
+rules: [legal-email.create.r.the-modal-picks-documents]
+case: empty
+states: []
+given:
+  - Roger has the Email with Outlook modal open on RQ-1050 with the Mutual NDA ticked
+when: Roger unticks the Mutual NDA
+then:
+  - Attach reads 0 of 2 and Open in Outlook is off
+  - Cancel still closes the modal, and nothing is written
+proof: none
+```
 
 ```example
 id: legal-email.create.x.the-modal-asks-for-no-address
@@ -311,7 +365,7 @@ proof: none
 ```
 
 #### legal-email.create.r.the-handoff-opens-a-draft-in-outlook · The handoff opens an Outlook draft the person addresses, formats and sends
-**When** a person hands the picked documents off, **the system shall** open a draft in Outlook with those documents attached and the chosen AI summary in the body as text, and **shall** leave the rest to the person there: they add To, From and Subject, format the mail as they wish, and send it from Outlook. Clavia writes its draft-created line as before (legal-email.create.r.writes-the-draft-created-line) and never sees what was finally sent.
+**When** a person hands the picked documents off, **the system shall** open a draft in Outlook with those documents attached and nothing else: no recipient, an empty subject and an empty body, **and shall** leave the rest to the person there: they add To and the subject, write and format the body, and send it from Outlook. `Legal Email | Create` takes such a draft and refuses it for no missing To, subject or body. Clavia writes its draft-created line as before (legal-email.create.r.writes-the-draft-created-line) and never sees what was finally sent.
 
 ```rule
 id: legal-email.create.r.the-handoff-opens-a-draft-in-outlook
@@ -320,13 +374,17 @@ uses: [legal-email.f.attachments, legal-email.f.message]
 cases: [outside]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-14.the-email-modal-picks-documents-only
 questions: [q.legal-email-outlook-prepares-and-sends]
 examples: [legal-email.create.x.the-draft-opens-in-outlook]
 proofs: []
 sources:
   - pm:request-2026-11-11-outlook-handoff.md "the handoff is directly done to outlook where we open a draft where user will add to from subject do formatting and then send from outlook itseklf"
+  - pm:answers.md "the draft opens with only the attachments: no summary, no message and no subject"
 ```
+
+Until this change `Legal Email | Create` refused a draft with nobody in To or with an empty subject,
+though Outlook itself takes one. Those two refusals go: the modal sends none of them.
 
 ```example
 id: legal-email.create.x.the-draft-opens-in-outlook
@@ -334,10 +392,10 @@ rules: [legal-email.create.r.the-handoff-opens-a-draft-in-outlook]
 case: outside
 states: []
 given:
-  - Roger picked the MSA at v4 and chose the request's AI summary
-when: Roger hands it off
+  - Roger ticked the MSA at v4 in the modal
+when: Roger presses Open in Outlook
 then:
-  - a draft opens in Outlook with the MSA v4 attached and the summary in the body as text
+  - a draft opens in Outlook with the MSA v4 attached, no recipient, an empty subject and an empty body
   - Roger types the address, the sender and the subject there, formats the mail and sends it himself
   - the request's thread gets its draft-created line, as it did before, and nothing records what Roger finally sent
   - read back: reopening the request shows that one line on the thread, and the documents unchanged
@@ -345,7 +403,7 @@ proof: none
 ```
 
 #### legal-email.create.r.what-the-body-carries · What else the handed-off body carries
-**When** a draft opens in Outlook, **the system shall** put the chosen AI summary in the body as text — and whether anything opens above it is not settled: the wording the app used to draft went with the subject, and the PM has not said whether the body is the summary alone.
+**When** a draft opens in Outlook, **the system shall** leave its body empty: no AI summary and no wording drafted by the app.
 
 ```rule
 id: legal-email.create.r.what-the-body-carries
@@ -353,27 +411,26 @@ ears: event
 uses: [legal-email.f.message]
 cases: []
 states: []
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-14.the-email-modal-picks-documents-only
 questions: [q.legal-email-what-the-handed-off-body-carries]
 examples: [legal-email.create.x.the-body-above-the-summary]
 proofs: []
 sources:
-  - pm:request-2026-11-11-outlook-handoff.md "choose an ai summary to be attached in the body as text"
+  - pm:answers.md "the draft opens with only the attachments: no summary, no message and no subject; the person writes the subject and the body in Outlook"
 ```
 
 ```example
 id: legal-email.create.x.the-body-above-the-summary
 rules: [legal-email.create.r.what-the-body-carries]
-case: n/a: not settled yet, so nothing is promised
+case: n/a: an always-true rule, not a case
 states: []
 given:
-  - Roger chose the request's AI summary in the modal
+  - Roger ticked the Mutual NDA at v3 in the modal
 when: the draft opens in Outlook
 then:
-  - the summary is in the body as text
-  - not settled: whether anything opens above it, or whether the body is the summary alone
-  - read back: whatever opens there, Outlook holds it as the draft's body and the app shows none of it again
+  - the body is empty: no summary, no "Hi," and no please-find-attached line
+  - read back: the legal_email row's message is empty, and the app shows none of the body again
 proof: none
 ```
 
@@ -392,6 +449,20 @@ answer: the handoff — pm:request-2026-11-11-outlook-handoff.md "the handoff is
 ```
 
 ```question
+id: q.legal-email-the-modal-offers-a-summary
+blocks: [legal-email.create.r.the-modal-picks-documents]
+ask: The modal lets the person choose an AI summary to carry in the body as text. Does it keep that choice, or does it offer only the documents and their versions, with Cancel and Open in Outlook on the one page?
+options: [the documents and their versions only | the documents and an AI summary to carry in the body as the book had it until now]
+recommended: the documents and an AI summary to carry in the body as the book had it until now
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team
+status: answered
+answer: the documents only — pm:answers.md "the documents and their versions only, with Cancel and Open in Outlook on the one page and no next step". Harshal Kotti, in chat, 2026-11-14. Carried by legal-email.create.r.the-modal-picks-documents; legal-email.create.r.the-modal-picks-documents-and-a-summary is kept at status: removed as the record
+```
+
+```question
 id: q.legal-email-what-the-handed-off-body-carries
 blocks: [legal-email.create.r.what-the-body-carries]
 ask: The body carries the AI summary the person chose. Does it also open with the wording the app used to draft — "Hi," and the please-find-attached line with the documents in bullets — or is the body the summary alone?
@@ -401,7 +472,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: neither — the body is empty, pm:answers.md "the draft opens with only the attachments: no summary, no message and no subject; the person writes the subject and the body in Outlook". Harshal Kotti, in chat, 2026-11-14, with the summary taken out of the modal (q.legal-email-the-modal-offers-a-summary). Carried by legal-email.create.r.what-the-body-carries
 ```
 
 #### legal-email.create.r.the-draft-wording · The subject and message Clavia drafts
@@ -424,7 +496,7 @@ sources:
   - pm:answers.md "With several documents, there is one"
 ```
 
-**Withdrawn with the Outlook handoff.** The subject goes to Outlook with the addressing, and the body carries the AI summary the person chose rather than wording the app composed. Withdrawn by the PM on 2026-11-11; kept as the record, and what the body does carry is legal-email.create.r.the-modal-picks-documents-and-a-summary and the open q.legal-email-what-the-handed-off-body-carries.
+**Withdrawn with the Outlook handoff.** The subject goes to Outlook with the addressing, and the body carries the AI summary the person chose rather than wording the app composed. Withdrawn by the PM on 2026-11-11; kept as the record. Since 2026-11-14 the body is empty (legal-email.create.r.what-the-body-carries).
 
 **What she left out, and what is not the app's.** The PM said no to a reply-by line
 (pm:answers.md "should the reply date be the request's needed-by date?  no"), so the message
@@ -510,7 +582,7 @@ given:
 when: the Schedule 1 attachment's upload session fails twice
 then:
   - the draft message is deleted from Roger's mailbox
-  - the modal stays open on Review, with an inline error naming Schedule 1
+  - the modal stays open on its one page, with an inline error naming Schedule 1, and Open in Outlook is on again
   - no legal-email row is written for this attempt
   - read back: Roger's Drafts folder in Outlook shows nothing from this attempt
 proof: none
@@ -540,12 +612,12 @@ rules: [legal-email.create.r.writes-the-draft-created-line]
 case: outside
 states: [legal-email.s.draft]
 given:
-  - Roger has ticked Mutual NDA v3 and addressed Omar Haddad and Layla Mansour
+  - Roger has ticked Mutual NDA v3 in the Email with Outlook modal; the modal asks for no recipient
 when: Roger presses Open in Outlook and the handoff succeeds
 then:
-  - a legal-email row is written with status draft, to [Omar, Layla], attachments [Mutual NDA v3]
-  - a toast reads "Opened in Outlook as a draft to Omar Haddad and 1 other"
-  - an activity line reads "Draft created: Mutual NDA v3" on RQ-1050's thread
+  - a legal-email row is written with status draft, to [] (empty), an empty subject and message, attachments [Mutual NDA v3]
+  - a toast reads "Opened in Outlook as a draft", with no " to " and no name after it
+  - an activity line reads "Draft created: Mutual NDA v3" on RQ-1050's thread, with no " to " after it
   - no activity line yet says anything was emailed
   - read back: reopening RQ-1050's Activity tab shows the "Draft created" line; reopening the Documents tab shows the Mutual NDA unchanged
 proof: none
@@ -585,7 +657,10 @@ then:
 proof: none
 ```
 
-**Fixes carried from the spec's own gap list, not modelled as separate rule blocks.** G2 (Review
+**Fixes carried from the spec's own gap list, not modelled as separate rule blocks.** Since
+2026-11-14 the modal is one page of documents (legal-email.create.r.the-modal-picks-documents), so
+G2 to G7 are no longer owed: there is no Review step, subject, message or To for them to act on,
+and the toast names no recipient. Only G8 and G9 are still owed. The list as it was: G2 (Review
 must scroll and show every attachment card in full), G3 (confirm "Discard this email?" when the
 subject or message has been edited; a plain backdrop click does nothing), G4 ("Drafted by Clavia"
 switches to "Edited" once the person types, with a "Redraft" offered), G5 (a dangling "Gulf:"
@@ -615,8 +690,8 @@ None: this action reaches no part-way state.
 ## 6. Other cases
 | id | case | rule, example or reason |
 |---|---|---|
-| legal-email.create.k.empty | empty | legal-email.create.r.to-is-typed-on-review |
-| legal-email.create.k.bad-input | bad-input | legal-email.create.r.to-is-typed-on-review |
+| legal-email.create.k.empty | empty | legal-email.create.r.the-modal-picks-documents |
+| legal-email.create.k.bad-input | bad-input | n/a: the modal takes no typed input since 2026-11-14; it offers only ticks and version picks from the request's own documents |
 | legal-email.create.k.same-time | same-time | legal-email.create.r.a-second-handoff-at-once-is-refused |
 | legal-email.create.k.copy | copy | n/a: an email is never copied; a second handoff from the same request and documents is a second, separate row |
 | legal-email.create.k.outside | outside | legal-email.create.r.writes-the-draft-created-line |
