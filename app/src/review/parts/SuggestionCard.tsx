@@ -108,7 +108,8 @@ function ProposalCard({
   const [isRewriting, setIsRewriting] = useState(false)
   const [refineError, setRefineError] = useState<string>()
 
-  const canComment = Boolean(onApplyWithComment) && !isInsertionOnly(suggestion.redline)
+  // a missing clause's wording is all new, and may still go in with a comment (LB-632)
+  const canComment = Boolean(onApplyWithComment) && (Boolean(suggestion.addLabel) || !isInsertionOnly(suggestion.redline))
   const modes = APPLY_MODES.filter((mode) => mode !== 'comment' || canComment)
   const pickMode = (mode: ApplyMode) => {
     if (mode === 'comment') {
@@ -150,6 +151,7 @@ function ProposalCard({
 
       <div aria-busy={isRewriting} className="word-rv-redline" data-rewriting={isRewriting} key={redlineKey}>
         <Redline suggestion={suggestion} />
+        {suggestion.addLabel ? <p className="word-rv-add-place">{suggestion.addLabel}</p> : null}
       </div>
 
       {refineError && panel === 'refine' ? (
@@ -196,7 +198,7 @@ function ProposalCard({
             </>
           )}
           {onApply ? (
-            <ApplyMenu disabled={isRewriting} modes={modes} onApply={pickMode} />
+            <ApplyMenu disabled={isRewriting} modes={modes} onApply={pickMode} verb={suggestion.addLabel ? 'Add' : 'Apply'} />
           ) : cannotApplyWhy && panel !== 'refine' ? (
             <span className="word-rv-cannot-apply">{cannotApplyWhy}</span>
           ) : null}
@@ -244,7 +246,7 @@ function AppliedCard({
         ) : (
           <span className="word-rv-applied-state">
             <Check aria-hidden />
-            Applied
+            {suggestion.addLabel ? 'Added' : 'Applied'}
           </span>
         )}
         <span className="word-rv-spacer" />

@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 97. Rules: 1017 (decided 582, removed 129, today 245, unknown 61). Ripple rows: 121. Part-way rows: 23. Questions: 631.
+Things: 23. Actions: 97. Rules: 1025 (decided 590, removed 129, today 245, unknown 61). Ripple rows: 121. Part-way rows: 23. Questions: 637.
 
 ## Per part
 
@@ -19,7 +19,7 @@ Things: 23. Actions: 97. Rules: 1017 (decided 582, removed 129, today 245, unkno
 | part-1-chat | 120 | 2 | 24 |
 | part-2-playbooks | 189 | 9 | 88 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 468 | 13 | 354 |
+| part-4-requests | 476 | 13 | 360 |
 | part-6-vault | 176 | 24 | 101 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 21 | 0 | 11 |
@@ -89,7 +89,7 @@ Things: 23. Actions: 97. Rules: 1017 (decided 582, removed 129, today 245, unkno
 | part-4-requests/legal-document/00-about.md | 12 | 0 | 14 |
 | part-4-requests/legal-document/accept-reject-change.md | 6 | 0 | 4 |
 | part-4-requests/legal-document/add.md | 13 | 1 | 11 |
-| part-4-requests/legal-document/apply-suggestion.md | 12 | 0 | 11 |
+| part-4-requests/legal-document/apply-suggestion.md | 17 | 0 | 15 |
 | part-4-requests/legal-document/ask-in-pane.md | 8 | 0 | 7 |
 | part-4-requests/legal-document/delete.md | 11 | 0 | 10 |
 | part-4-requests/legal-document/download.md | 7 | 0 | 5 |
@@ -99,10 +99,10 @@ Things: 23. Actions: 97. Rules: 1017 (decided 582, removed 129, today 245, unkno
 | part-4-requests/legal-document/reclaim-as-version.md | 7 | 1 | 9 |
 | part-4-requests/legal-document/reconnect-editor.md | 7 | 0 | 3 |
 | part-4-requests/legal-document/refine-suggestion.md | 2 | 0 | 0 |
-| part-4-requests/legal-document/run-playbook.md | 14 | 0 | 11 |
+| part-4-requests/legal-document/run-playbook.md | 16 | 0 | 13 |
 | part-4-requests/legal-document/save-version.md | 7 | 0 | 4 |
 | part-4-requests/legal-document/track-changes.md | 4 | 0 | 6 |
-| part-4-requests/legal-document/undo-suggestion.md | 4 | 0 | 0 |
+| part-4-requests/legal-document/undo-suggestion.md | 5 | 0 | 0 |
 | part-4-requests/legal-document/update.md | 5 | 0 | 3 |
 | part-4-requests/legal-email/00-about.md | 3 | 0 | 5 |
 | part-4-requests/legal-email/create.md | 12 | 1 | 5 |

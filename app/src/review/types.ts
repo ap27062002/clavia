@@ -61,6 +61,11 @@ export interface ClauseSuggestion {
   positions?: PositionOption[]
   /** Which of `positions` is shown. */
   optionId?: string
+  /**
+   * A missing clause's card (LB-632): where Add puts the wording, in the card's words ("Add after
+   * 3.2 Late Payment" or "Add at the end of the document"). The card says Add, not Apply.
+   */
+  addLabel?: string
 }
 
 /** What a clause row opens to. */

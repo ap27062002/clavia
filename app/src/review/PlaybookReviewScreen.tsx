@@ -150,7 +150,8 @@ function ReviewBody({
 
   const actionsFor = (clause: ReviewedClause): SuggestionActions => {
     const { id } = clause
-    const canApply = canWrite && Boolean(clause.detail?.suggestion)
+    // a missing clause is added only where the document can find its place (Word, LB-632)
+    const canApply = canWrite && Boolean(clause.detail?.suggestion) && (!clause.detail?.suggestion?.addLabel || session.canAdd)
     return {
       onChangePosition: (optionId) => { session.onChangePosition(id, optionId) },
       onApply: canApply ? (mode) => { write(id, true, word.applySuggestion(id, mode)) } : undefined,

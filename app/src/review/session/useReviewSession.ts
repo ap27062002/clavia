@@ -244,6 +244,8 @@ export function useReviewSession(sessionKey: string) {
     onDismissedChange: setDismissed,
     canWrite,
     cannotWriteWhy,
+    /** the document can find where a missing clause goes, so its card offers Add (LB-632) */
+    canAdd: Boolean(host.addPoint),
     word,
     goToClause: (text: string) => host.goto(text),
   }

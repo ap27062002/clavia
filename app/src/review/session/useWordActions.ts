@@ -4,7 +4,7 @@ import type { ClauseRecords, EngineOutcome } from '@/word/engine/types'
 import { clearsRecord } from '@/word/engine/undo/messages'
 import { applyCardStateFor, unappliedCodesIn } from '@/word/unapplied/unapplied'
 import type { ReviewClause } from '../logic/reviewClauses'
-import { toEngineClause } from '../logic/reviewClauses'
+import { selectedOption, toAddEngineClause, toEngineClause } from '../logic/reviewClauses'
 import { type AcceptButtonState, acceptStateOf, appliedIn, appliedWithoutTracking, keepApplyTrace } from '../logic/wordRecords'
 import type { ApplyMode } from '../types'
 import { useEventCallback } from './useEventCallback'
@@ -44,23 +44,51 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
 
   const findClause = (clauseId: string) => clauses.find((clause) => clause.id === clauseId)
 
+  /**
+   * The engine clause an apply writes: the clause itself, or for a missing clause (LB-632) the
+   * paragraph it goes after with the wording as a new paragraph. Undefined when there is nowhere to
+   * add it. `added` is kept on the record, so the Undo finds the same paragraphs after a reload.
+   */
+  const engineClauseFor = async (clause: ReviewClause) => {
+    if (!clause.addAt) return { engine: toEngineClause(clause) }
+    const wording = selectedOption(clause)?.wording.trim()
+    const point = wording && host.addPoint ? await host.addPoint(clause.addAt) : undefined
+    if (!wording || !point) return undefined
+    const text = `${point.prefix ?? ''}${wording}`
+    return { engine: toAddEngineClause(clause, point.after, text), added: { addAfter: point.after, addText: text } }
+  }
+
+  /** The records an add left, with what it added, for its Undo (LB-632). */
+  const withAdded = (outcome: EngineOutcome, clauseId: string, added: Record<string, string> | undefined): EngineOutcome => {
+    const record = outcome.records[clauseId]
+    return added && record ? { ...outcome, records: { ...outcome.records, [clauseId]: { ...record, ...added } } } : outcome
+  }
+
   const applySuggestion = useEventCallback(async (clauseId: string, mode: ApplyMode) => {
     const clause = findClause(clauseId)
     if (!clause) return false
+    const target = await engineClauseFor(clause)
+    if (!target) return false
     const before = records
     const outcome = await host.apply({
-      clause: toEngineClause(clause),
+      clause: target.engine,
       records: before,
       mode: mode === 'untracked' ? 'untracked' : 'tracked',
     })
-    return settleApply(outcome, before)
+    return settleApply(withAdded(outcome, clauseId, target.added), before)
   })
 
   const undoSuggestion = useEventCallback(async (clauseId: string) => {
     const clause = findClause(clauseId)
     if (!clause) return false
     const before = records
-    const outcome = await host.undo({ clause: toEngineClause(clause), records: before })
+    // an added clause is undone from what its record says was added (LB-632)
+    const added = before[clauseId]
+    const engine =
+      typeof added?.addAfter === 'string' && typeof added.addText === 'string'
+        ? toAddEngineClause(clause, added.addAfter, added.addText)
+        : toEngineClause(clause)
+    const outcome = await host.undo({ clause: engine, records: before })
     settle(outcome, before)
     // the same rule that keeps the record keeps the card saying "Applied"
     return clearsRecord(outcome.code)
@@ -71,13 +99,20 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
       const clause = findClause(clauseId)
       if (!clause || !text.trim()) return false
       const before = records
+      const added = before[clauseId]
+      // a comment on an added clause goes on what was added; a first add with comment finds its place
+      const target =
+        typeof added?.addAfter === 'string' && typeof added.addText === 'string'
+          ? { engine: toAddEngineClause(clause, added.addAfter, added.addText), added: undefined }
+          : await engineClauseFor(clause)
+      if (!target) return false
       const outcome = await host.apply({
-        clause: toEngineClause(clause),
+        clause: target.engine,
         records: before,
         mode: 'tracked+comment',
         commentText: text,
       })
-      return settleApply(keepApplyTrace(outcome, before, { clauseId, wasApplied: isApplied }), before)
+      return settleApply(withAdded(keepApplyTrace(outcome, before, { clauseId, wasApplied: isApplied }), clauseId, target.added), before)
     },
   )
 

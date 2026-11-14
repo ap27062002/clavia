@@ -109,6 +109,28 @@ sources:
   - fe:review/logic/wordRecords.ts "return records[clauseId]?.tracked === false"
 ```
 
+#### legal-document.undo-suggestion.r.undo-takes-an-insert-out · Undo takes an inserted missing clause back out whole
+**When** a person who may apply presses Undo on a missing clause's card after a tracked insert or an insert with comment, **the system shall** take the whole inserted clause, and its comment thread, back out of the version it went into, leave the clauses before and after it as they were, and show the card open again with Add; an insert without tracking offers no Undo (legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo); **if** the inserted words changed since, **then** Undo **shall** be refused as legal-document.undo-suggestion.r.a-changed-clause-is-not-undone says.
+
+```rule
+id: legal-document.undo-suggestion.r.undo-takes-an-insert-out
+ears: event
+uses: []
+cases: []
+states: []
+level: main
+feature: feat.request-doc-playbook-ask.scope.missing-clause-card
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-missing-clause-how-inserted]
+examples: [legal-document.undo-suggestion.x.ana-undoes-an-insert]
+proofs: []
+sources:
+  - pm:request-2026-11-13-missing-clause-suggestions.md "**An insertion location** (where and how to implement it into the document)."
+  - pm:request-2026-11-10-doc-playbook-ask.md "Apply as tracked change / Apply without tracking / Apply with comment, Undo"
+  - pm:answers.md "Undo takes a tracked insert back out whole"
+```
+
 ## 3. Examples
 
 ```example
@@ -162,6 +184,21 @@ when: Ana picks Apply without tracking, and the wording lands
 then:
   - the card says Applied and shows no Undo
   - read back: Ana closes and opens the document again, and the Term card still shows Applied with no Undo
+proof: none
+```
+
+```example
+id: legal-document.undo-suggestion.x.ana-undoes-an-insert
+rules: [legal-document.undo-suggestion.r.undo-takes-an-insert-out]
+case: n/a: the main path, not a case
+states: []
+given:
+  - Ana inserted Refund on Termination after 9.2 as a tracked change, and its card shows Undo
+when: Ana presses Undo
+then:
+  - the inserted clause is gone, and 9.2 and the clause after it read as before
+  - the card is open again, with Add
+  - read back: the reopened document has no Refund on Termination clause
 proof: none
 ```
 

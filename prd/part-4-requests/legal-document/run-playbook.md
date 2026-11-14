@@ -303,6 +303,50 @@ sources:
   - pm:answers.md "before the clause title, missing clause should show no numbers"
 ```
 
+#### legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause · A run names the place where each missing clause fits
+**When** a run finds a playbook clause missing from the document, **the system shall** name with it the place in the document where it fits best, as the clause it goes after, by that clause's section number and title, and keep that place with the run's other results for the clause, so a pane opened later shows it too; **if** no place fits, the run **shall** say none, and the clause goes at the end of the document (legal-document.apply-suggestion.r.where-a-missing-clause-goes). Not built: the run's analysis, which the agent team owns, names no place today.
+
+```rule
+id: legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause
+ears: event
+uses: []
+cases: []
+states: []
+level: main
+feature: feat.request-doc-playbook-ask.scope.missing-clause-card
+status: decided
+decision: dec.2026-11-14.a-missing-clause-goes-where-the-run-places-it
+questions: [q.legal-document-missing-clause-place]
+examples: [legal-document.run-playbook.x.the-run-names-the-place]
+proofs: []
+sources:
+  - pm:request-2026-11-13-missing-clause-suggestions.md "**An insertion location** (where and how to implement it into the document)."
+  - fe:review/types.ts "the playbook has this clause and the document does not"
+  - pm:answers.md "Clavia's run names the place after a named section and the card shows it"
+```
+
+#### legal-document.run-playbook.r.an-inserted-clause-stays-under-missing · An inserted clause stays under Missing until the next run
+**While** a missing clause stands inserted and no run has checked it since, **the system shall** keep its row under Missing from this document, marked added, with Undo, and the risk bar's counts **shall** not change; the next run **shall** check the clause like any other and list it by its position, with its section number (legal-document.run-playbook.r.a-clause-shows-its-section-number).
+
+```rule
+id: legal-document.run-playbook.r.an-inserted-clause-stays-under-missing
+ears: state
+uses: []
+cases: []
+states: []
+level: edge
+feature: feat.request-doc-playbook-ask.scope.missing-clause-card
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-missing-clause-after-insert]
+examples: [legal-document.run-playbook.x.an-inserted-clause-after-a-rerun]
+proofs: []
+sources:
+  - pm:request-2026-11-13-missing-clause-suggestions.md "We want suggestion card for these too based on playbook's starting position and fallbacks."
+  - fe:review/labels.ts "export const MISSING_SECTION_LABEL = 'Missing from this document'"
+  - pm:answers.md "after an insert the row stays under Missing from this document"
+```
+
 ## 3. Examples
 
 ```example
@@ -479,6 +523,34 @@ when: the run finishes
 then:
   - the Indemnification row reads 9.2 before its title
   - the Non-Solicit row, among the clauses missing from the document, shows no number
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.the-run-names-the-place
+rules: [legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause]
+case: n/a: the main path, not a case
+states: []
+given:
+  - the MSA has no Refund on Termination clause; its clause 9.2 is Termination
+when: Ana runs the MSA playbook
+then:
+  - the Refund on Termination row, under Missing from this document, names its place as after 9.2 Termination
+  - read back: Ana closes the pane and opens it again, and the card still names the place after 9.2 Termination
+proof: none
+```
+
+```example
+id: legal-document.run-playbook.x.an-inserted-clause-after-a-rerun
+rules: [legal-document.run-playbook.r.an-inserted-clause-stays-under-missing]
+case: n/a: the main path, not a case
+states: []
+given:
+  - Ana inserted Refund on Termination after 9.2, at the Starting Position wording
+when: Ana looks at the list, then presses Re-run
+then:
+  - before the re-run, the row is still under Missing from this document, marked added, with Undo, and the risk bar counts are as they were
+  - after the re-run, Refund on Termination is in the main list at its position, with its number 9.3
 proof: none
 ```
 
@@ -667,4 +739,32 @@ level: edge
 who: [product]
 status: answered
 answer: the recommended option — pm:answers.md "before the clause title, missing clause should show no numbers and for now summary". Atlas LB-644, raised for Cority, 2026-11-13: "Section numbers should always be included in the summary." Taken by Sujal Aggarwal, in chat, on 2026-11-13.
+```
+
+```question
+id: q.legal-document-missing-clause-place
+blocks: [legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause, legal-document.apply-suggestion.r.where-a-missing-clause-goes]
+ask: Where does a missing clause go in the document, and what if no good place is found? (One-way: the run must start keeping a place with each missing clause, and the agent team's analysis must find it.)
+options: [Clavia's run picks the place, after a named section, and the card shows it, for example "Add after 9.2 Termination", and with no place found Add is off and the card says so (recommended); Clavia picks the place, and with none found the clause goes at the end of the document, before the signatures; always at the end of the document, before the signatures; where the person's cursor is in the document]
+recommended: Clavia's run picks the place, after a named section, and the card shows it, for example "Add after 9.2 Termination", and with no place found Add is off and the card says so
+default_if_no_answer: wait
+door: one-way
+level: main
+who: [product]
+status: answered
+answer: neither option as written: the run names the place, and with none found the clause goes at the end of the document — pm:answers.md "when no place is found the clause goes at the end of the document". Apoorva Ankit, Atlas LB-632, 2026-11-14 (comment e_6af758ee2167333e4f11965c, replying to the six picks of e_6af7580d92d8ed2618a3edeb): "ok but no place found end of the doc". Recorded under dec.2026-11-14.a-missing-clause-goes-where-the-run-places-it.
+```
+
+```question
+id: q.legal-document-missing-clause-after-insert
+blocks: [legal-document.run-playbook.r.an-inserted-clause-stays-under-missing]
+ask: After a missing clause is inserted, where does its row show in the list?
+options: [it stays under Missing from this document, marked added, with Undo, until the next run checks it like any other clause (recommended); it moves at once into the main list, at the position whose wording it took]
+recommended: it stays under Missing from this document, marked added, with Undo, until the next run checks it like any other clause
+default_if_no_answer: it stays under Missing from this document, marked added, with Undo, until the next run checks it like any other clause
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "after an insert the row stays under Missing from this document". Apoorva Ankit, Atlas LB-632, 2026-11-14 (comment e_6af758ee2167333e4f11965c, replying to the six picks of e_6af7580d92d8ed2618a3edeb): "ok but no place found end of the doc". Recorded under dec.2026-10-27.pm-is-the-reference.
 ```

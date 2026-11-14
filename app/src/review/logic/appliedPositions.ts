@@ -15,6 +15,8 @@ export function withAppliedPositions(
   const next = clauses.map((clause) => {
     if (!appliedClauseIds.has(clause.id)) return clause
     const applied = clause.detail?.suggestion?.position
+    // an added clause stays under Missing, marked added, until the next run checks it (LB-632)
+    if (clause.detail?.suggestion?.addLabel) return clause
     if (!applied || applied === clause.position) return clause
     moved = true
     return { ...clause, position: applied }

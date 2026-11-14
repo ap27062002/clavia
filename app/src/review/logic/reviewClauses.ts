@@ -52,6 +52,17 @@ export interface ReviewClause {
   recommendation?: string
   /** No proposal to show: the clause already matches, or no wording can be written. */
   hideSuggestion: boolean
+  /**
+   * A missing clause the pane may add (LB-632): where the run placed it, `{}` for the end of the
+   * document. Absent on every other clause, and on a missing one the playbook wants left out.
+   */
+  addAt?: AddPlace
+}
+
+/** Where a missing clause goes: after the section the run named, or (no number, no title) the end. */
+export interface AddPlace {
+  number?: string
+  title?: string
 }
 
 export function updateClause(
@@ -88,7 +99,8 @@ export function selectedOption(clause: ReviewClause): WordingOption | undefined 
 /** One session clause as the list draws it, with the shown wording as a redline. */
 export function toReviewedClause(clause: ReviewClause): ReviewedClause {
   const { id, title, position, clauseText, summary, reasons } = clause
-  const shown = clause.hideSuggestion || cannotBeApplied(position) ? undefined : selectedOption(clause)
+  // a missing clause the pane may add proposes the playbook's wording too (LB-632)
+  const shown = clause.hideSuggestion || (cannotBeApplied(position) && !clause.addAt) ? undefined : selectedOption(clause)
   // the picker names each wording by where it lands: Starting Position, Fallback 1…N (LB-263)
   const labels = positionOptionLabels(clause.options)
   const suggestion = shown && {
@@ -104,6 +116,7 @@ export function toReviewedClause(clause: ReviewClause): ReviewedClause {
         { redline: shown.redline, redlineJoin: shown.redlineJoin ?? ('' as const) }
       : // buildRedline keeps the spaces, so the spans join back with nothing between them
         { redline: buildRedline(clauseText ?? '', shown.wording), redlineJoin: '' as const }),
+    ...(clause.addAt ? { addLabel: addPlaceLabel(clause.addAt) } : {}),
   }
   const detail: ClauseDetail | undefined =
     summary || reasons?.length || suggestion
@@ -130,6 +143,28 @@ export function toReview(playbookId: string, playbookName: string, clauses: Revi
 }
 
 /** The clause as the Word engine reads it: the shown wording and its redline. */
+/** Where Add puts a missing clause, in the card's words (LB-632). */
+export function addPlaceLabel(place: AddPlace): string {
+  const named = [place.number, place.title].filter(Boolean).join(' ')
+  return named ? `Add after ${named}` : 'Add at the end of the document'
+}
+
+/**
+ * The apply that adds a missing clause (LB-632): the paragraph it goes after stays as it reads, and
+ * the clause's wording follows it as a new paragraph, so the engine writes, tracks, comments and
+ * undoes it like any other apply. `wording` is what was added, kept on the record for the Undo.
+ */
+export function toAddEngineClause(clause: ReviewClause, after: string, wording: string): EngineClause {
+  return {
+    id: clause.id,
+    title: clause.title,
+    diffHtml: '',
+    clauseText: after,
+    proposedText: `${after}\n${wording}`,
+    ...(clause.summary ? { rationale: clause.summary } : {}),
+  }
+}
+
 export function toEngineClause(clause: ReviewClause): EngineClause {
   const option = selectedOption(clause)
   return {

@@ -124,8 +124,10 @@ describe('the review clause rows as the pane keeps them', () => {
       ['missing', ['Data protection']],
       ['uncovered', ['Publicity']],
     ]);
-    // a missing clause has nothing in the document to write over, so it proposes nothing
-    expect(byTitle('Data protection')?.hideSuggestion).toBe(true);
+    // a missing clause is added where the run placed it, or at the end (LB-632), so it proposes
+    // its wording; one the playbook wants left out proposes nothing
+    expect(byTitle('Data protection')).toMatchObject({ hideSuggestion: false, addAt: {} });
+    expect(toReviewClauseFromRow({ ...row(4), should_add: false })?.hideSuggestion).toBe(true);
   });
 
   it("counts the risk bar the way the contract's review_counts does", () => {

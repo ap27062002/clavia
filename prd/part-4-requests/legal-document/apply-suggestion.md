@@ -29,6 +29,8 @@ On a suggestion card in the Playbook tab of a request document's side pane, or o
 
 The code does not do this yet. On the request page the words would be written into the document's live doc through `Legal Document | Doc API`, whose writes carry a guard on each paragraph (fe:data/liveDoc.ts "That guard is what turns two people typing in the same paragraph into a conflict the screen"). Apoorva Ankit answered on Atlas LB-542 on 2026-11-10 that an apply writes into the live document, the same as the Word add-in (dec.2026-11-10.apply-writes-into-the-live-document), that only the legal side applies (dec.2026-11-10.only-legal-runs-and-applies-playbooks), and that Ask Clavia's cards come from the real agent (dec.2026-11-10.ask-clavia-in-the-pane-is-the-agent). His second round the same day (comment e_6af2ef89fca19c09b4bf55d3) settles that Apply with comment starts a comment thread on the new words (dec.2026-11-10.apply-with-comment-starts-a-thread), that a clause changed since is refused and nothing is overwritten (dec.2026-11-10.a-changed-clause-is-not-overwritten), and that an apply writes what typing writes to the Activity (dec.2026-11-10.a-run-writes-no-activity-line). His confirmation the same day (comment e_6af2f7102a78505607cdce02, "only the older versions") settles that a document out for signature or signed takes no apply, while an older version still does (dec.2026-11-10.apply-only-on-older-versions). His third round (comment e_6af30fec2a78505607cfce8f, replying to e_6af2fd11fca19c09b4c036e8) settles that the server refuses an apply to a document out for signature or signed too ("3A"), and that a document added before editing was ready takes no apply, with the page's reason ("2A", dec.2026-11-10.no-apply-on-a-document-added-before-editing). Asked where an apply on an older version writes, he picked none of the options and asked for every version to be editable, with all the actions of the latest version; Sujal Aggarwal ruled that a feature of its own (prd-work/pm/request-2026-11-10-every-version-editable.md, finding f.2026-11-10-every-version-editable), not built here. His fourth round (comment e_6af31a50fca19c09b4c26217, replying to e_6af318082a78505607d04675) answered the every-version-editable request (feat.every-version-editable, chg.2026-11-10.every-version-editable): once it is built, a run, Apply and Undo work on the version on show ("9 A", dec.2026-11-10.the-side-pane-works-on-the-version-on-show). An older version added since has its own editable doc, so Apply writes into it; an older version stored before every version was editable keeps none, so Apply stays off on it with the page's own older-version line (legal-document.apply-suggestion.r.apply-works-on-the-version-on-show). This supersedes "0B" from that round. A version that cannot be typed into still never takes an apply.
 
+**A clause missing from the document (LB-632, not built).** Harshal Kotti raised on Atlas LB-632 (prd-work/pm/request-2026-11-13-missing-clause-suggestions.md) that a clause the playbook has and the document does not should get a suggestion card too, with the playbook's wording and the place to put it in. Today such a row, under Missing from this document, shows its summary and View playbook clause only, and nothing can be applied to it (fe:review/logic/clauseSections.ts "`missing` has no text in the document to"). Apoorva Ankit answered the six questions on Atlas LB-632 on 2026-11-14 (comment e_6af758ee2167333e4f11965c): yes to each recommended pick, except that a clause with no place found goes at the end of the document (dec.2026-11-14.a-missing-clause-goes-where-the-run-places-it). The ticket comment called the button Add; the book keeps Add, the word of the answered option. An insert is an apply, so who may do it (legal-document.apply-suggestion.r.only-legal-applies), what it writes to the Activity (legal-document.apply-suggestion.r.history) and the locked and older-version rules hold for it unchanged.
+
 ## 2. Rules
 
 #### legal-document.apply-suggestion.r.apply-writes-into-the-live-document · Apply writes the picked wording into the document, as the Word add-in writes into Word
@@ -266,6 +268,115 @@ sources:
   - fe:review/labels.ts "Edits are applied permanently and can't be undone."
 ```
 
+#### legal-document.apply-suggestion.r.a-missing-clause-gets-a-card · A clause missing from the document gets a suggestion card
+**When** a run lists a clause under Missing from this document and the playbook drafted wording for it, **the system shall** give its row a suggestion card like any other clause's: it opens on the Starting Position wording, the position picker offers each Fallback the playbook drafted, and Edit with AI works on it as on any card. The card **shall** show in the Word add-in's pane and in a request document's side pane alike, since both draw the same review list. Not built: today a missing row has no card and nothing can be applied to it.
+
+```rule
+id: legal-document.apply-suggestion.r.a-missing-clause-gets-a-card
+ears: event
+uses: []
+cases: []
+states: []
+feature: feat.request-doc-playbook-ask.scope.missing-clause-card
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-missing-clause-card]
+examples: [legal-document.apply-suggestion.x.ana-sees-a-card-for-a-missing-clause]
+proofs: []
+sources:
+  - pm:request-2026-11-13-missing-clause-suggestions.md "We want suggestion card for these too based on playbook's starting position and fallbacks."
+  - pm:request-2026-11-13-missing-clause-suggestions.md "**Suggested language** for the missing clause"
+  - fe:review/types.ts "the playbook has this clause and the document does not"
+  - fe:review/logic/clauseSections.ts "`missing` has no text in the document to"
+  - pm:answers.md "yes: a missing clause gets the same suggestion card as other clauses"
+```
+
+#### legal-document.apply-suggestion.r.where-a-missing-clause-goes · The card says where the missing clause goes
+**When** a missing clause's card shows, **the system shall** show on it the place the run named for the clause (legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause), as "Add after <section number> <title>", and an insert **shall** put the clause there, as a clause of its own after that one; **if** the run named no place, **then** the card **shall** say "Add at the end of the document", and an insert **shall** put the clause at the end of the document, as a clause of its own after the last one.
+
+```rule
+id: legal-document.apply-suggestion.r.where-a-missing-clause-goes
+ears: complex
+uses: []
+cases: []
+states: []
+level: main
+feature: feat.request-doc-playbook-ask.scope.missing-clause-card
+status: decided
+decision: dec.2026-11-14.a-missing-clause-goes-where-the-run-places-it
+questions: [q.legal-document-missing-clause-place]
+examples: [legal-document.apply-suggestion.x.ana-inserts-after-9-2, legal-document.apply-suggestion.x.no-place-found]
+proofs: []
+sources:
+  - pm:request-2026-11-13-missing-clause-suggestions.md "**An insertion location** (where and how to implement it into the document)."
+  - pm:answers.md "when no place is found the clause goes at the end of the document"
+```
+
+#### legal-document.apply-suggestion.r.how-a-missing-clause-is-inserted · How a missing clause is put in
+**When** a person who may apply (legal-document.apply-suggestion.r.only-legal-applies) opens the menu on a missing clause's card, **the system shall** offer the same three choices as Apply, named Add as tracked change, Add without tracking and Add with comment, each with the note of whether it can be undone (legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone); the picked wording **shall** go in as a new clause at the card's place, as a tracked insert in the person's name with the time, as plain words, or as a tracked insert with their comment thread (legal-document.apply-suggestion.r.the-comment-is-a-thread), and the card **shall** show it is inserted; **if** the clause the place names changed or is gone since the run, **then the system shall** write nothing and the card **shall** say the document changed since, with Re-run, as legal-document.apply-suggestion.r.a-changed-clause-is-refused says.
+
+```rule
+id: legal-document.apply-suggestion.r.how-a-missing-clause-is-inserted
+ears: complex
+uses: []
+cases: [same-time, changed-while-open]
+states: []
+level: main
+feature: feat.request-doc-playbook-ask.scope.missing-clause-card
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-missing-clause-how-inserted]
+examples: [legal-document.apply-suggestion.x.ana-inserts-after-9-2, legal-document.apply-suggestion.x.the-place-changed-since]
+proofs: []
+sources:
+  - pm:request-2026-11-13-missing-clause-suggestions.md "**An insertion location** (where and how to implement it into the document)."
+  - fe:review/labels.ts "tracked: 'Apply as tracked change',"
+  - pm:answers.md "the same three choices as Apply, as Add as tracked change, Add without tracking and Add with comment"
+```
+
+#### legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number · What number an inserted clause takes
+**When** a missing clause is inserted after a numbered clause, **the system shall** give it a heading with the next number at that clause's level, in that clause's style; where Word numbers the clauses itself, the later numbers **shall** move up by one as Word moves them; where the numbers are typed, the clauses after it **shall** keep their typed numbers, and nothing else in the document **shall** change.
+
+```rule
+id: legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number
+ears: event
+uses: []
+cases: []
+states: []
+level: edge
+feature: feat.request-doc-playbook-ask.scope.missing-clause-card
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-missing-clause-number]
+examples: [legal-document.apply-suggestion.x.the-clause-goes-in-as-9-3]
+proofs: []
+sources:
+  - pm:request-2026-11-13-missing-clause-suggestions.md "**An insertion location** (where and how to implement it into the document)."
+  - pm:answers.md "the next number after the clause it follows, in that clause's style"
+```
+
+#### legal-document.apply-suggestion.r.a-missing-clause-with-no-drafted-wording · A missing clause the playbook drafted no wording for
+**If** the playbook drafted no wording for a missing clause (it holds only the positions in plain words), **then the system shall** show the row as today, its summary and View playbook clause, with the line "The playbook has no drafted wording for this clause.", and no Add.
+
+```rule
+id: legal-document.apply-suggestion.r.a-missing-clause-with-no-drafted-wording
+ears: unwanted
+uses: []
+cases: [empty-input]
+states: []
+level: edge
+feature: feat.request-doc-playbook-ask.scope.missing-clause-card
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-missing-clause-no-wording]
+examples: [legal-document.apply-suggestion.x.no-drafted-wording]
+proofs: []
+sources:
+  - fe:review/types.ts "Absent when the playbook drafted none."
+  - pm:request-2026-11-13-missing-clause-suggestions.md "**Suggested language** for the missing clause"
+  - pm:answers.md "with no drafted wording the row stays as today"
+```
+
 ## 3. Examples
 
 ```example
@@ -462,6 +573,94 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.apply-suggestion.x.ana-sees-a-card-for-a-missing-clause
+rules: [legal-document.apply-suggestion.r.a-missing-clause-gets-a-card]
+case: n/a: the main path, not a case
+states: []
+given:
+  - Ana, on the legal team, runs the MSA playbook on an MSA that has no Refund on Termination clause; the playbook drafted a Starting Position and a Fallback 1 for it
+when: the run finishes and Ana opens the Refund on Termination row under Missing from this document
+then:
+  - the row opens to a suggestion card showing the Starting Position wording
+  - the position picker lists Starting Position and Fallback 1
+  - the same run on a request document's side pane shows the same card
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.ana-inserts-after-9-2
+rules: [legal-document.apply-suggestion.r.where-a-missing-clause-goes, legal-document.apply-suggestion.r.how-a-missing-clause-is-inserted]
+case: n/a: the main path, not a case
+states: []
+given:
+  - the run named the place for Refund on Termination as after 9.2 Termination, and the card reads "Add after 9.2 Termination"
+when: Ana keeps Starting Position and picks Add as tracked change
+then:
+  - a new Refund on Termination clause, in the Starting Position wording, sits after 9.2 as a tracked insert in Ana's name with the time
+  - the card shows it is inserted, with Undo
+  - read back: Ana reloads the document and the tracked insert is still after 9.2
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.no-place-found
+rules: [legal-document.apply-suggestion.r.where-a-missing-clause-goes]
+case: n/a: the run found no place, not a case
+states: []
+given:
+  - the run named no place for the Non-Solicit clause
+when: Ana opens the Non-Solicit card and inserts it
+then:
+  - the card shows the Starting Position wording and says "Add at the end of the document"
+  - Ana presses Add as tracked change, and the Non-Solicit clause goes in after the document's last clause, as a tracked insert in her name
+  - read back: Ana reloads the document and the Non-Solicit clause is still its last clause
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.the-place-changed-since
+rules: [legal-document.apply-suggestion.r.how-a-missing-clause-is-inserted]
+case: same-time
+states: []
+given:
+  - the run named the place as after 9.2 Termination; then Ben deleted clause 9.2
+when: Ana presses Add as tracked change on the Refund on Termination card
+then:
+  - nothing is written, and the card says the document changed since, with Re-run
+  - read back: the document reads as Ben left it
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.the-clause-goes-in-as-9-3
+rules: [legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number]
+case: n/a: the main path, not a case
+states: []
+given:
+  - Word numbers the MSA's clauses; 9.2 Termination is followed by 9.3 Survival
+when: Ana inserts Refund on Termination after 9.2
+then:
+  - the new clause reads 9.3 Refund on Termination, in the style of 9.2
+  - Survival now reads 9.4, as Word moved it
+  - read back: the reopened document shows the same numbers
+proof: none
+```
+
+```example
+id: legal-document.apply-suggestion.x.no-drafted-wording
+rules: [legal-document.apply-suggestion.r.a-missing-clause-with-no-drafted-wording]
+case: empty-input
+states: []
+given:
+  - the playbook holds the Audit Rights clause's positions in plain words only, with no drafted wording, and the MSA has no Audit Rights clause
+when: Ana opens the Audit Rights row under Missing from this document
+then:
+  - she sees the summary, View playbook clause and "The playbook has no drafted wording for this clause."
+  - there is no Add
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -646,4 +845,60 @@ level: edge
 who: [product]
 status: answered
 answer: the recommended option — pm:answers.md "we want to give info when they hover on option" and "remove undo option which we currenlty get when we click on apply without tracking". Atlas LB-636 and its Cority copy LB-647, raised by Nishtha Sharma (QA), 2026-11-13, with the two notes drawn in its screenshots. Taken by Sujal Aggarwal on 2026-11-13.
+```
+
+```question
+id: q.legal-document-missing-clause-card
+blocks: [legal-document.apply-suggestion.r.a-missing-clause-gets-a-card]
+ask: When a playbook clause is missing from the document, should its row get a suggestion card like the other clauses, with the playbook's wording ready to put in?
+options: [yes, the same card as other clauses: it opens on the Starting Position wording, the Fallbacks are in the position picker, Edit with AI works, in the Word add-in and on the request page alike (recommended); yes, but in the Word add-in only for now; yes, but with the Starting Position wording only, no Fallbacks to pick]
+recommended: yes, the same card as other clauses: it opens on the Starting Position wording, the Fallbacks are in the position picker, Edit with AI works, in the Word add-in and on the request page alike
+default_if_no_answer: yes, the same card as other clauses: it opens on the Starting Position wording, the Fallbacks are in the position picker, Edit with AI works, in the Word add-in and on the request page alike
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "yes: a missing clause gets the same suggestion card as other clauses". Apoorva Ankit, Atlas LB-632, 2026-11-14 (comment e_6af758ee2167333e4f11965c, replying to the six picks of e_6af7580d92d8ed2618a3edeb): "ok but no place found end of the doc". Recorded under dec.2026-10-27.pm-is-the-reference.
+```
+
+```question
+id: q.legal-document-missing-clause-how-inserted
+blocks: [legal-document.apply-suggestion.r.how-a-missing-clause-is-inserted, legal-document.undo-suggestion.r.undo-takes-an-insert-out]
+ask: How is a missing clause put into the document, and can it be taken back?
+options: [the same three choices as Apply, named Add as tracked change, Add without tracking and Add with comment, the clause goes in as a clause of its own, Undo takes a tracked insert back out whole, and if that place changed since the run nothing is written and Re-run is offered (recommended); as a tracked change only, with Undo; the same three choices, keeping the names Apply as tracked change, Apply without tracking and Apply with comment]
+recommended: the same three choices as Apply, named Add as tracked change, Add without tracking and Add with comment, the clause goes in as a clause of its own, Undo takes a tracked insert back out whole, and if that place changed since the run nothing is written and Re-run is offered
+default_if_no_answer: the same three choices as Apply, named Add as tracked change, Add without tracking and Add with comment, the clause goes in as a clause of its own, Undo takes a tracked insert back out whole, and if that place changed since the run nothing is written and Re-run is offered
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "the same three choices as Apply, as Add as tracked change, Add without tracking and Add with comment". Apoorva Ankit, Atlas LB-632, 2026-11-14 (comment e_6af758ee2167333e4f11965c, replying to the six picks of e_6af7580d92d8ed2618a3edeb): "ok but no place found end of the doc". Recorded under dec.2026-10-27.pm-is-the-reference.
+```
+
+```question
+id: q.legal-document-missing-clause-number
+blocks: [legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number]
+ask: What number does an inserted clause get?
+options: [the next number after the clause it follows, in that clause's style, Word moves the later numbers where Word numbers the clauses, and typed numbers of later clauses are left as they are (recommended); no number, the lawyer numbers it; the next number, and every later typed number is moved up by one too]
+recommended: the next number after the clause it follows, in that clause's style, Word moves the later numbers where Word numbers the clauses, and typed numbers of later clauses are left as they are
+default_if_no_answer: the next number after the clause it follows, in that clause's style, Word moves the later numbers where Word numbers the clauses, and typed numbers of later clauses are left as they are
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "the next number after the clause it follows, in that clause's style". Apoorva Ankit, Atlas LB-632, 2026-11-14 (comment e_6af758ee2167333e4f11965c, replying to the six picks of e_6af7580d92d8ed2618a3edeb): "ok but no place found end of the doc". Recorded under dec.2026-10-27.pm-is-the-reference.
+```
+
+```question
+id: q.legal-document-missing-clause-no-wording
+blocks: [legal-document.apply-suggestion.r.a-missing-clause-with-no-drafted-wording]
+ask: Some playbook clauses have their positions in plain words but no drafted wording. What does a missing clause like that show?
+options: [the row as today, its summary and View playbook clause, with the line "The playbook has no drafted wording for this clause." and no Add (recommended); Clavia drafts wording from the playbook's positions, and the card offers it to insert]
+recommended: the row as today, its summary and View playbook clause, with the line "The playbook has no drafted wording for this clause." and no Add
+default_if_no_answer: the row as today, its summary and View playbook clause, with the line "The playbook has no drafted wording for this clause." and no Add
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "with no drafted wording the row stays as today". Apoorva Ankit, Atlas LB-632, 2026-11-14 (comment e_6af758ee2167333e4f11965c, replying to the six picks of e_6af7580d92d8ed2618a3edeb): "ok but no place found end of the doc". Recorded under dec.2026-10-27.pm-is-the-reference.
 ```

@@ -41,6 +41,13 @@ export const APPLY_MODE_LABEL: Record<ApplyMode, string> = {
   comment: 'Apply with comment',
 }
 
+/** The same three choices on a missing clause's card, which adds the clause (LB-632). */
+export const ADD_MODE_LABEL: Record<ApplyMode, string> = {
+  tracked: 'Add as tracked change',
+  untracked: 'Add without tracking',
+  comment: 'Add with comment',
+}
+
 /**
  * What each Apply choice does to the document, shown beside it on hover (LB-636): whether it can
  * be undone. Without tracking writes the wording straight in, and offers no Undo once applied.

@@ -45,8 +45,23 @@ export function openOnStartingPosition(clause: ReviewClause): ReviewClause {
  * clause comes back as it was.
  */
 export function withPlaybookOptions(clause: ReviewClause, playbookClauses: PlaybookClause[]): ReviewClause {
+  if (clause.addAt) return openOnStartingPosition(offeringWordingsToAdd(clause, playbookClauses))
   const isOffWording = clause.position === 'fallback' || clause.position === 'unacceptable'
   return isOffWording ? openOnStartingPosition(offeringPlaybookWordings(clause, playbookClauses)) : clause
+}
+
+/**
+ * A missing clause the pane may add (LB-632) offers the playbook's drafted wordings, Starting
+ * Position first, each fallback after it. With none drafted it offers nothing, and the card says so
+ * (legal-document.apply-suggestion.r.a-missing-clause-with-no-drafted-wording).
+ */
+function offeringWordingsToAdd(clause: ReviewClause, playbookClauses: PlaybookClause[]): ReviewClause {
+  if (clause.options.length) return clause
+  const wordings = matchPlaybookClause(playbookClauses, clause)?.wordings ?? []
+  const options: WordingOption[] = wordings
+    .filter((wording) => wording.wording.trim())
+    .map((wording, index) => ({ id: `playbook-${String(index)}`, position: wording.position, label: wording.label, wording: wording.wording }))
+  return options.length ? { ...clause, options, optionId: options[0]!.id, hideSuggestion: false } : clause
 }
 
 function offeringPlaybookWordings(clause: ReviewClause, playbookClauses: PlaybookClause[]): ReviewClause {

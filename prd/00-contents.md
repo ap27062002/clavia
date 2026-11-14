@@ -145,7 +145,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Legal document](part-4-requests/legal-document/00-about.md) | legal-document | thing | draft | 12 | 0 | 14 |
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
-| [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 12 | 0 | 11 |
+| [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 17 | 0 | 15 |
 | [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 8 | 0 | 7 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 11 | 0 | 10 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 5 |
@@ -155,10 +155,10 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Close an idle editor session](part-4-requests/legal-document/reclaim-as-version.md) | legal-document.reclaim-as-version | action | draft | 7 | 1 | 9 |
 | [Catch Word up after the workspace's SharePoint sign-in is renewed](part-4-requests/legal-document/reconnect-editor.md) | legal-document.reconnect-editor | action | draft | 7 | 0 | 3 |
 | [Ask Clavia for other wording on a playbook suggestion (Edit with AI)](part-4-requests/legal-document/refine-suggestion.md) | legal-document.refine-suggestion | action | draft | 2 | 0 | 0 |
-| [Run a playbook on a request's document from its side pane](part-4-requests/legal-document/run-playbook.md) | legal-document.run-playbook | action | draft | 14 | 0 | 11 |
+| [Run a playbook on a request's document from its side pane](part-4-requests/legal-document/run-playbook.md) | legal-document.run-playbook | action | draft | 16 | 0 | 13 |
 | [Save a document's live doc as its next version](part-4-requests/legal-document/save-version.md) | legal-document.save-version | action | removed | 7 | 0 | 4 |
 | [Track the changes typed into a request's document](part-4-requests/legal-document/track-changes.md) | legal-document.track-changes | action | draft | 4 | 0 | 6 |
-| [Undo an applied suggestion on a request's document](part-4-requests/legal-document/undo-suggestion.md) | legal-document.undo-suggestion | action | draft | 4 | 0 | 0 |
+| [Undo an applied suggestion on a request's document](part-4-requests/legal-document/undo-suggestion.md) | legal-document.undo-suggestion | action | draft | 5 | 0 | 0 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 3 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 12 | 1 | 5 |
@@ -448,6 +448,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A request's document is view only, shown as its Word file; every edit, accept and reject is made in Word](decisions/dec.2026-11-13.the-request-document-is-view-only.md) | dec.2026-11-13.the-request-document-is-view-only | decision | agreed | 0 | 0 | 0 |
 | [An edit that makes a document due for the retention erase warns before it saves](decisions/dec.2026-11-13.warn-before-an-edit-makes-it-due.md) | dec.2026-11-13.warn-before-an-edit-makes-it-due | decision | agreed | 0 | 0 | 0 |
 | [A delete goes ahead while the platform cannot erase a version's copy; the copies wait inside the platform for a purge](decisions/dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge.md) | dec.2026-11-14.a-delete-goes-ahead-and-the-copies-wait-for-a-platform-purge | decision | agreed | 0 | 0 | 0 |
+| [A run names a place for each missing clause, and with no place the clause goes at the end of the document](decisions/dec.2026-11-14.a-missing-clause-goes-where-the-run-places-it.md) | dec.2026-11-14.a-missing-clause-goes-where-the-run-places-it | decision | agreed | 0 | 0 | 0 |
 | [A confirmed playbook delete goes out at once, with no Undo](decisions/dec.2026-11-14.a-playbook-delete-has-no-undo.md) | dec.2026-11-14.a-playbook-delete-has-no-undo | decision | agreed | 0 | 0 | 0 |
 | [Every version's tracked changes show to everyone who can open it, with who and when on hover](decisions/dec.2026-11-14.every-versions-tracked-changes-show-to-everyone.md) | dec.2026-11-14.every-versions-tracked-changes-show-to-everyone | decision | agreed | 0 | 0 | 0 |
 | [Any chat role reads, comments, replies, resolves and reopens a playbook's comments, as anyone who may see a live playbook does today](decisions/dec.2026-11-14.lb-621-commenter-comment-ops.md) | dec.2026-11-14.lb-621-commenter-comment-ops | decision | agreed | 0 | 0 | 0 |

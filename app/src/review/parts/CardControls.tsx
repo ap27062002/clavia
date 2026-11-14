@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-import { APPLY_MODE_LABEL, APPLY_MODE_NOTE, APPLY_MODES, DEFAULT_APPLY_MODE, POSITION_FIELD_LABEL, POSITION_INSERT_LABEL } from '../labels'
+import { ADD_MODE_LABEL, APPLY_MODE_LABEL, APPLY_MODE_NOTE, APPLY_MODES, DEFAULT_APPLY_MODE, POSITION_FIELD_LABEL, POSITION_INSERT_LABEL } from '../labels'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { isInsertionOnly, redlineForDisplay } from '../logic/buildRedline'
 import type { ApplyMode, ClauseSuggestion, RedlineSpan } from '../types'
@@ -94,13 +94,13 @@ export function PositionChip({
  * One choice of an Apply menu, with what it does to the document beside it on hover or focus
  * (LB-636): whether it can be undone. Shared by the review card's menu and the chat card's.
  */
-export function ApplyModeItem({ mode, onSelect }: { mode: ApplyMode; onSelect: () => void }) {
+export function ApplyModeItem({ mode, onSelect, verb = 'Apply' }: { mode: ApplyMode; onSelect: () => void; verb?: 'Apply' | 'Add' }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <DropdownMenuItem className="word-cp-menu-row" onSelect={onSelect}>
           <span className="word-cp-menu-label">
-            <span className="word-cp-menu-text">{APPLY_MODE_LABEL[mode]}</span>
+            <span className="word-cp-menu-text">{(verb === 'Add' ? ADD_MODE_LABEL : APPLY_MODE_LABEL)[mode]}</span>
           </span>
         </DropdownMenuItem>
       </TooltipTrigger>
@@ -111,15 +111,17 @@ export function ApplyModeItem({ mode, onSelect }: { mode: ApplyMode; onSelect: (
   )
 }
 
-/** Apply, with a menu for how: tracked, without tracking, or with a comment. */
+/** Apply, with a menu for how: tracked, without tracking, or with a comment. Add on a missing clause (LB-632). */
 export function ApplyMenu({
   modes,
   onApply,
   disabled,
+  verb = 'Apply',
 }: {
   modes: ApplyMode[]
   onApply: (mode: ApplyMode) => void
   disabled?: boolean
+  verb?: 'Apply' | 'Add'
 }) {
   const offered = APPLY_MODES.filter((mode) => modes.includes(mode))
   if (offered.length < 2) {
@@ -130,7 +132,7 @@ export function ApplyMenu({
         onClick={() => { onApply(offered[0] ?? DEFAULT_APPLY_MODE) }}
         type="button"
       >
-        Apply
+        {verb}
       </button>
     )
   }
@@ -138,13 +140,13 @@ export function ApplyMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={disabled}>
         <button className="word-rv-apply" type="button">
-          Apply
+          {verb}
           <ChevronDown aria-hidden />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="word-cp-menu word-cp-apply-menu" sideOffset={6}>
         {offered.map((mode) => (
-          <ApplyModeItem key={mode} mode={mode} onSelect={() => { onApply(mode) }} />
+          <ApplyModeItem key={mode} mode={mode} onSelect={() => { onApply(mode) }} verb={verb} />
         ))}
       </DropdownMenuContent>
     </DropdownMenu>

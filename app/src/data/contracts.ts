@@ -171,6 +171,14 @@ export interface ReviewClauseRow {
   rule?: { preferred?: string; walkaway?: string; fallback?: string }
   /** the OBJ_lb_playbook_clause key it was graded against */
   playbook_clause?: string
+  /**
+   * A missing clause's place, from the run (LB-632): the section it should follow, as the
+   * document numbers and titles it. Both unset on a missing clause means the end of the document.
+   */
+  insert_after_number?: string
+  insert_after_title?: string
+  /** A missing clause the playbook wants in the contract; false when it wants it absent (LB-632). */
+  should_add?: boolean
   decision?: ClauseDecision
   /** a platform USER id (was a member key until dec 2026-11-02) */
   decided_by?: string

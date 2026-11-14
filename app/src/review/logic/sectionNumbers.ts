@@ -70,3 +70,49 @@ export function sectionNumbersFor(paragraphs: NumberedParagraph[], clauseTexts: 
     return undefined
   })
 }
+
+/** Where a missing clause is added (LB-632): the paragraph it follows, and a typed number to lead it. */
+export interface AddPoint {
+  /** the words of the paragraph the clause goes after, as Word reads them */
+  after: string
+  /** "3.3 " when the section numbers are typed into the text; Word numbers a list item itself */
+  prefix?: string
+}
+
+/** The next number at the same level: 3.2 → 3.3, 4 → 5. */
+export function nextNumber(number: string): string {
+  const parts = number.split('.')
+  const last = Number(parts.pop())
+  return [...parts, String(last + 1)].join('.')
+}
+
+/** Whether `number` sits inside the section numbered `parent` (3.2.1 is inside 3.2; 3.3 is not). */
+const isInside = (number: string, parent: string) => number.startsWith(`${parent}.`)
+
+/**
+ * The paragraph a missing clause is added after (LB-632,
+ * legal-document.apply-suggestion.r.where-a-missing-clause-goes): the last paragraph of the section
+ * the run named — its heading, its body and its subsections, up to the next section at the same or
+ * a higher level — else, with no section named or none found, the last paragraph of the document.
+ * Undefined only for an empty document.
+ */
+export function addPointFor(paragraphs: NumberedParagraph[], place: { number?: string; title?: string }): AddPoint | undefined {
+  const filled = paragraphs.map((paragraph, index) => ({ paragraph, index })).filter(({ paragraph }) => paragraph.text.trim())
+  if (!filled.length) return undefined
+  const lastOfDoc = filled[filled.length - 1]!.paragraph
+  const title = place.title ? squash(place.title) : ''
+  const titled = (paragraph: NumberedParagraph) => Boolean(title) && squash(paragraph.text).replace(TYPED_NUMBER, '').trim().startsWith(title)
+  const byNumber = place.number ? filled.filter(({ paragraph }) => paragraphNumber(paragraph) === place.number) : []
+  const heading = byNumber.find(({ paragraph }) => titled(paragraph)) ?? byNumber[0] ?? filled.find(({ paragraph }) => titled(paragraph))
+  if (!heading) return { after: lastOfDoc.text.trim() }
+  const sectionNumber = paragraphNumber(heading.paragraph)
+  let last = heading
+  for (const entry of filled.slice(filled.indexOf(heading) + 1)) {
+    const number = paragraphNumber(entry.paragraph)
+    if (number && (!sectionNumber || !isInside(number, sectionNumber))) break
+    last = entry
+  }
+  // a typed number is written by hand; a list number Word draws for the new paragraph itself
+  const typed = sectionNumber && !(heading.paragraph.list ?? '').trim() ? `${nextNumber(sectionNumber)} ` : undefined
+  return { after: last.paragraph.text.trim(), ...(typed ? { prefix: typed } : {}) }
+}

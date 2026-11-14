@@ -12,6 +12,7 @@
 // own logic (which card says "Applied", what Undo reverses, the "Word didn't take it" states)
 // reads the same answer from either host.
 
+import type { AddPoint } from '@/review/logic/sectionNumbers'
 import type { AcceptMode } from '@/word/engine/accept/types'
 import type { ApplyMode, ClauseRecords, EngineClause, EngineOutcome } from '@/word/engine/types'
 import type { UndoOutcome } from '@/word/engine/undo/messages'
@@ -94,4 +95,9 @@ export interface DocumentHost {
    * (f.2026-11-06-the-live-doc-drops-numbering-and-tracked-changes).
    */
   sectionNumbers?: (clauseTexts: (string | undefined)[]) => Promise<(string | undefined)[]>
+  /**
+   * Where a missing clause is added (LB-632): the paragraph it goes after, for the section the run
+   * named or the end of the document. Only Word has it so far; a host without it offers no Add.
+   */
+  addPoint?: (place: { number?: string; title?: string }) => Promise<AddPoint | undefined>
 }

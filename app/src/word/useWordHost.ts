@@ -6,7 +6,7 @@
 import { useMemo } from 'react'
 
 import type { DocumentHost } from '@/documentHost/types'
-import { type NumberedParagraph, sectionNumbersFor } from '@/review/logic/sectionNumbers'
+import { addPointFor, type NumberedParagraph, sectionNumbersFor } from '@/review/logic/sectionNumbers'
 import type { PlaybookBridge } from '@/word/bridge/types'
 import { acceptChanges, hasUndoableAccept, undoAccept } from '@/word/engine/accept/acceptChanges'
 import { applyClause } from '@/word/engine/apply/applyClause'
@@ -33,6 +33,11 @@ export function wordHostFrom(bridge: PlaybookBridge): DocumentHost {
       const answer = bridge.available && bridge.paragraphs ? await bridge.paragraphs() : undefined
       const paragraphs = (answer?.ok ? (answer.data as { paragraphs?: NumberedParagraph[] } | null)?.paragraphs : undefined) ?? []
       return sectionNumbersFor(paragraphs, clauseTexts)
+    },
+    addPoint: async (place) => {
+      const answer = bridge.available && bridge.paragraphs ? await bridge.paragraphs() : undefined
+      const paragraphs = (answer?.ok ? (answer.data as { paragraphs?: NumberedParagraph[] } | null)?.paragraphs : undefined) ?? []
+      return addPointFor(paragraphs, place)
     },
   }
 }

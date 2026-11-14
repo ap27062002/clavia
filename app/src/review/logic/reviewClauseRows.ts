@@ -3,7 +3,7 @@ import type { ClauseOption, ClauseSegment, ClauseStatus, ReviewClauseRow } from 
 import type { ClausePosition, ClauseReason, CountedPosition, RedlineSpan } from '../types'
 import { cannotBeApplied } from './clauseSections'
 import { clauseIdFromTitle } from './clauseIds'
-import type { ReviewClause, WordingOption } from './reviewClauses'
+import type { AddPlace, ReviewClause, WordingOption } from './reviewClauses'
 
 // Reads the OBJ_lb_contract_review_clause rows "LB | review.analyse_document" writes for one
 // document into the clauses the pane keeps. Pure: the run reads the rows, this maps them.
@@ -177,6 +177,9 @@ export function toReviewClauseFromRow(row: ReviewClauseRow): ReviewClause | unde
   const reasons = toReasons(row)
   const recommendation = RECOMMENDATION_BY_POSITION[position]
   const playbookClauseKey = asText(row.playbook_clause).trim()
+  // a missing clause goes where the run placed it, else at the end; none when the playbook wants
+  // it left out (LB-632)
+  const addAt = position === 'missing' && row.should_add !== false ? addPlaceOf(row) : undefined
   return {
     // by title, so a clause keeps its id (and its Word records) from run to run
     id: clauseIdFromTitle(title),
@@ -190,8 +193,16 @@ export function toReviewClauseFromRow(row: ReviewClauseRow): ReviewClause | unde
     options,
     ...(options[0] ? { optionId: options[0].id } : {}),
     // a clause that matches the playbook proposes nothing, nor does one no wording can be written for
-    hideSuggestion: position === 'preferred' || cannotBeApplied(position) || options.length === 0,
+    hideSuggestion: position === 'preferred' || (cannotBeApplied(position) && !addAt) || options.length === 0,
+    ...(addAt ? { addAt } : {}),
   }
+}
+
+/** The section a missing clause follows, as the run named it; `{}` for the end of the document. */
+function addPlaceOf(row: ReviewClauseRow): AddPlace {
+  const number = asText(row.insert_after_number).trim()
+  const title = asText(row.insert_after_title).trim()
+  return { ...(number ? { number } : {}), ...(title ? { title } : {}) }
 }
 
 /** Every review clause row, in reading order (`n`), as the pane's clauses. */

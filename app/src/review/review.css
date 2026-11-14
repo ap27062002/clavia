@@ -1169,6 +1169,13 @@ button.word-rv-chip:disabled { opacity: 0.7; pointer-events: none; }
   font-weight: 600;
   color: #201f1e;
 }
+/* where Add puts a missing clause (LB-632) */
+.word-rv-add-place {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: #605e5c;
+}
 .word-rv-rationale {
   margin: 0;
   overflow: hidden;

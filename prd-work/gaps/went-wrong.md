@@ -60,3 +60,4 @@ slice: gaps
 | write-prd | readers/unifyapps (Way 3 step 1) | todo.823089 |
 | write-prd | Rules for every agent (quotes) | todo.466577 |
 | write-prd | agents/thing-page-writer | todo.363137 |
+| write-prd | - | none |
