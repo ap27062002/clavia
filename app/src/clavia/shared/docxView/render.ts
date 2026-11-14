@@ -12,9 +12,11 @@ import { fixBulletStyles } from '@/clavia/shared/docxBullets'
 import { compareDocxText, docxBodyText, type TextCheck } from '@/clavia/shared/docxText'
 import { cellFill, darkFill } from '@/data/liveDocMd'
 import { markChangeAuthors, trackedChanges } from './changeAuthors'
+import { finishDrawnMarks, FORMAT_ATTR, ROW_ATTR } from './drawnMarks'
 import { fillLastColumnsPageSequentially, mapSymbolBullets, suppressUnnumberedLevelIndents } from './fidelityFixups'
 import { frameFontCss } from './frameFonts'
 import { neutralizeDocxLinks } from './neutralizeDocxLinks'
+import { prepareDocx } from './prepareDocx'
 import { collectSectionProps, inheritHeaderFooterRefs } from './sectionInheritance'
 import { collectSplitContinuationLeads, markSplitContinuations, SPLIT_CONTINUATION_CLASS } from './splitContinuations'
 import { hoistRunFontSizes } from './styleOverrides'
@@ -32,6 +34,8 @@ export const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'
 // - a shaded cell whose fill is dark draws Word's automatic-colour words light (#477)
 // - people's tracked changes in the app's red/green, not the platform's blue (LB-581, pm:answers.md
 //   "inserted words green and underlined, deleted words red and struck through")
+// - a formatting change (LB-506): its words with a dotted green underline, its paragraph with a
+//   green bar in the margin; a row inserted whole green, deleted whole red, as Word marks them
 export const FRAME_STYLE = `
 html,body{margin:0;padding:0;background:transparent}
 body .${CLASS_NAME}-wrapper{background:transparent;padding:12px 12px 24px}
@@ -43,6 +47,11 @@ body .${CLASS_NAME}-wrapper>section.${CLASS_NAME}:last-child{margin-bottom:0}
 .${CLASS_NAME} p.${SPLIT_CONTINUATION_CLASS}::before{content:none}
 .${CLASS_NAME} p.${SPLIT_CONTINUATION_CLASS}{text-indent:0}
 .${CLASS_NAME} td[data-dark-fill]{color:#fff}
+.${CLASS_NAME} [${FORMAT_ATTR}=run]{text-decoration:underline dotted rgba(31,110,70,.75);text-underline-offset:3px}
+.${CLASS_NAME} p[${FORMAT_ATTR}=paragraph]{position:relative}
+.${CLASS_NAME} p[${FORMAT_ATTR}=paragraph]::after{content:"";position:absolute;left:-40px;top:0;bottom:0;border-left:2px solid #1F6E46}
+.${CLASS_NAME} tr[${ROW_ATTR}=ins]>td{background:#E8F2EC}
+.${CLASS_NAME} tr[${ROW_ATTR}=del]>td{background:#F8E7E4}
 .${CLASS_NAME} td[data-dark-fill] :is(p,span):not([style^="color"]):not([style*=" color"]):not([style*=";color"]){color:#fff}
 `
 
@@ -165,15 +174,19 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
   throwIfAborted(signal)
   const { parseAsync, renderDocument } = await import('docx-preview')
   const zip = await JSZip.loadAsync(buffer)
-  const documentXml = await zip.file('word/document.xml')?.async('string')
-  if (!documentXml) throw new Error('This is not a Word document: it has no word/document.xml.')
+  const fileXml = await zip.file('word/document.xml')?.async('string')
+  if (!fileXml) throw new Error('This is not a Word document: it has no word/document.xml.')
   const settingsXml = (await zip.file('word/settings.xml')?.async('string')) ?? ''
   const numberingXml = await zip.file('word/numbering.xml')?.async('string')
   const staging = document.createElement('div')
 
   throwIfAborted(signal)
+  // moves, simple fields and doubled page breaks rewritten, page numbers and changes marked (LB-506)
+  const prepared = await prepareDocx(zip, fileXml, buffer)
+  const documentXml = prepared.documentXml
+  throwIfAborted(signal)
   // renderAsync is these two steps; splitting them is the one place the parsed tree can be repaired
-  const parsed = await parseAsync(buffer, OPTIONS)
+  const parsed = await parseAsync(prepared.buffer, OPTIONS)
   throwIfAborted(signal)
   inheritHeaderFooterRefs(collectSectionProps(parsed))
   suppressUnnumberedLevelIndents(parsed)
@@ -192,7 +205,10 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
     neutralizeDocxLinks(staging)
     markDarkFills(staging)
     markChangeAuthors(staging, trackedChanges(documentXml), CLASS_NAME)
-    const check = compareDocxText(docxBodyText(documentXml), drawnBodyText(staging))
+    // page numbers, footnote numbers, formatting changes and header/footer authors; marks removed
+    finishDrawnMarks(staging, prepared, CLASS_NAME)
+    // against the FILE's own text: words moved away are drawn as deleted, so they are left out (LB-506)
+    const check = compareDocxText(docxBodyText(fileXml, { movesDrawn: true }), drawnBodyText(staging))
 
     // a style id from the file must not close a <style> when the tree is serialized (review of #478)
     sealStyles(staging)

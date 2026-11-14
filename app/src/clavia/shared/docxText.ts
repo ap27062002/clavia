@@ -23,10 +23,14 @@ function decode(s: string): string {
 const TOKEN =
   /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<w:t(?:\s[^>]*)?\/>|<w:tab\/>|<w:tab\s[^>]*\/>|<w:sym\s([^>]*)\/>|<w:(footnote|endnote)Reference\s[^>]*\/>/g
 
-/** The body text of a document.xml, as docx-preview draws it. */
-export function docxBodyText(documentXml: string): string {
+/**
+ * The body text of a document.xml, as docx-preview draws it. With `movesDrawn`, words moved away
+ * (w:moveFrom) are left out: the view draws them struck through, as a deletion (LB-506).
+ */
+export function docxBodyText(documentXml: string, { movesDrawn = false } = {}): string {
   // a paragraph's tab STOPS (<w:tabs><w:tab w:pos=…/></w:tabs>) are not tab characters: left out
-  const body = (documentXml.match(/<w:body>([\s\S]*)<\/w:body>/)?.[1] ?? '').replace(/<w:tabs>[\s\S]*?<\/w:tabs>/g, '')
+  let body = (documentXml.match(/<w:body>([\s\S]*)<\/w:body>/)?.[1] ?? '').replace(/<w:tabs>[\s\S]*?<\/w:tabs>/g, '')
+  if (movesDrawn) body = body.replace(/<w:moveFrom\b[^>]*?(?:\/>|>[\s\S]*?<\/w:moveFrom>)/g, '')
   let out = ''
   let footnotes = 0
   let endnotes = 0
@@ -45,9 +49,18 @@ export function docxBodyText(documentXml: string): string {
 
 export type TextCheck = { same: true } | { same: false; at: number; expected: string; drawn: string }
 
-/** Where the drawn text first parts from the file's, with a little context either side. */
+// a tab, drawn as U+2003: docx-preview drops some (one in a deleted run, a positional tab), which
+// changes no word, so a difference in tabs alone is not a different document (LB-506: a false
+// "may not match" warning). A difference in ordinary spaces still counts.
+const TABS = /\u2003+/g
+
+/**
+ * Where the drawn text first parts from the file's, with a little context either side. Text that
+ * differs only in its tabs is the same.
+ */
 export function compareDocxText(expected: string, drawn: string): TextCheck {
   if (expected === drawn) return { same: true }
+  if (expected.replace(TABS, '') === drawn.replace(TABS, '')) return { same: true }
   let i = 0
   while (i < expected.length && i < drawn.length && expected[i] === drawn[i]) i++
   const from = Math.max(0, i - 20)

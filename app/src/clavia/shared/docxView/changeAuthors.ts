@@ -10,35 +10,51 @@ export interface TrackedChange {
   kind: 'ins' | 'del'
   author: string
   date?: string
+  /** a move drawn as a deletion where the words left and an insertion where they went (wordMarkup.convertMoves) */
+  move?: 'from' | 'to'
 }
 
 const ATTR = (attrs: string, name: string) => new RegExp(`w:${name}="([^"]*)"`).exec(attrs)?.[1]
 
-/** The body's tracked insertions and deletions of text, in document order (not paragraph-mark or property changes). */
-export function trackedChanges(documentXml: string): TrackedChange[] {
-  const body = documentXml.match(/<w:body>([\s\S]*)<\/w:body>/)?.[1] ?? ''
+/**
+ * The tracked insertions and deletions of text of a body, or of a header or footer part, in
+ * document order (not paragraph-mark or property changes).
+ */
+export function trackedChanges(partXml: string): TrackedChange[] {
+  const body = partXml.match(/<w:body>([\s\S]*)<\/w:body>/)?.[1] ?? partXml.match(/<w:(?:hdr|ftr)\b[^>]*>([\s\S]*)<\/w:(?:hdr|ftr)>/)?.[1] ?? ''
   const out: TrackedChange[] = []
   // an opening tag with content (`<w:ins …>`, not `<w:ins …/>`, which marks a paragraph mark)
   for (const m of body.matchAll(/<w:(ins|del)\b([^>]*?)(\/?)>/g)) {
     if (m[3] === '/') continue
-    out.push({ kind: m[1] as 'ins' | 'del', author: ATTR(m[2], 'author') ?? '', date: ATTR(m[2], 'date') })
+    const move = ATTR(m[2], 'lbxMove')
+    out.push({ kind: m[1] as 'ins' | 'del', author: ATTR(m[2], 'author') ?? '', date: ATTR(m[2], 'date'), ...(move === 'from' || move === 'to' ? { move } : {}) })
   }
   return out
 }
 
-const say = (c: TrackedChange) => {
-  const when = c.date ? new Date(c.date) : null
-  const at = when && !Number.isNaN(when.getTime()) ? ` on ${when.toLocaleString()}` : ''
-  return `${c.kind === 'ins' ? 'Inserted' : 'Deleted'} by ${c.author || 'an unknown author'}${at}`
+/** " on <date>", in the reader's own words for dates, or nothing when the date is missing or bad. */
+export function onDate(date?: string): string {
+  const when = date ? new Date(date) : null
+  return when && !Number.isNaN(when.getTime()) ? ` on ${when.toLocaleString()}` : ''
 }
 
-/** Puts each tracked change's author on its drawn element; false when the counts do not match. */
-export function markChangeAuthors(root: HTMLElement, changes: TrackedChange[], className: string): boolean {
-  const drawn = [...root.querySelectorAll(`section.${className} > article :is(ins, del)`)]
+const VERB = { ins: 'Inserted', del: 'Deleted', from: 'Moved from here', to: 'Moved here' }
+
+/** What the hover says: "Inserted by Priya Shah on …", "Moved from here by Clavia on …". */
+export function sayChange(c: TrackedChange): string {
+  return `${VERB[c.move ?? c.kind]} by ${c.author || 'an unknown author'}${onDate(c.date)}`
+}
+
+/**
+ * Puts each tracked change's author on its drawn element; false when the counts do not match.
+ * `scope` is where to look: the body's pages by default, or one drawn header or footer.
+ */
+export function markChangeAuthors(root: Element, changes: TrackedChange[], className: string, scope?: string): boolean {
+  const drawn = [...root.querySelectorAll(scope ?? `section.${className} > article :is(ins, del)`)]
   if (drawn.length !== changes.length) return false
   drawn.forEach((el, i) => {
     if (el.tagName.toLowerCase() !== changes[i].kind) return
-    el.setAttribute('title', say(changes[i]))
+    el.setAttribute('title', sayChange(changes[i]))
   })
   return true
 }

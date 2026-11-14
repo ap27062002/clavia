@@ -1,0 +1,85 @@
+// Ours: the file's Word markup made drawable before docx-preview parses it (wordMarkup.ts), and
+// what the drawn pages need to be finished afterwards (drawnMarks.ts). LB-506.
+import type JSZip from 'jszip'
+import { trackedChanges, type TrackedChange } from './changeAuthors'
+import {
+  convertMoves,
+  expandSimpleFields,
+  markFormatChanges,
+  markPageFields,
+  markPart,
+  prepareBodyXml,
+  stripOwnMarks,
+  UnpreparedMarkup,
+  type FormatMark,
+  type SectionNumbering,
+} from './wordMarkup'
+
+export interface PreparedDocx {
+  /** false when the body could not be prepared: the file is drawn as it came, with nothing to finish */
+  marked: boolean
+  /** the file with its markup rewritten and marked, for docx-preview */
+  buffer: ArrayBuffer
+  /** word/document.xml as rewritten: what the body's text and tracked changes are read from */
+  documentXml: string
+  /** each section's page numbering, in body order */
+  sections: SectionNumbering[]
+  /** each formatting change, by its mark's number */
+  formatMarks: FormatMark[]
+  /** each header or footer part's tracked changes, by its mark's number */
+  partChanges: TrackedChange[][]
+}
+
+// a part written here is stored as it is: this copy only travels to docx-preview, in memory
+const STORED = { compression: 'STORE' as const }
+
+const HEADER_OR_FOOTER = /<w:(?:hdr|ftr)\b/
+
+/** The body prepared for drawing, or undefined when it cannot be (UnpreparedMarkup). */
+function prepareBody(documentXml: string, stylesXml: string) {
+  try {
+    // page fields are numbered in headers and footers only: a body field keeps the number Word saved
+    const { xml, sections, marks } = prepareBodyXml(documentXml, stylesXml)
+    return { xml, sections, formatMarks: marks }
+  } catch (failure) {
+    if (failure instanceof UnpreparedMarkup) return undefined
+    throw failure
+  }
+}
+
+/**
+ * Rewrites the parts of an opened .docx in place and returns the new file with what was marked.
+ * A part the passes refuse (UnpreparedMarkup) is left as it is; a body they refuse leaves the whole
+ * file as it came, drawn as before.
+ */
+export async function prepareDocx(zip: JSZip, documentXml: string, original: ArrayBuffer): Promise<PreparedDocx> {
+  const stylesXml = (await zip.file('word/styles.xml')?.async('string')) ?? ''
+  const body = prepareBody(documentXml, stylesXml)
+  if (!body) return { marked: false, buffer: original, documentXml, sections: [], formatMarks: [], partChanges: [] }
+  const formatMarks = [...body.formatMarks]
+  zip.file('word/document.xml', body.xml, STORED)
+
+  const partChanges: TrackedChange[][] = []
+  const names = Object.keys(zip.files).filter((name) => /^word\/[^/]+\.xml$/i.test(name) && name !== 'word/document.xml').sort()
+  for (const name of names) {
+    const file = zip.file(name)
+    if (!file) continue
+    const xml = await file.async('string')
+    if (!HEADER_OR_FOOTER.test(xml.slice(0, 4000))) continue
+    try {
+      let part = markPageFields(convertMoves(expandSimpleFields(stripOwnMarks(xml))))
+      const partFormats = markFormatChanges(part, formatMarks.length)
+      part = markPart(partFormats.xml, partChanges.length)
+      formatMarks.push(...partFormats.marks)
+      partChanges.push(trackedChanges(part))
+      zip.file(name, part, STORED)
+    } catch (failure) {
+      if (!(failure instanceof UnpreparedMarkup)) throw failure
+    }
+  }
+
+  // DEFLATE here lets JSZip copy every untouched part's compressed bytes as they are (images
+  // are never inflated); the parts written above are stored, so nothing is compressed again
+  const buffer = await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' })
+  return { marked: true, buffer, documentXml: body.xml, sections: body.sections, formatMarks, partChanges }
+}

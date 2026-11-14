@@ -873,6 +873,65 @@ sources:
   - fe:clavia/shared/docxView/render.ts "renderChanges: true,"
 ```
 
+#### legal-document.edit-in-place.r.the-word-view-draws-moved-words · Words moved in the file are drawn struck where they left and marked where they went
+**When** a version drawn as its Word file holds words moved as a tracked change, **the system shall** draw them struck through in red where they left and underlined in green where they went, as it draws a deletion and an insertion, and **shall** say on hover "Moved from here by <author> on <date>" and "Moved here by <author> on <date>"; no moved words **shall** be lost and no empty list item **shall** be left where they were.
+
+```rule
+id: legal-document.edit-in-place.r.the-word-view-draws-moved-words
+ears: event
+uses: [legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-14.the-word-view-draws-moves-and-page-numbers
+questions: [q.legal-document-word-view-close-to-word]
+examples: [legal-document.edit-in-place.x.ana-reads-a-redline-with-a-moved-clause]
+proofs: []
+sources:
+  - pm:answers.md "the Word view draws moved text where it left and where it went"
+  - pm:request-2026-11-14-word-view-fidelity.md "the tracked changes if any in the uploaded doc should be as tracked change in the doc"
+  - fe:clavia/shared/docxView/wordMarkup.ts "export function convertMoves(xml: string): string {"
+  - fe:clavia/shared/docxView/changeAuthors.ts "from: 'Moved from here', to: 'Moved here'"
+```
+
+#### legal-document.edit-in-place.r.the-word-view-numbers-each-page · Each drawn page carries its own page number
+**When** a version is drawn as its Word file, **the system shall** write in each page's header and footer that page's own number where the file asks for the page number, the page count where it asks for the number of pages, and the section's page count where it asks for that; a section that restarts its numbering **shall** restart it, and a number **shall** be written in the file's chosen form (digits, roman, letters, or "- 1 -").
+
+```rule
+id: legal-document.edit-in-place.r.the-word-view-numbers-each-page
+ears: event
+uses: [legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-14.the-word-view-draws-moves-and-page-numbers
+questions: [q.legal-document-word-view-close-to-word]
+examples: [legal-document.edit-in-place.x.ana-reads-a-redline-with-a-moved-clause]
+proofs: []
+sources:
+  - pm:answers.md "gives each page its own page number"
+  - fe:clavia/shared/docxView/pageNumbers.ts "export function pageNumbers(pageSections: number[], sections: SectionNumbering[], begins?: number[][]): number[] {"
+```
+
+#### legal-document.edit-in-place.r.the-word-view-draws-no-empty-page · No empty page where Word saved a page break twice
+**When** a version is drawn as its Word file, **the system shall** draw no empty page where the file starts a new page twice with nothing between (a manual page break followed by the mark Word saves where a page began, or by a paragraph set to start a page); two manual page breaks in a row still draw the empty page Word shows.
+
+```rule
+id: legal-document.edit-in-place.r.the-word-view-draws-no-empty-page
+ears: event
+uses: [legal-document.f.artifact-id]
+cases: []
+states: [legal-document.s.live]
+status: decided
+decision: dec.2026-11-14.the-word-view-draws-moves-and-page-numbers
+questions: [q.legal-document-word-view-close-to-word]
+examples: [legal-document.edit-in-place.x.ana-reads-a-redline-with-a-moved-clause]
+proofs: []
+sources:
+  - pm:answers.md "and draws no empty page"
+  - fe:clavia/shared/docxView/wordMarkup.ts "export function dropDoubledPageBreaks(documentXml: string, stylesXml: string): string {"
+```
+
 ## 3. Examples
 
 ```example
@@ -1335,6 +1394,24 @@ proof: none
 ```
 
 ```example
+id: legal-document.edit-in-place.x.ana-reads-a-redline-with-a-moved-clause
+rules: [legal-document.edit-in-place.r.the-word-view-draws-moved-words, legal-document.edit-in-place.r.the-word-view-numbers-each-page, legal-document.edit-in-place.r.the-word-view-draws-no-empty-page]
+case: n/a: the main path, not a case
+states: [legal-document.s.live]
+given:
+  - RQ-1750's Northwind NDA has v3, a 6-page Word file where Ben moved clause 4 below clause 6 and put a page break before Schedule 2
+  - its footer reads "Page <number>"
+  - Ana has the Legal app role
+when: Ana opens v3 on the request page
+then:
+  - clause 4 shows struck through in red where it was and underlined in green below clause 6; hovering either says "Moved from here by Ben on …" or "Moved here by Ben on …"
+  - the footers read Page 1 to Page 6, one number per page
+  - the view has 6 pages, none of them empty
+  - read back: Ana reloads the request page and v3 shows the same, and v3's stored file is unchanged
+proof: none
+```
+
+```example
 id: legal-document.edit-in-place.x.sam-opens-v2-with-bens-change
 rules: [legal-document.edit-in-place.r.tracked-changes-shown-to-everyone]
 case: who-may
@@ -1782,6 +1859,20 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the first option (yes) — pm:answers.md "on a version drawn as its Word file, Ask Clavia about selected words and the Playbook clause highlight stop working". Carried by dec.2026-11-13.the-request-document-is-view-only
+level: main
+```
+
+```question
+id: q.legal-document-word-view-close-to-word
+blocks: [legal-document.edit-in-place.r.the-word-view-draws-moved-words, legal-document.edit-in-place.r.the-word-view-numbers-each-page, legal-document.edit-in-place.r.the-word-view-draws-no-empty-page]
+ask: The document view is close to Word but not exact. Moved text is lost, page numbers repeat and some files get empty pages. For Monday, fix these, and test Microsoft's own view in parallel?
+options: [yes: fix moved text, page numbers and empty pages in the view for Monday, and test Microsoft's own viewer in parallel (recommended); fix them, and do not test Microsoft's viewer; leave the view as it is for Monday]
+recommended: yes: fix moved text, page numbers and empty pages in the view for Monday, and test Microsoft's own viewer in parallel
+default_if_no_answer: wait
+door: one-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the first option (yes), in her words "yes" — pm:answers.md "the Word view draws moved text where it left and where it went, gives each page its own page number, and draws no empty page". Carried by dec.2026-11-14.the-word-view-draws-moves-and-page-numbers
 level: main
 ```
 
