@@ -5,10 +5,13 @@
 // show stays, under a quiet Updating line, until the new one is drawn, so the pane never goes blank.
 // A failed make keeps the file on show and says why, with Try again. When the file cannot be
 // fetched or drawn, the viewer says why and `fallback` (the version's words) shows under it (LB-580).
-import { useState, type ReactNode } from 'react'
+// While a Word file is on its way (its revision read, or one being made because the version has none
+// of its own), the pane waits on "Opening the document…" rather than showing the plain words first
+// and the styled page seconds later; past WORD_WAIT_MS the words show meanwhile, under a line.
+import { useEffect, useState, type ReactNode } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LiveVersion } from '@/clavia/intake/requestDocuments'
-import { docxChoice, forgetMade, liveDocOf, paneBody, UPDATING_LINE, useVersionDocx, type DocxChoice } from '@/clavia/intake/versionDocx'
+import { docxChoice, forgetMade, liveDocOf, paneBody, slowAfter, UPDATING_LINE, useVersionDocx, WHILE_MADE_LINE, wordsWhileMade, type DocxChoice } from '@/clavia/intake/versionDocx'
 import { versionInWord } from '@/clavia/intake/wordSessions'
 import { DocxView, isDocxFailure, type DocxViewState } from '@/clavia/shared/docxView/DocxView'
 
@@ -49,13 +52,31 @@ export default function VersionDocxView({
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   // the file last drawn: kept on screen while the next one loads out of sight, so a swap never blanks the pane
   const [drawn, setDrawn] = useState<string | null>(null)
+  // a Word file being made has taken longer than WORD_WAIT_MS: the words show meanwhile, until the made file is drawn
+  const [slow, setSlow] = useState(false)
+  const waitingForMade = paneBody(view) === 'wait' && !view.checking
+  useEffect(() => (waitingForMade ? slowAfter(() => setSlow(true)) : undefined), [waitingForMade])
   if (choice.k === 'none') return <>{fallback}</>
+  const body = paneBody(view, slow)
+  const words = wordsWhileMade({ body, slow, url: view.url, drawn })
+  const updatingShown = view.updating && body === 'file' && !words
   const keep = drawn && view.url && drawn !== view.url ? drawn : null
+  // the file on its way loads out of sight: beside the file on show, or under the words
+  const outOfSight = (url: string) => url === view.url && (!!keep || words)
+  const whileMade = (
+    <>
+      <div className="rqp-live-bar is-ro docx-view-behind" role="status">
+        <span>{WHILE_MADE_LINE}</span>
+      </div>
+      {fallback}
+    </>
+  )
   return (
     <>
       {/* one live region, always there, so a reader is told each time the file is being updated */}
-      <div className={view.updating ? 'rqp-live-bar is-ro docx-view-behind' : 'docx-view-live-idle'} role="status" aria-live="polite">
-        <span>{view.updating ? UPDATING_LINE : ''}</span>
+      {/* said over a file on show only: with none yet, the pane itself says it is opening */}
+      <div className={updatingShown ? 'rqp-live-bar is-ro docx-view-behind' : 'docx-view-live-idle'} role="status" aria-live="polite">
+        <span>{updatingShown ? UPDATING_LINE : ''}</span>
       </div>
       {view.buildError ? (
         <div className="rqp-live-bar is-failed docx-view-behind" role="alert">
@@ -74,12 +95,12 @@ export default function VersionDocxView({
           </div>
         )
       )}
-      {paneBody(view) === 'file' && view.url ? (
+      {body === 'file' && view.url ? (
         <>
           {(keep ? [keep, view.url] : [view.url]).map((url) => (
             // each file in its own slot, keyed by its address, so the swap keeps both views mounted; the
             // next one is drawn out of sight at the pane's own width, so it does not jump on the swap
-            <div key={url} className={keep && url === view.url ? 'docx-view-slot is-next' : 'docx-view-slot'} aria-hidden={keep && url === view.url ? true : undefined}>
+            <div key={url} className={outOfSight(url) ? 'docx-view-slot is-next' : 'docx-view-slot'} aria-hidden={outOfSight(url) ? true : undefined}>
               <DocxView
                 url={url}
                 title={title}
@@ -88,6 +109,8 @@ export default function VersionDocxView({
                   if (url !== view.url) return
                   if (k === 'drawn') setDrawn(url)
                   else if (k !== 'loading') setDrawn(null)
+                  // drawn and shown, or failed (its words show with the reason): the slow wait is over
+                  if (k !== 'loading') setSlow(false)
                   // a made file kept from earlier that is gone: made again next time
                   if (isDocxFailure(k) && view.from === 'export') forgetMade(url)
                   setFailedUrl(isDocxFailure(k) ? url : null)
@@ -96,13 +119,17 @@ export default function VersionDocxView({
               />
             </div>
           ))}
+          {words && whileMade}
           {failedUrl === view.url && fallback}
         </>
-      ) : paneBody(view) === 'text' ? (
-        // no Word file yet: the version's stored text, read only, until one is made
+      ) : body === 'text' ? (
+        // no Word file can be shown: the version's stored text, read only
         fallback
+      ) : body === 'text-while-made' ? (
+        // the Word file is slow to make: its words meanwhile, swapped for the file once it is drawn
+        whileMade
       ) : (
-        <div className="docx-view docx-view--note" data-state="loading">
+        <div className="docx-view docx-view--note" data-state="loading" role="status" aria-busy>
           <p className="docx-preview-note">Opening the document…</p>
         </div>
       )}

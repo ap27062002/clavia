@@ -40,8 +40,10 @@ export function useFitToWidth(naturalWidth: number | undefined) {
     }
   }, [container])
 
+  // whether the scale the page shows at is known (or cannot be: no ResizeObserver, no width to fit)
+  const fitted = !naturalWidth || containerWidth !== undefined || typeof ResizeObserver === 'undefined'
   if (!naturalWidth || !containerWidth) {
-    return { containerRef, frameStyle: UNSCALED }
+    return { containerRef, frameStyle: UNSCALED, fitted }
   }
 
   const scale = Math.min(1, containerWidth / naturalWidth)
@@ -52,6 +54,7 @@ export function useFitToWidth(naturalWidth: number | undefined) {
   if (scale === 1) {
     return {
       containerRef,
+      fitted,
       frameStyle: {
         display: 'block' as const,
         marginInline: 'auto',
@@ -63,6 +66,7 @@ export function useFitToWidth(naturalWidth: number | undefined) {
 
   return {
     containerRef,
+    fitted,
     frameStyle: {
       width: naturalWidth,
       // The iframe is laid out at full size and only then shrunk, so its box

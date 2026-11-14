@@ -1,0 +1,130 @@
+{
+  "stored": {
+    "screenshots": 21,
+    "distinctPictures": 2,
+    "screens": [
+      {
+        "from": 454,
+        "kind": "picture 0 (Opening the document…)"
+      },
+      {
+        "from": 1163,
+        "kind": "picture 0 (drawn page)"
+      },
+      {
+        "from": 1350,
+        "kind": "styled page (as settled)"
+      }
+    ],
+    "animationFrames": 174,
+    "framesWithPlainText": 0,
+    "firstVisibleFrameAt": 1140,
+    "scalesWhileVisible": [
+      "none",
+      "matrix(0.833333, 0, 0, 0.833333, 0, 0)"
+    ],
+    "whatShowedPerFrame": [
+      {
+        "at": 5,
+        "k": "(blank)"
+      },
+      {
+        "at": 365,
+        "k": "Opening the document…"
+      },
+      {
+        "at": 1140,
+        "k": "drawn page"
+      }
+    ],
+    "fontsInFrame": {
+      "status": "loaded",
+      "calibri": true,
+      "faces": [
+        "Calibri 400 normal loaded",
+        "Calibri 400 italic unloaded",
+        "Calibri 700 normal loaded",
+        "Calibri 700 italic unloaded",
+        "Cambria 400 normal unloaded",
+        "Cambria 400 italic unloaded",
+        "Cambria 700 normal unloaded",
+        "Cambria 700 italic unloaded"
+      ]
+    },
+    "frameFontStatusWhileVisible": [
+      "loading",
+      "loaded"
+    ],
+    "builds": 0
+  },
+  "build": {
+    "screenshots": 100,
+    "distinctPictures": 3,
+    "screens": [
+      {
+        "from": 439,
+        "kind": "picture 0 (plain text)"
+      },
+      {
+        "from": 6953,
+        "kind": "picture 1 (Opening the document…)"
+      },
+      {
+        "from": 7681,
+        "kind": "picture 1 (drawn page)"
+      },
+      {
+        "from": 7866,
+        "kind": "styled page (as settled)"
+      }
+    ],
+    "animationFrames": 567,
+    "framesWithPlainText": 392,
+    "firstVisibleFrameAt": 7658,
+    "scalesWhileVisible": [
+      "none",
+      "matrix(0.833333, 0, 0, 0.833333, 0, 0)"
+    ],
+    "whatShowedPerFrame": [
+      {
+        "at": 5,
+        "k": "(blank)"
+      },
+      {
+        "at": 353,
+        "k": "Opening the document…"
+      },
+      {
+        "at": 378,
+        "k": "PLAIN TEXT"
+      },
+      {
+        "at": 6900,
+        "k": "Opening the document…"
+      },
+      {
+        "at": 7658,
+        "k": "drawn page"
+      }
+    ],
+    "fontsInFrame": {
+      "status": "loaded",
+      "calibri": true,
+      "faces": [
+        "Calibri 400 normal loaded",
+        "Calibri 400 italic unloaded",
+        "Calibri 700 normal loaded",
+        "Calibri 700 italic unloaded",
+        "Cambria 400 normal unloaded",
+        "Cambria 400 italic unloaded",
+        "Cambria 700 normal unloaded",
+        "Cambria 700 italic unloaded"
+      ]
+    },
+    "frameFontStatusWhileVisible": [
+      "loading",
+      "loaded"
+    ],
+    "builds": 1
+  }
+}

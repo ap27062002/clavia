@@ -125,10 +125,58 @@ export function failedLine(why: string, shown: 'stored' | 'made' | 'none'): stri
   return `The edits are not shown.${reason} This is the file as uploaded.`
 }
 
-/** What the pane draws under its line: the Word file, the version's stored text (read only) when it has none, or a wait. */
-export function paneBody(view: Pick<VersionDocx, 'url' | 'checking'>): 'file' | 'text' | 'checking' {
+/** How long the pane waits for a Word file being made before it shows the version's words meanwhile. */
+export const WORD_WAIT_MS = 15_000
+
+/** The line over the version's words while its Word file is still being made, after WORD_WAIT_MS. */
+export const WHILE_MADE_LINE = 'Showing the words while the Word file is made…'
+
+/**
+ * What the pane draws under its line: the Word file; a wait ("Opening the document…") while the live
+ * doc is read or a Word file is being made for it; the version's stored text (read only) only when no
+ * Word file is coming (none can be made, or the make failed). A version with no Word file of its own
+ * used to show its plain words first and the made file seconds later: the words then the styled page.
+ * A make slower than WORD_WAIT_MS (`slow`) shows the words meanwhile, under WHILE_MADE_LINE.
+ */
+export function paneBody(view: Pick<VersionDocx, 'url' | 'checking' | 'updating' | 'building' | 'buildError'>, slow = false): 'file' | 'text' | 'wait' | 'text-while-made' {
   if (view.url) return 'file'
-  return view.checking ? 'checking' : 'text'
+  if (view.checking) return 'wait'
+  if ((view.updating || view.building) && !view.buildError) return slow ? 'text-while-made' : 'wait'
+  return 'text'
+}
+
+/**
+ * Calls `onSlow` once WORD_WAIT_MS has passed (the Word file is slow to make). Returns cancel: the
+ * file came, the make failed, or the pane closed first.
+ */
+export function slowAfter(onSlow: () => void, ms = WORD_WAIT_MS): () => void {
+  const t = setTimeout(onSlow, ms)
+  return () => clearTimeout(t)
+}
+
+/**
+ * Whether the version's words show under WHILE_MADE_LINE: once the make was slow (`slow`), from then
+ * until the made file is drawn and shown (`drawn` is the file last shown). The file loads out of sight
+ * meanwhile, so the words go straight to the page, with no "Opening the document…" between.
+ */
+export function wordsWhileMade({ body, slow, url, drawn }: { body: ReturnType<typeof paneBody>; slow: boolean; url: string | undefined; drawn: string | null }): boolean {
+  if (!slow) return false
+  if (body === 'text-while-made') return true
+  return body === 'file' && !!url && drawn !== url
+}
+
+/** The wait before the first Word file is made for a version with nothing on show: a glance at a version (switching past it) makes none. */
+export const FIRST_SETTLE_MS = 500
+
+/**
+ * The wait before the up-to-date Word file is made (LB-506): FIRST_SETTLE_MS while nothing is on
+ * show, so a version with no Word file of its own opens on its made file soon; otherwise the usual
+ * settle, longer while the version is open in Word. The follower asks it with its own state, so the
+ * make after its first waits the usual settle even before the pane has drawn the first file.
+ */
+export function settleFor({ wordLive, onShow }: { wordLive: boolean; onShow: boolean }): number {
+  if (!onShow) return FIRST_SETTLE_MS
+  return wordLive ? FOLLOW_SETTLE_WORD_MS : FOLLOW_SETTLE_MS
 }
 
 /**
@@ -329,11 +377,11 @@ export class LiveFollower {
   private target: number | null = null
   private timer: ReturnType<typeof setTimeout> | null = null
   private stopped = false
-  private readonly settleMs: () => number
+  private readonly settleMs: (s: FollowState) => number
   private readonly make: (revision: number) => Promise<MadeCopy>
   private readonly onChange: (s: FollowState) => void
 
-  constructor({ make, onChange, settleMs = FOLLOW_SETTLE_MS }: { make: (revision: number) => Promise<MadeCopy>; onChange: (s: FollowState) => void; settleMs?: number | (() => number) }) {
+  constructor({ make, onChange, settleMs = FOLLOW_SETTLE_MS }: { make: (revision: number) => Promise<MadeCopy>; onChange: (s: FollowState) => void; settleMs?: number | ((s: FollowState) => number) }) {
     this.make = make
     this.onChange = onChange
     this.settleMs = typeof settleMs === 'number' ? () => settleMs : settleMs
@@ -351,7 +399,7 @@ export class LiveFollower {
     this.target = revision
     if (this.state.made?.revision === revision || this.state.failed?.revision === revision) return this.clear()
     this.clear()
-    if (!this.state.building) this.timer = setTimeout(() => this.fire(), this.settleMs())
+    if (!this.state.building) this.timer = setTimeout(() => this.fire(), this.settleMs(this.state))
   }
 
   /** Try again: makes the file for the latest revision seen, now. */
@@ -548,8 +596,10 @@ export function useVersionDocx(
 
   // the follower, one per version on show: makes the up-to-date file on its own
   const follower = useRef<LiveFollower | null>(null)
-  const settle = useRef(wordLive)
-  settle.current = wordLive
+  // what decides the settle: the version open in Word, a stored file on show, and the follower's own made file
+  const stored = choice.k === 'file' ? choice.url : choice.k === 'live' || choice.k === 'snapshot' ? choice.url : undefined
+  const settle = useRef({ wordLive, stored: !!stored })
+  settle.current = { wordLive, stored: !!stored }
   const seen = useRef({ liveRevision, lacks })
   seen.current = { liveRevision, lacks }
   useEffect(() => {
@@ -557,7 +607,7 @@ export function useVersionDocx(
     const f = new LiveFollower({
       make: (revision) => makeOnce(madeKey({ userId, documentId, position, revision }), () => source({ documentId, position, artifactId, revision })),
       onChange: (s) => setFollow({ key, s }),
-      settleMs: () => (settle.current ? FOLLOW_SETTLE_WORD_MS : FOLLOW_SETTLE_MS),
+      settleMs: (s) => settleFor({ wordLive: settle.current.wordLive, onShow: settle.current.stored || !!s.made }),
     })
     follower.current = f
     // a follower made again (another person signed in, another doc) starts from the revision known now
@@ -587,7 +637,6 @@ export function useVersionDocx(
   }, [artifactId, building, choice.k, documentId, follows, key, liveRevision, position, source, userId, wordsNow])
 
   const auto = follow?.key === key ? follow.s : null
-  const stored = choice.k === 'file' ? choice.url : choice.k === 'live' || choice.k === 'snapshot' ? choice.url : undefined
   const mine = built?.key === key ? built : null
 
   if (follows && liveRevision !== null) {

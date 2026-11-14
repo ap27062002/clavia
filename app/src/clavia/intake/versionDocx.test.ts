@@ -23,6 +23,12 @@ import {
   madeKey,
   makeOnce,
   paneBody,
+  settleFor,
+  FIRST_SETTLE_MS,
+  slowAfter,
+  wordsWhileMade,
+  WHILE_MADE_LINE,
+  WORD_WAIT_MS,
   pollWhileVisible,
   readRevision,
   revisionPath,
@@ -193,14 +199,141 @@ describe('failedLine: a failed make says what IS on show', () => {
 })
 
 describe('paneBody: what the pane draws under its line', () => {
+  const view = (over: Partial<Parameters<typeof paneBody>[0]> = {}) => ({ url: undefined, checking: false, updating: false, building: false, buildError: undefined, ...over })
   it('the Word file when there is one', () => {
-    expect(paneBody({ url: '/api/file/a', checking: false })).toBe('file')
+    expect(paneBody(view({ url: '/api/file/a' }))).toBe('file')
+    // a file on show stays while a newer one is made (LB-506)
+    expect(paneBody(view({ url: '/api/file/a', updating: true, building: true }))).toBe('file')
   })
-  it('the version’s stored text, read only, when it has no Word file (an old version with no .docx)', () => {
-    expect(paneBody({ url: undefined, checking: false })).toBe('text')
+  it('the version’s stored text, read only, when no Word file is coming (an old version with no .docx)', () => {
+    expect(paneBody(view())).toBe('text')
   })
   it('a wait while the live doc is read', () => {
-    expect(paneBody({ url: undefined, checking: true })).toBe('checking')
+    expect(paneBody(view({ checking: true }))).toBe('wait')
+  })
+  // the flash: a version with no Word file of its own showed its plain words, then the made file seconds later
+  it('a wait, not the plain words, while its Word file is made on its own or on a click', () => {
+    expect(paneBody(view({ updating: true }))).toBe('wait')
+    expect(paneBody(view({ updating: true, building: true }))).toBe('wait')
+    expect(paneBody(view({ building: true }))).toBe('wait')
+  })
+  it('the words, with a line, once the make has taken longer than WORD_WAIT_MS', () => {
+    expect(WORD_WAIT_MS).toBe(15_000)
+    expect(paneBody(view({ updating: true, building: true }), true)).toBe('text-while-made')
+    expect(WHILE_MADE_LINE).toBe('Showing the words while the Word file is made…')
+  })
+  it('the words when the make failed: no Word file can be shown (LB-580)', () => {
+    expect(paneBody(view({ buildError: 'The edits could not be shown.' }))).toBe('text')
+    expect(paneBody(view({ building: true, buildError: 'The edits could not be shown.' }))).toBe('text')
+  })
+})
+
+describe('settleFor: the wait before the up-to-date file is made', () => {
+  it('a short wait when nothing is on show: the first Word file, not one per version glanced at', () => {
+    expect(FIRST_SETTLE_MS).toBe(500)
+    expect(settleFor({ wordLive: false, onShow: false })).toBe(FIRST_SETTLE_MS)
+    expect(settleFor({ wordLive: true, onShow: false })).toBe(FIRST_SETTLE_MS)
+  })
+  it('the usual settle while a file is on show, longer while it is open in Word', () => {
+    expect(settleFor({ wordLive: false, onShow: true })).toBe(FOLLOW_SETTLE_MS)
+    expect(settleFor({ wordLive: true, onShow: true })).toBe(FOLLOW_SETTLE_WORD_MS)
+  })
+})
+
+// The follower decides the wait from its own state, so the make after the first one waits the
+// usual settle even before React has drawn the first file (the reviewer saw a second make at once).
+describe('the first make waits FIRST_SETTLE_MS, later ones the usual settle', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+  const follower = (calls: number[], word = false) =>
+    new LiveFollower({
+      make: async (r) => (calls.push(r), { url: `/m/${r}` }),
+      onChange: () => {},
+      settleMs: (s) => settleFor({ wordLive: word, onShow: !!s.made }),
+    })
+  it('makes the first file after 500 ms, not at once', async () => {
+    const calls: number[] = []
+    const f = follower(calls)
+    f.saw(3, true)
+    await vi.advanceTimersByTimeAsync(FIRST_SETTLE_MS - 1)
+    expect(calls).toEqual([])
+    await vi.advanceTimersByTimeAsync(1)
+    expect(calls).toEqual([3])
+  })
+  it('a version left before 500 ms makes nothing (switching versions makes no export)', async () => {
+    const calls: number[] = []
+    const f = follower(calls)
+    f.saw(3, true)
+    await vi.advanceTimersByTimeAsync(300)
+    f.stop()
+    await vi.advanceTimersByTimeAsync(FOLLOW_SETTLE_WORD_MS)
+    expect(calls).toEqual([])
+  })
+  it('a revision that came during the first make waits the usual settle after it, with no render in between', async () => {
+    const calls: number[] = []
+    let finish: (r: { url: string }) => void = () => {}
+    const f = new LiveFollower({
+      make: (r) => (calls.push(r), new Promise((res) => (finish = res))),
+      onChange: () => {},
+      settleMs: (s) => settleFor({ wordLive: false, onShow: !!s.made }),
+    })
+    f.saw(3, true)
+    await vi.advanceTimersByTimeAsync(FIRST_SETTLE_MS)
+    f.saw(4, true)
+    finish({ url: '/m/3' })
+    await vi.advanceTimersByTimeAsync(FIRST_SETTLE_MS)
+    expect(calls).toEqual([3])
+    await vi.advanceTimersByTimeAsync(FOLLOW_SETTLE_MS - FIRST_SETTLE_MS)
+    expect(calls).toEqual([3, 4])
+  })
+  it('while open in Word, a later make waits 10 s', async () => {
+    const calls: number[] = []
+    const f = follower(calls, true)
+    f.saw(3, true)
+    await vi.advanceTimersByTimeAsync(FIRST_SETTLE_MS)
+    f.saw(4, true)
+    await vi.advanceTimersByTimeAsync(FOLLOW_SETTLE_WORD_MS - 1)
+    expect(calls).toEqual([3])
+    await vi.advanceTimersByTimeAsync(1)
+    expect(calls).toEqual([3, 4])
+  })
+})
+
+describe('after WORD_WAIT_MS the words show while the Word file is made', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+  it('slowAfter says slow once, at 15 s, and not when cancelled first', () => {
+    let slow = 0
+    slowAfter(() => slow++)
+    vi.advanceTimersByTime(WORD_WAIT_MS - 1)
+    expect(slow).toBe(0)
+    vi.advanceTimersByTime(1)
+    expect(slow).toBe(1)
+    vi.advanceTimersByTime(WORD_WAIT_MS * 3)
+    expect(slow).toBe(1)
+    const cancel = slowAfter(() => slow++)
+    vi.advanceTimersByTime(WORD_WAIT_MS - 1)
+    cancel()
+    vi.advanceTimersByTime(WORD_WAIT_MS)
+    expect(slow).toBe(1)
+  })
+  it('before 15 s: the wait, no words', () => {
+    const view = { url: undefined, checking: false, updating: true, building: true, buildError: undefined }
+    expect(paneBody(view, false)).toBe('wait')
+    expect(wordsWhileMade({ body: paneBody(view, false), slow: false, url: undefined, drawn: null })).toBe(false)
+  })
+  it('after 15 s: the words, under the line', () => {
+    const view = { url: undefined, checking: false, updating: true, building: true, buildError: undefined }
+    expect(wordsWhileMade({ body: paneBody(view, true), slow: true, url: undefined, drawn: null })).toBe(true)
+  })
+  it('the made file arrives: the words stay until the page is drawn and shown, then the page alone', () => {
+    const view = { url: '/m/3', checking: false, updating: false, building: false, buildError: undefined }
+    expect(wordsWhileMade({ body: paneBody(view, true), slow: true, url: '/m/3', drawn: null })).toBe(true)
+    expect(wordsWhileMade({ body: paneBody(view, true), slow: true, url: '/m/3', drawn: '/m/3' })).toBe(false)
+  })
+  it('a failed make: the stored text with its reason, not this line', () => {
+    const view = { url: undefined, checking: false, updating: false, building: false, buildError: 'x' }
+    expect(wordsWhileMade({ body: paneBody(view, true), slow: true, url: undefined, drawn: null })).toBe(false)
   })
 })
 

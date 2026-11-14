@@ -7085,6 +7085,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.request-page.version-docx.plain-words-before-the-page",
+   "kind": "rule-differs",
+   "book_id": "screen.request-page.version-docx",
+   "part": "part-4-requests",
+   "target_says": "the version's Word file, drawn as Word draws it; a version with no Word file yet shows its stored text (written before LB-506 made that file on its own after opening, so nothing said what shows while the file is on its way)",
+   "code_does": "a version with no Word file of its own (an uploaded PDF, an older version kept as words) showed its plain stored text for the 4 s settle and the make, then swapped to the Word page; inside the Word view the frame showed before its stand-in fonts loaded and before its fit-to-width scale was set (a reader: \"sometimes the text is shown first and then the styles gets applied\")",
+   "source": "fe:clavia/intake/versionDocx.ts \"return slow ? 'text-while-made' : 'wait'\"",
+   "severity": "normal",
+   "slice": "slice.request-page-preview-opens-styled",
+   "feature": "feat.intake-documents.scope.edit-in-place",
+   "level": "",
+   "status": "confirmed",
+   "reason": "a book error: the row said a version with no Word file yet shows its stored text, and LB-506's own-make turned that into a plain-then-styled flash; the screen row now says what shows while a file is made (f.2026-11-14-preview-showed-plain-words-first). No stored data, access rule, message or automation changes",
+   "found_by": "reader report 2026-11-14",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.requester-portal.not-ok-answer",
    "kind": "rule-differs",
    "book_id": "screen.requester-portal",

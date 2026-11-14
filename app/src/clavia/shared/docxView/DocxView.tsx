@@ -6,6 +6,7 @@
 // A file's own Word comments are not drawn (render.ts OPTIONS). Nothing in it can be typed into,
 // and nothing it holds can run or fetch.
 import { useEffect, useRef, useState } from 'react'
+import { frameShown, revealLater, reportedState, revealStyle } from './frameReveal'
 import { DocxLoadError, loadDocx } from './load'
 import type { DocxRender } from './render'
 import { useFitToWidth } from './useFitToWidth'
@@ -70,7 +71,15 @@ export function DocxView({
 }) {
   const [state, setState] = useState<DocxViewState>({ k: 'loading' })
   const [retry, setRetry] = useState(0)
-  const { containerRef, frameStyle } = useFitToWidth(state.k === 'drawn' ? state.render.naturalWidth : undefined)
+  const { containerRef, frameStyle, fitted } = useFitToWidth(state.k === 'drawn' ? state.render.naturalWidth : undefined)
+  // the drawing the frame has loaded (its load event): it shows only then, styled and fitted (frameReveal.ts)
+  const [loaded, setLoaded] = useState<string | null>(null)
+  const srcDoc = state.k === 'drawn' ? state.render.srcDoc : null
+  const shown = frameShown({ srcDoc, loaded, fitted })
+  useEffect(() => {
+    if (srcDoc === null) return
+    return revealLater(srcDoc, setLoaded)
+  }, [srcDoc])
 
   useEffect(() => {
     let current = true
@@ -110,14 +119,15 @@ export function DocxView({
   // told once per state, however often the caller passes a new callback
   const report = useRef(onState)
   report.current = onState
+  const reported = reportedState(state.k, shown)
   useEffect(() => {
-    report.current?.(state.k)
-  }, [state.k])
+    report.current?.(reported)
+  }, [reported])
 
   if (state.k !== 'drawn') {
     const failed = canRetry(state) || state.k === 'not-docx'
     return (
-      <div className="docx-view docx-view--note" data-state={state.k} data-from={from} role={failed ? 'alert' : undefined}>
+      <div className="docx-view docx-view--note" data-state={state.k} data-from={from} role={failed ? 'alert' : state.k === 'loading' ? 'status' : undefined} aria-busy={state.k === 'loading' ? true : undefined}>
         <p className="docx-preview-note">{stateLine(state)}</p>
         {canRetry(state) && (
           <button className="mx-link" type="button" onClick={() => setRetry((n) => n + 1)}>
@@ -128,7 +138,7 @@ export function DocxView({
     )
   }
   return (
-    <div className="docx-view" data-state="drawn" data-from={from}>
+    <div className="docx-view" data-state="drawn" data-from={from} data-shown={shown ? '' : undefined} aria-busy={shown ? undefined : true}>
       {!state.render.check.same && (
         <p className="docx-preview-warn" role="alert">
           This preview may not match the file exactly. Download it to read the original.
@@ -141,10 +151,17 @@ export function DocxView({
           // grants exist only for the http(s) links neutralizeDocxLinks sends to a new tab.
           sandbox="allow-popups allow-popups-to-escape-sandbox"
           srcDoc={state.render.srcDoc}
-          style={frameStyle}
+          style={revealStyle(frameStyle, shown)}
+          onLoad={() => setLoaded(state.render.srcDoc)}
           title={title}
         />
       </div>
+      {!shown && (
+        // the page is drawn but not yet shown: the same words as while it loads, in the same place
+        <div className="docx-view docx-view--note docx-view-opening" data-state="loading" role="status">
+          <p className="docx-preview-note">{stateLine({ k: 'loading' })}</p>
+        </div>
+      )}
     </div>
   )
 }

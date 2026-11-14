@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**307 confirmed, 0 still to check, 334 dropped.**
+**308 confirmed, 0 still to check, 334 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 302 |
+| normal | 303 |
 
 | kind | rows |
 |---|---|
 | missing-action | 42 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 161 |
+| rule-differs | 162 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -193,6 +193,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.request-page-not-ok-answer | 1 |
 | slice.request-page-older-version-line-layout | 1 |
 | slice.request-page-older-version-line-placement | 1 |
+| slice.request-page-preview-opens-styled | 1 |
 | slice.request-page-word-preview-safe | 1 |
 | slice.requester-portal-status-words | 1 |
 | slice.requester-portal-try-again | 1 |
@@ -203,7 +204,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 35 |
 | part-2-playbooks | 62 |
-| part-4-requests | 108 |
+| part-4-requests | 109 |
 | part-6-vault | 51 |
 | part-9-settings | 3 |
 | screens | 48 |
@@ -218,7 +219,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (302)
+## Confirmed: normal (303)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -407,6 +408,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.request-page.not-ok-answer | rule-differs | screen.request-page | for every call this screen makes (6ae6e719bb03e47586493e1c, 6ae7293a2d67f044dba61625, none: browser only), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: the request read shows This request could not be loaded, not the reason; a refused documents read shows No documents yet, because the screen never reads that read's error. failed: the same, a failed documents read draws No documents yet as if true; the activity read shows an error box or a line over the kept rows. no status: an answer with no success field is taken as success, so a post with no status says Posted. This stays inside legal. new scope: n/a, the page reads one request, and a new address loads it from the start behind a loader. dialog input: the Upload a new version dialog closes before the upload answers (setVersionUp(null) then void uploadVersion), so a failed upload loses the typed version name and comment; the Message composer keeps its words. | fe:clavia/intake/RequestPage.tsx "const { data: docRows, loading: docsLoading } = useRequestDocuments(r?.id)" | slice.request-page-not-ok-answer |
 | rule-differs:screen.request-page.show-document.place | rule-differs | screen.request-page.show-document | Show document sits in the header while the document pane is hidden | it sits in the pane strip at the top right of the left column (br-panes), outside the header row | fe:clavia/intake/RequestPage.tsx "br-pane rqp-doc-open" | slice.intake-work-tabs-control-places |
 | rule-differs:screen.request-page.status-button.place | rule-differs | screen.request-page.status-button | the status button sits in the header, beside the title | it sits in the top row's right group, above the title, and again in the details table | fe:clavia/intake/RequestPage.tsx "<StatusButton r={r} cell />)}" | slice.intake-work-status-control-places |
+| rule-differs:screen.request-page.version-docx.plain-words-before-the-page | rule-differs | screen.request-page.version-docx | the version's Word file, drawn as Word draws it; a version with no Word file yet shows its stored text (written before LB-506 made that file on its own after opening, so nothing said what shows while the file is on its way) | a version with no Word file of its own (an uploaded PDF, an older version kept as words) showed its plain stored text for the 4 s settle and the make, then swapped to the Word page; inside the Word view the frame showed before its stand-in fonts loaded and before its fit-to-width scale was set (a reader: "sometimes the text is shown first and then the styles gets applied") | fe:clavia/intake/versionDocx.ts "return slow ? 'text-while-made' : 'wait'" | slice.request-page-preview-opens-styled |
 | rule-differs:screen.requester-portal.not-ok-answer | rule-differs | screen.requester-portal | for every call this screen makes (6ae7293a2d67f044dba61625), the screen tells the truth when the answer is not a plain success. refused: what the screen shows when a call is refused (the reason, never an empty list, a 0 or a blank). failed: what it shows when a call fails or times out (an error, never old or zero values as if true). no status: what it does with an answer that has no status (not taken as success). new scope: for a screen that reads in a scope (a workspace, a project, a filter): what shows while a new scope loads (never the old scope's values with live controls). dialog input: for a dialog with typed input: it stays open with the input after a failed or unclear answer. | refused: a refused request read shows Not yours to view; but a refused documents read is never read (only data is taken), so it shows No documents yet, Nothing shared yet. failed: messages and comments show an error box; a failed documents read also shows No documents yet, as if true. no status: Send Answer throws only on ok false, so an answer with no status reads as success and shows Sent to <name>. new scope: n/a, one request per address and the message pages reset when the request changes. dialog input: the answer box keeps the text after a failed send. | fe:clavia/intake/RequesterPortal.tsx "const { data: allDocRows } = useRequestDocuments(r?.id)" | slice.requester-portal-try-again |
 | seed:legal-activity-a-deal-team-entry-dec-2026-10 | rule-differs | legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side | A deal-team entry carries the part the person plays and their side (decided). | The Add a stakeholder picker sends only the user id. No title or side is sent, so every person is added with an empty title on the business side. | fe:clavia/intake/RequestPage.tsx "onPick={(id) => void changeTeam('add', id)}" | slice.legal-activity-legal-intake-change-deal-team |
 | seed:legal-activity-a-status-move-never | rule-differs | legal-activity.r.a-status-row-reaches-the-requester-and-a-note-does-not | A status move is marked so the person who asked can see it; an internal note is kept off their page (decided). | Update Field writes its activity lines with no internal field at all. The requester view shows a line only when internal is exactly false, so a status move never reaches the person who asked. Only a reply from Add Note does. | be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "ev: ev, what: what, at: at]" | slice.legal-activity-status-row-reaches-requester |
