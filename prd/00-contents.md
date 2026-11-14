@@ -245,6 +245,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Screens index: Intake](screens/part-4-requests.md) | book.screens-part-4-requests | screens | draft | 0 | 0 | 0 |
 | [Screens index: Repository](screens/part-6-vault.md) | book.screens-part-6-vault | screens | draft | 0 | 0 | 0 |
 | [Screens index: Contracts](screens/part-7-contracts.md) | book.screens-part-7-contracts | screens | draft | 0 | 0 | 0 |
+| ["Screens index: Settings"](screens/part-9-settings.md) | book.screens-part-9-settings | screens | draft | 0 | 0 | 0 |
 
 ## proofs.md
 

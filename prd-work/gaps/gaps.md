@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**313 confirmed, 0 still to check, 334 dropped.**
+**315 confirmed, 0 still to check, 334 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 308 |
+| normal | 310 |
 
 | kind | rows |
 |---|---|
 | missing-action | 42 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 167 |
+| rule-differs | 169 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -73,6 +73,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-644-review-shows-section-numbers | 1 |
 | slice.lb-652-account-menu-look | 3 |
 | slice.lb-779-login-page-look | 3 |
+| slice.lb-780-settings-modal | 2 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -204,11 +205,11 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 35 |
+| part-1-chat | 36 |
 | part-2-playbooks | 64 |
 | part-4-requests | 112 |
 | part-6-vault | 51 |
-| part-9-settings | 3 |
+| part-9-settings | 4 |
 | screens | 48 |
 
 ## Confirmed: privacy (5)
@@ -221,7 +222,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (308)
+## Confirmed: normal (310)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -248,6 +249,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.home-screen.send.home-box-look | rule-differs | screen.home-screen.send | New Chat's ask box before the first message is the reference app's Home box (clavia-psi.vercel.app/#home): 16px corners, a 1px #E8E4DF border, no shadow, 16.5px text, + on the left, the model picker and a send arrow on the right, 660px wide | New Chat's opening wore Build with AI's box (.pb-create-ask): 24px corners, a shadow, a #EDEBE8 border, 15px text, no model picker and no send arrow (QA measured 115px tall; LB-495) | fe:clavia/chat/CopilotDock.tsx "keepSend={opening}" | slice.home-screen-ask-box |
 | rule-differs:screen.login.brand.no-brand-half | rule-differs | screen.login.brand | the sign-in pages are two halves: on the left a forest photograph with Clavia and the quill, The Legal Brain, the pitch line and the two legal words as words with no action; on the right one card (Atlas LB-779) | the sign-in, forgot and new password pages are one white card in the middle of a grey page, with no brand | fe:App.tsx "element={<Login />}" | slice.lb-779-login-page-look |
 | rule-differs:screen.login.title.log-in-card | rule-differs | screen.login.title | the card shows the paper quill, Ask Clavia and Your Legal Brain that gets work done; Username* and Password* name an empty box under it on Continue and send nothing; Continue reads Signing in… while it runs; the reason shows above the boxes; New to Clavia? Ask your legal operations admin for access. sits at the foot; the first single sign-on button is dark and the rest outlined (Atlas LB-779) | the card says Log in to your account; the browser stops an empty box with its own bubble; Continue shows a spinning circle; the reason shows under the boxes; there is no help line | fe:App.tsx "element={<Login />}" | slice.lb-779-login-page-look |
+| rule-differs:screen.rail.account-settings.navigates-to-a-page | rule-differs | screen.rail.account-settings | Settings in the account menu opens the Settings modal over the page the person is on, on its General tab (Atlas LB-780) | Settings in the account menu navigates to /settings | fe:clavia/RailUser.tsx "name: 'Settings'" | slice.lb-780-settings-modal |
 | rule-differs:screen.rail.account-settings.sliders-icon | rule-differs | screen.rail.account-settings | Settings, with a cog, the first row of the menu under the person's name (Atlas LB-652) | Settings shows the sliders icon | fe:clavia/RailUser.tsx "name: 'Settings'" | slice.lb-652-account-menu-look |
 | rule-differs:screen.rail.account.white-menu | rule-differs | screen.rail.account | the person's row shows a chevron that points up while the menu is open, and opens a small menu just above the row, in the rail's own dark green, with the person's name on its first line (Atlas LB-652) | the person's row shows only their face and name, and opens a white popover with no name on top | fe:clavia/RailUser.tsx "onClick={menu.toggle}" | slice.lb-652-account-menu-look |
 | rule-differs:screen.rail.collapse.folds-beside-a-playbook | rule-differs | screen.rail.collapse | the nav rail folds while a playbook is docked beside its chat, as it does for Submit with AI, and leaving gives back the rail the person had (Atlas LB-576, Aashima Chopra) | only Submit with AI asked for the fold, so a person who had unfolded the rail kept it open beside a playbook and its chat | fe:clavia/assistant/AssistantScreen.tsx "the chat shares the width with the request, so the rail folds while it is open (LB-351)" | slice.chat-thread-edit-with-chat-opening |
@@ -483,6 +485,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.repository-details.how-records-open | rule-differs | screen.repository-details | The switcher opens another document in place: When a Legal user picks a document in the switcher (opened from the document's name), the system shall open that document's details page in place; the switcher lists documents by name with "<Counterparty> · <Type>", narrows as its search is typed, and says "No documents match." when nothing does. | the app has no Repository details page and no switcher, so no record opens another document in place; the rail still holds the old Vault item, hidden this phase, and no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-details-switcher |
 | rule-differs:screen.repository-list.how-records-open | rule-differs | screen.repository-list | The details page replaces the list, and closing it gives the list back as it was: When a Legal user opens a document (a row click, Enter on a row, or View details), the system shall show its details page in place of the list with the navigation kept, and on "← Repository", × or Escape shall bring the list back with its filters, search, grouping and sort as they were; Escape shall first close any open menu, editor, calendar or dialog. | the app has no Repository list, so no row opens a details page in place and nothing brings the list back; /vault opens the old Vault sample page, hidden this phase, and no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-list-table |
 | seed:legal-request-legal-intake-create-request | access | legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger | legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger (decided): the run works out who is calling and refuses a caller who files for somebody who is not themselves, unless that caller may file for others. | The gated wrapper checks only that someone is signed in (as dec.2026-10-31 allows), then passes the caller's submitterName and submitterEmail straight to Create Request, which writes them over the signed-in name and email. So any signed-in user can file a request under anybody's name and email, and nothing refuses it. | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "name: str(p.submitterName) ?: userName" | slice.legal-intake-settings-legal-intake-create-request |
+| rule-differs:screen.settings.a-page-not-a-modal | rule-differs | screen.settings | Settings is a modal over the page the person was on, with six tabs, General, Usage, Memory, Connectors, Skills and Get App & Extension, laid out as the enterprise chat app lays out its Settings; every control is drawn, none does anything yet, and nothing is saved (Atlas LB-780) | Settings is its own page at /settings, with a side list of General and Members, Channels, Request details and Routing rules, and Connectors with a page per connector | fe:App.tsx "/settings/*" | slice.lb-780-settings-modal |
 | seed:legal-intake-settings-a-routing-rule | rule-differs | legal-intake-settings.legal-intake-create-request.r.an-unreadable-threshold-is-reported | When the run meets a routing rule whose deal-value threshold is not a number, it names that rule and its value in its answer, rather than treating the condition as not fitting. | Create Request v7 compares against a not-a-number, so the condition is false and the request falls to a later rule or the fallback with no warning. Route Request v4 does warn, but the agent submit path calls Create Request directly. | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "if (op == 'is more than') return n(x) > n(v)" | slice.legal-intake-settings-legal-intake-create-request |
 | seed:legal-intake-settings-the-create-automation | rule-differs | legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits | dec.2026-10-30.the-routing-rule-record-is-the-rules (legal-intake-settings.conflict.routing-rules-live-in-two-places): the routing rule record is the rules, the create run reads it in rule order, and the copy inside the settings window goes. | Create Request v7 still routes from the rules, fallback and members inside legal_intake_settings.design.settings, with built-in default rules when that is empty. The gated create re-routes from the record after, but the agent submit tool calls this run directly, so its requests are routed only from the settings copy. | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "Map w = asMap(asMap(st.design).settings)" | slice.legal-intake-settings-legal-intake-create-request |
 | missing-screen-control:screen.repository-delete-dialog.cancel | missing-screen-control | screen.repository-delete-dialog.cancel | control "Cancel" on ours: the dialog's buttons, first calls no action: closes the dialog and changes nothing | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.legal-repository-document-delete |

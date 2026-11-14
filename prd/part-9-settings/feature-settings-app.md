@@ -6,6 +6,8 @@ part: part-9-settings
 depth: unknown
 status: draft
 actors: [actor.lawyer, actor.legal-admin]
+load: n/a: phase 1 is the screens only (Atlas LB-780): opening Settings makes no call of its own and saves nothing, so it adds no load until the three questions below are answered and a tab does something
+cost: n/a: no tab calls a model or a paid service yet; nothing on the page runs until the three questions below are answered
 ---
 
 # The app's settings
@@ -38,11 +40,11 @@ here — see q.settings-app-what-the-third-tab-is.
 | feat.settings-app.scope.what-is-ours-to-change | out | whether Clavia keeps each tab as the platform has it, drops one, or words it its own way | she gave the page as it stands and called it the phase-1 PRD; which of it is Clavia's own to change she did not open | n/a: not said |
 
 ## 3. How a user does it
-One step for now: the tabs are what phase 1 holds, and no control on any of them is in this book's screen inventory yet, so the screen-control cell is empty.
+One step for now: the tabs are what phase 1 holds. Since Atlas LB-780 they are drawn, as the Settings modal screen.settings, which the account menu's Settings opens; every control on them is in [screens/part-9-settings.md](../screens/part-9-settings.md) and says no action, because what each one does waits on the three questions below.
 
 | id | step | screen control | action |
 |---|---|---|---|
-| feat.settings-app.step.open-settings-and-set-the-app-up | open Settings and work through the tabs: who you are and what the app should call you, the standing instruction every chat carries, the workspace and company name, what the app remembers, what it is connected to, the skills it may draw on, and where to install it | n/a: no Settings control is in the inventory | n/a: no action page is written yet |
+| feat.settings-app.step.open-settings-and-set-the-app-up | open Settings and work through the tabs: who you are and what the app should call you, the standing instruction every chat carries, the workspace and company name, what the app remembers, what it is connected to, the skills it may draw on, and where to install it | screen.rail.account-settings | n/a: no action page is written yet; it opens screen.settings, whose controls all say no action until the three questions below are answered |
 
 ## 4. Work with no screen
 | id | what | actor | action |

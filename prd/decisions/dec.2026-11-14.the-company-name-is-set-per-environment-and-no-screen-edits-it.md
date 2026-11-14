@@ -54,7 +54,7 @@ Legal admins who would want to rename the company: unknown, count on the tenant;
 The PM team is the reference. pm:answers.md "I do not want to expose it in settings. And I will remove it from settings since it will be hard coded per environment." The earlier answer, pm:answers.md "Settings › General, editable by legal admins", was given as a later step; the new answer says that later step is a feature of its own, not part of LB-629.
 
 ### 4. What our code does today
-legal-intake-settings.f.company holds the name; fe:data/intakeRecords.ts "export function useCompanyName(): string {" reads it, and Settings › General draws only the email domain, mailbox, time zone and working days (fe:clavia/settings/GeneralPage.tsx "['domain', 'Email domain',").
+legal-intake-settings.f.company holds the name; fe:data/intakeRecords.ts "export function useCompanyName(): string {" reads it, and Settings › General draws only the email domain, mailbox, time zone and working days (GeneralPage.tsx as it was that day; Atlas LB-780 took that page out, and the Settings modal's General tab now draws a Company name box that saves nothing, screen.settings.general-company-name).
 
 ### 5. Options
 1. Set once per environment by the team, no screen edits it now; an editor in General is a later feature (the person's pick).

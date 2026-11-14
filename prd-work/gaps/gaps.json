@@ -2422,6 +2422,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.rail.account-settings.navigates-to-a-page",
+   "kind": "rule-differs",
+   "book_id": "screen.rail.account-settings",
+   "part": "part-1-chat",
+   "target_says": "Settings in the account menu opens the Settings modal over the page the person is on, on its General tab (Atlas LB-780)",
+   "code_does": "Settings in the account menu navigates to /settings",
+   "source": "fe:clavia/RailUser.tsx \"name: 'Settings'\"",
+   "severity": "normal",
+   "slice": "slice.lb-780-settings-modal",
+   "feature": "feat.settings-app.scope.one-page-of-tabs",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-780 (14 Nov): Settings becomes one modal, opened from the account menu",
+   "found_by": "check-today-lb-780",
+   "hint": "Atlas ticket LB-780",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.rail.account-settings.sliders-icon",
    "kind": "rule-differs",
    "book_id": "screen.rail.account-settings",
@@ -10256,6 +10274,24 @@
    "reason": "the target row is a book question, not a code gap. The button promises nothing the run fails to do. The busy answer shows the run's own line, which tells the person to submit again, as the rule three-lost-claims-end-the-run asks, at fe:data/intakeActions.ts \"result.error === 'busy'\". Nothing is written on busy, so a second submit is the right next step. The button also has a busy guard: fe:clavia/intake/RequestForm.tsx \"disabled={!can || isPending}\".",
    "found_by": "find.py",
    "hint": "",
+   "keep_near": ""
+  },
+  {
+   "id": "rule-differs:screen.settings.a-page-not-a-modal",
+   "kind": "rule-differs",
+   "book_id": "screen.settings",
+   "part": "part-9-settings",
+   "target_says": "Settings is a modal over the page the person was on, with six tabs, General, Usage, Memory, Connectors, Skills and Get App & Extension, laid out as the enterprise chat app lays out its Settings; every control is drawn, none does anything yet, and nothing is saved (Atlas LB-780)",
+   "code_does": "Settings is its own page at /settings, with a side list of General and Members, Channels, Request details and Routing rules, and Connectors with a page per connector",
+   "source": "fe:App.tsx \"/settings/*\"",
+   "severity": "normal",
+   "slice": "slice.lb-780-settings-modal",
+   "feature": "feat.settings-app.scope.one-page-of-tabs",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-780 (14 Nov): build the Clavia settings page like the enterprise chat app's, from the PM's phase-1 request (feat.settings-app)",
+   "found_by": "check-today-lb-780",
+   "hint": "Atlas ticket LB-780",
    "keep_near": ""
   },
   {

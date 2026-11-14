@@ -819,7 +819,6 @@ sources:
   - pm:answers.md "Pick the company name from the tenant it is hosted on"
   - fe:clavia/intake/RequesterPortal.tsx "{company && <span>{company}</span>}"
   - fe:data/intakeRecords.ts "typeof row?.company === 'string' ? row.company.trim() : ''"
-  - fe:clavia/settings/GeneralPage.tsx "['domain', 'Email domain',"
 ```
 
 ```example

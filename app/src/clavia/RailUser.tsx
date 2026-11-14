@@ -2,7 +2,6 @@
 // card (app.js accountCard), cut to the two rows that do something today. Since LB-652 the menu
 // wears the rail's own dark green, says whose it is, and sits above the person's row.
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useLogout } from '@unifyapps/app-builder-sdk/hooks/auth'
 import { NavIcon } from '@/clavia/icons'
@@ -12,12 +11,14 @@ import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { runPendingDeletes } from '@/clavia/playbooks/pendingDelete'
 import { loginHref, sessionAlreadyOver } from '@/clavia/signOut'
 import { saveAllUnsavedWork } from '@/clavia/unsavedWork'
+import SettingsModal from '@/clavia/settings/SettingsModal'
+import { useSettingsModal } from '@/clavia/settings/settingsStore'
 
 const SAVES_WAIT_MS = 5000
 const TIMED_OUT = 'timed out'
 
 export function RailUser({ name }: { name: string }) {
-  const navigate = useNavigate()
+  const openSettings = useSettingsModal((s) => s.open)
   const menu = useMenuAnchor()
   const [signingOut, setSigningOut] = useState(false)
   // A whole-page load on purpose: it drops every cached read of the person who just left.
@@ -93,10 +94,11 @@ export function RailUser({ name }: { name: string }) {
             { key: 'settings', name: 'Settings', icon: <NavIcon name="gear" /> },
             { key: 'sign-out', name: 'Log Out', icon: <NavIcon name="signOut" /> },
           ]}
-          onPick={(key) => (key === 'settings' ? navigate('/settings') : askSignOut())}
+          onPick={(key) => (key === 'settings' ? openSettings() : askSignOut())}
           onClose={menu.close}
         />
       )}
+      <SettingsModal name={name} />
       {asking && (
         <ClaviaConfirm
           title="Log out"

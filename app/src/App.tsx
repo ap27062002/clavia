@@ -11,7 +11,7 @@ import PlaybooksScreen from '@/clavia/screens/PlaybooksScreen'
 import TemplatesScreen from '@/clavia/screens/TemplatesScreen'
 import RequestsScreen from '@/clavia/screens/RequestsScreen'
 import ReviewScreen from '@/clavia/screens/ReviewScreen'
-import SettingsScreen from '@/clavia/screens/SettingsScreen'
+import { OpenSettings } from '@/clavia/settings/OpenSettings'
 import HomeScreen from '@/clavia/home/HomeScreen'
 import HistoryScreen from '@/clavia/history/HistoryScreen'
 import ThreadScreen from '@/clavia/chat/ThreadScreen'
@@ -182,7 +182,8 @@ export default function App() {
             <Route path="/projects" element={<ProjectsListScreen />} />
             <Route path="/projects/:projectId" element={<ProjectPage />} />
             <Route path="/review/*" element={<ReviewScreen />} />
-            <Route path="/settings/*" element={<SettingsScreen />} />
+            {/* Settings is a modal since LB-780: an old /settings link opens it over Home */}
+            <Route path="/settings/*" element={<OpenSettings />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

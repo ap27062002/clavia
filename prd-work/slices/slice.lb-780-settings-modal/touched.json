@@ -1,0 +1,239 @@
+{
+ "slice": "slice.lb-780-settings-modal",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T14:10:50Z",
+ "seeds": [
+  "screen.settings",
+  "screen.settings.tab",
+  "screen.settings.close",
+  "screen.settings.general-avatar",
+  "screen.settings.general-full-name",
+  "screen.settings.general-call-me",
+  "screen.settings.general-instructions",
+  "screen.settings.general-language",
+  "screen.settings.general-workspace-name",
+  "screen.settings.general-company-name",
+  "screen.settings.usage-summary",
+  "screen.settings.memory-generate",
+  "screen.settings.memory-start-import",
+  "screen.settings.memory-list",
+  "screen.settings.memory-ask",
+  "screen.settings.memory-ask-go",
+  "screen.settings.connectors-connected",
+  "screen.settings.connectors-connect",
+  "screen.settings.skills-search",
+  "screen.settings.skills-add",
+  "screen.settings.skills-list",
+  "screen.settings.get-app-chrome",
+  "screen.settings.get-app-desktop",
+  "screen.settings.get-app-add-in",
+  "screen.rail.account-settings",
+  "screen.rail.account-settings",
+  "screen.settings"
+ ],
+ "rows": [
+  {
+   "id": "screen.rail.account-settings",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings",
+   "kind": "screen",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.close",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.connectors-connect",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.connectors-connected",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.general-avatar",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.general-call-me",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.general-company-name",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.general-full-name",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.general-instructions",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.general-language",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.general-workspace-name",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.get-app-add-in",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.get-app-chrome",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.get-app-desktop",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.memory-ask",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.memory-ask-go",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.memory-generate",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.memory-list",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.memory-start-import",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.skills-add",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.skills-list",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.skills-search",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.tab",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.usage-summary",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
