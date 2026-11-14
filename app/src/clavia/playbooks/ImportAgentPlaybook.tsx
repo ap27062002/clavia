@@ -10,7 +10,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useCopilotActions, useCopilotStatus, type CopilotActions } from '@unifyapps/app-builder-sdk/copilot'
 import { CopilotConfigType, useCopilotConfig } from '@unifyapps/app-builder-sdk/hooks/copilot'
-import { ENTITY, failureMessage, isOwner, useAllPlaybooks, useEditPlaybook, useImportPlaybooksFromEb, usePlaybook, usePlaybookEdit, useRefresh, useSavePlaybookChatId, useSignedInUser } from '@/data'
+import { ENTITY, failureMessage, isOwner, setSourceEbInput, useAllPlaybooks, useImportPlaybooksFromEb, usePlaybook, usePlaybookEdit, useRefresh, useSavePlaybookChatId, useSignedInUser } from '@/data'
 import { useReadConversation } from '@/data/copilotCase'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { playbookArtifact, playbookIncomingArtifact } from '@/clavia/artifact/getArtifactState'
@@ -115,9 +115,6 @@ export default function ImportAgentPlaybook({
   const { playbook, reread } = usePlaybook(isNew ? undefined : playbookKey)
   const { playbooks: allPlaybooks, loading: playbooksLoading } = useAllPlaybooks()
   const refresh = useRefresh()
-  // only the link to the agent's playbook is still written straight onto the row: the edit
-  // automation has no op for it (source_eb_playbook_id)
-  const editPlaybook = useEditPlaybook(isNew ? undefined : playbookKey)
   const { edit } = usePlaybookEdit()
   const { importFromEb } = useImportPlaybooksFromEb()
   const readConversation = useReadConversation()
@@ -200,9 +197,10 @@ export default function ImportAgentPlaybook({
         // the description before the turn: the import writes the agent's own over it (PB-01)
         const before = isNew ? undefined : (draft?.description ?? pb?.description)
         if (!isNew && pb && pb.source_eb_playbook_id !== agent.entityId) {
-          // only the link to the agent's playbook is this write's own; the rest is the row
-          // as stored now (obj-lb-playbook.r.a-write-changes-only-what-was-edited)
-          await editPlaybook({ source_eb_playbook_id: agent.entityId })
+          // through `LB | playbook.edit`'s `set_source_eb` op
+          // (obj-lb-playbook.r.every-write-checks-the-editor, LB-765): anyone who may edit,
+          // not the owner alone
+          await edit(setSourceEbInput(playbookKey, agent.entityId))
         }
         const result = await importFromEb({ artifactIds: [agent.artifactId] })
         const landed = result?.imported?.[0]
@@ -232,7 +230,7 @@ export default function ImportAgentPlaybook({
         toast(failureMessage(e, "Clavia's playbook could not be brought in."))
       }
     },
-    [isNew, playbookKey, into, dock, editPlaybook, edit, importFromEb, refresh, openArtifact, pathname, reread, closeNow],
+    [isNew, playbookKey, into, dock, edit, importFromEb, refresh, openArtifact, pathname, reread, closeNow],
   )
 
   // A click on the reply's playbook card (LB-217): this chat's playbook, beside the chat. A

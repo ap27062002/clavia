@@ -40,14 +40,14 @@ import {
   publishGate,
   publishedWords,
   samePeople,
-  toPayload,
-  usePlaybook,
+  setAudienceInput,
+  setLinkNameInput,
   usePlaybookByUniqueName,
+  usePlaybookEdit,
   usePublishPlaybook,
   workspaceOffered,
   useSharingConfig,
   useSignedInUser,
-  useUpdatePlaybook,
   personLabel,
   useUserNames,
   useUserSearch,
@@ -164,7 +164,7 @@ export default function PublishPlaybookDialog({
   // blank when it has no name, as the enterprise chat's orgName is: "Everyone at "
   const workspace = me.workspace ?? ''
   const { publish } = usePublishPlaybook()
-  const updatePlaybook = useUpdatePlaybook()
+  const { edit } = usePlaybookEdit()
   // LB-768: the app's sharing settings, read live from Settings (`playbookSharing`) instead
   // of the fixed copy in sharingConfig.ts, so the same switch governs the agent's tools too
   const sharing = useSharingConfig()
@@ -201,8 +201,6 @@ export default function PublishPlaybookDialog({
   const [busy, setBusy] = useState(false)
   // the clauses a refused publish named, which the enterprise chat has no check for
   const [problem, setProblem] = useState<string[] | null>(null)
-  // a name another playbook took between the check and the write
-  const [lost, setLost] = useState<string | null>(null)
 
   // the link name, checked once typing stops
   const [settled, setSettled] = useState(name)
@@ -211,25 +209,21 @@ export default function PublishPlaybookDialog({
     return () => clearTimeout(t)
   }, [name])
   const settledName = linkCandidate(settled)
-  const { playbook: holder, loading: lookingUp, reread: rereadHolders } = usePlaybookByUniqueName(linkSet ? undefined : settledName || undefined)
-  const { reread } = usePlaybook(pb.id)
-  // the offered name is still looked up, for the check after it is written, but its answer
-  // is not shown or waited on until the name is edited
+  const { playbook: holder, loading: lookingUp } = usePlaybookByUniqueName(linkSet ? undefined : settledName || undefined)
+  // the offered name is still looked up, so Publish can be held back on it, but its answer
+  // is not shown or waited on until the name is edited. `set_link_name` itself refuses a name
+  // another LIVE playbook holds (LB-765), so a race between this check and the write is the
+  // automation's refusal to catch, not a client-side recheck.
   const checked = nameEdited && !!settledName
-  const status: LinkStatus = (() => {
-    const s = linkStatusOf({
-      name,
-      settled: nameEdited ? settled : name,
-      checking: checked && lookingUp,
-      available: !nameEdited ? true : !checked || lookingUp ? undefined : !holder || holder.playbook_key === pb.id,
-    })
-    return s !== 'empty' && lost !== null && lost === linkCandidate(name) ? 'taken' : s
-  })()
+  const status: LinkStatus = linkStatusOf({
+    name,
+    settled: nameEdited ? settled : name,
+    checking: checked && lookingUp,
+    available: !nameEdited ? true : !checked || lookingUp ? undefined : !holder || holder.playbook_key === pb.id,
+  })
 
   const contentChanged = !published || hasUnpublishedChanges(pb)
   const audienceDirty = audienceChanged({ audience, people }, baseline)
-  // the row is written for the link (first publish) or a change of audience
-  const writesRow = !linkSet || audienceDirty
   const gate = publishGate({ linkSet, linkStatus: status, contentChanged, audienceChanged: audienceDirty })
   const canPublish = gate.canPublish && !busy
 
@@ -248,51 +242,27 @@ export default function PublishPlaybookDialog({
     setBusy(true)
     setProblem(null)
     const name_ = link ?? commitName(name)
-    // what the row held before this publish, written back if the publish does not happen
-    let before: PlaybookRow | null = null
     try {
       // the automation snapshots the stored clause rows, so the draft is written first
       const unsaved = await saveNow()
       if (unsaved) throw new Error(unsaved)
-      if (writesRow) {
-        // The update REPLACES the properties map, so it starts from the row as stored now —
-        // after the save just above, which stamped it — not the one this dialog opened with.
-        before = (await reread()) ?? row
-        await updatePlaybook(before.id, {
-          ...toPayload(before),
-          audience,
-          shared_with: audience === 'restricted' ? people : [],
-          unique_name: before.unique_name ?? name_,
-        })
-        // Nothing on the store keeps a link name to one playbook, so it is checked again now
-        // that it is written: if another playbook holds it too, this one lets it go.
-        if (!before.unique_name) {
-          const holders = await rereadHolders()
-          if (holders.some((h) => h.playbook_key !== pb.id)) {
-            setLost(name_)
-            setShowStatus(true)
-            throw new Error(LINK_STATUS_WORDS.taken)
-          }
-        }
-      }
       if (contentChanged) await publish({ playbookKey: pb.id })
+      // The link name and the audience are set through `LB | playbook.edit`
+      // (obj-lb-playbook.r.every-write-checks-the-editor, LB-765), each its own op, only
+      // once the publish itself has landed: a playbook that never goes live never claims a
+      // link name, or an audience, nobody asked it to have. `set_link_name` is sent once,
+      // at the first publish; `set_audience` only when it changed.
+      if (!linkSet) await edit(setLinkNameInput(pb.id, name_))
+      if (audienceDirty) await edit(setAudienceInput(pb.id, audience, people))
       setBaseline({ audience, people: audience === 'restricted' ? people : [] })
-      if (!linkSet) setPublishedLink(before?.unique_name ?? name_)
+      if (!linkSet) setPublishedLink(name_)
       // success stays on this view: the banner is the feedback
       setJustPublished(true)
       onPublished()
     } catch (failure) {
-      // A publish that did not happen keeps no link and no audience: a link name written for
-      // it would lock the field and hold the name for a playbook that never went out.
-      if (before) {
-        try {
-          await updatePlaybook(before.id, toPayload(before))
-        } catch {
-          // the failure said below is still the one to say
-        }
-      }
       // said the enterprise chat's way (onMutationError): a toast with the failure's own words,
-      // the dialog kept open on the playbook as it is read again below
+      // the dialog kept open on the playbook, and its input (the name typed, the audience
+      // picked) untouched, as other `LB | playbook.edit` refusals leave their dialog
       toast.error(failureMessage(failure, 'Something went wrong. Please try again'))
       // a refusal carries the clauses it refused, not just a sentence: they stay listed here
       const problems = failureResult<PublishResult>(failure)?.problems ?? []

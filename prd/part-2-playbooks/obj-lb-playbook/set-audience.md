@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook.f.audience, obj-lb-playbook.f.shared-with]
 writes_history: []
 edits_kinds: []
 reads: []
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -35,9 +34,10 @@ The PM first decided this one dialog decides who can view, with no separate Shar
 (Harshal Kotti, 2026-10-31). On 2026-11-04 Vinay Khatri asked for Share back on a Playbooks list row
 (dec.2026-11-04.playbook-row-menu-all-options), so **there are two ways now**: the Publish dialog,
 and the list's Share dialog, which writes the audience and the people the moment they change, on a
-draft too. There is still no Unpublish. Both write the row from the browser, with no server check
-(obj-lb-playbook.r.the-browser-writes-the-row-itself); the browser write is a gap
-(f.playbook-writes-skip-the-editor-check).
+draft too. There is still no Unpublish. Until LB-765 both wrote the row from the browser, with no
+server check (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed); the gap
+(f.playbook-writes-skip-the-editor-check) is closed for this field: both now call `set_audience`
+on `LB | playbook.edit` (obj-lb-playbook.r.every-write-checks-the-editor).
 
 ## 2. Rules
 
@@ -120,7 +120,7 @@ examples: [obj-lb-playbook.set-audience.x.ana-publishes-to-two-people, obj-lb-pl
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "shared_with: audience === 'restricted' ? people : [],"
+  - fe:data/playbookActions.ts "shared_with: JSON.stringify(audience === 'restricted' ? sharedWith : []),"
 ```
 
 #### obj-lb-playbook.set-audience.r.an-audience-change-alone-takes-no-version · A change of who can view alone writes no new version
@@ -142,8 +142,8 @@ sources:
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "A change of audience alone"
 ```
 
-#### obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back · A publish that fails takes the audience back
-**If** the publish fails after the audience was written, **then the system shall** put the row back as it was before, so who can view it does not change, and say the failure's own words.
+#### obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back · A publish that fails never changes who can view it
+**If** the publish fails, **then the system shall** not change who can view the playbook: since LB-765 the audience is written after the publish itself has landed, never before, so a failed publish leaves nothing to take back, and the dialog says the failure's own words.
 
 ```rule
 id: obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back
@@ -158,11 +158,13 @@ examples: [obj-lb-playbook.set-audience.x.the-publish-is-refused]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "A publish that did not happen keeps no link and no audience"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (!linkSet) await edit(setLinkNameInput(pb.id, name_))"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (audienceDirty) await edit(setAudienceInput(pb.id, audience, people))"
 ```
 
-Today the take-back is a second browser write, and if it also fails the audience stays changed
-(fe:clavia/playbooks/PublishPlaybookDialog.tsx "the failure said below is still the one to say").
+Until LB-765 the audience was written before the publish, and a failed publish took it back with
+a second browser write that could itself fail; the order is now reversed, so there is nothing to
+take back (fe:clavia/playbooks/PublishPlaybookDialog.tsx "a playbook that never goes live never claims a").
 
 ## 3. Examples
 

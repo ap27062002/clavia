@@ -1,0 +1,42 @@
+[
+ {
+  "id": "missing-action:obj-lb-playbook.set-audience",
+  "kind": "marked-not-built",
+  "book_id": "obj-lb-playbook.set-audience",
+  "part": "part-2-playbooks",
+  "target_says": "Choose who can view a published playbook. In the Publish dialog the owner picks who can view the playbook: Restricted, with the people they add, or everyone at the workspace. Pressing Publish (or Publish Changes) writes that choice on the playbook, with the link name (obj-lb-playbook.set-link-name), and then publishes (obj-lb-playbook-version.lb-playbook-publish). Who may then see it is obj-lb-playbook.r.who-may-see-a-playbook. Started from: screen.publish-playbook-dialog.publish-changes-publish, screen.share-playbook-dialog.invite, screen.share-playbook-dialog.remove-access, screen.share-playbook-dialog.general-access.",
+  "code_does": "The Publish dialog (and the separate Share dialog) writes audience and shared_with onto the row from the browser. No automation checks the person is the owner.",
+  "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"shared_with: audience === 'restricted' ? people : [],\"",
+  "severity": "normal",
+  "slice": "slice.obj-lb-playbook-set-audience",
+  "feature": "feat.playbooks-publish.scope.set-audience",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed: LB-765 (2026-11-15)",
+  "found_by": "find.py",
+  "hint": "",
+  "keep_near": [
+   "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"await updatePlaybook(before.id, toPayload(before))\""
+  ]
+ },
+ {
+  "id": "missing-action:obj-lb-playbook.set-link-name",
+  "kind": "marked-not-built",
+  "book_id": "obj-lb-playbook.set-link-name",
+  "part": "part-2-playbooks",
+  "target_says": "Give a playbook its link name at the first publish. Before a playbook's first publish, the Publish dialog offers a link name, `/playbooks/<name>`, which the owner may change. Pressing Publish writes it on the playbook, and from then on it is fixed. The copied link is `/playbooks/<name>/details` (obj-lb-playbook.r.a-link-opens-one-playbook). Started from: screen.publish-playbook-dialog.publish-changes-publish, screen.publish-playbook-dialog.link-name.",
+  "code_does": "The Publish dialog writes unique_name onto the row from the browser, then reads the holders again. No automation checks the person is the owner or that the name is free.",
+  "source": "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"unique_name: before.unique_name ?? name_,\"",
+  "severity": "normal",
+  "slice": "slice.obj-lb-playbook-set-link-name",
+  "feature": "feat.playbooks-publish.scope.set-link-name",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed: LB-765 (2026-11-15)",
+  "found_by": "find.py",
+  "hint": "",
+  "keep_near": [
+   "fe:clavia/playbooks/PublishPlaybookDialog.tsx \"const holders = await rereadHolders()\""
+  ]
+ }
+]

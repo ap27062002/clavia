@@ -9,16 +9,16 @@ import {
   ENTITY,
   detailsUrl,
   playbookPageUrl,
-  toPayload,
+  setAudienceInput,
   usePlaybook,
   usePlaybookEdit,
   useRefresh,
   useSharingConfig,
   useSignedInUser,
-  useUpdatePlaybook,
   personLabel,
   useUserNames,
   workspaceOffered,
+  failureMessage,
   type Audience,
   type PickerPerson,
   type PlaybookRow,
@@ -153,8 +153,8 @@ const VIEWER = { view: { label: 'Viewer' } }
  * and the dialog says so, with Publish.
  */
 export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: string; onClose: () => void }) {
-  const { playbook: row, loading, reread } = usePlaybook(playbookKey)
-  const updatePlaybook = useUpdatePlaybook()
+  const { playbook: row, loading } = usePlaybook(playbookKey)
+  const { edit } = usePlaybookEdit()
   const refresh = useRefresh()
   const session = useSignedInUser()
   const selfId = session.userId != null ? String(session.userId) : undefined
@@ -198,24 +198,22 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
   }, [listOpen])
   const closeList = useCallback(() => setListOpen(false), [])
 
-  /** One write, sent now; the update REPLACES the properties map, so it starts from the row as stored. */
+  /**
+   * One write, sent now, through `LB | playbook.edit`'s `set_audience` op
+   * (obj-lb-playbook.r.every-write-checks-the-editor, LB-765). Owner only; an archived
+   * playbook is refused, with its own words — shown here as other edit refusals are.
+   */
   const write = async (next: { audience: Audience; people: string[] }, done?: () => void) => {
     const was = mine
     setMine(next)
     setBusy(true)
     try {
-      const now = (await reread()) ?? row
-      if (!now) throw new Error('gone')
-      await updatePlaybook(now.id, {
-        ...toPayload(now),
-        audience: next.audience,
-        shared_with: next.audience === 'restricted' ? next.people : [],
-      })
+      await edit(setAudienceInput(playbookKey, next.audience, next.people))
       await refresh(ENTITY.playbook)
       done?.()
-    } catch {
+    } catch (failure) {
       setMine(was)
-      toast('Something went wrong')
+      toast(failureMessage(failure, 'Something went wrong'))
     } finally {
       setBusy(false)
     }

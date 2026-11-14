@@ -23,7 +23,7 @@
 
 import { useCallback, useMemo } from 'react'
 
-import { useData, useStorageChunks, useUpdateRecord } from '@/lib/data'
+import { useData, useStorageChunks } from '@/lib/data'
 
 import { ENTITY, extractPage, toPayload, type LeafFilter } from './bindings'
 
@@ -385,11 +385,10 @@ export function usePlaybookVersions(playbookKey: string | undefined) {
 // A playbook is made, renamed, described and its clauses and sections written ONLY through
 // automations that check the person (obj-lb-playbook.r.every-write-checks-the-editor):
 // `useCreatePlaybookDraft` and `usePlaybookEdit` in ./playbookActions. No hook here creates,
-// changes or deletes a clause row. What is still written straight onto the playbook row has
-// no automation yet: who can view it and its link name (the Publish and Share dialogs), and
-// the link to the agent's own playbook (the chat's import).
-
-export const useUpdatePlaybook = () => useUpdateRecord<PlaybookRow>(ENTITY.playbook)
+// changes or deletes a clause row. Since LB-765, that automation also covers who may view a
+// published playbook and its link name (`set_audience`, `set_link_name`, the Publish and
+// Share dialogs) and the link to the agent's own playbook (`set_source_eb`, the chat's
+// import): no hook in this file writes a playbook row straight from the browser any more.
 
 /** The fields of a playbook a person can change in one write. The record id is never one. */
 export type PlaybookEdits = Partial<Omit<PlaybookRow, 'id' | 'playbook_key'>>
@@ -417,24 +416,6 @@ export function playbookTextEdits(
     ...(now.name !== was.name ? { name: now.name } : {}),
     ...(now.description !== was.description ? { description: now.description } : {}),
   }
-}
-
-/**
- * The one way to write a person's edits to a playbook: read the row again, lay only the
- * edited fields on it, write. A row that cannot be read now (gone, or the read failed) is
- * not written from an older copy; the write is refused with an error.
- */
-export function useEditPlaybook(playbookKey: string | undefined) {
-  const { reread } = usePlaybook(playbookKey)
-  const update = useUpdatePlaybook()
-  return useCallback(
-    async (edits: PlaybookEdits): Promise<PlaybookRow | undefined> => {
-      const stored = await reread()
-      if (!stored) throw new Error('This playbook could not be read again before saving.')
-      return update(stored.id, playbookWriteOf(stored, edits))
-    },
-    [reread, update],
-  )
 }
 
 // ─── Keys ────────────────────────────────────────────────────────────────────

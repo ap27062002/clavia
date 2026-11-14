@@ -373,7 +373,7 @@ automation puts back a version row whose last step failed, and the next publish 
 number.
 
 #### obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes · The dialog waits while a publish runs
-**While** a publish runs, **the system shall** show "Publishing…" on the button, take no second press, keep the dialog open, and on the answer either show the Published banner with Done, or keep the dialog open with a message in the failure's own words, putting back the link name and who can view it as they were.
+**While** a publish runs, **the system shall** show "Publishing…" on the button, take no second press, keep the dialog open, and on the answer either show the Published banner with Done, or keep the dialog open with a message in the failure's own words. Since LB-765 the link name and who can view it are written only after the publish itself lands, so a failed publish never writes them in the first place, and there is nothing to put back.
 
 ```rule
 id: obj-lb-playbook-version.lb-playbook-publish.r.the-dialog-waits-while-it-publishes
@@ -389,7 +389,7 @@ proofs: []
 sources:
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "{busy ? 'Publishing…' : published ? 'Publish Changes' : 'Publish'}"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "const canPublish = gate.canPublish && !busy"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "await updatePlaybook(before.id, toPayload(before))"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (!linkSet) await edit(setLinkNameInput(pb.id, name_))"
   - fe:clavia/playbooks/PublishPlaybookDialog.tsx "toast.error(failureMessage(failure, 'Something went wrong. Please try again'))"
 ```
 

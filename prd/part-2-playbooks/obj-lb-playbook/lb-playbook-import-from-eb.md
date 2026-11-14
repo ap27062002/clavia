@@ -37,9 +37,11 @@ only, page by page. The PM decided an import writes no version row
 (obj-lb-playbook-version.r.a-version-is-made-only-on-publish-and-duplicate), and v7 writes none
 (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "It writes no version: a version is what a publish takes").
 
-The newer-wins check is in the browser, not in the automation. Before the call, the browser also
-writes our row itself to tag it, with no server check
-(obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first).
+The newer-wins check is in the browser, not in the automation. Before the call, until LB-765 the
+browser also wrote our row itself to tag it, with no server check
+(obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first, removed); since
+LB-765 it calls `set_source_eb` on `LB | playbook.edit` instead
+(obj-lb-playbook.r.every-write-checks-the-editor).
 
 ## 2. Rules
 
@@ -66,16 +68,16 @@ Today the browser also brings in a canvas that arrived after the page opened eve
 than our last change (the `askedHere` path), so there the older copy wins. That is a code gap,
 f.playbook-import-older-copy-when-asked.
 
-#### obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first · Before the first import into a playbook, the browser tags our row itself
-**When** our playbook does not yet hold the agent playbook's id, **the system shall**, today, first save the sheet's typing, then let the browser read our row again and write it itself with only that id changed, and only then call the import.
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first · Until LB-765, before the first import into a playbook, the browser tagged our row itself
+**The system shall not** let the browser tag our row with the agent playbook's id itself. Until LB-765 it did: first the sheet's typing was saved, then the browser read our row again and wrote it itself with only that id changed, and only then called the import. Since LB-765 the browser calls `set_source_eb` on `LB | playbook.edit` instead, before the import, and saves the sheet's typing first the same way.
 
 ```rule
 id: obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first
-ears: event
+ears: ubiquitous
 uses: [obj-lb-playbook.f.source-eb-playbook-id]
 cases: [who-may]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause]
@@ -85,8 +87,8 @@ sources:
   - fe:clavia/playbooks/ImportAgentPlaybook.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
 ```
 
-This write goes round the editor check the PM asked for
-(obj-lb-playbook.r.every-write-checks-the-editor). The gap is f.playbook-writes-skip-the-editor-check.
+Since LB-765 this write goes through the editor check the PM asked for
+(obj-lb-playbook.r.every-write-checks-the-editor): fe:clavia/playbooks/ImportAgentPlaybook.tsx "await edit(setSourceEbInput(playbookKey, agent.entityId))". The gap f.playbook-writes-skip-the-editor-check is closed for this field.
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-new-agent-playbook-makes-a-new-draft · A first import makes a new draft
 **When** no playbook of ours holds the agent playbook's id, **the system shall** make a new draft with the key `eb-` and the agent's name in lower case with dashes (a number added when taken), the agent's name and description, version 1, the time now and both agent ids; the person who ran it owns it, and the chat moves onto it.

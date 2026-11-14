@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-2-play
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "the playbook's card under a reply" on Playbook chat (a reply that built or changed the playbook); "Autosave: a reply ends" on Playbook chat (`event: auto`, when the agent's reply ends).
 - **Where the code starts it:** `screen.playbook-chat.reply-done`, `screen.playbook-chat.reply-card`.
-- **Its own rules:** 13 (7 decided, 5 today, 1 unknown).
+- **Its own rules:** 13 (7 decided, 1 removed, 4 today, 1 unknown).
 - **Linked things it reaches:** 3 rows. **People part way through:** 0 rows.
 - **At a glance:** obj-lb-contract-review-clause.l.playbook-clause → keep; obj-lb-playbook-clause.l.playbook → cascade; obj-lb-playbook.l.source-eb-playbook → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -34,9 +34,11 @@ only, page by page. The PM decided an import writes no version row
 (obj-lb-playbook-version.r.a-version-is-made-only-on-publish-and-duplicate), and v7 writes none
 (be:entities/WORKFLOW_DEFINITION/6ae1a3d90b29da15b98ab40e_7.json "It writes no version: a version is what a publish takes").
 
-The newer-wins check is in the browser, not in the automation. Before the call, the browser also
-writes our row itself to tag it, with no server check
-(obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first).
+The newer-wins check is in the browser, not in the automation. Before the call, until LB-765 the
+browser also wrote our row itself to tag it, with no server check
+(obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first, removed); since
+LB-765 it calls `set_source_eb` on `LB | playbook.edit` instead
+(obj-lb-playbook.r.every-write-checks-the-editor).
 
 (from [part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md))
 
@@ -48,9 +50,9 @@ writes our row itself to tag it, with no server check
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause: Given Ana's draft "Vendor MSA" has 12 clauses and was built by hand, so it holds no agent id. When in its chat Ana asks the agent to add a clause on audit rights, and the reply ends. Then the browser writes "Vendor MSA" with the agent playbook's id, then calls the import; "Vendor MSA" now has 13 clauses, the new one on audit rights, and is still a draft at version 1; no warning is shown; read back: the sheet beside the chat, read again, shows the audit rights clause.
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.an-older-canvas-is-left: Given the agent's last canvas for "Vendor MSA" is from 10:00; Ana edited a clause on the sheet at 10:05. When Ana opens the chat again at 10:10. Then nothing is brought in, and Ana's edit of 10:05 stays.
 
-#### obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first · Before the first import into a playbook, the browser tags our row itself
-**When** our playbook does not yet hold the agent playbook's id, **the system shall**, today, first save the sheet's typing, then let the browser read our row again and write it itself with only that id changed, and only then call the import.
-- Status: today.
+#### obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first · Until LB-765, before the first import into a playbook, the browser tagged our row itself
+**The system shall not** let the browser tag our row with the agent playbook's id itself. Until LB-765 it did: first the sheet's typing was saved, then the browser read our row again and wrote it itself with only that id changed, and only then called the import. Since LB-765 the browser calls `set_source_eb` on `LB | playbook.edit` instead, before the import, and saves the sheet's typing first the same way.
+- Status: removed.
 - Example obj-lb-playbook.lb-playbook-import-from-eb.x.the-agent-adds-a-clause: Given Ana's draft "Vendor MSA" has 12 clauses and was built by hand, so it holds no agent id. When in its chat Ana asks the agent to add a clause on audit rights, and the reply ends. Then the browser writes "Vendor MSA" with the agent playbook's id, then calls the import; "Vendor MSA" now has 13 clauses, the new one on audit rights, and is still a draft at version 1; no warning is shown; read back: the sheet beside the chat, read again, shows the audit rights clause.
 
 #### obj-lb-playbook.lb-playbook-import-from-eb.r.a-new-agent-playbook-makes-a-new-draft · A first import makes a new draft
@@ -137,7 +139,7 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **call-fails**: [obj-lb-playbook.lb-playbook-import-from-eb.r.a-skipped-import-says-why](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) · An import that brings nothing in says why (today).
-- **changed-while-open**: [obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) · Before the first import into a playbook, the browser tags our row itself (today).
+- **changed-while-open**: [obj-lb-playbook.lb-playbook-import-from-eb.r.the-browser-tags-our-row-first](../part-2-playbooks/obj-lb-playbook/lb-playbook-import-from-eb.md) · Until LB-765, before the first import into a playbook, the browser tagged our row itself (removed).
 - **copy**: n/a, a copy holds no agent id, so no import ever writes into it (obj-lb-playbook.lb-playbook-duplicate).
 - **deleted-link**: [e-playbook.r.a-gone-agent-playbook-is-skipped](../part-2-playbooks/e-playbook/00-about.md) · An agent's playbook that is gone, empty or has no clause ids is skipped with a reason (today).
 - **empty-input**: [e-playbook.r.a-gone-agent-playbook-is-skipped](../part-2-playbooks/e-playbook/00-about.md) · An agent's playbook that is gone, empty or has no clause ids is skipped with a reason (today).

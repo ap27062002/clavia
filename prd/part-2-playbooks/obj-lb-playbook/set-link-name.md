@@ -13,7 +13,6 @@ writes_fields: [obj-lb-playbook.f.unique-name]
 writes_history: []
 edits_kinds: []
 reads: []
-ours: no-code-yet
 status: draft
 old_ids: []
 ---
@@ -29,12 +28,15 @@ Before a playbook's first publish, the Publish dialog offers a link name, `/play
 the owner may change. Pressing Publish writes it on the playbook, and from then on it is fixed. The
 copied link is `/playbooks/<name>/details` (obj-lb-playbook.r.a-link-opens-one-playbook).
 
-The PM decided a link name is unique across every kind of artifact, not only playbooks. **Today it
-is checked in the browser, against playbooks only, before and again after the write**, and nothing
+The PM decided a link name is unique across every kind of artifact, not only playbooks. Since
+LB-765 it is checked once, server-side, by `set_link_name` on `LB | playbook.edit`
+(obj-lb-playbook.r.every-write-checks-the-editor) — still against playbooks only, not every kind
+of artifact, so that part of the gap (q.playbook-link-name-scope's "every kind of artifact" is
+not yet built) stays. Until LB-765 the write itself was a browser write, checked in the browser
+before and again after it (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed); nothing
 on the store keeps two rows from holding one name
-(fe:data/playbooks.ts "Two rows can hold one name: nothing on the store stops it"). The write
-itself is a browser write (obj-lb-playbook.r.the-browser-writes-the-row-itself). This page is the
-target.
+(fe:data/playbooks.ts "Two rows can hold one name: nothing on the store stops it"), so the second,
+server-side check is what actually holds the line now.
 
 ## 2. Rules
 
@@ -54,7 +56,7 @@ examples: [obj-lb-playbook.set-link-name.x.ana-picks-vendor-msa]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "unique_name: before.unique_name ?? name_,"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "if (!linkSet) await edit(setLinkNameInput(pb.id, name_))"
   - be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "Set at the first publish and never changed after"
 ```
 
@@ -102,7 +104,7 @@ sources:
 ```
 
 #### obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link · A publish that does not happen keeps no link name
-**If** the publish fails or is refused after the link name was written, **then the system shall** take the link name back, so the field stays open and the name is not held for a playbook that never went out.
+**If** the publish fails or is refused, **then the system shall** not write a link name for it: since LB-765 `set_link_name` is sent after the publish has landed, never before, so the field stays open and the name is never held for a playbook that never went out.
 
 ```rule
 id: obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link
@@ -117,8 +119,11 @@ examples: [obj-lb-playbook.set-link-name.x.a-refused-publish-frees-the-name]
 proofs: []
 sources:
   - pm:answers.md "the server does the same small things the browser does today"
-  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "it would lock the field and hold the name for a playbook that never went out"
+  - fe:clavia/playbooks/PublishPlaybookDialog.tsx "a playbook that never goes live never claims a"
 ```
+
+Until LB-765 the link name was written before the publish, and a failed publish took it back
+with a second browser write; the order is now reversed, so there is nothing to take back.
 
 ## 3. Examples
 

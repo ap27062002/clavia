@@ -59,10 +59,12 @@ three fields are required by the store.
 | obj-lb-playbook.f.created-time | created | `createdTime` | date | no | no | n/a: a time, not an id | when the row was made. The platform stamps it | fe:data/playbooks.ts "createdTime?: number" |
 | obj-lb-playbook.f.modified-time | modified | `modifiedTime` | date | no | no | n/a: a time, not an id | when the row was last saved. The platform stamps it. The list does not show it; it shows `updated_at` | fe:data/playbooks.ts "modifiedTime?: number" |
 
-**Every update replaces the whole row.** A write that leaves a field out blanks it. Rename and the
-Publish and Share dialogs read the row again just before they write
-(fe:data/playbooks.ts "The row as it is stored NOW, read again rather than taken from the last render."),
-and the import's tag write lays only its own field on a fresh read (obj-lb-playbook.r.the-browser-writes-the-row-itself). The name, the description and a new playbook go through automations instead, which write field by field (obj-lb-playbook.r.every-write-checks-the-editor).
+**Every update replaces the whole row.** A write that leaves a field out blanks it. Since LB-765,
+Rename, Publish, Share and the import's tag write no longer read the row and write it back
+themselves: every one of them is an op on `LB | playbook.edit`, which writes only the fields the
+op lists on top of the row as it is stored on the server, field by field
+(obj-lb-playbook.r.every-write-checks-the-editor). A read-then-write of the whole row by the
+browser is now history (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed).
 
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
@@ -169,8 +171,8 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 
 ## 9. Always-true rules
 
-#### obj-lb-playbook.r.the-browser-writes-the-row-itself · Today the browser still writes who can view a playbook, its link name and its agent link itself
-**The system shall**, today, let the browser change a playbook's audience, people and link name (the Publish and Share dialogs) and its link to the agent's own playbook (the chat's import) by writing the row itself, with no automation in between and no check on the server, as no automation has an op for them yet; a new playbook, its name and its description go through automations that check the person (obj-lb-playbook.r.every-write-checks-the-editor); each direct write replaces the whole row, so it first reads the row again and lays its change on that fresh row (obj-lb-playbook.r.a-write-changes-only-what-was-edited); the store's own update stays open, so a caller who goes round the screens can still write the row; and when two people write at once the last write wins.
+#### obj-lb-playbook.r.the-browser-writes-the-row-itself · Until LB-765, the browser wrote who can view a playbook, its link name and its agent link itself
+**The system shall not** let the browser change a playbook's audience, people, link name or its link to the agent's own playbook by writing the row itself. Until LB-765 it did, with no automation in between and no check on the server, because no automation had an op for them; a new playbook, its name and its description already went through automations that check the person (obj-lb-playbook.r.every-write-checks-the-editor). LB-765 added `set_audience`, `set_link_name` and `set_source_eb` to `LB | playbook.edit`, so these three writes now go through it too, under obj-lb-playbook.r.every-write-checks-the-editor, like every other playbook write.
 
 ```rule
 id: obj-lb-playbook.r.the-browser-writes-the-row-itself
@@ -178,7 +180,7 @@ ears: ubiquitous
 uses: [obj-lb-playbook.c.may-edit]
 cases: [who-may, same-time]
 states: []
-status: today
+status: removed
 decision: none
 questions: []
 examples: [obj-lb-playbook.x.a-direct-call-renames-a-playbook, obj-lb-playbook.x.two-renames-the-last-one-stands]
@@ -210,10 +212,9 @@ examples: [obj-lb-playbook.x.the-stale-tab-keeps-the-publish]
 proofs: []
 sources:
   - pm:answers.md "yes, use the recommended option for each of the small two-way questions of part-2-playbooks"
-  - fe:data/playbooks.ts "const stored = await reread()"
   - fe:data/playbooks.ts "return { ...toPayload(stored), ...edits }"
   - fe:clavia/playbooks/usePlaybookEditor.ts "const result = await edit(editOpInput(key, op))"
-  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "await editPlaybook({ source_eb_playbook_id: agent.entityId })"
+  - fe:clavia/playbooks/ImportAgentPlaybook.tsx "await edit(setSourceEbInput(playbookKey, agent.entityId))"
   - be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "read for nothing, never written from here"
 ```
 
@@ -231,11 +232,13 @@ then:
 proof: none
 ```
 
-These are the checks the browser makes today, before it writes. They are not lost: under
-obj-lb-playbook.r.every-write-checks-the-editor they move into the automations.
+These are the checks the browser makes before it writes. Under
+obj-lb-playbook.r.every-write-checks-the-editor they move into the automations, or (LB-765) have
+already moved.
 - Rename is held back while the name is blank or unchanged (fe:clavia/playbooks/playbookRowDialogs.tsx "const can = !!typed && typed !== was && !busy").
 - The sheet sends only what was edited since its last save, as `LB | playbook.edit` ops that write field by field, so an agent's edit to another field is kept (fe:clavia/playbooks/playbookEdits.ts "sends the differences as the automation's ops, ONE AT A TIME").
-- The link name is checked for playbooks only, before and again after it is written.
+- The link name is checked for playbooks only, once, by `set_link_name` itself; since LB-765 the
+  browser no longer re-checks it after the write (obj-lb-playbook.set-link-name).
 
 ```example
 id: obj-lb-playbook.x.a-direct-call-renames-a-playbook
@@ -295,15 +298,21 @@ is f.playbook-writes-skip-the-editor-check in prd-work/findings.md.
 
 Two of these automations are deployed now (LB-295 to LB-299, LB-302, LB-310 and LB-300).
 `LB | playbook.edit` does rename, set_description, add_clause, edit_clause, remove_clauses,
-rename_section and reorder. It refuses an anonymous caller, then anyone but the owner, then an
+rename_section and reorder, and (LB-765, v11 on QA) set_audience, set_link_name and
+set_source_eb. It refuses an anonymous caller, then anyone but the owner, then an
 archived playbook, and writes nothing then
 (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "idOf(hit.ownerUserId) != me").
 It writes only the fields it lists, and never the status, the version or the published version
 (be:entities/WORKFLOW_DEFINITION/6ae9162c9be7ac5b0797fb4b_3.json "never written from here"); it writes no history row. `LB | playbook.create` refuses
 anyone without the Legal role or an Admin role (be:entities/WORKFLOW_DEFINITION/6ae9156156566c7449e7fec5_2.json "var isLegal = LEGAL_ROLE_IDS.some(").
-Nothing in the app calls either one yet, so the browser still writes the rows itself
-(obj-lb-playbook.r.the-browser-writes-the-row-itself) and the action pages keep their mark. The edit
-automation saved here lets only the owner edit, while the PM decided an editor may too
+The app now calls `set_audience`, `set_link_name` and `set_source_eb` too (LB-765): the Publish
+dialog, the list's Share dialog and the chat's import no longer write these fields on the row
+themselves (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed), and the two action
+pages that were `ours: no-code-yet` for them (obj-lb-playbook.set-audience,
+obj-lb-playbook.set-link-name) now have code. The edit automation's `set_audience` and
+`set_link_name` still let only the owner in, matching the PM's decision for those two ops
+(q.playbook-sharing-who-publishes); `set_source_eb` lets an Admin or a Contributor on the
+playbook's own chat edit too, same as the rest of the edit automation
 (obj-lb-playbook.r.editors-are-the-owner-and-chat-openers). On QA, Atlas LB-637 changed the edit,
 import and restore automations to let an Admin or a Contributor on the playbook's own chat edit too,
 and to refuse anyone else; UAT's copies still let the owner alone, so that part of the gap stays
@@ -1296,8 +1305,8 @@ proof: none
 | merge | n/a: playbooks are never merged; no automation folds two into one | be:entities/ENTITY_TYPE/OBJ_lb_playbook_4.json "A negotiation playbook: the positions Clavia checks a contract against." |
 | rename | obj-lb-playbook.rename | fe:clavia/playbooks/playbookRowDialogs.tsx "await edit({ playbook_key: row.playbook_key, op: 'rename', name: to })" |
 | edit the description | obj-lb-playbook.edit-description | fe:clavia/playbooks/playbookEdits.ts "if (draft.description !== saved.description) return { op: 'set_description', description: draft.description }" |
-| choose who can view | obj-lb-playbook.set-audience | fe:clavia/playbooks/playbookRowDialogs.tsx "await updatePlaybook(now.id, {" |
-| set the link name | obj-lb-playbook.set-link-name | fe:clavia/playbooks/PublishPlaybookDialog.tsx "await updatePlaybook(before.id, {" |
+| choose who can view | obj-lb-playbook.set-audience | fe:clavia/playbooks/playbookRowDialogs.tsx "await edit(setAudienceInput(playbookKey, next.audience, next.people))" |
+| set the link name | obj-lb-playbook.set-link-name | fe:clavia/playbooks/PublishPlaybookDialog.tsx "await edit(setLinkNameInput(pb.id, name_))" |
 | hand to a new owner | obj-lb-playbook.change-owner | pm:answers.md "the owner, or an Admin on the Legal team, may hand a playbook to a new owner" |
 | keep the chat id | obj-lb-playbook.save-chat-id | pm:answers.md "the playbook keeps the id of its chat, so any editor on any device opens the same chat" |
 

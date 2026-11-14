@@ -2908,8 +2908,8 @@
    "slice": "slice.obj-lb-playbook-set-audience",
    "feature": "feat.playbooks-publish.scope.set-audience",
    "level": "",
-   "status": "confirmed",
-   "reason": "",
+   "status": "dropped",
+   "reason": "fixed: LB-765 (2026-11-15)",
    "found_by": "find.py",
    "hint": "",
    "keep_near": [
@@ -2928,8 +2928,8 @@
    "slice": "slice.obj-lb-playbook-set-link-name",
    "feature": "feat.playbooks-publish.scope.set-link-name",
    "level": "",
-   "status": "confirmed",
-   "reason": "",
+   "status": "dropped",
+   "reason": "fixed: LB-765 (2026-11-15)",
    "found_by": "find.py",
    "hint": "",
    "keep_near": [
@@ -13982,8 +13982,8 @@
    "slice": "slice.obj-lb-playbook-set-audience",
    "feature": "feat.playbooks-publish.scope.set-audience",
    "level": "",
-   "status": "confirmed",
-   "reason": "",
+   "status": "dropped",
+   "reason": "fixed: LB-765 (2026-11-15)",
    "found_by": "find.py",
    "hint": "",
    "keep_near": [

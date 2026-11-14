@@ -24,12 +24,15 @@ Before a playbook's first publish, the Publish dialog offers a link name, `/play
 the owner may change. Pressing Publish writes it on the playbook, and from then on it is fixed. The
 copied link is `/playbooks/<name>/details` (obj-lb-playbook.r.a-link-opens-one-playbook).
 
-The PM decided a link name is unique across every kind of artifact, not only playbooks. **Today it
-is checked in the browser, against playbooks only, before and again after the write**, and nothing
+The PM decided a link name is unique across every kind of artifact, not only playbooks. Since
+LB-765 it is checked once, server-side, by `set_link_name` on `LB | playbook.edit`
+(obj-lb-playbook.r.every-write-checks-the-editor) — still against playbooks only, not every kind
+of artifact, so that part of the gap (q.playbook-link-name-scope's "every kind of artifact" is
+not yet built) stays. Until LB-765 the write itself was a browser write, checked in the browser
+before and again after it (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed); nothing
 on the store keeps two rows from holding one name
-(fe:data/playbooks.ts "Two rows can hold one name: nothing on the store stops it"). The write
-itself is a browser write (obj-lb-playbook.r.the-browser-writes-the-row-itself). This page is the
-target.
+(fe:data/playbooks.ts "Two rows can hold one name: nothing on the store stops it"), so the second,
+server-side check is what actually holds the line now.
 
 (from [part-2-playbooks/obj-lb-playbook/set-link-name.md](../part-2-playbooks/obj-lb-playbook/set-link-name.md))
 
@@ -52,7 +55,7 @@ target.
 - Example obj-lb-playbook.set-link-name.x.ana-picks-vendor-msa: Given Ana's draft "Vendor MSA!" has the key playbook-a1b2c3, and no artifact holds vendor-msa. When Ana opens Publish, types "Vendor  MSA!" in the link field, and presses Publish. Then the link name is vendor-msa, with no dash at the end; on her next open of Publish the field is locked; read back: Ben opens `/playbooks/vendor-msa/details` and sees the published "Vendor MSA!".
 
 #### obj-lb-playbook.set-link-name.r.a-failed-publish-keeps-no-link · A publish that does not happen keeps no link name
-**If** the publish fails or is refused after the link name was written, **then the system shall** take the link name back, so the field stays open and the name is not held for a playbook that never went out.
+**If** the publish fails or is refused, **then the system shall** not write a link name for it: since LB-765 `set_link_name` is sent after the publish has landed, never before, so the field stays open and the name is never held for a playbook that never went out.
 - Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.set-link-name.x.a-refused-publish-frees-the-name: Given Ana's draft "NDA" has a clause the publish refuses. When Ana picks nda-mutual and presses Publish. Then the publish is refused, and "NDA" holds no link name; read back: Ben can then pick nda-mutual for his own playbook.
 

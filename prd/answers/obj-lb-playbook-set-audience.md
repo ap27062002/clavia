@@ -31,9 +31,10 @@ The PM first decided this one dialog decides who can view, with no separate Shar
 (Harshal Kotti, 2026-10-31). On 2026-11-04 Vinay Khatri asked for Share back on a Playbooks list row
 (dec.2026-11-04.playbook-row-menu-all-options), so **there are two ways now**: the Publish dialog,
 and the list's Share dialog, which writes the audience and the people the moment they change, on a
-draft too. There is still no Unpublish. Both write the row from the browser, with no server check
-(obj-lb-playbook.r.the-browser-writes-the-row-itself); the browser write is a gap
-(f.playbook-writes-skip-the-editor-check).
+draft too. There is still no Unpublish. Until LB-765 both wrote the row from the browser, with no
+server check (obj-lb-playbook.r.the-browser-writes-the-row-itself, removed); the gap
+(f.playbook-writes-skip-the-editor-check) is closed for this field: both now call `set_audience`
+on `LB | playbook.edit` (obj-lb-playbook.r.every-write-checks-the-editor).
 
 (from [part-2-playbooks/obj-lb-playbook/set-audience.md](../part-2-playbooks/obj-lb-playbook/set-audience.md))
 
@@ -67,8 +68,8 @@ draft too. There is still no Unpublish. Both write the row from the browser, wit
 - Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.set-audience.x.narrowed-to-the-workspace: Given "Vendor MSA" is published as v3, Restricted to Ben and Chen, with no clause changed since. When Ana opens Publish, picks Everyone at the workspace, and presses Publish Changes. Then the audience is workspace and no people are kept; no v4 is made; read back: Sam's Playbooks list, read again, shows "Vendor MSA"; its Versions list still ends at v3.
 
-#### obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back · A publish that fails takes the audience back
-**If** the publish fails after the audience was written, **then the system shall** put the row back as it was before, so who can view it does not change, and say the failure's own words.
+#### obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back · A publish that fails never changes who can view it
+**If** the publish fails, **then the system shall** not change who can view the playbook: since LB-765 the audience is written after the publish itself has landed, never before, so a failed publish leaves nothing to take back, and the dialog says the failure's own words.
 - Status: decided; answered: q.obj-lb-playbook-server-keeps-todays-details.
 - Example obj-lb-playbook.set-audience.x.the-publish-is-refused: Given Ana's draft "Vendor MSA" has a clause the publish refuses. When Ana picks Restricted with Ben and presses Publish. Then the publish is refused, and the dialog says why; the audience goes back to none, so Ben does not see the draft; read back: Ben's Playbooks list, read again, has no "Vendor MSA".
 
@@ -96,13 +97,13 @@ None: no history rule names this action.
 ## 7. Other cases
 
 - **call-fails**: [obj-lb-playbook.set-audience.x.the-publish-is-refused](../part-2-playbooks/obj-lb-playbook/set-audience.md). Given Ana's draft "Vendor MSA" has a clause the publish refuses. When Ana picks Restricted with Ben and presses Publish. Then the publish is refused, and the dialog says why; the audience goes back to none, so Ben does not see the draft; read back: Ben's Playbooks list, read again, has no "Vendor MSA".
-- **changed-while-open**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser still writes who can view a playbook, its link name and its agent link itself (today).
+- **changed-while-open**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Until LB-765, the browser wrote who can view a playbook, its link name and its agent link itself (removed).
 - **copy**: n/a, a copy never takes the audience (obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries).
 - **deleted-link**: [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; answered: q.obj-lb-playbook-version-publish-history-row).
 - **empty-input**: [obj-lb-playbook.set-audience.r.restricted-keeps-people-and-workspace-drops-them](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Restricted keeps the chosen people; the workspace drops them (unknown; open: q.playbook-sharing-view-choices).
 - **outside**: n/a, nobody is told by message that they were given access; nothing leaves Legal Brain.
-- **part-done**: [obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back](../part-2-playbooks/obj-lb-playbook/set-audience.md) · A publish that fails takes the audience back (decided; answered: q.obj-lb-playbook-server-keeps-todays-details).
-- **same-time**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser still writes who can view a playbook, its link name and its agent link itself (today).
+- **part-done**: [obj-lb-playbook.set-audience.r.a-failed-publish-takes-the-audience-back](../part-2-playbooks/obj-lb-playbook/set-audience.md) · A publish that fails never changes who can view it (decided; answered: q.obj-lb-playbook-server-keeps-todays-details).
+- **same-time**: [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Until LB-765, the browser wrote who can view a playbook, its link name and its agent link itself (removed).
 - **time**: n/a, the audience takes effect when the publish lands.
 - **who-may**: [obj-lb-playbook.set-audience.r.only-the-owner-sets-who-can-view](../part-2-playbooks/obj-lb-playbook/set-audience.md) · Only the owner sets who can view a playbook and its link name (unknown; open: q.playbook-sharing-who-publishes).
 
@@ -112,7 +113,7 @@ None: no history rule names this action.
 
 ## 9. Rules on other pages that decide part of this
 
-- [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Today the browser still writes who can view a playbook, its link name and its agent link itself (today).
+- [obj-lb-playbook.r.the-browser-writes-the-row-itself](../part-2-playbooks/obj-lb-playbook/00-about.md) · Until LB-765, the browser wrote who can view a playbook, its link name and its agent link itself (removed).
 - [obj-lb-playbook.lb-playbook-duplicate.r.what-the-copy-carries](../part-2-playbooks/obj-lb-playbook/lb-playbook-duplicate.md) · The copy carries the name, the description, what it applies to and the clauses, and nothing about who sees it (today).
 - [conv.deleted-link.r.a-deleted-link-reads-as-deleted](../conventions/deleted-link.md) · A link to a thing that is gone shows a plain deleted state (decided; answered: q.obj-lb-playbook-version-publish-history-row).
 

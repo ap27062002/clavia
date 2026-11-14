@@ -196,6 +196,13 @@ export type EditPlaybookResult = AutomationOutcome & {
   created?: EditedClause[]
   updated?: EditedClause[]
   deleted?: EditedClause[]
+  /** set_audience's own answer fields (LB-765), echoed back. */
+  audience?: 'restricted' | 'workspace'
+  shared_with?: string
+  /** set_link_name's own answer field (LB-765). */
+  link_name?: string
+  /** set_source_eb's own answer field (LB-765). */
+  source_eb_playbook_id?: string
 }
 
 /**
@@ -214,6 +221,39 @@ export function usePlaybookEdit() {
     'This change could not be saved.',
   )
   return { edit: call, isPending, error, reset }
+}
+
+/**
+ * `set_audience`, through `LB | playbook.edit` (LB-765): who may see a published playbook.
+ * Owner only; an archived playbook is refused. `sharedWith` is sent only when `audience` is
+ * `'restricted'` — the automation ignores it otherwise, but sending the stale list would read
+ * oddly in the run's own history.
+ */
+export function setAudienceInput(playbookKey: string, audience: 'workspace' | 'restricted', sharedWith: string[]): EditPlaybookInput {
+  return {
+    playbook_key: playbookKey,
+    op: 'set_audience',
+    audience,
+    shared_with: JSON.stringify(audience === 'restricted' ? sharedWith : []),
+  }
+}
+
+/**
+ * `set_link_name`, through `LB | playbook.edit` (LB-765): the playbook's public link name.
+ * Owner only; a blank name, a name another live playbook uses, or an archived playbook is
+ * refused, and nothing is written.
+ */
+export function setLinkNameInput(playbookKey: string, linkName: string): EditPlaybookInput {
+  return { playbook_key: playbookKey, op: 'set_link_name', link_name: linkName }
+}
+
+/**
+ * `set_source_eb`, through `LB | playbook.edit` (LB-765): the link to the agent's own
+ * playbook record (`source_eb_playbook_id`). The owner or a chat Admin/Contributor, not the
+ * owner alone — the chat import can land for any editor.
+ */
+export function setSourceEbInput(playbookKey: string, sourceEbPlaybookId: string): EditPlaybookInput {
+  return { playbook_key: playbookKey, op: 'set_source_eb', source_eb_playbook_id: sourceEbPlaybookId }
 }
 
 export type CreatePlaybookResult = AutomationOutcome & {

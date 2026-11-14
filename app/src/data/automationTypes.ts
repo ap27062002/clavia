@@ -717,7 +717,7 @@ export type RestorePlaybookVersionInput = {
   by_member_key?: string
 }
 
-/** [body] The seven changes `LB | playbook.edit` makes; any other is refused. */
+/** [body] The ten changes `LB | playbook.edit` makes; any other is refused. */
 export type EditPlaybookOp =
   | 'rename'
   | 'set_description'
@@ -726,6 +726,9 @@ export type EditPlaybookOp =
   | 'remove_clauses'
   | 'rename_section'
   | 'reorder'
+  | 'set_audience'
+  | 'set_link_name'
+  | 'set_source_eb'
 
 /**
  * `LB | playbook.edit`. EVERY input is a string: `fields`, `clause_keys` and `order` are
@@ -757,6 +760,18 @@ export type EditPlaybookInput = {
   to?: string
   /** reorder: a JSON list of `{clause_key, section}`, every clause of the playbook once. */
   order?: string
+  /** set_audience: `"restricted"` or `"workspace"`. Owner only; archived refused (LB-765). */
+  audience?: 'restricted' | 'workspace'
+  /** set_audience: a JSON list of platform user id strings, sent when `audience` is
+   *  `"restricted"` (LB-765). */
+  shared_with?: string
+  /** set_link_name: the playbook's public link name, written to the row's `unique_name`
+   *  field. Owner only; blank, or a name another live playbook uses, is refused, and so is
+   *  an archived playbook (LB-765). */
+  link_name?: string
+  /** set_source_eb: the link to the agent's own playbook record. The owner or a chat
+   *  Admin/Contributor (LB-765). */
+  source_eb_playbook_id?: string
 }
 
 /** `LB | playbook.create`. Legal role or Admin only. A blank key gets one made by the

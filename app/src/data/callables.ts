@@ -841,11 +841,15 @@ export const EDIT_PLAYBOOK = {
     "clause_keys": "{{clause_keys}}",
     "from": "{{from}}",
     "to": "{{to}}",
-    "order": "{{order}}"
+    "order": "{{order}}",
+    "audience": "{{audience}}",
+    "shared_with": "{{shared_with}}",
+    "link_name": "{{link_name}}",
+    "source_eb_playbook_id": "{{source_eb_playbook_id}}"
   },
   "synchronous": true
 },
-  overridable: ["playbook_key", "op", "name", "description", "clause_key", "section", "after_key", "fields", "clause_keys", "from", "to", "order"],
+  overridable: ["playbook_key", "op", "name", "description", "clause_key", "section", "after_key", "fields", "clause_keys", "from", "to", "order", "audience", "shared_with", "link_name", "source_eb_playbook_id"],
 } as const
 // <<< callable 6ae9162c9be7ac5b0797fb4b
 
