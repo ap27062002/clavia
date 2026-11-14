@@ -5,7 +5,7 @@ import 'react-pdf/dist/esm/Page/AnnotationLayer.css'
 import 'react-pdf/dist/esm/Page/TextLayer.css'
 // eslint-disable-next-line import/default -- Vite's `?url` returns the worker file's URL as the default export; the linter doesn't parse the query suffix
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
-import { renderAsync } from 'docx-preview'
+import { drawDocxInPage } from '@/clavia/shared/docxView/drawInPage'
 import * as XLSX from 'xlsx'
 import { AlertCircle, ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -189,11 +189,15 @@ function DocxView({ url, name }: { url: string; name: string }) {
     if (!data || !host) return
     let cancelled = false
     host.innerHTML = ''
-    // docx-preview parses the OOXML and reproduces Word's layout into the host element.
-    renderAsync(data as ArrayBuffer, host, undefined, {
+    // docx-preview parses the OOXML and reproduces Word's layout into the host element, weighed
+    // first and cleaned before it reaches the page: no live javascript: link, no style that
+    // reaches the app (drawInPage.ts, 2026-11-13).
+    drawDocxInPage(data as ArrayBuffer, host, {
       inWrapper: true,
       breakPages: true,
       renderChanges: true,
+      // the file's own fonts and images inline: a blob: address is not one the app's CSP loads
+      useBase64URL: true,
     }).catch(() => {
       if (!cancelled) setFailed(true)
     })

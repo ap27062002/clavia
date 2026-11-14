@@ -6,30 +6,17 @@
 // character, with the text in the file's word/document.xml: if one space differs, the page
 // says so instead of letting a reader trust a preview that is not the document.
 import JSZip from 'jszip'
-import { renderAsync } from 'docx-preview'
 import { useEffect, useRef, useState } from 'react'
 import { addWordFonts } from '@/clavia/shared/docxFonts'
 import { fixBulletStyles } from '@/clavia/shared/docxBullets'
 import { compareDocxText, docxBodyText, type TextCheck } from '@/clavia/shared/docxText'
 import { cellFill, darkFill } from '@/data/liveDocMd'
+import { drawDocxInPage, loadDocxWeighed } from '@/clavia/shared/docxView/drawInPage'
 
 export type DocxState = 'loading' | 'drawn' | 'failed'
 
-// A file is stored either as a path on this platform (`/api/file/…`) or as a full tenant URL
-// (`https://<tenant>/auth/file/asset/download/…`, on seeded rows). The platform's own file paths
-// are fetched from THIS origin, which is the tenant when deployed and the proxy in dev; any other
-// address is fetched without the session's cookies, so they never go to another host.
-export function fileRequest(url: string): [string, RequestInit] {
-  const own = /^\/(api|auth)\//
-  if (own.test(url)) return [url, { credentials: 'include' }]
-  try {
-    const u = new URL(url)
-    if (own.test(u.pathname)) return [u.pathname + u.search, { credentials: 'include' }]
-  } catch {
-    // not a URL at all: let fetch report it
-  }
-  return [url, { credentials: 'omit' }]
-}
+// where a file is fetched from, and with which cookies: kept in load.ts with the size limits
+export { fileRequest } from '@/clavia/shared/docxView/load'
 
 /** The body text docx-preview drew: every text node under each page's <article>, in order. */
 function drawnBodyText(root: HTMLElement): string {
@@ -75,10 +62,9 @@ export function DocxPreview({
     host.replaceChildren()
     ;(async () => {
       try {
-        const res = await fetch(...fileRequest(url))
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        const blob = await res.blob()
-        const zip = await JSZip.loadAsync(blob)
+        // weighed while it is read: a file too big to draw is never drawn (security review 2026-11-13)
+        const bytes = await loadDocxWeighed(url)
+        const zip = await JSZip.loadAsync(bytes)
         const xml = await zip.file('word/document.xml')?.async('string')
         if (!xml) throw new Error('not a .docx: no word/document.xml')
         // Word hyphenates only when the document turns it on; docx-preview's own sheet turns it
@@ -87,7 +73,8 @@ export function DocxPreview({
         host.dataset.hyphens = /<w:autoHyphenation(?![^>]*w:val="(?:0|false|off)")[^>]*\/>/.test(settings) ? 'auto' : 'manual'
         if (gone) return
         addWordFonts()
-        await renderAsync(blob, host, undefined, {
+        // drawn safe for the app's page: no live javascript: link, no style that reaches the app (drawInPage.ts)
+        await drawDocxInPage(bytes, host, {
           className: 'docx',
           inWrapper: true,
           breakPages: true,

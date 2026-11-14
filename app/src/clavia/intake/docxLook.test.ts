@@ -3,9 +3,15 @@
 // the drawing are stood in for, and only what is fetched, when, is checked.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('docx-preview', () => ({ renderAsync: vi.fn(async () => undefined) }))
 vi.mock('@/clavia/shared/docxFonts', () => ({ addWordFonts: () => undefined }))
-vi.mock('@/clavia/shared/DocxPreview', () => ({ fileRequest: (url: string) => [url] }))
+vi.mock('@/clavia/shared/docxView/drawInPage', () => ({
+  drawDocxInPage: vi.fn(async () => undefined),
+  loadDocxWeighed: async (url: string) => {
+    const res = await fetch(url)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return await (await res.blob()).arrayBuffer()
+  },
+}))
 vi.mock('@/clavia/shared/docxBullets', () => ({ fixBulletStyles: () => undefined, markOf: () => undefined }))
 
 const host = { setAttribute: () => undefined, style: {}, querySelectorAll: () => [], remove: () => undefined }

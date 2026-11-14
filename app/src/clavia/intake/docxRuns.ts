@@ -8,9 +8,8 @@
 // is drawn from these runs; its words are what the reader types next to, so a run's size and
 // weight carry on into what they type. Once edited, the paragraph is saved with its sizes
 // (`liveDocMd.ts`), and from then on it is drawn from the live doc.
-import { renderAsync } from 'docx-preview'
 import { addWordFonts } from '@/clavia/shared/docxFonts'
-import { fileRequest } from '@/clavia/shared/DocxPreview'
+import { drawDocxInPage, loadDocxWeighed } from '@/clavia/shared/docxView/drawInPage'
 import { fixBulletStyles, markOf } from '@/clavia/shared/docxBullets'
 import { cellLook, lineSpacing, mainSize, nextWord, normInk, paraLook, paraSpace, runColor, tabGapsOf, type CellInk, type DocxRun, type DocxTableLook, type TabPlace } from '@/data/liveDocMd'
 
@@ -143,9 +142,8 @@ export function docxLookNow(url: string): DocxLookFile | undefined {
 
 /** The .docx at `url` as drawn: its body paragraphs, in order, outside tables, and its tables. */
 async function readDocxLook(url: string): Promise<DocxLookFile> {
-  const res = await fetch(...fileRequest(url))
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  const blob = await res.blob()
+  // weighed while it is read, and drawn safe for the app's page (drawInPage.ts, 2026-11-13)
+  const bytes = await loadDocxWeighed(url)
   addWordFonts()
   // drawn off screen but in the page, so the browser works out every run's final style
   const host = document.createElement('div')
@@ -153,7 +151,7 @@ async function readDocxLook(url: string): Promise<DocxLookFile> {
   host.style.cssText = 'position:fixed;left:-20000px;top:0;width:900px;visibility:hidden;pointer-events:none'
   document.body.appendChild(host)
   try {
-    await renderAsync(blob, host, undefined, {
+    await drawDocxInPage(bytes, host, {
       className: 'docx',
       inWrapper: false,
       breakPages: false,

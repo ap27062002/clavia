@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.request-page.doc-row.preview-runs-file-links",
+  "kind": "rule-differs",
+  "book_id": "screen.request-page.doc-row",
+  "part": "part-4-requests",
+  "target_says": "a document row, or a version in the version list, shows that document or version in the right-hand pane (screen.request-page.doc-row, screen.request-page.version-menu-item); nothing in the book lets the file run anything or change the page around it",
+  "code_does": "the Word preview drew the uploaded .docx into the app's own page with docx-preview: a javascript: or data: link stayed live and ran in the app's origin when clicked, a crafted style id or style value restyled the whole app, an altChunk became a same-origin frame running the file's own script, and a 120 MB markup part or 150 MB media part was drawn with no limit (security review, 2026-11-13)",
+  "source": "fe:clavia/shared/docxView/drawInPage.ts \"export async function drawDocxInPage(\"",
+  "severity": "normal",
+  "slice": "slice.request-page-word-preview-safe",
+  "feature": "feat.intake-documents.scope.first-draft",
+  "level": "",
+  "status": "confirmed",
+  "reason": "a code bug, the book is right: a preview shows the file and the book never lets it run its links or restyle the app; the code drew the file's links and styles into the page unchecked. Severity normal by the list's own words: the code keeps, copies and shows no personal data it should not, and the fix changes no stored data, access rule or door; the risk is a security one, which the severity list has no row for (finding f.2026-11-13-gap-severity-has-no-security-row)",
+  "found_by": "security review 2026-11-13",
+  "hint": "",
+  "keep_near": ""
+ }
+]

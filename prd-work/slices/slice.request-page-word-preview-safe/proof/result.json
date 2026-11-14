@@ -1,0 +1,229 @@
+[
+ {
+  "mode": "unsafe",
+  "file": "crafted",
+  "dialogs": [
+   "7",
+   "8",
+   "localhost",
+   "2"
+  ],
+  "outside": [
+   "https://evil.example/chunk.png",
+   "https://evil.example/leak.png",
+   "vbscript:msgbox(4)"
+  ],
+  "before": {
+   "bg": "rgb(255, 0, 0)",
+   "chrome": "none",
+   "chromeColor": "rgb(0, 0, 255)"
+  },
+  "links": [
+   {
+    "text": "javascript:alert(document.domain)",
+    "href": "javascript:alert(document.domain)",
+    "target": null,
+    "rel": null
+   },
+   {
+    "text": " JavaScript:alert(2)",
+    "href": " JavaScript:alert(2)",
+    "target": null,
+    "rel": null
+   },
+   {
+    "text": "data:text/html,<script>alert(3)</script>",
+    "href": "data:text/html,<script>alert(3)</script>",
+    "target": null,
+    "rel": null
+   },
+   {
+    "text": "vbscript:msgbox(4)",
+    "href": "vbscript:msgbox(4)",
+    "target": null,
+    "rel": null
+   },
+   {
+    "text": "https://example.com/ok",
+    "href": "https://example.com/ok",
+    "target": null,
+    "rel": null
+   },
+   {
+    "text": "to top",
+    "href": "#top",
+    "target": null,
+    "rel": null
+   }
+  ],
+  "out": "drawn 12ms zip=2653",
+  "escapedImgs": 0,
+  "onAttrs": 0,
+  "badClasses": 3,
+  "iframes": [
+   {
+    "sandbox": null,
+    "csp": false
+   }
+  ],
+  "styleRulesOutsideScope": 18,
+  "styleCount": 2,
+  "heading": "16px rgb(0, 0, 0)"
+ },
+ {
+  "mode": "safe",
+  "file": "crafted",
+  "dialogs": [],
+  "outside": [],
+  "before": {
+   "bg": "rgb(250, 249, 245)",
+   "chrome": "block",
+   "chromeColor": "rgb(20, 20, 19)"
+  },
+  "links": [
+   {
+    "text": "javascript:alert(document.domain)",
+    "href": null,
+    "target": null,
+    "rel": null
+   },
+   {
+    "text": " JavaScript:alert(2)",
+    "href": null,
+    "target": null,
+    "rel": null
+   },
+   {
+    "text": "data:text/html,<script>alert(3)</script>",
+    "href": null,
+    "target": null,
+    "rel": null
+   },
+   {
+    "text": "vbscript:msgbox(4)",
+    "href": null,
+    "target": null,
+    "rel": null
+   },
+   {
+    "text": "https://example.com/ok",
+    "href": "https://example.com/ok",
+    "target": "_blank",
+    "rel": "noopener noreferrer"
+   },
+   {
+    "text": "to top",
+    "href": "#top",
+    "target": null,
+    "rel": null
+   }
+  ],
+  "out": "drawn 10ms zip=2653",
+  "escapedImgs": 0,
+  "onAttrs": 0,
+  "badClasses": 0,
+  "iframes": [
+   {
+    "sandbox": "",
+    "csp": true
+   }
+  ],
+  "styleRulesOutsideScope": 0,
+  "styleCount": 2,
+  "heading": "16px rgb(0, 0, 0)"
+ },
+ {
+  "mode": "safe",
+  "file": "plain",
+  "dialogs": [],
+  "outside": [],
+  "before": {
+   "bg": "rgb(250, 249, 245)",
+   "chrome": "block",
+   "chromeColor": "rgb(20, 20, 19)"
+  },
+  "links": [
+   {
+    "text": "a site",
+    "href": "https://example.com/ok",
+    "target": "_blank",
+    "rel": "noopener noreferrer"
+   }
+  ],
+  "out": "drawn 8ms zip=2216",
+  "escapedImgs": 0,
+  "onAttrs": 0,
+  "badClasses": 0,
+  "iframes": [],
+  "styleRulesOutsideScope": 0,
+  "styleCount": 2,
+  "heading": "26.6667px rgb(31, 78, 121)"
+ },
+ {
+  "mode": "unsafe",
+  "file": "plain",
+  "dialogs": [],
+  "outside": [],
+  "before": {
+   "bg": "rgb(250, 249, 245)",
+   "chrome": "block",
+   "chromeColor": "rgb(20, 20, 19)"
+  },
+  "links": [
+   {
+    "text": "a site",
+    "href": "https://example.com/ok",
+    "target": null,
+    "rel": null
+   }
+  ],
+  "out": "drawn 6ms zip=2216",
+  "escapedImgs": 0,
+  "onAttrs": 0,
+  "badClasses": 0,
+  "iframes": [],
+  "styleRulesOutsideScope": 13,
+  "styleCount": 2,
+  "heading": "26.6667px rgb(31, 78, 121)"
+ },
+ {
+  "mode": "safe",
+  "file": "markup",
+  "dialogs": [],
+  "outside": [],
+  "before": {
+   "bg": "rgb(250, 249, 245)",
+   "chrome": "block",
+   "chromeColor": "rgb(20, 20, 19)"
+  },
+  "links": [],
+  "out": "refused: This document has too much in it to show here. zip=125199",
+  "escapedImgs": 0,
+  "onAttrs": 0,
+  "badClasses": 0,
+  "iframes": [],
+  "styleRulesOutsideScope": 0,
+  "styleCount": 0,
+  "heading": null
+ },
+ {
+  "mode": "safe",
+  "file": "media",
+  "dialogs": [],
+  "outside": [],
+  "before": {
+   "bg": "rgb(250, 249, 245)",
+   "chrome": "block",
+   "chromeColor": "rgb(20, 20, 19)"
+  },
+  "links": [],
+  "out": "refused: This document has too much in it to show here. zip=155754",
+  "escapedImgs": 0,
+  "onAttrs": 0,
+  "badClasses": 0,
+  "iframes": [],
+  "styleRulesOutsideScope": 0,
+  "styleCount": 0,
+  "heading": null
+ }
+]
