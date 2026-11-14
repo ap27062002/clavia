@@ -13,6 +13,7 @@ import {
   usePlaybook,
   usePlaybookEdit,
   useRefresh,
+  useSharingConfig,
   useSignedInUser,
   useUpdatePlaybook,
   personLabel,
@@ -158,6 +159,8 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
   const session = useSignedInUser()
   const selfId = session.userId != null ? String(session.userId) : undefined
   const workspace = session.workspace
+  // LB-768: the sharing settings now live in Settings (`playbookSharing`), read live
+  const sharing = useSharingConfig()
 
   // what is stored, shown at once after a change is sent (the row's re-read follows)
   const [mine, setMine] = useState<{ audience: Audience; people: string[] } | null>(null)
@@ -324,7 +327,7 @@ export function SharePlaybookDialog({ playbookKey, onClose }: { playbookKey: str
     ? { key: ownerId, name: personLabel(lookup, ownerId), email: emails.get(ownerId) }
     : undefined
   const rows = people.map((id) => ({ key: id, name: personLabel(lookup, id), email: emails.get(id) }))
-  const generalOpts: Record<string, { label: string; sub: string }> = workspaceOffered()
+  const generalOpts: Record<string, { label: string; sub: string }> = workspaceOffered(sharing)
     ? { restricted: GENERAL.restricted, workspace: { ...GENERAL.workspace, label: workspace ? `Everyone at ${workspace}` : GENERAL.workspace.label } }
     : { restricted: GENERAL.restricted }
 

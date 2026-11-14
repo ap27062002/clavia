@@ -39,6 +39,7 @@ import type { StorageBinding, UseDataResult } from '@/lib/data'
 import { GATED_READS } from './gatedReads'
 import type { CallableBinding } from './callable'
 import { findQuote } from '@/clavia/intake/quoteRange'
+import { SHARING, type SharingConfig } from './sharingConfig'
 
 // ─── The legal rows, as they come back flattened ─────────────────────────────
 
@@ -530,6 +531,11 @@ export interface LegalIntakeSettingsRow {
   signing?: LegalSigningSettings
   /** the Outlook mailbox Email with Outlook hands drafts to — for now one test mailbox */
   outlook?: { name?: string; mailbox?: string; connectionId?: string; mode?: string }
+  /** LB-768: the app's playbook-sharing switch, read by the screens and by the agent's own
+   *  tools (`Clavia | Read playbooks`, `Ask Clavia | Get playbook by name`) alike, so one
+   *  switch turns sharing off for both. Same keys as `SharingConfig` (`sharingConfig.ts`); a
+   *  key this row does not hold counts as on, same as that file's own defaults. */
+  playbookSharing?: SharingConfig
 }
 
 // ─── Rows, as the screens read them ──────────────────────────────────────────
@@ -2762,6 +2768,33 @@ export function useIntakeSettings(): UseDataResult<LegalIntakeSettingsRow[]> {
     where: [{ property: 'properties.key', filter: { operator: 'EQUAL', value: 'default' } }],
     limit: 1,
   })
+}
+
+/**
+ * The merge `useSharingConfig` runs, pulled out so it is testable with no read in play: the
+ * stored `playbookSharing` object, each of its keys falling back to `sharingConfig.ts`'s own
+ * `SHARING` default when the row does not hold it (missing counts as on); and, while the read
+ * is `loading`, has `error`red, or the row holds no `playbookSharing` at all, `SHARING`
+ * whole — the same defaults, so sharing never flickers off for a read that has not landed.
+ */
+export function mergeSharingConfig(stored: SharingConfig | undefined, loading: boolean, error: unknown): SharingConfig {
+  if (loading || error || !stored) return SHARING
+  return {
+    enableArtifactSharing: stored.enableArtifactSharing ?? SHARING.enableArtifactSharing,
+    publishDefaultScope: stored.publishDefaultScope ?? SHARING.publishDefaultScope,
+    workspaceUserGroupId: stored.workspaceUserGroupId ?? SHARING.workspaceUserGroupId,
+  }
+}
+
+/**
+ * The app's playbook-sharing settings (LB-768), read from the intake settings row's
+ * `playbookSharing` instead of the fixed copy `sharingConfig.ts` used to be the only source
+ * of — the same switch the agent's own tools read, so turning it off there turns it off here
+ * too. See `mergeSharingConfig` for exactly how the row and the fallback combine.
+ */
+export function useSharingConfig(): SharingConfig {
+  const { data, loading, error } = useIntakeSettings()
+  return mergeSharingConfig(data?.[0]?.playbookSharing, loading, error)
 }
 
 /**

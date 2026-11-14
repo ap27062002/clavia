@@ -78,7 +78,7 @@ examples: [obj-lb-playbook.set-audience.x.ben-cannot-set-who-can-view]
 proofs: []
 sources:
   - pm:answers.md "owner only: editors change the draft, and only the owner presses Publish"
-  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn() && !archived && !viewingOld && ("
+  - fe:clavia/artifact/viewers/PlaybookArtifact.tsx "{mine && sharingOn(sharing) && !archived && !viewingOld && ("
 ```
 
 #### obj-lb-playbook.set-audience.r.the-apps-settings-decide-the-choices · The app's own settings decide which choices are offered

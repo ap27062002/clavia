@@ -45,6 +45,7 @@ import {
   usePlaybookByUniqueName,
   usePublishPlaybook,
   workspaceOffered,
+  useSharingConfig,
   useSignedInUser,
   useUpdatePlaybook,
   personLabel,
@@ -80,7 +81,8 @@ const SCOPES: Record<Audience, { title: (workspace: string) => string; sub: stri
 /** Restricted first, then "Everyone at …" when the app's settings offer it (a workspace
  *  group is set), as the enterprise chat's ArtifactsHelper.isScopeAvailable has it */
 const SCOPE_ORDER: Audience[] = ['restricted', 'workspace']
-const scopesOffered = () => SCOPE_ORDER.filter((scope) => scope !== 'workspace' || workspaceOffered())
+/** `offered` is `workspaceOffered(useSharingConfig())`, read live from Settings (LB-768) */
+const scopesOffered = (offered: boolean) => SCOPE_ORDER.filter((scope) => scope !== 'workspace' || offered)
 
 const svg = (d: ReactNode, viewBox = '0 0 24 24', width = 1.7) => (
   <svg viewBox={viewBox} fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -163,6 +165,10 @@ export default function PublishPlaybookDialog({
   const workspace = me.workspace ?? ''
   const { publish } = usePublishPlaybook()
   const updatePlaybook = useUpdatePlaybook()
+  // LB-768: the app's sharing settings, read live from Settings (`playbookSharing`) instead
+  // of the fixed copy in sharingConfig.ts, so the same switch governs the agent's tools too
+  const sharing = useSharingConfig()
+  const workspaceAllowed = workspaceOffered(sharing)
 
   const live = pb.status === 'live'
   // what is stored: a playbook published before anyone could choose reads as the workspace
@@ -187,8 +193,8 @@ export default function PublishPlaybookDialog({
   // the name offered counts as free until it is edited (the enterprise chat's isUniqueNameDirty);
   // one edit is enough, even back to the offered name
   const [nameEdited, setNameEdited] = useState(false)
-  // a first publish starts on the app's default audience (sharingConfig.ts)
-  const [audience, setAudience] = useState<Audience>(storedAudience ?? defaultAudience())
+  // a first publish starts on the app's default audience (LB-768: Settings' `playbookSharing`)
+  const [audience, setAudience] = useState<Audience>(storedAudience ?? defaultAudience(sharing))
   const [people, setPeople] = useState<string[]>(storedPeople)
   // who could see it as last published, which Publish Changes compares the draft against
   const [baseline, setBaseline] = useState(() => ({ audience: storedAudience, people: storedPeople }))
@@ -325,7 +331,7 @@ export default function PublishPlaybookDialog({
               <PanelHeader onBack={() => setView('main')} onClose={close} autoFocusBack />
               <div className="sh-body pbp-body pbp-body--panel">
                 <div className="pbp-scopes" role="group" aria-label={WHO_CAN_VIEW}>
-                  {scopesOffered().map((scope) => (
+                  {scopesOffered(workspaceAllowed).map((scope) => (
                     <button
                       key={scope}
                       className="pbp-box pbp-scope"

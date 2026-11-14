@@ -3718,6 +3718,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:obj-lb-playbook.c.sharing-is-on.screens-read-only-code",
+   "kind": "rule-differs",
+   "book_id": "obj-lb-playbook.c.sharing-is-on",
+   "part": "part-2-playbooks",
+   "target_says": "the sharing setting is read live from Settings (legal_intake_settings.playbookSharing), by the screens and by the agent's own tools alike, so one switch governs both; a missing key counts as on",
+   "code_does": "the screens read only the fixed copy in app/src/data/sharingConfig.ts; the agent's own tools already moved to the Settings row on QA (Atlas LB-768, Pranshu Lakhotia, 15 Nov)",
+   "source": "fe:data/sharingConfig.ts \"export const SHARING: SharingConfig = {\"",
+   "severity": "normal",
+   "slice": "slice.lb-768-sharing-from-settings",
+   "feature": "feat.playbooks-publish.scope.server-enforces",
+   "level": "",
+   "status": "confirmed",
+   "reason": "Atlas LB-768: Pranshu Lakhotia asked Sujal Aggarwal that the screens read the same Settings switch his backend change already moved the agent's tools to",
+   "found_by": "dev-loop LB-768",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:obj-lb-playbook.create.r.build-manually-makes-a-blank-draft.unconfirmed-key",
    "kind": "rule-differs",
    "book_id": "obj-lb-playbook.create.r.build-manually-makes-a-blank-draft",

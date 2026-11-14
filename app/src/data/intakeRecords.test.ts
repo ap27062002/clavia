@@ -57,8 +57,10 @@ import {
   mayAnswerLine,
   namesUser,
   reachesViewer,
+  mergeSharingConfig,
   type LegalActivityRow,
 } from '@/data/intakeRecords'
+import { SHARING } from '@/data/sharingConfig'
 
 describe('parseJsonColumn', () => {
   it('reads valid json', () => {
@@ -931,5 +933,41 @@ describe('mayAnswerLine', () => {
   })
   it('gives nobody a Reply when nobody is signed in', () => {
     expect(mayAnswerLine(message(), undefined, undefined)).toBe(false)
+  })
+})
+
+// LB-768: the screens read the sharing switch from Settings (`legal_intake_settings.playbookSharing`)
+// instead of the fixed copy in sharingConfig.ts, so one switch turns sharing off for the
+// screens and the agent's tools together. `mergeSharingConfig` is the merge `useSharingConfig`
+// runs on every read; it is tested here with no live read in play.
+describe('mergeSharingConfig', () => {
+  it('stands in with the current defaults while a stored key is missing — on, as today', () => {
+    expect(mergeSharingConfig({}, false, null)).toEqual(SHARING)
+    expect(mergeSharingConfig({ enableArtifactSharing: true }, false, null)).toEqual(SHARING)
+  })
+  it('turns a key off when the stored row says so, keeping the other defaults', () => {
+    expect(mergeSharingConfig({ enableArtifactSharing: false }, false, null)).toEqual({
+      ...SHARING,
+      enableArtifactSharing: false,
+    })
+    expect(mergeSharingConfig({ workspaceUserGroupId: undefined }, false, null)).toEqual({
+      ...SHARING,
+      workspaceUserGroupId: SHARING.workspaceUserGroupId,
+    })
+  })
+  it('reads a stored restricted default straight through', () => {
+    expect(mergeSharingConfig({ publishDefaultScope: 'restricted' }, false, null)).toEqual({
+      ...SHARING,
+      publishDefaultScope: 'restricted',
+    })
+  })
+  it('falls back to the current defaults while the read is loading, so sharing never flickers off', () => {
+    expect(mergeSharingConfig({ enableArtifactSharing: false }, true, null)).toEqual(SHARING)
+  })
+  it('falls back to the current defaults when the read failed', () => {
+    expect(mergeSharingConfig({ enableArtifactSharing: false }, false, new Error('boom'))).toEqual(SHARING)
+  })
+  it('falls back to the current defaults when the row holds no playbookSharing yet', () => {
+    expect(mergeSharingConfig(undefined, false, null)).toEqual(SHARING)
   })
 })

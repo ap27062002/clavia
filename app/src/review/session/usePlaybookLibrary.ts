@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 
 import { parseSnapshot, toClause } from '@/clavia/playbooks/playbookModel'
+import { useSharingConfig } from '@/data/intakeRecords'
 import { usePlaybookClauseCounts, usePlaybookClauses, usePlaybooks, usePlaybookVersions } from '@/data/playbooks'
 import { sharingOn } from '@/data/sharingConfig'
 import { useSignedInUser } from '@/data/signedInUser'
@@ -18,9 +19,11 @@ const NO_CLAUSES: PlaybookClause[] = []
 export function usePlaybookLibrary() {
   const live = usePlaybooks('live')
   const me = useSignedInUser()
+  // LB-768: the sharing switch lives in Settings (`playbookSharing`) now, read live
+  const sharing = sharingOn(useSharingConfig())
   const visible = useMemo(
-    () => (me.loading ? [] : visiblePlaybooks(live.playbooks, me.userId, sharingOn())),
-    [live.playbooks, me.loading, me.userId],
+    () => (me.loading ? [] : visiblePlaybooks(live.playbooks, me.userId, sharing)),
+    [live.playbooks, me.loading, me.userId, sharing],
   )
   const keys = useMemo(() => visible.map((row) => row.playbook_key), [visible])
   const counts = usePlaybookClauseCounts(keys)

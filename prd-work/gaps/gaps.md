@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**331 confirmed, 0 still to check, 442 dropped.**
+**332 confirmed, 0 still to check, 442 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 326 |
+| normal | 327 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 15 |
 | missing-screen-control | 62 |
-| rule-differs | 185 |
+| rule-differs | 186 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -72,6 +72,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-636-apply-choice-notes | 2 |
 | slice.lb-644-review-shows-section-numbers | 1 |
 | slice.lb-652-account-menu-look | 3 |
+| slice.lb-768-sharing-from-settings | 1 |
 | slice.lb-779-login-page-look | 3 |
 | slice.lb-780-settings-modal | 2 |
 | slice.lb-819-word-search-any-case | 1 |
@@ -213,7 +214,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 36 |
-| part-2-playbooks | 72 |
+| part-2-playbooks | 73 |
 | part-4-requests | 118 |
 | part-6-vault | 51 |
 | part-9-settings | 4 |
@@ -229,7 +230,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (326)
+## Confirmed: normal (327)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -290,6 +291,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.r.each-publish-writes-one-history-row | rule-differs | obj-lb-playbook-version.lb-playbook-publish.r.each-publish-writes-one-history-row | Each publish writes one playbook history row with the publisher's user id, the playbook, the version number and the time, and no name or email (decided). | After the version row is written the run only sets the playbook live and answers; no step writes a history row, so the version row is the only trace of a publish. | live:playbook.publish.v3.ts "// Set the playbook live at the new version" | slice.obj-lb-playbook-version-lb-playbook-publish |
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.archived | rule-differs | obj-lb-playbook-version.lb-playbook-publish.t.archived | screen text: "Publish (on an archived playbook)". Real effect: today it puts the archived playbook live again; the PM decided it is refused (obj-lb-playbook.r.publish-from-archived) | The playbook page no longer draws Publish on an archived playbook, but the publish automation never reads the status. Its only refusals are no playbook, not the owner, and more than 500 clauses, so a dialog left open in another tab, or a direct call, puts an archived playbook live again. | live:playbook.publish.v3.ts "} else if (truncated) {" | slice.obj-lb-playbook-version-lb-playbook-publish |
 | rule-differs:obj-lb-playbook-version.lb-playbook-publish.t.finish-clauses | rule-differs | obj-lb-playbook-version.lb-playbook-publish.t.finish-clauses | screen text: "Finish these 2 clauses: <keys>.". Real effect: never shown today: the automation refuses no clause, so a clause with no Starting Position is published (decided: obj-lb-playbook-version.lb-playbook-publish.r.a-clause-with-no-starting-position-is-refused) | The publish automation starts an empty problems list and never adds to it, so a clause with no Starting Position is published and the dialog's Finish these clauses line never shows. | live:playbook.publish.v3.ts "def problems = []" | slice.obj-lb-playbook-version-lb-playbook-publish |
+| rule-differs:obj-lb-playbook.c.sharing-is-on.screens-read-only-code | rule-differs | obj-lb-playbook.c.sharing-is-on | the sharing setting is read live from Settings (legal_intake_settings.playbookSharing), by the screens and by the agent's own tools alike, so one switch governs both; a missing key counts as on | the screens read only the fixed copy in app/src/data/sharingConfig.ts; the agent's own tools already moved to the Settings row on QA (Atlas LB-768, Pranshu Lakhotia, 15 Nov) | fe:data/sharingConfig.ts "export const SHARING: SharingConfig = {" | slice.lb-768-sharing-from-settings |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-writes-one-history-row | rule-differs | obj-lb-playbook.lb-playbook-archive-delete.r.a-real-delete-writes-one-history-row | [decided] A real delete writes one history row of ids: When a playbook is really deleted, the system shall write one history row of kind kind.playbook-history.deleted that holds who deleted it, as a platform user id, which playbook, by its key, and when, and copies no name or email. | A delete writes no history row. After the playbook row is removed the run only sets its answer, so nothing records who deleted which playbook or when. | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Record the delete outcome" | slice.obj-lb-playbook-lb-playbook-archive-delete |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | rule-differs | obj-lb-playbook.lb-playbook-archive-unarchive.t.toast | screen text: "Restored. It is published again. (or Restored to drafts. for one never published)". Real effect: the words say what today's automation does, but the decided rule sends every restored playbook to drafts | Restore says it is published again when the playbook had a published version, because the archive automation puts it back to live. The decided rule sends every restored playbook to drafts. | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "publishedVersion != null ? 'Restored. It is published again.'" | slice.obj-lb-playbook-lb-playbook-archive-unarchive |
 | rule-differs:obj-lb-playbook.lb-playbook-duplicate.r.two-copies-at-once | rule-differs | obj-lb-playbook.lb-playbook-duplicate.r.two-copies-at-once | [decided] Two copies with one name at once each get a key of their own: If two copies with the same name are made at the same moment, then the system shall give the second one the next free key, with -2, so both copies exist. | Each run picks a free key from the keys it read before writing, and nothing checks again after. Two copies with one name made at once both pick the same key, and the second create's fate is not handled. | be:entities/WORKFLOW_DEFINITION/6ae185aef0959a6e5a716110_1.json "while (usedKeys.contains(newKey) && suffix < 200) {" | slice.obj-lb-playbook-lb-playbook-duplicate |

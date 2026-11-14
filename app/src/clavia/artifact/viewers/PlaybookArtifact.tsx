@@ -14,7 +14,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { usePlaybookChatRights } from '@/data/chatShare'
-import { canEdit, canSee, ENTITY, failureMessage, isLegalAdmin, isOwner, mayDeletePlaybook, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSignedInUser } from '@/data'
+import { canEdit, canSee, ENTITY, failureMessage, isLegalAdmin, isOwner, mayDeletePlaybook, sharingOn, useArchivePlaybook, useRefresh, useRestorePlaybookVersion, useSharingConfig, useSignedInUser } from '@/data'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
 import { leadButton } from '@/clavia/artifact/viewers/leadButton'
 import { playbookArtifact } from '@/clavia/artifact/getArtifactState'
@@ -188,6 +188,9 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
   const { close, setExpanded, setVersion, openArtifact } = useArtifactStore.getState()
   const { change, newClause, reload, saveNow, clearSaveError, saving, saveError, row, clauseRecordId } = editor
   const me = useSignedInUser()
+  // LB-768: the sharing switch lives in Settings (`playbookSharing`) now, read live, so it
+  // and the agent's tools turn off together
+  const sharing = useSharingConfig()
   // Who edits it and works on it in its chat (the enterprise chat's useCanEditArtifact): the
   // owner, or anyone who can open its chat. Anyone else it is shared with reads its versions;
   // and on its link page nobody edits: that page is the published version.
@@ -598,7 +601,7 @@ function PlaybookArtifact({ pb, editor }: { pb: Playbook; editor: PlaybookEditor
           {/* the owner's, and always "Publish", as the enterprise chat's header has it; gone
               while the app's settings turn sharing off, as its CanvasPublishButton is */}
           {/* not on an archived playbook (Restore it first), nor on an older version (PB-10, PB-16) */}
-          {mine && sharingOn() && !archived && !viewingOld && (
+          {mine && sharingOn(sharing) && !archived && !viewingOld && (
             <button
               className="xp-btn xp-publish"
               type="button"

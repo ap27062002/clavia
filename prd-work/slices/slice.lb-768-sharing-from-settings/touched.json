@@ -1,0 +1,30 @@
+{
+ "slice": "slice.lb-768-sharing-from-settings",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T23:17:46Z",
+ "seeds": [
+  "obj-lb-playbook.c.sharing-is-on",
+  "obj-lb-playbook.c.sharing-is-on"
+ ],
+ "rows": [
+  {
+   "id": "obj-lb-playbook",
+   "kind": "thing",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "thing of obj-lb-playbook.c.sharing-is-on"
+   ]
+  },
+  {
+   "id": "obj-lb-playbook.c.sharing-is-on",
+   "kind": "condition",
+   "page": "part-2-playbooks/obj-lb-playbook/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

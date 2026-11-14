@@ -45,6 +45,7 @@ import {
   useDuplicatePlaybook,
   usePlaybookClauseCounts,
   useRefresh,
+  useSharingConfig,
   useSignedInUser,
   useUserNames,
   personLabel,
@@ -133,7 +134,9 @@ export default function PlaybooksListScreen() {
   const hidden = useHiddenPlaybooks()
   const { playbooks: every, loading: loadingRows, error, hasMore: playbooksCut } = useAllPlaybooks()
   const loading = loadingRows || me.loading
-  const sharing = sharingOn()
+  // LB-768: the switch now lives in Settings (`playbookSharing`), read live, so the screens
+  // and the agent's tools turn sharing off together
+  const sharing = sharingOn(useSharingConfig())
   // an Admin on the Legal team sees every playbook, draft and archived too (obj-lb-playbook.r.an-admin-reads-drafts-too)
   const admin = isLegalAdmin(me)
   const playbooks = useMemo(
