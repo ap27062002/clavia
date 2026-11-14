@@ -36,7 +36,7 @@ file.
 | q.legal-document-view-only-docx-preview | changed | part-4-requests/legal-document/edit-in-place.md | built as its recommended option, behind the switch; open |
 | q.legal-document-view-only-word-comments | changed | part-4-requests/legal-document/edit-in-place.md | built as recommended (no Word comments drawn); open |
 | q.legal-document-view-only-ask-and-playbook-on-the-file | changed | part-4-requests/legal-document/edit-in-place.md | built as recommended; with the switch off the tabs also write nothing; open |
-| q.legal-document-view-only-tracked-changes-for-everyone | changed | part-4-requests/legal-document/edit-in-place.md | built as recommended; open |
+| q.legal-document-view-only-tracked-changes-for-everyone | changed | part-4-requests/legal-document/edit-in-place.md | built as recommended; answered yes 2026-11-14 (dec.2026-11-14.every-versions-tracked-changes-show-to-everyone) |
 | q.legal-document-view-only-accept-reject-in-word | changed | part-4-requests/legal-document/accept-reject-change.md | built as recommended, behind the switch; open |
 | q.legal-document-view-only-chat-panel | changed | part-4-requests/legal-document/propose-edits-by-chat.md | built as recommended, behind the switch; open |
 | q.legal-comment-view-only-anchored-comments | changed | part-4-requests/legal-comment/00-about.md | built as recommended, behind the switch; open |

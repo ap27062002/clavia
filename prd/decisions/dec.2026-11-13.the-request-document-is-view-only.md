@@ -47,7 +47,8 @@ with latest edits (the option text of q.legal-document-view-only-docx-preview) i
 dec.2026-11-14.the-latest-edits-show-on-their-own (Apoorva Ankit, Atlas LB-506, 2026-11-14): the
 latest edits now show on their own. The rest of this decision stands.
 
-**Still open.** Whether every version's tracked changes are shown to everyone, older versions and
-requesters included (q.legal-document-view-only-tracked-changes-for-everyone), and whether a thread
-can start on words selected in a drawn file (q.legal-comment-view-only-anchored-comments), were not
-in this answer and stay open.
+**Still open.** Whether a thread can start on words selected in a drawn file
+(q.legal-comment-view-only-anchored-comments) was not in this answer and stays open. Whether every
+version's tracked changes are shown to everyone, older versions and requesters included
+(q.legal-document-view-only-tracked-changes-for-everyone), was answered yes by Apoorva Ankit on
+2026-11-14: dec.2026-11-14.every-versions-tracked-changes-show-to-everyone.

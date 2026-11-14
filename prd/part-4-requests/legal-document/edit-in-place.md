@@ -854,7 +854,7 @@ sources:
 ```
 
 #### legal-document.edit-in-place.r.tracked-changes-shown-to-everyone · Who sees a version's tracked changes in the view
-**When** a person opens a version drawn as its Word file, **the system shall** show its tracked changes as q.legal-document-view-only-tracked-changes-for-everyone decides. The build draws every tracked change for everyone who can open the version, with who made it and when on hover (its recommended option); the PM has not answered.
+**When** a person opens a version drawn as its Word file, **the system shall** draw every tracked change the version holds, inserted words and deleted words alike, for everyone who can open the version: the legal side, the requester and the deal team, on the newest version and on every older one. Pointing at a change **shall** show who made it and when. Nobody sees a version's words without its marks. Decided by dec.2026-11-14.every-versions-tracked-changes-show-to-everyone; the build on main does this.
 
 ```rule
 id: legal-document.edit-in-place.r.tracked-changes-shown-to-everyone
@@ -862,12 +862,13 @@ ears: event
 uses: [legal-document.f.artifact-id]
 cases: [who-may]
 states: [legal-document.s.live]
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-14.every-versions-tracked-changes-show-to-everyone
 questions: [q.legal-document-view-only-tracked-changes-for-everyone]
 examples: [legal-document.edit-in-place.x.sam-opens-v2-with-bens-change]
-proofs: []
+proofs: [proof.sam-and-priya-see-bens-change-on-v1-and-v2]
 sources:
+  - pm:answers.md "every version's tracked changes show to everyone who can open it, older versions and the people who asked for the work included, and pointing at a change shows its author and date"
   - pm:request-2026-11-11-view-only-docx-preview.md "we will be keeping the tracking on right now always"
   - fe:clavia/shared/docxView/render.ts "renderChanges: true,"
 ```
@@ -1339,12 +1340,14 @@ rules: [legal-document.edit-in-place.r.tracked-changes-shown-to-everyone]
 case: who-may
 states: [legal-document.s.live]
 given:
-  - RQ-1750's Northwind NDA has v2, a Word file with one tracked change by Ben
+  - RQ-1750's Northwind NDA has v2, a Word file with one tracked change by Ben: in the Term clause he struck 'two years' and inserted 'three years'
   - Sam is the requester, not legal
 when: Sam opens v2 on the request page
 then:
-  - what Sam sees of Ben's change is what q.legal-document-view-only-tracked-changes-for-everyone decides
-proof: none
+  - Sam sees 'two years' struck and 'three years' inserted, each marked as Ben's
+  - pointing at either mark shows Ben's name and the date he made the change
+  - read back: Sam reloads the request page and v2 shows the same marks, and v2's stored file is unchanged
+proof: proof.sam-and-priya-see-bens-change-on-v1-and-v2
 ```
 
 ## 4. Ripple
@@ -1791,8 +1794,8 @@ recommended: yes: every version's tracked changes for everyone who can open it, 
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
-answer: none
+status: answered
+answer: the first option (yes) — pm:answers.md "every version's tracked changes show to everyone who can open it, older versions and the people who asked for the work included, and pointing at a change shows its author and date". Carried by dec.2026-11-14.every-versions-tracked-changes-show-to-everyone
 level: main
 ```
 

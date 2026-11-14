@@ -345,8 +345,8 @@ door_tests:
 blocks: [legal-document.edit-in-place.r.the-newest-version-is-typed-into-in-place]
 who: the PM, Apoorva Ankit
 batch: 1
-status: open
-answer: none
+status: answered
+answer: yes — pm:answers.md "every version's tracked changes show to everyone who can open it". Apoorva Ankit, Atlas LB-537, 2026-11-14; carried by dec.2026-11-14.every-versions-tracked-changes-show-to-everyone
 ```
 
 ### 1. Restate the case
