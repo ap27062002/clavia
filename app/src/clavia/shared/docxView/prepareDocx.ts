@@ -2,6 +2,8 @@
 // what the drawn pages need to be finished afterwards (drawnMarks.ts). LB-506.
 import type JSZip from 'jszip'
 import { trackedChanges, type TrackedChange } from './changeAuthors'
+import { footnoteNumbering, markNoteRefs, type NoteNumbering } from './noteMarks'
+import { markPositionalTabs } from './tabStops'
 import {
   convertMoves,
   expandSimpleFields,
@@ -28,12 +30,15 @@ export interface PreparedDocx {
   formatMarks: FormatMark[]
   /** each header or footer part's tracked changes, by its mark's number */
   partChanges: TrackedChange[][]
+  /** how footnotes are numbered (settings.xml w:footnotePr) */
+  footnotes?: NoteNumbering
 }
 
 // a part written here is stored as it is: this copy only travels to docx-preview, in memory
 const STORED = { compression: 'STORE' as const }
 
 const HEADER_OR_FOOTER = /<w:(?:hdr|ftr)\b/
+const NOTES = /<w:(?:footnotes|endnotes)\b/
 
 /** The body prepared for drawing, or undefined when it cannot be (UnpreparedMarkup). */
 function prepareBody(documentXml: string, stylesXml: string) {
@@ -57,7 +62,8 @@ export async function prepareDocx(zip: JSZip, documentXml: string, original: Arr
   const body = prepareBody(documentXml, stylesXml)
   if (!body) return { marked: false, buffer: original, documentXml, sections: [], formatMarks: [], partChanges: [] }
   const formatMarks = [...body.formatMarks]
-  zip.file('word/document.xml', body.xml, STORED)
+  // positional tabs drawn (tabStops.ts): in the copy docx-preview reads, not in the text checked
+  zip.file('word/document.xml', markPositionalTabs(body.xml), STORED)
 
   const partChanges: TrackedChange[][] = []
   const names = Object.keys(zip.files).filter((name) => /^word\/[^/]+\.xml$/i.test(name) && name !== 'word/document.xml').sort()
@@ -65,11 +71,16 @@ export async function prepareDocx(zip: JSZip, documentXml: string, original: Arr
     const file = zip.file(name)
     if (!file) continue
     const xml = await file.async('string')
+    if (NOTES.test(xml.slice(0, 4000))) {
+      // a note's own mark kept for its number (noteMarks.ts)
+      zip.file(name, markNoteRefs(xml), STORED)
+      continue
+    }
     if (!HEADER_OR_FOOTER.test(xml.slice(0, 4000))) continue
     try {
       let part = markPageFields(convertMoves(expandSimpleFields(stripOwnMarks(xml))))
       const partFormats = markFormatChanges(part, formatMarks.length)
-      part = markPart(partFormats.xml, partChanges.length)
+      part = markPositionalTabs(markPart(partFormats.xml, partChanges.length))
       formatMarks.push(...partFormats.marks)
       partChanges.push(trackedChanges(part))
       zip.file(name, part, STORED)
@@ -81,5 +92,6 @@ export async function prepareDocx(zip: JSZip, documentXml: string, original: Arr
   // DEFLATE here lets JSZip copy every untouched part's compressed bytes as they are (images
   // are never inflated); the parts written above are stored, so nothing is compressed again
   const buffer = await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' })
-  return { marked: true, buffer, documentXml: body.xml, sections: body.sections, formatMarks, partChanges }
+  const footnotes = footnoteNumbering((await zip.file('word/settings.xml')?.async('string')) ?? '')
+  return { marked: true, buffer, documentXml: body.xml, sections: body.sections, formatMarks, partChanges, footnotes }
 }

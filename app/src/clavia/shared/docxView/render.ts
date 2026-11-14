@@ -23,6 +23,8 @@ import { collectSectionProps, inheritHeaderFooterRefs } from './sectionInheritan
 import { collectSplitContinuationLeads, markSplitContinuations, SPLIT_CONTINUATION_CLASS } from './splitContinuations'
 import { hoistRunFontSizes } from './styleOverrides'
 import { DOC_STYLES_MARKER, orderNumberingBeforeStyles } from './styleSheetOrder'
+import { footnoteNumberSups } from './noteMarks'
+import { finishBandLayout, finishWordLayout, fixParsedTree, moveLeadingPageBreaks } from './wordFidelity'
 
 export const CLASS_NAME = 'docx'
 
@@ -113,15 +115,18 @@ function throwIfAborted(signal?: AbortSignal) {
  * The body text docx-preview drew: every text node under each page's <article>, in order, leaving
  * out deleted tracked text (a <del>, which the file's body text leaves out too).
  */
-export function drawnBodyText(root: HTMLElement): string {
+export function drawnBodyText(root: HTMLElement, { footnoteNumbers = true } = {}): string {
   let out = ''
   const doc = root.ownerDocument
+  // footnotes that restart each page: their numbers are left out on both sides (docxBodyText)
+  const skip = footnoteNumbers ? undefined : footnoteNumberSups(root)
   for (const article of root.querySelectorAll(`section.${CLASS_NAME} > article`)) {
     const walker = doc.createTreeWalker(article, NodeFilter.SHOW_TEXT)
     while (walker.nextNode()) {
       const text = walker.currentNode as Text
       // a table's heading row repeated on the next page (paginate.ts) is the file's text once
       if (text.parentElement?.closest(`del, [${REPEAT_ATTR}]`)) continue
+      if (skip && skip.has(text.parentElement?.closest('sup') as Element)) continue
       out += text.data
     }
   }
@@ -195,7 +200,11 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
   inheritHeaderFooterRefs(collectSectionProps(parsed))
   suppressUnnumberedLevelIndents(parsed)
   mapSymbolBullets(parsed)
+  moveLeadingPageBreaks(parsed)
   const splitLeads = collectSplitContinuationLeads(parsed)
+  // tab stops, list counters, first-page headers… (wordFidelity.ts)
+  const layout = await fixParsedTree(parsed, zip, CLASS_NAME)
+  throwIfAborted(signal)
   // what the page cut needs to find in the drawn tree (paginate.ts)
   markKeepNext(parsed)
   markHeadingRows(parsed, documentXml)
@@ -224,7 +233,10 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
     //   5. the marks finished again on the cut pages (page numbers, NUMPAGES), then removed
     finishDrawnMarks(staging, prepared, CLASS_NAME, { keepMarks: true })
     // against the FILE's own text: words moved away are drawn as deleted, so they are left out (LB-506)
-    const check = compareDocxText(docxBodyText(fileXml, { movesDrawn: true }), drawnBodyText(staging))
+    const notes = prepared.footnotes
+    const check = compareDocxText(docxBodyText(fileXml, { movesDrawn: true, footnotes: notes }), drawnBodyText(staging, { footnoteNumbers: !notes?.restartEachPage }))
+    // after the check: tabs drawn at their stops no longer hold the em space the check counts
+    finishWordLayout(staging, layout, CLASS_NAME)
 
     // a style id from the file must not close a <style> when the tree is serialized (review of #478);
     // sealed before the cut, which parses the markup again in its measuring frame
@@ -239,6 +251,7 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
       finish: (root: HTMLElement) => {
         neutralizeDocxLinks(root)
         finishHeaderArt(root)
+        finishBandLayout(root, layout)
       },
     }
     staging = (await paginate(staging, drawn, { className: CLASS_NAME, css: frameCss, csp: CSP, signal, document: parsed, draw })).tree

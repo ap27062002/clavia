@@ -2,6 +2,7 @@
 // the staging tree docx-preview drew, before it is serialized into the frame; every mark is
 // removed at the end. Checked in a real browser (the test environment has no DOM).
 import { markChangeAuthors, onDate } from './changeAuthors'
+import { formatNoteNumber, type NoteNumbering } from './noteMarks'
 import { formatPageNumber, pageNumbers } from './pageNumbers'
 import type { PreparedDocx } from './prepareDocx'
 import { MARK } from './wordMarkup'
@@ -96,17 +97,23 @@ function numberPages(pages: HTMLElement[], prepared: PreparedDocx) {
   })
 }
 
-/** Footnote references numbered on from page to page, as Word numbers them (docx-preview restarts each page). */
-function numberFootnotes(pages: HTMLElement[]) {
-  let count = 0
+const WORD_NOTES: NoteNumbering = { format: 'decimal', start: 1, restartEachPage: false }
+
+/**
+ * Footnote references numbered on from page to page, as Word numbers them (docx-preview restarts
+ * each page), from the file's footnote start and format, restarting each page when it says so.
+ */
+function numberFootnotes(pages: HTMLElement[], notes: NoteNumbering) {
+  let count = notes.start - 1
   for (const page of pages) {
+    if (notes.restartEachPage) count = notes.start - 1
     const refs = marks(page, 'n').filter((m) => m.id === `${MARK}n` && m.closest('article'))
     if (refs.length === 0) continue
     const first = count + 1
     for (const ref of refs) {
       const sup = [...(nextDrawn(ref)?.querySelectorAll('sup') ?? [])].pop()
       count++
-      if (sup) sup.textContent = String(count)
+      if (sup) sup.textContent = formatNoteNumber(count, notes.format)
     }
     page.querySelector(':scope > ol')?.setAttribute('start', String(first))
   }
@@ -157,7 +164,7 @@ export function finishDrawnMarks(root: HTMLElement, prepared: PreparedDocx, clas
   if (!prepared.marked) return
   const pages = [...root.querySelectorAll<HTMLElement>(`section.${className}`)]
   numberPages(pages, prepared)
-  numberFootnotes(pages)
+  numberFootnotes(pages, prepared.footnotes ?? WORD_NOTES)
   markFormatting(root, prepared)
   markHeaderFooterAuthors(pages, prepared, className)
   if (keepMarks) return

@@ -5,10 +5,14 @@
 //   - every <w:t> run's text, spaces kept as written;
 //   - <w:tab/> as the em space (U+2003) docx-preview draws for a tab;
 //   - <w:sym w:char="…"/> as that character;
-//   - footnote and endnote references as their running number (1, 2, …);
+//   - footnote references as their running number in the file's footnote format (1, 2, … or i, ii,
+//     … or *, †, …; none when they restart each page, as the page they land on is not known here),
+//     endnote references as their running number;
 //   - <w:delText> (deleted tracked text) and field instructions (<w:instrText>) left out,
 //     because neither is drawn.
 // Line and page breaks draw no text, so they add nothing here either.
+
+import { formatNoteNumber, type NoteNumbering } from './docxView/noteMarks'
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
 
@@ -27,7 +31,7 @@ const TOKEN =
  * The body text of a document.xml, as docx-preview draws it. With `movesDrawn`, words moved away
  * (w:moveFrom) are left out: the view draws them struck through, as a deletion (LB-506).
  */
-export function docxBodyText(documentXml: string, { movesDrawn = false } = {}): string {
+export function docxBodyText(documentXml: string, { movesDrawn = false, footnotes: notes }: { movesDrawn?: boolean; footnotes?: NoteNumbering } = {}): string {
   // a paragraph's tab STOPS (<w:tabs><w:tab w:pos=…/></w:tabs>) are not tab characters: left out
   let body = (documentXml.match(/<w:body>([\s\S]*)<\/w:body>/)?.[1] ?? '').replace(/<w:tabs>[\s\S]*?<\/w:tabs>/g, '')
   if (movesDrawn) body = body.replace(/<w:moveFrom\b[^>]*?(?:\/>|>[\s\S]*?<\/w:moveFrom>)/g, '')
@@ -41,7 +45,10 @@ export function docxBodyText(documentXml: string, { movesDrawn = false } = {}): 
     else if (symAttrs !== undefined) {
       const hex = symAttrs.match(/w:char="([0-9a-f]+)"/i)?.[1]
       if (hex) out += String.fromCharCode(parseInt(hex, 16))
-    } else if (noteKind === 'footnote') out += String(++footnotes)
+    } else if (noteKind === 'footnote') {
+      ++footnotes
+      if (!notes?.restartEachPage) out += notes ? formatNoteNumber(footnotes, notes.format) : String(footnotes)
+    }
     else if (noteKind === 'endnote') out += String(++endnotes)
   }
   return out
