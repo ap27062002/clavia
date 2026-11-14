@@ -11,8 +11,9 @@ status: open
 ## 1. Why
 LB-620. The handoff now opens DocuSign's send page, which returns its tab to the request page with
 `event`. The page reads DocuSign once for a send, takes the three values out of the address,
-goes to DocuSign in this same tab (the book leaves the tab to developers; the PM's words are "redirect
-the user"), and re-reads our records every 45 seconds while an envelope is a draft or out.
+opens DocuSign in a new tab opened at the click, before the handoff is awaited, so no browser blocks it
+(the book leaves the tab to developers; Harshal Kotti chose the new tab on 2026-11-15, after a same-tab
+round on #610), and re-reads our records every 45 seconds while an envelope is a draft or out.
 The fix touches `fe:clavia/intake/RequestPage.tsx`, `fe:clavia/intake/SendForSignatureDialog.tsx`
 and `fe:clavia/intake/sendSignature.ts`.
 

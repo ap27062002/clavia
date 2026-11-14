@@ -139,6 +139,18 @@ export function draftBlock(args: { docs: SignatureDoc[]; connected: boolean }): 
 /** LB-616: the dialog's button. The envelope is made as a DocuSign draft and opened there. */
 export const draftLabel = (n: number) => (n > 1 ? `Open ${n} in DocuSign` : 'Open in DocuSign')
 
+/** LB-616: the toast once the draft is open in its own tab. */
+export const draftSaid = 'The draft is open in DocuSign. Add the signers, place the fields and send it there.'
+
+/** LB-616: the toast when the browser refused the tab: the draft is made, and its link is on the toast. */
+export const draftReadySaid = 'The DocuSign draft is ready. Open it to add the signers, place the fields and send it.'
+
+/**
+ * LB-620: DocuSign's send-page link works once and for 10 minutes, so the toast that carries it
+ * goes after 9, and after its one click. Send for signature again reopens the same draft.
+ */
+export const DOCUSIGN_LINK_LIFE_MS = 9 * 60_000
+
 /**
  * LB-620: what the request page says when DocuSign's send page sends its tab back here, by the
  * `event` DocuSign adds to the address (Send, Save, Cancel, SessionEnd, Error), compared without
@@ -149,7 +161,7 @@ export function docusignReturn(event: string): { said: string; read: boolean; re
     case '':
       return null
     case 'send':
-      return { said: 'Sent from DocuSign. It shows as out for signature in a moment.', read: true, reopen: false }
+      return { said: 'Sent from DocuSign. It shows as out for signature in a moment. You can close this tab.', read: true, reopen: false }
     case 'save':
       return { said: 'Saved in DocuSign as a draft. Send it there, or open it again.', read: false, reopen: true }
     case 'cancel':

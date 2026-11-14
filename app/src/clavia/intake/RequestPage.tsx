@@ -205,7 +205,7 @@ import { versionInWord, wordLines } from './wordSessions'
 import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import EmailWithOutlook from './EmailWithOutlook'
-import SendForSignatureDialog from './SendForSignatureDialog'
+import SendForSignatureDialog, { showDocuSign } from './SendForSignatureDialog'
 import { safeFileName, saveFromUrl } from '@/lib/saveFile'
 import { ChangeSignerDialog, useRemindSigners, VoidDialog } from './SigningDialogs'
 import { docSigning, docSigningMenu, envelopeForDoc, liveEnvelopes, readyToComplete, remindableEnvelopeFor, type DocSigning } from './envelopeCard'
@@ -215,7 +215,7 @@ import { versionLocked, withVersionDoc } from './versionDoc'
 import { needsOwnDoc, ownDocLine, useVersionDocs } from './ownVersionDoc'
 import { useVersionWords } from './versionWords'
 import { remoteDocs, type RemoteDocs } from './remoteDocs'
-import { LEGAL_INTAKE_DOCUSIGN_CALL, goToDocuSign, sendBindingFor, useDocuSignHandoff, useEnvelopeAction, useEnvelopeSync, useSendForSignature } from '@/data/signing'
+import { LEGAL_INTAKE_DOCUSIGN_CALL, openDocuSignTab, sendBindingFor, useDocuSignHandoff, useEnvelopeAction, useEnvelopeSync, useSendForSignature } from '@/data/signing'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
 
@@ -1415,9 +1415,10 @@ export default function RequestPage() {
   // null: closed; otherwise the document it opens with, '' for the one on screen
   const [sigOpen, setSigOpen] = useState<string | null>(null)
   const { send: sendForSignature } = useSendForSignature()
-  // LB-616, the handoff: the picked documents go to DocuSign as one draft and this tab goes to its
-  // send page (LB-620). DocuSign is read when that page sends the tab back (below) and by its events;
-  // never before Send, which would find the draft and hold the real read for DocuSign's 15 minutes.
+  // LB-616, the handoff: the picked documents go to DocuSign as one draft, and its send page opens in
+  // the tab opened at the click (LB-620). DocuSign is read when that page sends its tab back (below)
+  // and by its events; never before Send, which would find the draft and hold the real read for
+  // DocuSign's 15 minutes. This tab re-reads our records only (the 45-second read below).
   const { handoff: handToDocuSign } = useDocuSignHandoff()
   const syncEnvelope = useEnvelopeSync()
   // LB-620: after Send, Save or Cancel on DocuSign's send page, DocuSign sends that tab back here
@@ -1464,9 +1465,14 @@ export default function RequestPage() {
             action: {
               label: 'Open DocuSign again',
               onClick: () => {
+                // the tab opens inside this click, before the handoff is awaited
+                const tab = openDocuSignTab()
                 handToDocuSign({ requestId, documents })
-                  .then(({ prepareUrl }) => goToDocuSign(prepareUrl))
-                  .catch((e: unknown) => toast.error(e instanceof Error && e.message ? e.message : 'DocuSign could not be opened again.'))
+                  .then(({ prepareUrl }) => showDocuSign(tab, prepareUrl))
+                  .catch((e: unknown) => {
+                    tab.close()
+                    toast.error(e instanceof Error && e.message ? e.message : 'DocuSign could not be opened again.')
+                  })
               },
             },
           }
@@ -3913,6 +3919,8 @@ export default function RequestPage() {
               requestId: r.id,
               documents: picked.map((p) => ({ documentId: p.docId, v: p.v })),
             })
+            // the new draft shows here, and the 45-second read starts for it (LB-620)
+            refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
             return prepareUrl
           }}
         />

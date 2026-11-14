@@ -21,8 +21,8 @@ login, and after Send, Save or Cancel DocuSign returns that tab to the request p
 ## 1. The ask
 > The backend part is done. The app needs three changes so Out for signature shows at once every time, and two smaller ones.
 
-(LB-620 UI asks, from the backend team, 2026-11-14, shared by Harshal Kotti in chat. Harshal kept
-DocuSign in a new tab, so the same-tab ask is not taken.)
+(LB-620 UI asks, from the backend team, 2026-11-14, shared by Harshal Kotti in chat. #610 took the
+same-tab ask; on 2026-11-15 Harshal chose a new tab again, opened at the click so no browser blocks it.)
 
 | gap id | kind | book id | code does |
 |---|---|---|---|

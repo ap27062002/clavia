@@ -16,15 +16,18 @@ import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { RunCard } from '@/clavia/shared/WorkingCard'
 import { WAIT, draftWork, samePicks, type Work } from '@/clavia/shared/waitCards'
 import { toast } from 'sonner'
-import { EnvelopeAlreadyOut, goToDocuSign } from '@/data/signing'
+import { EnvelopeAlreadyOut, openDocuSignTab, type DocuSignTab } from '@/data/signing'
 import { FINISH_HOLD_MS, runWork, type WorkRun } from '@/clavia/shared/workingSteps'
 import { ListFrom } from '@/clavia/shared/Menus'
 import { Tile, extOf } from '@/clavia/shared/cells'
 import { pbWhen } from '@/clavia/data/pbFormat'
 import {
   type SignatureDoc,
+  DOCUSIGN_LINK_LIFE_MS,
   draftBlock,
   draftLabel,
+  draftReadySaid,
+  draftSaid,
   isSendable,
   openCommentsWarning,
   pickedVersion,
@@ -59,6 +62,19 @@ const versionsSaid = (n: number) => (n === 1 ? '1 version' : `${n} versions`)
 
 type Menu = { kind: 'add' | 'doc' | 'ver'; at: number; anchor: HTMLElement } | null
 
+/**
+ * LB-620: points the tab opened at the click at DocuSign's send page. When the browser refused that
+ * tab, the link goes on a toast instead, which the person's own click always opens; it works once
+ * and for 10 minutes, so the toast goes after 9 and after its one click.
+ */
+export function showDocuSign(tab: DocuSignTab, url: string) {
+  if (tab.go(url)) toast.success(draftSaid)
+  else
+    toast.success(draftReadySaid, {
+      duration: DOCUSIGN_LINK_LIFE_MS,
+      action: { label: 'Open DocuSign', onClick: () => window.open(url, '_blank', 'noopener') },
+    })
+}
 
 export default function SendForSignatureDialog({
   docs,
@@ -116,8 +132,9 @@ export default function SendForSignatureDialog({
       setAlreadyOut(false)
       setWork(draftWork(picked.map((p) => ({ name: byId.get(p.docId) ? short(byId.get(p.docId)!) : '', v: shownNumber(byId.get(p.docId)!, p.v) }))))
     }
-    // the person stays on this page while the draft is made; this tab goes to DocuSign only once it
-    // exists, and DocuSign brings it back to the request after Send (LB-620)
+    // DocuSign's tab opens now, inside the click, and goes to DocuSign once the draft exists; this
+    // page stays where it is and shows the steps, and a failed handoff closes the tab (LB-620)
+    const tab = openDocuSignTab()
     let url = ''
     const end = await runWork(
       async () => {
@@ -134,8 +151,8 @@ export default function SendForSignatureDialog({
         },
       },
     )
-    if (!end.done) return
-    goToDocuSign(url)
+    if (!end.done) return tab.close()
+    showDocuSign(tab, url)
     hold.current = setTimeout(close, FINISH_HOLD_MS)
   }
 

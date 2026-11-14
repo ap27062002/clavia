@@ -160,15 +160,49 @@ export function useEnvelopeSync() {
   )
 }
 
+/** LB-620: the tab DocuSign's send page opens in, opened at the click and pointed there once the draft exists. */
+export type DocuSignTab = {
+  /** points the tab at DocuSign; false when the browser refused the tab or it was closed since */
+  go: (url: string) => boolean
+  /** closes the tab: the handoff failed, and its reason is shown on the request page */
+  close: () => void
+}
+
 /**
- * LB-616, LB-620: takes this tab to DocuSign's send page, once DocuSign has made the draft. Nothing
- * leaves before that, so a handoff that fails keeps the person on the request page with the reason.
- * DocuSign brings this same tab back to the request after Send, Save or Cancel, and the request page
- * reads it then. No second tab: a browser blocks a tab opened ten seconds after the click, and two
- * copies of the request would be open once DocuSign returns.
+ * LB-616, LB-620: opens DocuSign's tab at the click, before anything is awaited. The link only
+ * comes once the handoff has made the draft, 9 to 40 seconds later, and a browser lets a click open
+ * a tab for a few seconds at most (Safari only during the click), so a tab opened then is blocked.
+ * Until the link comes the tab says it is preparing DocuSign; a handoff that fails closes it.
+ * DocuSign brings that tab back to the request after Send, and that tab reads DocuSign; this one
+ * only re-reads our records.
  */
-export function goToDocuSign(url: string) {
-  window.location.assign(url)
+export function openDocuSignTab(): DocuSignTab {
+  const tab = typeof window !== 'undefined' ? window.open('', '_blank') : null
+  if (tab) {
+    try {
+      // DocuSign's page gets no handle back to this one
+      tab.opener = null
+      tab.document.title = 'Preparing DocuSign…'
+      tab.document.body.style.cssText = 'font: 15px system-ui, sans-serif; color: #555; display: grid; place-items: center; height: 100vh; margin: 0'
+      tab.document.body.textContent = 'Preparing DocuSign…'
+    } catch {
+      // a tab the browser keeps from this page still goes to DocuSign below
+    }
+  }
+  return {
+    go: (url) => {
+      if (!tab || tab.closed) return false
+      tab.location.href = url
+      return true
+    },
+    close: () => {
+      try {
+        tab?.close()
+      } catch {
+        // already gone
+      }
+    },
+  }
 }
 
 export function useSendForSignature() {
