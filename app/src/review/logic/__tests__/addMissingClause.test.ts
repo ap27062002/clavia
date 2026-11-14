@@ -4,7 +4,7 @@ import type { ReviewClauseRow } from '@/data/contracts';
 
 import { withAppliedPositions } from '../appliedPositions';
 import { withPlaybookOptions } from '../playbookOptions';
-import { addPlaceLabel, toAddEngineClause, toReviewedClause } from '../reviewClauses';
+import { addPlaceLabel, NO_WORDING_TO_ADD, toAddEngineClause, toReviewedClause } from '../reviewClauses';
 import { toReviewClauseFromRow } from '../reviewClauseRows';
 import { addPointFor, nextNumber, type NumberedParagraph } from '../sectionNumbers';
 import { toPlaybookClause } from '../storedPlaybook';
@@ -84,6 +84,12 @@ describe('a missing clause read from its review row', () => {
     expect(clause?.addAt).toEqual({ number: '3.2', title: 'Late Payment' });
   });
 
+  it('reads a number the run wrote with its trailing mark, as the document numbers it', () => {
+    const clause = toReviewClauseFromRow(missingRow({ insert_after_number: '2.', insert_after_title: 'Obligations' }));
+    expect(clause?.addAt).toEqual({ number: '2', title: 'Obligations' });
+    expect(addPointFor(doc, { number: '3.2.' .replace(/[.)]+$/, '') })?.after).toBe('Disputes are raised in writing.');
+  });
+
   it('goes at the end of the document when the run named no place', () => {
     expect(toReviewClauseFromRow(missingRow())?.addAt).toEqual({});
   });
@@ -100,10 +106,23 @@ describe('a missing clause read from its review row', () => {
     expect(reviewed.detail?.suggestion?.redline.every((span) => span.change === 'inserted' || !span.text.trim())).toBe(true);
   });
 
-  it('shows no card when the playbook drafted no wording', () => {
+  it('shows no card when there is no wording, and says why', () => {
     const bare = toPlaybookClause({ ...taxesClause, preferred_language: '', fallbacks: [] });
-    const clause = withPlaybookOptions(toReviewClauseFromRow(missingRow())!, [bare]);
-    expect(toReviewedClause(clause).detail?.suggestion).toBeUndefined();
+    const reviewed = toReviewedClause(withPlaybookOptions(toReviewClauseFromRow(missingRow())!, [bare]));
+    expect(reviewed.detail?.suggestion).toBeUndefined();
+    expect(reviewed.detail?.reasons?.map((reason) => reason.text)).toContain(NO_WORDING_TO_ADD);
+  });
+
+  it("offers the review's own wording for the missing clause, ahead of the playbook's", () => {
+    const row = missingRow({ options: [{ key: 'starting', label: 'Starting position', text: 'Customer shall bear all taxes on the fees.', lands: 'Preferred' }] } as Partial<ReviewClauseRow>);
+    const reviewed = toReviewedClause(withPlaybookOptions(toReviewClauseFromRow(row)!, [taxes]));
+    expect(reviewed.detail?.suggestion?.addLabel).toBe('Add at the end of the document');
+    expect(reviewed.detail?.suggestion?.redline.map((span) => span.text).join('')).toContain('Customer shall bear all taxes on the fees.');
+  });
+
+  it('says nothing more on a missing clause the playbook wants left out', () => {
+    const reviewed = toReviewedClause(withPlaybookOptions(toReviewClauseFromRow(missingRow({ should_add: false }))!, [taxes]));
+    expect(reviewed.detail?.reasons?.map((reason) => reason.text) ?? []).not.toContain(NO_WORDING_TO_ADD);
   });
 
   it('stays under Missing once added', () => {

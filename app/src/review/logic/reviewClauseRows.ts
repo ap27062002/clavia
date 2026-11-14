@@ -200,7 +200,9 @@ export function toReviewClauseFromRow(row: ReviewClauseRow): ReviewClause | unde
 
 /** The section a missing clause follows, as the run named it; `{}` for the end of the document. */
 function addPlaceOf(row: ReviewClauseRow): AddPlace {
-  const number = asText(row.insert_after_number).trim()
+  // the run writes the number as the document shows it ("2.", "3.2)"); the document's own numbers
+  // are read without that trailing mark, so it is dropped here (LB-632)
+  const number = asText(row.insert_after_number).trim().replace(/[.)]+$/, '')
   const title = asText(row.insert_after_title).trim()
   return { ...(number ? { number } : {}), ...(title ? { title } : {}) }
 }

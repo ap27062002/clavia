@@ -118,11 +118,14 @@ export function toReviewedClause(clause: ReviewClause): ReviewedClause {
         { redline: buildRedline(clauseText ?? '', shown.wording), redlineJoin: '' as const }),
     ...(clause.addAt ? { addLabel: addPlaceLabel(clause.addAt) } : {}),
   }
+  // a missing clause the playbook wants, with no wording to add, says so instead of offering
+  // nothing (LB-632, legal-document.apply-suggestion.r.a-missing-clause-with-no-drafted-wording)
+  const allReasons = clause.addAt && !suggestion ? [...(reasons ?? []), { text: NO_WORDING_TO_ADD }] : reasons
   const detail: ClauseDetail | undefined =
-    summary || reasons?.length || suggestion
+    summary || allReasons?.length || suggestion
       ? {
           summary: summary ?? '',
-          ...(reasons?.length ? { reasons } : {}),
+          ...(allReasons?.length ? { reasons: allReasons } : {}),
           ...(suggestion ? { suggestion } : {}),
         }
       : undefined
@@ -143,6 +146,9 @@ export function toReview(playbookId: string, playbookName: string, clauses: Revi
 }
 
 /** The clause as the Word engine reads it: the shown wording and its redline. */
+/** What a missing clause with nothing to add says, under its summary (LB-632). */
+export const NO_WORDING_TO_ADD = 'The playbook has no drafted wording for this clause.'
+
 /** Where Add puts a missing clause, in the card's words (LB-632). */
 export function addPlaceLabel(place: AddPlace): string {
   const named = [place.number, place.title].filter(Boolean).join(' ')
