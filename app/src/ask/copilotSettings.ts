@@ -41,9 +41,15 @@ export const WORD_COPILOT_SETTINGS = {
   openCitationInNewTab: true,
   appearance: {
     messageVariant: 'DEFAULT',
+    // 'inline' keeps the one-line fold ("Thought for 59s, ran a tool",
+    // legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in) in the conversation, as the
+    // Word add-in shows it. enableThoughtDetails OFF (LB-824): with it on, the detail behind that
+    // fold was the model's own routing and tool-selection narration ("closest fit playbook is...
+    // but let me check Tyson's named playbook too", "Selection is non-empty -> route to CLAUSE"),
+    // so a person opening Thoughts read the model's internal reasoning, not a plain step list.
     thoughtsVariant: 'inline',
     inlineCitationsVariant: 'named',
-    enableThoughtDetails: true,
+    enableThoughtDetails: false,
     enableTableExpansion: true,
     canvasVariant: 'floating',
   },

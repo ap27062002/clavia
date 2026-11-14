@@ -59,4 +59,12 @@ describe('WORD_COPILOT_SETTINGS', () => {
     expect(WORD_COPILOT_SETTINGS.composer?.actions).toEqual([])
     expect(WORD_COPILOT_SETTINGS.composer?.autoFocus).toBe(false)
   })
+
+  // LB-824: with thought details on, the fold's detail was the model's own routing and
+  // tool-selection narration, not a plain step list. Off keeps the one-line fold
+  // (legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in) without exposing it.
+  it('keeps the inline thoughts fold, with its detail turned off', () => {
+    expect(WORD_COPILOT_SETTINGS.appearance?.thoughtsVariant).toBe('inline')
+    expect(WORD_COPILOT_SETTINGS.appearance?.enableThoughtDetails).toBe(false)
+  })
 })

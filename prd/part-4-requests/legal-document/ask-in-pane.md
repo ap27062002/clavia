@@ -183,6 +183,24 @@ sources:
   - pm:answers.md "the reply's steps fold under one line that says how long Clavia thought and what it did"
 ```
 
+#### legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls · A document tool that fails or never answers is asked once more, then answered as a failure, so the turn never hangs
+**If** a document tool Clavia calls in the Ask Clavia tab fails or does not answer within a fixed wait, **then the system shall** ask it once more; if it still fails or does not answer, **the system shall** answer the person's question from whatever Clavia already read, or say plainly that the tool failed, and **shall not** leave the turn waiting with no answer.
+
+```rule
+id: legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls
+ears: unwanted
+uses: []
+cases: [call-fails]
+states: []
+status: decided
+decision: dec.2026-11-15.a-failed-document-tool-answers-and-the-turn-moves-on
+questions: []
+examples: [legal-document.ask-in-pane.x.a-document-tool-never-answers]
+proofs: []
+sources:
+  - fe:documentHost/web/clientTools.ts "page → copilot  clientTools:result"
+```
+
 ## 3. Examples
 
 ```example
@@ -285,6 +303,20 @@ then:
   - while Clavia works, the line over its steps counts up: "Thinking… 5s"
   - once the answer is in, the same line reads "Thought for 59s, ran a tool", folded, with the answer under it
   - read back: Ana opens the line; the step "Get doc overview" shows under it, and no second line of steps shows anywhere in the reply
+proof: none
+```
+
+```example
+id: legal-document.ask-in-pane.x.a-document-tool-never-answers
+rules: [legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls]
+case: call-fails
+given: Ana has the Tyson NDA open and asks "what does the termination clause say?"; the tool that reads the document ("Get doc overview") never answers
+when: the fixed wait passes with no answer from the tool
+then:
+  - Clavia asks the tool once more
+  - the second try also does not answer, within a second fixed wait
+  - Clavia tells Ana plainly that it could not read the document, instead of leaving the reply spinning
+  - read back: Ana can send another message straight away; nothing is still "thinking"
 proof: none
 ```
 

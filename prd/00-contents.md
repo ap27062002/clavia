@@ -146,7 +146,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
 | [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 17 | 0 | 15 |
-| [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 8 | 0 | 7 |
+| [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 9 | 0 | 7 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 11 | 0 | 10 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 5 |
 | [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 39 | 2 | 30 |
@@ -485,6 +485,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A Word tag of someone off the deal team is kept, and legal is asked to add them](decisions/dec.2026-11-14.word-tag-off-the-team-is-kept.md) | dec.2026-11-14.word-tag-off-the-team-is-kept | decision | agreed | 0 | 0 | 0 |
 | [The person a Word tag names is told in the app and by email](decisions/dec.2026-11-14.word-tag-person-told-in-app-and-email.md) | dec.2026-11-14.word-tag-person-told-in-app-and-email | decision | agreed | 0 | 0 | 0 |
 | [Only legal admins and the request's assignee are asked about a Word tag off the deal team](decisions/dec.2026-11-14.word-tag-prompt-legal-admins-and-assignee.md) | dec.2026-11-14.word-tag-prompt-legal-admins-and-assignee | decision | agreed | 0 | 0 | 0 |
+| [A document tool Clavia calls that fails or never answers is asked once more, then answered as a failure, so the turn never hangs](decisions/dec.2026-11-15.a-failed-document-tool-answers-and-the-turn-moves-on.md) | dec.2026-11-15.a-failed-document-tool-answers-and-the-turn-moves-on | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

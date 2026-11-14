@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "the composer, sent with Send or Enter" on Ask Clavia tab of a request document's side pane (target, no code yet: the foot of the Ask Clavia tab).
 - **Where the code starts it:** `screen.request-doc-ask.send`.
-- **Its own rules:** 8 (8 decided).
+- **Its own rules:** 9 (9 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
@@ -67,6 +67,11 @@ It is not the same as legal-document.propose-edits-by-chat, where Clavia, asked 
 **When** Clavia answers in the Ask Clavia tab, **the system shall** head the reply's steps with one line that says how long it thought and what it did, the way the UnifyApps Word add-in shows it, for example "Thought for 59s, ran a tool" or "Thought for 45s, read a skill, ran 3 tools"; while Clavia is still working the line **shall** count the seconds ("Thinking… 5s"), and the steps **shall** stay folded under that one line until the person opens it.
 - Status: decided; answered: q.legal-document-ask-in-pane-thoughts-summary.
 - Example legal-document.ask-in-pane.x.ana-sees-how-long-clavia-thought: Given Ana has the Term clause of the Mutual NDA on RQ-2048 selected, with its chip in the Ask Clavia composer. When Ana sends "explain this text", and Clavia reads the document once before it answers. Then while Clavia works, the line over its steps counts up: "Thinking… 5s"; once the answer is in, the same line reads "Thought for 59s, ran a tool", folded, with the answer under it; read back: Ana opens the line; the step "Get doc overview" shows under it, and no second line of steps shows anywhere in the reply.
+
+#### legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls · A document tool that fails or never answers is asked once more, then answered as a failure, so the turn never hangs
+**If** a document tool Clavia calls in the Ask Clavia tab fails or does not answer within a fixed wait, **then the system shall** ask it once more; if it still fails or does not answer, **the system shall** answer the person's question from whatever Clavia already read, or say plainly that the tool failed, and **shall not** leave the turn waiting with no answer.
+- Status: decided.
+- Example legal-document.ask-in-pane.x.a-document-tool-never-answers: Given Ana has the Tyson NDA open and asks "what does the termination clause say?"; the tool that reads the document ("Get doc overview") never answers. When the fixed wait passes with no answer from the tool. Then Clavia asks the tool once more; the second try also does not answer, within a second fixed wait; Clavia tells Ana plainly that it could not read the document, instead of leaving the reply spinning; read back: Ana can send another message straight away; nothing is still "thinking".
 
 ## 3. What happens to linked things
 

@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**330 confirmed, 0 still to check, 441 dropped.**
+**332 confirmed, 0 still to check, 441 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 325 |
+| normal | 327 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 15 |
 | missing-screen-control | 62 |
-| rule-differs | 183 |
+| rule-differs | 185 |
 | privacy | 1 |
 | access | 18 |
 | stale-code | 7 |
@@ -75,6 +75,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-779-login-page-look | 3 |
 | slice.lb-780-settings-modal | 2 |
 | slice.lb-819-word-search-any-case | 1 |
+| slice.lb-820-824-ask-chat | 2 |
 | slice.lb-835-playbook-search | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
@@ -214,7 +215,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 36 |
 | part-2-playbooks | 73 |
-| part-4-requests | 116 |
+| part-4-requests | 118 |
 | part-6-vault | 51 |
 | part-9-settings | 4 |
 | screens | 50 |
@@ -229,7 +230,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (325)
+## Confirmed: normal (327)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -377,8 +378,10 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone.no-note | rule-differs | legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone | each Apply choice says beside the menu, on hover, whether it can be undone | the Apply menu lists the three choices with no word on what each does | fe:review/parts/CardControls.tsx "Apply, with a menu for how: tracked, without tracking, or with a comment." | slice.lb-636-apply-choice-notes |
 | rule-differs:legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole.cut-at-160px | rule-differs | legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole | the Apply menu shows each choice whole, as wide as its longest choice and inside the pane | the Apply menu shares the card menus' fixed 160px width and cuts each label with an ellipsis, so Apply as tracked change reads Apply as tracked cha… | fe:word/word.css "the dropdown (common/menu MENU_SURFACE_CLASS): 160 wide" | slice.lb-628-apply-menu-shows-whole-labels |
 | rule-differs:legal-document.apply-suggestion.r.the-comment-is-a-thread.late-comment-not-added | rule-differs | legal-document.apply-suggestion.r.the-comment-is-a-thread | a comment on an applied card is a comment thread on the new words | Add comment on a card already applied ran the apply again in tracked+comment mode, which finds the clause by its old wording; after a big change of wording it answered low-match and after an untracked apply no-change, so no comment was written (LB-607) | fe:review/session/useWordActions.ts "mode: 'tracked+comment'," | slice.apply-suggestion-late-comment |
+| rule-differs:legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls | rule-differs | legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls | a document tool that fails or does not answer within a fixed wait is asked once more; if it still fails or does not answer, Clavia answers from whatever it already read, or says plainly that the tool failed, and the turn is never left waiting | a client document tool (get_doc_overview, search_doc_text, read_doc_section) that word.js never answered left the copilot waiting with no time limit and no retry, so the Ask Clavia turn spun for 5+ minutes | fe:documentHost/web/clientTools.ts "page → copilot clientTools:result" | slice.lb-820-824-ask-chat |
 | rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.clause-is-plain-text | rule-differs | legal-document.ask-in-pane.r.a-named-clause-is-a-chip | a clause Clavia redrafts, analyses or flags in its answer is a blue chip ("Indemnification ↗") that selects the clause in the document when clicked | on main the Ask tab draws the agent's #clause: link as a plain same-page link; a click selects nothing in the document | fe:ask/AskScreen.tsx "const runtimeContext = useMemo" | slice.ask-clavia-clause-chip |
 | rule-differs:legal-document.ask-in-pane.r.the-selection-rides-as-a-chip.stays-after-deselect | rule-differs | legal-document.ask-in-pane.r.the-selection-rides-as-a-chip | the selected-text chip in the Ask Clavia composer goes once nothing in the document is selected, and stays only while the person types in the composer | the chip stayed after a click outside the page that was not the composer (the grey margin, the pane), because the web host read any selection outside the page as the composer's and kept the chip (LB-541) | fe:documentHost/web/webHost.ts "outside the document (the chat's composer): the reader's selection there stands" | slice.legal-document-ask-selection-chip |
+| rule-differs:legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | rule-differs | legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | the reply's steps fold under one line that says how long Clavia thought and what it did, and stay folded until opened | WORD_COPILOT_SETTINGS turned on full thought detail (enableThoughtDetails: true) and the Word system prompt told the model to narrate its own steps in the reply text itself, so routing and tool-selection reasoning ("closest fit playbook is... but let me check...") showed in the visible answer and under the opened fold, not a plain step list | fe:ask/copilotSettings.ts "enableThoughtDetails: true" | slice.lb-820-824-ask-chat |
 | rule-differs:legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in.header-says-thoughts | rule-differs | legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | the reply's steps fold under one line that says how long Clavia thought and what it did ("Thought for 59s, ran a tool"), counting "Thinking… 5s" while it works, as the UnifyApps Word add-in shows it | the copilot of @unifyapps/app-builder-sdk 0.9.0 heads the steps with a plain "Thoughts" header, with no time and no count; the add-in's line ships in the SDK from 0.10.x | fe:ask/copilotSettings.ts "thoughtsVariant: 'inline'," | slice.ask-clavia-thoughts-summary |
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.content-controls | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | a content control (w:sdt) around a table row, a cell or a cell's paragraphs is dropped with its words: a form's rows and "Insert the business address" vanish and the view says it may not match | fe:clavia/shared/docxView/wordMarkup.ts "export function unwrapContentControls(xml: string): string {" | slice.legal-document-word-view-loop1-content |
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.empty-pages | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the tracked changes if any in the uploaded doc should be as tracked change in the doc") | a manual page break followed by the page mark Word saved, or by a paragraph that starts a page, draws an empty page between (Bonterms DPA schedules 9 pages for Word's 6; the UK Model Services Contract 7 empty pages) | fe:clavia/shared/docxView/wordMarkup.ts "export function dropDoubledPageBreaks(" | slice.legal-document-word-view-fidelity |

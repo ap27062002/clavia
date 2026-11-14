@@ -28,6 +28,7 @@ import '@unifyapps/app-builder-sdk/copilot.css'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { WORD_ASK_TEXT, useWordAskSettings } from '@/data/wordAsk'
 import { useDocumentHost } from '@/documentHost/context'
+import { startClientToolWatchdog } from '@/word/bridge/clientToolWatchdog'
 import { openDocument, whenOfficeReady } from '@/word/office'
 import { WORD_CHAT_KEY, keepOnlyThisDocumentsChat, readSavedChatId, realChatId, saveChatId } from './savedChat'
 import AskClauseCards from './clauseCard/AskClauseCards'
@@ -128,6 +129,12 @@ function AskChat({ place }: { place: AskPlace }) {
   // The Word prompt goes with a NEW chat only, as on the old page. A chat that already
   // exists has it from its first message.
   const runtimeContext = useMemo(() => (hasChat ? undefined : place.context()), [hasChat, place])
+
+  // LB-820: a client tool (get_doc_overview, search_doc_text, read_doc_section, ...) that word.js
+  // or the web doc bridge never answers once left the turn spinning for 5+ minutes. The watchdog
+  // retries an unanswered call once, then answers it as a failure itself, so the copilot can always
+  // move on. One per mounted chat; it is inert while every tool answers normally.
+  useEffect(() => startClientToolWatchdog(), [])
 
   if (settings.loading) return <Loading />
 

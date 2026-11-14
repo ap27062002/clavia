@@ -1,0 +1,38 @@
+[
+  {
+    "id": "rule-differs:legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in",
+    "kind": "rule-differs",
+    "book_id": "legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in",
+    "part": "part-4-requests",
+    "target_says": "the reply's steps fold under one line that says how long Clavia thought and what it did, and stay folded until opened",
+    "code_does": "WORD_COPILOT_SETTINGS turned on full thought detail (enableThoughtDetails: true) and the Word system prompt told the model to narrate its own steps in the reply text itself, so routing and tool-selection reasoning (\"closest fit playbook is... but let me check...\") showed in the visible answer and under the opened fold, not a plain step list",
+    "source": "fe:ask/copilotSettings.ts \"enableThoughtDetails: true\"",
+    "severity": "normal",
+    "slice": "slice.lb-820-824-ask-chat",
+    "feature": "feat.request-doc-playbook-ask.scope.ask-tab",
+    "level": "",
+    "status": "confirmed",
+    "reason": "Atlas LB-824, tested on Word for the web, 14 Nov 2026; the row is unchanged in this PR (the code did not meet it) and the code now follows it",
+    "found_by": "atlas ticket LB-824",
+    "hint": "",
+    "keep_near": ""
+  },
+  {
+    "id": "rule-differs:legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls",
+    "kind": "rule-differs",
+    "book_id": "legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls",
+    "part": "part-4-requests",
+    "target_says": "a document tool that fails or does not answer within a fixed wait is asked once more; if it still fails or does not answer, Clavia answers from whatever it already read, or says plainly that the tool failed, and the turn is never left waiting",
+    "code_does": "a client document tool (get_doc_overview, search_doc_text, read_doc_section) that word.js never answered left the copilot waiting with no time limit and no retry, so the Ask Clavia turn spun for 5+ minutes",
+    "source": "fe:documentHost/web/clientTools.ts \"page → copilot  clientTools:result\"",
+    "severity": "normal",
+    "slice": "slice.lb-820-824-ask-chat",
+    "feature": "feat.request-doc-playbook-ask.scope.ask-tab",
+    "level": "",
+    "status": "confirmed",
+    "reason": "Atlas LB-820, tested on Word for the web, 14 Nov 2026; the rule is added in this PR (dec.2026-11-15.a-failed-document-tool-answers-and-the-turn-moves-on) and the code now follows it",
+    "found_by": "atlas ticket LB-820",
+    "hint": "",
+    "keep_near": ""
+  }
+]
