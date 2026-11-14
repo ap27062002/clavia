@@ -39,6 +39,7 @@ import { CHAT_REQUEST_D } from '@/clavia/artifact/viewers/ChatRequestArtifact'
 import { chatRequestArtifact } from '@/clavia/artifact/getArtifactState'
 import Composer from '@/clavia/chat/Composer'
 import CopilotDock from '@/clavia/chat/CopilotDock'
+import { CaseSendWatch } from '@/clavia/chat/CaseChatHeader'
 import CostButton from '@/clavia/chat/CostButton'
 import PopMenu, { MI, type MenuEntry } from '@/clavia/chat/PopMenu'
 import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
@@ -296,6 +297,8 @@ export default function AssistantScreen({ chatId }: {
   })
   // a resumed conversation has its thread already, so there is no opening to show
   const [started, setStarted] = useState(!!chatId)
+  // a person the chat lets only read and comment (a Commenter) gets no composer (LB-621)
+  const [canSend, setCanSend] = useState(true)
   const openRequest = useOpenRequest()
   const chatBox = useRef<HTMLDivElement>(null)
   // what a click on a reply's playbook card does, set by ImportAgentPlaybook (LB-633)
@@ -326,6 +329,7 @@ export default function AssistantScreen({ chatId }: {
       >
         <RequestChatBridge />
         <Head />
+        <CaseSendWatch onCanSend={setCanSend} />
         {!started && <Opening onStart={begin} />}
         {/* mounted from the start so sendMessage works; shown once the first message is sent */}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-own-composer="true" hidden={!started}>
@@ -335,8 +339,9 @@ export default function AssistantScreen({ chatId }: {
           <RequestChatCard root={chatBox} />
           <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
         </div>
-        {/* the composer once the chat has started (LB-274) */}
-        {started && <CopilotDock />}
+        {/* the composer once the chat has started (LB-274); none for someone the chat lets only
+            read and comment (a Commenter, LB-621) */}
+        {started && <CopilotDock hidden={!canSend} />}
         {/* a playbook Clavia builds here is brought into ours; the chat stays beside its request (LB-633) */}
         <ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={chatId} generating={generating} openCard={openCard} onReply="toast" root={chatBox} />
       </CopilotProvider>

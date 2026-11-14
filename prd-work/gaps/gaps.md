@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**311 confirmed, 0 still to check, 334 dropped.**
+**313 confirmed, 0 still to check, 334 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 306 |
+| normal | 308 |
 
 | kind | rows |
 |---|---|
 | missing-action | 42 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 165 |
+| rule-differs | 167 |
 | privacy | 1 |
 | access | 19 |
 | stale-code | 7 |
@@ -58,6 +58,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.intake-work-tabs-control-places | 1 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
+| slice.lb-621-commenter-chat | 2 |
 | slice.lb-622-no-legal-admin-switch | 1 |
 | slice.lb-623-hidden-sections-open-new-chat | 1 |
 | slice.lb-625-no-sample-chats | 1 |
@@ -204,7 +205,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part | rows |
 |---|---|
 | part-1-chat | 35 |
-| part-2-playbooks | 62 |
+| part-2-playbooks | 64 |
 | part-4-requests | 112 |
 | part-6-vault | 51 |
 | part-9-settings | 3 |
@@ -220,7 +221,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (306)
+## Confirmed: normal (308)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -292,6 +293,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.a-failed-session-is-not-no-access | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | the no-access page is for a person who may not see the playbook | a failed read of who is signed in reads as no access | fe:data/playbookAccess.ts "if (!clean(me)) return false" | slice.playbook-details-page-read-failure |
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.a-paused-read-is-not-gone | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | gone is for a key that names no playbook | a read paused offline reads as no row, so the page says gone or broken | fe:lib/data.ts "loading: query.isLoading ?? false" | slice.playbook-details-page-read-failure |
 | rule-differs:obj-lb-playbook.r.a-link-opens-one-playbook.gone-waits-for-the-reads | rule-differs | obj-lb-playbook.r.a-link-opens-one-playbook | This playbook no longer exists. shows when the reads have answered with no row | it also shows for the render between the reads answering and the draft being seeded | fe:clavia/artifact/viewers/PlaybookArtifact.tsx "if (loading) {" | slice.playbook-details-page-loading |
+| rule-differs:obj-lb-playbook.r.editors-are-the-owner-and-chat-openers.commenter-cannot-comment-on-a-draft | rule-differs | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | shall let a Commenter on that chat see the playbook and the chat, read only, and comment, with no composer and no edits | the playbook's Comments panel says "The comments could not be loaded: Workflow execution failed" for a person the playbook's chat is shared with while the playbook is a draft: Legal Playbook \| Comments lets in only the owner or anyone who can see a live playbook (LB-621) | be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_3.json "if (!callerOwns && !visible) throw new IllegalArgumentException(notFound)" | slice.lb-621-commenter-chat |
+| rule-differs:obj-lb-playbook.r.editors-are-the-owner-and-chat-openers.commenter-gets-a-composer | rule-differs | obj-lb-playbook.r.editors-are-the-owner-and-chat-openers | shall let a Commenter on that chat see the playbook and the chat, read only, and comment, with no composer and no edits | a Commenter on a shared chat gets the composer and the agent answers their prompts: the chat's controls follow the case record's merged rights, which add the app-wide role every user holds (CREATE and EDIT on chats) (LB-621, Nishtha Sharma on QA, 13 Nov) | fe:data/chatShare.ts "return { canSend: may('CREATE'), canComment: may('COMMENT'), canEdit: may('EDIT'), canDelete: may('DELETE'), canShare: may('SHARE') }" | slice.lb-621-commenter-chat |
 | rule-differs:obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view.other-versions-shown | rule-differs | obj-lb-playbook.r.the-comments-panel-shows-the-version-on-view | the comments panel holds only the threads of the version on view, and the Comment button counts that version's only | the panel split threads by the playbook's newest version, not the version on view, listed every other version's threads under On other versions, and the count took every version's (LB-602) | fe:clavia/playbooks/PlaybookComments.tsx "version == null ? true : t.version == null ? newest : t.version === version" | slice.obj-lb-playbook-comments-version-on-view |
 | rule-differs:obj-lb-playbook.r.the-list-says-what-went-wrong.clause-count-cut-at-300 | rule-differs | obj-lb-playbook.r.the-list-says-what-went-wrong | the Clauses column shows each playbook's count for every user: the clause rows are read page by page, 300 at a time, to the total the first page states, and the count is cut only past 6000 rows (q.playbooks-list-clause-count-cut; Atlas LB-568, under LB-200 Playbooks QA: "Please remove this filter") | the count read was one read of 300 clause rows across every listed playbook; past that every Clauses cell showed a dash and the note said there were more than 300 clauses to count | fe:data/playbooks.ts "const cut = first.hasMore === true && (first.total === undefined \|\| first.total > CLAUSE_COUNT_LIMIT)" | slice.obj-lb-playbook-list-clause-counts-page |
 | rule-differs:obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat.left-early | rule-differs | obj-lb-playbook.save-chat-id.r.a-playbook-made-by-a-create-chat-keeps-that-chat | a playbook made by Build with AI keeps the chat that made it, so Edit with chat opens that chat | the create chat was linked only while it was still on screen when the reply ended; a person who left before then left the playbook with no chat, and Edit with chat opened a new one (reproduced on NDA Negotiation Playbook - Disclosing Party, LB-527) | fe:clavia/playbooks/playbookChat.ts "if (sourceId && agentPlaybookOf(got.messages)?.entityId === sourceId) return ids[i]!" | slice.obj-lb-playbook-create-chat-kept |

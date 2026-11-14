@@ -29,6 +29,7 @@ import { BackToRequest } from '@/clavia/chat/RequestBackLink'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import CopilotDock from '@/clavia/chat/CopilotDock'
+import { CaseSendWatch } from '@/clavia/chat/CaseChatHeader'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import ProposedEditPanel from '@/clavia/chat/ProposedEditPanel'
 import { useGeneratingChange } from '@/clavia/chat/generatingChange'
@@ -128,6 +129,7 @@ export default function AskAboutRequest() {
   const [asking, setAsking] = useState(resuming ? '' : handedOver)
   const [question, setQuestion] = useState('')
   const [started, setStarted] = useState(false)
+  const [canSend, setCanSend] = useState(true)
   const host = useRef<HTMLDivElement>(null)
   const chatBox = useRef<HTMLDivElement>(null)
   // A playbook Clavia builds here is brought into ours, and the chat stays beside its request
@@ -245,10 +247,12 @@ export default function AskAboutRequest() {
           <PlaybookCards root={chatBox} onOpen={() => openCard.current?.()} />
           <CopilotProvider agentId={CLAVIA_AGENT_ID} chatId={resuming} {...CLAVIA_COPILOT} className="cv-copilot flex h-full min-h-0 flex-col">
             <ProposedEditPanel />
+            {/* a resumed chat may be someone else's, shared: a Commenter gets no composer (LB-621) */}
+            <CaseSendWatch onCanSend={setCanSend} />
             <div className="relative min-h-0 flex-1" data-own-composer="true">
               <CopilotChat onGeneratingResponseChange={onGeneratingChange} />
             </div>
-            <CopilotDock />
+            <CopilotDock hidden={!canSend} />
             <ImportAgentPlaybook playbookKey={NEW_PLAYBOOK} mountedOn={resuming} generating={generating} openCard={openCard} onReply="toast" root={chatBox} />
           </CopilotProvider>
         </div>

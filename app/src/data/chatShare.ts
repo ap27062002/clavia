@@ -24,6 +24,7 @@ import { useExecuteWorkflowNode } from '@unifyapps/app-builder-sdk/hooks/workflo
 
 import { appHeaders } from './appHeaders'
 import type { PlaybookChatRights } from './playbookAccess'
+import { useSignedInUser } from './signedInUser'
 
 const API_BASE = import.meta.env.VITE_ENTITY_API_BASE || ''
 const FETCH_CREDENTIALS: RequestCredentials = API_BASE ? 'include' : 'same-origin'
@@ -216,15 +217,99 @@ export function capabilitiesOf(permissions: readonly string[] | undefined): Chat
   return { canSend: may('CREATE'), canComment: may('COMMENT'), canEdit: may('EDIT'), canDelete: may('DELETE'), canShare: may('SHARE') }
 }
 
-export function caseAccessOf(answer: unknown): { ownerId?: string; permissions?: string[] } & ChatCapabilities {
-  const r = (answer as { response?: { ownerUserId?: unknown; currentUserPermissions?: unknown } } | undefined)?.response
+const NOTHING: ChatCapabilities = { canSend: false, canComment: false, canEdit: false, canDelete: false, canShare: false }
+
+/** What each chat role lets its holder do: the role table of dec.2026-10-31.chat-sharing-follows-the-enterprise-chat. */
+const ROLE_CAN: Record<string, ChatCapabilities> = {
+  [CHAT_ROLES[0].id]: EVERY,
+  [CHAT_ROLES[1].id]: { canSend: true, canComment: true, canEdit: true, canDelete: false, canShare: false },
+  [CHAT_ROLES[2].id]: { canSend: false, canComment: true, canEdit: false, canDelete: false, canShare: false },
+}
+
+/**
+ * What the person may do from their own grant on the chat (LB-621): the owner everything; else
+ * their `u` row, or failing that the link's `g` row, by role. The record's merged rights are not
+ * enough on their own: they add the app-wide role every user holds (CREATE and EDIT on chats, to
+ * start their own), so a Commenter read as able to write to the assistant.
+ */
+export function grantCapabilitiesOf(mappings: readonly RoleMapping[], me: string | undefined, ownerId: string | undefined): ChatCapabilities {
+  const who = me == null ? '' : String(me)
+  if (who && ownerId != null && String(ownerId) === who) return EVERY
+  const mine = mappings.find((m) => m.principalType === 'u' && who && String(m.principalId) === who) ?? mappings.find((m) => m.principalType === 'g')
+  return (mine?.roleIds ?? []).reduce<ChatCapabilities>((can, role) => either(can, ROLE_CAN[role] ?? NOTHING), NOTHING)
+}
+
+const either = (a: ChatCapabilities, b: ChatCapabilities): ChatCapabilities => ({
+  canSend: a.canSend || b.canSend,
+  canComment: a.canComment || b.canComment,
+  canEdit: a.canEdit || b.canEdit,
+  canDelete: a.canDelete || b.canDelete,
+  canShare: a.canShare || b.canShare,
+})
+
+const both = (a: ChatCapabilities, b: ChatCapabilities): ChatCapabilities => ({
+  canSend: a.canSend && b.canSend,
+  canComment: a.canComment && b.canComment,
+  canEdit: a.canEdit && b.canEdit,
+  canDelete: a.canDelete && b.canDelete,
+  canShare: a.canShare && b.canShare,
+})
+
+/**
+ * The grants on the case record itself (`includeRoleMappings`), named by id the way the playbook
+ * automations read them: `u_<user>_service_hub_case_<case>`, `g__service_hub_case_<case>`. A row
+ * that already carries its principal is taken as it is. Read only when the share lookup fails.
+ */
+export function recordGrantsOf(rows: unknown, caseId: string | undefined): RoleMapping[] | undefined {
+  if (!Array.isArray(rows)) return undefined
+  const suffix = caseId ? `_${SHARE_ENTITY}_${caseId}` : ''
+  return rows.flatMap((row): RoleMapping[] => {
+    const m = row as { id?: unknown; principalType?: unknown; principalId?: unknown; roleIds?: unknown; userId?: unknown }
+    const roleIds = Array.isArray(m.roleIds) ? m.roleIds.map(String) : []
+    if (typeof m.principalType === 'string') return [{ principalType: m.principalType, principalId: m.principalId == null ? '' : String(m.principalId), roleIds }]
+    const id = typeof m.id === 'string' ? m.id : ''
+    const cut = id.indexOf('_')
+    if (cut <= 0 || !suffix || !id.endsWith(suffix)) return []
+    const principalId = id.slice(cut + 1, id.length - suffix.length) || (m.userId == null ? '' : String(m.userId))
+    return [{ principalType: id.slice(0, cut), principalId, roleIds }]
+  })
+}
+
+/** Someone who may only read and comment: what a person is held to while their grant is unknown. */
+const COMMENT_ONLY: ChatCapabilities = { ...NOTHING, canComment: true }
+
+/** The person's own grants on the chat, from the share lookup: `mappings` once read, else why not. */
+export interface OwnGrants {
+  mappings: readonly RoleMapping[]
+  loading: boolean
+  failed: boolean
+}
+
+/**
+ * The case read's answer: who owns the chat and what the reader may do. With `me` (the signed-in
+ * person) and their `grants`, each right needs both the record's merged rights and the person's
+ * own grant on the chat (above); the owner keeps the merged rights. While the grants are read, or
+ * when neither the share lookup nor the record's own grants can be read, someone else may read and
+ * comment only. Until the record has been read, or
+ * while `me` is unknown, the merged rights stand alone, so nothing flickers for the owner.
+ */
+export function caseAccessOf(answer: unknown, me?: string, grants?: OwnGrants, caseId?: string): { ownerId?: string; permissions?: string[] } & ChatCapabilities {
+  const r = (answer as { response?: { ownerUserId?: unknown; currentUserPermissions?: unknown; roleMappings?: unknown } } | undefined)?.response
   const permissions = Array.isArray(r?.currentUserPermissions) ? r.currentUserPermissions.filter((p): p is string => typeof p === 'string') : undefined
   const owner = r?.ownerUserId
-  return {
-    ownerId: typeof owner === 'number' || typeof owner === 'string' ? String(owner) : undefined,
-    permissions,
-    ...capabilitiesOf(r ? (permissions ?? []) : undefined),
-  }
+  const ownerId = typeof owner === 'number' || typeof owner === 'string' ? String(owner) : undefined
+  const merged = capabilitiesOf(r ? (permissions ?? []) : undefined)
+  if (!r || !me || !grants || (ownerId != null && ownerId === String(me))) return { ownerId, permissions, ...merged }
+  // the share lookup refused (it may answer only someone who may share): the record's own grants
+  const fromRecord = grants.failed ? recordGrantsOf(r.roleMappings, caseId) : undefined
+  const own = grants.loading
+    ? COMMENT_ONLY
+    : grants.failed
+      ? fromRecord
+        ? grantCapabilitiesOf(fromRecord, me, ownerId)
+        : COMMENT_ONLY
+      : grantCapabilitiesOf(grants.mappings, me, ownerId)
+  return { ownerId, permissions, ...both(merged, own) }
 }
 
 /**
@@ -234,7 +319,9 @@ export function caseAccessOf(answer: unknown): { ownerId?: string; permissions?:
 export function useCaseAccess(caseId: string | undefined) {
   const request = useMemo(() => caseAccessRequest(caseId ?? ''), [caseId])
   const { data, isLoading, isSuccess, error } = useExecuteWorkflowNode(request, { query: { enabled: !!caseId, retry: false } })
-  const access = caseAccessOf(data)
+  const me = useSignedInUser()
+  const grants = useChatRoleMappings(caseId ?? '')
+  const access = caseAccessOf(data, me.userId, { mappings: grants.mappings, loading: grants.loading, failed: !!grants.error }, caseId)
   // Answered with no record: the person cannot open it. A refused read says nothing about the
   // chat: the platform refuses this data source to the code app itself ("forbidden datasource:
   // not found"), for every chat. The copilot lookup's answer decides `denied` (caseControls).

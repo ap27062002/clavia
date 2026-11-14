@@ -15,6 +15,7 @@ import { CaseRequestBackLink } from '@/clavia/chat/RequestBackLink'
 import ClaviaAvatars from '@/clavia/chat/ClaviaAvatars'
 import SkippedAnswers from '@/clavia/chat/SkippedAnswers'
 import CopilotDock from '@/clavia/chat/CopilotDock'
+import { CaseSendWatch } from '@/clavia/chat/CaseChatHeader'
 import PlaybookCards from '@/clavia/chat/PlaybookCards'
 import ProposedEditPanel from '@/clavia/chat/ProposedEditPanel'
 import RequestChatCard, { RequestChatBridge } from '@/clavia/assistant/RequestChatCard'
@@ -120,7 +121,7 @@ export default function ClaviaCopilot({
         <ProposedEditPanel />
         {onStart && !chatId ? <ReportStart onStart={onStart} /> : null}
         {/* a conversation about a request keeps its way back to it, as on the request's own chat (LB-604) */}
-        {header ? <CaseChatHeader onCanSend={setCanSend} back={<CaseRequestBackLink />} /> : null}
+        {header ? <CaseChatHeader onCanSend={setCanSend} back={<CaseRequestBackLink />} /> : <CaseSendWatch onCanSend={setCanSend} />}
         <div ref={chatBox} className="cv-copilot-chat relative min-h-0 flex-1" data-can-send={String(canSend)} data-own-composer="true">
           <ClaviaAvatars root={chatBox} />
           <SkippedAnswers root={chatBox} />

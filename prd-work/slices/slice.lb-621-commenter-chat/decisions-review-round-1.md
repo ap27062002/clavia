@@ -1,0 +1,50 @@
+---
+slice: slice.lb-621-commenter-chat
+kind: decision-review
+round: 1
+reviewer: decision-reviewer (fresh agent, wrote no decision and no question of this slice)
+judged: e4e340f76775e76948c45d51f4aa1ce23b2d1cefa38a162d42665752dd07c866
+status: started
+---
+
+# Decision review, round 1: slice.lb-621-commenter-chat
+
+| measure | count |
+|---|---|
+| outcomes checked | 4 |
+| reference quotes opened | 9 |
+| two-way doors re-tested | 0 |
+| pre-mortems written | 4 |
+
+## Blind door tests
+| outcome | stored data | people part way | deletes data | sends to real people | money | law or privacy | permissions |
+|---|---|---|---|---|---|---|---|
+
+None: this round reused 4 of the person's own book decisions (dec.2026-11-14.lb-621-controls-while-the-grant-is-not-current,
+dec.2026-11-14.lb-621-commenter-comment-ops, dec.2026-11-14.lb-621-link-opens-draft-comments,
+dec.2026-10-31.legal-request-where-the-read-boundary-sits) and wrote 0 new two-way decisions. All 4
+carry `door: one-way` on their own pages, so there is no two-way decision of this slice to blind-test
+this round; `blind-doors/` is empty, which matches.
+
+## Findings
+| id | outcome | kind | evidence | blocking | status |
+|---|---|---|---|---|---|
+| rv1.01 | dec.2026-11-14.lb-621-commenter-comment-ops | pick-lands-nowhere | Step 9 of q.lb-621-commenter-comment-ops: "The guard, if the PM keeps 'as built', is telling the owner in the Share dialog or the panel itself that any chat role, Commenter included, may resolve and reopen threads, not only comment on them." The PM kept "as built" (`chosen: keep as built...`). `prd-work/slices/slice.lb-621-commenter-chat/tasks.md` says in full "No task builds anything: the whole slice is 6 no-build rows" and its Build items section 2 is "None"; `cases.md` row 37's row_answer is `keep`, with no row naming an owner-facing warning; no row, task or out-of-slice pointer in `hard-parts.md` or `chg.md` carries this guard forward. The promised guard is written in no rule, row, task or slice. | yes | open |
+| rv1.02 | dec.2026-11-14.lb-621-link-opens-draft-comments | pick-lands-nowhere | Step 9 of q.lb-621-link-opens-draft-comments: "The guard, if the PM keeps 'as built': the Share dialog should say, in those words, that turning on the link also opens the draft's comments to the tenant, not only the chat." The PM kept "as built". `tasks.md` has no task for the Share dialog's copy (its only task touching this row, `task:test-playbook-chat-admin-and-link-roles-decide-who-edits-screen`, only tests who may edit a clause, not any Share-dialog wording); `cases.md` row 38's row_answer is `keep`; `hard-parts.md`'s `hp.link-share-opens-draft-comments-to-the-tenant` is marked `kept` with no pointer to a task or another slice that would add the warning. The promised guard is written in no rule, row, task or slice. | yes | open |
+
+## Pre-mortems
+- It is 3 months later and q.lb-621-controls-while-the-grant-is-not-current failed: a Commenter prompts the agent during a cold open or right after a mid-session downgrade, exactly as predicted, because the real fix (the server-side refusal in slice.chat-thread-ask-server-refuses-a-commenter) still has not shipped. Guarded: the decision names that out-of-slice server work as the actual fix and hp.commenter-sends-without-the-composer already carries a general "refuse a turn from a person whose own grant on the chat is Commenter" instruction to that slice; since a correct server-side check reads the caller's grant at request time regardless of what the client's cache shows, that general instruction already covers both of this decision's edge windows with no extra nuance needed. No new finding.
+- It is 3 months later and dec.2026-11-14.lb-621-commenter-comment-ops failed: an owner negotiating a draft is blindsided when a Commenter — a role the book states is "view and comment" only — resolves or reopens the owner's own thread, because nobody ever told the owner that a Commenter could do that. Not guarded: the decision's own step 9 names exactly this guard, and it is written nowhere (rv1.01).
+- It is 3 months later and dec.2026-11-14.lb-621-link-opens-draft-comments failed: an owner leaves "Shared via link" on past the one walkthrough it was meant for, and the whole tenant reads and writes a confidential draft's negotiating comments, because the Share dialog never said the link reaches the comments too. Not guarded: the decision's own step 9 names exactly this guard, and it is written nowhere (rv1.02).
+- It is 3 months later and dec.2026-10-31.legal-request-where-the-read-boundary-sits (carried into this slice as the answer to hp.direct-read-of-comments) failed: the read-boundary slice ships object permissions for legal_request and legal_document only, and a direct read of a playbook's legal_comment rows still goes round every gate, because whoever builds slice.legal-object-read-boundary reads the mechanism's "its comments" clause as request-only. Guarded: the carried decision's own "why" section already flags this exact risk and tells the future slice's task to quote the PM's confirmation explicitly, not just the mechanism's general text. No new finding.
+
+## Notes
+- Quotes opened and checked against the source, all found to say what the outcome says: `fe:data/chatShare.ts` lines 288-294 ("while `me` is unknown, the merged rights stand alone..."), line 346 ("One chat's grants, read when the dialog or the button needs them."), lines 238/392 (`mappings.find((m) => m.principalType === 'g')`); `prd-work/pm/answers.md` rows for q.lb-621-controls-while-the-grant-is-not-current, q.lb-621-commenter-comment-ops, q.lb-621-link-opens-draft-comments and q.legal-request-where-the-read-boundary-sits (all exact); `prd-work/pm/request-2026-10-31-chat-history-chargepoint-parity.md:33` ("knowing a link share opens the chat to every user of the tenant"); `prd-work/pm/request-2026-11-02-playbook-comments.md:13` ("pm said to keep the same behaviour as the charge point uat"); `prd/decisions/dec.2026-11-02.playbook-comments-follow-chargepoint.md` ("resolve | anyone who can comment; no reopen in the screens"); `prd/decisions/dec.2026-11-02.playbook-comments-are-legal-comments.md` ("refuses, as 'not found', anyone who is not its owner and not in its live audience... resolve is open to anyone who may comment."); `prd-work/findings.md` row f.general-data-sources-bypass-every-gate ("No read of a legal object asks who is reading...").
+- Beyond the quotes, I independently verified the central factual claim behind 3 of the 4 outcomes — that the deployed QA automation (Legal Playbook | Comments, `6ae85901f6f76639f80ab5ec`, v5, read from `/Users/sujal.aggarwal/Desktop/legal-brain-qa/entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_5.json`, not from this repo's `backend/`, which is UAT's still-older v3 copy per `tasks.md` section 6) — really does let in any of the three `CHAT_ROLES` by `chat_id`, with the link row (`type == 'g'`) counting unconditionally for anyone and the user row (`type == 'u'`) only for the matching principal, as one gate before any `op` branch. The code reads: `// LB-621: anyone the playbook's own chat (properties.chat_id) is shared with, as Admin, Contributor or Commenter, reads and comments...` with `if (type == 'g') return true`. This matches `cases.md` rows 37-38 and `tasks.md` section 4 exactly; no `quote-does-not-say-it` or `missed-reference-page` finding resulted.
+- Silent claim checked: for q.lb-621-controls-while-the-grant-is-not-current, grepped the four `read:` PM request files for role-change-while-open and loading-window language; none of the four mentions either moment. `silent` is correctly claimed, with `searched:` holding 3 terms (D22 satisfied).
+- All 4 outcomes' `decided_by` is a named person (Sujal Aggarwal ×3, Apoorva Ankit ×1), never an agent. The answer row for each exists in `prd-work/pm/answers.md` (or, for the carried-in question, matches the original 2026-10-31 row) and is quoted correctly in the decision page's `reason:`.
+- Rows that waited on these 4 questions are no longer `unknown`: `cases.md` rows 35-38 carry `row_answer` values (`keep`, `old-for-started`, `keep`, `keep`), each naming the deciding page in its `what` cell ("Decided: dec...."). `chg.md`'s `decisions:` list names all 4 pages and no `added`/`changed`/`removed` row is left pointing at an unresolved question.
+- The slice's removal of q.playbook-sharing-who-else-sees is sound: it does not appear anywhere in `chg.md`; `hard-parts.md`'s `hp.admin-refused-draft-comments` row correctly points to `out of slice: slice.obj-lb-playbook-admin-sight (the book answers it: dec.2026-11-14.playbook-sharing-who-else-sees)`, and that decision page exists and is `status: agreed`.
+- Options and part-way states: each of the 4 outcomes states at least 2 options and covers the part-way state its own case raises (a mid-session role downgrade; no in-flight thread changing meaning). One part-way state q.lb-621-commenter-comment-ops's step 6 does not raise: a comment's own author loses the right to edit or delete it if their chat role is later removed and they are not otherwise in the playbook's live audience. I checked this against the gate's pre-LB-621 behaviour (`today.md` t.02: before this change, nobody who held only a chat role could reach the comments at all) and judged it is not a regression this decision introduces — access to the thread, not identity, already gated edit/delete before this change, the same as a person removed from a shared document loses their own prior comments with it. Not a finding.
+- Law and privacy: q.lb-621-link-opens-draft-comments correctly answers the `law or privacy` door test `yes` (a draft's confidential negotiating content, not a single named statute) and then writes `n/a` with a reason in step 8, consistent with the method (the door test catches confidentiality; step 8's `n/a` is only about no GDPR/CAN-SPAM/CCPA trigger). Not a contradiction.
+- Proofs: all 4 outcomes' step 10 is a Given/When/Then a tester can run; `check.py` D15 already passes.

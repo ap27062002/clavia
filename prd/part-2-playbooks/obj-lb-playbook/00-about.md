@@ -333,8 +333,8 @@ ears: ubiquitous
 uses: [obj-lb-playbook.c.may-see]
 cases: [who-may]
 states: [obj-lb-playbook.s.draft, obj-lb-playbook.s.live, obj-lb-playbook.s.archived]
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-14.playbook-sharing-who-else-sees
 questions: [q.playbook-sharing-who-else-sees]
 examples: [obj-lb-playbook.x.a-restricted-playbook-is-not-listed, obj-lb-playbook.x.an-admin-sees-a-restricted-playbook]
 proofs: []
@@ -343,6 +343,7 @@ sources:
   - pm:answers.md "every playbook also grants the admin group access, so an admin sees every playbook whoever it is shared with"
   - pm:answers.md "anyone who may edit a playbook also sees it while it is a draft and while it is archived, besides its owner and an Admin"
   - pm:answers.md "the audience only adds viewers and never takes an editor away"
+  - pm:answers.md "as decided: editors see it in every state, and a Legal Admin sees every playbook"
   - fe:data/playbookAccess.ts "May this person see the playbook? The owner always; anybody else only once it is"
 ```
 
@@ -1332,8 +1333,8 @@ recommended: as decided: editors see it in every state, and a Legal Admin sees e
 default_if_no_answer: wait
 door: one-way
 who: the PM team
-status: open
-answer: none
+status: answered
+answer: as decided — pm:answers.md "as decided: editors see it in every state, and a Legal Admin sees every playbook". dec.2026-11-14.playbook-sharing-who-else-sees carries it.
 ```
 
 

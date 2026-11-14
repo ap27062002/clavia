@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 97. Rules: 1017 (decided 581, removed 129, today 245, unknown 62). Ripple rows: 121. Part-way rows: 23. Questions: 631.
+Things: 23. Actions: 97. Rules: 1017 (decided 582, removed 129, today 245, unknown 61). Ripple rows: 121. Part-way rows: 23. Questions: 631.
 
 ## Per part
 
@@ -17,7 +17,7 @@ Things: 23. Actions: 97. Rules: 1017 (decided 581, removed 129, today 245, unkno
 |---|---|---|---|
 | part-0-front | 0 | 0 | 28 |
 | part-1-chat | 120 | 2 | 24 |
-| part-2-playbooks | 189 | 10 | 88 |
+| part-2-playbooks | 189 | 9 | 88 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 468 | 13 | 354 |
 | part-6-vault | 176 | 24 | 101 |
@@ -49,7 +49,7 @@ Things: 23. Actions: 97. Rules: 1017 (decided 581, removed 129, today 245, unkno
 | part-1-chat/chat-thread/start.md | 4 | 0 | 0 |
 | part-1-chat/chat-turn/00-about.md | 5 | 0 | 2 |
 | part-2-playbooks/e-playbook/00-about.md | 2 | 0 | 0 |
-| part-2-playbooks/obj-lb-playbook/00-about.md | 25 | 2 | 26 |
+| part-2-playbooks/obj-lb-playbook/00-about.md | 25 | 1 | 26 |
 | part-2-playbooks/obj-lb-playbook/change-owner.md | 7 | 0 | 4 |
 | part-2-playbooks/obj-lb-playbook/create.md | 5 | 0 | 3 |
 | part-2-playbooks/obj-lb-playbook/edit-description.md | 3 | 0 | 0 |

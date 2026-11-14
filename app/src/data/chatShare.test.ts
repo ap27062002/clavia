@@ -13,6 +13,8 @@ import {
   buildPersonRoleChange,
   caseAccessOf,
   capabilitiesOf,
+  grantCapabilitiesOf,
+  recordGrantsOf,
   peopleGrants,
   roleMappingRequest,
   roleMappingsOf,
@@ -146,5 +148,72 @@ describe('the writes', () => {
   it('shows the write before the answer', () => {
     expect(applyWrite(buildLevelChange([hk2], 'link'))).toEqual([hk2, { principalId: '', principalType: 'g', roleIds: [COMMENT] }])
     expect(applyWrite(buildPersonRemoval([hk2, saumya], '201'))).toEqual([saumya])
+  })
+})
+
+// LB-621: the record's merged rights add the app-wide role every user holds (CREATE and EDIT on
+// chats), so a Commenter read as able to write to the assistant. Each right now also needs the
+// person's own grant on the chat.
+describe('what a person may do in a chat shared with them (LB-621)', () => {
+  const OWNER = '116306'
+  const everyone = { response: { ownerUserId: 116306, currentUserPermissions: ['VIEW', 'CREATE', 'EDIT', 'COMMENT'] } }
+  const admin = { response: { ownerUserId: 116306, currentUserPermissions: ['ALL'] } }
+  const read = (mappings: RoleMapping[]) => ({ mappings, loading: false, failed: false })
+
+  it('a Commenter reads and comments, and gets no composer, Rename, Delete or Share', () => {
+    expect(caseAccessOf(everyone, '201', read([hk2]))).toMatchObject({ canSend: false, canComment: true, canEdit: false, canDelete: false, canShare: false })
+  })
+
+  it('a Contributor writes to the assistant, renames and comments, but does not delete or share', () => {
+    expect(caseAccessOf(everyone, '202', read([saumya]))).toMatchObject({ canSend: true, canComment: true, canEdit: true, canDelete: false, canShare: false })
+  })
+
+  it('an Admin may do everything the owner may, Share included', () => {
+    const boss: RoleMapping = { principalType: 'u', principalId: '203', roleIds: [ADMIN] }
+    expect(caseAccessOf(admin, '203', read([boss]))).toMatchObject({ canSend: true, canComment: true, canEdit: true, canDelete: true, canShare: true })
+  })
+
+  it('the owner keeps every right the record gives', () => {
+    expect(caseAccessOf(admin, OWNER, read([]))).toMatchObject({ canSend: true, canDelete: true, canShare: true })
+  })
+
+  it('the link grant counts for someone with no row of their own; their own row wins over it', () => {
+    const commenterLink: RoleMapping = { principalType: 'g', principalId: '', roleIds: [COMMENT] }
+    expect(caseAccessOf(everyone, '999', read([commenterLink])).canSend).toBe(false)
+    expect(caseAccessOf(everyone, '202', read([commenterLink, saumya])).canSend).toBe(true)
+    expect(grantCapabilitiesOf([link], '999', OWNER).canShare).toBe(true)
+  })
+
+  it('someone with no grant on the chat may do nothing in it', () => {
+    expect(grantCapabilitiesOf([hk2], '999', OWNER)).toEqual({ canSend: false, canComment: false, canEdit: false, canDelete: false, canShare: false })
+  })
+
+  it('while the grants are read, or when they cannot be, someone else may only read and comment', () => {
+    expect(caseAccessOf(everyone, '202', { mappings: [], loading: true, failed: false })).toMatchObject({ canSend: false, canComment: true, canEdit: false })
+    expect(caseAccessOf(everyone, '202', { mappings: [], loading: false, failed: true })).toMatchObject({ canSend: false, canComment: true, canEdit: false })
+  })
+
+  it('a role the grant gives never adds a right the record does not', () => {
+    const viewOnly = { response: { ownerUserId: 116306, currentUserPermissions: ['VIEW'] } }
+    expect(caseAccessOf(viewOnly, '202', read([saumya]))).toMatchObject({ canSend: false, canComment: false })
+  })
+
+  it('when the share lookup refuses, the record’s own grants decide', () => {
+    const withRows = {
+      response: {
+        ownerUserId: 116306,
+        currentUserPermissions: ['VIEW', 'CREATE', 'EDIT', 'COMMENT'],
+        roleMappings: [
+          { id: `u_202_service_hub_case_${CASE}`, roleIds: [CONTRIB] },
+          { id: `u_201_service_hub_case_${CASE}`, roleIds: [COMMENT] },
+          { id: 'ug_668c3e5876485170dc2ae99d_GLOBAL', roleIds: [ADMIN] },
+        ],
+      },
+    }
+    const refused = { mappings: [], loading: false, failed: true }
+    expect(caseAccessOf(withRows, '202', refused, CASE).canSend).toBe(true)
+    expect(caseAccessOf(withRows, '201', refused, CASE)).toMatchObject({ canSend: false, canComment: true })
+    // a team or global row is never a person's own grant
+    expect(recordGrantsOf(withRows.response.roleMappings, CASE)).toHaveLength(2)
   })
 })

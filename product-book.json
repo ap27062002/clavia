@@ -148,7 +148,8 @@
       "auto",
       "manual",
       "terminated",
-      "Google"
+      "Google",
+      "playbook's"
     ]
   }
 }

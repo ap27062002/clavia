@@ -14,6 +14,7 @@ import RenameChatDialog from '@/clavia/chat/RenameChatDialog'
 import { ShareButton } from '@/clavia/chat/ShareChat'
 import { ChatCommentsPanel, CommentsButton } from '@/clavia/chat/ChatComments'
 import { useCaseControls } from '@/clavia/chat/caseControls'
+import { useCaseAccess } from '@/data/chatShare'
 
 /** One of the chat's outputs, listed under "Outputs and files": its name and how to open it. */
 export interface ChatOutput {
@@ -109,4 +110,15 @@ export default function CaseChatHeader({
       {chatCase.dialog}
     </>
   )
+}
+
+/**
+ * A chat shown with no header (an Ask About Request chat reopened by `?case=`): no controls,
+ * only whether the person may write in it, so a Commenter gets no composer there either (LB-621).
+ */
+export function CaseSendWatch({ onCanSend }: { onCanSend: (canSend: boolean) => void }) {
+  const { chatId } = useCopilotStatus()
+  const { canSend } = useCaseAccess(chatId && chatId !== 'new' ? chatId : undefined)
+  useEffect(() => onCanSend(canSend), [canSend, onCanSend])
+  return null
 }

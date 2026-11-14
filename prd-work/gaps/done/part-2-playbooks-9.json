@@ -16,5 +16,41 @@
   "found_by": "check-today-lb-633-close-on-qa",
   "hint": "",
   "keep_near": ""
+ },
+ {
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.r.editors-are-the-owner-and-chat-openers",
+  "part": "part-2-playbooks",
+  "target_says": "shall let a Commenter on that chat see the playbook and the chat, read only, and comment, with no composer and no edits",
+  "severity": "normal",
+  "slice": "slice.lb-621-commenter-chat",
+  "feature": "feat.playbooks-build.scope.comments",
+  "level": "",
+  "status": "confirmed",
+  "found_by": "dev-loop LB-621",
+  "hint": "",
+  "keep_near": "",
+  "id": "rule-differs:obj-lb-playbook.r.editors-are-the-owner-and-chat-openers.commenter-gets-a-composer",
+  "code_does": "a Commenter on a shared chat gets the composer and the agent answers their prompts: the chat's controls follow the case record's merged rights, which add the app-wide role every user holds (CREATE and EDIT on chats) (LB-621, Nishtha Sharma on QA, 13 Nov)",
+  "source": "fe:data/chatShare.ts \"return { canSend: may('CREATE'), canComment: may('COMMENT'), canEdit: may('EDIT'), canDelete: may('DELETE'), canShare: may('SHARE') }\"",
+  "reason": "LB-621: code error: the book gives a Commenter no composer; the screens read the merged rights, not the grant on the chat"
+ },
+ {
+  "kind": "rule-differs",
+  "book_id": "obj-lb-playbook.r.editors-are-the-owner-and-chat-openers",
+  "part": "part-2-playbooks",
+  "target_says": "shall let a Commenter on that chat see the playbook and the chat, read only, and comment, with no composer and no edits",
+  "severity": "normal",
+  "slice": "slice.lb-621-commenter-chat",
+  "feature": "feat.playbooks-build.scope.comments",
+  "level": "",
+  "status": "confirmed",
+  "found_by": "dev-loop LB-621",
+  "hint": "",
+  "keep_near": "",
+  "id": "rule-differs:obj-lb-playbook.r.editors-are-the-owner-and-chat-openers.commenter-cannot-comment-on-a-draft",
+  "code_does": "the playbook's Comments panel says \"The comments could not be loaded: Workflow execution failed\" for a person the playbook's chat is shared with while the playbook is a draft: Legal Playbook | Comments lets in only the owner or anyone who can see a live playbook (LB-621)",
+  "source": "be:entities/WORKFLOW_DEFINITION/6ae85901f6f76639f80ab5ec_3.json \"if (!callerOwns && !visible) throw new IllegalArgumentException(notFound)\"",
+  "reason": "LB-621: code error: the book lets a Commenter on the chat comment; the comments automation did not read the chat"
  }
 ]
