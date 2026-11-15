@@ -1,0 +1,11 @@
+/* The details page's Counterparty line: one name per line, each a value button and its ×, then
+   "Add counterparty" (screen.repository-details.counterparty-name, .counterparty-remove, .counterparty-add). */
+.rp-cpns { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; max-width: 100%; }
+.rp-cpn { display: inline-flex; align-items: center; gap: 2px; min-width: 0; max-width: 100%; }
+.rp-cpn-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-cpn-x { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 6px; background: none; color: var(--text-faint); cursor: pointer; opacity: .6; }
+.rp-cpn:hover .rp-cpn-x, .rp-cpn-x:focus-visible { opacity: 1; }
+.rp-cpn-x:hover { background: var(--bg-sunk); color: var(--text); }
+.rp-cpn-x:disabled { cursor: default; }
+.rp-cpn-add { margin-top: 2px; white-space: nowrap; }
+.rp-cpn-ro { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

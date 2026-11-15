@@ -61,6 +61,9 @@ import { Tile } from '@/clavia/shared/cells'
 import { monthGrid } from '@/clavia/shared/DatePicker'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 import { FoldButton, GROUP_PICTURE_PATHS, GroupButtonIcon, SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
+import { counterpartyCell } from '@/data/repository'
+import { RepositoryShareHost, openRepositoryShare } from './RepositoryShareDialog'
+import { rowMenuItems } from './repositoryRowMenu'
 import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT } from '@/data/repositoryImport'
 // the default order an upload puts the list back in (r.choosing-files-shows-the-card-at-once)
 import { DEFAULT_SORT } from '@/data/repository'
@@ -886,6 +889,8 @@ function ConnectedList() {
         )}
       </div>
       {menu}
+      {/* Share, from a row's ⋯ (screen.repository-share-dialog) */}
+      <RepositoryShareHost />
       {/* Delete asks first, naming the document (legal-repository-document.delete.r.asks-first,
           screen.repository-delete-dialog.delete) */}
       {deleteTarget && (
@@ -905,9 +910,9 @@ function ConnectedList() {
 // ─── Rows ────────────────────────────────────────────────────────────────────────
 
 /** Text cut to fit with "…", shown in full on hover (legal-repository-document.r.cut-text-shows-in-full-on-hover). */
-const Cut = ({ text }: { text: string }) =>
+const Cut = ({ text, title }: { text: string; title?: string }) =>
   text ? (
-    <span className="rp-cut" title={text}>
+    <span className="rp-cut" title={title || text}>
       {text}
     </span>
   ) : (
@@ -926,7 +931,8 @@ function cellOf(c: RepositoryColumn, r: RepositoryRow): ReactNode {
         </>
       )
     case 'counterparty':
-      return <Cut text={r.counterparty} />
+      // the first name and " +N"; every name on hover (legal-repository-document.r.several-counterparty-names-on-the-list)
+      return <Cut text={counterpartyCell(r.counterparties)} title={r.counterparties.join(', ')} />
     case 'type':
       return <Cut text={r.typeLabel} />
     case 'status':
@@ -971,17 +977,7 @@ function RowLine({
         </span>
       ))}
       <span className="pb-td pb-td-act" role="cell" onClick={(e) => e.stopPropagation()}>
-        <RowMore
-          label={`Actions for ${r.name}`}
-          items={[
-            { label: 'View details', icon: 'files', run: () => onOpen(r) },
-            // legal-repository-document.download, screen.repository-list.row-download
-            { label: 'Download', icon: 'download', run: () => onDownload(r) },
-            { rule: true },
-            // legal-repository-document.delete, screen.repository-delete-dialog.delete
-            { label: 'Delete', icon: 'trash', danger: true, run: () => onDeleteRequest(r) },
-          ]}
-        />
+        <RowMore label={`Actions for ${r.name}`} items={rowMenuItems(r, { onOpen, onShare: openRepositoryShare, onDownload, onDeleteRequest })} />
       </span>
     </div>
   )

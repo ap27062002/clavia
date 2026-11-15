@@ -15,6 +15,7 @@ const doc = (id: string, name: string): RepositoryDocument => ({
   id,
   name,
   counterparty: `${name} Co`,
+  counterparties: [`${name} Co`],
   type: 'msa',
   typeLabel: 'MSA',
   status: 'active',
@@ -31,6 +32,9 @@ const doc = (id: string, name: string): RepositoryDocument => ({
   sourceLabel: 'Device upload',
   fileFormat: 'pdf',
   fileUrl: '',
+  access: 'editor',
+  canEdit: true,
+  canShare: true,
 })
 const field = (key: string, value: string): RepositoryField => ({ key, kind: 'text', value, read: value, sourceSentence: '', highlight: false })
 // two documents that both hold a "Term" custom field, both already read (as the cache holds a
@@ -45,6 +49,7 @@ const row = (d: RepositoryDocument): RepositoryRow => ({
   id: d.id,
   name: d.name,
   counterparty: d.counterparty,
+  counterparties: d.counterparties,
   type: d.type,
   typeLabel: d.typeLabel,
   status: d.status,
@@ -53,6 +58,9 @@ const row = (d: RepositoryDocument): RepositoryRow => ({
   source: d.source,
   sourceLabel: d.sourceLabel,
   fileFormat: d.fileFormat,
+  access: d.access,
+  canEdit: d.canEdit,
+  canShare: d.canShare,
 })
 const SWITCH_PAGE = { rows: [row(DOCS.d1.document), row(DOCS.d2.document)], hasMore: false } as unknown as RepositoryList
 const save = vi.fn(async (_p: RepositoryUpdateParams) => ({ ok: true as const }))
@@ -66,7 +74,6 @@ vi.mock('@/data/repository', async (importOriginal) => {
     useRepositoryUpdate: () => ({ save, saving: false }),
     useRepositoryDownload: () => ({ run: async () => ({ ok: false as const, forbidden: false, deleted: false, error: '' }) }),
     useRepositorySwitcher: () => read(SWITCH_PAGE),
-    useRepositoryNames: () => read(),
   }
 })
 vi.mock('@/components/FileViewer', () => ({ FileViewer: () => null }))

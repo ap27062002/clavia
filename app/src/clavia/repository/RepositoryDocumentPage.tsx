@@ -7,7 +7,7 @@
 //
 // Document Fields reuse Intake's own row controls (FieldText, FieldPicker, the date popover) so
 // a Repository row behaves exactly as a Request row does. Every save goes through
-// `Legal Repository | Update` (op switch: counterparty/type/terminated/endDate/renewal/field),
+// `Legal Repository | Update` (op switch: counterparties/type/terminated/endDate/renewal/field),
 // which also writes the matching Activity-free "Last updated" move; a stale page (someone else
 // changed it a moment ago) or a deleted document is read back and shown, never silently retried.
 import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -18,6 +18,7 @@ import EmptyState from '@/clavia/shared/EmptyState'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { FieldText, FieldPicker } from '@/clavia/intake/common'
 import { ChoiceMenu, Popover, TICK, useMenuAnchor } from '@/clavia/shared/Menus'
+import { CounterpartyNames } from './RepositoryCounterparties'
 import { DatePicker } from '@/clavia/shared/DatePicker'
 import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { Tip } from '@/clavia/shared/Tip'
@@ -28,15 +29,12 @@ import {
   REPOSITORY_TYPES,
   TYPE_LABEL,
   formatDay,
-  mergeNamesPage,
   mergeRowsPage,
   orBlank,
   shownFields,
   todayIso,
-  withSelectedName,
   useRepositoryDocument,
   useRepositoryDownload,
-  useRepositoryNames,
   useRepositorySwitcher,
   useRepositoryUpdate,
   type RepositoryDocument,
@@ -231,159 +229,26 @@ function StatusField({
   )
 }
 
-/** The Counterparty row: the Repository's own stored names, read 25 at a time and narrowed on
- * the server as the person types (`mode: 'names'`, legal-repository-document.set-counterparty.
- * r.the-dropdown-reads-25-names-at-a-time), and a box to type a name that is not there yet
- * (legal-counterparty-name.add runs inside the Update automation's own save). */
-function CounterpartyField({
-  value,
-  busy,
-  onPick,
-}: {
-  value: string
-  busy?: boolean
-  onPick: (name: string) => void
-}) {
-  const { anchor, toggle, close } = useMenuAnchor()
-  const [q, setQ] = useState('')
-  // what has been asked for: a pause in typing settles `search` from `q`, as the list's own
-  // search does (RepositoryListScreen, SEARCH_PAUSE_MS)
-  const [search, setSearch] = useState('')
-  const [offset, setOffset] = useState(0)
-  const [names, setNames] = useState<string[]>([])
-  // the last answer already folded into `names`, so a repeat of the same answer (a cached
-  // re-read on reopening) is not merged twice
-  const [merged, setMerged] = useState<unknown>(undefined)
-  const sent = useRef('')
-
-  const open = (e: React.SyntheticEvent<HTMLElement>) => {
-    setQ('')
-    setSearch('')
-    setOffset(0)
-    setNames([])
-    setMerged(undefined)
-    sent.current = ''
-    toggle(e)
-  }
-
-  useEffect(() => {
-    if (!anchor) return
-    const t = setTimeout(() => {
-      const next = q.trim()
-      if (next === sent.current) return
-      sent.current = next
-      setSearch(next)
-      setOffset(0)
-      setNames([])
-    }, SEARCH_PAUSE_MS)
-    return () => clearTimeout(t)
-  }, [q, anchor])
-
-  const read = useRepositoryNames(anchor ? { mode: 'names', search, offset, limit: REPOSITORY_PAGE_SIZE } : null)
-  // a later page's answer is folded into `names` during render (not an effect: this merge is
-  // pure and guarded by identity, so it runs once per answer, as `typed`/`sent` do elsewhere)
-  if (read.data && read.data !== merged) {
-    setMerged(read.data)
-    setNames((prev) => mergeNamesPage(prev, read.data!.names))
-  }
-
-  const shown = useMemo(() => withSelectedName(names, value, search), [names, value, search])
-  const loadingFirst = read.loading && !names.length
-  const loadingMore = read.loading && offset > 0
-
-  const commit = (name: string) => {
-    close()
-    const trimmed = name.trim()
-    if (!trimmed || trimmed === value) return
-    onPick(trimmed)
-  }
-  return (
-    <>
-      <button className="pb-st mx-st mx-st-btn mx-st-text" type="button" disabled={busy} onClick={open} title={value || undefined}>
-        {value || <span className="rqv-none">Set</span>}
-      </button>
-      {anchor && (
-        <Popover anchor={anchor} onClose={(how) => (how === 'escape' ? close() : commit(q))} className="mx-fpop is-one rp-cp" label="Choose Counterparty">
-          <div className="mx-fpop-head">
-            <input
-              className="mx-fpop-q"
-              type="text"
-              autoFocus
-              value={q}
-              placeholder="Type a name"
-              aria-label="Counterparty"
-              autoComplete="off"
-              onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  commit(q || value)
-                }
-              }}
-            />
-          </div>
-          <div className="mx-fpop-secs">
-            <div className="mx-fpop-sec">
-              {loadingFirst && <div className="rp-switcher-note">Loading…</div>}
-              {!loadingFirst && read.error && <div className="rp-switcher-note">{read.error}</div>}
-              {!loadingFirst &&
-                !read.error &&
-                shown.map((n) => (
-                  <button
-                    key={n}
-                    className={`mx-fpop-opt${n === value ? ' is-on' : ''}`}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={n === value}
-                    onClick={() => commit(n)}
-                  >
-                    <span className="mx-fpop-t">{n}</span>
-                    {n === value && <span className="rp-cp-tick">{TICK}</span>}
-                  </button>
-                ))}
-              {!loadingFirst && !read.error && !shown.length && q.trim() && (
-                <div className="mx-fpop-opt rp-cp-new">
-                  Press Enter to add &ldquo;{q.trim()}&rdquo;
-                </div>
-              )}
-              {!loadingFirst && !read.error && (
-                <ScrollMore
-                  reach="0px"
-                  center
-                  hasMore={!!read.data?.hasMore}
-                  loadingMore={loadingMore}
-                  failed={false}
-                  onMore={() => setOffset((o) => o + REPOSITORY_PAGE_SIZE)}
-                />
-              )}
-            </div>
-          </div>
-        </Popover>
-      )}
-    </>
-  )
-}
-
 /** A custom text field: `FieldText` already gives Save-off-until-changed, trimming, Enter
  * saves, Escape/Cancel/click-outside drops (legal-repository-field.edit.r.*). */
-function CustomTextField({ f, busy, highlighted, onSave, onHighlight }: { f: RepositoryField; busy?: boolean; highlighted: boolean; onSave: (v: string) => void; onHighlight: () => void }) {
+function CustomTextField({ f, busy, readOnly, highlighted, onSave, onHighlight }: { f: RepositoryField; busy?: boolean; readOnly?: boolean; highlighted: boolean; onSave: (v: string) => void; onHighlight: () => void }) {
   return (
     <div className={`rqd-c rp-cf${highlighted ? ' is-hl' : ''}`} onClick={onHighlight} role="presentation">
       <span className="rqd-l" title={f.key}>{f.key}</span>
       <span className="rqd-v" title={f.value}>
-        <FieldText value={f.value} label={f.key} busy={busy} onSave={onSave} />
+        {readOnly ? <span>{f.value}</span> : <FieldText value={f.value} label={f.key} busy={busy} onSave={onSave} />}
       </span>
     </div>
   )
 }
 
 /** A custom date field: the shared calendar, saving a YYYY-MM-DD string (hp.date-shape-for-field-save). */
-function CustomDateField({ f, busy, highlighted, onSave, onHighlight }: { f: RepositoryField; busy?: boolean; highlighted: boolean; onSave: (v: string) => void; onHighlight: () => void }) {
+function CustomDateField({ f, busy, readOnly, highlighted, onSave, onHighlight }: { f: RepositoryField; busy?: boolean; readOnly?: boolean; highlighted: boolean; onSave: (v: string) => void; onHighlight: () => void }) {
   return (
     <div className={`rqd-c rp-cf${highlighted ? ' is-hl' : ''}`} onClick={onHighlight} role="presentation">
       <span className="rqd-l" title={f.key}>{f.key}</span>
       <span className="rqd-v">
-        <DateField value={f.value} busy={busy} onPick={onSave} />
+        {readOnly ? <span>{formatDay(f.value)}</span> : <DateField value={f.value} busy={busy} onPick={onSave} />}
       </span>
     </div>
   )
@@ -511,6 +376,9 @@ function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; on
 // A new document id draws a fresh page: an open editor, the highlight and the split never carry
 // over to another document, however it was reached (switcher, Back or Forward, a pasted address)
 // (dec.2026-11-14.legal-repository-field-highlight-clears-on-switch).
+/** One save's own part of an Update call (the rest is the page's: id, today, Last updated). */
+type Edit = { op: RepositoryUpdateOp; value: string; key?: string; names?: string[] }
+
 export default function RepositoryDocumentPage() {
   const { documentId } = useParams()
   return <DocumentPage key={documentId} />
@@ -526,7 +394,7 @@ function DocumentPage() {
   const { save, saving } = useRepositoryUpdate()
   const { run: runDownload } = useRepositoryDownload()
   const [hlKey, setHlKey] = useState<string | null>(null)
-  const [confirm, setConfirm] = useState<{ op: RepositoryUpdateOp; value: string; key?: string; warning: string } | null>(null)
+  const [confirm, setConfirm] = useState<{ edit: Edit; warning: string } | null>(null)
   // the retention warning asked about the LAST document: a switch drops it rather than let
   // its Save confirm that edit onto this one (`run` reads the id the page shows now)
   const [shownId, setShownId] = useState(documentId)
@@ -581,9 +449,9 @@ function DocumentPage() {
   const hlField = fields.find((f) => f.key === hlKey)
   const highlightText = highlightTargetFor(hlField)
 
-  const run = async (op: RepositoryUpdateOp, value: string, key?: string, confirmed?: boolean) => {
+  const run = async (edit: Edit, confirmed?: boolean) => {
     if (!documentId) return
-    const res: RepositoryUpdateResult = await save({ documentId, op, value, key, today, expectedLastUpdated: expected, confirm: confirmed })
+    const res: RepositoryUpdateResult = await save({ documentId, ...edit, today, expectedLastUpdated: expected, confirm: confirmed })
     if (!res.ok) {
       toast.error(res.error)
       return
@@ -599,7 +467,7 @@ function DocumentPage() {
       return
     }
     if (res.needsConfirm) {
-      setConfirm({ op, value, key, warning: res.warning })
+      setConfirm({ edit, warning: res.warning })
       return
     }
     if (res.message) toast.success(res.message)
@@ -619,6 +487,14 @@ function DocumentPage() {
       <div className="pb mx mx-page">
         <RepositoryBack to={back} />
         <EmptyState size="page" icon="lock" title="You don't have access to the Repository" line="Legal roles only." />
+      </div>
+    )
+
+  if (doc.noAccess)
+    return (
+      <div className="pb mx mx-page">
+        <RepositoryBack to={back} />
+        <EmptyState size="page" icon="lock" title="You don't have access to this document" line={doc.error || 'Ask its owner or a Legal Admin to share it with you.'} />
       </div>
     )
 
@@ -647,6 +523,9 @@ function DocumentPage() {
     )
 
   if (!d) return null
+  // a Viewer reads and downloads; only an Editor (the owner or a Legal Admin) changes a field
+  // (legal-repository-document.r.viewer-and-editor)
+  const ro = !d.canEdit
 
   // Download, the same file as from the row menu (legal-repository-document.download,
   // screen.repository-details.download)
@@ -700,29 +579,36 @@ function DocumentPage() {
             <h3 className="rqv-h">Document Fields</h3>
             <div className="rqv-rows">
               <Row label="Counterparty">
-                <CounterpartyField value={d.counterparty} busy={saving} onPick={(v) => void run('counterparty', v)} />
+                <CounterpartyNames names={d.counterparties} busy={saving} readOnly={ro} onSave={(names) => void run({ op: 'counterparties', value: '', names })} />
               </Row>
               <Row label="Type">
-                <FieldPicker cell value={d.type} options={TYPE_OPTIONS} disabled={saving} onPick={(v) => void run('type', v)} />
+                {ro ? <span>{orBlank(d.typeLabel)}</span> : <FieldPicker cell value={d.type} options={TYPE_OPTIONS} disabled={saving} onPick={(v) => void run({ op: 'type', value: v })} />}
               </Row>
               <Row label="Status">
-                <StatusField
-                  d={d}
-                  busy={saving}
-                  onPickTerminated={() => void run('terminated', 'terminated')}
-                  onUndo={() => void run('terminated', '')}
-                />
+                {ro ? (
+                  <StatusCell status={d.status} label={d.status === 'terminated' ? `Terminated · ${formatDay(d.terminatedOn)}` : d.statusLabel} />
+                ) : (
+                  <StatusField
+                    d={d}
+                    busy={saving}
+                    onPickTerminated={() => void run({ op: 'terminated', value: 'terminated' })}
+                    onUndo={() => void run({ op: 'terminated', value: '' })}
+                  />
+                )}
               </Row>
               <Row label="End date">
-                <DateField
-                  value={d.endDate}
-                  busy={saving}
-                  onPick={(v) => void run('endDate', v)}
-                  onClear={() => void run('endDate', '')}
-                />
+                {ro ? (
+                  <span>{formatDay(d.endDate)}</span>
+                ) : (
+                  <DateField value={d.endDate} busy={saving} onPick={(v) => void run({ op: 'endDate', value: v })} onClear={() => void run({ op: 'endDate', value: '' })} />
+                )}
               </Row>
               <Row label="Renewal">
-                <FieldPicker cell value={d.renewal} options={RENEWAL_OPTIONS} disabled={saving} onPick={(v) => void run('renewal', v)} />
+                {ro ? (
+                  <span>{orBlank(d.renewalLabel || RENEWAL_OPTIONS.find((o) => o.code === d.renewal)?.label)}</span>
+                ) : (
+                  <FieldPicker cell value={d.renewal} options={RENEWAL_OPTIONS} disabled={saving} onPick={(v) => void run({ op: 'renewal', value: v })} />
+                )}
               </Row>
               <Row label="Signed date">
                 <span>{formatDay(d.signedDate)}</span>
@@ -750,7 +636,8 @@ function DocumentPage() {
                       f={f}
                       busy={saving}
                       highlighted={hlKey === f.key}
-                      onSave={(v) => void run('field', v, f.key)}
+                      readOnly={ro}
+                      onSave={(v) => void run({ op: 'field', value: v, key: f.key })}
                       onHighlight={() => pickHighlight(f.key)}
                     />
                   ) : (
@@ -759,7 +646,8 @@ function DocumentPage() {
                       f={f}
                       busy={saving}
                       highlighted={hlKey === f.key}
-                      onSave={(v) => void run('field', v, f.key)}
+                      readOnly={ro}
+                      onSave={(v) => void run({ op: 'field', value: v, key: f.key })}
                       onHighlight={() => pickHighlight(f.key)}
                     />
                   ),
@@ -838,7 +726,7 @@ function DocumentPage() {
           lead={confirm.warning}
           action="Save"
           disabled={saving}
-          onConfirm={() => void run(confirm.op, confirm.value, confirm.key, true)}
+          onConfirm={() => void run(confirm.edit, true)}
           onClose={() => setConfirm(null)}
         />
       )}

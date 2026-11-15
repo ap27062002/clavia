@@ -1,0 +1,417 @@
+{
+ "slice": "slice.legal-repository-document-counterparty-boxes",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-15T14:45:15Z",
+ "seeds": [
+  "legal-repository-document.set-counterparty",
+  "legal-repository-document.r.several-counterparty-names-on-the-list"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of a seed",
+    "thing of legal-repository-document.r.several-counterparty-names-on-the-list"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.has-no-end-date",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.is-duplicate",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.is-expired",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.may-use",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.past-retention",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.past-seven-years",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "changes a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete~legal-repository-import.l.document",
+   "kind": "ripple",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "ripple on a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.erase-after-retention",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-document/erase-after-retention.md",
+   "why": [
+    "changes a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.erase-after-retention~legal-repository-import.l.document",
+   "kind": "ripple",
+   "page": "part-6-vault/legal-repository-document/erase-after-retention.md",
+   "why": [
+    "ripple on a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.history.none",
+   "kind": "history",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "history row written by legal-repository-document.set-counterparty",
+    "history rule of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.keep.seven-years-after-expiry",
+   "kind": "keep",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "keep rule of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.l.envelope",
+   "kind": "link",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.l.owner",
+   "kind": "link",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.l.shared-with",
+   "kind": "link",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.several-counterparty-names-on-the-list",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.active",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.expired",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.past-retention",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.terminated",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.call-fails",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.changed-while-open",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.copy",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.deleted-link",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.empty-input",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.outside",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.part-done",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.read-cap",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.same-time",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.server-check",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.time",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.who-may",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.r.a-picked-name-becomes-the-counterparty",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.r.a-saved-name-replaces-that-name",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.r.every-saved-name-goes-to-the-name-list",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.r.the-cross-removes-that-name",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.t.add-link",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.t.added",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.t.removed",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.t.set-to",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "row of legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-import.check",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-import/check.md",
+   "why": [
+    "changes a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-import.check~legal-repository-import.l.document",
+   "kind": "ripple",
+   "page": "part-6-vault/legal-repository-import/check.md",
+   "why": [
+    "ripple on a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-import.l.document",
+   "kind": "link",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "points at legal-repository-document"
+   ]
+  },
+  {
+   "id": "screen.repository-details.counterparty-name-input",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "control calls legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "screen.repository-details.counterparty-name-save",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "control calls legal-repository-document.set-counterparty"
+   ]
+  },
+  {
+   "id": "screen.repository-details.counterparty-remove",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "control calls legal-repository-document.set-counterparty"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

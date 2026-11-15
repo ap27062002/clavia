@@ -10,27 +10,28 @@ import {
   REPOSITORY_UPDATE,
   activeFilterCount,
   callRequest,
+  counterpartiesOf,
+  counterpartyCell,
   chipLabel,
   endDateValues,
   formatDay,
   isNoCounterparty,
   isRepositoryListRead,
   listParams,
-  mergeNamesPage,
   mergeRowsPage,
   orBlank,
   parseDeleteAnswer,
   parseDownloadAnswer,
   parseGetAnswer,
   parseListAnswer,
-  parseNamesAnswer,
+  parseShareAnswer,
   parseUpdateAnswer,
   readOf,
   readRepositoryUrl,
+  repositoryDocumentPath,
   shownFields,
   todayIso,
   toRow,
-  withSelectedName,
   writeRepositoryUrl,
   type RepositoryField,
   type RepositoryRow,
@@ -291,55 +292,12 @@ describe("List's answer", () => {
   })
 })
 
-describe("List's answer in mode 'names' (the Counterparty dropdown, legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time)", () => {
-  it('reads the names, total and hasMore', () => {
-    const p = parseNamesAnswer({ response: { ok: true, names: ['Acme Corp', 'Birch Labs'], total: 2, hasMore: true } })
-    expect(p.ok).toBe(true)
-    if (!p.ok) return
-    expect(p.names).toEqual(['Acme Corp', 'Birch Labs'])
-    expect(p.total).toBe(2)
-    expect(p.hasMore).toBe(true)
-  })
-
-  it('drops a blank or non-string name', () => {
-    const p = parseNamesAnswer({ response: { ok: true, names: ['Acme Corp', '', { odd: true }], total: 1, hasMore: false } })
-    expect(p.ok).toBe(true)
-    if (!p.ok) return
-    expect(p.names).toEqual(['Acme Corp'])
-    expect(p.hasMore).toBe(false)
-  })
-
-  it('takes {ok:false, error} as a refusal with its reason', () => {
-    expect(parseNamesAnswer({ response: { ok: false, error: 'Something broke.' } })).toEqual({ ok: false, forbidden: false, error: 'Something broke.' })
-  })
-
-  it('takes {ok:false, forbidden:true} as no Legal role', () => {
-    expect(parseNamesAnswer({ response: { ok: false, forbidden: true } })).toEqual({ ok: false, forbidden: true, error: 'The Repository could not be read.' })
-  })
-
-  it('never takes an answer with no ok as success', () => {
-    expect(parseNamesAnswer({ response: {} }).ok).toBe(false)
-    expect(parseNamesAnswer(null).ok).toBe(false)
-  })
-})
-
-describe('the Counterparty dropdown\'s own pages (mergeNamesPage)', () => {
-  it('appends a later page after the names already held, each name once', () => {
-    expect(mergeNamesPage(['Acme Corp', 'Birch Labs'], ['Birch Labs', 'Cresto Ltd'])).toEqual(['Acme Corp', 'Birch Labs', 'Cresto Ltd'])
-  })
-
-  it('returns the same array when the page adds nothing', () => {
-    const prev = ['Acme Corp']
-    expect(mergeNamesPage(prev, ['Acme Corp'])).toBe(prev)
-    expect(mergeNamesPage(prev, [])).toBe(prev)
-  })
-})
-
 describe('the document switcher\'s own pages (mergeRowsPage)', () => {
   const row = (id: string): RepositoryRow => ({
     id,
     name: id,
     counterparty: '',
+    counterparties: [],
     type: '',
     typeLabel: '',
     status: '',
@@ -348,6 +306,9 @@ describe('the document switcher\'s own pages (mergeRowsPage)', () => {
     source: '',
     sourceLabel: '',
     fileFormat: '',
+    access: '',
+    canEdit: true,
+    canShare: false,
   })
 
   it('appends a later page after the rows already held, each document once', () => {
@@ -358,21 +319,6 @@ describe('the document switcher\'s own pages (mergeRowsPage)', () => {
     const prev = [row('D1')]
     expect(mergeRowsPage(prev, [row('D1')])).toBe(prev)
     expect(mergeRowsPage(prev, [])).toBe(prev)
-  })
-})
-
-describe('keeping the current Counterparty visible (withSelectedName)', () => {
-  it('leaves the page alone once the current value is already in it', () => {
-    expect(withSelectedName(['Acme Corp', 'Birch Labs'], 'Acme Corp', '')).toEqual(['Acme Corp', 'Birch Labs'])
-  })
-
-  it('adds the current value to the front when it has not loaded yet, and only while not searching', () => {
-    expect(withSelectedName(['Birch Labs'], 'Zephyr Holdings', '')).toEqual(['Zephyr Holdings', 'Birch Labs'])
-    expect(withSelectedName(['Birch Labs'], 'Zephyr Holdings', 'birch')).toEqual(['Birch Labs'])
-  })
-
-  it('adds nothing when there is no current value', () => {
-    expect(withSelectedName(['Birch Labs'], '', '')).toEqual(['Birch Labs'])
   })
 })
 
@@ -605,5 +551,86 @@ describe('a save on the details page reads the list again (LB-846, LB-847)', () 
     expect(isRepositoryListRead(key('list', REPOSITORY_GET!.id), id)).toBe(false)
     expect(isRepositoryListRead({ queryKey: ['other'] }, id)).toBe(false)
     expect(isRepositoryListRead(key('list'), '')).toBe(false)
+  })
+})
+
+describe('every counterparty name (legal-repository-document.r.several-counterparty-names-on-the-list)', () => {
+  it('reads counterparties in order, the first as counterparty', () => {
+    const r = toRow({ id: 'd1', name: 'Tri-Party MSA', counterparty: 'Acme Corp', counterparties: ['Acme Corp', ' Beta   LLC '] })
+    expect(r?.counterparties).toEqual(['Acme Corp', 'Beta LLC'])
+    expect(r?.counterparty).toBe('Acme Corp')
+  })
+
+  it('falls back to the one counterparty of an older answer, and none for a blank or "-"', () => {
+    expect(counterpartiesOf({ counterparty: 'Birch Labs' })).toEqual(['Birch Labs'])
+    expect(counterpartiesOf({ counterpartyName: '-' })).toEqual([])
+    expect(counterpartiesOf({ counterparties: [] })).toEqual([])
+    expect(toRow({ id: 'd2', counterparties: [], counterparty: 'stale' })?.counterparty).toBe('')
+  })
+
+  it('the cell shows the first name and +N', () => {
+    expect(counterpartyCell(['Acme Corp', 'Beta LLC'])).toBe('Acme Corp +1')
+    expect(counterpartyCell(['Acme Corp', 'Beta LLC', 'Gamma'])).toBe('Acme Corp +2')
+    expect(counterpartyCell(['Acme Corp'])).toBe('Acme Corp')
+    expect(counterpartyCell([])).toBe('')
+  })
+})
+
+describe('what a person may do with a row (legal-repository-document.r.viewer-and-editor)', () => {
+  it('reads access, canEdit and canShare', () => {
+    expect(toRow({ id: 'd1', access: 'viewer', canEdit: false, canShare: false })).toMatchObject({ access: 'viewer', canEdit: false, canShare: false })
+    expect(toRow({ id: 'd1', access: 'editor', canEdit: true, canShare: true })).toMatchObject({ access: 'editor', canEdit: true, canShare: true })
+  })
+
+  it('an answer that says nothing keeps editing on (the server checks) and offers no Share', () => {
+    expect(toRow({ id: 'd1' })).toMatchObject({ canEdit: true, canShare: false })
+  })
+
+  it("Get's document carries them too, and a noAccess refusal says so", () => {
+    const p = parseGetAnswer({ response: { ok: true, document: { id: 'd1', name: 'MSA', counterparties: ['A', 'B'], canEdit: false, canShare: false, access: 'viewer' }, fields: [] } })
+    expect(p.ok && p.document).toMatchObject({ counterparties: ['A', 'B'], canEdit: false, access: 'viewer' })
+    expect(parseGetAnswer({ response: { ok: false, noAccess: true, error: 'You do not have access to this document.' } })).toEqual({
+      ok: false,
+      forbidden: false,
+      noAccess: true,
+      error: 'You do not have access to this document.',
+    })
+  })
+
+  it('readOf carries noAccess to the page', () => {
+    expect(readOf({ ok: false, forbidden: false, noAccess: true, error: 'x' }, false, null, () => 0, 'f')).toMatchObject({ noAccess: true, error: 'x' })
+  })
+})
+
+describe("Share's answer (legal-repository-document.share)", () => {
+  it('reads the owner, the Viewers (never the owner, each once) and General access', () => {
+    const p = parseShareAnswer({ response: { ok: true, owner: 'u1', viewers: ['u2', 'u1', 'u3', 'u2', ''], generalAccess: 'everyone', notAdded: [], message: '' } })
+    expect(p).toEqual({ ok: true, owner: 'u1', viewers: ['u2', 'u3'], generalAccess: 'everyone', notAdded: [], message: '' })
+  })
+
+  it('anything but everyone is Restricted', () => {
+    const p = parseShareAnswer({ response: { ok: true, owner: 'u1', viewers: [], generalAccess: 'odd' } })
+    expect(p.ok && p.generalAccess).toBe('restricted')
+  })
+
+  it("keeps an invite's notAdded and its message", () => {
+    const p = parseShareAnswer({ response: { ok: true, owner: 'u1', viewers: [], notAdded: ['u9'], message: 'One person was not added: only Legal users can be shared with.' } })
+    expect(p.ok && p.notAdded).toEqual(['u9'])
+    expect(p.ok && p.message).toBe('One person was not added: only Legal users can be shared with.')
+  })
+
+  it('a refusal keeps its own words, and never takes a missing ok as success', () => {
+    expect(parseShareAnswer({ response: { ok: false, error: 'Only the owner or a Legal Admin can share this document.' } })).toEqual({
+      ok: false,
+      forbidden: false,
+      deleted: false,
+      error: 'Only the owner or a Legal Admin can share this document.',
+    })
+    expect(parseShareAnswer({ response: { ok: false, deleted: true, error: 'This document was deleted.' } })).toMatchObject({ ok: false, deleted: true })
+    expect(parseShareAnswer({ response: {} })).toMatchObject({ ok: false, error: 'Something went wrong' })
+  })
+
+  it("a document's own address", () => {
+    expect(repositoryDocumentPath('e_1')).toBe('/repository/e_1')
   })
 })

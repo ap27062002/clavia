@@ -139,21 +139,17 @@ export interface RepositorySwitcherParams {
   limit: number
 }
 
-/** The Counterparty dropdown: the Repository's own names, A to Z. */
-export interface RepositoryNamesParams {
-  mode: 'names'
-  search: string
-  offset: number
-  limit: number
-}
-
 // ─── What List answers ─────────────────────────────────────────────────────────────
 
 /** One document as the list draws it. Labels come from the server; the closed sets fill a gap. */
 export interface RepositoryRow {
   id: string
   name: string
+  /** the first counterparty name, or '' */
   counterparty: string
+  /** every counterparty name the document keeps, in its order; [] for none
+   * (legal-repository-document.r.read-counterparty-names-are-kept-as-read) */
+  counterparties: string[]
   type: string
   typeLabel: string
   status: string
@@ -163,6 +159,14 @@ export interface RepositoryRow {
   source: string
   sourceLabel: string
   fileFormat: string
+  /** 'editor' or 'viewer' (legal-repository-document.r.viewer-and-editor) */
+  access: string
+  /** the owner or a Legal Admin: edits its fields and deletes it. An answer that says nothing is
+   * taken as true, as every Legal user could before Share; the server checks every write anyway */
+  canEdit: boolean
+  /** the owner or a Legal Admin: Share is offered (legal-repository-document.share.r.only-the-owner-and-legal-admin-share).
+   * Only an answer that says so offers it */
+  canShare: boolean
 }
 
 /** One value of one chip, with how many documents have it. */
@@ -200,18 +204,11 @@ export interface RepositoryList {
   hasMore: boolean
 }
 
-/** List's answer in mode `names` (the Counterparty dropdown, legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time). */
-export interface RepositoryNamesAnswer {
-  /** A to Z, 25 at a time, narrowed by `search` on the server */
-  names: string[]
-  /** how many stored names match `search` */
-  total: number
-  hasMore: boolean
-}
-
-/** A refusal: `forbidden` when the caller holds no Legal role. */
+/** A refusal: `forbidden` when the caller holds no Legal role; `noAccess` when they may not see
+ * this one document (legal-repository-document.r.access-by-source-and-share). */
 export interface RepositoryRefusal {
   forbidden: boolean
+  noAccess?: boolean
   error: string
 }
 
@@ -235,6 +232,8 @@ export interface RepositoryDocument {
   id: string
   name: string
   counterparty: string
+  /** every counterparty name, in order (see RepositoryRow) */
+  counterparties: string[]
   type: string
   typeLabel: string
   status: string
@@ -251,6 +250,10 @@ export interface RepositoryDocument {
   sourceLabel: string
   fileFormat: string
   fileUrl: string
+  /** see RepositoryRow: 'editor' or 'viewer', and what they may do */
+  access: string
+  canEdit: boolean
+  canShare: boolean
 }
 
 export interface RepositoryGetParams {
@@ -268,13 +271,16 @@ export interface RepositoryGetAnswer {
 
 // ─── What Update takes and answers (`Legal Repository | Update`, op switch) ────────
 
-export type RepositoryUpdateOp = 'counterparty' | 'type' | 'terminated' | 'endDate' | 'renewal' | 'field'
+export type RepositoryUpdateOp = 'counterparties' | 'type' | 'terminated' | 'endDate' | 'renewal' | 'field'
 
 export interface RepositoryUpdateParams {
   documentId: string
   op: RepositoryUpdateOp
-  /** the new value: a counterparty name, a type code, 'terminated'/'' , a YYYY-MM-DD day or '', a renewal code, or a field's text/date value */
+  /** the new value: a type code, 'terminated'/'' , a YYYY-MM-DD day or '', a renewal code, or a field's text/date value ('' for op 'counterparties') */
   value: string
+  /** only for op 'counterparties': every name the document keeps, in order; [] leaves none
+   * (legal-repository-document.set-counterparty) */
+  names?: string[]
   /** only for op 'field': the custom field's key */
   key?: string
   today: string
@@ -411,30 +417,9 @@ export function formatDay(value: string | number | null | undefined): string {
 export const orBlank = (text: string | null | undefined) => (text && text.trim() ? text : BLANK)
 
 /**
- * The Counterparty dropdown's own pages, appended in order (legal-repository-document.set-
- * counterparty.r.the-dropdown-reads-25-names-at-a-time): a later page's names are added after
- * the ones already held, each name once. Returns `prev` itself when `page` adds nothing, so a
- * caller can skip a render.
- */
-export function mergeNamesPage(prev: string[], page: string[]): string[] {
-  const seen = new Set(prev)
-  const extra = page.filter((n) => !seen.has(n))
-  return extra.length ? [...prev, ...extra] : prev
-}
-
-/**
- * Keeps the document's current Counterparty visible even when its page has not loaded it yet
- * (not while searching for something else, where only the server's own matches show).
- */
-export function withSelectedName(names: string[], value: string, search: string): string[] {
-  if (!value || search || names.includes(value)) return names
-  return [value, ...names]
-}
-
-/**
  * The document switcher's own pages, appended in order (legal-repository-document.00-about.md
  * "picking it opens that document's details page in place"; the switcher reads 25 at a time, A
- * to Z, as the Counterparty dropdown's own pages do, `mergeNamesPage`): a later page's rows are
+ * to Z): a later page's rows are
  * added after the ones already held, each document once. Returns `prev` itself when `page` adds
  * nothing, so a caller can skip a render.
  */
@@ -625,7 +610,7 @@ export function responseOf(envelope: unknown): Raw {
  */
 export function refusalOf(out: Raw, fallback: string): RepositoryRefusal | null {
   if (out.ok === true) return null
-  return { forbidden: out.forbidden === true, error: str(out.error).trim() || fallback }
+  return { forbidden: out.forbidden === true, ...(out.noAccess === true ? { noAccess: true } : {}), error: str(out.error).trim() || fallback }
 }
 
 export function toRow(raw: unknown): RepositoryRow | null {
@@ -636,10 +621,12 @@ export function toRow(raw: unknown): RepositoryRow | null {
   const type = str(r.type ?? r.documentType)
   const status = str(r.status)
   const source = str(r.source)
+  const counterparties = counterpartiesOf(r)
   return {
     id,
     name: str(r.name),
-    counterparty: str(r.counterparty ?? r.counterpartyName),
+    counterparty: counterparties[0] ?? '',
+    counterparties,
     type,
     typeLabel: labelFrom(TYPE_LABEL, type, r.typeLabel),
     status,
@@ -648,7 +635,28 @@ export function toRow(raw: unknown): RepositoryRow | null {
     source,
     sourceLabel: labelFrom(SOURCE_LABEL, source, r.sourceLabel),
     fileFormat: str(r.fileFormat).toLowerCase(),
+    access: str(r.access),
+    canEdit: r.canEdit !== false,
+    canShare: r.canShare === true,
   }
+}
+
+/**
+ * Every counterparty name, in order: `counterparties` when the answer has it, else the one
+ * `counterparty` of an older answer. A name with no letter or digit ("-", blank) is no name
+ * (legal-repository-document.r.a-value-not-found-stays-blank, LB-848).
+ */
+export function counterpartiesOf(r: Record<string, unknown>): string[] {
+  const named = (x: unknown) => str(x).replace(/\s+/g, ' ').trim()
+  const list = Array.isArray(r.counterparties) ? r.counterparties.map(named) : [named(r.counterparty ?? r.counterpartyName)]
+  return list.filter((n) => !isNoCounterparty(n))
+}
+
+/** The list's Counterparty cell: the first name and " +N" for the rest
+ * (legal-repository-document.r.several-counterparty-names-on-the-list). */
+export function counterpartyCell(names: readonly string[]): string {
+  if (!names.length) return ''
+  return names.length > 1 ? `${names[0]} +${names.length - 1}` : names[0]
 }
 
 function toFacets(raw: unknown): RepositoryFacets {
@@ -695,19 +703,6 @@ export function parseListAnswer(envelope: unknown): Parsed<RepositoryList> {
       if (!p || typeof p !== 'object' || !str(p.importId)) return []
       return [{ importId: str(p.importId), fileName: str(p.fileName), stepLabel: str(p.stepLabel) }]
     }),
-    hasMore: out.hasMore === true,
-  }
-}
-
-/** List's answer in mode `names` (the Counterparty dropdown's own search). */
-export function parseNamesAnswer(envelope: unknown): Parsed<RepositoryNamesAnswer> {
-  const out = responseOf(envelope)
-  const refused = refusalOf(out, 'The Repository could not be read.')
-  if (refused) return { ok: false, ...refused }
-  return {
-    ok: true,
-    names: arr(out.names).map(str).filter(Boolean),
-    total: num(out.total),
     hasMore: out.hasMore === true,
   }
 }
@@ -778,7 +773,7 @@ export function parseUpdateAnswer(envelope: unknown): Parsed<RepositoryUpdateAns
 /** `document` as both `parseGetAnswer` and `parseUpdateAnswer` build it from a flat record. */
 function documentOf(d: Raw): RepositoryDocument {
   return {
-    ...(toRow(d) ?? { id: '', name: '', counterparty: '', type: '', typeLabel: '', status: '', statusLabel: '', endDate: '', source: '', sourceLabel: '', fileFormat: '' }),
+    ...(toRow(d) ?? { id: '', name: '', counterparty: '', counterparties: [], type: '', typeLabel: '', status: '', statusLabel: '', endDate: '', source: '', sourceLabel: '', fileFormat: '', access: '', canEdit: true, canShare: false }),
     terminatedOn: str(d.terminatedOn),
     renewal: str(d.renewal),
     renewalLabel: str(d.renewalLabel),
@@ -809,6 +804,8 @@ export interface RepositoryRead<T> {
   loading: boolean
   /** the server said the caller holds no Legal role */
   forbidden: boolean
+  /** the server said the caller may not see this one document */
+  noAccess?: boolean
   /** the reason, when the read failed or was refused */
   error?: string
   data?: T
@@ -828,7 +825,7 @@ export function readOf<T>(parsed: Parsed<T> | undefined, loading: boolean, failu
     return { available: true, loading: false, forbidden: false, error: said || fallback, refetch }
   }
   if (!parsed) return { available: true, loading, forbidden: false, refetch }
-  if (!parsed.ok) return { available: true, loading: false, forbidden: parsed.forbidden, error: parsed.error, refetch }
+  if (!parsed.ok) return { available: true, loading: false, forbidden: parsed.forbidden, ...(parsed.noAccess ? { noAccess: true } : {}), error: parsed.error, refetch }
   const { ok: _ok, ...data } = parsed
   return { available: true, loading: false, forbidden: false, data: data as T, refetch }
 }
@@ -894,27 +891,6 @@ export const useRepositorySwitcher: (params: RepositorySwitcherParams | null) =>
   ? useLiveSwitcher
   : useNoSwitcher
 
-// ─── The Counterparty dropdown (screen.repository-details.counterparty) ───────────
-
-function useLiveNames(params: RepositoryNamesParams | null): RepositoryRead<RepositoryNamesAnswer> {
-  const binding = REPOSITORY_LIST!
-  const key = JSON.stringify(params)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const request = useMemo(() => callRequest(binding, params ?? {}), [binding, key])
-  const { data, isLoading, error, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!params } })
-  return useMemo(
-    () => readOf(data === undefined ? undefined : parseNamesAnswer(data), isLoading, error, refetch, 'The Repository could not be read.'),
-    [data, isLoading, error, refetch],
-  )
-}
-const useNoNames = (_params: RepositoryNamesParams | null): RepositoryRead<RepositoryNamesAnswer> => UNAVAILABLE
-
-/** The Counterparty dropdown's own page (`mode: 'names'`), 25 stored names at a time, A to Z,
- * narrowed on the server as the person types. Chosen once, as `useRepositorySwitcher` is. */
-export const useRepositoryNames: (params: RepositoryNamesParams | null) => RepositoryRead<RepositoryNamesAnswer> = REPOSITORY_LIST
-  ? useLiveNames
-  : useNoNames
-
 // ─── Saving one edit (`Legal Repository | Update`) ─────────────────────────────────
 
 /** What `useRepositoryUpdate`'s `save` resolves to: the same `{ok, ...}` shape every Repository read uses. */
@@ -922,7 +898,7 @@ export type RepositoryUpdateResult = Parsed<RepositoryUpdateAnswer>
 
 /**
  * True for any read of `Legal Repository | List` (the list and its group batches, the
- * Counterparty names, the switcher). An edit on the details page can change what each of them
+ * switcher). An edit on the details page can change what each of them
  * shows, so a save marks them all out of date.
  */
 export function isRepositoryListRead(query: Pick<Query, 'queryKey'>, listId: string | undefined = REPOSITORY_LIST?.id): boolean {
@@ -1023,3 +999,107 @@ const useNoDelete = () => ({
 export const useRepositoryDelete: () => { run: (params: RepositoryDeleteParams) => Promise<RepositoryDeleteResult>; deleting: boolean } = REPOSITORY_DELETE
   ? useLiveDelete
   : useNoDelete
+
+// ─── Share (`Legal Repository | Share`, legal-repository-document.share) ──────────
+
+/**
+ * `Legal Repository | Share` (6af9b6f1a8d78841dab06c2b): ops read, invite, remove and access, for
+ * the document's owner and Legal Admins only. It has NO data source on the app's global page yet,
+ * so it is switched off here: the dialog then says Share is not connected and asks nothing. Once
+ * the data source is made, its generated binding (callables.ts) goes here.
+ */
+export const REPOSITORY_SHARE: CallableBinding | null = null
+
+export type RepositoryShareOp = 'read' | 'invite' | 'remove' | 'access'
+export type RepositoryGeneralAccess = 'restricted' | 'everyone'
+
+export interface RepositoryShareParams {
+  documentId: string
+  op: RepositoryShareOp
+  /** invite: the Legal users to add as Viewers */
+  userIds?: string[]
+  /** remove: the Viewer to take off */
+  userId?: string
+  /** access: Restricted, or Everyone at the workspace */
+  access?: RepositoryGeneralAccess
+}
+
+/** Who has access, as the dialog lists it (legal-repository-document.share.r.the-dialog-lists-who-has-access). */
+export interface RepositoryShareAnswer {
+  owner: string
+  /** the Viewers, in the order they were added; never the owner */
+  viewers: string[]
+  generalAccess: RepositoryGeneralAccess
+  /** invite: the people the server did not add (not Legal users) */
+  notAdded: string[]
+  /** invite: what the server says about `notAdded`, or '' */
+  message: string
+}
+
+export interface RepositoryShareRefusal extends RepositoryRefusal {
+  deleted: boolean
+}
+
+export type RepositoryShareResult = ({ ok: true } & RepositoryShareAnswer) | ({ ok: false } & RepositoryShareRefusal)
+
+/** Share's answer: anything but `ok === true` is a refusal, with the server's own words. */
+export function parseShareAnswer(envelope: unknown): RepositoryShareResult {
+  const out = responseOf(envelope)
+  if (out.ok !== true) {
+    return {
+      ok: false,
+      forbidden: out.forbidden === true,
+      ...(out.noAccess === true ? { noAccess: true } : {}),
+      deleted: out.deleted === true,
+      error: str(out.error).trim() || 'Something went wrong',
+    }
+  }
+  const owner = str(out.owner)
+  const viewers = [...new Set(arr(out.viewers).map(str).filter((id) => id && id !== owner))]
+  return {
+    ok: true,
+    owner,
+    viewers,
+    generalAccess: out.generalAccess === 'everyone' ? 'everyone' : 'restricted',
+    notAdded: arr(out.notAdded).map(str).filter(Boolean),
+    message: str(out.message),
+  }
+}
+
+/** The document's own address, for Copy Link (legal-repository-document.r.a-document-has-its-own-address). */
+export const repositoryDocumentPath = (documentId: string) => `/repository/${encodeURIComponent(documentId)}`
+
+function useLiveShare() {
+  const binding = REPOSITORY_SHARE!
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  const queryClient = useQueryClient()
+  const run = async (params: RepositoryShareParams): Promise<RepositoryShareResult> => {
+    try {
+      const envelope = await mutateAsync({ data: callRequest(binding, params) })
+      // who may see a document changes what List answers for others, and Restricted/Everyone
+      // for the person sharing never; still, a write marks the list out of date as an edit does
+      if (params.op !== 'read') void queryClient.invalidateQueries({ predicate: (q) => isRepositoryListRead(q) })
+      return parseShareAnswer(envelope)
+    } catch (failure) {
+      const payload = (failure as { payload?: { message?: string; errorMessage?: string } })?.payload
+      const said = payload?.message || payload?.errorMessage || (failure instanceof Error && !failure.message.startsWith('[') ? failure.message : '')
+      return { ok: false, forbidden: false, deleted: false, error: said || 'Something went wrong' }
+    }
+  }
+  return { available: true, run }
+}
+const useNoShare = () => ({
+  available: false,
+  run: async (_params: RepositoryShareParams): Promise<RepositoryShareResult> => ({
+    ok: false,
+    forbidden: false,
+    deleted: false,
+    error: 'Share is not connected yet.',
+  }),
+})
+
+/** Share's four ops, each one call (read on open, then invite, remove, access). Chosen once, as
+ * the other Repository hooks are. */
+export const useRepositoryShare: () => { available: boolean; run: (params: RepositoryShareParams) => Promise<RepositoryShareResult> } = REPOSITORY_SHARE
+  ? useLiveShare
+  : useNoShare
