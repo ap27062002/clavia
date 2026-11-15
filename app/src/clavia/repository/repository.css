@@ -102,7 +102,8 @@
 .rp-up-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .rp-up-top { display: flex; align-items: center; gap: 8px; }
 .rp-up-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 500; color: var(--text); }
-.rp-up-btn { height: 28px; padding: 0 10px; font-size: 12.5px; }
+/* `.pb-btn` (clavia.css) loads later with the same weight, so these name it too, or its 34px and 13px win */
+.pb-btn.rp-up-btn { height: 28px; padding: 0 10px; font-size: 12.5px; }
 .rp-up-bar { display: block; height: 4px; margin-top: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
 .rp-up-fill { display: block; height: 100%; border-radius: inherit; background: var(--rail-bg); transition: width var(--slow) var(--ease-out); }
 .rp-up-step { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12.5px; color: var(--text-soft); }
@@ -116,7 +117,8 @@
 
 /* Upload details: a centred dialog, one plain section per reason with no cards and no dividers,
    each failed file greyed out (legal-repository-import.r.the-failed-files-summary-words) */
-.rp-ud { width: min(520px, calc(100vw - 32px)); }
+/* `.pb-dlg` (clavia.css) sets 600px with the same weight and loads later, so this names it too */
+.pb-dlg.rp-ud { width: min(520px, calc(100vw - 32px)); }
 .rp-ud-head { padding: 0 4px 10px 10px; }
 .rp-ud-sub { margin: 6px 0 0; font-size: 13px; color: var(--text-soft); }
 .rp-ud-body { display: grid; padding: 0 10px 12px; max-height: min(52vh, 420px); overflow-y: auto; }
