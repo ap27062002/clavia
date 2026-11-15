@@ -68,10 +68,12 @@ import {
   columnsFor,
   documentsWord,
   firstScreenGroups,
+  foldMarks,
   firstScreenReady,
   gridOf,
   groupKey,
   groupName,
+  groupPicture,
   groupsLoading,
   inRange,
   keepHeldGroups,
@@ -119,11 +121,32 @@ const X = () => (
     <path d="M4 4l8 8M12 4l-8 8" />
   </svg>
 )
+/** Collapse all: two V marks pointing in to the middle; Expand all: two pointing out (legal-repository-document.r.the-group-button-shows-it-is-on). */
 const FoldIc = ({ open }: { open: boolean }) => (
   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-    <path d={open ? 'm7 14 5-5 5 5M7 19.5l5-5 5 5' : 'm7 10 5 5 5-5M7 4.5l5 5 5-5'} />
+    <path d={foldMarks(open)} />
   </svg>
 )
+/** The Group button's stack picture. */
+const StackIc = () => (
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8 2 14 5 8 8 2 5z" />
+    <path d="m2 8 6 3 6-3M2 11l6 3 6-3" />
+  </svg>
+)
+/** A group header's picture: a building for a counterparty, layers for a type (legal-repository-document.r.a-group-header-says-its-name-and-count). */
+const GroupKindIc = ({ by }: { by: RepositoryGroupBy | '' }) =>
+  groupPicture(by) === 'building' ? (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.5 14h11M3.5 14V3a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v11M10.5 6.5h1.5a1 1 0 0 1 1 1V14" />
+      <path d="M6 5h2M6 7.5h2M6 10h2" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M8 2 14 5 8 8 2 5z" />
+      <path d="m2 8 6 3 6-3M2 11l6 3 6-3" />
+    </svg>
+  )
 const Spinner = () => (
   <svg className="wc-ic wc-spin" viewBox="0 0 18 18" aria-hidden="true">
     <circle cx="9" cy="9" r="7" fill="none" stroke="var(--line)" strokeWidth="1.8" />
@@ -564,6 +587,9 @@ function ConnectedList() {
           aria-expanded={pop?.key === 'group'}
           onClick={openPop('group')}
         >
+          <span className="rp-group-ic">
+            <StackIc />
+          </span>
           {group ? `Group: ${GROUP_LABEL[group]}` : 'Group'}
           <span className="mx-dd-c">
             <Chev />
@@ -616,7 +642,8 @@ function ConnectedList() {
               {(['counterparty', 'type'] as const).map((k) => {
                 const on = group === k
                 return (
-                  <div key={k} className="rp-gopt">
+                  // a plain list: the current choice is marked and carries its × (legal-repository-document.r.the-group-button-shows-it-is-on)
+                  <div key={k} className={`rp-gopt${on ? ' is-on' : ''}`}>
                     <button
                       className={`mx-fpop-opt${on ? ' is-on' : ''}`}
                       type="button"
@@ -630,7 +657,6 @@ function ConnectedList() {
                         }
                       }}
                     >
-                      <span className="mx-fpop-box">{TICK}</span>
                       <span className="mx-fpop-t">{GROUP_LABEL[k]}</span>
                     </button>
                     {on && (
@@ -1092,6 +1118,9 @@ function GroupSection({
           <span className="rp-grp-chev">
             <GroupChev />
           </span>
+          <span className="rp-grp-ic">
+            <GroupKindIc by={state.group} />
+          </span>
           <span className="rp-grp-t">{name}</span>
           <span className="rp-grp-n" aria-hidden="true">
             {g.count}
@@ -1218,6 +1247,9 @@ function HeldGroups({
               <span className="rp-grp-in" role="cell">
                 <span className="rp-grp-chev">
                   <GroupChev />
+                </span>
+                <span className="rp-grp-ic">
+                  <GroupKindIc by={held.group} />
                 </span>
                 <span className="rp-grp-t">{name}</span>
                 <span className="rp-grp-n" aria-hidden="true">

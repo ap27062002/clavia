@@ -14,6 +14,15 @@ export function groupName(groupBy: RepositoryGroupBy | '', g: RepositoryGroup): 
   return g.name || g.value
 }
 
+/** A group header's picture: a building for a counterparty group, layers for a type group (legal-repository-document.r.a-group-header-says-its-name-and-count, LB-853). */
+export const groupPicture = (groupBy: RepositoryGroupBy | ''): 'building' | 'layers' => (groupBy === 'counterparty' ? 'building' : 'layers')
+
+/**
+ * The fold button's two V marks, on a 24px grid (legal-repository-document.r.the-group-button-shows-it-is-on, LB-852):
+ * Collapse all (every group open) points in to the middle, Expand all (any group shut) points out.
+ */
+export const foldMarks = (allOpen: boolean) => (allOpen ? 'm7 4 5 5 5-5M7 20l5-5 5 5' : 'm7 9 5-5 5 5M7 15l5 5 5-5')
+
 export interface RepositoryColumn {
   key: 'name' | 'counterparty' | 'type' | 'status' | 'endDate' | 'source'
   label: string

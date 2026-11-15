@@ -2134,7 +2134,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.a-group-header-says-its-name-and-count · A group header shows and says its name and count
-**The system shall** show on each group header a chevron, the group's name, the number of documents in it and a ⋯ button, and give screen readers the group's name and its count of documents in words.
+**The system shall** show on each group header a chevron, a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type), the group's name in a heavier (semibold) weight, the number of documents in it and a ⋯ button, and give screen readers the group's name and its count of documents in words.
 
 ```rule
 id: legal-repository-document.r.a-group-header-says-its-name-and-count
@@ -2144,12 +2144,31 @@ cases: [figures]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-repository-document.x.a-screen-reader-on-a-group]
+questions: [q.legal-repository-document-group-header-look]
+examples: [legal-repository-document.x.a-screen-reader-on-a-group, legal-repository-document.x.a-counterparty-group-shows-a-building]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Shows a chevron, the group name, the number of documents in it, and a ⋯ button on the right."
   - pm:request-2026-11-12-repository.md "Screen readers hear the name and count, for example"
+  - pm:answers.md "a building before each counterparty group and layers before each type group"
+  - pm:answers.md "the group name in a heavier (semibold) weight"
+```
+
+The picture and the weight are only how the header looks; they change nothing that is read,
+stored or heard (q.legal-repository-document-group-header-look, Atlas LB-853).
+
+```example
+id: legal-repository-document.x.a-counterparty-group-shows-a-building
+rules: [legal-repository-document.r.a-group-header-says-its-name-and-count]
+case: figures
+states: []
+given:
+  - the list is grouped by Counterparty, and Birch Labs has one document
+when: a Legal user looks at the Birch Labs header
+then:
+  - a building shows after the chevron and before the name, and the name is semibold
+  - grouped by Type instead, each header shows layers in that place
+proof: none
 ```
 
 ```example
@@ -2162,6 +2181,45 @@ given:
 when: a screen reader user moves focus to the Birch Labs header
 then:
   - they hear "Birch Labs, 1 document"
+proof: none
+```
+
+#### legal-repository-document.r.the-group-button-shows-it-is-on · The Group button and Collapse all show their state by their look
+**The system shall** show the Group button with a small stack picture before its word, as a filled light button while the list is grouped; show the Group menu as a plain list of Counterparty and Type with the current choice marked and its × beside it, and no check boxes; and show the Collapse all button as two V marks pointing in to the middle, or Expand all as two V marks pointing out, with no filled square until the pointer is on it.
+
+```rule
+id: legal-repository-document.r.the-group-button-shows-it-is-on
+ears: ubiquitous
+uses: []
+cases: [figures]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-repository-document-group-button-look, q.legal-repository-document-collapse-all-icon]
+examples: [legal-repository-document.x.the-group-button-while-grouped]
+proofs: []
+sources:
+  - pm:answers.md "a small stack picture before the word Group and a filled light button while grouped"
+  - pm:answers.md "the Group menu is a plain list with the current choice marked and its ×"
+  - pm:answers.md "Collapse all is two V marks pointing in to the middle"
+  - pm:answers.md "Expand all is two V marks pointing out"
+```
+
+Only the look; what Group, ×, Collapse all and Expand all do is in
+legal-repository-document.r.one-level-of-grouping (Atlas LB-851, LB-852).
+
+```example
+id: legal-repository-document.x.the-group-button-while-grouped
+rules: [legal-repository-document.r.the-group-button-shows-it-is-on]
+case: figures
+states: []
+given:
+  - the list is grouped by Counterparty and every group is open
+when: a Legal user looks at the toolbar and opens the Group menu
+then:
+  - the button shows the stack picture and "Group: Counterparty" on a filled light background
+  - beside it, Collapse all shows two V marks pointing in, with no square behind them until the pointer is on it
+  - the menu lists Counterparty, marked, with its ×, and Type, with no check boxes
 proof: none
 ```
 
@@ -2808,6 +2866,48 @@ level: edge
 who: [product]
 status: open
 answer: none
+```
+
+```question
+id: q.legal-repository-document-group-button-look
+blocks: [legal-repository-document.r.the-group-button-shows-it-is-on]
+ask: Should the Group button follow the design? A small pile picture before the word and a filled light button while grouped; the menu becomes a plain list, with the current choice marked and its ×. The prototype draws no picture, a light border and check boxes. (Atlas LB-851)
+options: [yes, match the design, only the look changes; no, keep the prototype's look]
+recommended: yes, match the design, only the look changes
+default_if_no_answer: yes, match the design, only the look changes
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: yes, match the design — pm:answers.md "a small stack picture before the word Group and a filled light button while grouped" and pm:answers.md "the Group menu is a plain list with the current choice marked and its ×". Hitansh Chandra on Atlas LB-851, 2026-11-15
+```
+
+```question
+id: q.legal-repository-document-collapse-all-icon
+blocks: [legal-repository-document.r.the-group-button-shows-it-is-on]
+ask: Should Collapse all use the design's two V marks pointing in to the middle, with no filled square until the pointer is on it, and Expand all two V marks pointing out? The prototype draws two up pointing V marks on a filled square. (Atlas LB-852)
+options: [yes to both, only the look changes; no, keep the prototype's look]
+recommended: yes to both, only the look changes
+default_if_no_answer: yes to both, only the look changes
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: yes to both — pm:answers.md "Collapse all is two V marks pointing in to the middle" and pm:answers.md "Expand all is two V marks pointing out". Hitansh Chandra on Atlas LB-852, 2026-11-15
+```
+
+```question
+id: q.legal-repository-document-group-header-look
+blocks: [legal-repository-document.r.a-group-header-says-its-name-and-count]
+ask: Should group lines get the design's pictures, a building before a counterparty group and layers before a type group, and a heavier name? The book and the prototype had no picture and a normal name. (Atlas LB-853)
+options: [yes, the book rule and the prototype change to match; no, keep no picture and a normal name]
+recommended: yes, the book rule and the prototype change to match
+default_if_no_answer: yes, the book rule and the prototype change to match
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: yes — pm:answers.md "a building before each counterparty group and layers before each type group" and pm:answers.md "the group name in a heavier (semibold) weight". Hitansh Chandra on Atlas LB-853, 2026-11-15
 ```
 
 ```question

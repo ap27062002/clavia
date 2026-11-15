@@ -97,6 +97,9 @@ const rpNone = () => h('span', { class: 'mx-none' }, '—');
 const RP_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>';
 const RP_X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 const RP_TICK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8.3 2.6 2.6L12 5.4"/></svg>';
+/* the Group button's stack, and a group's picture: a building for a counterparty, layers for a type (pm:answers.md, LB-851, LB-853) */
+const RP_STACK = '<path d="M12 3 21 7.5 12 12 3 7.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>';
+const RP_BUILDING = '<path d="M4 21h16M5.5 21V4.5A1.5 1.5 0 0 1 7 3h7.5A1.5 1.5 0 0 1 16 4.5V21M16 9.5h2.5A1.5 1.5 0 0 1 20 11v10"/><path d="M9 7.5h3M9 11.5h3M9 15.5h3"/>';
 const RP_IC = (p, w = 16) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const RP_DL = '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17v1.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/>';
 
@@ -218,10 +221,10 @@ function rpList() {
   const openGroup = () => {
     const opt = (k) => {
       const on = st.group === k;
-      return h('div', { class: 'rp-gopt' },
+      return h('div', { class: 'rp-gopt' + (on ? ' is-on' : '') },
         h('button', { class: 'mx-fpop-opt' + (on ? ' is-on' : ''), type: 'button', role: 'menuitemradio', 'aria-checked': String(on),
           onclick: () => { close(); if (!on) { st.group = k; st.closed = {}; paint(); } } },
-          h('span', { class: 'mx-fpop-box', html: RP_TICK }), h('span', { class: 'mx-fpop-t' }, GROUPS[k])),
+          h('span', { class: 'mx-fpop-t' }, GROUPS[k])),
         on ? h('button', { class: 'rp-gx', type: 'button', 'aria-label': 'Remove grouping', 'data-tip': 'Remove grouping', html: RP_X,
           onclick: () => { close(); st.group = null; paint(); } }) : null);
     };
@@ -235,11 +238,11 @@ function rpList() {
   let groupsNow = [];
   const paintGroupBtn = () => {
     groupBtn.classList.toggle('is-on', !!st.group);
-    groupBtn.replaceChildren(st.group ? `Group: ${GROUPS[st.group]}` : 'Group', h('span', { class: 'mx-dd-c', html: RP_CHEV }));
+    groupBtn.replaceChildren(h('span', { class: 'rp-group-ic', html: RP_IC(RP_STACK, 15) }), st.group ? `Group: ${GROUPS[st.group]}` : 'Group', h('span', { class: 'mx-dd-c', html: RP_CHEV }));
     fold.hidden = !st.group;
     const anyShut = groupsNow.some(g => st.closed[g.key]), say = anyShut ? 'Expand all' : 'Collapse all';
     fold.setAttribute('aria-label', say); fold.dataset.tip = say;
-    fold.innerHTML = anyShut ? RP_IC('<path d="m7 10 5 5 5-5M7 4.5l5 5 5-5"/>', 15) : RP_IC('<path d="m7 14 5-5 5 5M7 19.5l5-5 5 5"/>', 15);
+    fold.innerHTML = anyShut ? RP_IC('<path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>', 15) : RP_IC('<path d="m7 4 5 5 5-5M7 20l5-5 5 5"/>', 15);
   };
 
   let qT = 0;
@@ -308,7 +311,7 @@ function rpList() {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
         else if (e.key === 'ArrowLeft' && open) toggle(false); else if (e.key === 'ArrowRight' && !open) toggle(true); } },
       h('span', { class: 'rp-grp-in', role: 'cell' },
-        h('span', { class: 'rp-grp-chev', html: PB_SVG.chev }), h('span', { class: 'rp-grp-t' }, g.label),
+        h('span', { class: 'rp-grp-chev', html: PB_SVG.chev }), h('span', { class: 'rp-grp-ic', html: RP_IC(st.group === 'counterparty' ? RP_BUILDING : RP_STACK, 14) }), h('span', { class: 'rp-grp-t' }, g.label),
         h('span', { class: 'rp-grp-n', 'aria-hidden': 'true' }, String(list.length)),
         h('span', { class: 'rp-grp-act' }, more)));
   };

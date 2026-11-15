@@ -4,8 +4,10 @@ import {
   documentsWord,
   firstScreenGroups,
   firstScreenReady,
+  foldMarks,
   gridOf,
   groupName,
+  groupPicture,
   groupsLoading,
   inRange,
   keepHeldGroups,
@@ -199,5 +201,18 @@ describe('a group header\'s name (legal-repository-document.r.one-level-of-group
     expect(groupName('counterparty', { value: 'Acme Corp', name: 'Acme Corp', count: 1 })).toBe('Acme Corp')
     expect(groupName('type', { value: 'msa', name: 'MSA', count: 1 })).toBe('MSA')
     expect(groupName('type', { value: 'other', name: '', count: 1 })).toBe('other')
+  })
+})
+
+describe('the group look (LB-851, LB-852, LB-853)', () => {
+  // each V mark is "m7 <y1> 5 <dy> 5 <-dy>": its tip is at y1 + dy
+  const tips = (d: string) => [...d.matchAll(/[mM]7 ?(\d+)(?:l| )5 ?(-?\d+)/g)].map(([, y, dy]) => Number(y) + Number(dy))
+  it('Collapse all points both V marks in to the middle; Expand all points them out', () => {
+    expect(tips(foldMarks(true))).toEqual([9, 15]) // top V tip down at 9, bottom V tip up at 15: inward
+    expect(tips(foldMarks(false))).toEqual([4, 20]) // top tip up at 4, bottom tip down at 20: outward
+  })
+  it('a counterparty group shows a building, a type group shows layers', () => {
+    expect(groupPicture('counterparty')).toBe('building')
+    expect(groupPicture('type')).toBe('layers')
   })
 })

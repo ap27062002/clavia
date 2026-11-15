@@ -1,0 +1,40 @@
+{
+ "slice": "slice.repository-list-group-look",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-15T13:08:02Z",
+ "seeds": [
+  "legal-repository-document.r.a-group-header-says-its-name-and-count",
+  "legal-repository-document.r.the-group-button-shows-it-is-on",
+  "legal-repository-document.r.the-group-button-shows-it-is-on"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.a-group-header-says-its-name-and-count",
+    "thing of legal-repository-document.r.the-group-button-shows-it-is-on"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.a-group-header-says-its-name-and-count",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.the-group-button-shows-it-is-on",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}
