@@ -22,7 +22,7 @@ const RP = {
   open: null,          // the document whose details page is showing
   list: { find: '', sort: { key: 'created', dir: -1 }, filters: {}, group: null, closed: {} },
   imports: [],         // this person's files still being checked: the In process rows
-  batches: [],         // one progress card per upload
+  up: null,            // the newest upload, shown in the corner
   files: new Map(),    // the real files uploaded in this session, so Download gives them back
   pending: null,       // a delete still waiting out its Undo
   flash: null,         // a row that has just come back
@@ -125,8 +125,10 @@ function rpPop(anchor, pop, { align = 'left', width } = {}) {
 function repositoryView() {
   const d = RP.open && rpDoc(RP.open);
   if (RP.open && !d) RP.open = null;
-  if (d) return rpPage(d);
+  rpUpPaint();
+  if (d) { const pg = rpPage(d); pg.append(RP.upEl); return pg; }
   const el = rpList();
+  el.append(RP.upEl);
   const back = RP.scroll; RP.scroll = 0;
   if (back) requestAnimationFrame(() => { const v = document.getElementById('view'); if (v) v.scrollTop = back; });
   return el;
@@ -261,6 +263,7 @@ function rpList() {
     e.stopPropagation(); mxGlyphs();
     menu(e.currentTarget, [
       { label: 'View details', icon: 'files', run: () => rpOpen(d.id) },
+      { label: 'Share', icon: 'share', run: () => rpShare(d) },
       { label: 'Download', icon: 'download', run: () => rpDownload(d) },
       { rule: true },
       { label: 'Delete', icon: 'trash', danger: true, run: () => rpDelete(d, row) },
@@ -287,7 +290,7 @@ function rpList() {
     const say = () => pbToast(`${x.name} is still being imported.`);
     const more = h('button', { class: 'pb-row-more', type: 'button', 'aria-label': `Actions for ${x.name}`, 'aria-haspopup': 'menu', 'data-tip': 'More Actions', html: PB_SVG.dots,
       onclick: (e) => { e.stopPropagation(); mxGlyphs(); menu(more, [
-        { label: 'View details', icon: 'files', run: say }, { label: 'Download', icon: 'download', run: say },
+        { label: 'View details', icon: 'files', run: say }, { label: 'Share', icon: 'share', run: say }, { label: 'Download', icon: 'download', run: say },
         { rule: true }, { label: 'Delete', icon: 'trash', danger: true, run: say }]); } });
     return h('div', { class: 'pb-tr pb-row is-proc', role: 'row', tabindex: '0', 'aria-disabled': 'true', onclick: say, onkeydown: (e) => { if (e.key === 'Enter') say(); } },
       ...line(cols.map((c, i) => i === 0 ? [rpTile(x.ext), h('span', { class: 'pb-row-name', title: x.name }, x.name),
@@ -346,10 +349,8 @@ function rpList() {
   }
 
   const upload = mxCta('Upload', (btn) => rpUploadMenu(btn), true);
-  RP.cardsEl ||= h('div', { class: 'rp-cards' });
   const page = h('div', { class: 'pb mx rp' },
     h('header', { class: 'lib-head pb-head' }, h('h1', { class: 'view-title' }, 'Repository'), upload),
-    RP.cardsEl,
     h('div', { class: 'pb-card has-filters rp-card' }, bar, table));
   RP.paint = () => { if (page.isConnected) paint(); };
   paint();
@@ -449,36 +450,49 @@ function rpPicker(src) {
   requestAnimationFrame(() => rows[0]?.focus());
 }
 
-/* ── every file is checked in six steps; one that fails is not added, and nothing of it is kept ── */
+/* ── every file is checked in six steps; the batch moves through them together, and what failed shows at the end ── */
 const RP_STEPS = ['Reading files', 'Recognising text in scans', 'Checking signatures', 'Checking for duplicates', 'Matching type and counterparty', 'Extracting fields'];
-function rpStartBatch(files, source, { skipped = 0 } = {}) {
+const RP_WHY = [['unsigned', 'Not signed by all parties'], ['unread', 'Could not be read']];
+/* the sample's way of failing: "draft" is not signed by every party; "damaged" or "corrupt" cannot be read, and only "corrupt" fails again */
+const rpWhy = (x, again) => again ? (/corrupt/i.test(x.file) ? 'unread' : null)
+  : x.raw && x.raw.size === 0 ? 'unread' : /draft|unsigned|redline/i.test(x.file) ? 'unsigned' : /damaged|corrupt/i.test(x.file) ? 'unread' : null;
+function rpStartBatch(files, source, { skipped = 0, again = false } = {}) {
   const n = files.length;
   if (!n) { if (skipped) pbToast(`Nothing to upload: ${mxPlural(skipped, 'file')} skipped as ${skipped === 1 ? 'it was' : 'they were'} not PDF, DOC or DOCX.`); return; }
   pbToast(n === 1 ? 'Uploading 1 file. It shows as In process until done.' : `Uploading ${n} files. They show as In process until done.`);
-  const batch = { title: n === 1 ? 'Uploading 1 file' : `Uploading ${n} files`, source, skipped, items: [] };
+  const batch = { n, source, skipped, again, step: 0, items: [], fails: null, retry: {}, grp: {} };
   for (const f of files) {
     const ext = (/\.(pdf|docx?)$/i.exec(f.name)?.[1] || 'pdf').toLowerCase();
-    const x = { id: pbUid('imp'), file: f.name, name: f.name.replace(/\.(pdf|docx?)$/i, ''), ext, source, raw: f.raw || null, state: 'process', step: 0, reason: null, batch };
+    const x = { id: pbUid('imp'), file: f.name, name: f.name.replace(/\.(pdf|docx?)$/i, ''), ext, source, raw: f.raw || null, state: 'process', reason: null, batch };
     batch.items.push(x); RP.imports.unshift(x);
   }
-  RP.batches.push(batch);
-  rpCard(batch);
-  RP.paint?.();
-  batch.items.forEach((x, i) => setTimeout(() => rpStep(x), 500 + i * 450));
+  RP.up = batch;   // the corner shows the newest upload
+  RP.paint?.(); rpUpPaint();
+  const tick = () => {
+    if (batch.cancelled) return;
+    if (batch.step < RP_STEPS.length - 1) { batch.step++; if (RP.up === batch) rpUpPaint(); setTimeout(tick, 700); return; }
+    rpBatchEnd(batch);
+  };
+  setTimeout(tick, 700);
 }
-function rpStep(x) {
-  if (x.state !== 'process') return;
-  const fail = (reason, say) => { x.state = 'failed'; x.reason = reason; pbToast(say); rpAfter(x); };
-  if (x.step === 0 && x.raw && x.raw.size === 0) return fail('Could not be read', `${x.file} could not be read.`);
-  if (x.step === 2 && /draft|unsigned|redline/i.test(x.file)) return fail('Not signed by all parties', `${x.file} was not added: it is not signed by all parties.`);
-  if (x.step < RP_STEPS.length - 1) { x.step++; x.batch.paint?.(); setTimeout(() => rpStep(x), 650); return; }
-  x.state = 'added'; x.doc = rpAddFrom(x); rpAfter(x);
+function rpBatchEnd(b) {
+  b.done = true;
+  for (const x of b.items) {
+    const why = rpWhy(x, b.again);
+    if (why) { x.state = 'failed'; x.reason = why; }   // kept only while the corner shows it, so it can be tried again
+    else { x.state = 'added'; x.doc = rpAddFrom(x); x.raw = null; }
+  }
+  b.fails = b.items.filter(x => x.state === 'failed');
+  RP.imports = RP.imports.filter(i => i.batch !== b);
+  RP.paint?.(); if (RP.up === b) rpUpPaint();
 }
-function rpAfter(x) {
-  RP.imports = RP.imports.filter(i => i !== x);
-  x.raw = null;   // a file not added keeps nothing; an added one is the document's now
-  x.batch.paint?.();
-  RP.paint?.();
+/* Cancel stops the upload; nothing of it is added */
+function rpCancel(b) {
+  b.cancelled = true;
+  RP.imports = RP.imports.filter(i => i.batch !== b);
+  if (RP.up === b) RP.up = null;
+  rpUpPaint(); RP.paint?.();
+  pbToast('Upload cancelled. Nothing was added.');
 }
 /* what the reading found, the way the AI would: the type, the counterparty already in use, the dates and terms */
 function rpAddFrom(x) {
@@ -507,39 +521,99 @@ function rpAddFrom(x) {
   return doc;
 }
 
-/* the progress card: the working card's own parts, with a line per file and the result at the end */
-function rpCard(batch) {
-  const bar = h('span', { class: 'rp-wc-fill' });
-  const steps = h('ol', { class: 'wc-steps' });
-  const files = h('ol', { class: 'wc-steps rp-wc-files' });
-  const foot = h('div', { class: 'rp-wc-foot' });
-  const mark = quillEl('work', { cls: 'wc-mark' });
-  const el = h('div', { class: 'wc-card rp-wc', role: 'status', 'aria-live': 'polite' },
-    h('div', { class: 'wc-head' }, mark, h('div', { class: 'wc-title' }, batch.title),
-      h('div', { class: 'wc-sub' }, batch.source === 'device-upload' ? 'From your computer' : `From ${RP_SOURCES[batch.source]}`)),
-    /* Close hides the card; the imports go on and their In process rows stay */
-    h('button', { class: 'pbv-icon rp-wc-x', type: 'button', 'aria-label': 'Close', 'data-tip': 'Close', html: RP_X, onclick: () => { batch.closed = true; el.remove(); } }),
-    h('span', { class: 'rp-wc-bar', 'aria-hidden': 'true' }, bar), steps, files, foot);
-  const li = (stt, label, meta, note) => h('li', { class: 'wc-step is-' + stt }, h('span', { class: 'wc-ic-slot', html: WC_ICON[stt] }),
-    h('span', { class: 'wc-lbl' }, label, meta ? h('span', { class: 'wc-m' }, ' · ' + meta) : null), note ? h('span', { class: 'wc-note is-bad' }, note) : null);
-  let over = false;
-  batch.paint = () => {
-    const it = batch.items, done = (x) => x.state !== 'process';
-    bar.style.width = (it.reduce((s, x) => s + (done(x) ? RP_STEPS.length : x.step), 0) / (it.length * RP_STEPS.length) * 100) + '%';
-    steps.replaceChildren(...RP_STEPS.map((s, i) => li(it.every(x => done(x) || x.step > i) ? 'done' : it.some(x => !done(x) && x.step === i) ? 'active' : 'pending', s)));
-    files.replaceChildren(...it.map(x => x.state === 'added' ? li('done', x.file, 'Added') : x.state === 'failed' ? li('failed', x.file, 'Not added', x.reason) : li('active', x.file, 'In process')));
-    const a = it.filter(x => x.state === 'added').length, b = it.filter(x => x.state === 'failed').length;
-    foot.replaceChildren(
-      batch.skipped ? h('p', { class: 'rp-wc-warn' }, `${mxPlural(batch.skipped, 'file')} ${batch.skipped === 1 ? 'was' : 'were'} skipped because ${batch.skipped === 1 ? 'it was' : 'they were'} not PDF, DOC or DOCX.`) : '',
-      it.every(done) ? h('p', { class: 'rp-wc-res' }, b ? `${a} added · ${b} not added` : `${a} added`) : '');
-    if (!over && it.every(done)) {
-      over = true; quillState(mark, 'done');
-      if (a) setTimeout(() => pbToast(a === 1 ? 'Your document is ready.' : 'Your documents are ready.'), 900);
-    }
+/* the upload, in the corner: its step while it runs, then what came of it */
+function rpUpPaint() {
+  const b = RP.up, el = (RP.upEl ||= h('section', { class: 'rp-up', 'aria-label': 'Upload' }));
+  el.hidden = !b;
+  if (!b) { el.replaceChildren(); return; }
+  const title = b.source === 'device-upload' ? `Uploading ${mxPlural(b.n, 'file')}` : `Importing ${mxPlural(b.n, 'file')} from ${RP_SOURCES[b.source]}`;
+  const skipped = b.skipped ? h('p', { class: 'rp-up-warn' }, `${mxPlural(b.skipped, 'file')} ${b.skipped === 1 ? 'was' : 'were'} skipped because ${b.skipped === 1 ? 'it was' : 'they were'} not PDF, DOC or DOCX.`) : '';
+  if (!b.done) {
+    b.mark ||= quillEl('work', { cls: 'rp-up-mark' });
+    el.replaceChildren(h('div', { class: 'rp-up-row', role: 'status', 'aria-live': 'polite' }, b.mark,
+      h('div', { class: 'rp-up-main' },
+        h('div', { class: 'rp-up-top' }, h('span', { class: 'rp-up-t', title }, title),
+          h('button', { class: 'pb-btn rp-up-btn', type: 'button', onclick: () => rpCancel(b) }, 'Cancel')),
+        h('span', { class: 'rp-up-bar', 'aria-hidden': 'true' }, h('span', { class: 'rp-up-fill', style: `width:${Math.round(b.step / RP_STEPS.length * 100)}%` })),
+        h('div', { class: 'rp-up-step' }, h('span', {}, RP_STEPS[b.step]), h('span', { class: 'rp-up-n' }, `Step ${b.step + 1} of ${RP_STEPS.length}`)),
+        skipped)));
+    return;
+  }
+  const left = b.fails.filter(x => b.retry[x.id] !== 'ok').length;
+  el.replaceChildren(h('div', { class: 'rp-up-row', role: 'status', 'aria-live': 'polite' },
+    left ? h('span', { class: 'rp-up-ic is-warn', 'aria-hidden': 'true' }, '!') : h('span', { class: 'rp-up-ic is-ok', html: WC_ICON.done }),
+    h('div', { class: 'rp-up-main' },
+      h('span', { class: 'rp-up-t' }, 'Processing completed'),
+      h('span', { class: 'rp-up-sum' }, left ? `${b.n - left} of ${mxPlural(b.n, 'file')} added · ${left} failed` : `All ${mxPlural(b.n, 'file')} added`),
+      skipped)),
+    h('div', { class: 'rp-up-acts' },
+      b.fails.length ? h('button', { class: 'pb-btn rp-up-btn', type: 'button', onclick: () => rpUpDetails(b) }, 'View details') : null,
+      /* Close drops the files that failed; nothing can be retried after */
+      h('button', { class: 'pb-btn rp-up-btn', type: 'button', onclick: () => { if (RP.up === b) RP.up = null; b.fails.forEach(x => { x.raw = null; }); rpUpPaint(); } }, 'Close')));
+}
+
+/* Upload details: the files that failed, by reason; one that could not be read can be tried again, one not signed by every party cannot */
+function rpUpDetails(b) {
+  const open = {};
+  const dim = h('div', { class: 'pb-dim', onclick: (e) => { if (e.target === dim) close(); } });
+  const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const close = () => { removeEventListener('keydown', onKey, true); dim.classList.add('is-closing'); setTimeout(() => dim.remove(), 150); };
+  const idleOf = () => b.fails.filter(x => !b.retry[x.id] && x.reason !== 'unsigned');
+  const sub = h('p', { class: 'rp-ud-sub' });
+  const body = h('div', { class: 'rp-ud-body' });
+  /* Retry all closes the window and runs those files through the upload again, in the corner */
+  const all = h('button', { class: 'btn btn--primary', type: 'button', onclick: () => {
+    const idle = idleOf(); if (!idle.length) return;
+    close(); rpStartBatch(idle.map(x => ({ name: x.file, raw: x.raw })), b.source, { again: true });
+  } }, 'Retry all');
+  const run = (list) => {
+    list.forEach(x => { b.retry[x.id] = 'busy'; }); paint();
+    setTimeout(() => {
+      list.forEach(x => { const ok = !rpWhy(x, true); b.retry[x.id] = ok ? 'ok' : 'fail'; if (ok) { x.state = 'added'; x.doc = rpAddFrom(x); x.raw = null; } });
+      const okN = list.filter(x => b.retry[x.id] === 'ok').length, bad = list.length - okN;
+      RP.paint?.(); rpUpPaint(); if (dim.isConnected) paint();
+      pbToast(bad ? `${mxPlural(okN, 'file')} uploaded successfully, ${mxPlural(bad, 'file')} failed again on retry.` : `${mxPlural(okN, 'file')} uploaded successfully.`);
+    }, 900);
   };
-  batch.paint();
-  RP.cardsEl ||= h('div', { class: 'rp-cards' });
-  RP.cardsEl.prepend(el);
+  const RETRY = RP_IC('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', 15);
+  const paint = () => {
+    const left = b.fails.filter(x => b.retry[x.id] !== 'ok').length;
+    sub.textContent = left ? `${left} of ${mxPlural(b.n, 'file')} could not be added.` : 'Every file that failed has now been added.';
+    body.replaceChildren(...RP_WHY.map(([k, label]) => {
+      const list = b.fails.filter(x => x.reason === k);
+      if (!list.length) return '';
+      const isOpen = !!open[k], off = !!b.grp[k] || !list.some(x => !b.retry[x.id]);
+      return h('div', { class: 'rp-ud-grp' },
+        h('div', { class: 'rp-ud-h' },
+          h('button', { class: 'rp-ud-tog', type: 'button', 'aria-expanded': String(isOpen), onclick: () => { open[k] = !isOpen; paint(); } },
+            h('span', {}, `${label} · ${mxPlural(list.length, 'document')} failed`), h('span', { class: 'rp-ud-chev', html: RP_CHEV })),
+          k !== 'unsigned' ? h('button', { class: 'pb-btn rp-up-btn', type: 'button', disabled: off,
+            onclick: () => { if (off) return; open[k] = true; b.grp[k] = true; run(list.filter(x => !b.retry[x.id])); } }, 'Retry') : null),
+        isOpen ? h('ul', { class: 'rp-ud-list' }, ...list.map(x => {
+          const r = b.retry[x.id];
+          return h('li', { class: 'rp-ud-row' }, rpTile(x.ext), h('span', { class: 'rp-ud-n', title: x.file }, x.file),
+            !r && k !== 'unsigned' ? h('button', { class: 'pbv-icon', type: 'button', 'aria-label': `Retry ${x.file}`, 'data-tip': 'Retry', html: RETRY, onclick: () => run([x]) })
+            : r === 'busy' ? h('span', { class: 'rp-ud-st', role: 'img', 'aria-label': 'Refreshing', html: WC_ICON.active })
+            : r === 'ok' ? h('span', { class: 'rp-ud-st is-ok', role: 'img', 'aria-label': 'Added', title: 'Added', html: WC_ICON.done })
+            : r === 'fail' ? h('span', { class: 'rp-ud-st is-bad', role: 'img', 'aria-label': 'Failed again', title: 'Failed again', html: WC_ICON.failed }) : h('span', {}));
+        })) : '');
+    }));
+    all.disabled = !idleOf().length;
+  };
+  paint();
+  dim.append(h('div', { class: 'pb-dlg rp-ud', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Upload details' },
+    h('header', { class: 'rp-ud-head' }, h('h2', { class: 'pb-dlg-t' }, 'Upload details'), sub),
+    body,
+    h('footer', { class: 'pb-src-foot' }, h('button', { class: 'btn btn-quiet', type: 'button', onclick: close }, 'Close'), all)));
+  document.body.append(dim);
+  addEventListener('keydown', onKey, true);
+  requestAnimationFrame(() => dim.querySelector('.rp-ud-tog')?.focus());
+}
+
+/* Share: the Playbooks share, for one document — invite people, who has access, general access, Copy Link */
+function rpShare(d) {
+  d.share ||= { people: [{ name: d.uploader || USER.name, role: 'owner' }], general: 'me', generalRole: 'view', published: false };
+  publishDialog({ id: 'repository:' + d.id, name: d.name, kind: 'chat', url: `clavia.app/repository/${d.id}`, publish: d.share }, save);
 }
 
 /* ==================================================================

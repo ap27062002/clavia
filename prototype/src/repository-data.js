@@ -121,18 +121,21 @@ const RP_SEED = (() => {
 })();
 
 /* what the company's SharePoint and Google Drive hold, for the pickers.
-   A name with "draft" in it is not signed by every party; a folder holds
-   other kinds of file too, which are skipped. */
+   A name with "draft" in it is not signed by every party; one with "damaged"
+   or "corrupt" cannot be read (Retry brings the damaged one in, the corrupt
+   one fails again); a folder holds other kinds of file too, which are skipped. */
 const RP_PICK = {
   sharepoint: { where: 'Legal · Signed contracts', items: [
     { name: 'Harbor Retail – Data Processing Addendum (signed).pdf' },
     { name: 'Northwind Ltd – Mutual NDA (executed).pdf' },
     { name: 'Ironclad Logistics – Supplier MSA (draft v4).docx' },
+    { name: 'Kestrel Freight – SLA 2026 (damaged scan).pdf' },
     { name: 'Signed 2026 Q3', folder: ['Gulf Systems – Order Form (signed).pdf', 'Acme Corp – Statement of Work 2 (signed).docx', 'Signature log.xlsx', 'Countersigned scans.zip'] },
   ] },
   'google-drive': { where: 'Shared drives · Legal', items: [
     { name: 'Brightline Hosting – Notice of non-renewal.pdf' },
     { name: 'Trellis – Order Form 120 seats (signed).pdf' },
     { name: 'Acme Corp – MSA redline (draft).docx' },
+    { name: 'Orion Logistics – DPA 2025 (corrupt).pdf' },
   ] },
 };

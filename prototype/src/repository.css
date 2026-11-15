@@ -71,18 +71,45 @@
 /* the Upload menu's "Add from" */
 .rp-menu-h { padding: 8px 10px 4px; font-size: 12px; color: var(--text-faint); }
 
-/* ── the progress card, above the table where the rows arrive ── */
-.rp-cards { display: grid; gap: 12px; }
-.rp-cards:not(:empty) { margin: 0 0 18px; }
-.rp-cards .rp-wc { position: relative; width: min(100%, 520px); margin: 0; }
-.rp-wc-x { position: absolute; top: 14px; right: 14px; }
-.rp-wc-bar { display: block; height: 4px; margin-left: 34px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
-.rp-wc-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--rail-bg); transition: width var(--slow) var(--ease-out); }
-.rp-wc-files { padding-top: 12px; border-top: 1px solid var(--line-soft); }
-.rp-wc-foot { display: grid; gap: 4px; padding-left: 34px; }
-.rp-wc-foot:empty { display: none; }
-.rp-wc-warn, .rp-wc-res { margin: 0; font-size: 12.5px; color: var(--text-soft); }
-.rp-wc-res { font-weight: 500; color: var(--text); }
+/* ── the upload, in the corner: its step while it runs, then what came of it ── */
+.rp-up { position: fixed; right: 24px; bottom: 24px; z-index: 75; width: 340px; max-width: calc(100vw - 32px); box-sizing: border-box; display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 0 0 1px #ECE9E3, 0 12px 30px -18px rgba(20, 20, 19, .35); font-family: var(--font); animation: rise 240ms var(--ease-out) backwards; }
+.rp-up[hidden] { display: none; }
+.rp-up-row { display: flex; gap: 10px; align-items: flex-start; }
+.rp-up-mark { flex: none; width: 20px; height: 20px; }
+.rp-up-ic { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 1; color: #fff; }
+.rp-up-ic.is-warn { background: #C28A1E; }
+.rp-up-ic.is-ok { color: #2F8A55; }
+.rp-up-ic .wc-ic { width: 18px; height: 18px; margin: 0; }
+.rp-up-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.rp-up-top { display: flex; align-items: center; gap: 8px; }
+.rp-up-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.rp-up-btn { height: 28px; padding: 0 10px; font-size: 12.5px; }
+.rp-up-bar { display: block; height: 4px; margin-top: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.rp-up-fill { display: block; height: 100%; border-radius: inherit; background: var(--rail-bg); transition: width var(--slow) var(--ease-out); }
+.rp-up-step { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12.5px; color: var(--text-soft); }
+.rp-up-n { flex: none; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.rp-up-sum, .rp-up-warn { margin: 0; font-size: 12.5px; color: var(--text-soft); }
+.rp-up-acts { display: flex; justify-content: flex-end; gap: 6px; }
+
+/* Upload details: the files that failed, one group per reason */
+.rp-ud { width: min(520px, calc(100vw - 32px)); }
+.rp-ud-head { padding: 0 4px 10px 10px; }
+.rp-ud-sub { margin: 6px 0 0; font-size: 13px; color: var(--text-soft); }
+.rp-ud-body { display: grid; padding: 0 10px 12px; max-height: min(52vh, 420px); overflow-y: auto; }
+.rp-ud-grp + .rp-ud-grp { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 4px; }
+.rp-ud-h { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.rp-ud-tog { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px; margin-left: -8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--text); text-align: left; cursor: pointer; }
+.rp-ud-tog:hover { background: var(--tint); }
+.rp-ud-chev { display: grid; width: 12px; height: 12px; color: var(--text-faint); transition: transform var(--base) var(--ease-out); }
+.rp-ud-chev svg { width: 12px; height: 12px; }
+.rp-ud-tog[aria-expanded="true"] .rp-ud-chev { transform: rotate(180deg); }
+.rp-ud-list { list-style: none; margin: 0 0 6px; padding: 0; }
+.rp-ud-row { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 13px; color: var(--text); }
+.rp-ud-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-ud-st { display: grid; place-items: center; width: 28px; height: 28px; color: #C28A1E; }
+.rp-ud-st.is-ok { color: #2F8A55; }
+.rp-ud-st.is-bad { color: #B4483C; }
+.rp-ud-st .wc-ic { width: 15px; height: 15px; margin: 0; }
 
 /* the picker's folder */
 .rp-pk-folder { display: grid; flex: none; color: var(--text-soft); }

@@ -222,7 +222,7 @@ gold `#847347`. Single light theme. Icons are a generated sprite. Run
 Every signed document the company keeps, in one list. It took the Vault's place in the rail
 (12 Nov); `#vault` and `#vault/<id>` open it. What it does is the book's, `prd/part-6-vault`
 (feat.repository-list, -add, -details, -download-and-delete); the flow follows the PM's
-Repository board (claude.ai/artifact/GfeqU2oHL3dD9dk2T2Jesz). It is drawn with parts the app
+Repository board (claude.ai/artifact/GfeqU2oHL3dD9dk2T2Jesz, version of 15 Nov). It is drawn with parts the app
 already has, so it looks like the rest of Clavia:
 
 - **The list** is Intake's table: All N, the Counterparty · Type · Status · End date · Source
@@ -230,13 +230,19 @@ already has, so it looks like the rest of Clavia:
   Counterparty or Type with Collapse all, and "Search documents". Rows: Name, Counterparty,
   Type, Status, End date, Source, and a ⋯ menu with View details, Download, Delete.
 - **Upload** opens Upload Files (this computer) or, under Add from, SharePoint and Google
-  Drive. Each file is checked in six steps on one working card with a line per file; your own
-  files show as In process rows at the top until they are added. A file with "draft" in its
-  name is refused as not signed by all parties, to show that path.
+  Drive. The upload shows in the bottom-right corner: its step ("Step 3 of 6") and Cancel while
+  it runs, then "Processing completed" with what was added and what failed. View details opens
+  Upload details: the failed files grouped by reason, a Retry on each file that could not be
+  read (never on one not signed by every party), and Retry all, which runs them again in the
+  corner. Your own files show as In process rows at the top until the batch is done. Sample
+  names show each path: "draft" is not signed by all parties, "damaged" cannot be read but
+  comes in on Retry, "corrupt" fails again.
 - **A document** opens in place, on Intake's request page layout: the nine Document Fields
   and the Custom Fields on the left (Counterparty, Type, Status, End date and Renewal change
   where you see them), the signed file on the right with the switcher, Download and ×.
   Clicking a custom field highlights the words it was read from. Escape goes back.
+- **Share**, in each row's ⋯ menu, opens the Playbooks share dialog for that document: invite
+  people, who has access, General access and Copy link.
 - **Delete** asks first, then "<name> deleted." with Undo.
 
 Saved under `state.rp` in `clavia:state`; bump `RP_SEED_V` to reseed.
