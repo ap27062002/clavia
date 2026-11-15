@@ -212,6 +212,110 @@ sources:
 
 The ground is the same one the rest of the thread stands on: nothing on a request or its thread is masked or erased. **Taken knowingly.** Whatever a person types as a version name — a counterparty, a price, a deal detail — sits in the permanent thread with no route to take it out (`pm:answers.md "sits in the permanent thread with no route to take it out"`).
 
+#### legal-document.r.a-signed-document-shows-a-card-not-a-preview · A signed document shows a card saying it is signed and where the copy is, never a preview
+**While** the version on show is the signed one, **the system shall** show a card in the document panel in place of the preview — because what comes back from signing is a PDF and the panel previews Word files, so there is nothing for it to draw — and that card **shall** say that the document is signed, who signed it and when, and where the final copy now lives. **When** the signed copy is filed, the card **shall** name where it is filed, the file and the envelope it came from, and offer Open in Repository and Download PDF; **while** it is being filed, the card **shall** be the working card every other wait in the app uses, with its steps, and never a blank preview; and **if** the filing failed, the card **shall** say that everyone signed and the signed copy is safe on the request, give the reason it could not be filed, and offer Try again and Download signed PDF.
+
+```rule
+id: legal-document.r.a-signed-document-shows-a-card-not-a-preview
+ears: state
+uses: [legal-document.f.versions, legal-document.f.kind]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-a-signed-document-shows-a-card, q.legal-document-where-the-certificate-sits-on-the-signed-card]
+examples: [legal-document.x.the-signed-pdf-shows-a-card]
+proofs: []
+sources:
+  - pm:request-2026-11-15-the-signed-document-panel.md "after a document is signed it comes back as a signed pdf and since in preview we have a docx previewer the right preview breaks"
+  - pm:answers.md "instead of a broken preview the panel shows a card: the document is signed, who signed it, and where the final copy now lives"
+```
+
+The card is written for any signing service and any kind of document, though Part 1 has DocuSign
+alone. Where the signed copy is filed is the import part-6-vault already writes
+(legal-repository-import.add-signed-in-clavia); **signed but not filed is a state that import does
+not have**, and whether it is held on the row or worked out when the panel looks for a Repository
+record and finds none is the developers' — which also decides whether Try again retries the import
+or makes a fresh call. Nothing is built: the panel previews the docx and breaks on a signed PDF
+(f.2026-11-15-the-panel-breaks-on-a-signed-pdf).
+
+```example
+id: legal-document.x.the-signed-pdf-shows-a-card
+rules: [legal-document.r.a-signed-document-shows-a-card-not-a-preview]
+case: outside
+states: []
+given:
+  - the Mutual NDA on RQ-1644 was signed by everyone through DocuSign on 15 Nov, and the signed PDF is filed
+when: Grace opens the document
+then:
+  - the panel shows the card, not a preview: signed by everyone on 15 Nov, filed in the Repository under Northwind Ltd
+  - it names the file and the envelope it came from, and offers Open in Repository and Download PDF
+  - read back: while it was still being filed the same panel showed the working card with its steps, and never a blank preview; had the filing failed it would have said so, with the signed copy still safe on the request
+proof: none
+```
+
+#### legal-document.r.a-draft-under-a-signed-document-says-it-is-not-the-signed-one · A draft version opened after signing previews as before, under a banner saying it is not the signed copy
+**When** somebody picks a draft version of a signed document from the version picker, **the system shall** show the Word preview as it always did, **shall** put a banner above it saying that this is the draft and not the signed version and that the signed copy is in the Repository, with a way to open the signed copy beside it, and **shall** leave Open in Word off with the reason that a signed document cannot be edited (legal-request.r.a-signed-document-stays-locked-for-good).
+
+```rule
+id: legal-document.r.a-draft-under-a-signed-document-says-it-is-not-the-signed-one
+ears: event
+uses: [legal-document.f.versions]
+cases: [outside]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-a-signed-document-shows-a-card]
+examples: [legal-document.x.a-draft-opened-after-signing]
+proofs: []
+sources:
+  - pm:request-2026-11-15-the-signed-document-panel.md "under a banner saying it is not the signed version"
+  - pm:answers.md "the Word preview does show under a banner saying it is not the signed version, with Open in Word off because a signed document cannot be edited"
+```
+
+```example
+id: legal-document.x.a-draft-opened-after-signing
+rules: [legal-document.r.a-draft-under-a-signed-document-says-it-is-not-the-signed-one]
+case: outside
+states: []
+given:
+  - the Mutual NDA is signed, and v1 — the draft it was signed from — is still under it
+when: Grace picks v1 from the version picker
+then:
+  - the Word preview of v1 shows, as it always did
+  - a banner above it says this is draft v1 and not the signed version, and offers to open the signed copy
+  - Open in Word is off, and says why: a signed document cannot be edited
+  - read back: going back to the signed version shows the card again, not a preview
+proof: none
+```
+
+```question
+id: q.legal-document-a-signed-document-shows-a-card
+blocks: [legal-document.r.a-signed-document-shows-a-card-not-a-preview]
+ask: A signed document comes back as a PDF and the panel previews Word files, so the preview breaks. What should the panel show instead?
+options: [a card saying the document is signed, who signed it and where the final copy lives, in the state its filing is in; a PDF previewer beside the Word one, so the signed copy is read in the panel; the preview of the draft it was signed from, with a note that it is signed]
+recommended: a card saying the document is signed, who signed it and where the final copy lives, in the state its filing is in
+default_if_no_answer: a card saying the document is signed, who signed it and where the final copy lives, in the state its filing is in
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: the card — pm:request-2026-11-15-the-signed-document-panel.md "this artifact right screen shows a generic state as in this artifact", with the four states her artifact gives. Apoorva Ankit, 2026-11-15. A draft version picked afterwards still previews, under a banner saying it is not the signed copy
+```
+
+```question
+id: q.legal-document-where-the-certificate-sits-on-the-signed-card
+blocks: [legal-document.r.a-signed-document-shows-a-card-not-a-preview]
+ask: The book keeps DocuSign's certificate of completion beside the signed copy, and lets anyone who can see the request download it (legal-request.r.the-certificate-stays-beside-the-signed-copy). Your card offers Open in Repository and Download PDF and names no certificate. Where should it be?
+options: [on the card, as a second download beside the signed PDF; on the Repository record only, reached through Open in Repository; in the document's ⋯ menu, off the card]
+recommended: on the card, as a second download beside the signed PDF
+default_if_no_answer: on the card, as a second download beside the signed PDF
+door: two-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
+```
+
 #### legal-document.r.a-document-and-each-version-is-a-docx-file · A document and each version of it is a Word .docx file
 **The system shall** add a file to a request as a document, or to a document as a new version, only when it is a Word .docx file, and **shall** refuse every other format — .doc, .pdf, .rtf, .txt and .odt among them — on the screen and on the server alike, so no route into the store takes another format.
 
