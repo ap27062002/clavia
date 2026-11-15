@@ -53,7 +53,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Read an older version in the canvas](part-1-chat/canvas/set-version.md) | canvas.set-version | action | draft | 7 | 0 | 0 |
 | [Resize the canvas](part-1-chat/canvas/set-width.md) | canvas.set-width | action | draft | 6 | 0 | 1 |
 | [Conversation](part-1-chat/chat-thread/00-about.md) | chat-thread | thing | draft | 28 | 1 | 12 |
-| [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 17 | 0 | 2 |
+| [Send a message in a conversation, and get the turn it runs](part-1-chat/chat-thread/ask.md) | chat-thread.ask | action | draft | 19 | 0 | 2 |
 | [Open the conversation a playbook is changed in](part-1-chat/chat-thread/playbook-thread.md) | chat-thread.playbook-thread | action | draft | 7 | 0 | 0 |
 | [Delete a conversation](part-1-chat/chat-thread/remove.md) | chat-thread.remove | action | draft | 4 | 0 | 0 |
 | [Rename a conversation](part-1-chat/chat-thread/rename.md) | chat-thread.rename | action | draft | 7 | 0 | 0 |

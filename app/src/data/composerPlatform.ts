@@ -84,3 +84,70 @@ export function useAgentStandardTools(agentId: string | undefined) {
   })
   return data
 }
+
+/** One skill the "/" menu offers: its record id (sent with the message), its name and description. */
+export interface AgentSkill {
+  id: string
+  name: string
+  description: string
+}
+
+type SkillAnswer = {
+  response?: { objects?: { id?: string; properties?: Record<string, unknown> }[]; hasMore?: boolean }
+}
+
+/** The page the skill list is read in; the read goes on until the platform says there is no more. */
+export const SKILL_PAGE = 50
+
+/**
+ * The skills an agent offers people, as the platform's own skill library reads them (LB-870,
+ * chat-thread.ask.r.slash-opens-the-skill-library): the agent's skill records (e_skill_ai_agent)
+ * whose accessibleTo names it and that are not marked hidden, which the signed-in person may read.
+ * Every page is read, so the list never stops silently at a page's end. A failed read is an error,
+ * so the menu can say so; an agent with no skills is an empty list.
+ */
+export async function readAgentSkills(agentId: string): Promise<AgentSkill[]> {
+  const out: AgentSkill[] = []
+  for (let offset = 0; ; offset += SKILL_PAGE) {
+    const answer = (await lookupAnswer({
+      type: 'ByQuery',
+      lookupType: 'ENTITY',
+      options: { entity_type: 'e_skill_ai_agent' },
+      filter: {
+        op: 'AND',
+        values: [
+          { field: 'properties_accessibleTo', op: 'IN', values: [`ai_agent/${agentId}`] },
+          {
+            op: 'OR',
+            values: [
+              { field: 'properties_isHidden', op: 'NOT_EQUAL', values: [true] },
+              { field: 'properties_isHidden', op: 'MISSING' },
+            ],
+          },
+        ],
+      },
+      page: { limit: SKILL_PAGE, offset },
+    })) as SkillAnswer
+    const rows = answer.response?.objects ?? []
+    for (const r of rows) {
+      const name = r.properties?.name
+      if (typeof r.id === 'string' && typeof name === 'string' && name) {
+        const d = r.properties?.description
+        out.push({ id: r.id, name, description: typeof d === 'string' ? d : '' })
+      }
+    }
+    if (!answer.response?.hasMore || rows.length < SKILL_PAGE) break
+  }
+  return out
+}
+
+/** The skills an agent offers, read once per agent; `undefined` agent reads nothing. */
+export function useAgentSkills(agentId: string | undefined) {
+  return useQuery({
+    queryKey: ['agent-skills', agentId],
+    enabled: !!agentId,
+    staleTime: 5 * 60_000,
+    retry: 1,
+    queryFn: () => readAgentSkills(agentId!),
+  })
+}

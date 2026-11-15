@@ -193,7 +193,14 @@ export default function CopilotDock({
           // the start screen goes now, not when the copilot's thread catches up; only once the
           // copilot has drawn its input panel, as its sendMessage does nothing before it mounts
           if (chatOf(dock.current)?.querySelector(PANEL)) setStarted(true)
-          sendMessage({ message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text), ...(files?.length ? { attachments: files } : {}) })
+          // a picked skill goes as its id, so Clavia loads it for this answer (LB-870); the copilot's
+          // sendMessage passes its input through to the block, which reads skillIds, though its
+          // type names only message and attachments
+          sendMessage({
+            message: text.trim() || (files?.length ? FILES_ONLY_TEXT : text),
+            ...(files?.length ? { attachments: files } : {}),
+            ...(extra?.skillIds?.length ? { skillIds: extra.skillIds } : {}),
+          } as Parameters<typeof sendMessage>[0])
         }}
       />
     </div>

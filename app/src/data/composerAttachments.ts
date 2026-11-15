@@ -309,6 +309,8 @@ export function defaultToolsOf(on: ReadonlySet<ComposerTool>) {
 export interface ComposerExtra {
   attachments?: MessageAttachment[]
   defaultTools?: NonNullable<ReturnType<typeof defaultToolsOf>>
+  /** the skills picked with "/" for this message, by record id (LB-870) */
+  skillIds?: string[]
 }
 
 // ─── on a sent message ────────────────────────────────────────────────────

@@ -1,0 +1,152 @@
+{
+ "slice": "slice.chat-thread-ask-skill-library",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-15T15:56:47Z",
+ "seeds": [
+  "chat-thread.ask.r.slash-opens-the-skill-library",
+  "chat-thread.ask.r.a-picked-skill-is-loaded",
+  "chat-thread.ask.r.pills-are-flattened-into-the-text",
+  "screen.composer.skills",
+  "screen.composer.token-menu",
+  "screen.composer.token-pick"
+ ],
+ "rows": [
+  {
+   "id": "chat-thread",
+   "kind": "thing",
+   "page": "part-1-chat/chat-thread/00-about.md",
+   "why": [
+    "thing of chat-thread.ask.r.slash-opens-the-skill-library",
+    "thing of chat-thread.ask.r.a-picked-skill-is-loaded",
+    "thing of chat-thread.ask.r.pills-are-flattened-into-the-text"
+   ]
+  },
+  {
+   "id": "chat-thread.ask",
+   "kind": "action",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "action of chat-thread.ask.r.slash-opens-the-skill-library",
+    "action of chat-thread.ask.r.a-picked-skill-is-loaded",
+    "action of chat-thread.ask.r.pills-are-flattened-into-the-text"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.k.call-fails",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "names chat-thread.ask.r.slash-opens-the-skill-library"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.k.empty-input",
+   "kind": "case",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "names chat-thread.ask.r.slash-opens-the-skill-library"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.r.a-picked-skill-is-loaded",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.r.pills-are-flattened-into-the-text",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.r.slash-opens-the-skill-library",
+   "kind": "rule",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.x.ana-asks-new-chat-with-the-nda-skill",
+   "kind": "example",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "named by chat-thread.ask.r.a-picked-skill-is-loaded"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.x.ana-opens-the-skill-library-in-new-chat",
+   "kind": "example",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "named by chat-thread.ask.r.slash-opens-the-skill-library"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.x.pills-are-flattened-into-the-text",
+   "kind": "example",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "named by chat-thread.ask.r.pills-are-flattened-into-the-text"
+   ]
+  },
+  {
+   "id": "chat-thread.ask.x.the-new-chat-skill-library-cannot-be-read",
+   "kind": "example",
+   "page": "part-1-chat/chat-thread/ask.md",
+   "why": [
+    "named by chat-thread.ask.r.slash-opens-the-skill-library"
+   ]
+  },
+  {
+   "id": "chat-turn.f.text",
+   "kind": "field",
+   "page": "part-1-chat/chat-turn/00-about.md",
+   "why": [
+    "named by chat-thread.ask.r.pills-are-flattened-into-the-text"
+   ]
+  },
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by chat-thread.ask.r.slash-opens-the-skill-library",
+    "named by chat-thread.ask.r.a-picked-skill-is-loaded",
+    "named by chat-thread.ask.r.pills-are-flattened-into-the-text"
+   ]
+  },
+  {
+   "id": "screen.composer.skills",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.composer.token-menu",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.composer.token-pick",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

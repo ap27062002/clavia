@@ -43,7 +43,7 @@ import {
   type ComposerExtra,
   type ComposerTool,
 } from '@/data/composerAttachments'
-import { useAgentStandardTools } from '@/data/composerPlatform'
+import { useAgentSkills, useAgentStandardTools } from '@/data/composerPlatform'
 import '@/clavia/chat/composer-plus.css'
 
 /* icons in the house style — 24 grid, 1.7 stroke, round caps */
@@ -170,6 +170,10 @@ interface Pill {
   tint?: string
   hint?: string
   key?: 'web' | 'deep'
+  /** a skill picked with "/" where an agent answers: its record id, sent with the message (LB-870) */
+  skillId?: string
+  /** a skill's description, shown on its chip's hover */
+  description?: string
 }
 /* a fixed reading order, so the row does not reshuffle as you pick things */
 const ORDER: Record<PillKind, number> = { what: 0, who: 1, skill: 2, where: 3, src: 4 }
@@ -235,6 +239,9 @@ export default function Composer({
   const cp = !!copilot
   const files = useComposerAttachments()
   const offered = toolsOffered(useAgentStandardTools(copilot?.agentId))
+  // where an agent answers, "/" lists the agent's own skills (LB-870,
+  // chat-thread.ask.r.slash-opens-the-skill-library); elsewhere (the Projects ask box) the written list stays
+  const agentSkills = useAgentSkills(copilot?.agentId)
   const [tools, setTools] = useState<ReadonlySet<ComposerTool>>(new Set())
   const [warned, setWarned] = useState(false)
   const sp = useSharePoint(cp && plusOpen)
@@ -444,15 +451,22 @@ export default function Composer({
       toast(files.held === 'uploading' ? 'Wait for the files to finish uploading.' : 'Remove or retry the files that failed to upload.')
       return
     }
+    // a skill picked with "/" is no word in the line: it rides by its id, and its "/name" leads the
+    // words (chat-thread.ask.r.pills-are-flattened-into-the-text, r.a-picked-skill-is-loaded)
+    const skillChips = sorted.filter((p) => p.skillId)
+    const skillIds = skillChips.map((p) => p.skillId!)
     const extra: ComposerExtra | undefined = cp
       ? {
           // the order the box shows them, pictures first, as the enterprise chat's do
           ...(files.attachments.length ? { attachments: platformOrder(imagesFirst(files.attachments, (x) => x.mimeType.startsWith('image/'))) } : {}),
           ...(defaultToolsOf(tools) ? { defaultTools: defaultToolsOf(tools)! } : {}),
+          ...(skillIds.length ? { skillIds } : {}),
         }
       : undefined
-    const m = sorted.length ? sorted.map((p) => p.label).join(' · ') : null
-    const sent = onSend(m ? `${m} — ${t}` : t, extra)
+    const words = [...skillChips.map((p) => p.label), t].filter(Boolean).join(' ')
+    const line = sorted.filter((p) => !p.skillId)
+    const m = line.length ? line.map((p) => p.label).join(' · ') : null
+    const sent = onSend(m ? `${m} — ${words}` : words, extra)
     if (sent === false) return
     // a send that fails after leaving puts the draft back, unless something new was typed
     if (sent instanceof Promise)
@@ -468,27 +482,61 @@ export default function Composer({
   }
 
   /* @ for an agent (when AGENTS_IN_CHAT), / for a skill: the trigger only counts at the start of a word */
-  const tokItems = (kind: 'who' | 'skill', q: string) => {
-    const all =
+  type TokItem = { n: string; bot?: boolean; tint?: string; id?: string; d?: string }
+  const tokItems = (kind: 'who' | 'skill', q: string): TokItem[] => {
+    const all: TokItem[] =
       kind === 'who'
         ? [{ n: 'Assistant', bot: true }, ...AGENTS.map((a) => ({ n: a.label, tint: a.tint }))]
-        : SKILLS.map((n) => ({ n }))
+        : cp
+          ? (agentSkills.data ?? []).map((s) => ({ n: s.name, id: s.id, d: s.description }))
+          : SKILLS.map((n) => ({ n }))
     const s = q.trim().toLowerCase()
-    return all.filter((x) => !s || x.n.toLowerCase().includes(s)) as { n: string; bot?: boolean; tint?: string }[]
+    return all.filter((x) => !s || x.n.toLowerCase().includes(s))
   }
   const scan = (value: string, caret: number) => {
     const m = (AGENTS_IN_CHAT ? /(^|\s)([@/])([^@/\s]{0,24})$/ : /(^|\s)(\/)([^@/\s]{0,24})$/).exec(value.slice(0, caret))
     if (!m) return setTok(null)
     setTok({ kind: m[2] === '@' ? 'who' : 'skill', from: caret - m[2]!.length - m[3]!.length, q: m[3]!, act: 0 })
   }
-  const tokChoose = (name: string) => {
+  const tokChoose = (item: TokItem) => {
     if (!tok || !box.current) return
     setText(text.slice(0, tok.from) + text.slice(box.current.selectionStart))
-    if (name !== 'Assistant') pick(tok.kind === 'who' ? 'agents' : 'skills', name)
+    const name = item.n
+    // the agent's skill: one "/name" chip that carries its id (LB-870)
+    if (item.id) addPill({ kind: 'skill', icon: 'skills', label: `/${name}`, skillId: item.id, description: item.d })
+    else if (name !== 'Assistant') pick(tok.kind === 'who' ? 'agents' : 'skills', name)
     setTok(null)
     focusEnd()
   }
   const tokList = tok ? tokItems(tok.kind, tok.q) : []
+  // the agent's skill list said plainly when it is loading, empty or could not be read (LB-870);
+  // the box still sends either way
+  const agentSkillLine =
+    tok?.kind === 'skill' && cp
+      ? agentSkills.isError
+        ? 'Skills could not be loaded. You can still send your message.'
+        : agentSkills.isPending
+          ? 'Loading skills…'
+          : !agentSkills.data?.length
+            ? 'No skills are offered here.'
+            : null
+      : null
+  // the highlighted skill's description, in a small card beside its row (as the Word add-in's)
+  const [tokCard, setTokCard] = useState<{ text: string; top: number } | null>(null)
+  const actItem = tok && !agentSkillLine ? tokList[tok.act] : undefined
+  const tokScroll = useRef<HTMLDivElement>(null)
+  const placeTokCard = () => {
+    const d = actItem?.d
+    const list = tokScroll.current
+    const row = d && list && tok ? list.querySelectorAll<HTMLButtonElement>('button')[tok.act] : undefined
+    setTokCard(d && list && row ? { text: d, top: list.offsetTop + row.offsetTop - list.scrollTop } : null)
+  }
+  // the arrow keys keep the highlighted row in view, and its card beside it
+  useLayoutEffect(() => {
+    const row = tok ? tokScroll.current?.querySelectorAll<HTMLButtonElement>('button')[tok.act] : undefined
+    row?.scrollIntoView?.({ block: 'nearest' })
+    placeTokCard()
+  }, [actItem?.d, tok?.act, tok?.q]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const row = (
     icon: IconKey,
@@ -599,7 +647,7 @@ export default function Composer({
     <div className={`ask${mini ? ' ask-mini' : ''}${sorted.length ? ' hasmode' : ''}${cp && files.files.length > 0 && !warned ? ' has-warn' : ''}${className ? ` ${className}` : ''}`}>
       <div className="modebar" hidden={!sorted.length}>
         {sorted.map((p) => (
-          <span key={`${p.kind}:${p.label}`} className="modechip" title={`Remove ${p.label}`} onClick={() => removePill(p)}>
+          <span key={`${p.kind}:${p.label}`} className="modechip" title={p.description || `Remove ${p.label}`} onClick={() => removePill(p)}>
             <span className="sw">
               {p.kind === 'who' ? <AgentMark tint={p.tint ?? 'purple'} /> : <Ic k={p.icon ?? 'skills'} on />}
               <Off />
@@ -694,7 +742,7 @@ export default function Composer({
             }
             if (e.key === 'Enter' || e.key === 'Tab') {
               e.preventDefault()
-              tokChoose(tokList[tok.act]!.n)
+              tokChoose(tokList[tok.act]!)
               return
             }
           }
@@ -977,15 +1025,22 @@ export default function Composer({
       </div>
       <div className="tokmenu opening" hidden={!tok}>
         {tok?.kind === 'skill' && <div className="hd">Skills</div>}
-        {tokList.length ? (
-          tokList.map((x, i) => (
+        {agentSkillLine ? (
+          <div className="none" role="status">
+            {agentSkillLine}
+          </div>
+        ) : tokList.length ? (
+          <div className="toklist" ref={tokScroll} onScroll={placeTokCard}>
+          {tokList.map((x, i) => (
             <button
-              key={x.n}
+              key={x.id ?? x.n}
               type="button"
               className={i === tok!.act ? 'act' : ''}
+              // the mouse over a row makes it the one: one highlight, as the arrow keys move it (LB-870)
+              onMouseMove={() => tok && tok.act !== i && setTok({ ...tok, act: i })}
               onMouseDown={(e) => {
                 e.preventDefault()
-                tokChoose(x.n)
+                tokChoose(x)
               }}
             >
               {x.bot ? (
@@ -1001,9 +1056,15 @@ export default function Composer({
                 <span className="nmm">{x.n}</span>
               </span>
             </button>
-          ))
+          ))}
+          </div>
         ) : (
           <div className="none">Nothing matches.</div>
+        )}
+        {tokCard && (
+          <div className="tokcard" role="tooltip" style={{ top: tokCard.top }}>
+            <span>{tokCard.text}</span>
+          </div>
         )}
       </div>
     </div>
