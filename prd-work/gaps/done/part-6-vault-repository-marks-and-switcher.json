@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.status-and-source-show-their-icon.status-marks",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.status-and-source-show-their-icon",
+  "part": "part-6-vault",
+  "target_says": "the Repository's status marks follow the design: Active a filled green circle with a white check, Expired a grey circle with a dash, Terminated a filled red circle with an ✕; the Intake list keeps its own (pm:answers.md \"Yes, recommended option\"; Atlas LB-854)",
+  "code_does": "the list, the Status filter and the details page drew the Intake list's marks: Active an outlined, half filled green circle, Expired a filled grey circle with a check, Terminated a pale outlined circle with an ×",
+  "source": "fe:clavia/repository/marks.tsx \"Active green with a tick, Expired grey with a dash, Terminated red with a cross (LB-854).\"",
+  "severity": "normal",
+  "slice": "slice.repository-list-status-marks",
+  "feature": "feat.repository-list.scope.table",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-854: read on origin/main 9b17bdb4; book error: the rule said each status shows its icon, not which one",
+  "found_by": "dev-loop LB-854",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-repository-document.r.what-the-switcher-lists.open-document-tick",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.what-the-switcher-lists",
+  "part": "part-6-vault",
+  "target_says": "the switcher keeps the open document in its list, with a tick at the end of its row (pm:answers.md \"Option A, just a tick mark at the end of selected document would suffice.\"; Atlas LB-858)",
+  "code_does": "the switcher listed the open document with no visible mark on its row",
+  "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"just a tick mark at the end of selected document would suffice\"",
+  "severity": "normal",
+  "slice": "slice.repository-details-switcher-tick",
+  "feature": "feat.repository-details.scope.switcher",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-858: read on origin/main 9b17bdb4; book error: the rule said nothing of how the open document shows in the switcher",
+  "found_by": "dev-loop LB-858",
+  "hint": "",
+  "keep_near": ""
+ }
+]

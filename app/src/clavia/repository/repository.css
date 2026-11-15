@@ -155,23 +155,25 @@
 
 .rp-switcher { width: 300px; }
 .rp-switcher-list { max-height: 320px; overflow-y: auto; }
-/* Two lines, each the row's own full width — `.mx-fpop-opt`'s base height (32px) and row
-   alignment (centred, one line) fit a plain option, not a name over a counterparty-and-type
-   sub line, so both are overridden here, by a selector specific enough to win regardless of
-   which stylesheet loads first: a fixed height clips the second line and overlaps the row
-   after it, and `align-items: center`'s un-stretched children shrink to their own text width
-   instead of the row's, so the name can run past the popover's edge and the sub line reads as
-   centred — the whole reason item 5 ("item names are invisible or overlapping") happens. */
+/* Two lines, each the text column's full width — `.mx-fpop-opt`'s base height (32px) fits a
+   plain option, not a name over a counterparty-and-type sub line, so the height is overridden
+   here, by a selector specific enough to win regardless of which stylesheet loads first: a fixed
+   height clips the second line and overlaps the row after it. The two lines sit in
+   `.rp-switcher-txt` (flex 1, min-width 0), so the name truncates at the popover's edge rather
+   than running past it (item 5, "item names are invisible or overlapping"). */
 .rp-switcher .mx-fpop-opt.rp-switcher-row {
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
+  align-items: center;
   height: auto;
   min-height: 44px;
   padding: 7px 10px;
-  gap: 2px;
+  gap: 8px;
 }
+/* the name over its sub line, taking the row's width; the open document's tick sits after it,
+   at the end of the row (LB-858) */
+.rp-switcher-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .rp-switcher-row .mx-fpop-t { width: 100%; text-align: left; flex: none; }
+.rp-switcher-tick { flex: none; display: inline-flex; width: 15px; height: 15px; color: var(--text); }
+.rp-switcher-tick svg { width: 100%; height: 100%; }
 .rp-switcher-sub { display: block; width: 100%; text-align: left; font-size: 12px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-switcher-note { padding: 10px 12px; font-size: 12.5px; color: var(--text-faint); }
 

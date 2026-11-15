@@ -9,7 +9,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useNavigate, type NavigateFunction } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import type { RepositoryDocument, RepositoryField, RepositoryGetAnswer, RepositoryRead, RepositoryUpdateParams } from '@/data/repository'
+import type { RepositoryDocument, RepositoryField, RepositoryGetAnswer, RepositoryList, RepositoryRead, RepositoryRow, RepositoryUpdateParams } from '@/data/repository'
 
 const doc = (id: string, name: string): RepositoryDocument => ({
   id,
@@ -39,6 +39,22 @@ const DOCS: Record<string, RepositoryGetAnswer> = {
   d1: { document: doc('d1', 'Alpha MSA'), fields: [field('Term', '12 months')], deleted: false, message: '' },
   d2: { document: doc('d2', 'Beta MSA'), fields: [field('Term', '24 months')], deleted: false, message: '' },
 }
+// the switcher's one page, the same object on every read (as the query cache hands it back),
+// holding the open document D1 and the other one, D2
+const row = (d: RepositoryDocument): RepositoryRow => ({
+  id: d.id,
+  name: d.name,
+  counterparty: d.counterparty,
+  type: d.type,
+  typeLabel: d.typeLabel,
+  status: d.status,
+  statusLabel: d.statusLabel,
+  endDate: d.endDate,
+  source: d.source,
+  sourceLabel: d.sourceLabel,
+  fileFormat: d.fileFormat,
+})
+const SWITCH_PAGE = { rows: [row(DOCS.d1.document), row(DOCS.d2.document)], hasMore: false } as unknown as RepositoryList
 const save = vi.fn(async (_p: RepositoryUpdateParams) => ({ ok: true as const }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -49,7 +65,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
     useRepositoryDocument: (id: string | undefined) => read(id ? DOCS[id] : undefined),
     useRepositoryUpdate: () => ({ save, saving: false }),
     useRepositoryDownload: () => ({ run: async () => ({ ok: false as const, forbidden: false, deleted: false, error: '' }) }),
-    useRepositorySwitcher: () => read(),
+    useRepositorySwitcher: () => read(SWITCH_PAGE),
     useRepositoryNames: () => read(),
   }
 })
@@ -126,5 +142,19 @@ describe('an editor left open does not follow the person to another document', (
     const btn = [...host.querySelectorAll<HTMLButtonElement>('.rp-cf button')].find((b) => b.textContent === '24 months')!
     await act(async () => btn.click())
     expect(termEditor()!.value).toBe('24 months')
+  })
+})
+
+describe('the switcher keeps the open document, with a tick at the end of its row (LB-858)', () => {
+  it('lists D1 and D2 while D1 is open, and only D1\'s row ends in a tick', async () => {
+    const sw = host.querySelector<HTMLButtonElement>('.rqp-docsw')!
+    await act(async () => sw.click())
+    const rows = [...document.querySelectorAll<HTMLButtonElement>('.rp-switcher-row')]
+    expect(rows.map((r) => r.querySelector('.mx-fpop-t')!.textContent)).toEqual(['Alpha MSA', 'Beta MSA'])
+    // the tick is the row's last part, after the name and its sub line
+    expect(rows[0].lastElementChild!.className).toBe('rp-switcher-tick')
+    expect(rows[0].getAttribute('aria-current')).toBe('true')
+    expect(rows[1].querySelector('.rp-switcher-tick')).toBeNull()
+    expect(rows[1].hasAttribute('aria-current')).toBe(false)
   })
 })

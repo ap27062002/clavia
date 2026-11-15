@@ -468,16 +468,23 @@ function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; on
                   key={row.id}
                   className={`mx-fpop-opt rp-switcher-row${row.id === current.id ? ' is-on' : ''}`}
                   type="button"
+                  aria-current={row.id === current.id ? 'true' : undefined}
                   title={row.name}
                   onClick={() => {
                     close()
                     if (row.id !== current.id) onOpen(row)
                   }}
                 >
-                  <span className="mx-fpop-t">{row.name}</span>
-                  <span className="rp-switcher-sub">
-                    {[row.counterparty, row.typeLabel].filter(Boolean).join(' · ')}
+                  <span className="rp-switcher-txt">
+                    <span className="mx-fpop-t">{row.name}</span>
+                    <span className="rp-switcher-sub">
+                      {[row.counterparty, row.typeLabel].filter(Boolean).join(' · ')}
+                    </span>
                   </span>
+                  {/* the open document stays in the list, a tick at the end of its row
+                      (legal-repository-document.r.what-the-switcher-lists, pm:answers.md
+                      "just a tick mark at the end of selected document would suffice") */}
+                  {row.id === current.id && <span className="rp-switcher-tick">{TICK}</span>}
                 </button>
               ))}
               {!loadingFirst && (

@@ -2044,7 +2044,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.what-the-switcher-lists · The switcher lists added documents, 25 at a time
-**The system shall** list in the switcher only added documents, never In process ones, read 25 at a time as it scrolls, with its search run on the server.
+**The system shall** list in the switcher only added documents, never In process ones, the open document among them with a tick at the end of its row, read 25 at a time as it scrolls, with its search run on the server.
 
 ```rule
 id: legal-repository-document.r.what-the-switcher-lists
@@ -2056,12 +2056,13 @@ states: []
 level: edge
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-repository-document.x.switcher-past-25]
+questions: [q.legal-repository-document-switcher-keeps-the-open-document]
+examples: [legal-repository-document.x.switcher-past-25, legal-repository-document.x.the-open-document-is-ticked]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "No, only added documents"
   - pm:request-2026-11-12-repository.md "25 at a time as it scrolls, search on the server"
+  - pm:answers.md "Option A, just a tick mark at the end of selected document would suffice."
 ```
 
 ```example
@@ -2075,6 +2076,20 @@ when: a Legal user opens the switcher and scrolls to the end
 then:
   - it reads more as they scroll, until all 300 are listed
   - the 2 In process files are not listed
+proof: none
+```
+
+```example
+id: legal-repository-document.x.the-open-document-is-ticked
+rules: [legal-repository-document.r.what-the-switcher-lists]
+case: read-cap
+states: []
+given:
+  - a Legal user has "Alpen Bank AG DPA" open, and the Repository holds 3 added documents
+when: they open the switcher
+then:
+  - all 3 documents are listed, "Alpen Bank AG DPA" among them
+  - only the "Alpen Bank AG DPA" row ends in a tick
 proof: none
 ```
 
@@ -2224,7 +2239,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.status-and-source-show-their-icon · Status and Source show an icon beside their word
-**The system shall** show each Status value and each Source value with its icon, in the chips' menus and in the list's cells, and show a document icon before each document's name.
+**The system shall** show each Status value and each Source value with its icon, in the chips' menus, in the list's cells and on the details page, and show a document icon before each document's name. The Status icons are the Repository's own: Active a filled green circle with a white check, Expired a grey circle with a dash, Terminated a filled red circle with an ✕. The Intake list keeps its own marks.
 
 ```rule
 id: legal-repository-document.r.status-and-source-show-their-icon
@@ -2234,12 +2249,14 @@ cases: [figures]
 states: []
 status: decided
 decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-repository-document.x.the-source-chip-icons]
+questions: [q.legal-repository-document-status-marks-follow-the-design]
+examples: [legal-repository-document.x.the-source-chip-icons, legal-repository-document.x.the-status-marks]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "The statuses that appear on at least one document (Active, Expired, Terminated), each with its icon and count."
   - pm:request-2026-11-12-repository.md "The sources that appear on at least one document (Clavia, Device upload, Google Drive, SharePoint), each with its icon and count."
+  - pm:answers.md "Yes, recommended option"
+  - pm:answers.md "Active is a filled green circle with a white check, Expired is a grey circle with a dash, Terminated is a filled red circle with an ✕"
 ```
 
 The cells' icons (status, source, and the document icon before the name) are in the request's §7.3
@@ -2256,6 +2273,22 @@ when: a Legal user opens the Source chip
 then:
   - Clavia and SharePoint each show their icon and their count
   - in the list, each row's Source cell shows the same icon before its name
+proof: none
+```
+
+```example
+id: legal-repository-document.x.the-status-marks
+rules: [legal-repository-document.r.status-and-source-show-their-icon]
+case: figures
+states: []
+given:
+  - the Repository holds an Active, an Expired and a Terminated document
+when: a Legal user looks at the list's Status cells and opens the Status chip
+then:
+  - Active shows a filled green circle with a white check
+  - Expired shows a grey circle with a dash
+  - Terminated shows a filled red circle with an ✕
+  - the Intake list's Status marks are unchanged
 proof: none
 ```
 
@@ -2922,4 +2955,32 @@ level: edge
 who: [engineering]
 status: answered
 answer: yes, as Intake's requests have one, and a deleted document's address shows it as deleted — pm:answers.md "yes, as Intake's requests have one, and a deleted document's address shows it as deleted". Decided by Sujal Aggarwal, 2026-11-14
+```
+
+```question
+id: q.legal-repository-document-status-marks-follow-the-design
+blocks: [legal-repository-document.r.status-and-source-show-their-icon]
+ask: The book says each status shows its icon, not which one. The prototype draws the Intake list's marks (Active half filled, Expired ticked, Terminated pale with an ×); the design gives Active a check, Expired a dash and Terminated a red ✕. Should the Repository's list, Status filter and details page follow the design, and should the Intake list change too? (LB-854)
+options: [the Repository follows the design, the Intake list keeps its own, and the prototype changes to match; both follow the design; keep the prototype's marks]
+recommended: the Repository follows the design, the Intake list keeps its own, and the prototype changes to match
+default_if_no_answer: the Repository follows the design, the Intake list keeps its own, and the prototype changes to match
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the first option — pm:answers.md "Yes, recommended option". Hitansh Chandra on Atlas LB-854, 2026-11-15. dec.2026-10-27.pm-is-the-reference carries it
+```
+
+```question
+id: q.legal-repository-document-switcher-keeps-the-open-document
+blocks: [legal-repository-document.r.what-the-switcher-lists]
+ask: Should the details page's switcher leave out the document that is already open? The request lists every document and the prototype marks the open one; the QA design lists only the others. (LB-858)
+options: [keep it in the list, marked; leave it out]
+recommended: keep it in the list, marked
+default_if_no_answer: keep it in the list, marked
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: keep it, marked by a tick at the end of its row — pm:answers.md "Option A, just a tick mark at the end of selected document would suffice.". Hitansh Chandra on Atlas LB-858, 2026-11-15. dec.2026-10-27.pm-is-the-reference carries it
 ```

@@ -81,7 +81,11 @@ function rpEndBucket(d) {
 }
 
 /* ── the marks: a status and a source each show an icon beside their word ── */
-const rpSt = (k) => ({ Active: { color: '#3A8457', svg: MX_HALF }, Expired: { color: '#9A968E', svg: MX_DONE }, Terminated: { color: '#B5B0A7', svg: MX_CANCEL } })[k];
+/* the Repository's own status marks (LB-854): three filled discs, each with a white sign. Intake keeps MX_HALF, MX_DONE and MX_CANCEL */
+const RP_ST_ACTIVE = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="M5.4 8.2l1.8 1.8 3.5-3.7" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const RP_ST_EXPIRED = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="M5.3 8h5.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const RP_ST_TERMINATED = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="M5.9 5.9l4.2 4.2M10.1 5.9l-4.2 4.2" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const rpSt = (k) => ({ Active: { color: '#3A8457', svg: RP_ST_ACTIVE }, Expired: { color: '#9A968E', svg: RP_ST_EXPIRED }, Terminated: { color: '#B4472F', svg: RP_ST_TERMINATED } })[k];
 const rpStatusEl = (k) => h('span', { class: 'pb-st mx-st', style: `--st:${rpSt(k).color}` }, h('span', { class: 'pb-st-ic', html: rpSt(k).svg }), k);
 const RP_UP_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15.5V3.5M8 7.5l4-4 4 4"/><path d="M4 14v5a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-5"/></svg>';
 function rpSourceMark(k) {
