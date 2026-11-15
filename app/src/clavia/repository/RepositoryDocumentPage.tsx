@@ -412,6 +412,13 @@ function DocumentPage() {
   // STATE, not a ref: a ref's change triggers no render, so the effect below would never
   // re-subscribe once dragging started — `onPointerDown` sets this through `setDragging`.
   const [dragging, setDragging] = useState(false)
+  // the pane and the page share this host: it carries `data-dragging="true"` for as long as the
+  // drag lasts, the same way Intake's own split does it (`dragSplit` in
+  // `@/clavia/shared/splitDrag.ts`, `.rqp[data-dragging="true"]` in clavia.css) — written
+  // straight onto the element, not through React state, so it takes effect on the very
+  // pointerdown that starts the drag rather than a render behind it. Without this a drag selects
+  // the page's own text as the pointer crosses it (LB-861).
+  const hostRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
@@ -431,12 +438,17 @@ function DocumentPage() {
       const pct = (e.clientX / innerWidth) * 100
       setSplit(Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, pct)))
     }
-    const up = () => setDragging(false)
+    const up = () => {
+      setDragging(false)
+      delete hostRef.current?.dataset.dragging
+    }
     addEventListener('pointermove', move)
     addEventListener('pointerup', up, { once: true })
+    addEventListener('pointercancel', up, { once: true })
     return () => {
       removeEventListener('pointermove', move)
       removeEventListener('pointerup', up)
+      removeEventListener('pointercancel', up)
     }
   }, [dragging])
 
@@ -556,7 +568,7 @@ function DocumentPage() {
   const mimeFromFormat: Record<string, string> = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }
 
   return (
-    <div className="rqp rp-doc" style={{ '--rp-split': `${split}%` } as CSSProperties}>
+    <div ref={hostRef} className="rqp rp-doc" style={{ '--rp-split': `${split}%` } as CSSProperties}>
       <div className="rqp-left">
         <div className="rqp-left-in">
           {/* One page serves every /repository/:documentId, so the switcher (or Back and
@@ -675,7 +687,12 @@ function DocumentPage() {
         aria-valuenow={Math.round(split)}
         tabIndex={0}
         data-dragging={dragging || undefined}
-        onPointerDown={() => {
+        onPointerDown={(e) => {
+          // stops the browser starting a text selection as the pointer crosses the fields while
+          // it drags (LB-861) — `preventDefault` plus `user-select: none` on the shared host for
+          // as long as the drag lasts, exactly as Intake's own `dragSplit` does it.
+          e.preventDefault()
+          if (hostRef.current) hostRef.current.dataset.dragging = 'true'
           setDragging(true)
         }}
         onDoubleClick={() => setSplit(DEFAULT_SPLIT)}
