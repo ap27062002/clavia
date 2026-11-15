@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { RepositoryField } from '@/data/repository'
-import { dateToDay, dayToDate, highlightTargetFor, subtitleParts, switcherAsk } from './RepositoryDocumentPage'
+import type { RepositoryDocument, RepositoryField } from '@/data/repository'
+import { dateToDay, dayToDate, fieldUpdateMessage, highlightTargetFor, subtitleParts, switcherAsk } from './RepositoryDocumentPage'
 
 const field = (sourceSentence: string, value: string): RepositoryField => ({
   key: 'Term',
@@ -84,5 +84,41 @@ describe('the switcher reads its first page ahead, and never more than 25 at onc
   })
   it('open: the typed search (trimmed) and the page scrolled to', () => {
     expect(switcherAsk(true, ' dpa ', 25)).toEqual({ mode: 'switcher', search: 'dpa', offset: 25, limit: 25 })
+  })
+})
+
+// LB-874: one message pattern for every field save, document and custom alike — "<Field> set to
+// <value>." or "<Field> cleared." — never the server's own words, which named a Document Field
+// save differently from a custom field save ("Counterparty updated.", "Type set to MSA by
+// Hitansh Chandra.", "Purpose updated.") and sometimes added "by <name>".
+describe('fieldUpdateMessage: one pattern for every field, with no "by <name>"', () => {
+  it('counterparties: every name, joined, or cleared when none are left', () => {
+    expect(fieldUpdateMessage({ op: 'counterparties', value: '', names: ['Acme', 'Birch Labs'] })).toBe('Counterparty set to Acme, Birch Labs.')
+    expect(fieldUpdateMessage({ op: 'counterparties', value: '', names: [] })).toBe('Counterparty cleared.')
+  })
+  it('type: the label, not the code', () => {
+    expect(fieldUpdateMessage({ op: 'type', value: 'msa' })).toBe('Type set to MSA.')
+  })
+  it('terminated: the saved document\'s own worked-out label, on and off', () => {
+    const after = { statusLabel: 'Terminated' } as RepositoryDocument
+    expect(fieldUpdateMessage({ op: 'terminated', value: 'terminated' }, after)).toBe('Status set to Terminated.')
+    const undone = { statusLabel: 'Active' } as RepositoryDocument
+    expect(fieldUpdateMessage({ op: 'terminated', value: '' }, undone)).toBe('Status set to Active.')
+  })
+  it('endDate: a day, formatted, or cleared for blank — never "set to blank"', () => {
+    expect(fieldUpdateMessage({ op: 'endDate', value: '2027-01-31' })).toBe('End date set to 31 Jan 2027.')
+    expect(fieldUpdateMessage({ op: 'endDate', value: '' })).toBe('End date cleared.')
+  })
+  it('renewal: the option\'s label', () => {
+    expect(fieldUpdateMessage({ op: 'renewal', value: 'auto' })).toBe('Renewal set to Auto.')
+  })
+  it('a custom text field: its own key as the label, never "updated"', () => {
+    expect(fieldUpdateMessage({ op: 'field', value: 'Software', key: 'Purpose', kind: 'text' })).toBe('Purpose set to Software.')
+  })
+  it('a custom text field cleared: "<key> cleared.", the same word blank Document Fields use', () => {
+    expect(fieldUpdateMessage({ op: 'field', value: '', key: 'Purpose', kind: 'text' })).toBe('Purpose cleared.')
+  })
+  it('a custom date field: formatted the same way a Document Field date is', () => {
+    expect(fieldUpdateMessage({ op: 'field', value: '2026-03-06', key: 'Effective date', kind: 'date' })).toBe('Effective date set to 6 Mar 2026.')
   })
 })

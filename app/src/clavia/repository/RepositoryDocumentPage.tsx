@@ -382,8 +382,47 @@ function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; on
 // A new document id draws a fresh page: an open editor, the highlight and the split never carry
 // over to another document, however it was reached (switcher, Back or Forward, a pasted address)
 // (dec.2026-11-14.legal-repository-field-highlight-clears-on-switch).
-/** One save's own part of an Update call (the rest is the page's: id, today, Last updated). */
-type Edit = { op: RepositoryUpdateOp; value: string; key?: string; names?: string[] }
+/** One save's own part of an Update call (the rest is the page's: id, today, Last updated).
+ * `kind` is only sent by op 'field' (a custom field's own kind), to format its value for the
+ * toast the same way a Document Field's own value is formatted. */
+type Edit = { op: RepositoryUpdateOp; value: string; key?: string; names?: string[]; kind?: 'text' | 'date' }
+
+/**
+ * The one message pattern for every field save, Document Field and custom field alike (LB-874):
+ * "<Field> set to <value>." or "<Field> cleared." — never the server's own words. The book's own
+ * decided wording (legal-repository-document.r.a-field-dropdown-saves-at-once: "<Field> set to
+ * <value> by <person>."; legal-repository-document.set-counterparty and
+ * legal-repository-field.edit.r.a-text-value-saves-on-enter-or-save: "Counterparty updated." /
+ * "<Field> updated.") is superseded by this ticket's own words, which name no person and use one
+ * pattern for every field; a separate book change note covers the book pages. Built from what
+ * the page already knows (the edit itself, and the saved document for the Status row's worked-
+ * out label), so one pattern holds everywhere. No Undo: this never takes an action.
+ */
+export function fieldUpdateMessage(edit: Edit, after?: RepositoryDocument): string {
+  const set = (label: string, value: string) => `${label} set to ${value}.`
+  const cleared = (label: string) => `${label} cleared.`
+  switch (edit.op) {
+    case 'counterparties': {
+      const names = (edit.names ?? []).filter(Boolean)
+      return names.length ? set('Counterparty', names.join(', ')) : cleared('Counterparty')
+    }
+    case 'type':
+      return set('Type', TYPE_LABEL[edit.value as keyof typeof TYPE_LABEL] ?? edit.value)
+    case 'terminated':
+      // the worked-out label (Active, Expired or Terminated) the save itself answered, never
+      // guessed locally: turning Terminated off can land on either Active or Expired
+      return set('Status', after?.statusLabel || (edit.value ? 'Terminated' : 'Active'))
+    case 'endDate':
+      return edit.value ? set('End date', formatDay(edit.value)) : cleared('End date')
+    case 'renewal':
+      return set('Renewal', RENEWAL_OPTIONS.find((o) => o.code === edit.value)?.label ?? edit.value)
+    case 'field':
+      if (!edit.value) return cleared(edit.key ?? 'Field')
+      return set(edit.key ?? 'Field', edit.kind === 'date' ? formatDay(edit.value) : edit.value)
+    default:
+      return ''
+  }
+}
 
 export default function RepositoryDocumentPage() {
   const { documentId } = useParams()
@@ -469,7 +508,9 @@ function DocumentPage() {
 
   const run = async (edit: Edit, confirmed?: boolean) => {
     if (!documentId) return
-    const res: RepositoryUpdateResult = await save({ documentId, ...edit, today, expectedLastUpdated: expected, confirm: confirmed })
+    // `kind` is the page's own, for the toast; the server's Update call never sees it
+    const { kind: _kind, ...toServer } = edit
+    const res: RepositoryUpdateResult = await save({ documentId, ...toServer, today, expectedLastUpdated: expected, confirm: confirmed })
     if (!res.ok) {
       toast.error(res.error)
       return
@@ -488,7 +529,8 @@ function DocumentPage() {
       setConfirm({ edit, warning: res.warning })
       return
     }
-    if (res.message) toast.success(res.message)
+    // one message pattern for every field, never the server's own words (LB-874); no Undo
+    if (res.changed) toast.success(fieldUpdateMessage(edit, res.document))
     void doc.refetch()
   }
 
@@ -663,7 +705,7 @@ function DocumentPage() {
                       busy={saving}
                       highlighted={hlKey === f.key}
                       readOnly={ro}
-                      onSave={(v) => void run({ op: 'field', value: v, key: f.key })}
+                      onSave={(v) => void run({ op: 'field', value: v, key: f.key, kind: 'date' })}
                       onHighlight={() => pickHighlight(f.key)}
                     />
                   ) : (
@@ -673,7 +715,7 @@ function DocumentPage() {
                       busy={saving}
                       highlighted={hlKey === f.key}
                       readOnly={ro}
-                      onSave={(v) => void run({ op: 'field', value: v, key: f.key })}
+                      onSave={(v) => void run({ op: 'field', value: v, key: f.key, kind: 'text' })}
                       onHighlight={() => pickHighlight(f.key)}
                     />
                   ),
