@@ -68,6 +68,12 @@ export interface FileViewerProps {
    * span several lines or text fragments. Empty/omitted clears any highlight. Other formats
    * (sheet, image, text, office, unknown) ignore it — a no-op there. */
   highlightText?: string
+  /** PDF and DOCX pages keep their real size, so lines break where the file breaks them, and a
+   * pane narrower than a page scales the whole page down instead (the request page's DocxPreview
+   * does the same). The pages also sit in a `fv-paper` box, which the page using it frames (the
+   * Repository: as the request page frames a document). Off by default: the chat's media viewer
+   * keeps its own sizing and look. */
+  fitWidth?: boolean
 }
 
 type Kind = 'pdf' | 'docx' | 'sheet' | 'image' | 'text' | 'office' | 'unknown'
@@ -187,11 +193,42 @@ function useFileData(url: string, as: 'array' | 'text') {
   return { data, loading: isLoading, error: isError }
 }
 
-function DocxView({ url, name, highlightText }: { url: string; name: string; highlightText?: string }) {
+/**
+ * Fit to width: the pages inside `outer` keep their natural size and, when `outer` is narrower
+ * than the widest one, the box holding them is zoomed down to fit. Nothing is re-rendered or
+ * re-flowed, so dragging a pane's divider changes only how big the pages look (DocxPreview's fit).
+ */
+function useZoomToFit(pages: string, on: boolean, redraw: unknown) {
+  // the scrolling box, and the box holding the pages that is zoomed
+  const outer = useRef<HTMLDivElement>(null)
+  const inner = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const box = outer.current
+    const host = inner.current
+    if (!on || !box || !host) return
+    const fit = () => {
+      host.style.zoom = ''
+      const widest = Math.max(0, ...Array.from(host.querySelectorAll<HTMLElement>(pages), (p) => p.offsetWidth))
+      if (!widest) return
+      const cs = getComputedStyle(box)
+      const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      const scale = Math.min(1, room / widest)
+      host.style.zoom = scale < 1 ? String(scale) : ''
+    }
+    fit()
+    if (typeof ResizeObserver === 'undefined') return
+    const watch = new ResizeObserver(fit)
+    watch.observe(box)
+    return () => watch.disconnect()
+  }, [pages, on, redraw])
+  return { outer, inner }
+}
+
+function DocxView({ url, name, highlightText, fitWidth = false }: { url: string; name: string; highlightText?: string; fitWidth?: boolean }) {
   const { data, loading, error } = useFileData(url, 'array')
-  const hostRef = useRef<HTMLDivElement>(null)
   const [failed, setFailed] = useState(false)
   const [drawn, setDrawn] = useState(0)
+  const { outer: outerRef, inner: hostRef } = useZoomToFit('section.docx', fitWidth, drawn)
 
   useEffect(() => {
     const host = hostRef.current
@@ -217,20 +254,27 @@ function DocxView({ url, name, highlightText }: { url: string; name: string; hig
     return () => {
       cancelled = true
     }
-  }, [data])
+  }, [data, hostRef])
 
   // The whole document is drawn into `host` at once (breakPages), so a highlight needs no page
   // search — just a fresh scan of its text nodes, re-run whenever the target changes or the
   // document is (re)drawn (legal-repository-field.r.a-click-highlights-the-source-passage).
   useEffect(() => {
     applyHighlightToContainer(hostRef.current, highlightText ?? '')
-  }, [highlightText, drawn])
+  }, [highlightText, drawn, hostRef])
 
   if (loading) return <Loading />
   if (error || failed)
     return <DownloadCard url={url} name={name} note="This document couldn't be previewed." />
   // docx-preview ships the document's own styles — do NOT wrap it in `prose`.
-  return <div ref={hostRef} className="h-full overflow-auto bg-white p-4" />
+  if (!fitWidth) return <div ref={hostRef} className="h-full overflow-auto bg-white p-4" />
+  // `fv-paper`: the page's own frame around the pages (the Repository's repository.css), in place
+  // of docx-preview's grey band and heavy shadow
+  return (
+    <div ref={outerRef} className="fv-paper h-full overflow-auto">
+      <div ref={hostRef} />
+    </div>
+  )
 }
 
 function SheetView({ url, name }: { url: string; name: string }) {
@@ -287,7 +331,7 @@ function SheetView({ url, name }: { url: string; name: string }) {
  * holds the target and scroll to it — every page's own text layer is already in the DOM once it
  * has rendered, whatever order that happens in.
  */
-function PdfView({ url, name, highlightText }: { url: string; name: string; highlightText?: string }) {
+function PdfView({ url, name, highlightText, fitWidth = false }: { url: string; name: string; highlightText?: string; fitWidth?: boolean }) {
   const [numPages, setNumPages] = useState(0)
   const [failed, setFailed] = useState(false)
   const target = highlightText ?? ''
@@ -305,7 +349,9 @@ function PdfView({ url, name, highlightText }: { url: string; name: string; high
   // Same credential rule as the fetch path (FETCH_CREDENTIALS) so PDFs and other formats agree.
   // Memoised so react-pdf doesn't re-fetch every render.
   const file = useMemo(() => ({ url, withCredentials: Boolean(API_BASE) }), [url])
-  const scrollRef = useRef<HTMLDivElement>(null)
+  // pages loaded so far: each one knows its size then, so the fit is measured again as they arrive
+  const [pagesLoaded, setPagesLoaded] = useState(0)
+  const { outer: scrollRef, inner: pagesRef } = useZoomToFit('.react-pdf__Page', fitWidth, pagesLoaded)
   // every page's own text-layer element, by page number, once it has rendered — a page can
   // render (and so pick up a pending highlight) in any order, well after the search below
   // already knows which page number it is looking for
@@ -352,12 +398,13 @@ function PdfView({ url, name, highlightText }: { url: string; name: string; high
     return () => {
       cancelled = true
     }
-  }, [target, file])
+  }, [target, file, scrollRef])
 
   if (failed) return <DownloadCard url={url} name={name} note="This PDF couldn't be previewed." />
 
   return (
-    <div ref={scrollRef} className="bg-muted h-full overflow-auto p-4">
+    <div ref={scrollRef} className={fitWidth ? 'fv-paper h-full overflow-auto' : 'bg-muted h-full overflow-auto p-4'}>
+      <div ref={pagesRef}>
       <Document
         file={file}
         loading={<Loading />}
@@ -366,7 +413,7 @@ function PdfView({ url, name, highlightText }: { url: string; name: string; high
           pdfRef.current = doc
         }}
         onLoadError={() => setFailed(true)}
-        className="flex flex-col items-center gap-4"
+        className={fitWidth ? 'flex flex-col items-center gap-6' : 'flex flex-col items-center gap-4'}
       >
         {Array.from({ length: numPages }, (_, i) => {
           const n = i + 1
@@ -374,6 +421,7 @@ function PdfView({ url, name, highlightText }: { url: string; name: string; high
             <div key={n} data-page={n}>
               <Page
                 pageNumber={n}
+                onLoadSuccess={() => setPagesLoaded((k) => k + 1)}
                 renderTextLayer
                 renderAnnotationLayer
                 onRenderTextLayerSuccess={() => {
@@ -387,6 +435,7 @@ function PdfView({ url, name, highlightText }: { url: string; name: string; high
           )
         })}
       </Document>
+      </div>
     </div>
   )
 }
@@ -423,7 +472,7 @@ function ImageView({ url, name }: { url: string; name: string }) {
   )
 }
 
-export function FileViewer({ url, name, mimeType, className, highlightText }: FileViewerProps) {
+export function FileViewer({ url, name, mimeType, className, highlightText, fitWidth }: FileViewerProps) {
   // Nothing to fetch or render without a url — show an empty state, not an endless skeleton.
   if (!url) {
     return (
@@ -438,8 +487,8 @@ export function FileViewer({ url, name, mimeType, className, highlightText }: Fi
       {/* key={url}: PdfView/DocxView hold per-file error and page state; without a remount a
           failed render or a mid-document page index leaks into the next file and strands a valid
           file on the download card. */}
-      {kind === 'pdf' && <PdfView key={url} url={url} name={name} highlightText={highlightText} />}
-      {kind === 'docx' && <DocxView key={url} url={url} name={name} highlightText={highlightText} />}
+      {kind === 'pdf' && <PdfView key={url} url={url} name={name} highlightText={highlightText} fitWidth={fitWidth} />}
+      {kind === 'docx' && <DocxView key={url} url={url} name={name} highlightText={highlightText} fitWidth={fitWidth} />}
       {kind === 'sheet' && <SheetView url={url} name={name} />}
       {kind === 'image' && <ImageView key={url} url={url} name={name} />}
       {kind === 'text' && <TextView url={url} name={name} />}

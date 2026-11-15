@@ -713,6 +713,7 @@ function DocumentPage() {
               name={`${d.name}.${d.fileFormat || 'pdf'}`}
               mimeType={mimeFromFormat[d.fileFormat] ?? undefined}
               highlightText={highlightText}
+              fitWidth
             />
           ) : (
             <EmptyState size="box" icon="doc" title="No file" line="This document has no stored file to show." />

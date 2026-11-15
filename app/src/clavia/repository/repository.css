@@ -173,8 +173,8 @@
 /* a custom field row lines up with the Document Fields rows above it: no negative margin
    (`.rqv .rqd-c`'s own padding beat this rule's, so the margin alone pulled every row 8px left) */
 .rp-cf { cursor: pointer; border-radius: 6px; }
-.rp-cf:hover { background: var(--tint); }
-.rp-cf.is-hl { background: var(--tint); box-shadow: inset 2px 0 0 var(--line-strong); }
+/* the field whose words are marked in the file: its name turns gold, the row itself stays plain (proto:src/repository.css .rp-cf.is-hl) */
+.rp-cf.is-hl .rqd-l { color: var(--gold); }
 
 .rp-cp-tick { display: inline-flex; width: 14px; height: 14px; color: var(--text); }
 .rp-cp-new { color: var(--text-faint); cursor: default; }
@@ -205,3 +205,19 @@
 
 /* "All N" while a read is out: the last N, faint, never a hard 0 (LB-850) */
 .rp-all .mx-dd-n.is-reading { color: var(--text-faint); }
+
+/* The signed file, framed as the request page frames a document (clavia.css .rqp-scroll and
+   .rqp-docx): pages on the pane's own ground with the paper shadow, 24px apart; a Word file's
+   pages lose docx-preview's grey band and heavy shadow. FileViewer's `fv-paper` box. */
+.rp-doc .fv-paper { background: transparent; padding: 24px 28px 40px; }
+.rp-doc .fv-paper .docx-wrapper { background: transparent !important; padding: 0 !important; }
+.rp-doc .fv-paper section.docx,
+.rp-doc .fv-paper .react-pdf__Page { box-shadow: 0 1px 2px rgba(20,20,19,.08), 0 12px 28px -18px rgba(20,20,19,.3) !important; border-radius: 3px; }
+.rp-doc .fv-paper section.docx { margin: 0 auto 24px !important; }
+.rp-doc .fv-paper .react-pdf__Page { overflow: hidden; }
+/* the words a custom field was read from (proto:src/repository.css .rp-src.is-hl) */
+.rp-doc mark.fv-hl { background: #FBF0CF; box-shadow: 0 0 0 2px #FBF0CF; border-radius: 3px; color: inherit; }
+/* a PDF's words are drawn on the page image under an invisible text layer: the layer (its own
+   stacking group, z-index 2) blends with the image, so under a mark the paper turns #FBF0CF and
+   the printed words stay readable through it; the rest of the layer is clear */
+.rp-doc .react-pdf__Page__textContent { mix-blend-mode: multiply; }
