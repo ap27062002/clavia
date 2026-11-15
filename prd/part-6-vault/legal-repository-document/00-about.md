@@ -2200,7 +2200,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.the-group-button-shows-it-is-on · The Group button and Collapse all show their state by their look
-**The system shall** show the Group button with a small stack picture before its word, as a filled light button while the list is grouped; show the Group menu as a plain list of Counterparty and Type with the current choice marked and its × beside it, and no check boxes; and show the Collapse all button as two V marks pointing in to the middle, or Expand all as two V marks pointing out, with no filled square until the pointer is on it.
+**The system shall** show the Group button with a small stack picture before its word, two rounded boxes of one size, one over the other, as a filled light button while the list is grouped; show the Group menu as a plain list of Counterparty and Type with the current choice marked and its × beside it, and no check boxes; and show the Collapse all button as two V marks pointing in to the middle, or Expand all as two V marks pointing out, with no filled square until the pointer is on it, its name shown in the app's own tooltip a moment after the pointer rests on it, never the browser's slow plain title.
 
 ```rule
 id: legal-repository-document.r.the-group-button-shows-it-is-on
@@ -2218,10 +2218,13 @@ sources:
   - pm:answers.md "the Group menu is a plain list with the current choice marked and its ×"
   - pm:answers.md "Collapse all is two V marks pointing in to the middle"
   - pm:answers.md "Expand all is two V marks pointing out"
+  - pm:answers.md "two rounded boxes of one size, one over the other, before the word Group"
+  - pm:answers.md "name themselves in the app's own tooltip, the dark bubble the other icon buttons use"
 ```
 
 Only the look; what Group, ×, Collapse all and Expand all do is in
-legal-repository-document.r.one-level-of-grouping (Atlas LB-851, LB-852).
+legal-repository-document.r.one-level-of-grouping (Atlas LB-851, LB-852). The stack picture is
+not the three-layer pile a type group's header shows; QA sent that back on LB-851.
 
 ```example
 id: legal-repository-document.x.the-group-button-while-grouped
@@ -2232,8 +2235,9 @@ given:
   - the list is grouped by Counterparty and every group is open
 when: a Legal user looks at the toolbar and opens the Group menu
 then:
-  - the button shows the stack picture and "Group: Counterparty" on a filled light background
+  - the button shows the stack picture, two rounded boxes one over the other, and "Group: Counterparty" on a filled light background
   - beside it, Collapse all shows two V marks pointing in, with no square behind them until the pointer is on it
+  - resting the pointer on Collapse all shows "Collapse all" in the app's dark tooltip bubble above it within a moment, with no browser title
   - the menu lists Counterparty, marked, with its ×, and Type, with no check boxes
 proof: none
 ```

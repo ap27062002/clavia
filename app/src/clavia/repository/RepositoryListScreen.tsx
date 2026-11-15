@@ -60,7 +60,7 @@ import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
 import { Tile } from '@/clavia/shared/cells'
 import { monthGrid } from '@/clavia/shared/DatePicker'
 import { MoreDots, SearchGlyph, SortArrow } from '@/clavia/icons'
-import { SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
+import { FoldButton, GroupButtonIcon, SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
 import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT } from '@/data/repositoryImport'
 import { UploadCards } from './RepositoryUploads'
 import { useRepositoryUploads, type UploadsApi } from './uploadsContext'
@@ -68,7 +68,6 @@ import {
   columnsFor,
   documentsWord,
   firstScreenGroups,
-  foldMarks,
   firstScreenReady,
   gridOf,
   groupKey,
@@ -119,19 +118,6 @@ const GroupChev = () => (
 const X = () => (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
     <path d="M4 4l8 8M12 4l-8 8" />
-  </svg>
-)
-/** Collapse all: two V marks pointing in to the middle; Expand all: two pointing out (legal-repository-document.r.the-group-button-shows-it-is-on). */
-const FoldIc = ({ open }: { open: boolean }) => (
-  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-    <path d={foldMarks(open)} />
-  </svg>
-)
-/** The Group button's stack picture. */
-const StackIc = () => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M8 2 14 5 8 8 2 5z" />
-    <path d="m2 8 6 3 6-3M2 11l6 3 6-3" />
   </svg>
 )
 /** A group header's picture: a building for a counterparty, layers for a type (legal-repository-document.r.a-group-header-says-its-name-and-count). */
@@ -588,7 +574,7 @@ function ConnectedList() {
           onClick={openPop('group')}
         >
           <span className="rp-group-ic">
-            <StackIc />
+            <GroupButtonIcon />
           </span>
           {group ? `Group: ${GROUP_LABEL[group]}` : 'Group'}
           <span className="mx-dd-c">
@@ -596,15 +582,10 @@ function ConnectedList() {
           </span>
         </button>
         {group && (
-          <button
-            className="pbv-icon rp-fold"
-            type="button"
-            aria-label={anyShut ? 'Expand all' : 'Collapse all'}
-            title={anyShut ? 'Expand all' : 'Collapse all'}
+          <FoldButton
+            anyShut={anyShut}
             onClick={() => setClosed(anyShut ? {} : Object.fromEntries(groups.map((g) => [groupKey(g), true as const])))}
-          >
-            <FoldIc open={!anyShut} />
-          </button>
+          />
         )}
         <div className="pb-find pb-list-find">
           <button className="pb-find-btn" type="button" aria-hidden="true" tabIndex={-1}>

@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**348 confirmed, 0 still to check, 445 dropped.**
+**350 confirmed, 0 still to check, 445 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 343 |
+| normal | 345 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 204 |
+| rule-differs | 206 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -197,6 +197,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.repository-list-filters | 6 |
 | slice.repository-list-group-indent | 1 |
 | slice.repository-list-group-look | 3 |
+| slice.repository-list-group-look-2 | 2 |
 | slice.repository-list-list-end | 1 |
 | slice.repository-list-no-counterparty | 2 |
 | slice.repository-list-search | 1 |
@@ -227,7 +228,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 36 |
 | part-2-playbooks | 71 |
 | part-4-requests | 125 |
-| part-6-vault | 63 |
+| part-6-vault | 65 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -241,7 +242,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (343)
+## Confirmed: normal (345)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -529,7 +530,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.status-and-source-show-their-icon.status-marks | rule-differs | legal-repository-document.r.status-and-source-show-their-icon | the Repository's status marks follow the design: Active a filled green circle with a white check, Expired a grey circle with a dash, Terminated a filled red circle with an ✕; the Intake list keeps its own (pm:answers.md "Yes, recommended option"; Atlas LB-854) | the list, the Status filter and the details page drew the Intake list's marks: Active an outlined, half filled green circle, Expired a filled grey circle with a check, Terminated a pale outlined circle with an × | fe:clavia/repository/marks.tsx "Active green with a tick, Expired grey with a dash, Terminated red with a cross (LB-854)." | slice.repository-list-status-marks |
 | rule-differs:legal-repository-document.r.the-counterparty-chip-offers-no-counterparty.option | rule-differs | legal-repository-document.r.the-counterparty-chip-offers-no-counterparty | the Counterparty chip offers No counterparty after the names, with its count, and a tick lists the documents with none (proto:src/repository.js "none: 'No counterparty', order: (v) => v ? 0 : 1"; Atlas LB-848; rule unknown, q.legal-repository-document-no-counterparty-in-the-chip open) | the Counterparty chip offered only names; a cp= with no value was dropped from the address, so a No counterparty tick could not be kept or sent | fe:data/repository.ts "tick, kept so a reload or a shared link keeps it" | slice.repository-list-no-counterparty |
 | rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.collapse-icon | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | Collapse all is two V marks pointing in to the middle and Expand all two V marks pointing out, with no filled square until the pointer is on it (pm:answers.md "Collapse all is two V marks pointing in to the middle"; Atlas LB-852) | Collapse all drew two V marks pointing up, and Expand all two pointing down | fe:clavia/repository/RepositoryListScreen.tsx "<path d={foldMarks(open)} />" | slice.repository-list-group-look |
+| rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.fold-tooltip | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | Collapse all and Expand all name themselves in the app's own tooltip a moment after the pointer rests (pm:answers.md "name themselves in the app's own tooltip, the dark bubble the other icon buttons use"; Atlas LB-852) | before this fix the fold button named itself only with a title attribute, the browser's own slow plain label; marks.tsx FoldButton now wraps it in Tip | fe:clavia/repository/marks.tsx "<Tip label={say}>" | slice.repository-list-group-look-2 |
 | rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.group-button | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | the Group button shows a small stack picture before its word and is a filled light button while grouped; the Group menu is a plain list with the current choice marked and its ×, no check boxes (pm:answers.md "a small stack picture before the word Group and a filled light button while grouped"; Atlas LB-851) | the Group button had no picture and only a heavier word while grouped; the Group menu drew a check box before each choice | fe:clavia/repository/RepositoryListScreen.tsx "<div key={k} className={`rp-gopt${on ? ' is-on' : ''}`}>" | slice.repository-list-group-look |
+| rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.group-picture-two-boxes | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | the Group button's stack picture is two rounded boxes of one size, one over the other (pm:answers.md "two rounded boxes of one size, one over the other, before the word Group"; Atlas LB-851) | before this fix the Group button drew a pile of three sheets (a diamond over two V lines), the same pile a type group header shows; marks.tsx GroupButtonIcon now draws the two boxes | fe:clavia/repository/marks.tsx "export const GroupButtonIcon = () => (" | slice.repository-list-group-look-2 |
 | rule-differs:legal-repository-document.r.what-the-switcher-lists.open-document-tick | rule-differs | legal-repository-document.r.what-the-switcher-lists | the switcher keeps the open document in its list, with a tick at the end of its row (pm:answers.md "Option A, just a tick mark at the end of selected document would suffice."; Atlas LB-858) | the switcher listed the open document with no visible mark on its row | fe:clavia/repository/RepositoryDocumentPage.tsx "just a tick mark at the end of selected document would suffice" | slice.repository-details-switcher-tick |
 | rule-differs:legal-repository-document.set-end-date.r.clear-empties-the-end-date.list-reads-again | rule-differs | legal-repository-document.set-end-date.r.clear-empties-the-end-date | a cleared End date shows under No end date of its own; read back, the person goes back to the list and the row shows End date "—" and the End date chip counts it under No end date of its own (legal-repository-document.set-end-date.x.a-wrong-end-date-is-cleared); a picked day reads the same way back on the list (legal-repository-document.set-end-date.x.a-dpa-gets-its-end-date) | after a save the details page reads only its own document again; the list's answers stay in the query cache for 30 seconds (the SDK's staleTime), so going back within that time shows the old End date, status and End date chip counts until a new sort, filter or grouping asks again (Atlas LB-845, LB-846, LB-847) | fe:clavia/repository/RepositoryDocumentPage.tsx "void doc.refetch()" | slice.repository-end-date-list-and-menu |
 | rule-differs:legal-repository-import.add-from-device.r.leaving-while-files-are-sent | rule-differs | legal-repository-import.add-from-device.r.leaving-while-files-are-sent | the rule names no group size for add-files; each part sent through the uploader is imported (add-files) as soon as it is sent, so a person who leaves part way loses only the files not yet sent (Atlas LB-811) | on main, files are grouped into parts of SEND_PART (3) before each add-files call, so a part of up to 3 files is added in one call; the backend's 14 Nov fix (Atlas LB-811, backend PR unify-apps/uacode#61393) wants one add-files call per file, made as each file finishes uploading, the first call starting the batch and every later call joining it with `batch` | fe:data/repositoryImport.ts "export const SEND_PART = 3" | slice.repository-import-add-files-per-file |

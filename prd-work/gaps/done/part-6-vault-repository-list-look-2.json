@@ -1,0 +1,38 @@
+[
+ {
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.the-group-button-shows-it-is-on",
+  "part": "part-6-vault",
+  "severity": "normal",
+  "slice": "slice.repository-list-group-look-2",
+  "feature": "feat.repository-list.scope.group",
+  "level": "",
+  "status": "confirmed",
+  "hint": "",
+  "keep_near": "",
+  "id": "rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.group-picture-two-boxes",
+  "target_says": "the Group button's stack picture is two rounded boxes of one size, one over the other (pm:answers.md \"two rounded boxes of one size, one over the other, before the word Group\"; Atlas LB-851)",
+  "code_does": "before this fix the Group button drew a pile of three sheets (a diamond over two V lines), the same pile a type group header shows; marks.tsx GroupButtonIcon now draws the two boxes",
+  "source": "fe:clavia/repository/marks.tsx \"export const GroupButtonIcon = () => (\"",
+  "reason": "LB-851 re-opened by QA on 2026-11-15 after #664; read on origin/main 73fe53cc; book error: the book said only \"a small stack picture\"",
+  "found_by": "dev-loop LB-851 (QA)"
+ },
+ {
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.the-group-button-shows-it-is-on",
+  "part": "part-6-vault",
+  "severity": "normal",
+  "slice": "slice.repository-list-group-look-2",
+  "feature": "feat.repository-list.scope.group",
+  "level": "",
+  "status": "confirmed",
+  "hint": "",
+  "keep_near": "",
+  "id": "rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.fold-tooltip",
+  "target_says": "Collapse all and Expand all name themselves in the app's own tooltip a moment after the pointer rests (pm:answers.md \"name themselves in the app's own tooltip, the dark bubble the other icon buttons use\"; Atlas LB-852)",
+  "code_does": "before this fix the fold button named itself only with a title attribute, the browser's own slow plain label; marks.tsx FoldButton now wraps it in Tip",
+  "source": "fe:clavia/repository/marks.tsx \"<Tip label={say}>\"",
+  "reason": "LB-852 re-opened by QA on 2026-11-15 after #664; read on origin/main 73fe53cc; book error: the book said nothing of the hover text",
+  "found_by": "dev-loop LB-852 (QA)"
+ }
+]

@@ -28,3 +28,32 @@ describe('the Repository status marks (legal-repository-document.r.status-and-so
     for (const m of Object.values(STATUS_MARK)) expect(m.svg).not.toContain('a3.4 3.4 0 0 1 0 6.8z')
   })
 })
+
+// LB-851 / LB-852 again (QA): the Group button draws the design's two stacked boxes, and
+// Collapse all / Expand all names itself in the app's own tooltip, not the browser's title.
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import { FoldButton, GROUP_BUTTON_BOXES, GroupButtonIcon } from './marks'
+
+describe('the Group toolbar (legal-repository-document.r.the-group-button-shows-it-is-on)', () => {
+  it('draws the Group picture as two boxes of one size, one over the other, apart', () => {
+    expect(GROUP_BUTTON_BOXES).toHaveLength(2)
+    const [top, bottom] = GROUP_BUTTON_BOXES
+    expect(bottom.x).toBe(top.x)
+    expect(bottom.width).toBe(top.width)
+    expect(bottom.height).toBe(top.height)
+    expect(bottom.y).toBeGreaterThan(top.y + top.height)
+    const svg = renderToStaticMarkup(createElement(GroupButtonIcon))
+    expect(svg.match(/<rect /g)).toHaveLength(2)
+    expect(svg).not.toContain('<path')
+  })
+  it('names Collapse all and Expand all in the app tooltip, with no slow title', () => {
+    const html = (anyShut: boolean) =>
+      renderToStaticMarkup(createElement(TooltipProvider, null, createElement(FoldButton, { anyShut, onClick: () => {} })))
+    expect(html(false)).toContain('aria-label="Collapse all"')
+    expect(html(true)).toContain('aria-label="Expand all"')
+    expect(html(false)).not.toContain('title=')
+    expect(html(false)).toContain('data-state="closed"') // the Radix tooltip trigger
+  })
+})
