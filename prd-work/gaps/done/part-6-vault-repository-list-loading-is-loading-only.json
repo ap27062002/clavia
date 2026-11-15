@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.chip-loading",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+  "part": "part-6-vault",
+  "target_says": "the Repository list shows its loading and error states the way the Intake list does (legal-repository-document.r.the-list-loads-as-the-intake-list-does; feat.repository-list.scope.same-as-intake)",
+  "code_does": "opened in the first second after the page loads, the Counterparty, Type, Status and Source chip menus showed \"Loading\u2026\" and the shared empty-menu \"Nothing matches\" text at the same time, because the loading note was not wrapped in `.mx-fpop-sec` the way `.mx-fpop-secs:not(:has(.mx-fpop-sec))::after` checks for; the End date menu showed every window with a real 0 count instead of a loading state; and the \"All\" chip's count read 0 before its first answer had ever come back, not a faint, numberless loading state",
+  "source": "fe:clavia/shared/Menus.tsx \"{note}</div>\"",
+  "severity": "normal",
+  "slice": "slice.repository-list-loading-is-loading-only",
+  "feature": "feat.repository-list.scope.same-as-intake",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-880: read on branch fix/lb-880-filter-menus-loading, off main (commit 2375de84); book error: the book already says the list's loading states follow Intake's, the code showed a part-loaded or fake answer instead",
+  "found_by": "dev-loop LB-880",
+  "hint": "",
+  "keep_near": ""
+ }
+]

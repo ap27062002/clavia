@@ -552,9 +552,12 @@ function ConnectedList() {
       <div className="mx-drops">
         <button className="mx-dd is-view rp-all" type="button" onClick={clearFilters}>
           All
-          {/* never a hard 0 while reading: the last N stays, faint, until the answer (LB-850) */}
+          {/* never a hard 0 while reading: the last N stays, faint, until the answer (LB-850).
+              Before any answer has ever come back (the very first load), there is no N to
+              hold yet, so no number shows at all — "0" would read as a real, counted answer
+              (LB-880). */}
           <span className={`mx-dd-n${allN !== undefined && first?.answer ? '' : ' is-reading'}`} aria-busy={!first?.answer}>
-            {allN ?? 0}
+            {allN}
           </span>
         </button>
         <span className="mx-drops-sep" />
@@ -686,6 +689,7 @@ function ConnectedList() {
           value={filters.endDate}
           facets={facets?.endDate ?? []}
           today={today}
+          loading={!answer}
           onChange={(endDate) => setFilters((f) => ({ ...f, endDate }))}
         />
       )
@@ -1308,6 +1312,7 @@ function EndDateMenu({
   value,
   facets,
   today,
+  loading,
   onChange,
 }: {
   anchor: HTMLElement
@@ -1315,6 +1320,9 @@ function EndDateMenu({
   value: RepositoryFilters['endDate']
   facets: RepositoryFacet[]
   today: string
+  /** the list's first read is still out: show only a loading note, never a 0 count
+   * (legal-repository-document.r.the-list-loads-as-the-intake-list-does, LB-880) */
+  loading: boolean
   onChange: (v: RepositoryFilters['endDate']) => void
 }) {
   const [view, setView] = useState<'list' | 'calendar'>('list')
@@ -1325,34 +1333,42 @@ function EndDateMenu({
   return (
     <Popover anchor={anchor} onClose={onClose} className="mx-fpop is-one rp-endpop" label="End date">
       {view === 'list' ? (
-        <div className="mx-fpop-secs">
-          <div className="mx-fpop-sec">
-            {END_WINDOWS.map((w) => {
-              const on = value.windows.includes(w)
-              return (
-                <button key={w} className={`mx-fpop-opt${on ? ' is-on' : ''}`} type="button" role="menuitemcheckbox" aria-checked={on} onClick={() => toggle(w)}>
-                  <span className="mx-fpop-box">{TICK}</span>
-                  <span className="mx-fpop-t">{END_WINDOW_LABEL[w]}</span>
-                  <span className="mx-fpop-n">{countOf(w)}</span>
-                </button>
-              )
-            })}
-          </div>
-          <div className="mx-fpop-sec">
-            <div className="rp-gopt">
-              <button className={`mx-fpop-opt rp-cal-go${hasRange ? ' is-on' : ''}`} type="button" aria-haspopup="dialog" onClick={() => setView('calendar')}>
-                <span className="rp-cal-ic">{CALENDAR}</span>
-                <span className="mx-fpop-t">{hasRange ? rangeLabel(value.from, value.to) : 'Custom range…'}</span>
-                <span className="mx-fpop-n rp-cal-chev">{CHEVRON_RIGHT}</span>
-              </button>
-              {hasRange && (
-                <button className="rp-gx" type="button" aria-label="Remove the range" title="Remove the range" onClick={() => onChange({ ...value, from: '', to: '' })}>
-                  <X />
-                </button>
-              )}
+        loading ? (
+          <div className="mx-fpop-secs">
+            <div className="mx-fpop-sec">
+              <div className="mx-ap-none">Loading…</div>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="mx-fpop-secs">
+            <div className="mx-fpop-sec">
+              {END_WINDOWS.map((w) => {
+                const on = value.windows.includes(w)
+                return (
+                  <button key={w} className={`mx-fpop-opt${on ? ' is-on' : ''}`} type="button" role="menuitemcheckbox" aria-checked={on} onClick={() => toggle(w)}>
+                    <span className="mx-fpop-box">{TICK}</span>
+                    <span className="mx-fpop-t">{END_WINDOW_LABEL[w]}</span>
+                    <span className="mx-fpop-n">{countOf(w)}</span>
+                  </button>
+                )
+              })}
+            </div>
+            <div className="mx-fpop-sec">
+              <div className="rp-gopt">
+                <button className={`mx-fpop-opt rp-cal-go${hasRange ? ' is-on' : ''}`} type="button" aria-haspopup="dialog" onClick={() => setView('calendar')}>
+                  <span className="rp-cal-ic">{CALENDAR}</span>
+                  <span className="mx-fpop-t">{hasRange ? rangeLabel(value.from, value.to) : 'Custom range…'}</span>
+                  <span className="mx-fpop-n rp-cal-chev">{CHEVRON_RIGHT}</span>
+                </button>
+                {hasRange && (
+                  <button className="rp-gx" type="button" aria-label="Remove the range" title="Remove the range" onClick={() => onChange({ ...value, from: '', to: '' })}>
+                    <X />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )
       ) : (
         <RangeCalendar
           today={today}

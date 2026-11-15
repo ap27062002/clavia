@@ -499,7 +499,13 @@ export function FilterPop({
     >
       <div className="mx-fpop-secs">
         {note ? (
-          <div className="mx-ap-none">{note}</div>
+          // wrapped in `.mx-fpop-sec` so the "Nothing matches" pseudo-element
+          // (`.mx-fpop-secs:not(:has(.mx-fpop-sec))::after`) does not draw over a real note —
+          // "Loading…" and "Nothing matches" showing at once (LB-880). The same wrap
+          // RepositoryDocumentPage's switcher list already uses for its own "Loading…".
+          <div className="mx-fpop-sec">
+            <div className="mx-ap-none">{note}</div>
+          </div>
         ) : (
           <div className="mx-fpop-sec">
             {options.map((o) => (
