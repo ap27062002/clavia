@@ -649,7 +649,11 @@ function toFacets(raw: unknown): RepositoryFacets {
       const value = str(f.value)
       return [{ value, label: str(f.label) || value, count: num(f.count) }]
     })
-  return { counterparty: list('counterparty'), type: list('type'), status: list('status'), source: list('source'), endDate: list('endDate') }
+  // the Source chip lists its sources A to Z by name: Clavia, Device upload, Google Drive, SharePoint
+  // (legal-repository-document.r.a-chip-offers-only-values-in-use)
+  const name = (f: RepositoryFacet) => (f.label !== f.value ? f.label : ((SOURCE_LABEL as Record<string, string>)[f.value] ?? f.label))
+  const source = list('source').sort((a, b) => name(a).localeCompare(name(b), undefined, { sensitivity: 'base' }))
+  return { counterparty: list('counterparty'), type: list('type'), status: list('status'), source, endDate: list('endDate') }
 }
 
 export const NO_FACETS: RepositoryFacets = { counterparty: [], type: [], status: [], source: [], endDate: [] }

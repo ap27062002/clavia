@@ -1,0 +1,29 @@
+{
+ "slice": "slice.repository-list-source-order",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-15T09:00:06Z",
+ "seeds": [
+  "legal-repository-document.r.a-chip-offers-only-values-in-use"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.a-chip-offers-only-values-in-use"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.a-chip-offers-only-values-in-use",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

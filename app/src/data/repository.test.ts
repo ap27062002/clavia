@@ -191,6 +191,26 @@ describe("List's answer", () => {
     expect(p.hasMore).toBe(true)
   })
 
+  it('lists the Source chip A to Z by name, whatever order the server sends', () => {
+    const p = parseListAnswer({
+      response: {
+        ok: true,
+        rows: [],
+        facets: {
+          source: [
+            { value: 'device-upload', label: 'Device upload', count: 3 },
+            { value: 'sharepoint', count: 1 },
+            { value: 'clavia', label: 'Clavia', count: 2 },
+            { value: 'google-drive', label: 'Google Drive', count: 4 },
+          ],
+        },
+      },
+    })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.facets.source.map((f) => f.value)).toEqual(['clavia', 'device-upload', 'google-drive', 'sharepoint'])
+  })
+
   it('takes {ok:false, error} as a refusal with its reason', () => {
     expect(parseListAnswer({ response: { ok: false, error: 'Something broke.' } })).toEqual({ ok: false, forbidden: false, error: 'Something broke.' })
   })

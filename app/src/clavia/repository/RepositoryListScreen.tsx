@@ -908,19 +908,22 @@ function cellOf(c: RepositoryColumn, r: RepositoryRow): ReactNode {
 function RowLine({
   r,
   cols,
+  inGroup = false,
   onOpen,
   onDownload,
   onDeleteRequest,
 }: {
   r: RepositoryRow
   cols: RepositoryColumn[]
+  /** under a group header: indented, its document icon in line after the header's chevron (legal-repository-document.r.one-level-of-grouping) */
+  inGroup?: boolean
   onOpen: (r: RepositoryRow) => void
   onDownload: (r: RepositoryRow) => void
   onDeleteRequest: (r: RepositoryRow) => void
 }) {
   return (
     <div
-      className="pb-tr pb-row"
+      className={`pb-tr pb-row${inGroup ? ' is-in-grp' : ''}`}
       role="row"
       tabIndex={0}
       onClick={() => onOpen(r)}
@@ -1155,7 +1158,7 @@ function GroupRows({
       {list.rows
         .filter((r) => !removedIds.has(r.id))
         .map((r) => (
-          <RowLine key={r.id} r={r} cols={cols} onOpen={onOpen} onDownload={onDownload} onDeleteRequest={onDeleteRequest} />
+          <RowLine key={r.id} r={r} cols={cols} inGroup onOpen={onOpen} onDownload={onDownload} onDeleteRequest={onDeleteRequest} />
         ))}
       {list.loading && (
         <div className="rp-grp-wait" role="status">
@@ -1219,7 +1222,7 @@ function HeldGroups({
             {open &&
               (held.byKey[k] ?? [])
                 .filter((r) => !removedIds.has(r.id))
-                .map((r) => <RowLine key={r.id} r={r} cols={cols} onOpen={noop} onDownload={noop} onDeleteRequest={noop} />)}
+                .map((r) => <RowLine key={r.id} r={r} cols={cols} inGroup onOpen={noop} onDownload={noop} onDeleteRequest={noop} />)}
           </Fragment>
         )
       })}

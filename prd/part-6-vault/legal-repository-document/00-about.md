@@ -1368,7 +1368,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.a-chip-offers-only-values-in-use · A chip offers only values some document has, each with its count
-**The system shall** list in each chip only the values that at least one added document has, with the number of documents that have each (counted by the server as Intake's are, see legal-request.r.the-intake-list-counts-what-the-server-counts), Counterparty and Type A to Z, Other counted like any type, and In process rows left out of every count.
+**The system shall** list in each chip only the values that at least one added document has, with the number of documents that have each (counted by the server as Intake's are, see legal-request.r.the-intake-list-counts-what-the-server-counts), Counterparty and Type A to Z, Source A to Z by name (Clavia, Device upload, Google Drive, SharePoint), Other counted like any type, and In process rows left out of every count.
 
 ```rule
 id: legal-repository-document.r.a-chip-offers-only-values-in-use
@@ -1384,6 +1384,7 @@ proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "each with the number of documents that have it. A value no document has is not offered."
   - pm:request-2026-11-12-repository.md "Every counterparty that appears on at least one document, A–Z, each with its count."
+  - pm:request-2026-11-12-repository.md "The sources that appear on at least one document (Clavia, Device upload, Google Drive, SharePoint)"
   - pm:request-2026-11-12-repository.md "It is left out of the filter counts and of a group's ZIP download."
 ```
 
@@ -1547,7 +1548,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.one-level-of-grouping · The list groups by one field at most
-**Where** a Legal user groups the list by Counterparty or Type, **the system shall** show one level of groups A to Z, hide the grouped column, order rows inside a group by the current sort, hide groups with no matching document, put documents with no counterparty in a group of their own, "No counterparty" (Type is never blank, so Other is an ordinary group), and keep filters, search and sort working.
+**Where** a Legal user groups the list by Counterparty or Type, **the system shall** show one level of groups A to Z, each header followed by its documents indented under it, hide the grouped column, order rows inside a group by the current sort, hide groups with no matching document, put documents with no counterparty in a group of their own, "No counterparty" (Type is never blank, so Other is an ordinary group), and keep filters, search and sort working.
 
 ```rule
 id: legal-repository-document.r.one-level-of-grouping
@@ -1562,6 +1563,7 @@ examples: [legal-repository-document.x.grouped-by-type]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "One level of grouping only. Default: no grouping."
+  - pm:request-2026-11-12-repository.md "each followed by its documents, indented under it."
   - pm:request-2026-11-12-repository.md "The column being grouped by is hidden"
   - pm:request-2026-11-12-repository.md "Groups are ordered A–Z. Inside a group, rows follow the current sort."
   - pm:request-2026-11-12-repository.md "Groups with no matching documents are not shown."

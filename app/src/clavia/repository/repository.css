@@ -54,6 +54,8 @@
 .rp-grp-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-grp-n { font-weight: 400; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .rp-grp-act { margin-left: auto; padding-right: 2px; }
+/* a document under its group header is indented: its icon lines up after the header's chevron */
+.pb-row.is-in-grp .pb-td-name { padding-left: 24px; }
 .rp-grp-wait { display: flex; align-items: center; gap: 10px; padding: 10px 24px; font-size: 13px; color: var(--text-faint); }
 
 /* ── the End date range calendar, in place of the option list ── */
