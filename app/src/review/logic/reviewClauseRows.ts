@@ -3,7 +3,9 @@ import type { ClauseOption, ClauseSegment, ClauseStatus, ReviewClauseRow } from 
 import type { ClausePosition, ClauseReason, CountedPosition, RedlineSpan } from '../types'
 import { cannotBeApplied } from './clauseSections'
 import { clauseIdFromTitle } from './clauseIds'
-import { clauseWordingFromQuotes } from './clauseWording'
+import { isInsertionOnly } from './buildRedline'
+import { clauseWordingFromQuotes, shapedLikeFound } from './clauseWording'
+import { TYPED_NUMBER } from './sectionNumbers'
 import type { AddPlace, ReviewClause, WordingOption } from './reviewClauses'
 
 // Reads the OBJ_lb_contract_review_clause rows "LB | review.analyse_document" writes for one
@@ -183,16 +185,17 @@ export function toReviewClauseFromRow(row: ReviewClauseRow, documentText?: strin
   const title = asText(row.heading).trim() || asText(row.topic).trim()
   if (!title) return undefined
   const position = positionOf(row)
-  const options = toOptions(row)
+  const sent = toOptions(row)
   // the document's own wording: the clause as it reads, else the tracked changes' old side, else
   // (a missing clause has none) the words around its reasons' quotes in the document
-  const clauseText =
-    asText(row.text).trim() ||
-    spansSide(segmentSpans(row.segments), 'original') ||
-    asText(row.original).trim() ||
-    (position === 'missing'
-      ? ''
-      : (clauseWordingFromQuotes(documentText, quotesOf(row), options.map((option) => option.wording)) ?? ''))
+  const sentText =
+    asText(row.text).trim() || spansSide(segmentSpans(row.segments), 'original') || asText(row.original).trim()
+  const found =
+    sentText || position === 'missing'
+      ? undefined
+      : clauseWordingFromQuotes(documentText, quotesOf(row), sent.map((option) => option.wording))
+  const clauseText = sentText || found || ''
+  const options = found ? againstFound(sent, found) : sent
   const summary = asText(row.summary).trim() || asText(row.deep_summary).trim() || asText(row.issue).trim()
   const reasons = toReasons(row)
   const recommendation = RECOMMENDATION_BY_POSITION[position]
@@ -225,6 +228,24 @@ function addPlaceOf(row: ReviewClauseRow): AddPlace {
   const number = asText(row.insert_after_number).trim().replace(/[.)]+$/, '')
   const title = asText(row.insert_after_title).trim()
   return { ...(number ? { number } : {}), ...(title ? { title } : {}) }
+}
+
+/**
+ * [LB-841] The options of a clause whose wording was found in the document. The analysis sent such
+ * a clause as one insertion (the whole proposal new, nothing struck): that redline goes, so the
+ * card diffs the proposal against the found wording, offers "with comment", and the engine finds
+ * the clause by it. A number the proposal opens with ("11.2 ") that the found wording does not
+ * have is Word's own numbering: kept, Apply would write it into the text a second time. And the
+ * proposal is laid out in the clause's own paragraphs (`shapedLikeFound`).
+ */
+function againstFound(options: WordingOption[], found: string): WordingOption[] {
+  const numbered = TYPED_NUMBER.test(found)
+  return options.map((option) => {
+    const wording = shapedLikeFound(found, numbered ? option.wording : option.wording.replace(TYPED_NUMBER, '').trim())
+    if (!(option.redline && isInsertionOnly(option.redline)) && wording === option.wording) return option
+    const { redline: _insertion, redlineJoin: _join, ...rest } = option
+    return option.redline && isInsertionOnly(option.redline) ? { ...rest, wording } : { ...option, wording }
+  })
 }
 
 /** Every review clause row, in reading order (`n`), as the pane's clauses. */
