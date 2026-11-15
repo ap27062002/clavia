@@ -678,17 +678,14 @@ function DocumentPage() {
                   <FieldPicker cell value={d.renewal} options={RENEWAL_OPTIONS} disabled={saving} onPick={(v) => void run({ op: 'renewal', value: v })} />
                 )}
               </Row>
-              <Row label="Signed date">
-                <span>{formatDay(d.signedDate)}</span>
-              </Row>
               <Row label="Last renewal">
                 <span>{orBlank(d.lastRenewal)}</span>
               </Row>
-              <Row label="Last updated">
-                <span>{formatDay(Number(d.lastUpdated) || d.lastUpdated)}</span>
-              </Row>
               <Row label="Source">
                 <SourceCell source={d.source} label={d.sourceLabel} />
+              </Row>
+              <Row label="Last updated">
+                <span>{formatDay(Number(d.lastUpdated) || d.lastUpdated)}</span>
               </Row>
             </div>
           </section>
