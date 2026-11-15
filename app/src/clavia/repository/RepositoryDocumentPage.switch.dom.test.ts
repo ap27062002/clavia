@@ -165,3 +165,20 @@ describe('the switcher keeps the open document, with a tick at the end of its ro
     expect(rows[1].hasAttribute('aria-current')).toBe(false)
   })
 })
+
+describe('a click on a custom field marks its words, on the value as on the name', () => {
+  const termRow = () => [...host.querySelectorAll<HTMLElement>('.rp-cf')].find((r) => r.querySelector('.rqd-l')?.textContent === 'Term')!
+
+  it('a click on the value highlights the field and opens its editor', async () => {
+    expect(termRow().classList.contains('is-hl')).toBe(false)
+    const btn = termRow().querySelector<HTMLButtonElement>('.rqd-v button')!
+    await act(async () => btn.click())
+    expect(termRow().classList.contains('is-hl')).toBe(true)
+    expect(termEditor()).not.toBeNull()
+  })
+
+  it('a click on the name highlights the field too', async () => {
+    await act(async () => termRow().querySelector<HTMLElement>('.rqd-l')!.click())
+    expect(termRow().classList.contains('is-hl')).toBe(true)
+  })
+})

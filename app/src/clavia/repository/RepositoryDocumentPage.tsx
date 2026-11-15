@@ -235,7 +235,11 @@ function CustomTextField({ f, busy, readOnly, highlighted, onSave, onHighlight }
   return (
     <div className={`rqd-c rp-cf${highlighted ? ' is-hl' : ''}`} onClick={onHighlight} role="presentation">
       <span className="rqd-l" title={f.key}>{f.key}</span>
-      <span className="rqd-v" title={f.value}>
+      {/* the value's own button opens its editor and stops the click (useMenuAnchor), so the
+          highlight is asked for here first, on the way down: a click on the value marks its
+          words AND opens the editor, as the prototype's value does (proto:src/repository.js
+          "highlight(f); if (f.kind === 'date')") */}
+      <span className="rqd-v" title={f.value} onClickCapture={onHighlight}>
         {readOnly ? <span>{f.value}</span> : <FieldText value={f.value} label={f.key} busy={busy} onSave={onSave} />}
       </span>
     </div>
@@ -247,7 +251,8 @@ function CustomDateField({ f, busy, readOnly, highlighted, onSave, onHighlight }
   return (
     <div className={`rqd-c rp-cf${highlighted ? ' is-hl' : ''}`} onClick={onHighlight} role="presentation">
       <span className="rqd-l" title={f.key}>{f.key}</span>
-      <span className="rqd-v">
+      {/* as the text field's value: the highlight first, then the calendar */}
+      <span className="rqd-v" onClickCapture={onHighlight}>
         {readOnly ? <span>{formatDay(f.value)}</span> : <DateField value={f.value} busy={busy} onPick={onSave} />}
       </span>
     </div>
