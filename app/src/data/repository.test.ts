@@ -12,6 +12,7 @@ import {
   chipLabel,
   endDateValues,
   formatDay,
+  isRepositoryListRead,
   listParams,
   mergeNamesPage,
   mergeRowsPage,
@@ -532,5 +533,18 @@ describe('the call', () => {
     expect(req.id).toBe('ds1')
     expect(req.inputs.version).toBe(1)
     expect(req.inputs.parameters).toMatchObject({ mode: 'list', offset: 0, __internals__: { m: 'BUILDER' } })
+  })
+})
+
+describe('a save on the details page reads the list again (LB-846, LB-847)', () => {
+  it('marks every read of List out of date, in every mode, and nothing else', () => {
+    const id = REPOSITORY_LIST!.id
+    const key = (mode: string, of = id) => ({ queryKey: ['/api/workflow/execute/node', { id: of, inputs: { parameters: { mode } } }] })
+    expect(isRepositoryListRead(key('list'), id)).toBe(true)
+    expect(isRepositoryListRead(key('names'), id)).toBe(true)
+    expect(isRepositoryListRead(key('switcher'), id)).toBe(true)
+    expect(isRepositoryListRead(key('list', REPOSITORY_GET!.id), id)).toBe(false)
+    expect(isRepositoryListRead({ queryKey: ['other'] }, id)).toBe(false)
+    expect(isRepositoryListRead(key('list'), '')).toBe(false)
   })
 })

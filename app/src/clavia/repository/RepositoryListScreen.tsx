@@ -56,7 +56,7 @@ import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { saveFromUrl } from '@/lib/saveFile'
 import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
 import { Tile } from '@/clavia/shared/cells'
-import { MONTHS_SHORT, WEEKDAYS, monthGrid } from '@/clavia/shared/DatePicker'
+import { monthGrid } from '@/clavia/shared/DatePicker'
 import { MoreDots, SearchGlyph, SortArrow } from '@/clavia/icons'
 import { SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
 import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT } from '@/data/repositoryImport'
@@ -73,9 +73,11 @@ import {
   inRange,
   keepHeldGroups,
   listBody,
+  monthTitle,
   newestCount,
   nextSort,
   pickDay,
+  RANGE_WEEKDAYS,
   rangeLine,
   type GroupBatchState,
   type RangePicks,
@@ -1255,6 +1257,18 @@ function useInReach(ref: React.RefObject<HTMLElement | null>, active: boolean) {
 
 const iso = (d: Date) => todayIso(d)
 
+const CALENDAR = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3.8" y="5" width="16.4" height="14.5" rx="2.2" />
+    <path d="M3.8 9.6h16.4M8.5 3.4v3.2M15.5 3.4v3.2" />
+  </svg>
+)
+const CHEVRON_RIGHT = (
+  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 3.5 10.5 8 6 12.5" />
+  </svg>
+)
+
 function EndDateMenu({
   anchor,
   onClose,
@@ -1293,14 +1307,10 @@ function EndDateMenu({
           </div>
           <div className="mx-fpop-sec">
             <div className="rp-gopt">
-              <button
-                className={`mx-fpop-opt${hasRange ? ' is-on' : ''}`}
-                type="button"
-                aria-haspopup="dialog"
-                onClick={() => setView('calendar')}
-              >
-                <span className="mx-fpop-box">{TICK}</span>
+              <button className={`mx-fpop-opt rp-cal-go${hasRange ? ' is-on' : ''}`} type="button" aria-haspopup="dialog" onClick={() => setView('calendar')}>
+                <span className="rp-cal-ic">{CALENDAR}</span>
                 <span className="mx-fpop-t">{hasRange ? rangeLabel(value.from, value.to) : 'Custom range…'}</span>
+                <span className="mx-fpop-n rp-cal-chev">{CHEVRON_RIGHT}</span>
               </button>
               {hasRange && (
                 <button className="rp-gx" type="button" aria-label="Remove the range" title="Remove the range" onClick={() => onChange({ ...value, from: '', to: '' })}>
@@ -1317,7 +1327,7 @@ function EndDateMenu({
           onBack={() => setView('list')}
           onApply={(p) => {
             onChange({ ...value, from: p.start, to: p.end })
-            setView('list')
+            onClose()
           }}
         />
       )}
@@ -1362,8 +1372,8 @@ function RangeCalendar({
             <path d="M10 3.5 5.5 8l4.5 4.5" />
           </svg>
         </button>
-        <span className="cv-cal-m">
-          {MONTHS_SHORT[shown.getMonth()]} {shown.getFullYear()}
+        <span className="cv-cal-m" aria-live="polite">
+          {monthTitle(shown)}
         </span>
         <button className="cv-cal-nav" type="button" aria-label="Next month" onClick={() => step(1)}>
           <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -1372,8 +1382,8 @@ function RangeCalendar({
         </button>
       </div>
       <div className="cv-cal-wk" aria-hidden="true">
-        {WEEKDAYS.map((d) => (
-          <span key={d}>{d}</span>
+        {RANGE_WEEKDAYS.map((d, i) => (
+          <span key={i}>{d}</span>
         ))}
       </div>
       <div className="cv-cal-grid" role="grid" ref={gridRef} onKeyDown={arrows}>
@@ -1398,7 +1408,7 @@ function RangeCalendar({
         {rangeLine(picks)}
       </p>
       <div className="rp-cal-foot">
-        <button className="pb-btn" type="button" onClick={onBack}>
+        <button className="mx-link" type="button" onClick={onBack}>
           Back
         </button>
         <button className="pb-btn pb-btn--primary" type="button" disabled={!picks.start || !picks.end} onClick={() => onApply(picks)}>

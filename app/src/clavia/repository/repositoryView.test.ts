@@ -9,7 +9,9 @@ import {
   inRange,
   keepHeldGroups,
   listBody,
+  monthTitle,
   newestCount,
+  RANGE_WEEKDAYS,
   nextSort,
   pickDay,
   rangeLine,
@@ -176,5 +178,12 @@ describe('LB-850: "All N" stays steady', () => {
   })
   it('knows nothing before the first answer', () => {
     expect(newestCount({ at: 0 }, undefined, undefined).n).toBeUndefined()
+  })
+})
+
+describe('the range calendar looks as the design draws it (LB-855)', () => {
+  it('titles the month in full and heads the weeks with one letter, Monday first', () => {
+    expect(monthTitle(new Date(2026, 10, 1))).toBe('November 2026')
+    expect(RANGE_WEEKDAYS.join(' ')).toBe('M T W T F S S')
   })
 })

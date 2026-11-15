@@ -12,6 +12,7 @@
 // to `null` to switch it off: the hook then answers `{available: false}` and makes no request at
 // all, and the screen says the Repository is not connected yet (as playbookComments does).
 import { useMemo } from 'react'
+import { useQueryClient, type Query } from '@tanstack/react-query'
 import { useExecuteWorkflowNode, useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
 import { internals, type CallableBinding } from './callable'
@@ -905,12 +906,26 @@ export const useRepositoryNames: (params: RepositoryNamesParams | null) => Repos
 /** What `useRepositoryUpdate`'s `save` resolves to: the same `{ok, ...}` shape every Repository read uses. */
 export type RepositoryUpdateResult = Parsed<RepositoryUpdateAnswer>
 
+/**
+ * True for any read of `Legal Repository | List` (the list and its group batches, the
+ * Counterparty names, the switcher). An edit on the details page can change what each of them
+ * shows, so a save marks them all out of date.
+ */
+export function isRepositoryListRead(query: Pick<Query, 'queryKey'>, listId: string | undefined = REPOSITORY_LIST?.id): boolean {
+  const req = query.queryKey[1] as { id?: unknown } | undefined
+  return !!listId && req?.id === listId
+}
+
 function useLiveUpdate() {
   const binding = REPOSITORY_UPDATE!
   const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const queryClient = useQueryClient()
   const save = async (params: RepositoryUpdateParams): Promise<RepositoryUpdateResult> => {
     try {
       const envelope = await mutateAsync({ data: callRequest(binding, params) })
+      // List answers are kept 30 seconds, so going back after a save showed the old End date and
+      // chip counts (LB-846, LB-847). Any answer may mean the list is behind: read it again.
+      void queryClient.invalidateQueries({ predicate: (q) => isRepositoryListRead(q) })
       return parseUpdateAnswer(envelope)
     } catch (failure) {
       const payload = (failure as { payload?: { message?: string; errorMessage?: string } })?.payload

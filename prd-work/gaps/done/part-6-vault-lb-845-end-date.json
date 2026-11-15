@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.set-end-date.r.clear-empties-the-end-date.list-reads-again",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.set-end-date.r.clear-empties-the-end-date",
+  "part": "part-6-vault",
+  "target_says": "a cleared End date shows under No end date of its own; read back, the person goes back to the list and the row shows End date \"—\" and the End date chip counts it under No end date of its own (legal-repository-document.set-end-date.x.a-wrong-end-date-is-cleared); a picked day reads the same way back on the list (legal-repository-document.set-end-date.x.a-dpa-gets-its-end-date)",
+  "code_does": "after a save the details page reads only its own document again; the list's answers stay in the query cache for 30 seconds (the SDK's staleTime), so going back within that time shows the old End date, status and End date chip counts until a new sort, filter or grouping asks again (Atlas LB-845, LB-846, LB-847)",
+  "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"void doc.refetch()\"",
+  "severity": "normal",
+  "slice": "slice.repository-end-date-list-and-menu",
+  "feature": "feat.repository-list.scope.end-date-range",
+  "level": "",
+  "status": "confirmed",
+  "reason": "a code error: the book's read-back examples already say the list shows the new End date and chip count; the proof row proof.repository-details-end-date-cleared checks only the details page and has not been run. Severity normal: what is shown, no stored data, access or door changes. On QA the Birch Labs DPA (e_6af8bd87557699707fbc1a98) holds no End date today (List and Get agree), so the filter's answers are right for the stored data",
+  "found_by": "Atlas LB-845, LB-846, LB-847, QA",
+  "hint": "Atlas LB-846",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-repository-document.r.a-custom-range-includes-both-ends.menu-look",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.a-custom-range-includes-both-ends",
+  "part": "part-6-vault",
+  "target_says": "the Custom range… row and its calendar as the design draws them: a calendar icon, the words and a › on the row (proto:src/modules.js \"mx-fpop-cal-go\"); the month title in full (proto:src/modules.js \"month: 'long', year: 'numeric'\"); one-letter weekdays from Monday (proto:src/modules.js \"['M', 'T', 'W', 'T', 'F', 'S', 'S']\"); Back a text link, as Intake's picker's Today and Clear are",
+  "code_does": "the Custom range… row showed a checkbox, the title read \"Nov 2026\", the weekdays \"Mo Tu We\", Back was a bordered button, and Apply left the menu open (Atlas LB-855)",
+  "source": "fe:clavia/repository/RepositoryListScreen.tsx \"const [view, setView] = useState<'list' | 'calendar'>('list')\"",
+  "severity": "normal",
+  "slice": "slice.repository-end-date-list-and-menu",
+  "feature": "feat.repository-list.scope.end-date-range",
+  "level": "",
+  "status": "confirmed",
+  "reason": "a code error on looks: the prototype draws the row and calendar this way and the ticket's design closes the menu on Apply. Severity normal: looks only",
+  "found_by": "Atlas LB-855, QA",
+  "hint": "Atlas LB-855",
+  "keep_near": ""
+ }
+]
