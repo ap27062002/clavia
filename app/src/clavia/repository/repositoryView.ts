@@ -1,6 +1,9 @@
 // What the Repository list draws, decided without a component in the way so it can be tested
 // (the app's tests run in node, with no DOM).
-import { formatDay, type RepositoryGroupBy, type RepositorySort, type RepositorySortField } from '@/data/repository'
+import { formatDay, type RepositoryGroup, type RepositoryGroupBy, type RepositorySort, type RepositorySortField } from '@/data/repository'
+
+/** A group's key, as the list keeps it open/closed/loading by (legal-repository-document.r.one-level-of-grouping). */
+export const groupKey = (g: RepositoryGroup) => g.value || '~none'
 
 export interface RepositoryColumn {
   key: 'name' | 'counterparty' | 'type' | 'status' | 'endDate' | 'source'
@@ -86,8 +89,40 @@ export const documentsWord = (n: number) => `${n} ${n === 1 ? 'document' : 'docu
  * (empty, or wrongly-shaped) groups for a beat and flash "No documents yet." before the real
  * groups arrive (feature-repository-list item 1: "never flash the empty state while loading").
  */
-export function groupsLoading(group: RepositoryGroupBy | '', hasCurrentAnswer: boolean, listLoading: boolean): boolean {
-  return !!group && (!hasCurrentAnswer || listLoading)
+export function groupsLoading(
+  group: RepositoryGroupBy | '',
+  hasCurrentAnswer: boolean,
+  listLoading: boolean,
+  firstScreenDone: boolean = true,
+): boolean {
+  return !!group && (!hasCurrentAnswer || listLoading || !firstScreenDone)
+}
+
+/** A group's first batch (offset 0): still reading, back with rows, or back with an error. */
+export type GroupBatchState = 'loading' | 'ready' | 'error'
+
+/**
+ * How many of the first OPEN groups start reading their first batch right away, without waiting
+ * to come within reach, so the grouped list appears all at once on first show rather than group
+ * headers first and a "Loading…" trickling in underneath them one by one as they scroll into
+ * view. Chosen to comfortably cover a first screen; groups beyond it keep the lazy, scroll-in
+ * behaviour (feature-repository-list item 1, PR 646 follow-up).
+ */
+export const FIRST_SCREEN_GROUPS = 12
+
+/** The keys (`groupKey`-shaped) of the first-screen groups, in order: the first N open ones. */
+export function firstScreenGroups(groupKeysInOrder: string[], closed: Record<string, true>, n: number = FIRST_SCREEN_GROUPS): string[] {
+  return groupKeysInOrder.filter((k) => !closed[k]).slice(0, n)
+}
+
+/**
+ * Whether every first-screen group's own first batch has come back — with rows or with an
+ * error, never left on "loading" forever because one group failed. Until every one of them is
+ * back, the page keeps its own single loading state instead of showing group headers with
+ * "Loading…" trickling in underneath.
+ */
+export function firstScreenReady(firstScreenKeys: string[], firstBatch: Record<string, GroupBatchState | undefined>): boolean {
+  return firstScreenKeys.every((k) => firstBatch[k] != null && firstBatch[k] !== 'loading')
 }
 
 // ─── The custom End date range (legal-repository-document.r.a-custom-range-includes-both-ends) ──

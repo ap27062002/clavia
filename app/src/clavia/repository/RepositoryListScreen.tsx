@@ -65,13 +65,17 @@ import { useRepositoryUploads, type UploadsApi } from './uploadsContext'
 import {
   columnsFor,
   documentsWord,
+  firstScreenGroups,
+  firstScreenReady,
   gridOf,
+  groupKey,
   groupsLoading,
   inRange,
   listBody,
   nextSort,
   pickDay,
   rangeLine,
+  type GroupBatchState,
   type RangePicks,
   type RepositoryColumn,
 } from './repositoryView'
@@ -346,22 +350,9 @@ function ConnectedList() {
   // an older (possibly ungrouped, or grouped a different way) answer while this one is in
   // flight: reading its groups would flash "No documents yet." for a beat (item 1).
   const groups = group ? (first?.answer?.groups ?? []) : []
-  const body = listBody({
-    available: true,
-    forbidden: !!first?.forbidden,
-    error: list.failed && !first?.forbidden,
-    loading: group ? groupsLoading(group, !!first?.answer, list.loading) : list.loading && !stale,
-    shown: group ? groups.length : rows.length,
-    all: answer?.all ?? 0,
-    filtersOn,
-    query,
-  })
-  const inProcess = answer?.inProcess ?? []
-  const cols = columnsFor(group)
 
   // ── groups: one level, each open or closed, all open to start ──
   const [closed, setClosed] = useState<Record<string, true>>({})
-  const groupKey = (g: RepositoryGroup) => g.value || '~none'
   const anyShut = groups.some((g) => closed[groupKey(g)])
   const toggleGroup = (g: RepositoryGroup, to?: boolean) =>
     setClosed((c) => {
@@ -372,6 +363,38 @@ function ConnectedList() {
       else next[k] = true
       return next
     })
+
+  // ── first show, grouped: the first N open groups' first batch starts right away (not only
+  // once in reach), and the page keeps its own loading state until groups AND all of those
+  // first batches are back, so the grouped list appears at once (feature-repository-list
+  // item 1, PR 646 follow-up). Kept against `asked`, the same key the page's own batches use,
+  // so a new filter, search, sort or grouping starts the coordinator over too.
+  const groupKeys = groups.map(groupKey).join('\u0000')
+  const firstKeys = useMemo(() => firstScreenGroups(groupKeys ? groupKeys.split('\u0000') : [], closed), [groupKeys, closed])
+  const [firstBatchFor, setFirstBatchFor] = useState<{ asked: string; byKey: Record<string, GroupBatchState> }>({ asked, byKey: {} })
+  const firstBatch = firstBatchFor.asked === asked ? firstBatchFor.byKey : {}
+  const onFirstBatch = useCallback(
+    (key: string, s: GroupBatchState) =>
+      setFirstBatchFor((prev) => {
+        const byKey = prev.asked === asked ? prev.byKey : {}
+        if (byKey[key] === s) return prev.asked === asked ? prev : { asked, byKey }
+        return { asked, byKey: { ...byKey, [key]: s } }
+      }),
+    [asked],
+  )
+
+  const body = listBody({
+    available: true,
+    forbidden: !!first?.forbidden,
+    error: list.failed && !first?.forbidden,
+    loading: group ? groupsLoading(group, !!first?.answer, list.loading, firstScreenReady(firstKeys, firstBatch)) : list.loading && !stale,
+    shown: group ? groups.length : rows.length,
+    all: answer?.all ?? 0,
+    filtersOn,
+    query,
+  })
+  const inProcess = answer?.inProcess ?? []
+  const cols = columnsFor(group)
 
   const from = location.search
   const openRow = (r: RepositoryRow) => navigate(`/repository/${encodeURIComponent(r.id)}`, { state: { from } })
@@ -725,7 +748,12 @@ function ConnectedList() {
             {inProcess.map((x) => (
               <InProcessLine key={x.importId} x={x} cols={cols} />
             ))}
-            {body === 'rows' &&
+            {/* Grouped, the first-screen groups must mount and start reading as soon as the
+                groups themselves answer — even while `body` still says "loading" because those
+                groups' own first batches are not back yet — so the page's loading state can
+                actually clear once they are (see firstScreenReady). Hidden, not unmounted,
+                while the table itself stays hidden (`showTable`). */}
+            {(group ? !!first?.answer : body === 'rows') &&
               (group
                 ? groups.map((g) => {
                     const k = groupKey(g)
@@ -735,6 +763,8 @@ function ConnectedList() {
                         key={k}
                         g={g}
                         open={open}
+                        eager={firstKeys.includes(k)}
+                        onFirstBatch={onFirstBatch}
                         onToggle={(to) => toggleGroup(g, to)}
                         state={state}
                         today={today}
@@ -929,13 +959,18 @@ function InProcessLine({ x, cols }: { x: InProcessRow; cols: RepositoryColumn[] 
 // ─── Groups ──────────────────────────────────────────────────────────────────────
 
 /**
- * One group: its header, then its rows, read with `group` set to its value, 25 at a time, and
- * only once the header comes within reach, so grouping by a long list of counterparties does not
- * read every group at once.
+ * One group: its header, then its rows, read with `group` set to its value, 25 at a time.
+ * Normally only once the header comes within reach, so grouping by a long list of
+ * counterparties does not read every group at once — but the first N open groups (`eager`,
+ * from firstScreenGroups) read right away on first show, reporting their first batch's state up
+ * through `onFirstBatch` so the page knows when to stop showing its own loading state
+ * (feature-repository-list item 1).
  */
 function GroupSection({
   g,
   open,
+  eager,
+  onFirstBatch,
   onToggle,
   state,
   today,
@@ -948,6 +983,8 @@ function GroupSection({
 }: {
   g: RepositoryGroup
   open: boolean
+  eager: boolean
+  onFirstBatch: (key: string, s: GroupBatchState) => void
   onToggle: (to?: boolean) => void
   state: RepositoryUrlState
   today: string
@@ -959,7 +996,7 @@ function GroupSection({
   removedIds: Set<string>
 }) {
   const ref = useRef<HTMLDivElement>(null)
-  const reached = useInReach(ref, open)
+  const reached = useInReach(ref, open) || eager
   const name = g.name || (state.group === 'counterparty' ? 'No counterparty' : g.value)
   return (
     <>
@@ -1009,6 +1046,7 @@ function GroupSection({
           onDownload={onDownload}
           onDeleteRequest={onDeleteRequest}
           removedIds={removedIds}
+          onFirstBatch={onFirstBatch}
         />
       )}
     </>
@@ -1024,6 +1062,7 @@ function GroupRows({
   onDownload,
   onDeleteRequest,
   removedIds,
+  onFirstBatch,
 }: {
   g: RepositoryGroup
   state: RepositoryUrlState
@@ -1033,9 +1072,17 @@ function GroupRows({
   onDownload: (r: RepositoryRow) => void
   onDeleteRequest: (r: RepositoryRow) => void
   removedIds: Set<string>
+  onFirstBatch: (key: string, s: GroupBatchState) => void
 }) {
   const asked = JSON.stringify([state, today, g.value])
   const { at, list, loadMore, onBatch } = useBatches(asked)
+  // the first batch's own state, reported up so a page-level coordinator can tell when every
+  // first-screen group is back (ready or errored), whether this group is eager or reached by
+  // scroll — reporting is cheap, and only the eager keys the page watches ever matter to it.
+  const key = groupKey(g)
+  useEffect(() => {
+    onFirstBatch(key, list.failed ? 'error' : list.loading ? 'loading' : 'ready')
+  }, [key, list.loading, list.failed, onFirstBatch])
   return (
     <>
       {list.rows

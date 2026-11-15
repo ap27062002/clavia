@@ -443,7 +443,7 @@ function UploadCard({ b, api, onGone }: { b: UploadBatch; api: UploadsApi; onGon
           </li>
         ))}
       </ol>
-      <ol className="wc-steps rp-wc-files" aria-label="Files" aria-live="polite">
+      <ol className={`wc-steps rp-wc-files${lines.length > 8 ? ' is-long' : ''}`} aria-label="Files" aria-live="polite">
         {lines.map((l, i) => (
           <FileLine key={`${l.fileName}:${i}`} l={l} />
         ))}

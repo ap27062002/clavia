@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { columnsFor, documentsWord, gridOf, groupsLoading, inRange, listBody, nextSort, pickDay, rangeLine } from './repositoryView'
+import {
+  columnsFor,
+  documentsWord,
+  firstScreenGroups,
+  firstScreenReady,
+  gridOf,
+  groupsLoading,
+  inRange,
+  listBody,
+  nextSort,
+  pickDay,
+  rangeLine,
+} from './repositoryView'
 
 describe('the columns (feat.repository-list.scope.table)', () => {
   it('are Name, Counterparty, Type, Status, End date and Source', () => {
@@ -61,6 +73,40 @@ describe('the grouped view never flashes the empty state while it loads (feature
   })
   it('grouped, answered and settled: not loading', () => {
     expect(groupsLoading('type', true, false)).toBe(false)
+  })
+  // the first-screen groups' own first batches hold the page's loading state open too
+  it('grouped, answered and settled, but the first-screen groups are still reading: loading', () => {
+    expect(groupsLoading('type', true, false, false)).toBe(true)
+  })
+  it('grouped, answered and settled, and the first-screen groups are all back: not loading', () => {
+    expect(groupsLoading('type', true, false, true)).toBe(false)
+  })
+})
+
+describe('the first screen of a grouped list appears at once (PR 646 follow-up)', () => {
+  it('the first N open groups, in order, are the first-screen groups', () => {
+    const keys = ['a', 'b', 'c', 'd']
+    expect(firstScreenGroups(keys, {}, 2)).toEqual(['a', 'b'])
+    expect(firstScreenGroups(keys, {}, 10)).toEqual(keys)
+  })
+  it('a closed group is skipped, so the next open one takes its place', () => {
+    expect(firstScreenGroups(['a', 'b', 'c', 'd'], { b: true }, 2)).toEqual(['a', 'c'])
+  })
+  it('the default N comfortably covers a first screen', () => {
+    expect(firstScreenGroups(Array.from({ length: 20 }, (_, i) => String(i)), {}).length).toBe(12)
+  })
+
+  it('not ready until every first-screen key has reported something other than loading', () => {
+    expect(firstScreenReady(['a', 'b'], {})).toBe(false)
+    expect(firstScreenReady(['a', 'b'], { a: 'ready' })).toBe(false)
+    expect(firstScreenReady(['a', 'b'], { a: 'ready', b: 'loading' })).toBe(false)
+  })
+  it('ready once every first-screen key is back, with rows or with an error', () => {
+    expect(firstScreenReady(['a', 'b'], { a: 'ready', b: 'ready' })).toBe(true)
+    expect(firstScreenReady(['a', 'b'], { a: 'ready', b: 'error' })).toBe(true)
+  })
+  it('vacuously ready with no first-screen groups (ungrouped, or no groups yet)', () => {
+    expect(firstScreenReady([], {})).toBe(true)
   })
 })
 

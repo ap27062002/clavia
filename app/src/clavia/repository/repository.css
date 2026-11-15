@@ -77,8 +77,11 @@
    it. A `::before` inside the OL is itself subject to that 34px padding, so it starts exactly
    where the file rows do. `max-height`/`overflow-y` stay (item 12: a `scrollbar-gutter` and a
    fixed cap so the bar never toggles the content's own width as a line's text reflows). */
-.rp-wc-files { max-height: 260px; overflow-y: auto; scrollbar-gutter: stable; }
-.rp-wc-files::before { content: ''; display: block; height: 1px; margin: 0 0 12px; background: var(--line-soft); }
+/* as the prototype: a top border on the list itself; a scroll box only for a long batch, so a
+   spinning icon on one line never toggles a scrollbar */
+.rp-wc-files { padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.rp-wc-files.is-long { max-height: 260px; overflow-y: auto; overscroll-behavior: contain; }
+.rp-wc-files .wc-ic-slot { overflow: hidden; }
 .rp-wc-foot { display: grid; gap: 4px; padding-left: 34px; }
 .rp-wc-foot:empty { display: none; }
 .rp-wc-warn, .rp-wc-res, .rp-wc-err { margin: 0; font-size: 12.5px; color: var(--text-soft); }
@@ -110,13 +113,11 @@
 .rp-divider:hover, .rp-divider:focus-visible { background: var(--line-strong); outline: 0; }
 .rp-divider::before { content: ''; position: absolute; inset: 0 -4px; }
 
-/* The switcher button (item 9): Intake's own `.rqp-bar-l .rqp-docsw` keeps it only as wide as
-   its name because the header there also holds a version chip beside it. The Repository's
-   header holds nothing else, so the switcher should take all the free width instead — the
-   selectors below are two classes deeper than Intake's (`.rqp.rp-doc …`), so they win
-   regardless of which stylesheet loads first. */
+/* The switcher button (item 9): the left of the header takes the free width, but the button
+   itself is only as wide as the name (so its hover is too), truncating only when the name is
+   longer than the space; two classes deeper than Intake's rule so it wins either load order. */
 .rqp.rp-doc .rqp-bar-l { flex: 1 1 auto; min-width: 0; }
-.rqp.rp-doc .rqp-docsw { flex: 1 1 auto; min-width: 0; max-width: none; }
+.rqp.rp-doc .rqp-docsw { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 
 .rp-st-term { gap: 8px; }
 .rp-st-undo { font-size: 12.5px; }
