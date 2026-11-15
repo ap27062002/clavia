@@ -9,7 +9,7 @@ who_may: [actor.requester, actor.lawyer, actor.legal-admin, actor.channel, actor
 started_from: [screen.request-form.submit]
 started_by: []
 touches: [legal-request.l.submitter, legal-request.l.templates, legal-activity.l.request, legal-activity.l.who]
-writes_fields: [legal-intake-settings.f.next-number, legal-request.f.number, legal-request.f.title, legal-request.f.type, legal-request.f.pipe, legal-request.f.stage, legal-request.f.status, legal-request.f.urgent, legal-request.f.due, legal-request.f.received, legal-request.f.source, legal-request.f.where, legal-request.f.submitter, legal-request.f.handling, legal-request.f.delegated-to, legal-request.f.followers, legal-request.f.linked-to, legal-request.f.detail, legal-request.f.counterparty, legal-request.f.counterparty-name, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.paper, legal-request.f.template-ids, legal-request.f.document-count, legal-request.f.last-activity-at, legal-request.f.open-comments, legal-request.f.signed-count, legal-request.f.portal-token, legal-request.f.thread, legal-request.f.assignee-name, legal-request.f.rule-name, legal-request.f.submitted-at, legal-request.f.missing, legal-request.f.ready, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at, legal-activity.f.rule]
+writes_fields: [legal-intake-settings.f.next-number, legal-request.f.number, legal-request.f.title, legal-request.f.type, legal-request.f.pipe, legal-request.f.stage, legal-request.f.status, legal-request.f.urgent, legal-request.f.due, legal-request.f.received, legal-request.f.source, legal-request.f.where, legal-request.f.submitter, legal-request.f.handling, legal-request.f.delegated-to, legal-request.f.followers, legal-request.f.linked-to, legal-request.f.detail, legal-request.f.counterparty, legal-request.f.counterparty-name, legal-request.f.deal, legal-request.f.deal-name, legal-request.f.paper, legal-request.f.template-ids, legal-request.f.document-count, legal-request.f.last-activity-at, legal-request.f.open-comments, legal-request.f.signed-count, legal-request.f.portal-token, legal-request.f.thread, legal-request.f.assignee, legal-request.f.assignee-name, legal-request.f.rule-name, legal-request.f.submitted-at, legal-request.f.missing, legal-request.f.ready, legal-activity.f.request-id, legal-activity.f.who, legal-activity.f.ev, legal-activity.f.what, legal-activity.f.at, legal-activity.f.rule]
 writes_history: [kind.legal-activity-ev.submit, kind.legal-activity-ev.clavia]
 edits_kinds: []
 status: draft
@@ -628,6 +628,58 @@ only ever run at the moment a request is made, when no person has picked anybody
 to run them again. A caller that has already routed the request itself is honoured rather than
 overruled, which is the same ruling read from the other end.
 
+#### legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once · A request somebody on the legal team raises is assigned to them as it is stored
+**When** the person filing a request is on the legal team, **the system shall** store the request with that person as its owner, naming them in both the owner's key and the owner's name, and **shall** let no routing rule pick an owner for it, so a lawyer or a legal admin who raises their own work holds it from the moment it exists and never waits in Unassigned for somebody to hand it to them; a request filed by anybody who is not on the legal team is routed as it is today.
+
+```rule
+id: legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once
+ears: event
+uses: [legal-request.f.assignee, legal-request.f.assignee-name, legal-request.f.submitter]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-intake-settings-create-request-legal-raises-its-own]
+examples: [legal-intake-settings.legal-intake-create-request.x.a-lawyer-raises-her-own-request]
+proofs: []
+sources:
+  - pm:answers.md "a request raised by somebody on the legal team is assigned to that person as it is stored"
+  - pm:request-2026-11-15-legal-raises-its-own.md "a request raised by a legal team member is auto assigned to that user"
+```
+
+**This is work the developers owe, and it is the first thing on this run that reads who the submitter
+is.** Nothing deployed looks at whether the person filing is on the legal team: the rules read the
+type, the paper and their own conditions, and the owner comes from them alone
+(legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits). Since
+LB-113 the routing that counts runs on the server after the row is stored, so the owner this rule
+sets and the rules that would otherwise set one are two separate automations, and the second must
+leave the first alone — which
+legal-intake-settings.legal-intake-create-request.r.a-hand-picked-owner-is-never-overwritten already
+says for an owner a person chose.
+
+**Who may press Assign is untouched.** Only a legal admin may assign a request
+(dec.2026-11-02.who-may-change-a-request), and this changes nothing about that: it is the system
+giving the raiser their own work at the moment of creation, not a person pressing anything. A lawyer
+who raises a request therefore holds it and cannot pass it on; a legal admin can.
+
+#### legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing · What else a request legal raised takes from the routing rules is not settled
+**While** a request that legal raised is being routed, **the system shall** behave as q.legal-intake-settings-create-request-what-else-routing-gives-a-legal-raised-request is answered, because the owner is settled and the due date and the handling are not: read strictly against the rule that leaves a hand-picked owner alone, such a request would come out with an owner, no due date and no handling at all.
+
+```rule
+id: legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing
+ears: state
+uses: [legal-request.f.due, legal-request.f.due-source, legal-request.f.handling, legal-request.f.rule-name]
+cases: []
+states: []
+status: unknown
+decision: none
+questions: [q.legal-intake-settings-create-request-what-else-routing-gives-a-legal-raised-request, q.legal-intake-settings-create-request-a-legal-member-files-for-somebody-else]
+examples: [legal-intake-settings.legal-intake-create-request.x.a-legal-raised-request-reaches-routing]
+proofs: []
+sources:
+  - pm:request-2026-11-15-legal-raises-its-own.md "Her words settle the owner and nothing more."
+```
+
 #### legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger · The run works out who is calling it and refuses a caller who may not act
 **If** a caller who may not file a request calls this run, **then the system shall** refuse and write nothing, resolving who is calling first, and **shall** refuse a caller that files for somebody who is not themselves unless that caller is allowed to file for others.
 
@@ -1003,6 +1055,39 @@ proof: none
 ```
 
 ```example
+id: legal-intake-settings.legal-intake-create-request.x.a-lawyer-raises-her-own-request
+rules: [legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once]
+case: who-may
+states: []
+given:
+  - Grace is a lawyer on the legal team, and no routing rule names her
+  - she opens the request form herself to open an NDA with Northwind Ltd, because the deal came to her directly
+when: she submits the form
+then:
+  - the request is stored with Grace as its owner, her handle in the owner's key and her name beside it
+  - no routing rule is allowed to pick an owner for it, so the Everything else rule does not leave it in Unassigned
+  - the status is left at the opening one, as routing would leave it, so the request reads New with Grace's name on it
+  - read back: the Intake list, opened next, shows the new request as New with Grace in its Assigned to column and nothing in Unassigned
+proof: none
+```
+
+```example
+id: legal-intake-settings.legal-intake-create-request.x.a-legal-raised-request-reaches-routing
+rules: [legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing]
+case: outside
+states: []
+given:
+  - Grace's own NDA request has been stored with her as its owner, by the rule above
+  - the server's routing run is called on the stored row, as it is for every request since LB-113
+when: the routing run reads a request whose owner is already set
+then:
+  - what it does is not written: the rule that leaves a hand-picked owner alone would have it change nothing, which would leave the request with no due date and no handling at all
+  - the plain reading is that only the owner is settled and the rest of routing still runs, but the PM did not say so
+  - read back: nothing can be read back until q.legal-intake-settings-create-request-what-else-routing-gives-a-legal-raised-request is answered; a developer who reaches this corner asks rather than choosing
+proof: none
+```
+
+```example
 id: legal-intake-settings.legal-intake-create-request.x.a-stranger-files-for-somebody-else
 rules: [legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger]
 case: who-may
@@ -1065,6 +1150,43 @@ their rows.
 | legal-intake-settings.legal-intake-create-request.t.submitted-toast | screen.request-form.submit | the request number, then either a name saying who has it or the words that it waits in Unassigned | the name shown is the one the browser's own reading of the routing rules picked, and the run stores that same name because the form sends its answer in; so the words match the record, while the rules behind them are the ones on the routing-rule record and not the ones this run would otherwise have used | legal-intake-settings.legal-intake-create-request.r.routes-by-the-first-rule-that-fits | yes |
 
 ## 8. Open questions
+
+```question
+id: q.legal-intake-settings-create-request-legal-raises-its-own
+blocks: [legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once]
+ask: When somebody on the legal team raises a request themselves, who holds it — the routing rules' pick, as today, or the person who raised it?
+options: [the person who raised it, assigned as the request is stored, with no rule picking an owner; the routing rules decide as they do for a business requester, and a legal member who wants their own request takes it afterwards; the person who raised it, unless a rule names somebody else, in which case the rule wins]
+recommended: the person who raised it, assigned as the request is stored, with no rule picking an owner
+default_if_no_answer: the person who raised it, assigned as the request is stored, with no rule picking an owner
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: the recommended option — pm:answers.md "a request raised by somebody on the legal team is assigned to that person as it is stored". Her words were pm:request-2026-11-15-legal-raises-its-own.md "a request raised by a legal team member is auto assigned to that user". A request raised by anybody who is not on the legal team is routed exactly as it is today. Two things her answer does not settle are asked below: what else routing still gives such a request, and what happens when a legal member files for somebody else
+```
+
+```question
+id: q.legal-intake-settings-create-request-what-else-routing-gives-a-legal-raised-request
+blocks: [legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing]
+ask: A request legal raised comes out of creation with its owner already set. Does the routing run that follows still give it a due date, a handling and a rule name, or does it leave the whole request alone as it does for an owner picked by hand? Read strictly, leaving it alone means a request with an owner, no due date and no handling.
+options: [routing still runs for everything but the owner, so the matched rule's working days and handling are stored and only the owner is left as it is; routing leaves the request entirely alone, and the raiser sets the due date and the handling by hand; the Everything else rule's days and handling are used for every legal-raised request, without matching any rule]
+recommended: routing still runs for everything but the owner, so the matched rule's working days and handling are stored and only the owner is left as it is
+default_if_no_answer: routing still runs for everything but the owner, so the matched rule's working days and handling are stored and only the owner is left as it is
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+```
+
+```question
+id: q.legal-intake-settings-create-request-a-legal-member-files-for-somebody-else
+blocks: [legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing]
+ask: This run accepts a submitter who is not the caller, so a legal admin can file a request on a business person's behalf and the row records the business person as the submitter. Whose request is that — the legal admin who raised it, or nobody, with routing deciding as usual? Your words name the raiser, which would hand legal admins every request they file for the business.
+options: [the request goes to whoever the row records as the submitter, so a request filed for a business person is routed as usual; the legal member who raised it holds it, whoever the submitter is, because they are the one who raised it; the legal member holds it only where they are also the submitter, and anything filed for somebody else is routed as usual]
+recommended: the legal member holds it only where they are also the submitter, and anything filed for somebody else is routed as usual
+default_if_no_answer: the legal member holds it only where they are also the submitter, and anything filed for somebody else is routed as usual
+door: two-way
+who: the PM, Apoorva Ankit
+status: open
+```
 
 ```question
 id: q.legal-intake-settings-re-route-and-a-hand-set-due
