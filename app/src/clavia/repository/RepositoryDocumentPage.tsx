@@ -163,11 +163,16 @@ function DateField({
   busy,
   onPick,
   onClear,
+  validate,
 }: {
   value: string
   busy?: boolean
   onPick: (iso: string) => void
   onClear?: () => void
+  /** OPT-IN (End date vs the Signed date, LB-877): given the YYYY-MM-DD a person just picked,
+   * return an error to refuse it in place, or nothing to let the pick through. Every other
+   * `DateField` (the custom date fields) passes none, so it keeps picking as it always has. */
+  validate?: (iso: string) => string | undefined
 }) {
   const { anchor, toggle, close } = useMenuAnchor()
   return (
@@ -182,10 +187,21 @@ function DateField({
           onPick={(d) => onPick(dateToDay(d))}
           onClose={close}
           onClear={onClear}
+          validate={validate && ((d) => validate(dateToDay(d)))}
         />
       )}
     </>
   )
+}
+
+/** LB-877: End date before the document's own Signed date is refused in the picker, with the
+ * signed date the page just read from Get — never a stale or typed-in one — and nothing is
+ * sent (legal-repository-document.set-end-date.r.refuses-a-day-before-the-signed-date). No
+ * Signed date (blank) means nothing to compare against, so every day is let through, same as
+ * before this ticket. */
+export function endDateBeforeSignedError(endDateIso: string, signedDateIso: string): string | undefined {
+  if (!signedDateIso || endDateIso >= signedDateIso) return undefined
+  return `End date can't be before the signed date (${formatDay(signedDateIso)}).`
 }
 
 /** The Status row: the worked-out status, or Terminated with its date and an Undo. */
@@ -668,7 +684,13 @@ function DocumentPage() {
                 {ro ? (
                   <span>{formatDay(d.endDate)}</span>
                 ) : (
-                  <DateField value={d.endDate} busy={saving} onPick={(v) => void run({ op: 'endDate', value: v })} onClear={() => void run({ op: 'endDate', value: '' })} />
+                  <DateField
+                    value={d.endDate}
+                    busy={saving}
+                    onPick={(v) => void run({ op: 'endDate', value: v })}
+                    onClear={() => void run({ op: 'endDate', value: '' })}
+                    validate={(v) => endDateBeforeSignedError(v, d.signedDate)}
+                  />
                 )}
               </Row>
               <Row label="Renewal">

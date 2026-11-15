@@ -5356,6 +5356,8 @@ body[data-bare] .br-pane { display: none; }
 .cv-cal-m:hover:enabled, .cv-cal-m:focus-visible { background: var(--tint); outline: 0; }
 .cv-cal-m:disabled { cursor: default; }
 
+.cv-cal-err { font-size: 12px; line-height: 1.4; color: var(--pos-walkaway); padding: 6px 2px 0; }
+
 .cv-cal-foot { display: flex; justify-content: flex-end; gap: 14px; padding-top: 8px; }
 
 /* Ask about a request: the copilot pads its composer 16px a side but its message rows

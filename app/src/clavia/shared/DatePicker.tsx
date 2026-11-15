@@ -94,6 +94,7 @@ export function DatePicker({
   onPick,
   onClose,
   onClear,
+  validate,
 }: {
   anchor: HTMLElement
   /** the day currently chosen, if any */
@@ -103,10 +104,18 @@ export function DatePicker({
   /** when given (and a value is chosen), a "Clear" link sits beside "Today" (e.g. Repository's
    * End date: legal-repository-document.set-end-date.r.clear-empties-the-end-date) */
   onClear?: () => void
+  /** OPT-IN (e.g. Repository's End date, LB-877): given the day a person just clicked (or
+   * "Today"), return an error to show in place of picking it, or nothing to let the pick
+   * through as before. Every other caller (Intake's `useDatePicker`) passes none, so it keeps
+   * picking on the first click exactly as it always has. */
+  validate?: (day: Date) => string | undefined
 }) {
   const today = new Date()
   // open on the chosen month, or on this one when nothing is chosen yet
   const [shown, setShown] = useState(() => new Date((value ?? today).getFullYear(), (value ?? today).getMonth(), 1))
+  // the message from `validate`, for the day most recently clicked — cleared on a good pick,
+  // and on Clear, so it never outlives the value it complained about
+  const [err, setErr] = useState<string>()
   // THREE VIEWS, because paging a month at a time is not navigation. Reaching a date two
   // years out took 24 presses; the month and year views make it three. The label in the
   // header is the way up — day → month → year — and picking narrows back down, which is the
@@ -126,6 +135,14 @@ export function DatePicker({
     )
 
   const choose = (d: Date) => {
+    const msg = validate?.(d)
+    if (msg) {
+      // refused in place: the calendar stays open on this day, nothing is sent
+      // (legal-repository-document.set-end-date.r.refuses-a-day-before-the-signed-date)
+      setErr(msg)
+      return
+    }
+    setErr(undefined)
     onPick(d)
     onClose()
   }
@@ -229,6 +246,14 @@ export function DatePicker({
         </div>
       )}
 
+      {/* role="alert" so a screen reader announces it the moment the refused click sets it,
+          with no need to move focus onto it */}
+      {err && (
+        <div className="cv-cal-err" role="alert">
+          {err}
+        </div>
+      )}
+
       <div className="cv-cal-foot">
         <button className="mx-link" type="button" onClick={() => choose(new Date())}>
           Today
@@ -238,6 +263,7 @@ export function DatePicker({
             className="mx-link"
             type="button"
             onClick={() => {
+              setErr(undefined)
               onClear()
               onClose()
             }}
