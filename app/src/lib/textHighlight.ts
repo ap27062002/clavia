@@ -31,6 +31,17 @@ function buildNormalizedMap(spans: string[]): { text: string; map: SourceLoc[] }
   const map: SourceLoc[] = []
   let lastWasSpace = true // collapses leading whitespace too
   spans.forEach((raw, spanIndex) => {
+    // A PDF's text content (react-pdf/pdf.js) often splits a sentence across spans at a line
+    // break with NO whitespace character at all on either side — two spans ending "...during
+    // the" and starting "twelve months..." would otherwise glue into "...during thetwelve...",
+    // never matching a needle that has a space there. Treat every span boundary as a potential
+    // word break: skipped (via `lastWasSpace`) when the previous span already ended on one, so
+    // this never adds a second space where a real one is already there.
+    if (spanIndex > 0 && !lastWasSpace) {
+      text += ' '
+      map.push({ spanIndex, charIndex: 0 })
+      lastWasSpace = true
+    }
     const folded = raw.replace(DASH_GLYPHS, '-')
     for (let charIndex = 0; charIndex < folded.length; charIndex += 1) {
       const ch = folded[charIndex]

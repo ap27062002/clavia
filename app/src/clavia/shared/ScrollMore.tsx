@@ -15,6 +15,7 @@ export function ScrollMore({
   onRetry,
   count,
   reach,
+  center,
 }: {
   /** what is shown, "1–50 of 132"; nothing to leave it out */
   say?: string
@@ -27,6 +28,8 @@ export function ScrollMore({
   count?: number
   /** how far ahead of the end the next batch is asked for; a list asks 800px ahead, a small popover only at its own end ('0px') */
   reach?: string
+  /** centred, as a narrow dropdown's own foot reads it (a list's wide foot stays at the right) */
+  center?: boolean
 }) {
   const end = useRef<HTMLDivElement>(null)
   // asks only while there is more and nothing is out or failed — a failed batch waits for
@@ -51,7 +54,7 @@ export function ScrollMore({
 
   if (!say && !hasMore && !loadingMore && !failed) return null
   return (
-    <div ref={end} className="flex items-center justify-end gap-3 px-4 py-2.5" aria-live="polite">
+    <div ref={end} className={`flex items-center gap-3 px-4 py-2.5 ${center ? 'justify-center' : 'justify-end'}`} aria-live="polite">
       {failed ? (
         <>
           <span className="mx-created">More could not be loaded.</span>

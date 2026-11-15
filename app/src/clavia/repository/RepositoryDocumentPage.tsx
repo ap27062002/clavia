@@ -21,6 +21,7 @@ import { FieldText, FieldPicker } from '@/clavia/intake/common'
 import { ChoiceMenu, Popover, TICK, useMenuAnchor } from '@/clavia/shared/Menus'
 import { DatePicker } from '@/clavia/shared/DatePicker'
 import { ScrollMore } from '@/clavia/shared/ScrollMore'
+import { Tip } from '@/clavia/shared/Tip'
 import { StatusCell, SourceCell } from './marks'
 import {
   REPOSITORY_PAGE_SIZE,
@@ -57,6 +58,20 @@ const RENEWAL_OPTIONS = [
 ]
 const TYPE_OPTIONS = REPOSITORY_TYPES.map((t) => ({ code: t, label: TYPE_LABEL[t] }))
 
+/** Intake's own download glyph (RequestPage.tsx's `DOWN_D`), so the two pages' Download reads
+ * the same (screen.repository-details.download). */
+const DownloadIc = () => (
+  <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7" />
+    <path d="M3 13.5h10" />
+  </svg>
+)
+const CloseIc = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+    <path d="M4 4l8 8M12 4l-8 8" />
+  </svg>
+)
+
 const MIN_SPLIT = 25
 const MAX_SPLIT = 75
 const DEFAULT_SPLIT = 48
@@ -72,6 +87,21 @@ export function dayToDate(iso: string): Date | undefined {
  * exact shape and refuse anything else with "Pick a day on the calendar."). */
 export function dateToDay(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/**
+ * What a clicked custom field marks in the document (legal-repository-field.r.a-click-
+ * highlights-the-source-passage): the server's own source sentence when it gave one, so the
+ * mark lands on the exact words the value was read from — and otherwise, rather than mark
+ * nothing, the field's plain value itself, which `findSentenceAcrossSpans` still matches case-
+ * and space-insensitively (item 7). No field (nothing clicked, or a Document Field, which
+ * never sets one) marks nothing.
+ */
+export function highlightTargetFor(field: RepositoryField | undefined): string {
+  // the server's `highlight` is the 70% rule (legal-repository-field.r.an-edited-value-highlights-only-while-close):
+  // a value edited far from what was read marks nothing; otherwise the read sentence, or the value itself when none came
+  if (!field || !field.highlight) return ''
+  return field.sourceSentence.trim() || field.value.trim()
 }
 
 /** A Document Fields row: a label and its value/control (the Intake detail row, `.rqd-c`). */
@@ -275,6 +305,7 @@ function CounterpartyField({
               {!loadingFirst && !read.error && (
                 <ScrollMore
                   reach="0px"
+                  center
                   hasMore={!!read.data?.hasMore}
                   loadingMore={loadingMore}
                   failed={false}
@@ -353,10 +384,15 @@ function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; on
 
   return (
     <>
-      <button className="rqp-docsw" type="button" aria-haspopup="dialog" aria-expanded={!!anchor} onClick={open} title={current.name}>
-        <span className="rqp-doc-n">{current.name}</span>
-        <span className="rqp-ver-c">{TICK}</span>
-      </button>
+      {/* item 9: the header holds nothing else here, so the button takes the free width
+          (repository.css's `.rqp.rp-doc .rqp-docsw`) and truncates only when it must — the
+          full name still reads on hover, as a styled tooltip (Tip), not only the title attribute */}
+      <Tip label={current.name}>
+        <button className="rqp-docsw" type="button" aria-haspopup="dialog" aria-expanded={!!anchor} onClick={open}>
+          <span className="rqp-doc-n">{current.name}</span>
+          <span className="rqp-ver-c">{TICK}</span>
+        </button>
+      </Tip>
       {anchor && (
         <Popover anchor={anchor} onClose={close} className="mx-fpop is-one rp-switcher" label="Switch document">
           <div className="mx-fpop-head">
@@ -395,6 +431,7 @@ function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; on
               {!loadingFirst && (
                 <ScrollMore
                   reach="0px"
+                  center
                   hasMore={!!read.data?.hasMore}
                   loadingMore={loadingMore}
                   failed={false}
@@ -476,13 +513,11 @@ function DocumentPage() {
   // repeats a Document Field").
   const visibleFields = shownFields(fields)
   // legal-repository-field.r.a-click-highlights-the-source-passage: only the clicked custom
-  // field's own passage, and only while the server says the value is still close enough to
-  // what it read (`highlight`) — otherwise (false, or no passage found in the file) nothing in
-  // the document is highlighted. A Document Field never sets `hlKey`, so this stays empty for
-  // those (legal-repository-field.r.a-click-highlights-the-source-passage: "a Document Field
-  // highlights nothing").
+  // field's own passage. A Document Field never sets `hlKey`, so this stays empty for those
+  // ("a Document Field highlights nothing"). `highlightTargetFor` keeps the server's 70% rule and
+  // falls back to the field's own value when no source sentence came back.
   const hlField = fields.find((f) => f.key === hlKey)
-  const highlightText = hlField?.highlight ? hlField.sourceSentence : ''
+  const highlightText = highlightTargetFor(hlField)
 
   const run = async (op: RepositoryUpdateOp, value: string, key?: string, confirmed?: boolean) => {
     if (!documentId) return
@@ -586,13 +621,7 @@ function DocumentPage() {
           <div className="br-top">
             <BackLink to={back} label="Repository" />
           </div>
-          <div className="rp-title-row">
-            <h1 className="br-title rp-title">{d.name}</h1>
-            {/* screen.repository-details.download */}
-            <button className="btn rp-title-download" type="button" onClick={() => void downloadDoc()}>
-              Download
-            </button>
-          </div>
+          <h1 className="br-title rp-title">{d.name}</h1>
 
           <section className="rqv">
             <h3 className="rqv-h">Document Fields</h3>
@@ -698,9 +727,20 @@ function DocumentPage() {
             />
           </div>
           <div className="rqp-bar-r">
-            <button className="rp-fold" type="button" aria-label="Close" onClick={() => navigate(back)}>
-              ×
-            </button>
+            {/* item 2: where the prototype puts Download — the header's own right side, beside
+                Close, not the title (screen.repository-details.download) */}
+            <Tip label="Download">
+              <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Download" onClick={() => void downloadDoc()}>
+                <DownloadIc />
+              </button>
+            </Tip>
+            {/* item 8: `.rqp-fold` (Intake's own close button, and the prototype's) carries the
+                hover state this lacked under the unrelated `.rp-fold` class */}
+            <Tip label="Close">
+              <button className="rqp-fold" type="button" aria-label="Close the document" onClick={() => navigate(back)}>
+                <CloseIc />
+              </button>
+            </Tip>
           </div>
         </header>
         <div className="rqp-scroll is-frame">

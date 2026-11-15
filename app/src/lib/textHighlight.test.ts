@@ -29,6 +29,15 @@ describe('findSentenceAcrossSpans', () => {
     expect(matchedText(spans, ranges)).toBe('The notice  period is 30  days from\n invoice.')
   })
 
+  it('treats a line break with no whitespace at all as a word break, so two spans never glue together (item 7)', () => {
+    // pdf.js often gives exactly this: two text-content items split mid-sentence at a line
+    // break, with no space character on either side of the split
+    const spans = ['This Agreement applies to information disclosed during the', 'twelve months after the Effective date.']
+    const ranges = findSentenceAcrossSpans(spans, 'the twelve months after the Effective date.')
+    expect(ranges).not.toBeNull()
+    expect(ranges!.map((r) => r.index)).toEqual([0, 1])
+  })
+
   it('tolerates extra/irregular whitespace in the rendered file', () => {
     const spans = ['Clause 9.1:   Payment   terms are  \n  net 30  days.']
     const ranges = findSentenceAcrossSpans(spans, 'Payment terms are net 30 days.')

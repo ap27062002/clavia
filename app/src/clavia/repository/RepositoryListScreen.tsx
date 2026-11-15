@@ -66,6 +66,7 @@ import {
   columnsFor,
   documentsWord,
   gridOf,
+  groupsLoading,
   inRange,
   listBody,
   nextSort,
@@ -341,12 +342,15 @@ function ConnectedList() {
   const answer = first?.answer ?? (stale ? held.current.answer : undefined)
 
   const filtersOn = activeFilterCount(filters) > 0
-  const groups = group ? (answer?.groups ?? []) : []
+  // Grouped, the groups come from THIS read alone — never from `held`, which may still carry
+  // an older (possibly ungrouped, or grouped a different way) answer while this one is in
+  // flight: reading its groups would flash "No documents yet." for a beat (item 1).
+  const groups = group ? (first?.answer?.groups ?? []) : []
   const body = listBody({
     available: true,
     forbidden: !!first?.forbidden,
     error: list.failed && !first?.forbidden,
-    loading: list.loading && !stale,
+    loading: group ? groupsLoading(group, !!first?.answer, list.loading) : list.loading && !stale,
     shown: group ? groups.length : rows.length,
     all: answer?.all ?? 0,
     filtersOn,

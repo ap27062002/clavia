@@ -8,6 +8,7 @@ import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes, useNavigate, type NavigateFunction } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { TooltipProvider } from '@/components/ui/tooltip'
 import type { RepositoryDocument, RepositoryField, RepositoryGetAnswer, RepositoryRead, RepositoryUpdateParams } from '@/data/repository'
 
 const doc = (id: string, name: string): RepositoryDocument => ({
@@ -74,10 +75,14 @@ beforeEach(async () => {
   await act(async () => {
     root.render(
       createElement(
-        MemoryRouter,
-        { initialEntries: ['/repository/d1'] },
-        createElement(Nav),
-        createElement(Routes, null, createElement(Route, { path: '/repository/:documentId', element: createElement(RepositoryDocumentPage) })),
+        TooltipProvider,
+        null,
+        createElement(
+          MemoryRouter,
+          { initialEntries: ['/repository/d1'] },
+          createElement(Nav),
+          createElement(Routes, null, createElement(Route, { path: '/repository/:documentId', element: createElement(RepositoryDocumentPage) })),
+        ),
       ),
     )
   })

@@ -8,7 +8,7 @@ import 'react-pdf/dist/esm/Page/TextLayer.css'
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { drawDocxInPage } from '@/clavia/shared/docxView/drawInPage'
 import * as XLSX from 'xlsx'
-import { AlertCircle, ChevronLeft, ChevronRight, Download } from 'lucide-react'
+import { AlertCircle, Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -279,9 +279,16 @@ function SheetView({ url, name }: { url: string; name: string }) {
   )
 }
 
+/**
+ * Every page in one scroller — like the prototype's own PDF pane (prototype/src/repository.js
+ * `mv-pdf-page`) and the chat's MediaViewer (clavia/chat/MediaViewer.tsx `PdfPane`), not one
+ * page at a time behind ‹ 1 / N › controls. All pages mount together (react-pdf renders each
+ * lazily as it scrolls into view), so the highlight search below only needs to find WHICH page
+ * holds the target and scroll to it — every page's own text layer is already in the DOM once it
+ * has rendered, whatever order that happens in.
+ */
 function PdfView({ url, name, highlightText }: { url: string; name: string; highlightText?: string }) {
   const [numPages, setNumPages] = useState(0)
-  const [page, setPage] = useState(1)
   const [failed, setFailed] = useState(false)
   const target = highlightText ?? ''
   // the page `target` was found on, once the search below locates it — null while searching,
@@ -299,26 +306,22 @@ function PdfView({ url, name, highlightText }: { url: string; name: string; high
   // Memoised so react-pdf doesn't re-fetch every render.
   const file = useMemo(() => ({ url, withCredentials: Boolean(API_BASE) }), [url])
   const scrollRef = useRef<HTMLDivElement>(null)
-  const textLayerRef = useRef<HTMLElement | null>(null)
+  // every page's own text-layer element, by page number, once it has rendered — a page can
+  // render (and so pick up a pending highlight) in any order, well after the search below
+  // already knows which page number it is looking for
+  const textLayers = useRef(new Map<number, HTMLElement>())
   // the already-loaded document, reused by the per-page text search below instead of a second
   // `getDocument` fetch/parse of the same file
   const pdfRef = useRef<PDFDocumentProxy | null>(null)
-  // the page actually on screen right now, read from inside the async search below (which can
-  // outlive several renders) without making `page` itself a dependency of that effect
-  const pageRef = useRef(page)
-  useEffect(() => {
-    pageRef.current = page
-  }, [page])
 
-  // Finds which page `target` reads from, one page at a time, stopping at the first match — the
-  // viewer only renders the page on screen, so a 150-page file's other 149 pages are read
-  // through pdf.js's own text content, not the DOM (legal-repository-field.r.a-click-highlights-
-  // the-source-passage; the "liability cap on page 7" example). Already on the matched page —
-  // apply the highlight directly; otherwise jump there, and `onRenderTextLayerSuccess` applies
-  // it once that page's text layer renders.
+  // Finds which page `target` reads from, one page at a time, stopping at the first match —
+  // through pdf.js's own text content, not the DOM, so a 150-page file's pages don't all need
+  // to have rendered first (legal-repository-field.r.a-click-highlights-the-source-passage; the
+  // "liability cap on page 7" example). Scrolls that page into view at once, and marks its text
+  // layer if it already exists, or leaves that to `onRenderTextLayerSuccess` once it renders.
   useEffect(() => {
     if (!target) {
-      applyHighlightToContainer(textLayerRef.current, '')
+      textLayers.current.forEach((layer) => applyHighlightToContainer(layer, ''))
       return
     }
     let cancelled = false
@@ -336,8 +339,9 @@ function PdfView({ url, name, highlightText }: { url: string; name: string; high
           if (findSentenceAcrossSpans(items, target)) {
             if (cancelled) return
             setHighlightPage(n)
-            if (pageRef.current === n) applyHighlightToContainer(textLayerRef.current, target)
-            else setPage(n)
+            scrollRef.current?.querySelector<HTMLElement>(`[data-page="${n}"]`)?.scrollIntoView({ block: 'center' })
+            const layer = textLayers.current.get(n)
+            if (layer) applyHighlightToContainer(layer, target)
             return
           }
         }
@@ -353,48 +357,36 @@ function PdfView({ url, name, highlightText }: { url: string; name: string; high
   if (failed) return <DownloadCard url={url} name={name} note="This PDF couldn't be previewed." />
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center justify-center gap-3 border-b p-2">
-        <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
-          <ChevronLeft className="size-4" />
-        </Button>
-        <span className="text-muted-foreground text-sm">
-          {page} / {numPages || '…'}
-        </span>
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={page >= numPages}
-          onClick={() => setPage((value) => value + 1)}
-        >
-          <ChevronRight className="size-4" />
-        </Button>
-      </div>
-      <div ref={scrollRef} className="bg-muted flex-1 overflow-auto p-4">
-        <Document
-          file={file}
-          loading={<Loading />}
-          onLoadSuccess={(doc) => {
-            setNumPages(doc.numPages)
-            pdfRef.current = doc
-          }}
-          onLoadError={() => setFailed(true)}
-          className="flex justify-center"
-        >
-          <Page
-            pageNumber={page}
-            renderTextLayer
-            renderAnnotationLayer
-            onRenderTextLayerSuccess={() => {
-              const layer = scrollRef.current?.querySelector<HTMLElement>('.react-pdf__Page__textContent')
-              textLayerRef.current = layer ?? null
-              if (highlightPage !== null && page === highlightPage) {
-                applyHighlightToContainer(textLayerRef.current, target)
-              }
-            }}
-          />
-        </Document>
-      </div>
+    <div ref={scrollRef} className="bg-muted h-full overflow-auto p-4">
+      <Document
+        file={file}
+        loading={<Loading />}
+        onLoadSuccess={(doc) => {
+          setNumPages(doc.numPages)
+          pdfRef.current = doc
+        }}
+        onLoadError={() => setFailed(true)}
+        className="flex flex-col items-center gap-4"
+      >
+        {Array.from({ length: numPages }, (_, i) => {
+          const n = i + 1
+          return (
+            <div key={n} data-page={n}>
+              <Page
+                pageNumber={n}
+                renderTextLayer
+                renderAnnotationLayer
+                onRenderTextLayerSuccess={() => {
+                  const layer = scrollRef.current?.querySelector<HTMLElement>(`[data-page="${n}"] .react-pdf__Page__textContent`)
+                  if (!layer) return
+                  textLayers.current.set(n, layer)
+                  if (highlightPage === n) applyHighlightToContainer(layer, target)
+                }}
+              />
+            </div>
+          )
+        })}
+      </Document>
     </div>
   )
 }

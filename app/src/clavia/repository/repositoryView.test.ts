@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { columnsFor, documentsWord, gridOf, inRange, listBody, nextSort, pickDay, rangeLine } from './repositoryView'
+import { columnsFor, documentsWord, gridOf, groupsLoading, inRange, listBody, nextSort, pickDay, rangeLine } from './repositoryView'
 
 describe('the columns (feat.repository-list.scope.table)', () => {
   it('are Name, Counterparty, Type, Status, End date and Source', () => {
@@ -44,6 +44,23 @@ describe('what shows in place of the rows (legal-repository-document.r.nothing-m
   })
   it('rows are rows', () => {
     expect(listBody({ ...base, shown: 3, filtersOn: true, query: 'x' })).toBe('rows')
+  })
+})
+
+describe('the grouped view never flashes the empty state while it loads (feature-repository-list item 1)', () => {
+  it('not grouped: never the groups loading state, whatever else is true', () => {
+    expect(groupsLoading('', false, true)).toBe(false)
+    expect(groupsLoading('', true, false)).toBe(false)
+  })
+  it('grouped, with no answer yet for THIS ask: loading, even if an old answer is held', () => {
+    expect(groupsLoading('type', false, false)).toBe(true)
+    expect(groupsLoading('type', false, true)).toBe(true)
+  })
+  it('grouped, still reading: loading, even once an answer for this ask exists', () => {
+    expect(groupsLoading('counterparty', true, true)).toBe(true)
+  })
+  it('grouped, answered and settled: not loading', () => {
+    expect(groupsLoading('type', true, false)).toBe(false)
   })
 })
 

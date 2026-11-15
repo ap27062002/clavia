@@ -63,8 +63,13 @@ function usePopover(anchor: HTMLElement, onClose: (how: PopoverClose) => void, a
         ? anchor.getBoundingClientRect()
         : { left: atLeft, right: atLeft, top: atTop, bottom: atBottom }
     if (span) {
+      // Never narrower than a plain menu's own floor (`.menu`'s `min-width`, 210px): a short
+      // value's anchor (Status's "Active") is narrower than that, and spanning exactly to it
+      // left no room for the tick beside the label, so it overlapped the text (item 6). A wide
+      // anchor (Type, Renewal's full-row `rqv-pick`) already clears 210px, so this changes
+      // nothing for it.
       m.style.minWidth = '0'
-      m.style.width = `${a.right - a.left}px`
+      m.style.width = `${Math.max(a.right - a.left, 210)}px`
     }
     const below = innerHeight - a.bottom > m.offsetHeight + 16
     m.style.top = `${below ? a.bottom + 6 : Math.max(12, a.top - m.offsetHeight - 6)}px`

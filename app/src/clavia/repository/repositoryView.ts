@@ -77,6 +77,19 @@ export function listBody(s: {
 /** "1 document", "3 documents": what a group header says to a screen reader. */
 export const documentsWord = (n: number) => `${n} ${n === 1 ? 'document' : 'documents'}`
 
+/**
+ * Grouped, whether the list should show its OWN loading state rather than any groups at all —
+ * true until the current grouped read (this exact ask: filters, search, sort AND group) has its
+ * own answer, even while an older answer (from before the grouping changed, or from no grouping
+ * at all) is still held and faded in behind the table for the plain row view. Without this, a
+ * switch into grouping — or between one grouping and another — would read the OLD held answer's
+ * (empty, or wrongly-shaped) groups for a beat and flash "No documents yet." before the real
+ * groups arrive (feature-repository-list item 1: "never flash the empty state while loading").
+ */
+export function groupsLoading(group: RepositoryGroupBy | '', hasCurrentAnswer: boolean, listLoading: boolean): boolean {
+  return !!group && (!hasCurrentAnswer || listLoading)
+}
+
 // ─── The custom End date range (legal-repository-document.r.a-custom-range-includes-both-ends) ──
 
 export interface RangePicks {
