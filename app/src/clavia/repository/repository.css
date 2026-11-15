@@ -157,3 +157,6 @@
 .rp-switcher-row .mx-fpop-t { width: 100%; text-align: left; flex: none; }
 .rp-switcher-sub { display: block; width: 100%; text-align: left; font-size: 12px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-switcher-note { padding: 10px 12px; font-size: 12.5px; color: var(--text-faint); }
+
+/* "All N" while a read is out: the last N, faint, never a hard 0 (LB-850) */
+.rp-all .mx-dd-n.is-reading { color: var(--text-faint); }

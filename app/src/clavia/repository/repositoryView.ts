@@ -98,6 +98,42 @@ export function groupsLoading(
   return !!group && (!hasCurrentAnswer || listLoading || !firstScreenDone)
 }
 
+/**
+ * Grouped, whether a new read (a filter, search or sort under the SAME grouping) keeps the
+ * groups last shown on screen, faded and taking no clicks, until its own groups and first
+ * batches are back — as the plain list and Intake's list keep their rows (feat.repository-list
+ * .scope.same-as-intake, LB-850). A new grouping, a refusal or a failure still shows its own state.
+ */
+export function keepHeldGroups(s: {
+  group: RepositoryGroupBy | ''
+  /** the grouping the held groups were read under, or '' when none are held */
+  heldGroup: RepositoryGroupBy | ''
+  /** the current grouped read is still out (groupsLoading) */
+  waiting: boolean
+  failed: boolean
+  forbidden: boolean
+}): boolean {
+  return !!s.group && s.waiting && !s.failed && !s.forbidden && s.heldGroup === s.group
+}
+
+/** The "All N" the toolbar shows, and when the answer it came from was read from the server. */
+export interface SeenCount {
+  n?: number
+  at: number
+}
+
+/**
+ * "All N" is the number of documents the person can see, the same whatever the filters, search,
+ * sort or grouping (legal-repository-document.r.all-n-clears-filters-only). So it takes the
+ * NEWEST answer's number: an older answer the cache shows for a moment never puts back an older
+ * N (12 grouped by Counterparty, 11 by Type at once, LB-850), and while a read is out the last N stays.
+ */
+export function newestCount(seen: SeenCount, n: number | undefined, at: number | undefined): SeenCount {
+  if (n === undefined) return seen
+  const t = at ?? 0
+  return seen.n === undefined || t >= seen.at ? (seen.n === n && seen.at === t ? seen : { n, at: t }) : seen
+}
+
 /** A group's first batch (offset 0): still reading, back with rows, or back with an error. */
 export type GroupBatchState = 'loading' | 'ready' | 'error'
 

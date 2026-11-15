@@ -793,6 +793,8 @@ export interface RepositoryRead<T> {
   /** the reason, when the read failed or was refused */
   error?: string
   data?: T
+  /** when `data` was read from the server (ms); a cached answer carries its own, older time */
+  updatedAt?: number
   refetch: () => unknown
 }
 
@@ -818,10 +820,16 @@ function useLiveList(params: RepositoryListParams | null): RepositoryRead<Reposi
   // ONE request object per asked list: a request built fresh each render is a new query each render
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const request = useMemo(() => callRequest(binding, params ?? {}), [binding, key])
-  const { data, isLoading, error, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!params } })
+  // staleTime 0: an answer the cache still holds from earlier (the app's default keeps one fresh
+  // for 30 s) shows at once but is always asked for again, so going back to a grouping or a
+  // filter seen a moment ago never leaves that older answer, or its older "All N", on screen (LB-850)
+  const { data, dataUpdatedAt, isLoading, error, refetch } = useExecuteWorkflowNode(request, { query: { enabled: !!params, staleTime: 0 } })
   return useMemo(
-    () => readOf(data === undefined ? undefined : parseListAnswer(data), isLoading, error, refetch, 'The Repository could not be read.'),
-    [data, isLoading, error, refetch],
+    () => ({
+      ...readOf(data === undefined ? undefined : parseListAnswer(data), isLoading, error, refetch, 'The Repository could not be read.'),
+      updatedAt: dataUpdatedAt || undefined,
+    }),
+    [data, dataUpdatedAt, isLoading, error, refetch],
   )
 }
 

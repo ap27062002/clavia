@@ -7,7 +7,9 @@ import {
   gridOf,
   groupsLoading,
   inRange,
+  keepHeldGroups,
   listBody,
+  newestCount,
   nextSort,
   pickDay,
   rangeLine,
@@ -138,5 +140,41 @@ describe('the custom range (legal-repository-document.r.a-custom-range-includes-
     expect(inRange(p, '2026-03-10')).toBe(true)
     expect(inRange(p, '2026-03-20')).toBe(true)
     expect(inRange(p, '2026-03-21')).toBe(false)
+  })
+})
+
+describe('LB-850: a new read keeps what is on screen', () => {
+  const base = { group: 'counterparty' as const, heldGroup: 'counterparty' as const, waiting: true, failed: false, forbidden: false }
+  it('grouped, a new filter, search or sort keeps the groups last shown while its read is out', () => {
+    expect(keepHeldGroups(base)).toBe(true)
+  })
+  it('lets the new groups show once they are back', () => {
+    expect(keepHeldGroups({ ...base, waiting: false })).toBe(false)
+  })
+  it('a new grouping, a failure, a refusal or nothing held shows its own state', () => {
+    expect(keepHeldGroups({ ...base, heldGroup: 'type' })).toBe(false)
+    expect(keepHeldGroups({ ...base, heldGroup: '' })).toBe(false)
+    expect(keepHeldGroups({ ...base, failed: true })).toBe(false)
+    expect(keepHeldGroups({ ...base, forbidden: true })).toBe(false)
+    expect(keepHeldGroups({ ...base, group: '' })).toBe(false)
+  })
+})
+
+describe('LB-850: "All N" stays steady', () => {
+  it('keeps the last N while a read is out', () => {
+    const seen = newestCount({ at: 0 }, 12, 1000)
+    expect(newestCount(seen, undefined, undefined)).toBe(seen)
+    expect(seen.n).toBe(12)
+  })
+  it('an older answer from the cache never puts back an older N', () => {
+    const seen = newestCount({ at: 0 }, 12, 2000)
+    expect(newestCount(seen, 11, 1000).n).toBe(12)
+  })
+  it('a newer answer moves it', () => {
+    const seen = newestCount({ at: 0 }, 11, 1000)
+    expect(newestCount(seen, 12, 2000)).toEqual({ n: 12, at: 2000 })
+  })
+  it('knows nothing before the first answer', () => {
+    expect(newestCount({ at: 0 }, undefined, undefined).n).toBeUndefined()
   })
 })

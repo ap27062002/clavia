@@ -13,7 +13,7 @@
 // NOT IN THIS SLICE, and drawn off: a row's or a group's Download and Delete
 // (feat.repository-download-and-delete), and the SharePoint and Google Drive pickers. The details
 // page is a placeholder (RepositoryDocumentPage).
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import {
@@ -71,13 +71,16 @@ import {
   groupKey,
   groupsLoading,
   inRange,
+  keepHeldGroups,
   listBody,
+  newestCount,
   nextSort,
   pickDay,
   rangeLine,
   type GroupBatchState,
   type RangePicks,
   type RepositoryColumn,
+  type SeenCount,
 } from './repositoryView'
 import './repository.css'
 
@@ -130,7 +133,13 @@ const UploadIc = () => (
 )
 
 /** One batch's read, with the whole answer the first batch carries (counts, facets, groups, In process). */
-type ListBatchRead = BatchRead<RepositoryRow> & { answer?: RepositoryList; forbidden?: boolean; reason?: string }
+type ListBatchRead = BatchRead<RepositoryRow> & { answer?: RepositoryList; forbidden?: boolean; reason?: string; updatedAt?: number }
+
+/** The last "All N" seen, kept while the page is away so coming back shows it at once (LB-850). */
+let lastAll: SeenCount = { at: 0 }
+
+/** The groups last shown, kept while a new read under the same grouping is out (LB-850). */
+type HeldGroupsView = { group: RepositoryGroupBy; groups: RepositoryGroup[]; byKey: Record<string, RepositoryRow[]> }
 type Batches = { asked: string; at: number; batches: Record<number, ListBatchRead> }
 
 /**
@@ -184,6 +193,7 @@ function ListBatch({
         answer: read.data,
         forbidden: read.forbidden,
         reason: read.error,
+        updatedAt: read.updatedAt,
       }),
     [at, read, onRead],
   )
@@ -383,13 +393,45 @@ function ConnectedList() {
     [asked],
   )
 
+  // ── grouped, a new filter, search or sort keeps the groups last shown, faded, until its own
+  // groups and first batches are back (as the plain list does above, and Intake's list does), so
+  // the table never blanks to a spinner on every click (LB-850). A new grouping still waits on
+  // its own loading state: the held groups are of another kind.
+  const groupRows = useRef<{ asked: string; byKey: Record<string, RepositoryRow[]> }>({ asked, byKey: {} })
+  if (groupRows.current.asked !== asked) groupRows.current = { asked, byKey: {} }
+  const onGroupRows = useCallback((key: string, got: RepositoryRow[]) => {
+    groupRows.current.byKey[key] = got
+  }, [])
+  const waiting = groupsLoading(group, !!first?.answer, list.loading, firstScreenReady(firstKeys, firstBatch))
+  const heldGroups = useRef<HeldGroupsView | null>(null)
+  if (group && !waiting && !list.failed && !first?.forbidden) {
+    // an empty answer is not held: its "nothing matches" would stand in for the next read's
+    heldGroups.current = groups.length ? { group, groups, byKey: groupRows.current.byKey } : null
+  }
+  const keepGroups = keepHeldGroups({
+    group,
+    heldGroup: heldGroups.current?.group ?? '',
+    waiting,
+    failed: list.failed,
+    forbidden: !!first?.forbidden,
+  })
+  const heldView = keepGroups ? heldGroups.current : null
+
+  // ── "All N": the newest answer's, steady while a read is out and when the page is opened again (LB-850) ──
+  const seenAll = useRef<SeenCount>(lastAll)
+  seenAll.current = newestCount(seenAll.current, first?.answer?.all, first?.updatedAt)
+  useEffect(() => {
+    lastAll = seenAll.current
+  })
+  const allN = seenAll.current.n
+
   const body = listBody({
     available: true,
     forbidden: !!first?.forbidden,
     error: list.failed && !first?.forbidden,
-    loading: group ? groupsLoading(group, !!first?.answer, list.loading, firstScreenReady(firstKeys, firstBatch)) : list.loading && !stale,
-    shown: group ? groups.length : rows.length,
-    all: answer?.all ?? 0,
+    loading: group ? waiting && !heldView : list.loading && !stale,
+    shown: group ? (heldView ? heldView.groups.length : groups.length) : rows.length,
+    all: allN ?? 0,
     filtersOn,
     query,
   })
@@ -478,7 +520,10 @@ function ConnectedList() {
       <div className="mx-drops">
         <button className="mx-dd is-view rp-all" type="button" onClick={clearFilters}>
           All
-          <span className={`mx-dd-n${answer ? '' : ' is-reading'}`}>{answer?.all ?? 0}</span>
+          {/* never a hard 0 while reading: the last N stays, faint, until the answer (LB-850) */}
+          <span className={`mx-dd-n${allN !== undefined && first?.answer ? '' : ' is-reading'}`} aria-busy={!first?.answer}>
+            {allN ?? 0}
+          </span>
         </button>
         <span className="mx-drops-sep" />
         {CHIPS.map((c) => {
@@ -732,13 +777,13 @@ function ConnectedList() {
       <Head uploads={uploads} uploadRef={uploadRef} />
       {/* one progress card per batch, newest on top, above the table where the rows arrive */}
       {uploads && <UploadCards api={uploads} onGone={() => uploadRef.current?.focus()} />}
-      <div className={`pb-card has-filters rp-card${stale ? ' is-stale' : ''}`}>
+      <div className={`pb-card has-filters rp-card${stale || heldView ? ' is-stale' : ''}`}>
         {toolbar}
         <div
           className="pb-table rp-table"
           role="table"
           aria-label="Repository"
-          hidden={!showTable}
+          hidden={!showTable || !!heldView}
           style={{ '--pb-cols': gridOf(cols) } as CSSProperties}
         >
           {head}
@@ -765,6 +810,7 @@ function ConnectedList() {
                         open={open}
                         eager={firstKeys.includes(k)}
                         onFirstBatch={onFirstBatch}
+                        onRows={onGroupRows}
                         onToggle={(to) => toggleGroup(g, to)}
                         state={state}
                         today={today}
@@ -784,6 +830,18 @@ function ConnectedList() {
                     )))}
           </div>
         </div>
+        {/* the groups last shown, while this grouping's new read is out (LB-850) */}
+        {heldView && (
+          <div className="pb-table rp-table" role="table" aria-label="Repository" aria-busy="true" style={{ '--pb-cols': gridOf(cols) } as CSSProperties}>
+            {head}
+            <div className="pb-tbody" role="rowgroup">
+              {inProcess.map((x) => (
+                <InProcessLine key={x.importId} x={x} cols={cols} />
+              ))}
+              <HeldGroups held={heldView} closed={closed} cols={cols} removedIds={removedIds} />
+            </div>
+          </div>
+        )}
         {shownBody}
         {/* ONE BATCH AHEAD, as Intake reads: the batch after the last one shown is asked for
             only once the last batch says there is one. Grouped, the groups read their own rows. */}
@@ -971,6 +1029,7 @@ function GroupSection({
   open,
   eager,
   onFirstBatch,
+  onRows,
   onToggle,
   state,
   today,
@@ -985,6 +1044,7 @@ function GroupSection({
   open: boolean
   eager: boolean
   onFirstBatch: (key: string, s: GroupBatchState) => void
+  onRows: (key: string, rows: RepositoryRow[]) => void
   onToggle: (to?: boolean) => void
   state: RepositoryUrlState
   today: string
@@ -1047,6 +1107,7 @@ function GroupSection({
           onDeleteRequest={onDeleteRequest}
           removedIds={removedIds}
           onFirstBatch={onFirstBatch}
+          onRows={onRows}
         />
       )}
     </>
@@ -1063,6 +1124,7 @@ function GroupRows({
   onDeleteRequest,
   removedIds,
   onFirstBatch,
+  onRows,
 }: {
   g: RepositoryGroup
   state: RepositoryUrlState
@@ -1073,6 +1135,7 @@ function GroupRows({
   onDeleteRequest: (r: RepositoryRow) => void
   removedIds: Set<string>
   onFirstBatch: (key: string, s: GroupBatchState) => void
+  onRows: (key: string, rows: RepositoryRow[]) => void
 }) {
   const asked = JSON.stringify([state, today, g.value])
   const { at, list, loadMore, onBatch } = useBatches(asked)
@@ -1083,6 +1146,10 @@ function GroupRows({
   useEffect(() => {
     onFirstBatch(key, list.failed ? 'error' : list.loading ? 'loading' : 'ready')
   }, [key, list.loading, list.failed, onFirstBatch])
+  // its rows, kept by the page so a new read can hold them on screen (LB-850)
+  useEffect(() => {
+    onRows(key, list.rows)
+  }, [key, list.rows, onRows])
   return (
     <>
       {list.rows
@@ -1109,6 +1176,53 @@ function GroupRows({
       {!list.loading && !list.failed && (
         <ScrollMore hasMore={list.hasMore} loadingMore={list.loadingMore} failed={list.moreFailed} onMore={loadMore} onRetry={list.retry} count={list.rows.length} />
       )}
+    </>
+  )
+}
+
+const noop = () => {}
+
+/**
+ * The groups last shown, drawn as they were while a new read under the same grouping is out
+ * (LB-850): the card fades them and they take no clicks; nothing here reads.
+ */
+function HeldGroups({
+  held,
+  closed,
+  cols,
+  removedIds,
+}: {
+  held: HeldGroupsView
+  closed: Record<string, true>
+  cols: RepositoryColumn[]
+  removedIds: Set<string>
+}) {
+  return (
+    <>
+      {held.groups.map((g) => {
+        const k = groupKey(g)
+        const open = !closed[k]
+        const name = g.name || (held.group === 'counterparty' ? 'No counterparty' : g.value)
+        return (
+          <Fragment key={k}>
+            <div className={`pb-tr rp-grp${open ? '' : ' is-shut'}`} role="row" aria-expanded={open} aria-label={`${name}, ${documentsWord(g.count)}`}>
+              <span className="rp-grp-in" role="cell">
+                <span className="rp-grp-chev">
+                  <GroupChev />
+                </span>
+                <span className="rp-grp-t">{name}</span>
+                <span className="rp-grp-n" aria-hidden="true">
+                  {g.count}
+                </span>
+              </span>
+            </div>
+            {open &&
+              (held.byKey[k] ?? [])
+                .filter((r) => !removedIds.has(r.id))
+                .map((r) => <RowLine key={r.id} r={r} cols={cols} onOpen={noop} onDownload={noop} onDeleteRequest={noop} />)}
+          </Fragment>
+        )
+      })}
     </>
   )
 }
