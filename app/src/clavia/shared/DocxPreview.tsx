@@ -12,6 +12,7 @@ import { fixBulletStyles } from '@/clavia/shared/docxBullets'
 import { compareDocxText, docxBodyText, type TextCheck } from '@/clavia/shared/docxText'
 import { cellFill, darkFill } from '@/data/liveDocMd'
 import { drawDocxInPage, loadDocxWeighed } from '@/clavia/shared/docxView/drawInPage'
+import { applyHighlightToContainer } from '@/lib/textHighlight'
 
 export type DocxState = 'loading' | 'drawn' | 'failed'
 
@@ -42,10 +43,15 @@ function markDarkFills(root: HTMLElement): void {
 export function DocxPreview({
   url,
   onState,
+  highlightText,
 }: {
   url: string
   /** told when the file is drawn or fails, so the page can re-read its text for comments */
   onState?: (state: DocxState, check?: TextCheck) => void
+  /** words to mark in the drawn file and scroll to (the Repository's custom field source,
+   * legal-repository-field.r.a-click-highlights-the-source-passage); '' clears; left out, nothing
+   * is marked or cleared (the request page passes none) */
+  highlightText?: string
 }) {
   const hostRef = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<DocxState>('loading')
@@ -122,7 +128,10 @@ export function DocxPreview({
       host.style.zoom = ''
       const page = host.querySelector<HTMLElement>('section.docx')
       if (!page) return
-      const scale = Math.min(1, (outer.clientWidth - 16) / page.offsetWidth)
+      const room = outer.clientWidth - 16
+      // a pane squeezed below that has no room to fit into: leave the page as it is, never zoom it to nothing
+      if (room <= 0) return
+      const scale = Math.min(1, room / page.offsetWidth)
       host.style.zoom = scale < 1 ? String(scale) : ''
     }
     fit()
@@ -130,6 +139,12 @@ export function DocxPreview({
     watch.observe(outer)
     return () => watch.disconnect()
   }, [state])
+
+  // the marked words follow the drawn file: marked once it is drawn, and again on each new target
+  useEffect(() => {
+    if (highlightText === undefined || state !== 'drawn') return
+    applyHighlightToContainer(hostRef.current, highlightText)
+  }, [highlightText, state])
 
   return (
     <div className="docx-preview" data-state={state}>

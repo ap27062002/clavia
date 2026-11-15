@@ -2809,6 +2809,11 @@ body[data-bare] .br-pane { display: none; }
 .rqp-docx td[data-dark-fill] { color: #fff; }
 .rqp-docx td[data-dark-fill] :is(p, span):not([style^="color"]):not([style*=" color"]):not([style*=";color"]) { color: #fff; }
 .rqp-docx .docx-wrapper > section.docx { overflow-wrap: break-word; margin: 0 auto 24px; box-shadow: 0 1px 2px rgba(20,20,19,.08), 0 12px 28px -18px rgba(20,20,19,.3); border-radius: 3px; }
+/* a Word file that names no page size or margins (no w:pgSz, no w:pgMar): docx-preview gives its page no
+   width, so it shrank to the pane and its lines re-flowed. It gets Word's default, a Letter page with 1in
+   margins, and only scales like any other page; a file that names its page keeps its own (inline style). */
+.rqp-docx .docx-wrapper > section.docx:not([style*="width"]) { width: 816px; min-height: 1056px; box-sizing: border-box; }
+.rqp-docx .docx-wrapper > section.docx:not([style*="padding"]) { padding: 96px; }
 /* A version's Word file, VIEW ONLY (DocxView): docx-preview draws it inside a sandboxed frame, which
    scrolls on its own and is scaled down to the pane's width; only the frame around it is ours. */
 .rqp-scroll.is-frame { display: flex; flex-direction: column; overflow: hidden; padding: 12px 0 0; }

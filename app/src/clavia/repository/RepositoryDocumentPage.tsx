@@ -14,6 +14,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, typ
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { FileViewer } from '@/components/FileViewer'
+import { DocxPreview } from '@/clavia/shared/DocxPreview'
 import EmptyState from '@/clavia/shared/EmptyState'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { FieldText, FieldPicker } from '@/clavia/intake/common'
@@ -711,8 +712,15 @@ function DocumentPage() {
             </Tip>
           </div>
         </header>
-        <div className="rqp-scroll is-frame">
-          {d.fileUrl ? (
+        {/* A Word file is drawn exactly as the request page draws one (DocxPreview in .rqp-scroll >
+            .rqp-docx): the same fonts, bullets, headers and footers, no tracked-change marks, the same
+            page frame and fit. A PDF (or anything else) keeps the file viewer. */}
+        <div className={d.fileUrl && d.fileFormat === 'docx' ? 'rqp-scroll' : 'rqp-scroll is-frame'}>
+          {d.fileUrl && d.fileFormat === 'docx' ? (
+            <div className="rqp-docx">
+              <DocxPreview key={d.fileUrl} url={d.fileUrl} highlightText={highlightText} />
+            </div>
+          ) : d.fileUrl ? (
             <FileViewer
               url={d.fileUrl}
               name={`${d.name}.${d.fileFormat || 'pdf'}`}
