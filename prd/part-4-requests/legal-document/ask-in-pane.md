@@ -201,6 +201,47 @@ sources:
   - fe:documentHost/web/clientTools.ts "page → copilot  clientTools:result"
 ```
 
+#### legal-document.ask-in-pane.r.slash-opens-the-skill-library · A "/" in the Ask Clavia message box opens the skill library
+**When** a person who may ask types "/" at the start of a word in the Ask Clavia message box, **the system shall** open the skill library under the box, opened only by typing "/" with no Skills button: the 14 legal skills attached to Clavia's agent that are offered to people, the same list everywhere, each with its name, narrowed as the person types; Clavia's own 5 working skills stay hidden; a row the person hovers, or moves to with the up and down arrow keys, **shall** show the start of its description in a small card beside that row, inside the pane and over the menu, never under it; picking one **shall** take the "/" and the typed words back out of the box and put the skill in as one "/name" chip, which also shows the description on hover. When no skill is offered it says so, and when the list cannot be read it says that, in the box's own menu, and the message box still sends.
+
+```rule
+id: legal-document.ask-in-pane.r.slash-opens-the-skill-library
+ears: event
+uses: []
+cases: [empty-input, call-fails]
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-ask-in-pane-skill-library-which-skills, q.legal-document-ask-in-pane-skill-library-opens]
+examples: [legal-document.ask-in-pane.x.ana-opens-the-skill-library, legal-document.ask-in-pane.x.the-skill-library-cannot-be-read]
+proofs: []
+sources:
+  - pm:request-2026-11-15-word-ask-skill-library.md "isme skill library enable kr debna"
+  - pm:request-2026-11-15-word-ask-skill-library.md "It should open the skill library."
+  - proto:src/review.js "placeholder: 'Ask, or type / for skills'"
+  - pm:answers.md "yes: the 14 legal skills show, the same everywhere; Clavia's own 5 working skills stay hidden (Apoorva Ankit, Atlas LB-840 comment e_6af960e6c1326275f4b399e4 and Slack, 2026-11-15)"
+  - pm:answers.md "/ : it opens only by typing / (Apoorva Ankit, Atlas LB-840 comment e_6af960e6c1326275f4b399e4 and Slack, 2026-11-15)"
+```
+
+#### legal-document.ask-in-pane.r.a-picked-skill-is-loaded · A skill picked in the Ask Clavia message box is the one Clavia works with on that turn
+**When** a person sends a question in the Ask Clavia tab with a skill chip in it, **the system shall** send the skill's id with the question, so Clavia loads that skill before it answers, and the sent message **shall** show the chip as "/name"; the next question carries no skill unless the person picks one again.
+
+```rule
+id: legal-document.ask-in-pane.r.a-picked-skill-is-loaded
+ears: event
+uses: []
+cases: []
+states: []
+status: decided
+decision: dec.2026-10-27.pm-is-the-reference
+questions: [q.legal-document-ask-in-pane-picked-skill]
+examples: [legal-document.ask-in-pane.x.ana-asks-with-the-nda-skill]
+proofs: []
+sources:
+  - pm:request-2026-11-15-word-ask-skill-library.md "The skills meant are the legal skills attached to Clavia's agent"
+  - pm:answers.md "clavia loads and answers: a picked skill is loaded and Clavia follows it for that answer (Apoorva Ankit, Atlas LB-840 comment e_6af960e6c1326275f4b399e4 and Slack, 2026-11-15)"
+```
+
 ## 3. Examples
 
 ```example
@@ -317,6 +358,43 @@ then:
   - the second try also does not answer, within a second fixed wait
   - Clavia tells Ana plainly that it could not read the document, instead of leaving the reply spinning
   - read back: Ana can send another message straight away; nothing is still "thinking"
+proof: none
+```
+
+```example
+id: legal-document.ask-in-pane.x.ana-opens-the-skill-library
+rules: [legal-document.ask-in-pane.r.slash-opens-the-skill-library]
+given: Ana, a lawyer, has the Tyson Cority Hosted Software Agreement open in Word with the Ask Clavia tab on show; Clavia's agent has legal-nda-triage, legal-contract-summary and legal-dpa-review offered to people
+when: Ana types "/" in the empty message box, then "nda"
+then:
+  - on "/", a menu opens under the box listing the offered skills by name
+  - on "nda", the menu narrows to legal-nda-triage
+  - Ana presses Enter; the box holds one "/legal-nda-triage" chip, and the "/nda" she typed is gone
+  - read back: Ana hovers the chip; its description shows, and the menu is shut
+proof: none
+```
+
+```example
+id: legal-document.ask-in-pane.x.the-skill-library-cannot-be-read
+rules: [legal-document.ask-in-pane.r.slash-opens-the-skill-library]
+case: call-fails
+given: Ana has the Ask Clavia tab on show, and the list of skills cannot be read
+when: Ana types "/"
+then:
+  - the menu under the box says the skills could not be loaded, and lists none
+  - read back: Ana deletes the "/", types "what is the term?" and sends it; Clavia answers as usual
+proof: none
+```
+
+```example
+id: legal-document.ask-in-pane.x.ana-asks-with-the-nda-skill
+rules: [legal-document.ask-in-pane.r.a-picked-skill-is-loaded]
+given: Ana has a "/legal-nda-triage" chip in the Ask Clavia message box, on the Tyson Mutual NDA
+when: Ana types "can we sign this?" after the chip and sends it
+then:
+  - her message shows "/legal-nda-triage can we sign this?", with the skill drawn as a chip
+  - the line over Clavia's steps names a skill it read, for example "Thought for 40s, read a skill, ran 2 tools"
+  - read back: Ana sends "and the term?" with no chip; that turn carries no skill of her picking
 proof: none
 ```
 
@@ -442,4 +520,46 @@ level: edge
 who: [product]
 status: answered
 answer: the add-in's line, the recommended option — pm:answers.md "the reply's steps fold under one line that says how long Clavia thought and what it did". Sujal Aggarwal, in chat, 2026-11-12.
+```
+
+```question
+id: q.legal-document-ask-in-pane-skill-library-which-skills
+blocks: [legal-document.ask-in-pane.r.slash-opens-the-skill-library]
+ask: Which skills does the Ask Clavia skill library offer?
+options: [the legal skills Pranshu Lakhotia attached to Clavia's agent on 2026-11-14 (legal-nda-triage, legal-contract-summary and the other 12); Clavia's own 5 working skills (word-add-in, document-review, clause-guidance, request-assistant, intake-drafting) are marked hidden and not offered (recommended) | every skill attached to Clavia's agent, Clavia's own 5 included | a short list the PM names]
+recommended: the legal skills Pranshu Lakhotia attached to Clavia's agent on 2026-11-14 (legal-nda-triage, legal-contract-summary and the other 12); Clavia's own 5 working skills (word-add-in, document-review, clause-guidance, request-assistant, intake-drafting) are marked hidden and not offered
+default_if_no_answer: the legal skills Pranshu Lakhotia attached to Clavia's agent on 2026-11-14 (legal-nda-triage, legal-contract-summary and the other 12); Clavia's own 5 working skills (word-add-in, document-review, clause-guidance, request-assistant, intake-drafting) are marked hidden and not offered
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "yes: the 14 legal skills show, the same everywhere; Clavia's own 5 working skills stay hidden (Apoorva Ankit, Atlas LB-840 comment e_6af960e6c1326275f4b399e4 and Slack, 2026-11-15)". Apoorva Ankit, Atlas LB-840 (comment e_6af960e6c1326275f4b399e4) and Slack, 2026-11-15.
+```
+
+```question
+id: q.legal-document-ask-in-pane-skill-library-opens
+blocks: [legal-document.ask-in-pane.r.slash-opens-the-skill-library]
+ask: How does a person open the skill library in the Ask Clavia message box?
+options: [by typing "/" only, so the box keeps its one row (recommended, if the platform's copilot allows it) | by typing "/" and with a Skills button in the box]
+recommended: by typing "/" only, so the box keeps its one row
+default_if_no_answer: by typing "/" only, so the box keeps its one row
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "/ : it opens only by typing / (Apoorva Ankit, Atlas LB-840 comment e_6af960e6c1326275f4b399e4 and Slack, 2026-11-15)". Apoorva Ankit, Atlas LB-840 (comment e_6af960e6c1326275f4b399e4) and Slack, 2026-11-15.
+```
+
+```question
+id: q.legal-document-ask-in-pane-picked-skill
+blocks: [legal-document.ask-in-pane.r.a-picked-skill-is-loaded]
+ask: When a person picks a skill and sends a question in Ask Clavia, what does the pick do?
+options: [Clavia loads that skill and follows it for that answer (recommended) | the skill's name goes into the words only, and Clavia decides for itself, as the New Chat composer does today]
+recommended: Clavia loads that skill and follows it for that answer
+default_if_no_answer: Clavia loads that skill and follows it for that answer
+door: two-way
+level: main
+who: [product]
+status: answered
+answer: the recommended option — pm:answers.md "clavia loads and answers: a picked skill is loaded and Clavia follows it for that answer (Apoorva Ankit, Atlas LB-840 comment e_6af960e6c1326275f4b399e4 and Slack, 2026-11-15)". Apoorva Ankit, Atlas LB-840 (comment e_6af960e6c1326275f4b399e4) and Slack, 2026-11-15.
 ```

@@ -19,7 +19,7 @@
 // whole (`legal-comment.r.a-thread-is-kept-whole-and-for-ever`). `Change Comment`'s `deleteReply`
 // marks the reply `deleted` (with `deletedAt` and `deletedBy`) and keeps its text, and the reader
 // drops a deleted reply (`shownReplies` in data/intakeRecords.ts). This settles
-// prd-work/findings.md, f.delete-reply-erases-a-kept-reply. Like Edit, it is offered to the
+// prd-work/findings/before-2026-11-15.md, f.delete-reply-erases-a-kept-reply. Like Edit, it is offered to the
 // reply's author only (`only its author can change a reply`).
 
 import type { IntakeDocument } from '@/clavia/data/intake'

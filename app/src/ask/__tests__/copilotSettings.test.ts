@@ -53,10 +53,13 @@ describe('wordCopilotAddOns', () => {
 
 describe('WORD_COPILOT_SETTINGS', () => {
   // ChargePoint's composer is one row when empty: "+", the placeholder and send. 'comfortable'
-  // or any extra button (Skills, Model Switcher) makes the SDK draw the two-row box instead.
-  it('asks for the one-row composer, with no extra buttons and no autofocus', () => {
+  // or a Model Switcher makes the SDK draw the two-row box instead. The skill library (LB-840) is
+  // the one action: the SDK folds it into "+" and turns on "/".
+  it('asks for the one-row composer, with only the skill library and no autofocus', () => {
     expect(WORD_COPILOT_SETTINGS.composer?.mode).toBe('compact')
-    expect(WORD_COPILOT_SETTINGS.composer?.actions).toEqual([])
+    expect(WORD_COPILOT_SETTINGS.composer?.actions).toEqual([
+      expect.objectContaining({ type: 'STANDARD', action: 'skillLibrary' }),
+    ])
     expect(WORD_COPILOT_SETTINGS.composer?.autoFocus).toBe(false)
   })
 

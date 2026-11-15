@@ -23,6 +23,19 @@ export const AVATAR = {
   thinkingImage: quillDataUrl('pulse'),
 }
 
+/**
+ * The composer's one action: the SDK's skill library. The values are the SDK's own enum strings
+ * (MessageInputActionType.Standard, StandardActionsEnum.SkillLibrary), which it does not export.
+ */
+const SKILL_LIBRARY = {
+  id: 'skillLibrary',
+  label: 'Skills',
+  alignment: 'start',
+  type: 'STANDARD',
+  action: 'skillLibrary',
+  icon: 'Sparkles',
+}
+
 /** Settings that never change while the pane is open. */
 export const WORD_COPILOT_SETTINGS = {
   conversationType: 'INBOUND',
@@ -57,11 +70,16 @@ export const WORD_COPILOT_SETTINGS = {
   // line of a round pill (Sujal's side-by-side, 2026-11-02). The SDK draws its roomy two-row box on
   // a small copilot whenever the mode is 'comfortable' or there is a model picker, so the mode is
   // 'compact' (one row; the SDK still widens it to two rows when a selection chip, an attachment
-  // or text that runs past the row needs the room) and there are no extra buttons — no Skills, no
-  // Model Switcher, which ChargePoint does not show either. `actions: []` so none come back.
+  // or text that runs past the row needs the room) and no Model Switcher, which ChargePoint does
+  // not show either.
+  //
+  // THE SKILL LIBRARY (LB-840, legal-document.ask-in-pane.r.slash-opens-the-skill-library): the
+  // SDK's own skillLibrary action. It turns on "/" at the start of a word, which opens a menu of the
+  // agent's skills that are not marked hidden, and a pick rides with the message as its skill id.
+  // The SDK folds it into the "+" menu, so it adds no button of its own to the row.
   composer: {
     mode: 'compact',
-    actions: [],
+    actions: [SKILL_LIBRARY],
     expandOnFocus: false,
     enterKeyBehavior: 'SEND_MESSAGE',
     // off: a composer focused on open drew the mid-grey focus outline (LB-242) all the time,

@@ -197,7 +197,7 @@ export function imagesFirst<F>(files: readonly F[], isImage: (f: F) => boolean):
 /**
  * The platform stores a message's files last first, so they go reversed to read back in the
  * order attached; the files a page shows for a send are kept in that same order
- * (prd-work/findings.md).
+ * (prd-work/findings/before-2026-11-15.md).
  */
 export const platformOrder = <F>(files: readonly F[]): F[] => [...files].reverse()
 
@@ -216,7 +216,7 @@ export async function downloadSentFile(f: SentFile) {
 /**
  * The SDK's send drops a message with no text, though the enterprise chat sends files alone.
  * A message of files only goes with this one invisible character as its text, which no
- * screen shows (prd-work/findings.md).
+ * screen shows (prd-work/findings/before-2026-11-15.md).
  */
 export const FILES_ONLY_TEXT = '\u200B'
 export const shownText = (text: string) => text.replace(/\u200B/g, '')

@@ -34,6 +34,7 @@ import { WORD_CHAT_KEY, keepOnlyThisDocumentsChat, readSavedChatId, realChatId, 
 import AskClauseCards from './clauseCard/AskClauseCards'
 import { WordGreeting } from './WordGreeting'
 import { watchClauseCitations } from './clauseCitations'
+import { watchSkillTooltipKeyboard } from './skillTooltipKeyboard'
 import './clauseCitations.css'
 import { ClockIcon, MessagePlusSquareIcon, XCloseIcon } from './icons'
 import { WORD_COPILOT_SETTINGS, wordCopilotAddOns } from './copilotSettings'
@@ -215,6 +216,9 @@ function AskLayout({
     if (!root) return
     return watchClauseCitations(root, (text) => host.goto(text), () => host.available)
   }, [host])
+
+  // the "/" menu's description card shows for the row ↑/↓ highlights, not only on hover (LB-840)
+  useEffect(() => watchSkillTooltipKeyboard(), [])
 
   useEffect(() => {
     saveChatId(chatId, place.chatIdKey, place.chatFor)

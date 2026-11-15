@@ -27,7 +27,7 @@ owns it. Everything else is built from it.
 - **Every rule gets a plain-words test and a proof.** `write-proofs` writes the expected result
   before anything is built. `prove` runs it and saves the evidence. A rule with no proof is not done.
 - **What we lack is written down.** Not built yet: `ours: no-code-yet`. Open: `unknown` with a
-  question. Doubts: `prd-work/findings.md`. Nothing lives only in someone's head, a chat or a ticket.
+  question. Doubts: `prd-work/findings/` (one file per book part). Nothing lives only in someone's head, a chat or a ticket.
 - **Every ticket, task and PR names the book ids it serves.** Work that changes behaviour with no
   book id is not started.
 

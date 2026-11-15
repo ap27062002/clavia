@@ -146,7 +146,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Accept or reject the tracked changes in a request's document](part-4-requests/legal-document/accept-reject-change.md) | legal-document.accept-reject-change | action | draft | 6 | 0 | 4 |
 | [Add a document to a request, or a new version to a document, and only a Word .docx](part-4-requests/legal-document/add.md) | legal-document.add | action | draft | 13 | 1 | 11 |
 | [Apply a suggested wording to a clause of a request's document](part-4-requests/legal-document/apply-suggestion.md) | legal-document.apply-suggestion | action | draft | 17 | 0 | 15 |
-| [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 9 | 0 | 7 |
+| [Ask Clavia about a request's document in its side pane](part-4-requests/legal-document/ask-in-pane.md) | legal-document.ask-in-pane | action | draft | 11 | 0 | 10 |
 | [Delete a document](part-4-requests/legal-document/delete.md) | legal-document.delete | action | conflict | 11 | 0 | 10 |
 | [Download a version as a Word file with the comments the person may read](part-4-requests/legal-document/download.md) | legal-document.download | action | draft | 7 | 0 | 5 |
 | [Type into a request's document on the request page](part-4-requests/legal-document/edit-in-place.md) | legal-document.edit-in-place | action | draft | 39 | 2 | 30 |
@@ -493,6 +493,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A group .zip's file names also strip a trailing dot or space and cap the base name's length](decisions/dec.2026-11-15.repository-download-group-zip-name-sanitization.md) | dec.2026-11-15.repository-download-group-zip-name-sanitization | decision | agreed | 0 | 0 | 0 |
 | [A group .zip files a document under every one of its Counterparty names, with the file name unchanged](decisions/dec.2026-11-15.repository-download-group-zip-several-counterparty-names.md) | dec.2026-11-15.repository-download-group-zip-several-counterparty-names | decision | agreed | 0 | 0 | 0 |
 | [Repository Share works like Playbook Share; the owner and Legal Admin edit and share, everyone else views](decisions/dec.2026-11-15.repository-share-works-like-playbook-share.md) | dec.2026-11-15.repository-share-works-like-playbook-share | decision | agreed | 0 | 0 | 0 |
+| [The Ask Clavia skill library shows the 14 legal skills, the same everywhere; Clavia's own 5 working skills stay hidden](decisions/dec.2026-11-15.the-skill-library-shows-the-14-legal-skills.md) | dec.2026-11-15.the-skill-library-shows-the-14-legal-skills | decision | agreed | 0 | 0 | 0 |
 | [An upload runs in a corner card, adds nothing until it ends, and its failed files are retried in Upload details](decisions/dec.2026-11-15.upload-in-the-corner-with-upload-details.md) | dec.2026-11-15.upload-in-the-corner-with-upload-details | decision | agreed | 0 | 0 | 0 |
 | [A Word tag of a lawyer off the deal team asks legal to add them, like anyone else's](decisions/dec.2026-11-15.word-tag-of-a-lawyer-is-listed.md) | dec.2026-11-15.word-tag-of-a-lawyer-is-listed | decision | agreed | 0 | 0 | 0 |
 

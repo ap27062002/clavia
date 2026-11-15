@@ -295,6 +295,31 @@ html:has(.word-pane:not(.word-pane--embedded)) body {
   background-color: var(--bg-solid-primary, #1c1c1c);
 }
 
+/* The skill library's row tooltip (LB-840), drawn like Claude's "/" menu: a small dark card beside
+   the hovered row. The SDK places it to the right of the 212px menu, but gave it a z-index below
+   the menu's and a 320px width, and showed the whole description, so in the pane it slid under the
+   menu and hid the list. It is the only tooltip the SDK gives `max-w-[226px]`. Here it keeps the
+   SDK's place beside the row, sits over the menu, is never wider than 240px or the pane less its
+   16px gutters (Popper then keeps it inside the pane), shows the first 4 lines, and lets the
+   pointer through so the row under it still takes the hover and the click. */
+.word-copilot .MuiTooltip-root[class*='max-w-[226px]'] {
+  z-index: 10000 !important;
+  max-width: min(240px, calc(100vw - 32px)) !important;
+  pointer-events: none;
+}
+/* The skill library opens only by typing "/" (LB-840). With the skillLibrary action on, the SDK
+   also puts "Skills ›" in the "+" menu, under a divider. That group (its divider and its item) is
+   hidden here, so "+" keeps only Add photos & files. */
+.word-copilot .ua-popover div:has(> div > li[aria-label='Skills']) {
+  display: none;
+}
+.word-copilot .MuiTooltip-root[class*='max-w-[226px]'] p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
 /* The composer's outline (LB-242), as the UnifyApps add-in has it: a faint line at rest, and a
    1px mid-grey one round the whole box while the cursor is in it, so a white box on the white
    pane shows where you are typing. The SDK draws the box as .ua-copilot-input with its own
