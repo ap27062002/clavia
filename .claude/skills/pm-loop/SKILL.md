@@ -18,7 +18,9 @@ In three sentences:
    cards, one at a time, and a background run carries the answers into the book and onto the
    tickets that asked them.
 2. Intake (`/pm-loop`) lists the PM's Awaiting Customer tickets, so a ticket whose questions are
-   all answered moves on and a question no ticket carries is still asked.
+   all answered moves on and a question no ticket carries is still asked. A build ticket moves
+   to Dev Todo. A question ticket, which only asks the PM, moves to Done once the book holds the
+   answer.
 3. `is-ready`, `add-feature` and `review-done` are the PM's own gates before a dev
    starts, before a feature becomes a ticket, and before Done work is accepted: a
    script count decides each one, never a feeling.
@@ -59,8 +61,8 @@ sees a TipTap dict, and nobody transcribes a ticket by hand before the first ste
 1. `list_issues` on the project, as in "Reads" above, into `issues.json`.
 2. `fetch_issue_details` on each row, then Stage 0 (`read_ticket.py`) for each one.
 3. `python3 <plugin>/skills/pm-loop/scripts/intake.py --issues issues.json --details ticket1.json ticket2.json ... --book <book>`
-   groups every ticket into `has_question` (its own text already carries a "PM question"
-   section with lettered options) or `no_question` (it does not).
+   groups every ticket into `has_question` (its own text already carries a "PM question" or
+   "Question for the PM" section with lettered options) or `no_question` (it does not).
    With `--book`, intake also reads the status of each book question the ticket names (through
    its rule ids). A rule keeps its question link after the question is answered, so the link
    alone never means the ticket waits. A ticket whose questions are all answered goes to
@@ -186,7 +188,7 @@ sends back a one-way door whose decision page is not decided by a person.
 |---|---|
 | `<book>/decisions/dec.<date>.<slug>.md` | by `sync_atlas.py decision`, called from `answer.py record`'s printed command (the carry-in run); `decided_by` is always the PM's real name; refused rather than written if it would be missing a key check.py's K05 treats as blocking |
 | the PM's own words | `<work>/pm/answers.md`, by `save_answer.py`; then `<work>/slices/<slice-id>/<TICKET>-answer.md`, by `answer.py record` |
-| an Atlas comment, status move, cleared assignee and fixed Dev Category | by the agent, from `answer.py record`'s / `review_done`'s printed text -- this skill prints the call, it never calls Atlas itself (same rule as `sync_atlas.py`) |
+| an Atlas comment, status move, cleared assignee and fixed Dev Category | by the agent, from `answer.py record`'s / `review_done`'s printed text -- this skill prints the call, it never calls Atlas itself (same rule as `sync_atlas.py`). Once every question on a ticket has its pick, a build ticket moves to Dev Todo with no assignee and Dev Category UI+BE. A question ticket (a "Question for the PM" section and no change list, `pm_question.ticket_kind`) has nothing left for a dev: it moves to Done, keeps the PM as assignee and Dev Category Product, but only once the book holds the answer (`carry_in.problems`). Until then `record` prints `not_in_book_yet` and the ticket stays. A build ticket a dev holds (Dev Category not Product, often one the dev moved with dev-loop `ask-pm`) keeps its owner and Dev Category. It goes back to In Dev when `--history` shows it was In Dev before, else Dev Todo. Every move is in `skills/dev-loop/ticket-statuses.md` |
 | the ticket file every later step reads | `read_ticket.py`'s own `--out` path (Stage 0); never Atlas, never the book |
 | `<work>/notes/skills-todo.md` | one line per run that stops (a missing question, a failed `is-ready` point, a ticket with no `review.md`), same shape every line skill uses (LINE.md rule 8) |
 

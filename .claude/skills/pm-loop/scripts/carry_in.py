@@ -100,11 +100,13 @@ def brief(book, pm, batch):
 
 
 def problems(B, qid, row_answer):
+    """Why book question qid is not carried into the book yet, as a list (empty when it is).
+    row_answer None skips the quote check: `answer.py record` asks this with no answers.md row."""
     q = B["questions"].get(qid, {})
     out = []
     if q.get("status", "").strip() != "answered":
         return ["the question is still open in the book"]
-    if not any(m["alias"] == "pm" and m["path"] == "answers.md" and m["quote"] in row_answer
+    if row_answer is not None and not any(m["alias"] == "pm" and m["path"] == "answers.md" and m["quote"] in row_answer
                for m in SRC.finditer(q.get("answer", ""))):
         out.append('its answer does not quote its row: pm:answers.md "<words from the answer cell>"')
     for rid, d in sorted(B["rules"].items()):

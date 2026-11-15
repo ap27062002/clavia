@@ -95,6 +95,18 @@ the tracker.
 
 A short comment (`comment --issue <key> --text-file <file>`): refused over 120 words.
 
+A dev asks the PM mid-build (`ask-pm --issue <key> --question q.<id> --book <book> --existing <rows>`):
+the question is first written in the book, as an open `question` block on its rule's page
+(write-prd's shape). This adds it to the ticket's text as a "PM question" section, the shape
+`skills/pm-loop/scripts/pm_question.py` reads: the question id, the ask, lettered options and the
+book's pick marked "(book's answer)". It moves the ticket from In Dev to Awaiting Customer, and
+keeps its owner and Dev Category. The PM answers it on the session cards, and `answer.py record`
+sends it back to In Dev. It prints the update_issues call, then the comment call.
+
+A ticket leaves Dev Blocked (`unblock --issue <key> --stage <build|test|review> --why "<what changed>"
+--existing <rows>`): once the reason it was blocked is gone, it goes back to In Dev with the same
+owner, and that stage runs again. If the stage blocks again, it goes back to Dev Blocked.
+
 Keeping tickets true (`audit --tickets <list_issues reply> [--book <book>]`): lists every
 ticket outside the app's project, not in the ticket shape, pointing at a book id the book has
 removed, or a parent left open after all its children closed. It prints the update_issues
@@ -1165,6 +1177,102 @@ def cmd_comment(args):
         sys.exit(f"refused: {e}")
 
 
+# ---- a dev asks the PM, and a ticket leaves Dev Blocked ------------------------------------
+
+UNBLOCK_STAGES = ("build", "test", "review")
+
+
+def _row_of(rows, issue):
+    row = next((r for r in rows if r.get("key") == issue), None)
+    if row is None:
+        raise ShapeError(f"{issue}: not in --existing. Read the ticket with the list tool first")
+    return row
+
+
+def _recommended(q):
+    """The option a book question recommends: its `recommended:` key, or the option marked
+    "(recommended)" (the two ways write-prd's check K49 reads), or None."""
+    options = [o.replace("(recommended)", "").strip() for o in md.split_options(q.get("options", ""))]
+    key = (q.get("recommended") or "").replace("(recommended)", "").strip()
+    if key:
+        return key if key in options else None
+    marked = [o for o in md.split_options(q.get("options", "")) if o.rstrip().endswith("(recommended)")]
+    return marked[0].replace("(recommended)", "").strip() if marked else None
+
+
+def pm_question_section(book, qid):
+    """The "PM question" section for one open book question, in the shape pm_question.py reads."""
+    q = common.parsed_book(book)["questions"].get(qid)
+    if not q:
+        raise ShapeError(f"{qid} is not a question in the book. Write it first, as an open question "
+                         "block on its rule's page, then run build.py and check.py")
+    if (q.get("status") or "").strip() != "open":
+        raise ShapeError(f"{qid} is {q.get('status')!r} in the book, not open: there is nothing to ask")
+    options = [o.replace("(recommended)", "").strip() for o in md.split_options(q.get("options", ""))]
+    if not 2 <= len(options) <= 26:
+        raise ShapeError(f"{qid} has {len(options)} option(s); the PM picks one of 2 or more")
+    pick = _recommended(q)
+    lines = ["**PM question**", f"`{qid}`: {_plain(q.get('ask', ''))}"]
+    lines += [f"{chr(65 + i)}. {o}" + (" (book's answer)" if o == pick else "") for i, o in enumerate(options)]
+    return "\n".join(lines)
+
+
+def ask_pm_calls(row, book, qid, rewrite=(), changes=None):
+    """The update_issues call (the question added to the text, status Awaiting Customer) and then
+    the comment call. No assignee and no Dev Category in the item keeps the dev's own."""
+    key = row["key"]
+    if common.ticket_status_key(row) != "in-dev":
+        raise ShapeError(f"{key} is {row.get('status')!r}: a dev asks the PM from In Dev")
+    section = pm_question_section(book, qid)
+    stored = stored_text(row.get("description"))
+    if stored is not None and f"`{qid}`" in stored:
+        raise ShapeError(f"{key} already asks {qid}")
+    old = split_version(split_notes(stored or "")[0])[0].rstrip()
+    changes = [] if changes is None else changes
+    text = text_update(row, f"{old}\n\n{section}", rewrite, changes)
+    if not text:
+        why = changes[-1]["why"] if changes else "the text did not change"
+        raise ShapeError(f"{key}: the question cannot be added to its text: {why}")
+    item = {"issue": key, "status": common.ATLAS_STATUS["awaiting-pm"], **text}
+    # The question's own words are in the text above; a comment holds only plain words.
+    note = ("A dev asked the PM a question, written in this ticket's text. The ticket waits for "
+            "the answer. The answer sends it back to In Dev, to the same owner.")
+    return [{"tool": "update_issues", "args": {"updates": [item]}}, comment_call(key, note)]
+
+
+def unblock_calls(row, stage, why):
+    """Dev Blocked -> In Dev with the same owner, then a comment that names what changed and the
+    stage that runs again."""
+    key = row["key"]
+    if common.ticket_status_key(row) != "dev-blocked":
+        raise ShapeError(f"{key} is {row.get('status')!r}, not Dev Blocked")
+    if stage not in UNBLOCK_STAGES:
+        raise ShapeError(f"stage must be one of {list(UNBLOCK_STAGES)}")
+    if not (why or "").strip():
+        raise ShapeError("say what changed, so the block is gone, with --why")
+    note = f"No longer blocked: {why.strip().rstrip('.')}. Back to In Dev. The {stage} stage runs again."
+    return [{"tool": "update_issues", "args": {"updates": [{"issue": key, "status": common.ATLAS_STATUS["in-dev"]}]}},
+            comment_call(key, note)]
+
+
+def cmd_ask_pm(args):
+    try:
+        changes = []
+        calls = ask_pm_calls(_row_of(read_json(args.existing), args.issue), args.book, args.question,
+                             keys_named(args.rewrite), changes)
+        say_text_changes(changes)
+        print(json.dumps(calls, indent=2))
+    except ShapeError as e:
+        sys.exit(f"refused: {e}")
+
+
+def cmd_unblock(args):
+    try:
+        print(json.dumps(unblock_calls(_row_of(read_json(args.existing), args.issue), args.stage, args.why), indent=2))
+    except ShapeError as e:
+        sys.exit(f"refused: {e}")
+
+
 # ---- keeping the project's tickets true -----------------------------------------------------
 
 CLOSED = {"completed", "canceled"}
@@ -1494,6 +1602,21 @@ def main():
     c.add_argument("--issue", required=True)
     c.add_argument("--text-file", required=True)
     c.set_defaults(func=cmd_comment)
+
+    ask = sub.add_parser("ask-pm", help="a dev asks the PM mid-build: the book question onto the ticket, then Awaiting Customer")
+    ask.add_argument("--issue", required=True)
+    ask.add_argument("--question", required=True, help="q.<id>: an open question block already in the book")
+    ask.add_argument("--book", required=True)
+    ask.add_argument("--existing", required=True, help="rows from the list tool, whole (`fullValues`), as markdown, one of them this ticket")
+    ask.add_argument("--rewrite", help=REWRITE_HELP)
+    ask.set_defaults(func=cmd_ask_pm)
+
+    u = sub.add_parser("unblock", help="Dev Blocked -> In Dev, same owner, once the block is gone")
+    u.add_argument("--issue", required=True)
+    u.add_argument("--stage", required=True, choices=UNBLOCK_STAGES, help="the stage that blocked; it runs again")
+    u.add_argument("--why", required=True, help="what changed, so the block is gone")
+    u.add_argument("--existing", required=True, help="rows from the list tool, one of them this ticket")
+    u.set_defaults(func=cmd_unblock)
 
     a = sub.add_parser("audit", help="list what is wrong with the team's tickets, and print the project moves")
     a.add_argument("--tickets", required=True,

@@ -1,6 +1,6 @@
 ---
 name: dev-loop
-description: Use when a developer picks up one Atlas ticket in Dev Todo and must take it to Dev Review — a frontend PR in the frontend folder, a backend change through UnifyApps Headless, or both. Backend changes are tested by test rows a script runs (run_tests.py), UI changes in a real browser; the loop ends when the PR is open, and In QA tickets are picked up later in bulk (qa). Subcommands pick, build, test, review, qa, book-error, one per stage. A ticket that is 1-3 gaps, severity normal, no open PM question and no stored-data or part-way change takes the short path (pick -> build -> review -> test -> write-back, with no S2-S5 council; its tests are still the book's proof rows); anything bigger or riskier runs the full line (check-today through plan-tasks) before build starts.
+description: Use when a developer picks up one Atlas ticket in Dev Todo and must take it to Dev Review — a frontend PR in the frontend folder, a backend change through UnifyApps Headless, or both. Backend changes are tested by test rows a script runs (run_tests.py), UI changes in a real browser; the loop ends when the PR is open, and In QA tickets are picked up later in bulk (qa). Subcommands pick, build, test, review, qa, book-error, ask-pm, unblock, one per stage. A ticket that is 1-3 gaps, severity normal, no open PM question and no stored-data or part-way change takes the short path (pick -> build -> review -> test -> write-back, with no S2-S5 council; its tests are still the book's proof rows); anything bigger or riskier runs the full line (check-today through plan-tasks) before build starts.
 ---
 
 # dev-loop
@@ -15,8 +15,13 @@ check; a script count decides pass, never an agent's word (`<plugin>/skills/LINE
 
 ## Statuses
 
+Every move between statuses, and the script or step that makes it, is in
+[ticket-statuses.md](ticket-statuses.md).
+
 | Atlas status | What happens |
 |---|---|
+| Awaiting Customer | a PM answer is owed. `ask-pm` moves a ticket here from In Dev; `answer.py record` (pm-loop) moves it back to the same dev |
+| Dev Blocked | a stage stopped on something it cannot fix. `unblock` moves it back to In Dev once the reason is gone, and that stage runs again |
 | In Dev | `build`: the change, plus its test rows in `tests/automations/<automation id>.json` for a backend change |
 | Dev Testing | `test`: each kind of change the ticket holds is tested its own way (the table below) |
 | Dev Review | `review`: the PR is open and reviewed. **The loop's work on this ticket ends here.** |
@@ -638,6 +643,29 @@ door-word list exists exactly to catch "this looks small but touches someone alr
   Fail: the ticket goes back to **Dev Todo** with the failing row named; the rest still close.
 - **Judged by:** each ticket closes only on its own rows passing, never on the batch's.
 - **Decides alone:** nothing; this stage only checks and records.
+
+### `ask-pm <ticket>` — a dev needs a PM answer mid-build
+- **Reads:** the ticket as the list tool reads it, in markdown (`fullValues`); the book.
+- **Method:**
+  1. Write the question in the book: an open `question` block on its rule's page, in write-prd's
+     shape (options, the recommended one, `who:`, `door:`), and name it in the rule's
+     `questions:`. Run write-prd's `build.py` and `check.py`.
+  2. `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py ask-pm --issue <key> --question q.<id> --book <book> --existing <rows>`.
+     Make its two calls in order: the status move, then the comment.
+- **Writes:** the book question; the ticket's "PM question" section and status Awaiting Customer.
+  Its owner and Dev Category stay.
+- **Judged by:** `ask-pm` exits 0. It refuses a question the book does not hold open, a ticket
+  not In Dev, and a question the ticket already asks.
+- **Then:** the PM answers it on the session cards. `answer.py record` sends the ticket back to
+  In Dev, to the same owner.
+
+### `unblock <ticket>` — the reason for Dev Blocked is gone
+- **Reads:** the ticket as the list tool reads it; the comment that blocked it.
+- **Method:** check the reason is gone (the tool works again, the book is fixed). Then
+  `python3 <plugin>/skills/dev-loop/scripts/sync_atlas.py unblock --issue <key> --stage <build|test|review> --why "<what changed>" --existing <rows>`,
+  and make its two calls in order. Then run that stage again. A `book-error` block runs `build` again.
+- **Judged by:** the stage's own check, run again. If it blocks again, the ticket goes back to Dev Blocked.
+- **Decides alone:** nothing. The owner stays the same.
 
 ### `book-error <ticket> "<what>"`
 - **Reads:** the slice's book pages; `bugs.md`.

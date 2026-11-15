@@ -68,7 +68,7 @@ class Args:
 
     DEFAULTS = {"changes": "", "confirms": "", "question": None,
                 "title": None, "question_text": None, "reason": None, "slug": None,
-                "force": False, "own_words": "", "about": "", "book": "", "root": "."}
+                "force": False, "own_words": "", "about": "", "book": "", "root": ".", "history": ""}
 
     def __init__(self, **kw):
         self.__dict__.update(self.DEFAULTS)
@@ -670,6 +670,143 @@ def test_one_question_one_decision():
               and second["still_open"] == [])
 
 
+def test_question_ticket_goes_to_done():
+    """A question ticket (`sync_atlas.py ticket`, kind "question") is done once the PM picks an
+    option and the book says it. Moving it to Dev Todo put it in the dev queue with nothing to
+    build. A build ticket that waited on a PM question still goes to Dev Todo."""
+    # The ticket text is made by the same function that writes it into the tracker, so a change
+    # to its headings fails here, not on a real ticket.
+    body = sync_atlas.ticket_body({
+        "kind": "question", "why": "People archive tasks that still have open comments.",
+        "question": "May a task with open comments be archived?",
+        "options": ["yes, keep the comments", "no, refuse the archive"],
+        "done_when": ["The PM picks an option", "The archive page in the book says it"],
+        "book": ["task.task-archive.r.open-comments"]})
+    check("a ticket with a Question for the PM section and no change list is a question ticket",
+          pm_question.ticket_kind(body) == "question")
+    with open(os.path.join(FIXTURES, "ticket-fix-1.json")) as fh:
+        build_text = json.load(fh)["issue"]["description"]
+    check("a slice ticket with What is wrong today and a PM question is a build ticket",
+          pm_question.ticket_kind(build_text) == "build")
+    check("a written build ticket with What changes is a build ticket",
+          pm_question.ticket_kind(sync_atlas.ticket_body({
+              "kind": "build", "why": "w", "change": ["c"], "done_when": ["d"]})) == "build")
+    check("the Question for the PM section is read as the ticket's question",
+          [o["letter"] for o in pm_question.find_pm_questions(body)[0]["options"]] == ["A", "B"])
+
+    with tempfile.TemporaryDirectory() as td:
+        book = os.path.join(td, "book")
+        shutil.copytree(os.path.join(FIXTURES, "book"), book)
+        ticket = os.path.join(td, "ticket.json")
+        with open(ticket, "w") as fh:
+            json.dump({"issue": {"identifier": "FIX-30", "description": body}}, fh)
+        args = dict(ticket=ticket, pick="A", pm="pat@example.com", book=book,
+                    slice="slice.task-archive", question="q.task-archive-open-comments",
+                    date="2026-11-15")
+
+        # The fixture question is answered, but its rule still says unknown: the answer is not
+        # carried into the book yet, so the ticket must not move.
+        held = json.loads(run_capturing(answer.cmd_record, Args(out_dir=os.path.join(td, "a"), **args)))
+        check("a question ticket whose answer is not in the book yet does not move",
+              held["move_to_status"] is None and held["update_issues_item"] is None)
+        check("it says what is still missing in the book",
+              any("task.task-archive.r.open-comments" in p for p in held["not_in_book_yet"]))
+
+        page = os.path.join(book, "part-1-things", "task", "task-archive.md")
+        with open(page) as fh:
+            text = fh.read()
+        with open(page, "w") as fh:
+            fh.write(text.replace("id: task.task-archive.r.open-comments\nstatus: unknown",
+                                  "id: task.task-archive.r.open-comments\nstatus: decided"))
+        done = json.loads(run_capturing(answer.cmd_record, Args(out_dir=os.path.join(td, "b"), **args)))
+        check("a question ticket whose answer is in the book moves to Done",
+              done["move_to_status"] == "done" and done["not_in_book_yet"] == [])
+        check("it keeps the PM as assignee and Dev Category Product",
+              done["update_issues_item"] == {
+                  "issue": "FIX-30", "status": "Done",
+                  "customFields": [{"field": "Dev Category", "value": "Product"}]})
+
+        built = json.loads(run_capturing(answer.cmd_record, Args(
+            ticket=os.path.join(FIXTURES, "ticket-fix-1.json"), pick="A", pm="pat@example.com",
+            book=book, slice="slice.widget-delete", question="q.widget-delete-in-use",
+            out_dir=os.path.join(td, "c"), date="2026-11-15")))
+        check("a build ticket waiting on a PM question still moves to Dev Todo",
+              built["move_to_status"] == "dev-todo"
+              and built["update_issues_item"]["status"] == "Dev Todo")
+
+
+def test_dev_ticket_goes_back_to_its_dev():
+    """A dev moved their build ticket to Awaiting Customer to ask the PM something. The answer
+    sends it back to that dev: owner and Dev Category kept, and In Dev when the history shows it
+    came from In Dev. A ticket no dev has touched (Dev Category Product) still gets the old move."""
+    result = {"issue": {"identifier": "FIX-40", "title": "t", "description": "d"},
+              "assignees": [{"name": "Sam Okoro"}],
+              "customFields": [{"name": "Dev Category", "value": {"options": [{"label": "UI"}]}}]}
+    read = read_ticket.ticket_from_atlas_result(result)["issue"]
+    check("the ticket read keeps its assignees and Dev Category",
+          read["assignees"] == ["Sam Okoro"] and read["dev_category"] == "UI")
+
+    with open(os.path.join(FIXTURES, "ticket-fix-1.json")) as fh:
+        slice_ticket = json.load(fh)
+    with tempfile.TemporaryDirectory() as td:
+        def record(dev_category, history=None):
+            ticket = dict(slice_ticket["issue"], dev_category=dev_category, assignees=["Sam Okoro"])
+            path = os.path.join(td, f"ticket-{dev_category}.json")
+            with open(path, "w") as fh:
+                json.dump({"issue": ticket}, fh)
+            hist = ""
+            if history is not None:
+                hist = os.path.join(td, "history.json")
+                with open(hist, "w") as fh:
+                    json.dump({"rows": history}, fh)
+            out = os.path.join(td, f"out-{dev_category}-{len(history or [])}")
+            return json.loads(run_capturing(answer.cmd_record, Args(
+                ticket=path, pick="A", pm="pat@example.com", book=os.path.join(FIXTURES, "book"),
+                slice="slice.widget-delete", question="q.widget-delete-in-use", out_dir=out,
+                date="2026-11-15", history=hist)))
+
+        from_dev = [{"field": "statusId", "oldValue": "In Dev", "newValue": "Awaiting Customer",
+                     "occurredAt": 2},
+                    {"field": "statusId", "oldValue": "Dev Todo", "newValue": "In Dev", "occurredAt": 1}]
+        back = record("UI", from_dev)
+        check("a dev's ticket that came from In Dev goes back to In Dev",
+              back["move_to_status"] == "in-dev")
+        check("its owner and Dev Category are kept: only the status moves",
+              back["update_issues_item"] == {"issue": "FIX-1", "status": "In Dev"})
+        no_history = record("UI")
+        check("with no history, a dev's ticket goes to Dev Todo and says why",
+              no_history["move_to_status"] == "dev-todo"
+              and no_history["update_issues_item"] == {"issue": "FIX-1", "status": "Dev Todo"}
+              and "no --history" in no_history["history_note"])
+        from_todo = record("BE", [{"field": "statusId", "oldValue": "Dev Todo",
+                                   "newValue": "Awaiting Customer", "occurredAt": 1}])
+        check("a dev's ticket that came from Dev Todo goes back to Dev Todo, owner kept",
+              from_todo["update_issues_item"] == {"issue": "FIX-1", "status": "Dev Todo"})
+        # The whole loop: the dev asks with `sync_atlas.py ask-pm`, the PM answers, and the
+        # answer sends the ticket back to In Dev.
+        row = {"key": "FIX-41", "status": "In Dev",
+               "description": sync_atlas.with_notes("**What is wrong today**\n- No watcher hears.")}
+        asked = sync_atlas.ask_pm_calls(row, os.path.join(FIXTURES, "book"), "q.task-archive-tell-watchers")
+        asked_path = os.path.join(td, "asked.json")
+        with open(asked_path, "w") as fh:
+            json.dump({"issue": {"identifier": "FIX-41", "dev_category": "UI", "assignees": ["Sam Okoro"],
+                                 "description": asked[0]["args"]["updates"][0]["description"]}}, fh)
+        hist = os.path.join(td, "history-41.json")
+        with open(hist, "w") as fh:
+            json.dump({"rows": from_dev}, fh)
+        loop = json.loads(run_capturing(answer.cmd_record, Args(
+            ticket=asked_path, pick="A", pm="pat@example.com", book=os.path.join(FIXTURES, "book"),
+            slice="slice.task-archive", question="q.task-archive-tell-watchers",
+            out_dir=os.path.join(td, "loop"), date="2026-11-15", history=hist)))
+        check("a question a dev asked with ask-pm, once answered, sends the ticket back to In Dev",
+              loop["update_issues_item"] == {"issue": "FIX-41", "status": "In Dev"})
+        untouched = record("Product", from_dev)
+        check("a ticket no dev has touched still goes to Dev Todo with no owner and UI+BE",
+              untouched["update_issues_item"] == {
+                  "issue": "FIX-1", "status": "Dev Todo", "assignees": [],
+                  "customFields": [{"field": "Dev Category", "value": "UI+BE"}]})
+
+
 SAMPLE_BOOK = os.path.join(os.path.dirname(os.path.dirname(HERE)), "write-prd", "book", "scripts", "fixtures", "sample-book")
 
 
@@ -760,6 +897,8 @@ def main():
     test_review_done()
     test_sync_atlas_pm_question()
     test_one_question_one_decision()
+    test_question_ticket_goes_to_done()
+    test_dev_ticket_goes_back_to_its_dev()
 
     print()
     if FAILS:

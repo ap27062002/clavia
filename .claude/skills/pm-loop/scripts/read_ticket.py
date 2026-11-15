@@ -32,7 +32,10 @@ def ticket_from_atlas_result(result):
     """result: one `fetch_issue_details` tool result, exactly as the agent got it back (a dict
     with an "issue" key, or the issue itself with no wrapper -- `load_ticket` in answer.py
     accepts both, so this reader does too). Returns the small ticket dict every later pm-loop
-    step reads: `{"issue": {identifier, title, description}}`, description already plain text."""
+    step reads: `{"issue": {identifier, title, description, assignees, dev_category}}`,
+    description already plain text. `assignees` (names) and `dev_category` (the option's name, or
+    None) are kept because `answer.py record` reads them: a ticket a dev already holds goes back
+    to that dev when the PM answers."""
     issue = result.get("issue", result)
     identifier = issue.get("identifier")
     if not identifier:
@@ -45,8 +48,19 @@ def ticket_from_atlas_result(result):
             "identifier": identifier,
             "title": issue.get("title", ""),
             "description": common.tiptap_text(issue.get("description")),
+            "assignees": [a.get("name") for a in result.get("assignees") or issue.get("assignees") or []],
+            "dev_category": dev_category_of(result.get("customFields") or issue.get("customFields") or []),
         }
     }
+
+
+def dev_category_of(fields):
+    """The Dev Category option's name in one fetch_issue_details customFields list, or None."""
+    for f in fields:
+        if isinstance(f, dict) and f.get("name") == common.ATLAS_DEV_CATEGORY_FIELD:
+            options = (f.get("value") or {}).get("options") or []
+            return options[0].get("label") if options else None
+    return None
 
 
 def cmd_run(args):

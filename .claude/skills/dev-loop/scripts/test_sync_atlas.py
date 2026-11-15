@@ -1424,6 +1424,63 @@ def main():
               by_hand.returncode == 0 and f"  - {note}" in by_hand.stderr
               and "description" not in json.loads(by_hand.stdout)["args"]["updates"][0])
 
+    # ---- ask-pm: a dev asks the PM mid-build; unblock: a ticket leaves Dev Blocked ---------
+    pm_book = os.path.join(os.path.dirname(os.path.dirname(HERE)), "pm-loop", "fixtures", "book")
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "pm-loop", "scripts"))
+    import pm_question  # noqa: E402  (the reader the PM side uses)
+    body = sync_atlas.with_notes("**What is wrong today**\n- A task is archived and no watcher hears.")
+    in_dev = ticket("TB-50", "slice.task-archive", status="In Dev", description=body)
+    calls = sync_atlas.ask_pm_calls(in_dev, pm_book, "q.task-archive-tell-watchers")
+    item = calls[0]["args"]["updates"][0]
+    check("ask-pm moves the ticket to Awaiting Customer and keeps owner and Dev Category",
+          calls[0]["tool"] == "update_issues" and item["status"] == "Awaiting Customer"
+          and "assignees" not in item and "customFields" not in item)
+    asked = pm_question.find_pm_questions(item["description"])
+    check("ask-pm writes the question in the shape the PM side reads, with the book id first",
+          len(asked) == 1 and asked[0]["about"] == "q.task-archive-tell-watchers"
+          and [o["letter"] for o in asked[0]["options"]] == ["A", "B"])
+    check("ask-pm keeps the ticket's own text and its Notes part",
+          "no watcher hears" in item["description"] and item["description"].endswith(sync_atlas.NOTES_PART))
+    check("ask-pm's ticket stays a build ticket, so the answer sends it back to the dev",
+          pm_question.ticket_kind(item["description"]) == "build")
+    check("ask-pm posts the comment after the status move",
+          calls[1]["tool"] == "create_comments")
+
+    def ask_refusal(row, qid):
+        try:
+            sync_atlas.ask_pm_calls(row, pm_book, qid)
+        except sync_atlas.ShapeError as e:
+            return str(e)
+        return None
+    check("ask-pm refuses a question the book does not hold yet",
+          "not a question in the book" in (ask_refusal(in_dev, "q.task-archive-made-up") or ""))
+    check("ask-pm refuses a question already answered in the book",
+          "not open" in (ask_refusal(in_dev, "q.task-archive-open-comments") or ""))
+    check("ask-pm refuses a ticket that is not In Dev",
+          "from In Dev" in (ask_refusal(dict(in_dev, status="Dev Todo"), "q.task-archive-tell-watchers") or ""))
+    check("ask-pm refuses to ask the same question twice",
+          "already asks" in (ask_refusal(dict(in_dev, description=item["description"]),
+                                         "q.task-archive-tell-watchers") or ""))
+
+    blocked = ticket("TB-51", "slice.task-archive", status="Dev Blocked")
+    calls = sync_atlas.unblock_calls(blocked, "test", "the test server is back")
+    check("unblock moves Dev Blocked to In Dev and keeps the owner",
+          calls[0]["args"]["updates"] == [{"issue": "TB-51", "status": "In Dev"}])
+    check("unblock's comment names what changed and the stage that runs again",
+          "the test server is back" in calls[1]["args"]["comments"][0]["body"]
+          and "test stage runs again" in calls[1]["args"]["comments"][0]["body"])
+
+    def unblock_refusal(row, stage, why):
+        try:
+            sync_atlas.unblock_calls(row, stage, why)
+        except sync_atlas.ShapeError as e:
+            return str(e)
+        return None
+    check("unblock refuses a ticket that is not Dev Blocked",
+          "not Dev Blocked" in (unblock_refusal(in_dev, "test", "x") or ""))
+    check("unblock refuses with no reason the block is gone",
+          "--why" in (unblock_refusal(blocked, "test", " ") or ""))
+
     print()
     if FAILS:
         print(f"{len(FAILS)} FAILED: {FAILS}")

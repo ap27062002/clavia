@@ -23,9 +23,12 @@ Do write-prd's Way 2 step 4 ("Ask the PM team, carry the answers in", `skills/wr
 4. **A one-way door gets a decision page.** `<book>/decisions/dec.<date>.<slug>.md`,
    `decided_by: <the PM's name from the row>`, `answers: [<q id>]`, the row quoted in its reason.
    Never `decided_by: agent`.
-5. **An Atlas ticket that carries this question** (find it with `/pm-loop` intake): run
-   `answer.py record` with `--own-words "<the answer>"` or the matching `--pick`, then the printed
-   `sync_atlas.py decision` command and the Atlas writes, in `record`'s printed order.
+5. **An Atlas ticket that carries this question** (find it with `/pm-loop` intake):
+   read its history with the tracker's `issue_history` and save it as a file. Run `answer.py record`
+   with `--own-words "<the answer>"` or the matching `--pick`, and `--history <that file>`, then the printed
+   `sync_atlas.py decision` command and the Atlas writes, in `record`'s printed order. A
+   question ticket moves to Done only once steps 1 to 4 put the answer in the book. If `record`
+   prints `not_in_book_yet`, fix what it names, then run `record` again.
 
 An answer you cannot carry in (it contradicts a decided rule, it is not one of the question's
 real options and means something the book cannot hold, it needs a fact only the PM has): leave
