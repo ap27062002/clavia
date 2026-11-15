@@ -34,7 +34,7 @@ data in the browser and stores nothing.
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
 | legal-repository-document.f.name | Name | `name` | text | yes | no | n/a: words, not an id | the document's title, shown first in the list and as the details page title. A duplicate (legal-repository-document.c.is-duplicate) gets a number, "Name (1)", "Name (2)", set by legal-repository-document.add. It is the file name without its extension; a Clavia document takes its request document's name | pm:request-2026-11-12-repository.md "Its name gets a number, the way a computer names repeated downloads" · pm:request-2026-11-12-repository.md "File name without its extension; a Clavia document takes its request document's name" |
-| legal-repository-document.f.counterparty | Counterparty | `counterpartyName` | list | no | yes | n/a: each item a name, never a key | the names of the legal entities that signed with the company, stored as words, never as keys: the company-wide list is the stored names of legal-counterparty-name (legal-repository-document.r.the-counterparty-list-is-the-names-in-use, under dec.2026-11-12.the-counterparty-list-is-stored-names). Since Atlas LB-788 (dec.2026-11-14.a-document-may-hold-several-counterparty-names) a document may hold several names, for a contract signed by more than one other company; until then it held one. Each name is read from the document on arrival and matched to a stored name (legal-repository-document.r.a-read-name-takes-the-matching-name-in-use), or typed by a Legal user (legal-repository-document.r.a-typed-name-joins-the-list); a new name is added to the list by legal-counterparty-name.add. Empty when none was found. The same stored names, type and mark as legal-request.f.counterparty-name. How the Counterparty filter chip and grouping, matching on arrival, and a group's .zip file names treat several names are open (q.legal-repository-document-several-counterparty-names-filters-and-groups, q.legal-repository-document-several-counterparty-names-matching-on-arrival, q.legal-repository-document-several-counterparty-names-zip-names (answered by dec.2026-11-15.repository-download-group-zip-several-counterparty-names)) | pm:request-2026-11-12-repository.md "For now make the list with the Counterparty names present across documents in Repository, playbook and Intake section documents, requests etc" · pm:request-2026-11-14-repository-hitansh-answers.md "B: allow several Counterparty names on one document (same as LB-772)." |
+| legal-repository-document.f.counterparty | Counterparty | `counterpartyName` | list | no | yes | n/a: each item a name, never a key | the names of the legal entities that signed with the company, as free text kept on this document only: there is no company-wide list of names to pick from or match against (dec.2026-11-15.counterparty-is-free-text-on-each-document). A document may hold several names, in order, for a contract signed by more than one other company (dec.2026-11-14.a-document-may-hold-several-counterparty-names). Each name is stored as the extractor read it on arrival (legal-repository-document.r.read-counterparty-names-are-kept-as-read) or as a Legal user typed it (legal-repository-document.set-counterparty), so "Acme Ltd" and "Acme Limited" are two names. Empty when none was found, or when a Legal user removed every name. How the list shows, filters, searches and groups a document with several names is legal-repository-document.r.several-counterparty-names-on-the-list; a group's .zip is dec.2026-11-15.repository-download-group-zip-several-counterparty-names | pm:request-2026-11-15-repository-counterparty-free-text.md "lets make it free form" · pm:request-2026-11-15-repository-counterparty-free-text.md "Each document keeps its own names as typed or as the AI read them." · pm:request-2026-11-14-repository-hitansh-answers.md "B: allow several Counterparty names on one document (same as LB-772)." |
 | legal-repository-document.f.type | Type | `documentType` | choice: mutual_nda, one_way_nda, msa, dpa, sow, order_form, notice_of_non_renewal, other | yes | no | n/a: a choice, not an id | the document's type: one of seven fixed types, or Other (dec.2026-11-12.type-is-one-of-seven-or-other). Never blank: a document the type agent cannot place at 50% or more is Other (legal-repository-document.r.type-is-matched-once-at-50-percent). The closed list and its labels are on kinds-legal-repository-type.md. A per-type settings screen is planned for later (feat.repository-details.scope.type-settings) | pm:request-2026-11-12-repository.md "For Template we would have seven hard coded for now, Mutual NDA, One-way NDA, MSA, DPA, SoW, Order Form, Notice of Non-renewal." · pm:request-2026-11-12-repository.md "It becomes 'Other'" |
 | legal-repository-document.f.terminated-on | Terminated on | `terminatedOn` | date | no | no | n/a: a date, not an id | the day a Legal user set Terminated. Blank when the document is not terminated, and blank again when Terminated is undone (dec.2026-11-12.terminated-can-be-undone). The only stored part of the status | pm:request-2026-11-12-repository.md "the document was ended early." |
 | legal-repository-document.f.terminated-while-in-force | Terminated while in force | `terminatedWhileInForce` | bool | no | no | n/a: a yes or no, not an id | yes when Terminated was set while the document was still in force (not yet Expired), so its 7 years count from the termination date whatever End date edit follows; no when it was set on an expired document, whose 7 years count from its expiry. Blank when not terminated. Not shown; written by legal-repository-document.set-terminated (legal-repository-document.r.an-end-date-change-reworks-the-clock) | pm:request-2026-11-12-repository.md "An auto-renewing NDA switched to Renewal None in 2026, then given an End date in 2030: when do its 7 years start?" · pm:request-2026-11-12-repository.md "From the new expiry" |
@@ -53,6 +53,9 @@ data in the browser and stores nothing.
 | legal-repository-document.f.custom-fields | Custom fields | `customFields` | list | no | yes | n/a: keys are key, kind, value, read and sourceSentence, none an id | the document's custom fields, one item each (legal-repository-field), in the order they appear in the document, written by legal-repository-document.add and changed one value at a time by legal-repository-field.edit (legal-repository-field.r.custom-fields-are-a-list-in-the-document, dec.2026-11-13.custom-fields-are-a-list-in-the-document). Empty when the extractor found none. Marked personal because its values and sentences may name a person. The design prototype calls it `fields` | pm:request-2026-11-12-repository.md "As per the design prototype" · pm:request-2026-11-12-repository.md "Its pushed, checked once" · proto:src/repository-data.js "created: at, updated: at, fields: kept, uploader: null };" |
 | legal-repository-document.f.auto-renewal-ended-on | Auto renewal ended on | `autoRenewalEndedOn` | date | no | no | n/a: a date, not an id | the day a Legal user changed Renewal from Auto to Manual or None on a document whose End date had already passed. The document was in force until that day and expires on it, so its 7 years count from it (legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day, dec.2026-11-13.renewal-none-starts-the-clock-that-day). Blank otherwise. It counts only while the End date it was set against stands: blank again if Renewal goes back to Auto, or if a Legal user changes the End date (legal-repository-document.r.an-end-date-change-reworks-the-clock). Not shown; written by legal-repository-document.set-renewal and cleared by legal-repository-document.set-end-date | pm:request-2026-11-12-repository.md "An auto-renewing agreement (End date 2016) is switched to Renewal None today. When do its 7 years start?" · pm:request-2026-11-12-repository.md "From today" |
 | legal-repository-document.f.erase-not-before | Erase not before | `eraseNotBefore` | date | no | no | n/a: a timestamp, not an id | 24 hours after the moment an add or a person's edit made the document past its 7 years; the retention erase leaves the document until then (legal-repository-document.r.a-newly-due-document-waits-a-day, dec.2026-11-13.every-newly-due-document-waits-a-day). Blank when no add or edit made it due. Not shown; written by legal-repository-document.add, set-end-date, set-renewal and set-terminated | pm:request-2026-11-12-repository.md "When an edit makes a document due for erasing and the person confirms the warning, when is it erased?" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
+| legal-repository-document.f.owner | Owner | `owner` | id | yes | yes | legal-repository-document.l.owner | the one Legal user who owns the document: whoever uploaded it from a computer, SharePoint or Google Drive, or for a Clavia document the request's assignee when the document landed. Set once by legal-repository-document.add and never changed, even if the request's assignee changes. With Legal Admin, the only Editor (legal-repository-document.r.viewer-and-editor) | pm:request-2026-11-15-repository-share.md "Editor - Owner (uploader in case of upload / googledrive / sharepoint & assignee in case of clavia)  & Legal Admin only" · pm:request-2026-11-15-repository-share.md "No, fixed at signing" |
+| legal-repository-document.f.shared-with | Viewers | `sharedWith` | list | no | yes | n/a: each item is a user id; the ids are the link legal-repository-document.l.shared-with | the Legal users who may view the document, in the order they were added. A Clavia document starts with its request's deal team members, owner and shared people who hold a Legal role (legal-repository-document.r.a-clavia-documents-viewers-are-copied-once); after that only the owner or a Legal Admin adds or removes people (legal-repository-document.share). Empty for an uploaded document until it is shared. Marked personal: it names people | pm:request-2026-11-15-repository-share.md "Viewer - can be added & removed by owner and legal admin only" · pm:request-2026-11-15-repository-share.md "Deal team members in case of Clavia - added by default as viewers in the list (legal roles only), can be removed by Owner and legal admins" |
+| legal-repository-document.f.general-access | General access | `generalAccess` | choice: restricted, everyone | yes | no | n/a: a choice, not an id | Restricted: only the people above see the document. Everyone: every Legal user may view it, as Viewer. Restricted when the document is added; set by the owner or a Legal Admin in Share (legal-repository-document.share.r.general-access) | pm:request-2026-11-15-repository-share.md "General access can open a document to every Legal user, and Copy Link copies its address." · pm:request-2026-11-15-repository-share.md "Both, like Playbook" |
 
 ## 3. States
 The three statuses are worked out when the document is read. Only Terminated is stored, as
@@ -74,18 +77,21 @@ None: no other thing's people wait on a document through a link. An import that 
 checked stores no document id (legal-repository-import.l.document is set only once it is Added).
 
 ## 6. Links it stores
-The counterparty is a name, not a link: it points at no record, so it has no row here. The type is
+The counterparty is a name, not a link: it points at no record, so it has no row here. Its owner
+and its Viewers are user ids, legal-repository-document.l.owner and legal-repository-document.l.shared-with. The type is
 one of eight fixed values, not a template, so it has none either.
 
 | id | to | stored at | how many | enforced by | depends on | if target deleted | if target archived | if target merged | if holder copied | source |
 |---|---|---|---|---|---|---|---|---|---|---|
 | legal-repository-document.l.envelope | unknown | `envelopeId` | one | nothing | id only | unknown q.legal-document-signing-envelope-is-the-developers-call | unknown q.legal-document-signing-envelope-is-the-developers-call | unknown q.legal-document-signing-envelope-is-the-developers-call | n/a: a document is never copied | pm:request-2026-11-12-repository.md "Each signed DocuSign envelope is added exactly once." |
+| legal-repository-document.l.shared-with | n/a: a platform user of the tenant, which is not a record of this app and has no page | `sharedWith` | many | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; a user who is gone sees nothing, since they cannot sign in | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a document is never copied | pm:request-2026-11-14-repository-hitansh-answers.md "the person who uploaded it, Legal Admin, and whoever they share it with." |
+| legal-repository-document.l.owner | n/a: a platform user of the tenant, which is not a record of this app and has no page | `owner` | one | nothing | id only | n/a: the platform's users are not this app's records and no action in this book deletes one; a user who is gone sees nothing, since they cannot sign in | n/a: the platform's users have no archive this book can see | n/a: the platform's users are never merged by this app | n/a: a document is never copied | pm:request-2026-11-15-repository-share.md "Editor - Owner (uploader in case of upload / googledrive / sharepoint & assignee in case of clavia)  & Legal Admin only" |
 
 ## 7. Points at me
 Made by the script into [generated/points-at-me.md](../../generated/points-at-me.md). Not written here.
 
 <!-- made by build.py: start. Do not edit by hand. -->
-**What happens when someone acts on it:** [Make a Repository document from a file that passed its checks](../../answers/legal-repository-document-add.md), [Delete a document, with Undo while the message shows](../../answers/legal-repository-document-delete.md), [Download one document](../../answers/legal-repository-document-download.md), [Download a whole group as one .zip](../../answers/legal-repository-document-download-group.md), [Erase a document when its 7 years of keeping end](../../answers/legal-repository-document-erase-after-retention.md), [Change a document's counterparty](../../answers/legal-repository-document-set-counterparty.md), [Change a document's End date](../../answers/legal-repository-document-set-end-date.md), [Change a document's Renewal](../../answers/legal-repository-document-set-renewal.md), [Mark a document terminated, or undo it](../../answers/legal-repository-document-set-terminated.md), [Change a document's type](../../answers/legal-repository-document-set-type.md).
+**What happens when someone acts on it:** [Make a Repository document from a file that passed its checks](../../answers/legal-repository-document-add.md), [Delete a document, with Undo while the message shows](../../answers/legal-repository-document-delete.md), [Download one document](../../answers/legal-repository-document-download.md), [Download a whole group as one .zip](../../answers/legal-repository-document-download-group.md), [Erase a document when its 7 years of keeping end](../../answers/legal-repository-document-erase-after-retention.md), [Edit, add or remove a document's counterparty names](../../answers/legal-repository-document-set-counterparty.md), [Change a document's End date](../../answers/legal-repository-document-set-end-date.md), [Change a document's Renewal](../../answers/legal-repository-document-set-renewal.md), [Mark a document terminated, or undo it](../../answers/legal-repository-document-set-terminated.md), [Change a document's type](../../answers/legal-repository-document-set-type.md), [Share a document: add or remove Viewers, set General access, copy its link](../../answers/legal-repository-document-share.md).
 
 **Links that store my id.** Each row is defined on the holder's page, with its answers when I am deleted, archived or merged.
 
@@ -111,13 +117,12 @@ Made by the script into [generated/points-at-me.md](../../generated/points-at-me
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| legal-repository-document.c.may-use | may use the Repository | the person holds a Legal role: Legal Admin, Legal Senior or Legal Junior. Each may do everything in the Repository. A Non-legal Admin, Senior or Junior never does, and does not see it at all | pm:request-2026-11-12-repository.md "Legal Admin, Legal Senior, Legal Junior" · pm:request-2026-11-12-repository.md "do not see the Repository at all." |
+| legal-repository-document.c.may-use | may use the Repository | the person holds a Legal role: Legal Admin, Legal Senior or Legal Junior. Each may use the Repository; which documents they see, and whether as Viewer or Editor, is legal-repository-document.r.access-by-source-and-share and legal-repository-document.r.viewer-and-editor. A Non-legal Admin, Senior or Junior never does, and does not see it at all | pm:request-2026-11-12-repository.md "Legal Admin, Legal Senior, Legal Junior" · pm:request-2026-11-12-repository.md "do not see the Repository at all." |
 | legal-repository-document.c.is-expired | is expired | the End date is set and has passed, Renewal is not Auto (Manual, None or blank), and the document is not terminated. A document with no End date is never expired. On the End date itself the document is still in force; it is expired from the day after (legal-repository-document.r.expired-from-the-day-after-the-end-date) | pm:request-2026-11-12-repository.md "the End date has passed" |
 | legal-repository-document.c.is-duplicate | is a duplicate | its name, counterparty and type are all the same as a document already in the Repository. A duplicate is still added, under a numbered name | pm:request-2026-11-12-repository.md "A file counts as a duplicate when its" · pm:request-2026-11-12-repository.md "as a document already in the Repository." |
 | legal-repository-document.c.has-no-end-date | has no End date | the End date is blank. Then the End date shows blank, never "Follows the main agreement", and the status is never Expired (dec.2026-11-12.no-end-date-shows-blank). In the End date filter it is "No end date of its own" | pm:request-2026-11-12-repository.md "they would never appear as 'Follows the main agreement'" |
 | legal-repository-document.c.past-seven-years | is past its 7 years | 7 years have passed since the document's end, the 24 hours left aside. Its end is one day, read from the fields as they stand now: the termination date, for a document terminated while in force (legal-repository-document.f.terminated-while-in-force), whatever End date edit follows, until Terminated is undone; the day Renewal left Auto (legal-repository-document.f.auto-renewal-ended-on), while the End date it was set against stands; else the day it expired, the day after its current End date, for any expired document, whenever it is later terminated. An End date edit re-works the clock from the new expiry (legal-repository-document.r.an-end-date-change-reworks-the-clock). A document with Renewal Auto or no End date is never past its 7 years while it stays Active. It holds from the 7th anniversary of the end day (an End date of 30 Jun 2022 means Expired from 1 Jul 2022, so it holds from 1 Jul 2029). Since Atlas LB-785 (dec.2026-11-14.the-renewal-field-holds-its-own-term), wherever this clock reads a renewal cycle of an Auto or Manual document, it reads the document's own stored renewal term rather than assuming 12 months. The import's warning and the edit warning test this condition (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.renewal-none-starts-the-clock-that-day, dec.2026-11-13.an-end-date-change-reworks-the-clock) | pm:request-2026-11-12-repository.md "Terminated: 7 years from termination; auto or no End date: kept while Active, 7 years start once it expires or is terminated" · pm:request-2026-11-12-repository.md "Terminating does not restart the clock: when does that apply (an MSA ends 1 Jan 2026, not renewed, marked Terminated on 1 Mar 2026)?" · pm:request-2026-11-12-repository.md "Any expired document" · pm:request-2026-11-12-repository.md "An auto-renewing agreement (End date 2016) is switched to Renewal None today. When do its 7 years start?" · pm:request-2026-11-12-repository.md "From today" · pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Yes: Expired from the day after" · pm:request-2026-11-12-repository.md "An auto-renewing NDA switched to Renewal None in 2026, then given an End date in 2030: when do its 7 years start?" · pm:request-2026-11-12-repository.md "From the new expiry" · pm:request-2026-11-14-repository-hitansh-answers.md "Last renewal, the In the next 90 days filter and the 7-year clock should use this term instead of assuming 12 months." |
 | legal-repository-document.c.past-retention | is past retention | legal-repository-document.c.past-seven-years holds, and legal-repository-document.f.erase-not-before is blank or has passed: a document an add or a person's edit made past its 7 years waits 24 hours from that moment (dec.2026-11-12.documents-are-kept-seven-years-after-expiry, dec.2026-11-12.retention-starts-at-the-documents-end, dec.2026-11-13.termination-after-expiry-keeps-the-clock, dec.2026-11-13.an-old-upload-is-erased-after-a-day, dec.2026-11-13.every-newly-due-document-waits-a-day). Read at the moment it is asked, never remembered | pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)" · pm:request-2026-11-12-repository.md "Warn and if user still does it, delete it the next day (basically 24 hours, show the warnong accordingly)" · pm:request-2026-11-12-repository.md "When an edit makes a document due for erasing and the person confirms the warning, when is it erased?" · pm:request-2026-11-12-repository.md "24 hours, like uploads" |
-| legal-repository-document.c.names-match | the two names match | two counterparty names approximately match: they are the same once case, punctuation, extra spaces and a legal-form ending like Ltd or Inc are ignored (which other endings count is q.legal-repository-document-counterparty-fuzzy-score); or they differ by at most 1 letter at any length, or at most 2 letters for names of 8 or more letters; or a fuzzy match, scored as the developers decide, says they are the same (q.legal-repository-document-counterparty-fuzzy-score). When more than one stored name matches, the most used is taken: the one the most Repository documents and Intake requests carry. Used on arrival (legal-repository-document.r.a-read-name-takes-the-matching-name-in-use), never on a name a person types | pm:request-2026-11-12-repository.md "First try to match, if you find an approximate match then don't create a new one" · pm:request-2026-11-12-repository.md "What counts as an approximate counterparty match (ignore case, punctuation, spaces and endings like Ltd/Inc; or also small spelling differences)?" · pm:request-2026-11-12-repository.md "Both" · pm:request-2026-11-12-repository.md "Both options along with fuzzy match" · pm:request-2026-11-12-repository.md "Yes, that is the rule" · pm:request-2026-11-12-repository.md "Fuzzy counterparty matching: how close is fuzzy, and what does most used count?" · pm:request-2026-11-12-repository.md "Dev team decides the score" |
 
 ## 9. Always-true rules
 
@@ -248,18 +253,18 @@ sources:
 Which stored roles are Legal and Non-legal is not mapped here; teams and roles decide what a person
 sees (dec.2026-11-01.teams-and-roles-decide-visibility).
 
-#### legal-repository-document.r.access-by-source-and-share · Which Legal users see a document depends on its source and who it was shared with
-**Where** the caller is Legal Admin, **the system shall** show them every document. **Where** a document's source is Clavia (fetched in once signed from an Intake request), **the system shall** also show it to the request's assignee, the request's deal team members who hold a Legal role, the request owner if they hold a Legal role, and everyone the request is shared with who holds a Legal role. **Where** a document did not come from Clavia — it was uploaded from a device, SharePoint or Google Drive — **the system shall** also show it to whoever uploaded it. **Where** a document, of any source, was shared from the Repository through Share, **the system shall** also show it to everyone it was shared with; Share gives no access to the Intake request itself.
+#### legal-repository-document.r.access-by-source-and-share · Who sees a document: Legal Admin, its owner, its Viewers, and every Legal user when General access is Everyone
+**The system shall** show a document to every Legal Admin, to its owner, to each Legal user in its Viewers list, and, while its General access is Everyone, to every Legal user; to no one else. Being on its Intake request gives no access of its own beyond the Viewers copied in when it landed, and seeing the document gives no access to its Intake request.
 
 ```rule
 id: legal-repository-document.r.access-by-source-and-share
-ears: optional
-uses: [legal-request.f.assignee, legal-request.f.deal-team]
+ears: ubiquitous
+uses: [legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-14.repository-access-follows-source-and-share-not-every-legal-role
-questions: [q.legal-repository-document-who-may-share, q.legal-repository-document-what-share-looks-like, q.legal-repository-document-share-and-a-changed-deal-team]
+decision: dec.2026-11-15.repository-share-works-like-playbook-share
+questions: []
 examples: [legal-repository-document.x.access-by-source-and-share]
 proofs: []
 sources:
@@ -267,13 +272,14 @@ sources:
   - pm:request-2026-11-14-repository-hitansh-answers.md "by default, Legal Admin, the assignee, the request's deal team members (Legal roles only), the request owner (if Legal), and everyone the request is shared with (Legal roles only)."
   - pm:request-2026-11-14-repository-hitansh-answers.md "the person who uploaded it, Legal Admin, and whoever they share it with."
   - pm:request-2026-11-14-repository-hitansh-answers.md "add a Share option in the three-dot menu of each row in the Repository list. A document can be shared from the Repository with other Legal roles, but they do not automatically get access to the Intake request."
+  - pm:request-2026-11-15-repository-share.md "Editor - Owner (uploader in case of upload / googledrive / sharepoint & assignee in case of clavia)  & Legal Admin only"
+  - pm:request-2026-11-15-repository-share.md "Viewer - can be added & removed by owner and legal admin only"
+  - pm:request-2026-11-15-repository-share.md "General access can open a document to every Legal user, and Copy Link copies its address."
 ```
 
-Atlas LB-789. This replaces every Legal role seeing every document. A Share option is added to
-each row's ⋯ menu in the Repository list and to the details page's own menu, by the same kind of
-control screen.repository-list.row-share names. Three things about Share are still unsettled:
-q.legal-repository-document-who-may-share, q.legal-repository-document-what-share-looks-like and
-q.legal-repository-document-share-and-a-changed-deal-team.
+Atlas LB-789 replaced every Legal role seeing every document. The rule keeps its id; since
+2026-11-15 (dec.2026-11-15.repository-share-works-like-playbook-share) access is the owner, the Viewers list and General access, and the Intake request's
+people are copied into the Viewers list once (legal-repository-document.r.a-clavia-documents-viewers-are-copied-once).
 
 ```example
 id: legal-repository-document.x.a-non-legal-senior-sees-no-repository
@@ -295,19 +301,99 @@ rules: [legal-repository-document.r.access-by-source-and-share]
 case: who-may
 states: []
 given:
-  - "Acme MSA" was fetched into the Repository from Intake request RQ-900, whose assignee is Ravi and whose deal team includes Priya (a Legal Senior)
-  - "Birch Labs NDA" was uploaded from a computer by Ana
-  - Sujal is a Legal Admin; Meera is a Legal Junior on neither request nor upload
-when: each of them opens the Repository list
+  - "Acme MSA" landed from Intake request RQ-900, assigned to Ravi, with Priya (a Legal Senior) on its deal team; it is Restricted
+  - "Birch Labs NDA" was uploaded by Ana and shared with nobody; it is Restricted
+  - Sujal is a Legal Admin; Meera is a Legal Junior on neither
+when: each of them opens the Repository list, then Ana sets "Birch Labs NDA" to Everyone at the workspace
 then:
-  - Sujal sees both documents
-  - Ravi and Priya see "Acme MSA"; Ana sees "Birch Labs NDA"
-  - Meera sees neither, until one is shared with her through Share
+  - Sujal sees both; Ravi (owner) and Priya (Viewer) see "Acme MSA"; Ana (owner) sees "Birch Labs NDA"
+  - Meera sees neither at first, then sees "Birch Labs NDA" as a Viewer
+  - read back: Meera opens "Birch Labs NDA" and cannot edit its fields or see Share
+proof: none
+```
+
+#### legal-repository-document.r.viewer-and-editor · The owner and Legal Admin are Editors; everyone else who sees a document is a Viewer
+**Where** a person may see a document, **the system shall** treat its owner and every Legal Admin as Editors, who may edit its fields, delete it and use Share, and everyone else who sees it, through the Viewers list or General access, as a Viewer, who may open, read and download it and is not offered Share.
+
+```rule
+id: legal-repository-document.r.viewer-and-editor
+ears: optional
+uses: [legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-15.repository-share-works-like-playbook-share
+questions: []
+examples: [legal-repository-document.x.a-viewer-cannot-edit]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-share.md "Editor - Owner (uploader in case of upload / googledrive / sharepoint & assignee in case of clavia)  & Legal Admin only"
+  - pm:request-2026-11-15-repository-share.md "Viewer - can be added & removed by owner and legal admin only"
+  - pm:request-2026-11-15-repository-share.md "When sharing you pick Viewer (read and download only)"
+```
+
+Ours (`ours: yes`): an Editor may delete; the request names who is an Editor, and delete is counted
+with editing, as before. A Viewer is "read and download only", so the row menu's Delete and Share
+are not offered to a Viewer, and the server refuses them
+(legal-repository-document.r.every-call-is-checked-at-the-server). Uploading is not a document's own
+action and stays open to every Legal user.
+
+```example
+id: legal-repository-document.x.a-viewer-cannot-edit
+rules: [legal-repository-document.r.viewer-and-editor]
+case: who-may
+states: []
+given:
+  - Ana uploaded "Birch Labs NDA" and added Meera as a Viewer; Sujal is a Legal Admin
+when: Meera opens it, then Sujal opens it
+then:
+  - Meera can read and download it; its Document Fields show as plain values she cannot open, and its row menu offers neither Delete nor Share
+  - Sujal can change its End date, and its row menu offers Share and Delete
+  - read back: the server refuses an End date change sent as Meera
+proof: none
+```
+
+#### legal-repository-document.r.a-clavia-documents-viewers-are-copied-once · A Clavia document's Viewers are copied from its request once, when it lands
+**When** a Clavia document is added, **the system shall** set its owner to the request's assignee at that moment and fill its Viewers list once with the request's deal team members, its owner and the people it is shared with, each only if they hold a Legal role and are not the assignee; later changes to the request's assignee, deal team or sharing change neither the owner nor the list.
+
+```rule
+id: legal-repository-document.r.a-clavia-documents-viewers-are-copied-once
+ears: event
+uses: [legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-request.f.assignee, legal-request.f.deal-team]
+cases: [changed-while-open]
+states: []
+status: decided
+decision: dec.2026-11-15.repository-share-works-like-playbook-share
+questions: []
+examples: [legal-repository-document.x.priya-leaves-the-deal-team]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-share.md "Deal team members in case of Clavia - added by default as viewers in the list (legal roles only), can be removed by Owner and legal admins"
+  - pm:request-2026-11-15-repository-share.md "The request owner (if Legal) and the request's Legal shares are added by default as Viewers, like the deal team, and can be removed."
+  - pm:request-2026-11-15-repository-share.md "Yes, as Viewers too"
+  - pm:request-2026-11-15-repository-share.md "The deal team at signing is copied in as Viewers. Later deal team changes on the request do not change the list; the owner or a Legal Admin adds or removes people by hand."
+  - pm:request-2026-11-15-repository-share.md "The assignee when the document landed stays its owner for good."
+```
+
+This answers q.legal-repository-document-share-and-a-changed-deal-team.
+
+```example
+id: legal-repository-document.x.priya-leaves-the-deal-team
+rules: [legal-repository-document.r.a-clavia-documents-viewers-are-copied-once]
+case: changed-while-open
+states: []
+given:
+  - Intake request RQ-900 is assigned to Ravi; its deal team is Priya (Legal Senior) and Tom (Non-legal); its owner is Nora (Non-legal); it is shared with Kai (Legal Junior)
+when: "Acme MSA" from RQ-900 lands, then Lena takes Priya off the deal team and reassigns RQ-900 to Ana
+then:
+  - "Acme MSA" is owned by Ravi, and its Viewers are Priya and Kai; Tom and Nora are not added
+  - after Lena's changes, Ravi is still the owner and Priya is still a Viewer; Ana gets nothing
+  - read back: Ana opens the Repository and does not see "Acme MSA" until Ravi or a Legal Admin adds her
 proof: none
 ```
 
 #### legal-repository-document.r.every-call-is-checked-at-the-server · Every Repository read and write checks the role at the server
-**The system shall** check that the caller holds a Legal role at the server, on every read and write of a document, a custom field or an import, and not only by hiding the Repository from the rail.
+**The system shall** check at the server, on every read and write of a document, a custom field or an import, that the caller holds a Legal role and, for a document, may see it at the level the call needs (legal-repository-document.r.access-by-source-and-share, legal-repository-document.r.viewer-and-editor), and not only by hiding the Repository from the rail or a control from the page.
 
 ```rule
 id: legal-repository-document.r.every-call-is-checked-at-the-server
@@ -317,11 +403,12 @@ cases: [who-may, server-check]
 states: []
 level: edge
 status: decided
-decision: dec.2026-11-14.repository-reads-go-through-gated-automations
+decision: dec.2026-11-15.repository-share-works-like-playbook-share
 questions: [q.legal-repository-document-reads-are-gated]
 examples: [legal-repository-document.x.a-typed-address-is-refused]
 proofs: []
 sources:
+  - pm:request-2026-11-15-repository-share.md "When sharing you pick Viewer (read and download only) or Editor (also edit fields, share and remove)."
   - pm:request-2026-11-12-repository.md "do not see the Repository at all."
   - pm:answers.md "as dec.2026-11-01.reads-go-through-gated-automations option 1: every read and write goes through a gated automation, and the objects are taken off Non-legal roles"
 ```
@@ -640,6 +727,45 @@ then:
 proof: none
 ```
 
+#### legal-repository-document.r.read-counterparty-names-are-kept-as-read · Counterparty names read on arrival are kept as read
+**When** a document arrives by any of the four ways and the extractor reads one or more counterparty names, **the system shall** store each name on that document as read, in the order read, with the spaces at each end dropped, and compare it with no other document's or request's names, so two spellings of one company stay two names.
+
+```rule
+id: legal-repository-document.r.read-counterparty-names-are-kept-as-read
+ears: event
+uses: [legal-repository-document.f.counterparty]
+cases: [bad-input]
+states: []
+status: decided
+decision: dec.2026-11-15.counterparty-is-free-text-on-each-document
+questions: []
+examples: [legal-repository-document.x.acme-corp-dot-stays-as-read]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-counterparty-free-text.md "Each document keeps its own names as typed or as the AI read them. No matching to earlier names, so 'Acme Ltd' and 'Acme Limited' stay different."
+  - pm:request-2026-11-15-repository-counterparty-free-text.md "Remove it (Recommended)"
+  - pm:request-2026-11-12-repository.md "Counterparty, Type, End date, Renewal, Signed date and the custom fields are filled by OCR"
+```
+
+Dropping the spaces at each end, and keeping the names in the order read, are ours (`ours: yes`):
+the extractor's own spacing is not a different name, and the request is silent on order.
+
+```example
+id: legal-repository-document.x.acme-corp-dot-stays-as-read
+rules: [legal-repository-document.r.read-counterparty-names-are-kept-as-read]
+case: bad-input
+states: []
+given:
+  - "Acme Corp" is the counterparty of two documents
+when: a signed order form arrives, and the extractor reads " ACME Corp. " and "Birch Labs" as its counterparties
+then:
+  - the new document holds ACME Corp. and Birch Labs, in that order
+  - read back: the Counterparty chip offers Acme Corp counting 2 and ACME Corp. counting 1, as two values
+proof: none
+```
+
+Removed on 2026-11-15 (dec.2026-11-15.counterparty-is-free-text-on-each-document): the Counterparty field is free text on each document, with no stored list of names, no dropdown and no match against other names. The rules that replace these are legal-repository-document.r.read-counterparty-names-are-kept-as-read, legal-repository-document.r.several-counterparty-names-on-the-list and the rules of legal-repository-document.set-counterparty.
+
 #### legal-repository-document.r.the-counterparty-list-is-the-names-in-use · The Counterparty dropdown offers the stored counterparty names
 **The system shall** offer, in the details page's Counterparty dropdown, every name stored in legal-counterparty-name: the names already on Repository documents and Intake requests when the list was made, every name set on one since, and every name whose records were since deleted or erased.
 
@@ -649,10 +775,10 @@ ears: ubiquitous
 uses: [legal-repository-document.f.counterparty, legal-counterparty-name.f.name]
 cases: [deleted-link]
 states: []
-status: decided
-decision: dec.2026-11-12.the-counterparty-list-is-stored-names
+status: removed
+decision: dec.2026-11-15.counterparty-is-free-text-on-each-document
 questions: []
-examples: [legal-repository-document.x.a-name-from-intake-is-offered]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Store names only"
@@ -661,59 +787,25 @@ sources:
   - pm:request-2026-11-12-repository.md "Each counterparty stands alone: filtering, grouping and the details-page dropdown all use the legal entity."
 ```
 
-**"In use" now means ever used, and stored.** The rule keeps its id. The list is no longer worked
-out from the records that exist: it is the stored names of legal-counterparty-name, which keeps
-names only and never removes one (legal-counterparty-name.r.names-only-never-removed,
-legal-counterparty-name.r.starts-with-every-name-in-use), under
-dec.2026-11-12.the-counterparty-list-is-stored-names. A document still keeps its counterparty as
-words, with no link to the list. Which records fill the list at the start is
-legal-counterparty-name.r.starts-with-every-name-in-use. `OBJ_lb_counterparty` is not read.
-
-```example
-id: legal-repository-document.x.a-name-from-intake-is-offered
-rules: [legal-repository-document.r.the-counterparty-list-is-the-names-in-use]
-case: link
-states: []
-given:
-  - the stored names are "Alpen Bank AG", "Birch Labs" and "TechNova UK Ltd."; only an Intake request uses the last
-when: a Legal user opens the Counterparty dropdown on a document
-then:
-  - it offers Alpen Bank AG, Birch Labs and TechNova UK Ltd., in that order
-proof: none
-```
-
 #### legal-repository-document.r.a-read-name-takes-the-matching-name-in-use · A counterparty read on arrival takes the name already in use
-**When** a document arrives by any of the four ways and the extractor reads a counterparty name, **the system shall** first compare it with the names in use; on an approximate match (legal-repository-document.c.names-match) it shall store the existing name and add no new name, and only when nothing approximately matches shall the read name stand as a new name, added to the stored list by legal-counterparty-name.add.
+**When** a document arrives by any of the four ways and the extractor reads a counterparty name, **the system shall** first compare it with the names in use; on an approximate match it shall store the existing name and add no new name, and only when nothing approximately matches shall the read name stand as a new name, added to the stored list by legal-counterparty-name.add.
 
 ```rule
 id: legal-repository-document.r.a-read-name-takes-the-matching-name-in-use
 ears: event
-uses: [legal-repository-document.c.names-match, legal-repository-document.f.counterparty]
+uses: [legal-repository-document.f.counterparty]
 cases: [bad-input]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-repository-document.x.acme-corp-dot-becomes-acme-corp]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "First try to match, if you find an approximate match then don't create a new one"
   - pm:request-2026-11-12-repository.md "Counterparty, Type, End date, Renewal, Signed date and the custom fields are filled by OCR"
 ```
 
-```example
-id: legal-repository-document.x.acme-corp-dot-becomes-acme-corp
-rules: [legal-repository-document.r.a-read-name-takes-the-matching-name-in-use]
-case: bad-input
-states: []
-given:
-  - "Acme Corp" is in use on two documents
-when: a signed order form arrives, and the extractor reads "ACME Corp." as its counterparty
-then:
-  - the new document's Counterparty is "Acme Corp"
-  - the Counterparty filter still offers one Acme entry, now counting 3
-proof: none
-```
 
 #### legal-repository-document.r.a-typed-name-joins-the-list · A name a Legal user types is saved and joins the list
 **When** a Legal user types a counterparty name that is not in the list and saves it, **the system shall** store it as the document's counterparty and add it to the stored list (legal-counterparty-name.add), and from then on offer it in the Counterparty dropdown like any stored name.
@@ -724,31 +816,14 @@ ears: event
 uses: [legal-repository-document.f.counterparty]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-repository-document.x.a-new-subsidiary-is-typed]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Also if user edits and writes a new name then add that in the list"
   - pm:request-2026-11-12-repository.md "For now make the list with the Counterparty names present across documents in Repository, playbook and Intake section documents, requests etc"
-```
-
-The request's §11.4 (row 1) describes the field as a dropdown of the company-wide list. This answer
-widens it: the field also takes a typed name. The screens page owes the control a way to type one.
-
-```example
-id: legal-repository-document.x.a-new-subsidiary-is-typed
-rules: [legal-repository-document.r.a-typed-name-joins-the-list]
-case: state
-states: []
-given:
-  - the stored list holds no Birch Labs name, in any spelling
-when: a Legal user types "Birch Labs GmbH" into a document's Counterparty and saves
-then:
-  - the document's Counterparty is "Birch Labs GmbH"
-  - read back: the Counterparty dropdown on any other document now offers "Birch Labs GmbH"
-proof: none
 ```
 
 #### legal-repository-document.r.a-typed-name-near-one-in-use · A typed name shows matching stored names, and a typed copy of a stored name takes the stored spelling
@@ -761,10 +836,10 @@ uses: [legal-repository-document.f.counterparty, legal-counterparty-name.f.name]
 cases: [bad-input]
 states: []
 level: edge
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-repository-document.x.typed-acme-corporation]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "When user is typing the relevant search option from the list dropdown appear, then user can click if they find the relevant OR press enter / click outside the box to save the value (if exact match in this cas then dont create new duplicate, if approx match then create a new)"
@@ -774,26 +849,8 @@ sources:
   - pm:request-2026-11-12-repository.md "Also if user edits and writes a new name then add that in the list"
 ```
 
-This is not the recommended option of q.legal-repository-document-counterparty-typed-near-match, and it
-differs from the arrival-time match on purpose: arrival is automatic, typing is the person's choice.
-
-```example
-id: legal-repository-document.x.typed-acme-corporation
-rules: [legal-repository-document.r.a-typed-name-near-one-in-use]
-case: bad-input
-states: []
-given:
-  - "Acme Corp" is stored
-when: a Legal user types "  acme CORP" on one document and presses Enter, then types "Acme Corporation" on another and clicks outside
-then:
-  - the first document's Counterparty is "Acme Corp", and no new name is stored
-  - the second document's Counterparty is "Acme Corporation", stored as a new name
-  - read back: the dropdown offers "Acme Corp" and "Acme Corporation", and no "acme CORP"
-proof: none
-```
-
-#### legal-repository-document.r.a-blank-counterparty-is-not-a-name · An empty Counterparty cannot be saved
-**If** a Legal user empties the typed name in the Counterparty field, **then the system shall** keep Save off, and save nothing on Enter, until a name is entered, so a person never clears a counterparty to blank and no blank name joins the list.
+#### legal-repository-document.r.a-blank-counterparty-is-not-a-name · An emptied name cannot be saved; the × takes a name off
+**If** a Legal user empties the text in one counterparty name's box, **then the system shall** keep Save off, and save nothing on Enter, until the box holds a name again, so no blank name is ever stored; to take a name off the document they use that name's ×, and a document may be left with no counterparty name at all.
 
 ```rule
 id: legal-repository-document.r.a-blank-counterparty-is-not-a-name
@@ -803,16 +860,15 @@ cases: [empty-input]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-15.counterparty-is-free-text-on-each-document
 questions: []
 examples: [legal-repository-document.x.counterparty-emptied]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Not allowed: Save stays off until a name is entered"
+  - pm:request-2026-11-15-repository-counterparty-free-text.md "Each name is an editable text field with a remove ×, plus an 'Add counterparty' link. The list may end up empty."
+  - pm:request-2026-11-15-repository-counterparty-free-text.md "Edit, add, remove (Recommended)"
 ```
-
-A blank Counterparty is left only by the extractor, when the document names none
-(legal-repository-document.r.a-value-not-found-stays-blank).
 
 ```example
 id: legal-repository-document.x.counterparty-emptied
@@ -820,11 +876,12 @@ rules: [legal-repository-document.r.a-blank-counterparty-is-not-a-name]
 case: empty-input
 states: []
 given:
-  - a document's Counterparty is "Birch Labs"
-when: a Legal user clears the typed name and presses Enter
+  - a document's counterparty names are Birch Labs and Orbit Ltd
+when: a Legal user opens Birch Labs, clears the text and presses Enter; then presses the × beside Orbit Ltd
 then:
-  - Save stays off and Enter saves nothing; the Counterparty is still "Birch Labs"
-  - grouped by Counterparty, the document still sits under Birch Labs
+  - Save stays off and Enter saves nothing, so Birch Labs is kept
+  - Orbit Ltd is taken off; the document holds Birch Labs only
+  - read back: grouped by Counterparty, the document sits under Birch Labs and not under Orbit Ltd
 proof: none
 ```
 
@@ -838,10 +895,10 @@ uses: [legal-repository-document.f.counterparty, legal-request.f.counterparty-na
 cases: [deleted-link, who-may]
 states: []
 level: edge
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-repository-document.x.a-deleted-documents-name-stays, legal-repository-document.x.a-junior-sees-a-name-from-a-request-she-cannot-open]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "No, it stays"
@@ -850,32 +907,7 @@ sources:
   - pm:request-2026-11-12-repository.md "Only once the request is submitted"
 ```
 
-```example
-id: legal-repository-document.x.a-deleted-documents-name-stays
-rules: [legal-repository-document.r.which-records-feed-the-counterparty-list]
-case: deleted-link
-states: []
-given:
-  - only one document names "Kestrel Ltd", and no request does
-when: a Legal user deletes that document and the Undo message goes
-then:
-  - read back: the Counterparty dropdown on any other document still offers "Kestrel Ltd"
-proof: none
-```
 
-```example
-id: legal-repository-document.x.a-junior-sees-a-name-from-a-request-she-cannot-open
-rules: [legal-repository-document.r.which-records-feed-the-counterparty-list]
-case: who-may
-states: []
-given:
-  - Asha is a Legal Junior; only a request she cannot open names "Orion Freight"
-when: she opens the Counterparty dropdown on a document
-then:
-  - it offers "Orion Freight"
-  - nothing in the dropdown says which request uses it
-proof: none
-```
 
 #### legal-repository-document.r.a-name-outlives-its-records · A deleted or erased document leaves its counterparty name in the list
 **When** the last document or request that holds a counterparty name is deleted or erased, **the system shall** leave that name in the stored list, so the Counterparty dropdown still offers it; the document's delete or erase takes nothing out of legal-counterparty-name.
@@ -887,29 +919,16 @@ uses: [legal-repository-document.f.counterparty, legal-counterparty-name.f.name]
 cases: [deleted-link]
 states: []
 level: edge
-status: decided
-decision: dec.2026-11-12.the-counterparty-list-is-stored-names
+status: removed
+decision: dec.2026-11-15.counterparty-is-free-text-on-each-document
 questions: []
-examples: [legal-repository-document.x.the-last-kestrel-document-is-erased]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "No, it stays"
   - pm:request-2026-11-12-repository.md "Store names only"
 ```
 
-```example
-id: legal-repository-document.x.the-last-kestrel-document-is-erased
-rules: [legal-repository-document.r.a-name-outlives-its-records]
-case: deleted-link
-states: []
-given:
-  - the only record naming "Kestrel Ltd" is a document past retention
-when: the retention timer erases it
-then:
-  - the document, its fields and its file are gone
-  - read back: "Kestrel Ltd" is still offered in the Counterparty dropdown
-proof: none
-```
 
 #### legal-repository-document.r.files-are-pdf-doc-or-docx-and-keep-their-format · Files are PDF, DOC or DOCX, and come back in their format
 **The system shall** hold every document's file as a PDF, DOC or DOCX, exactly as it arrived, and give it back on download in the format it was stored in.
@@ -1100,9 +1119,9 @@ sources:
 ```
 
 The person answered the edit card "24 hours, like uploads" and the upload card "After adding". The
-upload warning's words are legal-repository-import.check.t.past-retention; the edit warning is
-legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first, and both say
-"erased in 24 hours"; the erase's own timing is legal-repository-document.erase-after-retention.r.a-newly-due-document-waits-a-day.
+upload warning was dropped on 2026-11-15 (dec.2026-11-15.upload-in-the-corner-with-upload-details);
+the edit warning is legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first,
+and it says "erased in 24 hours"; the erase's own timing is legal-repository-document.erase-after-retention.r.a-newly-due-document-waits-a-day.
 dec.2026-11-13.an-old-upload-is-erased-after-a-day set the 24 hours for uploads, and
 dec.2026-11-13.every-newly-due-document-waits-a-day widens them to edits.
 
@@ -1115,7 +1134,7 @@ given:
   - a lease with Renewal None that ended on 31 Mar 2015 is uploaded at 16:00 on 12 Nov 2026
 when: the retention erase runs that night, and again the night after 16:00 on 13 Nov 2026
 then:
-  - once added, its line on the progress card says it will be erased in 24 hours, and asks nothing
+  - it is added, and the card says nothing of the 7 years (the upload's warning was dropped on 2026-11-15)
   - the first night's run leaves it; the first run after 16:00 on 13 Nov erases it
   - read back: the list has no row for it after that run
 proof: none
@@ -1220,7 +1239,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.a-document-has-its-own-address · Each document has its own address
-**The system shall** give each document's details page its own address, which can be shared and opened later by anyone who may use the Repository, as an Intake request's page has; the address of a document since deleted or erased opens to say it is deleted.
+**The system shall** give each document's details page its own address, which can be shared and opened later by anyone who may see that document (legal-repository-document.r.access-by-source-and-share), as an Intake request's page has, a Legal user who may not see it being told so; the address of a document since deleted or erased opens to say it is deleted.
 
 ```rule
 id: legal-repository-document.r.a-document-has-its-own-address
@@ -1230,7 +1249,7 @@ cases: [direct-link, deleted-link]
 states: []
 level: edge
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-15.repository-share-works-like-playbook-share
 questions: [q.legal-repository-document-its-own-address]
 examples: [legal-repository-document.x.a-shared-document-link]
 proofs: []
@@ -1660,6 +1679,93 @@ then:
 proof: none
 ```
 
+#### legal-repository-document.r.several-counterparty-names-on-the-list · A document with several counterparty names shows its first and "+N", and counts under every name
+**While** a document holds more than one counterparty name, **the system shall** show its first name and " +N" in the list's Counterparty cell, N being how many more it holds, with every name in full on hover; list each of its names in the Counterparty chip and count the document once under each; match it when any of its names is ticked or searched; and, grouped by Counterparty, show it under each of its names, so it appears once per name.
+
+```rule
+id: legal-repository-document.r.several-counterparty-names-on-the-list
+ears: state
+uses: [legal-repository-document.f.counterparty]
+cases: [figures]
+states: []
+status: decided
+decision: dec.2026-11-15.counterparty-is-free-text-on-each-document
+questions: []
+examples: [legal-repository-document.x.a-tri-party-msa-on-the-list]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-counterparty-free-text.md "Cell shows 'First name +N'. The chip, search and Group by Counterparty match every name, so the document appears in each of its groups."
+  - pm:request-2026-11-15-repository-counterparty-free-text.md "Under every name (Recommended)"
+```
+
+Ours (`ours: yes`): every name in full on hover, so a person can see what "+N" hides; the card
+names the cell's words only. This answers q.legal-repository-document-several-counterparty-names-filters-and-groups. "All N" still
+counts each document once (legal-repository-document.r.all-n-clears-filters-only). Showing every name
+on hover follows legal-repository-document.r.cut-text-shows-in-full-on-hover.
+
+```example
+id: legal-repository-document.x.a-tri-party-msa-on-the-list
+rules: [legal-repository-document.r.several-counterparty-names-on-the-list]
+case: figures
+states: []
+given:
+  - "Tri-Party MSA" holds Acme Corp and Beta LLC; "Acme NDA" holds Acme Corp only
+when: a Legal user opens the list, then the Counterparty chip, then groups by Counterparty
+then:
+  - the Counterparty cell of "Tri-Party MSA" reads "Acme Corp +1", and hovering shows Acme Corp, Beta LLC
+  - the chip offers Acme Corp counting 2 and Beta LLC counting 1; All N counts the two documents as 2
+  - grouped, "Tri-Party MSA" sits under Acme Corp and again under Beta LLC
+  - read back: searching "beta" finds "Tri-Party MSA"
+proof: none
+```
+
+#### legal-repository-document.r.several-names-sort-and-subtitle · A document with several names sorts by its first, and its subtitle names them all
+**While** a document holds more than one counterparty name, **the system shall** sort it by its first name when the list is sorted by Counterparty, and show every name, joined by commas, before " · <Status>" under its title on the details page, and only "<Status>" when it holds no name.
+
+```rule
+id: legal-repository-document.r.several-names-sort-and-subtitle
+ears: state
+uses: [legal-repository-document.f.counterparty]
+cases: []
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-repository-document-several-names-sort-and-subtitle]
+examples: [legal-repository-document.x.tri-party-sorts-under-a]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-counterparty-free-text.md "in case there are multiple counterparties, then show all of them in list"
+```
+
+```example
+id: legal-repository-document.x.tri-party-sorts-under-a
+rules: [legal-repository-document.r.several-names-sort-and-subtitle]
+case: figures
+states: []
+given:
+  - "Tri-Party MSA" holds Beta LLC then Acme Corp; "Orbit SOW" holds Charlie Ltd
+when: a Legal user sorts the list by Counterparty, A to Z, then opens "Tri-Party MSA"
+then:
+  - "Tri-Party MSA" comes before "Orbit SOW", sorted by Beta LLC
+  - the subtitle reads "Beta LLC, Acme Corp · Active"
+proof: none
+```
+
+```question
+id: q.legal-repository-document-several-names-sort-and-subtitle
+blocks: [legal-repository-document.r.several-names-sort-and-subtitle]
+ask: A document can hold several counterparty names. When the list is sorted by Counterparty, which name does it sort by, and what does the details page's subtitle "<Counterparty> · <Status>" show?
+options: [sort by its first name, and the subtitle shows every name joined by commas | sort by its first name, and the subtitle shows the first name and +N, as the list cell does | sort by the name that comes first A to Z, and the subtitle shows every name]
+recommended: sort by its first name, and the subtitle shows every name joined by commas
+default_if_no_answer: sort by its first name, and the subtitle shows every name joined by commas
+door: two-way
+level: edge
+who: [product]
+status: open
+answer: none
+```
+
 #### legal-repository-document.r.every-heading-sorts-and-blanks-go-last · Every heading sorts, newest first by default, blanks last
 **The system shall** sort the list by any column heading, ascending then descending on later clicks, with an arrow for the direction; it shall never turn sorting off, shall start newest first by Created on, and shall keep empty values at the bottom in both directions.
 
@@ -1800,7 +1906,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.nine-document-fields-in-order · The details page shows nine Document Fields, in a fixed order
-**The system shall** show, under "Document Fields", always these nine, in this order: Counterparty, Type, Status, End date, Renewal, Signed date, Last renewal, Last updated, Source, one line each with the label on the left; under the title it shall show "<Counterparty> · <Status>", and a terminated document's Status shall read "Terminated · <date>".
+**The system shall** show, under "Document Fields", always these nine, in this order: Counterparty, Type, Status, End date, Renewal, Signed date, Last renewal, Last updated, Source, one line each with the label on the left, except that Counterparty shows each of the document's names on its own line, each with its own ×, and an "Add counterparty" link under them; under the title it shall show "<Counterparty> · <Status>", and a terminated document's Status shall read "Terminated · <date>".
 
 ```rule
 id: legal-repository-document.r.nine-document-fields-in-order
@@ -1809,7 +1915,7 @@ uses: []
 cases: [empty-input]
 states: [legal-repository-document.s.terminated]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-15.counterparty-is-free-text-on-each-document
 questions: []
 examples: [legal-repository-document.x.a-terminated-subtitle]
 proofs: []
@@ -1817,9 +1923,11 @@ sources:
   - pm:request-2026-11-12-repository.md "Document Fields — always these nine, in this order"
   - pm:request-2026-11-12-repository.md "<Counterparty> · <Status>"
   - pm:request-2026-11-12-repository.md "Each field is one line: label on the left, value on the right."
+  - pm:request-2026-11-15-repository-counterparty-free-text.md "Each name is an editable text field with a remove ×, plus an 'Add counterparty' link."
 ```
 
-Counterparty, Type, Status, End date and Renewal are edited by the five set actions; Signed date,
+Counterparty, Type, Status, End date and Renewal are edited by the five set actions (Counterparty's
+names one at a time, as custom text is, see legal-repository-document.set-counterparty); Signed date,
 Last renewal, Last updated and Source are read-only (the request's §11.4 table).
 
 ```example
@@ -1980,10 +2088,10 @@ uses: [legal-counterparty-name.f.name]
 cases: [figures]
 states: []
 level: edge
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-repository-document.x.dropdown-order]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Every counterparty that appears on at least one document, A–Z, each with its count."
@@ -1991,18 +2099,6 @@ sources:
   - pm:request-2026-11-12-repository.md "This is correct"
 ```
 
-```example
-id: legal-repository-document.x.dropdown-order
-rules: [legal-repository-document.r.the-counterparty-dropdown-is-a-to-z]
-case: figures
-states: []
-given:
-  - the stored names are "TechNova UK Ltd.", "Alpen Bank AG" and "Birch Labs"
-when: a Legal user opens a document's Counterparty dropdown
-then:
-  - it lists Alpen Bank AG, Birch Labs, TechNova UK Ltd., in that order
-proof: none
-```
 
 #### legal-repository-document.r.cut-text-shows-in-full-on-hover · Text cut to fit shows in full on hover
 **The system shall** cut a list cell's text that does not fit with "…", and show the full text when the pointer rests on it.
@@ -2228,12 +2324,13 @@ proof: none
 | update | legal-repository-document.set-renewal | pm:request-2026-11-12-repository.md "A Legal user can set the agreement's Renewal to None by hand; it then becomes Expired when its End date passes." |
 | delete | legal-repository-document.delete | pm:request-2026-11-12-repository.md "It is removed from the repository for everyone." |
 | delete | legal-repository-document.erase-after-retention | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" |
-| archive | n/a: a document has no archive; its row menu holds View details, Download and Delete only | pm:request-2026-11-12-repository.md "asks for confirmation first (12.2)." |
+| archive | n/a: a document has no archive; its row menu holds View details, Share, Download and Delete only | pm:request-2026-11-12-repository.md "asks for confirmation first (12.2)." |
 | restore | n/a: Undo keeps the document by never sending the delete; once the message is off screen the document is gone for good (dec.2026-11-12.a-deleted-document-is-gone-for-good) | pm:request-2026-11-12-repository.md "Is a deleted document gone for good once the Undo message disappears?" · pm:request-2026-11-12-repository.md "Yes" |
 | move | n/a: the Repository is one list with no folders, so there is nowhere to move a document | pm:request-2026-11-12-repository.md "every signed document, with filters, one level of grouping, sorting, search and upload." |
 | copy | n/a: nothing copies a document; a second copy of the same file arrives as a numbered duplicate through legal-repository-document.add | pm:request-2026-11-12-repository.md "A duplicate is" |
 | merge | n/a: documents are never merged; each counterparty and each document stands alone | pm:request-2026-11-12-repository.md "Each counterparty stands alone: filtering, grouping and the details-page dropdown all use the legal entity." |
 | download | legal-repository-document.download | pm:request-2026-11-12-repository.md "Download** — downloads the file (12.1)." |
+| update | legal-repository-document.share | pm:request-2026-11-14-repository-hitansh-answers.md "add a Share option in the three-dot menu of each row in the Repository list." |
 | download a group | legal-repository-document.download-group | pm:request-2026-11-12-repository.md "downloads every document in that group as one .zip file (12.1)." |
 
 ## 11. History rule
@@ -2265,7 +2362,7 @@ door: one-way
 level: main
 who: [product]
 status: answered
-answer: the counterparty names in use, for now — pm:request-2026-11-12-repository.md "For now make the list with the Counterparty names present across documents in Repository, playbook and Intake section documents, requests etc". Later answers made it a stored list of names only, never removed (pm:request-2026-11-12-repository.md "Store names only"), kept as legal-counterparty-name. dec.2026-11-12.the-counterparty-list-is-stored-names carries both
+answer: the counterparty names in use, for now — pm:request-2026-11-12-repository.md "For now make the list with the Counterparty names present across documents in Repository, playbook and Intake section documents, requests etc". Later answers made it a stored list of names only, never removed (pm:request-2026-11-12-repository.md "Store names only"), kept as legal-counterparty-name. a decision of 2026-11-12 carried both, since replaced by dec.2026-11-15.counterparty-is-free-text-on-each-document
 ```
 
 ```question
@@ -2284,7 +2381,7 @@ answer: one entry — pm:request-2026-11-12-repository.md "First try to match, i
 
 ```question
 id: q.legal-repository-document-counterparty-what-approximate-means
-blocks: [legal-repository-document.c.names-match]
+blocks: [legal-repository-document.r.a-read-name-takes-the-matching-name-in-use]
 ask: When do two counterparty names "approximately match"?
 options: [the same after ignoring case, punctuation, extra spaces and a legal-form ending (Ltd, Limited, Inc, LLC, GmbH, AG, Corp); also when they differ by a small spelling difference; both]
 recommended: the same after ignoring case, punctuation, extra spaces and a legal-form ending (Ltd, Limited, Inc, LLC, GmbH, AG, Corp)
@@ -2298,7 +2395,7 @@ answer: both — pm:request-2026-11-12-repository.md "Both", on the line pm:requ
 
 ```question
 id: q.legal-repository-document-counterparty-how-small-a-spelling-difference
-blocks: [legal-repository-document.c.names-match]
+blocks: [legal-repository-document.r.a-read-name-takes-the-matching-name-in-use]
 ask: A small spelling difference counts as an approximate counterparty match. How small? And when two names in use both match a new name, which one is taken?
 options: [one or two letters different in names of 8 letters or more, never for shorter names, when two match, the one most documents and requests use; one letter different at any length, when two match, the first A to Z; a similarity score at or above a level an admin sets, when two match, the closest]
 recommended: one or two letters different in names of 8 letters or more, never for shorter names, when two match, the one most documents and requests use
@@ -2307,7 +2404,7 @@ door: two-way
 level: edge
 who: [product]
 status: answered
-answer: names match when they differ by at most 1 letter at any length, or at most 2 letters for names of 8 or more letters, or by fuzzy matching; when more than one name in the list matches, the most used one is taken — decided by Hitansh Chandra, pm:request-2026-11-12-repository.md "Both options along with fuzzy match", confirmed on the card that stated the rule: pm:request-2026-11-12-repository.md "Yes, that is the rule". legal-repository-document.c.names-match holds it
+answer: names match when they differ by at most 1 letter at any length, or at most 2 letters for names of 8 or more letters, or by fuzzy matching; when more than one name in the list matches, the most used one is taken — decided by Hitansh Chandra, pm:request-2026-11-12-repository.md "Both options along with fuzzy match", confirmed on the card that stated the rule: pm:request-2026-11-12-repository.md "Yes, that is the rule". the approximate match (since removed) holds it
 ```
 
 ```question
@@ -2363,7 +2460,7 @@ door: one-way
 level: main
 who: [engineering, product]
 status: answered
-answer: the stored list of names only — pm:request-2026-11-12-repository.md "Store names only". It is legal-counterparty-name. dec.2026-11-12.the-counterparty-list-is-stored-names carries it
+answer: the stored list of names only — pm:request-2026-11-12-repository.md "Store names only". It is legal-counterparty-name. a decision of 2026-11-12 carried it, since replaced by dec.2026-11-15.counterparty-is-free-text-on-each-document
 ```
 
 ```question
@@ -2382,9 +2479,8 @@ answer: yes, names only — pm:request-2026-11-12-repository.md "Yes, names only
 
 This answer's own reasoning rested on every Legal role using the Repository alike; Atlas LB-789
 (dec.2026-11-14.repository-access-follows-source-and-share-not-every-legal-role) replaced that with
-access by source and Share. Whether the Counterparty list itself still shows every name to every
-Legal role, now that document access differs by person, is a brother of LB-789 not yet raised with
-the PM; prd-work/findings.md carries it.
+access by source and Share. Since 2026-11-15 there is no Counterparty list to show
+(dec.2026-11-15.counterparty-is-free-text-on-each-document): a person sees the names only of the documents they can see, so this question closes with it.
 
 ```question
 id: q.legal-repository-document-who-may-share
@@ -2396,8 +2492,8 @@ default_if_no_answer: whoever already has access to the document (by source or a
 door: two-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: the owner and Legal Admin only — pm:request-2026-11-15-repository-share.md "Viewer - can be added & removed by owner and legal admin only" (dec.2026-11-15.repository-share-works-like-playbook-share)
 ```
 
 ```question
@@ -2410,8 +2506,8 @@ default_if_no_answer: a dialog that picks one or more Legal users, added to a st
 door: two-way
 level: main
 who: [product]
-status: open
-answer: none
+status: answered
+answer: a copy of Playbook Share with General access and Copy Link, without Publish; the owner or a Legal Admin removes Viewers — pm:request-2026-11-15-repository-share.md "Please copy the design and flow same as the share option in playbook", pm:request-2026-11-15-repository-share.md "Both, like Playbook" (dec.2026-11-15.repository-share-works-like-playbook-share)
 ```
 
 ```question
@@ -2424,8 +2520,8 @@ default_if_no_answer: worked out afresh at every read, from the request as it no
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: neither: the request's people are copied in once, when the document lands — pm:request-2026-11-15-repository-share.md "Once, when it lands (Recommended)" (dec.2026-11-15.repository-share-works-like-playbook-share)
 ```
 
 ```question
@@ -2644,7 +2740,7 @@ answer: it goes — pm:request-2026-11-12-repository.md "It goes with the Vault"
 
 ```question
 id: q.legal-repository-document-counterparty-fuzzy-score
-blocks: [legal-repository-document.c.names-match]
+blocks: [legal-repository-document.r.a-read-name-takes-the-matching-name-in-use]
 ask: Counterparty names on arrival also match by fuzzy matching, and the person left the score to the developers. What score makes two names a fuzzy match, and which legal-form endings beyond Ltd and Inc are ignored (Limited, LLC, GmbH, AG, Corp were the book's guess)? This decides which names merge in stored data.
 options: [a similarity score the developers set and prove on the stored names, with Ltd, Limited, Inc, LLC, GmbH, AG and Corp ignored; no fuzzy matching beyond the letter rules, only Ltd and Inc ignored; a score a Legal Admin sets]
 recommended: a similarity score the developers set and prove on the stored names, with Ltd, Limited, Inc, LLC, GmbH, AG and Corp ignored
@@ -2652,8 +2748,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: no longer asked: names are not matched at all, so no score is needed — pm:request-2026-11-15-repository-counterparty-free-text.md "Remove it (Recommended)" (dec.2026-11-15.counterparty-is-free-text-on-each-document)
 ```
 
 The person handed this over: pm:request-2026-11-12-repository.md "Fuzzy counterparty matching: how close is fuzzy, and what does most used count?" with its answer pm:request-2026-11-12-repository.md "Dev team decides the score" (answer: "Dev team decides the score").

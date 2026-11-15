@@ -9,7 +9,7 @@ who_may: [actor.lawyer, actor.legal-admin, actor.docusign-connect]
 started_from: []
 started_by: [legal-repository-import.check]
 touches: [legal-repository-document.l.envelope]
-writes_fields: [legal-repository-document.f.name, legal-repository-document.f.counterparty, legal-repository-document.f.type, legal-repository-document.f.end-date, legal-repository-document.f.renewal, legal-repository-document.f.signed-date, legal-repository-document.f.last-updated, legal-repository-document.f.created-on, legal-repository-document.f.source, legal-repository-document.f.file, legal-repository-document.f.file-format, legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document, legal-repository-document.f.custom-fields, legal-repository-field.f.key, legal-repository-field.f.value, legal-repository-field.f.kind, legal-repository-field.f.source-passage, legal-repository-document.f.erase-not-before]
+writes_fields: [legal-repository-document.f.name, legal-repository-document.f.counterparty, legal-repository-document.f.type, legal-repository-document.f.end-date, legal-repository-document.f.renewal, legal-repository-document.f.signed-date, legal-repository-document.f.last-updated, legal-repository-document.f.created-on, legal-repository-document.f.source, legal-repository-document.f.file, legal-repository-document.f.file-format, legal-repository-document.f.envelope-id, legal-repository-document.f.envelope-document, legal-repository-document.f.custom-fields, legal-repository-field.f.key, legal-repository-field.f.value, legal-repository-field.f.kind, legal-repository-field.f.source-passage, legal-repository-document.f.erase-not-before, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
 writes_history: []
 edits_kinds: []
 reads: [legal-repository-import]
@@ -34,11 +34,13 @@ import Added and points it at the document (legal-repository-import.check.r.a-pa
 
 What the add may fill, and what it leaves blank, are the thing's own rules:
 legal-repository-document.r.a-value-not-found-stays-blank, legal-repository-document.r.type-is-matched-once-at-50-percent
-and legal-repository-document.r.a-read-name-takes-the-matching-name-in-use. Every counterparty name the
-add stores goes to legal-counterparty-name.add, which alone decides whether it is new
-(legal-repository-document.add.r.every-stored-name-goes-to-the-name-list). Which custom fields a
+and legal-repository-document.r.read-counterparty-names-are-kept-as-read. The counterparty names the
+add reads stay on the new document only; no list of names elsewhere is told
+(legal-repository-document.add.r.read-names-are-stored-on-the-document). Which custom fields a
 document gets is legal-repository-field.r.the-ai-decides-which-fields. A document is only ever made
 from a file that passed (legal-repository-document.r.only-fully-signed-documents-are-kept). The add
+sets the owner, General access Restricted and, for a Clavia document, the Viewers copied from its
+request (legal-repository-document.r.a-clavia-documents-viewers-are-copied-once). The add
 writes no history row (legal-repository-document.history.none).
 
 ## 2. Rules
@@ -241,6 +243,51 @@ sources:
 The card's answer is No. This answers
 q.legal-repository-document-keeps-the-confidence.
 
+#### legal-repository-document.add.r.sets-the-owner-and-who-may-see-it · The add sets the owner, General access Restricted and a Clavia document's Viewers
+**When** a document is added, **the system shall** set its owner to the person who uploaded or picked the file, or for a Clavia document to its request's assignee, set its General access to Restricted, and leave its Viewers list empty, except that a Clavia document's Viewers are copied from its request as legal-repository-document.r.a-clavia-documents-viewers-are-copied-once says.
+
+```rule
+id: legal-repository-document.add.r.sets-the-owner-and-who-may-see-it
+ears: event
+uses: [legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access, legal-repository-import.f.started-by]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-15.repository-share-works-like-playbook-share
+questions: []
+examples: [legal-repository-document.add.x.birch-labs-is-ana-s]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-share.md "Editor - Owner (uploader in case of upload / googledrive / sharepoint & assignee in case of clavia)  & Legal Admin only"
+  - pm:request-2026-11-15-repository-share.md "Deal team members in case of Clavia - added by default as viewers in the list (legal roles only), can be removed by Owner and legal admins"
+```
+
+Ours (`ours: yes`): General access starts Restricted, as a new playbook's does; the request names
+Restricted and Everyone, not which comes first.
+
+#### legal-repository-document.add.r.read-names-are-stored-on-the-document · The counterparty names the add reads are stored on the document only
+**When** a document is added, **the system shall** store the counterparty names the extractor read on that document alone, as legal-repository-document.r.read-counterparty-names-are-kept-as-read says, and start no other action with them, so no other document and no Intake request is changed or told.
+
+```rule
+id: legal-repository-document.add.r.read-names-are-stored-on-the-document
+ears: event
+uses: [legal-repository-document.f.counterparty]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-15.counterparty-is-free-text-on-each-document
+questions: []
+examples: [legal-repository-document.add.x.kestrel-stays-on-its-document]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-counterparty-free-text.md "Each document keeps its own names as typed or as the AI read them."
+  - pm:request-2026-11-15-repository-counterparty-free-text.md "Remove it (Recommended)"
+```
+
+Until 2026-11-15 every name the add stored was handed to a company-wide list of names
+(legal-repository-document.add.r.every-stored-name-goes-to-the-name-list, now removed). That list is
+gone (dec.2026-11-15.counterparty-is-free-text-on-each-document).
+
 #### legal-repository-document.add.r.every-stored-name-goes-to-the-name-list · Every counterparty name the add stores is handed to the name list
 **When** a document is added with a counterparty name, matched to a stored name or not, **the system shall** start legal-counterparty-name.add with that name, and leave to that action alone whether the name is new to the list.
 
@@ -250,17 +297,17 @@ ears: event
 uses: [legal-repository-document.f.counterparty, legal-counterparty-name.f.name]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-repository-document.add.x.kestrel-reaches-the-name-list]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Store names only"
   - pm:request-2026-11-12-repository.md "First try to match, if you find an approximate match then don't create a new one"
 ```
 
-A blank counterparty starts nothing. The match itself has one home, on legal-counterparty-name.add.
+Removed on 2026-11-15 by dec.2026-11-15.counterparty-is-free-text-on-each-document: there is no list to hand a name to.
 
 #### legal-repository-document.add.r.custom-fields-come-with-it · The custom fields the extractor found are kept with the document
 **When** a document is made, **the system shall** keep each key and value the extractor found as a custom field of that document, in the order they appear in the file, each with the passage it was read from.
@@ -441,18 +488,33 @@ then:
 proof: none
 ```
 
+
 ```example
-id: legal-repository-document.add.x.kestrel-reaches-the-name-list
-rules: [legal-repository-document.add.r.every-stored-name-goes-to-the-name-list]
+id: legal-repository-document.add.x.birch-labs-is-ana-s
+rules: [legal-repository-document.add.r.sets-the-owner-and-who-may-see-it]
 case: happy path
 states: []
 given:
-  - the stored list holds Acme Corp and no name like Kestrel Ventures LLP
+  - Ana uploads "Birch Labs NDA.pdf" from her computer
+when: it passes its checks and is added
+then:
+  - its owner is Ana, its General access is Restricted, and its Viewers list is empty
+  - read back: Ana's row menu offers Share; Meera, a Legal Junior, does not see the document
+proof: none
+```
+
+```example
+id: legal-repository-document.add.x.kestrel-stays-on-its-document
+rules: [legal-repository-document.add.r.read-names-are-stored-on-the-document]
+case: happy path
+states: []
+given:
+  - "Acme MSA" holds the counterparty name Acme Corp
 when: two documents are added, one read as Kestrel Ventures LLP and one read as ACME Corp.
 then:
-  - each name is handed to legal-counterparty-name.add
-  - that action stores Kestrel Ventures LLP, and finds ACME Corp. already matched by Acme Corp, so it stores nothing for it
-  - read back: Raj opens any document's Counterparty dropdown; it offers Kestrel Ventures LLP once and Acme Corp once, and no ACME Corp.
+  - the first holds Kestrel Ventures LLP, and the second holds ACME Corp., spelled as read, not Acme Corp
+  - "Acme MSA" still holds Acme Corp, unchanged
+  - read back: the Counterparty chip on the list offers Acme Corp, ACME Corp. and Kestrel Ventures LLP, each counting 1
 proof: none
 ```
 
@@ -466,7 +528,7 @@ given:
 when: the add writes the document and its first custom field, and the write of the second custom field times out, on the first try and on the second
 then:
   - the document and its custom fields are taken back
-  - Ana's progress line for the file reads Not added, Could not be read
+  - Ana's Upload details lists the file under Could not be read
   - read back: Ana reloads the list; no "Birch Labs NDA" row is there, and no In process row for it
 proof: none
 ```
@@ -497,8 +559,8 @@ row.
 | legal-repository-document.add.k.numeric-range | numeric-range | n/a: the add writes no number field; the custom fields' order is the order of the document's list, not a stored number |
 
 ## 7. Screen text that must match
-None: the add has no control of its own. The words a person sees when it ends ("Added" on the
-progress line, the finished message) belong to legal-repository-import.r.progress-is-one-card-per-batch.
+None: the add has no control of its own. The words a person sees when it ends (the finished
+card's summary) belong to legal-repository-import.r.the-finished-card.
 
 ## 8. Open questions
 

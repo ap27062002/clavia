@@ -163,11 +163,12 @@ Thing page: [part-6-vault/legal-repository-document/00-about.md](../part-6-vault
 - [Download one document](legal-repository-document-download.md) (`legal-repository-document.download`)
 - [Download a whole group as one .zip](legal-repository-document-download-group.md) (`legal-repository-document.download-group`)
 - [Erase a document when its 7 years of keeping end](legal-repository-document-erase-after-retention.md) (`legal-repository-document.erase-after-retention`)
-- [Change a document's counterparty](legal-repository-document-set-counterparty.md) (`legal-repository-document.set-counterparty`)
+- [Edit, add or remove a document's counterparty names](legal-repository-document-set-counterparty.md) (`legal-repository-document.set-counterparty`)
 - [Change a document's End date](legal-repository-document-set-end-date.md) (`legal-repository-document.set-end-date`)
 - [Change a document's Renewal](legal-repository-document-set-renewal.md) (`legal-repository-document.set-renewal`)
 - [Mark a document terminated, or undo it](legal-repository-document-set-terminated.md) (`legal-repository-document.set-terminated`)
 - [Change a document's type](legal-repository-document-set-type.md) (`legal-repository-document.set-type`)
+- [Share a document: add or remove Viewers, set General access, copy its link](legal-repository-document-share.md) (`legal-repository-document.share`)
 
 ## legal-repository-field
 
@@ -183,7 +184,7 @@ Thing page: [part-6-vault/legal-repository-import/00-about.md](../part-6-vault/l
 - [Upload signed files from the computer into the Repository](legal-repository-import-add-from-device.md) (`legal-repository-import.add-from-device`)
 - [A document every signer signed in DocuSign lands in the Repository, exactly once](legal-repository-import-add-signed-in-clavia.md) (`legal-repository-import.add-signed-in-clavia`)
 - [Check an incoming file, and add it only if it is signed by all and readable](legal-repository-import-check.md) (`legal-repository-import.check`)
-- [Retry a file that could not be read, from the progress card](legal-repository-import-retry.md) (`legal-repository-import.retry`)
+- [Retry a file that could not be read, in Upload details](legal-repository-import-retry.md) (`legal-repository-import.retry`)
 
 ## obj-lb-contract-review-clause
 

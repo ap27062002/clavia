@@ -102,7 +102,7 @@ None: a download writes nothing, so nobody waiting on the document is moved.
 | legal-repository-document.download.k.same-time | same-time | n/a: a download writes nothing, so two people downloading at once each get their own copy of the same file; a download while the retention erase runs is legal-repository-document.erase-after-retention.r.a-download-already-started-finishes |
 | legal-repository-document.download.k.copy | copy | n/a: the copy goes to the person's own computer and is kept nowhere in the app |
 | legal-repository-document.download.k.outside | outside | n/a: the file goes only to the browser of the person who asked; nothing is sent to another system |
-| legal-repository-document.download.k.who-may | who-may | legal-repository-document.r.only-legal-roles-use-the-repository |
+| legal-repository-document.download.k.who-may | who-may | legal-repository-document.r.access-by-source-and-share |
 | legal-repository-document.download.k.server-check | server-check | legal-repository-document.r.every-call-is-checked-at-the-server |
 | legal-repository-document.download.k.time | time | n/a: the file is given as it is stored at that moment; nothing about it depends on a date |
 | legal-repository-document.download.k.changed-while-open | changed-while-open | n/a: the file is read from the store when Download is pressed, and no edit in the app changes a stored file; a field another person changed meanwhile is not in the file |

@@ -14,7 +14,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), DocuSign Connect, and the status fetch every 20 minutes (`actor.docusign-connect`).
 - **Started from:** the action Check an incoming file, and add it only if it is signed by all and readable.
-- **Its own rules:** 11 (9 decided, 2 unknown).
+- **Its own rules:** 13 (10 decided, 1 removed, 2 unknown).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-repository-document.l.envelope → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -29,11 +29,13 @@ import Added and points it at the document (legal-repository-import.check.r.a-pa
 
 What the add may fill, and what it leaves blank, are the thing's own rules:
 legal-repository-document.r.a-value-not-found-stays-blank, legal-repository-document.r.type-is-matched-once-at-50-percent
-and legal-repository-document.r.a-read-name-takes-the-matching-name-in-use. Every counterparty name the
-add stores goes to legal-counterparty-name.add, which alone decides whether it is new
-(legal-repository-document.add.r.every-stored-name-goes-to-the-name-list). Which custom fields a
+and legal-repository-document.r.read-counterparty-names-are-kept-as-read. The counterparty names the
+add reads stay on the new document only; no list of names elsewhere is told
+(legal-repository-document.add.r.read-names-are-stored-on-the-document). Which custom fields a
 document gets is legal-repository-field.r.the-ai-decides-which-fields. A document is only ever made
 from a file that passed (legal-repository-document.r.only-fully-signed-documents-are-kept). The add
+sets the owner, General access Restricted and, for a Clavia document, the Viewers copied from its
+request (legal-repository-document.r.a-clavia-documents-viewers-are-copied-once). The add
 writes no history row (legal-repository-document.history.none).
 
 (from [part-6-vault/legal-repository-document/add.md](../part-6-vault/legal-repository-document/add.md))
@@ -85,10 +87,19 @@ writes no history row (legal-repository-document.history.none).
 - Status: decided.
 - Example legal-repository-document.add.x.acme-msa-arrives: Given Ana, a Legal Senior, uploads "Acme MSA.pdf", signed by both parties; the extractor reads counterparty Acme Corp, End date 31 Dec 2027, Renewal Auto, Signed date 2 Jan 2025, and the custom fields Notice period (90 days) then Governing law (England); the type matcher says MSA, with a confidence of 72%. When legal-repository-import.check passes the file. Then one document "Acme MSA" is made, Source Device upload, format PDF, Type MSA, Counterparty Acme Corp, Created on and Last updated set to now; its custom fields are Notice period, then Governing law; no confidence score is stored; read back: Raj, a Legal Junior, opens the Repository list and sees the row "Acme MSA · Acme Corp · MSA · Active · 31 Dec 2027 · Device upload"; opening it shows Notice period above Governing law, and nothing says 72%.
 
+#### legal-repository-document.add.r.sets-the-owner-and-who-may-see-it · The add sets the owner, General access Restricted and a Clavia document's Viewers
+**When** a document is added, **the system shall** set its owner to the person who uploaded or picked the file, or for a Clavia document to its request's assignee, set its General access to Restricted, and leave its Viewers list empty, except that a Clavia document's Viewers are copied from its request as legal-repository-document.r.a-clavia-documents-viewers-are-copied-once says.
+- Status: decided.
+- Example legal-repository-document.add.x.birch-labs-is-ana-s: Given Ana uploads "Birch Labs NDA.pdf" from her computer. When it passes its checks and is added. Then its owner is Ana, its General access is Restricted, and its Viewers list is empty; read back: Ana's row menu offers Share; Meera, a Legal Junior, does not see the document.
+
+#### legal-repository-document.add.r.read-names-are-stored-on-the-document · The counterparty names the add reads are stored on the document only
+**When** a document is added, **the system shall** store the counterparty names the extractor read on that document alone, as legal-repository-document.r.read-counterparty-names-are-kept-as-read says, and start no other action with them, so no other document and no Intake request is changed or told.
+- Status: decided.
+- Example legal-repository-document.add.x.kestrel-stays-on-its-document: Given "Acme MSA" holds the counterparty name Acme Corp. When two documents are added, one read as Kestrel Ventures LLP and one read as ACME Corp.. Then the first holds Kestrel Ventures LLP, and the second holds ACME Corp., spelled as read, not Acme Corp; "Acme MSA" still holds Acme Corp, unchanged; read back: the Counterparty chip on the list offers Acme Corp, ACME Corp. and Kestrel Ventures LLP, each counting 1.
+
 #### legal-repository-document.add.r.every-stored-name-goes-to-the-name-list · Every counterparty name the add stores is handed to the name list
 **When** a document is added with a counterparty name, matched to a stored name or not, **the system shall** start legal-counterparty-name.add with that name, and leave to that action alone whether the name is new to the list.
-- Status: decided.
-- Example legal-repository-document.add.x.kestrel-reaches-the-name-list: Given the stored list holds Acme Corp and no name like Kestrel Ventures LLP. When two documents are added, one read as Kestrel Ventures LLP and one read as ACME Corp.. Then each name is handed to legal-counterparty-name.add; that action stores Kestrel Ventures LLP, and finds ACME Corp. already matched by Acme Corp, so it stores nothing for it; read back: Raj opens any document's Counterparty dropdown; it offers Kestrel Ventures LLP once and Acme Corp once, and no ACME Corp..
+- Status: removed.
 
 #### legal-repository-document.add.r.custom-fields-come-with-it · The custom fields the extractor found are kept with the document
 **When** a document is made, **the system shall** keep each key and value the extractor found as a custom field of that document, in the order they appear in the file, each with the passage it was read from.
@@ -99,7 +110,7 @@ writes no history row (legal-repository-document.history.none).
 #### legal-repository-document.add.r.a-half-made-document-is-taken-back · An add that stops part way leaves no half-made document
 **If** a write of the add fails or never answers part way (the document is written but one of its custom fields or its stored file is not), **then the system shall** take back what it wrote, try the whole add once more, and, if that fails too, end the file as Not added with "Could not be read".
 - Status: unknown; open: q.legal-repository-document-add-is-all-or-nothing.
-- Example legal-repository-document.add.x.a-custom-field-write-fails: Given Ana uploads "Birch Labs NDA.pdf"; it passes its checks. When the add writes the document and its first custom field, and the write of the second custom field times out, on the first try and on the second. Then the document and its custom fields are taken back; Ana's progress line for the file reads Not added, Could not be read; read back: Ana reloads the list; no "Birch Labs NDA" row is there, and no In process row for it.
+- Example legal-repository-document.add.x.a-custom-field-write-fails: Given Ana uploads "Birch Labs NDA.pdf"; it passes its checks. When the add writes the document and its first custom field, and the write of the second custom field times out, on the first try and on the second. Then the document and its custom fields are taken back; Ana's Upload details lists the file under Could not be read; read back: Ana reloads the list; no "Birch Labs NDA" row is there, and no In process row for it.
 
 ## 3. What happens to linked things
 
@@ -125,7 +136,7 @@ Step kinds, content kinds and filters that store a link it reaches (section 3 sa
 
 ## 7. Other cases
 
-- **call-fails**: [legal-repository-document.add.x.a-custom-field-write-fails](../part-6-vault/legal-repository-document/add.md). Given Ana uploads "Birch Labs NDA.pdf"; it passes its checks. When the add writes the document and its first custom field, and the write of the second custom field times out, on the first try and on the second. Then the document and its custom fields are taken back; Ana's progress line for the file reads Not added, Could not be read; read back: Ana reloads the list; no "Birch Labs NDA" row is there, and no In process row for it.
+- **call-fails**: [legal-repository-document.add.x.a-custom-field-write-fails](../part-6-vault/legal-repository-document/add.md). Given Ana uploads "Birch Labs NDA.pdf"; it passes its checks. When the add writes the document and its first custom field, and the write of the second custom field times out, on the first try and on the second. Then the document and its custom fields are taken back; Ana's Upload details lists the file under Could not be read; read back: Ana reloads the list; no "Birch Labs NDA" row is there, and no In process row for it.
 - **copy**: [legal-repository-document.add.r.a-duplicate-is-added-with-a-number](../part-6-vault/legal-repository-document/add.md) · A duplicate is still added, under a numbered name (decided).
 - **deleted-link**: [legal-repository-document.add.x.the-first-copy-is-gone](../part-6-vault/legal-repository-document/add.md). Given the Repository held "Acme MSA" (Acme Corp, MSA), and Meera, a Legal Admin, deleted it for good this morning. When Ana uploads "Acme MSA.pdf", read as Acme Corp and MSA. Then it is no duplicate, since no document has that name, counterparty and type now; it is added as "Acme MSA", with no number; read back: the list shows one "Acme MSA" row.
 - **empty-input**: [legal-repository-document.r.a-value-not-found-stays-blank](../part-6-vault/legal-repository-document/00-about.md) · A value the document does not support stays blank (decided).

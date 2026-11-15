@@ -24,7 +24,7 @@ door: one-way
 decided_by: Hitansh Chandra
 date: 2026-11-13
 answers: []
-changes: [legal-repository-document.s.past-retention, legal-repository-import.check.r.a-file-already-past-retention-is-added-with-a-warning, legal-repository-import.check.t.past-retention]
+changes: [legal-repository-document.s.past-retention]
 may_change_if: the 7-year keep rule changes length or becomes a setting (dec.2026-11-12.documents-are-kept-seven-years-after-expiry)
 ```
 

@@ -29,8 +29,8 @@ A document is kept 7 years after it expires, for now
 (legal-repository-document.r.kept-seven-years-after-expiry), and when those 7 years start, for a
 terminated document or one that auto-renews or has no End date, is
 legal-repository-document.c.past-retention. The person asked for this erase in the plan check
-(pm:request-2026-11-12-repository.md "Yes, plus a retention erase"). The counterparty name stays in
-the stored list (legal-counterparty-name.r.names-only-never-removed). Whether a Clavia document's
+(pm:request-2026-11-12-repository.md "Yes, plus a retention erase"). Its counterparty names go
+with it, since they are kept on the document only (dec.2026-11-15.counterparty-is-free-text-on-each-document). Whether a Clavia document's
 envelope is still known after the erase is q.legal-repository-import-clavia-after-delete. A person
 with the document open when it goes meets legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends.
 A trace of erased documents is planned for later

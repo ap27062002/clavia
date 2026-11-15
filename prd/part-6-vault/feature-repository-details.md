@@ -19,8 +19,8 @@ When I open a signed document, I want to read it exactly as it was signed beside
 | id | in or out | what | reason | source |
 |---|---|---|---|---|
 | feat.repository-details.scope.layout | in | the details page opens in place of the list with the rail kept; two panes with a divider a person drags; back to the list by the back link, the close button or Escape, with the list as it was | a person reads a field and its document side by side | pm:request-2026-11-12-repository.md "It replaces the list in the main area; the navigation stays." |
-| feat.repository-details.scope.document-fields | in | the nine Document Fields in a fixed order. Counterparty, Type, End date and Renewal are edited by a dropdown or a calendar that saves at once; a counterparty name typed in that is not in the list joins it | the AI can read a field wrong, and a Legal user puts it right | pm:request-2026-11-12-repository.md "Picking another value closes the list, saves at once" · pm:request-2026-11-12-repository.md "Also if user edits and writes a new name then add that in the list" |
-| feat.repository-details.scope.status | in | any Legal role sets Status to Terminated, which ends the document that day, or undoes it; both move Last updated | a contract ended early must not read as Active (dec.2026-11-12.terminated-can-be-undone) | pm:request-2026-11-12-repository.md "from the Status field on the details page." · pm:request-2026-11-12-repository.md "Yes, it should update to the latest timestamp" |
+| feat.repository-details.scope.document-fields | in | the nine Document Fields in a fixed order. Type, End date and Renewal are edited by a dropdown or a calendar that saves at once; Counterparty lists the document's names as free text, each edited in a small box with Cancel and Save, removed with its ×, and added with "Add counterparty" | the AI can read a field wrong, and a Legal user puts it right | pm:request-2026-11-12-repository.md "Picking another value closes the list, saves at once" · pm:request-2026-11-15-repository-counterparty-free-text.md "lets make it free form" |
+| feat.repository-details.scope.status | in | an Editor of the document sets Status to Terminated, which ends the document that day, or undoes it; both move Last updated | a contract ended early must not read as Active (dec.2026-11-12.terminated-can-be-undone) | pm:request-2026-11-12-repository.md "from the Status field on the details page." · pm:request-2026-11-12-repository.md "Yes, it should update to the latest timestamp" |
 | feat.repository-details.scope.custom-fields | in | the custom fields the AI found, in document order, only those with a value; their values are edited, as text or as a date | each contract holds the terms that matter for it, and no fixed list fits them all | pm:request-2026-11-12-repository.md "Only pairs with a value are shown." |
 | feat.repository-details.scope.highlight | in | clicking a custom field highlights the passage it was read from and scrolls to it | a person checks the AI's reading against the words signed | pm:request-2026-11-12-repository.md "The highlight stays until another custom field is clicked or the page is left." |
 | feat.repository-details.scope.viewer | in | the signed file itself, every page as it is, read-only | the signed copy is the record, so nothing may change it | pm:request-2026-11-12-repository.md "Scanned files show as the scanned images." |
@@ -44,7 +44,9 @@ When I open a signed document, I want to read it exactly as it was signed beside
 | id | step | screen control | action |
 |---|---|---|---|
 | feat.repository-details.step.open | open a document from the list | screen.repository-list.row-open | n/a: it opens screen.repository-details and writes nothing |
-| feat.repository-details.step.counterparty | pick or type the counterparty | screen.repository-details.counterparty-option | legal-repository-document.set-counterparty |
+| feat.repository-details.step.counterparty | correct a counterparty name and save it | screen.repository-details.counterparty-name-save | legal-repository-document.set-counterparty |
+| feat.repository-details.step.counterparty-add | add a counterparty name | screen.repository-details.counterparty-add | n/a: it opens an empty box and writes nothing; its Save is the save step above |
+| feat.repository-details.step.counterparty-remove | take a counterparty name off | screen.repository-details.counterparty-remove | legal-repository-document.set-counterparty |
 | feat.repository-details.step.type | pick the type | screen.repository-details.type-option | legal-repository-document.set-type |
 | feat.repository-details.step.status | set Terminated, or undo it | screen.repository-details.status-option | legal-repository-document.set-terminated |
 | feat.repository-details.step.end-date | pick the End date on the calendar | screen.repository-details.end-date-day | legal-repository-document.set-end-date |
@@ -56,9 +58,7 @@ When I open a signed document, I want to read it exactly as it was signed beside
 | feat.repository-details.step.back | go back to the list | screen.repository-details.back | n/a: it shows the list as it was and writes nothing |
 
 ## 4. Work with no screen
-| id | what | actor | action |
-|---|---|---|---|
-| feat.repository-details.work.counterparty-name | a counterparty name no stored name approximately matches is kept in the list, whichever action set it | n/a: started by the action that set the name, with no actor of its own | legal-counterparty-name.add |
+None: since 2026-11-15 no name list is kept behind the Counterparty field (dec.2026-11-15.counterparty-is-free-text-on-each-document), so nothing on this page runs without a person.
 
 ## 5. Targets
 | target | why it matters here |

@@ -52,7 +52,7 @@ legal-repository-document.f.erase-not-before; a later day or Clear that ends it 
 ```rule
 id: legal-repository-document.set-end-date.r.a-picked-day-is-the-end-date
 ears: event
-uses: [legal-repository-document.f.end-date, legal-repository-document.c.is-expired, legal-repository-document.f.last-renewal, legal-repository-document.f.erase-not-before]
+uses: [legal-repository-document.f.end-date, legal-repository-document.c.is-expired, legal-repository-document.f.last-renewal, legal-repository-document.f.erase-not-before, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
 cases: [time]
 states: [legal-repository-document.s.active, legal-repository-document.s.expired, legal-repository-document.s.past-retention]
 status: decided
@@ -67,6 +67,8 @@ sources:
   - pm:request-2026-11-12-repository.md "A person can still set Terminated or an End date by hand."
   - pm:request-2026-11-12-repository.md "No, nothing happens"
 ```
+
+
 
 #### legal-repository-document.set-end-date.r.a-new-end-date-reworks-the-clock · A changed End date re-works the 7 years from the new expiry
 **When** a Legal user changes or clears the End date of a document whose Renewal left Auto after its old End date, **the system shall** empty the day Renewal left Auto, so its 7 years count from the new expiry, the day after the new End date; while the document is Terminated, its termination date still governs.
@@ -232,7 +234,7 @@ None: the End date is held on the document itself and links to nothing.
 | legal-repository-document.set-end-date.k.same-time | same-time | legal-repository-document.r.two-people-change-one-document |
 | legal-repository-document.set-end-date.k.copy | copy | n/a: changing an End date copies nothing; the date is held on the one document |
 | legal-repository-document.set-end-date.k.outside | outside | n/a: the date is saved inside the app and sent nowhere |
-| legal-repository-document.set-end-date.k.who-may | who-may | legal-repository-document.r.only-legal-roles-use-the-repository |
+| legal-repository-document.set-end-date.k.who-may | who-may | legal-repository-document.r.viewer-and-editor |
 | legal-repository-document.set-end-date.k.server-check | server-check | legal-repository-document.r.every-call-is-checked-at-the-server |
 | legal-repository-document.set-end-date.k.time | time | legal-repository-document.set-end-date.x.a-later-end-date-brings-it-back |
 | legal-repository-document.set-end-date.k.changed-while-open | changed-while-open | legal-repository-document.r.two-people-change-one-document |

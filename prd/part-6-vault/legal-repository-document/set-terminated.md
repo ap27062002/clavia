@@ -25,7 +25,7 @@ old_ids: [legal-repository-document.set-terminated.r.termination-after-expiry-ke
 <!-- made by build.py: end -->
 
 ## 1. What it does
-Any Legal user may end a document early. Its Status field, on the details page, offers two choices: the
+Any Editor of a document may end it early (legal-repository-document.r.viewer-and-editor). Its Status field, on the details page, offers two choices: the
 status the system works out (Active or Expired) and Terminated. Picking Terminated ends the document
 early, on that day. On a terminated document, picking the other choice undoes it, and the status is
 worked out again. Either way Last updated moves. Nothing of this is built yet (`ours: no-code-yet`).
@@ -52,7 +52,7 @@ warns that it will be erased in 24 hours, as legal-repository-document.erase-aft
 ```rule
 id: legal-repository-document.set-terminated.r.terminated-ends-it-that-day
 ears: event
-uses: [legal-repository-document.f.terminated-on, legal-repository-document.f.terminated-while-in-force]
+uses: [legal-repository-document.f.terminated-on, legal-repository-document.f.terminated-while-in-force, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
 cases: [time]
 states: [legal-repository-document.s.active, legal-repository-document.s.expired, legal-repository-document.s.terminated]
 status: decided
@@ -66,6 +66,8 @@ sources:
   - pm:request-2026-11-12-repository.md "from the Status field on the details page."
   - pm:request-2026-11-12-repository.md "A person can still set Terminated or an End date by hand."
 ```
+
+
 
 What it does to the 7 years of keeping: see
 legal-repository-document.r.the-seven-years-start-at-the-documents-end. A document still in force when
@@ -173,7 +175,7 @@ None: the termination date is held on the document itself and links to nothing.
 | legal-repository-document.set-terminated.k.same-time | same-time | legal-repository-document.r.two-people-change-one-document |
 | legal-repository-document.set-terminated.k.copy | copy | n/a: terminating copies nothing; the date is held on the one document |
 | legal-repository-document.set-terminated.k.outside | outside | n/a: nothing is sent out of the app; the counterparty is not told by Clavia |
-| legal-repository-document.set-terminated.k.who-may | who-may | legal-repository-document.r.only-legal-roles-use-the-repository |
+| legal-repository-document.set-terminated.k.who-may | who-may | legal-repository-document.r.viewer-and-editor |
 | legal-repository-document.set-terminated.k.server-check | server-check | legal-repository-document.r.every-call-is-checked-at-the-server |
 | legal-repository-document.set-terminated.k.time | time | legal-repository-document.set-terminated.x.an-expired-msa-is-terminated |
 | legal-repository-document.set-terminated.k.changed-while-open | changed-while-open | legal-repository-document.r.two-people-change-one-document |

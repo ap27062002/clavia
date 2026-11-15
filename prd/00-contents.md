@@ -189,27 +189,28 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Find a signed document](part-6-vault/feature-repository-list.md) | feat.repository-list | feature | draft | 0 | 0 | 1 |
 | [Repository document sources](part-6-vault/kinds-legal-repository-source.md) | kind.legal-repository-source | kinds | draft | 0 | 0 | 0 |
 | [Repository document types](part-6-vault/kinds-legal-repository-type.md) | kind.legal-repository-type | kinds | draft | 0 | 0 | 0 |
-| [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | draft | 5 | 0 | 2 |
-| [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | draft | 6 | 0 | 5 |
-| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 56 | 2 | 33 |
-| [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 11 | 2 | 7 |
+| [Counterparty name](part-6-vault/legal-counterparty-name/00-about.md) | legal-counterparty-name | thing | removed | 5 | 0 | 2 |
+| [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | removed | 6 | 0 | 5 |
+| [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 61 | 3 | 34 |
+| [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 13 | 2 | 7 |
 | [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 0 | 6 |
 | [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |
 | [Download one document](part-6-vault/legal-repository-document/download.md) | legal-repository-document.download | action | draft | 1 | 0 | 0 |
 | [Erase a document when its 7 years of keeping end](part-6-vault/legal-repository-document/erase-after-retention.md) | legal-repository-document.erase-after-retention | action | draft | 11 | 3 | 5 |
-| [Change a document's counterparty](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 3 | 0 | 4 |
+| [Edit, add or remove a document's counterparty names](part-6-vault/legal-repository-document/set-counterparty.md) | legal-repository-document.set-counterparty | action | draft | 6 | 0 | 4 |
 | [Change a document's End date](part-6-vault/legal-repository-document/set-end-date.md) | legal-repository-document.set-end-date | action | draft | 4 | 0 | 1 |
 | [Change a document's Renewal](part-6-vault/legal-repository-document/set-renewal.md) | legal-repository-document.set-renewal | action | draft | 1 | 0 | 1 |
 | [Mark a document terminated, or undo it](part-6-vault/legal-repository-document/set-terminated.md) | legal-repository-document.set-terminated | action | draft | 2 | 0 | 1 |
 | [Change a document's type](part-6-vault/legal-repository-document/set-type.md) | legal-repository-document.set-type | action | draft | 2 | 0 | 0 |
+| [Share a document: add or remove Viewers, set General access, copy its link](part-6-vault/legal-repository-document/share.md) | legal-repository-document.share | action | draft | 6 | 0 | 0 |
 | [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 7 | 0 | 3 |
 | [Correct the value of one custom field](part-6-vault/legal-repository-field/edit.md) | legal-repository-field.edit | action | draft | 9 | 0 | 5 |
-| [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 15 | 2 | 9 |
+| [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 21 | 1 | 9 |
 | [Add signed files from SharePoint or Google Drive through the company connection](part-6-vault/legal-repository-import/add-from-connection.md) | legal-repository-import.add-from-connection | action | draft | 5 | 0 | 3 |
 | [Upload signed files from the computer into the Repository](part-6-vault/legal-repository-import/add-from-device.md) | legal-repository-import.add-from-device | action | draft | 5 | 0 | 3 |
 | [A document every signer signed in DocuSign lands in the Repository, exactly once](part-6-vault/legal-repository-import/add-signed-in-clavia.md) | legal-repository-import.add-signed-in-clavia | action | draft | 6 | 4 | 5 |
 | [Check an incoming file, and add it only if it is signed by all and readable](part-6-vault/legal-repository-import/check.md) | legal-repository-import.check | action | draft | 10 | 2 | 7 |
-| [Retry a file that could not be read, from the progress card](part-6-vault/legal-repository-import/retry.md) | legal-repository-import.retry | action | draft | 9 | 0 | 4 |
+| [Retry a file that could not be read, in Upload details](part-6-vault/legal-repository-import/retry.md) | legal-repository-import.retry | action | draft | 12 | 0 | 4 |
 
 ## part-7-contracts
 
@@ -488,8 +489,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A cut-off browser still deletes the document, on the server's own timer](decisions/dec.2026-11-15.a-cut-off-browser-still-deletes-on-the-servers-own-timer.md) | dec.2026-11-15.a-cut-off-browser-still-deletes-on-the-servers-own-timer | decision | agreed | 0 | 0 | 0 |
 | [A delete that stops part way retries automatically, then comes back for a person to finish by hand](decisions/dec.2026-11-15.a-delete-that-stops-part-way-retries-then-comes-back-for-a-person.md) | dec.2026-11-15.a-delete-that-stops-part-way-retries-then-comes-back-for-a-person | decision | agreed | 0 | 0 | 0 |
 | [A document tool Clavia calls that fails or never answers is asked once more, then answered as a failure, so the turn never hangs](decisions/dec.2026-11-15.a-failed-document-tool-answers-and-the-turn-moves-on.md) | dec.2026-11-15.a-failed-document-tool-answers-and-the-turn-moves-on | decision | agreed | 0 | 0 | 0 |
+| [A document's counterparty names are free text, kept on the document, with no company-wide list](decisions/dec.2026-11-15.counterparty-is-free-text-on-each-document.md) | dec.2026-11-15.counterparty-is-free-text-on-each-document | decision | agreed | 0 | 0 | 0 |
 | [A group .zip's file names also strip a trailing dot or space and cap the base name's length](decisions/dec.2026-11-15.repository-download-group-zip-name-sanitization.md) | dec.2026-11-15.repository-download-group-zip-name-sanitization | decision | agreed | 0 | 0 | 0 |
 | [A group .zip files a document under every one of its Counterparty names, with the file name unchanged](decisions/dec.2026-11-15.repository-download-group-zip-several-counterparty-names.md) | dec.2026-11-15.repository-download-group-zip-several-counterparty-names | decision | agreed | 0 | 0 | 0 |
+| [Repository Share works like Playbook Share; the owner and Legal Admin edit and share, everyone else views](decisions/dec.2026-11-15.repository-share-works-like-playbook-share.md) | dec.2026-11-15.repository-share-works-like-playbook-share | decision | agreed | 0 | 0 | 0 |
+| [An upload runs in a corner card, adds nothing until it ends, and its failed files are retried in Upload details](decisions/dec.2026-11-15.upload-in-the-corner-with-upload-details.md) | dec.2026-11-15.upload-in-the-corner-with-upload-details | decision | agreed | 0 | 0 | 0 |
 | [A Word tag of a lawyer off the deal team asks legal to add them, like anyone else's](decisions/dec.2026-11-15.word-tag-of-a-lawyer-is-listed.md) | dec.2026-11-15.word-tag-of-a-lawyer-is-listed | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

@@ -1,11 +1,11 @@
 ---
 id: book.answer-legal-repository-document-set-counterparty
 kind: generated
-title: What happens when someone does this: Change a document's counterparty
+title: What happens when someone does this: Edit, add or remove a document's counterparty names
 status: generated
 ---
 
-# What happens when: Change a document's counterparty
+# What happens when: Edit, add or remove a document's counterparty names
 
 Action `legal-repository-document.set-counterparty`. Made by `build.py` from the one home of each fact. Do not edit by hand.
 Each line names where its words come from. The action's own page is [part-6-vault/legal-repository-document/set-counterparty.md](../part-6-vault/legal-repository-document/set-counterparty.md).
@@ -13,47 +13,62 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "a box to type a name; as the person types, matching stored names show in the dropdown to click, and Enter or a click outside the box saves what was typed" on Document details page (ours: the top of the Counterparty dropdown); "a counterparty name" on Document details page (ours: the Counterparty dropdown, one row per stored name, the current one ticked).
-- **Where the code starts it:** `screen.repository-details.counterparty-option`, `screen.repository-details.counterparty-input`.
-- **Its own rules:** 3 (3 decided).
+- **Started from:** "the name in a text input; Enter saves" on Document details page (ours: the box under the name, or the empty box "Add counterparty" opens); "Save, off until the text has changed and is not empty" on Document details page (ours: the box, beside Cancel, as a custom text field's (see screen.repository-details.custom-text-save)); "× (Remove counterparty)" on Document details page (ours: the end of each counterparty name's line).
+- **Where the code starts it:** `screen.repository-details.counterparty-name-save`, `screen.repository-details.counterparty-name-input`, `screen.repository-details.counterparty-remove`.
+- **Its own rules:** 6 (3 decided, 3 removed).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
 
 ## 1. What it does
 
-A Legal user fixes who a document was signed with: in the Counterparty field of its details page,
-they pick another name from the company's list of counterparty names, or types a name and saves it. The document's counterparty
-changes and Last updated moves. Every saved name, picked or typed, goes to
-legal-counterparty-name.add, which alone decides whether it is new. Nothing of this is built yet (`ours: no-code-yet`).
+A Legal user fixes who a document was signed with, on its details page. Counterparty lists each of
+the document's names on its own line. Clicking a name opens a box with the name, Cancel and Save, as
+a custom text field does; Enter or Save keeps the change. The × beside a name takes it off. "Add
+counterparty" opens an empty box, and Save adds the name at the end. Each saved change moves Last
+updated. The names are free text on this document only: nothing is picked from a list and nothing is
+matched (dec.2026-11-15.counterparty-is-free-text-on-each-document). Nothing of this is built yet
+(`ours: no-code-yet`).
 
-The thing page holds what every Document Field edit shares: the dropdown saves at once
-(legal-repository-document.r.a-field-dropdown-saves-at-once), Last updated moves
+The thing page holds what every Document Field edit shares: Last updated moves
 (legal-repository-document.r.last-updated-moves-on-every-change), and a save from an out-of-date
-page is refused (legal-repository-document.r.two-people-change-one-document). The names the
-dropdown offers are legal-repository-document.r.the-counterparty-list-is-the-names-in-use; a typed
-name is legal-repository-document.r.a-typed-name-joins-the-list, a typed name near one in use is
-legal-repository-document.r.a-typed-name-near-one-in-use, and an emptied field is
-legal-repository-document.r.a-blank-counterparty-is-not-a-name. A changed counterparty never
+page is refused (legal-repository-document.r.two-people-change-one-document). An emptied box is
+legal-repository-document.r.a-blank-counterparty-is-not-a-name. How the list shows several names is
+legal-repository-document.r.several-counterparty-names-on-the-list. A changed counterparty never
 renames a numbered duplicate (legal-repository-document.add.r.a-number-is-given-once). The change
 writes no history row (legal-repository-document.history.none).
+
+Until 2026-11-15 this action picked a name from a company-wide list, or typed one that joined the
+list. Those rules are kept below as removed.
 
 (from [part-6-vault/legal-repository-document/set-counterparty.md](../part-6-vault/legal-repository-document/set-counterparty.md))
 
 ## 2. Rules it follows
 
+#### legal-repository-document.set-counterparty.r.a-saved-name-replaces-that-name · A name changed in its box replaces that one name on Enter or Save
+**When** a Legal user clicks one of a document's counterparty names, changes the text in the box that opens and presses Enter or Save, **the system shall** store the new text, with the spaces at each end dropped, in place of that one name, keep the document's other names and their order, close the box, and show "Counterparty updated.", as a custom text field does; Escape, Cancel or a click outside closes the box and keeps the name as it was.
+- Status: decided.
+- Example legal-repository-document.set-counterparty.x.acme-corp-becomes-acme-gmbh: Given "Acme MSA" holds Acme Corp, and it is the only document with that name; "Acme NDA" holds Acme GmbH. When Ana, a Legal Senior, clicks Acme Corp on "Acme MSA", changes it to "  Acme GmbH " and presses Enter. Then the box closes and "Counterparty updated." shows; Last updated moves to now; read back: Ana goes back to the list; the Counterparty chip offers Acme GmbH counting 2 and no Acme Corp; grouped by Counterparty, both documents sit under Acme GmbH.
+
+#### legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name · "Add counterparty" adds one name at the end
+**When** a Legal user clicks "Add counterparty", types a name in the empty box that opens and presses Enter or Save, **the system shall** add that name, with the spaces at each end dropped, after the document's other names, close the box and show "Counterparty updated."; Escape, Cancel or a click outside adds nothing.
+- Status: decided.
+- Example legal-repository-document.set-counterparty.x.beta-llc-is-added: Given "Tri-Party MSA" holds Acme Corp only. When Raj, a Legal Junior, clicks "Add counterparty", types Beta LLC and presses Save; then clicks "Add counterparty" again and presses Escape. Then "Tri-Party MSA" holds Acme Corp then Beta LLC, and "Counterparty updated." shows; the second time nothing is added; read back: Raj reopens the document and sees Acme Corp and Beta LLC on two lines; on the list its cell reads "Acme Corp +1".
+
+#### legal-repository-document.set-counterparty.r.the-cross-removes-that-name · The × beside a name takes that name off at once
+**When** a Legal user presses the × beside one of a document's counterparty names, **the system shall** take that name off the document at once, keep the other names, and show "Counterparty updated."; when it was the last name, the document is left with no counterparty name.
+- Status: decided.
+- Example legal-repository-document.set-counterparty.x.the-last-name-is-removed: Given "Notice to Orbit" holds Orbit Ltd only. When Meera, a Legal Admin, presses the × beside Orbit Ltd. Then the document holds no counterparty name, and "Counterparty updated." shows; Counterparty shows only the "Add counterparty" link; read back: on the list its Counterparty cell is blank, and grouped by Counterparty it sits under "No counterparty".
+
 #### legal-repository-document.set-counterparty.r.a-picked-name-becomes-the-counterparty · A name picked from the list becomes the document's counterparty
 **When** a Legal user picks a name other than the current one in the Counterparty dropdown, **the system shall** store that name as the document's counterparty, so the list's Counterparty cell, its Counterparty chip and its Counterparty groups show the document under the new name from their next read.
-- Status: decided.
-- Example legal-repository-document.set-counterparty.x.acme-corp-becomes-acme-gmbh: Given "Acme MSA" has counterparty Acme Corp, and it is the only document with that name; the stored list holds Acme Corp and Acme GmbH. When Ana, a Legal Senior, opens the Counterparty dropdown on "Acme MSA" and picks Acme GmbH. Then the dropdown closes and the message reads "Counterparty set to Acme GmbH by Ana Silva."; Last updated moves to now; read back: Ana goes back to the list, opens the Counterparty chip, and sees Acme GmbH and no Acme Corp; grouped by Counterparty, "Acme MSA" sits under Acme GmbH; reopening "Acme MSA" shows Counterparty Acme GmbH, and its Counterparty dropdown still offers Acme Corp.
+- Status: removed.
 
 #### legal-repository-document.set-counterparty.r.every-saved-name-goes-to-the-name-list · Every saved counterparty is handed to the name list
 **When** a counterparty is saved on a document, picked or typed, **the system shall** start legal-counterparty-name.add with it, and leave to that action alone whether the name is new to the list.
-- Status: decided.
-- Example legal-repository-document.set-counterparty.x.a-typed-subsidiary-reaches-the-name-list: Given the stored list holds no name like Birch Labs Ireland Ltd. When Raj, a Legal Junior, types Birch Labs Ireland Ltd in the Counterparty box of "Birch Labs NDA" and presses Enter. Then the document's counterparty is Birch Labs Ireland Ltd, and the name is handed to legal-counterparty-name.add, which stores it; read back: Raj opens "Orbit SOW" and its Counterparty dropdown offers Birch Labs Ireland Ltd.
+- Status: removed.
 
 #### legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time · The Counterparty dropdown reads 25 names at a time
 **The system shall** read the Counterparty dropdown's names 25 at a time as the person scrolls, and narrow them on the server as the person types, so no name past the first 25 is out of reach.
-- Status: decided; answered: q.legal-repository-document-counterparty-dropdown-read-cap.
-- Example legal-repository-document.set-counterparty.x.the-300th-name: Given the stored list holds 300 names, and Zephyr Holdings is the last A to Z. When Ana opens the Counterparty dropdown, then types zeph. Then the dropdown first shows 25 names, and more come as she scrolls; after she types, the server narrows the names and Zephyr Holdings is offered; read back: Ana picks it, and reopening the document shows Counterparty Zephyr Holdings.
+- Status: removed; answered: q.legal-repository-document-counterparty-dropdown-read-cap.
 
 ## 3. What happens to linked things
 
@@ -74,39 +89,42 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 7. Other cases
 
-- **call-fails**: [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved](../part-6-vault/legal-counterparty-name/add.md) · A failed add leaves the document or request saved (decided; answered: q.legal-counterparty-name-add-fails).
+- **call-fails**: [legal-repository-field.edit.x.the-write-fails](../part-6-vault/legal-repository-field/edit.md). Given Liability cap reads "1,000,000", and Last updated is 1 Nov 2026. When Ravi saves "2,000,000" and the write does not reach the store. Then the page shows "1,000,000" again with the reason the save failed; read back: on reopening the document, Liability cap is "1,000,000" and Last updated is still 1 Nov 2026.
 - **changed-while-open**: [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
 - **copy**: n/a, changing a counterparty copies nothing; the name is held on the one document.
 - **deleted-link**: [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
-- **empty-input**: [legal-repository-document.r.a-blank-counterparty-is-not-a-name](../part-6-vault/legal-repository-document/00-about.md) · An empty Counterparty cannot be saved (decided).
+- **empty-input**: [legal-repository-document.r.a-blank-counterparty-is-not-a-name](../part-6-vault/legal-repository-document/00-about.md) · An emptied name cannot be saved; the × takes a name off (decided).
 - **outside**: n/a, the name is saved inside the app and sent nowhere.
-- **part-done**: [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved](../part-6-vault/legal-counterparty-name/add.md) · A failed add leaves the document or request saved (decided; answered: q.legal-counterparty-name-add-fails).
-- **read-cap**: [legal-repository-document.set-counterparty.r.the-dropdown-reads-25-names-at-a-time](../part-6-vault/legal-repository-document/set-counterparty.md) · The Counterparty dropdown reads 25 names at a time (decided; answered: q.legal-repository-document-counterparty-dropdown-read-cap).
+- **part-done**: n/a, one save writes the names and Last updated in one write of the document row, as a custom field's does (legal-repository-field.edit.r.the-value-and-last-updated-save-together).
+- **read-cap**: n/a, it reads the one document row it changes; there is no list of names to read.
 - **same-time**: [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
-- **time**: n/a, the name is saved the moment it is picked or typed and saved; nothing about it depends on a date.
-- **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
+- **time**: n/a, a name is saved the moment Enter, Save or × is pressed; nothing about it depends on a date.
+- **who-may**: [legal-repository-document.r.viewer-and-editor](../part-6-vault/legal-repository-document/00-about.md) · The owner and Legal Admin are Editors; everyone else who sees a document is a Viewer (decided).
 
 ## 8. Where the screen says something else
 
-- screen.repository-details.counterparty-option shows: Counterparty set to <value> by <person>.. What really happens: the document's counterparty is the new name and Last updated moves; a typed name new to the list is stored for every document's dropdown (rule [legal-repository-document.set-counterparty.r.a-picked-name-becomes-the-counterparty](../part-6-vault/legal-repository-document/set-counterparty.md)).
+- screen.repository-details.counterparty-name-save shows: Counterparty updated.. What really happens: that one name is replaced and Last updated moves; the document's other names stay (rule [legal-repository-document.set-counterparty.r.a-saved-name-replaces-that-name](../part-6-vault/legal-repository-document/set-counterparty.md)).
+- screen.repository-details.counterparty-name-save shows: Counterparty updated.. What really happens: the name is added after the others and Last updated moves (rule [legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name](../part-6-vault/legal-repository-document/set-counterparty.md)).
+- screen.repository-details.counterparty-remove shows: Counterparty updated.. What really happens: that name is taken off and Last updated moves; the document may be left with none (rule [legal-repository-document.set-counterparty.r.the-cross-removes-that-name](../part-6-vault/legal-repository-document/set-counterparty.md)).
+- screen.repository-details.counterparty-add shows: Add counterparty. What really happens: opens an empty box; nothing is saved until Enter or Save (rule [legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name](../part-6-vault/legal-repository-document/set-counterparty.md)).
 
 ## 9. Rules on other pages that decide part of this
 
-- [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved](../part-6-vault/legal-counterparty-name/add.md) · A failed add leaves the document or request saved (decided; answered: q.legal-counterparty-name-add-fails).
 - [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
 - [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
-- [legal-repository-document.r.a-blank-counterparty-is-not-a-name](../part-6-vault/legal-repository-document/00-about.md) · An empty Counterparty cannot be saved (decided).
+- [legal-repository-document.r.a-blank-counterparty-is-not-a-name](../part-6-vault/legal-repository-document/00-about.md) · An emptied name cannot be saved; the × takes a name off (decided).
+- [legal-repository-field.edit.r.the-value-and-last-updated-save-together](../part-6-vault/legal-repository-field/edit.md) · The value and Last updated are saved in one write of the document row (decided; answered: q.legal-repository-field-edit-half-saved).
 - [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
-- [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
+- [legal-repository-document.r.viewer-and-editor](../part-6-vault/legal-repository-document/00-about.md) · The owner and Legal Admin are Editors; everyone else who sees a document is a Viewer (decided).
 
 ## 10. Open questions on the way
 
 - [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, answered): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
-- [q.legal-counterparty-name-add-fails](../part-6-vault/legal-counterparty-name/add.md) (two-way door, answered): A document or request is saved with a new counterparty name, and storing the name in the list fails. What happens? If no answer: the record stays saved with no error shown, and the name is added the next time any record is saved with it.
 - [q.legal-repository-document-counterparty-dropdown-read-cap](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, answered): The stored counterparty list only grows, since no name is ever removed. How many names does the Counterparty dropdown read at once, and how does a person reach the rest? If no answer: 25 at a time as the person scrolls, narrowed on the server as they type, as the document switcher does.
-- [q.legal-repository-document-several-counterparty-names-filters-and-groups](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, open): A document can now hold several Counterparty names (Atlas LB-788). When the Counterparty filter chip, the Counterparty search, or grouping by Counterparty is used, does a document with several names match or group under every one of them, or only its first name? If no answer: match or group under every one of its names.
-- [q.legal-repository-document-several-counterparty-names-matching-on-arrival](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, open): On arrival, a document's counterparty names are each matched to the stored list the same way a single name was (legal-repository-document.c.names-match), one match per name read. Is that right for several names, and can a Legal user add or remove one of several names by hand on the details page the same way Counterparty is set today? If no answer: yes: each name read is matched or added on its own, and a Legal user adds or removes one name at a time on the details page.
+- [q.legal-repository-document-several-counterparty-names-filters-and-groups](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, answered): A document can now hold several Counterparty names (Atlas LB-788). When the Counterparty filter chip, the Counterparty search, or grouping by Counterparty is used, does a document with several names match or group under every one of them, or only its first name? If no answer: match or group under every one of its names.
+- [q.legal-repository-document-several-counterparty-names-matching-on-arrival](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, answered): On arrival, a document's counterparty names are each matched to the stored list the same way a single name was (the approximate match, since removed), one match per name read. Is that right for several names, and can a Legal user add or remove one of several names by hand on the details page the same way Counterparty is set today? If no answer: yes: each name read is matched or added on its own, and a Legal user adds or removes one name at a time on the details page.
 - [q.legal-repository-document-several-counterparty-names-zip-names](../part-6-vault/legal-repository-document/set-counterparty.md) (two-way door, answered): A group's .zip download names each file, and a group can be grouped by Counterparty. For a document with several Counterparty names, which name does a .zip grouped by Counterparty file it under, and does the file name itself show more than one name? If no answer: filed under every one of its names, once per name, with the file name unchanged.
+- [q.legal-repository-field-edit-half-saved](../part-6-vault/legal-repository-field/edit.md) (two-way door, answered): A custom field is an item of its document's list, kept in the document row beside Last updated. Saving one writes the item's value and Last updated. Is that one write of the row, or can one be saved without the other? If no answer: one write of the document row, and a failed write leaves both as they were, with the reason on screen.
 
 See also: [the legal-repository-document page](../part-6-vault/legal-repository-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

@@ -21,7 +21,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 
 ## 1. What it does
 
-Any Legal user may end a document early. Its Status field, on the details page, offers two choices: the
+Any Editor of a document may end it early (legal-repository-document.r.viewer-and-editor). Its Status field, on the details page, offers two choices: the
 status the system works out (Active or Expired) and Terminated. Picking Terminated ends the document
 early, on that day. On a terminated document, picking the other choice undoes it, and the status is
 worked out again. Either way Last updated moves. Nothing of this is built yet (`ours: no-code-yet`).
@@ -85,7 +85,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **same-time**: [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: [legal-repository-document.set-terminated.x.an-expired-msa-is-terminated](../part-6-vault/legal-repository-document/set-terminated.md). Given "Orbit MSA" has End date 31 Mar 2020 and Renewal None, so it expired on 1 Apr 2020. When on 12 Nov 2026, Meera, a Legal Admin, picks Terminated on it. Then it reads "Terminated · 12 Nov 2026"; it was already Expired, so its 7 years still count from the day it expired, 1 Apr 2020, not from 12 Nov 2026: it is past them from 1 Apr 2027; read back: on 2 Apr 2027, after the retention run on the night of 1 Apr 2027, the list no longer shows "Orbit MSA".
-- **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
+- **who-may**: [legal-repository-document.r.viewer-and-editor](../part-6-vault/legal-repository-document/00-about.md) · The owner and Legal Admin are Editors; everyone else who sees a document is a Viewer (decided).
 
 ## 8. Where the screen says something else
 
@@ -100,7 +100,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - [legal-repository-document.r.two-people-change-one-document](../part-6-vault/legal-repository-document/00-about.md) · A save made on an out-of-date page is refused (decided).
 - [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
 - [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
-- [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
+- [legal-repository-document.r.viewer-and-editor](../part-6-vault/legal-repository-document/00-about.md) · The owner and Legal Admin are Editors; everyone else who sees a document is a Viewer (decided).
 - [legal-repository-document.erase-after-retention.r.a-hand-edit-into-retention-asks-first](../part-6-vault/legal-repository-document/erase-after-retention.md) · A change that would make a document due for the erase asks first (decided).
 
 ## 10. Open questions on the way

@@ -8,11 +8,13 @@ stored_as: legal_counterparty_name
 parent: none
 held_by: []
 runs: no
-status: draft
+status: removed
 old_ids: []
 ---
 
 # Counterparty name
+
+> **Removed on 2026-11-15** (dec.2026-11-15.counterparty-is-free-text-on-each-document). The company-wide list of counterparty names is not made. A Repository document keeps its own counterparty names as free text (legal-repository-document.f.counterparty), and no document or Intake request hands a name to a list. This page is kept as history; nothing on it is built.
 
 ## 1. What it is
 One counterparty name in the company's stored list, and nothing else: no link to a document, a
@@ -32,7 +34,7 @@ only offers names to pick.
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| legal-counterparty-name.f.name | name | `name` | text | yes | no | n/a: words, not an id | one counterparty name, as first set on a document or a request. No two rows hold names that approximately match (legal-repository-document.c.names-match), and none is blank. Not marked personal: a counterparty that is a person, such as a sole trader, keeps their name here like any other name, as Intake keeps its request's counterparty (dec.2026-11-13.a-persons-counterparty-name-is-kept) | pm:request-2026-11-12-repository.md "Store names only" · pm:request-2026-11-12-repository.md "Yes, keep it like any other name, as Intake already does" |
+| legal-counterparty-name.f.name | name | `name` | text | yes | no | n/a: words, not an id | one counterparty name, as first set on a document or a request. No two rows hold names that approximately match (the approximate name match, removed with this page), and none is blank. Not marked personal: a counterparty that is a person, such as a sole trader, keeps their name here like any other name, as Intake keeps its request's counterparty (dec.2026-11-13.a-persons-counterparty-name-is-kept) | pm:request-2026-11-12-repository.md "Store names only" · pm:request-2026-11-12-repository.md "Yes, keep it like any other name, as Intake already does" |
 
 ## 3. States
 None: a stored name has no status. It is in the list from the moment it is added, for good.
@@ -62,7 +64,7 @@ Nothing on another thing reaches it.
 | started by | runs | full answer |
 |---|---|---|
 | the action Make a Repository document from a file that passed its checks (`legal-repository-document.add`) | legal-counterparty-name.add | [open](../../answers/legal-counterparty-name-add.md) |
-| the action Change a document's counterparty (`legal-repository-document.set-counterparty`) | legal-counterparty-name.add | [open](../../answers/legal-counterparty-name-add.md) |
+| the action Edit, add or remove a document's counterparty names (`legal-repository-document.set-counterparty`) | legal-counterparty-name.add | [open](../../answers/legal-counterparty-name-add.md) |
 | the action Change one field of a request (`legal-activity.legal-intake-update-field`) | legal-counterparty-name.add | [open](../../answers/legal-counterparty-name-add.md) |
 | the action Submit a request (`legal-intake-settings.legal-intake-create-request`) | legal-counterparty-name.add | [open](../../answers/legal-counterparty-name-add.md) |
 
@@ -70,23 +72,23 @@ Nothing on another thing reaches it.
 
 ## 8. Conditions
 None: the one test this list needs, whether two names approximately match, is
-legal-repository-document.c.names-match on the document's page.
+the approximate name match, removed with this page on the document's page.
 
 ## 9. Always-true rules
 
 #### legal-counterparty-name.r.names-only-never-removed · The list keeps names only, adds a new one once, and never removes one
-**The system shall** store each counterparty name once, as words only, adding a name the first time a Repository document or a submitted Intake request is given it (a chat draft's name joins on submit, legal-counterparty-name.add.r.a-drafts-name-joins-on-submit), unless a stored name already matches it (approximately, for a name read on arrival or set by Intake, legal-repository-document.c.names-match; exactly, case and spaces aside, for a name a Legal user types on a document, legal-counterparty-name.add.r.a-typed-name-is-new-unless-exactly-stored), never adding a blank name, and never removing a name, whatever is later deleted or erased.
+**The system shall** store each counterparty name once, as words only, adding a name the first time a Repository document or a submitted Intake request is given it (a chat draft's name joins on submit, legal-counterparty-name.add.r.a-drafts-name-joins-on-submit), unless a stored name already matches it (approximately, for a name read on arrival or set by Intake, the approximate name match, removed with this page; exactly, case and spaces aside, for a name a Legal user types on a document, legal-counterparty-name.add.r.a-typed-name-is-new-unless-exactly-stored), never adding a blank name, and never removing a name, whatever is later deleted or erased.
 
 ```rule
 id: legal-counterparty-name.r.names-only-never-removed
 ears: ubiquitous
-uses: [legal-counterparty-name.f.name, legal-repository-document.c.names-match]
+uses: [legal-counterparty-name.f.name]
 cases: [empty-input, deleted-link]
 states: []
-status: decided
+status: removed
 decision: dec.2026-11-12.the-counterparty-list-is-stored-names
 questions: []
-examples: [legal-counterparty-name.x.a-name-outlives-its-last-document, legal-counterparty-name.x.a-near-name-is-not-added]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Store names only"
@@ -104,32 +106,7 @@ legal-repository-document.set-counterparty; on an Intake request,
 legal-activity.legal-intake-update-field and legal-intake-settings.legal-intake-create-request. For a
 chat draft, see legal-counterparty-name.add.r.a-drafts-name-joins-on-submit.
 
-```example
-id: legal-counterparty-name.x.a-name-outlives-its-last-document
-rules: [legal-counterparty-name.r.names-only-never-removed]
-case: deleted-link
-states: []
-given:
-  - "Kestrel Ltd" is stored, and one document, which a Legal user then deletes, is the only record that used it
-when: the Undo message goes and the delete is sent
-then:
-  - read back: the Counterparty dropdown on any document still offers "Kestrel Ltd"
-proof: none
-```
 
-```example
-id: legal-counterparty-name.x.a-near-name-is-not-added
-rules: [legal-counterparty-name.r.names-only-never-removed]
-case: bad-input
-states: []
-given:
-  - "Acme Corp" is stored
-when: an Intake request is given the counterparty "ACME Corp."
-then:
-  - no new name is stored
-  - read back: the Counterparty dropdown offers "Acme Corp" once
-proof: none
-```
 
 #### legal-counterparty-name.r.starts-with-every-name-in-use · The list starts with every name already in use
 **When** the stored list is first made, **the system shall** fill it with every distinct counterparty name already on a Repository document or a submitted Intake request, never a chat draft that was not submitted, approximately matching names stored once.
@@ -140,10 +117,10 @@ ears: event
 uses: [legal-counterparty-name.f.name, legal-repository-document.f.counterparty, legal-request.f.counterparty-name]
 cases: [empty-input]
 states: []
-status: decided
+status: removed
 decision: dec.2026-11-12.the-counterparty-list-is-stored-names
 questions: []
-examples: [legal-counterparty-name.x.the-list-is-made]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "For now make the list with the Counterparty names present across documents in Repository, playbook and Intake section documents, requests etc"
@@ -158,20 +135,6 @@ The first answer also names playbooks and Intake's documents. Neither has a coun
 so for now the list reads Repository documents and Intake requests only; the person confirmed that
 reading. An Intake document's counterparty is its request's.
 
-```example
-id: legal-counterparty-name.x.the-list-is-made
-rules: [legal-counterparty-name.r.starts-with-every-name-in-use]
-case: empty-input
-states: []
-given:
-  - submitted Intake requests name "TechNova UK Ltd.", "Birch Labs" and "BIRCH LABS"; a request with no counterparty also exists
-  - a chat draft that was never submitted names "Orion Freight"
-when: the list is first made
-then:
-  - it holds "TechNova UK Ltd." and one Birch Labs name
-  - nothing is stored for the request with no counterparty, and nothing for "Orion Freight"
-proof: none
-```
 
 #### legal-counterparty-name.r.only-the-counterparty-dropdown-shows-it · The list shows only as the Counterparty dropdown's options
 **The system shall** show the stored names only as the options of the Counterparty field's dropdown on a Repository document's details page, and shall offer no screen, page, menu item or other way to see, edit or remove the list.
@@ -182,10 +145,10 @@ ears: ubiquitous
 uses: [legal-counterparty-name.f.name]
 cases: [who-may]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-counterparty-name.x.no-place-to-edit-the-list]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "This list wont appear anywhere, it would just be in the dropdown of fields"
@@ -194,19 +157,6 @@ sources:
 A wrongly spelt name stays offered: nothing takes it out. A Legal user can still type the right
 spelling on a document (legal-repository-document.r.a-typed-name-joins-the-list).
 
-```example
-id: legal-counterparty-name.x.no-place-to-edit-the-list
-rules: [legal-counterparty-name.r.only-the-counterparty-dropdown-shows-it]
-case: who-may
-states: []
-given:
-  - Ravi is a Legal Admin and "Alpen Bnak AG", a misspelling, is stored
-when: he looks in the rail, the Repository, the Intake pages and Settings for the list
-then:
-  - no page, menu item or control shows, edits or removes it
-  - "Alpen Bnak AG" is still offered in a document's Counterparty dropdown
-proof: none
-```
 
 #### legal-counterparty-name.r.intake-keeps-its-own-counterparty-field · Intake's counterparty field does not offer the list
 **The system shall** leave Intake's own counterparty field as it is, not offering the stored names; only the Repository's Counterparty dropdown reads the list.
@@ -218,10 +168,10 @@ uses: [legal-request.f.counterparty-name]
 cases: []
 states: []
 level: edge
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-counterparty-name.x.intake-field-unchanged]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Should Intake's own Counterparty field offer the stored list too?"
@@ -231,18 +181,6 @@ sources:
 
 The person answered No on that line.
 
-```example
-id: legal-counterparty-name.x.intake-field-unchanged
-rules: [legal-counterparty-name.r.intake-keeps-its-own-counterparty-field]
-case: state
-states: []
-given:
-  - "Kestrel Ltd" is stored, from a Repository document
-when: a requester fills in a new Intake request's counterparty
-then:
-  - Intake's field does not offer "Kestrel Ltd"
-proof: none
-```
 
 #### legal-counterparty-name.r.a-persons-name-is-kept-like-any-other · A counterparty that is a person keeps their name in the list
 **Where** a counterparty is a person, such as a sole trader, **the system shall** keep their name in the list like any other name, for good.
@@ -253,10 +191,10 @@ ears: optional
 uses: [legal-counterparty-name.f.name]
 cases: [deleted-link]
 states: []
-status: decided
+status: removed
 decision: dec.2026-11-13.a-persons-counterparty-name-is-kept
 questions: []
-examples: [legal-counterparty-name.x.a-sole-trader]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Yes, keep it like any other name, as Intake already does"
@@ -266,18 +204,6 @@ sources:
 dec.2026-11-13.a-persons-counterparty-name-is-kept records it. The name holds no link to the
 document or request that used it, and nothing erases it.
 
-```example
-id: legal-counterparty-name.x.a-sole-trader
-rules: [legal-counterparty-name.r.a-persons-name-is-kept-like-any-other]
-case: deleted-link
-states: []
-given:
-  - a consultancy agreement's counterparty is "Maria Okafor", a sole trader, and the document is later deleted
-when: a Legal user opens the Counterparty dropdown on another document
-then:
-  - "Maria Okafor" is still offered
-proof: none
-```
 
 ## 10. Actions
 | verb | action | source |

@@ -29,7 +29,7 @@ A Legal user opens Upload and picks SharePoint or Google Drive under "Add from".
 Google's own file picker opens on the one company connection that the platform team set up. The
 person picks files, or a folder, and confirms. Each accepted file is copied into the Repository as
 one import, In process, from that source, all of one pick in one batch. From there it runs exactly
-as an upload does: the same message, progress card, In process rows and checks
+as an upload does: the same corner card, titled "Importing N files from <source>", In process rows and checks
 (legal-repository-import.check). Nothing of this is built yet.
 
 See legal-repository-import.r.drive-files-are-copied-in-once and
@@ -85,8 +85,8 @@ sources:
   - pm:request-2026-11-12-repository.md "Source is set to SharePoint or Google Drive."
 ```
 
-The start message is legal-repository-import.add-from-device.r.the-start-message, and the card is
-legal-repository-import.r.progress-is-one-card-per-batch.
+The card is legal-repository-import.r.progress-is-one-card-per-batch; no separate message shows
+(legal-repository-import.r.choosing-files-shows-the-card-at-once).
 
 #### legal-repository-import.add-from-connection.r.cancel-adds-nothing · Cancelling the picker adds nothing
 **If** the person cancels the picker, **then the system shall** close it and make no import.
@@ -107,7 +107,7 @@ sources:
 ```
 
 #### legal-repository-import.add-from-connection.r.what-a-folders-other-files-show · Only a folder's PDF, DOC and DOCX files are counted, and a warning says the rest were skipped
-**When** a picked folder holds files of other types or folders inside it, **the system shall** give them no import, count only the PDF, DOC and DOCX files in "Uploading N files", and show a warning on the progress card that the remaining files were skipped because they were not PDF, DOC or DOCX.
+**When** a picked folder holds files of other types or folders inside it, **the system shall** give them no import, count only the PDF, DOC and DOCX files in "Importing N files from <source>", and show a warning on the corner card that the remaining files were skipped because they were not PDF, DOC or DOCX.
 
 ```rule
 id: legal-repository-import.add-from-connection.r.what-a-folders-other-files-show
@@ -171,8 +171,8 @@ given:
   - the SharePoint folder "Kestrel" holds "Kestrel MSA.pdf", "Kestrel DPA.docx", "Rates.xlsx" and a folder "Old"
 when: Ravi picks the folder "Kestrel" and confirms
 then:
-  - two imports are made, source SharePoint, one batch; the message reads "Uploading 2 files. They show as In process until done."
-  - the card shows a line for each of the two files, and a warning that the other files were skipped because they were not PDF, DOC or DOCX
+  - two imports are made, source SharePoint, one batch; the corner card reads "Importing 2 files from SharePoint"
+  - the card reads "Importing 2 files from SharePoint", with a warning that the other files were skipped because they were not PDF, DOC or DOCX
   - read back: once their checks pass, the list shows both documents with Source SharePoint
 proof: none
 ```
@@ -214,7 +214,7 @@ given:
   - Ravi picked "Lease.pdf" and "Kestrel MSA.pdf" in SharePoint, and someone deletes "Lease.pdf" there a moment later
 when: the copy reaches "Lease.pdf"
 then:
-  - its line reads Not added, "Could not be read", and nothing of it is kept
+  - Upload details lists it under Could not be read, and nothing of it is kept
   - "Kestrel MSA.pdf" goes on through the checks
 proof: none
 ```
@@ -249,7 +249,7 @@ legal-repository-import.s.mid-check here, and legal-repository-import.check move
 |---|---|---|---|---|---|
 | legal-repository-import.add-from-connection.t.sharepoint | screen.repository-upload-menu.sharepoint | SharePoint, under Add from | not built yet, so nothing shows today; once built, Microsoft's picker opens on the company connection; shown only while the platform has SharePoint connected | legal-repository-import.r.files-come-through-the-one-company-connection | no |
 | legal-repository-import.add-from-connection.t.google-drive | screen.repository-upload-menu.google-drive | Google Drive, under Add from | not built yet, so nothing shows today; once built, Google's picker opens on the company connection; shown only while the platform has Google Drive connected | legal-repository-import.r.files-come-through-the-one-company-connection | no |
-| legal-repository-import.add-from-connection.t.started | screen.repository-sharepoint-picker.confirm | Uploading N files. They show as In process until done. | not built yet, so nothing shows today; once built, N counts the accepted files copied in, not the folders or other files picked | legal-repository-import.add-from-connection.r.what-a-folders-other-files-show | no |
+| legal-repository-import.add-from-connection.t.started | screen.repository-sharepoint-picker.confirm | Importing N files from <source>, the corner card's title | not built yet, so nothing shows today; once built, N counts the accepted files copied in, not the folders or other files picked | legal-repository-import.add-from-connection.r.what-a-folders-other-files-show | no |
 
 ## 8. Open questions
 

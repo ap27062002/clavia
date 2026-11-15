@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Upload Files" on Upload menu (ours: the Upload menu, first item); the Device upload kind on Repository document sources.
 - **Where the code starts it:** `screen.repository-upload-menu.upload-files`.
-- **Its own rules:** 5 (5 decided).
+- **Its own rules:** 5 (4 decided, 1 removed).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-repository-import.l.started-by → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -30,8 +30,10 @@ What a file must be (a single PDF, DOC or DOCX) is legal-repository-import.r.onl
 that there is no limit is legal-repository-import.r.no-limit-on-files-or-size, and how progress
 shows is legal-repository-import.r.progress-is-one-card-per-batch.
 
-A file of the batch Not added because it could not be read can be sent again from the progress
-card, from the copy the browser still holds while the card shows: legal-repository-import.retry.
+A file of the batch Not added because it could not be read can be sent again from Upload details,
+from the copy the browser still holds while the card shows: legal-repository-import.retry. Choosing
+files shows the corner card at once, with no separate message
+(legal-repository-import.r.choosing-files-shows-the-card-at-once).
 
 (from [part-6-vault/legal-repository-import/add-from-device.md](../part-6-vault/legal-repository-import/add-from-device.md))
 
@@ -40,26 +42,25 @@ card, from the copy the browser still holds while the card shows: legal-reposito
 #### legal-repository-import.add-from-device.r.each-chosen-file-becomes-an-import · Each chosen file becomes one In process import
 **When** a Legal user chooses one or more files in the computer's file chooser that "Upload Files" opened, **the system shall** make one import for each file, In process, with source Device upload, the file's own name, the person as the one who started it, and one batch shared by every file of that choice, and shall start legal-repository-import.check for each.
 - Status: decided.
-- Example legal-repository-import.add-from-device.x.three-files-at-once: Given Priya, a Legal Senior, has the Repository list open. When she picks Upload, then Upload Files, and chooses "Alpen MSA.pdf", "Birch DPA.docx" and "Kestrel NDA.doc". Then the message reads "Uploading 3 files. They show as In process until done."; three In process rows sit at the top of her list, one per file; read back: after she reloads the page, the three In process rows are still at the top of her list until their checks finish.
+- Example legal-repository-import.add-from-device.x.three-files-at-once: Given Priya, a Legal Senior, has the Repository list open. When she picks Upload, then Upload Files, and chooses "Alpen MSA.pdf", "Birch DPA.docx" and "Kestrel NDA.doc". Then the corner card reads "Uploading 3 files", and no message shows; three In process rows sit at the top of her list, one per file; read back: after she reloads the page, the three In process rows are still at the top of her list until their checks finish.
 - Example legal-repository-import.add-from-device.x.two-people-upload-one-file: Given Priya and Ravi each have "Alpen MSA.pdf" on their computer. When both upload it in the same second. Then two imports are made, each in its own batch, and each person sees only their own In process row; both files go through the checks; the one added second is named apart as a duplicate by legal-repository-document.add; read back: once both are checked, the list shows two documents for the file.
 
 #### legal-repository-import.add-from-device.r.the-start-message · A message says the upload has started
 **When** the files are chosen, **the system shall** show the message "Uploading N files. They show as In process until done.", N being the number of files chosen, through the app's one message area.
-- Status: decided.
-- Example legal-repository-import.add-from-device.x.three-files-at-once: Given Priya, a Legal Senior, has the Repository list open. When she picks Upload, then Upload Files, and chooses "Alpen MSA.pdf", "Birch DPA.docx" and "Kestrel NDA.doc". Then the message reads "Uploading 3 files. They show as In process until done."; three In process rows sit at the top of her list, one per file; read back: after she reloads the page, the three In process rows are still at the top of her list until their checks finish.
+- Status: removed.
 
 #### legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file · One file reads "Uploading 1 file"
-**When** only one file is chosen or picked, **the system shall** word the start message "Uploading 1 file. It shows as In process until done." and title the progress card "Uploading 1 file", in the singular, and use the plural for any other number.
+**When** only one file is chosen or picked, **the system shall** title the corner card "Uploading 1 file", or "Importing 1 file from <source>", in the singular, and use the plural for any other number.
 - Status: decided.
-- Example legal-repository-import.add-from-device.x.one-file-only: Given Ravi has the Repository list open. When he picks Upload Files and chooses only "Orion SOW.pdf". Then the message reads "Uploading 1 file. It shows as In process until done."; the progress card's title reads "Uploading 1 file"; read back: after a reload, one In process row sits at the top of his list until its checks finish.
+- Example legal-repository-import.add-from-device.x.one-file-only: Given Ravi has the Repository list open. When he picks Upload Files and chooses only "Orion SOW.pdf". Then the progress card's title reads "Uploading 1 file"; read back: after a reload, one In process row sits at the top of his list until its checks finish.
 
-#### legal-repository-import.add-from-device.r.a-second-upload-while-one-runs · A second upload while one runs is a batch of its own
-**While** a batch is still being checked, **when** the same Legal user uploads more files, **the system shall** make the new files a batch of their own, with a progress card of their own, and leave the first batch running.
+#### legal-repository-import.add-from-device.r.a-second-upload-while-one-runs · Upload is off while a batch is processing
+**While** a batch is processing, **the system shall** turn Upload off for its uploader, for Upload Files, SharePoint and Google Drive alike, until the batch ends, so a second upload cannot start; Upload turns on again when the card reads "Processing completed" or Cancel stops the batch.
 - Status: decided.
-- Example legal-repository-import.add-from-device.x.a-second-batch: Given Priya's first batch of 10 files is at Checking signatures. When she uploads 2 more files. Then a second card reads "Uploading 2 files", and the first card goes on with its 10; read back: after a reload her list shows 12 In process rows until their checks finish.
+- Example legal-repository-import.add-from-device.x.a-second-batch: Given Priya's batch of 10 files is at Step 3 of 6. When she tries to upload 2 more files. Then Upload is off, so neither Upload Files nor SharePoint nor Google Drive can be picked; read back: once her card reads "Processing completed", Upload is on again.
 
 #### legal-repository-import.add-from-device.r.leaving-while-files-are-sent · Leaving while files are still being sent
-**If** the person leaves or reloads the page while some chosen files are still being sent from their computer, **then the system shall** first warn them in the browser; if they leave, the files already sent go on through the checks, and the files not yet sent are dropped with no import.
+**If** the person leaves or reloads the page while some chosen files are still being sent from their computer, **then the system shall** first warn them in the browser; if they leave, the files already sent go on through the checks, as processing carries on when the person leaves the Repository (legal-repository-import.r.the-card-shows-on-the-list-only), and the files not yet sent are dropped with no import.
 - Status: decided.
 - Example legal-repository-import.add-from-device.x.leaves-at-file-six-of-ten: Given Priya chose 10 large files, and 5 have been sent from her computer. When she closes the tab and confirms the browser's warning. Then the 5 files already sent go on through the checks; the other 5 make no import and leave nothing.
 
@@ -91,7 +92,7 @@ Kinds that run this action:
 - **copy**: n/a, an import is never copied.
 - **deleted-link**: n/a, the only record it links to is the person choosing the files, who is signed in at that moment; it reads no other record.
 - **empty-input**: n/a, the action starts only once at least one file is chosen; closing the computer's chooser with none chosen never starts it.
-- **input-while-busy**: [legal-repository-import.add-from-device.r.a-second-upload-while-one-runs](../part-6-vault/legal-repository-import/add-from-device.md) · A second upload while one runs is a batch of its own (decided).
+- **input-while-busy**: [legal-repository-import.add-from-device.r.a-second-upload-while-one-runs](../part-6-vault/legal-repository-import/add-from-device.md) · Upload is off while a batch is processing (decided).
 - **outside**: n/a, the files come from the person's own computer into the app, and nothing is sent out of it here; the checks that call outside programs are legal-repository-import.check.
 - **part-done**: n/a, the action writes only imports; a file whose import cannot be made leaves no row, and the others stand on their own.
 - **same-time**: [legal-repository-import.add-from-device.x.two-people-upload-one-file](../part-6-vault/legal-repository-import/add-from-device.md). Given Priya and Ravi each have "Alpen MSA.pdf" on their computer. When both upload it in the same second. Then two imports are made, each in its own batch, and each person sees only their own In process row; both files go through the checks; the one added second is named apart as a duplicate by legal-repository-document.add; read back: once both are checked, the list shows two documents for the file.
@@ -102,8 +103,7 @@ Kinds that run this action:
 ## 8. Where the screen says something else
 
 - screen.repository-upload-menu.upload-files shows: Upload Files. What really happens: not built yet, so nothing shows today; once built, the computer's own file chooser opens, and the files chosen each become an import (rule [legal-repository-import.add-from-device.r.each-chosen-file-becomes-an-import](../part-6-vault/legal-repository-import/add-from-device.md)).
-- screen.repository-upload-menu.upload-files shows: Uploading N files. They show as In process until done.. What really happens: not built yet, so nothing shows today; once built, each file is an In process import, shown at the top of the uploader's list only (rule [legal-repository-import.add-from-device.r.the-start-message](../part-6-vault/legal-repository-import/add-from-device.md)).
-- screen.repository-upload-menu.upload-files shows: Uploading 1 files. They show as In process until done. (the request's words with N = 1). What really happens: not built yet, so nothing shows today; once built, one file reads in the singular, "Uploading 1 file. It shows as In process until done." (rule [legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file](../part-6-vault/legal-repository-import/add-from-device.md)).
+- screen.repository-upload-menu.upload-files shows: Uploading 1 file, the corner card's title. What really happens: one file reads in the singular; any other number in the plural (rule [legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file](../part-6-vault/legal-repository-import/add-from-device.md)).
 
 ## 9. Rules on other pages that decide part of this
 

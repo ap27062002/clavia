@@ -54,7 +54,7 @@ It sets legal-repository-document.f.erase-not-before when it makes the document 
 ```rule
 id: legal-repository-document.set-renewal.r.a-picked-renewal-is-saved
 ears: event
-uses: [legal-repository-document.f.renewal, legal-repository-document.c.is-expired, legal-repository-document.f.last-renewal, legal-repository-document.f.erase-not-before, legal-repository-document.f.auto-renewal-ended-on]
+uses: [legal-repository-document.f.renewal, legal-repository-document.c.is-expired, legal-repository-document.f.last-renewal, legal-repository-document.f.erase-not-before, legal-repository-document.f.auto-renewal-ended-on, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
 cases: [time]
 states: [legal-repository-document.s.active, legal-repository-document.s.expired, legal-repository-document.s.past-retention]
 status: decided
@@ -69,6 +69,8 @@ sources:
   - pm:request-2026-11-12-repository.md "renews only if both sides agree."
   - pm:request-2026-11-12-repository.md "ends on its End date."
 ```
+
+
 
 ## 3. Examples
 
@@ -117,7 +119,7 @@ None: the Renewal is held on the document itself and links to nothing.
 | legal-repository-document.set-renewal.k.same-time | same-time | legal-repository-document.r.two-people-change-one-document |
 | legal-repository-document.set-renewal.k.copy | copy | n/a: changing a Renewal copies nothing; the value is held on the one document |
 | legal-repository-document.set-renewal.k.outside | outside | n/a: the value is saved inside the app and sent nowhere; the counterparty is not told by Clavia |
-| legal-repository-document.set-renewal.k.who-may | who-may | legal-repository-document.r.only-legal-roles-use-the-repository |
+| legal-repository-document.set-renewal.k.who-may | who-may | legal-repository-document.r.viewer-and-editor |
 | legal-repository-document.set-renewal.k.server-check | server-check | legal-repository-document.r.every-call-is-checked-at-the-server |
 | legal-repository-document.set-renewal.k.time | time | legal-repository-document.r.renewal-off-auto-starts-the-clock-that-day |
 | legal-repository-document.set-renewal.k.changed-while-open | changed-while-open | legal-repository-document.r.two-people-change-one-document |

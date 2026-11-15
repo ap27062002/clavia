@@ -61,3 +61,4 @@ slice: gaps
 | write-prd | Rules for every agent (quotes) | todo.466577 |
 | write-prd | agents/thing-page-writer | todo.363137 |
 | write-prd | - | none |
+| write-prd | K03, K85 | todo.117345 |

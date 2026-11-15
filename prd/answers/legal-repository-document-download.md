@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Download" on Document details page (ours: the document pane's header, before ×); "Download" on Repository list (ours: the row menu, second item).
+- **Started from:** "Download" on Document details page (ours: the document pane's header, before ×); "Download" on Repository list (ours: the row menu, third item).
 - **Where the code starts it:** `screen.repository-list.row-download`, `screen.repository-details.download`.
 - **Its own rules:** 1 (1 decided).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
@@ -69,7 +69,7 @@ None: no history rule names this action.
 - **same-time**: n/a, a download writes nothing, so two people downloading at once each get their own copy of the same file; a download while the retention erase runs is legal-repository-document.erase-after-retention.r.a-download-already-started-finishes.
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: n/a, the file is given as it is stored at that moment; nothing about it depends on a date.
-- **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
+- **who-may**: [legal-repository-document.r.access-by-source-and-share](../part-6-vault/legal-repository-document/00-about.md) · Who sees a document: Legal Admin, its owner, its Viewers, and every Legal user when General access is Everyone (decided).
 
 ## 8. Where the screen says something else
 
@@ -81,7 +81,7 @@ None: no history rule names this action.
 - [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
 - [legal-repository-document.erase-after-retention.r.a-download-already-started-finishes](../part-6-vault/legal-repository-document/erase-after-retention.md) · A download already under way when the erase runs finishes (unknown; open: q.legal-repository-document-erase-during-a-download).
 - [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
-- [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
+- [legal-repository-document.r.access-by-source-and-share](../part-6-vault/legal-repository-document/00-about.md) · Who sees a document: Legal Admin, its owner, its Viewers, and every Legal user when General access is Everyone (decided).
 
 ## 10. Open questions on the way
 

@@ -12,7 +12,7 @@ touches: [legal-repository-import.l.document]
 writes_fields: [legal-repository-import.f.step, legal-repository-import.f.state, legal-repository-import.f.reason, legal-repository-import.f.document, legal-repository-import.f.file]
 writes_history: []
 edits_kinds: []
-reads: [legal-repository-document, legal-counterparty-name]
+reads: [legal-repository-document]
 ours: no-code-yet
 status: draft
 old_ids: []
@@ -28,9 +28,9 @@ old_ids: []
 Every import the three adds make runs through the checks, one step after another, while it is In
 process: reading the file, recognising text in scans, checking signatures, checking for duplicates,
 matching type and counterparty, and extracting fields. A file that is not signed by all its parties,
-or cannot be read, is Not added, with its reason in the uploader's progress card, and nothing of it
+or cannot be read, is Not added, with its reason in the uploader's Upload details, and nothing of it
 is kept (legal-repository-import.r.a-file-not-added-keeps-nothing). A file that passes starts
-legal-repository-document.add, which makes the document, and the import is Added. A duplicate is
+legal-repository-document.add when its batch ends, which makes the document, and the import is Added. A duplicate is
 never a reason to refuse: it is added under a numbered name by legal-repository-document.add.
 Nothing of this is built yet.
 
@@ -43,7 +43,7 @@ legal-repository-field.r.the-ai-decides-which-fields).
 ## 2. Rules
 
 #### legal-repository-import.check.r.the-six-steps-in-order · The file moves through six steps, each shown as it starts
-**When** an import is In process, **the system shall** run it through "Reading files", "Recognising text in scans", "Checking signatures", "Checking for duplicates", "Matching type and counterparty" and "Extracting fields", in that order, and write each step on the import as it starts, so the uploader's progress card shows where the file is.
+**When** an import is In process, **the system shall** run it through "Reading files", "Recognising text in scans", "Checking signatures", "Checking for duplicates", "Matching type and counterparty" and "Extracting fields", in that order, and write each step on the import as it starts, so the corner card can show the one step the batch has reached, as "Step <n> of 6".
 
 ```rule
 id: legal-repository-import.check.r.the-six-steps-in-order
@@ -52,7 +52,7 @@ uses: [legal-repository-import.f.step]
 cases: [time]
 states: [legal-repository-import.s.in-process, legal-repository-import.s.mid-check]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
 questions: []
 examples: [legal-repository-import.check.x.alpen-msa-passes]
 proofs: []
@@ -65,10 +65,14 @@ sources:
   - pm:request-2026-11-12-repository.md "The steps it moves through:"
   - pm:request-2026-11-12-repository.md "Recognising text in scans"
   - pm:request-2026-11-12-repository.md "Every file from an upload, SharePoint or Google Drive goes through these checks before it is added."
+  - pm:request-2026-11-15-repository-upload-corner.md "Only the current step, with a spinning indicator, and “Step X of 6” beside it."
 ```
 
+Ours (`ours: yes`): the step a batch has reached is the earliest step any of its files is still in.
+
+
 #### legal-repository-import.check.r.not-signed-by-all-is-not-added · A file not signed by all its parties is not added
-**If** legal-repository-import.c.signed-by-all does not hold (a party's signature is missing, a signature block is empty, the file is an unsigned draft, or it has neither e-signature evidence nor signatures), **then the system shall** not add it, set it Not added with the reason not-signed, shown as "Not signed by all parties", and show "<file name> was not added: it is not signed by all parties."
+**If** legal-repository-import.c.signed-by-all does not hold (a party's signature is missing, a signature block is empty, the file is an unsigned draft, or it has neither e-signature evidence nor signatures), **then the system shall** not add it, set it Not added with the reason not-signed, shown as "Not signed by all parties", so that it is listed in Upload details under Not signed by all parties when the batch ends
 
 ```rule
 id: legal-repository-import.check.r.not-signed-by-all-is-not-added
@@ -85,6 +89,7 @@ sources:
   - pm:request-2026-11-12-repository.md "Any anomaly (a party's signature missing, an empty signature block, an unsigned draft)"
   - pm:request-2026-11-12-repository.md "was not added: it is not signed by all parties."
   - pm:request-2026-11-12-repository.md "It wont pass and wont get uploaded, without e-signatures or signatures we wont allow the to sit in Repository, and so no override option appears"
+  - pm:request-2026-11-15-repository-upload-corner.md "A party that needs to sign has not signed. Unsigned or partly signed files are not added."
 ```
 
 dec.2026-11-12.only-signed-files-enter-with-no-override records the answer. A file passes on
@@ -120,7 +125,7 @@ uses: [legal-repository-import.f.step, legal-repository-import.c.signed-by-all]
 cases: []
 states: [legal-repository-import.s.in-process, legal-repository-import.s.mid-check]
 status: decided
-decision: dec.2026-11-13.failed-files-summary-and-retry
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
 questions: []
 examples: [legal-repository-import.check.x.a-retried-scan-is-checked-again]
 proofs: []
@@ -130,7 +135,7 @@ sources:
 ```
 
 #### legal-repository-import.check.r.unreadable-is-not-added · A file that cannot be read is not added
-**If** legal-repository-import.c.readable does not hold (the file cannot be opened, is empty, or its text cannot be read), **then the system shall** not add it, set it Not added with the reason unreadable, shown as "Could not be read", and show "<file name> could not be read."
+**If** legal-repository-import.c.readable does not hold (the file is damaged, cannot be opened, is empty, is password-protected, or its text cannot be read), **then the system shall** not add it and set it Not added with the reason unreadable, so that it is listed in Upload details under Could not be read when the batch ends
 
 ```rule
 id: legal-repository-import.check.r.unreadable-is-not-added
@@ -146,10 +151,11 @@ proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "A file that cannot be opened or read is not added."
   - pm:request-2026-11-12-repository.md "could not be read."
+  - pm:request-2026-11-15-repository-upload-corner.md "The file is damaged, empty or password-protected."
 ```
 
 #### legal-repository-import.check.r.a-pass-starts-the-add · A file that passes every check becomes a document
-**When** every check passes, **the system shall** start legal-repository-document.add with the import, then set the import Added, holding the new document's id and no longer holding the file, which is now the document's.
+**When** every check passes, **the system shall** hold the import until every file of its batch has been checked, then start legal-repository-document.add with it, then set the import Added, holding the new document's id and no longer holding the file, which is now the document's.
 
 ```rule
 id: legal-repository-import.check.r.a-pass-starts-the-add
@@ -158,13 +164,14 @@ uses: [legal-repository-import.f.state, legal-repository-import.f.document, lega
 cases: [same-time]
 states: [legal-repository-import.s.added]
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
 questions: []
 examples: [legal-repository-import.check.x.alpen-msa-passes, legal-repository-import.check.x.two-duplicates-finish-together]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Each file goes through the checks in 10.4. Only files that pass are added."
   - pm:request-2026-11-12-repository.md "Duplicates are allowed, and named apart"
+  - pm:request-2026-11-15-repository-upload-corner.md "Nothing from that upload is added."
 ```
 
 #### legal-repository-import.check.r.a-file-already-past-retention-is-added-with-a-warning · A file already past its 7 years is added, then warned of on the progress card
@@ -176,16 +183,18 @@ ears: event
 uses: [legal-repository-document.c.past-seven-years, legal-repository-import.f.state]
 cases: [time]
 states: [legal-repository-import.s.added, legal-repository-document.s.past-retention]
-status: decided
+status: removed
 decision: dec.2026-11-13.an-old-upload-is-erased-after-a-day
 questions: []
-examples: [legal-repository-import.check.x.an-nda-that-ended-in-2015]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "After adding"
   - pm:request-2026-11-12-repository.md "lets keep it 7 years long after expiry for now (might change later or can be configurable)"
   - pm:request-2026-11-12-repository.md "Warn and if user still does it, delete it the next day (basically 24 hours, show the warnong accordingly)"
 ```
+
+Removed on 2026-11-15 (dec.2026-11-15.upload-in-the-corner-with-upload-details): the card shows no 7-year warning (pm:request-2026-11-15-repository-upload-corner.md "Drop the warning"); such a file is still added and erased 24 hours later (legal-repository-document.r.a-newly-due-document-waits-a-day).
 
 The erase itself, a day after the add, is legal-repository-document.r.a-newly-due-document-waits-a-day,
 carried out by legal-repository-document.erase-after-retention. A person who does not want it kept
@@ -260,7 +269,7 @@ given:
   - Priya uploaded "Alpen MSA.pdf", signed by both parties with a DocuSign certificate
 when: its checks run
 then:
-  - her progress line moves through the six steps in order, then reads Added
+  - the corner card shows each of the six steps in order, then "Processing completed" and "All 1 file added"
   - her In process row is replaced by the document "Alpen MSA"
   - read back: Ravi, another Legal user, opens the Repository and sees "Alpen MSA" with Source Device upload
 proof: none
@@ -275,8 +284,7 @@ given:
   - Priya uploads "Vendor MSA.docx"; the company has signed it and the vendor's signature block is empty
 when: the check reaches Checking signatures
 then:
-  - her progress line reads Not added, "Not signed by all parties"
-  - the message reads "Vendor MSA.docx was not added: it is not signed by all parties."
+  - the card reads "0 of 1 file added · 1 failed", and Upload details lists "Vendor MSA.docx" under "Not signed by all parties · 1 document failed", with no retry
   - no document is made, and nothing of the file is kept
 proof: none
 ```
@@ -301,7 +309,7 @@ case: who-may
 states: [legal-repository-import.s.not-added]
 given:
   - Ravi, a Legal Admin, uploaded "Orion SOW.pdf", and it was Not added, "Not signed by all parties"
-when: he looks at the progress line and at the file's place in the list
+when: he looks at the corner card and at the file's place in the list
 then:
   - no control offers to add it anyway or to check it again
   - his only way is to upload a fully signed copy
@@ -331,8 +339,7 @@ given:
   - Priya uploads "Lease.pdf", a file of 0 bytes
 when: the check reaches Reading files
 then:
-  - her progress line reads Not added, "Could not be read"
-  - the message reads "Lease.pdf could not be read."
+  - the card reads "0 of 1 file added · 1 failed", and Upload details lists "Lease.pdf" under "Could not be read · 1 document failed", with its retry icon
 proof: none
 ```
 
@@ -351,19 +358,6 @@ then:
 proof: none
 ```
 
-```example
-id: legal-repository-import.check.x.an-nda-that-ended-in-2015
-rules: [legal-repository-import.check.r.a-file-already-past-retention-is-added-with-a-warning]
-case: time
-states: [legal-repository-import.s.added, legal-repository-document.s.past-retention]
-given:
-  - on 13 Nov 2026 Priya uploads "Kestrel NDA.pdf", signed by both parties, Renewal None, End date 31 Mar 2015
-when: its checks pass
-then:
-  - it is added, and her progress line reads "Kestrel NDA.pdf was added, but it is past the 7-year keep: it will be erased in 24 hours."
-  - read back: Ravi sees "Kestrel NDA" in the list on 13 Nov 2026, and no longer finds it after 14 Nov 2026
-proof: none
-```
 
 ```example
 id: legal-repository-import.check.x.a-clavia-nda
@@ -388,7 +382,7 @@ given:
   - "Scan 0412.pdf" is at Recognising text in scans, and the OCR program does not answer, twice
 when: the second try times out
 then:
-  - the progress line reads Not added, "Could not be read"
+  - Upload details lists the file under Could not be read
   - no document and no custom field is left behind
 proof: none
 ```
@@ -435,10 +429,9 @@ legal-repository-import.s.mid-check, and the rules above say how it leaves: Adde
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-repository-import.check.t.not-signed | screen.repository-upload-menu.upload-files | <file name> was not added: it is not signed by all parties. | not built yet, so nothing shows today; once built, the file failed the signature check, is not added, and nothing of it is kept | legal-repository-import.check.r.not-signed-by-all-is-not-added | no |
-| legal-repository-import.check.t.unreadable | screen.repository-upload-menu.upload-files | <file name> could not be read. | not built yet, so nothing shows today; once built, the file failed the readable check, or a step failed twice, and nothing of it is kept | legal-repository-import.check.r.unreadable-is-not-added | no |
-| legal-repository-import.check.t.step-names | screen.repository-upload-menu.upload-files | Reading files, Recognising text in scans, Checking signatures, Checking for duplicates, Matching type and counterparty, Extracting fields | not built yet, so nothing shows today; once built, the step now running; a Clavia file skips Checking signatures if q.legal-repository-import-clavia-skips-the-checks is answered so | legal-repository-import.check.r.the-six-steps-in-order | no |
-| legal-repository-import.check.t.past-retention | screen.repository-upload-menu.upload-files | <file name> was added, but it is past the 7-year keep: it will be erased in 24 hours. | not built yet, so nothing shows today; once built, the file is added and the retention erase removes it a day after it was added | legal-repository-import.check.r.a-file-already-past-retention-is-added-with-a-warning | no |
+| legal-repository-import.check.t.not-signed | screen.repository-upload-details.reason | Not signed by all parties, a reason heading in Upload details | the file failed the signature check, is not added, and nothing of it is kept | legal-repository-import.check.r.not-signed-by-all-is-not-added | no |
+| legal-repository-import.check.t.unreadable | screen.repository-upload-details.reason | Could not be read, a reason heading in Upload details | the file failed the readable check, or a step failed twice, and nothing of it is kept | legal-repository-import.check.r.unreadable-is-not-added | no |
+| legal-repository-import.check.t.step-names | screen.repository-upload-progress | Reading files, Recognising text in scans, Checking signatures, Checking for duplicates, Matching type and counterparty, Extracting fields | not built yet, so nothing shows today; once built, the step now running; a Clavia file skips Checking signatures if q.legal-repository-import-clavia-skips-the-checks is answered so | legal-repository-import.check.r.the-six-steps-in-order | no |
 
 ## 8. Open questions
 

@@ -27,8 +27,8 @@ while the message shows, puts the document back as it was. Once the message is g
 its custom fields, its import and its stored file are gone for good, for everyone. Nothing of this
 is built yet (`ours: no-code-yet`).
 
-There is no restore and no archive (legal-repository-document, section 10). The counterparty name
-stays in the stored list (legal-counterparty-name.r.names-only-never-removed). A Clavia document's
+There is no restore and no archive (legal-repository-document, section 10). Its counterparty names
+go with it: they were kept on the document only (dec.2026-11-15.counterparty-is-free-text-on-each-document). A Clavia document's
 envelope, retried by DocuSign after the delete, is q.legal-repository-import-clavia-after-delete.
 Where the stored file sits, and so what erasing it takes, is
 q.legal-repository-document-where-files-are-stored. The delete writes no history row
@@ -133,7 +133,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **same-time**: [legal-repository-document.delete.x.two-people-delete-one-document](../part-6-vault/legal-repository-document/delete.md). Given Ana and Raj both have the list open on "Orbit SOW". When both delete it, and Ana's message goes first. Then Ana's delete takes the document; Raj's, when his message goes, is refused as deleted and changes nothing.
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: [legal-repository-document.delete.r.gone-for-good-once-the-message-goes](../part-6-vault/legal-repository-document/delete.md) · Once the message is gone, the document is gone for good (decided).
-- **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
+- **who-may**: [legal-repository-document.r.viewer-and-editor](../part-6-vault/legal-repository-document/00-about.md) · The owner and Legal Admin are Editors; everyone else who sees a document is a Viewer (decided).
 
 ## 8. Where the screen says something else
 
@@ -144,7 +144,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 - [legal-repository-document.add.r.a-number-is-given-once](../part-6-vault/legal-repository-document/add.md) · A duplicate's number is given once and never changes (decided).
 - [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
-- [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
+- [legal-repository-document.r.viewer-and-editor](../part-6-vault/legal-repository-document/00-about.md) · The owner and Legal Admin are Editors; everyone else who sees a document is a Viewer (decided).
 
 ## 10. Open questions on the way
 

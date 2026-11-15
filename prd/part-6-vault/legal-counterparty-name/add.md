@@ -14,11 +14,13 @@ writes_history: []
 edits_kinds: []
 reads: [legal-counterparty-name]
 ours: no-code-yet
-status: draft
+status: removed
 old_ids: [legal-counterparty-name.add.r.a-draft-requests-name-joins -> legal-counterparty-name.add.r.a-drafts-name-joins-on-submit]
 ---
 
 # Put a new counterparty name in the stored list
+
+> **Removed on 2026-11-15** (dec.2026-11-15.counterparty-is-free-text-on-each-document). The company-wide list of counterparty names is not made. A Repository document keeps its own counterparty names as free text (legal-repository-document.f.counterparty), and no document or Intake request hands a name to a list. This page is kept as history; nothing on it is built.
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-counterparty-name-add.md](../../answers/legal-counterparty-name-add.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
@@ -33,7 +35,7 @@ legal-request.legal-intake-update-draft does not start it
 (legal-counterparty-name.add.r.a-drafts-name-joins-on-submit). Each hands this action every
 counterparty name it saves, matched or not, and this action is the one place that decides whether
 the name is new: it reads the stored names and compares
-(legal-repository-document.c.names-match, legal-counterparty-name.r.names-only-never-removed). No person
+(the approximate name match, removed with this page, legal-counterparty-name.r.names-only-never-removed). No person
 starts it from a screen, and nothing on a screen tells anyone it ran; see
 legal-counterparty-name.r.only-the-counterparty-dropdown-shows-it for where the names are seen.
 Nothing of this is built yet.
@@ -41,18 +43,18 @@ Nothing of this is built yet.
 ## 2. Rules
 
 #### legal-counterparty-name.add.r.a-new-name-is-stored-as-saved · A name no stored name matches is stored as its record holds it
-**When** it is handed a name from any starter but a Legal user's typing in the Repository's Counterparty field, and legal-repository-document.c.names-match finds it in no stored row, **the system shall** write one new row holding that name in the exact spelling of the record that first held it, in the same moment that record is saved.
+**When** it is handed a name from any starter but a Legal user's typing in the Repository's Counterparty field, and the approximate name match, removed with this page finds it in no stored row, **the system shall** write one new row holding that name in the exact spelling of the record that first held it, in the same moment that record is saved.
 
 ```rule
 id: legal-counterparty-name.add.r.a-new-name-is-stored-as-saved
 ears: event
-uses: [legal-counterparty-name.f.name, legal-repository-document.c.names-match]
+uses: [legal-counterparty-name.f.name]
 cases: []
 states: []
-status: decided
+status: removed
 decision: dec.2026-11-12.the-counterparty-list-is-stored-names
 questions: []
-examples: [legal-counterparty-name.add.x.a-new-subsidiary-from-intake]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Also if user edits and writes a new name then add that in the list"
@@ -69,10 +71,10 @@ ears: event
 uses: [legal-counterparty-name.f.name]
 cases: [bad-input]
 states: []
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-counterparty-name.add.x.a-typed-name-on-a-document, legal-counterparty-name.add.x.an-exact-name-is-typed]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "The stored 'Acme Corp'"
@@ -93,10 +95,10 @@ uses: [legal-counterparty-name.f.name]
 cases: [bad-input, empty-input]
 states: []
 level: edge
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-counterparty-name.add.x.trailing-space]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Trim both ends before matching; only spaces counts as blank and adds nothing"
@@ -113,10 +115,10 @@ uses: [legal-counterparty-name.f.name, legal-request.f.counterparty-name]
 cases: []
 states: []
 level: edge
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: []
-examples: [legal-counterparty-name.add.x.a-draft-never-sent]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Only once the request is submitted"
@@ -129,14 +131,14 @@ sources:
 ```rule
 id: legal-counterparty-name.add.r.two-near-names-at-once
 ears: unwanted
-uses: [legal-counterparty-name.f.name, legal-repository-document.c.names-match]
+uses: [legal-counterparty-name.f.name]
 cases: [same-time]
 states: []
 level: edge
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-counterparty-name-add-two-at-once]
-examples: [legal-counterparty-name.add.x.acme-twice-in-one-second]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "First try to match, if you find an approximate match then don't create a new one"
@@ -153,10 +155,10 @@ uses: [legal-counterparty-name.f.name]
 cases: [call-fails, part-done]
 states: []
 level: edge
-status: decided
+status: removed
 decision: dec.2026-10-27.pm-is-the-reference
 questions: [q.legal-counterparty-name-add-fails]
-examples: [legal-counterparty-name.add.x.the-list-does-not-answer]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Store names only"
@@ -165,104 +167,12 @@ sources:
 
 ## 3. Examples
 
-```example
-id: legal-counterparty-name.add.x.a-new-subsidiary-from-intake
-rules: [legal-counterparty-name.add.r.a-new-name-is-stored-as-saved]
-case: create
-states: []
-given:
-  - the list holds "Alpen Bank AG" and "Birch Labs", and no name like "Orion Freight"
-when: a requester submits an Intake request whose counterparty is "Orion Freight"
-then:
-  - "Orion Freight" is stored in the list
-  - read back: the next day, a Legal user opens the Counterparty dropdown on any Repository document and it offers "Orion Freight"
-proof: none
-```
 
-```example
-id: legal-counterparty-name.add.x.a-typed-name-on-a-document
-rules: [legal-counterparty-name.add.r.a-typed-name-is-new-unless-exactly-stored]
-case: create
-states: []
-given:
-  - the list holds "Birch Labs", and Ravi types "Birch Labs GmbH" into a document's Counterparty field
-when: the dropdown offers "Birch Labs" as he types, and he presses Enter on what he typed
-then:
-  - "Birch Labs GmbH" is stored as a new name, though it approximately matches "Birch Labs"
-  - read back: the Counterparty dropdown on another document offers both "Birch Labs" and "Birch Labs GmbH"
-proof: none
-```
 
-```example
-id: legal-counterparty-name.add.x.an-exact-name-is-typed
-rules: [legal-counterparty-name.add.r.a-typed-name-is-new-unless-exactly-stored]
-case: bad-input
-states: []
-given:
-  - the list holds "Kestrel Ltd"
-when: Ravi types "kestrel  ltd " into a document's Counterparty field and clicks outside the box
-then:
-  - it is an exact match once capitals and spaces are set aside, so no new name is stored
-  - the document's counterparty is the stored spelling, "Kestrel Ltd"
-  - read back: the Counterparty dropdown offers "Kestrel Ltd" once
-proof: none
-```
 
-```example
-id: legal-counterparty-name.add.x.trailing-space
-rules: [legal-counterparty-name.add.r.spaces-around-a-name]
-case: bad-input
-states: []
-given:
-  - no stored name is like "Kestrel Ltd"
-when: a document is saved with the counterparty "  Kestrel Ltd ", and another with "   "
-then:
-  - "Kestrel Ltd" is stored, with no spaces around it
-  - nothing is stored for the name of only spaces
-proof: none
-```
 
-```example
-id: legal-counterparty-name.add.x.a-draft-never-sent
-rules: [legal-counterparty-name.add.r.a-drafts-name-joins-on-submit]
-case: create
-states: []
-given:
-  - Priya tells Clavia in a chat that she needs an NDA with "Northwind Traders", a name the list does not hold
-when: Clavia's draft request is given that counterparty, and Priya never submits it
-then:
-  - nothing is stored in the list
-  - read back: a Legal user's Counterparty dropdown on a Repository document does not offer "Northwind Traders"
-  - if Priya later submits the request, "Northwind Traders" is stored then
-proof: none
-```
 
-```example
-id: legal-counterparty-name.add.x.acme-twice-in-one-second
-rules: [legal-counterparty-name.add.r.two-near-names-at-once]
-case: same-time
-states: []
-given:
-  - no stored name is like "Acme Corp"
-when: within one second, a document is added with "Acme Corp" and an Intake request is saved with "ACME Corp."
-then:
-  - one Acme name is stored, and the other save adds none
-proof: none
-```
 
-```example
-id: legal-counterparty-name.add.x.the-list-does-not-answer
-rules: [legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved]
-case: call-fails
-states: []
-given:
-  - a requester submits a request with the counterparty "Orion Freight", a name the list does not hold, and the list does not answer
-when: the request is saved
-then:
-  - the request is saved with "Orion Freight", and the requester sees no error
-  - the name is stored the next time a document or request is saved with it
-proof: none
-```
 
 ## 4. Ripple
 None: the action changes no link. A stored name holds no id of any record, and no record stores
@@ -280,7 +190,7 @@ None: a stored name has no part-way state, and no reach row names one.
 | legal-counterparty-name.add.k.who-may | who-may | n/a: no person calls it; it runs inside the four actions that start it, each of which checks its own who-may on the server |
 | legal-counterparty-name.add.k.time | time | n/a: the name is stored in the same moment its record is saved |
 | legal-counterparty-name.add.k.part-done | part-done | legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved |
-| legal-counterparty-name.add.k.call-fails | call-fails | legal-counterparty-name.add.x.the-list-does-not-answer |
+| legal-counterparty-name.add.k.call-fails | call-fails | legal-counterparty-name.add.r.a-failed-add-leaves-the-record-saved |
 | legal-counterparty-name.add.k.empty-input | empty-input | legal-counterparty-name.r.names-only-never-removed |
 | legal-counterparty-name.add.k.deleted-link | deleted-link | n/a: it stores only the name and links to no record; a document or request deleted after it saved the name leaves the name in the list (legal-counterparty-name.r.names-only-never-removed) |
 | legal-counterparty-name.add.k.read-cap | read-cap | n/a: the match reads every stored name on the server to compare one name with them, with no row cap, and returns no list to a screen |

@@ -3,10 +3,10 @@ id: legal-repository-import.retry
 kind: action
 thing: legal-repository-import
 verb: domain
-title: Retry a file that could not be read, from the progress card
+title: Retry a file that could not be read, in Upload details
 feature: feat.repository-add.scope.failed-files-summary
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.repository-upload-progress.retry-reason, screen.repository-upload-progress.retry-all]
+started_from: [screen.repository-upload-details.retry-file, screen.repository-upload-details.retry-reason, screen.repository-upload-details.retry-all]
 started_by: []
 touches: [legal-repository-import.l.started-by]
 writes_fields: [legal-repository-import.f.file-name, legal-repository-import.f.source, legal-repository-import.f.batch, legal-repository-import.f.state, legal-repository-import.f.file, legal-repository-import.f.started-by, legal-repository-import.f.created-on]
@@ -18,24 +18,22 @@ status: draft
 old_ids: []
 ---
 
-# Retry a file that could not be read, from the progress card
+# Retry a file that could not be read, in Upload details
 
 <!-- made by build.py: start. Do not edit by hand. -->
 > **Full answer:** [answers/legal-repository-import-retry.md](../../answers/legal-repository-import-retry.md) joins this page with every linked thing, person part way through, kind, trigger and question it reaches.
 <!-- made by build.py: end -->
 
 ## 1. What it does
-When a batch is done, its progress card sums up the files that could not be uploaded, one group per
-reason, each with a dropdown of its files (legal-repository-import.r.progress-is-one-card-per-batch).
-Retry sits on a group, never on one file, and only the Could not be read group has one
-(legal-repository-import.retry.r.no-retry-for-a-file-not-signed); bottom right are Retry all and
-Skip. Retry brings each file in again as a new import and runs every check from the start, so it
-is a second attempt, never a way past a check
-(legal-repository-import.check.r.no-one-overrides-a-refusal). Files that passed were already added
-as they passed; nothing waited for this choice. What a Retry does to the card is
-legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start, and the message that follows
-is legal-repository-import.retry.r.the-message-after-a-retry. Skip, or closing the card,
-drops the failed files, and from then there is no way back to retry them. Nothing of this is built yet.
+When an upload ends with files that failed, the corner card shows View details, which opens Upload
+details (legal-repository-import.r.the-failed-files-summary-words). There a file that could not be
+read can be retried on its own, by its reason's Retry, or with every other one by Retry all; a
+file not signed by all parties never can. A retry from a row or a reason runs inside the window and
+shows its result on the file's row; Retry all closes the window and runs the files through the
+corner card again from step 1. Each retry brings the file in again and runs every check from the
+start, so it is a second attempt, never a way past a check
+(legal-repository-import.check.r.no-one-overrides-a-refusal). A file is retried once only. Nothing
+of this is built yet.
 
 Nothing of a file not added is kept on the server
 (legal-repository-import.r.a-file-not-added-keeps-nothing), so the file comes from where it came
@@ -46,212 +44,243 @@ file copied in again through the company connection
 
 ## 2. Rules
 
-#### legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start · A group Retry closes the card and checks its files again from the start
-**When** the uploader presses the Retry of the group of files that could not be read, **the system shall** close the card for good, drop every failed file not being retried, and bring each file of that group not yet retried in again from where the first try took it, as a new import of the same batch, running every check on it again from the first step, the signature check included; the card does not open again for these files.
+#### legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start · A retried file is brought in again and checked in full, from the first step
+**When** a file that could not be read is retried, by any of the three ways, **the system shall** bring it in again from where the first try took it, as a new import, and run every check on it again from the first step, the signature check included; a retry from its row or its reason belongs to the same batch, and Retry all's files make a new batch of their own, with its own card and summary.
 
 ```rule
 id: legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start
 ears: event
-uses: [legal-repository-import.f.state, legal-repository-import.f.batch, legal-repository-import.f.source, legal-repository-import.f.file]
-cases: [outside]
-states: [legal-repository-import.s.in-process, legal-repository-import.s.not-added]
+uses: [legal-repository-import.f.batch, legal-repository-import.f.state]
+cases: []
+states: []
 status: decided
-decision: dec.2026-11-13.failed-files-summary-and-retry
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
 questions: []
 examples: [legal-repository-import.retry.x.a-scan-read-on-the-second-try, legal-repository-import.retry.x.a-sharepoint-file-copied-again, legal-repository-import.retry.x.a-sharepoint-file-replaced-before-retry]
 proofs: []
 sources:
-  - pm:request-2026-11-13-repository-failed-files.md "For the same reason just show X files couldn't be uploaded for abc reason and then a drop down to see the files that failed, and retry would be at the reason level and then bottom right we would have retry all and skip"
-  - pm:request-2026-11-13-repository-failed-files.md "Only 'Could not be read'"
+  - pm:request-2026-11-15-repository-upload-corner.md "The file is damaged, empty or password-protected."
   - pm:request-2026-11-13-repository-failed-files.md "Every check again"
-  - pm:request-2026-11-12-repository.md "Every file from an upload, SharePoint or Google Drive goes through these checks before it is added."
-  - pm:request-2026-11-13-repository-failed-files.md "When someone presses Retry (or Retry all), what happens to the card?"
-  - pm:request-2026-11-13-repository-failed-files.md "Card closes, message after"
-  - pm:request-2026-11-13-repository-failed-files.md "After retry it should not again open the cars, just tell these many files failed on retry again"
+  - pm:request-2026-11-15-repository-upload-corner.md "It closes the window and runs those files through the progress card again, from step 1."
 ```
 
-Where the first try took a device file from is the copy the uploader's browser holds while the card
-shows (legal-repository-import.r.where-a-not-added-line-is-held, still open); a SharePoint or
-Google Drive file is copied in again through the company connection
-(legal-repository-import.r.files-come-through-the-one-company-connection), as it stands at its place
-now.
+#### legal-repository-import.retry.r.one-file-in-the-window · A file's retry icon retries that file in the window and shows its result on its row
+**When** the uploader clicks the retry icon at the end of a failed file's row in Upload details, **the system shall** retry that file, show a short spinner in place of the icon, then a tick, "Added", or a cross, "Failed again", which stays on the row, and keep the window open; the icon looks muted but works.
 
-#### legal-repository-import.retry.r.no-retry-for-a-file-not-signed · The group of files not signed by all parties has no Retry
-**If** a group of the summary holds files Not added with the reason not-signed, **then the system shall** show no Retry on that group; a person who sends the same file again makes a new import, which is checked again from the start and refused again, since nothing of the first try is kept to tell the two apart.
+```rule
+id: legal-repository-import.retry.r.one-file-in-the-window
+ears: event
+uses: [legal-repository-import.f.state]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+questions: []
+examples: [legal-repository-import.retry.x.a-scan-read-on-the-second-try, legal-repository-import.retry.x.unreadable-twice]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-upload-corner.md "One file: each retryable file has a retry icon at the end of its row. It looks muted but works."
+  - pm:request-2026-11-15-repository-upload-corner.md "Clicking it shows a short spinner, then a tick (“Added”) or a cross (“Failed again”)."
+  - pm:request-2026-11-15-repository-upload-corner.md "Results stay in the window."
+```
+
+#### legal-repository-import.retry.r.a-reason-retry · A reason's Retry opens its list and retries every file in it not yet retried
+**When** the uploader presses the Retry on a retryable reason's heading, **the system shall** open that reason's list, retry every file in it not yet retried, each showing its spinner and then its tick or cross, and turn that Retry off.
+
+```rule
+id: legal-repository-import.retry.r.a-reason-retry
+ears: event
+uses: [legal-repository-import.f.state]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+questions: []
+examples: [legal-repository-import.retry.x.two-scans-retried-together]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-upload-corner.md "One reason: a Retry button on the heading of a retryable reason."
+  - pm:request-2026-11-15-repository-upload-corner.md "It opens that reason’s list and retries every file in it not yet retried. Each row then shows its tick or cross."
+  - pm:request-2026-11-15-repository-upload-corner.md "The section’s Retry button is then disabled."
+```
+
+#### legal-repository-import.retry.r.a-second-press-starts-nothing · A file is retried once, and a reason's Retry turns off once nothing in it is left to retry
+**When** a file has been retried, **the system shall** replace its retry icon with the result, so it cannot be retried again, and turn off its reason's Retry once every file in that reason has been retried, by the reason's Retry or one by one.
+
+```rule
+id: legal-repository-import.retry.r.a-second-press-starts-nothing
+ears: event
+uses: [legal-repository-import.f.state]
+cases: [input-while-busy]
+states: []
+level: edge
+status: decided
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+questions: []
+examples: [legal-repository-import.retry.x.retry-pressed-twice]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-upload-corner.md "A file can be retried only once. The icon is replaced by the result."
+  - pm:request-2026-11-15-repository-upload-corner.md "It is also disabled once every file in that section has been retried one by one."
+```
+
+#### legal-repository-import.retry.r.a-retry-that-fails-again · A file that fails again keeps its cross and is dropped when the card closes
+**When** a retried file fails a check again, **the system shall** show the cross, "Failed again", on its row and keep nothing of it on the server; it stays in the window as failed until the card is closed, and it cannot be retried again.
+
+```rule
+id: legal-repository-import.retry.r.a-retry-that-fails-again
+ears: event
+uses: [legal-repository-import.f.state]
+cases: []
+states: []
+status: decided
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+questions: []
+examples: [legal-repository-import.retry.x.unreadable-twice]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-upload-corner.md "a cross (“Failed again”)"
+  - pm:request-2026-11-15-repository-upload-corner.md "A file can be retried only once."
+  - pm:request-2026-11-13-repository-failed-files.md "Once only"
+```
+
+#### legal-repository-import.retry.r.the-summary-follows-the-retries · The card's summary and the window's subtitle follow every retry
+**When** a retry in Upload details adds a file, **the system shall** show it in the Repository list as a normal row and update the card's summary line and the window's subtitle to match, so "3 of 5 files added · 2 failed" becomes "4 of 5 files added · 1 failed", and the subtitle reads "Every file that failed has now been added." once none is left; no message shows.
+
+```rule
+id: legal-repository-import.retry.r.the-summary-follows-the-retries
+ears: event
+uses: [legal-repository-import.f.state]
+cases: [figures]
+states: []
+status: decided
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+questions: []
+examples: [legal-repository-import.retry.x.a-scan-read-on-the-second-try]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-upload-corner.md "Live update: the summary updates while files are retried. For example, “3 of 5 added · 2 failed” becomes “4 of 5 added · 1 failed” after a successful retry."
+  - pm:request-2026-11-15-repository-upload-corner.md "the card’s summary line updates to match"
+  - pm:request-2026-11-15-repository-upload-corner.md "Once every failed file has been added it reads “Every file that failed has now been added.”"
+  - pm:request-2026-11-15-repository-upload-corner.md "No message (Recommended)"
+```
+
+#### legal-repository-import.retry.r.retry-all · Retry all retries every retryable file left, in the corner card, from step 1
+**When** the uploader presses Retry all in Upload details' footer, **the system shall** close the window and run every file that could not be read and was not yet retried through the corner card again, from step 1, as one new upload, and when that run ends show a new summary that counts only those files; files not signed by all parties are never retried and not carried into the new summary. Retry all is off when nothing is left to retry, as when every failure is a signature failure.
+
+```rule
+id: legal-repository-import.retry.r.retry-all
+ears: event
+uses: [legal-repository-import.f.state, legal-repository-import.f.batch]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+questions: []
+examples: [legal-repository-import.retry.x.two-scans-retried-together]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-upload-corner.md "It retries every retryable file not yet retried. Files not signed by all parties are always left out."
+  - pm:request-2026-11-15-repository-upload-corner.md "It closes the window and runs those files through the progress card again, from step 1. When that run ends, the card shows a new summary covering only the retried files."
+  - pm:request-2026-11-15-repository-upload-corner.md "Files that failed because they are not signed by all parties are not carried into that new summary. Their failure was already reported in the first run."
+  - pm:request-2026-11-15-repository-upload-corner.md "It is disabled when there is nothing left to retry, including when every failure is a signature failure."
+```
+
+#### legal-repository-import.retry.r.no-retry-for-a-file-not-signed · A file not signed by all parties has no retry of any kind
+**If** a file failed because it is not signed by all parties, **then the system shall** show no retry icon on its row and no Retry on its reason, and leave it out of Retry all; a person who sends the same file again makes a new import, which is checked again from the start and refused again.
 
 ```rule
 id: legal-repository-import.retry.r.no-retry-for-a-file-not-signed
 ears: unwanted
-uses: [legal-repository-import.f.reason, legal-repository-import.c.signed-by-all]
-cases: [bad-input]
-states: [legal-repository-import.s.not-added]
+uses: []
+cases: []
+states: []
 status: decided
-decision: dec.2026-11-13.failed-files-summary-and-retry
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
 questions: []
 examples: [legal-repository-import.retry.x.an-unsigned-file-has-no-retry]
 proofs: []
 sources:
-  - pm:request-2026-11-13-repository-failed-files.md "With failures grouped by reason, should the 'Not signed by all parties' group have a Retry?"
-  - pm:request-2026-11-13-repository-failed-files.md "No Retry"
-  - pm:request-2026-11-13-repository-failed-files.md "Every check again"
-  - pm:request-2026-11-13-repository-failed-files.md "Only 'Could not be read'"
+  - pm:request-2026-11-15-repository-upload-corner.md "No. No retry on the section, no retry on its files, and it is never included in Retry all."
   - pm:request-2026-11-12-repository.md "and so no override option appears"
 ```
 
-#### legal-repository-import.retry.r.only-the-uploader-retries · Only the uploader sees the card and its Retry, so only they retry
-**While** a batch's card shows, **the system shall** show it, with its summary and its Retry, only to the person who uploaded or picked the batch, so only they may retry; the new import names whoever pressed Retry as the one who started it.
+#### legal-repository-import.retry.r.only-the-uploader-retries · Only the uploader sees the card and Upload details, so only they retry
+**While** a batch's card or its Upload details shows, **the system shall** show them only to the person who uploaded or picked the batch, so only they may retry; a retried file's new import names them as the one who started it.
 
 ```rule
 id: legal-repository-import.retry.r.only-the-uploader-retries
 ears: state
-uses: [legal-repository-import.f.started-by]
+uses: []
 cases: [who-may]
-states: [legal-repository-import.s.not-added]
+states: []
 status: decided
-decision: dec.2026-11-13.failed-files-summary-and-retry
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
 questions: []
 examples: [legal-repository-import.retry.x.a-colleague-sees-no-retry]
 proofs: []
 sources:
-  - pm:request-2026-11-13-repository-failed-files.md "On the progress card"
   - pm:request-2026-11-12-repository.md "Only the uploader sees them, always at the top"
+  - pm:request-2026-11-15-repository-upload-corner.md "Where it shows: on the Repository list only."
 ```
 
-A Clavia import has no card and no uploader
-(legal-repository-import.r.a-clavia-import-shows-no-in-process-row), so a Clavia document Not added
-as unreadable offers no Retry: the next Connect event or fetch for its envelope brings it in again
-(legal-repository-import.add-signed-in-clavia.r.a-signed-fetch-starts-the-checks).
+#### legal-repository-import.retry.r.focus-after-a-retry · Keys in Upload details, and where focus goes when it closes
+**While** Upload details is open, **the system shall** let Tab move through each reason's heading and Retry, each file's retry icon, then Close and Retry all, with Enter or Space pressing the one in focus or opening and closing a reason; Escape and a click outside do nothing; **when** Close or Retry all closes the window, it shall put focus back on the card's View details, or on the card.
+
+```rule
+id: legal-repository-import.retry.r.focus-after-a-retry
+ears: state
+uses: []
+cases: [keyboard]
+states: []
+level: edge
+status: decided
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+questions: []
+examples: [legal-repository-import.retry.x.retry-from-the-keyboard]
+proofs: []
+sources:
+  - pm:request-2026-11-15-repository-upload-corner.md "The Upload details window closes only through Close or Retry all."
+  - pm:request-2026-11-15-repository-upload-corner.md "Pressing Escape or clicking outside the window does nothing."
+  - pm:request-2026-11-12-repository.md "Standard keys"
+```
+
+Ours (`ours: yes`): the Tab order and where focus goes when the window closes; the request
+gives the standard keys and what Escape and a click outside do.
+
+Removed on 2026-11-15 (dec.2026-11-15.upload-in-the-corner-with-upload-details): files are now added
+when the batch ends, so nothing passes ahead of a retry, and no message follows a retry.
 
 #### legal-repository-import.retry.r.passed-files-do-not-wait · Files that pass are added as they pass, whatever the failed ones wait for
-**While** a batch has failed files on its card, **the system shall** keep every file that passed added as it passed; a Retry, or closing the card, changes nothing about them.
-
 ```rule
 id: legal-repository-import.retry.r.passed-files-do-not-wait
 ears: state
-uses: [legal-repository-import.f.state]
-cases: [part-done]
-states: [legal-repository-import.s.added, legal-repository-import.s.not-added]
-status: decided
-decision: dec.2026-11-13.failed-files-summary-and-retry
+uses: []
+cases: []
+states: []
+status: removed
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
 questions: []
-examples: [legal-repository-import.retry.x.a-scan-read-on-the-second-try]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-13-repository-failed-files.md "Added as they pass"
 ```
 
-#### legal-repository-import.retry.r.a-retry-that-fails-again · A file that fails again on its one retry is dropped and counted in the message
-**When** a retried file fails a check again, **the system shall** drop it, keeping nothing of it, and count it in the message after the retry: a file may be retried once only.
-
-```rule
-id: legal-repository-import.retry.r.a-retry-that-fails-again
-ears: event
-uses: [legal-repository-import.f.reason]
-cases: [call-fails]
-states: [legal-repository-import.s.not-added]
-level: edge
-status: decided
-decision: dec.2026-11-13.failed-files-summary-and-retry
-questions: []
-examples: [legal-repository-import.retry.x.unreadable-twice]
-proofs: []
-sources:
-  - pm:request-2026-11-13-repository-failed-files.md "After retry it should not again open the cars, just tell these many files failed on retry again"
-  - pm:request-2026-11-13-repository-failed-files.md "How many times can a file that couldn't be read be retried?"
-  - pm:request-2026-11-13-repository-failed-files.md "Once only"
-```
-
-#### legal-repository-import.retry.r.retry-all · Retry all shows whenever a file can still be retried, and closes the card
-**While** any file of the summary can still be retried, **the system shall** show Retry all at the bottom right of the card, and **when** the uploader presses it, close the card and retry every file that could not be read and was not yet retried, as legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start says, never a file not signed by all parties.
-
-```rule
-id: legal-repository-import.retry.r.retry-all
-ears: complex
-uses: [legal-repository-import.f.batch, legal-repository-import.f.reason]
-cases: []
-states: [legal-repository-import.s.in-process]
-level: edge
-status: decided
-decision: dec.2026-11-13.failed-files-summary-and-retry
-questions: []
-examples: [legal-repository-import.retry.x.two-scans-retried-together]
-proofs: []
-sources:
-  - pm:request-2026-11-13-repository-failed-files.md "When someone presses Retry (or Retry all), what happens to the card?"
-  - pm:request-2026-11-13-repository-failed-files.md "Card closes, message after"
-  - pm:request-2026-11-13-repository-failed-files.md "When should Retry all show?"
-  - pm:request-2026-11-13-repository-failed-files.md "Always, if anything can retry"
-  - pm:request-2026-11-13-repository-failed-files.md "For the same reason just show X files couldn't be uploaded for abc reason and then a drop down to see the files that failed, and retry would be at the reason level and then bottom right we would have retry all and skip"
-  - pm:request-2026-11-13-repository-failed-files.md "When more than one file couldn't be read, should the summary have a 'Retry all' button?"
-  - pm:request-2026-11-13-repository-failed-files.md "Yes"
-```
-
-#### legal-repository-import.retry.r.a-second-press-starts-nothing · A second press cannot happen: the first closes the card
-**If** the uploader presses Retry, or Retry all, **then the system shall** close the card at that first press, so no second press of either can start a second retry of a file.
-
-```rule
-id: legal-repository-import.retry.r.a-second-press-starts-nothing
-ears: unwanted
-uses: [legal-repository-import.f.state]
-cases: [same-time, input-while-busy]
-states: [legal-repository-import.s.in-process]
-level: edge
-status: decided
-decision: dec.2026-11-13.failed-files-summary-and-retry
-questions: []
-examples: [legal-repository-import.retry.x.retry-pressed-twice]
-proofs: []
-sources:
-  - pm:request-2026-11-13-repository-failed-files.md "When someone presses Retry (or Retry all), what happens to the card?"
-  - pm:request-2026-11-13-repository-failed-files.md "Card closes, message after"
-```
-
 #### legal-repository-import.retry.r.the-message-after-a-retry · One message reports how the retried files did
-**When** every file of a retry has been checked again, **the system shall** show one short message, the same kind as Intake's (conv.messages.r.repository-messages-copy-intakes): "X files uploaded successfully" when any passed, "N files failed again on retry" when any failed, both in that order when both happened, with "1 file" for one.
-
 ```rule
 id: legal-repository-import.retry.r.the-message-after-a-retry
 ears: event
-uses: [legal-repository-import.f.state, legal-repository-import.f.batch]
-cases: []
-states: [legal-repository-import.s.added, legal-repository-import.s.not-added]
-status: decided
-decision: dec.2026-11-13.failed-files-summary-and-retry
-questions: []
-examples: [legal-repository-import.retry.x.a-scan-read-on-the-second-try, legal-repository-import.retry.x.unreadable-twice, legal-repository-import.retry.x.two-scans-retried-together]
-proofs: []
-sources:
-  - pm:request-2026-11-13-repository-failed-files.md "What does the message after a retry say?"
-  - pm:request-2026-11-13-repository-failed-files.md "1st option but on success tell x files uploaded successfully in the message"
-  - pm:request-2026-11-13-repository-failed-files.md "After retry it should not again open the cars, just tell these many files failed on retry again"
-  - pm:request-2026-11-13-repository-failed-files.md "Card closes, message after"
-```
-
-The words are our reading of the answer: "X files uploaded successfully" is its own, and "N files
-failed again on retry" follows "these many files failed on retry again".
-
-#### legal-repository-import.retry.r.focus-after-a-retry · Keys on the card move between its controls, and focus goes back to the list once Retry closes it
-**While** the card's summary shows, **the system shall** let Tab move from one group's dropdown and Retry to the next group's Retry, then to Retry all, then to Skip, with Enter or Space pressing the one in focus or opening and closing a group's dropdown and Escape closing an open dropdown; **when** a Retry, Retry all or Skip closes the card, it shall put focus back where it was before the card took it, or on the list.
-
-```rule
-id: legal-repository-import.retry.r.focus-after-a-retry
-ears: complex
 uses: []
-cases: [keyboard]
-states: [legal-repository-import.s.in-process]
-level: edge
-status: decided
-decision: dec.2026-11-13.failed-files-summary-and-retry
+cases: []
+states: []
+status: removed
+decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
 questions: []
-examples: [legal-repository-import.retry.x.retry-from-the-keyboard]
+examples: []
 proofs: []
 sources:
-  - pm:request-2026-11-13-repository-failed-files.md "When someone presses Retry (or Retry all), what happens to the card?"
-  - pm:request-2026-11-13-repository-failed-files.md "Card closes, message after"
-  - pm:request-2026-11-13-repository-failed-files.md "For the same reason just show X files couldn't be uploaded for abc reason and then a drop down to see the files that failed, and retry would be at the reason level and then bottom right we would have retry all and skip"
-  - pm:request-2026-11-13-repository-failed-files.md "After someone presses Retry with the keyboard, where does the cursor go?"
-  - pm:request-2026-11-13-repository-failed-files.md "Next Retry, then Close"
-  - pm:request-2026-11-12-repository.md "Standard keys"
+  - pm:request-2026-11-13-repository-failed-files.md "1st option but on success tell x files uploaded successfully in the message"
 ```
 
 ## 3. Examples
@@ -260,12 +289,12 @@ sources:
 id: legal-repository-import.retry.x.a-colleague-sees-no-retry
 rules: [legal-repository-import.retry.r.only-the-uploader-retries]
 case: who-may
-states: [legal-repository-import.s.not-added]
+states: []
 given:
-  - Priya's batch is done and its card lists "Scan 0412.pdf", "Could not be read"
-when: Ravi, another Legal user, opens the Repository list
+  - Priya's upload ended with "Scan 0412.pdf" not read
+when: Ravi, a Legal Admin, opens the Repository list
 then:
-  - Ravi sees no card, no summary and no Retry for Priya's batch
+  - Ravi sees no corner card and no way to open Priya's Upload details
 proof: none
 ```
 
@@ -273,13 +302,13 @@ proof: none
 id: legal-repository-import.retry.x.a-sharepoint-file-replaced-before-retry
 rules: [legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start]
 case: time
-states: [legal-repository-import.s.in-process]
+states: []
 given:
-  - Ravi's copy of "Kestrel MSA.pdf" from SharePoint could not be read, and someone replaces the file at its place in SharePoint before he presses Retry
-when: he presses Retry
+  - "Kestrel DPA.pdf" picked in SharePoint could not be read; before Priya retries, someone replaces it in SharePoint with a readable copy
+when: Priya clicks its retry icon in Upload details
 then:
-  - the file is copied in as it is now, and every check runs on it from the start
-  - read back: if it passes, the list shows the new file's document, not the first file's
+  - the file is copied in again from SharePoint as it is now, and every check runs on that copy
+  - read back: its row shows the tick, and the list shows "Kestrel DPA" as a document
 proof: none
 ```
 
@@ -287,30 +316,31 @@ proof: none
 id: legal-repository-import.retry.x.retry-from-the-keyboard
 rules: [legal-repository-import.retry.r.focus-after-a-retry]
 case: keyboard
-states: [legal-repository-import.s.in-process]
+states: []
 given:
-  - Priya's card shows the group "2 files couldn't be uploaded: Could not be read" with its Retry, the group "1 file couldn't be uploaded: Not signed by all parties", then Retry all and Skip
-when: she tabs to the first group's Retry, past the dropdown, and presses Enter
+  - Upload details is open with one reason, Could not be read, and two files
+when: Priya presses Tab to the reason's Retry and presses Enter, then presses Escape, then Tab to Close and Enter
 then:
-  - the card closes, and focus goes back to the list
-  - read back: the card is gone, and when the two files are checked again a message reports how they did
+  - the list opens and both files are retried
+  - Escape does nothing; the window stays open
+  - after Close, focus is on the card's View details
+  - read back: the card's summary counts the scans that passed as added
 proof: none
 ```
 
 ```example
 id: legal-repository-import.retry.x.a-scan-read-on-the-second-try
-rules: [legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start, legal-repository-import.retry.r.passed-files-do-not-wait, legal-repository-import.retry.r.the-message-after-a-retry]
-case: retry
-states: [legal-repository-import.s.not-added, legal-repository-import.s.in-process, legal-repository-import.s.added]
+rules: [legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start, legal-repository-import.retry.r.one-file-in-the-window, legal-repository-import.retry.r.the-summary-follows-the-retries]
+case: happy path
+states: []
 given:
-  - Priya uploaded 3 files; "Alpen MSA.pdf" and "Birch DPA.docx" were added as they passed
-  - "Scan 0412.pdf" was Not added with the reason unreadable, shown as "Could not be read", because the reading step timed out
-when: the batch is done, the card shows "1 file couldn't be uploaded: Could not be read", and she presses that group's Retry
+  - Priya's upload of 5 files ended "3 of 5 files added · 2 failed": "Draft NDA.docx" not signed by all parties and "Scan 0412.pdf" could not be read
+when: she presses View details, opens Could not be read and clicks the retry icon on "Scan 0412.pdf"
 then:
-  - the card closes, and "Scan 0412.pdf" goes through all six steps again in the background, and this time it is Added
-  - the message reads "1 file uploaded successfully"
-  - "Alpen MSA" and "Birch DPA" were already in the list and do not change
-  - read back: after she reloads the page, the list shows "Scan 0412" as a document with Source Device upload
+  - a short spinner shows, then a tick, "Added"; the window stays open
+  - the subtitle reads "1 of 5 files could not be added." and the card reads "4 of 5 files added · 1 failed"
+  - no message shows
+  - read back: the list shows "Scan 0412" as a document
 proof: none
 ```
 
@@ -318,77 +348,76 @@ proof: none
 id: legal-repository-import.retry.x.a-sharepoint-file-copied-again
 rules: [legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start]
 case: outside
-states: [legal-repository-import.s.not-added, legal-repository-import.s.in-process]
+states: []
 given:
-  - Ravi picked "Kestrel MSA.pdf" in SharePoint, and the copy failed, so its line reads Not added, "Could not be read"
-when: he presses the Retry of the Could not be read group
+  - "Alpen DPA.pdf" picked in SharePoint could not be read
+when: Priya retries it from its row
 then:
-  - the file is copied in again through the company connection, as a new import of the same batch, and checked from the start
-  - read back: once it passes, the list shows "Kestrel MSA" with Source SharePoint
+  - it is copied in again through the company connection and checked from the first step
 proof: none
 ```
 
 ```example
 id: legal-repository-import.retry.x.an-unsigned-file-has-no-retry
 rules: [legal-repository-import.retry.r.no-retry-for-a-file-not-signed]
-case: who-may
-states: [legal-repository-import.s.not-added]
+case: bad-input
+states: []
 given:
-  - Priya's batch is done; "Vendor MSA.docx" was Not added, "Not signed by all parties", and "Scan 0412.pdf" was Not added, "Could not be read"
-when: she reads the card's summary
+  - Priya's upload ended with "Draft NDA.docx" not signed by all parties and nothing else failed
+when: she opens Upload details
 then:
-  - each file is in its reason's group, each group with a dropdown of its files
-  - only the Could not be read group, holding "Scan 0412.pdf", has Retry
+  - the Not signed by all parties heading has no Retry, its row has no retry icon, and Retry all is off
 proof: none
 ```
 
 ```example
 id: legal-repository-import.retry.x.unreadable-twice
-rules: [legal-repository-import.retry.r.a-retry-that-fails-again, legal-repository-import.retry.r.the-message-after-a-retry]
-case: call-fails
-states: [legal-repository-import.s.not-added]
+rules: [legal-repository-import.retry.r.a-retry-that-fails-again, legal-repository-import.retry.r.one-file-in-the-window]
+case: bad-input
+states: []
 given:
-  - "Scan 0412.pdf" was retried once and fails the reading step again
-when: the retry ends
+  - "Corrupt MSA.pdf" could not be read
+when: Priya clicks its retry icon, and it fails again
 then:
-  - it is dropped, the card does not open again, and the message reads "1 file failed again on retry"
-  - read back: nothing of "Scan 0412.pdf" can be found in the list
+  - its row shows a cross, "Failed again", and no retry icon
+  - the card still counts it as failed
+  - read back: after Priya closes the card, nothing of the file is kept
 proof: none
 ```
 
 ```example
 id: legal-repository-import.retry.x.two-scans-retried-together
-rules: [legal-repository-import.retry.r.retry-all, legal-repository-import.retry.r.the-message-after-a-retry]
-case: retry
-states: [legal-repository-import.s.in-process]
+rules: [legal-repository-import.retry.r.a-reason-retry, legal-repository-import.retry.r.retry-all]
+case: happy path
+states: []
 given:
-  - Priya's card lists "Scan 0412.pdf" and "Scan 0413.pdf", both "Could not be read", and "Vendor MSA.docx", "Not signed by all parties"
-when: she presses Retry all
+  - Priya's upload of 6 files ended with "Scan A.pdf" and "Scan B.pdf" not read and "Draft NDA.docx" not signed by all parties
+when: in one try she presses Could not be read's Retry; in another she presses Retry all instead
 then:
-  - the card closes; both scans are brought in again and checked from the start; "Vendor MSA.docx" is dropped
-  - one scan passes and one fails again, so the message reads "1 file uploaded successfully" and "1 file failed again on retry"
-  - read back: after a reload, each scan that passed shows in the list as a document
+  - with Retry, the list opens, both scans show their spinner then their result, and the Retry turns off
+  - with Retry all, the window closes and the corner card reads "Uploading 2 files", from Step 1 of 6; when it ends its summary counts 2 files and leaves "Draft NDA.docx" out
+  - read back: the scans that passed are rows in the Repository list, in both tries
 proof: none
 ```
 
 ```example
 id: legal-repository-import.retry.x.retry-pressed-twice
 rules: [legal-repository-import.retry.r.a-second-press-starts-nothing]
-case: same-time
-states: [legal-repository-import.s.in-process]
+case: input-while-busy
+states: []
 given:
-  - Priya presses the Retry of the group holding "Scan 0412.pdf"
-when: she tries to press it again in the same second
+  - Could not be read holds "Scan A.pdf" and "Scan B.pdf"
+when: Priya retries "Scan A.pdf" from its row, then "Scan B.pdf" from its row
 then:
-  - the card closed at the first press, so the second press finds no Retry
-  - one new import is made for the file, not two
+  - each row shows its result and no retry icon
+  - the reason's Retry is now off, since nothing in it is left to retry
 proof: none
 ```
 
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
-| legal-repository-import.retry~legal-repository-import.l.started-by | legal-repository-import.l.started-by | keep | the uploader is not changed; the new import names them, so only they see its In process row | legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start | decided | see legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start |
+| legal-repository-import.retry~legal-repository-import.l.started-by | legal-repository-import.l.started-by | keep | the uploader is not changed; the new import names them | legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start | decided | see legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start |
 
 ## 5. People part way through
 None: no reach row names a part-way state of an import. The new import enters
@@ -405,20 +434,20 @@ legal-repository-import.s.mid-check here, and legal-repository-import.check move
 | legal-repository-import.retry.k.who-may | who-may | legal-repository-import.retry.r.only-the-uploader-retries |
 | legal-repository-import.retry.k.server-check | server-check | legal-repository-document.r.every-call-is-checked-at-the-server |
 | legal-repository-import.retry.k.time | time | legal-repository-import.retry.x.a-sharepoint-file-replaced-before-retry |
-| legal-repository-import.retry.k.part-done | part-done | legal-repository-import.retry.r.passed-files-do-not-wait |
+| legal-repository-import.retry.k.part-done | part-done | legal-repository-import.retry.r.the-summary-follows-the-retries |
 | legal-repository-import.retry.k.call-fails | call-fails | legal-repository-import.retry.r.a-retry-that-fails-again |
-| legal-repository-import.retry.k.changed-while-open | changed-while-open | n/a: the line it acts on was Not added, and nothing of that file is kept on the server for another action to change; the import it makes is new |
+| legal-repository-import.retry.k.changed-while-open | changed-while-open | n/a: the file it acts on was not added, and nothing of it is kept on the server for another action to change; the import it makes is new |
 | legal-repository-import.retry.k.input-while-busy | input-while-busy | legal-repository-import.retry.r.a-second-press-starts-nothing |
-| legal-repository-import.retry.k.empty-input | empty-input | n/a: Retry takes no input; it acts on the files of the group it sits on, and Retry all on every file that can still be retried |
+| legal-repository-import.retry.k.empty-input | empty-input | legal-repository-import.retry.r.retry-all |
 | legal-repository-import.retry.k.deleted-link | deleted-link | legal-repository-import.add-from-connection.r.a-file-that-cannot-be-copied |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-repository-import.retry.t.retry | screen.repository-upload-progress.retry-reason | Retry, on the group "X files couldn't be uploaded: Could not be read" | not built yet, so nothing shows today; once built, the file is brought in again and every check runs from the start | legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start | no |
-| legal-repository-import.retry.t.retry-all | screen.repository-upload-progress.retry-all | Retry all | not built yet, so nothing shows today; once built, shown at the bottom right whenever a file can still be retried, it retries every file that could not be read and was not yet retried, never one not signed by all parties | legal-repository-import.retry.r.retry-all | no |
-| legal-repository-import.retry.t.uploaded-successfully | screen.repository-upload-progress.retry-reason | X files uploaded successfully ("1 file" for one) | not built yet, so nothing shows today; once built, shown after a retry when any retried file passed | legal-repository-import.retry.r.the-message-after-a-retry | no |
-| legal-repository-import.retry.t.failed-again | screen.repository-upload-progress.retry-reason | N files failed again on retry ("1 file" for one) | not built yet, so nothing shows today; once built, shown after a retry when any retried file failed again, after the success part when both happened; the failed files are dropped | legal-repository-import.retry.r.the-message-after-a-retry | no |
+| legal-repository-import.retry.t.retry | screen.repository-upload-details.retry-reason | Retry, on the heading "Could not be read · n document(s) failed" | every file of the reason not yet retried is checked again from the start, in the window | legal-repository-import.retry.r.a-reason-retry | n/a: no code yet |
+| legal-repository-import.retry.t.retry-all | screen.repository-upload-details.retry-all | Retry all | the window closes and the files left to retry run through the corner card from step 1 | legal-repository-import.retry.r.retry-all | n/a: no code yet |
+| legal-repository-import.retry.t.added | screen.repository-upload-details.retry-file | Added, a tick | the file passed and is a document in the list | legal-repository-import.retry.r.one-file-in-the-window | n/a: no code yet |
+| legal-repository-import.retry.t.failed-again | screen.repository-upload-details.retry-file | Failed again, a cross | the file failed again; nothing of it is kept, and it cannot be retried again | legal-repository-import.retry.r.a-retry-that-fails-again | n/a: no code yet |
 
 ## 8. Open questions
 

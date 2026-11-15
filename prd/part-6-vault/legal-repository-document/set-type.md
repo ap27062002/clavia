@@ -38,7 +38,7 @@ legal-repository-document.r.two-people-change-one-document. A changed type never
 duplicate (legal-repository-document.add.r.a-number-is-given-once). The change writes no history
 row (legal-repository-document.history.none).
 
-The request's details-page table says every Legal role may edit Type, by a dropdown. Types the
+The request's details-page table says every Legal role may edit Type, by a dropdown; since LB-789 that is every Editor of the document (legal-repository-document.r.viewer-and-editor). Types the
 company sets in settings are planned for later (feat.repository-details.scope.type-settings).
 
 ## 2. Rules
@@ -71,7 +71,7 @@ So Other can be picked by hand like any type, and a document's type can never be
 ```rule
 id: legal-repository-document.set-type.r.a-picked-type-is-saved
 ears: event
-uses: [legal-repository-document.f.type]
+uses: [legal-repository-document.f.type, legal-repository-document.f.owner, legal-repository-document.f.shared-with, legal-repository-document.f.general-access]
 cases: []
 states: []
 status: decided
@@ -84,6 +84,8 @@ sources:
   - pm:request-2026-11-12-repository.md "Documents are matched once, when they arrive."
   - pm:request-2026-11-12-repository.md "its fields on the left (some editable)"
 ```
+
+
 
 ## 3. Examples
 
@@ -116,7 +118,7 @@ moves (legal-repository-document, section 4).
 | legal-repository-document.set-type.k.same-time | same-time | legal-repository-document.r.two-people-change-one-document |
 | legal-repository-document.set-type.k.copy | copy | n/a: changing a type copies nothing; the value is held on the one document |
 | legal-repository-document.set-type.k.outside | outside | n/a: the type is saved inside the app and sent nowhere |
-| legal-repository-document.set-type.k.who-may | who-may | legal-repository-document.r.only-legal-roles-use-the-repository |
+| legal-repository-document.set-type.k.who-may | who-may | legal-repository-document.r.viewer-and-editor |
 | legal-repository-document.set-type.k.server-check | server-check | legal-repository-document.r.every-call-is-checked-at-the-server |
 | legal-repository-document.set-type.k.time | time | n/a: the type is saved the moment it is picked; nothing about it depends on a date |
 | legal-repository-document.set-type.k.changed-while-open | changed-while-open | legal-repository-document.r.two-people-change-one-document |

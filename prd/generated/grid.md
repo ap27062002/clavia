@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Required pairs: 144. Full grid (every action x every link of its thing, in or out): 592 pairs, 489 not answered anywhere. The full grid is only counted.
+Required pairs: 145. Full grid (every action x every link of its thing, in or out): 616 pairs, 512 not answered anywhere. The full grid is only counted.
 
 | action | link, state or kind | why required | answer |
 |---|---|---|---|
@@ -93,6 +93,7 @@ Required pairs: 144. Full grid (every action x every link of its thing, in or ou
 | legal-intake-settings.legal-intake-create-request | legal-request.l.submitter | touches | keep n/a: the target of this key is outside this app and nothing of it is touched; q.legal-request-platform-user-target asks what stands behind the key |
 | legal-intake-settings.legal-intake-create-request | legal-request.l.templates | touches | keep n/a: the template row itself is not touched |
 | legal-repository-document.add | legal-repository-document.l.envelope | touches | keep legal-repository-document.add.r.one-document-per-passed-import |
+| legal-repository-document.share | legal-repository-document.l.shared-with | touches | keep legal-repository-document.share.r.invite-adds-viewers |
 | legal-repository-import.add-from-connection | legal-repository-import.l.started-by | touches | keep legal-repository-import.add-from-connection.r.confirm-copies-each-accepted-file-in |
 | legal-repository-import.add-from-device | legal-repository-import.l.started-by | touches | keep legal-repository-import.add-from-device.r.each-chosen-file-becomes-an-import |
 | legal-repository-import.add-signed-in-clavia | legal-repository-import.l.envelope | touches | keep legal-repository-import.add-signed-in-clavia.r.each-envelope-lands-once |

@@ -206,7 +206,7 @@ None: a download writes nothing, so nobody waiting on a document is moved.
 | legal-repository-document.download-group.k.same-time | same-time | n/a: a .zip writes nothing, so two people downloading one group at once each get their own; a .zip while the retention erase runs is legal-repository-document.erase-after-retention.r.a-download-already-started-finishes |
 | legal-repository-document.download-group.k.copy | copy | n/a: the copy goes to the person's own computer and is kept nowhere in the app |
 | legal-repository-document.download-group.k.outside | outside | n/a: the .zip goes only to the browser of the person who asked; nothing is sent to another system |
-| legal-repository-document.download-group.k.who-may | who-may | legal-repository-document.r.only-legal-roles-use-the-repository |
+| legal-repository-document.download-group.k.who-may | who-may | legal-repository-document.r.access-by-source-and-share |
 | legal-repository-document.download-group.k.server-check | server-check | legal-repository-document.r.every-call-is-checked-at-the-server |
 | legal-repository-document.download-group.k.time | time | n/a: the .zip holds the files as they are stored when it is built; the End date filter's today is the list's own (legal-repository-document.r.end-date-windows-count-from-today) |
 | legal-repository-document.download-group.k.scope | scope | legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered |

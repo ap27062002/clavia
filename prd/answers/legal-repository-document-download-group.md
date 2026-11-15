@@ -86,7 +86,7 @@ None: no history rule names this action.
 - **scope**: [legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered](../part-6-vault/legal-repository-document/download-group.md) · The .zip holds the group's documents as the list filters them (decided).
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - **time**: n/a, the .zip holds the files as they are stored when it is built; the End date filter's today is the list's own (legal-repository-document.r.end-date-windows-count-from-today).
-- **who-may**: [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
+- **who-may**: [legal-repository-document.r.access-by-source-and-share](../part-6-vault/legal-repository-document/00-about.md) · Who sees a document: Legal Admin, its owner, its Viewers, and every Legal user when General access is Everyone (decided).
 
 ## 8. Where the screen says something else
 
@@ -98,7 +98,7 @@ None: no history rule names this action.
 - [legal-repository-document.erase-after-retention.r.a-download-already-started-finishes](../part-6-vault/legal-repository-document/erase-after-retention.md) · A download already under way when the erase runs finishes (unknown; open: q.legal-repository-document-erase-during-a-download).
 - [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - [legal-repository-document.r.end-date-windows-count-from-today](../part-6-vault/legal-repository-document/00-about.md) · End date windows count from the day the list is opened, by each document's own renewal term (decided).
-- [legal-repository-document.r.only-legal-roles-use-the-repository](../part-6-vault/legal-repository-document/00-about.md) · Only Legal roles see and use the Repository at all (decided).
+- [legal-repository-document.r.access-by-source-and-share](../part-6-vault/legal-repository-document/00-about.md) · Who sees a document: Legal Admin, its owner, its Viewers, and every Legal user when General access is Everyone (decided).
 
 ## 10. Open questions on the way
 

@@ -19,7 +19,7 @@ One key and its value that the AI found important in one Repository document, su
 period, a liability cap or the governing law. There is no fixed list: what is found depends on the
 document. A custom field is not a record of its own: it is one item of the list its document
 holds (legal-repository-document.f.custom-fields), kept in the order the values appear in the
-document, with no id and no link back. A Legal user may change its value, and clicking it shows
+document, with no id and no link back. An Editor of the document may change its value, and clicking it shows
 where in the file it was read, which is why it keeps a page of its own
 (legal-repository-field.r.custom-fields-are-a-list-in-the-document).
 

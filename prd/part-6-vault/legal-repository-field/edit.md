@@ -359,7 +359,7 @@ None: a custom field has no part-way state, and no reach row names one.
 | legal-repository-field.edit.k.same-time | same-time | legal-repository-document.r.two-people-change-one-document |
 | legal-repository-field.edit.k.copy | copy | n/a: a custom field is never copied |
 | legal-repository-field.edit.k.outside | outside | n/a: the value is saved in the app, and nothing is sent out of it |
-| legal-repository-field.edit.k.who-may | who-may | legal-repository-document.r.only-legal-roles-use-the-repository |
+| legal-repository-field.edit.k.who-may | who-may | legal-repository-document.r.viewer-and-editor |
 | legal-repository-field.edit.k.server-check | server-check | legal-repository-document.r.every-call-is-checked-at-the-server |
 | legal-repository-field.edit.k.time | time | n/a: the value is saved at once, and nothing about it waits on a clock |
 | legal-repository-field.edit.k.part-done | part-done | legal-repository-field.edit.r.the-value-and-last-updated-save-together |
