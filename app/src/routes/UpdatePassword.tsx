@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check } from 'lucide-react'
 import { useUpdatePassword } from '@unifyapps/app-builder-sdk/hooks/auth'
 import { AuthButton, AuthError, AuthField, AuthLayout } from '@/routes/AuthLayout'
+import { platformReason } from '@/routes/platformReason'
 import { usePasswordPolicy } from '@/lib/passwordPolicy'
 
 // Update-password route — the destination the SDK auto-redirects to when the backend
@@ -18,6 +18,12 @@ import { usePasswordPolicy } from '@/lib/passwordPolicy'
 
 function resolveReturnTo(): string | null {
   return new URLSearchParams(window.location.search).get('returnTo')
+}
+
+// "Your password needs at least 8 characters, one uppercase letter (A-Z)." from the unmet rules.
+function unmetRulesText(unmet: { label: string }[]): string {
+  const said = unmet.map((rule) => rule.label.charAt(0).toLowerCase() + rule.label.slice(1))
+  return `Your password needs ${said.join(', ')}.`
 }
 
 export default function UpdatePassword() {
@@ -39,14 +45,12 @@ export default function UpdatePassword() {
   const validationError = !submitted
     ? undefined
     : unmetRules.length > 0
-      ? 'Your password does not meet the requirements below.'
+      ? unmetRulesText(unmetRules)
       : !passwordsMatch
         ? 'Passwords do not match'
         : undefined
 
-  const serverError = update.isError
-    ? ((update.error as { message?: string } | null)?.message ?? 'Couldn’t update password')
-    : undefined
+  const serverError = update.isError ? platformReason(update.error, 'Couldn’t update password') : undefined
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -102,21 +106,8 @@ export default function UpdatePassword() {
             if (update.isError) update.reset()
           }}
         />
-        <ul className="lg-rules">
-          {rules.map((rule) => (
-            <li key={rule.id} className={rule.test(password) ? 'met' : undefined}>
-              <Check aria-hidden="true" />
-              {rule.label}
-            </li>
-          ))}
-          <li className={passwordsMatch ? 'met' : undefined}>
-            <Check aria-hidden="true" />
-            Both passwords match
-          </li>
-          {/* every row here is one the browser can decide. The policy's server-only rules
-              (common passwords, your own name/email) are enforced by the API and surface
-              in its rejection — see @/lib/passwordPolicy for why they aren't listed. */}
-        </ul>
+        {/* no checklist under the boxes (LB-868): the policy's rules and the match are still
+            checked, and a Submit that misses one says so above the boxes */}
         {notes.length > 0 && <p className="lg-note">{notes.join(' ')}</p>}
         <AuthButton pending={busy} disabled={busy}>
           Submit

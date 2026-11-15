@@ -1,0 +1,77 @@
+{
+ "slice": "slice.lb-868-sign-in-fixes",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-15T20:01:37Z",
+ "seeds": [
+  "screen.login.error",
+  "screen.forgot-password.send",
+  "screen.update-password.new-password",
+  "screen.update-password.update",
+  "screen.update-password.k.figures",
+  "screen.update-password.k.loads-in-pieces",
+  "screen.update-password.k.where-items-show",
+  "screen.login.error",
+  "screen.update-password.new-password"
+ ],
+ "rows": [
+  {
+   "id": "screen.forgot-password.send",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.login.error",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.update-password.k.figures",
+   "kind": "screen-case",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.update-password.k.loads-in-pieces",
+   "kind": "screen-case",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.update-password.k.where-items-show",
+   "kind": "screen-case",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.update-password.new-password",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.update-password.update",
+   "kind": "control",
+   "page": "screens/part-1-chat.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

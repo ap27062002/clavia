@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 98. Rules: 1073 (decided 614, removed 159, today 243, unknown 57). Ripple rows: 122. Part-way rows: 23. Questions: 675.
+Things: 23. Actions: 98. Rules: 1073 (decided 614, removed 159, today 243, unknown 57). Ripple rows: 122. Part-way rows: 23. Questions: 676.
 
 ## Per part
 
@@ -23,7 +23,7 @@ Things: 23. Actions: 98. Rules: 1073 (decided 614, removed 159, today 243, unkno
 | part-6-vault | 208 | 16 | 118 |
 | part-7-contracts | 18 | 14 | 7 |
 | part-9-settings | 23 | 1 | 14 |
-| screens | 0 | 0 | 5 |
+| screens | 0 | 0 | 6 |
 | conventions | 13 | 0 | 4 |
 
 ## Per page
@@ -160,7 +160,7 @@ Things: 23. Actions: 98. Rules: 1073 (decided 614, removed 159, today 243, unkno
 | part-9-settings/feature-settings-app.md | 0 | 0 | 3 |
 | part-9-settings/legal-intake-settings/00-about.md | 1 | 0 | 4 |
 | part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 1 | 7 |
-| screens/part-1-chat.md | 0 | 0 | 5 |
+| screens/part-1-chat.md | 0 | 0 | 6 |
 | conventions/deleted-link.md | 3 | 0 | 1 |
 | conventions/messages.md | 2 | 0 | 1 |
 | conventions/money.md | 4 | 0 | 0 |

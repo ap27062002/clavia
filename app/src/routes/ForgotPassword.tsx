@@ -2,6 +2,7 @@ import * as React from 'react'
 import { Link } from 'react-router-dom'
 import { useSendForgotPasswordEmail } from '@unifyapps/app-builder-sdk/hooks/auth'
 import { AuthButton, AuthCard, AuthError, AuthField, AuthLayout } from '@/routes/AuthLayout'
+import { platformReason } from '@/routes/platformReason'
 
 // Forgot-password route — reached from the "Forgot password?" link on the login page.
 // Step 1 ("enter"): collect the USERNAME and call the SDK's useSendForgotPasswordEmail()
@@ -16,9 +17,7 @@ export default function ForgotPassword() {
   const [username, setUsername] = React.useState('')
   const [sent, setSent] = React.useState(false)
 
-  const serverError = send.isError
-    ? ((send.error as { message?: string } | null)?.message ?? 'Couldn’t send reset link')
-    : undefined
+  const serverError = send.isError ? platformReason(send.error, 'Couldn’t send reset link') : undefined
 
   function submit(e?: React.FormEvent) {
     e?.preventDefault()

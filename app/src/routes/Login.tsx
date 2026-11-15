@@ -6,6 +6,7 @@ import {
 } from "@unifyapps/app-builder-sdk";
 import { ClaviaQuill } from "@/clavia/Quill";
 import { AuthButton, AuthCard, AuthError, AuthField, AuthLayout, AuthLoading } from "@/routes/AuthLayout";
+import { platformReason } from "@/routes/platformReason";
 import { isWordPane, signInWithDialog } from "@/word/office";
 import { resolveReturnTo, wordLanding } from "@/routes/returnTo";
 import WordSignIn from "@/word/WordSignIn";
@@ -146,6 +147,10 @@ export default function Login() {
   const login = useIdentityProviderLogin();
   const returnTo = React.useMemo(loginReturnTo, []);
   const [dialogError, setDialogError] = React.useState<string>();
+  // Set once a sign-in went through and the page is leaving: the call is no longer running, but
+  // Continue keeps "Signing in…" until the next page opens, instead of flashing back (LB-868).
+  // Never cleared: the page is replaced. A refusal never sets it.
+  const [leaving, setLeaving] = React.useState(false);
   // The Word pane's own sign-in screen (LB-424). Once signed in it shows "Welcome back" while the
   // pane goes straight to the add-in (LB-484): no timer, which an unmounted screen would cancel,
   // and never a page outside /word, which shows the web app inside Word.
@@ -175,7 +180,10 @@ export default function Login() {
         onSuccess: ({ redirectUrl }) => {
           // an OTP sign-in goes on to its code page, so only a finished sign-in opens the pane
           if (wordScreen && flow.type !== "otp") openWordPane(redirectUrl ?? returnTo);
-          else if (redirectUrl) window.location.replace(redirectUrl);
+          else if (redirectUrl) {
+            setLeaving(true);
+            window.location.replace(redirectUrl);
+          }
         },
       });
     },
@@ -191,7 +199,7 @@ export default function Login() {
 
   const errorMessage = isError
     ? "Sorry, we could not fetch the login details."
-    : ((login.error as { message?: string } | null)?.message ?? dialogError);
+    : (platformReason(login.error) ?? dialogError);
 
   // Inside the Word sign-in dialog: start the provider the pane asked for, once.
   const startedDialogLogin = React.useRef(false);
@@ -248,7 +256,7 @@ export default function Login() {
           idps={ssoIdps}
           hasUsernameLogin={Boolean(passwordIdp || otpIdp)}
           error={errorMessage}
-          pending={login.isPending}
+          pending={login.isPending || leaving}
           onSelect={(idp) =>
             submitLogin({ type: "sso", identityProviderId: idp.id!, returnTo })
           }
@@ -264,7 +272,7 @@ export default function Login() {
         <PasswordView
           idp={passwordIdp}
           error={errorMessage}
-          pending={login.isPending}
+          pending={login.isPending || leaving}
           showBack={ssoIdps.length > 0}
           onBack={() => {
             clearError();
@@ -286,7 +294,7 @@ export default function Login() {
       {mode === "otp" && otpIdp && (
         <OtpView
           error={errorMessage}
-          pending={login.isPending}
+          pending={login.isPending || leaving}
           showBack={ssoIdps.length > 0}
           onBack={() => {
             clearError();

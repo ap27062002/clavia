@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**362 confirmed, 0 still to check, 445 dropped.**
+**364 confirmed, 0 still to check, 445 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 357 |
+| normal | 359 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 216 |
+| rule-differs | 218 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -87,6 +87,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-844-comment-history-after-save | 1 |
 | slice.lb-844-import-after-landed | 1 |
 | slice.lb-844-publish-after-live | 1 |
+| slice.lb-868-sign-in-fixes | 2 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -236,7 +237,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 
 | part | rows |
 |---|---|
-| part-1-chat | 36 |
+| part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 132 |
 | part-6-vault | 68 |
@@ -253,7 +254,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (357)
+## Confirmed: normal (359)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -279,6 +280,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.home-screen.k.before-first-answer.circular-loader | rule-differs | screen.home-screen.k.before-first-answer | one circular loader until the copilot has loaded or a conversation's draft is read | an empty block of full height | fe:clavia/home/HomeScreen.tsx "<Suspense fallback={<div className=" | slice.playbook-details-page-loading |
 | rule-differs:screen.home-screen.send.home-box-look | rule-differs | screen.home-screen.send | New Chat's ask box before the first message is the reference app's Home box (clavia-psi.vercel.app/#home): 16px corners, a 1px #E8E4DF border, no shadow, 16.5px text, + on the left, the model picker and a send arrow on the right, 660px wide | New Chat's opening wore Build with AI's box (.pb-create-ask): 24px corners, a shadow, a #EDEBE8 border, 15px text, no model picker and no send arrow (QA measured 115px tall; LB-495) | fe:clavia/chat/CopilotDock.tsx "keepSend={opening}" | slice.home-screen-ask-box |
 | rule-differs:screen.login.brand.no-brand-half | rule-differs | screen.login.brand | the sign-in pages are two halves: on the left a forest photograph with Clavia and the quill, The Legal Brain, the pitch line and the two legal words as words with no action; on the right one card (Atlas LB-779) | the sign-in, forgot and new password pages are one white card in the middle of a grey page, with no brand | fe:App.tsx "element={<Login />}" | slice.lb-779-login-page-look |
+| rule-differs:screen.login.error.wrapped-message | rule-differs | screen.login.error | a refused sign-in shows the platform's own reason, in its words only, for example Invalid username or password; the refusals of Send Reset Link and Submit do the same (Atlas LB-868) | the reason shows the SDK's whole message: [UAFetchError] Invalid username or password, then the address of the call and its id; Send Reset Link and Submit show the same kind of message | fe:App.tsx "element={<Login />}" | slice.lb-868-sign-in-fixes |
 | rule-differs:screen.login.title.log-in-card | rule-differs | screen.login.title | the card shows the paper quill, Ask Clavia and Your Legal Brain that gets work done; Username* and Password* name an empty box under it on Continue and send nothing; Continue reads Signing in… while it runs; the reason shows above the boxes; New to Clavia? Ask your legal operations admin for access. sits at the foot; the first single sign-on button is dark and the rest outlined (Atlas LB-779) | the card says Log in to your account; the browser stops an empty box with its own bubble; Continue shows a spinning circle; the reason shows under the boxes; there is no help line | fe:App.tsx "element={<Login />}" | slice.lb-779-login-page-look |
 | rule-differs:screen.rail.account-settings.navigates-to-a-page | rule-differs | screen.rail.account-settings | Settings in the account menu opens the Settings modal over the page the person is on, on its General tab (Atlas LB-780) | Settings in the account menu navigates to /settings | fe:clavia/RailUser.tsx "name: 'Settings'" | slice.lb-780-settings-modal |
 | rule-differs:screen.rail.account-settings.sliders-icon | rule-differs | screen.rail.account-settings | Settings, with a cog, the first row of the menu under the person's name (Atlas LB-652) | Settings shows the sliders icon | fe:clavia/RailUser.tsx "name: 'Settings'" | slice.lb-652-account-menu-look |
@@ -293,6 +295,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.thread-screen.comment.delete-icon | rule-differs | screen.thread-screen.comment | the Comment control opens the chat's Comments panel beside the conversation; the panel is drawn as the app's other comment panes are (Atlas LB-589, under LB-270 Intake QA: a comment's own delete is the playbook comments' trash icon, not a word) | each of the signed-in person's own comments in the chat's Comments panel carried the word Delete as plain grey text, where the playbook comments pane shows a trash icon button | fe:clavia/chat/ChatComments.tsx "import { TRASH_ICON } from '@/clavia/intake/CommentsPane'" | slice.chat-thread-comments-delete-icon |
 | rule-differs:screen.thread-screen.k.before-first-answer.circular-loader | rule-differs | screen.thread-screen.k.before-first-answer | a playbook's conversation shows one circular loader until its thread has loaded | an empty block | fe:clavia/chat/ThreadScreen.tsx "<Suspense fallback={<div className=" | slice.playbook-details-page-loading |
 | rule-differs:screen.title.menu.back-to-request | rule-differs | screen.title.menu | a conversation started from a request's Ask about <request key> bar shows the way back to the request above it (screen.request-page.ask-clavia: "under the way back to the request"); Atlas LB-604 asks for the same way back when that conversation is reopened from History or the rail | reopened from History or the rail, the conversation opens in the home chat at /chat/c/<case>, whose header shows the name menu, Share and Comment but no way back to the request it was started from | fe:clavia/chat/RequestBackLink.tsx "export function CaseRequestBackLink() {" | slice.chat-thread-request-back-link |
+| rule-differs:screen.update-password.new-password.rule-list | rule-differs | screen.update-password.new-password | nothing is listed under the boxes of Update password, not the rules and not Both passwords match; Submit with a rule not met says Your password needs, then each rule not met (q.update-password-rule-lines, dec.2026-11-16.update-password-names-unmet-rules; Atlas LB-868) | the list ticks each rule of the app's password policy, At least 8 characters, One uppercase letter (A-Z), One special character (!@#$%^), then Both passwords match; Submit with a rule not met says Your password does not meet the requirements below. | fe:App.tsx "element={<UpdatePassword />}" | slice.lb-868-sign-in-fixes |
 | access:obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | access | obj-lb-playbook.lb-playbook-duplicate.r.only-legal-may-copy | Only someone on the Legal team may copy a playbook; anyone else is refused and nothing is written. | Duplicate v2 checks no Legal role. Anyone may copy a published playbook, and its owner any version. | live:playbook.duplicate.v2.ts "Duplicates a playbook (anyone may;" | slice.obj-lb-playbook-lb-playbook-duplicate |
 | access:obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | access | obj-lb-playbook.lb-playbook-restore-version.r.owners-and-editors-restore | The owner or an editor may restore a version; anyone else is refused. | Restore v2 refuses anyone but the owner, so an editor who is not the owner cannot restore. Such an editor can exist today: a playbook's chat has a Share button (fe:clavia/chat/CaseChatHeader.tsx ShareButton, used by PlaybookAgentThread.tsx). | live:playbook.restore_version.v2.ts "can restore one of its versions" | slice.obj-lb-playbook-lb-playbook-restore-version |
 | rule-differs:obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives | access | obj-lb-playbook.lb-playbook-archive-archive.r.the-owner-or-a-legal-admin-archives | [decided] The owner, or an Admin on the Legal team, archives a playbook: When the asker is the playbook's owner, or an Admin on the Legal team, the system shall archive it; if the asker is neither, then it shall refuse it, with nothing written. | The automation refuses an archive from anyone but the owner: its legal-admin test lets an admin past only for a delete. The title menu offers Archive to the owner alone (mine). | be:entities/WORKFLOW_DEFINITION/6ae182ccf0959a6e5a711f6f_5.json "Not the playbook's owner, and not a legal admin asking for a delete?" | slice.obj-lb-playbook-lb-playbook-archive-archive |

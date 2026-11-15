@@ -2404,6 +2404,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:screen.login.error.wrapped-message",
+   "kind": "rule-differs",
+   "book_id": "screen.login.error",
+   "part": "part-1-chat",
+   "target_says": "a refused sign-in shows the platform's own reason, in its words only, for example Invalid username or password; the refusals of Send Reset Link and Submit do the same (Atlas LB-868)",
+   "code_does": "the reason shows the SDK's whole message: [UAFetchError] Invalid username or password, then the address of the call and its id; Send Reset Link and Submit show the same kind of message",
+   "source": "fe:App.tsx \"element={<Login />}\"",
+   "severity": "normal",
+   "slice": "slice.lb-868-sign-in-fixes",
+   "feature": "feat.chat-threads.scope.the-list",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-868 (15 Nov): Apoorva Ankit's reply, the login error is displayed wrongly; a code error, the book already said the platform's own reason",
+   "found_by": "check-today-lb-868",
+   "hint": "Atlas ticket LB-868",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.login.title.log-in-card",
    "kind": "rule-differs",
    "book_id": "screen.login.title",
@@ -2653,6 +2671,24 @@
    "reason": "LB-604: read on origin/main 6551845f; a book error: the book says the request's own ask screen shows the way back and is silent on a reopened conversation's header",
    "found_by": "dev-loop LB-604",
    "hint": "",
+   "keep_near": ""
+  },
+  {
+   "id": "rule-differs:screen.update-password.new-password.rule-list",
+   "kind": "rule-differs",
+   "book_id": "screen.update-password.new-password",
+   "part": "part-1-chat",
+   "target_says": "nothing is listed under the boxes of Update password, not the rules and not Both passwords match; Submit with a rule not met says Your password needs, then each rule not met (q.update-password-rule-lines, dec.2026-11-16.update-password-names-unmet-rules; Atlas LB-868)",
+   "code_does": "the list ticks each rule of the app's password policy, At least 8 characters, One uppercase letter (A-Z), One special character (!@#$%^), then Both passwords match; Submit with a rule not met says Your password does not meet the requirements below.",
+   "source": "fe:App.tsx \"element={<UpdatePassword />}\"",
+   "severity": "normal",
+   "slice": "slice.lb-868-sign-in-fixes",
+   "feature": "feat.chat-threads.scope.the-list",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-868 (15 Nov): Apoorva Ankit asked for the three rule lines to go",
+   "found_by": "check-today-lb-868",
+   "hint": "Atlas ticket LB-868",
    "keep_near": ""
   },
   {
