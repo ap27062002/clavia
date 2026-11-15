@@ -14,7 +14,6 @@ import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, typ
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { FileViewer } from '@/components/FileViewer'
-import { BackLink } from '@/clavia/shared/DetailPage'
 import EmptyState from '@/clavia/shared/EmptyState'
 import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import { FieldText, FieldPicker } from '@/clavia/intake/common'
@@ -42,6 +41,7 @@ import {
   type RepositoryDocument,
   type RepositoryField,
   type RepositoryRow,
+  type RepositorySwitcherParams,
   type RepositoryUpdateOp,
   type RepositoryUpdateResult,
 } from '@/data/repository'
@@ -66,6 +66,49 @@ const DownloadIc = () => (
     <path d="M3 13.5h10" />
   </svg>
 )
+/** The switcher's chevron (the prototype's own, proto:prototype/src/repository.js
+ * "h('span', { class: 'rqp-ver-c', html: RP_IC("), so the name reads as a control that opens a
+ * list (screen.repository-details.switcher "the document's name with a chevron"). */
+const ChevDownIc = () => (
+  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m7 10 5 5 5-5" />
+  </svg>
+)
+
+/** "← Repository" at the top left of the details pane (screen.repository-details.back): the
+ * request page's own way back (`.br-back` with its arrow), as the prototype draws it
+ * (proto:prototype/src/repository.js "h('button', { class: 'br-back', type: 'button', onclick: rpBack }"). */
+function RepositoryBack({ to }: { to: string }) {
+  const navigate = useNavigate()
+  return (
+    <button className="br-back" type="button" onClick={() => navigate(to)}>
+      <span className="br-back-a">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M19 12H5M11 6l-6 6 6 6" />
+        </svg>
+      </span>
+      Repository
+    </button>
+  )
+}
+
+/** The line under the title: "<Counterparty> · <Status>" (legal-repository-document.r.nine-
+ * document-fields-in-order, legal-repository-document.x.a-terminated-subtitle "Birch Labs ·
+ * Terminated"). A blank Counterparty leaves the Status alone, never a lone "·". */
+export function subtitleParts(d: Pick<RepositoryDocument, 'counterparty' | 'statusLabel'>): string[] {
+  return [d.counterparty.trim(), d.statusLabel.trim()].filter(Boolean)
+}
+
+/** What the switcher reads. Closed, it still asks for its first page (no search, offset 0), so
+ * the list is already there the moment the name is clicked rather than "Loading…" for a few
+ * seconds; open, the page and search the person is on. Never more than 25 at once
+ * (legal-repository-document.r.what-the-switcher-lists). */
+export function switcherAsk(open: boolean, search: string, offset: number): RepositorySwitcherParams {
+  return open
+    ? { mode: 'switcher', search: search.trim(), offset, limit: REPOSITORY_PAGE_SIZE }
+    : { mode: 'switcher', search: '', offset: 0, limit: REPOSITORY_PAGE_SIZE }
+}
+
 const CloseIc = () => (
   <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
     <path d="M4 4l8 8M12 4l-8 8" />
@@ -356,11 +399,16 @@ function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; on
   // twice (as CounterpartyField's own `merged` guards its `names`)
   const [merged, setMerged] = useState<unknown>(undefined)
 
+  const read = useRepositorySwitcher(switcherAsk(!!anchor, search, offset))
+
   const open = (e: React.SyntheticEvent<HTMLElement>) => {
     setSearch('')
     setOffset(0)
     setRows([])
     setMerged(undefined)
+    // the first page was read ahead while closed and shows at once; it is read again now, so
+    // a document added since appears, and opening still asks for exactly one page of 25
+    if (!anchor && read.data) void read.refetch()
     toggle(e)
   }
 
@@ -371,13 +419,15 @@ function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; on
     setMerged(undefined)
   }
 
-  const read = useRepositorySwitcher(anchor ? { mode: 'switcher', search: search.trim(), offset, limit: REPOSITORY_PAGE_SIZE } : null)
   // one page read 25 at a time, each page added once (legal-repository-document.00-about.md
   // "the switcher ... 25 at a time, A to Z"): never a growing `limit` re-reading what was
   // already read, so a scroll's own call carries only the next page, not all of them again.
   if (read.data && read.data !== merged) {
     setMerged(read.data)
-    setRows((prev) => mergeRowsPage(prev, read.data!.rows))
+    // the first page always replaces what is shown (a fresh read of it may drop or add a
+    // document); a later page is added after the ones already read
+    const page = read.data.rows
+    setRows((prev) => (offset === 0 ? page : mergeRowsPage(prev, page)))
   }
   const loadingFirst = read.loading && !rows.length
   const loadingMore = read.loading && offset > 0
@@ -390,7 +440,9 @@ function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; on
       <Tip label={current.name}>
         <button className="rqp-docsw" type="button" aria-haspopup="dialog" aria-expanded={!!anchor} onClick={open}>
           <span className="rqp-doc-n">{current.name}</span>
-          <span className="rqp-ver-c">{TICK}</span>
+          <span className="rqp-ver-c">
+            <ChevDownIc />
+          </span>
         </button>
       </Tip>
       {anchor && (
@@ -547,7 +599,7 @@ function DocumentPage() {
   if (!doc.available)
     return (
       <div className="pb mx mx-page">
-        <BackLink to={back} label="Repository" />
+        <RepositoryBack to={back} />
         <EmptyState size="page" icon="lock" title="The Repository is not connected yet" line="Ask an admin to connect it." />
       </div>
     )
@@ -555,7 +607,7 @@ function DocumentPage() {
   if (doc.forbidden)
     return (
       <div className="pb mx mx-page">
-        <BackLink to={back} label="Repository" />
+        <RepositoryBack to={back} />
         <EmptyState size="page" icon="lock" title="You don't have access to the Repository" line="Legal roles only." />
       </div>
     )
@@ -563,7 +615,7 @@ function DocumentPage() {
   if (doc.loading)
     return (
       <div className="pb mx mx-page">
-        <BackLink to={back} label="Repository" />
+        <RepositoryBack to={back} />
         <div className="rqp-page-loading">Loading…</div>
       </div>
     )
@@ -571,7 +623,7 @@ function DocumentPage() {
   if (doc.error)
     return (
       <div className="pb mx mx-page">
-        <BackLink to={back} label="Repository" />
+        <RepositoryBack to={back} />
         <EmptyState size="page" icon="alert" title="This document could not be read" line={doc.error} actions={[{ label: 'Try again', onClick: () => doc.refetch() }]} />
       </div>
     )
@@ -579,7 +631,7 @@ function DocumentPage() {
   if (doc.data?.deleted)
     return (
       <div className="pb mx mx-page">
-        <BackLink to={back} label="Repository" />
+        <RepositoryBack to={back} />
         <EmptyState size="page" icon="doc" title="This document was deleted" line={doc.data.message || 'This document was deleted.'} />
       </div>
     )
@@ -619,10 +671,21 @@ function DocumentPage() {
               scrolling box itself, so the pane's scroll and the divider's split stay. */}
           <Fragment key={documentId}>
           <div className="br-top">
-            <BackLink to={back} label="Repository" />
+            <RepositoryBack to={back} />
           </div>
           <h1 className="br-title rp-title">{d.name}</h1>
+          {subtitleParts(d).length > 0 && (
+            <div className="br-meta rqp-meta rp-meta">
+              {subtitleParts(d).map((part, i) => (
+                <Fragment key={i}>
+                  {i > 0 && <span className="mt-sep">·</span>}
+                  <span>{part}</span>
+                </Fragment>
+              ))}
+            </div>
+          )}
 
+          <div className="rp-fields">
           <section className="rqv">
             <h3 className="rqv-h">Document Fields</h3>
             <div className="rqv-rows">
@@ -694,6 +757,7 @@ function DocumentPage() {
               </div>
             </section>
           )}
+          </div>
           </Fragment>
         </div>
       </div>

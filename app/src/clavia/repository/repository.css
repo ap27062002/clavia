@@ -104,11 +104,16 @@
    (clavia.css); this file only adds the draggable divider and the Repository-only bits:
    the Status row's Terminated/Undo, the custom-field highlight, and the switcher list. */
 .rqp.rp-doc { grid-template-columns: var(--rp-split, 48%) 6px minmax(0, 1fr); transition: none; }
-/* Document Fields labels, the Counterparty value and custom-field keys/values always show
-   whole, cut with an ellipsis only when the pane is too narrow for them (`title` on each gives
-   the full text on hover) — legal-repository-document.00-about.md's long-names row. */
-.rqp.rp-doc .rqd-l,
+/* The Counterparty value is cut with an ellipsis when the pane is too narrow (its `title` gives
+   the full text on hover). A label is never cut: a long custom-field key ("Subprocessor notice
+   period") wraps inside the label column, as the prototype's own labels do (LB-857). */
 .rqp.rp-doc .rqd-v .mx-st-text { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rqp.rp-doc .rqd-l { min-width: 0; overflow-wrap: anywhere; }
+
+/* the left pane, top to bottom (prototype repository.css `.rp-title`, `.rp-fields`): the title,
+   "<Counterparty> · <Status>" under it, then a clear gap before Document Fields (LB-857) */
+.rqp.rp-doc .rp-title { margin-bottom: 6px; }
+.rp-fields { margin-top: 24px; }
 .rp-divider { position: relative; cursor: col-resize; background: var(--line); touch-action: none; }
 .rp-divider:hover, .rp-divider:focus-visible { background: var(--line-strong); outline: 0; }
 .rp-divider::before { content: ''; position: absolute; inset: 0 -4px; }
@@ -122,7 +127,9 @@
 .rp-st-term { gap: 8px; }
 .rp-st-undo { font-size: 12.5px; }
 
-.rp-cf { cursor: pointer; border-radius: 6px; margin: 0 -8px; padding-left: 8px; padding-right: 8px; }
+/* a custom field row lines up with the Document Fields rows above it: no negative margin
+   (`.rqv .rqd-c`'s own padding beat this rule's, so the margin alone pulled every row 8px left) */
+.rp-cf { cursor: pointer; border-radius: 6px; }
 .rp-cf:hover { background: var(--tint); }
 .rp-cf.is-hl { background: var(--tint); box-shadow: inset 2px 0 0 var(--line-strong); }
 

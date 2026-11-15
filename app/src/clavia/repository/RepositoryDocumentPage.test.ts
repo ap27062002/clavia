@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RepositoryField } from '@/data/repository'
-import { dateToDay, dayToDate, highlightTargetFor } from './RepositoryDocumentPage'
+import { dateToDay, dayToDate, highlightTargetFor, subtitleParts, switcherAsk } from './RepositoryDocumentPage'
 
 const field = (sourceSentence: string, value: string): RepositoryField => ({
   key: 'Term',
@@ -59,5 +59,30 @@ describe('what a clicked field marks in the document (highlightTargetFor)', () =
   })
   it('a source sentence of only whitespace counts as none: falls back to the value too', () => {
     expect(highlightTargetFor(field('   ', 'twelve months after the Effective date'))).toBe('twelve months after the Effective date')
+  })
+})
+
+// legal-repository-document.r.nine-document-fields-in-order: under the title, "<Counterparty> · <Status>" (LB-857)
+describe('the line under the title reads "<Counterparty> · <Status>"', () => {
+  it('both parts, in that order (legal-repository-document.x.a-terminated-subtitle)', () => {
+    expect(subtitleParts({ counterparty: 'Birch Labs', statusLabel: 'Terminated' })).toEqual(['Birch Labs', 'Terminated'])
+    expect(subtitleParts({ counterparty: 'Birch Labs', statusLabel: 'Active' })).toEqual(['Birch Labs', 'Active'])
+  })
+  it('a blank Counterparty leaves the Status alone, never a lone "·"', () => {
+    expect(subtitleParts({ counterparty: '  ', statusLabel: 'Expired' })).toEqual(['Expired'])
+    expect(subtitleParts({ counterparty: '', statusLabel: '' })).toEqual([])
+  })
+})
+
+// legal-repository-document.r.what-the-switcher-lists: 25 at a time, searched on the server (LB-858)
+describe('the switcher reads its first page ahead, and never more than 25 at once', () => {
+  it('closed: the first page with no search, so the list is there when the name is clicked', () => {
+    expect(switcherAsk(false, 'dpa', 50)).toEqual({ mode: 'switcher', search: '', offset: 0, limit: 25 })
+  })
+  it('open with nothing typed: the very same ask, so the page read ahead is the one shown', () => {
+    expect(switcherAsk(true, '', 0)).toEqual(switcherAsk(false, '', 0))
+  })
+  it('open: the typed search (trimmed) and the page scrolled to', () => {
+    expect(switcherAsk(true, ' dpa ', 25)).toEqual({ mode: 'switcher', search: 'dpa', offset: 25, limit: 25 })
   })
 })
