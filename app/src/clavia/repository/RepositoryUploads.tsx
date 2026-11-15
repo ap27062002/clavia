@@ -10,10 +10,10 @@
 // the page's memory only, never the browser's storage). The uploader itself is mounted only
 // once the Repository screen asks for it (`want`), so no other page boots it.
 //
-// IN PARTS. A choice is sent a few files at a time (SEND_PART), and each part is imported as soon
-// as it is sent: the first add-files answers the batch, the later parts join it with `batch`, so
-// one choice is one batch and one card, and a person who leaves part way loses only the files not
-// yet sent (legal-repository-import.add-from-device.r.leaving-while-files-are-sent).
+// IN PARTS. A choice is sent one file at a time (SEND_PART), and each file is imported (add-files)
+// as soon as it is sent: the first add-files answers the batch, every later file's call joins it
+// with `batch`, so one choice is one batch and one card, and a person who leaves part way loses
+// only the files not yet sent (legal-repository-import.add-from-device.r.leaving-while-files-are-sent).
 //
 // NOT IN THIS SLICE: the SharePoint and Google Drive pickers (feat.repository-add.step.sharepoint,
 // .google-drive). The Upload menu offers them only while `status` says the company connection is

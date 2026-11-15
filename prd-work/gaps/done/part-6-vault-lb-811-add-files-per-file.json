@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-import.add-from-device.r.leaving-while-files-are-sent",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-import.add-from-device.r.leaving-while-files-are-sent",
+  "part": "part-6-vault",
+  "target_says": "the rule names no group size for add-files; each part sent through the uploader is imported (add-files) as soon as it is sent, so a person who leaves part way loses only the files not yet sent (Atlas LB-811)",
+  "code_does": "on main, files are grouped into parts of SEND_PART (3) before each add-files call, so a part of up to 3 files is added in one call; the backend's 14 Nov fix (Atlas LB-811, backend PR unify-apps/uacode#61393) wants one add-files call per file, made as each file finishes uploading, the first call starting the batch and every later call joining it with `batch`",
+  "source": "fe:data/repositoryImport.ts \"export const SEND_PART = 3\"",
+  "severity": "normal",
+  "slice": "slice.repository-import-add-files-per-file",
+  "feature": "feat.repository-add.scope.upload-files",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-811 (14 Nov): the backend's add-files, status, update, delete, download and import calls changed shape; this row is the one UI ask of the eight that is a code change (send one add-files call per file instead of grouping them), from Atlas LB-811 e_098f8ee6770743bf86d1228b",
+  "found_by": "lb-811-audit",
+  "hint": "Atlas LB-811",
+  "keep_near": ""
+ }
+]

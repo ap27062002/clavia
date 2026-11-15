@@ -108,11 +108,14 @@ export const SEND_FAILED = 'Could not be uploaded'
 // ─── Sending a choice in parts ────────────────────────────────────────────────
 
 /**
- * How many files go through the uploader at once. Each part is imported (add-files) as soon as
- * it is sent, so a person who leaves part way loses only the files not yet sent, never the sent
- * ones (legal-repository-import.add-from-device.r.leaving-while-files-are-sent).
+ * How many files go through the uploader at once, and so how many files one add-files call
+ * carries. The backend wants one add-files call per file, made as each file finishes uploading
+ * (Atlas LB-811, 14 Nov): the first call starts the batch, every later call joins it with
+ * `batch`. Each part is imported as soon as it is sent, so a person who leaves part way loses
+ * only the files not yet sent, never the sent ones
+ * (legal-repository-import.add-from-device.r.leaving-while-files-are-sent).
  */
-export const SEND_PART = 3
+export const SEND_PART = 1
 
 /** The chosen files in parts of `size`, in the order chosen. */
 export function partsOf<F>(files: readonly F[], size = SEND_PART): F[][] {

@@ -99,9 +99,11 @@ describe('the start message and the card title (add-from-device.r.the-start-mess
 const fileOf = (name: string) => ({ name, url: `/f/${name}`, source: `/f/${name}`, sourceType: 'URL' as const, fileType: 'pdf', mimeType: 'application/pdf', size: 1 })
 
 describe('leaving while files are sent (add-from-device.r.leaving-while-files-are-sent)', () => {
-  it('sends a choice in small parts, in the order chosen', () => {
+  it('sends a choice one file at a time, in the order chosen (Atlas LB-811: one add-files call per file)', () => {
     const ten = Array.from({ length: 10 }, (_, i) => `f${i + 1}.pdf`)
     const parts = partsOf(ten)
+    expect(SEND_PART).toBe(1)
+    expect(parts).toEqual(ten.map((n) => [n]))
     expect(parts.every((p) => p.length <= SEND_PART)).toBe(true)
     expect(parts.flat()).toEqual(ten)
     expect(parts.length).toBeGreaterThan(1)
