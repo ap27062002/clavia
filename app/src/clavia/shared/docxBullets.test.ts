@@ -91,6 +91,26 @@ describe('a numbered level follows the file’s format for each number it shows'
     expect(fixNumberCss(css, numberLevels(xml))).toBe(css)
   })
 
+  // isLgl draws every number the level shows in plain numbers, its own as well: Word draws "1.1.1"
+  // for a lettered third level, where we drew "1.1.a" (loop2, s2-numbering)
+  it('a legal level (isLgl) draws its own number in plain numbers too: 1.1.1, not 1.1.a', () => {
+    const legal = '<w:numbering>' +
+      `<w:abstractNum w:abstractNumId="1">${lvl(0, 'upperRoman', '%1.')}${lvl(1, 'decimal', '%1.%2', true)}${lvl(2, 'lowerLetter', '%1.%2.%3', true)}</w:abstractNum>` +
+      '<w:num w:numId="11"><w:abstractNumId w:val="1"/></w:num></w:numbering>'
+    const css = rule('11', 2, '""counter(docx-num-11-0, upper-roman)"."counter(docx-num-11-1, decimal)"."counter(docx-num-11-2, lower-alpha)"\\9"')
+    expect(fixNumberCss(css, numberLevels(legal))).toContain('counter(docx-num-11-0, decimal)"."counter(docx-num-11-1, decimal)"."counter(docx-num-11-2, decimal)')
+  })
+
+  // review of #623: isLgl turns a non-Arabic format to plain numbers but keeps one already Arabic, so a
+  // classic "Article I / Section 1.01" list keeps its leading zero (as LibreOffice matches Word)
+  it('a legal level keeps a format already in Arabic numbers: Section 1.01, not 1.1', () => {
+    const legal = '<w:numbering>' +
+      `<w:abstractNum w:abstractNumId="2">${lvl(0, 'upperRoman', 'Article %1')}${lvl(1, 'decimalZero', 'Section %1.%2', true)}</w:abstractNum>` +
+      '<w:num w:numId="12"><w:abstractNumId w:val="2"/></w:num></w:numbering>'
+    const css = rule('12', 1, '"Section "counter(docx-num-12-0, upper-roman)"."counter(docx-num-12-1, decimal-leading-zero)"\\9"')
+    expect(fixNumberCss(css, numberLevels(legal))).toContain('counter(docx-num-12-0, decimal)"."counter(docx-num-12-1, decimal-leading-zero)')
+  })
+
   it('a level with no format counts in Word’s own order: 1. then a. then i.', () => {
     const css = [0, 1, 2].map((l) => rule('9', l, `""counter(docx-num-9-${l}, undefined)".\\9"`)).join('')
     const out = fixNumberCss(css, numberLevels(xml))

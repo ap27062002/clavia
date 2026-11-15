@@ -44,6 +44,8 @@ export interface NumberingLevel {
   pStyle?: Record<string, string>
   rStyle?: Record<string, string>
   bullet?: unknown
+  /** ours: the level's w:lvlRestart (numberCounters.ts) */
+  restart?: number
 }
 
 export interface ParsedDocument {

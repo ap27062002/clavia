@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**333 confirmed, 0 still to check, 445 dropped.**
+**336 confirmed, 0 still to check, 445 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 328 |
+| normal | 331 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 189 |
+| rule-differs | 192 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -107,6 +107,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-document-word-view-fidelity | 3 |
 | slice.legal-document-word-view-fidelity-round2 | 3 |
 | slice.legal-document-word-view-loop1-content | 3 |
+| slice.legal-document-word-view-loop2-lists-tabs | 3 |
 | slice.legal-document-word-view-page-breaks | 2 |
 | slice.legal-document-word-view-page-layout | 3 |
 | slice.legal-email-log-reply | 3 |
@@ -217,7 +218,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 36 |
 | part-2-playbooks | 71 |
-| part-4-requests | 121 |
+| part-4-requests | 124 |
 | part-6-vault | 52 |
 | part-9-settings | 4 |
 | screens | 49 |
@@ -232,7 +233,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (328)
+## Confirmed: normal (331)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -360,6 +361,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action:legal-document.reconnect-editor | missing-action | legal-document.reconnect-editor | Reconnect the editor connector after a token expires. Not built yet (`ours: no-code-yet`). When a document's row shows "Not syncing, reconnect", a lawyer or legal admin presses Reconnect, which re-authorises the SharePoint or Google connection and then runs legal-document.reclaim-as-version and legal-comment.sync-comment for everything that happened on either side while the connector was paused, in the order it happened. Started from: screen.request-page.reconnect-editor. | There is no Not syncing band and no Reconnect control. When a sync fails, Editor Sync only stamps syncTriedAt and tries again on its next run. The document row keeps saying Editing in Word, so nobody is told the sync stopped. | fe:clavia/intake/RequestPage.tsx "Open in Word's SharePoint file is live" | slice.legal-document-reconnect-editor |
 | seed:legal-request-clavia-agent-has-the | missing-automation-file | legal-request.legal-intake-update-draft | legal-request.legal-intake-update-draft and legal-intake-settings.legal-intake-create-request.r.the-conversation-submits-through-this-run: Submit with AI makes a real draft and submits it through the agent's tools. | Submit with AI opens clavia_agent, but its export is not saved in backend/entities/ai_agent (only legal_brain_word_agent is). So whether it has update_draft and submit_request cannot be read from the code. Live on 2026-11-01 it had none of them and made no draft. | fe:clavia/assistant/agent.ts "export const CLAVIA_AGENT_ID = 'clavia_agent'" | slice.legal-request-legal-intake-update-draft |
 | seed:legal-document-the-app-has-no | missing-screen-control | legal-request.r.the-app-carries-the-prototypes-signing-surface | The app gives legal the whole signing surface: the Send dialog, the envelope card with Approve, Remind or Sign now per signer, undoable reminders, a recorded decline and the void. | The app has no Send dialog, no envelope card and no Remind, Void or Sign-now control. Its only signing line is a comment on a Word link helper, and nothing in app/src calls the Signing automation. | fe:clavia/intake/RequestPage.tsx "Out for signature or signed, Word gets" | slice.legal-request-signing |
+| legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.list-numbers-isLgl-restart-override | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | a legal level (w:isLgl) draws its own number in its own format ("1.1.a" for "1.1.1"), w:lvlRestart is ignored ("(a)" again where Word goes on to "(c)"), and a whole w:lvl in a list's w:lvlOverride is ignored ("Article 1" for "Part A:") | fe:clavia/shared/docxView/numberCounters.ts "export function foldLevelOverrides(numberingXml: string): string {" | slice.legal-document-word-view-loop2-lists-tabs |
+| legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.tab-words-wrap | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | words after the last tab of a short line are held to one line and run off the page (NIH CRADA "IC estimates that … person-years of effort …"), and underlined tabs draw no line | fe:clavia/shared/docxView/tabStops.ts "function flowTail(" | slice.legal-document-word-view-loop2-lists-tabs |
+| legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.text-check-text-boxes | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | the may-not-match check counts each text box twice (mc:Choice and mc:Fallback) while docx-preview draws only the Fallback: a false "may not match" on every World Bank template | fe:clavia/shared/docxText.ts "function withFallbacksOnly(body: string): string {" | slice.legal-document-word-view-loop2-lists-tabs |
 | rule-differs:feat.intake-requester-view.scope.branding.hard-coded-name | rule-differs | feat.intake-requester-view.scope.branding | the requester view's header shows the company name read from the intake settings row (legal-intake-settings.f.company), set once per environment; with no name stored, the quill stands alone (Atlas LB-629) | the header shows "Lumen Legal" written into the screen, the same in every environment | fe:clavia/intake/RequesterPortal.tsx "{company && <span>{company}</span>}" | slice.lb-629-company-name |
 | rule-differs:legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note.source-type-gone | rule-differs | legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note | a kind other than reply is stored as a note, as fe:data/automationTypes.ts documents on LegalAddNoteInput | bot commit b072240d regenerated app/src/data/automationTypes.ts from QA test copies; LegalAddNoteInput and about 40 other types the app imports are gone, so the app does not build and the book's quotes of that file are lost | fe:data/automationTypes.ts "silently becomes an internal note" | slice.main-restore-automation-types |
 | rule-differs:legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | rule-differs | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen text: "Or reply to the <channel>; it lands here too.". Real effect: nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere | the requester view tells the person asked that a reply on the channel they first used lands on the request. Nothing in the app reads or watches a channel for replies, so such a reply is lost and legal never sees it. | fe:clavia/intake/RequesterPortal.tsx "Or reply to the {via}; it lands here too." | slice.legal-activity-legal-intake-add-note |

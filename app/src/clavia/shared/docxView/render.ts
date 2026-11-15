@@ -186,7 +186,6 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
   const fileXml = await zip.file('word/document.xml')?.async('string')
   if (!fileXml) throw new Error('This is not a Word document: it has no word/document.xml.')
   const settingsXml = (await zip.file('word/settings.xml')?.async('string')) ?? ''
-  const numberingXml = await zip.file('word/numbering.xml')?.async('string')
   // `let`: once its pages are cut, the tree to finish is the measuring frame's (paginate.ts)
   let staging: HTMLElement = document.createElement('div')
 
@@ -194,6 +193,8 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
   // moves, simple fields and doubled page breaks rewritten, page numbers and changes marked (LB-506)
   const prepared = await prepareDocx(zip, fileXml, buffer)
   const documentXml = prepared.documentXml
+  // read after prepareDocx: a list's own whole level is folded into its numbering there
+  const numberingXml = await zip.file('word/numbering.xml')?.async('string')
   throwIfAborted(signal)
   // renderAsync is these two steps; splitting them is the one place the parsed tree can be repaired
   const parsed = await parseAsync(prepared.buffer, OPTIONS)

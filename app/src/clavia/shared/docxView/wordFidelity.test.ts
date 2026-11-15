@@ -5,7 +5,7 @@ import { docxBodyText } from '@/clavia/shared/docxText'
 import { atLeastAsFloor } from './atLeastSpacing'
 import { chooseHeadersAndFooters, type SectionRefs } from './headerFooterChoice'
 import { footnoteNumbering, formatNoteNumber, markNoteRefs, FOOTNOTE_MARK } from './noteMarks'
-import { applyStartOverrides, deeperResetCss, orphanLevels, startOverrides } from './numberCounters'
+import { applyLevelRestarts, applyStartOverrides, deeperResetCss, foldLevelOverrides, levelRestarts, orphanLevels, startOverrides } from './numberCounters'
 import { paragraphFontCss } from './numberFonts'
 import type { ParsedDocument, ParsedElement } from './parsedTree'
 import { collapseAfterRight, fitsOnLine, markPositionalTabs, type TabPlan, mergeStops, nextStop, planParagraph, planTabs, TAB_CLASS } from './tabStops'
@@ -213,6 +213,59 @@ describe('list counters as Word counts them', () => {
       ]),
     }
     expect(deeperResetCss(doc, 'docx')).toBe('p.docx-num-16-0{counter-set:docx-num-16-1 0 docx-num-16-2 0}')
+  })
+})
+
+// loop2 bug hunt (s2-numbering): w:lvlRestart and a whole level given in w:lvlOverride were ignored
+describe('list levels that restart as the file says', () => {
+  const lvl = (i: number, text: string, extra = '') => `<w:lvl w:ilvl="${i}"><w:start w:val="1"/><w:numFmt w:val="decimal"/>${extra}<w:lvlText w:val="${text}"/></w:lvl>`
+  const xml =
+    '<w:numbering><w:abstractNum w:abstractNumId="1">' +
+    lvl(0, 'Article %1') + lvl(1, 'Section %1.%2') + lvl(2, '(%3)', '<w:lvlRestart w:val="0"/>') + lvl(3, '(%4)', '<w:lvlRestart w:val="1"/>') +
+    '</w:abstractNum><w:num w:numId="13"><w:abstractNumId w:val="1"/></w:num></w:numbering>'
+  const levels = [0, 1, 2, 3].map((level) => ({ id: '13', level, start: 1, levelText: '%1', format: 'decimal' }))
+
+  it('reads each list’s w:lvlRestart by list and level', () => {
+    expect([...levelRestarts(xml)]).toEqual([['13:2', 0], ['13:3', 1]])
+  })
+
+  it('a level with lvlRestart 0 never restarts; lvlRestart n restarts only after levels 1..n', () => {
+    const doc: ParsedDocument = { numberingPart: { domNumberings: levels.map((l) => ({ ...l })) } }
+    applyLevelRestarts(doc, levelRestarts(xml))
+    // level 0 restarts level 1 and level 3 (restart after level 1), never level 2
+    // level 1 restarts nothing: level 2 never restarts, level 3 only after level 1 (ilvl 0)
+    // level 2 restarts nothing either: docx-preview's own reset of level 3 is undone
+    expect(deeperResetCss(doc, 'docx').split('\n')).toEqual([
+      'p.docx-num-13-0{counter-set:docx-num-13-1 0 docx-num-13-3 0}',
+      'p.docx-num-13-1{counter-set:none}',
+      'p.docx-num-13-2{counter-set:none}',
+    ])
+  })
+
+  it('a whole level given in a list’s w:lvlOverride is that list’s level (Part A:, not Article 1)', () => {
+    const over =
+      xml.replace('</w:numbering>', '') +
+      '<w:num w:numId="14"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="3"/>' +
+      '<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="upperLetter"/><w:lvlText w:val="Part %1:"/></w:lvl></w:lvlOverride></w:num></w:numbering>'
+    const folded = foldLevelOverrides(over)
+    // list 14 reads its own copy of the abstract numbering, level 0 replaced; list 13 is untouched
+    const own = /<w:num w:numId="14"><w:abstractNumId w:val="([^"]+)"\/>/.exec(folded)?.[1]
+    expect(own).toBeDefined()
+    expect(own).not.toBe('1')
+    const copy = new RegExp(`<w:abstractNum w:abstractNumId="${own}">([\\s\\S]*?)</w:abstractNum>`).exec(folded)?.[1] ?? ''
+    expect(copy).toContain('<w:lvlText w:val="Part %1:"/>')
+    expect(copy).not.toContain('Article %1')
+    expect(copy).toContain('Section %1.%2')
+    expect(folded).toContain('<w:num w:numId="13"><w:abstractNumId w:val="1"/></w:num>')
+    // the list's own start still wins over the level's
+    expect([...startOverrides(folded)]).toEqual([['14:0', 3]])
+    // the copy is placed before the first list, and the level's restart rules follow the copy
+    expect(folded.indexOf(`w:abstractNumId="${own}">`)).toBeLessThan(folded.indexOf('<w:num '))
+    expect(levelRestarts(folded).get('14:2')).toBe(0)
+  })
+
+  it('leaves a numbering part with no whole-level override as it is', () => {
+    expect(foldLevelOverrides(xml)).toBe(xml)
   })
 })
 

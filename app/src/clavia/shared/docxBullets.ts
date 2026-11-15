@@ -73,6 +73,9 @@ const CSS_FORMAT: Record<string, string> = {
   decimalZero: 'decimal-leading-zero',
 }
 
+// counter styles already in Arabic numbers, which a legal level (w:isLgl) keeps as they are
+const ARABIC = new Set(['decimal', 'decimal-leading-zero'])
+
 /** Word's own order for the levels of a list that names no format: 1., then a., then i., and again. */
 export const wordLevelFormat = (level: number) => ['decimal', 'lower-alpha', 'lower-roman'][level % 3]
 
@@ -81,7 +84,7 @@ export interface NumberLevel {
   format?: string
   /** the file names no format for the level: Word counts it in its own order (`wordLevelFormat`) */
   unnamed: boolean
-  /** `w:isLgl`: the level shows the numbers of the levels above it as plain numbers ("1.1", never "A.1") */
+  /** `w:isLgl`: the level shows every number in it, its own too, as plain numbers ("1.1.1", never "A.1.a"); a format already Arabic (decimalZero, "1.01") is kept */
   legal: boolean
 }
 
@@ -142,7 +145,10 @@ export function fixNumberCss(css: string, levels?: Map<string, Map<number, Numbe
     const next = body.replace(COUNTER, (counter, name: string, cid: string, k: string, current: string) => {
       if (cid !== id) return counter
       const n = Number(k)
-      const want = legal && n < l ? 'decimal' : format(id, n, current)
+      // a legal level turns each number it shows (its own too) to plain numbers, but keeps one
+      // already in Arabic numbers: "Section 1.01" keeps its leading zero (as LibreOffice matches Word)
+      const own = format(id, n, current)
+      const want = legal && n <= l && !ARABIC.has(own) ? 'decimal' : own
       return want === current ? counter : `counter(${name}, ${want})`
     })
     return next === body ? rule : `${open}${next}}`

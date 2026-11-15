@@ -346,8 +346,12 @@ export function tabCss(className: string): string {
     `.${c} .${GONE}{display:inline-block;width:0;overflow:hidden;vertical-align:top}`,
     `.${c} .lbx-tababs{position:absolute;text-indent:0}`,
     `.${c} .lbx-strut::before{content:"\\200b"}`,
+    // the words before the first stop of a line whose last words flow (flowTail), held at the
+    // line's start; an underlined tab's line drawn from those words to the stop
+    `.${c} .lbx-tablead{position:absolute;top:0;text-indent:0;display:flex;align-items:baseline}`,
+    `.${c} .lbx-tabfill{flex:1 1 0;min-width:0;height:0;align-self:baseline;border-bottom:1px solid currentColor;transform:translateY(.15em)}`,
     // words placed at a stop stay on one line (docx-preview's spans are pre-wrap)
-    `.${c} :is(.lbx-tababs, .lbx-tabtail), .${c} :is(.lbx-tababs, .lbx-tabtail) *{white-space:pre}`,
+    `.${c} :is(.lbx-tababs, .lbx-tabtail, .lbx-tablead), .${c} :is(.lbx-tababs, .lbx-tabtail, .lbx-tablead) *{white-space:pre}`,
     `.${c} p.lbx-tabrow{display:flex;align-items:baseline}`,
     `.${c} p.lbx-tabrow>.lbx-tabhead{flex:0 1 auto;min-width:0}`,
     `.${c} p.lbx-tabrow>.lbx-tabtail{flex:none;text-indent:0}`,
@@ -428,7 +432,16 @@ export function layoutTabs(root: HTMLElement, plans: TabPlan[]): void {
   }
 }
 
+/** Whether a tab's run is underlined (read before the tab is brought out of it). */
+function underlined(tab: HTMLElement, p: HTMLElement): boolean {
+  for (let el: HTMLElement | null = tab; el && el !== p; el = el.parentElement) {
+    if (/text-decoration[^;]*underline/.test(el.getAttribute('style') ?? '')) return true
+  }
+  return false
+}
+
 function layoutParagraph(p: HTMLElement, tabs: HTMLElement[], plans: TabPlan[]) {
+  const lines = tabs.map((t) => underlined(t, p))
   for (const tab of tabs) hoist(tab, p)
   if (tabs.some((t) => t.parentElement !== p)) return
   const last = plans[plans.length - 1]
@@ -441,7 +454,7 @@ function layoutParagraph(p: HTMLElement, tabs: HTMLElement[], plans: TabPlan[]) 
     holdLabels(p, tabs.slice(0, -1), plans.slice(0, -1))
     contentsRow(p, tabs[tabs.length - 1], last, numbered)
   } else if (total <= SHORT_LINE_MAX && plans.some((t) => t.align !== 'left' || t.unit === '%')) {
-    placeOnLine(p, tabs, plans)
+    placeOnLine(p, tabs, plans, lines, numbered)
   } else {
     holdLabels(p, tabs, plans)
   }
@@ -511,9 +524,19 @@ export function fitsOnLine(plans: TabPlan[]): boolean {
   return true
 }
 
-/** A short line: the words after each tab placed at their stop (a header's centre and right). */
-function placeOnLine(p: HTMLElement, tabs: HTMLElement[], plans: TabPlan[]) {
+/**
+ * A short line: the words after each tab placed at their stop (a header's centre and right). When
+ * the last stop is a left one (and no list number is drawn first), its words stay in the paragraph's
+ * flow instead (flowTail), so they wrap at the text's edge as Word wraps them.
+ */
+function placeOnLine(p: HTMLElement, tabs: HTMLElement[], plans: TabPlan[], lines: boolean[], numbered: boolean) {
   if (!fitsOnLine(plans)) return
+  let last = plans.length - 1
+  while (last > 0 && plans[last].collapsed) last--
+  if (!numbered && !plans[last].collapsed && plans[last].align === 'left' && plans[last].unit === 'pt') {
+    flowTail(p, tabs, plans, lines, last)
+    return
+  }
   const doc = p.ownerDocument
   p.style.position = 'relative'
   // a line with no words before its first tab keeps its height with a strut drawn by CSS: a
@@ -533,4 +556,44 @@ function placeOnLine(p: HTMLElement, tabs: HTMLElement[], plans: TabPlan[]) {
     const shift = plan.align === 'left' ? '' : `;transform:translateX(${plan.align === 'center' ? -50 : -100}%)`
     seg.setAttribute('style', `left:${left}${shift}`)
   })
+}
+
+/**
+ * A line whose last words follow a left stop: the paragraph's first line starts at that stop
+ * (text-indent), so the words after it flow and wrap back to the paragraph's indent, as in Word
+ * (loop2: "IC estimates that<tab><tab> person-years of effort …" ran off the page in one unbroken
+ * line). The words before it are held where they were placed, out of the flow: the first ones at the
+ * line's start in a box as wide as the stop, any between at their own stops. When every tab up to the
+ * stop is underlined and no words sit between them, the box draws the tabs' line to the stop.
+ */
+function flowTail(p: HTMLElement, tabs: HTMLElement[], plans: TabPlan[], lines: boolean[], last: number) {
+  const doc = p.ownerDocument
+  const stop = plans[last]
+  const start = plans[0]?.start ?? 0
+  p.style.position = 'relative'
+  const lead = wrap(p, null, tabs[0], 'lbx-tablead')
+  // a stop past the text's edge is held at the edge (review of #623): the words after it then start
+  // on the next line, as Word wraps a word that does not fit after a tab
+  lead.setAttribute('style', `left:${start.toFixed(2)}pt;width:min(${Math.max(0, stop.at - start).toFixed(2)}pt, 100%)`)
+  let between = ''
+  tabs.forEach((tab, i) => {
+    tab.classList.add(GONE)
+    if (i === last) return
+    if (i > last || plans[i].collapsed) return
+    const seg = wrap(p, tab, tabs[i + 1] ?? null, 'lbx-tababs')
+    between += seg.textContent ?? ''
+    const plan = plans[i]
+    const left = plan.unit === '%' ? `${plan.at.toFixed(2)}%` : `min(${plan.at.toFixed(2)}pt, 100%)`
+    const shift = plan.align === 'left' ? '' : `;transform:translateX(${plan.align === 'center' ? -50 : -100}%)`
+    // on the first line: its place in the flow is after the indent, which may be the next line
+    seg.setAttribute('style', `top:0;left:${left}${shift}`)
+    if (!seg.hasChildNodes()) seg.remove()
+  })
+  wrap(p, tabs[last], null, 'lbx-tabflow')
+  if (between.trim() === '' && lines.slice(0, last + 1).every(Boolean)) {
+    const fill = doc.createElement('span')
+    fill.className = 'lbx-tabfill'
+    lead.append(fill)
+  }
+  p.setAttribute('style', `${p.getAttribute('style') ?? ''};text-indent:min(${stop.at.toFixed(2)}pt, 100%)`)
 }

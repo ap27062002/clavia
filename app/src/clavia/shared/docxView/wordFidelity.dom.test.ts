@@ -5,7 +5,7 @@ import { floorAtLeastLineHeights } from './atLeastSpacing'
 import { dropEmptyPages } from './leadingBreaks'
 import { fillNoteMarks, FOOTNOTE_MARK } from './noteMarks'
 import { numberFontsFromRuns } from './numberFonts'
-import { layoutTabs, type TabPlan } from './tabStops'
+import { layoutTabs, tabCss, type TabPlan } from './tabStops'
 
 const tree = (html: string) => {
   const root = document.createElement('div')
@@ -142,5 +142,75 @@ describe('a contents line whose number is right-aligned at a near stop', () => {
     expect(p.classList.contains('lbx-tabrow')).toBe(true)
     expect(p.querySelector('.lbx-tabtail')!.textContent).toBe('8')
     expect(p.querySelector('.lbx-tab-0')!.classList.contains('lbx-tab-gone')).toBe(true)
+  })
+})
+
+// loop2 bug hunt (NIH CRADA, "IC estimates that<tab><tab> person-years of effort …"): the words after
+// the last tab were placed in a box that never wrapped, so they ran off the page's right edge, and
+// the underlined tabs drew no line
+describe('words after a left stop on a placed line wrap as Word wraps them', () => {
+  const words = ' person-years of effort per year will be required to complete the CRADA research.  '
+  const nih = () =>
+    tree(
+      '<section class="docx"><article><p><span>IC</span><span> estimates that </span>' +
+        '<span style="text-decoration: underline"><span class="lbx-tab lbx-tab-0">\u2003</span></span>' +
+        '<span style="text-decoration: underline"><span class="lbx-tab lbx-tab-1">\u2003</span></span>' +
+        `<span>${words}</span></p></article></section>`,
+    )
+  const plans = [plan({ align: 'center', at: 234, before: 18, after: words.length }), plan({ at: 252, before: 0, after: words.length })]
+
+  it('keeps the words after the last stop in the paragraph’s flow, the first line starting at the stop', () => {
+    const root = nih()
+    layoutTabs(root, plans)
+    const p = root.querySelector('p')!
+    expect(p.getAttribute('style')).toContain('text-indent:min(252.00pt, 100%)')
+    const flow = p.querySelector<HTMLElement>('.lbx-tabflow')!
+    expect(flow.textContent).toBe(words)
+    expect(flow.closest('.lbx-tababs, .lbx-tablead')).toBeNull()
+    // the words before the first stop stay at the line's start, out of the flow
+    const lead = p.querySelector<HTMLElement>('.lbx-tablead')!
+    expect(lead.textContent).toBe('IC estimates that ')
+    expect(lead.style.left).toMatch(/^0(\.00)?pt$/)
+    expect(lead.getAttribute('style')).toContain('width:min(252.00pt, 100%)')
+    // nothing is lost or added to the text
+    expect(p.textContent).toBe(`IC estimates that \u2003\u2003${words}`)
+  })
+
+  it('draws the underline of underlined tabs from the words before to the stop', () => {
+    const root = nih()
+    layoutTabs(root, plans)
+    expect(root.querySelector('.lbx-tablead .lbx-tabfill')).not.toBeNull()
+    const plain = tree(`<p><span>IC estimates that </span><span class="lbx-tab lbx-tab-0">\u2003</span><span class="lbx-tab lbx-tab-1">\u2003</span><span>${words}</span></p>`)
+    layoutTabs(plain, plans)
+    expect(plain.querySelector('.lbx-tabfill')).toBeNull()
+  })
+
+  // review of #623 (case 19): a last stop past the text's right edge pushed the flowing words to the
+  // second line, under words placed at a stop between, which sat on that line too
+  it('holds a stop past the text’s edge at the edge, and the words between on the first line', () => {
+    const root = tree(
+      '<p><span>Name</span><span class="lbx-tab lbx-tab-0">\u2003</span><span>Middle words</span>' +
+        `<span class="lbx-tab lbx-tab-1">\u2003</span><span>${words}</span></p>`,
+    )
+    layoutTabs(root, [plan({ align: 'center', at: 220, before: 4, after: 12 + words.length }), plan({ at: 600, before: 12, after: words.length })])
+    const p = root.querySelector('p')!
+    expect(p.getAttribute('style')).toContain('text-indent:min(600.00pt, 100%)')
+    const mid = p.querySelector<HTMLElement>('.lbx-tababs')!
+    expect(mid.textContent).toBe('Middle words')
+    expect(mid.getAttribute('style')).toContain('top:0')
+    expect(p.querySelector('.lbx-tablead')!.getAttribute('style')).toContain('width:min(600.00pt, 100%)')
+  })
+
+  it('no rule holds the flowing words to one line', () => {
+    const css = tabCss('docx')
+    expect(css).not.toMatch(/lbx-tabflow[^{]*\{[^}]*white-space:\s*(pre|nowrap)\b/)
+    expect(css).toMatch(/\.lbx-tabfill\{[^}]*border-bottom/)
+  })
+
+  it('leaves a numbered paragraph’s line as it was placed: its number is drawn before its words', () => {
+    const root = tree(`<p class="docx-num-3-0"><span>IC</span><span class="lbx-tab lbx-tab-0">\u2003</span><span class="lbx-tab lbx-tab-1">\u2003</span><span>${words}</span></p>`)
+    layoutTabs(root, plans)
+    expect(root.querySelector('p')!.getAttribute('style') ?? '').not.toContain('text-indent')
+    expect(root.querySelector('.lbx-tabflow')).toBeNull()
   })
 })

@@ -4,6 +4,7 @@ import type JSZip from 'jszip'
 import { trackedChanges, type TrackedChange } from './changeAuthors'
 import { footnoteNumbering, markNoteRefs, type NoteNumbering } from './noteMarks'
 import { markPositionalTabs } from './tabStops'
+import { foldLevelOverrides } from './numberCounters'
 import {
   convertMoves,
   expandSimpleFields,
@@ -75,6 +76,13 @@ export async function prepareDocx(zip: JSZip, documentXml: string, original: Arr
   const formatMarks = [...body.formatMarks]
   // positional tabs drawn (tabStops.ts): in the copy docx-preview reads, not in the text checked
   zip.file('word/document.xml', markPositionalTabs(body.xml), STORED)
+
+  // a list that replaces a whole level gets its own copy of its numbering (numberCounters.ts)
+  const numberingXml = await zip.file('word/numbering.xml')?.async('string')
+  if (numberingXml) {
+    const folded = foldLevelOverrides(numberingXml)
+    if (folded !== numberingXml) zip.file('word/numbering.xml', folded, STORED)
+  }
 
   const partChanges: TrackedChange[][] = []
   const names = Object.keys(zip.files).filter((name) => /^word\/[^/]+\.xml$/i.test(name) && name !== 'word/document.xml').sort()

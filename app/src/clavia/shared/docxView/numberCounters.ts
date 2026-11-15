@@ -8,7 +8,12 @@
 //   to its start (orphanLevels, on the parsed tree).
 // - A level's start can be changed for one list (w:num/w:lvlOverride/w:startOverride);
 //   docx-preview read only the abstract level's start (applyStartOverrides).
-// - A paragraph restarts EVERY deeper level, not only the next one (deeperResetCss).
+// - A paragraph restarts EVERY deeper level, not only the next one (deeperResetCss), unless the
+//   deeper level says otherwise (w:lvlRestart: 0 never restarts, n restarts only after levels 1..n;
+//   levelRestarts).
+// - A list can replace a whole level (a w:lvl inside w:lvlOverride: "Part %1:" for one list of an
+//   "Article %1" numbering); docx-preview read only the abstract levels. Each such list is given
+//   its own copy of the abstract numbering before docx-preview reads it (foldLevelOverrides).
 import {
   indexLevels,
   indexStyles,
@@ -38,36 +43,126 @@ export function applyStartOverrides(doc: ParsedDocument, overrides: Map<string, 
   }
 }
 
+const NUM = /<w:num\b[^>]*\bw:numId="([^"]+)"[^>]*>([\s\S]*?)<\/w:num>/g
+const ABSTRACT = /<w:abstractNum\b[^>]*\bw:abstractNumId="([^"]+)"[^>]*>([\s\S]*?)<\/w:abstractNum>/g
+// a whole level: `<w:lvl ` (never <w:lvlText …/> and the like), to its own close
+const LEVEL = /<w:lvl\s[^>]*?\bw:ilvl="(\d+)"[^>]*>[\s\S]*?<\/w:lvl>/g
+const abstractIdOf = (num: string) => /<w:abstractNumId\b[^>]*\bw:val="([^"]+)"/.exec(num)?.[1]
+
+/**
+ * The numbering part with each list that replaces a whole level (w:lvlOverride holding a w:lvl)
+ * pointed at its own copy of its abstract numbering, the level replaced there. The list's
+ * w:startOverride stays where it is (startOverrides reads it, and it wins over the level's start).
+ * A part with no such list is returned as it is.
+ */
+export function foldLevelOverrides(numberingXml: string): string {
+  if (!/<w:lvlOverride\b[^>]*>(?:(?!<\/w:lvlOverride>)[\s\S])*?<w:lvl\s/.test(numberingXml)) return numberingXml
+  const abstracts = new Map<string, { open: string; body: string }>()
+  for (const a of numberingXml.matchAll(ABSTRACT)) abstracts.set(a[1], { open: a[0].slice(0, a[0].indexOf('>') + 1), body: a[2] })
+  const copies: string[] = []
+  const out = numberingXml.replace(NUM, (num: string, numId: string, inner: string) => {
+    const levels = new Map<number, string>()
+    const rest = inner.replace(/(<w:lvlOverride\b[^>]*>)([\s\S]*?)(<\/w:lvlOverride>)/g, (_o, open: string, body: string, close: string) =>
+      open + body.replace(LEVEL, (lvl: string, ilvl: string) => (levels.set(Number(ilvl), lvl), '')) + close,
+    )
+    const abstractId = abstractIdOf(inner)
+    const abstract = abstractId === undefined ? undefined : abstracts.get(abstractId)
+    if (levels.size === 0 || !abstract) return num
+    const copyId = `lbx${numId}`
+    let body = abstract.body.replace(LEVEL, (lvl: string, ilvl: string) => {
+      const own = levels.get(Number(ilvl))
+      if (own === undefined) return lvl
+      levels.delete(Number(ilvl))
+      return own
+    })
+    // a level the abstract numbering does not have is added to the copy
+    body += [...levels.values()].join('')
+    copies.push(`${abstract.open.replace(/\bw:abstractNumId="[^"]+"/, `w:abstractNumId="${copyId}"`)}${body}</w:abstractNum>`)
+    const pointed = rest.replace(/(<w:abstractNumId\b[^>]*\bw:val=")[^"]+"/, `$1${copyId}"`)
+    return num.replace(inner, () => pointed)
+  })
+  if (copies.length === 0) return numberingXml
+  // abstract numberings come before the lists, as Word writes them
+  const first = out.search(/<w:num\b/)
+  return first < 0 ? out : out.slice(0, first) + copies.join('') + out.slice(first)
+}
+
+/** Each list level's w:lvlRestart, by `numId:level` (0: never restarts; n: restarts only after levels 1..n). */
+export function levelRestarts(numberingXml: string): Map<string, number> {
+  const out = new Map<string, number>()
+  if (!numberingXml.includes('<w:lvlRestart')) return out
+  const byAbstract = new Map<string, [number, number][]>()
+  for (const a of numberingXml.matchAll(ABSTRACT)) {
+    const levels: [number, number][] = []
+    for (const l of a[2].matchAll(LEVEL)) {
+      const restart = /<w:lvlRestart\b[^>]*\bw:val="(\d+)"/.exec(l[0])?.[1]
+      if (restart !== undefined) levels.push([Number(l[1]), Number(restart)])
+    }
+    if (levels.length > 0) byAbstract.set(a[1], levels)
+  }
+  for (const n of numberingXml.matchAll(NUM)) {
+    const id = abstractIdOf(n[2])
+    for (const [level, restart] of (id === undefined ? undefined : byAbstract.get(id)) ?? []) out.set(`${n[1]}:${level}`, restart)
+  }
+  return out
+}
+
+/** Each list level's w:lvlRestart put on its parsed level (read by deeperResetCss and orphanLevels). */
+export function applyLevelRestarts(doc: ParsedDocument, restarts: Map<string, number>): void {
+  if (restarts.size === 0) return
+  for (const level of doc.numberingPart?.domNumberings ?? []) {
+    const restart = restarts.get(`${level.id}:${level.level ?? 0}`)
+    if (restart !== undefined) level.restart = restart
+  }
+}
+
 const counter = (className: string, numId: string, level: number) => `${className}-num-${numId}-${level}`
 
-/** The levels of each list, by numId: start and whether docx-preview draws it (by level). */
-function listLevels(doc: ParsedDocument): Map<string, Map<number, number>> {
-  const out = new Map<string, Map<number, number>>()
+interface ListLevel {
+  start: number
+  /** w:lvlRestart: 0 never restarts; n restarts only after a paragraph at levels 1..n (ilvl < n) */
+  restart?: number
+}
+
+/** The levels of each list, by numId: start and restart rule (by level). */
+function listLevels(doc: ParsedDocument): Map<string, Map<number, ListLevel>> {
+  const out = new Map<string, Map<number, ListLevel>>()
   for (const level of doc.numberingPart?.domNumberings ?? []) {
     if (level.id === undefined) continue
     let levels = out.get(level.id)
     if (!levels) out.set(level.id, (levels = new Map()))
-    levels.set(level.level ?? 0, level.start ?? 1)
+    levels.set(level.level ?? 0, { start: level.start ?? 1, restart: level.restart })
   }
   return out
 }
 
-/** The resets a paragraph at `level` makes: every deeper level back to start - 1. */
-function deeperResets(className: string, numId: string, level: number, levels: Map<number, number>): string[] {
+/** Whether a paragraph at `level` restarts a deeper level, as the deeper level's w:lvlRestart says. */
+const restartsAfter = (deeper: ListLevel, level: number) => deeper.restart === undefined || level < deeper.restart
+
+/** The resets a paragraph at `level` makes: every deeper level its restart rule allows, back to start - 1. */
+function deeperResets(className: string, numId: string, level: number, levels: Map<number, ListLevel>): string[] {
   const out: string[] = []
-  for (const [deeper, start] of [...levels].sort((a, b) => a[0] - b[0])) {
-    if (deeper > level) out.push(`${counter(className, numId, deeper)} ${start - 1}`)
+  for (const [deeper, def] of [...levels].sort((a, b) => a[0] - b[0])) {
+    if (deeper > level && restartsAfter(def, level)) out.push(`${counter(className, numId, deeper)} ${def.start - 1}`)
   }
   return out
 }
 
-/** A rule per list level restarting every deeper level (placed after docx-preview's numbering sheet). */
+/**
+ * A rule per list level restarting the deeper levels (placed after docx-preview's numbering sheet,
+ * which resets only the next level, always): written where that differs, `none` where a level
+ * resets nothing but docx-preview reset the next one.
+ */
 export function deeperResetCss(doc: ParsedDocument, className: string): string {
   const rules: string[] = []
   for (const [numId, levels] of listLevels(doc)) {
-    for (const level of levels.keys()) {
+    for (const level of [...levels.keys()].sort((a, b) => a - b)) {
       const resets = deeperResets(className, numId, level, levels)
-      if (resets.length > 1) rules.push(`p.${counter(className, numId, level)}{counter-set:${resets.join(' ')}}`)
+      const next = levels.get(level + 1)
+      const drawn = next ? [`${counter(className, numId, level + 1)} ${next.start - 1}`] : []
+      if (resets.join(' ') === drawn.join(' ')) continue
+      if (resets.length > 0) rules.push(`p.${counter(className, numId, level)}{counter-set:${resets.join(' ')}}`)
+      else if (drawn.length > 0) rules.push(`p.${counter(className, numId, level)}{counter-set:none}`)
     }
   }
   return rules.join('\n')
@@ -103,13 +198,16 @@ export function orphanLevels(doc: ParsedDocument, className: string): number {
     for (const m of level.def.levelText.matchAll(/%(\d)/g)) {
       const shown = Number(m[1]) - 1
       if (shown >= level.level || seen.has(shown)) continue
-      const start = levels.get(shown)
+      const start = levels.get(shown)?.start
       if (start === undefined) continue
       sets.push(`${counter(className, level.numId, shown)} ${start}`)
       seen.add(shown)
     }
     seen.add(level.level)
-    for (const deeper of [...seen]) if (deeper > level.level) seen.delete(deeper)
+    for (const deeper of [...seen]) {
+      const def = levels.get(deeper)
+      if (deeper > level.level && (!def || restartsAfter(def, level.level))) seen.delete(deeper)
+    }
     if (sets.length === 0) continue
     const resets = deeperResets(className, level.numId, level.level, levels)
     el.cssStyle = { ...el.cssStyle, 'counter-set': [...sets, ...resets].join(' ') }

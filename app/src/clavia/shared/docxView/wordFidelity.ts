@@ -12,7 +12,7 @@ import type JSZip from 'jszip'
 import { floorAtLeastLineHeights } from './atLeastSpacing'
 import { chooseHeadersAndFooters, type SectionRefs } from './headerFooterChoice'
 import { fillNoteMarks, footnoteNumbering, noteCss, type NoteNumbering } from './noteMarks'
-import { applyStartOverrides, deeperResetCss, orphanLevels, startOverrides } from './numberCounters'
+import { applyLevelRestarts, applyStartOverrides, deeperResetCss, levelRestarts, orphanLevels, startOverrides } from './numberCounters'
 import { numberFontsFromRuns, paragraphFontCss } from './numberFonts'
 import type { ParsedDocument } from './parsedTree'
 import { collectSectionProps } from './sectionInheritance'
@@ -36,6 +36,7 @@ export async function fixParsedTree(parsed: unknown, zip: JSZip, className: stri
 
   chooseHeadersAndFooters(collectSectionProps(doc) as SectionRefs[], doc.settingsPart?.settings?.evenAndOddHeaders ?? false)
   applyStartOverrides(doc, startOverrides(numberingXml))
+  applyLevelRestarts(doc, levelRestarts(numberingXml))
   orphanLevels(doc, className)
   const { plans, numberWidths } = planTabs(doc)
   return {

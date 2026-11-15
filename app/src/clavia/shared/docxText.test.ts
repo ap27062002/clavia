@@ -27,6 +27,30 @@ describe('docxBodyText (LB-140)', () => {
     expect(docxBodyText(xml)).toBe('Cap1')
   })
 
+  // A text box is written twice: Word's shape (mc:Choice) and an older copy (mc:Fallback).
+  // docx-preview supports no Choice and draws the Fallback, so its words count once (loop2 bug hunt:
+  // a false "may not match" banner on every World Bank template).
+  it('counts a text box written as mc:Choice and mc:Fallback once, as docx-preview draws its Fallback', () => {
+    const box = (words: string) => `<w:txbxContent><w:p><w:r><w:t>${words}</w:t></w:r></w:p></w:txbxContent>`
+    const xml = doc(
+      '<w:p><w:r><w:t>March 2025</w:t></w:r><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing>' +
+        box('Choice words') +
+        '</w:drawing></mc:Choice><mc:Fallback><w:pict>' +
+        box('Fallback words') +
+        '</w:pict></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>Next</w:t></w:r></w:p>',
+    )
+    expect(docxBodyText(xml)).toBe('March 2025Fallback wordsNext')
+  })
+
+  it('reads a text box nested in a Fallback’s text box, and draws nothing for a Choice with no Fallback', () => {
+    const xml = doc(
+      '<w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:t>A</w:t><mc:AlternateContent><mc:Choice Requires="wps"><w:t>B</w:t></mc:Choice><mc:Fallback><w:t>C</w:t></mc:Fallback></mc:AlternateContent></mc:Choice>' +
+        '<mc:Fallback><w:t>D</w:t><mc:AlternateContent><mc:Choice Requires="wps"><w:t>E</w:t></mc:Choice><mc:Fallback><w:t>F</w:t></mc:Fallback></mc:AlternateContent></mc:Fallback></mc:AlternateContent></w:r>' +
+        '<w:r><mc:AlternateContent><mc:Choice Requires="wpc"><w:t>G</w:t></mc:Choice></mc:AlternateContent></w:r><w:r><w:t>H</w:t></w:r></w:p>',
+    )
+    expect(docxBodyText(xml)).toBe('DFH')
+  })
+
   it('decodes XML entities', () => {
     expect(docxBodyText(doc('<w:p><w:r><w:t>Pine &amp; Rowe &#8220;NDA&#x201D;</w:t></w:r></w:p>'))).toBe(
       'Pine & Rowe “NDA”',

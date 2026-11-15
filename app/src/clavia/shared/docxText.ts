@@ -9,7 +9,9 @@
 //     … or *, †, …; none when they restart each page, as the page they land on is not known here),
 //     endnote references as their running number;
 //   - <w:delText> (deleted tracked text) and field instructions (<w:instrText>) left out,
-//     because neither is drawn.
+//     because neither is drawn;
+//   - of each mc:AlternateContent (a text box written as Word's shape and again as an older copy),
+//     only the mc:Fallback, the one docx-preview draws (withFallbacksOnly).
 // Line and page breaks draw no text, so they add nothing here either.
 
 import { formatNoteNumber, type NoteNumbering } from './docxView/noteMarks'
@@ -46,6 +48,31 @@ function withoutEquations(body: string): string {
   }
 }
 
+const ALTERNATE = /<(\/?)mc:(AlternateContent|Choice|Fallback)\b[^>]*?(\/?)>/g
+
+/**
+ * The body with each mc:AlternateContent's mc:Choice cut out, keeping its mc:Fallback. docx-preview
+ * supports no Choice (its list of supported namespaces is empty), so it always draws the Fallback,
+ * or nothing when there is none: a text box counted from both drew a false "may not match" warning
+ * on every World Bank template (loop2 bug hunt). One forward scan; a Choice inside a Fallback is cut
+ * too, and markup that never closes a Choice drops what follows it, as nothing after it is drawn.
+ */
+function withFallbacksOnly(body: string): string {
+  if (!body.includes('<mc:AlternateContent')) return body
+  let out = ''
+  let from = 0
+  let dropping = 0
+  for (const m of body.matchAll(ALTERNATE)) {
+    const [tag, closing, name, selfClosing] = m
+    if (dropping === 0) out += body.slice(from, m.index)
+    from = m.index + tag.length
+    if (name !== 'Choice' || selfClosing) continue
+    dropping += closing ? -1 : 1
+    if (dropping < 0) dropping = 0
+  }
+  return dropping === 0 ? out + body.slice(from) : out
+}
+
 /**
  * The body text of a document.xml, as docx-preview draws it. With `movesDrawn`, words moved away
  * (w:moveFrom) are left out: the view draws them struck through, as a deletion (LB-506).
@@ -53,7 +80,7 @@ function withoutEquations(body: string): string {
 export function docxBodyText(documentXml: string, { movesDrawn = false, footnotes: notes }: { movesDrawn?: boolean; footnotes?: NoteNumbering } = {}): string {
   // a paragraph's tab STOPS (<w:tabs><w:tab w:pos=…/></w:tabs>) are not tab characters: left out
   let body = (documentXml.match(/<w:body>([\s\S]*)<\/w:body>/)?.[1] ?? '').replace(/<w:tabs>[\s\S]*?<\/w:tabs>/g, '')
-  body = withoutEquations(body)
+  body = withFallbacksOnly(withoutEquations(body))
   if (movesDrawn) body = body.replace(/<w:moveFrom\b[^>]*?(?:\/>|>[\s\S]*?<\/w:moveFrom>)/g, '')
   let out = ''
   let footnotes = 0
