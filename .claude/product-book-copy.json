@@ -1,6 +1,6 @@
 {
-  "claude_md": "0e736cbca1abfd3d6a54eb7089c4d68c3f474d3e12949d51db2dc1ce72212b8b",
-  "commit": "bb9c95b2e43de80e0e35002ac77a350b712a8fff",
+  "claude_md": "ce1ec51c4f308c22883f41994af7a4d64d61d1c3a6ca5f70d5edbd6d2e1a6e5e",
+  "commit": "029cf5696368a6e25b4d762359ea22f82ac0c8fa",
   "files": {
     "scripts/add_finding.py": "3fedd586f7f53512b060b777503fe75e45854ba01ed102d5d6ced05b8dd63b3e",
     "scripts/check_cards.py": "0fa5c61c96ecfc5fdda039ece70762a81f6ace34a94eb32d8c63bbf81965eea5",
@@ -796,17 +796,17 @@
     "skills/write-prd/readers/unifyapps/test_read.py": "1fc341b0e1929b209827fc05f0a9c280031bce3616ac589bd759b77985ddf5b2",
     "skills/write-prd/readers/unifyapps/tsread.py": "d2763f2b911f08af5068ba839d214373f1adcf8a1bc89ce8d01816b8a8cb046e",
     "skills/write-prd/request-template.md": "49a69f0e807115cd21d69f63df70bf8ccb8440af69e3e1f2cfa036253a1f4c12",
-    "skills/write-proofs/SKILL.md": "da21a7f431af3eae3b26e00e1131bc1940d4026f9bbc762af33c84de14cca0df",
+    "skills/write-proofs/SKILL.md": "2213c3154ba8a6492a881460b3795345993c5bbccb2f402ded0e26371ec0be74",
     "skills/write-proofs/agents/proof-reviewer.md": "480fe05f87efda20287d386a1665639685a409113b3498ebd3b9d7d6110224dd",
     "skills/write-proofs/agents/proof-writer.md": "ab4b64d66340bdd4ebe6d028d5f95d79ba9229f91e2b47c29fc3c6d2b6f95fed",
     "skills/write-proofs/scripts/common.py": "3a44a1da269c3094a016210abf8522d1520d0d4785980ba3e2eac4dc06589f5c",
-    "skills/write-proofs/scripts/feature_proofs.py": "012a56cbb7abd5a86bdb68de047a5b411285fe33975b040b9c8d06a7cdb5db5b",
-    "skills/write-proofs/scripts/test_feature_proofs.py": "08d82684b60ad59e2a47e3334ea71f3ee5cab2282f593b2c68c074e3fc5d4302",
+    "skills/write-proofs/scripts/feature_proofs.py": "2051dbd37b914e50999bf9fac7d4d5ff4db41cf771eee2406f2db4ec95006bc9",
+    "skills/write-proofs/scripts/test_feature_proofs.py": "1cd928425f3c92d7ebf54455ada5f736420c24c06545b0e043726844054f2fa3",
     "skills/write-proofs/templates/proof-review.md": "e52d305fd61eec72144b1b12867fd2a2f1f70c87326d60a4d70263b020ed1c10"
   },
   "note": "Made by scripts/copy_to_app.py in the product-book plugin. Never edit the copy: change the plugin repo, and its GitHub Action opens a PR here.",
   "repo": "unify-apps/product-book",
-  "version": "0.67.0",
+  "version": "0.67.1",
   "workflows": {
     ".github/workflows/product-book-check.yml": "28d79c9c4dea751af5c2507596067cc11624bb091d3e52d793d665e63af36e59"
   }

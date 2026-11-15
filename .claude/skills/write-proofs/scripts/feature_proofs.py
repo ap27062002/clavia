@@ -187,6 +187,22 @@ def free_text(field):
     return not SYSTEM_WRITES.search(meaning) or bool(PERSON_WRITES.search(meaning))
 
 
+# a rule id inside a field's meaning cell: the action is the part before ".r."
+RULE_IN_MEANING = re.compile(r"\b([a-z0-9-]+\.[a-z0-9-]+)\.r\.[a-z0-9-]+")
+
+
+def typed_by(field, action):
+    """True unless the field's meaning says this action writes the field with no person typing it. A meaning
+    often names each writer in its own clause, split by ';', with its rule id ("a person may type any name over it
+    (task.rename.r.sets-the-name); and adding a task fills it from the project's next number
+    (task.create.r.project-active)"). When clauses name this action's rules, and none of them says a person
+    writes or types (PERSON_WRITES), the action fills the field itself: nobody types 60 characters into it there,
+    so no honest P30 row exists. An action no clause names keeps P30."""
+    mine = [c for c in (field.get("meaning", "")).split(";")
+            if any(m.group(1) == action for m in RULE_IN_MEANING.finditer(c))]
+    return not mine or any(PERSON_WRITES.search(c) for c in mine)
+
+
 def feature_rules(B, feature):
     """The rule ids whose feature is this feature page (levels.feature_of_block: the rule's own `feature:`,
     else its action's home)."""
@@ -439,7 +455,8 @@ def untyped_actions(B, rows, feature, only=None):
             continue    # every rule of the action waits on a question, so no row can type into it yet
         screens = {screen_of(B, c) for c in actions[a].get("started_from", []) if c in B["controls"]
                    and not NO_PERSON_START.search(B["controls"][c].get("control (words shown)") or "")} - {None}
-        typed = sorted(f for f in actions[a].get("writes_fields", []) if free_text(B["fields"].get(f) or {}))
+        typed = sorted(f for f in actions[a].get("writes_fields", [])
+                       if free_text(B["fields"].get(f) or {}) and typed_by(B["fields"].get(f) or {}, a))
         named = {f: (B["fields"][f].get("name") or "").strip() for f in typed}
         if screens and typed and not any(types_fast(t, e, screens, f, named[f]) for t, e in mine for f in typed):
             out.append(f"{a} writes {', '.join(typed)} from {', '.join(sorted(screens))}, and no row types "

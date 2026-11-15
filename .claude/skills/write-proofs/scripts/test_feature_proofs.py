@@ -1013,6 +1013,24 @@ got = p30_items(b)
 ok("planted: a note a person writes still fires P30, even when its meaning names a run",
    any("task.f.note" in i for i in got), got)
 
+# a field people type into elsewhere, which this action fills by itself: its meaning names this action's rule in a
+# clause that says the system writes it, so nobody types there and P30 does not ask this action
+for meaning, fires, name in (
+        ("the task's short name; a person may type any name over it (task.rename.r.sets-the-name); and adding a task "
+         "fills it from the project's next number (task.create.r.project-active)", False,
+         "task.create only fills a field people type elsewhere (its clause names no person): P30 does not fire"),
+        ("the task's short name; a person types it in the Add task form (task.create.r.project-active)", True,
+         "planted: the clause naming task.create says a person types it: P30 still fires"),
+        ("the task's short name; a person may type any name over it (task.rename.r.sets-the-name)", True,
+         "planted: no clause names task.create, so P30 still asks it"),
+        ("the task's short name; adding a task fills it from a number (task.create.r.project-active); "
+         "and a person may type over it when adding (task.create.r.project-active)", True,
+         "planted: one clause naming task.create says a person types it: P30 still fires")):
+    b = fresh()
+    only_writes(b, "task.f.short", meaning)
+    got = p30_items(b)
+    ok(name, any("task.f.short" in i for i in got) == fires, got)
+
 ADD_TASK = "| screen.task-board.add-task | Add task | top of the board | task.create |"
 for words in ("On load: board sync", "Timer: board sync"):
     b = fresh()
