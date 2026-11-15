@@ -21,6 +21,7 @@ import { ChoiceMenu, Popover, TICK, useMenuAnchor } from '@/clavia/shared/Menus'
 import { DatePicker } from '@/clavia/shared/DatePicker'
 import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { Tip } from '@/clavia/shared/Tip'
+import { Tile } from '@/clavia/shared/cells'
 import { StatusCell, SourceCell } from './marks'
 import {
   REPOSITORY_PAGE_SIZE,
@@ -439,6 +440,8 @@ function DocumentSwitcher({ current, onOpen }: { current: RepositoryDocument; on
           full name still reads on hover, as a styled tooltip (Tip), not only the title attribute */}
       <Tip label={current.name}>
         <button className="rqp-docsw" type="button" aria-haspopup="dialog" aria-expanded={!!anchor} onClick={open}>
+          {/* the file's tile before its name, as the prototype's switcher (proto:src/repository.js rpTile(d.ext)) */}
+          <Tile kind="file" ext={current.fileFormat === 'docx' ? 'doc' : current.fileFormat || 'pdf'} />
           <span className="rqp-doc-n">{current.name}</span>
           <span className="rqp-ver-c">
             <ChevDownIc />
@@ -777,6 +780,7 @@ function DocumentPage() {
         aria-valuemax={MAX_SPLIT}
         aria-valuenow={Math.round(split)}
         tabIndex={0}
+        data-dragging={dragging || undefined}
         onPointerDown={() => {
           setDragging(true)
         }}

@@ -59,10 +59,11 @@ import { saveFromUrl } from '@/lib/saveFile'
 import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
 import { Tile } from '@/clavia/shared/cells'
 import { monthGrid } from '@/clavia/shared/DatePicker'
-import { MoreDots, SearchGlyph, SortArrow } from '@/clavia/icons'
+import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 import { FoldButton, GroupButtonIcon, SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
 import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT } from '@/data/repositoryImport'
 import { UploadCards } from './RepositoryUploads'
+import { useFitColumns } from '@/clavia/shared/ListPage'
 import { useRepositoryUploads, type UploadsApi } from './uploadsContext'
 import {
   columnsFor,
@@ -89,6 +90,8 @@ import {
   type SeenCount,
 } from './repositoryView'
 import './repository.css'
+import sharepointLogo from '@/clavia/icons/brand/sharepoint.svg'
+import driveLogo from '@/clavia/icons/brand/drive.svg'
 
 /** How long the search box waits after the last keystroke before it reads, as Intake's does. */
 const SEARCH_PAUSE_MS = 300
@@ -123,9 +126,10 @@ const X = () => (
 /** A group header's picture: a building for a counterparty, layers for a type (legal-repository-document.r.a-group-header-says-its-name-and-count). */
 const GroupKindIc = ({ by }: { by: RepositoryGroupBy | '' }) =>
   groupPicture(by) === 'building' ? (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M2.5 14h11M3.5 14V3a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v11M10.5 6.5h1.5a1 1 0 0 1 1 1V14" />
-      <path d="M6 5h2M6 7.5h2M6 10h2" />
+    // the prototype's RP_BUILDING, on its 24 grid (proto:src/repository.js RP_BUILDING)
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 21h16M5.5 21V4.5A1.5 1.5 0 0 1 7 3h7.5A1.5 1.5 0 0 1 16 4.5V21M16 9.5h2.5A1.5 1.5 0 0 1 20 11v10" />
+      <path d="M9 7.5h3M9 11.5h3M9 15.5h3" />
     </svg>
   ) : (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -139,13 +143,6 @@ const Spinner = () => (
     <path d="M9 2a7 7 0 0 1 7 7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 )
-const UploadIc = () => (
-  <svg className="ico ico-14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 15.5V3.5M8 7.5l4-4 4 4" />
-    <path d="M4 14v5a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-5" />
-  </svg>
-)
-
 /** One batch's read, with the whole answer the first batch carries (counts, facets, groups, In process). */
 type ListBatchRead = BatchRead<RepositoryRow> & { answer?: RepositoryList; forbidden?: boolean; reason?: string; updatedAt?: number }
 
@@ -256,12 +253,13 @@ function Head({ uploads, uploadRef }: { uploads?: UploadsApi | null; uploadRef?:
   // (`sources.*.connectionId`), copy the picked files (a folder's PDF, DOC and DOCX) through the
   // uploader, and call add-files with source "sharepoint" / "google-drive" and `skipped`.
   const drives = [
-    uploads?.sources.sharepoint.connected && { label: 'SharePoint' },
-    uploads?.sources.googleDrive.connected && { label: 'Google Drive' },
-  ].filter((d): d is { label: string } => !!d)
+    uploads?.sources.sharepoint.connected && { label: 'SharePoint', img: sharepointLogo },
+    uploads?.sources.googleDrive.connected && { label: 'Google Drive', img: driveLogo },
+  ].filter((d): d is { label: string; img: string } => !!d)
   if (drives.length) {
-    items.push({ rule: true })
-    for (const d of drives) items.push({ label: d.label, disabled: true, why: NEXT, run: () => {} })
+    // the prototype's "Add from" label in place of a plain rule (proto:src/repository.js "Add from")
+    items.push({ head: 'Add from' })
+    for (const d of drives) items.push({ label: d.label, img: d.img, disabled: true, why: NEXT, run: () => {} })
   }
   return (
     <header className="lib-head pb-head">
@@ -280,7 +278,8 @@ function Head({ uploads, uploadRef }: { uploads?: UploadsApi | null; uploadRef?:
             setAnchor((a) => (a ? null : el))
           }}
         >
-          <UploadIc />
+          {/* the prototype's "+ Upload" (proto:src/repository.js mxCta('Upload'), the i-plus glyph), as the other list pages' New button */}
+          <NavIcon name="plus" className="ico ico-14" />
           Upload
         </button>
         {/* one file or many, PDF, DOC or DOCX, with no limit on the number or the size */}
@@ -617,7 +616,7 @@ function ConnectedList() {
     if (!pop) return null
     if (pop.key === 'group')
       return (
-        <Popover anchor={pop.anchor} onClose={closePop} className="mx-fpop is-one rp-gpop" label="Group">
+        <Popover anchor={pop.anchor} onClose={closePop} className="mx-fpop is-one rp-gpop" label="Group" alignRight>
           <div className="mx-fpop-secs" role="menu" aria-label="Group">
             <div className="mx-fpop-sec">
               {(['counterparty', 'type'] as const).map((k) => {
@@ -784,6 +783,11 @@ function ConnectedList() {
 
   // the table shows while it has In process rows or rows to draw
   const showTable = (body === 'rows' || inProcess.length > 0) && body !== 'forbidden' && body !== 'error' && body !== 'loading'
+  // each column as wide as its widest content and the space left shared out evenly, as the
+  // prototype's pbFitWatch does over RP_COLS (proto:src/repository.js); `--pb-cols` stays the
+  // start. Refit when the table shows, its columns change or the first rows arrive, never per batch.
+  const tableRef = useRef<HTMLDivElement>(null)
+  useFitColumns(tableRef, [showTable, keepGroups, cols.map((c) => c.key).join(), list.rows.length > 0, group])
 
   return (
     <div className="pb mx is-list rp">
@@ -793,6 +797,7 @@ function ConnectedList() {
       <div className={`pb-card has-filters rp-card${stale || heldView ? ' is-stale' : ''}`}>
         {toolbar}
         <div
+          ref={tableRef}
           className="pb-table rp-table"
           role="table"
           aria-label="Repository"

@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**350 confirmed, 0 still to check, 445 dropped.**
+**351 confirmed, 0 still to check, 445 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 345 |
+| normal | 346 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 206 |
+| rule-differs | 207 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -203,6 +203,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.repository-list-search | 1 |
 | slice.repository-list-source-order | 1 |
 | slice.repository-list-status-marks | 1 |
+| slice.repository-look-matches-prototype | 1 |
 | slice.repository-upload-progress-close | 1 |
 | slice.request-doc-playbook-ask-apply-control-places | 1 |
 | slice.request-doc-playbook-ask-ask-tab-control-places | 2 |
@@ -228,7 +229,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 36 |
 | part-2-playbooks | 71 |
 | part-4-requests | 125 |
-| part-6-vault | 65 |
+| part-6-vault | 66 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -242,7 +243,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (345)
+## Confirmed: normal (346)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -535,6 +536,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.group-picture-two-boxes | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | the Group button's stack picture is two rounded boxes of one size, one over the other (pm:answers.md "two rounded boxes of one size, one over the other, before the word Group"; Atlas LB-851) | before this fix the Group button drew a pile of three sheets (a diamond over two V lines), the same pile a type group header shows; marks.tsx GroupButtonIcon now draws the two boxes | fe:clavia/repository/marks.tsx "export const GroupButtonIcon = () => (" | slice.repository-list-group-look-2 |
 | rule-differs:legal-repository-document.r.what-the-switcher-lists.open-document-tick | rule-differs | legal-repository-document.r.what-the-switcher-lists | the switcher keeps the open document in its list, with a tick at the end of its row (pm:answers.md "Option A, just a tick mark at the end of selected document would suffice."; Atlas LB-858) | the switcher listed the open document with no visible mark on its row | fe:clavia/repository/RepositoryDocumentPage.tsx "just a tick mark at the end of selected document would suffice" | slice.repository-details-switcher-tick |
 | rule-differs:legal-repository-document.set-end-date.r.clear-empties-the-end-date.list-reads-again | rule-differs | legal-repository-document.set-end-date.r.clear-empties-the-end-date | a cleared End date shows under No end date of its own; read back, the person goes back to the list and the row shows End date "—" and the End date chip counts it under No end date of its own (legal-repository-document.set-end-date.x.a-wrong-end-date-is-cleared); a picked day reads the same way back on the list (legal-repository-document.set-end-date.x.a-dpa-gets-its-end-date) | after a save the details page reads only its own document again; the list's answers stay in the query cache for 30 seconds (the SDK's staleTime), so going back within that time shows the old End date, status and End date chip counts until a new sort, filter or grouping asks again (Atlas LB-845, LB-846, LB-847) | fe:clavia/repository/RepositoryDocumentPage.tsx "void doc.refetch()" | slice.repository-end-date-list-and-menu |
+| rule-differs:legal-repository-import.add-from-connection.t.sharepoint.add-from-head | rule-differs | legal-repository-import.add-from-connection.t.sharepoint | legal-repository-import.add-from-connection.t.sharepoint / .t.google-drive: "SharePoint, under Add from" / "Google Drive, under Add from"; prd/screens/part-6-vault.md screen.repository-upload-menu.sharepoint / .google-drive: "the Upload menu, under the label Add from" | the Upload menu listed a connected drive under a plain rule separator, with the bare label ("SharePoint" or "Google Drive"), disabled, no "Add from" heading and no brand logo | fe:clavia/repository/RepositoryListScreen.tsx "items.push({ rule: true })" | slice.repository-look-matches-prototype |
 | rule-differs:legal-repository-import.add-from-device.r.leaving-while-files-are-sent | rule-differs | legal-repository-import.add-from-device.r.leaving-while-files-are-sent | the rule names no group size for add-files; each part sent through the uploader is imported (add-files) as soon as it is sent, so a person who leaves part way loses only the files not yet sent (Atlas LB-811) | on main, files are grouped into parts of SEND_PART (3) before each add-files call, so a part of up to 3 files is added in one call; the backend's 14 Nov fix (Atlas LB-811, backend PR unify-apps/uacode#61393) wants one add-files call per file, made as each file finishes uploading, the first call starting the batch and every later call joining it with `batch` | fe:data/repositoryImport.ts "export const SEND_PART = 3" | slice.repository-import-add-files-per-file |
 | rule-differs:screen.repository-details.how-records-open | rule-differs | screen.repository-details | The switcher opens another document in place: When a Legal user picks a document in the switcher (opened from the document's name), the system shall open that document's details page in place; the switcher lists documents by name with "<Counterparty> · <Type>", narrows as its search is typed, and says "No documents match." when nothing does. | the app has no Repository details page and no switcher, so no record opens another document in place; the rail still holds the old Vault item, hidden this phase, and no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-details-switcher |
 | rule-differs:screen.repository-list.how-records-open | rule-differs | screen.repository-list | The details page replaces the list, and closing it gives the list back as it was: When a Legal user opens a document (a row click, Enter on a row, or View details), the system shall show its details page in place of the list with the navigation kept, and on "← Repository", × or Escape shall bring the list back with its filters, search, grouping and sort as they were; Escape shall first close any open menu, editor, calendar or dialog. | the app has no Repository list, so no row opens a details page in place and nothing brings the list back; /vault opens the old Vault sample page, hidden this phase, and no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-list-table |

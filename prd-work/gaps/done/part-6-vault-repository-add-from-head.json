@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-import.add-from-connection.t.sharepoint.add-from-head",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-import.add-from-connection.t.sharepoint",
+  "part": "part-6-vault",
+  "target_says": "legal-repository-import.add-from-connection.t.sharepoint / .t.google-drive: \"SharePoint, under Add from\" / \"Google Drive, under Add from\"; prd/screens/part-6-vault.md screen.repository-upload-menu.sharepoint / .google-drive: \"the Upload menu, under the label Add from\"",
+  "code_does": "the Upload menu listed a connected drive under a plain rule separator, with the bare label (\"SharePoint\" or \"Google Drive\"), disabled, no \"Add from\" heading and no brand logo",
+  "source": "fe:clavia/repository/RepositoryListScreen.tsx \"items.push({ rule: true })\"",
+  "severity": "normal",
+  "slice": "slice.repository-look-matches-prototype",
+  "feature": "feat.repository-add.scope.add-from-drive",
+  "level": "",
+  "status": "confirmed",
+  "reason": "a code bug, the book is right: the screen text and screens inventory already name the heading \"Add from\" over SharePoint and Google Drive; the Upload menu's code showed them under a plain rule, with no heading and no logo",
+  "found_by": "dev-loop fix/repository-match-prototype",
+  "hint": "",
+  "keep_near": ""
+ }
+]

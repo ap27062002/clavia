@@ -131,9 +131,12 @@
    "<Counterparty> · <Status>" under it, then a clear gap before Document Fields (LB-857) */
 .rqp.rp-doc .rp-title { margin-bottom: 6px; }
 .rp-fields { margin-top: 24px; }
-.rp-divider { position: relative; cursor: col-resize; background: var(--line); touch-action: none; }
-.rp-divider:hover, .rp-divider:focus-visible { background: var(--line-strong); outline: 0; }
+/* unseen until a pointer finds it: a 2px line on hover or drag, as the prototype's .rqp-split (proto:src/modules.css) */
+.rp-divider { position: relative; cursor: col-resize; background: transparent; touch-action: none; }
 .rp-divider::before { content: ''; position: absolute; inset: 0 -4px; }
+.rp-divider::after { content: ''; position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: transparent; transition: background var(--fast) var(--ease); }
+.rp-divider:hover::after, .rp-divider:focus-visible::after, .rp-divider[data-dragging="true"]::after { background: #CFC9BF; }
+.rp-divider:focus-visible { outline: 0; }
 
 /* The switcher button (item 9): the left of the header takes the free width, but the button
    itself is only as wide as the name (so its hover is too), truncating only when the name is

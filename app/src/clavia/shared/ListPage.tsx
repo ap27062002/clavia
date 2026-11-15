@@ -164,7 +164,7 @@ interface ListPageProps<T> extends Omit<ListTableProps<T>, 'label'> {
 /* pbFit, ported: every column as wide as its widest content, the widest one
    gives way first when space is short, and the space left over is shared equally
    between the columns. Also measures the sticky offsets for the list page. */
-function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: unknown[], shrinkTo?: number) {
+export function useFitColumns(tableRef: React.RefObject<HTMLDivElement | null>, deps: unknown[], shrinkTo?: number) {
   useLayoutEffect(() => {
     const table = tableRef.current
     if (!table) return

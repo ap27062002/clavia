@@ -1,0 +1,62 @@
+{
+ "slice": "slice.repository-look-matches-prototype",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-15T15:05:00Z",
+ "seeds": [
+  "legal-repository-import.add-from-connection.t.sharepoint",
+  "legal-repository-import.add-from-connection.t.google-drive"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-import",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "thing of the seed screen-text rows"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-connection",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-import/add-from-connection.md",
+   "why": [
+    "home action (feature: feat.repository-add.scope.add-from-drive) of the seed rows; ours: no-code-yet, unchanged"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-connection.t.sharepoint",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-import/add-from-connection.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-connection.t.google-drive",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-import/add-from-connection.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.repository-upload-menu.sharepoint",
+   "kind": "screen",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "the screens inventory's own words for the same control: \"under the label Add from\""
+   ]
+  },
+  {
+   "id": "screen.repository-upload-menu.google-drive",
+   "kind": "screen",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "the screens inventory's own words for the same control: \"under the label Add from\""
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

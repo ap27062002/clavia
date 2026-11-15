@@ -55,6 +55,8 @@ export const MI = ({ g }: { g: GlyphKey }) => (
 
 export type MenuEntry =
   | { rule: true }
+  /** a small label over the rows after it, e.g. the Repository upload menu's "Add from" */
+  | { head: string }
   | {
       label: string
       icon?: GlyphKey
@@ -146,6 +148,10 @@ export default function PopMenu({
       {items.map((it, i) =>
         'rule' in it ? (
           <div key={i} className="menu-rule" />
+        ) : 'head' in it ? (
+          <div key={i} className="menu-h">
+            {it.head}
+          </div>
         ) : (
           <button
             key={it.label}
