@@ -3,7 +3,7 @@
 // heights (pure), and the split itself on a tree shaped as docx-preview draws it. happy-dom has no
 // layout, so heights are given; the measuring is checked in a real browser.
 import { describe, expect, it } from 'vitest'
-import { BandChooser, bandKind, drawnScale, refFor, sharePictures, headingRowFlags, KEEP_NEXT_CLASS, markHeadingRows, markKeepNext, matchesNothing, planBreaks, REPEAT_ATTR, splitPage, type Unit } from './paginate'
+import { BandChooser, bandKind, columnFrames, drawnScale, mergeOrigins, refFor, sharePictures, headingRowFlags, KEEP_NEXT_CLASS, markHeadingRows, markKeepNext, matchesNothing, planBreaks, REPEAT_ATTR, splitPage, type Unit } from './paginate'
 
 const block = (top: number, bottom: number, more: Partial<Unit> = {}): Unit => ({ top, bottom, keepNext: false, ...more })
 const row = (table: number, index: number, top: number, bottom: number, more: Partial<Unit> = {}): Unit => ({
@@ -54,6 +54,27 @@ describe('planBreaks: where each new page begins', () => {
   it('never breaks inside a cell merged down several rows', () => {
     const units = [row(0, 0, 0, 100), row(0, 1, 100, 200), row(0, 2, 200, 300, { joined: true })]
     expect(planBreaks(units, 250)).toEqual([1])
+  })
+
+  it('breaks inside a merged cell taller than a page, rather than leave the page before almost empty', () => {
+    // c3-tables: a cell merged down 20 long rows moved whole to the next page, leaving two rows behind
+    const merged = { mergeBottom: 750 }
+    const units = [
+      block(0, 150),
+      row(0, 0, 150, 200, merged),
+      row(0, 1, 200, 300, { joined: true, ...merged }),
+      row(0, 2, 300, 400, { joined: true, ...merged }),
+      row(0, 3, 400, 500, { joined: true, ...merged }),
+      row(0, 4, 500, 600, { joined: true, ...merged }),
+      row(0, 5, 600, 700, { joined: true, ...merged }),
+    ]
+    expect(planBreaks(units, 300)).toEqual([3, 6])
+  })
+
+  it('still moves a merged cell whole when its rows fit on the next page', () => {
+    const merged = { mergeBottom: 350 }
+    const units = [block(0, 150), row(0, 0, 150, 250, merged), row(0, 1, 250, 350, { joined: true, ...merged })]
+    expect(planBreaks(units, 300)).toEqual([1])
   })
 })
 
@@ -106,6 +127,56 @@ describe('splitPage: the page cut where the plan says', () => {
     expect(second.querySelectorAll('tr')[1].hasAttribute(REPEAT_ATTR)).toBe(false)
   })
 
+  it('keeps a merged cell’s column on the next page: an empty cell in its place, with its borders', () => {
+    // c3-tables p4: the merged first column was hidden on the continuation and every cell moved left
+    const root = tree(
+      page(
+        '<article><table><tbody><tr><td>H1</td><td>H2</td></tr>' +
+          '<tr><td rowspan="3" class="c" style="border: 1px solid red; width: 50pt;">M</td><td>a</td></tr>' +
+          '<tr><td style="display: none;"><p></p></td><td>b</td></tr>' +
+          '<tr><td style="display: none;"><p></p></td><td>c</td></tr></tbody></table></article>',
+      ),
+    )
+    const section = root.querySelector('section')!
+    const rows = [...section.querySelectorAll('tr')] as HTMLElement[]
+    const origins = mergeOrigins(rows)
+    expect(origins.get(2)?.map((o) => o.originRow)).toEqual([1])
+    splitPage(section, [{ el: section.querySelector('table')!, row: rows[2], headerRows: 1, rowIndex: 2, standIns: origins.get(2) }])
+    const [first, second] = root.querySelectorAll('section')
+    expect((first.querySelector('td[rowspan]') as HTMLTableCellElement).rowSpan).toBe(1)
+    const standIn = second.querySelectorAll('tr')[1].children[0] as HTMLTableCellElement
+    expect(standIn.style.display).toBe('')
+    expect(standIn.style.border).toBe('1px solid red')
+    expect(standIn.className).toBe('c')
+    expect(standIn.rowSpan).toBe(2)
+    expect(standIn.textContent).toBe('')
+    expect(texts(root)).toEqual(['header:Head|article:H1H2Ma|footer:Foot', 'header:Head|article:H1H2bc|footer:Foot'])
+  })
+
+  it('counts a merged cell’s rows right when one cell is cut twice', () => {
+    const body = ['<tr><td rowspan="5">M</td><td>0</td></tr>', ...[1, 2, 3, 4].map((i) => `<tr><td style="display: none;"></td><td>${i}</td></tr>`)].join('')
+    const root = tree(page(`<article><table><tbody>${body}</tbody></table></article>`))
+    const section = root.querySelector('section')!
+    const rows = [...section.querySelectorAll('tr')] as HTMLElement[]
+    const origins = mergeOrigins(rows)
+    const table = section.querySelector('table')!
+    splitPage(section, [
+      { el: table, row: rows[2], rowIndex: 2, standIns: origins.get(2) },
+      { el: table, row: rows[4], rowIndex: 4, standIns: origins.get(4) },
+    ])
+    const spans = [...root.querySelectorAll('section')].map((s) => (s.querySelector('tr')!.children[0] as HTMLTableCellElement).rowSpan)
+    expect(spans).toEqual([2, 2, 1])
+  })
+
+  it('leaves column-fill to the last part of a page in newspaper columns it cuts', () => {
+    const root = tree(page('<article style="column-count: 2; column-fill: auto;"><p>a</p><p>b</p><p>c</p></article>'))
+    const section = root.querySelector('section')!
+    const ps = [...section.querySelectorAll('p')].filter((p) => p.closest('article')) as HTMLElement[]
+    splitPage(section, [{ el: ps[1] }, { el: ps[2] }])
+    expect([...root.querySelectorAll('article')].map((a) => a.style.columnFill)).toEqual(['', '', 'auto'])
+    expect([...root.querySelectorAll('article')].map((a) => a.style.columnCount)).toEqual(['2', '2', '2'])
+  })
+
   it('keeps the footnotes with the first page, so their numbers stay in order', () => {
     const root = tree(page('<article><p>a</p><p>b</p></article><ol><li>note</li></ol>'))
     const section = root.querySelector('section')!
@@ -149,6 +220,8 @@ describe('drawnScale: how much longer this file is drawn than Word draws it', ()
     expect(drawnScale([0.9, 0.85, 0.95, 0.9])).toBe(1)
     expect(drawnScale([1.5, 1.5])).toBe(1)
     expect(drawnScale([1.2, 7.3, 1.25, 9, 1.3])).toBe(1.25)
+    // Template Funding Agreement: its sections are drawn as pages of two or three of Word's each
+    expect(drawnScale([1.06, 2.3, 2.1, 2.4, 0.48, 12])).toBe(1)
   })
 })
 
@@ -169,12 +242,18 @@ describe('matchesNothing: style rules the measuring frame can drop', () => {
   })
 })
 
-describe('bandKind and refFor: which header a page shows, as docx-preview chooses', () => {
+describe('bandKind and refFor: which header a page shows, as Word chooses', () => {
   it('shows the first-page one only on a section’s first page, the even one on even pages, else the default', () => {
-    expect(bandKind(true, 0, true, false)).toBe('first')
-    expect(bandKind(false, 1, true, false)).toBe('default')
-    expect(bandKind(false, 1, false, true)).toBe('even')
-    expect(bandKind(false, 2, false, true)).toBe('default')
+    expect(bandKind(true, 1, true, false)).toBe('first')
+    expect(bandKind(false, 2, true, false)).toBe('default')
+    expect(bandKind(false, 2, false, true)).toBe('even')
+    expect(bandKind(false, 3, false, true)).toBe('default')
+  })
+
+  it('goes by the number the page shows, not where it is drawn: a section restarting at 1 (or i) is odd', () => {
+    // c7-sections: the landscape section restarts at "i" on the fifth page; Word shows its odd header
+    expect(bandKind(false, 1, false, true)).toBe('default')
+    expect(bandKind(false, 100, false, true)).toBe('even')
   })
 
   it('falls back to the default reference when the kind has none', () => {
@@ -224,9 +303,9 @@ describe('BandChooser: the header and footer each cut page shows', () => {
     expect(pages.map((b) => b.footer?.textContent)).toEqual(['FOOT', 'FOOT', 'FOOT'])
   })
 
-  it('alternates even and default headers when the file has even and odd headers', async () => {
+  it('alternates even and default headers by the page’s number when the file has even and odd headers', async () => {
     const chooser = setup(true, true)
-    const pages = await Promise.all([1, 2, 3, 4].map((i) => chooser.bands(0, i)))
+    const pages = await Promise.all([2, 3, 4, 1].map((n) => chooser.bands(0, n)))
     expect(pages.map((b) => b.header?.textContent)).toEqual(['EVEN', 'RUNNING', 'EVEN', 'RUNNING'])
   })
 
@@ -234,6 +313,23 @@ describe('BandChooser: the header and footer each cut page shows', () => {
     const chooser = setup(false, false)
     expect((await chooser.bands(1, 5)).header?.textContent).toBe('RUNNING')
     expect((await chooser.bands(7, 5)).header).toBeUndefined()
+  })
+})
+
+describe('columnFrames: a page in newspaper columns measured as Word fills it', () => {
+  it('counts each article in N columns as a Nth of its one-column length, one after the other', () => {
+    const frames = columnFrames([
+      { top: 100, bottom: 300, columns: 1 },
+      { top: 300, bottom: 1500, columns: 2 },
+      { top: 1500, bottom: 2400, columns: 3 },
+    ])
+    expect(frames.map((f) => [f.start, f.end])).toEqual([
+      [100, 300],
+      [300, 900],
+      [900, 1200],
+    ])
+    // a place inside the second article, 600px down its one column, is 300px down the page
+    expect(frames[1].at(900)).toBe(600)
   })
 })
 

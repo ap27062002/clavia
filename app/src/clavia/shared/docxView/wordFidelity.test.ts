@@ -10,7 +10,7 @@ import { paragraphFontCss } from './numberFonts'
 import type { ParsedDocument, ParsedElement } from './parsedTree'
 import { collapseAfterRight, fitsOnLine, markPositionalTabs, type TabPlan, mergeStops, nextStop, planParagraph, planTabs, TAB_CLASS } from './tabStops'
 import { contentsLinkCss, contentsStyles } from './tocLinks'
-import { moveLeadingPageBreaks } from './wordFidelity'
+import { breakBeforeSections, moveLeadingPageBreaks } from './wordFidelity'
 
 describe('"at least" line spacing is a floor, as Word lays it out', () => {
   it('turns the font size PLUS the height into the larger of a single line and the height', () => {
@@ -19,7 +19,16 @@ describe('"at least" line spacing is a floor, as Word lays it out', () => {
     expect(atLeastAsFloor('line-height: calc(100% + 12.5pt)')).toBe('line-height: max(1.15em, 12.5pt)')
   })
 
-  it('leaves exact and multiple spacing as they are', () => {
+  it('reads the height in any unit, as a browser writes an inline style back (pt turned to px)', () => {
+    // SCC controller-to-processor: docx-preview sets `calc(100% + 15.6pt)`, Chrome keeps it as px
+    expect(atLeastAsFloor('line-height: calc(100% + 20.8px);')).toBe('line-height: max(1.15em, 20.8px);')
+    expect(atLeastAsFloor('line-height:calc(100% + 1.25em)')).toBe('line-height:max(1.15em, 1.25em)')
+    expect(atLeastAsFloor('line-height: calc(20.8px + 100%)')).toBe('line-height: max(1.15em, 20.8px)')
+    expect(atLeastAsFloor('a { line-height: calc(100% + 13pt) } b { line-height: calc(100% + 4px) }')).toBe('a { line-height: max(1.15em, 13pt) } b { line-height: max(1.15em, 4px) }')
+  })
+
+  it('leaves exact and multiple spacing, and other properties’ sums, as they are', () => {
+    expect(atLeastAsFloor('width: calc(100% + 12px); line-height: calc(100% + 2pt)')).toBe('width: calc(100% + 12px); line-height: max(1.15em, 2pt)')
     expect(atLeastAsFloor('line-height: 15pt; min-height: 15pt')).toBe('line-height: 15pt; min-height: 15pt')
     expect(atLeastAsFloor('line-height: 1.15')).toBe('line-height: 1.15')
   })
@@ -230,10 +239,125 @@ describe('a paragraph whose page mark comes first starts its page whole', () => 
     expect(p).not.toHaveProperty('pageBreakBefore')
   })
 
+  it('moves the mark of a section that turns the page sideways too, so the page before keeps its own footer', () => {
+    // c7-sections (saved by Word): the portrait page before the landscape section showed the landscape footer
+    const p = { type: 'paragraph', children: [{ type: 'run', children: [brk, { type: 'text', text: 'S2 LANDSCAPE' }] }] }
+    const end = { type: 'paragraph', sectionProps: { pageSize: { orientation: 'portrait' } }, children: [] }
+    const doc = { documentPart: { body: { type: 'document', children: [end, p], props: { pageSize: { orientation: 'landscape' } } } } }
+    expect(moveLeadingPageBreaks(doc)).toBe(1)
+    expect(p).toMatchObject({ pageBreakBefore: true })
+  })
+
   it('leaves the first paragraph, and one after a paragraph that breaks the page, so no page is empty', () => {
     const first = { type: 'paragraph', children: [{ type: 'run', children: [brk, { type: 'text', text: 'a' }] }] }
     const second = { type: 'paragraph', children: [{ type: 'run', children: [brk, { type: 'text', text: 'b' }] }] }
     expect(moveLeadingPageBreaks({ documentPart: { body: { type: 'document', children: [first, second] } } })).toBe(0)
+  })
+})
+
+describe('a section that starts on a new page starts one, though the file saved no page mark', () => {
+  const text = (t: string) => ({ type: 'paragraph', children: [{ type: 'run', children: [{ type: 'text', text: t }] }] })
+  const portrait = { width: '612pt', height: '792pt', orientation: 'portrait' }
+  const landscape = { width: '792pt', height: '612pt', orientation: 'landscape' }
+  const body = (end: object, next: object, props: object) => ({ documentPart: { body: { type: 'document', children: [text('a'), end, next], props } } })
+
+  it('breaks the page before a "next page" section (w:type absent means next page), as Word does', () => {
+    // c7-sections and t-land-plain, written by a tool that saves no page marks: every section ran on
+    const next = text('S2')
+    expect(breakBeforeSections(body({ type: 'paragraph', sectionProps: { pageSize: portrait }, children: [] }, next, { pageSize: portrait }))).toBe(1)
+    expect(next).toMatchObject({ pageBreakBefore: true })
+  })
+
+  it('breaks before a continuous section only when its page is another size or way round', () => {
+    const same = text('S2')
+    expect(breakBeforeSections(body({ type: 'paragraph', sectionProps: { pageSize: portrait }, children: [] }, same, { type: 'continuous', pageSize: portrait }))).toBe(0)
+    expect(same).not.toHaveProperty('pageBreakBefore')
+    const turned = text('S2')
+    expect(breakBeforeSections(body({ type: 'paragraph', sectionProps: { pageSize: portrait }, children: [] }, turned, { type: 'continuous', pageSize: landscape }))).toBe(1)
+    expect(turned).toMatchObject({ pageBreakBefore: true })
+  })
+
+  it('leaves a section that already starts its page, and ends the section with a break when a table follows', () => {
+    const marked = { type: 'paragraph', pageBreakBefore: true, children: [] }
+    expect(breakBeforeSections(body({ type: 'paragraph', sectionProps: {}, children: [] }, marked, {}))).toBe(0)
+    const end = { type: 'paragraph', sectionProps: {}, children: [] as object[] }
+    expect(breakBeforeSections(body(end, { type: 'table', children: [] }, {}))).toBe(1)
+    expect(end.children).toEqual([{ type: 'run', children: [{ type: 'break', break: 'page' }] }])
+  })
+
+  it('adds no second break where a page break comes just before an empty section end', () => {
+    // cr-pbsect, DCIA's annexes: a paragraph of only a page break, then the empty paragraph that ends
+    // the section. The page break already starts the new page, and the section's own break then
+    // leaves a page holding only the empty paragraph (Word draws ANNEX 2 on page 10, not 11)
+    const pageBreak = { type: 'paragraph', children: [{ type: 'run', children: [{ type: 'break', break: 'page' }] }] }
+    const next = text('NEXT SECTION HEAD')
+    const doc = { documentPart: { body: { type: 'document', children: [text('a'), pageBreak, { type: 'paragraph', sectionProps: { pageSize: portrait }, children: [] }, next], props: { pageSize: portrait } } } }
+    expect(breakBeforeSections(doc)).toBe(0)
+    expect(next).not.toHaveProperty('pageBreakBefore')
+    const table = { type: 'table', children: [] }
+    const end = { type: 'paragraph', sectionProps: {}, children: [] as object[] }
+    expect(breakBeforeSections({ documentPart: { body: { type: 'document', children: [pageBreak, end, table], props: {} } } })).toBe(0)
+    expect(end.children).toEqual([])
+    // the same once moveLeadingPageBreaks has made the lone page break "page break before"
+    const moved = { type: 'paragraph', children: [{ type: 'run', children: [{ type: 'break', break: 'page' }] }] }
+    const after = text('NEXT SECTION HEAD')
+    const shape = { documentPart: { body: { type: 'document', children: [text('a'), moved, { type: 'paragraph', sectionProps: {}, children: [] }, after], props: {} } } }
+    expect(moveLeadingPageBreaks(shape)).toBe(1)
+    expect(breakBeforeSections(shape)).toBe(0)
+    expect(after).not.toHaveProperty('pageBreakBefore')
+    // the section's end paragraph holds the page break itself (wb-rfp-db2's "PART 2"), raw or moved
+    for (const own of [true, false]) {
+      const head = text('PART 2')
+      const endBreak = { type: 'paragraph', sectionProps: {}, children: [{ type: 'run', children: [{ type: 'break', break: 'page' }] }] }
+      const following = text('Section VII')
+      const shaped = { documentPart: { body: { type: 'document', children: [head, endBreak, following], props: {} } } }
+      if (own) expect(moveLeadingPageBreaks(shaped)).toBe(1)
+      expect(breakBeforeSections(shaped)).toBe(0)
+      expect(following).not.toHaveProperty('pageBreakBefore')
+    }
+    // a saved page mark (w:lastRenderedPageBreak) is not a forced break: the section keeps its own
+    const mark = { type: 'paragraph', children: [{ type: 'run', children: [{ type: 'break', break: 'lastRenderedPageBreak' }] }] }
+    const afterMark = text('NEXT')
+    const marked = { documentPart: { body: { type: 'document', children: [text('a'), mark, { type: 'paragraph', sectionProps: {}, children: [] }, afterMark], props: {} } } }
+    expect(moveLeadingPageBreaks(marked)).toBe(1)
+    expect(breakBeforeSections(marked)).toBe(1)
+    expect(afterMark).toMatchObject({ pageBreakBefore: true })
+    // section A ends on a page break, section B is one empty paragraph: B keeps its break (its blank page)
+    const aEnd = { type: 'paragraph', sectionProps: {}, children: [{ type: 'run', children: [{ type: 'text', text: 'A' }, { type: 'break', break: 'page' }] }] }
+    const bEnd = { type: 'paragraph', sectionProps: {}, children: [] }
+    const c = text('C')
+    expect(breakBeforeSections({ documentPart: { body: { type: 'document', children: [text('a'), aEnd, bEnd, c], props: {} } } })).toBe(1)
+    expect(bEnd).not.toHaveProperty('pageBreakBefore')
+    expect(c).toMatchObject({ pageBreakBefore: true })
+    // a section end with words in it still gets its break
+    const worded = text('S2')
+    const endWithWords = { type: 'paragraph', sectionProps: {}, children: [{ type: 'run', children: [{ type: 'text', text: 'end' }] }] }
+    expect(breakBeforeSections({ documentPart: { body: { type: 'document', children: [pageBreak, endWithWords, worded], props: {} } } })).toBe(1)
+    expect(worded).toMatchObject({ pageBreakBefore: true })
+  })
+})
+
+describe('a section that ends on a page break and turns the page keeps its own break', () => {
+  const text = (t: string) => ({ type: 'paragraph', children: [{ type: 'run', children: [{ type: 'text', text: t }] }] })
+  const portrait = { width: '612pt', height: '792pt', orientation: 'portrait' }
+  const landscape = { width: '792pt', height: '612pt', orientation: 'landscape' }
+
+  it('drops the earlier break, raw or moved, so the next section starts on its own page size', () => {
+    // warmth's Annex 5: a landscape section ends on a page break, a portrait one follows. docx-preview
+    // turns the page one section late, so only the section's own break draws Annex 5 portrait
+    const pageBreak = { type: 'paragraph', children: [{ type: 'run', children: [{ type: 'break', break: 'page' }] }] }
+    const next = text('Annex 5')
+    const doc = { documentPart: { body: { type: 'document', children: [text('risk'), pageBreak, { type: 'paragraph', sectionProps: { pageSize: landscape }, children: [] }, next], props: { pageSize: portrait } } } }
+    expect(moveLeadingPageBreaks(doc)).toBe(1)
+    expect(breakBeforeSections(doc)).toBe(1)
+    expect(pageBreak).toMatchObject({ pageBreakBefore: false })
+    expect(next).toMatchObject({ pageBreakBefore: true })
+    // the break in the section's end paragraph itself, after words
+    const end = { type: 'paragraph', sectionProps: { pageSize: landscape }, children: [{ type: 'run', children: [{ type: 'text', text: 'forms' }, { type: 'break', break: 'page' }] }] }
+    const following = text('Section IV')
+    expect(breakBeforeSections({ documentPart: { body: { type: 'document', children: [text('a'), end, following], props: { pageSize: portrait } } } })).toBe(1)
+    expect(end.children).toEqual([{ type: 'run', children: [{ type: 'text', text: 'forms' }] }])
+    expect(following).toMatchObject({ pageBreakBefore: true })
   })
 })
 

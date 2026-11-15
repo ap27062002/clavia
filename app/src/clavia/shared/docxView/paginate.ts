@@ -11,6 +11,8 @@
 // viewer's frame. Nothing about what the viewer's frame may do changes.
 
 import { sectionsOfPages } from './drawnMarks'
+import { pageNumbers } from './pageNumbers'
+import type { SectionNumbering } from './wordMarkup'
 
 /** One thing that can start a page: a paragraph or table of the page's body, or one table row. */
 export interface Unit {
@@ -23,8 +25,10 @@ export interface Unit {
   row?: number
   /** a heading row Word repeats at the top of each page the table runs onto (w:tblHeader) */
   header?: boolean
-  /** a row a cell above reaches into (a vertical merge): the table cannot break before it */
+  /** a row a cell above reaches into (a vertical merge): the table breaks before it only when the merge is taller than a page */
   joined?: boolean
+  /** on a joined row: where the merged rows reaching into it end, in px */
+  mergeBottom?: number
   /** an empty paragraph (or a section's end mark): never the only thing a new page would hold */
   empty?: boolean
 }
@@ -32,8 +36,9 @@ export interface Unit {
 /**
  * The units each new page begins at, from their measured places on one long page: a new page
  * starts at the first unit that runs past `limit` (the body's height on the page), moved back over
- * paragraphs that keep with the next, past a table's heading rows and a merged cell, as long as
- * that leaves something on the page before. Linear in the number of units.
+ * paragraphs that keep with the next, past a table's heading rows, and to the first row of a merged
+ * cell when its rows fit on one page, as long as that leaves something on the page before. A merged
+ * cell taller than a page is cut between its rows, as Word cuts it. Linear in the number of units.
  */
 export function planBreaks(units: Unit[], limit: number): number[] {
   const cuts: number[] = []
@@ -48,16 +53,23 @@ export function planBreaks(units: Unit[], limit: number): number[] {
   for (let u = first + 1; u <= solid; u++) {
     if (units[u].bottom - top + extra <= limit) continue
     let c = u
-    // a row that cannot start a page: a merged cell reaches into it, or only heading rows are above
-    while (c > first && units[c].table !== undefined && (units[c].joined || units[c - 1].header) && units[c - 1].table === units[c].table) c--
+    const table = units[c].table
+    if (table !== undefined) {
+      // a merged cell reaching into the row moves whole, back to its first row, when its rows fit on a page
+      let m = c
+      while (m > first && units[m].joined && units[m - 1].table === table) m--
+      if (m < c && (units[c].mergeBottom ?? units[c].bottom) - units[m].top + (units[m].row ? (headings.get(table) ?? 0) : 0) <= limit) c = m
+      // never right after the table's heading rows: the whole table moves
+      while (c > first && units[c - 1].table === table && units[c - 1].header) c--
+    }
     // the paragraphs before that keep with the next go along
     while (c > first && units[c - 1].keepNext && units[c - 1].table === undefined) c--
     if (c <= first) c = u
     cuts.push(c)
     first = c
     top = units[c].top
-    const table = units[c].table
-    extra = table !== undefined && units[c].row ? (headings.get(table) ?? 0) : 0
+    const starts = units[c].table
+    extra = starts !== undefined && units[c].row ? (headings.get(starts) ?? 0) : 0
   }
   return cuts
 }
@@ -81,6 +93,59 @@ export interface Cut {
   row?: HTMLElement
   /** how many of the table's first rows repeat at the top of the new page */
   headerRows?: number
+  /** the row's index in its table, and the cells merged down into it from above (mergeOrigins) */
+  rowIndex?: number
+  standIns?: StandIn[]
+}
+
+/** A cell docx-preview hid in a row because a cell above is merged down over it (w:vMerge). */
+export interface StandIn {
+  cell: HTMLTableCellElement
+  /** the merged cell, and its row's index */
+  origin: HTMLTableCellElement
+  originRow: number
+}
+
+/**
+ * For each row a merged cell reaches into, the hidden cells standing in its place, with the merged
+ * cell each stands for: by grid column, the cells' column spans counted (docx-preview keeps a hidden
+ * cell in each place a merged cell covers). One pass over the cells.
+ */
+export function mergeOrigins(rows: HTMLElement[]): Map<number, StandIn[]> {
+  const out = new Map<number, StandIn[]>()
+  const open = new Map<number, { cell: HTMLTableCellElement; row: number; until: number }>()
+  rows.forEach((tr, i) => {
+    let column = 0
+    for (const child of tr.children) {
+      const cell = child as HTMLTableCellElement
+      if (cell.style.display === 'none') {
+        const merged = open.get(column)
+        if (merged && merged.until >= i) {
+          const list = out.get(i) ?? []
+          list.push({ cell, origin: merged.cell, originRow: merged.row })
+          out.set(i, list)
+        }
+      } else if (cell.rowSpan > 1) open.set(column, { cell, row: i, until: i + cell.rowSpan - 1 })
+      column += Math.max(1, cell.colSpan || 1)
+    }
+  })
+  return out
+}
+
+/**
+ * The merged cells a table cut at row `rowIndex` divides: each keeps the rows left on its page, and
+ * its hidden stand-in on the new page becomes an empty cell drawn as it is (its borders, fill and
+ * width) for the rows after, so the row's other cells stay in their columns, as Word draws it.
+ */
+function keepMergedColumns(rowIndex: number, standIns: StandIn[]) {
+  for (const { cell, origin, originRow } of standIns) {
+    const after = originRow + origin.rowSpan - rowIndex
+    if (after <= 0) continue
+    origin.rowSpan = rowIndex - originRow
+    for (const attr of origin.attributes) if (attr.name !== 'rowspan' && attr.name !== 'id') cell.setAttribute(attr.name, attr.value)
+    if (!origin.hasAttribute('style')) cell.removeAttribute('style')
+    cell.rowSpan = after
+  }
 }
 
 /** on a heading row repeated at the top of a page a table runs onto: read once, not twice */
@@ -148,11 +213,15 @@ export function splitPage(page: HTMLElement, cuts: Cut[], bands: Bands | ((part:
     // the part after cut k is part k + 1 of the page
     const { header, footer } = typeof bands === 'function' ? bands(k + 1) : bands
     const first = cut.row ? splitTable(cut.el, cut.row, cut.headerRows ?? 0) : cut.el
+    if (cut.row && cut.standIns && cut.rowIndex !== undefined) keepMergedColumns(cut.rowIndex, cut.standIns)
     const article = first.parentElement
     if (!article || article.parentElement !== page) continue
     const next = page.cloneNode(false) as HTMLElement
     if (header) next.appendChild(header.cloneNode(true))
     const part = next.appendChild(article.cloneNode(false)) as HTMLElement
+    // newspaper columns filled one after the other (fillLastColumnsPageSequentially) only on the
+    // last part: a part with more after it is a full page, balanced
+    if (article.style.columnFill) article.style.removeProperty('column-fill')
     let at: ChildNode | null = cut.row ? first : startOf(first)
     while (at) {
       const following: ChildNode | null = at.nextSibling
@@ -186,15 +255,15 @@ const bandsOf = (page: Element): Bands => ({
 export type BandKind = 'first' | 'even' | 'default'
 
 /**
- * Which of its section's headers and footers a page shows, as docx-preview chooses them: the
- * first-page ones on a section's first page when the section has a different first page
- * (w:titlePg), the even ones on an even page when the file has even and odd headers
- * (w:evenAndOddHeaders; `index` counts drawn pages from 0, so an odd index is an even page), else
- * the default ones. Pure.
+ * Which of its section's headers and footers a page shows, as Word chooses them: the first-page
+ * ones on a section's first page when the section has a different first page (w:titlePg), the even
+ * ones on a page whose NUMBER is even when the file has even and odd headers (w:evenAndOddHeaders),
+ * else the default ones. By the number the page shows, not its place: a section that restarts at 1
+ * (or i) begins on an odd page wherever it falls. Pure.
  */
-export function bandKind(firstOfSection: boolean, index: number, titlePage: boolean, evenAndOdd: boolean): BandKind {
+export function bandKind(firstOfSection: boolean, pageNumber: number, titlePage: boolean, evenAndOdd: boolean): BandKind {
   if (firstOfSection && titlePage) return 'first'
-  if (evenAndOdd && index % 2 === 1) return 'even'
+  if (evenAndOdd && pageNumber % 2 === 0) return 'even'
   return 'default'
 }
 
@@ -248,13 +317,14 @@ function markedParts(parts: ParsedPart[]): Map<number, string> {
 export class BandChooser {
   private readonly byPath = new Map<string, Element | null>()
   private readonly sections: SectionBandProps[]
-  private readonly evenAndOdd: boolean
+  readonly evenAndOdd: boolean
   private readonly pathOf = new Map<string, string>()
+  private readonly markedPath: Map<number, string>
   private readonly doc: Document
   private readonly parsed: Record<string, unknown> | undefined
   private readonly draw: DrawOptions | undefined
 
-  constructor(doc: Document, parsed: Record<string, unknown> | undefined, draw: DrawOptions | undefined) {
+  constructor(doc: Document, parsed: Record<string, unknown> | undefined, draw: DrawOptions | undefined, pages: ParentNode = doc.body) {
     this.doc = doc
     this.parsed = parsed
     this.draw = draw
@@ -268,28 +338,43 @@ export class BandChooser {
     this.evenAndOdd = parsedDoc.settingsPart?.settings?.evenAndOddHeaders ?? false
     for (const rel of parsedDoc.documentPart?.rels ?? []) this.pathOf.set(rel.id, `word/${rel.target.replace(/^\/?(word\/)?/, '')}`)
     // the parts drawn on the measured pages, by the mark at their top
-    const marked = markedParts(parsedDoc.parts ?? [])
-    for (const band of doc.body.querySelectorAll(`section > header, section > footer`)) {
-      const mark = band.querySelector('span[id^="_lbxh"]')
-      const path = mark ? marked.get(Number(mark.id.slice(5))) : undefined
+    this.markedPath = markedParts(parsedDoc.parts ?? [])
+    for (const band of pages.querySelectorAll(`section > header, section > footer`)) {
+      const path = this.pathOfBand(band)
       if (path && !this.byPath.has(path)) this.byPath.set(path, band)
     }
   }
 
-  /** The header and footer of the page at drawn index `index`, in section `section`. */
-  async bands(section: number, index: number): Promise<Bands> {
+  /** The header and footer of a page numbered `pageNumber`, not its section's first, in section `section`. */
+  async bands(section: number, pageNumber: number): Promise<Bands> {
+    const [header, footer] = await Promise.all([this.band(section, pageNumber, 'HEADER'), this.band(section, pageNumber, 'FOOTER')])
+    return { header: header?.el, footer: footer?.el }
+  }
+
+  /**
+   * One header or footer of such a page: the part's path (undefined when the page shows none, as for
+   * an even page whose section has no even header) and the drawn part (undefined when it cannot be drawn).
+   */
+  async band(section: number, pageNumber: number, tag: 'HEADER' | 'FOOTER'): Promise<{ path?: string; el?: Element } | undefined> {
     const props = this.sections[section]
-    if (!props) return {}
-    const kind = bandKind(false, index, Boolean(props.titlePage), this.evenAndOdd)
-    const header = refFor(props.headerRefs, kind)
-    const footer = refFor(props.footerRefs, kind)
-    const pick = async (ref: BandRef | undefined, tag: 'HEADER' | 'FOOTER') => {
-      const path = ref?.id ? this.pathOf.get(ref.id) : undefined
-      if (!path) return undefined
-      if (!this.byPath.has(path)) this.byPath.set(path, (await this.drawAlone(props, ref!, tag)) ?? null)
-      return this.byPath.get(path) ?? undefined
-    }
-    return { header: await pick(header, 'HEADER'), footer: await pick(footer, 'FOOTER') }
+    if (!props) return undefined
+    const kind = bandKind(false, pageNumber, Boolean(props.titlePage), this.evenAndOdd)
+    const ref = refFor(tag === 'HEADER' ? props.headerRefs : props.footerRefs, kind)
+    const path = ref?.id ? this.pathOf.get(ref.id) : undefined
+    if (!path) return {}
+    if (!this.byPath.has(path)) this.byPath.set(path, (await this.drawAlone(props, ref!, tag)) ?? null)
+    return { path, el: this.byPath.get(path) ?? undefined }
+  }
+
+  /** Whether `section` shows its own header and footer on its first page (w:titlePg). */
+  titlePage(section: number): boolean {
+    return Boolean(this.sections[section]?.titlePage)
+  }
+
+  /** The part a drawn header or footer shows, by the mark at its top. */
+  pathOfBand(band: Element | undefined): string | undefined {
+    const mark = band?.querySelector('span[id^="_lbxh"]')
+    return mark ? this.markedPath.get(Number(mark.id.slice(5))) : undefined
   }
 
   /** One part drawn by docx-preview on a page of its own (no styles drawn: the file's are in the tree). */
@@ -426,16 +511,71 @@ interface PagePlan {
 interface Measured {
   page: HTMLElement
   articles: HTMLElement[]
+  /** each article's place on the page as Word fills it (columnFrames) */
+  frames: ColumnFrame[]
   /** the body's room on the page, and how long it is drawn, in px */
   limit: number
   length: number
+}
+
+/** An article's place down the page: from `start` to `end`, and where a point measured in it falls. */
+export interface ColumnFrame {
+  start: number
+  end: number
+  at: (y: number) => number
+}
+
+/**
+ * Each article of a page as Word fills it: one in N newspaper columns, measured in one column of
+ * the column's width (setColumnsForMeasure), takes a Nth of that length on the page; the articles
+ * follow one another with the gaps between them. Pure.
+ */
+export function columnFrames(articles: { top: number; bottom: number; columns: number }[]): ColumnFrame[] {
+  const out: ColumnFrame[] = []
+  articles.forEach(({ top, bottom, columns }, i) => {
+    const n = Math.max(1, columns)
+    const start = i === 0 ? top : out[i - 1].end + Math.max(0, top - articles[i - 1].bottom)
+    out.push({ start, end: start + (bottom - top) / n, at: (y) => start + (y - top) / n })
+  })
+  return out
+}
+
+/** on an article in newspaper columns while it is measured: how many columns it is drawn in */
+const COLUMNS_ATTR = 'data-lbx-columns'
+const columnsOf = (article: HTMLElement) => Number(article.getAttribute(COLUMNS_ATTR)) || 1
+
+/**
+ * Before the one layout: each article in newspaper columns drawn as one column of its columns'
+ * width, so its blocks can be measured in order (setting it back is restoreColumns). Pure writes.
+ */
+function setColumnsForMeasure(page: HTMLElement) {
+  for (const article of page.children as HTMLCollectionOf<HTMLElement>) {
+    if (article.tagName !== 'ARTICLE') continue
+    const n = Number(article.style.columnCount)
+    if (!(n > 1) || n > 64) continue
+    const width = pt(page.style.width) - pt(page.style.paddingLeft) - pt(page.style.paddingRight)
+    const gap = pt(article.style.columnGap)
+    const column = (width - (Number.isFinite(gap) ? gap : 16) * (n - 1)) / n
+    if (!(column > 0)) continue
+    article.setAttribute(COLUMNS_ATTR, String(n))
+    article.setAttribute(`${COLUMNS_ATTR}-style`, article.getAttribute('style') ?? '')
+    article.style.columnCount = '1'
+    article.style.width = `${column}px`
+  }
+}
+function restoreColumns(root: ParentNode) {
+  for (const article of root.querySelectorAll<HTMLElement>(`[${COLUMNS_ATTR}]`)) {
+    article.setAttribute('style', article.getAttribute(`${COLUMNS_ATTR}-style`) ?? '')
+    article.removeAttribute(COLUMNS_ATTR)
+    article.removeAttribute(`${COLUMNS_ATTR}-style`)
+  }
 }
 
 /** The body's room on one drawn page and its drawn length, or undefined when it cannot be cut. */
 function measurePage(page: HTMLElement, win: Window): Measured | undefined {
   const articles = [...page.children].filter((c): c is HTMLElement => c.tagName === 'ARTICLE')
   if (articles.length === 0) return undefined
-  // a page in newspaper columns is not measured: its height is not its body's length
+  // a page in newspaper columns left in them (one not set for measuring): its height is not its body's length
   if (articles.some((a) => a.style.columnCount && a.style.columnCount !== '1')) return undefined
   const height = pt(page.style.minHeight)
   if (!Number.isFinite(height)) return undefined
@@ -448,10 +588,16 @@ function measurePage(page: HTMLElement, win: Window): Measured | undefined {
     const footerDistance = padBottom + (Number.parseFloat(win.getComputedStyle(footer).marginBottom) || 0)
     foot = Math.min(foot, box.top + height - footerDistance - footer.getBoundingClientRect().height)
   }
-  const bodyTop = articles[0].getBoundingClientRect().top
+  const frames = columnFrames(
+    articles.map((a) => {
+      const r = a.getBoundingClientRect()
+      return { top: r.top, bottom: r.bottom, columns: columnsOf(a) }
+    }),
+  )
+  const bodyTop = frames[0].start
   const limit = foot - bodyTop
   if (!(limit > 0)) return undefined
-  return { page, articles, limit, length: articles[articles.length - 1].getBoundingClientRect().bottom - bodyTop }
+  return { page, articles, frames, limit, length: frames[frames.length - 1].end - bodyTop }
 }
 
 /**
@@ -467,14 +613,18 @@ export function drawnScale(ratios: number[]): number {
   const median = full[Math.floor(full.length / 2)]
   return Math.min(MAX_SCALE, Math.max(1, median))
 }
-const MAX_SCALE = 2.5
+// "at least" spacing is drawn as Word draws it (atLeastSpacing.ts), so a whole file runs long by
+// little more than its stand-in fonts: a page 1.8 times the room is two of Word's run together (the
+// Template Funding Agreement's sections, each a page of several, read as a scale of 2.3)
+const MAX_SCALE = 1.8
 
 /** Plans the cuts of one measured page, at `room` px of body each, or undefined when it has none. */
-function planPage({ page, articles }: Measured, room: number, win: Window, budget: { units: number }): PagePlan | undefined {
+function planPage({ page, articles, frames }: Measured, room: number, win: Window, budget: { units: number }): PagePlan | undefined {
   const units: Unit[] = []
-  const owners: { el: HTMLElement; row?: HTMLElement; headerRows?: number }[] = []
+  const owners: Cut[] = []
   let tables = 0
-  for (const article of articles) {
+  for (const [a, article] of articles.entries()) {
+    const at = frames[a].at
     // by node type: a node moved in from the app's document keeps the app's prototypes
     for (const child of article.children as HTMLCollectionOf<HTMLElement>) {
       const rect = child.getBoundingClientRect()
@@ -484,18 +634,29 @@ function planPage({ page, articles }: Measured, room: number, win: Window, budge
         const table = tables++
         const headerRows = countHeadingRows(rows)
         const joined = joinedRows(rows)
+        const origins = joined.size > 0 ? mergeOrigins(rows) : undefined
+        const rects = rows.map((tr) => tr.getBoundingClientRect())
         rows.forEach((tr, i) => {
-          const r = tr.getBoundingClientRect()
-          units.push({ top: r.top, bottom: r.bottom, keepNext: false, table, row: i, header: i < headerRows, joined: joined.has(i) })
-          owners.push(i === 0 ? { el: child } : { el: child, row: tr, headerRows })
+          const until = joined.get(i)
+          units.push({
+            top: at(rects[i].top),
+            bottom: at(rects[i].bottom),
+            keepNext: false,
+            table,
+            row: i,
+            header: i < headerRows,
+            joined: until !== undefined,
+            mergeBottom: until !== undefined ? at(rects[until].bottom) : undefined,
+          })
+          owners.push(i === 0 ? { el: child } : { el: child, row: tr, headerRows, rowIndex: i, standIns: origins?.get(i) })
         })
         if (rows.length > 0) continue
       }
       // with its margins: a page's first and last block keep theirs inside the article
       const margins = win.getComputedStyle(child)
       units.push({
-        top: rect.top - (Number.parseFloat(margins.marginTop) || 0),
-        bottom: rect.bottom + (Number.parseFloat(margins.marginBottom) || 0),
+        top: at(rect.top - (Number.parseFloat(margins.marginTop) || 0)),
+        bottom: at(rect.bottom + (Number.parseFloat(margins.marginBottom) || 0)),
         keepNext: child.classList.contains(KEEP_NEXT_CLASS),
         empty: !child.textContent?.trim() && !child.querySelector('img, svg, table, iframe, object, canvas, hr'),
       })
@@ -520,13 +681,18 @@ function countHeadingRows(rows: HTMLElement[]): number {
 /** on a table row Word repeats on each page (w:tblHeader), set by markHeadingRows */
 export const HEADING_ROW_ATTR = 'data-lbx-heading'
 
-/** The rows a cell from a row above reaches into (its rowspan): the table cannot break before them. */
-function joinedRows(rows: HTMLElement[]): Set<number> {
-  const joined = new Set<number>()
+/**
+ * The rows a cell from a row above reaches into (its rowspan), each with the last row the merged
+ * cells reaching it cover. One pass over the cells.
+ */
+function joinedRows(rows: HTMLElement[]): Map<number, number> {
+  const joined = new Map<number, number>()
+  let until = -1
   rows.forEach((tr, i) => {
+    if (i <= until) joined.set(i, until)
     for (const cell of tr.children) {
       const span = (cell as HTMLTableCellElement).rowSpan
-      for (let k = 1; k < span && i + k < rows.length; k++) joined.add(i + k)
+      if (span > 1) until = Math.max(until, Math.min(rows.length - 1, i + span - 1))
     }
   })
   return joined
@@ -641,6 +807,60 @@ function dropUnusedRules(doc: Document) {
   }
 }
 
+/** A page's header and footer to set: `undefined` leaves that one as it is, `null` removes it. */
+interface PageBands {
+  page: HTMLElement
+  header?: Element | null
+  footer?: Element | null
+}
+
+/**
+ * The header and footer of each page cut off another (`made`): its section's default ones, or its
+ * even ones on a page whose number is even. With even and odd headers on, also each page docx-preview
+ * drew whose header (or footer, on a page of one section) is the other kind: docx-preview chose by the
+ * page's place, Word by its number (a section restarting at 1 begins on an odd page). A section's first
+ * page with its own first-page header and footer is left as drawn.
+ */
+async function chooseBands(pages: HTMLElement[], made: Set<HTMLElement>, chooser: BandChooser, numbering: SectionNumbering[] | undefined, parsed: boolean): Promise<PageBands[]> {
+  const { top, begins } = sectionsOfPages(pages)
+  const numbers = numbering ? pageNumbers(top, numbering, begins) : pages.map((_, i) => i + 1)
+  const out: PageBands[] = []
+  for (const [i, page] of pages.entries()) {
+    if (made.has(page)) {
+      if (!parsed) continue
+      const { header, footer } = await chooser.bands(top[i], numbers[i])
+      out.push({ page, header: header ?? null, footer: footer ?? null })
+      continue
+    }
+    if (!chooser.evenAndOdd || (begins[i].includes(top[i]) && chooser.titlePage(top[i]))) continue
+    const own = bandsOf(page)
+    const fix = { page } as PageBands
+    const one = [...page.children].filter((c) => c.tagName === 'ARTICLE').length === 1
+    for (const tag of one ? (['HEADER', 'FOOTER'] as const) : (['HEADER'] as const)) {
+      const want = await chooser.band(top[i], numbers[i], tag)
+      const drawn = tag === 'HEADER' ? own.header : own.footer
+      if (!want || (want.path && !want.el) || want.path === chooser.pathOfBand(drawn)) continue
+      if (!want.path && drawn && !chooser.pathOfBand(drawn)) continue
+      fix[tag === 'HEADER' ? 'header' : 'footer'] = want.el ?? null
+    }
+    if (fix.header !== undefined || fix.footer !== undefined) out.push(fix)
+  }
+  return out
+}
+
+/** Sets a page's header (first) and footer (last), each a copy, as `bands` says. */
+function setBands({ page, header, footer }: PageBands) {
+  const own = bandsOf(page)
+  if (header !== undefined) {
+    own.header?.remove()
+    if (header) page.prepend(header.cloneNode(true))
+  }
+  if (footer !== undefined) {
+    own.footer?.remove()
+    if (footer) page.append(footer.cloneNode(true))
+  }
+}
+
 /** on a frame of the file's own html while it is measured without it: which html it gets back */
 const PARKED_ATTR = 'data-lbx-srcdoc'
 
@@ -668,6 +888,7 @@ export async function paginate(
     signal,
     document: parsed,
     draw,
+    numbering,
   }: {
     className: string
     css: string
@@ -677,6 +898,8 @@ export async function paginate(
     document?: unknown
     /** to draw a header no measured page shows (a section drawn as one page) */
     draw?: DrawOptions
+    /** each section's page numbering (w:pgNumType): which pages are even, for even headers */
+    numbering?: SectionNumbering[]
   },
 ): Promise<{ tree: HTMLElement; result: PaginateResult }> {
   const started = performance.now()
@@ -720,6 +943,8 @@ export async function paginate(
     // the stand-in fonts change line breaks: loaded before the one layout, not after it
     await Promise.race([Promise.all([...(doc.fonts ?? [])].map((face) => face.load().catch(() => undefined))), delay(FONT_WAIT_MS)])
     signal?.throwIfAborted()
+    // pages in newspaper columns are measured in one column (columnFrames): written before the layout
+    for (const page of pagesOf(doc.body)) setColumnsForMeasure(page)
     doc.body.style.display = ''
     // every read first, every write after: one layout for the whole file
     const measured = pagesOf(doc.body).map((page) => measurePage(page, win))
@@ -737,34 +962,34 @@ export async function paginate(
       plans.push({ ...plan, index })
       after += plan.cuts.length
     }
-    if (plans.length === 0) return done(root)
+    if (plans.length === 0) {
+      // nothing to cut: with even and odd headers, the drawn pages' own still go by their numbers
+      if (parsed && (parsed as { settingsPart?: { settings?: { evenAndOddHeaders?: boolean } } }).settingsPart?.settings?.evenAndOddHeaders) {
+        frame.remove()
+        const chooser = new BandChooser(root.ownerDocument, parsed as Record<string, unknown>, draw, root)
+        for (const b of await chooseBands(pagesOf(root), new Set(), chooser, numbering, true)) setBands(b)
+      }
+      return done(root)
+    }
     // measured: from here on, no layout is wanted, and none is kept up to date while cutting
     doc.body.style.display = 'none'
+    restoreColumns(doc.body)
     if (after > MAX_PAGES) return done(root, 'too many pages once cut')
-    const pages = pagesOf(doc.body)
-    const { top } = sectionsOfPages(pages)
-    const chooser = new BandChooser(doc, parsed as Record<string, unknown> | undefined, draw)
-    // each part's header and footer, by its drawn index once the earlier pages are cut
-    let added = 0
-    const bands: Bands[][] = []
-    for (const plan of plans) {
-      const own = bandsOf(plan.page)
-      const parts: Bands[] = []
-      for (let k = 1; k <= plan.cuts.length; k++) {
-        parts.push(parsed ? await chooser.bands(top[plan.index] ?? 0, plan.index + added + k) : own)
-      }
-      bands.push(parts)
-      added += plan.cuts.length
-    }
+    const made = new Set<HTMLElement>()
+    // without the parsed file, a cut page shows the header and footer of the page it was cut from
+    for (const plan of plans) for (const page of splitPage(plan.page, plan.cuts, parsed ? {} : bandsOf(plan.page))) made.add(page)
+    signal?.throwIfAborted()
+    // each page's header and footer by the number it shows, once the pages are cut
+    const bands = await chooseBands(pagesOf(doc.body), made, new BandChooser(doc, parsed as Record<string, unknown> | undefined, draw), numbering, Boolean(parsed))
     signal?.throwIfAborted()
     // each header and footer is copied once for each new page (its pictures shared): weighed first,
-    // and past the limit the pages are still cut, without them
+    // and past the limit the new pages are still cut, without them
     const size = new Map<Element, number>()
-    const weigh = (el?: Element) => (el ? (size.get(el) ?? size.set(el, bandWeight(el)).get(el)!) : 0)
-    const repeated = bands.flat().reduce((sum, b) => sum + weigh(b.header) + weigh(b.footer), 0)
+    const weigh = (el?: Element | null) => (el ? (size.get(el) ?? size.set(el, bandWeight(el)).get(el)!) : 0)
+    const repeated = bands.reduce((sum, b) => sum + (made.has(b.page) ? weigh(b.header) + weigh(b.footer) : 0), 0)
     const bare = repeated > MAX_REPEATED_CHARS
     if (bare) console.warn('[DocxView] headers too large to repeat: the cut pages are drawn without them')
-    plans.forEach((plan, i) => splitPage(plan.page, plan.cuts, (k) => (bare ? {} : bands[i][k - 1])))
+    for (const b of bands) if (!bare || !made.has(b.page)) setBands(b)
     // the frame is gone before these are set: nothing loads
     frame.remove()
     restore(doc.body)

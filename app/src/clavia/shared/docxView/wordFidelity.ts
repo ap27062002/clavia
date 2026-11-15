@@ -20,7 +20,7 @@ import { DOC_STYLES_MARKER, COMMENT_NODE } from './styleSheetOrder'
 import { layoutTabs, numberWidthCss, planTabs, tabCss, type TabPlan } from './tabStops'
 import { contentsLinkCss } from './tocLinks'
 
-export { moveLeadingPageBreaks } from './leadingBreaks'
+export { breakBeforeSections, dropEmptyPages, moveLeadingPageBreaks } from './leadingBreaks'
 
 export interface WordLayout {
   tabs: TabPlan[]

@@ -24,7 +24,7 @@ import { collectSplitContinuationLeads, markSplitContinuations, SPLIT_CONTINUATI
 import { hoistRunFontSizes } from './styleOverrides'
 import { DOC_STYLES_MARKER, orderNumberingBeforeStyles } from './styleSheetOrder'
 import { footnoteNumberSups } from './noteMarks'
-import { finishBandLayout, finishWordLayout, fixParsedTree, moveLeadingPageBreaks } from './wordFidelity'
+import { breakBeforeSections, dropEmptyPages, finishBandLayout, finishWordLayout, fixParsedTree, moveLeadingPageBreaks } from './wordFidelity'
 
 export const CLASS_NAME = 'docx'
 
@@ -202,6 +202,8 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
   suppressUnnumberedLevelIndents(parsed)
   mapSymbolBullets(parsed)
   moveLeadingPageBreaks(parsed)
+  // after it: a section whose first paragraph now breaks the page needs no break of its own
+  breakBeforeSections(parsed)
   const splitLeads = collectSplitContinuationLeads(parsed)
   // tab stops, list counters, first-page headers… (wordFidelity.ts)
   const layout = await fixParsedTree(parsed, zip, CLASS_NAME)
@@ -215,6 +217,8 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
     const nodes = await renderDocument(parsed, OPTIONS)
     throwIfAborted(signal)
     for (const node of orderNumberingBeforeStyles(nodes)) staging.appendChild(node)
+    // a page left empty where docx-preview broke the same page twice (leadingBreaks.ts)
+    dropEmptyPages(staging, CLASS_NAME)
 
     hoistRunFontSizes(staging, DOC_STYLES_MARKER, CLASS_NAME)
     // ours: the bullets mapSymbolBullets does not know, and each level's own number format
@@ -255,7 +259,7 @@ export async function renderDocxToHtml(buffer: ArrayBuffer, signal?: AbortSignal
         finishBandLayout(root, layout)
       },
     }
-    staging = (await paginate(staging, drawn, { className: CLASS_NAME, css: frameCss, csp: CSP, signal, document: parsed, draw })).tree
+    staging = (await paginate(staging, drawn, { className: CLASS_NAME, css: frameCss, csp: CSP, signal, document: parsed, draw, numbering: prepared.sections })).tree
     throwIfAborted(signal)
     // page numbers, footnote numbers, formatting changes and header/footer authors; marks removed
     finishDrawnMarks(staging, prepared, CLASS_NAME)

@@ -2,6 +2,7 @@
 // The drawn-page steps of wordFidelity.ts, on trees shaped as docx-preview draws them.
 import { describe, expect, it } from 'vitest'
 import { floorAtLeastLineHeights } from './atLeastSpacing'
+import { dropEmptyPages } from './leadingBreaks'
 import { fillNoteMarks, FOOTNOTE_MARK } from './noteMarks'
 import { numberFontsFromRuns } from './numberFonts'
 import { layoutTabs, type TabPlan } from './tabStops'
@@ -74,6 +75,26 @@ describe('the rest of the drawn page', () => {
     floorAtLeastLineHeights(root)
     expect(root.querySelector('style')!.textContent).toBe('p.x { line-height: max(1.15em, 13pt); }')
     expect(root.querySelector('p')!.getAttribute('style')).toBe('line-height: max(1.15em, 12pt)')
+  })
+
+  it('turns an inline "at least" height into a floor once the engine has written it back in px', () => {
+    // docx-preview sets the property; a browser stores `calc(100% + 15.6pt)` as `calc(100% + 20.8px)`
+    const root = tree('<p style="line-height: calc(100% + 20.8px); margin-top: 6pt">a</p><p style="line-height:calc(20.8px + 100%)">b</p>')
+    floorAtLeastLineHeights(root)
+    const [first, second] = root.querySelectorAll('p')
+    expect(first.getAttribute('style')).toBe('line-height: max(1.15em, 20.8px); margin-top: 6pt')
+    expect(second.getAttribute('style')).toBe('line-height:max(1.15em, 20.8px)')
+  })
+
+  it('drops a page drawn with nothing in it, and keeps a blank page the file asks for', () => {
+    // t-land-plain: the landscape section broke the page after it twice, leaving an empty landscape page
+    const root = tree(
+      '<div class="docx-wrapper"><section class="docx"><article><p>a</p></article></section>' +
+        '<section class="docx"><header><p>H</p></header><article></article><footer><p>F</p></footer></section>' +
+        '<section class="docx"><article><p></p></article></section><section class="docx"><article><p>b</p></article></section></div>',
+    )
+    expect(dropEmptyPages(root, 'docx')).toBe(1)
+    expect([...root.querySelectorAll('section')].map((s) => s.querySelector('article')!.innerHTML)).toEqual(['<p>a</p>', '<p></p>', '<p>b</p>'])
   })
 
   it('fills each note’s own mark with its number and hides the list’s numbers', () => {
