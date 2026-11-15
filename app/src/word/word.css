@@ -320,6 +320,13 @@ html:has(.word-pane:not(.word-pane--embedded)) body {
   overflow: hidden;
 }
 
+/* One grey row in the "/" menu, as in Claude's (LB-840): the selected row (`bg-secondary_hover`).
+   The mouse over a row selects it (skillTooltipKeyboard.ts), so the SDK's own hover grey on a row
+   that is not selected is dropped; otherwise a row could look selected that Enter would not pick. */
+[data-skill-id] li:hover:not(.bg-secondary_hover) {
+  background-color: transparent !important;
+}
+
 /* The composer's outline (LB-242), as the UnifyApps add-in has it: a faint line at rest, and a
    1px mid-grey one round the whole box while the cursor is in it, so a white box on the white
    pane shows where you are typing. The SDK draws the box as .ua-copilot-input with its own
