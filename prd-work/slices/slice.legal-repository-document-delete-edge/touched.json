@@ -1,0 +1,181 @@
+{
+ "slice": "slice.legal-repository-document-delete-edge",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T21:31:52Z",
+ "seeds": [
+  "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+  "legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted",
+  "legal-repository-document.delete.r.leaving-the-page-sends-it"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+    "named by legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted",
+    "named by legal-repository-document.delete.r.leaving-the-page-sends-it"
+   ]
+  },
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+    "thing of legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted",
+    "thing of legal-repository-document.delete.r.leaving-the-page-sends-it"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "action of legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+    "action of legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted",
+    "action of legal-repository-document.delete.r.leaving-the-page-sends-it"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete.k.changed-while-open",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "names legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete.k.deleted-link",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "names legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete.k.empty-input",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "names legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete.r.leaving-the-page-sends-it",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete.x.an-in-process-row",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "named by legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete.x.meera-closes-the-browser",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "named by legal-repository-document.delete.r.leaving-the-page-sends-it"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete.x.meera-goes-to-intake",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "named by legal-repository-document.delete.r.leaving-the-page-sends-it"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete.x.raj-edits-a-deleted-document",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "named by legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete.x.two-people-delete-one-document",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "named by legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download.k.deleted-link",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download.md",
+   "why": [
+    "names legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-counterparty.k.deleted-link",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-counterparty.md",
+   "why": [
+    "names legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-end-date.k.deleted-link",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-end-date.md",
+   "why": [
+    "names legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-renewal.k.deleted-link",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-renewal.md",
+   "why": [
+    "names legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-terminated.k.deleted-link",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-terminated.md",
+   "why": [
+    "names legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends"
+   ]
+  },
+  {
+   "id": "legal-repository-document.set-type.k.deleted-link",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/set-type.md",
+   "why": [
+    "names legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

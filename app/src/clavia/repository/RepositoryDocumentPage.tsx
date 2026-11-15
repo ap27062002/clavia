@@ -34,6 +34,7 @@ import {
   todayIso,
   withSelectedName,
   useRepositoryDocument,
+  useRepositoryDownload,
   useRepositoryNames,
   useRepositorySwitcher,
   useRepositoryUpdate,
@@ -43,6 +44,7 @@ import {
   type RepositoryUpdateOp,
   type RepositoryUpdateResult,
 } from '@/data/repository'
+import { saveFromUrl } from '@/lib/saveFile'
 
 /** How long typing in a server-searched box waits for a pause before asking (as the Repository
  * list's own search does, RepositoryListScreen's `SEARCH_PAUSE_MS`). */
@@ -423,6 +425,7 @@ function DocumentPage() {
   const [today] = useState(todayIso)
   const doc = useRepositoryDocument(documentId, today)
   const { save, saving } = useRepositoryUpdate()
+  const { run: runDownload } = useRepositoryDownload()
   const [hlKey, setHlKey] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<{ op: RepositoryUpdateOp; value: string; key?: string; warning: string } | null>(null)
   // the retention warning asked about the LAST document: a switch drops it rather than let
@@ -548,6 +551,20 @@ function DocumentPage() {
 
   if (!d) return null
 
+  // Download, the same file as from the row menu (legal-repository-document.download,
+  // screen.repository-details.download)
+  const downloadDoc = async () => {
+    if (!documentId) return
+    const res = await runDownload({ op: 'one', documentId, today })
+    if (!res.ok) {
+      toast.error(res.error)
+      if (res.deleted) void doc.refetch()
+      return
+    }
+    toast(res.message || `Downloading ${res.fileName}`)
+    await saveFromUrl(res.url, res.fileName)
+  }
+
   // a file the viewer draws with no text layer (a .doc) can highlight nothing, so the click says why
   // (dec.2026-11-14.legal-repository-field-highlight-doc-file-kind-note)
   const pickHighlight = (key: string) => {
@@ -569,7 +586,13 @@ function DocumentPage() {
           <div className="br-top">
             <BackLink to={back} label="Repository" />
           </div>
-          <h1 className="br-title rp-title">{d.name}</h1>
+          <div className="rp-title-row">
+            <h1 className="br-title rp-title">{d.name}</h1>
+            {/* screen.repository-details.download */}
+            <button className="btn rp-title-download" type="button" onClick={() => void downloadDoc()}>
+              Download
+            </button>
+          </div>
 
           <section className="rqv">
             <h3 className="rqv-h">Document Fields</h3>

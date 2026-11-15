@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Delete, shown as a dangerous action" on Delete dialog (ours: the dialog's buttons, second).
 - **Where the code starts it:** `screen.repository-delete-dialog.delete`.
-- **Its own rules:** 10 (7 decided, 3 unknown).
+- **Its own rules:** 10 (10 decided).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** legal-repository-import.l.document → cascade; legal-repository-import.l.document → cascade; people in legal-repository-document.s.past-retention → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -40,7 +40,7 @@ legal-repository-document.erase-after-retention.
 ## 2. Rules it follows
 
 #### legal-repository-document.delete.r.asks-first · Delete asks first, naming the document
-**When** a Legal user picks Delete in a document row's ⋯ menu, **the system shall** ask first, in a dialog titled "Delete “<document name>”?" that says "It is removed from the repository for everyone.", with Cancel and a Delete button shown as a dangerous action; Cancel closes the dialog and changes nothing.
+**When** a Legal user picks Delete in a document row's ⋯ menu, **the system shall** ask first, in a dialog titled "Delete "<document name>"?" that says "It is removed from the repository for everyone.", with Cancel and a Delete button shown as a dangerous action; Cancel closes the dialog and changes nothing.
 - Status: decided.
 - Example legal-repository-document.delete.x.raj-cancels: Given "Orbit SOW" is on the list. When Raj, a Legal Junior, opens its row's ⋯ menu, picks Delete, then presses Cancel. Then the dialog read "Delete “Orbit SOW”?" and "It is removed from the repository for everyone."; it closes and nothing changes; read back: Raj's list still shows "Orbit SOW", and opening it shows every field as before.
 
@@ -68,12 +68,12 @@ legal-repository-document.erase-after-retention.
 
 #### legal-repository-document.delete.r.a-browser-cut-off-while-the-message-shows · A browser cut off while the message shows
 **If** the browser crashes, or loses its connection, while the "<name> deleted." message still shows, **then the system shall** still delete the document for good once the message's time is up, since no Undo can arrive.
-- Status: unknown; open: q.legal-repository-document-delete-when-the-browser-is-cut-off.
+- Status: decided.
 - Example legal-repository-document.delete.x.meeras-laptop-loses-wifi: Given Meera deletes "Orion MSA", and her laptop loses its connection while "Orion MSA deleted." shows. When the message's time is up, and Meera's laptop comes back online an hour later. Then "Orion MSA" is deleted for good, as if the message had gone; read back: Raj reloads the list; "Orion MSA" is not there.
 
 #### legal-repository-document.delete.r.when-the-delete-is-made · The delete is made on the server, held from the press until the message goes
 **The system shall** hold the delete on the server from the moment Delete is pressed, make it when the message's time is up unless Undo arrives first, or at once when the person leaves the Repository, opens a document or closes the browser, and until then keep the document stored and shown to other Legal users.
-- Status: unknown; open: q.legal-repository-document-delete-when-the-browser-is-cut-off.
+- Status: decided.
 - Example legal-repository-document.delete.x.raj-sees-it-while-anas-message-shows: Given Ana deletes "Orbit SOW", and "Orbit SOW deleted." shows on her screen. When Raj reloads his list while her message still shows, and again after it has gone. Then the first time, "Orbit SOW" is still on Raj's list; read back: the second time, it is not, and the server holds no "Orbit SOW".
 
 #### legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends · A gone document refuses what a page still showing it sends
@@ -87,9 +87,9 @@ legal-repository-document.erase-after-retention.
 - Status: decided.
 - Example legal-repository-document.delete.x.an-in-process-row: Given Ana's upload "Kestrel DPA.pdf" is still In process at the top of her list. When Ana opens that row's ⋯ menu and picks Delete. Then the message reads "Kestrel DPA is still being imported." and no dialog opens; the import goes on.
 
-#### legal-repository-document.delete.r.a-delete-that-stops-part-way · A delete that stops part way is finished, never left half done
-**If** a sent delete stops part way (the document is gone but a custom field, the import or the stored file is not, or the reverse), **then the system shall** retry the rest until it is all gone, and, while it cannot, keep the document off every list and refuse every read of it as deleted.
-- Status: unknown; open: q.legal-repository-document-delete-stops-part-way.
+#### legal-repository-document.delete.r.a-delete-that-stops-part-way · A delete that stops part way retries, then surfaces so a person can finish it by hand
+**If** a sent delete stops part way (the document is gone but a custom field, the import or the stored file is not, or the reverse), **then the system shall** retry the rest automatically, for 3 attempts, keeping the document off every list and refusing every read of it as deleted meanwhile; if it is still not finished once those 3 attempts are used up, the system shall bring the document back on the list with a message that it could not be fully deleted, so a person can press Delete again to retry by hand.
+- Status: decided.
 - Example legal-repository-document.delete.x.the-file-store-times-out: Given Ana's delete of "Acme MSA" is sent; the document row and its custom fields go, and the file store does not answer. When Raj searches the list and the switcher for "Acme MSA" a minute later. Then no list and no switcher shows it; the stored PDF is deleted on a later retry, with nothing for a person to do.
 
 ## 3. What happens to linked things
@@ -128,7 +128,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **deleted-link**: [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
 - **empty-input**: n/a, Delete takes no input; it acts on the one row whose menu it is in, and a row still In process is no document (legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted).
 - **outside**: n/a, the delete sends nothing out of the app; the stored file is erased where the app keeps it.
-- **part-done**: [legal-repository-document.delete.r.a-delete-that-stops-part-way](../part-6-vault/legal-repository-document/delete.md) · A delete that stops part way is finished, never left half done (unknown; open: q.legal-repository-document-delete-stops-part-way).
+- **part-done**: [legal-repository-document.delete.r.a-delete-that-stops-part-way](../part-6-vault/legal-repository-document/delete.md) · A delete that stops part way retries, then surfaces so a person can finish it by hand (decided).
 - **read-cap**: n/a, the delete finds a document's custom fields and its one import by the document's id and deletes every one; it lists nothing for a person.
 - **same-time**: [legal-repository-document.delete.x.two-people-delete-one-document](../part-6-vault/legal-repository-document/delete.md). Given Ana and Raj both have the list open on "Orbit SOW". When both delete it, and Ana's message goes first. Then Ana's delete takes the document; Raj's, when his message goes, is refused as deleted and changes nothing.
 - **server-check**: [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
@@ -137,7 +137,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 8. Where the screen says something else
 
-- screen.repository-delete-dialog.delete shows: Delete “<document name>”? It is removed from the repository for everyone.. What really happens: once the message after it goes, the document, its custom fields, its import and its file are deleted for good for everyone (rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md)).
+- screen.repository-delete-dialog.delete shows: Delete "<document name>"? It is removed from the repository for everyone.. What really happens: once the message after it goes, the document, its custom fields, its import and its file are deleted for good for everyone (rule [legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file](../part-6-vault/legal-repository-document/delete.md)).
 - screen.repository-delete-dialog.delete shows: <name> deleted. Undo. What really happens: the row is off the list; the document is deleted only when the message goes, or the person leaves the page or closes the browser first, and Undo before then keeps everything (rule [legal-repository-document.delete.r.the-row-goes-and-undo-shows](../part-6-vault/legal-repository-document/delete.md)).
 
 ## 9. Rules on other pages that decide part of this
@@ -149,11 +149,11 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 ## 10. Open questions on the way
 
 - [q.legal-repository-document-delete-is-for-good](../part-6-vault/legal-repository-document/delete.md) (one-way door, answered): Is a deleted document gone for good once the Undo message disappears, with its custom fields, its import and its file? If no answer: wait.
-- [q.legal-repository-document-delete-when-the-browser-is-cut-off](../part-6-vault/legal-repository-document/delete.md) (one-way door, open): When is a deleted document actually removed, and how? The person decided the outcomes - Undo while the message shows keeps it; leaving, opening a document or closing the browser deletes it; it is gone for good once the message goes - and handed the how to the dev team (pm:request-2026-11-12-repository.md "Dev Team"). A browser that crashes or loses its connection cannot say it is closing, and other Legal users may reload meanwhile. If no answer: wait.
+- [q.legal-repository-document-delete-stops-part-way](../part-6-vault/legal-repository-document/delete.md) (one-way door, answered): A sent delete removes four things - the document, its custom fields, its import and its stored file. If one of those steps fails or never answers, what is left? If no answer: wait.
+- [q.legal-repository-document-delete-when-the-browser-is-cut-off](../part-6-vault/legal-repository-document/delete.md) (one-way door, answered): When is a deleted document actually removed, and how? The person decided the outcomes - Undo while the message shows keeps it; leaving, opening a document or closing the browser deletes it; it is gone for good once the message goes - and handed the how to the dev team (pm:request-2026-11-12-repository.md "Dev Team"). A browser that crashes or loses its connection cannot say it is closing, and other Legal users may reload meanwhile. If no answer: wait.
 - [q.legal-repository-document-reads-are-gated](../part-6-vault/legal-repository-document/00-about.md) (one-way door, answered): How is "Legal roles only" enforced at the server for documents, custom fields and imports? If no answer: wait.
 - [q.legal-repository-document-a-gone-document-on-an-open-page](../part-6-vault/legal-repository-document/delete.md) (two-way door, answered): Raj has a document's details page open while Ana deletes it for good (or the retention erase removes it). Then Raj saves a field, downloads it, or deletes it too. What happens? If no answer: it is refused with This document was deleted., nothing changes, and Raj's page shows the document as deleted with the way back to the list.
 - [q.legal-repository-document-delete-an-in-process-row](../part-6-vault/legal-repository-document/delete.md) (two-way door, answered): An In process row has a ⋯ menu like any row. What does Delete do on it? If no answer: it is refused with <name> is still being imported., as Download is.
-- [q.legal-repository-document-delete-stops-part-way](../part-6-vault/legal-repository-document/delete.md) (two-way door, open): A sent delete removes four things - the document, its custom fields, its import and its stored file. If one of those steps fails or never answers, what is left? If no answer: the delete is retried until all four are gone, and meanwhile the document reads as deleted everywhere.
 - [q.legal-repository-document-delete-when-the-page-is-left](../part-6-vault/legal-repository-document/delete.md) (two-way door, answered): The delete is sent when the "<name> deleted." message leaves the screen. What if the person leaves the Repository, opens a document, or closes the browser while it still shows? If no answer: leaving the Repository or opening a document sends the delete then, and only a browser closed or cut off first keeps the document.
 
 See also: [the legal-repository-document page](../part-6-vault/legal-repository-document/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).

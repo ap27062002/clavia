@@ -108,7 +108,7 @@ cannot happen now: In process rows sit at the top of the uploader's list and in 
 group with no matching document is not shown. A document that goes while the list is open can.
 
 #### legal-repository-document.download-group.r.files-in-the-zip-are-named-apart · Files in a .zip never share a name
-**When** a .zip is built, **the system shall** name it after the group, "<group>.zip", name each file after its document with its format's extension, and give a second file of the same name " (1)" before the extension, as a computer does.
+**When** a .zip is built, **the system shall** name it after the group, "<group>.zip", put a document that holds several Counterparty names into the .zip of every one of those names' groups, name each file after its document with its format's extension once its base name has had every trailing dot or space stripped (stripping repeated until none remain, with the placeholder base name "Document" used if stripping leaves it empty), then been shortened to 150 characters if longer and had any trailing dot or space that cut leaves also stripped (again falling back to "Document" if that leaves it empty), unchanged by how many Counterparty names the document holds, and give a second file of the same name " (1)" before the extension, as a computer does.
 
 ```rule
 id: legal-repository-document.download-group.r.files-in-the-zip-are-named-apart

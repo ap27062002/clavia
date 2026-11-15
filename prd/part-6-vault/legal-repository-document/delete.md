@@ -42,7 +42,7 @@ legal-repository-document.erase-after-retention.
 ## 2. Rules
 
 #### legal-repository-document.delete.r.asks-first · Delete asks first, naming the document
-**When** a Legal user picks Delete in a document row's ⋯ menu, **the system shall** ask first, in a dialog titled "Delete “<document name>”?" that says "It is removed from the repository for everyone.", with Cancel and a Delete button shown as a dangerous action; Cancel closes the dialog and changes nothing.
+**When** a Legal user picks Delete in a document row's ⋯ menu, **the system shall** ask first, in a dialog titled "Delete "<document name>"?" that says "It is removed from the repository for everyone.", with Cancel and a Delete button shown as a dangerous action; Cancel closes the dialog and changes nothing.
 
 ```rule
 id: legal-repository-document.delete.r.asks-first
@@ -168,13 +168,14 @@ uses: []
 cases: [time, call-fails]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-repository-document-delete-when-the-browser-is-cut-off]
+status: decided
+decision: dec.2026-11-15.a-cut-off-browser-still-deletes-on-the-servers-own-timer
+questions: []
 examples: [legal-repository-document.delete.x.meeras-laptop-loses-wifi]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "The document is deleted and that message also disappears"
+  - pm:answers.md "the server holds the delete from the moment Delete is pressed and makes it when the message's time is up unless Undo arrives first, so a crashed or cut-off browser still deletes it"
 ```
 
 #### legal-repository-document.delete.r.when-the-delete-is-made · The delete is made on the server, held from the press until the message goes
@@ -187,14 +188,15 @@ uses: []
 cases: [time, same-time]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-repository-document-delete-when-the-browser-is-cut-off]
+status: decided
+decision: dec.2026-11-15.a-cut-off-browser-still-deletes-on-the-servers-own-timer
+questions: []
 examples: [legal-repository-document.delete.x.raj-sees-it-while-anas-message-shows]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "When someone presses Delete and the deleted message with Undo shows, when is the document actually removed?"
   - pm:request-2026-11-12-repository.md "Dev Team"
+  - pm:answers.md "the server holds the delete from the moment Delete is pressed and makes it when the message's time is up unless Undo arrives first, so a crashed or cut-off browser still deletes it"
 ```
 
 The person handed this to the dev team. What he decided stands in the rules above: Undo while the
@@ -243,8 +245,8 @@ sources:
   - pm:request-2026-11-12-repository.md "is still being imported."
 ```
 
-#### legal-repository-document.delete.r.a-delete-that-stops-part-way · A delete that stops part way is finished, never left half done
-**If** a sent delete stops part way (the document is gone but a custom field, the import or the stored file is not, or the reverse), **then the system shall** retry the rest until it is all gone, and, while it cannot, keep the document off every list and refuse every read of it as deleted.
+#### legal-repository-document.delete.r.a-delete-that-stops-part-way · A delete that stops part way retries, then surfaces so a person can finish it by hand
+**If** a sent delete stops part way (the document is gone but a custom field, the import or the stored file is not, or the reverse), **then the system shall** retry the rest automatically, for 3 attempts, keeping the document off every list and refusing every read of it as deleted meanwhile; if it is still not finished once those 3 attempts are used up, the system shall bring the document back on the list with a message that it could not be fully deleted, so a person can press Delete again to retry by hand.
 
 ```rule
 id: legal-repository-document.delete.r.a-delete-that-stops-part-way
@@ -253,13 +255,14 @@ uses: [legal-repository-document.f.file]
 cases: [part-done, call-fails]
 states: []
 level: edge
-status: unknown
-decision: none
-questions: [q.legal-repository-document-delete-stops-part-way]
+status: decided
+decision: dec.2026-11-15.a-delete-that-stops-part-way-retries-then-comes-back-for-a-person
+questions: []
 examples: [legal-repository-document.delete.x.the-file-store-times-out]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Is a deleted document gone for good once the Undo message disappears?"
+  - pm:answers.md "the delete retries automatically for a bounded number of attempts, reading as deleted meanwhile - if it is still not finished after that, the document comes back on the list with a message that it could not be fully deleted, so a person can press Delete again to retry by hand"
 ```
 
 ## 3. Examples
@@ -463,7 +466,7 @@ proof: none
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-repository-document.delete.t.dialog | screen.repository-delete-dialog.delete | Delete “<document name>”? It is removed from the repository for everyone. | once the message after it goes, the document, its custom fields, its import and its file are deleted for good for everyone | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: no code yet |
+| legal-repository-document.delete.t.dialog | screen.repository-delete-dialog.delete | Delete "<document name>"? It is removed from the repository for everyone. | once the message after it goes, the document, its custom fields, its import and its file are deleted for good for everyone | legal-repository-document.delete.r.takes-its-fields-its-import-and-its-file | n/a: no code yet |
 | legal-repository-document.delete.t.deleted-undo | screen.repository-delete-dialog.delete | <name> deleted. Undo | the row is off the list; the document is deleted only when the message goes, or the person leaves the page or closes the browser first, and Undo before then keeps everything | legal-repository-document.delete.r.the-row-goes-and-undo-shows | n/a: no code yet |
 
 ## 8. Open questions
@@ -510,8 +513,8 @@ default_if_no_answer: wait
 door: one-way
 level: main
 who: [engineering]
-status: open
-answer: none
+status: answered
+answer: the server holds the delete from the moment Delete is pressed and makes it when the message's time is up unless Undo arrives first, so a crashed or cut-off browser still deletes it (dec.2026-11-15.a-cut-off-browser-still-deletes-on-the-servers-own-timer) — pm:answers.md "the server holds the delete from the moment Delete is pressed and makes it when the message's time is up unless Undo arrives first, so a crashed or cut-off browser still deletes it"
 ```
 
 It is a one-way door because it decides when stored documents are deleted. It is recommended because the person's answer deletes the document whenever the message leaves the
@@ -552,14 +555,14 @@ It is recommended because the request refuses the row's other actions the same w
 id: q.legal-repository-document-delete-stops-part-way
 blocks: [legal-repository-document.delete.r.a-delete-that-stops-part-way]
 ask: A sent delete removes four things - the document, its custom fields, its import and its stored file. If one of those steps fails or never answers, what is left?
-options: [the delete is retried until all four are gone, and meanwhile the document reads as deleted everywhere; the document comes back on the list with a message that it could not be deleted; what was deleted stays deleted and the rest is left]
-recommended: the delete is retried until all four are gone, and meanwhile the document reads as deleted everywhere
-default_if_no_answer: the delete is retried until all four are gone, and meanwhile the document reads as deleted everywhere
-door: two-way
+options: [the delete is retried until all four are gone, and meanwhile the document reads as deleted everywhere; the document comes back on the list with a message that it could not be deleted, and pressing Delete again finishes the job by hand; the delete retries automatically for a bounded number of attempts, reading as deleted meanwhile - if it is still not finished after that, the document comes back on the list with a message that it could not be fully deleted, so a person can press Delete again to retry by hand]
+recommended: the delete retries automatically for a bounded number of attempts, reading as deleted meanwhile - if it is still not finished after that, the document comes back on the list with a message that it could not be fully deleted, so a person can press Delete again to retry by hand
+default_if_no_answer: wait
+door: one-way
 level: edge
-who: [engineering]
-status: open
-answer: none
+who: [product]
+status: answered
+answer: the delete retries automatically for a bounded number of attempts, reading as deleted meanwhile - if it is still not finished after that, the document comes back on the list with a message that it could not be fully deleted, so a person can press Delete again to retry by hand (dec.2026-11-15.a-delete-that-stops-part-way-retries-then-comes-back-for-a-person) — pm:answers.md "the delete retries automatically for a bounded number of attempts, reading as deleted meanwhile - if it is still not finished after that, the document comes back on the list with a message that it could not be fully deleted, so a person can press Delete again to retry by hand"
 ```
 
 It is recommended because the person was told the document is gone for everyone, and a file left

@@ -1,0 +1,359 @@
+{
+ "slice": "slice.legal-repository-document-download-group",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-14T21:31:54Z",
+ "seeds": [
+  "legal-repository-document.download-group",
+  "screen.repository-list.group-more"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.has-no-end-date",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.is-duplicate",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.is-expired",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.may-use",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.names-match",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.past-retention",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.c.past-seven-years",
+   "kind": "condition",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "changes a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.delete~legal-repository-import.l.document",
+   "kind": "ripple",
+   "page": "part-6-vault/legal-repository-document/delete.md",
+   "why": [
+    "ripple on a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.changed-while-open",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.copy",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.deleted-link",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.empty-input",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.input-while-busy",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.outside",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.read-cap",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.same-time",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.scope",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.server-check",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.time",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.k.who-may",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.r.files-in-the-zip-are-named-apart",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.r.nothing-ready-says-so",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.r.the-zip-reads-the-whole-group",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.t.downloading-n",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.download-group.t.nothing-to-download",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-document/download-group.md",
+   "why": [
+    "row of legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "legal-repository-document.erase-after-retention",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-document/erase-after-retention.md",
+   "why": [
+    "changes a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.erase-after-retention~legal-repository-import.l.document",
+   "kind": "ripple",
+   "page": "part-6-vault/legal-repository-document/erase-after-retention.md",
+   "why": [
+    "ripple on a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.history.none",
+   "kind": "history",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "history rule of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.keep.seven-years-after-expiry",
+   "kind": "keep",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "keep rule of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.l.envelope",
+   "kind": "link",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.active",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.expired",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.past-retention",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-document.s.terminated",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "row of legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-import.check",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-import/check.md",
+   "why": [
+    "changes a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-import.check~legal-repository-import.l.document",
+   "kind": "ripple",
+   "page": "part-6-vault/legal-repository-import/check.md",
+   "why": [
+    "ripple on a link to legal-repository-document"
+   ]
+  },
+  {
+   "id": "legal-repository-import.l.document",
+   "kind": "link",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "points at legal-repository-document"
+   ]
+  },
+  {
+   "id": "screen.repository-list.group-download-zip",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "control calls legal-repository-document.download-group"
+   ]
+  },
+  {
+   "id": "screen.repository-list.group-more",
+   "kind": "control",
+   "page": "screens/part-6-vault.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

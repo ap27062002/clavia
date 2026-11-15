@@ -47,6 +47,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
     ...actual,
     useRepositoryDocument: (id: string | undefined) => read(id ? DOCS[id] : undefined),
     useRepositoryUpdate: () => ({ save, saving: false }),
+    useRepositoryDownload: () => ({ run: async () => ({ ok: false as const, forbidden: false, deleted: false, error: '' }) }),
     useRepositorySwitcher: () => read(),
     useRepositoryNames: () => read(),
   }

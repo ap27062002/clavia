@@ -1,0 +1,18 @@
+---
+finder: book
+slice: slice.legal-repository-document-download-group
+status: done
+---
+<!-- TEMPLATE for finders/book.md. One finder agent writes it, alone.
+     id: book.<n>, counting from 1. evidence: a quote in the shape alias:path "quote",
+     or a book id. Use alias "findings" for the findings file and an alias from `reference.aliases` for the reference docs.
+     Write only what is true of THIS change. A word from the prompt list alone is not a hard part. -->
+
+# Hard parts found by reading: book
+
+| id | hard part | why it is hard for this change | evidence |
+|---|---|---|---|
+| book.1 | The action page's own front matter still says nothing is built, while this change's `chg.md` treats the backend half as already shipped | `legal-repository-document.download-group`'s page carries `ours: no-code-yet`, `status: draft`, and its body repeats "Nothing of this is built yet (`ours: no-code-yet`)." This slice's `chg.md` says the opposite of the backend half: "The download automation's op \"group\" (filtered scope, held-document exclusion, message text) is already built and deployed; this change wires the group header's ⋯ menu to it." Landing only the FE wiring and leaving the page's own `ours`/`status` fields unchanged means the book keeps calling the whole action unbuilt after this change ships the only piece it was missing, which `check.py`'s coverage and "ready" counts, and the next person reading this page, will take at face value. | prd/part-6-vault/legal-repository-document/download-group.md "Nothing of this is built yet" · prd-work/slices/slice.legal-repository-document-download-group/chg.md "is already built and deployed; this change wires the group header's ⋯ menu to it" |
+| book.2 | A touched row of this same action page still has an open, unanswered two-way door about how far Download ZIP reads, while this slice commits the screen to a fixed call shape | `legal-repository-document.download-group.r.the-zip-reads-the-whole-group` is a row of the page this slice changes (`touched.json`: "row of legal-repository-document.download-group"); its own front matter is `status: unknown`, `questions: [q.legal-repository-document-zip-reads-the-whole-group]`, and that question is still `status: open`, asking whether the .zip reads every matching document with no cap, only the rows loaded on screen, or a 200-document cap with a message. This slice wires the screen to call the automation with the screen's current `filters`/`search`/`groupBy`/`group`/`today` (so the caller commits to "send everything the server needs to read the whole group itself"); if the open question is later answered with the "only the rows loaded on screen" or "a limit of 200" option instead of the recommended one, the FE call this slice builds would need to change again, and until the question is answered the screen's own "Downloading N documents" count has no decided ceiling to test against. | prd/part-6-vault/legal-repository-document/download-group.md, q.legal-repository-document-zip-reads-the-whole-group (status: open) · touched.json "legal-repository-document.download-group.r.the-zip-reads-the-whole-group" |
+
+No row needed a third source beyond the book pages read here (the touched action's own page, `points-at-me.md` for `legal-repository-document`, and `questions.md`/`screen-text.md` for its ids): the only link into `legal-repository-document` is `legal-repository-import.l.document` (cascade on delete), which this change's download neither reads nor writes, and no other page's "Points at me" row names `legal-repository-document.download-group` or either of its screen controls.

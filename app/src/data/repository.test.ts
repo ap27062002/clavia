@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_SORT,
   NO_FILTERS,
+  REPOSITORY_DELETE,
+  REPOSITORY_DOWNLOAD,
   REPOSITORY_GET,
   REPOSITORY_LIST,
   REPOSITORY_UPDATE,
@@ -14,6 +16,8 @@ import {
   mergeNamesPage,
   mergeRowsPage,
   orBlank,
+  parseDeleteAnswer,
+  parseDownloadAnswer,
   parseGetAnswer,
   parseListAnswer,
   parseNamesAnswer,
@@ -376,6 +380,78 @@ describe('the data sources', () => {
   })
   it('Update goes through its own data source', () => {
     expect(REPOSITORY_UPDATE?.automationId).toBe('6af6f0d8f3a78544d06d12fe')
+  })
+  it('Download and Delete go through their own data sources', () => {
+    expect(REPOSITORY_DOWNLOAD?.id).toBe('e_6af78155bba6107ebbf1bd92')
+    expect(REPOSITORY_DOWNLOAD?.automationId).toBe('6af6f0e72b51f02afcc90e53')
+    expect(REPOSITORY_DELETE?.id).toBe('e_6af78155bba6107ebbf1bd98')
+    expect(REPOSITORY_DELETE?.automationId).toBe('6af6f0ddf3a78544d06d13b3')
+  })
+})
+
+describe('Download\'s answer (Legal Repository | Download, legal-repository-document.download, .download-group)', () => {
+  it('op one: the stored file under the document\'s name', () => {
+    const p = parseDownloadAnswer({ response: { ok: true, deleted: false, url: 'https://files/x', fileName: 'Acme MSA.pdf', count: 1, message: 'Downloading Acme MSA.pdf' } })
+    expect(p).toEqual({ ok: true, url: 'https://files/x', fileName: 'Acme MSA.pdf', count: 1, message: 'Downloading Acme MSA.pdf' })
+  })
+  it('op group: the .zip and how many documents it holds', () => {
+    const p = parseDownloadAnswer({
+      response: { ok: true, deleted: false, url: 'https://files/zip', fileName: 'Alpen Bank AG.zip', count: 2, message: 'Downloading 2 documents from Alpen Bank AG as one .zip file' },
+    })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.count).toBe(2)
+    expect(p.message).toBe('Downloading 2 documents from Alpen Bank AG as one .zip file')
+  })
+  // legal-repository-document.download.k.deleted-link
+  it('op one on an already-gone document: a refusal with deleted set', () => {
+    const p = parseDownloadAnswer({ response: { ok: false, deleted: true, error: 'This document was deleted.' } })
+    expect(p).toEqual({ ok: false, forbidden: false, deleted: true, error: 'This document was deleted.' })
+  })
+  // legal-repository-document.download-group.r.nothing-ready-says-so
+  it('op group with nothing left to put in the .zip: "Nothing to download yet."', () => {
+    const p = parseDownloadAnswer({ response: { ok: false, error: 'Nothing to download yet.' } })
+    expect(p).toEqual({ ok: false, forbidden: false, deleted: false, error: 'Nothing to download yet.' })
+  })
+  it('no Legal role: forbidden', () => {
+    expect(parseDownloadAnswer({ response: { ok: false, forbidden: true, error: 'Only the legal team can use the Repository.' } })).toMatchObject({
+      ok: false,
+      forbidden: true,
+    })
+  })
+})
+
+describe('Delete\'s answer (Legal Repository | Delete, legal-repository-document.delete)', () => {
+  it('op hold: ok, with the holdId and the deleted message', () => {
+    const p = parseDeleteAnswer({ response: { ok: true, deleted: false, holdId: 'h1', message: 'Acme MSA deleted.' } })
+    expect(p).toEqual({ ok: true, deleted: false, holdId: 'h1', message: 'Acme MSA deleted.' })
+  })
+  it('op undo: ok, with the "is back" message', () => {
+    const p = parseDeleteAnswer({ response: { ok: true, deleted: false, holdId: 'h1', message: 'Acme MSA is back.' } })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.message).toBe('Acme MSA is back.')
+  })
+  // LB-740: a row still In process cannot be deleted (legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted)
+  it('a row still In process: refused, never silently taken as a success', () => {
+    const p = parseDeleteAnswer({ response: { ok: false, error: 'Kestrel DPA.pdf is still being imported.' } })
+    expect(p).toEqual({ ok: false, forbidden: false, deleted: false, error: 'Kestrel DPA.pdf is still being imported.' })
+  })
+  // legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends
+  it('already gone (deleted for good, or the hold was undone by someone else): a refusal with deleted set', () => {
+    expect(parseDeleteAnswer({ response: { ok: false, deleted: true, error: 'This document was deleted.' } })).toEqual({
+      ok: false,
+      forbidden: false,
+      deleted: true,
+      error: 'This document was deleted.',
+    })
+    expect(parseDeleteAnswer({ response: { ok: false, error: 'This delete can no longer be undone.' } })).toMatchObject({ ok: false, error: 'This delete can no longer be undone.' })
+  })
+  it('no Legal role: forbidden', () => {
+    expect(parseDeleteAnswer({ response: { ok: false, forbidden: true, error: 'Only the legal team can use the Repository.' } })).toMatchObject({
+      ok: false,
+      forbidden: true,
+    })
   })
 })
 

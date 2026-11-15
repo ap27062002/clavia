@@ -244,6 +244,6 @@ default_if_no_answer: filed under every one of its names, once per name, with th
 door: two-way
 level: edge
 who: [product]
-status: open
-answer: none
+status: answered
+answer: filed under every one of its names, once per name, with the file name unchanged (dec.2026-11-15.repository-download-group-zip-several-counterparty-names)
 ```

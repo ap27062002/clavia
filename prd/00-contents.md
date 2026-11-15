@@ -193,7 +193,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Put a new counterparty name in the stored list](part-6-vault/legal-counterparty-name/add.md) | legal-counterparty-name.add | action | draft | 6 | 0 | 5 |
 | [Repository document](part-6-vault/legal-repository-document/00-about.md) | legal-repository-document | thing | draft | 55 | 1 | 32 |
 | [Make a Repository document from a file that passed its checks](part-6-vault/legal-repository-document/add.md) | legal-repository-document.add | action | draft | 11 | 2 | 7 |
-| [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 3 | 6 |
+| [Delete a document, with Undo while the message shows](part-6-vault/legal-repository-document/delete.md) | legal-repository-document.delete | action | draft | 10 | 0 | 6 |
 | [Download a whole group as one .zip](part-6-vault/legal-repository-document/download-group.md) | legal-repository-document.download-group | action | draft | 4 | 1 | 4 |
 | [Download one document](part-6-vault/legal-repository-document/download.md) | legal-repository-document.download | action | draft | 1 | 0 | 0 |
 | [Erase a document when its 7 years of keeping end](part-6-vault/legal-repository-document/erase-after-retention.md) | legal-repository-document.erase-after-retention | action | draft | 11 | 3 | 5 |
@@ -485,7 +485,11 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A Word tag of someone off the deal team is kept, and legal is asked to add them](decisions/dec.2026-11-14.word-tag-off-the-team-is-kept.md) | dec.2026-11-14.word-tag-off-the-team-is-kept | decision | agreed | 0 | 0 | 0 |
 | [The person a Word tag names is told in the app and by email](decisions/dec.2026-11-14.word-tag-person-told-in-app-and-email.md) | dec.2026-11-14.word-tag-person-told-in-app-and-email | decision | agreed | 0 | 0 | 0 |
 | [Only legal admins and the request's assignee are asked about a Word tag off the deal team](decisions/dec.2026-11-14.word-tag-prompt-legal-admins-and-assignee.md) | dec.2026-11-14.word-tag-prompt-legal-admins-and-assignee | decision | agreed | 0 | 0 | 0 |
+| [A cut-off browser still deletes the document, on the server's own timer](decisions/dec.2026-11-15.a-cut-off-browser-still-deletes-on-the-servers-own-timer.md) | dec.2026-11-15.a-cut-off-browser-still-deletes-on-the-servers-own-timer | decision | agreed | 0 | 0 | 0 |
+| [A delete that stops part way retries automatically, then comes back for a person to finish by hand](decisions/dec.2026-11-15.a-delete-that-stops-part-way-retries-then-comes-back-for-a-person.md) | dec.2026-11-15.a-delete-that-stops-part-way-retries-then-comes-back-for-a-person | decision | agreed | 0 | 0 | 0 |
 | [A document tool Clavia calls that fails or never answers is asked once more, then answered as a failure, so the turn never hangs](decisions/dec.2026-11-15.a-failed-document-tool-answers-and-the-turn-moves-on.md) | dec.2026-11-15.a-failed-document-tool-answers-and-the-turn-moves-on | decision | agreed | 0 | 0 | 0 |
+| [A group .zip's file names also strip a trailing dot or space and cap the base name's length](decisions/dec.2026-11-15.repository-download-group-zip-name-sanitization.md) | dec.2026-11-15.repository-download-group-zip-name-sanitization | decision | agreed | 0 | 0 | 0 |
+| [A group .zip files a document under every one of its Counterparty names, with the file name unchanged](decisions/dec.2026-11-15.repository-download-group-zip-several-counterparty-names.md) | dec.2026-11-15.repository-download-group-zip-several-counterparty-names | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

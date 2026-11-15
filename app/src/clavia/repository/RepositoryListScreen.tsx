@@ -34,6 +34,8 @@ import {
   rangeLabel,
   readRepositoryUrl,
   todayIso,
+  useRepositoryDelete,
+  useRepositoryDownload,
   useRepositoryList,
   writeRepositoryUrl,
   type EndWindow,
@@ -47,9 +49,11 @@ import {
   type RepositoryUrlState,
 } from '@/data/repository'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
+import ClaviaConfirm from '@/clavia/shared/ClaviaConfirm'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { FilterPop, Popover, TICK } from '@/clavia/shared/Menus'
 import { ScrollMore } from '@/clavia/shared/ScrollMore'
+import { saveFromUrl } from '@/lib/saveFile'
 import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
 import { Tile } from '@/clavia/shared/cells'
 import { MONTHS_SHORT, WEEKDAYS, monthGrid } from '@/clavia/shared/DatePicker'
@@ -368,6 +372,67 @@ function ConnectedList() {
   const from = location.search
   const openRow = (r: RepositoryRow) => navigate(`/repository/${encodeURIComponent(r.id)}`, { state: { from } })
 
+  // ── Download and Delete (feat.repository-download-and-delete) ──
+  const { run: runDownload } = useRepositoryDownload()
+  const { run: runDelete } = useRepositoryDelete()
+  // held back from the list at once on a successful delete; the hold/undo window is the
+  // server's own (legal-repository-document.delete.r.when-the-delete-is-made)
+  const [removedIds, setRemovedIds] = useState<Set<string>>(new Set())
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
+
+  const downloadOne = async (r: RepositoryRow) => {
+    const res = await runDownload({ op: 'one', documentId: r.id, today })
+    if (!res.ok) {
+      toast.error(res.error)
+      if (res.deleted) setRemovedIds((s) => new Set(s).add(r.id))
+      return
+    }
+    toast(res.message || `Downloading ${res.fileName}`)
+    await saveFromUrl(res.url, res.fileName)
+  }
+
+  const downloadGroup = async (g: RepositoryGroup) => {
+    const res = await runDownload({ op: 'group', groupBy: group, group: g.value, filters, search: query, today })
+    if (!res.ok) {
+      toast.error(res.error)
+      return
+    }
+    toast(res.message || `Downloading ${res.fileName}`)
+    await saveFromUrl(res.url, res.fileName)
+  }
+
+  // Delete asks first (legal-repository-document.delete.r.asks-first); the dialog itself runs it
+  const requestDelete = (r: RepositoryRow) => setDeleteTarget({ id: r.id, name: r.name })
+
+  const doDelete = async (target: { id: string; name: string }) => {
+    const res = await runDelete({ documentId: target.id, op: 'hold', holdSeconds: 10, today })
+    if (!res.ok) {
+      toast.error(res.error)
+      return
+    }
+    // the row leaves the list at once (legal-repository-document.delete.r.the-row-goes-and-undo-shows)
+    setRemovedIds((s) => new Set(s).add(target.id))
+    const holdId = res.holdId
+    toast(res.message || `${target.name} deleted.`, {
+      duration: 10_000,
+      action: {
+        label: 'Undo',
+        onClick: () =>
+          void runDelete({ documentId: target.id, op: 'undo', holdId, today }).then((undone) => {
+            if (undone.ok) {
+              setRemovedIds((s) => {
+                const next = new Set(s)
+                next.delete(target.id)
+                return next
+              })
+            } else {
+              toast.error(undone.error)
+            }
+          }),
+      },
+    })
+  }
+
   // ── the toolbar ──
   const facets = answer?.facets
   const nameOf = (key: ChipKey, v: string): string => {
@@ -671,10 +736,18 @@ function ConnectedList() {
                         today={today}
                         cols={cols}
                         onOpen={openRow}
+                        onDownload={downloadOne}
+                        onDownloadGroup={downloadGroup}
+                        onDeleteRequest={requestDelete}
+                        removedIds={removedIds}
                       />
                     )
                   })
-                : rows.map((r) => <RowLine key={r.id} r={r} cols={cols} onOpen={openRow} />))}
+                : rows
+                    .filter((r) => !removedIds.has(r.id))
+                    .map((r) => (
+                      <RowLine key={r.id} r={r} cols={cols} onOpen={openRow} onDownload={downloadOne} onDeleteRequest={requestDelete} />
+                    )))}
           </div>
         </div>
         {shownBody}
@@ -688,6 +761,18 @@ function ConnectedList() {
         )}
       </div>
       {menu}
+      {/* Delete asks first, naming the document (legal-repository-document.delete.r.asks-first,
+          screen.repository-delete-dialog.delete) */}
+      {deleteTarget && (
+        <ClaviaConfirm
+          title={`Delete “${deleteTarget.name || 'this document'}”?`}
+          lead="It is removed from the repository for everyone."
+          action="Delete"
+          tone="danger"
+          onConfirm={() => void doDelete(deleteTarget)}
+          onClose={() => setDeleteTarget(null)}
+        />
+      )}
     </div>
   )
 }
@@ -728,7 +813,19 @@ function cellOf(c: RepositoryColumn, r: RepositoryRow): ReactNode {
   }
 }
 
-function RowLine({ r, cols, onOpen }: { r: RepositoryRow; cols: RepositoryColumn[]; onOpen: (r: RepositoryRow) => void }) {
+function RowLine({
+  r,
+  cols,
+  onOpen,
+  onDownload,
+  onDeleteRequest,
+}: {
+  r: RepositoryRow
+  cols: RepositoryColumn[]
+  onOpen: (r: RepositoryRow) => void
+  onDownload: (r: RepositoryRow) => void
+  onDeleteRequest: (r: RepositoryRow) => void
+}) {
   return (
     <div
       className="pb-tr pb-row"
@@ -750,11 +847,11 @@ function RowLine({ r, cols, onOpen }: { r: RepositoryRow; cols: RepositoryColumn
           label={`Actions for ${r.name}`}
           items={[
             { label: 'View details', icon: 'files', run: () => onOpen(r) },
-            // TODO(feat.repository-download-and-delete): Download (Legal Repository | Download, op "one")
-            // and Delete (Legal Repository | Delete, op "hold", with Undo) come in the next slice
-            { label: 'Download', icon: 'download', disabled: true, why: NEXT, run: () => {} },
+            // legal-repository-document.download, screen.repository-list.row-download
+            { label: 'Download', icon: 'download', run: () => onDownload(r) },
             { rule: true },
-            { label: 'Delete', icon: 'trash', danger: true, disabled: true, why: NEXT, run: () => {} },
+            // legal-repository-document.delete, screen.repository-delete-dialog.delete
+            { label: 'Delete', icon: 'trash', danger: true, run: () => onDeleteRequest(r) },
           ]}
         />
       </span>
@@ -840,6 +937,10 @@ function GroupSection({
   today,
   cols,
   onOpen,
+  onDownload,
+  onDownloadGroup,
+  onDeleteRequest,
+  removedIds,
 }: {
   g: RepositoryGroup
   open: boolean
@@ -848,6 +949,10 @@ function GroupSection({
   today: string
   cols: RepositoryColumn[]
   onOpen: (r: RepositoryRow) => void
+  onDownload: (r: RepositoryRow) => void
+  onDownloadGroup: (g: RepositoryGroup) => void
+  onDeleteRequest: (r: RepositoryRow) => void
+  removedIds: Set<string>
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const reached = useInReach(ref, open)
@@ -884,13 +989,24 @@ function GroupSection({
           <span className="rp-grp-act" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
             <RowMore
               label={`Actions for ${name}`}
-              // TODO(feat.repository-download-and-delete): Download ZIP (Legal Repository | Download, op "group")
-              items={[{ label: 'Download ZIP', icon: 'download', disabled: true, why: NEXT, run: () => {} }]}
+              // legal-repository-document.download-group, screen.repository-list.group-download-zip
+              items={[{ label: 'Download ZIP', icon: 'download', run: () => onDownloadGroup(g) }]}
             />
           </span>
         </span>
       </div>
-      {open && reached && <GroupRows g={g} state={state} today={today} cols={cols} onOpen={onOpen} />}
+      {open && reached && (
+        <GroupRows
+          g={g}
+          state={state}
+          today={today}
+          cols={cols}
+          onOpen={onOpen}
+          onDownload={onDownload}
+          onDeleteRequest={onDeleteRequest}
+          removedIds={removedIds}
+        />
+      )}
     </>
   )
 }
@@ -901,20 +1017,28 @@ function GroupRows({
   today,
   cols,
   onOpen,
+  onDownload,
+  onDeleteRequest,
+  removedIds,
 }: {
   g: RepositoryGroup
   state: RepositoryUrlState
   today: string
   cols: RepositoryColumn[]
   onOpen: (r: RepositoryRow) => void
+  onDownload: (r: RepositoryRow) => void
+  onDeleteRequest: (r: RepositoryRow) => void
+  removedIds: Set<string>
 }) {
   const asked = JSON.stringify([state, today, g.value])
   const { at, list, loadMore, onBatch } = useBatches(asked)
   return (
     <>
-      {list.rows.map((r) => (
-        <RowLine key={r.id} r={r} cols={cols} onOpen={onOpen} />
-      ))}
+      {list.rows
+        .filter((r) => !removedIds.has(r.id))
+        .map((r) => (
+          <RowLine key={r.id} r={r} cols={cols} onOpen={onOpen} onDownload={onDownload} onDeleteRequest={onDeleteRequest} />
+        ))}
       {list.loading && (
         <div className="rp-grp-wait" role="status">
           Loading…

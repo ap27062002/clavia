@@ -116,3 +116,10 @@
 .rp-switcher-row { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
 .rp-switcher-sub { font-size: 12px; color: var(--text-faint); }
 .rp-switcher-note { padding: 10px 12px; font-size: 12.5px; color: var(--text-faint); }
+
+/* The title row on a document's details page: its name, then Download
+   (legal-repository-document.download, screen.repository-details.download) beside it, never
+   pushing the name's own centering off (`.br-title`'s margin:0 auto, max-width:720px). */
+.rp-title-row { display: flex; align-items: baseline; justify-content: center; gap: 12px; width: 100%; }
+.rp-title-row .rp-title { margin: 0; flex: 0 1 auto; }
+.rp-title-download { flex: 0 0 auto; white-space: nowrap; }

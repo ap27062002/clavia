@@ -15,7 +15,7 @@ import { useMemo } from 'react'
 import { useExecuteWorkflowNode, useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
 import { internals, type CallableBinding } from './callable'
-import { LEGAL_REPOSITORY_GET, LEGAL_REPOSITORY_LIST, LEGAL_REPOSITORY_UPDATE } from './callables'
+import { LEGAL_REPOSITORY_DELETE, LEGAL_REPOSITORY_DOWNLOAD, LEGAL_REPOSITORY_GET, LEGAL_REPOSITORY_LIST, LEGAL_REPOSITORY_UPDATE } from './callables'
 
 /** `Legal Repository | List` (6af6f0d52b51f02afcc9084b), through data source e_6af78154bba6107ebbf1bd88. */
 export const REPOSITORY_LIST: CallableBinding | null = LEGAL_REPOSITORY_LIST
@@ -25,6 +25,12 @@ export const REPOSITORY_GET: CallableBinding | null = LEGAL_REPOSITORY_GET
 
 /** `Legal Repository | Update` (6af6f0d8f3a78544d06d12fe), through data source e_6af78154bba6107ebbf1bd8c. */
 export const REPOSITORY_UPDATE: CallableBinding | null = LEGAL_REPOSITORY_UPDATE
+
+/** `Legal Repository | Download` (6af6f0e72b51f02afcc90e53), through data source e_6af78155bba6107ebbf1bd92. */
+export const REPOSITORY_DOWNLOAD: CallableBinding | null = LEGAL_REPOSITORY_DOWNLOAD
+
+/** `Legal Repository | Delete` (6af6f0ddf3a78544d06d13b3), through data source e_6af78155bba6107ebbf1bd98. */
+export const REPOSITORY_DELETE: CallableBinding | null = LEGAL_REPOSITORY_DELETE
 
 /** The list reads 25 documents at a time, as the Intake list does (feat.repository-list.scope.same-as-intake). */
 export const REPOSITORY_PAGE_SIZE = 25
@@ -280,6 +286,83 @@ export interface RepositoryUpdateAnswer {
   changed: boolean
   document?: RepositoryDocument
   message: string
+}
+
+// ─── What Download takes and answers (`Legal Repository | Download`, op switch) ────
+
+export type RepositoryDownloadOp = 'one' | 'group'
+
+export interface RepositoryDownloadParams {
+  op: RepositoryDownloadOp
+  /** op 'one' */
+  documentId?: string
+  /** op 'group': the list's own groupBy, group, filters and search, as it shows now */
+  groupBy?: RepositoryGroupBy | ''
+  group?: string
+  filters?: RepositoryFilters
+  search?: string
+  today: string
+}
+
+export interface RepositoryDownloadAnswer {
+  url: string
+  fileName: string
+  count: number
+  message: string
+}
+
+/** A download refusal: `deleted` when the one document asked for is already gone. */
+export interface RepositoryDownloadRefusal extends RepositoryRefusal {
+  deleted: boolean
+}
+
+export type RepositoryDownloadResult = ({ ok: true } & RepositoryDownloadAnswer) | ({ ok: false } & RepositoryDownloadRefusal)
+
+/** Download's answer (`legal-repository-document.download`, `.download-group`): anything but
+ * `ok === true` is a refusal, same as every other Repository callable. */
+export function parseDownloadAnswer(envelope: unknown): RepositoryDownloadResult {
+  const out = responseOf(envelope)
+  if (out.ok !== true) {
+    return { ok: false, forbidden: out.forbidden === true, deleted: out.deleted === true, error: str(out.error).trim() || 'This could not be downloaded.' }
+  }
+  return { ok: true, url: str(out.url), fileName: str(out.fileName), count: num(out.count), message: str(out.message) }
+}
+
+// ─── What Delete takes and answers (`Legal Repository | Delete`, op switch) ───────
+
+export type RepositoryDeleteOp = 'hold' | 'undo' | 'now'
+
+export interface RepositoryDeleteParams {
+  documentId: string
+  op: RepositoryDeleteOp
+  /** 'undo' and 'now': the hold the press made */
+  holdId?: string
+  /** 'hold': how long the Undo message shows, 3-60 (default 10) */
+  holdSeconds?: number
+  today: string
+}
+
+export interface RepositoryDeleteAnswer {
+  /** the document was already gone before this press */
+  deleted: boolean
+  holdId: string
+  message: string
+}
+
+export interface RepositoryDeleteRefusal extends RepositoryRefusal {
+  deleted: boolean
+}
+
+export type RepositoryDeleteResult = ({ ok: true } & RepositoryDeleteAnswer) | ({ ok: false } & RepositoryDeleteRefusal)
+
+/** Delete's answer (`legal-repository-document.delete`): a row still In process (LB-740) or an
+ * already-gone document is a refusal with its own words, never silently taken as a success. */
+export function parseDeleteAnswer(envelope: unknown): RepositoryDeleteResult {
+  const out = responseOf(envelope)
+  if (out.ok !== true) {
+    return { ok: false, forbidden: out.forbidden === true, deleted: out.deleted === true, error: str(out.error).trim() || 'This could not be deleted.' }
+  }
+  return { ok: true, deleted: out.deleted === true, holdId: str(out.holdId), message: str(out.message) }
 }
 
 // ─── Pure helpers ─────────────────────────────────────────────────────────────────
@@ -834,3 +917,68 @@ const useNoUpdate = () => ({
 export const useRepositoryUpdate: () => { save: (params: RepositoryUpdateParams) => Promise<RepositoryUpdateResult>; saving: boolean } = REPOSITORY_UPDATE
   ? useLiveUpdate
   : useNoUpdate
+
+// ─── Downloading one document or a group (`Legal Repository | Download`) ───────────
+
+function useLiveDownload() {
+  const binding = REPOSITORY_DOWNLOAD!
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const run = async (params: RepositoryDownloadParams): Promise<RepositoryDownloadResult> => {
+    try {
+      const envelope = await mutateAsync({ data: callRequest(binding, params) })
+      return parseDownloadAnswer(envelope)
+    } catch (failure) {
+      const payload = (failure as { payload?: { message?: string; errorMessage?: string } })?.payload
+      const said = payload?.message || payload?.errorMessage || (failure instanceof Error && !failure.message.startsWith('[') ? failure.message : '')
+      return { ok: false, forbidden: false, deleted: false, error: said || 'This could not be downloaded.' }
+    }
+  }
+  return { run, downloading: isPending }
+}
+const useNoDownload = () => ({
+  run: async (_params: RepositoryDownloadParams): Promise<RepositoryDownloadResult> => ({
+    ok: false,
+    forbidden: false,
+    deleted: false,
+    error: 'The Repository is not connected yet.',
+  }),
+  downloading: false,
+})
+
+/** Download, one document or a whole group (`legal-repository-document.download`,
+ * `.download-group`). Chosen once, as the other Repository hooks are. */
+export const useRepositoryDownload: () => { run: (params: RepositoryDownloadParams) => Promise<RepositoryDownloadResult>; downloading: boolean } =
+  REPOSITORY_DOWNLOAD ? useLiveDownload : useNoDownload
+
+// ─── Deleting a document, with Undo (`Legal Repository | Delete`) ──────────────────
+
+function useLiveDelete() {
+  const binding = REPOSITORY_DELETE!
+  const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()
+  const run = async (params: RepositoryDeleteParams): Promise<RepositoryDeleteResult> => {
+    try {
+      const envelope = await mutateAsync({ data: callRequest(binding, params) })
+      return parseDeleteAnswer(envelope)
+    } catch (failure) {
+      const payload = (failure as { payload?: { message?: string; errorMessage?: string } })?.payload
+      const said = payload?.message || payload?.errorMessage || (failure instanceof Error && !failure.message.startsWith('[') ? failure.message : '')
+      return { ok: false, forbidden: false, deleted: false, error: said || 'This could not be deleted.' }
+    }
+  }
+  return { run, deleting: isPending }
+}
+const useNoDelete = () => ({
+  run: async (_params: RepositoryDeleteParams): Promise<RepositoryDeleteResult> => ({
+    ok: false,
+    forbidden: false,
+    deleted: false,
+    error: 'The Repository is not connected yet.',
+  }),
+  deleting: false,
+})
+
+/** Delete, with its hold/undo/now ops (`legal-repository-document.delete`). Chosen once, as the
+ * other Repository hooks are. */
+export const useRepositoryDelete: () => { run: (params: RepositoryDeleteParams) => Promise<RepositoryDeleteResult>; deleting: boolean } = REPOSITORY_DELETE
+  ? useLiveDelete
+  : useNoDelete

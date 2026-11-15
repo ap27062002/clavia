@@ -1,0 +1,37 @@
+{
+ "build items": 1,
+ "data moves": 0,
+ "layers": 1,
+ "rows to cover": 38,
+ "rows that need no build": 12,
+ "rows to build": 26,
+ "proofs": 25,
+ "feature": "feat.repository-download-and-delete",
+ "depth": "full",
+ "depth how": "chosen",
+ "feature part": "part-6-vault",
+ "rows per task at most": 3,
+ "range": [
+  34,
+  72
+ ],
+ "moves": [
+  {
+   "range": [
+    26,
+    49
+   ],
+   "changed": {
+    "rows that need no build": [
+     12,
+     35
+    ],
+    "rows to build": [
+     26,
+     3
+    ]
+   },
+   "why": "section 4 was first written with its rows bundled by comma per re-check task instead of one row per line, undercounting no-build rows as 12 instead of 35; rewrote section 4 to one row per line, which also fixed the feature's depth lookup"
+  }
+ ]
+}
