@@ -52,7 +52,7 @@ export async function applyClause({
 }: ApplyClauseArgs): Promise<EngineOutcome> {
   const trace = new ApplyTrace();
   const flags = resolveMode(mode, commentText, clause.rationale);
-  const state: RunState = { trace, accepted: 0, commentText: flags.commentText };
+  const state: RunState = { trace, commentText: flags.commentText };
   const finish = (result: ApplyResult) => buildOutcome({ clause, records, result, state });
   trace.add('clause', clause.id.slice(0, 60));
   trace.add(

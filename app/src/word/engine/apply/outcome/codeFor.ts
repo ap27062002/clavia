@@ -32,10 +32,8 @@ export function codeFor(result: ApplyResult): ApplyCode {
   if (/no clause row/.test(why)) return 'no-row'; // [C-01]
   if (/already applied to paragraph/.test(why)) return 'already-elsewhere'; // [C-07]
   if (/could not confirm what was written/.test(why)) return 'unconfirmed'; // [C-10]
-  if (status === 'verified') {
-    return /accepted \d+ counterparty/.test(why) ? 'accepted-only' : doneCode(result);
-  }
-  if (status === 'applied') return doneCode(result);
+  // 'accepted-only' is no longer written: an apply accepts none of the other side's changes (LB-889)
+  if (status === 'verified' || status === 'applied') return doneCode(result);
   if (status === 'verification-failed') return 'mismatch';
   if (status === 'unsafe') return 'partial';
   if (status === 'skipped') return skippedCode(why);

@@ -18,13 +18,6 @@ describe('codeFor', () => {
   it.each([
     [{ status: 'verified' as const }, 'done'],
     [{ status: 'verified' as const, tracked: false }, 'done-untracked'],
-    [
-      {
-        status: 'verified' as const,
-        reason: 'accepted 2 counterparty change(s); wording already matched',
-      },
-      'accepted-only',
-    ],
     [{ status: 'verified' as const, code: 'comment-only' as const }, 'comment-only'],
     [
       { status: 'skipped' as const, reason: 'no clause row -- the button did not receive a row' },
@@ -95,7 +88,6 @@ describe('buildOutcome', () => {
       result: { status: 'verified', paragraphIndex: 4, srcHash: '3:abc', tracked: true },
       state: {
         trace,
-        accepted: 1,
         edits: 'rri',
         comment: true,
         commentText: 'Texas law per playbook',
@@ -109,7 +101,8 @@ describe('buildOutcome', () => {
       titleAtApply: 'Governing Law',
       srcHash: '3:abc',
       edits: 'rri',
-      accepted: 1,
+      // nothing of the other side's is accepted (LB-889)
+      accepted: 0,
       commentText: 'Texas law per playbook',
       diag: 'ops=2',
     });

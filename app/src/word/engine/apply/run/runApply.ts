@@ -1,7 +1,7 @@
 /// <reference types="office-js" />
 import type { ApplyResult } from '../types';
 import { documentMode } from '../word/readDocument';
-import { acceptPhase, commentOnClause, finishWithoutEdits } from './acceptPhase';
+import { commentOnClause, finishWithoutEdits } from './commentPhase';
 import { isWordEdits, planWordEdits } from './editPlan';
 import { isLocated, locateClause } from './locatePhase';
 import { planEdits } from './planPhase';
@@ -46,10 +46,9 @@ export async function runApply(
     originalText: run.inputs.originalText,
     trace: run.state.trace,
   });
-  if (!edits.ops.length) return finishWithoutEdits(run, located, edits);
-  // [C-08] accept BEFORE the word ranges are taken: accepting a DELETION removes the characters
-  // they anchor to. Trade-off: a refusal in STEP 10 can now leave those accepts in place.
-  await acceptPhase(run, located, edits);
+  if (!edits.ops.length) return finishWithoutEdits(run, located);
+  // [LB-889] the other side's tracked changes are never accepted: Word cannot take an accept back,
+  // so Undo could not put the clause back as it was (Apoorva, 16 Nov: they stay marked)
   const word = await planWordEdits(run, located, edits);
   if (!isWordEdits(word)) return word;
   return writeAndVerify(run, { located, edits, word });

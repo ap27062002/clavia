@@ -377,6 +377,28 @@ sources:
   - pm:answers.md "with no drafted wording the row stays as today"
 ```
 
+#### legal-document.apply-suggestion.r.apply-leaves-their-changes-as-they-are · Apply never accepts another author's tracked changes in the clause
+
+**When** the person applying picks a position on a card and the clause carries a tracked change by another author (a compared document's own difference, or anyone else's live edit), **the system shall** leave that tracked change exactly as it is — never accept it and never reject it — before and while it writes the picked wording, so Undo can take the apply back out and put the clause back exactly as it stood before the apply (legal-document.undo-suggestion.r.undo-takes-the-apply-back).
+
+```rule
+id: legal-document.apply-suggestion.r.apply-leaves-their-changes-as-they-are
+ears: event
+uses: []
+cases: [same-time]
+states: [legal-document.s.live]
+level: edge
+status: decided
+decision: dec.2026-11-16.apply-leaves-their-changes-as-they-are
+questions: [q.legal-document-apply-accepts-the-other-sides-changes]
+examples: [legal-document.apply-suggestion.x.a-compared-clauses-tracked-change-survives-an-apply]
+proofs: [proof.apply-leaves-the-compared-documents-marks]
+sources:
+  - fe:word/engine/apply/run/runApply.ts "the other side's tracked changes are never accepted: Word cannot take an accept back,"
+  - fe:word/engine/apply/word/ownRedlines.ts "Reads the changes and accepts none"
+  - pm:answers.md "Apply never accepts the other side's changes: they stay marked, and Undo puts the document back exactly"
+```
+
 ## 3. Examples
 
 ```example
@@ -661,6 +683,22 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.apply-suggestion.x.a-compared-clauses-tracked-change-survives-an-apply
+rules: [legal-document.apply-suggestion.r.apply-leaves-their-changes-as-they-are]
+case: same-time
+states: [legal-document.s.live]
+given:
+  - a compared document's Confidentiality clause already carries one tracked change by the counterparty (compare's author): a deletion of "but may retain one copy if required by law" inside a longer sentence they rewrote; Ana has not accepted or rejected it
+when: Ana picks Fallback 1 on the Confidentiality card and presses Apply as tracked change
+then:
+  - the counterparty's tracked change on "but may retain one copy if required by law" still shows, unaccepted and unrejected, exactly as it did before
+  - the clause also shows Ana's own tracked change inserting Fallback 1's words, and the card shows it is applied, with Undo
+  - the applied record's count of the other side's accepted changes reads 0
+  - read back: Ana presses Undo; the clause reads exactly as it did before her apply, with the counterparty's tracked change still in place and nothing of the other side's lost
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -732,7 +770,7 @@ door: two-way
 level: edge
 who: [engineering, product]
 status: answered
-answer: the paragraph guard refuses it and nothing is overwritten, the recommended option — pm:answers.md "the paragraph guard refuses it, nothing is overwritten, the card says the clause changed since and offers Re-run; a failed write leaves the card open with the reason; the Apply menu is off while its write runs". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3, in her words "Apply is refused, nothing is overwritten, and Re-run is offered"). Recorded as dec.2026-11-10.a-changed-clause-is-not-overwritten.
+answer: the paragraph guard refuses it and nothing is overwritten, the recommended option — pm:answers.md "the paragraph guard refuses it, nothing is overwritten, the card says the clause changed since and offers Re-run; a failed write leaves the card open with the reason; the Apply menu is off while its write runs". Apoorva Ankit, Atlas LB-542, 2026-11-10 (comment e_6af2ef89fca19c09b4bf55d3, in his words "Apply is refused, nothing is overwritten, and Re-run is offered"). Recorded as dec.2026-11-10.a-changed-clause-is-not-overwritten.
 ```
 
 ```question
@@ -901,4 +939,18 @@ level: edge
 who: [product]
 status: answered
 answer: the recommended option — pm:answers.md "with no drafted wording the row stays as today". Apoorva Ankit, Atlas LB-632, 2026-11-14 (comment e_6af758ee2167333e4f11965c, replying to the six picks of e_6af7580d92d8ed2618a3edeb): "ok but no place found end of the doc". Recorded under dec.2026-10-27.pm-is-the-reference.
+```
+
+```question
+id: q.legal-document-apply-accepts-the-other-sides-changes
+blocks: [legal-document.apply-suggestion.r.apply-leaves-their-changes-as-they-are]
+ask: On a compared document, every difference from the other side is a tracked change by the compare's author. When Apply writes a clause's picked wording, should it accept the other side's tracked changes its wording keeps (so they turn black), or leave every one of them marked?
+options: [Apply never accepts the other side's changes: they stay marked, and Undo puts the document back exactly (recommended); Apply keeps accepting them, and Undo says which of their changes it could not bring back]
+recommended: Apply never accepts the other side's changes: they stay marked, and Undo puts the document back exactly
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: answered
+answer: option A — pm:answers.md "Apply never accepts the other side's changes: they stay marked, and Undo puts the document back exactly". Apoorva Ankit, Atlas LB-889, 16 Nov 2026, replying "A" to the question of the two options above. Recorded as dec.2026-11-16.apply-leaves-their-changes-as-they-are.
 ```

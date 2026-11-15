@@ -7913,6 +7913,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.apply-suggestion.r.apply-leaves-their-changes-as-they-are.accepted-the-other-sides-changes",
+   "kind": "rule-differs",
+   "book_id": "legal-document.apply-suggestion.r.apply-leaves-their-changes-as-they-are",
+   "part": "part-4-requests",
+   "target_says": "Apply never accepts another author's tracked change in the clause, so Undo can put it back exactly",
+   "code_does": "on a compared document, where every difference from the other side reads in as a tracked change by the compare's author, Apply accepted the other side's tracked changes its picked wording kept (STEP 8b), turning them black; Word cannot take an accept back, so pressing Undo afterwards rejected only the applying person's own change and left the other side's marks gone, and in Word on the web the end of the clause went with them (Atlas LB-889, Apoorva's video: 'but may retain one copy if required by law' lost, 271 words down to 262)",
+   "source": "fe:word/engine/apply/run/runApply.ts \"the other side's tracked changes are never accepted: Word cannot take an accept back,\"",
+   "severity": "normal",
+   "slice": "slice.lb-889-apply-leaves-their-changes-as-they-are",
+   "feature": "feat.request-doc-playbook-ask.scope.apply",
+   "level": "",
+   "status": "confirmed",
+   "reason": "cannot undo: once Apply accepts another author's tracked change, Word has no call that takes an accept back, so that author's change is gone for good and Undo can only reject the applying person's own change, leaving the clause short of what it held before. LB-889: book error: the book said nothing about whether Apply may accept another author's tracked changes, a one-way door (stored data shape, what Undo can and cannot take back), missed by write-prd's card/check step, which never asked what Apply does to a tracked change it did not itself write. Sujal Aggarwal asked Apoorva Ankit on the ticket; she chose option A (16 Nov): Apply never accepts them. The code (already merged) removed the accept step (plan/agreed.ts, word/acceptAgreed.ts) and now reads only whether the clause already carries the applying person's own redlines (word/ownRedlines.ts)",
+   "found_by": "dev-loop LB-889",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.clause-with-no-wording-not-found",
    "kind": "rule-differs",
    "book_id": "legal-document.apply-suggestion.r.apply-writes-into-the-live-document",

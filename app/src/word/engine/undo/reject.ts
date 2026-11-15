@@ -77,7 +77,8 @@ export async function rejectOurs(
   return { rejected };
 }
 
-// [P15] an insertion of mine from this run that survived its reject is removed outright
+// [P15] an insertion of mine from this run that survived its reject is removed outright; never
+// anyone else's (LB-889)
 async function removeLeftovers(
   args: RejectArgs,
   runWindow: TimeWindow,
@@ -109,7 +110,10 @@ async function removeLeftovers(
 
 function isLeftover(change: RejectableChange, runWindow: TimeWindow, me: string | null): boolean {
   if (!/^added$/i.test(String(change.type || ''))) return false;
-  if (me && change.author && change.author !== me) return false;
+  // [LB-889] only an insertion this user is known to have made: with no name for this user, or a
+  // change by anyone else (a compared document's own difference, a colleague typing meanwhile),
+  // the sweep would delete outright words that are not ours, and nothing could bring them back
+  if (!me || change.author !== me) return false;
   const when = changeTime(change);
   return !Number.isNaN(when) && when >= runWindow.t0 && when <= runWindow.t1;
 }

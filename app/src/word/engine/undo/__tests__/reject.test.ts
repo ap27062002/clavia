@@ -64,4 +64,44 @@ describe('rejectOurs', () => {
     );
     expect(outcome).toEqual({ rejected: 2 });
   });
+
+  // [LB-889] the sweep deletes outright, so it may only take what this user is known to have written
+  describe('the leftover sweep takes only this user\'s own insertions', () => {
+    const inWindow = new Date(5);
+    const sweep = async (me: string | null, changes: { author: string; type?: string }[]) => {
+      const deleted: string[] = [];
+      const paragraphs = [
+        {
+          getTrackedChanges: () => ({
+            load: () => undefined,
+            items: changes.map(({ author, type = 'Added' }) => ({
+              type,
+              author,
+              date: inWindow,
+              getRange: () => ({ delete: () => deleted.push(author) }),
+            })),
+          }),
+        },
+      ];
+      await rejectOurs(
+        { context, paragraphs, proxies: [], collected: collectedOf([], { t0: 0, t1: 10 }) },
+        me,
+        true,
+        [],
+      );
+      return deleted;
+    };
+
+    it('removes a leftover insertion of this user', async () => {
+      expect(await sweep('A. Attorney', [{ author: 'A. Attorney' }])).toEqual(['A. Attorney']);
+    });
+
+    it('never removes another author\'s insertion, nor one with no author', async () => {
+      expect(await sweep('A. Attorney', [{ author: 'Compare' }, { author: '' }])).toEqual([]);
+    });
+
+    it('removes nothing when Word gave no name for this user', async () => {
+      expect(await sweep(null, [{ author: 'A. Attorney' }, { author: 'Compare' }])).toEqual([]);
+    });
+  });
 });

@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-4-requ
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Apply, with the same menu as a suggestion card" on Ask Clavia tab of a request document's side pane (target, no code yet: the foot of one of Clavia's clause cards in the chat); "Apply as tracked change, with a menu of Apply as tracked change, Apply without tracking and Apply with comment" on Playbook tab of a request document's side pane (target, no code yet: the foot of a suggestion card).
 - **Where the code starts it:** `screen.request-doc-playbook.apply`, `screen.request-doc-ask.card-apply`.
-- **Its own rules:** 17 (17 decided).
+- **Its own rules:** 18 (18 decided).
 - **Linked things it reaches:** 1 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-document.l.artifact → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -122,6 +122,11 @@ The code does not do this yet. On the request page the words would be written in
 - Status: decided; answered: q.legal-document-missing-clause-no-wording.
 - Example legal-document.apply-suggestion.x.no-drafted-wording: Given the playbook holds the Audit Rights clause's positions in plain words only, with no drafted wording, and the MSA has no Audit Rights clause. When Ana opens the Audit Rights row under Missing from this document. Then she sees the summary, View playbook clause and "The playbook has no drafted wording for this clause."; there is no Add.
 
+#### legal-document.apply-suggestion.r.apply-leaves-their-changes-as-they-are · Apply never accepts another author's tracked changes in the clause
+**When** the person applying picks a position on a card and the clause carries a tracked change by another author (a compared document's own difference, or anyone else's live edit), **the system shall** leave that tracked change exactly as it is — never accept it and never reject it — before and while it writes the picked wording, so Undo can take the apply back out and put the clause back exactly as it stood before the apply (legal-document.undo-suggestion.r.undo-takes-the-apply-back).
+- Status: decided; answered: q.legal-document-apply-accepts-the-other-sides-changes.
+- Example legal-document.apply-suggestion.x.a-compared-clauses-tracked-change-survives-an-apply: Given a compared document's Confidentiality clause already carries one tracked change by the counterparty (compare's author): a deletion of "but may retain one copy if required by law" inside a longer sentence they rewrote; Ana has not accepted or rejected it. When Ana picks Fallback 1 on the Confidentiality card and presses Apply as tracked change. Then the counterparty's tracked change on "but may retain one copy if required by law" still shows, unaccepted and unrejected, exactly as it did before; the clause also shows Ana's own tracked change inserting Fallback 1's words, and the card shows it is applied, with Undo; the applied record's count of the other side's accepted changes reads 0; read back: Ana presses Undo; the clause reads exactly as it did before her apply, with the counterparty's tracked change still in place and nothing of the other side's lost.
+
 ## 3. What happens to linked things
 
 ### Links this action changes
@@ -170,6 +175,7 @@ None.
 
 ## 10. Open questions on the way
 
+- [q.legal-document-apply-accepts-the-other-sides-changes](../part-4-requests/legal-document/apply-suggestion.md) (one-way door, answered): On a compared document, every difference from the other side is a tracked change by the compare's author. When Apply writes a clause's picked wording, should it accept the other side's tracked changes its wording keeps (so they turn black), or leave every one of them marked? If no answer: wait.
 - [q.legal-document-apply-suggestion-writes-the-document](../part-4-requests/legal-document/apply-suggestion.md) (one-way door, answered): Does Apply in a request document's side pane write into the request's live document, as the Word add-in writes into Word: Apply as tracked change in the person's name, Apply without tracking as plain words, Apply with comment as a tracked change with a comment, and Undo takes it back? If no answer: wait.
 - [q.legal-document-ask-in-pane-is-the-agent](../part-4-requests/legal-document/ask-in-pane.md) (one-way door, answered): Is the Ask Clavia tab of a request document's side pane the real Clavia agent (clavia_agent) with tools that read the document, answering quoting it and proposing edits as clause cards the person applies, as the Word add-in's Ask tab does? It sends the document's words to the agent, and its cards write nothing until a person applies one. If no answer: wait.
 - [q.legal-document-missing-clause-place](../part-4-requests/legal-document/run-playbook.md) (one-way door, answered): Where does a missing clause go in the document, and what if no good place is found? (One-way: the run must start keeping a place with each missing clause, and the agent team's analysis must find it.) If no answer: wait.

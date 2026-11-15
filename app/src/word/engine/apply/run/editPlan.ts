@@ -5,7 +5,7 @@ import { type Piece, splitPieces, widenOverGaps } from '../map/pieces';
 import { mapTrace, mapWords } from '../map/wordMap';
 import type { ApplyResult } from '../types';
 import { loadWords, type RegionRanges, runNarrowing } from '../word/wordRanges';
-import { regionLayout } from './acceptPhase';
+import { regionLayout } from './commentPhase';
 import type { LocatedClause } from './locatePhase';
 import type { ClauseEdits } from './planPhase';
 import type { RunContext } from './runContext';

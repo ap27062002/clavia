@@ -1,10 +1,9 @@
 /// <reference types="office-js" />
 import { squash } from '../../text/normalize';
 import type { ApplyResult } from '../types';
-import { type AcceptResult, acceptAgreed } from '../word/acceptAgreed';
+import { hasOwnRedlines } from '../word/ownRedlines';
 import { addComment } from '../word/comment';
 import type { LocatedClause } from './locatePhase';
-import type { ClauseEdits } from './planPhase';
 import type { RunContext } from './runContext';
 import { restoreUserTrackMode } from './trackMode';
 
@@ -18,28 +17,15 @@ export function regionLayout(located: LocatedClause) {
   return { starts, lengths: located.span.region.map((paragraph) => paragraph.current.length) };
 }
 
-/** STEP 8b, run only once nothing can refuse any more, so a refused apply never accepts anything. */
-export async function acceptPhase(
-  run: RunContext,
-  located: LocatedClause,
-  edits: ClauseEdits,
-): Promise<AcceptResult> {
-  if (!run.canListChanges) return { accepted: 0, ownRedlines: false };
-  const result = await acceptAgreed({
+/** Whether the clause already carries this user's own tracked changes (a re-apply). */
+async function ownRedlinesIn(run: RunContext, located: LocatedClause): Promise<boolean> {
+  if (!run.canListChanges) return false;
+  return hasOwnRedlines({
     context: run.context,
     region: located.region,
     userTrackMode: run.userTrackMode,
-    plan: {
-      before: located.span.before,
-      spanS: located.span.spanS,
-      spanE: located.span.spanE,
-      ops: edits.ops,
-    },
-    ...regionLayout(located),
     trace: run.state.trace,
   });
-  run.state.accepted = result.accepted;
-  return result;
 }
 
 interface CommentPlace {
@@ -97,25 +83,16 @@ export async function commentOnClause(run: RunContext, located: LocatedClause): 
 }
 
 /**
- * Nothing to write: the wording already matches. Agreed counterparty changes may still be
- * accepted, and a comment is added only when there IS a revision, never a 'Revised ...' comment
- * on a clause that never needed one.
+ * Nothing to write: the wording already matches. A comment is added only when there IS a revision,
+ * never a 'Revised ...' comment on a clause that never needed one. The other side's changes are
+ * left as they are (LB-889).
  */
-export async function finishWithoutEdits(
-  run: RunContext,
-  located: LocatedClause,
-  edits: ClauseEdits,
-): Promise<ApplyResult> {
-  const { accepted, ownRedlines } = await acceptPhase(run, located, edits);
+export async function finishWithoutEdits(run: RunContext, located: LocatedClause): Promise<ApplyResult> {
+  const ownRedlines = run.mode.wantComment ? await ownRedlinesIn(run, located) : false;
   await restoreUserTrackMode(run);
   const paragraphIndex = located.span.region[0].index;
   const tracked = run.mode.track;
   const lastParagraph = located.region[located.region.length - 1];
-  const acceptedReason = `accepted ${String(accepted)} counterparty change(s); wording already matched`;
-  if (accepted && run.mode.wantComment) {
-    await commentIfWanted(run, located, { anchor: null, last: lastParagraph });
-    return { status: 'verified', paragraphIndex, tracked, reason: acceptedReason };
-  }
   const { updatedText, originalText } = run.inputs;
   const proposalDiffers = Boolean(updatedText) && squash(updatedText) !== squash(originalText);
   if (run.mode.wantComment && (proposalDiffers || ownRedlines)) {
@@ -137,11 +114,9 @@ export async function finishWithoutEdits(
       reason: `no change -- the document already reads as proposed; comment ${String(outcome)}`,
     };
   }
-  return accepted
-    ? { status: 'verified', paragraphIndex, tracked, reason: acceptedReason }
-    : {
-        status: 'skipped',
-        paragraphIndex,
-        reason: 'no change -- the document already reads as proposed',
-      };
+  return {
+    status: 'skipped',
+    paragraphIndex,
+    reason: 'no change -- the document already reads as proposed',
+  };
 }

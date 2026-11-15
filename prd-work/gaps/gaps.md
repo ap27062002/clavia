@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**365 confirmed, 0 still to check, 445 dropped.**
+**366 confirmed, 0 still to check, 445 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 360 |
+| normal | 361 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 219 |
+| rule-differs | 220 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -88,6 +88,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-844-import-after-landed | 1 |
 | slice.lb-844-publish-after-live | 1 |
 | slice.lb-868-sign-in-fixes | 2 |
+| slice.lb-889-apply-leaves-their-changes-as-they-are | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -240,7 +241,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 132 |
+| part-4-requests | 133 |
 | part-6-vault | 69 |
 | part-9-settings | 4 |
 | screens | 49 |
@@ -255,7 +256,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (360)
+## Confirmed: normal (361)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -405,6 +406,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-track-changes-left-wrong | rule-differs | legal-document.apply-suggestion.r.a-changed-clause-is-refused | a write that fails shall leave the card open with the reason, and the card's Apply menu shall be off while its write runs | when Word does not report the reader's Track Changes setting, an Apply writes anyway and leaves Track Changes as its write left it: on for everyone after a tracked Apply, off after an untracked one (LB-618 #6) | fe:word/engine/apply/run/trackMode.ts "if (run.userTrackMode === null) return;" | slice.lb-618-word-writes-fail-honestly |
 | rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-write-has-no-time-limit | rule-differs | legal-document.apply-suggestion.r.a-changed-clause-is-refused | a write that fails shall leave the card open with the reason, and the card's Apply menu shall be off while its write runs | a Word batch that never answers leaves Apply and Undo waiting forever with the card spinning, and a write that stops after accepting the other side's changes, or whose read-back fails, says the document is unchanged or done (LB-618 #7, #13, #15) | fe:word/engine/apply/outcome/codeFor.ts "return 'save-problem';" | slice.lb-618-word-writes-fail-honestly |
 | rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-writes-run-side-by-side | rule-differs | legal-document.apply-suggestion.r.a-changed-clause-is-refused | a write that fails shall leave the card open with the reason, and the card's Apply menu shall be off while its write runs | the Word add-in runs each Apply, Undo and live-sync write in its own Word batch with no lock, so two writes interleave and one can write in the other's Track Changes mode (LB-618 #4) | fe:word/engine/office.ts "return word.run(batch);" | slice.lb-618-word-writes-fail-honestly |
+| rule-differs:legal-document.apply-suggestion.r.apply-leaves-their-changes-as-they-are.accepted-the-other-sides-changes | rule-differs | legal-document.apply-suggestion.r.apply-leaves-their-changes-as-they-are | Apply never accepts another author's tracked change in the clause, so Undo can put it back exactly | on a compared document, where every difference from the other side reads in as a tracked change by the compare's author, Apply accepted the other side's tracked changes its picked wording kept (STEP 8b), turning them black; Word cannot take an accept back, so pressing Undo afterwards rejected only the applying person's own change and left the other side's marks gone, and in Word on the web the end of the clause went with them (Atlas LB-889, Apoorva's video: 'but may retain one copy if required by law' lost, 271 words down to 262) | fe:word/engine/apply/run/runApply.ts "the other side's tracked changes are never accepted: Word cannot take an accept back," | slice.lb-889-apply-leaves-their-changes-as-they-are |
 | rule-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.clause-with-no-wording-not-found | rule-differs | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | Apply puts the picked wording in place of the clause's words in the live doc | a clause the analysis sent with no clauseText, original or tracked-change segments had nothing for the list or Apply to use, so the list showed no section number for it and Apply had no words to replace (Atlas LB-841) | fe:review/logic/clauseWording.ts "The row then has no text, no original and no tracked changes" | slice.lb-841-clause-with-no-wording |
 | rule-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.duplicated-sentence | rule-differs | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | Apply puts the picked wording in place of the clause's words | the review kept one quoted sentence as the clause's original while its suggestion rewrote the whole paragraph, so Apply inserted the suggestion's copy of the next sentence and left the document's own (LB-586) | be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_15.json "Never add or repeat a sentence of the contract that is outside clauseText" | slice.legal-document-apply-replaces-the-clause-words |
 | rule-differs:legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone.no-note | rule-differs | legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone | each Apply choice says beside the menu, on hover, whether it can be undone | the Apply menu lists the three choices with no word on what each does | fe:review/parts/CardControls.tsx "Apply, with a menu for how: tracked, without tracking, or with a comment." | slice.lb-636-apply-choice-notes |

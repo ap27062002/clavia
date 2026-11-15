@@ -5,7 +5,7 @@ import { errorMessage, errorWithCode } from '../word/errors';
 import { probeAfterFailure, readBackMatches } from '../word/verify';
 import { pointRange } from '../word/wordRanges';
 import { fixFonts, type Queued, queueWrites } from '../word/writePlan';
-import { commentIfWanted } from './acceptPhase';
+import { commentIfWanted } from './commentPhase';
 import { paragraphAt, type WordEdits } from './editPlan';
 import type { LocatedClause } from './locatePhase';
 import type { ClauseEdits } from './planPhase';
