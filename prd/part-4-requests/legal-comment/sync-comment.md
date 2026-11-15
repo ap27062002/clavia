@@ -309,11 +309,13 @@ so the composer's "Add to the deal team?" step (legal-comment.r.a-tag-outside-th
 is never reached. The five rules below carry the same PM answer to a tag made in Word. The PM, Apoorva Ankit, answered
 five of their questions on 2026-11-14 (in chat, relayed by Vinay Khatri): keep the tag and ask for the person to be added,
 Dismiss hides the prompt, legal admins and the request's assignee are asked, the add is to the whole request, and the
-person is told in the app and by email. Still open: whether a tag of another lawyer counts (Word Comments v35 assumes not, behind `LIST_TAGS_OF_LEGAL = false`),
-whether the email may quote the comment, and whether the prompt may go live now the Word people fix is live on orbit UAT.
+person is told in the app and by email. On 2026-11-15 Vinay Khatri, the intake owner, answered that a tag of another
+lawyer counts like anyone else's (`prd-work/pm/request-2026-11-15-word-tag-lawyers.md`), so the `LIST_TAGS_OF_LEGAL = false`
+assumption in Word Comments goes. Still open: whether the email may quote the comment, and whether the prompt may go live
+now the Word people fix is live on orbit UAT.
 
 #### legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them · A Word tag of someone off the deal team asks legal admins and the assignee, on the thread, to add them, open
-**When** a Word comment read in tags an app user who is not the person who asked, the assignee or a stakeholder of the request (matched by user id, or by email for a stakeholder saved by email only, as the Deal Team tab draws it), **the system shall** keep the mention (never drop it), list that person on the thread for legal (`word.mentionsOutside`, worked out again on every read of the file), and show legal admins and the request's assignee, on that thread in the request's Comments tab and as a count on the tab, "Tagged in Word: <name> is not on the deal team, so they cannot read this thread yet." with **Add to deal team** and **Dismiss**. The PM answered keep the tag (pm:answers.md "Do not drop tha tag ask the user to add them"), who is asked (pm:answers.md "Lawyer admin and assignee") and the add (pm:answers.md "Yes on the whole request"). It stays open on q.legal-comment-word-tag-other-lawyers-count: until it is answered, a person who is legal (the Legal or an Admin role in the app, the gated comments read's own test, with Settings legalAccess.legalRoleIds when it names any) is not listed, an assumption behind one switch. It also stays open on q.legal-comment-word-tag-before-word-people-proven: the Word people fix it waits on is live on orbit UAT, and the PM has not yet confirmed that this is enough. Add to deal team makes the same Change Deal Team add as the Deal Team tab, so the person becomes a stakeholder on the whole request; once the person is on it the prompt goes at once and the thread reaches them as any thread that tags them does. A failed add says who and why, and anyone added before it stays added. Until added, the gated read refuses them the thread, as today. The PM's answer for a comment written in the app: pm:answers.md "When a doc comment tags someone outside the deal team, should legal be asked to add them to the deal team first, as with notes? >> yes".
+**When** a Word comment read in tags an app user who is not the person who asked, the assignee or a stakeholder of the request (matched by user id, or by email for a stakeholder saved by email only, as the Deal Team tab draws it), **the system shall** keep the mention (never drop it), list that person on the thread for legal (`word.mentionsOutside`, worked out again on every read of the file), and show legal admins and the request's assignee, on that thread in the request's Comments tab and as a count on the tab, "Tagged in Word: <name> is not on the deal team, so they cannot read this thread yet." with **Add to deal team** and **Dismiss**. The PM answered keep the tag (pm:answers.md "Do not drop tha tag ask the user to add them"), who is asked (pm:answers.md "Lawyer admin and assignee") and the add (pm:answers.md "Yes on the whole request"). Whoever the tagged person is, their role does not matter: a lawyer who is not the assignee and not on the deal team is listed like anyone else, since the deal team can hold a lawyer apart from the assignee (pm:answers.md "deal team can have a lawyer apart from assignee", Vinay Khatri, 2026-11-15, under dec.2026-11-15.word-tag-of-a-lawyer-is-listed). People part way through: a thread already stored that tags a lawyer off the deal team is not changed when the switch flips; its list is worked out again on the next read of its file, and the prompt shows from then on. It stays open on q.legal-comment-word-tag-before-word-people-proven: the Word people fix it waits on is live on orbit UAT, and the PM has not yet confirmed that this is enough. Add to deal team makes the same Change Deal Team add as the Deal Team tab, so the person becomes a stakeholder on the whole request; once the person is on it the prompt goes at once and the thread reaches them as any thread that tags them does. A failed add says who and why, and anyone added before it stays added. Until added, the gated read refuses them the thread, as today. The PM's answer for a comment written in the app: pm:answers.md "When a doc comment tags someone outside the deal team, should legal be asked to add them to the deal team first, as with notes? >> yes".
 
 ```rule
 id: legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them
@@ -322,14 +324,16 @@ uses: [legal-comment.f.mentions]
 cases: [outside]
 states: []
 status: unknown
-questions: [q.legal-comment-word-tag-other-lawyers-count, q.legal-comment-word-tag-before-word-people-proven]
-examples: [legal-comment.sync-comment.x.a-word-tag-off-the-deal-team-is-added-from-the-thread]
-proofs: []
+decision: dec.2026-11-15.word-tag-of-a-lawyer-is-listed
+questions: [q.legal-comment-word-tag-before-word-people-proven]
+examples: [legal-comment.sync-comment.x.a-word-tag-off-the-deal-team-is-added-from-the-thread, legal-comment.sync-comment.x.a-word-tag-of-a-lawyer-off-the-deal-team-is-listed]
+proofs: [proof.a-word-tag-of-a-lawyer-off-the-deal-team-asks-legal-to-add-them, proof.a-word-tag-of-the-requester-or-assignee-asks-nothing]
 sources:
   - pm:answers.md "When a doc comment tags someone outside the deal team, should legal be asked to add them to the deal team first, as with notes? >> yes"
   - pm:answers.md "Do not drop tha tag ask the user to add them"
   - pm:answers.md "Lawyer admin and assignee"
   - pm:answers.md "Yes on the whole request"
+  - pm:answers.md "deal team can have a lawyer apart from assignee"
   - be:entities/WORKFLOW_DEFINITION/6ae5dd923687116aedc93336_35.json "the request's deal team as the"
   - fe:clavia/intake/wordTagPrompt.tsx "Add to deal team"
 ```
@@ -711,6 +715,22 @@ proof: none
 ```
 
 ```example
+id: legal-comment.sync-comment.x.a-word-tag-of-a-lawyer-off-the-deal-team-is-listed
+rules: [legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them]
+case: outside
+states: []
+given:
+  - Priya asked for the request and Ana is its assignee; Mia is a lawyer (the Legal role) on neither the request nor its deal team
+  - in the request's Word file Ana writes "Mia, can you take the indemnity?, @Mia" with Word's mention picker
+when: the file's comments are read in, and Lena, a legal admin, opens the request's Comments tab and presses Add to deal team on the thread
+then:
+  - before the press the thread shows "Tagged in Word: Mia is not on the deal team, so they cannot read this thread yet." and the Comments tab shows 1
+  - after it Mia is a stakeholder on the Deal Team tab, and the prompt and the count are gone
+  - read back: the thread still names Mia as a mention
+proof: none
+```
+
+```example
 id: legal-comment.sync-comment.x.a-word-tag-prompt-is-legals-only
 rules: [legal-comment.sync-comment.r.only-legal-reads-who-a-word-tag-left-off-the-deal-team]
 case: outside
@@ -1034,7 +1054,8 @@ recommended: no, a lawyer is never listed, since legal reads everything
 default_if_no_answer: wait
 door: one-way
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: yes, list them like anyone else: anyone a Word comment tags who is not the person who asked, the assignee or on the deal team is listed for the prompt, whatever their role, lawyers included (pm:answers.md "deal team can have a lawyer apart from assignee"), given by Vinay Khatri, the intake owner, on 2026-11-15, chat. **Not the recommended option.** People part way through: a stored thread that tags a lawyer off the deal team gets the prompt on the next read of its file. Carried by legal-comment.sync-comment.r.a-word-tag-off-the-deal-team-asks-legal-to-add-them under dec.2026-11-15.word-tag-of-a-lawyer-is-listed
 level: main
 ```
 

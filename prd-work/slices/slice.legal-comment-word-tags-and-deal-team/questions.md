@@ -30,6 +30,10 @@ All are in the book, on part-4-requests/legal-comment/sync-comment.md, section 8
 Open, with evidence for the PM: q.legal-comment-word-tag-before-word-people-proven (#605 is live on orbit UAT as Word
 Comments v33, deployment 23, now v35, and its go-live run matched; a one-way door is answered by the PM, not by evidence).
 
-Still open: q.legal-comment-word-tag-other-lawyers-count (the draft assumes no, behind `LIST_TAGS_OF_LEGAL = false`;
-legal = the Legal or an Admin role, as the gated read), q.legal-comment-word-tag-email-quotes-the-comment,
+Answered 2026-11-15 by Vinay Khatri, the intake owner: q.legal-comment-word-tag-other-lawyers-count, "deal team can have
+a lawyer apart from assignee": yes, a lawyer off the deal team is listed like anyone else
+(dec.2026-11-15.word-tag-of-a-lawyer-is-listed). The draft's `LIST_TAGS_OF_LEGAL = false` goes to true and its `n_lg*`
+role reads are removed; that backend change is not yet deployed.
+
+Still open: q.legal-comment-word-tag-email-quotes-the-comment,
 q.legal-comment-word-mention-drawn-as-written.

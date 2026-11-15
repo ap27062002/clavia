@@ -490,6 +490,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A document tool Clavia calls that fails or never answers is asked once more, then answered as a failure, so the turn never hangs](decisions/dec.2026-11-15.a-failed-document-tool-answers-and-the-turn-moves-on.md) | dec.2026-11-15.a-failed-document-tool-answers-and-the-turn-moves-on | decision | agreed | 0 | 0 | 0 |
 | [A group .zip's file names also strip a trailing dot or space and cap the base name's length](decisions/dec.2026-11-15.repository-download-group-zip-name-sanitization.md) | dec.2026-11-15.repository-download-group-zip-name-sanitization | decision | agreed | 0 | 0 | 0 |
 | [A group .zip files a document under every one of its Counterparty names, with the file name unchanged](decisions/dec.2026-11-15.repository-download-group-zip-several-counterparty-names.md) | dec.2026-11-15.repository-download-group-zip-several-counterparty-names | decision | agreed | 0 | 0 | 0 |
+| [A Word tag of a lawyer off the deal team asks legal to add them, like anyone else's](decisions/dec.2026-11-15.word-tag-of-a-lawyer-is-listed.md) | dec.2026-11-15.word-tag-of-a-lawyer-is-listed | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 
