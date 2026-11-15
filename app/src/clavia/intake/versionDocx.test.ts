@@ -34,6 +34,9 @@ import {
   revisionPath,
   UPDATING_LINE,
   wordCopyFrom,
+  comparisonView,
+  COMPARISON_UPDATING_LINE,
+  madeFromItsDoc,
   type FollowState,
 } from './versionDocx'
 
@@ -81,6 +84,98 @@ describe('docxChoice', () => {
   it('takes the stored position, then the number, then 1', () => {
     expect(docxChoice({ doc: live, ver: v({ position: undefined, n: 4 }), latest: true, withEdits: false })).toMatchObject({ position: 4 })
     expect(docxChoice({ doc: live, ver: v({ position: undefined, n: undefined }), latest: true, withEdits: false })).toMatchObject({ position: 1 })
+  })
+})
+
+// LB-837: a comparison whose differences are tracked changes in its doc (`docMarks`, written by
+// Compare since LB-492 B1) has its Word file made from that doc by Open in Word and Download. Its
+// stored .docx is paired paragraph by paragraph from the redline rows, so it can differ. The pane
+// shows the file made from the doc, the one Word and Download give.
+// Rows: legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file,
+// legal-document.r.a-comparison-is-born-as-tracked-changes.
+describe('LB-837: a comparison made from its doc shows the Word file Word and Download give', () => {
+  const cmp = (over: Partial<LiveVersion> = {}) => v({ cmp: true, file: 'MSA — v1 vs v2.docx', artifactId: 'cmp-doc', ...over })
+
+  it('with docMarks, the file made from its doc, its stored file kept only as the fallback', () => {
+    const made = { k: 'live', url: '/api/file/a', revision: 7, position: 2, fromDoc: true }
+    expect(docxChoice({ doc: live, ver: cmp({ docMarks: true }), latest: true, withEdits: false })).toEqual(made)
+    expect(docxChoice({ doc: live, ver: cmp({ docMarks: true }), latest: false, withEdits: false })).toEqual(made)
+    expect(madeFromItsDoc({ doc: live, ver: cmp({ docMarks: true }), latest: false })).toBe(true)
+    expect(madeFromItsDoc({ doc: live, ver: cmp(), latest: false })).toBe(false)
+  })
+
+  it('the pane makes that file on its own, even while the doc is at the revision the comparison was stored at', () => {
+    const choice = docxChoice({ doc: live, ver: cmp({ docMarks: true }), latest: false, withEdits: false })
+    expect(wordCopyFrom(choice, 7)).toBe('latest')
+    expect(isBehind(choice, 7)).toBe(true)
+  })
+
+  it('its doc unreadable: no "lacks edits" line, nothing to make on a click', () => {
+    const choice = docxChoice({ doc: live, ver: cmp({ docMarks: true }), latest: false, withEdits: false })
+    expect(isBehind(choice, null)).toBe(false)
+    expect(behindLine(choice, isBehind(choice, null), 'v2')).toBeNull()
+    expect(wordCopyFrom(choice, null)).toBe('stored')
+  })
+
+  it('without docMarks (an older comparison, a tenant whose Compare does not write it): its stored file, as before', () => {
+    expect(docxChoice({ doc: live, ver: cmp(), latest: true, withEdits: false })).toEqual({ k: 'file', url: '/api/file/a' })
+    expect(docxChoice({ doc: live, ver: cmp({ docMarks: undefined }), latest: false, withEdits: false })).toEqual({ k: 'file', url: '/api/file/a' })
+  })
+
+  it('docMarks but no doc to make it from: its stored file', () => {
+    expect(docxChoice({ doc: noLive, ver: cmp({ docMarks: true, artifactId: undefined }), latest: false, withEdits: false })).toEqual({ k: 'file', url: '/api/file/a' })
+  })
+})
+
+// Review of PR #643: the pane must never show the stored redline first, must keep a good stored
+// .docx on show when the make fails or the doc cannot be read, and must speak of no "latest edits".
+describe('LB-837: comparisonView, what the pane shows for a comparison made from its doc', () => {
+  const stored = '/api/file/a'
+  const made = { url: '/api/file/made', revision: 7 }
+
+  it('waits (no file) while its doc is read and while the first file is made', () => {
+    expect(comparisonView({ stored, checking: true, liveRevision: null, made: null, failed: null })).toMatchObject({ url: undefined, behind: null })
+    const making = comparisonView({ stored, checking: false, liveRevision: 7, made: null, failed: null })
+    expect(making).toMatchObject({ url: undefined, updating: true, behind: null })
+    expect(making.buildError).toBeUndefined()
+    expect(paneBody({ ...making, checking: false, building: true })).toBe('wait')
+  })
+
+  it('then the made file', () => {
+    expect(comparisonView({ stored, checking: false, liveRevision: 7, made, failed: null })).toMatchObject({ url: made.url, from: 'export', updating: false, buildError: undefined })
+  })
+
+  it('the make failed: its stored .docx stays on show, with a line that names no "latest edits"', () => {
+    const v = comparisonView({ stored, checking: false, liveRevision: 7, made: null, failed: { revision: 7, why: 'Export timed out.' } })
+    expect(v).toMatchObject({ url: stored, from: 'file', updating: false })
+    expect(v.buildError).toBe('The comparison couldn’t be made as Word shows it: Export timed out. This is the comparison as saved, which may differ from Word.')
+    expect(v.buildError).not.toMatch(/latest edits/)
+    expect(paneBody({ ...v, checking: false, building: false })).toBe('file')
+  })
+
+  it('the make failed and there is no stored .docx: the line, and its marks under it', () => {
+    const v = comparisonView({ stored: undefined, checking: false, liveRevision: 7, made: null, failed: { revision: 7, why: '' } })
+    expect(v.buildError).toBe('The comparison couldn’t be made as Word shows it.')
+    expect(paneBody({ ...v, checking: false, building: false })).toBe('text')
+  })
+
+  it('its doc’s revision cannot be read: the stored file, with no line', () => {
+    const v = comparisonView({ stored, checking: false, liveRevision: null, made: null, failed: null })
+    expect(v).toMatchObject({ url: stored, from: 'file', behind: null, updating: false })
+    expect(v.buildError).toBeUndefined()
+  })
+
+  it('Word’s edits to the comparison: the made file stays, under the comparison’s own line', () => {
+    const v = comparisonView({ stored, checking: false, liveRevision: 8, made, failed: null })
+    expect(v).toMatchObject({ url: made.url, updating: true, updatingLine: COMPARISON_UPDATING_LINE })
+    expect(COMPARISON_UPDATING_LINE).not.toMatch(/latest edits/)
+    const failed = comparisonView({ stored, checking: false, liveRevision: 8, made, failed: { revision: 8, why: 'no' } })
+    expect(failed).toMatchObject({ url: made.url, updating: false })
+    expect(failed.buildError).toBe('The comparison couldn’t be updated: no. This is the comparison as made earlier.')
+  })
+
+  it('the first file is made after FIRST_SETTLE_MS: nothing is on show meanwhile', () => {
+    expect(settleFor({ wordLive: false, onShow: false })).toBe(FIRST_SETTLE_MS)
   })
 })
 

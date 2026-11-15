@@ -76,7 +76,8 @@ export default function VersionDocxView({
       {/* one live region, always there, so a reader is told each time the file is being updated */}
       {/* said over a file on show only: with none yet, the pane itself says it is opening */}
       <div className={updatingShown ? 'rqp-live-bar is-ro docx-view-behind' : 'docx-view-live-idle'} role="status" aria-live="polite">
-        <span>{updatingShown ? UPDATING_LINE : ''}</span>
+        {/* LB-837: a comparison made from its doc says its own line, with no "latest edits" */}
+        {view.updatingLine ? <span>{updatingShown ? view.updatingLine : ''}</span> : <span>{updatingShown ? UPDATING_LINE : ''}</span>}
       </div>
       {view.buildError ? (
         <div className="rqp-live-bar is-failed docx-view-behind" role="alert">

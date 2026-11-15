@@ -285,6 +285,11 @@ export interface LegalDocumentVersion {
   /** the editable doc's own version number for this version: none means it has no text to compare */
   docVersion?: number
   /**
+   * a comparison whose differences are tracked changes in its doc (Compare, LB-492 B1): Open in
+   * Word and Download make its Word file from that doc, not from its stored redline file (LB-837)
+   */
+  docMarks?: boolean
+  /**
    * LB-561: the handle of this version's own editable doc, kept on every version added once every
    * version is editable (legal-document.f.artifact-id; the key is the developers'). A version stored
    * before has none, except the last one, which keeps the row's old live doc here once a newer one comes.
@@ -775,6 +780,8 @@ export interface DocumentVersionRow {
   ask_restart?: string[]
   /** has an editable doc behind it (`docVersion`): a side Compare can read */
   has_text?: boolean
+  /** a comparison whose Word file is made from its doc (`docMarks`), as Open in Word and Download make it (LB-837) */
+  doc_marks?: boolean
   /** LB-561: the version's own editable doc (`versions[].artifactId`), absent for one stored before */
   artifact_id?: string
   /** words typed in place into this version before the next was uploaded (LB-459) */
@@ -2045,6 +2052,7 @@ export function documentVersionsOf(docs: RequestDocumentRow[]): DocumentVersionR
           approval_pending: pendingApproval(v),
           revision: typeof v.revision === 'number' ? v.revision : undefined,
           has_text: typeof v.docVersion === 'number',
+          doc_marks: v.docMarks === true || undefined,
           artifact_id: typeof v.artifactId === 'string' && v.artifactId ? v.artifactId : undefined,
           edits: versionEdits(v.edits),
           // PM ruling 5: only the version sent is locked

@@ -26,6 +26,7 @@ import { versionName } from './versionName'
 import { readClashes } from '@/data/liveSync'
 import { versionDocOf, versionLocked } from './versionDoc'
 import { wordSessionsOf } from './wordSessions'
+import { madeFromItsDoc } from './versionDocx'
 
 /** A version as the pane reads it, with the stored file's address when it has one. */
 export type LiveVersion = DocVersion & { url?: string; position?: number; redline?: RedlineRow[]; certificate?: string }
@@ -88,6 +89,8 @@ export function readDocuments(docs: RequestDocumentRow[], versions: DocumentVers
       // one once it has text, LB-480; Send for Signature offers it like any other version)
       redline: redlineRows(v.redline),
       cmp: v.is_redline || undefined,
+      // LB-837: its Word file is made from its doc, as Open in Word and Download make it
+      docMarks: v.doc_marks || undefined,
       // The stored text, as paragraphs. It is tenant content, so it is rendered as TEXT
       // (see the document pane) and never as markup.
       blocks: (v.content ?? '')
@@ -127,6 +130,50 @@ export function readDocuments(docs: RequestDocumentRow[], versions: DocumentVers
       versions: mine.length ? mine.map(asVersion) : [],
     }
   })
+}
+
+/**
+ * Download's body (also Open in Word's with no SharePoint): the version as a Word file made at the
+ * click (Legal Document | Word Comments op write), saved under the document's own name.
+ *
+ * A comparison is its stored copy (the PDF, or the redline file itself, marks kept), except one
+ * whose differences are tracked changes in its own doc (`docMarks`, LB-492 B1): that one is made from
+ * its doc, as Open in Word and the pane make it, so all three give the same file (LB-837). When that
+ * make fails it falls back to the stored comparison, saying so, as the pane does.
+ */
+export async function saveWordFile(
+  d: IntakeDocument,
+  v: LiveVersion,
+  { writeWordFile, storedCopy }: { writeWordFile: ReturnType<typeof useWordFile>['writeWordFile']; storedCopy: (d: IntakeDocument, v: LiveVersion) => Promise<void> },
+): Promise<void> {
+  const index = d.versions.indexOf(v)
+  const fromDoc = madeFromItsDoc({ doc: d, ver: v, latest: index === d.versions.length - 1 })
+  if (isRedlineVersion(v) && !fromDoc) return await storedCopy(d, v)
+  // the stored comparison, said as the fallback it is (LB-837)
+  const storedComparison = async (why: string) => {
+    toast.info(`The comparison couldn’t be made as Word shows it (${why.trim().replace(/\.+$/, '')}), so here is the comparison as saved.`)
+    await storedCopy(d, v)
+  }
+  // the number on screen names the file; the stored position is what the automation reads
+  const n = index + 1
+  const name = `${safeFileName(titleOf(d), fromDoc ? 'Comparison' : 'Document')} v${n}.docx`
+  const toastId = toast.loading(fromDoc ? 'Making the comparison’s Word file…' : 'Making the Word file…')
+  try {
+    const result = await writeWordFile({ documentId: d.id, version: v.position ?? n })
+    if (result.ok && result.url) {
+      if (await saveFromUrl(result.url, name)) toast.success(`“${name}” is downloading`, { id: toastId })
+      else toast.dismiss(toastId)
+      return
+    }
+    toast.dismiss(toastId)
+    if (result.ok && result.skipped) return fromDoc ? await storedComparison('there is nothing to make it from') : await storedCopy(d, v)
+    if (fromDoc) return await storedComparison(result.error || 'it could not be made')
+    toast.error(result.error || 'Could not make the Word file. Try again.')
+  } catch (failure) {
+    toast.dismiss(toastId)
+    if (fromDoc) return await storedComparison(failureMessage(failure, 'it could not be made'))
+    toast.error(failureMessage(failure, 'Could not make the Word file. Try again.'))
+  }
 }
 
 /**
@@ -170,34 +217,15 @@ export function useDocumentFiles(
   /**
    * Download: the version as a Word file with the comments the person clicking may read
    * (Legal Document | Word Comments `op: "write"`), made for them at the click. A signed copy, or
-   * a version with nothing to make a file from, answers `skipped` and is saved as stored.
+   * a version with nothing to make a file from, answers `skipped` and is saved as stored. A
+   * comparison is saved as stored unless it is made from its doc (`docMarks`, LB-837): `saveWordFile`.
    *
    * The file is fetched and saved under the document's own name: the link's own name carries
    * the platform's asset prefix, and saving needs no tab, so nothing is left blank or blocked
    * after the await.
    */
   const wordFile = async (d: IntakeDocument, v: LiveVersion) => {
-    // a comparison's file is its stored copy (the PDF, or the redline itself), its marks kept. Its
-    // live doc holds plain words only until the marks are tracked changes (LB-492), so it is not built from that
-    if (isRedlineVersion(v)) return await storedCopy(d, v)
-    // the number on screen names the file; the stored position is what the automation reads
-    const n = d.versions.indexOf(v) + 1
-    const name = `${safeFileName(titleOf(d), 'Document')} v${n}.docx`
-    const toastId = toast.loading('Making the Word file…')
-    try {
-      const result = await writeWordFile({ documentId: d.id, version: v.position ?? n })
-      if (result.ok && result.url) {
-        if (await saveFromUrl(result.url, name)) toast.success(`“${name}” is downloading`, { id: toastId })
-        else toast.dismiss(toastId)
-        return
-      }
-      toast.dismiss(toastId)
-      if (result.ok && result.skipped) return await storedCopy(d, v)
-      toast.error(result.error || 'Could not make the Word file. Try again.')
-    } catch (failure) {
-      toast.dismiss(toastId)
-      toast.error(failureMessage(failure, 'Could not make the Word file. Try again.'))
-    }
+    return await saveWordFile(d, v, { writeWordFile, storedCopy })
   }
   const download = (d: IntakeDocument, v: LiveVersion) => void gate.run(() => wordFile(d, v))
 

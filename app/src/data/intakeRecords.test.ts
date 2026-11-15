@@ -546,6 +546,23 @@ describe('documentVersionsOf', () => {
     const [v] = documentVersionsOf([{ id: 'doc-1', document_key: 'doc-1', versions: [{ n: 1, name: 'v1' }] }])
     expect(v.content).toBeUndefined()
   })
+
+  // LB-837: a comparison whose differences are tracked changes in its doc (`docMarks`, LB-492 B1):
+  // Word and Download make its Word file from that doc, so the pane must know it too
+  it('carries docMarks, set only when the stored version says true', () => {
+    const rows = documentVersionsOf([
+      {
+        id: 'doc-1',
+        document_key: 'doc-1',
+        versions: [
+          { n: 1, name: 'cmp', redline: [{ t: 'p', v: 'x' }], docMarks: true },
+          { n: 2, name: 'old cmp', redline: [{ t: 'p', v: 'x' }] },
+          { n: 3, name: 'odd', docMarks: 'true' as never },
+        ],
+      },
+    ])
+    expect(rows.map((r) => r.doc_marks)).toEqual([true, undefined, undefined])
+  })
 })
 
 describe('stagePath (feat.intake-requester-view.scope.progress-tracker)', () => {

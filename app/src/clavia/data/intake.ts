@@ -33,6 +33,8 @@ export interface DocVersion {
   revision?: number
   /** has text Compare can read (an editable doc version behind it) */
   hasText?: boolean
+  /** a comparison whose Word file is made from its doc (`docMarks`): Open in Word and Download give that file, so the pane shows it too (LB-837) */
+  docMarks?: boolean
   /** words typed in place into this version before the next was uploaded, kept as a snapshot (LB-459) */
   edits?: { docVersion: number; revision?: number; byName?: string; at?: number }
   /** LB-561: this version's own editable doc; absent for a version stored before every version was editable (made on first edit, `op: "ownDoc"`) */

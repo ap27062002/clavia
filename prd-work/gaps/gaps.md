@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**336 confirmed, 0 still to check, 445 dropped.**
+**337 confirmed, 0 still to check, 445 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 331 |
+| normal | 332 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 192 |
+| rule-differs | 193 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -92,6 +92,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-document-apply-replaces-the-clause-words | 1 |
 | slice.legal-document-ask-selection-chip | 1 |
 | slice.legal-document-chat-adds-open-beside | 1 |
+| slice.legal-document-compare-preview-matches-word | 1 |
 | slice.legal-document-comparison-editable | 1 |
 | slice.legal-document-download | 1 |
 | slice.legal-document-edit-in-place-file-look | 1 |
@@ -218,7 +219,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 36 |
 | part-2-playbooks | 71 |
-| part-4-requests | 124 |
+| part-4-requests | 125 |
 | part-6-vault | 52 |
 | part-9-settings | 4 |
 | screens | 49 |
@@ -233,7 +234,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (331)
+## Confirmed: normal (332)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -388,6 +389,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | rule-differs | legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | the reply's steps fold under one line that says how long Clavia thought and what it did, and stay folded until opened | WORD_COPILOT_SETTINGS turned on full thought detail (enableThoughtDetails: true) and the Word system prompt told the model to narrate its own steps in the reply text itself, so routing and tool-selection reasoning ("closest fit playbook is... but let me check...") showed in the visible answer and under the opened fold, not a plain step list | fe:ask/copilotSettings.ts "enableThoughtDetails: true" | slice.lb-820-824-ask-chat |
 | rule-differs:legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in.header-says-thoughts | rule-differs | legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | the reply's steps fold under one line that says how long Clavia thought and what it did ("Thought for 59s, ran a tool"), counting "Thinking… 5s" while it works, as the UnifyApps Word add-in shows it | the copilot of @unifyapps/app-builder-sdk 0.9.0 heads the steps with a plain "Thoughts" header, with no time and no count; the add-in's line ships in the SDK from 0.10.x | fe:ask/copilotSettings.ts "thoughtsVariant: 'inline'," | slice.ask-clavia-thoughts-summary |
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.columns-and-sections | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it | a page set in newspaper columns was never cut (one page 2288px tall); a section Word starts on a new page ran on where the file saved no page mark; a sideways section joined the page before, and that page showed the sideways section's footer | fe:clavia/shared/docxView/leadingBreaks.ts "export function breakBeforeSections(parsed: unknown): number {" | slice.legal-document-word-view-page-layout |
+| rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.comparison-from-its-doc | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file (pm:answers.md "the request page shows each version's Word file read only, and every edit is made in Word (Open in Word)"), and Open in Word opens the exact version on show, a comparison included (legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file); a comparison's differences are tracked changes (legal-document.r.a-comparison-is-born-as-tracked-changes) | on QA, Compare stores the comparison's .docx from its redline rows (paragraphs paired in order) but writes its editable doc from the marked words and stamps the version docMarks; Open in Word makes its Word file from that doc, while the pane and Download (request page and the chat's request-document viewer) always gave the stored redline file, so they could show different differences from Word (Atlas LB-837) | fe:clavia/intake/versionDocx.ts "return file ? { k: 'file', url: file } : { k: 'none' }" | slice.legal-document-compare-preview-matches-word |
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.content-controls | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | a content control (w:sdt) around a table row, a cell or a cell's paragraphs is dropped with its words: a form's rows and "Insert the business address" vanish and the view says it may not match | fe:clavia/shared/docxView/wordMarkup.ts "export function unwrapContentControls(xml: string): string {" | slice.legal-document-word-view-loop1-content |
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.empty-pages | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the tracked changes if any in the uploaded doc should be as tracked change in the doc") | a manual page break followed by the page mark Word saved, or by a paragraph that starts a page, draws an empty page between (Bonterms DPA schedules 9 pages for Word's 6; the UK Model Services Contract 7 empty pages) | fe:clavia/shared/docxView/wordMarkup.ts "export function dropDoubledPageBreaks(" | slice.legal-document-word-view-fidelity |
 | rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.first-page-footer | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | a "different first page" section with no first-page footer shows the running footer on its first page; references are inherited as a whole list, not kind by kind | fe:clavia/shared/docxView/headerFooterChoice.ts "export function chooseHeadersAndFooters(" | slice.legal-document-word-view-fidelity-round2 |

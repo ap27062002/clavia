@@ -7,8 +7,13 @@
 // live doc has words that file lacks, the Word file with them is made (`Legal Document | Word
 // Comments` op write, the file Download gives) for the person viewing, with no click (LB-506).
 //
-//   - a saved comparison: its stored .docx, the redline in it as w:ins/w:del (the file Download
-//     gives); an old comparison with no .docx has no Word file and is drawn from its marks
+//   - a saved comparison: its stored .docx, the redline in it as w:ins/w:del; an old comparison
+//     with no .docx has no Word file and is drawn from its marks. A comparison whose differences are
+//     tracked changes in its own doc (`docMarks`, Compare since LB-492 B1) shows the Word file made
+//     from that doc, the one Open in Word and Download give: its stored file is paired paragraph by
+//     paragraph from the redline rows and can differ (LB-837). The pane waits for that file rather
+//     than show the stored one first; the stored file shows only when the make fails (with a line)
+//     or the doc's revision cannot be read (with none), as Download falls back to it (`comparisonView`)
 //   - an older version as uploaded: its stored file
 //   - "v<n> with edits": the stored file, saying the edits made in it are not shown; Show with edits
 //     makes the Word file from the snapshot kept when the next version came (LB-459)
@@ -23,6 +28,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import { isRedlineVersion } from '@/clavia/intake/CompareDialog'
 import type { LiveVersion } from '@/clavia/intake/requestDocuments'
+import type { DocVersion } from '@/clavia/data/intake'
 import { onWrite } from '@/documentHost/web/written'
 import { failureMessage, useDocApi, useWordFile } from '@/data'
 
@@ -31,8 +37,12 @@ export const isDocxFile = (v: Pick<LiveVersion, 'file' | 'url'>) => !!v.url && /
 export type DocxChoice =
   /** the stored file, as it is: nothing newer exists */
   | { k: 'file'; url: string }
-  /** the newest version: its stored file (if any), checked against the live doc's revision */
-  | { k: 'live'; url: string | undefined; revision: number | undefined; position: number }
+  /**
+   * the newest version: its stored file (if any), checked against the live doc's revision. With
+   * `fromDoc`, a comparison whose Word file is made from its doc (LB-837): the made file is shown,
+   * and `url` (its stored file) only when that cannot be made or its doc cannot be read
+   */
+  | { k: 'live'; url: string | undefined; revision: number | undefined; position: number; fromDoc?: true }
   /** a version's words as kept when the next version came: its stored file (if any) lacks them */
   | { k: 'snapshot'; url: string | undefined; position: number }
   /** no Word file to draw */
@@ -46,6 +56,15 @@ export type DocxChoice =
  */
 export function liveDocOf({ doc, ver, latest }: { doc: Pick<IntakeDocument, 'artifactId'>; ver: Pick<LiveVersion, 'artifactId'>; latest: boolean }): string | undefined {
   return ver.artifactId || (latest ? doc.artifactId || undefined : undefined)
+}
+
+/**
+ * LB-837: a comparison whose differences are tracked changes in its own doc (`docMarks`, written by
+ * Compare since LB-492 B1). Open in Word and Download make its Word file from that doc (Legal
+ * Document | Word Comments op write), so the pane does too. False without the doc to make it from.
+ */
+export function madeFromItsDoc({ doc, ver, latest }: { doc: Pick<IntakeDocument, 'artifactId'>; ver: DocVersion; latest: boolean }): boolean {
+  return isRedlineVersion(ver) && ver.docMarks === true && !!liveDocOf({ doc, ver, latest })
 }
 
 export function docxChoice({
@@ -62,6 +81,8 @@ export function docxChoice({
 }): DocxChoice {
   const position = ver.position ?? ver.n ?? 1
   const file = isDocxFile(ver) ? ver.url : undefined
+  // LB-837: made from its doc, as Open in Word and Download make it; its stored file is the fallback only
+  if (madeFromItsDoc({ doc, ver, latest })) return { k: 'live', url: file, revision: ver.revision, position, fromDoc: true }
   if (isRedlineVersion(ver)) return file ? { k: 'file', url: file } : { k: 'none' }
   if (withEdits && doc.artifactId) return { k: 'snapshot', url: file, position }
   // a version with a doc of its own (LB-561), older ones too: checked against that doc
@@ -80,6 +101,8 @@ export function docxChoice({
  */
 export function isBehind(choice: DocxChoice, liveRevision: number | null): boolean | 'unknown' {
   if (choice.k === 'file' || choice.k === 'none') return false
+  // LB-837: a comparison made from its doc always wants the made file; with its doc unread, its stored file stands, with no line
+  if (choice.k === 'live' && choice.fromDoc) return liveRevision !== null
   if (choice.k === 'snapshot' || !choice.url) return true
   if (liveRevision === null || choice.revision === undefined) return 'unknown'
   return liveRevision !== choice.revision
@@ -455,6 +478,51 @@ export class LiveFollower {
 /** The quiet line while the up-to-date file is made; the file on show stays under it. */
 export const UPDATING_LINE = 'Updating to the latest edits…'
 
+/** The same line for a comparison made from its doc (LB-837), which speaks of no "latest edits". */
+export const COMPARISON_UPDATING_LINE = 'Updating the comparison…'
+
+/** A comparison whose Word file could not be made from its doc (LB-837): the reason, and what is on show instead. */
+export function comparisonFailedLine(why: string, shown: 'stored' | 'made' | 'none'): string {
+  const t = why.trim().replace(/\.+$/, '')
+  const reason = t ? `: ${t}.` : '.'
+  if (shown === 'made') return `The comparison couldn’t be updated${reason} This is the comparison as made earlier.`
+  if (shown === 'stored') return `The comparison couldn’t be made as Word shows it${reason} This is the comparison as saved, which may differ from Word.`
+  return `The comparison couldn’t be made as Word shows it${reason}`
+}
+
+/**
+ * What the pane shows for a comparison made from its doc (LB-837): nothing (it waits) while its doc's
+ * revision is read and while the first file is made, so the stored redline never shows first; then
+ * the made file. Its stored file only when the make failed (with a line and Try again) or the doc's
+ * revision cannot be read (with no line: the stored file is a true comparison, only made differently).
+ * A newer revision (Word's edits to the comparison) keeps the made file on show under
+ * COMPARISON_UPDATING_LINE.
+ */
+export function comparisonView(s: {
+  stored: string | undefined
+  checking: boolean
+  liveRevision: number | null
+  made: { url: string; revision: number } | null
+  failed: { revision: number; why: string } | null
+}): Pick<VersionDocx, 'url' | 'from' | 'behind' | 'updating' | 'buildError' | 'updatingLine'> {
+  const base = { behind: null, updatingLine: COMPARISON_UPDATING_LINE }
+  if (s.checking) return { ...base, url: undefined, from: 'file', updating: false }
+  if (s.liveRevision === null) return s.made ? { ...base, url: s.made.url, from: 'export', updating: false } : { ...base, url: s.stored, from: 'file', updating: false }
+  const failedNow = s.failed && s.failed.revision === s.liveRevision ? s.failed : null
+  if (s.made) {
+    return {
+      ...base,
+      url: s.made.url,
+      from: 'export',
+      updating: s.made.revision !== s.liveRevision && !failedNow,
+      buildError: failedNow ? comparisonFailedLine(failedNow.why, 'made') : undefined,
+    }
+  }
+  if (failedNow) return { ...base, url: s.stored, from: 'file', updating: false, buildError: comparisonFailedLine(failedNow.why, s.stored ? 'stored' : 'none') }
+  // being made: the pane waits on "Opening the document…"
+  return { ...base, url: undefined, from: 'file', updating: true }
+}
+
 /** A failed make: the reason, and the file on show is kept (with Try again beside it). */
 export function latestFailedLine(why: string): string {
   const t = why.trim().replace(/\.+$/, '')
@@ -519,6 +587,8 @@ export interface VersionDocx {
   buildError?: string
   /** the live doc's revision is being read */
   checking: boolean
+  /** the line said over the file on show while `updating`; UPDATING_LINE when not given */
+  updatingLine?: string
 }
 
 /**
@@ -598,8 +668,10 @@ export function useVersionDocx(
   const follower = useRef<LiveFollower | null>(null)
   // what decides the settle: the version open in Word, a stored file on show, and the follower's own made file
   const stored = choice.k === 'file' ? choice.url : choice.k === 'live' || choice.k === 'snapshot' ? choice.url : undefined
-  const settle = useRef({ wordLive, stored: !!stored })
-  settle.current = { wordLive, stored: !!stored }
+  // LB-837: a comparison made from its doc shows nothing until its first file is made, so that one is made soon
+  const fromDoc = choice.k === 'live' && !!choice.fromDoc
+  const settle = useRef({ wordLive, stored: !!stored && !fromDoc })
+  settle.current = { wordLive, stored: !!stored && !fromDoc }
   const seen = useRef({ liveRevision, lacks })
   seen.current = { liveRevision, lacks }
   useEffect(() => {
@@ -638,6 +710,15 @@ export function useVersionDocx(
 
   const auto = follow?.key === key ? follow.s : null
   const mine = built?.key === key ? built : null
+
+  if (fromDoc) {
+    return {
+      ...comparisonView({ stored, checking, liveRevision, made: auto?.made ?? null, failed: auto?.failed ?? null }),
+      build,
+      building: !!auto?.building,
+      checking,
+    }
+  }
 
   if (follows && liveRevision !== null) {
     // LB-506: the stored upload while nothing moved; the latest made file once the live doc moved

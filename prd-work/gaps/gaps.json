@@ -8003,6 +8003,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.comparison-from-its-doc",
+   "kind": "rule-differs",
+   "book_id": "legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file",
+   "part": "part-4-requests",
+   "target_says": "every version is shown as its Word file (pm:answers.md \"the request page shows each version's Word file read only, and every edit is made in Word (Open in Word)\"), and Open in Word opens the exact version on show, a comparison included (legal-document.open-in-editor.r.an-older-version-opens-as-its-own-file); a comparison's differences are tracked changes (legal-document.r.a-comparison-is-born-as-tracked-changes)",
+   "code_does": "on QA, Compare stores the comparison's .docx from its redline rows (paragraphs paired in order) but writes its editable doc from the marked words and stamps the version docMarks; Open in Word makes its Word file from that doc, while the pane and Download (request page and the chat's request-document viewer) always gave the stored redline file, so they could show different differences from Word (Atlas LB-837)",
+   "source": "fe:clavia/intake/versionDocx.ts \"return file ? { k: 'file', url: file } : { k: 'none' }\"",
+   "severity": "normal",
+   "slice": "slice.legal-document-compare-preview-matches-word",
+   "feature": "feat.intake-documents.scope.edit-in-place",
+   "level": "",
+   "status": "confirmed",
+   "reason": "a book error: no rule says the pane, Download and Open in Word of a comparison show the same Word file, and no proof row compares them (f.2026-11-15-lb-837-compare-preview-differs-from-word). Severity normal: view only, no stored data, access or door changes; a comparison without docMarks (UAT, older ones) is shown as before",
+   "found_by": "Atlas LB-837, QA",
+   "hint": "Atlas LB-837",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.content-controls",
    "kind": "rule-differs",
    "book_id": "legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file",

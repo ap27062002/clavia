@@ -57,4 +57,15 @@ describe('reading the versions’ own docs and Word sessions', () => {
     // the newest's own session stays the row's `editor`; an older one's does not move it
     expect(d.editor).toBeUndefined()
   })
+
+  it('LB-837: a comparison made from its doc (doc_marks) says so on its version', () => {
+    const [d] = readDocuments(
+      [{ id: 'DOC-1', document_key: 'DOC-1', title: 'Northwind NDA' } as never],
+      [
+        { id: 'DOC-1:v1', version_key: 'DOC-1:v1', document: 'DOC-1', number: 1, position: 1, is_redline: true, doc_marks: true },
+        { id: 'DOC-1:v2', version_key: 'DOC-1:v2', document: 'DOC-1', number: 2, position: 2, is_redline: true },
+      ],
+    )
+    expect(d.versions.map((v) => v.docMarks)).toEqual([true, undefined])
+  })
 })
