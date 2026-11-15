@@ -3,20 +3,21 @@
 import { createContext, useContext, useEffect } from 'react'
 import type { ImportLine, ImportSources, RepositoryImportSource, StatusAnswer } from '@/data/repositoryImport'
 
-export type BatchPhase = 'sending' | 'checking' | 'done' | 'retrying'
+/** 'sending': parts of the choice are still being sent or added (the batch's done is not final
+ *  yet); 'cancelling': Cancel was pressed and the server not yet answered */
+export type BatchPhase = 'sending' | 'checking' | 'cancelling' | 'done'
 
-/** One upload: one progress card (legal-repository-import.r.progress-is-one-card-per-batch). */
+/** One upload: the corner card (legal-repository-import.r.progress-is-one-card-per-batch). */
 export interface UploadBatch {
   /** this page's own key for the card */
   key: string
   source: RepositoryImportSource
-  /** how many files were chosen (the ones the Repository takes): the title's N */
+  /** how many files were chosen (the ones the Repository takes), or Retry all sent: the title's N */
   n: number
   /** how many chosen files were left out as not PDF, DOC or DOCX */
   skipped: number
   /** the server's batch, once the first part's add-files answers; later parts join it */
   batch: string
-  /** 'sending': parts of the choice are still being sent or added (the batch's done is not final yet) */
   phase: BatchPhase
   /** bytes are still leaving the computer, or a sent part's add-files is on its way: leaving the
    *  page warns (add-from-device.r.leaving-while-files-are-sent) */
@@ -24,25 +25,32 @@ export interface UploadBatch {
   /** lines the server does not hold: files still sending, refused before upload, or the uploader could not send */
   local: ImportLine[]
   status?: StatusAnswer
-  /** closed while its files were still checked: hidden, and back once every file is checked */
-  hidden: boolean
+  /** files retried from Upload details whose result the server has not yet given: a spinner */
+  pending: string[]
   /** add-files refused a part of the choice */
   error?: string
   /** the last status read failed: its reason shows until a read works again (the card keeps reading) */
   readError?: string
 }
 
+/** A batch is processing until it ends or Cancel stops it: Upload is off (add-from-device.r.a-second-upload-while-one-runs). */
+export const isProcessing = (b: UploadBatch | null | undefined) => !!b && b.phase !== 'done'
+
 export interface UploadsApi {
   /** the uploader has started and Import is connected */
   ready: boolean
-  /** the cards to draw, newest first */
-  cards: UploadBatch[]
+  /** the one card in the corner, or null */
+  card: UploadBatch | null
   sources: ImportSources
-  choose: (files: File[]) => void
+  /** answers whether an upload started (some chosen file is PDF, DOC or DOCX) */
+  choose: (files: File[]) => boolean
+  cancel: (key: string) => void
+  /** Close on the finished card */
   close: (key: string) => void
-  skip: (key: string) => void
-  /** a group's Retry, or Retry all with no group label */
-  retry: (key: string, groupLabel?: string) => void
+  /** a file's retry icon, or a reason's Retry: these files, in the same batch */
+  retry: (key: string, names: string[]) => void
+  /** Retry all: these files, as a new batch the card moves to */
+  retryAll: (key: string, names: string[]) => void
 }
 
 export interface UploadsHub {

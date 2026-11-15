@@ -1,45 +1,50 @@
 import { describe, expect, it } from 'vitest'
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import {
+  CANCELLED,
+  CHECK_STEPS,
+  DONE_TITLE,
   REPOSITORY_IMPORT,
   SEND_FAILED,
   SEND_PART,
   addFilesParams,
   afterStatus,
-  partLines,
-  partsOf,
-  sendInParts,
-  type AddFilesAnswer,
-  type ImportParsed,
-  type PartSent,
-  cardSub,
   cardTitle,
+  detailsSubtitle,
+  fileView,
   filesFor,
+  finishedOf,
   freshCopies,
-  groupTitle,
   isAcceptedFile,
   isListQuery,
   localLine,
   mergeLines,
-  newlyAdded,
   nothingToUpload,
   parseAddFiles,
+  parseCancel,
   parseOk,
+  parseRetry,
   parseStatus,
-  progressOf,
-  resultText,
-  retryMessage,
-  retryNames,
+  partLines,
+  partsOf,
+  resultLine,
+  retryAllNames,
+  retryParams,
+  sectionHeading,
+  sectionRetryNames,
+  sendInParts,
   skippedNote,
   splitAccepted,
-  startMessage,
   stateOf,
   statesChanged,
-  stepStates,
-  summaryGroups,
+  stepOf,
   toImportFile,
+  type AddFilesAnswer,
+  type DetailsSection,
   type ImportLine,
-  type SummaryGroup,
+  type ImportParsed,
+  type PartSent,
+  type StatusAnswer,
 } from './repositoryImport'
 import { REPOSITORY_LIST, callRequest } from './repository'
 
@@ -80,19 +85,27 @@ describe('only single PDF, DOC or DOCX files (legal-repository-import.r.only-sin
   })
 })
 
-describe('the start message and the card title (add-from-device.r.the-start-message, one-file-reads-uploading-1-file)', () => {
-  it('reads in the singular for one file', () => {
-    expect(startMessage(1)).toBe('Uploading 1 file. It shows as In process until done.')
-    expect(startMessage(4)).toBe('Uploading 4 files. They show as In process until done.')
+describe('the corner card\'s words (r.progress-is-one-card-per-batch, add-from-device.r.one-file-reads-uploading-1-file)', () => {
+  it('titles the card "Uploading N files", in the singular for one, or "Importing N files from <source>"', () => {
     expect(cardTitle(1)).toBe('Uploading 1 file')
     expect(cardTitle(4)).toBe('Uploading 4 files')
-    expect(cardSub('device-upload')).toBe('From your computer')
+    expect(cardTitle(3, 'sharepoint')).toBe('Importing 3 files from SharePoint')
+    expect(cardTitle(1, 'google-drive')).toBe('Importing 1 file from Google Drive')
   })
-  it('counts the accepted files chosen, before anything is sent (t.10, t.11, t.12)', () => {
-    const { take } = splitAccepted([{ name: 'a.pdf' }, { name: 'b.xlsx' }, { name: 'c.docx' }, { name: 'd.doc' }])
-    expect(startMessage(take.length)).toBe('Uploading 3 files. They show as In process until done.')
-    const one = splitAccepted([{ name: 'a.pdf' }, { name: 'b.png' }])
-    expect(startMessage(one.take.length)).toBe('Uploading 1 file. It shows as In process until done.')
+  it('shows "Step n of 6" beside the current step, the six steps in order', () => {
+    expect(CHECK_STEPS).toHaveLength(6)
+    expect(stepOf(3)).toBe('Step 3 of 6')
+    expect(CHECK_STEPS[2]).toBe('Checking signatures')
+  })
+  it('words the finished card and Upload details (r.the-finished-card, r.the-failed-files-summary-words)', () => {
+    expect(DONE_TITLE).toBe('Processing completed')
+    expect(resultLine(5, 3)).toBe('3 of 5 files added · 2 failed')
+    expect(resultLine(2, 2)).toBe('All 2 files added')
+    expect(detailsSubtitle(5, 3)).toBe('2 of 5 files could not be added.')
+    expect(detailsSubtitle(5, 5)).toBe('Every file that failed has now been added.')
+    expect(sectionHeading('Could not be read', 1)).toBe('Could not be read · 1 document failed')
+    expect(sectionHeading('Not signed by all parties', 2)).toBe('Not signed by all parties · 2 documents failed')
+    expect(CANCELLED).toBe('Upload cancelled. Nothing was added.')
   })
 })
 
@@ -139,12 +152,11 @@ describe('leaving while files are sent (add-from-device.r.leaving-while-files-ar
     ]
     const all = mergeLines([line('A.pdf', 'added'), line('C.pdf', 'not-added', { reasonLabel: 'Not signed by all parties' })], local)
     expect(all.map((l) => `${l.fileName}:${l.state}`)).toEqual(['A.pdf:added', 'C.pdf:not-added', 'Bad.pdf:not-added', 'Lost.pdf:not-added'])
-    const groups = summaryGroups([{ reason: 'not-signed', label: 'Not signed by all parties', count: 1, title: groupTitle(1, 'Not signed by all parties'), files: ['C.pdf'], retry: false }], local)
-    expect(groups.map((g) => `${g.label}:${g.files.join(',')}`)).toEqual(['Not signed by all parties:C.pdf', 'Could not be read:Bad.pdf', `${SEND_FAILED}:Lost.pdf`])
   })
   it("a done status while parts are still sent or added is not the batch's end", () => {
-    expect(afterStatus({ adding: true, hidden: false }, true)).toBe('update')
-    expect(afterStatus({ adding: false, hidden: false }, false)).toBe('update')
+    expect(afterStatus({ adding: true }, true)).toBe('update')
+    expect(afterStatus({ adding: false }, false)).toBe('update')
+    expect(afterStatus({ adding: false }, true)).toBe('result')
   })
 })
 
@@ -206,7 +218,7 @@ describe('sending a choice part by part (add-from-device.r.leaving-while-files-a
     expect(h.lines.get(0)).toEqual(['1.pdf:not-added'])
     expect(h.lines.get(1)).toEqual(['2.pdf:in-process'])
   })
-  it('a part the uploader could not send makes no add-files call; its lines say Could not be uploaded', async () => {
+  it('a part the uploader could not send makes no add-files call; its lines say Could not be read', async () => {
     const h = harness([ok('b1')])
     const done = h.run([['1.pdf'], ['2.pdf']], ['1.pdf'])
     await h.flush()
@@ -225,13 +237,37 @@ describe('sending a choice part by part (add-from-device.r.leaving-while-files-a
   })
 })
 
-describe('a closed card comes back with its result (r.progress-is-one-card-per-batch, screen.repository-upload-progress.close)', () => {
-  it('shows the result once every part is in and the batch is done, whether or not anything failed', () => {
-    // a card closed while its files were checked, every file added: it comes back, not dropped (d.01, t.04)
-    expect(afterStatus({ adding: false, hidden: true }, true)).toBe('result')
-    expect(afterStatus({ adding: false, hidden: false }, true)).toBe('result')
-    // closed while parts are still sent: it waits for them
-    expect(afterStatus({ adding: true, hidden: true }, true)).toBe('update')
+describe('Cancel adds nothing (r.cancel-adds-nothing)', () => {
+  it('adds no part sent after Cancel, and stops sending', async () => {
+    let stop = false
+    const added: string[] = []
+    const gates: (() => void)[] = []
+    const done = sendInParts<{ name: string }>({
+      parts: [[{ name: '1.pdf' }], [{ name: '2.pdf' }], [{ name: '3.pdf' }]],
+      send: (part) => new Promise((resolve) => gates.push(() => resolve({ sent: part.map((f) => ({ file: f, legal: fileOf(f.name) })), failed: [] }))),
+      addFiles: async (files) => {
+        added.push(...files.map((f) => f.name))
+        return { ok: true, batch: 'b1', imports: [], count: 1, message: '' }
+      },
+      onSent: () => undefined,
+      onAdded: () => undefined,
+      onBatch: () => undefined,
+      stopped: () => stop,
+    })
+    await new Promise((r) => setTimeout(r, 0))
+    gates[0]!()
+    await new Promise((r) => setTimeout(r, 0))
+    stop = true
+    gates[1]!()
+    gates[2]!()
+    expect(await done).toBe('b1')
+    expect(added).toEqual(['1.pdf'])
+  })
+  it("reads cancel's message, or the book's words when none is sent", () => {
+    expect(parseCancel({ response: { ok: true, message: 'Upload cancelled. Nothing was added.' } })).toEqual({ ok: true, message: CANCELLED })
+    expect(parseCancel({ response: { ok: true } })).toEqual({ ok: true, message: CANCELLED })
+    const late = parseCancel({ response: { ok: false, error: 'This upload has already finished.' } })
+    expect(late.ok).toBe(false)
   })
 })
 
@@ -264,33 +300,65 @@ describe('reading the answers: anything but ok === true is a refusal', () => {
     expect(r.ok).toBe(false)
     if (!r.ok) expect(r.error).toBe('Wait until every file of this batch is checked.')
   })
-  it('status reads lines, done, the summary, retryAll, retry and sources', () => {
+  it('status reads the step, the bar, the result, Upload details and sources', () => {
     const s = parseStatus({
       response: {
         ok: true,
         lines: [
           { fileName: 'Scan.pdf', state: 'not-added', reasonLabel: 'Could not be read' },
-          { fileName: 'MSA.pdf', state: 'added', documentName: 'MSA (1)', warning: '' },
+          { fileName: 'MSA.pdf', state: 'added', documentName: 'MSA (1)' },
         ],
+        total: 2,
         added: 1,
         notAdded: 1,
-        result: '1 added · 1 not added',
+        retrying: 0,
         done: true,
-        summary: [{ reason: 'unreadable', label: 'Could not be read', count: 1, title: '1 file couldn’t be uploaded: Could not be read', files: ['Scan.pdf'], retry: true }],
+        title: 'Processing completed',
+        result: '1 of 2 files added · 1 failed',
+        stepNo: 0,
+        stepLabel: '',
+        progress: 100,
+        canCancel: false,
+        summary: [
+          {
+            reason: 'unreadable',
+            label: 'Could not be read',
+            count: 1,
+            heading: 'Could not be read · 1 document failed',
+            retry: true,
+            left: 1,
+            files: [{ importId: 'i1', fileName: 'Scan.pdf', state: 'not-added', retryable: true, result: '' }],
+          },
+        ],
+        detailsSubtitle: '1 of 2 files could not be added.',
         retryAll: true,
-        retry: { done: false, message: '' },
         sources: { deviceUpload: true, sharepoint: { connected: false, connectionId: '' }, googleDrive: { connected: true, connectionId: 'c9' } },
       },
     })
     expect(s.ok).toBe(true)
     if (!s.ok) return
     expect(s.done).toBe(true)
-    expect(s.summary[0]!.files).toEqual(['Scan.pdf'])
-    expect(s.summary[0]!.retry).toBe(true)
+    expect(s.title).toBe('Processing completed')
+    expect(s.result).toBe('1 of 2 files added · 1 failed')
+    expect(s.progress).toBe(100)
+    expect(s.summary[0]).toEqual({
+      reason: 'unreadable',
+      label: 'Could not be read',
+      heading: 'Could not be read · 1 document failed',
+      retry: true,
+      left: 1,
+      files: [{ importId: 'i1', fileName: 'Scan.pdf', retryable: true, result: '' }],
+    })
+    expect(s.detailsSubtitle).toBe('1 of 2 files could not be added.')
     expect(s.retryAll).toBe(true)
-    expect(s.retry).toEqual({ done: false, message: '' })
     expect(s.sources?.googleDrive).toEqual({ connected: true, connectionId: 'c9' })
-    expect(s.sources?.sharepoint.connected).toBe(false)
+  })
+  it('status while processing: the one current step and its place, the bar and Cancel', () => {
+    const s = parseStatus({ response: { ok: true, total: 4, done: false, stepNo: 3, stepLabel: 'Checking signatures', progress: 42, canCancel: true, retrying: 0 } })
+    expect(s.ok && [s.stepNo, s.stepLabel, s.progress, s.canCancel]).toEqual([3, 'Checking signatures', 42, true])
+    // a step with no label reads its name from the six steps; a step out of range is kept to 6
+    const t = parseStatus({ response: { ok: true, stepNo: 9 } })
+    expect(t.ok && [t.stepNo, t.stepLabel]).toEqual([6, 'Extracting fields'])
   })
   it('reads the state words the server may send', () => {
     expect(stateOf('not-added')).toBe('not-added')
@@ -301,61 +369,112 @@ describe('reading the answers: anything but ok === true is a refusal', () => {
   })
 })
 
-describe('the card: one per batch, a line per file, the result at the end (r.progress-is-one-card-per-batch)', () => {
+describe('the lines the server does not hold', () => {
   it('merges the files refused before upload, which only add-files returns, into the status lines', () => {
     const server = [line('A.pdf', 'added'), line('B.pdf', 'in-process')]
     const local = [line('A.pdf', 'in-process'), line('Bad.pdf', 'not-added', { reasonLabel: 'Not a PDF, DOC or DOCX' })]
     const all = mergeLines(server, local)
     expect(all.map((l) => `${l.fileName}:${l.state}`)).toEqual(['A.pdf:added', 'B.pdf:in-process', 'Bad.pdf:not-added'])
   })
-  it('says "N added · M not added", or "N added" when every file got in', () => {
-    expect(resultText([line('a', 'added'), line('b', 'added'), line('c', 'not-added')])).toBe('2 added · 1 not added')
-    expect(resultText([line('a', 'added')])).toBe('1 added')
-  })
-  it('ticks a step once every file is past it, and turns the one a file is on', () => {
-    const lines = [line('a', 'in-process', { stepLabel: 'Checking signatures' }), line('b', 'added')]
-    expect(stepStates(lines)).toEqual(['done', 'done', 'active', 'pending', 'pending', 'pending'])
-    expect(stepStates([line('a', 'added'), line('b', 'not-added')]).every((s) => s === 'done')).toBe(true)
-    expect(stepStates([line('a', 'sending')])).toEqual(['pending', 'pending', 'pending', 'pending', 'pending', 'pending'])
-  })
-  it('fills the bar by where each file stands', () => {
-    expect(progressOf([])).toBe(0)
-    expect(progressOf([line('a', 'added'), line('b', 'sending')])).toBe(0.5)
-    expect(progressOf([line('a', 'in-process', { stepLabel: 'Checking for duplicates' })])).toBe(3 / 6)
-  })
   it('knows when a line turned Added or moved at all, to read the list again', () => {
     const before = [line('a', 'in-process'), line('b', 'in-process')]
     const after = [line('a', 'added'), line('b', 'in-process')]
-    expect(newlyAdded(before, after)).toBe(1)
     expect(statesChanged(before, after)).toBe(true)
     expect(statesChanged(after, after)).toBe(false)
     expect(statesChanged([], [line('a', 'in-process')])).toBe(true)
   })
 })
 
-describe('the summary of failed files (r.the-failed-files-summary-words)', () => {
-  const unreadable: SummaryGroup = { reason: 'unreadable', label: 'Could not be read', count: 2, title: groupTitle(2, 'Could not be read'), files: ['Scan.pdf', 'Twice.pdf'], retry: true }
-  const unsigned: SummaryGroup = { reason: 'not-signed', label: 'Not signed by all parties', count: 1, title: groupTitle(1, 'Not signed by all parties'), files: ['Draft.docx'], retry: false }
-  it('heads a group "X files couldn\'t be uploaded: <reason>", "1 file" for one', () => {
-    expect(groupTitle(2, 'Could not be read')).toBe("2 files couldn't be uploaded: Could not be read")
-    expect(groupTitle(1, 'Not signed by all parties')).toBe("1 file couldn't be uploaded: Not signed by all parties")
+const status = (over: Partial<StatusAnswer>): StatusAnswer => ({
+  lines: [],
+  total: 0,
+  added: 0,
+  notAdded: 0,
+  retrying: 0,
+  done: true,
+  title: 'Processing completed',
+  result: '',
+  stepNo: 0,
+  stepLabel: '',
+  progress: 100,
+  canCancel: false,
+  summary: [],
+  detailsSubtitle: '',
+  retryAll: false,
+  ...over,
+})
+const unreadable: DetailsSection = {
+  reason: 'unreadable',
+  label: 'Could not be read',
+  heading: 'Could not be read · 2 documents failed',
+  retry: true,
+  left: 2,
+  files: [
+    { importId: 'i1', fileName: 'Scan.pdf', retryable: true, result: '' },
+    { importId: 'i2', fileName: 'Twice.pdf', retryable: true, result: '' },
+  ],
+}
+const unsigned: DetailsSection = {
+  reason: 'not-signed',
+  label: 'Not signed by all parties',
+  heading: 'Not signed by all parties · 1 document failed',
+  retry: false,
+  left: 0,
+  files: [{ importId: 'i3', fileName: 'Draft.docx', retryable: false, result: '' }],
+}
+
+describe('the finished card and Upload details (r.the-finished-card, r.the-failed-files-summary-words)', () => {
+  it("shows the server's result, subtitle and sections as it sends them", () => {
+    const f = finishedOf(status({ total: 5, added: 2, result: '2 of 5 files added · 3 failed', detailsSubtitle: '3 of 5 files could not be added.', summary: [unsigned, unreadable] }), [], 5)
+    expect(f).toMatchObject({ allAdded: false, result: '2 of 5 files added · 3 failed', subtitle: '3 of 5 files could not be added.' })
+    expect(f.sections.map((g) => g.label)).toEqual(['Not signed by all parties', 'Could not be read'])
   })
-  it('keeps the server\'s groups first and adds a group, with no Retry, for lines only this page knows', () => {
-    const groups = summaryGroups([unreadable, unsigned], [line('Sheet.pdf', 'not-added', { reasonLabel: 'Not a PDF, DOC or DOCX' }), line('Up.pdf', 'not-added', { reasonLabel: '' }), line('ok.pdf', 'in-process')])
-    expect(groups.map((g) => g.label)).toEqual(['Could not be read', 'Not signed by all parties', 'Not a PDF, DOC or DOCX', 'Could not be uploaded'])
-    expect(groups.slice(2).every((g) => !g.retry)).toBe(true)
-    expect(groups[2]!.title).toBe("1 file couldn't be uploaded: Not a PDF, DOC or DOCX")
+  it('a tick only when every file was added', () => {
+    expect(finishedOf(status({ total: 2, added: 2, result: 'All 2 files added' }), [], 2).allAdded).toBe(true)
+    expect(finishedOf(status({ total: 2, added: 1 }), [], 2).allAdded).toBe(false)
   })
-  it('joins a local line to a server group of the same reason that has no Retry', () => {
-    const groups = summaryGroups([unsigned], [line('Other.docx', 'not-added', { reasonLabel: 'Not signed by all parties' })])
-    expect(groups).toHaveLength(1)
-    expect(groups[0]!.count).toBe(2)
-    expect(groups[0]!.title).toBe("2 files couldn't be uploaded: Not signed by all parties")
+  it('a file the uploader could not send joins N, the failed count and Could not be read, with no retry', () => {
+    const f = finishedOf(status({ total: 2, added: 1, result: '1 of 2 files added · 1 failed', summary: [unreadable] }), [line('Lost.pdf', 'not-added', { reasonLabel: SEND_FAILED })], 3)
+    expect(f.result).toBe('1 of 3 files added · 2 failed')
+    expect(f.subtitle).toBe('2 of 3 files could not be added.')
+    expect(f.sections).toHaveLength(1)
+    expect(f.sections[0]!.heading).toBe('Could not be read · 3 documents failed')
+    expect(f.sections[0]!.files.at(-1)).toEqual({ importId: '', fileName: 'Lost.pdf', retryable: false, result: '' })
   })
-  it('a group\'s Retry resends its own files; Retry all every retryable group\'s, never an unsigned file', () => {
-    expect(retryNames([unreadable, unsigned], unreadable)).toEqual(['Scan.pdf', 'Twice.pdf'])
-    expect(retryNames([unreadable, unsigned], unsigned)).toEqual([])
-    expect(retryNames([unreadable, unsigned])).toEqual(['Scan.pdf', 'Twice.pdf'])
+  it('nothing reached the server: every chosen file failed', () => {
+    const f = finishedOf(undefined, [line('A.pdf', 'not-added'), line('B.pdf', 'not-added')], 2)
+    expect(f).toMatchObject({ allAdded: false, result: '0 of 2 files added · 2 failed' })
+    expect(f.sections[0]!.files.map((x) => x.retryable)).toEqual([false, false])
+  })
+})
+
+describe('retrying in Upload details (legal-repository-import.retry)', () => {
+  it("a file's row: its retry icon, a spinner once pressed, then the server's tick or cross", () => {
+    const none = new Set<string>()
+    expect(fileView({ importId: '', fileName: 'a', retryable: true, result: '' }, none)).toBe('retry')
+    expect(fileView({ importId: '', fileName: 'a', retryable: true, result: '' }, new Set(['a']))).toBe('busy')
+    expect(fileView({ importId: '', fileName: 'a', retryable: false, result: 'retrying' }, none)).toBe('busy')
+    expect(fileView({ importId: '', fileName: 'a', retryable: false, result: 'added' }, new Set(['a']))).toBe('added')
+    expect(fileView({ importId: '', fileName: 'a', retryable: false, result: 'failed-again' }, none)).toBe('failed')
+    // not signed by all parties: no retry of any kind (retry.r.no-retry-for-a-file-not-signed)
+    expect(fileView(unsigned.files[0]!, none)).toBe('none')
+  })
+  it("a reason's Retry sends its files not yet pressed; it is off once none is left", () => {
+    expect(sectionRetryNames(unreadable, new Set())).toEqual(['Scan.pdf', 'Twice.pdf'])
+    expect(sectionRetryNames(unreadable, new Set(['Scan.pdf']))).toEqual(['Twice.pdf'])
+    expect(sectionRetryNames(unreadable, new Set(['Scan.pdf', 'Twice.pdf']))).toEqual([])
+    expect(sectionRetryNames(unsigned, new Set())).toEqual([])
+  })
+  it('Retry all sends every retryable file left, never one not signed by all parties', () => {
+    expect(retryAllNames([unsigned, unreadable], new Set(['Twice.pdf']))).toEqual(['Scan.pdf'])
+    expect(retryAllNames([unsigned], new Set())).toEqual([])
+  })
+  it('one file or a reason stays in its batch; Retry all asks for a new batch', () => {
+    expect(retryParams('b1', [fileOf('Scan.pdf')])).toEqual({ op: 'retry', batch: 'b1', files: [fileOf('Scan.pdf')] })
+    expect(retryParams('b1', [fileOf('Scan.pdf')], true)).toEqual({ op: 'retry', batch: 'b1', files: [fileOf('Scan.pdf')], mode: 'all' })
+    const r = parseRetry({ response: { ok: true, batch: 'b2', imports: [{ fileName: 'Scan.pdf', state: 'in-process' }], count: 1 } })
+    expect(r.ok && r.batch).toBe('b2')
+    expect(parseRetry({ response: { ok: false, error: 'None of these files can be sent again.' } }).ok).toBe(false)
   })
   it('finds the kept Files by the names they were sent under', () => {
     const kept = new Map([
@@ -363,11 +482,6 @@ describe('the summary of failed files (r.the-failed-files-summary-words)', () =>
       ['Twice.pdf', ['F2', 'F3']],
     ])
     expect(filesFor(kept, ['Scan.pdf', 'Twice.pdf', 'Gone.pdf'])).toEqual(['F1', 'F2', 'F3'])
-  })
-  it('words the message after a retry, success first (retry.r.the-message-after-a-retry)', () => {
-    expect(retryMessage(1, 1)).toBe('1 file uploaded successfully. 1 file failed again on retry')
-    expect(retryMessage(2, 0)).toBe('2 files uploaded successfully')
-    expect(retryMessage(0, 3)).toBe('3 files failed again on retry')
   })
 })
 

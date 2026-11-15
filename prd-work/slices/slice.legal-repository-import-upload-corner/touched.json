@@ -1,0 +1,388 @@
+{
+ "slice": "slice.legal-repository-import-upload-corner",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-15T14:44:24Z",
+ "seeds": [
+  "legal-repository-import.r.choosing-files-shows-the-card-at-once",
+  "legal-repository-import.r.progress-is-one-card-per-batch",
+  "legal-repository-import.r.the-card-shows-on-the-list-only",
+  "legal-repository-import.r.cancel-adds-nothing",
+  "legal-repository-import.r.the-finished-card",
+  "legal-repository-import.r.the-failed-files-summary-words",
+  "legal-repository-import.r.upload-details-closes-only-by-close-or-retry-all",
+  "legal-repository-import.r.a-retried-file-shows-in-process-in-the-list",
+  "legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file",
+  "legal-repository-import.add-from-device.r.a-second-upload-while-one-runs",
+  "legal-repository-import.check.r.the-six-steps-in-order",
+  "legal-repository-import.retry.r.one-file-in-the-window",
+  "legal-repository-import.retry.r.a-reason-retry",
+  "legal-repository-import.retry.r.the-summary-follows-the-retries",
+  "legal-repository-import.retry.r.retry-all"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-15.upload-in-the-corner-with-upload-details",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-15.upload-in-the-corner-with-upload-details.md",
+   "why": [
+    "named by legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file",
+    "named by legal-repository-import.add-from-device.r.a-second-upload-while-one-runs",
+    "named by legal-repository-import.check.r.the-six-steps-in-order",
+    "named by legal-repository-import.retry.r.one-file-in-the-window",
+    "named by legal-repository-import.retry.r.a-reason-retry",
+    "named by legal-repository-import.retry.r.the-summary-follows-the-retries",
+    "named by legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "thing of legal-repository-import.r.choosing-files-shows-the-card-at-once",
+    "thing of legal-repository-import.r.progress-is-one-card-per-batch",
+    "thing of legal-repository-import.r.the-card-shows-on-the-list-only",
+    "thing of legal-repository-import.r.cancel-adds-nothing",
+    "thing of legal-repository-import.r.the-finished-card",
+    "thing of legal-repository-import.r.the-failed-files-summary-words",
+    "thing of legal-repository-import.r.upload-details-closes-only-by-close-or-retry-all",
+    "thing of legal-repository-import.r.a-retried-file-shows-in-process-in-the-list",
+    "thing of legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file",
+    "thing of legal-repository-import.add-from-device.r.a-second-upload-while-one-runs",
+    "thing of legal-repository-import.check.r.the-six-steps-in-order",
+    "thing of legal-repository-import.retry.r.one-file-in-the-window",
+    "thing of legal-repository-import.retry.r.a-reason-retry",
+    "thing of legal-repository-import.retry.r.the-summary-follows-the-retries",
+    "thing of legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-connection.k.input-while-busy",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-connection.md",
+   "why": [
+    "names legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "action of legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file",
+    "action of legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.k.input-while-busy",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "names legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.r.a-second-upload-while-one-runs",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.t.started-one",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "names legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.x.a-second-batch",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "named by legal-repository-import.add-from-device.r.a-second-upload-while-one-runs"
+   ]
+  },
+  {
+   "id": "legal-repository-import.add-from-device.x.one-file-only",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-import/add-from-device.md",
+   "why": [
+    "named by legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file"
+   ]
+  },
+  {
+   "id": "legal-repository-import.check",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-import/check.md",
+   "why": [
+    "action of legal-repository-import.check.r.the-six-steps-in-order"
+   ]
+  },
+  {
+   "id": "legal-repository-import.check.k.time",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/check.md",
+   "why": [
+    "names legal-repository-import.check.r.the-six-steps-in-order"
+   ]
+  },
+  {
+   "id": "legal-repository-import.check.r.the-six-steps-in-order",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/check.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.check.t.step-names",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-import/check.md",
+   "why": [
+    "names legal-repository-import.check.r.the-six-steps-in-order"
+   ]
+  },
+  {
+   "id": "legal-repository-import.check.x.alpen-msa-passes",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-import/check.md",
+   "why": [
+    "named by legal-repository-import.check.r.the-six-steps-in-order"
+   ]
+  },
+  {
+   "id": "legal-repository-import.f.batch",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "named by legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file",
+    "named by legal-repository-import.add-from-device.r.a-second-upload-while-one-runs",
+    "named by legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.f.state",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "named by legal-repository-import.retry.r.one-file-in-the-window",
+    "named by legal-repository-import.retry.r.a-reason-retry",
+    "named by legal-repository-import.retry.r.the-summary-follows-the-retries",
+    "named by legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.f.step",
+   "kind": "field",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "named by legal-repository-import.check.r.the-six-steps-in-order"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.a-retried-file-shows-in-process-in-the-list",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.cancel-adds-nothing",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.choosing-files-shows-the-card-at-once",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.progress-is-one-card-per-batch",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.the-card-shows-on-the-list-only",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.the-failed-files-summary-words",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.the-finished-card",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.r.upload-details-closes-only-by-close-or-retry-all",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry",
+   "kind": "action",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "action of legal-repository-import.retry.r.one-file-in-the-window",
+    "action of legal-repository-import.retry.r.a-reason-retry",
+    "action of legal-repository-import.retry.r.the-summary-follows-the-retries",
+    "action of legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.k.empty-input",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "names legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.k.part-done",
+   "kind": "case",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "names legal-repository-import.retry.r.the-summary-follows-the-retries"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.r.a-reason-retry",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.r.one-file-in-the-window",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.r.retry-all",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.r.the-summary-follows-the-retries",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.t.added",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "names legal-repository-import.retry.r.one-file-in-the-window"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.t.retry",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "names legal-repository-import.retry.r.a-reason-retry"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.t.retry-all",
+   "kind": "screen-text",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "names legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.x.a-scan-read-on-the-second-try",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "named by legal-repository-import.retry.r.one-file-in-the-window",
+    "named by legal-repository-import.retry.r.the-summary-follows-the-retries"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.x.two-scans-retried-together",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "named by legal-repository-import.retry.r.a-reason-retry",
+    "named by legal-repository-import.retry.r.retry-all"
+   ]
+  },
+  {
+   "id": "legal-repository-import.retry.x.unreadable-twice",
+   "kind": "example",
+   "page": "part-6-vault/legal-repository-import/retry.md",
+   "why": [
+    "named by legal-repository-import.retry.r.one-file-in-the-window"
+   ]
+  },
+  {
+   "id": "legal-repository-import.s.in-process",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "named by legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file",
+    "named by legal-repository-import.add-from-device.r.a-second-upload-while-one-runs",
+    "named by legal-repository-import.check.r.the-six-steps-in-order"
+   ]
+  },
+  {
+   "id": "legal-repository-import.s.mid-check",
+   "kind": "state",
+   "page": "part-6-vault/legal-repository-import/00-about.md",
+   "why": [
+    "named by legal-repository-import.check.r.the-six-steps-in-order"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

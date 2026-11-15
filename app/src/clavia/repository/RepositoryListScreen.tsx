@@ -7,8 +7,8 @@
 // The look is the prototype's (prototype/src/repository.js rpList), built from the Intake list's
 // own parts: its chips and their menus, its table classes, its empty, loading and error states.
 //
-// Upload (feat.repository-add) opens the Upload menu; the uploads and their progress cards are
-// kept by RepositoryUploads.tsx, around the Shell's pages.
+// Upload (feat.repository-add) opens the Upload menu; the upload is kept by RepositoryUploads.tsx,
+// around the Shell's pages, and its corner card (UploadCornerCard.tsx) shows on this list only.
 //
 // NOT IN THIS SLICE, and drawn off: a row's or a group's Download and Delete
 // (feat.repository-download-and-delete), and the SharePoint and Google Drive pickers. The details
@@ -62,9 +62,11 @@ import { monthGrid } from '@/clavia/shared/DatePicker'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 import { FoldButton, GROUP_PICTURE_PATHS, GroupButtonIcon, SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
 import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT } from '@/data/repositoryImport'
-import { UploadCards } from './RepositoryUploads'
+// the default order an upload puts the list back in (r.choosing-files-shows-the-card-at-once)
+import { DEFAULT_SORT } from '@/data/repository'
+import { UploadCornerCard } from './UploadCornerCard'
 import { useFitColumns } from '@/clavia/shared/ListPage'
-import { useRepositoryUploads, type UploadsApi } from './uploadsContext'
+import { isProcessing, useRepositoryUploads, type UploadsApi } from './uploadsContext'
 import {
   columnsFor,
   documentsWord,
@@ -239,12 +241,23 @@ function NotConnected() {
 /**
  * The title, and Upload: the page's only primary button, opening the Upload menu
  * (screen.repository-list.upload, screen.repository-upload-menu). Off while the uploader starts,
- * or when there is no Import to call.
+ * when there is no Import to call, and while an upload is processing
+ * (legal-repository-import.add-from-device.r.a-second-upload-while-one-runs).
  */
-function Head({ uploads, uploadRef }: { uploads?: UploadsApi | null; uploadRef?: React.RefObject<HTMLButtonElement | null> }) {
+function Head({
+  uploads,
+  uploadRef,
+  onChosen,
+}: {
+  uploads?: UploadsApi | null
+  uploadRef?: React.RefObject<HTMLButtonElement | null>
+  /** an upload started: the list goes back to its default order (r.choosing-files-shows-the-card-at-once) */
+  onChosen?: () => void
+}) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const input = useRef<HTMLInputElement>(null)
-  const ready = !!uploads?.ready
+  const busy = isProcessing(uploads?.card)
+  const ready = !!uploads?.ready && !busy
   const items: MenuEntry[] = [
     // the computer's own file chooser, straight away (screen.repository-upload-menu.upload-files)
     { label: 'Upload Files', icon: 'upload', run: () => input.current?.click() },
@@ -272,7 +285,7 @@ function Head({ uploads, uploadRef }: { uploads?: UploadsApi | null; uploadRef?:
           className="btn btn--primary pb-new rp-upload"
           type="button"
           disabled={!ready}
-          title={ready ? undefined : REPOSITORY_IMPORT ? 'Upload is starting…' : 'Upload is not available yet.'}
+          title={ready ? undefined : busy ? 'Wait until your upload finishes, or cancel it.' : REPOSITORY_IMPORT ? 'Upload is starting…' : 'Upload is not available yet.'}
           aria-haspopup="menu"
           aria-expanded={!!anchor}
           onClick={(e) => {
@@ -297,7 +310,7 @@ function Head({ uploads, uploadRef }: { uploads?: UploadsApi | null; uploadRef?:
             const picked = [...(e.currentTarget.files ?? [])]
             // the same files may be chosen again later
             e.currentTarget.value = ''
-            if (picked.length) uploads?.choose(picked)
+            if (picked.length && uploads?.choose(picked)) onChosen?.()
           }}
         />
         {anchor && <PopMenu anchor={anchor} items={items} onClose={() => setAnchor(null)} />}
@@ -793,9 +806,9 @@ function ConnectedList() {
 
   return (
     <div className="pb mx is-list rp">
-      <Head uploads={uploads} uploadRef={uploadRef} />
-      {/* one progress card per batch, newest on top, above the table where the rows arrive */}
-      {uploads && <UploadCards api={uploads} onGone={() => uploadRef.current?.focus()} />}
+      <Head uploads={uploads} uploadRef={uploadRef} onChosen={() => setList({ sort: DEFAULT_SORT })} />
+      {/* the upload, floating in the bottom-right corner, moving nothing on the list */}
+      {uploads && <UploadCornerCard api={uploads} onGone={() => uploadRef.current?.focus()} />}
       <div className={`pb-card has-filters rp-card${stale || heldView ? ' is-stale' : ''}`}>
         {toolbar}
         <div

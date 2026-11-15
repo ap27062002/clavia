@@ -1,16 +1,22 @@
 // Adding files to the Repository (feat.repository-add): `Legal Repository | Import`
-// (6af6f0e9f3a78544d06d173a), through data source e_6af78154bba6107ebbf1bd8f. The contract is
-// the backend's "Repository UI asks" page (Adding files, The progress card, Failed files and
-// Retry); the behaviour is the book's (legal-repository-import, add-from-device, check, retry).
+// (6af6f0e9f3a78544d06d173a), through data source e_6af78154bba6107ebbf1bd8f. The behaviour is
+// the book's (legal-repository-import, add-from-device, check, retry; decided in
+// dec.2026-11-15.upload-in-the-corner-with-upload-details); the fields are the backend's
+// (Atlas LB-864).
 //
-// One callable, four ops:
+// One callable, five ops:
 //   add-files  {op, files: [LegalFile…], source, batch?}
-//                                                 → {batch, imports, count, message}
-//              (a later part of the same choice passes the batch the first part answered)
-//   status     {op, batch}                        → {lines, added, notAdded, result, done,
-//                                                    summary, retryAll, retry, sources}
-//   retry      {op, batch, files: [LegalFile…]}   → ok, or ok:false + error
-//   ack        {op, batch}                        → ok
+//                                                 → {batch, imports, count}
+//              (a later part of the same choice passes the batch the first part answered;
+//               refused while another upload of the person's is processing)
+//   status     {op, batch}                        → {lines, total, added, retrying, done, title,
+//                                                    result, stepNo, stepLabel, progress,
+//                                                    canCancel, summary, detailsSubtitle,
+//                                                    retryAll, sources}
+//   cancel     {op, batch}                        → {message}: nothing of the batch is kept
+//   retry      {op, batch, files, mode?}          → {batch}: one file or a reason stays in the
+//              batch; mode "all" (Retry all) answers a new batch
+//   ack        {op, batch}                        → ok (the finished card was closed)
 //
 // The answer is `{ok, error, …}` as every Repository callable's is: anything but `ok === true`
 // is a refusal (repository.ts `refusalOf`). Everything below the calls is pure, so the card's
@@ -73,37 +79,37 @@ export const nothingToUpload = (skipped: number) =>
 export const skippedNote = (skipped: number) =>
   `${files(skipped)} ${skipped === 1 ? 'was' : 'were'} skipped because ${skipped === 1 ? 'it was' : 'they were'} not PDF, DOC or DOCX.`
 
-/**
- * The start message, shown once, as soon as the files are chosen, N being the accepted files
- * chosen (legal-repository-import.add-from-device.r.the-start-message, one-file-reads-uploading-1-file).
- * add-files' own `message` says the same for the files of one call, so it is never shown.
- */
-export const startMessage = (n: number) =>
-  n === 1 ? 'Uploading 1 file. It shows as In process until done.' : `Uploading ${n} files. They show as In process until done.`
-
-/** The card's title (legal-repository-import.r.progress-is-one-card-per-batch). */
-export const cardTitle = (n: number) => `Uploading ${files(n)}`
-
-/** The card's line under the title (the prototype's rpCard). */
-export const cardSub = (source: RepositoryImportSource) =>
-  source === 'device-upload' ? 'From your computer' : source === 'sharepoint' ? 'From SharePoint' : 'From Google Drive'
-
-/** A group's heading (legal-repository-import.r.the-failed-files-summary-words). */
-export const groupTitle = (count: number, label: string) => `${files(count)} couldn't be uploaded: ${label}`
-
-/** The words under the result once a batch added anything (pm:request-2026-11-12-repository.md). */
-export const READY_LINE = 'Upload finished. Documents are ready in the repository.'
-
-/** The message after a retry, when the server sends none (legal-repository-import.retry.r.the-message-after-a-retry). */
-export function retryMessage(passed: number, failed: number): string {
-  const parts: string[] = []
-  if (passed) parts.push(`${files(passed)} uploaded successfully`)
-  if (failed) parts.push(`${files(failed)} failed again on retry`)
-  return parts.join('. ')
+/** The card's title (r.progress-is-one-card-per-batch, add-from-device.r.one-file-reads-uploading-1-file). */
+export function cardTitle(n: number, source: RepositoryImportSource = 'device-upload'): string {
+  if (source === 'sharepoint') return `Importing ${files(n)} from SharePoint`
+  if (source === 'google-drive') return `Importing ${files(n)} from Google Drive`
+  return `Uploading ${files(n)}`
 }
 
-/** The reason a file shows when the uploader itself could not send it (no server line). */
-export const SEND_FAILED = 'Could not be uploaded'
+/** "Step <n> of 6" beside the current step (legal-repository-import.check.r.the-six-steps-in-order). */
+export const stepOf = (n: number) => `Step ${n} of ${CHECK_STEPS.length}`
+
+/** The finished card's title (legal-repository-import.r.the-finished-card). */
+export const DONE_TITLE = 'Processing completed'
+
+/** What Cancel shows when the server sends no words (legal-repository-import.r.cancel-adds-nothing). */
+export const CANCELLED = 'Upload cancelled. Nothing was added.'
+
+/** The finished card's summary line (legal-repository-import.r.the-finished-card). */
+export const resultLine = (n: number, added: number) =>
+  added >= n ? `All ${files(n)} added` : `${added} of ${files(n)} added · ${n - added} failed`
+
+/** Upload details' subtitle (r.the-failed-files-summary-words, retry.r.the-summary-follows-the-retries). */
+export const detailsSubtitle = (n: number, added: number) =>
+  added >= n ? 'Every file that failed has now been added.' : `${n - added} of ${files(n)} could not be added.`
+
+/** A reason's heading: "<Reason> · n document(s) failed" (r.the-failed-files-summary-words). */
+export const sectionHeading = (label: string, count: number) => `${label} · ${count} ${count === 1 ? 'document' : 'documents'} failed`
+
+/** The reason a file shows when the uploader itself could not send it (no server line): a file
+ *  that could not be brought in is Not added as Could not be read
+ *  (add-from-connection.r.a-file-that-cannot-be-copied). */
+export const SEND_FAILED = 'Could not be read'
 
 // ─── Sending a choice in parts ────────────────────────────────────────────────
 
@@ -145,12 +151,9 @@ export function partLines(sent: readonly string[], failed: readonly string[], an
 /**
  * What a status answer does to a card. While parts of its choice are still being sent or added,
  * `done` speaks only for the files the server has so far: the card keeps going. Once every part
- * is in and the batch is done, the result shows, also on a card closed while its files were
- * checked, so no result or failure is missed (legal-repository-import.r.progress-is-one-card-per-batch,
- * screen.repository-upload-progress.close).
+ * is in and the batch is done, the card is finished (legal-repository-import.r.the-finished-card).
  */
-export function afterStatus(card: { adding: boolean; hidden: boolean }, done: boolean): 'update' | 'result' {
-  // `hidden` never changes the answer: a closed card is not dropped when its batch ends
+export function afterStatus(card: { adding: boolean }, done: boolean): 'update' | 'result' {
   return done && !card.adding ? 'result' : 'update'
 }
 
@@ -172,6 +175,8 @@ export interface InParts<F> {
   onAdded: (i: number, lines: ImportLine[], answer: ImportParsed<AddFilesAnswer> | null) => void
   /** the first add-files gave the batch */
   onBatch: (batch: string) => void
+  /** true once Cancel was pressed: no later part is added (r.cancel-adds-nothing) */
+  stopped?: () => boolean
 }
 
 /**
@@ -186,6 +191,8 @@ export async function sendInParts<F extends { name: string }>(o: InParts<F>): Pr
   const sends = o.parts.map((part) => o.send([...part]))
   let adding: Promise<void> = Promise.resolve()
   for (let i = 0; i < sends.length; i++) {
+    // Cancel: the parts not yet sent are never added (r.cancel-adds-nothing)
+    if (o.stopped?.()) break
     const got = await sends[i]!
     o.onSent(i, got)
     const sentNames = got.sent.map((s) => s.legal.name)
@@ -195,6 +202,7 @@ export async function sendInParts<F extends { name: string }>(o: InParts<F>): Pr
       continue
     }
     adding = adding.then(async () => {
+      if (o.stopped?.()) return
       const answer = await o.addFiles(
         got.sent.map((s) => s.legal),
         batch || undefined,
@@ -221,19 +229,31 @@ export interface ImportLine {
   stepLabel: string
   reasonLabel: string
   documentName: string
-  /** e.g. the past-retention warning (legal-repository-import.check.r.a-file-already-past-retention-is-added-with-a-warning) */
-  warning: string
   retried: boolean
 }
 
-/** One reason's group of the summary. */
-export interface SummaryGroup {
+/** What one retry did to a failed file: nothing yet, still checked, added, or failed again. */
+export type RetryResult = '' | 'retrying' | 'added' | 'failed-again'
+
+/** One failed file in Upload details. */
+export interface DetailsFile {
+  importId: string
+  fileName: string
+  /** a file that could not be read and was not yet retried (retry.r.no-retry-for-a-file-not-signed) */
+  retryable: boolean
+  result: RetryResult
+}
+
+/** One failure reason of Upload details (legal-repository-import.r.the-failed-files-summary-words). */
+export interface DetailsSection {
   reason: string
   label: string
-  count: number
-  title: string
-  files: string[]
+  heading: string
+  /** the reason may be retried at all: Could not be read, never Not signed by all parties */
   retry: boolean
+  /** its files still retryable */
+  left: number
+  files: DetailsFile[]
 }
 
 export interface ImportSources {
@@ -258,13 +278,26 @@ export interface AddFilesAnswer {
 
 export interface StatusAnswer {
   lines: ImportLine[]
+  /** the batch's files the server holds */
+  total: number
   added: number
   notAdded: number
-  result: string
+  /** files retried from Upload details still being checked: the card keeps reading while > 0 */
+  retrying: number
   done: boolean
-  summary: SummaryGroup[]
+  /** "Processing completed" once done */
+  title: string
+  /** "All N files added" or "X of N files added · Y failed" once done */
+  result: string
+  /** the batch's one current step, 1 to 6 (0 when none) */
+  stepNo: number
+  stepLabel: string
+  /** the bar, 0 to 100 */
+  progress: number
+  canCancel: boolean
+  summary: DetailsSection[]
+  detailsSubtitle: string
   retryAll: boolean
-  retry?: { done: boolean; message: string }
   sources?: ImportSources
 }
 
@@ -294,24 +327,39 @@ export function toLine(raw: unknown): ImportLine | null {
     stepLabel: str(l.stepLabel),
     reasonLabel: str(l.reasonLabel),
     documentName: str(l.documentName),
-    warning: str(l.warning),
     retried: l.retried === true,
   }
 }
 
 const lines = (v: unknown) => arr(v).map(toLine).filter((l): l is ImportLine => l !== null)
 
-function toGroup(raw: unknown): SummaryGroup | null {
+const RESULTS: readonly RetryResult[] = ['retrying', 'added', 'failed-again']
+
+function toFile(raw: unknown): DetailsFile | null {
+  const f = obj(raw)
+  const fileName = typeof raw === 'string' ? raw : str(f?.fileName) || str(f?.name)
+  if (!fileName) return null
+  const result = str(f?.result) as RetryResult
+  return { importId: str(f?.importId), fileName, retryable: f?.retryable === true, result: RESULTS.includes(result) ? result : '' }
+}
+
+function toSection(raw: unknown): DetailsSection | null {
   const g = obj(raw)
   if (!g) return null
-  const names = arr(g.files).flatMap((f) => {
-    const name = typeof f === 'string' ? f : str(obj(f)?.fileName) || str(obj(f)?.name)
-    return name ? [name] : []
-  })
+  const files = arr(g.files)
+    .map(toFile)
+    .filter((f): f is DetailsFile => f !== null)
   const label = str(g.label) || str(g.reason)
-  const count = num(g.count) || names.length
-  if (!label && !count) return null
-  return { reason: str(g.reason), label, count, title: str(g.title) || groupTitle(count, label), files: names, retry: g.retry === true }
+  if (!label && !files.length) return null
+  const count = num(g.count) || files.length
+  return {
+    reason: str(g.reason),
+    label,
+    heading: str(g.heading) || sectionHeading(label, count),
+    retry: g.retry === true,
+    left: typeof g.left === 'number' ? g.left : files.filter((f) => f.retryable).length,
+    files,
+  }
 }
 
 function toSource(raw: unknown): { connected: boolean; connectionId: string } {
@@ -336,22 +384,51 @@ export function parseStatus(envelope: unknown): ImportParsed<StatusAnswer> {
   const out = responseOf(envelope)
   const refused = refusalOf(out, 'The upload could not be read.')
   if (refused) return { ok: false, ...refused }
-  const retry = obj(out.retry)
+  const ls = lines(out.lines)
+  const stepNo = Math.min(Math.max(Math.floor(num(out.stepNo)), 0), CHECK_STEPS.length)
   return {
     ok: true,
-    lines: lines(out.lines),
+    lines: ls,
+    total: num(out.total) || ls.length,
     added: num(out.added),
     notAdded: num(out.notAdded),
-    result: str(out.result),
+    retrying: num(out.retrying),
     done: out.done === true,
-    summary: arr(out.summary).map(toGroup).filter((g): g is SummaryGroup => g !== null),
+    title: str(out.title),
+    result: str(out.result),
+    stepNo,
+    stepLabel: str(out.stepLabel) || (stepNo ? CHECK_STEPS[stepNo - 1]! : ''),
+    progress: Math.min(Math.max(num(out.progress), 0), 100),
+    canCancel: out.canCancel === true,
+    summary: arr(out.summary)
+      .map(toSection)
+      .filter((g): g is DetailsSection => g !== null),
+    detailsSubtitle: str(out.detailsSubtitle),
     retryAll: out.retryAll === true,
-    ...(retry ? { retry: { done: retry.done === true, message: str(retry.message) } } : {}),
     ...(out.sources !== undefined ? { sources: toSources(out.sources) } : {}),
   }
 }
 
-/** Retry and ack answer only whether they were taken. */
+/** Cancel answers its message (legal-repository-import.r.cancel-adds-nothing). */
+export function parseCancel(envelope: unknown): ImportParsed<{ message: string }> {
+  const out = responseOf(envelope)
+  const refused = refusalOf(out, 'The upload could not be cancelled.')
+  return refused ? { ok: false, ...refused } : { ok: true, message: str(out.message) || CANCELLED }
+}
+
+/** retry's input: mode "all" for Retry all (a new batch), none for one file or a reason. */
+export const retryParams = (batch: string, files: readonly LegalFile[], all?: boolean) =>
+  all ? { op: 'retry', batch, files, mode: 'all' } : { op: 'retry', batch, files }
+
+/** retry answers as add-files does; Retry all's `batch` is the new batch the card moves to. */
+export function parseRetry(envelope: unknown): ImportParsed<AddFilesAnswer> {
+  const out = responseOf(envelope)
+  const refused = refusalOf(out, 'The files could not be sent again.')
+  if (refused) return { ok: false, ...refused }
+  return { ok: true, batch: str(out.batch), imports: lines(out.imports), count: num(out.count), message: str(out.message) }
+}
+
+/** Ack answers only whether it was taken. */
 export function parseOk(envelope: unknown, fallback: string): ImportParsed<object> {
   const out = responseOf(envelope)
   const refused = refusalOf(out, fallback)
@@ -377,43 +454,66 @@ export const localLine = (fileName: string, state: LineState, reasonLabel = ''):
   stepLabel: '',
   reasonLabel,
   documentName: '',
-  warning: '',
   retried: false,
 })
 
-/** "3 added · 1 not added", or "3 added" when every file got in (the book's words). */
-export function resultText(all: readonly ImportLine[]): string {
-  const added = all.filter((l) => l.state === 'added').length
-  const not = all.filter((l) => l.state === 'not-added').length
-  return not ? `${added} added · ${not} not added` : `${added} added`
+/** What the finished card and Upload details show: the server's words, joined with the files only this page knows. */
+export interface Finished {
+  /** every file that was added */
+  allAdded: boolean
+  result: string
+  subtitle: string
+  sections: DetailsSection[]
 }
 
 /**
- * The summary: the server's groups, Could not be read first as it sends them, and a group for
- * each reason of the local not-added lines it never held, with no Retry (nothing of them is
- * stored, so the server cannot retry them).
+ * The finished card and its Upload details (r.the-finished-card, r.the-failed-files-summary-words).
+ * The server's result, subtitle and sections as it sends them; a file the uploader could not send,
+ * or a part add-files refused, has no server line, so it joins N, the failed count and Could not
+ * be read, with no retry (nothing of it is stored, so the server cannot retry it).
  */
-export function summaryGroups(server: readonly SummaryGroup[], localNotAdded: readonly ImportLine[]): SummaryGroup[] {
-  const out = server.map((g) => ({ ...g, files: [...g.files] }))
-  for (const l of localNotAdded) {
-    if (l.state !== 'not-added') continue
-    const label = l.reasonLabel || SEND_FAILED
-    const g = out.find((x) => x.label === label && !x.retry)
-    if (g) {
-      if (g.files.includes(l.fileName)) continue
-      g.files.push(l.fileName)
-      g.count += 1
-      g.title = groupTitle(g.count, g.label)
-    } else out.push({ reason: '', label, count: 1, title: groupTitle(1, label), files: [l.fileName], retry: false })
+export function finishedOf(status: StatusAnswer | undefined, local: readonly ImportLine[], n: number): Finished {
+  const server = status?.lines ?? []
+  const known = new Set([...server.map((l) => l.fileName), ...(status?.summary ?? []).flatMap((g) => g.files.map((f) => f.fileName))])
+  const lost = local.filter((l) => l.state === 'not-added' && !known.has(l.fileName))
+  const total = (status?.total ?? 0) + lost.length || n
+  const added = status?.added ?? 0
+  const sections = (status?.summary ?? []).map((g) => ({ ...g, files: [...g.files] }))
+  if (lost.length) {
+    const files = lost.map((l): DetailsFile => ({ importId: '', fileName: l.fileName, retryable: false, result: '' }))
+    const unread = sections.find((g) => g.label === SEND_FAILED)
+    if (unread) {
+      unread.files.push(...files)
+      unread.heading = sectionHeading(unread.label, unread.files.length)
+    } else sections.push({ reason: 'unreadable', label: SEND_FAILED, heading: sectionHeading(SEND_FAILED, files.length), retry: false, left: 0, files })
   }
-  return out
+  const own = !lost.length && !!status
+  return {
+    allAdded: total > 0 && added >= total,
+    result: own && status.result ? status.result : resultLine(total, added),
+    subtitle: own && status.detailsSubtitle ? status.detailsSubtitle : detailsSubtitle(total, added),
+    sections,
+  }
 }
 
-/** The files a retry sends again: the named groups' (or every retryable group's), each name once. */
-export function retryNames(groups: readonly SummaryGroup[], only?: SummaryGroup): string[] {
-  const chosen = only ? [only] : groups
-  return [...new Set(chosen.filter((g) => g.retry).flatMap((g) => g.files))]
+/** Where one failed file stands in Upload details: its server result wins; a press not yet answered spins. */
+export type FileView = 'retry' | 'none' | 'busy' | 'added' | 'failed'
+
+export function fileView(f: DetailsFile, pending: ReadonlySet<string>): FileView {
+  if (f.result === 'added') return 'added'
+  if (f.result === 'failed-again') return 'failed'
+  if (f.result === 'retrying' || pending.has(f.fileName)) return 'busy'
+  return f.retryable ? 'retry' : 'none'
 }
+
+/** The files a reason's Retry sends: its retryable files not already pressed (retry.r.a-reason-retry). */
+export const sectionRetryNames = (g: DetailsSection, pending: ReadonlySet<string>) =>
+  g.retry ? g.files.filter((f) => fileView(f, pending) === 'retry').map((f) => f.fileName) : []
+
+/** The files Retry all sends: every retryable file left, never one not signed by all parties (retry.r.retry-all). */
+export const retryAllNames = (sections: readonly DetailsSection[], pending: ReadonlySet<string>) => [
+  ...new Set(sections.flatMap((g) => sectionRetryNames(g, pending))),
+]
 
 /** The kept Files for those names: a name sent twice in one batch resends both. */
 export function filesFor<F>(kept: ReadonlyMap<string, readonly F[]>, names: readonly string[]): F[] {
@@ -427,38 +527,6 @@ export function filesFor<F>(kept: ReadonlyMap<string, readonly F[]>, names: read
  */
 export function freshCopies(files: readonly File[], now: number = Date.now()): File[] {
   return files.map((f, i) => new File([f], f.name, { type: f.type, lastModified: now + i }))
-}
-
-export type StepState = 'done' | 'active' | 'pending'
-
-/** Where one line stands on the six steps: 6 when it is over, its step's index while it runs. */
-function stepAt(l: ImportLine): number {
-  if (l.state === 'added' || l.state === 'not-added') return CHECK_STEPS.length
-  if (l.state === 'sending') return 0
-  const i = (CHECK_STEPS as readonly string[]).indexOf(l.stepLabel)
-  return i < 0 ? 0 : i
-}
-
-/** Each of the six steps, from the lines: done once every file is past it, turning while one is on it. */
-export function stepStates(all: readonly ImportLine[]): StepState[] {
-  const running = all.filter((l) => l.state === 'in-process')
-  return CHECK_STEPS.map((_, i) => {
-    if (all.length && all.every((l) => stepAt(l) > i)) return 'done'
-    if (running.some((l) => stepAt(l) === i)) return 'active'
-    return 'pending'
-  })
-}
-
-/** The overall bar, 0 to 1. */
-export function progressOf(all: readonly ImportLine[]): number {
-  if (!all.length) return 0
-  return all.reduce((n, l) => n + stepAt(l), 0) / (all.length * CHECK_STEPS.length)
-}
-
-/** How many lines turned Added since the last read: the list is read again when any did. */
-export function newlyAdded(before: readonly ImportLine[], after: readonly ImportLine[]): number {
-  const was = new Set(before.filter((l) => l.state === 'added').map((l) => l.fileName))
-  return after.filter((l) => l.state === 'added' && !was.has(l.fileName)).length
 }
 
 /** Whether any line moved to another state (a new In process row, an Added one, a refusal). */
@@ -492,7 +560,9 @@ export interface ImportCalls {
   /** `batch`: the batch an earlier part of the same choice was given */
   addFiles: (files: LegalFile[], source: RepositoryImportSource, batch?: string) => Promise<ImportParsed<AddFilesAnswer>>
   status: (batch?: string) => Promise<ImportParsed<StatusAnswer>>
-  retry: (batch: string, files: LegalFile[]) => Promise<ImportParsed<object>>
+  /** one file or a reason's files, in the same batch; `all` (Retry all) answers a new batch */
+  retry: (batch: string, files: LegalFile[], all?: boolean) => Promise<ImportParsed<AddFilesAnswer>>
+  cancel: (batch: string) => Promise<ImportParsed<{ message: string }>>
   ack: (batch: string) => Promise<ImportParsed<object>>
   /** reads every list page again, so new In process and Added rows show (In process comes from List) */
   rereadList: () => void
@@ -525,7 +595,9 @@ export function useImportCalls(): ImportCalls {
     return {
       addFiles: (files, source, batch) => landed(() => send(addFilesParams(files, source, batch)), parseAddFiles, 'The files could not be added.'),
       status: (batch) => landed(() => send(batch ? { op: 'status', batch } : { op: 'status' }), parseStatus, 'The upload could not be read.'),
-      retry: (batch, files) => landed(() => send({ op: 'retry', batch, files }), (e) => parseOk(e, 'The files could not be sent again.'), 'The files could not be sent again.'),
+      retry: (batch, files, all) =>
+        landed(() => send(retryParams(batch, files, all)), parseRetry, 'The files could not be sent again.'),
+      cancel: (batch) => landed(() => send({ op: 'cancel', batch }), parseCancel, 'The upload could not be cancelled.'),
       ack: (batch) => landed(() => send({ op: 'ack', batch }), (e) => parseOk(e, 'The upload could not be closed.'), 'The upload could not be closed.'),
       rereadList: () => void queryClient.invalidateQueries({ predicate: (q) => isListQuery(q, REPOSITORY_LIST?.id) }),
     }

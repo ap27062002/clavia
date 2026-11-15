@@ -1,19 +1,26 @@
-// Adding files to the Repository (feat.repository-add): the uploader, the Import calls and one
-// progress card per batch (legal-repository-import.r.progress-is-one-card-per-batch).
+// Adding files to the Repository (feat.repository-add): the uploader, the Import calls and the
+// one upload in the corner (legal-repository-import.r.progress-is-one-card-per-batch). The card
+// and Upload details draw it: UploadCornerCard.tsx and UploadDetailsDialog.tsx.
 //
-// WHERE IT LIVES. The uploads are kept by a provider around the Shell's pages, not by the list
+// WHERE IT LIVES. The upload is kept by a provider around the Shell's pages, not by the list
 // screen: the checks run in the background for minutes, and a person opens a document or another
-// page meanwhile. A card closed while its files are checked comes back with its result once every
-// file is checked, also when every file was added (screen.repository-upload-progress.close), and
-// each File sent is kept until its card
-// closes, so a Retry can send it again (legal-repository-import.r.where-a-not-added-line-is-held:
-// the page's memory only, never the browser's storage). The uploader itself is mounted only
-// once the Repository screen asks for it (`want`), so no other page boots it.
+// page meanwhile. The card shows on the Repository list only, and shows again, as it now stands,
+// when the person comes back (legal-repository-import.r.the-card-shows-on-the-list-only). Each
+// File sent is kept until its card closes, so a retry can send it again
+// (legal-repository-import.r.where-a-not-added-line-is-held: the page's memory only, never the
+// browser's storage). The uploader itself is mounted only once the Repository screen asks for it
+// (`want`), so no other page boots it.
 //
 // IN PARTS. A choice is sent one file at a time (SEND_PART), and each file is imported (add-files)
 // as soon as it is sent: the first add-files answers the batch, every later file's call joins it
 // with `batch`, so one choice is one batch and one card, and a person who leaves part way loses
 // only the files not yet sent (legal-repository-import.add-from-device.r.leaving-while-files-are-sent).
+// The files are added together when the batch ends (r.files-are-added-when-the-batch-ends), so
+// Cancel adds nothing (r.cancel-adds-nothing).
+//
+// ONE AT A TIME. Upload is off while a batch is processing
+// (add-from-device.r.a-second-upload-while-one-runs); a new upload once the last one ended takes
+// the corner, and the finished card it replaces is closed.
 //
 // NOT IN THIS SLICE: the SharePoint and Google Drive pickers (feat.repository-add.step.sharepoint,
 // .google-drive). The Upload menu offers them only while `status` says the company connection is
@@ -24,44 +31,29 @@ import { toast } from 'sonner'
 import { useUppy, type UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
 import { failureMessage } from '@/data/callable'
 import {
-  CHECK_STEPS,
+  CANCELLED,
   NO_SOURCES,
-  READY_LINE,
   REPOSITORY_FILE_SCOPE,
   REPOSITORY_FILE_TYPES,
   REPOSITORY_IMPORT,
   SEND_FAILED,
   STATUS_POLL_MS,
-  cardSub,
-  cardTitle,
+  afterStatus,
   filesFor,
   freshCopies,
   localLine,
-  mergeLines,
   nothingToUpload,
-  afterStatus,
   partsOf,
   sendInParts,
-  progressOf,
-  resultText,
-  retryMessage,
-  retryNames,
-  skippedNote,
   splitAccepted,
-  startMessage,
   statesChanged,
-  stepStates,
-  summaryGroups,
   toImportFile,
   useImportCalls,
   type ImportLine,
   type ImportSources,
   type PartSent,
-  type SummaryGroup,
 } from '@/data/repositoryImport'
 import { pickedFor } from '@/clavia/shared/waitCards'
-import { MARK } from '@/clavia/shared/WorkingCard'
-import { ClaviaQuill } from '@/clavia/Quill'
 import { UploadsContext, type UploadBatch, type UploadsApi, type UploadsHub } from './uploadsContext'
 
 export function RepositoryUploadsProvider({ children }: { children: ReactNode }) {
@@ -80,7 +72,14 @@ export function RepositoryUploadsProvider({ children }: { children: ReactNode })
 /** What one send through the uploader gave: each File with its LegalFile, and the Files it could not send. */
 type Sent = PartSent<File>
 
-/** The uploader, the batches and their polling. Draws nothing: it publishes the api. */
+/** A card's polling goes on while its batch is checked, or files retried in Upload details are not yet answered. */
+export function wantsStatus(b: UploadBatch): boolean {
+  if (!b.batch) return false
+  if (b.phase === 'sending' || b.phase === 'checking') return true
+  return b.phase === 'done' && ((b.status?.retrying ?? 0) > 0 || b.pending.length > 0)
+}
+
+/** The uploader, the batch and its polling. Draws nothing: it publishes the api. */
 function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }) {
   // no count or size limit (legal-repository-import.r.no-limit-on-files-or-size); PDF, DOC, DOCX only
   const uppy = useUppy({ referenceId: 'repository-upload', accessScope: REPOSITORY_FILE_SCOPE, allowedFileTypes: [...REPOSITORY_FILE_TYPES] })
@@ -93,6 +92,10 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
   const [sources, setSources] = useState<ImportSources>(NO_SOURCES)
   /** each card's Files, by the name they were sent under, until the card closes */
   const kept = useRef(new Map<string, Map<string, File[]>>())
+  /** each card's sending, so Cancel waits for an add-files already on its way */
+  const sending = useRef(new Map<string, Promise<string>>())
+  /** cards whose Cancel was pressed: no later part is added */
+  const stopped = useRef(new Set<string>())
   /** sends go one batch after another: the uploader pairs its answers with the files added since its last call */
   const queue = useRef<Promise<unknown>>(Promise.resolve())
   const seq = useRef(0)
@@ -102,12 +105,14 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
     setBatches((bs) => bs.map((b) => (b.key === key ? change(b) : b)))
   }, [])
 
-  /** The card goes for good: its kept Files with it, and the server told (Close, Skip, after a retry). */
-  const finish = useCallback(
-    (key: string, batch: string) => {
+  /** The card goes for good, its kept Files with it. `ack`: the server forgets its failed files (Close). */
+  const drop = useCallback(
+    (key: string, ack?: string) => {
       setBatches((bs) => bs.filter((b) => b.key !== key))
       kept.current.delete(key)
-      if (batch) void calls.ack(batch)
+      sending.current.delete(key)
+      stopped.current.delete(key)
+      if (ack) void calls.ack(ack)
     },
     [calls],
   )
@@ -129,7 +134,7 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
         const file = picks[i]
         if (file && r.status === 'success' && r.url) out.sent.push({ file, legal: toImportFile(r, file.name) })
         else if (file) out.failed.push(file)
-        // the uploader takes no file it still holds: let it go, so a Retry can send it again
+        // the uploader takes no file it still holds: let it go, so a retry can send it again
         if (!r.id.startsWith('rejected_')) up.removeFile(r.id)
       })
       const paired = new Set(picks)
@@ -141,13 +146,16 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
   }, [])
 
   const choose = useCallback(
-    (picked: File[]) => {
+    (picked: File[]): boolean => {
       const { take, skipped } = splitAccepted(picked)
       if (!take.length) {
         if (skipped) toast(nothingToUpload(skipped))
-        return
+        return false
       }
-      // a second upload while one runs is a batch of its own (add-from-device.r.a-second-upload-while-one-runs)
+      // one upload at a time: Upload is off while a batch is processing
+      if (now.current.some((b) => b.phase !== 'done')) return false
+      // the corner holds one card: a finished one is closed as Close would
+      for (const b of now.current) drop(b.key, b.batch)
       const key = `up-${++seq.current}`
       const parts = partsOf(take)
       // each part's lines, in the order chosen; the card's local lines are all of them
@@ -165,42 +173,41 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
         phase: 'sending',
         sending: true,
         local: lines.flat(),
-        hidden: false,
+        pending: [],
       }
-      setBatches((bs) => [card, ...bs])
-      // the start message, once, as soon as the files are chosen (add-from-device.r.the-start-message)
-      toast(startMessage(take.length))
+      // the card at once, and no message (r.choosing-files-shows-the-card-at-once)
+      setBatches([card])
       const byName = new Map<string, File[]>()
       kept.current.set(key, byName)
-      void (async () => {
-        // each part is imported as soon as it is sent, the first answering the batch the later
-        // ones join (add-from-device.r.leaving-while-files-are-sent)
-        const batch = await sendInParts<File>({
-          parts,
-          send,
-          addFiles: (files, batch) => calls.addFiles(files, 'device-upload', batch),
-          onSent: (i, { sent, failed }) => {
-            // each File sent is kept, by the name it went under, until its card closes (for a Retry)
-            for (const s of sent) byName.set(s.legal.name, [...(byName.get(s.legal.name) ?? []), s.file])
-            setPart(i, [...sent.map((s) => localLine(s.legal.name, 'in-process')), ...failed.map((f) => localLine(f.name, 'not-added', SEND_FAILED))])
-          },
-          onBatch: (batch) => patch(key, (b) => ({ ...b, batch })),
-          onAdded: (i, next, answer) => {
-            setPart(i, next)
-            if (!answer) return
-            if (answer.ok) calls.rereadList()
-            else {
-              toast.error(answer.error)
-              patch(key, (b) => ({ ...b, error: answer.error }))
-            }
-          },
-        })
+      const run = sendInParts<File>({
+        parts,
+        send,
+        stopped: () => stopped.current.has(key),
+        addFiles: (files, batch) => calls.addFiles(files, 'device-upload', batch),
+        onSent: (i, { sent, failed }) => {
+          // each File sent is kept, by the name it went under, until its card closes (for a retry)
+          for (const s of sent) byName.set(s.legal.name, [...(byName.get(s.legal.name) ?? []), s.file])
+          setPart(i, [...sent.map((s) => localLine(s.legal.name, 'in-process')), ...failed.map((f) => localLine(f.name, 'not-added', SEND_FAILED))])
+        },
+        onBatch: (batch) => patch(key, (b) => ({ ...b, batch })),
+        onAdded: (i, next, answer) => {
+          if (stopped.current.has(key)) return
+          setPart(i, next)
+          if (!answer) return
+          if (answer.ok) calls.rereadList()
+          else patch(key, (b) => ({ ...b, error: answer.error }))
+        },
+      })
+      sending.current.set(key, run)
+      void run.then((batch) => {
+        if (stopped.current.has(key)) return
         // every part is sent and added: the batch is checked to its end, or, when nothing reached
-        // the server, the card is done and shows again if it was closed
-        patch(key, (b) => ({ ...b, sending: false, phase: batch ? 'checking' : 'done', hidden: batch ? b.hidden : false }))
-      })()
+        // the server, the card is finished
+        patch(key, (b) => ({ ...b, sending: false, phase: batch ? 'checking' : 'done' }))
+      })
+      return true
     },
-    [calls, patch, send],
+    [calls, drop, patch, send],
   )
 
   /** One read of a batch's progress, and what follows from it. */
@@ -212,43 +219,31 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
       try {
         const answer = await calls.status(b.batch)
         const at = now.current.find((x) => x.key === key)
-        if (!at) return
+        if (!at || at.batch !== b.batch || at.phase === 'cancelling') return
         if (!answer.ok) {
           // a failed read stops nothing: the card says why and reads again on the next tick
           patch(key, (x) => ({ ...x, readError: answer.error }))
           return
         }
-        if (at.readError) patch(key, (x) => ({ ...x, readError: undefined }))
         if (answer.sources) setSources(answer.sources)
         // a new In process row, an Added one, a refusal: the list reads again (In process comes from List)
         if (statesChanged(at.status?.lines ?? [], answer.lines) || answer.done !== !!at.status?.done) calls.rereadList()
-        if (at.phase === 'retrying') {
-          if (answer.retry?.done) {
-            const retried = answer.lines.filter((l) => l.retried)
-            toast(answer.retry.message || retryMessage(retried.filter((l) => l.state === 'added').length, retried.filter((l) => l.state === 'not-added').length))
-            finish(key, at.batch)
-          } else patch(key, (x) => ({ ...x, status: answer }))
-          return
-        }
-        // while parts of the choice are still sent or added, done speaks only for the files so far
-        if (afterStatus({ adding: at.phase === 'sending', hidden: at.hidden }, answer.done) === 'update') {
-          patch(key, (x) => ({ ...x, status: answer }))
-          return
-        }
-        // the card and its result come back once every file is checked, also when every file was
-        // added: Close on the finished card then acks it for good (screen.repository-upload-progress.close)
-        patch(key, (x) => ({ ...x, status: answer, phase: 'done', hidden: false }))
+        // a pressed retry spins until the server gives its file a result (retry.r.one-file-in-the-window)
+        const answered = new Set(answer.summary.flatMap((g) => g.files.filter((f) => f.result === 'added' || f.result === 'failed-again').map((f) => f.fileName)))
+        const pending = at.pending.filter((n) => !answered.has(n))
+        const finished = at.phase === 'done' || afterStatus({ adding: at.phase === 'sending' }, answer.done) === 'result'
+        patch(key, (x) => ({ ...x, status: answer, readError: undefined, pending, phase: finished ? 'done' : x.phase }))
       } finally {
         polling.current.delete(key)
       }
     },
-    [calls, finish, patch],
+    [calls, patch],
   )
 
-  // every 3 s, each batch still being sent in parts, checked or retried is read: the files
-  // already sent are checked while the rest are still on their way
+  // every 3 s, each batch still being sent in parts or checked, or with files retried in Upload
+  // details not yet answered (status `retrying`), is read
   const watched = batches
-    .filter((b) => b.batch && (b.phase === 'sending' || b.phase === 'checking' || (b.phase === 'retrying' && !b.sending)))
+    .filter(wantsStatus)
     .map((b) => b.key)
     .join(' ')
   useEffect(() => {
@@ -282,248 +277,132 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
     return () => window.removeEventListener('beforeunload', warn)
   }, [anySending])
 
+  /** Cancel: no later part is added, the batch stops, and nothing of it is kept (r.cancel-adds-nothing). */
+  const cancel = useCallback(
+    (key: string) => {
+      const b = now.current.find((x) => x.key === key)
+      if (!b || b.phase === 'done' || b.phase === 'cancelling') return
+      const was = b.phase
+      stopped.current.add(key)
+      patch(key, (x) => ({ ...x, phase: 'cancelling' }))
+      void (async () => {
+        // an add-files already on its way lands first, so Cancel takes its files back too
+        const batch = (await sending.current.get(key)) || now.current.find((x) => x.key === key)?.batch || ''
+        if (!batch) {
+          // nothing reached the server: nothing was added
+          drop(key)
+          toast(CANCELLED)
+          return
+        }
+        const answer = await calls.cancel(batch)
+        if (answer.ok) {
+          drop(key)
+          toast(answer.message)
+          calls.rereadList()
+          return
+        }
+        // a press that reached the server after the batch ended changes nothing: the card reads on
+        // and shows its finished summary
+        stopped.current.delete(key)
+        toast.error(answer.error)
+        patch(key, (x) => ({ ...x, phase: was === 'sending' ? 'checking' : was, sending: false, batch }))
+      })()
+    },
+    [calls, drop, patch],
+  )
+
   const close = useCallback(
     (key: string) => {
       const b = now.current.find((x) => x.key === key)
-      if (!b) return
-      // while files are checked, Close only hides: the imports go on, and the card comes back when done
-      if (b.phase === 'sending' || b.phase === 'checking') patch(key, (x) => ({ ...x, hidden: true }))
-      // once done, closing drops the failed files, as Skip does
-      else if (b.phase === 'done') finish(key, b.batch)
+      // Close is on the finished card only; it drops the files that failed
+      if (b?.phase === 'done') drop(key, b.batch)
     },
-    [finish, patch],
+    [drop],
   )
 
-  const retry = useCallback(
-    (key: string, groupLabel?: string) => {
-      const b = now.current.find((x) => x.key === key)
-      if (!b || b.phase !== 'done' || !b.batch) return
-      const groups = summaryGroups(b.status?.summary ?? [], b.local)
-      const names = retryNames(groups, groupLabel === undefined ? undefined : groups.find((g) => g.label === groupLabel))
+  /** The kept Files for these names, as fresh copies, sent through the uploader again. */
+  const resend = useCallback(
+    async (key: string, names: string[]) => {
       // fresh copies: the uploader skips a File it has already seen (freshCopies)
       const files = freshCopies(filesFor(kept.current.get(key) ?? new Map<string, File[]>(), names))
-      // the first press closes the card for good: no second press can happen (retry.r.a-second-press-starts-nothing)
-      patch(key, (x) => ({ ...x, phase: 'retrying', hidden: true, sending: files.length > 0 }))
+      if (!files.length) return { sent: [], failed: [] } as Sent
+      return send(files)
+    },
+    [send],
+  )
+
+  /** A file's retry icon or a reason's Retry: in the same batch, the result on each row (retry.r.one-file-in-the-window, a-reason-retry). */
+  const retry = useCallback(
+    (key: string, names: string[]) => {
+      const b = now.current.find((x) => x.key === key)
+      if (!b || b.phase !== 'done' || !b.batch) return
+      const fresh = names.filter((n) => !b.pending.includes(n))
+      if (!fresh.length) return
+      patch(key, (x) => ({ ...x, pending: [...x.pending, ...fresh] }))
+      const unpress = (gone: readonly string[]) => patch(key, (x) => ({ ...x, pending: x.pending.filter((n) => !gone.includes(n)) }))
       void (async () => {
-        if (!files.length) {
-          toast.error('These files can no longer be sent again. Upload them once more.')
-          finish(key, b.batch)
-          return
+        const { sent } = await resend(key, fresh)
+        const lost = fresh.filter((n) => !sent.some((s) => s.legal.name === n))
+        if (lost.length) {
+          toast.error(`${lost.length === 1 ? '1 file' : `${lost.length} files`} could not be sent again.`)
+          unpress(lost)
         }
-        const { sent, failed } = await send(files)
-        patch(key, (x) => ({ ...x, sending: false }))
-        if (failed.length) toast.error(`${failed.length === 1 ? '1 file' : `${failed.length} files`} could not be sent again.`)
-        if (!sent.length) {
-          finish(key, b.batch)
-          return
-        }
+        if (!sent.length) return
         const answer = await calls.retry(
           b.batch,
           sent.map((s) => s.legal),
         )
         if (!answer.ok) {
-          // a refused retry drops nothing on the server; the card is closed for good, so the batch is let go
           toast.error(answer.error)
-          finish(key, b.batch)
-          return
+          unpress(sent.map((s) => s.legal.name))
         }
-        // the retried files show as In process rows at the top of the list
+      })()
+    },
+    [calls, patch, resend],
+  )
+
+  /** Retry all: the files run again through the corner card from step 1, as a new batch (retry.r.retry-all). */
+  const retryAll = useCallback(
+    (key: string, names: string[]) => {
+      const b = now.current.find((x) => x.key === key)
+      if (!b || b.phase !== 'done' || !b.batch || !names.length) return
+      const before = b
+      patch(key, (x) => ({ ...x, n: names.length, skipped: 0, phase: 'sending', sending: true, status: undefined, pending: [], error: undefined, readError: undefined, local: names.map((n) => localLine(n, 'sending')) }))
+      void (async () => {
+        const { sent, failed } = await resend(key, names)
+        const back = (why: string) => {
+          toast.error(why)
+          patch(key, () => before)
+        }
+        if (!sent.length) return back(`${names.length === 1 ? 'The file' : 'These files'} could not be sent again.`)
+        const answer = await calls.retry(
+          before.batch,
+          sent.map((s) => s.legal),
+          true,
+        )
+        if (!answer.ok || !answer.batch) return back(answer.ok ? 'The files could not be sent again.' : answer.error)
+        // the card moves to the new batch; the old one's failed lines are gone on the server
+        patch(key, (x) => ({
+          ...x,
+          batch: answer.batch,
+          n: sent.length + failed.length,
+          phase: 'checking',
+          sending: false,
+          local: [...sent.map((s) => localLine(s.legal.name, 'in-process')), ...failed.map((f) => localLine(f.name, 'not-added', SEND_FAILED))],
+        }))
         calls.rereadList()
       })()
     },
-    [calls, finish, patch, send],
+    [calls, patch, resend],
   )
 
-  const cards = useMemo(() => batches.filter((b) => !b.hidden && b.phase !== 'retrying'), [batches])
+  const card = batches[0] ?? null
   const ready = uppy.isReady && !uppy.error
   const api = useMemo<UploadsApi>(
-    () => ({ ready, cards, sources, choose, close, skip: close, retry }),
-    [ready, cards, sources, choose, close, retry],
+    () => ({ ready, card, sources, choose, cancel, close, retry, retryAll }),
+    [ready, card, sources, choose, cancel, close, retry, retryAll],
   )
   useEffect(() => publish(api), [api, publish])
   useEffect(() => () => publish(null), [publish])
   return null
-}
-
-// ─── The cards ───────────────────────────────────────────────────────────────
-
-/** The progress cards, newest on top, above the table where the rows arrive (the prototype's rp-cards). */
-export function UploadCards({ api, onGone }: { api: UploadsApi; onGone: () => void }) {
-  if (!api.cards.length) return null
-  return (
-    <div className="rp-cards">
-      {api.cards.map((b) => (
-        <UploadCard key={b.key} b={b} api={api} onGone={onGone} />
-      ))}
-    </div>
-  )
-}
-
-const X = () => (
-  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-    <path d="M4 4l8 8M12 4l-8 8" />
-  </svg>
-)
-const Chev = () => (
-  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M6 3.5 10.5 8 6 12.5" />
-  </svg>
-)
-
-const bare = (name: string) => name.replace(/\.(pdf|docx?)$/i, '')
-
-function lineMeta(l: ImportLine): string {
-  switch (l.state) {
-    case 'added':
-      return l.documentName && l.documentName !== bare(l.fileName) ? `Added as ${l.documentName}` : 'Added'
-    case 'not-added':
-      return 'Not added'
-    case 'in-process':
-      return l.stepLabel ? `In process · ${l.stepLabel}` : 'In process'
-    default:
-      return 'Sending'
-  }
-}
-
-function FileLine({ l }: { l: ImportLine }) {
-  const st = l.state === 'added' ? 'done' : l.state === 'not-added' ? 'failed' : l.state === 'in-process' ? 'active' : 'pending'
-  const note = l.state === 'not-added' ? l.reasonLabel : l.warning
-  return (
-    <li className={`wc-step is-${st}`}>
-      <span className="wc-ic-slot">{MARK[st]}</span>
-      <span className="wc-lbl">
-        {l.fileName}
-        <span className="wc-m"> · {lineMeta(l)}</span>
-      </span>
-      {note && <span className={`wc-note${l.state === 'not-added' ? ' is-bad' : ' rp-wc-warn-note'}`}>{note}</span>}
-    </li>
-  )
-}
-
-function UploadCard({ b, api, onGone }: { b: UploadBatch; api: UploadsApi; onGone: () => void }) {
-  const lines = mergeLines(b.status?.lines ?? [], b.local)
-  const done = b.phase === 'done'
-  const groups = done ? summaryGroups(b.status?.summary ?? [], b.local) : []
-  const canRetry = !!b.batch && groups.some((g) => g.retry)
-  const retryAll = canRetry && b.status?.retryAll === true
-  const steps = stepStates(lines)
-  const added = lines.filter((l) => l.state === 'added').length
-  // the card's buttons give focus back to the list once it goes (retry.r.focus-after-a-retry)
-  const gone = (run: () => void) => () => {
-    run()
-    onGone()
-  }
-  const title = cardTitle(b.n)
-  return (
-    <section className="wc-card rp-wc" aria-label={title}>
-      <div className="wc-head">
-        <ClaviaQuill tone="paper" state={done ? 'done' : 'work'} then={done ? 'static' : undefined} className="wc-mark" />
-        <div className="wc-title">{title}</div>
-        <div className="wc-sub">{cardSub(b.source)}</div>
-      </div>
-      {/* Close: while files are checked it only hides the card; once done it drops the failed files */}
-      <button className="pbv-icon rp-wc-x" type="button" aria-label="Close" title="Close" onClick={gone(() => api.close(b.key))}>
-        <X />
-      </button>
-      <span
-        className="rp-wc-bar"
-        role="progressbar"
-        aria-label="Checked"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(progressOf(lines) * 100)}
-      >
-        <span className="rp-wc-fill" style={{ width: `${progressOf(lines) * 100}%` }} />
-      </span>
-      <ol className="wc-steps" aria-label="Steps">
-        {CHECK_STEPS.map((s, i) => (
-          <li key={s} className={`wc-step is-${steps[i]}`}>
-            <span className="wc-ic-slot">{MARK[steps[i]!]}</span>
-            <span className="wc-lbl">{s}</span>
-          </li>
-        ))}
-      </ol>
-      <ol className={`wc-steps rp-wc-files${lines.length > 8 ? ' is-long' : ''}`} aria-label="Files" aria-live="polite">
-        {lines.map((l, i) => (
-          <FileLine key={`${l.fileName}:${i}`} l={l} />
-        ))}
-      </ol>
-      <div className="rp-wc-foot">
-        {b.skipped > 0 && <p className="rp-wc-warn">{skippedNote(b.skipped)}</p>}
-        {b.error && (
-          <p className="rp-wc-err" role="alert">
-            {b.error}
-          </p>
-        )}
-        {b.readError && (
-          <p className="rp-wc-err" role="alert">
-            {b.readError}
-          </p>
-        )}
-        {done && (
-          <p className="rp-wc-res" role="status">
-            {resultText(lines)}
-          </p>
-        )}
-        {done && added > 0 && <p className="rp-wc-warn">{READY_LINE}</p>}
-      </div>
-      {groups.length > 0 && (
-        <div className="rp-wc-sum">
-          {groups.map((g) => (
-            <Group key={g.label} g={g} canRetry={!!b.batch} onRetry={gone(() => api.retry(b.key, g.label))} />
-          ))}
-          <div className="wc-actions wc-actions--end">
-            {retryAll && (
-              <button type="button" className="pb-btn wc-btn" onClick={gone(() => api.retry(b.key))}>
-                Retry all
-              </button>
-            )}
-            <button type="button" className="pb-btn pb-btn--primary wc-btn" onClick={gone(() => api.skip(b.key))}>
-              Skip
-            </button>
-          </div>
-        </div>
-      )}
-    </section>
-  )
-}
-
-/** One reason: "X files couldn't be uploaded: <reason>", its files in a dropdown, and Retry when it may. */
-function Group({ g, canRetry, onRetry }: { g: SummaryGroup; canRetry: boolean; onRetry: () => void }) {
-  const [open, setOpen] = useState(false)
-  const id = `rp-wc-g-${g.label.replace(/\W+/g, '-')}`
-  return (
-    <div
-      className="rp-wc-grp"
-      onKeyDown={(e) => {
-        // Escape closes an open dropdown (retry.r.focus-after-a-retry)
-        if (e.key === 'Escape' && open) {
-          e.stopPropagation()
-          setOpen(false)
-        }
-      }}
-    >
-      <div className="rp-wc-grp-h">
-        <button className={`rp-wc-grp-t${open ? ' is-open' : ''}`} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-          <span className="rp-wc-grp-chev">
-            <Chev />
-          </span>
-          {g.title}
-        </button>
-        {/* only the Could not be read group, while it holds a file not yet retried (retry.r.no-retry-for-a-file-not-signed) */}
-        {g.retry && canRetry && (
-          <button type="button" className="pb-btn wc-btn rp-wc-retry" onClick={onRetry}>
-            Retry
-          </button>
-        )}
-      </div>
-      {open && (
-        <ul className="rp-wc-grp-files" id={id}>
-          {g.files.map((f, i) => (
-            <li key={`${f}:${i}`}>{f}</li>
-          ))}
-        </ul>
-      )}
-    </div>
-  )
 }
