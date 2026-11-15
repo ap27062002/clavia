@@ -341,13 +341,26 @@ describe("Get's answer", () => {
     expect(p.fields.map((f) => f.key)).toEqual(['Governing law', 'Effective date'])
     expect(p.fields[1]!.kind).toBe('date')
     expect(p.deleted).toBe(false)
+    expect(p.notFound).toBe(false)
   })
   it('a deleted document is an answer that says so', () => {
     expect(parseGetAnswer({ response: { ok: false, deleted: true, error: 'This document was deleted.' } })).toEqual({
       ok: true,
       deleted: true,
+      notFound: false,
       fields: [],
       message: 'This document was deleted.',
+    })
+  })
+  // LB-876: an id that never named a document reads as "not found", never the same message as a
+  // document that really was deleted
+  it('an id that never named a document is "not found", distinctly from deleted', () => {
+    expect(parseGetAnswer({ response: { ok: false, deleted: false, notFound: true, error: 'Document not found.' } })).toEqual({
+      ok: true,
+      deleted: false,
+      notFound: true,
+      fields: [],
+      message: 'Document not found.',
     })
   })
   it('a refusal carries forbidden', () => {

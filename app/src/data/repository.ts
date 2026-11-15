@@ -266,6 +266,9 @@ export interface RepositoryGetAnswer {
   fields: RepositoryField[]
   /** a deleted, or held, document: the page says so and offers the way back */
   deleted: boolean
+  /** an id that never named a document (never a document that was deleted): the page says so,
+   * distinctly from `deleted` (LB-876) */
+  notFound: boolean
   message: string
 }
 
@@ -710,8 +713,10 @@ export function parseListAnswer(envelope: unknown): Parsed<RepositoryList> {
 /** Get's answer for one document. */
 export function parseGetAnswer(envelope: unknown): Parsed<RepositoryGetAnswer> {
   const out = responseOf(envelope)
-  // a deleted or held document is an answer, not a refusal: the page says so
-  if (out.deleted === true) return { ok: true, deleted: true, fields: [], message: str(out.message) || str(out.error) || 'This document was deleted.' }
+  // an id that could never have named a document is not found; a deleted or held document is
+  // an answer too, not a refusal: the page says so, with its own words for each (LB-876)
+  if (out.notFound === true) return { ok: true, deleted: false, notFound: true, fields: [], message: str(out.message) || str(out.error) || 'Document not found.' }
+  if (out.deleted === true) return { ok: true, deleted: true, notFound: false, fields: [], message: str(out.message) || str(out.error) || 'This document was deleted.' }
   const refused = refusalOf(out, 'This document could not be read.')
   if (refused) return { ok: false, ...refused }
   const d = flat(out.document)
@@ -730,7 +735,7 @@ export function parseGetAnswer(envelope: unknown): Parsed<RepositoryGetAnswer> {
     ]
   })
   const document: RepositoryDocument | undefined = d ? documentOf(d) : undefined
-  return { ok: true, document, fields, deleted: false, message: str(out.message) }
+  return { ok: true, document, fields, deleted: false, notFound: false, message: str(out.message) }
 }
 
 /** Update's answer for one save (`Legal Repository | Update`'s `n_plan` op switch). */

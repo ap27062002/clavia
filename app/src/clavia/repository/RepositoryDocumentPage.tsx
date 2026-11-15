@@ -532,6 +532,14 @@ function DocumentPage() {
       </div>
     )
 
+  if (doc.data?.notFound)
+    return (
+      <div className="pb mx mx-page">
+        <RepositoryBack to={back} />
+        <EmptyState size="page" icon="search" title="Document not found" line="Check the link, or go back to the Repository." />
+      </div>
+    )
+
   if (doc.data?.deleted)
     return (
       <div className="pb mx mx-page">

@@ -40,8 +40,8 @@ const field = (key: string, value: string): RepositoryField => ({ key, kind: 'te
 // two documents that both hold a "Term" custom field, both already read (as the cache holds a
 // document a person has opened before), so a switch draws the next one with no loading step
 const DOCS: Record<string, RepositoryGetAnswer> = {
-  d1: { document: doc('d1', 'Alpha MSA'), fields: [field('Term', '12 months')], deleted: false, message: '' },
-  d2: { document: doc('d2', 'Beta MSA'), fields: [field('Term', '24 months')], deleted: false, message: '' },
+  d1: { document: doc('d1', 'Alpha MSA'), fields: [field('Term', '12 months')], deleted: false, notFound: false, message: '' },
+  d2: { document: doc('d2', 'Beta MSA'), fields: [field('Term', '24 months')], deleted: false, notFound: false, message: '' },
 }
 // the switcher's one page, the same object on every read (as the query cache hands it back),
 // holding the open document D1 and the other one, D2
