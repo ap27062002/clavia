@@ -1,0 +1,15 @@
+---
+slice: slice.lb-844-applied-card-after-landed-write
+bug: bug.word-add-in-landed-write-shown-failed
+finder: c
+angle: by screen
+kind_of_miss: a step after a write that already landed fails and the screen reports the whole write as failed
+---
+
+| place | why it may be the same miss |
+|---|---|
+| legal-intake-settings.legal-intake-create-request.r.writes-the-request-before-its-thread-and-its-documents | its own example `legal-intake-settings.legal-intake-create-request.x.the-thread-write-fails` says: the request is stored and shows on the Intake list ("RQ-1052 is on the Intake list, with its owner, its handling and its due date") — the write landed — yet when the next step (the first activity lines) then fails, "the counter has been spent and the caller is told the run failed, with nothing undone." The caller is told the whole run failed even though the request itself is really there. |
+| obj-lb-playbook.lb-playbook-duplicate.r.a-step-that-fails-leaves-a-part-copy | the rule's own words: "If the clause step or the version step fails after the new playbook row is written, then the system shall, today, stop there and leave the new draft with what was written so far, while the screen says the copy failed." The playbook row landed (the draft exists) but the screen still says the whole copy failed. |
+| obj-lb-playbook.lb-playbook-import-from-eb.r.a-failed-step-leaves-a-part-import | the page's own prose: "today a draft with no clauses exists, and the screen says Clavia's playbook could not be brought in" (line ~463). The new playbook row (the draft) landed, but a later step (writing the clause rows) failing makes the screen report the whole import as not brought in, with no mention that a part-landed draft now exists. |
+| obj-lb-playbook.lb-playbook-archive-delete.r.a-failed-step-stops-the-run | the rule: "If a step of a real delete fails, then the system shall stop there, leave gone what it already removed, put the playbook back on screen and say why, in the failure's own words or else that it could not be deleted." Some rows (e.g. clause rows) are already really removed — a landed effect — yet the generic fallback message is "it could not be deleted," which can read as nothing happened, when part of the delete already did. Lower confidence than the first three: the rule does put the surviving playbook row back on screen, which partly signals the part-done state, but the words "could not be deleted" still describe a landed partial effect as an outright failure. |
+| obj-lb-contract-review-clause.accept-all | and its twin obj-lb-contract-review-clause.reject-all: these run one write per clause in a batch (`k.part-done`, `k.call-fails` are both open, blocked on `q.obj-lb-contract-review-clause-where-redline-work-is-saved`). If an early clause's accept/reject lands and a later clause's call in the same batch fails, the book does not yet say whether the screen reports only the failed clauses or marks the whole Accept all/Reject all as failed. Named because the question is still open and unanswered, so there is no rule yet to rule this miss out. |

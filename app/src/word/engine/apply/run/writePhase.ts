@@ -23,6 +23,7 @@ async function afterRejectedWrite(
   run: RunContext,
   { located, edits }: WriteArgs,
   error: unknown,
+  queued?: Queued,
 ): Promise<ApplyResult> {
   try {
     await restoreUserTrackMode(run);
@@ -30,11 +31,15 @@ async function afterRejectedWrite(
     // keep the original error
   }
   const message = errorWithCode(error);
+  // the new paragraphs the write queued after the region's last one, if Word made them
+  const lastPara = located.region.length - 1;
   const landed = run.canReview
-    ? await probeAfterFailure(run.context, located.region, {
-        before: located.span.before,
-        expectedAfter: edits.expectedAfter,
-      })
+    ? await probeAfterFailure(
+        run.context,
+        located.region,
+        { before: located.span.before, expectedAfter: edits.expectedAfter },
+        queued?.lastNew.get(lastPara),
+      )
     : null;
   run.state.trace.add('afterFail', landed === null ? 'unknown' : String(landed));
   const paragraphIndex = located.span.region[0].index;
@@ -64,28 +69,38 @@ async function afterRejectedWrite(
 
 async function commit(run: RunContext, args: WriteArgs): Promise<Queued | ApplyResult> {
   const writeMode = run.mode.track ? 'TrackAll' : 'Off';
+  let queued: Queued | undefined;
   try {
     // [LB-618] inside the try: a sync that fails after Word switched Track Changes still puts it back
     run.context.document.changeTrackingMode = writeMode;
     await run.context.sync();
-    const queued = queueWrites(
+    queued = queueWrites(
       { ...args.word.target, lastInDoc: args.located.lastInDoc },
       args.word.finalPlan,
     );
     // [C-03] insertText only QUEUES: nothing counts as written until this sync returns
     await run.context.sync();
-    let fonts = 0;
-    try {
-      fonts = await fixFonts(run.context, queued.fontJobs, writeMode);
-    } catch {
-      // font fix-up skipped: formatting never fails an apply
-    }
-    run.state.trace.add('fonts', fonts);
-    await restoreUserTrackMode(run);
-    return queued;
   } catch (error) {
-    return afterRejectedWrite(run, args, error);
+    return afterRejectedWrite(run, args, error, queued);
   }
+  // [LB-844] the write is in the document from here on. A step after it that fails (the font
+  // fix-up, putting Track Changes back) never makes it a "rejected" write: that sent a landed edit
+  // to the failure probe, and the card said Word had stopped part way, or failed.
+  let fonts = 0;
+  try {
+    fonts = await fixFonts(run.context, queued.fontJobs, writeMode);
+  } catch {
+    // font fix-up skipped: formatting never fails an apply
+  }
+  run.state.trace.add('fonts', fonts);
+  try {
+    await restoreUserTrackMode(run);
+  } catch {
+    // put back from a batch of its own once this one is done (applyClause)
+    run.state.trace.add('restore', 'LATER');
+    run.state.trackModeLeft = true;
+  }
+  return queued;
 }
 
 /** STEPS 11-12: write right to left, add the comment, read the clause back. */

@@ -3,6 +3,7 @@ import type { ClauseOption, ClauseSegment, ClauseStatus, ReviewClauseRow } from 
 import type { ClausePosition, ClauseReason, CountedPosition, RedlineSpan } from '../types'
 import { cannotBeApplied } from './clauseSections'
 import { clauseIdFromTitle } from './clauseIds'
+import { clauseWordingFromQuotes } from './clauseWording'
 import type { AddPlace, ReviewClause, WordingOption } from './reviewClauses'
 
 // Reads the OBJ_lb_contract_review_clause rows "LB | review.analyse_document" writes for one
@@ -164,15 +165,34 @@ function toReasons(row: ReviewClauseRow): ClauseReason[] {
   })
 }
 
-/** One review clause row, or nothing when it has no heading to show. */
-export function toReviewClauseFromRow(row: ReviewClauseRow): ReviewClause | undefined {
+/** The reasons' quotes: the run keeps only those it found in the document, word for word. */
+function quotesOf(row: ReviewClauseRow): string[] {
+  const reasoning = Array.isArray(row.reasoning) ? row.reasoning : []
+  return reasoning.flatMap((reason) => {
+    const quote = asText(reason?.quote).trim()
+    return quote ? [quote] : []
+  })
+}
+
+/**
+ * One review clause row, or nothing when it has no heading to show. `documentText` is the
+ * document the run read: a clause the run sent no wording for is found in it by its reasons'
+ * quotes (LB-841).
+ */
+export function toReviewClauseFromRow(row: ReviewClauseRow, documentText?: string): ReviewClause | undefined {
   const title = asText(row.heading).trim() || asText(row.topic).trim()
   if (!title) return undefined
   const position = positionOf(row)
   const options = toOptions(row)
-  // the document's own wording: the clause as it reads, else the tracked changes' old side
+  // the document's own wording: the clause as it reads, else the tracked changes' old side, else
+  // (a missing clause has none) the words around its reasons' quotes in the document
   const clauseText =
-    asText(row.text).trim() || spansSide(segmentSpans(row.segments), 'original') || asText(row.original).trim()
+    asText(row.text).trim() ||
+    spansSide(segmentSpans(row.segments), 'original') ||
+    asText(row.original).trim() ||
+    (position === 'missing'
+      ? ''
+      : (clauseWordingFromQuotes(documentText, quotesOf(row), options.map((option) => option.wording)) ?? ''))
   const summary = asText(row.summary).trim() || asText(row.deep_summary).trim() || asText(row.issue).trim()
   const reasons = toReasons(row)
   const recommendation = RECOMMENDATION_BY_POSITION[position]
@@ -208,10 +228,10 @@ function addPlaceOf(row: ReviewClauseRow): AddPlace {
 }
 
 /** Every review clause row, in reading order (`n`), as the pane's clauses. */
-export function toReviewClausesFromRows(rows: unknown): ReviewClause[] {
+export function toReviewClausesFromRows(rows: unknown, documentText?: string): ReviewClause[] {
   if (!Array.isArray(rows)) return []
   return rows
     .filter((row): row is ReviewClauseRow => isPlainObject(row))
     .toSorted((left, right) => (Number(left.n) || 0) - (Number(right.n) || 0))
-    .flatMap((row) => toReviewClauseFromRow(row) ?? [])
+    .flatMap((row) => toReviewClauseFromRow(row, documentText) ?? [])
 }

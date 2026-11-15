@@ -31,10 +31,11 @@ export async function readUserTrackMode(run: TrackTarget) {
 
 /**
  * [LB-618] After a batch that failed or never answered: puts the reader's setting back from a
- * batch of its own, if it was read and the document no longer has it. Never throws.
+ * batch of its own, if it was read and the document no longer has it. Never throws: false when
+ * Word would not take it back (LB-844), so the run's trace says so.
  */
-export async function putTrackModeBackAfterFailure(userTrackMode: TrackSetting | null) {
-  if (userTrackMode === null) return;
+export async function putTrackModeBackAfterFailure(userTrackMode: TrackSetting | null): Promise<boolean> {
+  if (userTrackMode === null) return true;
   try {
     await runWord(async (context) => {
       context.document.load('changeTrackingMode');
@@ -43,8 +44,10 @@ export async function putTrackModeBackAfterFailure(userTrackMode: TrackSetting |
       context.document.changeTrackingMode = userTrackMode;
       await context.sync();
     });
+    return true;
   } catch {
     // best effort: Word is not answering
+    return false;
   }
 }
 

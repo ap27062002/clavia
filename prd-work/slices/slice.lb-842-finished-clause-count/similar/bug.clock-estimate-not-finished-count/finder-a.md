@@ -1,0 +1,12 @@
+---
+slice: slice.lb-842-finished-clause-count
+bug: bug.clock-estimate-not-finished-count
+finder: a
+angle: by code
+kind_of_miss: a progress or status number on screen is guessed from time or a default instead of read from the work actually done
+---
+
+| place | why it may be the same miss |
+|---|---|
+| feat.intake-documents.scope.compare | `fe:clavia/intake/compareRun.ts` builds Compare's working card with `{ label: 'Lining up the clauses', meta: plural(dummyCount(\`${seed}:clauses\`, 8, 24), 'clause') }` and `{ label: 'Marking every change', meta: plural(dummyCount(\`${seed}:changes\`, 1, 12), 'change') }` (`fe:clavia/intake/compareRun.ts "Lining up the clauses"`). `dummyCount` (`fe:clavia/shared/workingSteps.ts`) is a seeded hash with no read of the automation's actual clause or change count — its own doc comment says "A count the backend does not send... the same number every time for the same seed... It is not a real count." The number shown is a default, never read from the work actually done. The book's own Compare row says this action's "page is owed and not written yet" (prd/part-4-requests/legal-document/00-about.md line 705), so there is no action page or proof pinning this as a decided exception — only a code comment pointing at a different feature's PM answer (LB-559, "3> dummy for all"). Same shape as the LB-842 bug: a number on screen that looks like real progress but is computed from something other than the actual work. |
+| feat.intake-documents.scope.compare | (compareBusyLine / working-card pacing) The same Compare run (and every other `WorkRun`-driven working card: `fe:clavia/shared/workingSteps.ts` `pacedStep`, used by `fe:clavia/intake/RequestPage.tsx`, `fe:clavia/intake/ReadingCard.tsx`, `fe:clavia/artifact/viewers/ChatRequestArtifact.tsx`) advances its "active" step purely from `elapsedMs / beatMs` (`pacedStep(elapsedMs, count, beatMs)`), i.e. from the clock, for "work that answers once with no word on how far it got." The design holds the last step until the real answer lands, which blocks the exact overclaim LB-842 hit, but every step before the last is a clock guess rather than a read of real progress, and a card with only 2-3 steps (e.g. Compare's own card) can show the next-to-last step "active" from time alone well before any real signal exists. Worth the judge checking whether any such card's held/last-step boundary is wrong for its own step count, the same way the Gathering-edits pill's bound was wrong before LB-842. |

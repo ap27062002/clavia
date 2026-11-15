@@ -1,0 +1,15 @@
+---
+slice: slice.lb-842-finished-clause-count
+bug: bug.clock-estimate-not-finished-count
+finder: finder-c
+angle: by step kind
+kind_of_miss: a progress or status number on screen is guessed from time or a default instead of read from the work actually done
+---
+
+| place | why it may be the same miss |
+|---|---|
+| legal-repository-import.r.progress-is-one-card-per-batch | The card's "bar for the batch's overall progress" has no rule saying what moves it. `legal-repository-import.f.state` only says the field this bar would have to be built from is `in-process / added / not-added` per file; the fill rule itself is silent, so a build can fill it from a clock or a default tick instead of counting files Added/Not added against the batch total — the same shape of miss the Playbook pane's note had before this slice. |
+| legal-repository-import.check.r.the-six-steps-in-order | "Step <n> of 6" is defined as "the earliest step any of its files is still in" (`Ours: yes`), a real read of file state, not a clock — but it is the one other place in the book where a long-running batch (an import, not a run) shows a step/progress note while it goes. Worth the same check the Playbook pane's note needed: confirm the shipped code reads each file's `step` field rather than a timer or a fixed per-step delay. |
+| legal-repository-document.download-group.r.the-zip-reads-the-whole-group | A .zip of "however many" documents is read and built on the server with no row limit, and the book says only "keep the list usable" while it builds — no rule yet says whether, or how, the person is shown how far the build has gotten. Status is `unknown`. If a progress note is added here later, the same risk applies: a guessed tick instead of a count of documents actually written into the zip so far. |
+| chat-turn.r.the-cost-is-worked-out-from-the-length-of-the-answer | (chat-turn.f.cost) The dollar figure shown under a finished reply is explicitly not a measure of real work: it is "arithmetic over how many rows the trace claims, how many steps were not reasoning and how many words the answer runs to," picked from "a table of two tiers written into the code," not read from actual tokens spent or actual time taken. This is a status number on screen that is a formula/default standing in for the real work done, the same shape as a clock estimate standing in for clauses actually finished. |
+| chat-turn.r.a-step-counts-its-own-results | (chat-turn.f.steps) A trace step's count is meant to be "the number of rows it brought back" — but on the written planner every value, including `count`, is "a sentence typed into the code" (one example literally sets `count: 'fallback'`). While the planner is scripted this is by design, but it is the one other place a finished long-running step shows a "how much work got done" number, and the same miss (a stand-in value instead of a real read) can hide here once a real backend replaces the scripted planner, if nothing then re-wires `count` to the real row read. |

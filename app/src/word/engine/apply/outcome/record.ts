@@ -15,6 +15,11 @@ export interface RunState {
   edits?: string;
   comment?: CommentOutcome;
   commentText: string;
+  /**
+   * [LB-844] The edit was written but Word would not take the reader's Track Changes setting back
+   * in the same batch; applyClause puts it back from a batch of its own.
+   */
+  trackModeLeft?: boolean;
 }
 
 interface OutcomeArgs {

@@ -16,6 +16,14 @@ describe('RunStatusBar', () => {
     expect(html.indexOf('word-review-dots')).toBeLessThan(html.indexOf('word-rv-run-count'))
   })
 
+  it('never shows more finished than the total', () => {
+    expect(render(25, 20)).toContain('<span class="word-rv-run-count">20 of 20</span>')
+  })
+
+  it('shows 0 of M before any clause has finished', () => {
+    expect(render(0, 12)).toContain('<span class="word-rv-run-count">0 of 12</span>')
+  })
+
   it('leaves the count out when the playbook has no clauses', () => {
     const html = render(0, 0)
     expect(html).toContain('Gathering edits')

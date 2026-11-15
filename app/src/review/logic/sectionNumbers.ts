@@ -28,7 +28,7 @@ const MIN_PREFIX = 20
 const LOOK_BACK = 3
 
 /** A number typed at the start of a paragraph: "9.2 ", "12. ", "Section 4.1 ", "Article 7 ". */
-const TYPED_NUMBER = /^\s*(?:(?:section|article|clause)\s+)?(\d+(?:\.\d+)*)[.)]?(?=\s|$)/i
+export const TYPED_NUMBER = /^\s*(?:(?:section|article|clause)\s+)?(\d+(?:\.\d+)*)[.)]?(?=\s|$)/i
 
 const squash = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase()
 

@@ -103,6 +103,8 @@ export function useReviewSession(sessionKey: string) {
     const startedAt = Date.now()
     // known once the document is read; a run that never got that far has nothing to look for
     let documentHash: string | undefined
+    // the words the run read, to find a clause it sent no wording for (LB-841)
+    let readText: string | undefined
     // a request document's run is stored as `request` (LB-550), and is looked for as one
     let runFrom: 'word' | 'request' = 'word'
     void runPlaybook(
@@ -111,6 +113,7 @@ export function useReviewSession(sessionKey: string) {
       {
         analyse: async () => {
           const documentText = await readDocumentText(host)
+          readText = documentText
           const document = host.source()
           const identity = await documentIdentity(documentText, document)
           documentHash = identity.document_hash
@@ -119,20 +122,20 @@ export function useReviewSession(sessionKey: string) {
           const contractKey = await reviewDocument({ documentText, playbook_key: row.id, ...identity, ...named })
           const written = await readReview(contractKey)
           if (!written) throw new Error('The review was written but could not be read. Run the playbook again.')
-          return toReviewClausesFromRows(written.clauses)
+          return toReviewClausesFromRows(written.clauses, documentText)
         },
         // with no signed-in user there is no contract to tell apart, so the run waits out its time
         findWritten: async () => {
           if (!userId || !documentHash) return undefined
           const written = await findReview({ documentHash, playbookKey: row.id, userId, since: startedAt, source: runFrom })
-          return written && isReviewWritten(written, startedAt) ? toReviewClausesFromRows(written.clauses) : undefined
+          return written && isReviewWritten(written, startedAt) ? toReviewClausesFromRows(written.clauses, readText) : undefined
         },
         // the rows this run has written so far: each batch lands as it is judged (LB-266)
         findProgress: async () => {
           if (!userId || !documentHash) return undefined
           const written = await findReview({ documentHash, playbookKey: row.id, userId, since: startedAt, source: runFrom })
           const landed = written?.clauses.filter((clause) => (clause.modifiedTime ?? startedAt) >= startedAt)
-          return landed?.length ? toReviewClausesFromRows(landed) : undefined
+          return landed?.length ? toReviewClausesFromRows(landed, readText) : undefined
         },
       },
       (error) => failureMessage(error, 'The playbook review did not finish. Try again.'),

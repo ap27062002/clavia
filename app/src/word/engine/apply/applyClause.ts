@@ -68,7 +68,7 @@ export async function applyClause({
     // read by runApply first thing; kept here so a failed batch can still put it back
     let userTrackMode: RunContext['userTrackMode'] = null;
     try {
-      return await runWord(async (context) => {
+      const result = await runWord(async (context) => {
         const run: RunContext = {
           context,
           clause,
@@ -85,9 +85,16 @@ export async function applyClause({
         });
         return settled;
       });
+      // [LB-844] the edit landed but Word would not take the reader's setting back in that batch
+      if (state.trackModeLeft) {
+        state.trackModeLeft = false;
+        if (!(await putTrackModeBackAfterFailure(userTrackMode))) trace.add('restore', 'FAILED');
+      }
+      return result;
     } catch (error) {
-      await putTrackModeBackAfterFailure(userTrackMode);
-      if (settled && SETTLED_RE.test(settled.status)) return settled;
+      if (!(await putTrackModeBackAfterFailure(userTrackMode))) trace.add('restore', 'FAILED');
+      // [LB-844] so does one that wrote into the document: a closing failure never says "unchanged"
+      if (settled && (SETTLED_RE.test(settled.status) || settled.afterWrite)) return settled;
       // [LB-618] Word never answered: some of the edit may be in the clause, so never "unchanged"
       if (isWordTimeout(error)) {
         return { status: 'unsafe', afterWrite: true, code: 'unconfirmed', reason: error.message };

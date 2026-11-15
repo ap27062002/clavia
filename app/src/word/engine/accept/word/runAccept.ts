@@ -150,33 +150,73 @@ export async function runAccept(
   let storedInBrowser = await keepSavedCopy(saved.copy);
   const keep = keptCounts(changes, isTargetEntry);
 
-  const after = await actOnChanges({
-    context,
-    mode,
-    targets,
-    keep,
-    region,
-    paraCount: paras.length,
-    run,
-    userTrack,
-  });
+  let after: Awaited<ReturnType<typeof actOnChanges>>;
+  try {
+    after = await actOnChanges({
+      context,
+      mode,
+      targets,
+      keep,
+      region,
+      paraCount: paras.length,
+      run,
+      userTrack,
+    });
+  } catch (error) {
+    // [LB-844] Word took the changes, then would not let them be counted: the Accept is in the
+    // document, so the card says it could not be checked, never that it failed. The copy saved
+    // before the run lets Undo put them back, and Undo checks the clause reads as Accept left it
+    if (!run.touched) throw error;
+    traceStep(run.trace, 'recount', 'READ_FAILED');
+    const base = {
+      count: 0,
+      total: targets.length,
+      authors: targets.map((change) => change.author),
+      ownKept,
+      outsideKept,
+      commentsGone: 0,
+      changed: true,
+      undoLocalOnly: !storedInBrowser,
+      paragraphIndex: region.first,
+    };
+    return verdictOf(base, {
+      mode,
+      leftCount: 0,
+      problems: [`Word did not let the clause be read back after the ${mode}`],
+      unverifiable: 0,
+      span: [region.first, region.last],
+    });
+  }
   const leftCount = [...after.left.values()].reduce((total, count) => total + count, 0);
   const acted = Math.max(0, targets.length - leftCount);
   saved.copy.docParas.after = after.items.length;
 
   const isTarget = (change: ChangeEntry) => targetSet.has(change);
-  const checked = await readBack({
-    context,
-    paras,
-    region,
-    after,
-    changes,
-    isTarget,
-    keepSize: keep.size,
-    saved,
-    mode,
-    run,
-  });
+  // [LB-844] the changes are settled in Word from here: a read-back Word refuses never makes the
+  // card say the Accept failed. It cannot be checked, so it says so (a warning). Undo still
+  // checks the clause reads as Accept left it before it puts anything back
+  let checked: Awaited<ReturnType<typeof readBack>>;
+  try {
+    checked = await readBack({
+      context,
+      paras,
+      region,
+      after,
+      changes,
+      isTarget,
+      keepSize: keep.size,
+      saved,
+      mode,
+      run,
+    });
+  } catch {
+    traceStep(run.trace, 'check', 'READ_FAILED');
+    checked = {
+      problems: [`Word did not let the clause be read back after the ${mode}`],
+      unverifiable: 0,
+      commentsGone: 0,
+    };
+  }
   saved.copy.result = { acted, left: leftCount, problems: checked.problems.length };
   storedInBrowser = await keepSavedCopy(saved.copy);
   traceStep(run.trace, 'undo-copy', storedInBrowser ? 'stored' : 'pane-only');

@@ -56,7 +56,7 @@ sources:
 ```
 
 #### legal-document.run-playbook.r.the-pane-shows-words-states · The pane's states are the Word add-in's
-**While** a request document's Playbook tab is open, **the system shall** show the Word add-in's states and no others: before a run, the chosen playbook's clauses with the line "These are the playbook’s clauses. Run it to check your document against them." and Run; while a run goes, the list with a note at its foot that counts about how many clauses are done; after a run that failed, "Couldn't run the playbook" with the reason, Re-run playbook and Run another playbook; and a search or filter with nothing in it says so, with a way back to all clauses.
+**While** a request document's Playbook tab is open, **the system shall** show the Word add-in's states and no others: before a run, the chosen playbook's clauses with the line "These are the playbook’s clauses. Run it to check your document against them." and Run; while a run goes, the list with a note at its foot that counts how many of the playbook's clauses have finished their run, never going down and never more than the total; after a run that failed, "Couldn't run the playbook" with the reason, Re-run playbook and Run another playbook; and a search or filter with nothing in it says so, with a way back to all clauses.
 
 ```rule
 id: legal-document.run-playbook.r.the-pane-shows-words-states
@@ -72,7 +72,7 @@ proofs: []
 sources:
   - pm:request-2026-11-10-doc-playbook-ask.md "states and versions as the Clavia prototype"
   - fe:review/PlaybookReviewScreen.tsx "Couldn't run the playbook"
-  - fe:review/parts/RunStatusBar.tsx "The analysis reports no"
+  - fe:review/parts/RunStatusBar.tsx "many of the playbook's clauses have finished their run"
   - pm:answers.md "the same features exactly as in word add - in with the same states etc and behavior , no change"
 ```
 

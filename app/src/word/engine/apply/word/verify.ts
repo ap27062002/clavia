@@ -4,21 +4,57 @@ import { cleanReviewed } from './readDocument';
 
 export type Landed = true | false | 'partial' | null;
 
+async function readRegion(context: Word.RequestContext, region: Word.Paragraph[]) {
+  const probe = region.map((paragraph) => paragraph.getReviewedText('Current'));
+  await context.sync();
+  return probe.map((result) => cleanReviewed(result.value)).join('\n');
+}
+
+/** The clean text from `first` to `last`, read the way STEP 12 reads it. */
+async function readThrough(
+  context: Word.RequestContext,
+  first: Word.Paragraph,
+  last: Word.Paragraph,
+) {
+  const whole = first.getRange('Start').expandTo(last.getRange('End'));
+  const now = whole.paragraphs;
+  now.load('items');
+  await context.sync();
+  const texts = now.items.map((paragraph) => paragraph.getReviewedText('Current'));
+  await context.sync();
+  return texts.map((result) => cleanReviewed(result.value)).join('\n');
+}
+
+const same = (a: string, b: string) => squash(invisible(a)) === squash(invisible(b));
+
 /**
  * [C-03b] After a rejected write, re-read the clause: did the edit land (true), was nothing written
- * (false), part of it ('partial'), or could Word not tell (null)?
+ * (false), part of it ('partial'), or could Word not tell (null)? `lastNew` is the last paragraph
+ * the write added after the region: an edit that adds paragraphs reads as proposed only with them
+ * (LB-844). When Word did not make it, the region alone is read.
  */
 export async function probeAfterFailure(
   context: Word.RequestContext,
   region: Word.Paragraph[],
   texts: { before: string; expectedAfter: string },
+  lastNew?: Word.Paragraph,
 ): Promise<Landed> {
   try {
-    const probe = region.map((paragraph) => paragraph.getReviewedText('Current'));
-    await context.sync();
-    const now = probe.map((result) => cleanReviewed(result.value)).join('\n');
-    if (squash(now) === squash(texts.expectedAfter)) return true;
-    if (squash(now) === squash(texts.before)) return false;
+    // the new paragraphs Word made, when it made them: something landed if they read as more
+    // than the region did before, even when the region itself reads as before
+    let through: string | undefined;
+    if (lastNew) {
+      try {
+        through = await readThrough(context, region[0], lastNew);
+        if (same(through, texts.expectedAfter)) return true;
+      } catch {
+        // the new paragraph never reached the document: read the region alone
+      }
+    }
+    const now = await readRegion(context, region);
+    if (same(now, texts.expectedAfter)) return true;
+    if (through !== undefined && !same(through, texts.before)) return 'partial';
+    if (same(now, texts.before)) return false;
     return 'partial';
   } catch {
     return null;
@@ -35,12 +71,5 @@ export async function readBackMatches(
   last: Word.Paragraph,
   expectedAfter: string,
 ): Promise<boolean> {
-  const whole = first.getRange('Start').expandTo(last.getRange('End'));
-  const now = whole.paragraphs;
-  now.load('items');
-  await context.sync();
-  const texts = now.items.map((paragraph) => paragraph.getReviewedText('Current'));
-  await context.sync();
-  const value = texts.map((result) => cleanReviewed(result.value)).join('\n');
-  return squash(invisible(value)) === squash(invisible(expectedAfter));
+  return same(await readThrough(context, first, last), expectedAfter);
 }
