@@ -57,3 +57,62 @@ describe('the Group toolbar (legal-repository-document.r.the-group-button-shows-
     expect(html(false)).toContain('data-state="closed"') // the Radix tooltip trigger
   })
 })
+
+// LB-853 again (QA: "the indentation, the group header icons, the bolding, the dividers"): the
+// group header and the rows under it are drawn as the design draws them.
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { GROUP_PICTURE_PATHS } from './marks'
+
+/** every x,y a path names, made absolute (M, h, v, l, a and z only, as these paths use) */
+function pathBox(d: string) {
+  const xs: number[] = []
+  const ys: number[] = []
+  let x = 0
+  let y = 0
+  for (const [, cmd, args] of d.matchAll(/([MmHhVvLlAaZz])([^MmHhVvLlAaZz]*)/g)) {
+    const n = (args.match(/-?\d*\.?\d+/g) ?? []).map(Number)
+    const at = (nx: number, ny: number) => {
+      ;[x, y] = [nx, ny]
+      xs.push(x)
+      ys.push(y)
+    }
+    if (cmd === 'M' || cmd === 'L') for (let i = 0; i < n.length; i += 2) at(n[i], n[i + 1])
+    else if (cmd === 'l') for (let i = 0; i < n.length; i += 2) at(x + n[i], y + n[i + 1])
+    else if (cmd === 'h') for (const v of n) at(x + v, y)
+    else if (cmd === 'v') for (const v of n) at(x, y + v)
+    else if (cmd === 'a') for (let i = 0; i < n.length; i += 7) at(x + n[i + 5], y + n[i + 6])
+  }
+  return { w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys), minX: Math.min(...xs), maxX: Math.max(...xs) }
+}
+
+describe('a group header and its rows (legal-repository-document.r.a-group-header-says-its-name-and-count)', () => {
+  const css = readFileSync(resolve(__dirname, 'repository.css'), 'utf8')
+  const rule = (sel: string) => css.split('\n').find((l) => l.startsWith(sel + ' {')) ?? ''
+
+  it('draws the building and the layers on a 20px grid, near the grid\'s full width', () => {
+    const b = pathBox(GROUP_PICTURE_PATHS.building)
+    expect(b.minX).toBeGreaterThanOrEqual(0)
+    expect(b.maxX).toBeLessThanOrEqual(20)
+    expect(b.w).toBeGreaterThanOrEqual(17)
+    const l = pathBox(GROUP_PICTURE_PATHS.layers)
+    expect(l.w).toBe(17)
+    expect(l.h).toBe(15.5)
+    expect(rule('.rp-grp-ic')).toContain('width: 20px; height: 20px; color: #B5B0A7')
+  })
+  it('makes the header as tall as a document row, the chevron at the edge, the name semibold at 14px', () => {
+    expect(rule('.rp-grp-in')).toContain('height: 60px; padding: 0;')
+    expect(rule('.rp-grp-in')).toContain('gap: 10px')
+    expect(rule('.rp-grp-chev')).toContain('color: var(--text-soft)')
+    expect(rule('.rp-grp-t')).toContain('font-size: 14px; font-weight: 600')
+    expect(rule('.rp-grp-n')).toContain('font-size: 12.5px; font-weight: 400; color: var(--text-faint)')
+  })
+  it('indents a document under its header 46px and draws the design\'s dividers', () => {
+    expect(rule('.pb-row.is-in-grp .pb-td-name')).toContain('padding-left: 46px')
+    // a full-width line above every header but the first, and under each header
+    expect(rule('.rp-grp::before, .rp-grp + .pb-row::before')).toContain('left: 12px; right: 12px; height: 1px; background: var(--line-soft)')
+    expect(rule('.pb-tbody > .rp-grp:first-child::before')).toContain('display: none')
+    // between two documents of one group, the line starts where they do (12px row inset + 46px)
+    expect(rule('.pb-row.is-in-grp + .pb-row.is-in-grp::before')).toContain('left: 58px')
+  })
+})

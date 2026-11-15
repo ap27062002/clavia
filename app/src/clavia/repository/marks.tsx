@@ -71,6 +71,17 @@ export function SourceCell({ source, label }: { source: string; label: string })
 }
 
 /**
+ * A group header's pictures, as the design draws them on a 20px grid (LB-853,
+ * legal-repository-document.r.a-group-header-says-its-name-and-count): the building is a tall
+ * block (x 2.2 to 11.4) with three short lines, a lower wing out to x 17.6, over a base line from
+ * 1 to 19; the layers are a closed diamond over two V lines, 17 wide and 16 high.
+ */
+export const GROUP_PICTURE_PATHS = {
+  building: 'M1 18.8h18M2.2 18.8V2.6a1 1 0 0 1 1-1h7.2a1 1 0 0 1 1 1v16.2M11.4 7.2h5.2a1 1 0 0 1 1 1v10.6M5.8 5.5h3M5.8 9.5h3M5.8 13.5h3',
+  layers: 'M10 2.5 18.5 6.25 10 10 1.5 6.25zM1.5 10.25 10 14l8.5-3.75M1.5 14.25 10 18l8.5-3.75',
+} as const
+
+/**
  * The Group button's picture, as the design draws it (LB-851, QA: "Wrong icon, please make it
  * similar to design"): two rounded boxes, one over the other, on a 16px grid. Not the three-layer
  * pile a type group's header keeps (legal-repository-document.r.the-group-button-shows-it-is-on).

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.design-header-3",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.a-group-header-says-its-name-and-count",
+  "part": "part-6-vault",
+  "target_says": "each group header shows a chevron, a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type) and the group's name in a heavier (semibold) weight, as the design draws them (pm:answers.md \"a building before each counterparty group and layers before each type group\"; Atlas LB-853, QA: the group header icons, the bolding)",
+  "code_does": "after #664 the header was 42px tall against the design's 60px row, its chevron faint and its picture 14px in the darker grey where the design has a dark chevron and a 20px light grey picture, its name 13.5px where the design's is 14px, its count as big as the name, and a second line sat on the column heads' line above the first header",
+  "source": "fe:clavia/repository/RepositoryListScreen.tsx \"<path d={GROUP_PICTURE_PATHS.building} />\"",
+  "severity": "normal",
+  "slice": "slice.repository-list-group-rows-3",
+  "feature": "feat.repository-list.scope.group",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-853 re-opened by QA after #664 (\"Still not similar to design\"); read on origin/main 6c4484b8 and measured against the design artifact in the browser; code error: the book rule is right, the build did not match the design",
+  "found_by": "dev-loop LB-853",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-repository-document.r.one-level-of-grouping.design-indent-and-dividers-3",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.one-level-of-grouping",
+  "part": "part-6-vault",
+  "target_says": "each header is followed by its documents, indented under it (pm:request-2026-11-12-repository.md \"each followed by its documents, indented under it.\"), as the design draws them: 46px in, a full-width line under the header, and the line between two documents of one group starting where they do (Atlas LB-853, QA: the indentation, the dividers)",
+  "code_does": "after #654 a document under a header was 24px in, no line separated the header from its first document, and the lines between two documents of one group ran the full width",
+  "source": "fe:clavia/repository/repository.css \".pb-row.is-in-grp .pb-td-name { padding-left: 46px; }\"",
+  "severity": "normal",
+  "slice": "slice.repository-list-group-rows-3",
+  "feature": "feat.repository-list.scope.group",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-853 re-opened by QA after #654 and #664 (\"the indentation ... the dividers\"); read on origin/main 6c4484b8 and measured against the design artifact in the browser; code error: the book says indented, the build did not match the design",
+  "found_by": "dev-loop LB-853",
+  "hint": "",
+  "keep_near": ""
+ }
+]

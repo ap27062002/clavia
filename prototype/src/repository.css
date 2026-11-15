@@ -56,18 +56,26 @@
 .rp-proc-ic { display: grid; color: #C28A1E; }
 .rp-proc-ic .wc-ic { width: 12px; height: 12px; margin: 0; }
 
-/* a group: one line across every column */
-.rp-grp { cursor: pointer; outline: 0; }
+/* a group: one line across every column, as the design draws it (LB-853): as tall as a document
+   row, the chevron at the column's edge, a 20px building or layers picture in light grey, the name
+   semibold at 14px, the count smaller and faint after it */
+.rp-grp { position: relative; cursor: pointer; outline: 0; }
 .rp-grp:focus-visible .rp-grp-in { box-shadow: inset 0 0 0 2px var(--line-strong); }
-.rp-grp-in { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; height: 42px; padding: 0 0 0 2px; border-top: 1px solid var(--line-soft); border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.rp-grp-in { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-width: 0; height: 60px; padding: 0; border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); }
 .rp-grp:hover .rp-grp-in { background: var(--tint); }
-.rp-grp-chev { display: grid; width: 14px; height: 14px; color: var(--text-faint); transform: rotate(90deg); transition: transform var(--base) var(--ease-out); }
+.rp-grp-chev { display: grid; flex: none; width: 14px; height: 14px; color: var(--text-soft); transform: rotate(90deg); transition: transform var(--base) var(--ease-out); }
 .rp-grp-chev svg { width: 14px; height: 14px; }
 .rp-grp.is-shut .rp-grp-chev { transform: none; }
-.rp-grp-ic { display: grid; flex: none; width: 14px; height: 14px; color: var(--text-soft); }
-.rp-grp-t { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rp-grp-n { font-weight: 400; color: var(--text-faint); font-variant-numeric: tabular-nums; }
-.rp-grp-act { margin-left: auto; padding-right: 2px; }
+.rp-grp-ic { display: grid; flex: none; width: 20px; height: 20px; color: #B5B0A7; }
+.rp-grp-t { min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-grp-n { margin-left: -3px; font-size: 12.5px; font-weight: 400; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.rp-grp-act { margin-left: auto; }
+/* the dividers: a full-width line above every group header but the first and under each header;
+   between two documents of one group the line starts where they do, 46px in */
+.rp-grp::before, .rp-grp + .pb-row::before { content: ''; position: absolute; top: 0; left: 12px; right: 12px; height: 1px; background: var(--line-soft); pointer-events: none; }
+.pb-tbody > .rp-grp:first-child::before { display: none; }
+.pb-row.is-in-grp + .pb-row.is-in-grp::before { left: 58px; }
+.pb-row.is-in-grp .pb-td-name { padding-left: 46px; }
 
 /* nothing matches: why, and the way back */
 .rp-empty { display: grid; justify-items: start; gap: 6px; padding: 28px 0; }

@@ -101,12 +101,14 @@ const rpNone = () => h('span', { class: 'mx-none' }, '—');
 const RP_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>';
 const RP_X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 const RP_TICK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8.3 2.6 2.6L12 5.4"/></svg>';
-/* a group's picture: a building for a counterparty, layers for a type (pm:answers.md, LB-853) */
-const RP_STACK = '<path d="M12 3 21 7.5 12 12 3 7.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/>';
 /* the Group button's picture, as the design draws it: two rounded boxes, one over the other (LB-851) */
 const RP_ROWS = '<rect x="3.75" y="4.1" width="16.5" height="6.75" rx="1.9"/><rect x="3.75" y="13.1" width="16.5" height="6.75" rx="1.9"/>';
-const RP_BUILDING = '<path d="M4 21h16M5.5 21V4.5A1.5 1.5 0 0 1 7 3h7.5A1.5 1.5 0 0 1 16 4.5V21M16 9.5h2.5A1.5 1.5 0 0 1 20 11v10"/><path d="M9 7.5h3M9 11.5h3M9 15.5h3"/>';
 const RP_IC = (p, w = 16) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+/* a group header's chevron and pictures, as the design draws them (LB-853): a small V, a building or layers on a 20px grid */
+const RP_GRP_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5 10 8l-3.5 3.5"/></svg>';
+const RP_GRP_PIC = (by) => `<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${by === 'counterparty'
+  ? 'M1 18.8h18M2.2 18.8V2.6a1 1 0 0 1 1-1h7.2a1 1 0 0 1 1 1v16.2M11.4 7.2h5.2a1 1 0 0 1 1 1v10.6M5.8 5.5h3M5.8 9.5h3M5.8 13.5h3'
+  : 'M10 2.5 18.5 6.25 10 10 1.5 6.25zM1.5 10.25 10 14l8.5-3.75M1.5 14.25 10 18l8.5-3.75'}"/></svg>`;
 const RP_DL = '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 17v1.5A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5V17"/>';
 
 /* ── a small menu of our own, under its button: closes on a click outside or Escape ── */
@@ -286,9 +288,9 @@ function rpList() {
     : rpSource(d.source);
   const line = (cells, act) => [...cells.map((c, i) => h('span', { class: 'pb-td rp-c-' + cols[i].key + (i === 0 ? ' pb-td-name' : ''), role: 'cell' }, c)),
     h('span', { class: 'pb-td pb-td-act', role: 'cell' }, act)];
-  const rowEl = (d) => {
+  const rowEl = (d, inGrp = false) => {
     const more = h('button', { class: 'pb-row-more', type: 'button', 'aria-label': `Actions for ${d.name}`, 'aria-haspopup': 'menu', 'data-tip': 'More Actions', html: PB_SVG.dots });
-    const row = h('div', { class: 'pb-tr pb-row' + (RP.flash === d.id ? ' is-new' : ''), role: 'row', tabindex: '0', 'data-id': d.id,
+    const row = h('div', { class: 'pb-tr pb-row' + (inGrp ? ' is-in-grp' : '') + (RP.flash === d.id ? ' is-new' : ''), role: 'row', tabindex: '0', 'data-id': d.id,
       onclick: () => rpOpen(d.id), onkeydown: (e) => { if (e.key === 'Enter' && e.target === row) rpOpen(d.id); } },
       ...line(cols.map(c => cellOf(c.key, d)), more));
     more.onclick = rowMenu(d, row);
@@ -317,7 +319,7 @@ function rpList() {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
         else if (e.key === 'ArrowLeft' && open) toggle(false); else if (e.key === 'ArrowRight' && !open) toggle(true); } },
       h('span', { class: 'rp-grp-in', role: 'cell' },
-        h('span', { class: 'rp-grp-chev', html: PB_SVG.chev }), h('span', { class: 'rp-grp-ic', html: RP_IC(st.group === 'counterparty' ? RP_BUILDING : RP_STACK, 14) }), h('span', { class: 'rp-grp-t' }, g.label),
+        h('span', { class: 'rp-grp-chev', html: RP_GRP_CHEV }), h('span', { class: 'rp-grp-ic', html: RP_GRP_PIC(st.group) }), h('span', { class: 'rp-grp-t' }, g.label),
         h('span', { class: 'rp-grp-n', 'aria-hidden': 'true' }, String(list.length)),
         h('span', { class: 'rp-grp-act' }, more)));
   };
@@ -343,7 +345,7 @@ function rpList() {
       const by = new Map();
       for (const d of list) { const k = (st.group === 'counterparty' ? d.counterparty : d.type) || ''; (by.get(k) || by.set(k, []).get(k)).push(d); }
       groupsNow = [...by.keys()].sort((a, b) => (!a) - (!b) || a.localeCompare(b)).map(k => ({ key: k || '~none', label: k || 'No counterparty', list: by.get(k) }));
-      body = groupsNow.flatMap(g => [groupEl(g, g.list), ...(st.closed[g.key] ? [] : g.list.map(rowEl))]);
+      body = groupsNow.flatMap(g => [groupEl(g, g.list), ...(st.closed[g.key] ? [] : g.list.map(d => rowEl(d, true)))]);
     } else body = list.map(rowEl);
     rows.replaceChildren(...mine, ...body);
     paintGroupBtn();

@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**351 confirmed, 0 still to check, 445 dropped.**
+**353 confirmed, 0 still to check, 445 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 346 |
+| normal | 348 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 207 |
+| rule-differs | 209 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -198,6 +198,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.repository-list-group-indent | 1 |
 | slice.repository-list-group-look | 3 |
 | slice.repository-list-group-look-2 | 2 |
+| slice.repository-list-group-rows-3 | 2 |
 | slice.repository-list-list-end | 1 |
 | slice.repository-list-no-counterparty | 2 |
 | slice.repository-list-search | 1 |
@@ -229,7 +230,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 36 |
 | part-2-playbooks | 71 |
 | part-4-requests | 125 |
-| part-6-vault | 66 |
+| part-6-vault | 68 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -243,7 +244,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (346)
+## Confirmed: normal (348)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -525,8 +526,10 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control:screen.repository-toast.undo | missing-screen-control | screen.repository-toast.undo | control "Undo" on ours: on the message "<name> deleted.", only while it shows calls no action: keeps the document; the delete is never sent (legal-repository-document.delete.r.the-row-goes-and-undo-shows) | the app has no Repository, so no delete message with Undo shows; no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-document-delete |
 | rule-differs:legal-repository-document.r.a-chip-offers-only-values-in-use.source-order | rule-differs | legal-repository-document.r.a-chip-offers-only-values-in-use | the Source chip lists its sources A to Z by name: Clavia, Device upload, Google Drive, SharePoint (pm:request-2026-11-12-repository.md "The sources that appear on at least one document (Clavia, Device upload, Google Drive, SharePoint)"; Atlas LB-856) | the Source chip listed the sources in the order the List automation sent them, Device upload before Clavia | fe:data/repository.ts "the Source chip lists its sources A to Z by name" | slice.repository-list-source-order |
 | rule-differs:legal-repository-document.r.a-custom-range-includes-both-ends.menu-look | rule-differs | legal-repository-document.r.a-custom-range-includes-both-ends | the Custom range… row and its calendar as the design draws them: a calendar icon, the words and a › on the row (proto:src/modules.js "mx-fpop-cal-go"); the month title in full (proto:src/modules.js "month: 'long', year: 'numeric'"); one-letter weekdays from Monday (proto:src/modules.js "['M', 'T', 'W', 'T', 'F', 'S', 'S']"); Back a text link, as Intake's picker's Today and Clear are | the Custom range… row showed a checkbox, the title read "Nov 2026", the weekdays "Mo Tu We", Back was a bordered button, and Apply left the menu open (Atlas LB-855) | fe:clavia/repository/RepositoryListScreen.tsx "const [view, setView] = useState<'list' \| 'calendar'>('list')" | slice.repository-end-date-list-and-menu |
+| rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.design-header-3 | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | each group header shows a chevron, a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type) and the group's name in a heavier (semibold) weight, as the design draws them (pm:answers.md "a building before each counterparty group and layers before each type group"; Atlas LB-853, QA: the group header icons, the bolding) | after #664 the header was 42px tall against the design's 60px row, its chevron faint and its picture 14px in the darker grey where the design has a dark chevron and a 20px light grey picture, its name 13.5px where the design's is 14px, its count as big as the name, and a second line sat on the column heads' line above the first header | fe:clavia/repository/RepositoryListScreen.tsx "<path d={GROUP_PICTURE_PATHS.building} />" | slice.repository-list-group-rows-3 |
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.picture-and-weight | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | each group header shows a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type), the group's name in a heavier (semibold) weight (pm:answers.md "a building before each counterparty group and layers before each type group"; Atlas LB-853) | a group header showed the chevron, then the name at the row's medium weight, with no picture | fe:clavia/repository/RepositoryListScreen.tsx "<GroupKindIc by={state.group} />" | slice.repository-list-group-look |
 | rule-differs:legal-repository-document.r.a-value-not-found-stays-blank.dash | rule-differs | legal-repository-document.r.a-value-not-found-stays-blank | a counterparty the document does not support stays blank, and documents with none share one No counterparty group (pm:request-2026-11-12-repository.md "If a value is not found in the document, the field stays blank."; Atlas LB-848) | the Check automation stored "-" for a counterparty it did not find, and the list drew a "-" group beside the No counterparty group | fe:clavia/repository/repositoryView.ts "a Counterparty group with no letter or digit" | slice.repository-list-no-counterparty |
+| rule-differs:legal-repository-document.r.one-level-of-grouping.design-indent-and-dividers-3 | rule-differs | legal-repository-document.r.one-level-of-grouping | each header is followed by its documents, indented under it (pm:request-2026-11-12-repository.md "each followed by its documents, indented under it."), as the design draws them: 46px in, a full-width line under the header, and the line between two documents of one group starting where they do (Atlas LB-853, QA: the indentation, the dividers) | after #654 a document under a header was 24px in, no line separated the header from its first document, and the lines between two documents of one group ran the full width | fe:clavia/repository/repository.css ".pb-row.is-in-grp .pb-td-name { padding-left: 46px; }" | slice.repository-list-group-rows-3 |
 | rule-differs:legal-repository-document.r.one-level-of-grouping.indent | rule-differs | legal-repository-document.r.one-level-of-grouping | each group header is followed by its documents indented under it (pm:request-2026-11-12-repository.md "each followed by its documents, indented under it."; Atlas LB-853) | a grouped list drew each document row flush left, its document icon under the group header's chevron, not indented under the group | fe:clavia/repository/RepositoryListScreen.tsx "inGroup = false," | slice.repository-list-group-indent |
 | rule-differs:legal-repository-document.r.status-and-source-show-their-icon.status-marks | rule-differs | legal-repository-document.r.status-and-source-show-their-icon | the Repository's status marks follow the design: Active a filled green circle with a white check, Expired a grey circle with a dash, Terminated a filled red circle with an ✕; the Intake list keeps its own (pm:answers.md "Yes, recommended option"; Atlas LB-854) | the list, the Status filter and the details page drew the Intake list's marks: Active an outlined, half filled green circle, Expired a filled grey circle with a check, Terminated a pale outlined circle with an × | fe:clavia/repository/marks.tsx "Active green with a tick, Expired grey with a dash, Terminated red with a cross (LB-854)." | slice.repository-list-status-marks |
 | rule-differs:legal-repository-document.r.the-counterparty-chip-offers-no-counterparty.option | rule-differs | legal-repository-document.r.the-counterparty-chip-offers-no-counterparty | the Counterparty chip offers No counterparty after the names, with its count, and a tick lists the documents with none (proto:src/repository.js "none: 'No counterparty', order: (v) => v ? 0 : 1"; Atlas LB-848; rule unknown, q.legal-repository-document-no-counterparty-in-the-chip open) | the Counterparty chip offered only names; a cp= with no value was dropped from the address, so a No counterparty tick could not be kept or sent | fe:data/repository.ts "tick, kept so a reload or a shared link keeps it" | slice.repository-list-no-counterparty |

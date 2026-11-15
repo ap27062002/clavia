@@ -60,7 +60,7 @@ import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
 import { Tile } from '@/clavia/shared/cells'
 import { monthGrid } from '@/clavia/shared/DatePicker'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
-import { FoldButton, GroupButtonIcon, SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
+import { FoldButton, GROUP_PICTURE_PATHS, GroupButtonIcon, SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
 import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT } from '@/data/repositoryImport'
 import { UploadCards } from './RepositoryUploads'
 import { useFitColumns } from '@/clavia/shared/ListPage'
@@ -114,8 +114,8 @@ const Chev = () => (
   </svg>
 )
 const GroupChev = () => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M6 3.5 10.5 8 6 12.5" />
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M6.5 4.5 10 8l-3.5 3.5" />
   </svg>
 )
 const X = () => (
@@ -123,18 +123,20 @@ const X = () => (
     <path d="M4 4l8 8M12 4l-8 8" />
   </svg>
 )
-/** A group header's picture: a building for a counterparty, layers for a type (legal-repository-document.r.a-group-header-says-its-name-and-count). */
+/**
+ * A group header's picture: a building for a counterparty, layers for a type
+ * (legal-repository-document.r.a-group-header-says-its-name-and-count), drawn as the design draws
+ * them on a 20px grid (LB-853): a tall block with three short lines and a lower wing on its right,
+ * over a base line; a closed diamond over two V lines.
+ */
 const GroupKindIc = ({ by }: { by: RepositoryGroupBy | '' }) =>
   groupPicture(by) === 'building' ? (
-    // the prototype's RP_BUILDING, on its 24 grid (proto:src/repository.js RP_BUILDING)
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 21h16M5.5 21V4.5A1.5 1.5 0 0 1 7 3h7.5A1.5 1.5 0 0 1 16 4.5V21M16 9.5h2.5A1.5 1.5 0 0 1 20 11v10" />
-      <path d="M9 7.5h3M9 11.5h3M9 15.5h3" />
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={GROUP_PICTURE_PATHS.building} />
     </svg>
   ) : (
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M8 2 14 5 8 8 2 5z" />
-      <path d="m2 8 6 3 6-3M2 11l6 3 6-3" />
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={GROUP_PICTURE_PATHS.layers} />
     </svg>
   )
 const Spinner = () => (
