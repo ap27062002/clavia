@@ -5,6 +5,7 @@ import {
   firstScreenGroups,
   firstScreenReady,
   gridOf,
+  groupName,
   groupsLoading,
   inRange,
   keepHeldGroups,
@@ -185,5 +186,18 @@ describe('the range calendar looks as the design draws it (LB-855)', () => {
   it('titles the month in full and heads the weeks with one letter, Monday first', () => {
     expect(monthTitle(new Date(2026, 10, 1))).toBe('November 2026')
     expect(RANGE_WEEKDAYS.join(' ')).toBe('M T W T F S S')
+  })
+})
+
+describe('a group header\'s name (legal-repository-document.r.one-level-of-grouping, LB-848)', () => {
+  it('a Counterparty group with no name, or a stored "-", is "No counterparty"', () => {
+    expect(groupName('counterparty', { value: '', name: '', count: 2 })).toBe('No counterparty')
+    expect(groupName('counterparty', { value: '', name: 'No counterparty', count: 2 })).toBe('No counterparty')
+    expect(groupName('counterparty', { value: '-', name: '-', count: 3 })).toBe('No counterparty')
+  })
+  it('any other group keeps its own name', () => {
+    expect(groupName('counterparty', { value: 'Acme Corp', name: 'Acme Corp', count: 1 })).toBe('Acme Corp')
+    expect(groupName('type', { value: 'msa', name: 'MSA', count: 1 })).toBe('MSA')
+    expect(groupName('type', { value: 'other', name: '', count: 1 })).toBe('other')
   })
 })

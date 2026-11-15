@@ -1,0 +1,39 @@
+{
+ "slice": "slice.repository-list-no-counterparty",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-15T09:36:57Z",
+ "seeds": [
+  "legal-repository-document.r.a-value-not-found-stays-blank",
+  "legal-repository-document.r.the-counterparty-chip-offers-no-counterparty"
+ ],
+ "rows": [
+  {
+   "id": "legal-repository-document",
+   "kind": "thing",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "thing of legal-repository-document.r.a-value-not-found-stays-blank",
+    "thing of legal-repository-document.r.the-counterparty-chip-offers-no-counterparty"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.a-value-not-found-stays-blank",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-repository-document.r.the-counterparty-chip-offers-no-counterparty",
+   "kind": "rule",
+   "page": "part-6-vault/legal-repository-document/00-about.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

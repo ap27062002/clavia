@@ -29,7 +29,9 @@ import {
   chipLabel,
   endDateValues,
   formatDay,
+  isNoCounterparty,
   listParams,
+  NO_COUNTERPARTY,
   orBlank,
   rangeLabel,
   readRepositoryUrl,
@@ -69,6 +71,7 @@ import {
   firstScreenReady,
   gridOf,
   groupKey,
+  groupName,
   groupsLoading,
   inRange,
   keepHeldGroups,
@@ -507,6 +510,7 @@ function ConnectedList() {
   // ── the toolbar ──
   const facets = answer?.facets
   const nameOf = (key: ChipKey, v: string): string => {
+    if (key === 'counterparty' && isNoCounterparty(v)) return NO_COUNTERPARTY
     const f = facets?.[key].find((x) => x.value === v)
     if (f?.label) return f.label
     if (key === 'type') return (TYPE_LABEL as Record<string, string>)[v] ?? v
@@ -1062,7 +1066,7 @@ function GroupSection({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const reached = useInReach(ref, open) || eager
-  const name = g.name || (state.group === 'counterparty' ? 'No counterparty' : g.value)
+  const name = groupName(state.group, g)
   return (
     <>
       <div
@@ -1207,7 +1211,7 @@ function HeldGroups({
       {held.groups.map((g) => {
         const k = groupKey(g)
         const open = !closed[k]
-        const name = g.name || (held.group === 'counterparty' ? 'No counterparty' : g.value)
+        const name = groupName(held.group, g)
         return (
           <Fragment key={k}>
             <div className={`pb-tr rp-grp${open ? '' : ' is-shut'}`} role="row" aria-expanded={open} aria-label={`${name}, ${documentsWord(g.count)}`}>

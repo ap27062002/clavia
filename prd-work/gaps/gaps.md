@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**341 confirmed, 0 still to check, 445 dropped.**
+**343 confirmed, 0 still to check, 445 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 336 |
+| normal | 338 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 13 |
 | missing-screen-control | 62 |
-| rule-differs | 197 |
+| rule-differs | 199 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -196,6 +196,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.repository-list-filters | 6 |
 | slice.repository-list-group-indent | 1 |
 | slice.repository-list-list-end | 1 |
+| slice.repository-list-no-counterparty | 2 |
 | slice.repository-list-search | 1 |
 | slice.repository-list-source-order | 1 |
 | slice.repository-upload-progress-close | 1 |
@@ -223,7 +224,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 36 |
 | part-2-playbooks | 71 |
 | part-4-requests | 125 |
-| part-6-vault | 56 |
+| part-6-vault | 58 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -237,7 +238,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (336)
+## Confirmed: normal (338)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -519,7 +520,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control:screen.repository-toast.undo | missing-screen-control | screen.repository-toast.undo | control "Undo" on ours: on the message "<name> deleted.", only while it shows calls no action: keeps the document; the delete is never sent (legal-repository-document.delete.r.the-row-goes-and-undo-shows) | the app has no Repository, so no delete message with Undo shows; no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-document-delete |
 | rule-differs:legal-repository-document.r.a-chip-offers-only-values-in-use.source-order | rule-differs | legal-repository-document.r.a-chip-offers-only-values-in-use | the Source chip lists its sources A to Z by name: Clavia, Device upload, Google Drive, SharePoint (pm:request-2026-11-12-repository.md "The sources that appear on at least one document (Clavia, Device upload, Google Drive, SharePoint)"; Atlas LB-856) | the Source chip listed the sources in the order the List automation sent them, Device upload before Clavia | fe:data/repository.ts "the Source chip lists its sources A to Z by name" | slice.repository-list-source-order |
 | rule-differs:legal-repository-document.r.a-custom-range-includes-both-ends.menu-look | rule-differs | legal-repository-document.r.a-custom-range-includes-both-ends | the Custom range… row and its calendar as the design draws them: a calendar icon, the words and a › on the row (proto:src/modules.js "mx-fpop-cal-go"); the month title in full (proto:src/modules.js "month: 'long', year: 'numeric'"); one-letter weekdays from Monday (proto:src/modules.js "['M', 'T', 'W', 'T', 'F', 'S', 'S']"); Back a text link, as Intake's picker's Today and Clear are | the Custom range… row showed a checkbox, the title read "Nov 2026", the weekdays "Mo Tu We", Back was a bordered button, and Apply left the menu open (Atlas LB-855) | fe:clavia/repository/RepositoryListScreen.tsx "const [view, setView] = useState<'list' \| 'calendar'>('list')" | slice.repository-end-date-list-and-menu |
+| rule-differs:legal-repository-document.r.a-value-not-found-stays-blank.dash | rule-differs | legal-repository-document.r.a-value-not-found-stays-blank | a counterparty the document does not support stays blank, and documents with none share one No counterparty group (pm:request-2026-11-12-repository.md "If a value is not found in the document, the field stays blank."; Atlas LB-848) | the Check automation stored "-" for a counterparty it did not find, and the list drew a "-" group beside the No counterparty group | fe:clavia/repository/repositoryView.ts "a Counterparty group with no letter or digit" | slice.repository-list-no-counterparty |
 | rule-differs:legal-repository-document.r.one-level-of-grouping.indent | rule-differs | legal-repository-document.r.one-level-of-grouping | each group header is followed by its documents indented under it (pm:request-2026-11-12-repository.md "each followed by its documents, indented under it."; Atlas LB-853) | a grouped list drew each document row flush left, its document icon under the group header's chevron, not indented under the group | fe:clavia/repository/RepositoryListScreen.tsx "inGroup = false," | slice.repository-list-group-indent |
+| rule-differs:legal-repository-document.r.the-counterparty-chip-offers-no-counterparty.option | rule-differs | legal-repository-document.r.the-counterparty-chip-offers-no-counterparty | the Counterparty chip offers No counterparty after the names, with its count, and a tick lists the documents with none (proto:src/repository.js "none: 'No counterparty', order: (v) => v ? 0 : 1"; Atlas LB-848; rule unknown, q.legal-repository-document-no-counterparty-in-the-chip open) | the Counterparty chip offered only names; a cp= with no value was dropped from the address, so a No counterparty tick could not be kept or sent | fe:data/repository.ts "tick, kept so a reload or a shared link keeps it" | slice.repository-list-no-counterparty |
 | rule-differs:legal-repository-document.set-end-date.r.clear-empties-the-end-date.list-reads-again | rule-differs | legal-repository-document.set-end-date.r.clear-empties-the-end-date | a cleared End date shows under No end date of its own; read back, the person goes back to the list and the row shows End date "—" and the End date chip counts it under No end date of its own (legal-repository-document.set-end-date.x.a-wrong-end-date-is-cleared); a picked day reads the same way back on the list (legal-repository-document.set-end-date.x.a-dpa-gets-its-end-date) | after a save the details page reads only its own document again; the list's answers stay in the query cache for 30 seconds (the SDK's staleTime), so going back within that time shows the old End date, status and End date chip counts until a new sort, filter or grouping asks again (Atlas LB-845, LB-846, LB-847) | fe:clavia/repository/RepositoryDocumentPage.tsx "void doc.refetch()" | slice.repository-end-date-list-and-menu |
 | rule-differs:legal-repository-import.add-from-device.r.leaving-while-files-are-sent | rule-differs | legal-repository-import.add-from-device.r.leaving-while-files-are-sent | the rule names no group size for add-files; each part sent through the uploader is imported (add-files) as soon as it is sent, so a person who leaves part way loses only the files not yet sent (Atlas LB-811) | on main, files are grouped into parts of SEND_PART (3) before each add-files call, so a part of up to 3 files is added in one call; the backend's 14 Nov fix (Atlas LB-811, backend PR unify-apps/uacode#61393) wants one add-files call per file, made as each file finishes uploading, the first call starting the batch and every later call joining it with `batch` | fe:data/repositoryImport.ts "export const SEND_PART = 3" | slice.repository-import-add-files-per-file |
 | rule-differs:screen.repository-details.how-records-open | rule-differs | screen.repository-details | The switcher opens another document in place: When a Legal user picks a document in the switcher (opened from the document's name), the system shall open that document's details page in place; the switcher lists documents by name with "<Counterparty> · <Type>", narrows as its search is typed, and says "No documents match." when nothing does. | the app has no Repository details page and no switcher, so no record opens another document in place; the rail still holds the old Vault item, hidden this phase, and no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-details-switcher |

@@ -1401,6 +1401,45 @@ then:
 proof: none
 ```
 
+#### legal-repository-document.r.the-counterparty-chip-offers-no-counterparty · The Counterparty chip offers "No counterparty", last
+**Where** some added document has no counterparty, **the system shall** offer "No counterparty" in the Counterparty chip, after the names, with the number of documents that have none, and a tick on it shall match those documents as any other value matches its own; a counterparty with no letter or digit, such as "-", counts as none, in the chip and in the "No counterparty" group alike.
+
+```rule
+id: legal-repository-document.r.the-counterparty-chip-offers-no-counterparty
+ears: optional
+uses: []
+cases: [empty-input, filter]
+states: []
+level: edge
+status: unknown
+decision: none
+questions: [q.legal-repository-document-no-counterparty-in-the-chip]
+examples: [legal-repository-document.x.four-with-no-counterparty]
+proofs: []
+sources:
+  - proto:src/repository.js "none: 'No counterparty', order: (v) => v ? 0 : 1"
+  - pm:request-2026-11-12-repository.md "Every counterparty that appears on at least one document, A–Z, each with its count."
+  - pm:request-2026-11-12-repository.md "Documents with no counterparty, or no type found, fall into a group of their own"
+```
+
+The PM request lists the names in use and is silent on documents with none, while the grouped list
+gives them a group of their own; the prototype's chip lists "No counterparty" after the names. The
+rule waits on its question (Atlas LB-848).
+
+```example
+id: legal-repository-document.x.four-with-no-counterparty
+rules: [legal-repository-document.r.the-counterparty-chip-offers-no-counterparty]
+case: empty-input
+states: []
+given:
+  - 3 documents name Acme Corp, 4 name no counterparty, and 1 was read with a counterparty of "-"
+when: a Legal user opens the Counterparty chip and ticks No counterparty
+then:
+  - the chip offers Acme Corp 3, then No counterparty 5, and no "-"
+  - the list shows the 5 documents with no counterparty, and the chip reads "Counterparty: No counterparty"
+proof: none
+```
+
 #### legal-repository-document.r.all-n-clears-filters-only · "All N" counts what the person can see and clears only the filters
 **When** a Legal user clicks "All N", **the system shall** clear every filter and keep the search, the grouping and the sort; N is the number of documents the person can see.
 
@@ -2657,6 +2696,20 @@ default_if_no_answer: DocuSign's completion date for the envelope, whatever the 
 door: two-way
 level: main
 who: [engineering]
+status: open
+answer: none
+```
+
+```question
+id: q.legal-repository-document-no-counterparty-in-the-chip
+blocks: [legal-repository-document.r.the-counterparty-chip-offers-no-counterparty]
+ask: Some documents have no counterparty, and the grouped list puts them in a "No counterparty" group. Does the Counterparty chip offer "No counterparty" too, so a person can list only those documents? A counterparty read as "-" (no letter or digit) would count as none.
+options: [yes, "No counterparty" after the names with its count, a tick lists the documents with none, and a "-" counts as none; no, the chip offers only the names in use, as the request says]
+recommended: yes, "No counterparty" after the names with its count, a tick lists the documents with none, and a "-" counts as none
+default_if_no_answer: yes, "No counterparty" after the names with its count, a tick lists the documents with none, and a "-" counts as none
+door: two-way
+level: edge
+who: [product]
 status: open
 answer: none
 ```

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_SORT,
+  NO_COUNTERPARTY,
   NO_FILTERS,
   REPOSITORY_DELETE,
   REPOSITORY_DOWNLOAD,
@@ -12,6 +13,7 @@ import {
   chipLabel,
   endDateValues,
   formatDay,
+  isNoCounterparty,
   isRepositoryListRead,
   listParams,
   mergeNamesPage,
@@ -117,6 +119,18 @@ describe('the list in the address (legal-repository-document.r.the-list-loads-as
     expect(plain.toString()).toBe('')
   })
 
+  it('keeps a "No counterparty" tick (an empty cp) through the address and back (LB-848)', () => {
+    const state: RepositoryUrlState = { filters: { ...NO_FILTERS, counterparty: ['Acme Corp', ''] }, q: '', sort: DEFAULT_SORT, group: '' }
+    const out = writeRepositoryUrl(url(''), state)
+    expect(out.toString()).toBe('cp=Acme+Corp&cp=')
+    expect(readRepositoryUrl(out).filters.counterparty).toEqual(['Acme Corp', ''])
+    expect(readRepositoryUrl(url('cp=')).filters.counterparty).toEqual([''])
+    expect(readRepositoryUrl(url('cp=&cp=')).filters.counterparty).toEqual([''])
+    expect(activeFilterCount(readRepositoryUrl(url('cp=')).filters)).toBe(1)
+    // an empty value in any other chip is still dropped
+    expect(readRepositoryUrl(url('type=&status=')).filters).toEqual(NO_FILTERS)
+  })
+
   it('counts the ticked values, a custom range as one', () => {
     expect(activeFilterCount(NO_FILTERS)).toBe(0)
     expect(activeFilterCount({ ...NO_FILTERS, type: ['msa'], endDate: { windows: ['none'], from: '2026-01-01', to: '2026-01-02' } })).toBe(3)
@@ -137,6 +151,10 @@ describe('List params from the address (the backend contract)', () => {
       limit: 25,
     })
   })
+  it('sends the "No counterparty" tick as counterparty [\'\'] (LB-848)', () => {
+    expect(listParams(readRepositoryUrl(url('cp=')), '2026-11-14', { offset: 0 }).filters.counterparty).toEqual([''])
+    expect(listParams(readRepositoryUrl(url('cp=Acme&cp=')), '2026-11-14', { offset: 0 }).filters).toEqual({ ...NO_FILTERS, counterparty: ['Acme', ''] })
+  })
   it('names one group to read its rows, and never a group without grouping', () => {
     expect(listParams(state, '2026-11-14', { offset: 0, group: 'Acme Corp' }).group).toBe('Acme Corp')
     // '' is the "No counterparty" group to List, so it is sent as is
@@ -150,6 +168,14 @@ describe('a chip says its name, the first value and " +N" (legal-repository-docu
     expect(chipLabel('Type', [])).toBe('Type')
     expect(chipLabel('Type', ['MSA'])).toBe('Type: MSA')
     expect(chipLabel('Type', ['MSA', 'DPA', 'SoW'])).toBe('Type: MSA +2')
+  })
+  it('the Counterparty chip with only "No counterparty" ticked', () => {
+    expect(chipLabel('Counterparty', [NO_COUNTERPARTY])).toBe('Counterparty: No counterparty')
+    expect(isNoCounterparty('')).toBe(true)
+    expect(isNoCounterparty(' - ')).toBe(true)
+    expect(isNoCounterparty('—')).toBe(true)
+    expect(isNoCounterparty('3M')).toBe(false)
+    expect(isNoCounterparty('Société Générale')).toBe(false)
   })
   it('the End date chip: windows, then the range', () => {
     expect(endDateValues({ windows: ['next90'], from: '2025-01-02', to: '2025-02-05' })).toEqual(['In the next 90 days', '2 Jan 2025 – 5 Feb 2025'])
@@ -210,6 +236,39 @@ describe("List's answer", () => {
     expect(p.ok).toBe(true)
     if (!p.ok) return
     expect(p.facets.source.map((f) => f.value)).toEqual(['clavia', 'device-upload', 'google-drive', 'sharepoint'])
+  })
+
+  it('keeps the "No counterparty" value (\'\') in the Counterparty chip, last, whatever order the server sends (LB-848)', () => {
+    const p = parseListAnswer({
+      response: {
+        ok: true,
+        rows: [],
+        facets: {
+          counterparty: [
+            { value: '', label: 'No counterparty', count: 4 },
+            { value: 'Acme Corp', label: 'Acme Corp', count: 2 },
+            { value: 'Birch Labs', count: 1 },
+          ],
+        },
+      },
+    })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.facets.counterparty).toEqual([
+      { value: 'Acme Corp', label: 'Acme Corp', count: 2 },
+      { value: 'Birch Labs', label: 'Birch Labs', count: 1 },
+      { value: '', label: 'No counterparty', count: 4 },
+    ])
+  })
+
+  it('never shows a "-" counterparty as a name: an older List\'s "-" reads "No counterparty" (LB-848)', () => {
+    const p = parseListAnswer({ response: { ok: true, rows: [], facets: { counterparty: [{ value: '-', label: '-', count: 3 }, { value: 'Acme Corp', count: 1 }] } } })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.facets.counterparty).toEqual([
+      { value: 'Acme Corp', label: 'Acme Corp', count: 1 },
+      { value: '-', label: 'No counterparty', count: 3 },
+    ])
   })
 
   it('takes {ok:false, error} as a refusal with its reason', () => {

@@ -1,9 +1,18 @@
 // What the Repository list draws, decided without a component in the way so it can be tested
 // (the app's tests run in node, with no DOM).
-import { formatDay, type RepositoryGroup, type RepositoryGroupBy, type RepositorySort, type RepositorySortField } from '@/data/repository'
+import { NO_COUNTERPARTY, formatDay, isNoCounterparty, type RepositoryGroup, type RepositoryGroupBy, type RepositorySort, type RepositorySortField } from '@/data/repository'
 
 /** A group's key, as the list keeps it open/closed/loading by (legal-repository-document.r.one-level-of-grouping). */
 export const groupKey = (g: RepositoryGroup) => g.value || '~none'
+
+/**
+ * A group header's name: a Counterparty group with no letter or digit (blank, or a stored "-") is
+ * "No counterparty", never "-" (legal-repository-document.r.one-level-of-grouping, LB-848).
+ */
+export function groupName(groupBy: RepositoryGroupBy | '', g: RepositoryGroup): string {
+  if (groupBy === 'counterparty' && isNoCounterparty(g.name || g.value)) return NO_COUNTERPARTY
+  return g.name || g.value
+}
 
 export interface RepositoryColumn {
   key: 'name' | 'counterparty' | 'type' | 'status' | 'endDate' | 'source'

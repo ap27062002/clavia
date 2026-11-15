@@ -106,6 +106,14 @@ export interface RepositoryFilters {
   endDate: { windows: EndWindow[]; from: string; to: string }
 }
 
+/**
+ * A counterparty with no letter or digit (blank, or "-") is no counterparty: one "No counterparty"
+ * group and one "No counterparty" value in the Counterparty chip, last, sent to List as `''`
+ * (legal-repository-document.r.a-value-not-found-stays-blank, LB-848).
+ */
+export const NO_COUNTERPARTY = 'No counterparty'
+export const isNoCounterparty = (v: string) => !/[\p{L}\p{N}]/u.test(v)
+
 export const NO_FILTERS: RepositoryFilters = { counterparty: [], type: [], status: [], source: [], endDate: { windows: [], from: '', to: '' } }
 
 export interface RepositoryListParams {
@@ -493,6 +501,8 @@ const oneOf = <T extends string>(set: readonly T[]) => (v: string): v is T => (s
 
 export function readRepositoryUrl(params: URLSearchParams): RepositoryUrlState {
   const all = (name: string) => uniq(params.getAll(name).map((s) => s.trim()).filter(Boolean))
+  // `cp=` (an empty value) is the "No counterparty" tick, kept so a reload or a shared link keeps it
+  const counterparty = uniq(params.getAll(PARAM.counterparty).map((s) => s.trim()))
   let from = params.get(PARAM.from) ?? ''
   let to = params.get(PARAM.to) ?? ''
   // a range needs both days; a range given backwards is the same range (a-custom-range-includes-both-ends)
@@ -506,7 +516,7 @@ export function readRepositoryUrl(params: URLSearchParams): RepositoryUrlState {
   const group = params.get(PARAM.group) ?? ''
   return {
     filters: {
-      counterparty: all(PARAM.counterparty),
+      counterparty,
       type: all(PARAM.type).filter(oneOf(REPOSITORY_TYPES)),
       status: all(PARAM.status).filter(oneOf(REPOSITORY_STATUSES)),
       source: all(PARAM.source).filter(oneOf(REPOSITORY_SOURCES)),
@@ -654,7 +664,11 @@ function toFacets(raw: unknown): RepositoryFacets {
   // (legal-repository-document.r.a-chip-offers-only-values-in-use)
   const name = (f: RepositoryFacet) => (f.label !== f.value ? f.label : ((SOURCE_LABEL as Record<string, string>)[f.value] ?? f.label))
   const source = list('source').sort((a, b) => name(a).localeCompare(name(b), undefined, { sensitivity: 'base' }))
-  return { counterparty: list('counterparty'), type: list('type'), status: list('status'), source, endDate: list('endDate') }
+  // "No counterparty" (value '') sits last, after the names A to Z, as the prototype's chip has it (LB-848)
+  const counterparty = list('counterparty')
+    .map((f) => (isNoCounterparty(f.value) ? { ...f, label: NO_COUNTERPARTY } : f))
+    .sort((a, b) => Number(isNoCounterparty(a.value)) - Number(isNoCounterparty(b.value)))
+  return { counterparty, type: list('type'), status: list('status'), source, endDate: list('endDate') }
 }
 
 export const NO_FACETS: RepositoryFacets = { counterparty: [], type: [], status: [], source: [], endDate: [] }
