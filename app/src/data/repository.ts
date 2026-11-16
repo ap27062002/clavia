@@ -73,15 +73,29 @@ export const SOURCE_LABEL: Record<RepositorySource, string> = {
   clavia: 'Clavia',
 }
 
-/** The End date windows, in the chip's order (legal-repository-document.r.end-date-windows-count-from-today). */
-export const END_WINDOWS = ['next90', 'later', 'passed', 'none'] as const
+/**
+ * The End date windows, in the chip's order, status first (legal-repository-document.r.end-date-windows-count-from-today,
+ * since Atlas LB-888). Each document falls into exactly one; Custom range… is not one of these,
+ * and is drawn after them (EndDateMenu).
+ */
+export const END_WINDOWS = ['ended', 'next30', 'next31to90', 'later', 'none'] as const
 export type EndWindow = (typeof END_WINDOWS)[number]
 export const END_WINDOW_LABEL: Record<EndWindow, string> = {
-  next90: 'In the next 90 days',
+  ended: 'Already ended',
+  next30: 'Next 30 days',
+  next31to90: 'Next 31–90 days',
   later: 'Later',
-  passed: 'Already passed',
-  none: 'No end date of its own',
+  none: 'No end date',
 }
+
+/**
+ * The windows LB-888 replaced, read from a bookmarked or shared URL (feat.repository-list.scope.same-as-intake:
+ * the URL keeps the chosen windows). `passed` ("Already passed") is the closest of the new five
+ * (`ended`, which now also covers a Terminated document whatever its End date) and is kept;
+ * `next90` ("In the next 90 days") spanned what are now two windows (`next30` and `next31to90`)
+ * with no way to tell which the old tick meant, so it is dropped rather than guessed at.
+ */
+const LEGACY_END_WINDOW: Partial<Record<string, EndWindow>> = { passed: 'ended' }
 
 export const SORT_FIELDS = ['name', 'counterparty', 'type', 'status', 'endDate', 'signedDate', 'source', 'createdOn', 'lastUpdated'] as const
 export type RepositorySortField = (typeof SORT_FIELDS)[number]
@@ -508,7 +522,9 @@ export function readRepositoryUrl(params: URLSearchParams): RepositoryUrlState {
       type: all(PARAM.type).filter(oneOf(REPOSITORY_TYPES)),
       status: all(PARAM.status).filter(oneOf(REPOSITORY_STATUSES)),
       source: all(PARAM.source).filter(oneOf(REPOSITORY_SOURCES)),
-      endDate: { windows: all(PARAM.end).filter(oneOf(END_WINDOWS)), from, to },
+      // a bookmark or shared link from before LB-888 may hold an old window value: map the one
+      // that still means something (`passed` -> `ended`) and drop the one that does not (`next90`)
+      endDate: { windows: uniq(all(PARAM.end).map((w) => LEGACY_END_WINDOW[w] ?? w)).filter(oneOf(END_WINDOWS)), from, to },
     },
     q: params.get(PARAM.q) ?? '',
     sort,

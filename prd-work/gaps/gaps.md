@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**367 confirmed, 0 still to check, 445 dropped.**
+**369 confirmed, 0 still to check, 445 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 362 |
+| normal | 364 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 221 |
+| rule-differs | 222 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -89,6 +89,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-844-publish-after-live | 1 |
 | slice.lb-864-upload-corner-card-resume | 1 |
 | slice.lb-868-sign-in-fixes | 2 |
+| slice.lb-888-end-date-filter-options | 1 |
 | slice.lb-889-apply-leaves-their-changes-as-they-are | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
@@ -244,7 +245,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 133 |
-| part-6-vault | 70 |
+| part-6-vault | 72 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -258,7 +259,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (362)
+## Confirmed: normal (364)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -556,6 +557,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.design-header-3 | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | each group header shows a chevron, a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type) and the group's name in a heavier (semibold) weight, as the design draws them (pm:answers.md "a building before each counterparty group and layers before each type group"; Atlas LB-853, QA: the group header icons, the bolding) | after #664 the header was 42px tall against the design's 60px row, its chevron faint and its picture 14px in the darker grey where the design has a dark chevron and a 20px light grey picture, its name 13.5px where the design's is 14px, its count as big as the name, and a second line sat on the column heads' line above the first header | fe:clavia/repository/RepositoryListScreen.tsx "<path d={GROUP_PICTURE_PATHS.building} />" | slice.repository-list-group-rows-3 |
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.picture-and-weight | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | each group header shows a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type), the group's name in a heavier (semibold) weight (pm:answers.md "a building before each counterparty group and layers before each type group"; Atlas LB-853) | a group header showed the chevron, then the name at the row's medium weight, with no picture | fe:clavia/repository/RepositoryListScreen.tsx "<GroupKindIc by={state.group} />" | slice.repository-list-group-look |
 | rule-differs:legal-repository-document.r.a-value-not-found-stays-blank.dash | rule-differs | legal-repository-document.r.a-value-not-found-stays-blank | a counterparty the document does not support stays blank, and documents with none share one No counterparty group (pm:request-2026-11-12-repository.md "If a value is not found in the document, the field stays blank."; Atlas LB-848) | the Check automation stored "-" for a counterparty it did not find, and the list drew a "-" group beside the No counterparty group | fe:clavia/repository/repositoryView.ts "a Counterparty group with no letter or digit" | slice.repository-list-no-counterparty |
+| rule-differs:legal-repository-document.r.end-date-windows-count-from-today.windows-ignore-status | rule-differs | legal-repository-document.r.end-date-windows-count-from-today | the End date chip offers, in order, with Custom… last: Already ended (every Expired or Terminated document, whatever its End date), Next 30 days, Next 31–90 days, Later (all three only for a document neither Expired nor Terminated), and No end date (End date blank and not Terminated); every document falls into exactly one of the five, so their counts add to the total (dec.2026-11-16.end-date-filter-adds-status, Atlas LB-888) | on main, END_WINDOWS/END_WINDOW_LABEL (fe:data/repository.ts) only look at the stored End date: next90 (0-90 days), later (beyond 90), passed (before today), none (blank), with no status check at all, so a Terminated or Expired document with a future End date is miscounted as due soon, and the same end date can read differently depending on status alone | pm:request-2026-11-16-repository-qa.md "Expected options, in this order: 1. Already ended: includes both Expired and Terminated documents, whatever their end date." | slice.lb-888-end-date-filter-options |
 | rule-differs:legal-repository-document.r.one-level-of-grouping.design-indent-and-dividers-3 | rule-differs | legal-repository-document.r.one-level-of-grouping | each header is followed by its documents, indented under it (pm:request-2026-11-12-repository.md "each followed by its documents, indented under it."), as the design draws them: 46px in, a full-width line under the header, and the line between two documents of one group starting where they do (Atlas LB-853, QA: the indentation, the dividers) | after #654 a document under a header was 24px in, no line separated the header from its first document, and the lines between two documents of one group ran the full width | fe:clavia/repository/repository.css ".pb-row.is-in-grp .pb-td-name { padding-left: 46px; }" | slice.repository-list-group-rows-3 |
 | rule-differs:legal-repository-document.r.one-level-of-grouping.indent | rule-differs | legal-repository-document.r.one-level-of-grouping | each group header is followed by its documents indented under it (pm:request-2026-11-12-repository.md "each followed by its documents, indented under it."; Atlas LB-853) | a grouped list drew each document row flush left, its document icon under the group header's chevron, not indented under the group | fe:clavia/repository/RepositoryListScreen.tsx "inGroup = false," | slice.repository-list-group-indent |
 | rule-differs:legal-repository-document.r.status-and-source-show-their-icon.status-marks | rule-differs | legal-repository-document.r.status-and-source-show-their-icon | the Repository's status marks follow the design: Active a filled green circle with a white check, Expired a grey circle with a dash, Terminated a filled red circle with an ✕; the Intake list keeps its own (pm:answers.md "Yes, recommended option"; Atlas LB-854) | the list, the Status filter and the details page drew the Intake list's marks: Active an outlined, half filled green circle, Expired a filled grey circle with a check, Terminated a pale outlined circle with an × | fe:clavia/repository/marks.tsx "Active green with a tick, Expired grey with a dash, Terminated red with a cross (LB-854)." | slice.repository-list-status-marks |
