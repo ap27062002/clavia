@@ -8,13 +8,16 @@
 // user id, named through `usePeople` and `personName` in `./intakeRecords`.
 
 /**
- * The Legal Brain app roles that count as legal for Open in Word: Legal, and the two Admin
- * roles. The same ids Legal Document | SharePoint (v7) checks the caller's app roles against, by id only.
+ * The app roles that count as legal for Open in Word: Legal, and the two Admin roles. All three are
+ * the Clavia Legal App's own roles (app-7d0745e1e831), so they keep their ids when the app moves to
+ * another environment by changeset. Never a tenant-wide role: those differ per environment
+ * (prd-work/findings, F-2026-11-17-597393). Legal Document | SharePoint checks the caller's
+ * app roles against the same ids, by id only.
  */
 export const LEGAL_ROLE_IDS: ReadonlySet<string> = new Set([
   '6ae6e7c2bb03e47586493e1f', // Legal
-  '66f6619ee1b7374cd11869e1', // Admin
-  '69d62dc61f85b1915f7de6fd', // Admin
+  '6ae5d9479bb47a32e2e92165', // Admin (the app's Admin role)
+  '6ae6e7c19bb47a32e2e9219a', // Admin (the app's Teams by Roles Admin)
 ])
 
 /**
@@ -27,12 +30,13 @@ export function isLegalUser(roleIds: readonly string[] | undefined): boolean {
 }
 
 /**
- * The Admin app roles: a legal admin, for Email with Outlook. The same ids Legal Email | Create
- * checks the caller's app roles against; the member record is not read.
+ * The Admin app roles: a legal admin, for Email with Outlook. Both are the Clavia Legal App's own
+ * roles, same id on every environment; never a tenant-wide Admin role. The same ids Legal Email |
+ * Create checks the caller's app roles against; the member record is not read.
  */
 export const ADMIN_ROLE_IDS: ReadonlySet<string> = new Set([
-  '66f6619ee1b7374cd11869e1', // Admin
-  '69d62dc61f85b1915f7de6fd', // Admin
+  '6ae5d9479bb47a32e2e92165', // Admin (the app's Admin role)
+  '6ae6e7c19bb47a32e2e9219a', // Admin (the app's Teams by Roles Admin)
 ])
 
 /**
@@ -84,8 +88,8 @@ export function requestView(me: {
 }
 
 /**
- * The Admin role of the app's Teams by Roles model (Admin, Senior, Junior), on orbit. Not the
- * workspace Admin roles in `ADMIN_ROLE_IDS`, and not the chat-sharing Admin in `CHAT_ROLES`.
+ * The Admin role of the app's Teams by Roles model (Admin, Senior, Junior), on orbit. Also one of
+ * the two `ADMIN_ROLE_IDS`; `isLegalAdmin` asks for it together with the Legal team.
  */
 export const TEAM_ADMIN_ROLE_ID = '6ae6e7c19bb47a32e2e9219a'
 

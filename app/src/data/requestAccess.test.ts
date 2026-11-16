@@ -9,8 +9,9 @@ const LEGAL_TEAM = '6ae6e719bb03e47586493e1c'
 const NON_LEGAL_TEAM = '6ae6e719bb03e47586493e1d'
 const LEGAL_ROLE = '6ae6e7c2bb03e47586493e1f'
 const ADMIN = '6ae6e7c19bb47a32e2e9219a' // the Teams by Roles Admin
-const WORKSPACE_ADMIN = '66f6619ee1b7374cd11869e1'
-const CHAT_ADMIN = '6ae5d9479bb47a32e2e92165'
+// The app's own Admin role (Clavia Legal App, app-7d0745e1e831), the one the chat-sharing dialog
+// also grants. It counts for Email with Outlook and Open in Word (ADMIN_ROLE_IDS), not here.
+const APP_ADMIN = '6ae5d9479bb47a32e2e92165'
 
 const legalAdmin = { teamIds: [LEGAL_TEAM], roleIds: [ADMIN] }
 
@@ -19,9 +20,8 @@ describe('isLegalAdmin: Legal team and Admin role, both', () => {
     expect(isLegalAdmin(legalAdmin)).toBe(true)
     expect(isLegalAdmin({ teamIds: [NON_LEGAL_TEAM, LEGAL_TEAM], roleIds: [LEGAL_ROLE, ADMIN] })).toBe(true)
   })
-  it('is not with a workspace Admin or the chat-sharing Admin, even on the Legal team', () => {
-    expect(isLegalAdmin({ teamIds: [LEGAL_TEAM], roleIds: [WORKSPACE_ADMIN] })).toBe(false)
-    expect(isLegalAdmin({ teamIds: [LEGAL_TEAM], roleIds: [CHAT_ADMIN] })).toBe(false)
+  it("is not with the app's Admin role (the chat-sharing Admin), even on the Legal team", () => {
+    expect(isLegalAdmin({ teamIds: [LEGAL_TEAM], roleIds: [APP_ADMIN] })).toBe(false)
   })
   it('is not with only one of the two', () => {
     expect(isLegalAdmin({ teamIds: [], roleIds: [ADMIN] })).toBe(false) // Admin off the Legal team

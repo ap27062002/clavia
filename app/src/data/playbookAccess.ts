@@ -75,7 +75,7 @@ export function mayDeletePlaybook(row: Pick<PlaybookRow, 'ownerUserId'>, me: Vie
  * May this person create a playbook (obj-lb-playbook.c.may-create: "the person holds a Legal
  * role: Admin, Senior or Junior. A Non-Legal person may not")? The same test the server's create
  * gate applies (obj-lb-playbook.create.r.only-the-legal-team-creates): the caller holds the
- * Legal app role or one of the two workspace Admin roles (`isLegalUser`, `LEGAL_ROLE_IDS`).
+ * Legal app role or one of the app's two Admin roles (`isLegalUser`, `LEGAL_ROLE_IDS`).
  * Team membership is not read: the server does not read it, so a screen that did would hide
  * New Playbook from people the server lets create, or show it to people it refuses. Decides
  * whether New Playbook is drawn (obj-lb-playbook.create.r.non-legal-people-see-no-new-playbook).

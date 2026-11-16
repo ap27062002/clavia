@@ -17,7 +17,7 @@ const request = {
 // The prompt is the PM's for legal admins and the request's assignee only (q.legal-comment-word-tag-who-is-asked:
 // "Lawyer admin and assignee"). `legal` here is a legal admin; Ana is the assignee; Mia is another lawyer.
 const LEGAL_ROLE = '6ae6e7c2bb03e47586493e1f'
-const ADMIN_ROLE = '66f6619ee1b7374cd11869e1'
+const ADMIN_ROLE = '6ae5d9479bb47a32e2e92165'
 const legal = { userId: 'u-admin', roleIds: [ADMIN_ROLE], teamIds: [], rolesKnown: true }
 
 describe('a Word mention is drawn as the words Word shows', () => {
@@ -118,7 +118,7 @@ describe('wordTagsToAsk', () => {
   })
 
   it('asks a legal admin, by either Admin role, or as the Legal team\'s Admin', () => {
-    expect(wordTagsToAsk({ ...legal, roleIds: ['69d62dc61f85b1915f7de6fd'] }, c, request)).toHaveLength(1)
+    expect(wordTagsToAsk({ ...legal, roleIds: ['6ae6e7c19bb47a32e2e9219a'] }, c, request)).toHaveLength(1)
     const teamAdmin = { userId: 'u-lead', roleIds: [LEGAL_ROLE, '6ae6e7c19bb47a32e2e9219a'], teamIds: ['6ae6e719bb03e47586493e1c'], rolesKnown: true }
     expect(wordTagsToAsk(teamAdmin, c, request)).toHaveLength(1)
   })

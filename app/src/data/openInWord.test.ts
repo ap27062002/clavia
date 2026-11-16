@@ -8,8 +8,8 @@ import { isLegalUser } from '@/data/members'
 describe('isLegalUser (r.who-may)', () => {
   it('is true for the Legal or an Admin app role only', () => {
     expect(isLegalUser(['6ad80beb1459405421d1ee80', '6ae6e7c2bb03e47586493e1f'])).toBe(true)
-    expect(isLegalUser(['66f6619ee1b7374cd11869e1'])).toBe(true)
-    expect(isLegalUser(['69d62dc61f85b1915f7de6fd'])).toBe(true)
+    expect(isLegalUser(['6ae5d9479bb47a32e2e92165'])).toBe(true)
+    expect(isLegalUser(['6ae6e7c19bb47a32e2e9219a'])).toBe(true)
     expect(isLegalUser(['6ad80beb1459405421d1ee80'])).toBe(false)
     expect(isLegalUser([])).toBe(false)
     expect(isLegalUser(undefined)).toBe(false)

@@ -9,8 +9,8 @@ describe('canEmail (legal-email.create.r.who-may)', () => {
     expect(canEmail({ userId: '116396', roleIds: ['6ad80beb1459405421d1ee80'] }, '116396')).toBe(true)
   })
   it('lets a legal admin (the Admin app role) email from any request', () => {
-    expect(canEmail({ userId: '51870', roleIds: ['66f6619ee1b7374cd11869e1'] }, '116396')).toBe(true)
-    expect(canEmail({ userId: '51870', roleIds: ['69d62dc61f85b1915f7de6fd'] }, undefined)).toBe(true)
+    expect(canEmail({ userId: '51870', roleIds: ['6ae5d9479bb47a32e2e92165'] }, '116396')).toBe(true)
+    expect(canEmail({ userId: '51870', roleIds: ['6ae6e7c19bb47a32e2e9219a'] }, undefined)).toBe(true)
   })
   it('refuses a lawyer not assigned, and anyone else', () => {
     expect(canEmail({ userId: '7', roleIds: ['6ae6e7c2bb03e47586493e1f'] }, '116396')).toBe(false)
@@ -49,8 +49,20 @@ describe('approved versions', () => {
   })
 })
 
+// The two tenant-wide UAT "Admin" roles the Nov 1 work copied by mistake, and the app's own
+// Admin roles that replace them (F-2026-11-17-597393). Until Legal Email | Create is
+// changed on orbit and re-exported, its export still holds the old ids; the map lets the parity
+// test below hold both before and after that change.
+const TENANT_WIDE_TO_APP: Record<string, string> = {
+  '66f6619ee1b7374cd11869e1': '6ae5d9479bb47a32e2e92165',
+  '69d62dc61f85b1915f7de6fd': '6ae6e7c19bb47a32e2e9219a',
+}
+
 describe('the Admin role ids the app draws the Outlook icon for', () => {
-  it('are exactly the ones Legal Email | Create checks (its newest export in backend/)', () => {
+  it("are the app's own roles, never the tenant-wide ones", () => {
+    for (const old of Object.keys(TENANT_WIDE_TO_APP)) expect(ADMIN_ROLE_IDS.has(old)).toBe(false)
+  })
+  it('are, role for role, the ones Legal Email | Create checks (its newest export in backend/)', () => {
     const dir = resolve(__dirname, '../../../backend/entities/WORKFLOW_DEFINITION')
     const newest = readdirSync(dir)
       .filter((f) => f.startsWith('6ae729e16db84f2d754854ee_'))
@@ -58,6 +70,6 @@ describe('the Admin role ids the app draws the Outlook icon for', () => {
       .at(-1)!
     const code = readFileSync(resolve(dir, newest), 'utf8')
     const server = /Set ADMIN_ROLES = \[([^\]]*)\]/.exec(code)?.[1]?.match(/[0-9a-f]{24}/g) ?? []
-    expect([...server].sort()).toEqual([...ADMIN_ROLE_IDS].sort())
+    expect(server.map((id) => TENANT_WIDE_TO_APP[id] ?? id).sort()).toEqual([...ADMIN_ROLE_IDS].sort())
   })
 })

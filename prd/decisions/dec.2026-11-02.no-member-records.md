@@ -29,7 +29,7 @@ may_change_if: roles beyond the app's Legal role are added
 ## 3. Why
 **Who someone is.** The signed-in platform user (`RUN.userId` on the server, the session in the app). No member row is read to find them.
 
-**Who is legal.** Whoever holds an app Legal role (`6ae6e7c2bb03e47586493e1f`, `66f6619ee1b7374cd11869e1`, `69d62dc61f85b1915f7de6fd`), read with the platform's roles read. This replaces a member row's `side` and `role` in Change Comment, Word Comments and the review automations. It is the same test Get Request (gated) uses.
+**Who is legal.** Whoever holds an app Legal role (`6ae6e7c2bb03e47586493e1f`, `6ae5d9479bb47a32e2e92165`, `6ae6e7c19bb47a32e2e9219a`), read with the platform's roles read. This replaces a member row's `side` and `role` in Change Comment, Word Comments and the review automations. It is the same test Get Request (gated) uses. **Corrected 2026-11-17:** the two Admin ids were first written as two tenant-wide UAT "Admin" roles (`66f6619ee1b7374cd11869e1`, `69d62dc61f85b1915f7de6fd`), copied from what the UAT test user held; they are not roles of the app, so they do not travel by changeset and nobody on QA holds them. The app's own roles keep their ids from UAT to QA (pm:answers.md "the role IDs and team IDs and admin IDs and everything will remain same"), so the two Admin ids are now the app's Admin role and its Teams by Roles Admin role (q.app-role-ids-are-the-apps-own).
 
 **Who may read a request** is unchanged: dec.2026-10-31.simple-request-accessibility (legal; the submitter; the deal team once submitted).
 

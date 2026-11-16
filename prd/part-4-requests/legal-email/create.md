@@ -57,7 +57,9 @@ sources:
 ```
 
 **Who is a legal admin.** The screen and `Legal Email | Create` both read it from the signed-in
-user's app role, the Admin role, and never from a member record; the assignee is
+user's app role, one of the app's own two Admin roles (`6ae5d9479bb47a32e2e92165`, the Admin role,
+and `6ae6e7c19bb47a32e2e9219a`, the Teams by Roles Admin), and never from a member record or a
+tenant-wide role (pm:answers.md "should have been taken from the app roles and teams itself"); the assignee is
 `legal-request.f.assignee`'s user id. The choice was made on 2026-11-01 by Harshal Kotti, as for Open in
 Word (prd-work/findings.md, "Email with Outlook knows a legal admin by app role").
 
@@ -708,6 +710,19 @@ None: this action reaches no part-way state.
 | legal-email.create.t.open-in-outlook | screen.request-page.email-review-open-in-outlook | Open in Outlook | puts a draft in Outlook with the chosen versions attached, opens it in a new tab, and writes "Draft created" on the thread; nothing is sent | legal-email.create.r.writes-the-draft-created-line | yes |
 
 ## 8. Open questions
+
+```question
+id: q.app-role-ids-are-the-apps-own
+blocks: [legal-email.create.r.who-may]
+ask: The screens and the server told a legal admin by two tenant-wide UAT "Admin" roles (66f6619ee1b7374cd11869e1, 69d62dc61f85b1915f7de6fd), taken from what the UAT test user held. They are not roles of the app, so they do not move by changeset and nobody on QA holds them. Should every role and team id a who-may check reads be the app's own?
+options: [yes, the app's own roles, swapped 1:1: the Admin role 6ae5d9479bb47a32e2e92165 and the Teams by Roles Admin role 6ae6e7c19bb47a32e2e9219a (recommended); keep the tenant-wide roles and add QA's own tenant-wide ids]
+recommended: yes, the app's own roles, swapped 1:1: the Admin role 6ae5d9479bb47a32e2e92165 and the Teams by Roles Admin role 6ae6e7c19bb47a32e2e9219a
+default_if_no_answer: wait
+door: one-way
+who: the PM, Harshal Kotti
+status: answered
+answer: yes, the app's own roles, swapped 1:1, pm:answers.md "should have been taken from the app roles and teams itself". Harshal Kotti, 2026-11-17. Carried by legal-email.create.r.who-may and dec.2026-11-02.no-member-records
+```
 
 ```question
 id: q.legal-email-who-may

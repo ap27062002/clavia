@@ -1,0 +1,5 @@
+{
+  "slice": "slice.app-role-ids-are-the-apps-own",
+  "decision": "full",
+  "reasons": ["one-way door: permissions (who counts as Admin and legal)"]
+}

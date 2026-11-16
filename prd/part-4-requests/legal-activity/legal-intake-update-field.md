@@ -352,7 +352,7 @@ sources:
   - fe:data/members.ts "export function canAssign(me: { roleIds?: readonly string[]; teamIds?: readonly string[] }): boolean {"
 ```
 
-A **legal admin** is a person on the Legal team of the app on orbit (`6ae6e719bb03e47586493e1c`) who also holds the Admin role of its Teams by Roles model (`6ae6e7c19bb47a32e2e9219a`). Both, not either. The Legal role alone is not the team, a workspace Admin role is not that Admin, and neither is the chat-sharing Admin. The screens read the person's teams and roles from the platform session.
+A **legal admin** is a person on the Legal team of the app on orbit (`6ae6e719bb03e47586493e1c`) who also holds the Admin role of its Teams by Roles model (`6ae6e7c19bb47a32e2e9219a`). Both, not either. The Legal role alone is not the team, and the app's other Admin role (`6ae5d9479bb47a32e2e92165`, which the chat-sharing dialog also grants) is not that Admin. The screens read the person's teams and roles from the platform session.
 
 The screens follow this today: the status menu, Mark as Completed (on the list's row menu and on the request page's menu) and the due date are offered to the assignee and to a legal admin, and the assignee picker to a legal admin only; anyone else sees the value with no control. **The server holds the same line** from version 11 of `Legal Intake \| Update Field`: it reads the caller's roles (a failed read counts as not a legal admin) and teams, and refuses a status, stage or due change from anyone but the assignee or a legal admin, and an assignee change from anyone but a legal admin, writing nothing (`be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_12.json "Only a legal admin can assign a request, so nothing was changed."`). A call sent by hand is refused too.
 
