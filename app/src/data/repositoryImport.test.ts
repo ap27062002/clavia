@@ -360,6 +360,27 @@ describe('reading the answers: anything but ok === true is a refusal', () => {
     const t = parseStatus({ response: { ok: true, stepNo: 9 } })
     expect(t.ok && [t.stepNo, t.stepLabel]).toEqual([6, 'Extracting fields'])
   })
+  it('add-files refused while another upload of the caller runs carries busyBatch (Atlas LB-864)', () => {
+    const a = parseAddFiles({
+      response: { ok: false, error: 'Your upload of Contract.pdf and 8 more files is still in process…', busyBatch: 'b-busy' },
+    })
+    expect(a.ok).toBe(false)
+    if (a.ok) return
+    expect(a.error).toBe('Your upload of Contract.pdf and 8 more files is still in process…')
+    expect(a.busyBatch).toBe('b-busy')
+  })
+  it('an ordinary add-files refusal carries no busyBatch', () => {
+    const a = parseAddFiles({ response: { ok: false, error: 'The files could not be added.' } })
+    expect(a.ok).toBe(false)
+    if (a.ok) return
+    expect(a.busyBatch).toBeUndefined()
+  })
+  it('status with no batch answers the caller\'s own upload still running, by its batch (Atlas LB-864)', () => {
+    const running = parseStatus({ response: { ok: true, batch: 'b-running', total: 3, done: false } })
+    expect(running.ok && running.batch).toBe('b-running')
+    const nothing = parseStatus({ response: { ok: true, total: 0 } })
+    expect(nothing.ok && nothing.batch).toBeUndefined()
+  })
   it('reads the state words the server may send', () => {
     expect(stateOf('not-added')).toBe('not-added')
     expect(stateOf('not_added')).toBe('not-added')

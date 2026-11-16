@@ -194,16 +194,26 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
           if (stopped.current.has(key)) return
           setPart(i, next)
           if (!answer) return
-          if (answer.ok) calls.rereadList()
-          else patch(key, (b) => ({ ...b, error: answer.error }))
+          if (answer.ok) {
+            calls.rereadList()
+            return
+          }
+          patch(key, (b) => {
+            if (!answer.busyBatch) return { ...b, error: answer.error }
+            // add-files refused while another upload of this person's already runs: show the
+            // refusal, and switch this card to that upload so Cancel is one press away
+            // (Atlas LB-864, Pranshu's `busyBatch`)
+            return { ...b, error: answer.error, batch: answer.busyBatch, phase: 'checking', local: [], status: undefined }
+          })
         },
       })
       sending.current.set(key, run)
       void run.then((batch) => {
         if (stopped.current.has(key)) return
-        // every part is sent and added: the batch is checked to its end, or, when nothing reached
-        // the server, the card is finished
-        patch(key, (b) => ({ ...b, sending: false, phase: batch ? 'checking' : 'done' }))
+        // every part is sent and added: the batch is checked to its end (its own, or the other
+        // upload's a busyBatch refusal switched it to), or, when nothing reached the server at
+        // all, the card is finished
+        patch(key, (b) => ({ ...b, sending: false, phase: b.batch || batch ? 'checking' : 'done' }))
       })
       return true
     },
@@ -253,11 +263,31 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
     return () => clearInterval(t)
   }, [watched, poll])
 
-  // which drives are connected: status answers `sources` (with no batch, only them)
+  // on open, and again after a reload: status with no batch says which drives are connected
+  // (`sources`), and also answers the caller's own upload still running elsewhere, so its card
+  // comes back instead of the corner staying empty (Atlas LB-864, Pranshu's `batch`)
   useEffect(() => {
     let live = true
     void calls.status().then((a) => {
-      if (live && a.ok && a.sources) setSources(a.sources)
+      if (!live || !a.ok) return
+      if (a.sources) setSources(a.sources)
+      if (a.batch && !now.current.length) {
+        const key = `up-${++seq.current}`
+        setBatches([
+          {
+            key,
+            source: 'device-upload',
+            n: a.total,
+            skipped: 0,
+            batch: a.batch,
+            phase: a.done ? 'done' : 'checking',
+            sending: false,
+            local: [],
+            status: a,
+            pending: [],
+          },
+        ])
+      }
     })
     return () => {
       live = false

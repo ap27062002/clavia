@@ -12799,6 +12799,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-repository-import.r.the-card-shows-on-the-list-only.no-status-read-on-open",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-import.r.the-card-shows-on-the-list-only",
+   "part": "part-6-vault",
+   "target_says": "while a batch is processing, the card shows on the Repository list only, and shows again, as it now stands, when the uploader comes back to the list (survives a reload)",
+   "code_does": "on main, the corner card only ever came from a choice made in this tab: UploadEngine's mount effect called status with no batch only to read `sources` (the connected drives); a reload, or opening the list in a second tab, while the person's own upload kept running elsewhere showed no card at all, and add-files refused while that same upload ran with the ordinary 'could not be added' words, giving no way back to it",
+   "source": "fe:clavia/repository/RepositoryUploads.tsx \"which drives are connected: status answers `sources` (with no batch, only them)\"",
+   "severity": "normal",
+   "slice": "slice.lb-864-upload-corner-card-resume",
+   "feature": "feat.repository-add.scope.upload-files",
+   "level": "",
+   "status": "confirmed",
+   "reason": "Atlas LB-864 (Pranshu, backend PR, Import automation 6af6f0e9f3a78544d06d173a v21 on QA): status with no `batch` now also answers the caller's own upload still running (its batch id), and add-files' refusal while that upload runs carries `busyBatch`, that upload's batch. Pranshu's two UI asks on the ticket: (1) on open and after a reload, call status with no batch so a card still running comes back; (2) when add-files answers busyBatch, show that upload's card next to the refusal message, so Cancel is one click away. Fixed in RepositoryUploads.tsx (the mount effect seeds a resumed card from status().batch; add-files' onAdded switches the card to answer.busyBatch) and data/repositoryImport.ts (StatusAnswer.batch, AddFilesRefusal.busyBatch)",
+   "found_by": "dev-loop LB-864",
+   "hint": "Atlas LB-864",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:screen.repository-details.how-records-open",
    "kind": "rule-differs",
    "book_id": "screen.repository-details",

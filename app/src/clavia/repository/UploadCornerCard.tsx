@@ -36,7 +36,9 @@ function Card({ b, api, onGone }: { b: UploadBatch; api: UploadsApi; onGone: () 
   ))
 
   if (b.phase !== 'done') {
-    const title = cardTitle(b.n, b.source)
+    // a resumed or busyBatch card starts with no local count of its own: the server's total,
+    // once a status read lands, says truly how many files it holds (Atlas LB-864)
+    const title = cardTitle(b.status?.total || b.n, b.source)
     const step = stepLine(b)
     const progress = b.status?.progress ?? 0
     return (

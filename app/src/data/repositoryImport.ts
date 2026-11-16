@@ -141,7 +141,7 @@ export function addFilesParams(files: readonly LegalFile[], source: RepositoryIm
  * before upload is only there), or In process for each sent file when it gave none; a refused
  * call makes every sent file of the part Not added. The files the uploader could not send follow.
  */
-export function partLines(sent: readonly string[], failed: readonly string[], answer: ImportParsed<AddFilesAnswer>): ImportLine[] {
+export function partLines(sent: readonly string[], failed: readonly string[], answer: AddFilesResult): ImportLine[] {
   const notSent = failed.map((n) => localLine(n, 'not-added', SEND_FAILED))
   if (!answer.ok) return [...sent.map((n) => localLine(n, 'not-added', SEND_FAILED)), ...notSent]
   const imports = answer.imports.length ? answer.imports : sent.map((n) => localLine(n, 'in-process'))
@@ -168,11 +168,11 @@ export interface InParts<F> {
   /** sends one part through the uploader (in turn with any other send) */
   send: (part: F[]) => Promise<PartSent<F>>
   /** add-files for one part; `batch` once an earlier part was given one */
-  addFiles: (files: LegalFile[], batch?: string) => Promise<ImportParsed<AddFilesAnswer>>
+  addFiles: (files: LegalFile[], batch?: string) => Promise<AddFilesResult>
   /** a part is sent: its Files can be kept and its lines drawn In process */
   onSent: (i: number, sent: PartSent<F>) => void
   /** a part's add-files answered (or none was needed): its lines, from partLines */
-  onAdded: (i: number, lines: ImportLine[], answer: ImportParsed<AddFilesAnswer> | null) => void
+  onAdded: (i: number, lines: ImportLine[], answer: AddFilesResult | null) => void
   /** the first add-files gave the batch */
   onBatch: (batch: string) => void
   /** true once Cancel was pressed: no later part is added (r.cancel-adds-nothing) */
@@ -276,6 +276,14 @@ export interface AddFilesAnswer {
   message: string
 }
 
+/** add-files' refusal while another upload of the caller's is already running: `busyBatch` is
+ *  that upload's batch, so its card can take over in the corner (Atlas LB-864, Pranshu). */
+export interface AddFilesRefusal extends RepositoryRefusal {
+  busyBatch?: string
+}
+
+export type AddFilesResult = ImportParsed<AddFilesAnswer, AddFilesRefusal>
+
 export interface StatusAnswer {
   lines: ImportLine[]
   /** the batch's files the server holds */
@@ -299,9 +307,12 @@ export interface StatusAnswer {
   detailsSubtitle: string
   retryAll: boolean
   sources?: ImportSources
+  /** status with no `batch`: the caller's own upload still running, so its card can come back
+   *  on a reload; '' when nothing of theirs is running (Atlas LB-864, Pranshu). */
+  batch?: string
 }
 
-export type ImportParsed<T> = ({ ok: true } & T) | ({ ok: false } & RepositoryRefusal)
+export type ImportParsed<T, R extends RepositoryRefusal = RepositoryRefusal> = ({ ok: true } & T) | ({ ok: false } & R)
 
 type Raw = Record<string, unknown>
 const str = (v: unknown) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '')
@@ -373,10 +384,13 @@ function toSources(raw: unknown): ImportSources | undefined {
   return { deviceUpload: s.deviceUpload !== false, sharepoint: toSource(s.sharepoint), googleDrive: toSource(s.googleDrive) }
 }
 
-export function parseAddFiles(envelope: unknown): ImportParsed<AddFilesAnswer> {
+export function parseAddFiles(envelope: unknown): AddFilesResult {
   const out = responseOf(envelope)
   const refused = refusalOf(out, 'The files could not be added.')
-  if (refused) return { ok: false, ...refused }
+  if (refused) {
+    const busyBatch = str(out.busyBatch)
+    return { ok: false, ...refused, ...(busyBatch ? { busyBatch } : {}) }
+  }
   return { ok: true, batch: str(out.batch), imports: lines(out.imports), count: num(out.count), message: str(out.message) }
 }
 
@@ -406,6 +420,7 @@ export function parseStatus(envelope: unknown): ImportParsed<StatusAnswer> {
     detailsSubtitle: str(out.detailsSubtitle),
     retryAll: out.retryAll === true,
     ...(out.sources !== undefined ? { sources: toSources(out.sources) } : {}),
+    ...(str(out.batch) ? { batch: str(out.batch) } : {}),
   }
 }
 
@@ -558,7 +573,7 @@ export function toImportFile(file: UploadedFile, name = file.name): LegalFile {
 
 export interface ImportCalls {
   /** `batch`: the batch an earlier part of the same choice was given */
-  addFiles: (files: LegalFile[], source: RepositoryImportSource, batch?: string) => Promise<ImportParsed<AddFilesAnswer>>
+  addFiles: (files: LegalFile[], source: RepositoryImportSource, batch?: string) => Promise<AddFilesResult>
   status: (batch?: string) => Promise<ImportParsed<StatusAnswer>>
   /** one file or a reason's files, in the same batch; `all` (Retry all) answers a new batch */
   retry: (batch: string, files: LegalFile[], all?: boolean) => Promise<ImportParsed<AddFilesAnswer>>
