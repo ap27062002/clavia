@@ -63,6 +63,8 @@ import {
   DUE_WINDOWS,
   NO_DUE_DATE,
   dueWhere,
+  requestSearch,
+  requestReadWhere,
   type LegalActivityRow,
 } from '@/data/intakeRecords'
 import { SHARING } from '@/data/sharingConfig'
@@ -332,6 +334,76 @@ describe('the request type bridge', () => {
 
   it('hands back an unknown value rather than losing it', () => {
     expect(requestTypeCode('Something new')).toBe('Something new')
+  })
+})
+
+describe('requestSearch (feat.intake-list.scope.search, LB-899)', () => {
+  // the words a two-word search over "Master Services Agreement Acme" comes to: each word
+  // matched on its own, so the order and the words between them do not matter
+  const titleHas = (w: string) => ({ property: 'properties.title', filter: { operator: 'ICONTAINS', value: w } })
+
+  it('sends nothing for an empty box', () => {
+    expect(requestSearch(undefined)).toEqual({ where: [] })
+    expect(requestSearch('   ')).toEqual({ where: [] })
+  })
+
+  it('sends one word as the server search over title, number and detail, as before', () => {
+    expect(requestSearch('  Acme ')).toEqual({
+      search: { fields: ['properties.title', 'properties.number', 'properties.detail'], expression: 'Acme' },
+      where: [],
+    })
+  })
+
+  it('sends a request number on its own as the server search, as before', () => {
+    expect(requestSearch('RQ-1107').search?.expression).toBe('RQ-1107')
+    expect(requestSearch('RQ-1107').where).toEqual([])
+  })
+
+  it('finds a request by two words that are not next to each other: each word must be in the title', () => {
+    expect(requestSearch('Master Acme')).toEqual({ where: [titleHas('Master'), titleHas('Acme')] })
+  })
+
+  it('matches the words in any order, with any space between them', () => {
+    expect(requestSearch('  Acme \t  Master ')).toEqual({ where: [titleHas('Acme'), titleHas('Master')] })
+  })
+
+  it('takes the quotes and punctuation off each word, and keeps a hyphen inside it', () => {
+    expect(requestSearch('"Master", (Acme)')).toEqual({ where: [titleHas('Master'), titleHas('Acme')] })
+    expect(requestSearch('"RQ-1107"').search?.expression).toBe('RQ-1107')
+    expect(requestSearch('Acme "RQ-1107".').where[1]).toEqual({ property: 'properties.number', filter: { operator: 'ICONTAINS', value: 'RQ-1107' } })
+  })
+
+  it('drops a word that was only punctuation', () => {
+    expect(requestSearch('Master - Acme')).toEqual({ where: [titleHas('Master'), titleHas('Acme')] })
+    expect(requestSearch(' -- " ')).toEqual({ where: [] })
+    expect(requestSearch('Acme --').search?.expression).toBe('Acme')
+  })
+
+  it('sends at most 8 words', () => {
+    const where = requestSearch('a b c d e f g h i j').where
+    expect(where.map((l) => l.filter.value)).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'])
+  })
+
+  it('looks for a bare number in the title only: the read takes no OR group', () => {
+    expect(requestSearch('Acme 1107')).toEqual({ where: [titleHas('Acme'), titleHas('1107')] })
+  })
+
+  it('sends a two-word search ANDed after the view in the read itself', () => {
+    const me = { userId: 'u1' }
+    const where = requestReadWhere({ view: 'all' }, me, 'Master Acme')
+    expect(where).toEqual([
+      { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
+      { property: 'properties.status', filter: { operator: 'NOT_EQUAL', value: 'draft' } },
+      titleHas('Master'),
+      titleHas('Acme'),
+    ])
+    expect(requestReadWhere({ view: 'all' }, me, 'Acme')).toEqual(where.slice(0, 2))
+  })
+
+  it('looks for a request number among the words in the number, the rest in the title', () => {
+    expect(requestSearch('Acme rq-1107')).toEqual({
+      where: [titleHas('Acme'), { property: 'properties.number', filter: { operator: 'ICONTAINS', value: 'rq-1107' } }],
+    })
   })
 })
 
