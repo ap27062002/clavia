@@ -31,9 +31,9 @@ which file is coming. Nothing on the document changes, Last updated included. No
 built yet (`ours: no-code-yet`).
 
 The file is the one kept on the document, exactly as it arrived
-(legal-repository-document.r.files-are-pdf-doc-or-docx-and-keep-their-format). A row still In
-process is no document yet: its download is refused with "<name> is still being imported."
-(legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top). A whole group is
+(legal-repository-document.r.files-are-pdf-doc-or-docx-and-keep-their-format). A file still
+being checked is no document yet and has no row to download from
+(legal-repository-import.r.a-file-in-process-shows-in-no-row). A whole group is
 legal-repository-document.download-group.
 
 ## 2. Rules

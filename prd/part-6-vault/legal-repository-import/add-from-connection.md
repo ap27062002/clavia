@@ -29,7 +29,7 @@ A Legal user opens Upload and picks SharePoint or Google Drive under "Add from".
 Google's own file picker opens on the one company connection that the platform team set up. The
 person picks files, or a folder, and confirms. Each accepted file is copied into the Repository as
 one import, In process, from that source, all of one pick in one batch. From there it runs exactly
-as an upload does: the same corner card, titled "Importing N files from <source>", In process rows and checks
+as an upload does: the same corner card, titled "Importing N files from <source>", the same checks
 (legal-repository-import.check). Nothing of this is built yet.
 
 See legal-repository-import.r.drive-files-are-copied-in-once and

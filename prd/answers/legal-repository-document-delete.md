@@ -15,7 +15,7 @@ Each line names where its words come from. The action's own page is [part-6-vaul
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
 - **Started from:** "Delete, shown as a dangerous action" on Delete dialog (ours: the dialog's buttons, second).
 - **Where the code starts it:** `screen.repository-delete-dialog.delete`.
-- **Its own rules:** 10 (10 decided).
+- **Its own rules:** 10 (9 decided, 1 removed).
 - **Linked things it reaches:** 2 rows. **People part way through:** 1 rows.
 - **At a glance:** legal-repository-import.l.document → cascade; legal-repository-import.l.document → cascade; people in legal-repository-document.s.past-retention → cascade. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -83,9 +83,8 @@ legal-repository-document.erase-after-retention.
 - Example legal-repository-document.delete.x.two-people-delete-one-document: Given Ana and Raj both have the list open on "Orbit SOW". When both delete it, and Ana's message goes first. Then Ana's delete takes the document; Raj's, when his message goes, is refused as deleted and changes nothing.
 
 #### legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted · A row still In process cannot be deleted
-**If** a Legal user picks Delete on a row still In process, **then the system shall** refuse with "<name> is still being imported." and open no dialog.
-- Status: decided.
-- Example legal-repository-document.delete.x.an-in-process-row: Given Ana's upload "Kestrel DPA.pdf" is still In process at the top of her list. When Ana opens that row's ⋯ menu and picks Delete. Then the message reads "Kestrel DPA is still being imported." and no dialog opens; the import goes on.
+#### legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted · A row still In process cannot be deleted
+- Status: removed.
 
 #### legal-repository-document.delete.r.a-delete-that-stops-part-way · A delete that stops part way retries, then surfaces so a person can finish it by hand
 **If** a sent delete stops part way (the document is gone but a custom field, the import or the stored file is not, or the reverse), **then the system shall** retry the rest automatically, for 3 attempts, keeping the document off every list and refusing every read of it as deleted meanwhile; if it is still not finished once those 3 attempts are used up, the system shall bring the document back on the list with a message that it could not be fully deleted, so a person can press Delete again to retry by hand.
@@ -126,7 +125,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **confirm-first**: [legal-repository-document.delete.r.asks-first](../part-6-vault/legal-repository-document/delete.md) · Delete asks first, naming the document (decided).
 - **copy**: n/a, a delete copies nothing, and a numbered duplicate keeps its own name (legal-repository-document.add.r.a-number-is-given-once).
 - **deleted-link**: [legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends](../part-6-vault/legal-repository-document/delete.md) · A gone document refuses what a page still showing it sends (decided).
-- **empty-input**: n/a, Delete takes no input; it acts on the one row whose menu it is in, and a row still In process is no document (legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted).
+- **empty-input**: n/a, Delete takes no input; it acts on the one row whose menu it is in, and a file still being checked has no row to act on (legal-repository-import.r.a-file-in-process-shows-in-no-row).
 - **outside**: n/a, the delete sends nothing out of the app; the stored file is erased where the app keeps it.
 - **part-done**: [legal-repository-document.delete.r.a-delete-that-stops-part-way](../part-6-vault/legal-repository-document/delete.md) · A delete that stops part way retries, then surfaces so a person can finish it by hand (decided).
 - **read-cap**: n/a, the delete finds a document's custom fields and its one import by the document's id and deletes every one; it lists nothing for a person.
@@ -143,6 +142,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 ## 9. Rules on other pages that decide part of this
 
 - [legal-repository-document.add.r.a-number-is-given-once](../part-6-vault/legal-repository-document/add.md) · A duplicate's number is given once and never changes (decided).
+- [legal-repository-import.r.a-file-in-process-shows-in-no-row](../part-6-vault/legal-repository-import/00-about.md) · A file still being checked shows in no row of the list (decided).
 - [legal-repository-document.r.every-call-is-checked-at-the-server](../part-6-vault/legal-repository-document/00-about.md) · Every Repository read and write checks the role at the server (decided; answered: q.legal-repository-document-reads-are-gated).
 - [legal-repository-document.r.viewer-and-editor](../part-6-vault/legal-repository-document/00-about.md) · The owner and Legal Admin are Editors; everyone else who sees a document is a Viewer (decided).
 

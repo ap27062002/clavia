@@ -9,7 +9,7 @@ parent: none
 held_by: []
 runs: yes
 status: draft
-old_ids: [legal-repository-import.x.a-retried-file-passes -> legal-repository-import.retry.x.a-scan-read-on-the-second-try, legal-repository-import.r.an-added-row-keeps-its-place-until-the-list-reads-again -> legal-repository-import.r.an-added-row-follows-the-filter-at-once, legal-repository-import.x.added-under-an-expired-filter -> legal-repository-import.x.added-under-an-expired-filter-leaves]
+old_ids: [legal-repository-import.r.files-are-added-when-the-batch-ends -> legal-repository-import.r.each-file-is-added-as-it-passes, legal-repository-import.r.a-retried-file-shows-in-process-in-the-list -> legal-repository-import.r.a-retried-file-shows-no-in-process-row, legal-repository-import.r.upload-details-closes-only-by-close-or-retry-all -> legal-repository-import.r.upload-details-closes-only-by-close-or-retry, legal-repository-import.x.a-retried-file-passes -> legal-repository-import.retry.x.a-scan-read-on-the-second-try, legal-repository-import.r.an-added-row-keeps-its-place-until-the-list-reads-again -> legal-repository-import.r.an-added-row-follows-the-filter-at-once, legal-repository-import.x.added-under-an-expired-filter -> legal-repository-import.x.added-under-an-expired-filter-leaves]
 ---
 
 # Repository import
@@ -17,10 +17,11 @@ old_ids: [legal-repository-import.x.a-retried-file-passes -> legal-repository-im
 ## 1. What it is
 One incoming file on its way into the Repository: a file uploaded from a computer, a file picked
 in SharePoint or Google Drive, or a document whose DocuSign envelope every signer completed. It is
-not yet a document. It shows as an "In process" row at the top of its uploader's list, under the
-corner card of its upload, while the checks run: signed by all, readable, an accepted type. A
-file that passes becomes a Repository document, and the import keeps that document's id. A file
-that fails is not added, and nothing of it is kept.
+not yet a document, and no row in the list shows it: it shows only on its uploader's corner card
+and in Upload details while the checks run: signed by all, readable, an accepted type. A file that
+passes becomes a Repository document at once, a row in the list, while the rest of its upload is
+still checked, and the import keeps that document's id. A file that fails is not added, and
+nothing of it is kept.
 
 Nothing of this record is built yet. The table name `legal_repository_import` is planned, and
 whether an incoming file is its own record or a document in an In process state is
@@ -30,7 +31,7 @@ not a record (a person cannot act on it by itself).
 ## 2. Fields
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
-| legal-repository-import.f.file-name | file name | `fileName` | text | yes | no | n/a: words, not an id | the incoming file's own name, with its extension; the In process row and Upload details show it | pm:request-2026-11-12-repository.md "was not added: it is not signed by all parties." |
+| legal-repository-import.f.file-name | file name | `fileName` | text | yes | no | n/a: words, not an id | the incoming file's own name, with its extension; Upload details shows it | pm:request-2026-11-12-repository.md "was not added: it is not signed by all parties." |
 | legal-repository-import.f.source | source | `source` | choice: device-upload (none), sharepoint (none), google-drive (none), clavia | yes | no | n/a: a choice, not an id | how the file is arriving; the same closed list as legal-repository-document.f.source (kinds-legal-repository-source.md), copied onto the document when it is added. Clavia fills legal-repository-import.f.envelope-id | pm:request-2026-11-12-repository.md "Source is set to SharePoint or Google Drive." |
 | legal-repository-import.f.batch | batch | `batch` | text | no | no | n/a: a key the imports of one pick share, no record stands behind it | groups the files chosen or picked together, for "Uploading N files" and its result. Blank for a Clavia import, which arrives alone | pm:request-2026-11-12-repository.md "Uploading N files" |
 | legal-repository-import.f.state | state | `state` | choice: in-process, added, not-added | yes | no | n/a: a choice, not an id | where the file stands. In process holds the file in legal-repository-import.f.file; Added holds the document's id in legal-repository-import.f.document; Not added holds why in legal-repository-import.f.reason | pm:request-2026-11-12-repository.md "An overall progress bar, then a line per file with its state" |
@@ -40,8 +41,8 @@ not a record (a person cannot act on it by itself).
 | legal-repository-import.f.document | document | `repositoryDocumentId` | id | when legal-repository-import.f.state = added | no | legal-repository-import.l.document | the Repository document this import became | pm:request-2026-11-12-repository.md "Each file goes through the checks in 10.4. Only files that pass are added." |
 | legal-repository-import.f.envelope-id | DocuSign envelope | `envelopeId` | id | when legal-repository-import.f.source = clavia | no | legal-repository-import.l.envelope | the completed DocuSign envelope a Clavia import comes from. An envelope with several documents gives one import each; with legal-repository-import.f.envelope-document it is the key that lets a repeated DocuSign Connect event, or the status fetch run every 20 minutes behind it, find them and add nothing twice (how, the developers decide: legal-repository-import.r.signed-documents-are-fetched-like-intake) | pm:request-2026-11-12-repository.md "If the completion event arrives twice, or is retried, no second copy is made." |
 | legal-repository-import.f.envelope-document | DocuSign document | `envelopeDocumentId` | text | when legal-repository-import.f.source = clavia | no | n/a: DocuSign's own handle for one document inside the envelope, which is no record of this book | which document of the envelope this import brings in; copied onto the Repository document | pm:request-2026-11-12-repository.md "One per document, unlinked" |
-| legal-repository-import.f.started-by | started by | `startedBy` | id | no | yes | legal-repository-import.l.started-by | the platform user who uploaded or picked the file; only they see its In process row (legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top). It has no other use, so it is cleared the moment the import turns Added or Not added. Blank for a Clavia import, which DocuSign's completion starts, learned as Intake learns it | pm:request-2026-11-12-repository.md "Only the uploader sees them, always at the top" |
-| legal-repository-import.f.created-on | created on | `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the file came in; In process rows sit newest first | pm:request-2026-11-12-repository.md "Its row sits at the top of the list." |
+| legal-repository-import.f.started-by | started by | `startedBy` | id | no | yes | legal-repository-import.l.started-by | the platform user who uploaded or picked the file; only they see its corner card and Upload details (legal-repository-import.retry.r.only-the-uploader-retries). It has no other use, so it is cleared the moment the import turns Added or Not added. Blank for a Clavia import, which DocuSign's completion starts, learned as Intake learns it | pm:request-2026-11-12-repository.md "Only the uploader sees them, always at the top" |
+| legal-repository-import.f.created-on | created on | `createdOn` | date | yes | no | n/a: a timestamp, not an id | when the file came in; Upload details lists the files in process in the order they came in | pm:request-2026-11-12-repository.md "Its row sits at the top of the list." |
 
 ## 3. States
 | id | state | meaning | stored as | enters by | leaves by | final? | source |
@@ -460,128 +461,123 @@ then:
 proof: none
 ```
 
-#### legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top · Only the uploader sees In process rows, always at the top
-**While** a file is In process, **the system shall** show its row only to the person who uploaded or picked it, always at the top of their list whatever filter, search or grouping is on, with "In process" after its name and its other cells blank; the row shall not open, a download from it shall be refused with a message, and it shall be left out of the filter counts and of a group's ZIP.
+#### legal-repository-import.r.a-file-in-process-shows-in-no-row · A file still being checked shows in no row of the list
+**While** a file is In process, **the system shall** show no row for it in the Repository list, to its uploader or anyone else, and leave it out of every count, search and group; it shows only on its uploader's corner card and in Upload details' "Files in process" (legal-repository-import.r.the-failed-files-summary-words), and in the list once it is added (legal-repository-import.r.each-file-is-added-as-it-passes).
 
+```rule
+id: legal-repository-import.r.a-file-in-process-shows-in-no-row
+ears: state
+uses: [legal-repository-import.f.state]
+cases: [who-may, filter-cleared]
+states: [legal-repository-import.s.in-process]
+status: decided
+decision: dec.2026-11-17.upload-adds-files-one-by-one
+questions: []
+examples: [legal-repository-import.x.nothing-in-the-list-until-added, legal-repository-import.x.added-under-an-expired-filter-leaves]
+proofs: []
+sources:
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "A file still being checked shows nowhere in the list, only in the card and in Upload details."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "Each file that passes becomes a normal row at once."
+```
+
+```example
+id: legal-repository-import.x.nothing-in-the-list-until-added
+rules: [legal-repository-import.r.a-file-in-process-shows-in-no-row, legal-repository-import.r.each-file-is-added-as-it-passes]
+case: who-may
+states: [legal-repository-import.s.in-process]
+given:
+  - Priya's list is grouped by Type and filtered to Status Active
+when: she uploads "Birch Labs DPA.docx" and "Alpen Bank AG MSA.pdf", and Ravi, another Legal user, opens the list
+then:
+  - while the two files are checked, neither Priya's list nor Ravi's has a row for them, and the Status chip's counts do not change
+  - Priya's Upload details lists both under "Files in process"
+  - read back: once "Birch Labs DPA.docx" passes, it is a row in both lists, in its Type group, while the MSA is still checked
+proof: none
+```
+
+```example
+id: legal-repository-import.x.added-under-an-expired-filter-leaves
+rules: [legal-repository-import.r.a-file-in-process-shows-in-no-row]
+case: filter
+states: [legal-repository-import.s.added]
+given:
+  - Priya's list is filtered to Status Expired
+when: she uploads "Birch Labs DPA.docx", and it passes and reads Active
+then:
+  - no row for it shows in her filtered list, while it is checked or after it is added
+  - read back: clearing the Status filter shows the DPA as an Active document
+proof: none
+```
+
+Removed on 2026-11-17 (dec.2026-11-17.upload-adds-files-one-by-one): files being checked no longer show as In process rows at the top of the uploader's list.
+
+#### legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top · Only the uploader sees In process rows, always at the top
 ```rule
 id: legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top
 ears: state
 uses: [legal-repository-import.f.started-by]
-cases: [who-may, filter-cleared]
+cases: []
 states: [legal-repository-import.s.in-process]
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
-examples: [legal-repository-import.x.a-colleague-does-not-see-it, legal-repository-import.x.it-stays-on-top-under-a-filter]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Only the uploader sees them, always at the top"
-  - pm:request-2026-11-12-repository.md "marker; the other cells stay blank."
-  - pm:request-2026-11-12-repository.md "Details open when the import finishes."
-  - pm:request-2026-11-12-repository.md "It is left out of the filter counts and of a group's ZIP download."
 ```
 
-```example
-id: legal-repository-import.x.a-colleague-does-not-see-it
-rules: [legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top]
-case: who-may
-states: [legal-repository-import.s.in-process]
-given:
-  - Priya has just uploaded "Alpen Bank AG MSA.pdf", still In process
-when: Ravi, another Legal user, opens the Repository list
-then:
-  - Ravi sees no row for it
-  - once it is Added, both of them see the document
-proof: none
-```
-
-```example
-id: legal-repository-import.x.it-stays-on-top-under-a-filter
-rules: [legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top]
-case: filter
-states: [legal-repository-import.s.in-process]
-given:
-  - Priya's list is grouped by Type and filtered to Status Expired
-when: she uploads "Birch Labs DPA.docx"
-then:
-  - its In process row sits at the top, above the first group
-  - the Status chip's counts do not change until it is Added
-proof: none
-```
-
-#### legal-repository-import.r.a-retried-file-shows-in-process-in-the-list · A file retried in Upload details shows on its row; one sent by Retry all shows In process in the list
-**While** a file retried from its row or its reason is checked again, **the system shall** show its spinner on its row in Upload details and no In process row in the list; **while** the files Retry all sends are checked, it shall show them to their uploader as In process rows at the top of the list, as any upload does (legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top), and to no one else.
+#### legal-repository-import.r.a-retried-file-shows-no-in-process-row · A retried file shows on its row in Upload details or on the card, never as a row in the list
+**While** a file retried from its row is checked again, **the system shall** show its spinner on its row in Upload details; **while** the files the footer's Retry sends are checked, it shall show them on the corner card as a new upload; in neither case does the list show a row for a file until it is added (legal-repository-import.r.a-file-in-process-shows-in-no-row).
 
 ```rule
-id: legal-repository-import.r.a-retried-file-shows-in-process-in-the-list
+id: legal-repository-import.r.a-retried-file-shows-no-in-process-row
 ears: state
 uses: [legal-repository-import.f.state]
 cases: [who-may]
 states: []
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.x.the-scan-is-checked-again]
 proofs: []
 sources:
   - pm:request-2026-11-15-repository-upload-corner.md "Clicking it shows a short spinner, then a tick (“Added”) or a cross (“Failed again”)."
-  - pm:request-2026-11-15-repository-upload-corner.md "It closes the window and runs those files through the progress card again, from step 1."
-  - pm:request-2026-11-12-repository.md "Only the uploader sees them, always at the top"
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "The button is called Retry and works as Retry all did."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "A file still being checked shows nowhere in the list, only in the card and in Upload details."
 ```
-
-Ours (`ours: yes`): no In process row for a file retried in the window, whose result shows on its row.
 
 ```example
 id: legal-repository-import.x.the-scan-is-checked-again
-rules: [legal-repository-import.r.a-retried-file-shows-in-process-in-the-list]
+rules: [legal-repository-import.r.a-retried-file-shows-no-in-process-row]
 case: who-may
 states: []
 given:
   - Priya's Upload details lists "Scan A.pdf" and "Scan B.pdf" under Could not be read
-when: she retries "Scan A.pdf" from its row, then presses Retry all for "Scan B.pdf"
+when: she retries "Scan A.pdf" from its row, then presses Retry in the footer for "Scan B.pdf"
 then:
   - while "Scan A.pdf" is checked, its row shows a spinner and her list shows no row for it
-  - while "Scan B.pdf" is checked, her list shows it at the top as In process
-  - Ravi, a Legal Admin, sees neither as In process
+  - while "Scan B.pdf" is checked, the corner card reads "Uploading 1 file" and her list shows no row for it
+  - Ravi, a Legal Admin, sees neither until it is added
 proof: none
 ```
 
-#### legal-repository-import.r.an-added-row-follows-the-filter-at-once · A row that turns Added leaves at once if it no longer matches the filter
-**When** an uploader's In process row turns Added while a filter, search or grouping is on that the new document does not match, **the system shall** take the row out of the uploader's list at once; a row the new document does match stays, as an added document, in its place in the sort.
+Removed on 2026-11-17 (dec.2026-11-17.upload-adds-files-one-by-one): with no In process rows, nothing turns Added in place under a filter; an added document follows the list's filters as any document does.
 
+#### legal-repository-import.r.an-added-row-follows-the-filter-at-once · A row that turns Added leaves at once if it no longer matches the filter
 ```rule
 id: legal-repository-import.r.an-added-row-follows-the-filter-at-once
 ears: event
 uses: [legal-repository-import.f.started-by]
-cases: [changed-while-open, filter-cleared]
-states: [legal-repository-import.s.in-process, legal-repository-import.s.added]
-level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+cases: []
+states: [legal-repository-import.s.added]
+status: removed
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
-examples: [legal-repository-import.x.added-under-an-expired-filter-leaves]
+examples: []
 proofs: []
 sources:
-  - pm:request-2026-11-12-repository.md "A file the person uploaded is added but no longer matches the filter their list shows. What happens to its row?"
   - pm:request-2026-11-12-repository.md "Disappears at once"
-  - pm:request-2026-11-12-repository.md "Only the uploader sees them, always at the top"
-```
-
-This is not the recommended option of
-q.legal-repository-import-a-row-turns-added-under-a-filter.
-
-```example
-id: legal-repository-import.x.added-under-an-expired-filter-leaves
-rules: [legal-repository-import.r.an-added-row-follows-the-filter-at-once]
-case: filter
-states: [legal-repository-import.s.added]
-given:
-  - Priya's list is filtered to Status Expired, and her upload "Birch Labs DPA.docx" is In process at the top
-when: it turns Added, and the DPA reads Active
-then:
-  - its row leaves her list at once
-  - read back: clearing the Status filter shows the DPA as an Active document
-proof: none
 ```
 
 #### legal-repository-import.r.a-clavia-import-shows-no-in-process-row · A Clavia import shows no In process row
@@ -638,10 +634,10 @@ sources:
   - pm:request-2026-11-15-repository-upload-corner.md "Other sources: adding from SharePoint or Google Drive uses the same card, window and rules."
 ```
 
-Ours (`ours: yes`): only the sort goes back to its default; the filters, search and grouping the person set stay, and the In process rows sit at the top whatever they are (legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top).
+Ours (`ours: yes`): only the sort goes back to its default; the filters, search and grouping the person set stay, and each file joins the list where they put it once it is added (legal-repository-import.r.each-file-is-added-as-it-passes).
 
-#### legal-repository-import.r.progress-is-one-card-per-batch · While an upload runs, one card in the list's bottom-right corner shows its current step
-**While** a batch is processing, **the system shall** show one card floating in the bottom-right corner of the Repository list, moving nothing on the list, with the Clavia icon, the title "Uploading N files", or "Importing N files from <source>" for SharePoint or Google Drive, a Cancel button on the title line, a bar for the batch's overall progress, and only the current step, with a spinning mark and "Step <n> of 6" beside it, n being the step's place in order.
+#### legal-repository-import.r.progress-is-one-card-per-batch · While an upload runs, one card in the list's bottom-right corner shows the time left and its current step
+**While** a batch is processing, **the system shall** show one card floating in the bottom-right corner of the Repository list, moving nothing on the list, with the Clavia icon, the title "Uploading N files", or "Importing N files from <source>" for SharePoint or Google Drive, a Cancel button on the title line, under it the time left, "Less than a minute left · We'll notify you when it's done" or "About N min left · We'll notify you when it's done", a bar for the share of files checked, and only the current step's name, with a spinning mark and a Show progress link beside it that opens Upload details (legal-repository-import.r.the-failed-files-summary-words).
 
 ```rule
 id: legal-repository-import.r.progress-is-one-card-per-batch
@@ -650,7 +646,7 @@ uses: [legal-repository-import.f.batch, legal-repository-import.f.step]
 cases: [loads-in-pieces]
 states: []
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.x.fourteen-files-in-the-corner]
 proofs: []
@@ -659,8 +655,14 @@ sources:
   - pm:request-2026-11-15-repository-upload-corner.md "Clavia icon and the title “Uploading N files” (from SharePoint or Google Drive: “Importing N files from <source>“)."
   - pm:request-2026-11-15-repository-upload-corner.md "Cancel button on the title line."
   - pm:request-2026-11-15-repository-upload-corner.md "A progress bar for overall progress."
-  - pm:request-2026-11-15-repository-upload-corner.md "Only the current step, with a spinning indicator, and “Step X of 6” beside it."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "Less than a minute left · We'll notify you when it's done"
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "About N min left · We'll notify you when it's done"
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "Then the bar, then the current step's name with a Show progress link that opens Upload details."
 ```
+
+Ours (`ours: yes`): how the time left is worked out, from the files still to check; the prototype
+counts about 15 seconds a file.
+"We'll notify you" is the card itself turning to "Processing completed"; no other message is sent.
 
 Ours (`ours: yes`): a picked folder's warning that its other files were skipped sits on the card under
 the step line, as the prototype draws it (proto:src/repository.js "class: 'rp-up-warn'").
@@ -670,15 +672,16 @@ The steps and their order are legal-repository-import.check.r.the-six-steps-in-o
 
 ```example
 id: legal-repository-import.x.fourteen-files-in-the-corner
-rules: [legal-repository-import.r.progress-is-one-card-per-batch, legal-repository-import.r.choosing-files-shows-the-card-at-once, legal-repository-import.r.files-are-added-when-the-batch-ends]
+rules: [legal-repository-import.r.progress-is-one-card-per-batch, legal-repository-import.r.choosing-files-shows-the-card-at-once, legal-repository-import.r.each-file-is-added-as-it-passes]
 case: loads-in-pieces
 states: []
 given:
   - Priya's list is sorted by End date
 when: she chooses 14 files in the file chooser
 then:
-  - the list goes back to newest first, with 14 In process rows at the top, and no message shows
-  - the corner card reads "Uploading 14 files", with Cancel, a bar, and "Checking signatures" with "Step 3 of 6" once the batch reaches that step
+  - the list goes back to newest first, with no row for the 14 files yet, and no message shows
+  - the corner card reads "Uploading 14 files", with Cancel, "About 4 min left · We'll notify you when it's done", a bar, and "Checking signatures" with Show progress once the batch reaches that step
+  - each file that passes joins the list as it does, a few at a time
   - read back: picking 3 files in SharePoint instead titles the card "Importing 3 files from SharePoint"
 proof: none
 ```
@@ -714,7 +717,7 @@ rules: [legal-repository-import.r.the-card-shows-on-the-list-only]
 case: state
 states: []
 given:
-  - Priya's upload of 6 files is at Step 2 of 6
+  - Priya's upload of 6 files is at its second step
 when: she opens Intake, and comes back to the Repository a minute later
 then:
   - Intake shows no card
@@ -723,7 +726,7 @@ proof: none
 ```
 
 #### legal-repository-import.r.cancel-adds-nothing · Cancel stops the upload and adds nothing from it
-**When** the uploader presses Cancel on the card while the batch is processing, **the system shall** stop it, close the card, take its In process rows away, add no file of the batch, keep nothing of its files, and show "Upload cancelled. Nothing was added."
+**When** the uploader presses Cancel on the card while the batch is processing, **the system shall** stop it, close the card and Upload details if open, take back every document the batch had already added (each file is added as it passes, legal-repository-import.r.each-file-is-added-as-it-passes), check no more of its files, keep nothing of them, and show "Upload cancelled. Nothing was added."
 
 ```rule
 id: legal-repository-import.r.cancel-adds-nothing
@@ -732,15 +735,16 @@ uses: [legal-repository-import.f.batch, legal-repository-import.f.state]
 cases: [part-done]
 states: []
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.x.cancel-at-step-four]
 proofs: []
 sources:
   - pm:request-2026-11-15-repository-upload-corner.md "Cancel: stops processing, closes the card and shows “Upload cancelled. Nothing was added.” Nothing from that upload is added."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "Since files are now added as they pass, Cancel also removes the documents this upload had already added."
 ```
 
-Ours (`ours: yes`): taking the In process rows away. Cancel on the run Retry all starts stops only
+Ours (`ours: yes`): closing Upload details with the card. Cancel on the run the footer's Retry starts stops only
 that run: the files the first run added stay added. Cancel shows only while the batch is
 processing; a press that reaches the server after the batch has ended changes nothing, and the
 card shows its finished summary.
@@ -752,35 +756,37 @@ rules: [legal-repository-import.r.cancel-adds-nothing]
 case: part-done
 states: []
 given:
-  - Priya's upload of 5 files is at Step 4 of 6
+  - Priya's upload of 5 files is at its fourth step, and 2 of the files have passed and are rows in her list
 when: she presses Cancel
 then:
   - the card closes and "Upload cancelled. Nothing was added." shows
-  - her 5 In process rows go
-  - read back: the list holds none of the 5 files, and Upload is on again
+  - the 2 added documents leave the list, and the other 3 files are not checked further
+  - read back: the list holds none of the 5 files, Ravi's list holds none of them either, and Upload is on again
 proof: none
 ```
 
-#### legal-repository-import.r.files-are-added-when-the-batch-ends · The files that passed are added together when the batch ends
-**When** every file of a batch has been checked, **the system shall** add each file that passed as a document at once, each showing as a normal row in the list, and none before; until then they show only as In process rows.
+#### legal-repository-import.r.each-file-is-added-as-it-passes · Each file is added as soon as it passes
+**When** a file of a batch passes every check, **the system shall** add it as a document at once, showing as a normal row in the Repository list, while the rest of the batch is still being checked; files finish a few at a time, and the files added on retry are added the same way.
 
 ```rule
-id: legal-repository-import.r.files-are-added-when-the-batch-ends
+id: legal-repository-import.r.each-file-is-added-as-it-passes
 ears: event
 uses: [legal-repository-import.f.state]
-cases: []
-states: []
+cases: [loads-in-pieces]
+states: [legal-repository-import.s.added]
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
-examples: [legal-repository-import.x.fourteen-files-in-the-corner]
+examples: [legal-repository-import.x.fourteen-files-in-the-corner, legal-repository-import.x.nothing-in-the-list-until-added]
 proofs: []
 sources:
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "Files finish a few at a time. Each file that passes becomes a normal row at once."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "Okay understood, let it be 1 by 1 and write to PRD"
   - pm:request-2026-11-15-repository-upload-corner.md "Added files: every file that is added appears as a normal row in the Repository list. This includes files added on retry."
-  - pm:request-2026-11-15-repository-upload-corner.md "Nothing from that upload is added."
 ```
 
-Ours (`ours: yes`): adding at the end, so that Cancel can add nothing; the prototype adds them at the end too (proto:src/repository.js "function rpBatchEnd(b) {").
+The rule took the id of legal-repository-import.r.files-are-added-when-the-batch-ends on 2026-11-17,
+when files stopped waiting for the batch to end.
 
 #### legal-repository-import.r.the-finished-card · When the batch ends, the card says what was added and what failed
 **When** a batch has ended, **the system shall** show on the card the title "Processing completed", the summary "All N files added" with a tick when every file was added, or "X of N files added · Y failed" with a warning mark when any failed, View details only when at least one file failed, and Close, which dismisses the card; the card stays until the uploader closes it.
@@ -806,9 +812,9 @@ sources:
 ```
 
 Ours (`ours: yes`): Close on a finished card drops the files that failed, since nothing of them is
-kept on the server. After Retry all's own run ends, the card shows that run's summary; View details
+kept on the server. After the footer Retry's own run ends, the card shows that run's summary; View details
 shows if any of those files failed again, and its Upload details lists them each with "Failed again"
-and no retry icon, since a file is retried once, so Retry all is off.
+and no retry icon, since a file is retried once, so the footer's Retry is off.
 
 
 ```example
@@ -826,7 +832,7 @@ proof: none
 ```
 
 #### legal-repository-import.r.the-failed-files-summary-words · Upload details lists the failed files by reason, each reason folded until opened
-**When** the uploader presses View details, **the system shall** open a centred dialog over a dimmed page titled "Upload details", with the subtitle "Y of N files could not be added." (or "Every file that failed has now been added." once none is left), one section per failure reason as a plain list with no cards and no dividers, each headed "<Reason> · n document(s) failed" with a chevron, folded until its heading is clicked and folded again on a second click, the chevron down when folded and up when open, and each failed file's name greyed out; the reasons are Not signed by all parties and Could not be read, and its footer holds Close and Retry all.
+**When** the uploader presses View details on the finished card, or Show progress while the batch runs, **the system shall** open a centred dialog over a dimmed page titled "Upload details"; while the batch runs, its subtitle reads "N files upload in process" and a list "Files in process" shows each file still being checked, with a spinner, and each file that fails moves under its reason as it fails; once the batch has ended, the subtitle reads "Y of N files could not be added." (or "Every file that failed has now been added." once none is left); there is one section per failure reason as a plain list with no cards and no dividers, each headed "<Reason> · n document(s) failed" with a chevron, folded until its heading is clicked and folded again on a second click, the chevron down when folded and up when open, and each failed file's name greyed out; the reasons are Not signed by all parties and Could not be read, and its footer holds Close and Retry.
 
 ```rule
 id: legal-repository-import.r.the-failed-files-summary-words
@@ -835,9 +841,9 @@ uses: [legal-repository-import.f.reason]
 cases: [figures]
 states: []
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
-examples: [legal-repository-import.x.the-summary-for-two-files]
+examples: [legal-repository-import.x.the-summary-for-two-files, legal-repository-import.x.details-while-it-runs]
 proofs: []
 sources:
   - pm:request-2026-11-15-repository-upload-corner.md "Placement: a centred dialog over a dimmed page."
@@ -846,6 +852,10 @@ sources:
   - pm:request-2026-11-15-repository-upload-corner.md "Heading: “<Reason> · n document(s) failed”, followed by a chevron."
   - pm:request-2026-11-15-repository-upload-corner.md "Collapsed by default. Clicking the heading shows that reason’s files; clicking again hides them. The chevron points down when closed and up when open."
   - pm:request-2026-11-15-repository-upload-corner.md "File rows: each failed file shows its name, greyed out."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "Show progress opens it while the upload runs."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "N files upload in process"
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "shows each file still being checked with a spinner."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "Failed files appear under their reason as they fail. View details after the end stays as it is."
 ```
 
 The rule keeps its id; until 2026-11-15 the summary sat on the card itself. Retrying in it is legal-repository-import.retry.
@@ -865,17 +875,32 @@ then:
 proof: none
 ```
 
-#### legal-repository-import.r.upload-details-closes-only-by-close-or-retry-all · Upload details closes only by Close or Retry all
-**While** Upload details is open, **the system shall** close it only by Close or Retry all, doing nothing on Escape or a click outside it; after Close the card stays in the corner with its updated summary until the uploader closes it.
+```example
+id: legal-repository-import.x.details-while-it-runs
+rules: [legal-repository-import.r.the-failed-files-summary-words]
+case: loads-in-pieces
+states: [legal-repository-import.s.in-process]
+given:
+  - Priya's upload of 6 files has added 2, and "Draft NDA.docx" has just failed as not signed by all parties
+when: she presses Show progress on the card
+then:
+  - the window reads "Upload details" and "3 files upload in process", and lists the 3 files under "Files in process", each with a spinner
+  - "Not signed by all parties · 1 document failed" shows under them, and Retry in the footer is off
+  - read back: when the batch ends, the subtitle turns to "1 of 6 files could not be added." and "Files in process" is gone
+proof: none
+```
+
+#### legal-repository-import.r.upload-details-closes-only-by-close-or-retry · Upload details closes only by Close or the footer's Retry
+**While** Upload details is open, **the system shall** close it only by Close or the footer's Retry (until 2026-11-17 named Retry all), doing nothing on Escape or a click outside it; after Close the card stays in the corner with its updated summary until the uploader closes it.
 
 ```rule
-id: legal-repository-import.r.upload-details-closes-only-by-close-or-retry-all
+id: legal-repository-import.r.upload-details-closes-only-by-close-or-retry
 ears: state
 uses: []
 cases: [keyboard]
 states: []
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.x.escape-keeps-the-window]
 proofs: []
@@ -883,13 +908,14 @@ sources:
   - pm:request-2026-11-15-repository-upload-corner.md "The Upload details window closes only through Close or Retry all."
   - pm:request-2026-11-15-repository-upload-corner.md "Pressing Escape or clicking outside the window does nothing."
   - pm:request-2026-11-15-repository-upload-corner.md "After Close, the progress card stays in the corner with its updated summary, until the person closes it."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "The button is called Retry and works as Retry all did."
 ```
 
 The prototype closes it on Escape and on a click outside; the request decides, so it does not.
 
 ```example
 id: legal-repository-import.x.escape-keeps-the-window
-rules: [legal-repository-import.r.upload-details-closes-only-by-close-or-retry-all]
+rules: [legal-repository-import.r.upload-details-closes-only-by-close-or-retry]
 case: keyboard
 states: []
 given:
@@ -1046,7 +1072,7 @@ answer: none of the options as written — one group per reason, headed "X files
 
 ```question
 id: q.legal-repository-import-a-retried-file-in-the-list
-blocks: [legal-repository-import.r.a-retried-file-shows-in-process-in-the-list]
+blocks: [legal-repository-import.r.a-retried-file-shows-no-in-process-row]
 ask: Retry closes the card, so a retried file has no line on it while it is checked again. Does its uploader see it as an In process row in the list meanwhile?
 options: [yes, at the top of their list, the same as any upload; no, nothing shows until the message after the retry]
 recommended: yes, at the top of their list, the same as any upload

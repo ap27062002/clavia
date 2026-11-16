@@ -225,23 +225,21 @@ sources:
 
 A deleted document on screen reads as deleted, never blank (conv.deleted-link.r.a-deleted-link-reads-as-deleted).
 
-#### legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted · A row still In process cannot be deleted
-**If** a Legal user picks Delete on a row still In process, **then the system shall** refuse with "<name> is still being imported." and open no dialog.
+Removed on 2026-11-17 (dec.2026-11-17.upload-adds-files-one-by-one): a file still being checked has no row in the list, so there is no row to delete (legal-repository-import.r.a-file-in-process-shows-in-no-row).
 
+#### legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted · A row still In process cannot be deleted
 ```rule
 id: legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted
 ears: unwanted
 uses: []
-cases: [bad-input]
+cases: []
 states: []
-level: edge
-status: decided
-decision: dec.2026-10-27.pm-is-the-reference
+status: removed
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
-examples: [legal-repository-document.delete.x.an-in-process-row]
+examples: []
 proofs: []
 sources:
-  - pm:request-2026-11-12-repository.md "Refused with '<name> is still being imported.', as Download is"
   - pm:request-2026-11-12-repository.md "is still being imported."
 ```
 
@@ -410,19 +408,6 @@ proof: none
 ```
 
 ```example
-id: legal-repository-document.delete.x.an-in-process-row
-rules: [legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted]
-case: bad-input
-states: []
-given:
-  - Ana's upload "Kestrel DPA.pdf" is still In process at the top of her list
-when: Ana opens that row's ⋯ menu and picks Delete
-then:
-  - the message reads "Kestrel DPA is still being imported." and no dialog opens; the import goes on
-proof: none
-```
-
-```example
 id: legal-repository-document.delete.x.the-file-store-times-out
 rules: [legal-repository-document.delete.r.a-delete-that-stops-part-way]
 case: call-fails
@@ -458,7 +443,7 @@ proof: none
 | legal-repository-document.delete.k.part-done | part-done | legal-repository-document.delete.r.a-delete-that-stops-part-way |
 | legal-repository-document.delete.k.call-fails | call-fails | legal-repository-document.delete.x.the-file-store-times-out |
 | legal-repository-document.delete.k.changed-while-open | changed-while-open | legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends |
-| legal-repository-document.delete.k.empty-input | empty-input | n/a: Delete takes no input; it acts on the one row whose menu it is in, and a row still In process is no document (legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted) |
+| legal-repository-document.delete.k.empty-input | empty-input | n/a: Delete takes no input; it acts on the one row whose menu it is in, and a file still being checked has no row to act on (legal-repository-import.r.a-file-in-process-shows-in-no-row) |
 | legal-repository-document.delete.k.deleted-link | deleted-link | legal-repository-document.delete.r.a-gone-document-refuses-what-an-open-page-sends |
 | legal-repository-document.delete.k.read-cap | read-cap | n/a: the delete finds a document's custom fields and its one import by the document's id and deletes every one; it lists nothing for a person |
 | legal-repository-document.delete.k.confirm-first | confirm-first | legal-repository-document.delete.r.asks-first |

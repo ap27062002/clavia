@@ -6,7 +6,7 @@ verb: domain
 title: Retry a file that could not be read, in Upload details
 feature: feat.repository-add.scope.failed-files-summary
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.repository-upload-details.retry-file, screen.repository-upload-details.retry-reason, screen.repository-upload-details.retry-all]
+started_from: [screen.repository-upload-details.retry-file, screen.repository-upload-details.retry-all]
 started_by: []
 touches: [legal-repository-import.l.started-by]
 writes_fields: [legal-repository-import.f.file-name, legal-repository-import.f.source, legal-repository-import.f.batch, legal-repository-import.f.state, legal-repository-import.f.file, legal-repository-import.f.started-by, legal-repository-import.f.created-on]
@@ -27,10 +27,11 @@ old_ids: []
 ## 1. What it does
 When an upload ends with files that failed, the corner card shows View details, which opens Upload
 details (legal-repository-import.r.the-failed-files-summary-words). There a file that could not be
-read can be retried on its own, by its reason's Retry, or with every other one by Retry all; a
-file not signed by all parties never can. A retry from a row or a reason runs inside the window and
-shows its result on the file's row; Retry all closes the window and runs the files through the
-corner card again from step 1. Each retry brings the file in again and runs every check from the
+read can be retried on its own, from its row, or with every other one by the footer's Retry (named
+Retry all until 2026-11-17); a file not signed by all parties never can. A retry from a row runs
+inside the window and shows its result on the file's row; the footer's Retry closes the window and
+runs the files through the corner card again from step 1. A reason's heading has no Retry since
+2026-11-17 (dec.2026-11-17.upload-adds-files-one-by-one). Each retry brings the file in again and runs every check from the
 start, so it is a second attempt, never a way past a check
 (legal-repository-import.check.r.no-one-overrides-a-refusal). A file is retried once only. Nothing
 of this is built yet.
@@ -45,7 +46,7 @@ file copied in again through the company connection
 ## 2. Rules
 
 #### legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start · A retried file is brought in again and checked in full, from the first step
-**When** a file that could not be read is retried, by any of the three ways, **the system shall** bring it in again from where the first try took it, as a new import, and run every check on it again from the first step, the signature check included; a retry from its row or its reason belongs to the same batch, and Retry all's files make a new batch of their own, with its own card and summary.
+**When** a file that could not be read is retried, by either of the two ways, **the system shall** bring it in again from where the first try took it, as a new import, and run every check on it again from the first step, the signature check included; a retry from its row belongs to the same batch, and the footer Retry's files make a new batch of their own, with its own card and summary.
 
 ```rule
 id: legal-repository-import.retry.r.retry-is-a-new-attempt-from-the-start
@@ -54,7 +55,7 @@ uses: [legal-repository-import.f.batch, legal-repository-import.f.state]
 cases: []
 states: []
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.retry.x.a-scan-read-on-the-second-try, legal-repository-import.retry.x.a-sharepoint-file-copied-again, legal-repository-import.retry.x.a-sharepoint-file-replaced-before-retry]
 proofs: []
@@ -84,28 +85,26 @@ sources:
   - pm:request-2026-11-15-repository-upload-corner.md "Results stay in the window."
 ```
 
-#### legal-repository-import.retry.r.a-reason-retry · A reason's Retry opens its list and retries every file in it not yet retried
-**When** the uploader presses the Retry on a retryable reason's heading, **the system shall** open that reason's list, retry every file in it not yet retried, each showing its spinner and then its tick or cross, and turn that Retry off.
+Removed on 2026-11-17 (dec.2026-11-17.upload-adds-files-one-by-one): a reason's heading has no Retry; each file keeps its own.
 
+#### legal-repository-import.retry.r.a-reason-retry · A reason's Retry opens its list and retries every file in it not yet retried
 ```rule
 id: legal-repository-import.retry.r.a-reason-retry
 ears: event
 uses: [legal-repository-import.f.state]
 cases: []
 states: []
-status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+status: removed
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
-examples: [legal-repository-import.retry.x.two-scans-retried-together]
+examples: []
 proofs: []
 sources:
   - pm:request-2026-11-15-repository-upload-corner.md "One reason: a Retry button on the heading of a retryable reason."
-  - pm:request-2026-11-15-repository-upload-corner.md "It opens that reason’s list and retries every file in it not yet retried. Each row then shows its tick or cross."
-  - pm:request-2026-11-15-repository-upload-corner.md "The section’s Retry button is then disabled."
 ```
 
-#### legal-repository-import.retry.r.a-second-press-starts-nothing · A file is retried once, and a reason's Retry turns off once nothing in it is left to retry
-**When** a file has been retried, **the system shall** replace its retry icon with the result, so it cannot be retried again, and turn off its reason's Retry once every file in that reason has been retried, by the reason's Retry or one by one.
+#### legal-repository-import.retry.r.a-second-press-starts-nothing · A file is retried once
+**When** a file has been retried, **the system shall** replace its retry icon with the result, so it cannot be retried again, and leave it out of the footer's Retry.
 
 ```rule
 id: legal-repository-import.retry.r.a-second-press-starts-nothing
@@ -115,13 +114,13 @@ cases: [input-while-busy]
 states: []
 level: edge
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.retry.x.retry-pressed-twice]
 proofs: []
 sources:
   - pm:request-2026-11-15-repository-upload-corner.md "A file can be retried only once. The icon is replaced by the result."
-  - pm:request-2026-11-15-repository-upload-corner.md "It is also disabled once every file in that section has been retried one by one."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "Each file that could not be read keeps its own retry icon."
 ```
 
 #### legal-repository-import.retry.r.a-retry-that-fails-again · A file that fails again keeps its cross and is dropped when the card closes
@@ -165,8 +164,8 @@ sources:
   - pm:request-2026-11-15-repository-upload-corner.md "No message (Recommended)"
 ```
 
-#### legal-repository-import.retry.r.retry-all · Retry all retries every retryable file left, in the corner card, from step 1
-**When** the uploader presses Retry all in Upload details' footer, **the system shall** close the window and run every file that could not be read and was not yet retried through the corner card again, from step 1, as one new upload, and when that run ends show a new summary that counts only those files; files not signed by all parties are never retried and not carried into the new summary. Retry all is off when nothing is left to retry, as when every failure is a signature failure.
+#### legal-repository-import.retry.r.retry-all · The footer's Retry retries every retryable file left, in the corner card, from step 1
+**When** the uploader presses Retry in Upload details' footer (named Retry all until 2026-11-17), **the system shall** close the window and run every file that could not be read and was not yet retried through the corner card again, from step 1, as one new upload, and when that run ends show a new summary that counts only those files; files not signed by all parties are never retried and not carried into the new summary. Retry is off while the batch is still processing, and when nothing is left to retry, as when every failure is a signature failure; while any file failed as not signed by all parties, pointing at Retry shows "Documents with signing errors cannot be retried. Re-upload with all signs."
 
 ```rule
 id: legal-repository-import.retry.r.retry-all
@@ -175,7 +174,7 @@ uses: [legal-repository-import.f.state, legal-repository-import.f.batch]
 cases: [empty-input]
 states: []
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.retry.x.two-scans-retried-together]
 proofs: []
@@ -184,10 +183,13 @@ sources:
   - pm:request-2026-11-15-repository-upload-corner.md "It closes the window and runs those files through the progress card again, from step 1. When that run ends, the card shows a new summary covering only the retried files."
   - pm:request-2026-11-15-repository-upload-corner.md "Files that failed because they are not signed by all parties are not carried into that new summary. Their failure was already reported in the first run."
   - pm:request-2026-11-15-repository-upload-corner.md "It is disabled when there is nothing left to retry, including when every failure is a signature failure."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "The button is called Retry and works as Retry all did. It is also off while the upload is still running."
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "pointing at the button shows"
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "Documents with signing errors cannot be retried. Re-upload with all signs."
 ```
 
 #### legal-repository-import.retry.r.no-retry-for-a-file-not-signed · A file not signed by all parties has no retry of any kind
-**If** a file failed because it is not signed by all parties, **then the system shall** show no retry icon on its row and no Retry on its reason, and leave it out of Retry all; a person who sends the same file again makes a new import, which is checked again from the start and refused again.
+**If** a file failed because it is not signed by all parties, **then the system shall** show no retry icon on its row, leave it out of the footer's Retry, and say why when the person points at that Retry (legal-repository-import.retry.r.retry-all); a person who sends the same file again makes a new import, which is checked again from the start and refused again.
 
 ```rule
 id: legal-repository-import.retry.r.no-retry-for-a-file-not-signed
@@ -196,13 +198,14 @@ uses: []
 cases: []
 states: []
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.retry.x.an-unsigned-file-has-no-retry]
 proofs: []
 sources:
   - pm:request-2026-11-15-repository-upload-corner.md "No. No retry on the section, no retry on its files, and it is never included in Retry all."
   - pm:request-2026-11-12-repository.md "and so no override option appears"
+  - pm:request-2026-11-17-repository-upload-one-by-one.md "Documents with signing errors cannot be retried. Re-upload with all signs."
 ```
 
 #### legal-repository-import.retry.r.only-the-uploader-retries · Only the uploader sees the card and Upload details, so only they retry
@@ -225,7 +228,7 @@ sources:
 ```
 
 #### legal-repository-import.retry.r.focus-after-a-retry · Keys in Upload details, and where focus goes when it closes
-**While** Upload details is open, **the system shall** let Tab move through each reason's heading and Retry, each file's retry icon, then Close and Retry all, with Enter or Space pressing the one in focus or opening and closing a reason; Escape and a click outside do nothing; **when** Close or Retry all closes the window, it shall put focus back on the card's View details, or on the card.
+**While** Upload details is open, **the system shall** let Tab move through each reason's heading, each file's retry icon, then Close and Retry, with Enter or Space pressing the one in focus or opening and closing a reason; Escape and a click outside do nothing; **when** Close or Retry closes the window, it shall put focus back on the card's View details, or on the card.
 
 ```rule
 id: legal-repository-import.retry.r.focus-after-a-retry
@@ -235,7 +238,7 @@ cases: [keyboard]
 states: []
 level: edge
 status: decided
-decision: dec.2026-11-15.upload-in-the-corner-with-upload-details
+decision: dec.2026-11-17.upload-adds-files-one-by-one
 questions: []
 examples: [legal-repository-import.retry.x.retry-from-the-keyboard]
 proofs: []
@@ -319,7 +322,7 @@ case: keyboard
 states: []
 given:
   - Upload details is open with one reason, Could not be read, and two files
-when: Priya presses Tab to the reason's Retry and presses Enter, then presses Escape, then Tab to Close and Enter
+when: Priya presses Tab to a file's retry icon and presses Enter, then presses Escape, then Tab to Close and Enter
 then:
   - the list opens and both files are retried
   - Escape does nothing; the window stays open
@@ -366,7 +369,7 @@ given:
   - Priya's upload ended with "Draft NDA.docx" not signed by all parties and nothing else failed
 when: she opens Upload details
 then:
-  - the Not signed by all parties heading has no Retry, its row has no retry icon, and Retry all is off
+  - its row has no retry icon, the footer's Retry is off, and pointing at it shows "Documents with signing errors cannot be retried. Re-upload with all signs."
 proof: none
 ```
 
@@ -387,16 +390,15 @@ proof: none
 
 ```example
 id: legal-repository-import.retry.x.two-scans-retried-together
-rules: [legal-repository-import.retry.r.a-reason-retry, legal-repository-import.retry.r.retry-all]
+rules: [legal-repository-import.retry.r.retry-all]
 case: happy path
 states: []
 given:
   - Priya's upload of 6 files ended with "Scan A.pdf" and "Scan B.pdf" not read and "Draft NDA.docx" not signed by all parties
-when: in one try she presses Could not be read's Retry; in another she presses Retry all instead
+when: she presses Retry in the footer
 then:
-  - with Retry, the list opens, both scans show their spinner then their result, and the Retry turns off
-  - with Retry all, the window closes and the corner card reads "Uploading 2 files", from Step 1 of 6; when it ends its summary counts 2 files and leaves "Draft NDA.docx" out
-  - read back: the scans that passed are rows in the Repository list, in both tries
+  - the window closes and the corner card reads "Uploading 2 files", from the first step; when it ends its summary counts 2 files and leaves "Draft NDA.docx" out
+  - read back: the scans that passed are rows in the Repository list
 proof: none
 ```
 
@@ -410,7 +412,7 @@ given:
 when: Priya retries "Scan A.pdf" from its row, then "Scan B.pdf" from its row
 then:
   - each row shows its result and no retry icon
-  - the reason's Retry is now off, since nothing in it is left to retry
+  - the footer's Retry is now off, since nothing is left to retry
 proof: none
 ```
 
@@ -444,8 +446,8 @@ legal-repository-import.s.mid-check here, and legal-repository-import.check move
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-repository-import.retry.t.retry | screen.repository-upload-details.retry-reason | Retry, on the heading "Could not be read · n document(s) failed" | every file of the reason not yet retried is checked again from the start, in the window | legal-repository-import.retry.r.a-reason-retry | n/a: no code yet |
-| legal-repository-import.retry.t.retry-all | screen.repository-upload-details.retry-all | Retry all | the window closes and the files left to retry run through the corner card from step 1 | legal-repository-import.retry.r.retry-all | n/a: no code yet |
+| legal-repository-import.retry.t.retry | screen.repository-upload-details.retry-reason | none: the reason's heading has no Retry since 2026-11-17 | gone with legal-repository-import.retry.r.a-reason-retry (dec.2026-11-17.upload-adds-files-one-by-one) | legal-repository-import.retry.r.a-reason-retry | n/a: no code yet |
+| legal-repository-import.retry.t.retry-all | screen.repository-upload-details.retry-all | Retry; pointing at it while a file failed as not signed by all parties: Documents with signing errors cannot be retried. Re-upload with all signs. | the window closes and the files left to retry run through the corner card from step 1 | legal-repository-import.retry.r.retry-all | n/a: no code yet |
 | legal-repository-import.retry.t.added | screen.repository-upload-details.retry-file | Added, a tick | the file passed and is a document in the list | legal-repository-import.retry.r.one-file-in-the-window | n/a: no code yet |
 | legal-repository-import.retry.t.failed-again | screen.repository-upload-details.retry-file | Failed again, a cross | the file failed again; nothing of it is kept, and it cannot be retried again | legal-repository-import.retry.r.a-retry-that-fails-again | n/a: no code yet |
 

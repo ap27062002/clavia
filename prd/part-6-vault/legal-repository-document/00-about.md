@@ -1387,7 +1387,7 @@ proof: none
 ```
 
 #### legal-repository-document.r.a-chip-offers-only-values-in-use · A chip offers only values some document has, each with its count
-**The system shall** list in each chip only the values that at least one added document has, with the number of documents that have each (counted by the server as Intake's are, see legal-request.r.the-intake-list-counts-what-the-server-counts), Counterparty and Type A to Z, Source A to Z by name (Clavia, Device upload, Google Drive, SharePoint), Other counted like any type, and In process rows left out of every count.
+**The system shall** list in each chip only the values that at least one added document has, with the number of documents that have each (counted by the server as Intake's are, see legal-request.r.the-intake-list-counts-what-the-server-counts), Counterparty and Type A to Z, Source A to Z by name (Clavia, Device upload, Google Drive, SharePoint), Other counted like any type, and a file still being checked in no count (legal-repository-import.r.a-file-in-process-shows-in-no-row).
 
 ```rule
 id: legal-repository-document.r.a-chip-offers-only-values-in-use
@@ -1413,7 +1413,7 @@ rules: [legal-repository-document.r.a-chip-offers-only-values-in-use]
 case: figures
 states: [legal-repository-document.s.active, legal-repository-document.s.expired]
 given:
-  - 12 documents read Active and 3 Expired; none is Terminated; 2 files are In process
+  - 12 documents read Active and 3 Expired; none is Terminated; 2 files are still being checked
 when: a Legal user opens the Status chip
 then:
   - it offers Active 12 and Expired 3, and no Terminated

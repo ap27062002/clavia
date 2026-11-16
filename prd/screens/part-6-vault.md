@@ -118,9 +118,8 @@ own rule is legal-repository-document.r.the-list-loads-as-the-intake-list-does.
 | screen.repository-share-dialog.invite | Invite | [answers/legal-repository-document-share.md](../answers/legal-repository-document-share.md) |
 | screen.repository-share-dialog.remove-access | Remove access, under a person's Viewer | [answers/legal-repository-document-share.md](../answers/legal-repository-document-share.md) |
 | screen.repository-sharepoint-picker.confirm | the picker's own confirm button, in Microsoft's words | [answers/legal-repository-import-add-from-connection.md](../answers/legal-repository-import-add-from-connection.md) |
-| screen.repository-upload-details.retry-all | Retry all, off when nothing is left to retry | [answers/legal-repository-import-retry.md](../answers/legal-repository-import-retry.md) |
+| screen.repository-upload-details.retry-all | Retry, off while the batch is processing or when nothing is left to retry; pointing at it while a file failed as not signed by all parties shows Documents with signing errors cannot be retried. Re-upload with all signs. | [answers/legal-repository-import-retry.md](../answers/legal-repository-import-retry.md) |
 | screen.repository-upload-details.retry-file | a muted retry icon (Retry <file name>); then a spinner, then a tick, Added, or a cross, Failed again | [answers/legal-repository-import-retry.md](../answers/legal-repository-import-retry.md) |
-| screen.repository-upload-details.retry-reason | Retry | [answers/legal-repository-import-retry.md](../answers/legal-repository-import-retry.md) |
 | screen.repository-upload-menu.upload-files | Upload Files | [answers/legal-repository-import-add-from-device.md](../answers/legal-repository-import-add-from-device.md) |
 | screen.request-artifact.edit-row | the row's own value, opening a choice list, our calendar or a text box | [answers/legal-request-legal-intake-update-draft.md](../answers/legal-request-legal-intake-update-draft.md) |
 | screen.request-artifact.submit | Submit Request, or Open <request key> once it is sent | [answers/chat-thread-ask.md](../answers/chat-thread-ask.md) |
@@ -215,7 +214,7 @@ own rule is legal-repository-document.r.the-list-loads-as-the-intake-list-does.
 | screen.repository-google-drive-picker | Google's Google Drive picker | ours: Google's own file picker, opened over the list on the company connection; an outside screen | pm:request-2026-11-12-repository.md "Clavia opens the source's" |
 | screen.repository-end-date-calendar | End date custom range calendar | ours: in place of the option list, inside the End date chip's menu, after Custom range…; a line under it reads Pick a start date, then <start> – pick an end, then <start> – <end>; built like Intake's own date picker (see screen.intake-list.due-button) in look and keys, but with no Today link: the request gives the range calendar only its arrows, its days, Back and Apply | pm:request-2026-11-12-repository.md "swaps the option list for a calendar inside the same menu." · pm:request-2026-11-12-repository.md "A line under the calendar reads" · pm:request-2026-11-12-repository.md "but make sure this calendar picker and all is same as it is for the intake fields" |
 | screen.repository-upload-progress | Upload progress card | ours: one card floating in the bottom-right corner of the Repository list, moving nothing; on the list only, and shown again on coming back while or after a batch runs; the uploader only | pm:request-2026-11-15-repository-upload-corner.md "Position: bottom-right corner of the Repository list, floating over it. It doesn’t move the list." · pm:request-2026-11-15-repository-upload-corner.md "Where it shows: on the Repository list only." |
-| screen.repository-upload-details | Upload details | ours: a centred dialog over a dimmed page, from View details on the finished card; the uploader only | pm:request-2026-11-15-repository-upload-corner.md "Placement: a centred dialog over a dimmed page." |
+| screen.repository-upload-details | Upload details | ours: a centred dialog over a dimmed page, from View details on the finished card, or from Show progress while the batch runs; the uploader only | pm:request-2026-11-15-repository-upload-corner.md "Placement: a centred dialog over a dimmed page." · pm:request-2026-11-17-repository-upload-one-by-one.md "Show progress opens it while the upload runs." |
 | screen.repository-delete-dialog | Delete dialog | ours: a dialog over the list, from Delete on a row's ⋯ menu | pm:request-2026-11-12-repository.md "A confirmation dialog:" |
 | screen.repository-share-dialog | Share dialog | ours: a dialog over the list, from Share on a row's ⋯ menu, for the owner and Legal Admins; a copy of Playbook Share (screen.share-playbook-dialog) in design and flow, with no Publish band | pm:request-2026-11-15-repository-share.md "Please copy the design and flow same as the share option in playbook (although there's no publish button here, but yeah flow and design similar)" |
 | screen.repository-toast | Short messages: the deleted message with Undo, and "Upload cancelled. Nothing was added." | ours: the app's one message area, at Intake's place and for as long as Intake's message with Undo stays (conv.messages.r.repository-messages-copy-intakes) | pm:request-2026-11-12-repository.md "removes the row and shows" · pm:request-2026-11-12-repository.md "Copy the same behaviour as intake" · pm:request-2026-11-15-repository-upload-corner.md "Cancel: stops processing, closes the card and shows “Upload cancelled. Nothing was added.” Nothing from that upload is added." |
@@ -224,9 +223,9 @@ own rule is legal-repository-document.r.the-list-loads-as-the-intake-list-does.
 
 ## Controls
 
-There are 109 controls in all. The list has 28, the Share dialog 11, Upload details 5, the Upload menu 3, each picker 2, the End date
-calendar 5, the progress card 7, four of them gone since 2026-11-15, the delete dialog 2, the deleted message 1, the erase warning 2 and
-the details page 41, three of them gone since 2026-11-15. Of the 109, 27 name an action.
+There are 110 controls in all. The list has 28, the Share dialog 11, Upload details 5, one of them gone since 2026-11-17, the Upload
+menu 3, each picker 2, the End date calendar 5, the progress card 8, four of them gone since 2026-11-15, the delete dialog 2, the deleted
+message 1, the erase warning 2 and the details page 41, three of them gone since 2026-11-15. Of the 110, 26 name an action.
 
 Two controls go beyond the request's own list. The Counterparty dropdown, its options and its typing
 box are gone since 2026-11-15: each counterparty name is free text, edited in a box as custom text is
@@ -241,15 +240,13 @@ not only the controls listed: its heading zooms out to months and then years
 and its arrows step a month, a year or a span of years by the view shown.
 
 What a row or a control does in a state the cell cannot hold is on its rule:
-- Delete on an In process row opens no dialog
-  (legal-repository-document.delete.r.an-in-process-row-cannot-be-deleted).
 - Leaving the page, opening a document or closing the browser while the deleted message shows
   deletes the document for good, and the message goes
   (legal-repository-document.delete.r.leaving-the-page-sends-it).
 - A second Download ZIP on a group while its .zip is still being built starts nothing
   (legal-repository-document.download-group.r.the-zip-reads-the-whole-group).
-- Opening or downloading an In process row is refused with its message
-  (legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top).
+- A file still being checked has no row in the list, so nothing opens, downloads or deletes it
+  (legal-repository-import.r.a-file-in-process-shows-in-no-row).
 - A picked folder's other files are not counted in "Uploading N files", and a warning on the
   corner card says they were skipped because they were not PDF, DOC or DOCX
   (legal-repository-import.add-from-connection.r.what-a-folders-other-files-show).
@@ -276,7 +273,7 @@ What a row or a control does in a state the cell cannot hold is on its rule:
 | screen.repository-list.search | Search documents (the placeholder) | ours: the toolbar, at the right end | no action: searches name, counterparty and type after a pause in typing (see screen.intake-list.search) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "A box at the right of the toolbar with the placeholder" |
 | screen.repository-list.column-sort | a column heading: Name, Counterparty, Type, Status, End date, Source | ours: the heading row | no action: sorts by that column (see screen.intake-list.column-sort) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Every column heading sorts." |
 | screen.repository-list.list-end | the end of the rows read so far (scrolling) | ours: the bottom of the table | no action: reads the next batch (see screen.intake-list.list-end) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "how it loads and scrolls" |
-| screen.repository-list.row-open | a row: a document icon and the name, the first counterparty name and " +N" for more, type, a status icon and word, End date, a source icon and name; text that does not fit is cut with … and shows in full on hover | ours: the table, anywhere on a row but its ⋯ | no action: opens screen.repository-details; an In process row opens nothing and says so | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Clicking anywhere on a row (except the ⋯ button) opens its details page." · pm:request-2026-11-12-repository.md "Details open when the import finishes." · pm:request-2026-11-12-repository.md "Text that does not fit is cut with" |
+| screen.repository-list.row-open | a row: a document icon and the name, the first counterparty name and " +N" for more, type, a status icon and word, End date, a source icon and name; text that does not fit is cut with … and shows in full on hover | ours: the table, anywhere on a row but its ⋯ | no action: opens screen.repository-details | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "Clicking anywhere on a row (except the ⋯ button) opens its details page." · pm:request-2026-11-12-repository.md "Text that does not fit is cut with" |
 | screen.repository-list.row-more | ⋯ | ours: the last cell of each row | no action: opens the row menu: View details, Share, Download, a divider, Delete, as the prototype orders it (proto:src/repository.js "label: 'Share', icon: 'share', run: () => rpShare(d)"); Share and Delete for the owner and Legal Admins only. Share was added by Atlas LB-789 | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "actions button on each row." · pm:request-2026-11-14-repository-hitansh-answers.md "add a Share option in the three-dot menu of each row in the Repository list." |
 | screen.repository-list.row-view-details | View details | ours: the row menu, first item | no action: opens screen.repository-details | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "opens the details page." |
 | screen.repository-list.row-download | Download | ours: the row menu, third item | legal-repository-document.download | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "downloads the file (12.1)." |
@@ -319,6 +316,7 @@ What a row or a control does in a state the cell cannot hold is on its rule:
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.repository-upload-progress.cancel | Cancel | ours: the card's title line, while the batch is processing | no action: stops the batch, closes the card and shows "Upload cancelled. Nothing was added." (legal-repository-import.r.cancel-adds-nothing) | actor.lawyer, actor.legal-admin, the uploader only | pm:request-2026-11-15-repository-upload-corner.md "Cancel button on the title line." |
+| screen.repository-upload-progress.show-progress | Show progress | ours: the card, beside the current step's name, while the batch is processing | no action: opens screen.repository-upload-details, with the files still in process (legal-repository-import.r.the-failed-files-summary-words) | actor.lawyer, actor.legal-admin, the uploader only | pm:request-2026-11-17-repository-upload-one-by-one.md "Then the bar, then the current step's name with a Show progress link that opens Upload details." |
 | screen.repository-upload-progress.view-details | View details | ours: the finished card, beside Close, only when at least one file failed | no action: opens screen.repository-upload-details | actor.lawyer, actor.legal-admin, the uploader only | pm:request-2026-11-15-repository-upload-corner.md "View details opens the Upload details window. It is shown only when at least one file failed." |
 | screen.repository-upload-progress.close | Close | ours: the finished card | no action: dismisses the card; the files that failed are dropped and cannot be retried after (legal-repository-import.r.the-finished-card) | actor.lawyer, actor.legal-admin, the uploader only | pm:request-2026-11-15-repository-upload-corner.md "Close dismisses the card." |
 | screen.repository-upload-progress.reason-group | "X files couldn't be uploaded: <reason>", with a dropdown of the files that failed for that reason ("1 file" for one) | ours: the card's summary, one group per reason; the heading is our reading of "X files couldn't be uploaded for abc reason" | no action: gone: the failed files moved to Upload details on 2026-11-15 (dec.2026-11-15.upload-in-the-corner-with-upload-details) | actor.lawyer, actor.legal-admin | pm:request-2026-11-13-repository-failed-files.md "For the same reason just show X files couldn't be uploaded for abc reason and then a drop down to see the files that failed, and retry would be at the reason level and then bottom right we would have retry all and skip" |
@@ -331,9 +329,9 @@ What a row or a control does in a state the cell cannot hold is on its rule:
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.repository-upload-details.reason | "<Reason> · n document(s) failed", with a chevron, down when folded and up when open | ours: one heading per failure reason, folded at first | no action: shows or hides that reason's failed files | actor.lawyer, actor.legal-admin, the uploader only | pm:request-2026-11-15-repository-upload-corner.md "Collapsed by default. Clicking the heading shows that reason’s files; clicking again hides them. The chevron points down when closed and up when open." |
-| screen.repository-upload-details.retry-reason | Retry | ours: on the heading of Could not be read only; off once nothing in the reason is left to retry | legal-repository-import.retry | actor.lawyer, actor.legal-admin, the uploader only | pm:request-2026-11-15-repository-upload-corner.md "One reason: a Retry button on the heading of a retryable reason." |
+| screen.repository-upload-details.retry-reason | Retry | ours: on the heading of Could not be read only; off once nothing in the reason is left to retry | no action: gone: a reason's heading has no Retry since 2026-11-17 (dec.2026-11-17.upload-adds-files-one-by-one) | actor.lawyer, actor.legal-admin, the uploader only | pm:request-2026-11-15-repository-upload-corner.md "One reason: a Retry button on the heading of a retryable reason." |
 | screen.repository-upload-details.retry-file | a muted retry icon (Retry <file name>); then a spinner, then a tick, Added, or a cross, Failed again | ours: the end of each row under Could not be read, until that file is retried | legal-repository-import.retry | actor.lawyer, actor.legal-admin, the uploader only | pm:request-2026-11-15-repository-upload-corner.md "One file: each retryable file has a retry icon at the end of its row. It looks muted but works." |
-| screen.repository-upload-details.retry-all | Retry all, off when nothing is left to retry | ours: the window's footer, after Close | legal-repository-import.retry | actor.lawyer, actor.legal-admin, the uploader only | pm:request-2026-11-15-repository-upload-corner.md "Retry all, in the window’s footer:" |
+| screen.repository-upload-details.retry-all | Retry, off while the batch is processing or when nothing is left to retry; pointing at it while a file failed as not signed by all parties shows Documents with signing errors cannot be retried. Re-upload with all signs. | ours: the window's footer, after Close | legal-repository-import.retry | actor.lawyer, actor.legal-admin, the uploader only | pm:request-2026-11-15-repository-upload-corner.md "Retry all, in the window’s footer:" · pm:request-2026-11-17-repository-upload-one-by-one.md "The button is called Retry and works as Retry all did. It is also off while the upload is still running." |
 | screen.repository-upload-details.close | Close | ours: the window's footer | no action: closes the window; the card stays with its updated summary | actor.lawyer, actor.legal-admin, the uploader only | pm:request-2026-11-15-repository-upload-corner.md "After Close, the progress card stays in the corner with its updated summary, until the person closes it." |
 
 ### Share dialog
@@ -470,13 +468,17 @@ row names.
 | screen.repository-upload-progress.k.how-records-open | how-records-open | n/a: the card names no record; added files are rows in the list, opened from there |
 | screen.repository-upload-progress.k.keyboard | keyboard | legal-repository-document.r.the-keys-the-request-does-not-give |
 | screen.repository-upload-details.k.figures | figures | legal-repository-import.r.the-failed-files-summary-words |
-| screen.repository-upload-details.k.before-first-answer | before-first-answer | n/a: the window reads nothing; it shows the failed files the card already holds |
-| screen.repository-upload-details.k.loads-in-pieces | loads-in-pieces | n/a: the window reads nothing |
+| screen.repository-upload-details.k.before-first-answer | before-first-answer | n/a: the window reads nothing; it shows the files the card already holds, in process or failed |
+| screen.repository-upload-details.k.loads-in-pieces | loads-in-pieces | legal-repository-import.r.the-failed-files-summary-words |
+| screen.repository-upload-details.k.direct-link | direct-link | n/a: the window has no address of its own and no link opens it |
+| screen.repository-upload-details.k.filter-cleared | filter-cleared | n/a: the window has no filter |
+| screen.repository-upload-details.k.partly-loaded | partly-loaded | legal-repository-import.x.details-while-it-runs |
+| screen.repository-upload-details.k.piece-fails | piece-fails | legal-repository-import.check.r.a-step-that-fails |
 | screen.repository-upload-details.k.speed | speed | n/a: the window reads nothing; a retry's time is the checks' |
 | screen.repository-upload-details.k.how-records-open | how-records-open | n/a: it names files, not documents; a file added on retry is a row in the list |
 | screen.repository-upload-details.k.keyboard | keyboard | legal-repository-import.retry.r.focus-after-a-retry |
 | screen.repository-upload-details.k.where-items-show | where-items-show | legal-repository-import.r.the-failed-files-summary-words |
-| screen.repository-upload-details.k.dialogs | dialogs | legal-repository-import.r.upload-details-closes-only-by-close-or-retry-all |
+| screen.repository-upload-details.k.dialogs | dialogs | legal-repository-import.r.upload-details-closes-only-by-close-or-retry |
 | screen.repository-share-dialog.k.figures | figures | legal-repository-document.share.r.the-dialog-lists-who-has-access |
 | screen.repository-share-dialog.k.before-first-answer | before-first-answer | legal-repository-document.share.r.the-dialog-lists-who-has-access |
 | screen.repository-share-dialog.k.loads-in-pieces | loads-in-pieces | n/a: one read of the document fills the people with access; the picker searches Legal users as Playbook Share's does |

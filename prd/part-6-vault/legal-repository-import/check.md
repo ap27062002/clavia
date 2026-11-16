@@ -270,7 +270,7 @@ given:
 when: its checks run
 then:
   - the corner card shows each of the six steps in order, then "Processing completed" and "All 1 file added"
-  - her In process row is replaced by the document "Alpen MSA"
+  - the document "Alpen MSA" joins her list as soon as it passes, while the rest of the upload is still checked
   - read back: Ravi, another Legal user, opens the Repository and sees "Alpen MSA" with Source Device upload
 proof: none
 ```

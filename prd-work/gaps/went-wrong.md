@@ -68,3 +68,5 @@ slice: gaps
 | scan-gaps | Step 1 --only | todo.295006 |
 | scan-gaps | Time and the skill version | todo.733504 |
 | write-prd | - | none |
+| write-prd | K43 | todo.669189 |
+| write-prd | Way 3 step 2, K65 | todo.668400 |

@@ -205,7 +205,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Share a document: add or remove Viewers, set General access, copy its link](part-6-vault/legal-repository-document/share.md) | legal-repository-document.share | action | draft | 6 | 0 | 0 |
 | [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 8 | 0 | 3 |
 | [Correct the value of one custom field](part-6-vault/legal-repository-field/edit.md) | legal-repository-field.edit | action | draft | 10 | 0 | 7 |
-| [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 21 | 1 | 9 |
+| [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 22 | 1 | 9 |
 | [Add signed files from SharePoint or Google Drive through the company connection](part-6-vault/legal-repository-import/add-from-connection.md) | legal-repository-import.add-from-connection | action | draft | 5 | 0 | 3 |
 | [Upload signed files from the computer into the Repository](part-6-vault/legal-repository-import/add-from-device.md) | legal-repository-import.add-from-device | action | draft | 5 | 0 | 3 |
 | [A document every signer signed in DocuSign lands in the Repository, exactly once](part-6-vault/legal-repository-import/add-signed-in-clavia.md) | legal-repository-import.add-signed-in-clavia | action | draft | 6 | 4 | 5 |
@@ -528,6 +528,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The workspace's legal skills stay with Clavia and show as shared, read-only](decisions/dec.2026-11-16.workspace-skills-stay-and-show-as-shared.md) | dec.2026-11-16.workspace-skills-stay-and-show-as-shared | decision | agreed | 0 | 0 | 0 |
 | [Without an Outlook connection of the person's own, Email with Outlook stays on and a click offers Connect in a snackbar](decisions/dec.2026-11-17.outlook-not-connected-snackbar.md) | dec.2026-11-17.outlook-not-connected-snackbar | decision | agreed | 0 | 0 | 0 |
 | [The signed card shows where its copy is filed, looked up by the DocuSign envelope id, with no new stored data](decisions/dec.2026-11-17.the-signed-card-looks-up-its-filing.md) | dec.2026-11-17.the-signed-card-looks-up-its-filing | decision | agreed | 0 | 0 | 0 |
+| [An upload adds each file as it passes, shows no In process rows, and retries from the file or the footer's Retry](decisions/dec.2026-11-17.upload-adds-files-one-by-one.md) | dec.2026-11-17.upload-adds-files-one-by-one | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

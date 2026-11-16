@@ -28,17 +28,17 @@ and which group. Nothing on any document changes. Nothing of this is built yet
 
 Grouping is legal-repository-document.r.one-level-of-grouping. Each file in the .zip is the stored
 file, as legal-repository-document.download gives it one at a time
-(legal-repository-document.r.files-are-pdf-doc-or-docx-and-keep-their-format). In process rows are
-never in a .zip (legal-repository-import.r.in-process-rows-are-the-uploaders-at-the-top).
+(legal-repository-document.r.files-are-pdf-doc-or-docx-and-keep-their-format). A file still being
+checked is in no group and never in a .zip (legal-repository-import.r.a-file-in-process-shows-in-no-row).
 
 (from [part-6-vault/legal-repository-document/download-group.md](../part-6-vault/legal-repository-document/download-group.md))
 
 ## 2. Rules it follows
 
 #### legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered · The .zip holds the group's documents as the list filters them
-**When** a Legal user picks Download ZIP on a group, **the system shall** put into one .zip every added document of that group that matches the list's filters and search at that moment, leaving out every In process row, and show "Downloading N documents from <group> as one .zip file", N being the documents in it.
+**When** a Legal user picks Download ZIP on a group, **the system shall** put into one .zip every added document of that group that matches the list's filters and search at that moment, and show "Downloading N documents from <group> as one .zip file", N being the documents in it.
 - Status: decided.
-- Example legal-repository-document.download-group.x.alpen-bank-with-a-status-filter: Given Alpen Bank AG has 3 added documents: 2 Active PDFs and 1 Expired DOCX; Ana, a Legal Senior, is uploading a fourth Alpen Bank AG file, still In process; the list is grouped by Counterparty, with the Status chip on Active, and only 25 rows are loaded. When Ana picks Download ZIP on the Alpen Bank AG group. Then the message reads "Downloading 2 documents from Alpen Bank AG as one .zip file"; the .zip holds the 2 Active PDFs; not the Expired DOCX, and not the In process file; read back: Ana opens the saved .zip and finds exactly the 2 files the group showed.
+- Example legal-repository-document.download-group.x.alpen-bank-with-a-status-filter: Given Alpen Bank AG has 3 added documents: 2 Active PDFs and 1 Expired DOCX; Ana, a Legal Senior, is uploading a fourth Alpen Bank AG file, still being checked; the list is grouped by Counterparty, with the Status chip on Active, and only 25 rows are loaded. When Ana picks Download ZIP on the Alpen Bank AG group. Then the message reads "Downloading 2 documents from Alpen Bank AG as one .zip file"; the .zip holds the 2 Active PDFs; not the Expired DOCX, and not the file still being checked; read back: Ana opens the saved .zip and finds exactly the 2 files the group showed.
 
 #### legal-repository-document.download-group.r.the-zip-reads-the-whole-group · The .zip reads every matching document, however many
 **The system shall** read every document of the group that matches, with no row limit, build the .zip on the server, and, while it is built, keep the list usable and let the person ask for no second .zip of the same group.
