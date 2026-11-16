@@ -44,7 +44,8 @@ delete erases and how long anything is kept is open: q.skill-keep-and-erase.
 | case.call-fails | the call drops | skill.create-skill.r.a-failed-save-says-so |
 
 ## 8. Questions
-- q.skill-whose-chats-use-a-skill (one-way, privacy): open
+- q.skill-whose-chats-use-a-skill (one-way, privacy): answered 2026-11-16, Harshal Kotti, "Everyone's, like ES" (dec.2026-11-16.a-skill-is-offered-in-every-clavia-chat)
+- q.skill-the-workspace-legal-skills (one-way): answered 2026-11-16, Harshal Kotti, keep them shown as shared (dec.2026-11-16.workspace-skills-stay-and-show-as-shared)
 - q.skill-keep-and-erase (one-way, privacy): open
 - q.skill-length-limits (edge): open
 - q.skill-zip-upload (two-way): open

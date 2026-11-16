@@ -38,3 +38,26 @@ removed: []
 ```
 
 The rows themselves are on their pages; this note does not copy them.
+
+## 4. Follow-up, 2026-11-16: whose chats, and the workspace's skills
+
+Harshal Kotti answered two more questions on 2026-11-16 (prd-work/pm/request-2026-11-16-settings-skills.md,
+"Follow-up"). Book only: the code already does both, so nothing is built.
+
+| id | added, changed or removed | page | what |
+|---|---|---|---|
+| skill.r.whose-chats-use-a-skill | changed | part-9-settings/skill/00-about.md | unknown to decided: a skill one person adds is offered in every Clavia chat, as in the enterprise chat |
+| skill.r.workspace-skills-are-listed-read-only | added | part-9-settings/skill/00-about.md | the workspace's shared skills are listed with Author Admin, read-only |
+| q.skill-the-workspace-legal-skills | added, answered | part-9-settings/skill/00-about.md | keep the legal skills, shown as shared |
+| skill.create-skill.t.subtitle | changed | part-9-settings/skill/create-skill.md | "shared by your workspace" now matches |
+| feat.settings-app.scope.skills | changed | part-9-settings/feature-settings-app.md | the open question replaced by the two rules |
+| proof.skill-anas-skill-reaches-bens-chat, proof.skill-workspace-skills-show-as-shared-and-read-only | added | proofs.md | draft proof rows |
+
+```change
+id: chg.2026-11-16.settings-skills-whose-chats
+why: the PM decided whose chats use a skill and how the workspace's shared skills show
+decisions: [dec.2026-11-16.a-skill-is-offered-in-every-clavia-chat, dec.2026-11-16.workspace-skills-stay-and-show-as-shared]
+added: [skill.r.workspace-skills-are-listed-read-only]
+changed: [skill.r.whose-chats-use-a-skill, skill.create-skill.t.subtitle, feat.settings-app.scope.skills]
+removed: []
+```

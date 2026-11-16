@@ -108,19 +108,16 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 ## 8. Where the screen says something else
 
-- screen.settings.skills-list shows: Reusable instructions that teach us how you work — added by you or shared by your workspace.. What really happens: only skills people add for themselves are listed; nothing is shared by the workspace, and whose chats use a skill is open (rule [skill.r.whose-chats-use-a-skill](../part-9-settings/skill/00-about.md)).
 - screen.settings.skills-add-upload shows: Upload Skill, Add .md, .zip, or .skill file. What really happens: a .md file adds a skill; a .zip or .skill file is refused as not available yet (rule [skill.create-skill.r.a-zip-or-skill-file](../part-9-settings/skill/create-skill.md)).
 
 ## 9. Rules on other pages that decide part of this
 
 - [skill.r.no-two-clavia-skills-share-a-name](../part-9-settings/skill/00-about.md) · No two of Clavia's skills share a name (decided).
-- [skill.r.whose-chats-use-a-skill](../part-9-settings/skill/00-about.md) · Which people's chats a person's skill is used in (unknown; open: q.skill-whose-chats-use-a-skill).
 
 ## 10. Open questions on the way
 
 - [q.skill-length-limits](../part-9-settings/skill/create-skill.md) (one-way door, open): A skill's name is refused over 100 characters, its description over 1024, and the whole skill over 100,000. The developer set these limits; nobody decided them. Do they stand? If no answer: wait.
 - [q.skill-who-may-add-change-delete](../part-9-settings/feature-settings-app.md) (one-way door, answered): Who may add a skill on Settings › Skills, and who may change or delete one? This asks for Skills only; Connectors and Get App & Extension stay with q.settings-app-who-may-change-each-tab. If no answer: wait.
-- [q.skill-whose-chats-use-a-skill](../part-9-settings/skill/00-about.md) (one-way door, open): When a person adds a skill on Settings › Skills, is it used only in their own Clavia chats, or in everyone's? Today Clavia offers every Clavia skill in every chat: on UAT a skill one person added was loaded in a test chat filed under another user. A skill may hold a person's own working notes, or instructions that change how Clavia answers others. If no answer: wait.
 - [q.skill-the-screen-copies-the-enterprise-chat](../part-9-settings/feature-settings-app.md) (two-way door, answered): What does Settings › Skills show and offer? The phase-1 walk named a list with a search and Add Skill, and nothing of what they do. If no answer: the enterprise chat's Skills tab: the list with Last Updated and Author, the search, Add Skill with Upload Skill and Create Skill Manually, the Create a skill dialog, the skill editor with SKILL.md, and Delete with a confirm.
 - [q.skill-zip-upload](../part-9-settings/skill/create-skill.md) (two-way door, open): The enterprise chat's Upload Skill also takes a .zip or .skill file, a folder with SKILL.md and files in assets, references and scripts. Clavia's tab takes only a .md file for now and says a .zip or .skill is not available yet. Should it take them? If no answer: not now: a .md file only, and the menu says so.
 

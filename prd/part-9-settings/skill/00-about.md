@@ -190,8 +190,8 @@ then:
 proof: none
 ```
 
-#### skill.r.whose-chats-use-a-skill · Which people's chats a person's skill is used in
-**When** a person adds a skill, **the system shall** use it only in that person's own Clavia chats. Not decided: today every Clavia chat, whoever starts it, is offered every Clavia skill.
+#### skill.r.whose-chats-use-a-skill · A skill one person adds is offered in every Clavia chat
+**When** a person adds a skill, **the system shall** offer it in every Clavia chat in the workspace, whoever starts the chat, as the enterprise chat offers every skill scoped to it; the skill is not kept to its author's own chats.
 
 ```rule
 id: skill.r.whose-chats-use-a-skill
@@ -201,20 +201,22 @@ uses: [skill.f.owner, skill.f.accessible-to]
 cases: [who-may]
 states: []
 level: main
-status: unknown
-decision: none
+status: decided
+decision: dec.2026-11-16.a-skill-is-offered-in-every-clavia-chat
 questions: [q.skill-whose-chats-use-a-skill]
 examples: [skill.x.bens-chat-and-anas-skill]
 proofs: []
 sources:
-  - pm:request-2026-11-16-settings-skills.md "any user would be able to add their [own] skills for now."
-  - fe:clavia/settings/SkillsTab.tsx "Reusable instructions that teach us how you work — added by you or shared by your workspace."
+  - pm:answers.md "Everyone's, like ES"
+  - be:docs/automations/legal-intake-skills.md "the enterprise chat offered 1348 skills in loadSkill"
 ```
 
-On UAT on 2026-11-16 a skill added by Harshal Kotti was loaded in a test chat filed under another
-user (case e_6afb06ed5f427533ee615a6f). The test tool files the chat under that user but does not
-sign in as them, so this is a strong sign, not proof, that the runtime does not scope a skill to
-its author.
+Harshal Kotti chose on 2026-11-16 that this works as the enterprise chat does, which is what
+Clavia does today, so nothing is built for it. On UAT on 2026-11-16 the enterprise chat offered 1348
+skills in `loadSkill`, other people's personal ones included (case e_6afb0db45f427533ee624217), and
+Clavia offered another person's skills before and after one was deployed (cases
+e_6afb0e370d0d4429318b5058, e_6afb16500d0d4429318c1fda); a skill added by Harshal Kotti was loaded
+in a test chat filed under another user (case e_6afb06ed5f427533ee615a6f).
 
 ```example
 id: skill.x.bens-chat-and-anas-skill
@@ -223,10 +225,45 @@ case: who-may
 states: []
 given:
   - Ana added the skill "nda-term-check", which answers that an NDA lasts two years
-when: Ben, another lawyer, asks Clavia how long an NDA lasts
+when: Ben, another lawyer, asks Clavia in a new chat of his own how long an NDA lasts
 then:
-  - if the PM keeps skills to their author, Clavia does not load nda-term-check in Ben's chat
-  - today Clavia may load it, since every Clavia chat is offered every Clavia skill
+  - read back: Ben's Clavia run is offered nda-term-check in loadSkill
+  - Clavia may load it and answer "two years unless the NDA says otherwise"
+proof: none
+```
+
+#### skill.r.workspace-skills-are-listed-read-only · Skills the workspace shares with Clavia are listed as shared and cannot be changed here
+**Where** a Clavia skill was not added by the signed-in person, such as the legal skills the workspace shares with Clavia (legal-nda-triage, intake-triage, escalation-note and the others), **the system shall** list it on Settings › Skills with Author Admin, as the enterprise chat lists its shared skills, open it read-only with no ⋮ menu and no Save, and refuse a change or a delete of it under skill.edit-skill.r.only-the-author-changes-it and skill.delete-skill.r.only-the-author-deletes-it; the skills are kept, not removed from Clavia.
+
+```rule
+id: skill.r.workspace-skills-are-listed-read-only
+ears: optional
+uses: [skill.f.owner, skill.f.accessible-to]
+cases: [who-may]
+states: []
+status: decided
+decision: dec.2026-11-16.workspace-skills-stay-and-show-as-shared
+questions: [q.skill-the-workspace-legal-skills]
+examples: [skill.x.ana-sees-the-workspace-skills]
+proofs: []
+sources:
+  - pm:answers.md "keep them, shown as the workspace's shared skills"
+  - fe:clavia/settings/SkillsTab.tsx "readOnly={!skill.mine}"
+  - fe:data/skills.ts "mine: !!myId && row.ownerUserId === String(myId),"
+```
+
+```example
+id: skill.x.ana-sees-the-workspace-skills
+rules: [skill.r.workspace-skills-are-listed-read-only]
+case: who-may
+states: []
+given:
+  - the workspace shares legal-nda-triage with Clavia; Ana did not add it
+when: Ana opens Settings › Skills and clicks legal-nda-triage
+then:
+  - the row shows Author Admin and no ⋮ menu
+  - the editor opens read-only with no Save
+  - read back: legal-nda-triage is unchanged and Clavia still offers it
 proof: none
 ```
 
@@ -253,8 +290,8 @@ proof: none
 | skill.keep.until-deleted | A skill is kept until its author deletes it on Settings › Skills; the delete removes the row. What happens to a person's skills when they leave the company is not decided: q.skill-keep-and-erase, for the PM. | n/a: no duty in goals-duties-cost.md names a skill | be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "Delete the skill" |
 
 ## 13. Conflicts
-None: the code and Harshal Kotti's words agree on where skills are kept and who changes them. Whose
-chats use a skill is open, not in conflict (q.skill-whose-chats-use-a-skill).
+None: the code and Harshal Kotti's words agree on where skills are kept, who changes them, whose
+chats use them (every Clavia chat) and how the workspace's shared skills are shown.
 
 ## 14. Open questions
 
@@ -276,14 +313,28 @@ answer: pm:answers.md "the enterprise chat's own object e_skill_ai_agent, one ro
 id: q.skill-whose-chats-use-a-skill
 blocks: [skill.r.whose-chats-use-a-skill]
 ask: When a person adds a skill on Settings › Skills, is it used only in their own Clavia chats, or in everyone's? Today Clavia offers every Clavia skill in every chat: on UAT a skill one person added was loaded in a test chat filed under another user. A skill may hold a person's own working notes, or instructions that change how Clavia answers others.
-options: [only in their own chats, as the enterprise chat's "added by you" reads; in every Clavia chat in the workspace, so a skill is shared as soon as it is added; in every chat, and the Skills tab says so beside Add Skill]
+options: [only in their own chats, as the enterprise chat's "added by you" reads; in every Clavia chat in the workspace, so a skill is shared as soon as it is added, as the enterprise chat does; in every chat, and the Skills tab says so beside Add Skill]
 recommended: only in their own chats, as the enterprise chat's "added by you" reads
 default_if_no_answer: wait
 door: one-way
 level: main
-who: the PM, Apoorva Ankit
-status: open
-answer: none
+who: the PM team, Harshal Kotti
+status: answered
+answer: pm:answers.md "Everyone's, like ES"
+```
+
+```question
+id: q.skill-the-workspace-legal-skills
+blocks: [skill.r.workspace-skills-are-listed-read-only]
+ask: The legal skills (legal-nda-triage, intake-triage, escalation-note and the others) are scoped to Clavia on QA and were not added by the person looking. Keep them, and how does the Skills tab show them?
+options: [keep them, shown as the workspace's shared skills with the Admin badge and not editable by others, as the enterprise chat shows its shared skills; remove them from Clavia]
+recommended: keep them, shown as the workspace's shared skills with the Admin badge and not editable by others, as the enterprise chat shows its shared skills
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team, Harshal Kotti
+status: answered
+answer: pm:answers.md "keep them, shown as the workspace's shared skills"
 ```
 
 ```question

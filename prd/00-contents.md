@@ -240,7 +240,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Change the company name in Settings › General](part-9-settings/legal-intake-settings/save-company.md) | legal-intake-settings.save-company | action | draft | 6 | 1 | 0 |
 | [The Word add-in file (its Office manifest)](part-9-settings/office-add-in/00-about.md) | office-add-in | thing | draft | 1 | 0 | 0 |
 | [Download the Word add-in file](part-9-settings/office-add-in/download-file.md) | office-add-in.download-file | action | draft | 3 | 0 | 0 |
-| [A skill (the enterprise chat's skill record, scoped to Clavia)](part-9-settings/skill/00-about.md) | skill | thing | draft | 4 | 1 | 3 |
+| [A skill (the enterprise chat's skill record, scoped to Clavia)](part-9-settings/skill/00-about.md) | skill | thing | draft | 5 | 0 | 4 |
 | [Add a skill](part-9-settings/skill/create-skill.md) | skill.create-skill | action | draft | 8 | 2 | 2 |
 | [Delete a skill I added](part-9-settings/skill/delete-skill.md) | skill.delete-skill | action | draft | 3 | 0 | 0 |
 | [Change a skill I added](part-9-settings/skill/edit-skill.md) | skill.edit-skill | action | draft | 3 | 0 | 0 |
@@ -505,6 +505,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Ask Clavia skill library shows the 14 legal skills, the same everywhere; Clavia's own 5 working skills stay hidden](decisions/dec.2026-11-15.the-skill-library-shows-the-14-legal-skills.md) | dec.2026-11-15.the-skill-library-shows-the-14-legal-skills | decision | agreed | 0 | 0 | 0 |
 | [An upload runs in a corner card, adds nothing until it ends, and its failed files are retried in Upload details](decisions/dec.2026-11-15.upload-in-the-corner-with-upload-details.md) | dec.2026-11-15.upload-in-the-corner-with-upload-details | decision | agreed | 0 | 0 | 0 |
 | [A Word tag of a lawyer off the deal team asks legal to add them, like anyone else's](decisions/dec.2026-11-15.word-tag-of-a-lawyer-is-listed.md) | dec.2026-11-15.word-tag-of-a-lawyer-is-listed | decision | agreed | 0 | 0 | 0 |
+| [A skill one person adds is offered in every Clavia chat, as in the enterprise chat](decisions/dec.2026-11-16.a-skill-is-offered-in-every-clavia-chat.md) | dec.2026-11-16.a-skill-is-offered-in-every-clavia-chat | decision | agreed | 0 | 0 | 0 |
 | [A skill's name is unique among Clavia's skills, whatever the case](decisions/dec.2026-11-16.a-skill-name-is-unique-among-clavia-skills.md) | dec.2026-11-16.a-skill-name-is-unique-among-clavia-skills | decision | agreed | 0 | 0 | 0 |
 | [Anyone signed in adds a skill; only its author changes or deletes it](decisions/dec.2026-11-16.anyone-adds-a-skill-only-its-author-changes-it.md) | dec.2026-11-16.anyone-adds-a-skill-only-its-author-changes-it | decision | agreed | 0 | 0 | 0 |
 | [Apply never accepts another author's tracked changes; they stay marked, so Undo puts the clause back exactly](decisions/dec.2026-11-16.apply-leaves-their-changes-as-they-are.md) | dec.2026-11-16.apply-leaves-their-changes-as-they-are | decision | agreed | 0 | 0 | 0 |
@@ -520,6 +521,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [On Update password, Submit names each password rule not met](decisions/dec.2026-11-16.update-password-names-unmet-rules.md) | dec.2026-11-16.update-password-names-unmet-rules | decision | agreed | 0 | 0 | 0 |
 | [A document's ⋯ menu has one void, Void and Edit; Void signature request leaves it](decisions/dec.2026-11-16.void-and-edit-is-the-one-void.md) | dec.2026-11-16.void-and-edit-is-the-one-void | decision | agreed | 0 | 0 | 0 |
 | [Each person changes only their own profile, and only a legal admin changes the company name](decisions/dec.2026-11-16.who-may-change-settings-general.md) | dec.2026-11-16.who-may-change-settings-general | decision | agreed | 0 | 0 | 0 |
+| [The workspace's legal skills stay with Clavia and show as shared, read-only](decisions/dec.2026-11-16.workspace-skills-stay-and-show-as-shared.md) | dec.2026-11-16.workspace-skills-stay-and-show-as-shared | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

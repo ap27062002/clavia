@@ -26,3 +26,25 @@ any user would be able to add their [own] skills for now.
   enterprise chat's rows say `ai_agent/enterprise_search_agent`; Clavia's say `ai_agent/clavia_agent`.
 - "any user would be able to add their own skills" is read as: anyone signed in adds a skill, and
   changes or deletes only the ones they added. He confirmed this reading in the same session.
+
+## Follow-up, 2026-11-16
+
+Harshal Kotti answered three more questions on 2026-11-16, in a question dialog in a Claude Code
+session:
+
+1. "Skills: whose Clavia chats use a skill someone adds?" He chose "Everyone's, like ES" (option
+   text: "Record as decided; matches today's behaviour and the enterprise chat. Nothing to build.").
+   Earlier in the session he had said "I want exactly same handling" as the enterprise chat.
+2. "The legal-* skills (legal-nda-triage, intake-triage, escalation-note, …) are scoped to Clavia on
+   QA. Keep them?" He answered "same as ES app": keep them, shown as the workspace's shared skills
+   with the Admin badge and not editable by others, as the enterprise chat shows its shared skills.
+3. He kept the two UAT test skills, lb-qa-skills-tab and lb-qa-upload-md. Nothing to do.
+
+### How the words were read
+
+- "Everyone's, like ES" answers q.skill-whose-chats-use-a-skill: a skill one person adds is offered
+  in every Clavia chat, as the enterprise chat offers every skill scoped to it. That is what Clavia
+  does today, so nothing is built.
+- "same as ES app" answers q.skill-the-workspace-legal-skills: the legal skills stay with Clavia,
+  and the Skills tab lists them like any skill the person did not add (Author Admin, no ⋮ menu,
+  read-only), which the tab already does.

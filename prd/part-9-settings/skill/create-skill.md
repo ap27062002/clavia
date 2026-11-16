@@ -302,7 +302,7 @@ None: a new skill has nobody inside it; chats that start after it is added are o
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| skill.create-skill.t.subtitle | screen.settings.skills-list | Reusable instructions that teach us how you work — added by you or shared by your workspace. | only skills people add for themselves are listed; nothing is shared by the workspace, and whose chats use a skill is open | skill.r.whose-chats-use-a-skill | no |
+| skill.create-skill.t.subtitle | screen.settings.skills-list | Reusable instructions that teach us how you work — added by you or shared by your workspace. | the list holds the signed-in person's own skills and the skills others added or the workspace shares with Clavia (Author Admin, read-only), and every Clavia chat is offered them all | skill.r.workspace-skills-are-listed-read-only | yes |
 | skill.create-skill.t.upload | screen.settings.skills-add-upload | Upload Skill, Add .md, .zip, or .skill file | a .md file adds a skill; a .zip or .skill file is refused as not available yet | skill.create-skill.r.a-zip-or-skill-file | no |
 
 ## 8. Open questions

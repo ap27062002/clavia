@@ -33,7 +33,7 @@ door_tests:
 - deletes data: no, only the author's own delete removes a row
 - sends to real people: no
 - money: no
-- law or privacy: yes, a skill is free text a person writes, kept on an object other agents share; whose chats use it is still open (q.skill-whose-chats-use-a-skill)
+- law or privacy: yes, a skill is free text a person writes, kept on an object other agents share; it is offered in every Clavia chat (dec.2026-11-16.a-skill-is-offered-in-every-clavia-chat)
 - permissions: no, who may write is dec.2026-11-16.anyone-adds-a-skill-only-its-author-changes-it
 changes: [skill.r.kept-on-the-enterprise-chat-object-scoped-to-clavia]
 rule_text:
