@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**379 confirmed, 0 still to check, 447 dropped.**
+**380 confirmed, 0 still to check, 447 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 374 |
+| normal | 375 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 232 |
+| rule-differs | 233 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -219,6 +219,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.repository-list-group-look-2 | 2 |
 | slice.repository-list-group-look-3 | 2 |
 | slice.repository-list-group-rows-3 | 2 |
+| slice.repository-list-group-switch-keeps-rows | 1 |
 | slice.repository-list-list-end | 1 |
 | slice.repository-list-loading-is-loading-only | 1 |
 | slice.repository-list-name-column-cap | 1 |
@@ -253,7 +254,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 133 |
-| part-6-vault | 82 |
+| part-6-vault | 83 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -267,7 +268,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (374)
+## Confirmed: normal (375)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -582,6 +583,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.group-stroke-bold | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | the Group button's stack picture is the prototype's own two rounded boxes, drawn with the prototype's own numbers (pm:answers.md "two rounded boxes of one size, one over the other, before the word Group"; Atlas LB-851, Hitansh Chandra 16 Nov: "Not resolved, check the icons") | GROUP_BUTTON_BOXES rescaled the prototype's 24-grid numbers (repository.js RP_ROWS) onto a 16-grid with a stroke-width chosen to look similar, which rounded about 15% bolder than the design's 1.7-of-24 stroke; GroupButtonIcon now draws the prototype's own 24-grid numbers verbatim | fe:clavia/repository/marks.tsx "export const GroupButtonIcon = () => (" | slice.repository-list-group-look-3 |
 | rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.stays-highlighted | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | once a grouping is chosen the Group button behaves like a filter chip with a value: bold text, no filled background once its menu closes (Atlas LB-851, Hitansh Chandra 16 Nov: "after selecting group by option the Group Feature remains highlighted, it should not be. It should behave like the filter options.") | `.rp-group.is-on` in repository.css kept a sunk fill (`background: var(--bg-sunk)`) the earlier book text asked for ("a filled light button while grouped"); every filter chip's own `.mx-dd.is-on` (clavia.css) carries no background, only bold text — the Group button is now brought in line with that, dropping its own fill | fe:clavia/repository/repository.css ".rp-group.is-on" | slice.repository-list-group-look-3 |
 | rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.chip-loading | rule-differs | legal-repository-document.r.the-list-loads-as-the-intake-list-does | the Repository list shows its loading and error states the way the Intake list does (legal-repository-document.r.the-list-loads-as-the-intake-list-does; feat.repository-list.scope.same-as-intake) | opened in the first second after the page loads, the Counterparty, Type, Status and Source chip menus showed "Loading…" and the shared empty-menu "Nothing matches" text at the same time, because the loading note was not wrapped in `.mx-fpop-sec` the way `.mx-fpop-secs:not(:has(.mx-fpop-sec))::after` checks for; the End date menu showed every window with a real 0 count instead of a loading state; and the "All" chip's count read 0 before its first answer had ever come back, not a faint, numberless loading state | fe:clavia/shared/Menus.tsx "{note}</div>" | slice.repository-list-loading-is-loading-only |
+| rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.group-switch | rule-differs | legal-repository-document.r.the-list-loads-as-the-intake-list-does | the Repository list shows its loading and error states the way the Intake list does (legal-repository-document.r.the-list-loads-as-the-intake-list-does; feat.repository-list.scope.same-as-intake), and a new read keeps the rows last shown while it is out, faded (LB-850's own keepHeldGroups/stale pattern) | a sort, a filter or a search kept the groups (or rows) already on screen, faded, until the new read answered, but picking a different Group by (Counterparty to Type, or into grouping from none) unmounted the table at once and showed the list's own loading spinner for 2 to 3 seconds; `keepHeldGroups` (repositoryView.ts) required `heldGroup === group`, so a changed grouping was deliberately excluded from the held view | fe:clavia/repository/repositoryView.ts "A new grouping, a refusal or a failure still shows its own state." | slice.repository-list-group-switch-keeps-rows |
 | rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.name-column-balloons | rule-differs | legal-repository-document.r.the-list-loads-as-the-intake-list-does | the Repository list's columns fit as the Intake list's do: each as wide as its content, the space left shared out evenly, with no one column crowding the others (legal-repository-document.r.the-list-loads-as-the-intake-list-does; Atlas LB-853, Hitansh Chandra 16 Nov: "the Name column is taking a lot of space in the list view, and there is lot of column gap between Name and Type, please check the design and accordingly have suitable column widths") | useFitColumns (shared/fitColumns.ts, ported from the prototype's pbFit) measures every row's intrinsic width and sizes the Name column to the widest one it finds; one document with an unusually long name set the Name column's width for the whole table (up to 400px, cell content only 150-170px), crowding Type, Status and the columns after it; RepositoryListScreen's Name cell now carries a 340px cap read by that same measurement | fe:clavia/repository/repository.css ".rp-card .rp-c-name.pb-td-name" | slice.repository-list-name-column-cap |
 | rule-differs:legal-repository-document.r.what-the-switcher-lists.open-document-tick | rule-differs | legal-repository-document.r.what-the-switcher-lists | the switcher keeps the open document in its list, with a tick at the end of its row (pm:answers.md "Option A, just a tick mark at the end of selected document would suffice."; Atlas LB-858) | the switcher listed the open document with no visible mark on its row | fe:clavia/repository/RepositoryDocumentPage.tsx "just a tick mark at the end of selected document would suffice" | slice.repository-details-switcher-tick |
 | rule-differs:legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name.empty-state-is-a-link-not-a-set-placeholder | rule-differs | legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name | "Add counterparty" opens an empty box, and Save adds the name at the end — the same free-form box every custom text field opens; an editable field with no value yet reads as a greyed placeholder a person clicks to fill in, as every other Document Field does (Type, End date, Renewal) | on main, a document with no counterparty names yet showed only the blue "Add counterparty" link (RepositoryCounterparties.tsx's AddName, unconditional) — not the greyed "Set" placeholder every other empty Document Field uses (FieldText's own default, FieldPicker's cell variant), so an empty Counterparty read differently from every other empty field on the same page | pm:answers.md "It should currently be like other fields -> Set placeholder (greyed out), on clicking a free form like how its currently can appear where they can edit and add counterparty" | slice.lb-893-counterparty-set-placeholder |

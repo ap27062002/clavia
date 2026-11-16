@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.group-switch",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.the-list-loads-as-the-intake-list-does",
+  "part": "part-6-vault",
+  "target_says": "the Repository list shows its loading and error states the way the Intake list does (legal-repository-document.r.the-list-loads-as-the-intake-list-does; feat.repository-list.scope.same-as-intake), and a new read keeps the rows last shown while it is out, faded (LB-850's own keepHeldGroups/stale pattern)",
+  "code_does": "a sort, a filter or a search kept the groups (or rows) already on screen, faded, until the new read answered, but picking a different Group by (Counterparty to Type, or into grouping from none) unmounted the table at once and showed the list's own loading spinner for 2 to 3 seconds; `keepHeldGroups` (repositoryView.ts) required `heldGroup === group`, so a changed grouping was deliberately excluded from the held view",
+  "source": "fe:clavia/repository/repositoryView.ts \"A new grouping, a refusal or a failure still shows its own state.\"",
+  "severity": "normal",
+  "slice": "slice.repository-list-group-switch-keeps-rows",
+  "feature": "feat.repository-list.scope.same-as-intake",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-881: read on branch fix/lb-881-group-loading, off main (commit 0454eecc); book error: the book already says the list follows Intake's loading/held-rows behaviour for every change, the code carved grouping out as an exception",
+  "found_by": "dev-loop LB-881",
+  "hint": "",
+  "keep_near": ""
+ }
+]

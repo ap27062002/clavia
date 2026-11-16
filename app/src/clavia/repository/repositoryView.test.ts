@@ -155,8 +155,10 @@ describe('LB-850: a new read keeps what is on screen', () => {
   it('lets the new groups show once they are back', () => {
     expect(keepHeldGroups({ ...base, waiting: false })).toBe(false)
   })
-  it('a new grouping, a failure, a refusal or nothing held shows its own state', () => {
-    expect(keepHeldGroups({ ...base, heldGroup: 'type' })).toBe(false)
+  it('a switch to a DIFFERENT grouping keeps the old one held too, faded, until the new one answers (LB-881)', () => {
+    expect(keepHeldGroups({ ...base, heldGroup: 'type' })).toBe(true)
+  })
+  it('a failure, a refusal or nothing held shows its own state', () => {
     expect(keepHeldGroups({ ...base, heldGroup: '' })).toBe(false)
     expect(keepHeldGroups({ ...base, failed: true })).toBe(false)
     expect(keepHeldGroups({ ...base, forbidden: true })).toBe(false)
