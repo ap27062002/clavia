@@ -18,8 +18,11 @@ export default function PlaybookRow({
   onRun,
   onOpen,
   onRerun,
+  runOffWhy,
 }: {
   playbook: PlaybookSummary
+  /** Why Run and Re-run are off now: a run is going in this pane (B4.1). View stays on. */
+  runOffWhy?: string
   /** The playbook on screen behind the sheet. */
   isCurrent?: boolean
   variant?: 'sheet' | 'library'
@@ -57,7 +60,15 @@ export default function PlaybookRow({
       <span aria-hidden className="word-rv-doc" />
       <span className="word-rv-pb-open">{lines}</span>
       {action.press ? (
-        <button aria-label={action.aria} className="word-rv-pb-action" data-kind={action.kind} onClick={action.press} type="button">
+        <button
+          aria-label={action.aria}
+          className="word-rv-pb-action"
+          data-kind={action.kind}
+          disabled={Boolean(runOffWhy) && action.kind !== 'view'}
+          onClick={action.press}
+          title={action.kind !== 'view' ? runOffWhy : undefined}
+          type="button"
+        >
           <action.Icon aria-hidden />
           {action.label}
         </button>

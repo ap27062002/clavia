@@ -17,6 +17,7 @@ export default function ReviewHead({
   onSwitchPlaybook,
   onRerun,
   isRunning,
+  runOffWhy,
   isScrolled,
   counts,
   others,
@@ -29,6 +30,8 @@ export default function ReviewHead({
   onSwitchPlaybook?: () => void
   onRerun?: () => void
   isRunning: boolean
+  /** Why Re-run is off: another playbook's run is going in this pane (B4.1). */
+  runOffWhy?: string
   isScrolled: boolean
   counts: PositionCounts
   others: OtherCounts
@@ -62,9 +65,9 @@ export default function ReviewHead({
             aria-label="Re-run playbook"
             className="word-rv-icon-button"
             data-role="rerun"
-            disabled={isRunning}
+            disabled={isRunning || Boolean(runOffWhy)}
             onClick={onRerun}
-            title="Re-run playbook"
+            title={runOffWhy ?? 'Re-run playbook'}
             type="button"
           >
             <RefreshCw aria-hidden />

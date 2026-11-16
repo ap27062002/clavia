@@ -8633,6 +8633,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.run-playbook.r.one-run-at-a-time.other-rerun-controls-stay-on",
+   "kind": "rule-differs",
+   "book_id": "legal-document.run-playbook.r.one-run-at-a-time",
+   "part": "part-4-requests",
+   "target_says": "While a run of a document is going in a person's pane, the system shall keep Run and Re-run off in that pane",
+   "code_does": "the merged fix (commit d45be65e, B4.1) keeps the \"Run a playbook\" sheet's and the Library's own Run/Re-run off, with the reason, while a run goes; ReviewHead's own Re-run icon button is disabled only by this screen's own playbook's run (isRunning), not by whether a DIFFERENT playbook's run is going in the pane, and the inline \"Run\" button and the \"Re-run playbook\" failure action PlaybookReviewScreen.tsx renders directly are never disabled at all; pressing any of the three while another run goes is a silent no-op (the session's own mayRerun guard still refuses it), with no reason shown",
+   "source": "fe:review/parts/ReviewHead.tsx \"disabled={isRunning}\"",
+   "severity": "normal",
+   "slice": "slice.b4-1-one-run-at-a-time",
+   "feature": "feat.request-doc-playbook-ask.scope.playbook-tab",
+   "level": "edge",
+   "status": "confirmed",
+   "reason": "code error: the book already says Run and Re-run shall be kept off in the pane while a run goes, with no exception for which control starts them. The merged fix (B4.1, commit d45be65e) only wired this to the \"Run a playbook\" sheet (LibrarySheet/PlaybookPicker/PlaybookRow) and the Library's own Run buttons (LibraryList), through session.runGoingWhy; it left ReviewHead's Re-run icon and the two Run/Re-run controls PlaybookReviewScreen.tsx renders directly unwired, so they stay visually on with no reason while a different playbook's run goes. Missed by write-proofs: proof.one-run-at-a-time-in-a-pane's own action never presses a run-starting control other than Run (on a different playbook) and Re-run from the main picker; it never covers ReviewHead's own Re-run icon or the pre-first-run/failure Run controls. Found by this slice's own hunt (3 fresh finders + 1 judge, see similar/bug.second-run-silently-dropped-the-first/); stop-repeat todo.504872",
+   "found_by": "dev-loop B4.1",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.clock-estimate-not-finished-count",
    "kind": "rule-differs",
    "book_id": "legal-document.run-playbook.r.the-pane-shows-words-states",

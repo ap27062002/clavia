@@ -64,8 +64,8 @@ function ReviewScreen({ sessionKey }: { sessionKey: string }) {
         />
       ) : (
         <LibraryList
-          canRun={Boolean(session.onRunPlaybook)}
-          cannotRunWhy={session.cannotRunWhy}
+          canRun={Boolean(session.onRunPlaybook) && !session.runGoingWhy}
+          cannotRunWhy={session.runGoingWhy ?? session.cannotRunWhy}
           isLoading={session.isLoading}
           loadError={session.loadError}
           onOpen={session.onOpenPlaybook}
@@ -83,6 +83,7 @@ function ReviewScreen({ sessionKey }: { sessionKey: string }) {
         onRerun={session.onRerun}
         onRun={session.onRunPlaybook}
         playbooks={playbooks}
+        runOffWhy={session.runGoingWhy}
       />
       <PlaybookClauseSheet
         clause={sheetClause}
@@ -208,6 +209,7 @@ function ReviewBody({
         onQueryChange={setQuery}
         onRerun={session.onRerun}
         onSwitchPlaybook={onOpenLibrary}
+        runOffWhy={session.runGoingWhy}
         others={others}
         position={position}
         query={query}
@@ -224,7 +226,14 @@ function ReviewBody({
               : 'These are the playbook’s clauses. Open this pane in Word to check a document against them.'}
           </p>
           {session.onRerun ? (
-            <button className="word-rv-pb-action" data-kind="run" onClick={session.onRerun} type="button">
+            <button
+              className="word-rv-pb-action"
+              data-kind="run"
+              disabled={Boolean(session.runGoingWhy)}
+              onClick={session.onRerun}
+              title={session.runGoingWhy}
+              type="button"
+            >
               <Play aria-hidden />
               Run
             </button>
@@ -234,7 +243,8 @@ function ReviewBody({
 
       {session.runFailure ? (
         <Placeholder
-          action={session.onRerun ? { label: 'Re-run playbook', press: session.onRerun } : undefined}
+          // off while another playbook's run goes in the pane (B4.1)
+          action={session.onRerun && !session.runGoingWhy ? { label: 'Re-run playbook', press: session.onRerun } : undefined}
           description={session.runFailure}
           link={onOpenLibrary ? { label: 'Run another playbook', press: onOpenLibrary } : undefined}
           title="Couldn't run the playbook"
