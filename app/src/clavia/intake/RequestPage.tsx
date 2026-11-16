@@ -1510,7 +1510,6 @@ export default function RequestPage() {
   // the envelope being sent again. The assignee or a legal admin only, as the tab had it
   // (legal-request.r.the-assignee-and-legal-admins-send-and-manage).
   const mayManageSigning = !!r && canWorkRequest(signedIn, r.assignee_user_id)
-  const [voiding, setVoiding] = useState<LegalEnvelope | null>(null)
   const [changing, setChanging] = useState<{ e: LegalEnvelope; choices: number[] } | null>(null)
   const [sendingAgain, setSendingAgain] = useState(false)
   /** Send again, for an expired envelope (spec §10.4 "with Resend"): the same documents at the
@@ -3879,18 +3878,6 @@ export default function RequestPage() {
           }}
         />
       )}
-      {voiding && (
-        <VoidDialog
-          envelope={voiding}
-          covers={(voiding.docs ?? []).map((x) => (docs.find((y) => y.id === x.documentId)?.title ?? 'a removed document').replace(/\.\w+$/, ''))}
-          onClose={() => setVoiding(null)}
-          onVoid={async (reason) => {
-            await envelopeAction({ op: 'void', requestId: r.id, envelopeId: voiding.id!, provider: voiding.provider, reason })
-            toast.success('The signature request is voided, and the signers were told why')
-            refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
-          }}
-        />
-      )}
       {changing && (
         <ChangeSignerDialog
           envelope={changing.e}
@@ -4185,7 +4172,8 @@ export default function RequestPage() {
                 return e ? [{ label: 'Remind signers', icon: 'sign' as const, disabled: reminding, run: () => void remindSigners(e) }] : []
               })(),
               // THE REST OF THE SIGNATURES TAB (LB-540, the PM's choice): beside Remind signers, for the
-              // newest envelope carrying this document, with the tab's own who-may (`docSigningMenu`)
+              // newest envelope carrying this document, with the tab's own who-may (`docSigningMenu`).
+              // No Void signature request (LB-890): Void and Edit above is the menu's one void
               ...(() => {
                 const m = docSigningMenu(r.envelopes, { id: d.id, signing: d.signing, versions: d.versions as LiveVersion[] }, mayManageSigning)
                 if (!m) return []
@@ -4206,7 +4194,6 @@ export default function RequestPage() {
                       ),
                   })
                 }
-                if (m.void) items.push({ label: 'Void signature request', icon: 'trash', danger: true, run: () => setVoiding(m.envelope) })
                 return items
               })(),
               // COMPARE (LB-194), the reference's place for it, behind the same flag as the version menu

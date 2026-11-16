@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**371 confirmed, 0 still to check, 445 dropped.**
+**370 confirmed, 0 still to check, 447 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 366 |
+| normal | 365 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 224 |
+| rule-differs | 223 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -49,7 +49,6 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.chat-turn-word-selection-chip-kept | 1 |
 | slice.composer-box-new-chat-placeholder | 1 |
 | slice.conv-deleted-link-gone-person | 1 |
-| slice.every-version-editable-signing-control-places | 1 |
 | slice.home-screen-ask-box | 1 |
 | slice.intake-documents-edit-in-place-control-places | 1 |
 | slice.intake-documents-send-by-outlook-control-places | 2 |
@@ -246,7 +245,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 134 |
+| part-4-requests | 133 |
 | part-6-vault | 73 |
 | part-9-settings | 4 |
 | screens | 49 |
@@ -261,7 +260,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (366)
+## Confirmed: normal (365)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -479,7 +478,6 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.request-page.compare-pending.fails-red-and-counts | rule-differs | screen.request-page.compare-pending | on a failure the card on show turns its running step red with Try again and Close; Still working. Long contracts can take up to a minute. after 8 s; the clause and change steps tick with dummy counts | the card went at once on a failure with only a toast, had no Still working line, and ticked the clause step with no count and never showed the change count | fe:clavia/intake/CompareWork.tsx "onRetry={onRetry} onClose={onClose} />" | slice.legal-request-working-card-every-wait |
 | rule-differs:screen.request-page.compare-pending.version-adds-no-row | rule-differs | screen.request-page.compare-pending | a comparison kept as a new document shows a pending row first in the lists while Compare runs; one kept as the next version adds no row: its document's row reads Making v<n> · redline of v<a> and v<b>, with the ring | the pending row, greyed with a ring, was drawn first in the lists for every compare, so a comparison kept as the next version looked like a new document being made | fe:clavia/intake/RequestPage.tsx "<ComparePendingRow work={compareRunning.work} />" | slice.request-page-compare-version-pending |
 | rule-differs:screen.request-page.compare-pending.working-card | rule-differs | screen.request-page.compare-pending | while a compare runs, the document pane shows the working card in place of the version: Comparing <side> with <side> (the two versions of one document read Comparing v<a> with v<b> of <document>), the document (or both) under it, and four steps, Reading each side, Lining up the clauses and Marking every change, each ticked with its result as the next one starts, moving on about every second as the prototype's working card does | the pane drew LB-481's own compare card (rqp-work), not the prototype's working card: the title read Comparing v<a> with v<b> for two documents as for one, so two v1s read Comparing v1 with v1; the Reading steps carried the version name from the start instead of as a result once ticked; and the steps moved every 1.6 s, not about every second (LB-559, LB-520) | fe:clavia/intake/CompareWork.tsx "<WorkingCard title={work.head} sub={work.sub} steps={work.steps} at={at} />" | slice.request-page-compare-working-card |
-| rule-differs:screen.request-page.doc-menu-void-signature.place | rule-differs | screen.request-page.doc-menu-void-signature | Void sits in the document's menu after Download certificate | Download certificate shows only once signed and Void only while the envelope is out, so the two never show together; Void follows Change signer or Send again | fe:clavia/intake/envelopeCard.ts "void: may && live" | slice.every-version-editable-signing-control-places |
 | rule-differs:screen.request-page.doc-row.preview-runs-file-links | rule-differs | screen.request-page.doc-row | a document row, or a version in the version list, shows that document or version in the right-hand pane (screen.request-page.doc-row, screen.request-page.version-menu-item); nothing in the book lets the file run anything or change the page around it | the Word preview drew the uploaded .docx into the app's own page with docx-preview: a javascript: or data: link stayed live and ran in the app's origin when clicked, a crafted style id or style value restyled the whole app, an altChunk became a same-origin frame running the file's own script, and a 120 MB markup part or 150 MB media part was drawn with no limit (security review, 2026-11-13) | fe:clavia/shared/docxView/drawInPage.ts "export async function drawDocxInPage(" | slice.request-page-word-preview-safe |
 | rule-differs:screen.request-page.email-cancel.place | rule-differs | screen.request-page.email-cancel | Cancel sits in the modal's footer on either step | only the Compose step's foot has Cancel; the Review step's foot holds Back and Open in Outlook | fe:clavia/intake/EmailWithOutlook.tsx "onClick={() => setStage('compose')}>" | slice.intake-documents-send-by-outlook-control-places |
 | rule-differs:screen.request-page.live-doc-more.own-surface | rule-differs | screen.request-page.live-doc-more | the end of the live doc's toolbar has a ⋯ menu with Accept all and Reject all for Clavia's changes and for tracked edits, and Show clean copy (Atlas LB-583: the menu drew with no background over the page, and was cut off) | the ⋯ menu was drawn into the nearest .cv-app with no border of its own and z-index 30, so it could draw see-through over the document, be clipped by a pane, or run past the window's edge | fe:clavia/intake/LiveDocEditor.tsx "export function moreMenuBox(" | slice.legal-document-toolbar-more-menu |
@@ -632,7 +630,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-screen-control:screen.repository-upload-progress.close | missing-screen-control | screen.repository-upload-progress.close | control "Close" on ours: the card's corner calls no action: hides the card; the imports go on and their In process rows stay | the app has no Repository screen at all: the rail and routes still hold only the old Vault (browser sample data), and no file in app/src draws this control | fe:clavia/railNav.ts "to: '/vault', label: 'Vault', icon: 'vault'" | slice.repository-upload-progress-close |
 | rule-differs:screen.share-playbook-dialog.where-actions-sit | rule-differs | screen.share-playbook-dialog | Where each thing sits, as a person sees it: This screen: a dialog over the list, from a row's Share; Back (the aria-label), an arrow: the invite step's header; Close (the aria-label), an ×: the dialog's header; Copy Link: the dialog's header; Restricted, or Everyone at the workspace: General access; Invite, after Invite people: the foot of the invite step; Publish, beside Not published yet: the people with access, on a draft; Remove access, under a person's Viewer: the people with access. | Copy Link is drawn in the dialog's foot on both steps, never in its header: the header holds only the title, Back on the invite step, and Close. The other controls sit where the book says. | fe:clavia/playbooks/playbookRowDialogs.tsx "{copyBtn}</footer>" | slice.share-playbook-dialog-copy-link |
 
-## Dropped (445)
+## Dropped (447)
 
 | id | reason |
 |---|---|
@@ -933,6 +931,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.playbook-comments-pane.attempt.not-ok-answer | same as rule-differs:screen.playbook-comments-pane.comment.not-ok-answer, which answers for the whole pane. For this control: refused: the run's own words in a toast. failed: a toast; but a failed list read keeps old threads on screen, which is that row. no status: taken as success, which is that row. new scope: n/a, one playbook. dialog input: n/a here, or kept on failure for Edit, since attempt returns false. |
 | rule-differs:screen.playbook-comments-pane.delete-thread.not-ok-answer | same as rule-differs:screen.playbook-comments-pane.comment.not-ok-answer, which answers for the whole pane. For this control: refused: the run's own words in a toast. failed: a toast; but a failed list read keeps old threads on screen, which is that row. no status: taken as success, which is that row. new scope: n/a, one playbook. dialog input: n/a here, or kept on failure for Edit, since attempt returns false. |
 | rule-differs:screen.playbook-comments-pane.not-ok-answer | fixed (LB-341): refused: a refused write throws with the run's own words, shown in a toast (attempt -> toast.error(failureMessage(e, fallback))); a refused read drops every thread and the pane says The comments could not be loaded with its reason. failed: a failed read keeps no old thread (fe:data/playbookComments.ts "if (error) return { ...NO_THREADS, error }"), so the error line shows in place of the threads; a failed write is a toast. no status: not success, for reads (if (out?.success !== true) {) and writes (fe:data/playbookComments.ts "if (result.success !== true) throw new Error(fallback)"). new scope: another playbook is a new query with no data, so the pane says Loading the comments…; a version switch filters the one read in the browser. dialog input: the new-comment box keeps its words after a failure (onSend returns false, PB-23); the Delete question has no typed input |
+| rule-differs:screen.request-page.doc-menu-void-signature.gone | fixed in PR #702, not yet verified on the deployed version. LB-890 (Hitansh Chandra, QA, 16 Nov): pm:answers.md "We only want - 'Void and Edit'". Not a book error: the book drew the item on the PM's LB-540 answer, and QA asked to take it out, so the book changed first (chg.2026-11-16.lb-890-void-and-edit-only). The fix removes only the menu item; the void itself, its reason and Void and Edit are unchanged |
+| rule-differs:screen.request-page.doc-menu-void-signature.place | the control is gone: Void signature request left the menu (LB-890, dec.2026-11-16.void-and-edit-is-the-one-void, PR #702), so where it sat no longer matters. Was: found by the LB-769 hunt for screens rows whose where cell names a place no quote shows (slice.lb-769-share-copy-link-place, judged by judge-lb769); decide whether the book or the code moves |
 | seed:legal-activity-a-deal-team-entry-legal-activity-legal | same as seed:legal-activity-a-deal-team-entry-dec-2026-10: the same finding, f.deal-team-entry-gets-no-title, seeded twice. |
 | seed:legal-activity-a-status-move-into | fixed: version 11 lets a side be stored only while the request is Waiting, sets requester only when the move comes from another status, and clears any side on leaving Waiting at be:entities/WORKFLOW_DEFINITION/6adca4097922217b4163b717_11.json "leaving Waiting clears whichever side is stored". |
 | seed:legal-activity-an-internal-note-is | fixed: LB-318 (on the backend of LB-326). List Activity (gated) v5 sends a requester or deal-team member every line that names them, internal notes included, and the view keeps what reaches them at fe:data/intakeRecords.ts ".filter((a) => !portalOnly \|\| !GATED_READS.activity \|\| reachesViewer(a, viewerId))". Only the direct store read still asks for internal false alone. |

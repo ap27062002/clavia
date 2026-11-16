@@ -1025,7 +1025,7 @@ sources:
 
 **None of it exists in the app.** Its entire signing surface today is one comment on a label helper — `fe:clavia/intake/requestDocuments.ts "Out for signature or signed, Word gets"` — and no Send dialog, no envelope card and no Remind, Void or Sign-now control exists anywhere under the app's source. What makes that a gap rather than a cut is the PM's ruling of 2026-11-01 (q.legal-request-signing-surface-is-the-prototypes), whose "and repo too" names both builds, the platform-built app and this repo's app. `f.the-app-has-no-signing-surface` in `prd-work/findings.md` is the gap row. The send's own defect — the deployed run falling back to Clavia e-sign with no connection test — stays on legal-request.f.envelopes and `f.the-send-defaults-to-clavia-e-sign-and-checks-no-connection`, and the deployed signing run's own page is still a not-written row on the document's page, so neither is restated here.
 
-**Where it is in the app since LB-540.** There is no Signatures tab: the PM asked for it to go (pm:request-2026-11-10-lb-540-remove-signatures-tab.md "Remove signatures tab from the tab groups") and chose where its parts went (dec.2026-11-10.signing-moves-to-the-document-row-and-menu). Each document's row carries its newest envelope's chip, the signers on hover and the warnings (screen.request-page.doc-signing-chip, screen.request-page.doc-signing-warning), and its ⋯ menu carries Remind signers, Change signer…, Send again, Download certificate and Void signature request (screen.request-page.doc-menu-remind-signers and the rows after it). The envelope card of the example below is the prototype's, not the app's.
+**Where it is in the app since LB-540.** There is no Signatures tab: the PM asked for it to go (pm:request-2026-11-10-lb-540-remove-signatures-tab.md "Remove signatures tab from the tab groups") and chose where its parts went (dec.2026-11-10.signing-moves-to-the-document-row-and-menu). Each document's row carries its newest envelope's chip, the signers on hover and the warnings (screen.request-page.doc-signing-chip, screen.request-page.doc-signing-warning), and its ⋯ menu carries Remind signers, Change signer…, Send again, and Download certificate (screen.request-page.doc-menu-remind-signers and the rows after it). Void signature request was there too until LB-890; since then Void and Edit is the menu's one void (dec.2026-11-16.void-and-edit-is-the-one-void). The envelope card of the example below is the prototype's, not the app's.
 
 ```example
 id: legal-request.x.the-envelope-card-the-prototype-shows
@@ -2245,6 +2245,19 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: the recommended option — pm:answers.md "Each document's ⋯ menu, next to Remind signers:" and pm:answers.md "a warning on the row for a bounced email". Carried by the screen rows it blocks under dec.2026-11-10.signing-moves-to-the-document-row-and-menu
+```
+
+```question
+id: q.legal-request-doc-menu-one-void
+blocks: [screen.request-page.doc-menu-void-signature, screen.request-page.doc-menu-void-and-edit]
+ask: While a document's envelope is out, its ⋯ menu offers two voids: Void and Edit (void, then upload the new version) and Void signature request (void only, for the assignee or a legal admin). Should both stay? (Atlas LB-890)
+options: [only Void and Edit stays; Void signature request leaves the menu (recommended) | keep both]
+recommended: only Void and Edit stays; Void signature request leaves the menu
+default_if_no_answer: keep both
+door: two-way
+who: [product]
+status: answered
+answer: only Void and Edit stays — pm:answers.md "We only want - 'Void and Edit'". Hitansh Chandra on Atlas LB-890, 2026-11-16. Carried by screen.request-page.doc-menu-void-signature and screen.request-page.doc-menu-void-and-edit under dec.2026-11-16.void-and-edit-is-the-one-void
 ```
 
 #### legal-request.r.no-signing-order-and-all-signers-must-sign · Part 1 promises no signing order, and every signer on the envelope must sign

@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.request-page.doc-menu-void-signature.gone",
+  "kind": "rule-differs",
+  "book_id": "screen.request-page.doc-menu-void-signature",
+  "part": "part-4-requests",
+  "target_says": "Void signature request is gone from the document's menu; Void and Edit is the menu's one void (dec.2026-11-16.void-and-edit-is-the-one-void)",
+  "code_does": "while the newest envelope carrying the document is out, the document's menu draws both Void and Edit and Void signature request (the docSigningMenu void item, LB-540), so QA saw two voids (Atlas LB-890, screenshot)",
+  "source": "fe:clavia/intake/RequestPage.tsx \"No Void signature request (LB-890): Void and Edit above is the menu's one void\"",
+  "severity": "normal",
+  "slice": "slice.request-page-doc-menu-one-void",
+  "feature": "feat.every-version-editable.scope.signing",
+  "level": "",
+  "status": "dropped",
+  "reason": "fixed in PR #702, not yet verified on the deployed version. LB-890 (Hitansh Chandra, QA, 16 Nov): pm:answers.md \"We only want - 'Void and Edit'\". Not a book error: the book drew the item on the PM's LB-540 answer, and QA asked to take it out, so the book changed first (chg.2026-11-16.lb-890-void-and-edit-only). The fix removes only the menu item; the void itself, its reason and Void and Edit are unchanged",
+  "found_by": "dev-loop LB-890",
+  "hint": "",
+  "keep_near": ""
+ }
+]

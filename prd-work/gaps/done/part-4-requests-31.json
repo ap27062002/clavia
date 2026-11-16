@@ -137,8 +137,8 @@
   "slice": "slice.every-version-editable-signing-control-places",
   "feature": "feat.every-version-editable.scope.signing",
   "level": "",
-  "status": "confirmed",
-  "reason": "found by the LB-769 hunt for screens rows whose where cell names a place no quote shows (slice.lb-769-share-copy-link-place, judged by judge-lb769); decide whether the book or the code moves",
+  "status": "dropped",
+  "reason": "the control is gone: Void signature request left the menu (LB-890, dec.2026-11-16.void-and-edit-is-the-one-void, PR #702), so where it sat no longer matters. Was: found by the LB-769 hunt for screens rows whose where cell names a place no quote shows (slice.lb-769-share-copy-link-place, judged by judge-lb769); decide whether the book or the code moves",
   "found_by": "check-today-lb-769",
   "hint": "LB-769 similar miss",
   "keep_near": ""
