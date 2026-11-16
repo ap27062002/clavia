@@ -6,7 +6,8 @@
 // - the signed-in person's own active `microsoft_sharepoint` connection is found, and its
 //   token read through the platform's connection-auth automation;
 // - no connection: the row reads "Connect SharePoint" and opens the platform's connect
-//   popup; a connection whose domain is not a SharePoint tenant: the row is greyed;
+//   page in a popup, served on the app's own routes (LB-478); a connection whose domain is
+//   not a SharePoint tenant: the row is greyed;
 // - a connection the platform gives no token for: the row is greyed "SharePoint isn’t
 //   available", never "Connect SharePoint", so no click makes another connection (LB-478);
 // - otherwise Microsoft's file picker (v8) opens on that tenant, and each picked file's
@@ -188,9 +189,13 @@ export const SHAREPOINT_ROW_TEXT: Record<Exclude<SharePointRow, 'hidden'>, strin
 export const CONNECTION_CREATED_EVENT_TYPE = 'UAEvent:ConnectionCreated'
 export const OAUTH_CHANNEL = 'ua-oauth'
 
-/** The platform's connect popup for an app (useHandleCreateConnection). */
-export function connectUrl(platformOrigin: string, appName: string): string {
-  const url = new URL(`/runtime-auth/new/${appName}`, platformOrigin)
+/**
+ * The connect popup for an app: the platform's connect page, which the app serves itself from
+ * the SDK at /runtime-auth/new/:appName (App.tsx), so it runs on the app's own host under the
+ * person's app session. `appRoot` is the app's origin and mount path, with no trailing slash.
+ */
+export function connectUrl(appRoot: string, appName: string): string {
+  const url = new URL(`${appRoot}/runtime-auth/new/${appName}`)
   url.searchParams.append('runTimeConnection', JSON.stringify({ name: appName, authType: 'OAUTH' }))
   return url.toString()
 }

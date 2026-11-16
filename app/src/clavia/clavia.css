@@ -6424,8 +6424,10 @@ body > .cc-panel {
    the root needs two classes to win, or every brand token stays purple (LB-349). The chat
    inside it opens a second `.ua-variables` wrapper of its own that declares them again, so
    that one needs two classes too, or its suggestion arrows and the clarification card's
-   submit stay purple (LB-357). */
-.cv-copilot.ua-variables, .cv-copilot .ua-variables, .cv-copilot, .cv-copilot * {
+   submit stay purple (LB-357). The connect page (.cv-connect, LB-478) takes these colours and
+   nothing else: its form is drawn by the SDK as it is. */
+.cv-copilot.ua-variables, .cv-copilot .ua-variables, .cv-copilot, .cv-copilot *,
+.cv-connect.ua-variables, .cv-connect .ua-variables, .cv-connect, .cv-connect * {
   --palette-brand-25: #FAF9F6;
   --palette-brand-50: #F4F2EF;
   --palette-brand-100: #F0EDE7;

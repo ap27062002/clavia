@@ -168,10 +168,14 @@ describe('the menu row', () => {
 })
 
 describe('connecting', () => {
-  it('opens the platform connect popup for SharePoint with OAuth', () => {
-    const u = new URL(connectUrl('https://orbit.example.com', 'microsoft_sharepoint'))
+  it('opens the connect page on the app\'s own host, under its mount path (LB-478)', () => {
+    const u = new URL(connectUrl('https://legal.example.com', 'microsoft_sharepoint'))
+    expect(u.origin).toBe('https://legal.example.com')
     expect(u.pathname).toBe('/runtime-auth/new/microsoft_sharepoint')
     expect(JSON.parse(u.searchParams.get('runTimeConnection')!)).toEqual({ name: 'microsoft_sharepoint', authType: 'OAUTH' })
+    expect(new URL(connectUrl('https://host.example.com/c/legal', 'microsoft_sharepoint')).pathname).toBe(
+      '/c/legal/runtime-auth/new/microsoft_sharepoint',
+    )
   })
   it('reads only the connection-created message', () => {
     expect(readConnectionCreated({ type: CONNECTION_CREATED_EVENT_TYPE, connection: { id: 'c1', name: 'SP' } })).toEqual({ id: 'c1', name: 'SP' })

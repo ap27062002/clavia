@@ -1,13 +1,14 @@
 // The signed-in person's SharePoint connection, as the enterprise chat's useConnection reads
 // it: their own active connection, then its token and domain through the platform's
 // connection-auth automation; and the connect popup when they have none
-// (useHandleCreateConnection). sharePoint.ts has the rules.
+// (useHandleCreateConnection), on the app's own connect route (LB-478). sharePoint.ts has the rules.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useCallable } from '@/data/callable'
 import { GET_CONNECTION_TOKEN } from '@/data/callables'
 import { PLATFORM_AUTOMATION, lookupAnswer, usePlatformAutomation } from '@/data/composerPlatform'
 import { useSignedInUser } from '@/data/signedInUser'
+import { appBase } from '@/lib/appBase'
 import {
   OAUTH_CHANNEL,
   SHAREPOINT_APP_NAME,
@@ -23,7 +24,8 @@ import {
   type ConnectionAuth,
 } from '@/data/sharePoint'
 
-const platformOrigin = () => import.meta.env.VITE_PLATFORM_ORIGIN || window.location.origin
+// the connect page is the app's own route, so the popup shares the app's host and its session
+const appRoot = () => `${window.location.origin}${appBase()}`
 
 /** `enabled`: the menu is open; nothing is read before it opens, as there. */
 export function useSharePoint(enabled: boolean) {
@@ -56,14 +58,15 @@ export function useSharePoint(enabled: boolean) {
   const baseUrl = getSharePointBaseUrl(readDomain(creds.data))
   const refetchToken = useCallback(async () => readAccessToken((await creds.refetch()).data), [creds])
 
-  // the platform's connect popup; it posts the new connection to its opener, or on the
-  // ua-oauth channel when it shares this origin
+  // the connect popup; it posts the new connection to its opener, or on the ua-oauth channel
+  // when Microsoft's sign-in cut it off from this window
   // one connect at a time: a new click, a closed popup or leaving the screen drops the last
   const stopConnect = useRef<() => void>(() => {})
+  const refetchConnections = connections.refetch
   useEffect(() => () => stopConnect.current(), [])
   const connect = useCallback(() => {
     stopConnect.current()
-    const popup = window.open(connectUrl(platformOrigin(), SHAREPOINT_APP_NAME), '_blank', 'width=800,height=800')
+    const popup = window.open(connectUrl(appRoot(), SHAREPOINT_APP_NAME), '_blank', 'width=800,height=800')
     let channel: BroadcastChannel | undefined
     const stop = () => {
       window.removeEventListener('message', onEvent)
@@ -86,12 +89,17 @@ export function useSharePoint(enabled: boolean) {
       // no channel in this browser; the opener message still arrives
     }
     window.addEventListener('message', onEvent)
-    // a popup closed without connecting leaves nothing listening
+    // a popup that reads as closed may only have been cut off by Microsoft's sign-in: the
+    // channel keeps listening until the next connect or leaving the screen, and the person's
+    // connections are read again in case it connected and its message never arrived
     const watch = setInterval(() => {
-      if (!popup || popup.closed) stop()
+      if (popup && !popup.closed) return
+      clearInterval(watch)
+      window.removeEventListener('message', onEvent)
+      void refetchConnections()
     }, 1000)
     stopConnect.current = stop
-  }, [])
+  }, [refetchConnections])
 
   const row = sharePointRow({
     authMissing: auth.isFetched && !auth.data,

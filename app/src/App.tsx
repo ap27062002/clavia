@@ -50,6 +50,14 @@ const AssistantScreen = lazyWithReload(() => import('@/clavia/assistant/Assistan
 // the saving above for every screen. Behind `lazy` the two share one extra chunk, loaded
 // only by whoever opens a chat.
 const AskAboutRequest = lazyWithReload(() => import('@/clavia/assistant/AskAboutRequest'))
+// LB-478: the platform's connect pages, from the SDK. They carry the platform's connection
+// form, so they load only when a connect popup opens one.
+const RuntimeConnectionRoute = lazyWithReload(() =>
+  import('@/connections/ConnectionPages').then((m) => ({ default: m.RuntimeConnectionRoute })),
+)
+const CompleteOAuthRoute = lazyWithReload(() =>
+  import('@/connections/ConnectionPages').then((m) => ({ default: m.CompleteOAuthRoute })),
+)
 // The Word test page (src/word/dev): the Word pane beside a fake Word document, for trying the
 // pane in a plain browser tab. Dev server only: in a build DEV is false, so the import and the
 // fake Word go away with it.
@@ -97,6 +105,26 @@ export default function App() {
               its task pane, and nothing there may link to the rest of the app. One route for
               the pane, so switching its tabs never remounts it; WordPane sends any /word url
               it does not know back to /word instead of out to "/". */}
+          {/* The connect popup (LB-478): the platform's own connection form and its OAuth
+              return, on this host so the person's app session is enough. Outside <Shell>: a
+              popup has no rail. /complete/oauth/:oauthId is the address the form gives the
+              provider, so it cannot move. */}
+          <Route
+            path="/runtime-auth/new/:appName"
+            element={
+              <Suspense fallback={<PageLoader label="Opening the connection…" />}>
+                <RuntimeConnectionRoute />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/complete/oauth/:oauthId"
+            element={
+              <Suspense fallback={<PageLoader label="Connecting…" />}>
+                <CompleteOAuthRoute />
+              </Suspense>
+            }
+          />
           <Route path="/word/signed-in" element={<SignedInPage />} />
           {WordDevPage && (
             <Route
