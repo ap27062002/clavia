@@ -47,3 +47,19 @@ removed: []
 ```
 
 The rows are written in the book by chg.2026-11-16.connector-levels, in this PR; the code follows them.
+
+## 4. Follow-up, 2026-11-17: Email with Outlook offers Connect in a snackbar
+
+Harshal Kotti asked on 2026-11-17 for Email with Outlook to stay clickable without an Outlook
+connection of the person's own (pm:request-2026-11-17-outlook-not-connected-snackbar.md,
+q.legal-email-not-connected-offers-connect). chg.2026-11-17.outlook-not-connected-snackbar writes it
+in the book, carried by dec.2026-11-17.outlook-not-connected-snackbar.
+
+```change
+id: chg.2026-11-17.outlook-not-connected-snackbar
+why: Harshal Kotti said on 2026-11-17 that Email with Outlook stays clickable without an Outlook connection and a click offers Connect in a snackbar
+decisions: [dec.2026-11-17.outlook-not-connected-snackbar]
+added: []
+changed: [legal-email.create.r.off-without-an-own-outlook-connection, legal-email.create.t.connect-outlook-first, screen.request-page.email-outlook, screen.request-document-artifact.email-outlook]
+removed: []
+```

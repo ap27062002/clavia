@@ -676,8 +676,8 @@ each a client-side fix with no write of its own; they are decided build items un
 owed by this page the same way the toast and the banner above are, and are not repeated here as
 their own EARS blocks because none of them changes what this book's rules say is stored.
 
-#### legal-email.create.r.off-without-an-own-outlook-connection · Email with Outlook is off until the person has an Outlook connection of their own
-**While** the signed-in person has no active Outlook connection of their own, **the system shall** show the Email with Outlook button greyed and doing nothing, with the tooltip Connect Outlook in Settings first. on hover; **while** that connection is being read, or could not be read, it **shall** keep the button off with a tooltip saying so, and **shall** turn it on when the person's own active connection is found.
+#### legal-email.create.r.off-without-an-own-outlook-connection · Without an Outlook connection of the person's own, Email with Outlook offers Connect instead of its modal
+**While** the signed-in person has no active Outlook connection of their own, **the system shall** show the Email with Outlook button on and looking like every other toolbar button, and **when** they click it, **the system shall** open no modal and show a snackbar at the bottom right reading Outlook isn't connected. with a Connect button, whose press opens Settings on the Connectors tab with the Outlook row pointed at; **while** that connection is being read, or could not be read, it **shall** keep the button off with a tooltip saying so, and **shall** open the Email with Outlook modal on a click once the person's own active connection is found.
 
 ```rule
 id: legal-email.create.r.off-without-an-own-outlook-connection
@@ -686,33 +686,42 @@ uses: []
 cases: [not-found, call-fails]
 states: []
 status: decided
-decision: dec.2026-11-16.connector-levels
-questions: [q.legal-email-no-own-outlook-connection]
-examples: [legal-email.create.x.no-outlook-connection-greys-the-button]
+decision: dec.2026-11-17.outlook-not-connected-snackbar
+questions: [q.legal-email-no-own-outlook-connection, q.legal-email-not-connected-offers-connect]
+examples: [legal-email.create.x.no-outlook-connection-offers-connect]
 proofs: []
 sources:
-  - pm:request-2026-11-16-connector-levels.md "disable email with Outlook button if connection is not connected"
-  - pm:answers.md "Disable + tooltip: with no active Outlook connection of the person's own, Email with Outlook is greyed and does nothing"
-  - fe:data/ownConnection.ts "connectFirst: 'Connect Outlook in Settings first.',"
+  - pm:request-2026-11-17-outlook-not-connected-snackbar.md "I want it to be clickable. But on click, a snack bar should come at the bottom right."
+  - pm:answers.md "Clickable, with a snackbar: with no active Outlook connection of the person's own, Email with Outlook is on and looks normal"
+  - fe:data/ownConnection.ts "notConnectedToast: 'Outlook isn’t connected.',"
+  - fe:clavia/intake/useEmailOutlookButton.ts "onClick: () => openSettings('connectors', 'outlook'),"
 ```
 
 The person connects Outlook on Settings › Connectors (feat.settings-app.step.connect-my-outlook,
-screen.settings.connectors-connect). Only the person's own connection counts: a connection someone
+screen.settings.connectors-connect), closes Settings themselves and clicks Email with Outlook again;
+nothing opens the modal by itself (pm:answers.md "The person connects there, closes Settings themselves and clicks Email with Outlook again").
+The connection made in Settings reaches the button without a reload
+(fe:clavia/shared/useOwnConnection.ts "every other reader of the person's connection sees it too"). Until
+2026-11-17 the button was greyed with the tooltip Connect Outlook in Settings first.
+(dec.2026-11-16.connector-levels); dec.2026-11-17.outlook-not-connected-snackbar replaced that.
+Greyed while the connection is read or could not be read is kept from before as a recommended
+default the person did not speak to. Only the person's own connection counts: a connection someone
 else owns, even one shared with them, never turns the button on
 (fe:data/ownConnection.ts "A connection someone else owns").
 
 ```example
-id: legal-email.create.x.no-outlook-connection-greys-the-button
+id: legal-email.create.x.no-outlook-connection-offers-connect
 rules: [legal-email.create.r.off-without-an-own-outlook-connection]
 case: not-found
 states: []
 given:
   - Roger is RQ-1050's assignee and has never connected Outlook
-when: Roger opens the Mutual NDA on RQ-1050 and points at Email with Outlook
+when: Roger opens the Mutual NDA on RQ-1050 and clicks Email with Outlook
 then:
-  - the button is greyed, and a tooltip reads Connect Outlook in Settings first.
-  - a click opens nothing and writes nothing
-  - Roger opens Settings › Connectors, presses Connect on Outlook and connects his mailbox; back on RQ-1050 Email with Outlook is on
+  - the button is on and looks like the toolbar's other buttons
+  - no modal opens; a snackbar at the bottom right reads Outlook isn't connected. with a Connect button, and nothing is written
+  - Connect opens Settings on the Connectors tab with the Outlook row pointed at
+  - Roger presses Connect on Outlook and connects his mailbox, closes Settings, and clicks Email with Outlook again; its modal opens
   - read back: RQ-1050's Activity tab has no new line until he presses Open in Outlook
 proof: none
 ```
@@ -789,7 +798,7 @@ None: this action reaches no part-way state.
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-email.create.t.connect-outlook-first | screen.request-page.email-outlook | Connect Outlook in Settings first., the tooltip of the greyed button | the button does nothing until the person connects their own Outlook on Settings › Connectors | legal-email.create.r.off-without-an-own-outlook-connection | yes |
+| legal-email.create.t.connect-outlook-first | screen.request-page.email-outlook | Outlook isn't connected., the snackbar a click shows, with its Connect button | the click opens no modal; Connect opens Settings › Connectors on the Outlook row, where the person connects their own Outlook | legal-email.create.r.off-without-an-own-outlook-connection | yes |
 | legal-email.create.t.open-in-outlook | screen.request-page.email-review-open-in-outlook | Open in Outlook | puts a draft in Outlook with the chosen versions attached, opens it in a new tab, and writes "Draft created" on the thread; nothing is sent | legal-email.create.r.writes-the-draft-created-line | yes |
 
 ## 8. Open questions
@@ -872,6 +881,20 @@ level: main
 who: the PM team, Harshal Kotti
 status: answered
 answer: disable + tooltip, pm:answers.md "Disable + tooltip: with no active Outlook connection of the person's own, Email with Outlook is greyed and does nothing". Carried by legal-email.create.r.off-without-an-own-outlook-connection
+```
+
+```question
+id: q.legal-email-not-connected-offers-connect
+blocks: [legal-email.create.r.off-without-an-own-outlook-connection]
+ask: Should Email with Outlook stay greyed for a person with no active Outlook connection of their own (the 2026-11-16 answer), or stay clickable and offer Connect?
+options: [keep it greyed with the tooltip Connect Outlook in Settings first. | keep it on; a click shows a snackbar at the bottom right, Outlook isn't connected., with a Connect button that opens Settings › Connectors on the Outlook row]
+recommended: keep it on; a click shows a snackbar at the bottom right, Outlook isn't connected., with a Connect button that opens Settings › Connectors on the Outlook row
+default_if_no_answer: keep it greyed with the tooltip Connect Outlook in Settings first.
+door: two-way
+level: main
+who: the PM team, Harshal Kotti
+status: answered
+answer: clickable with a snackbar, pm:answers.md "Clickable, with a snackbar: with no active Outlook connection of the person's own, Email with Outlook is on and looks normal". Carried by dec.2026-11-17.outlook-not-connected-snackbar
 ```
 
 ```question

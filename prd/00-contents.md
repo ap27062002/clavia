@@ -161,7 +161,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Undo an applied suggestion on a request's document](part-4-requests/legal-document/undo-suggestion.md) | legal-document.undo-suggestion | action | draft | 5 | 0 | 0 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 3 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
-| [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 15 | 0 | 11 |
+| [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 15 | 0 | 12 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 59 | 2 | 67 |
@@ -526,6 +526,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A document's ⋯ menu has one void, Void and Edit; Void signature request leaves it](decisions/dec.2026-11-16.void-and-edit-is-the-one-void.md) | dec.2026-11-16.void-and-edit-is-the-one-void | decision | agreed | 0 | 0 | 0 |
 | [Each person changes only their own profile, and only a legal admin changes the company name](decisions/dec.2026-11-16.who-may-change-settings-general.md) | dec.2026-11-16.who-may-change-settings-general | decision | agreed | 0 | 0 | 0 |
 | [The workspace's legal skills stay with Clavia and show as shared, read-only](decisions/dec.2026-11-16.workspace-skills-stay-and-show-as-shared.md) | dec.2026-11-16.workspace-skills-stay-and-show-as-shared | decision | agreed | 0 | 0 | 0 |
+| [Without an Outlook connection of the person's own, Email with Outlook stays on and a click offers Connect in a snackbar](decisions/dec.2026-11-17.outlook-not-connected-snackbar.md) | dec.2026-11-17.outlook-not-connected-snackbar | decision | agreed | 0 | 0 | 0 |
 | [The signed card shows where its copy is filed, looked up by the DocuSign envelope id, with no new stored data](decisions/dec.2026-11-17.the-signed-card-looks-up-its-filing.md) | dec.2026-11-17.the-signed-card-looks-up-its-filing | decision | agreed | 0 | 0 | 0 |
 
 ## conventions

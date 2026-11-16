@@ -2,10 +2,11 @@
 // it (their own active connection, through the platform's CONNECTION lookup), and the connect
 // popup when they have none (useHandleCreateConnection), on the app's own connect route
 // (LB-478). Since 2026-11-16 only Outlook is a person's own (dec.2026-11-16.connector-levels):
-// Settings › Connectors' Outlook row, and the Email with Outlook buttons, read it.
+// Settings › Connectors' Outlook row, and the Email with Outlook buttons, read it; one made from
+// Settings reaches the buttons through the shared query.
 // ownConnection.ts has the rules.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { lookupAnswer } from '@/data/composerPlatform'
 import { useSignedInUser } from '@/data/signedInUser'
 import { appBase } from '@/lib/appBase'
@@ -22,9 +23,16 @@ import {
 // the connect page is the app's own route, so the popup shares the app's host and its session
 const appRoot = () => `${window.location.origin}${appBase()}`
 
+// a connection just made in the connect popup, by app and person, until the page reloads: a
+// lookup that has not caught up yet still answers it, so Email with Outlook, read by its own hook
+// elsewhere on the screen, is on once the person closes Settings (dec.2026-11-17.outlook-not-connected-snackbar)
+const justMade = new Map<string, { id: string; name: string }>()
+const madeKey = (appName: string, userId: string | undefined) => `${appName}:${userId ?? ''}`
+
 /** `enabled`: nothing is read until the caller needs it. */
 export function useOwnConnection(appName: string, enabled: boolean) {
   const { userId } = useSignedInUser()
+  const queryClient = useQueryClient()
   // one just made in the connect popup, until the lookup finds it
   const [created, setCreated] = useState<{ id: string; name: string }>()
 
@@ -32,12 +40,16 @@ export function useOwnConnection(appName: string, enabled: boolean) {
     queryKey: ['own-connection', appName, userId],
     enabled: enabled && !!userId,
     // the CONNECTION lookup answers each connection's fields at the top of the object
-    queryFn: async () =>
-      (await findOwnConnection(
+    queryFn: async () => {
+      const found = await findOwnConnection(
         async (offset, limit) => readConnectionRows(await lookupAnswer(ownConnectionsQuery(appName, userId!, offset, limit))),
         appName,
         userId,
-      )) ?? null,
+      )
+      // once the lookup finds it, the lookup alone answers: a connection removed later then reads as none
+      if (found) justMade.delete(madeKey(appName, userId))
+      return found ?? justMade.get(madeKey(appName, userId)) ?? null
+    },
   })
   const connection = connections.data ?? created
 
@@ -62,6 +74,9 @@ export function useOwnConnection(appName: string, enabled: boolean) {
       const made = readConnectionCreated(event.data)
       if (!made) return
       setCreated(made)
+      // every other reader of the person's connection sees it too, such as Email with Outlook
+      justMade.set(madeKey(appName, userId), made)
+      queryClient.setQueryData(['own-connection', appName, userId], made)
       popup?.close()
       stop()
     }
@@ -82,7 +97,7 @@ export function useOwnConnection(appName: string, enabled: boolean) {
       void refetchConnections()
     }, 1000)
     stopConnect.current = stop
-  }, [appName, refetchConnections])
+  }, [appName, userId, queryClient, refetchConnections])
 
   // a retry the query holds while the tab is in the background is still loading, never "none"
   const own: OwnConnectionState = connection

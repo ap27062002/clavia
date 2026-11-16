@@ -13,7 +13,7 @@
 // DOCUMENT_EDITING switch off (./documentEditing, the default) the panel shows the newest version's
 // Word file, drawn by docx-preview (VersionDocxView), and the editor above is not drawn. The editor
 // code is kept: turning the switch on brings today's editing back unchanged.
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
@@ -31,8 +31,7 @@ import { versionLocked } from '@/clavia/intake/versionDoc'
 import { needsOwnDoc, ownDocLine, useVersionDocs } from '@/clavia/intake/ownVersionDoc'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { Tip } from '@/clavia/shared/Tip'
-import { useOwnConnection } from '@/clavia/shared/useOwnConnection'
-import { OUTLOOK_APP_NAME, emailOutlookButton } from '@/data/ownConnection'
+import { useEmailOutlookButton } from '@/clavia/intake/useEmailOutlookButton'
 import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import {
@@ -72,9 +71,10 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
   const { download, openWord, busy } = useDocumentFiles(versionDocs.ensure, requestNumber)
   const { emailCreate } = useEmailCreate()
   const [emailing, setEmailing] = useState(false)
-  // off until the person has an Outlook connection of their own (legal-email.create.r.off-without-an-own-outlook-connection)
-  const ownOutlook = useOwnConnection(OUTLOOK_APP_NAME, !!r && canEmail(signedIn, r.assignee_user_id))
-  const emailButton = emailOutlookButton(ownOutlook.own)
+  // without an Outlook connection of the person's own, a click offers Connect in a snackbar
+  // (legal-email.create.r.off-without-an-own-outlook-connection); read only for those who may email
+  const openEmailing = useCallback(() => setEmailing(true), [])
+  const emailButton = useEmailOutlookButton(!!r && canEmail(signedIn, r.assignee_user_id), openEmailing)
   // opened for a proposal, so its changes are what the panel shows first (Accept and Reject)
   const [changes, setChanges] = useState(true)
   const [saveLine, setSaveLine] = useState('')
@@ -233,7 +233,7 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
               {/* the request's assignee or a legal admin only (legal-email.create.r.who-may) */}
               {r && canEmail(signedIn, r.assignee_user_id) && (
                 <Tip label={emailButton.tip}>
-                  <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" disabled={emailButton.disabled} onClick={() => setEmailing(true)}>
+                  <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" disabled={emailButton.disabled} onClick={emailButton.onClick}>
                     <img src={outlook} alt="" />
                   </button>
                 </Tip>

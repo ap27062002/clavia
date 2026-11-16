@@ -130,15 +130,17 @@ describe('connecting', () => {
 })
 
 describe('Email with Outlook (legal-email.create.r.off-without-an-own-outlook-connection)', () => {
-  it('is on only with an Outlook connection of the person’s own', () => {
-    expect(emailOutlookButton('found')).toEqual({ disabled: false, tip: 'Email with Outlook' })
+  it('is on and opens its modal with an Outlook connection of the person’s own', () => {
+    expect(emailOutlookButton('found')).toEqual({ disabled: false, tip: 'Email with Outlook', click: 'open' })
   })
-  it('is off, and its tip says to connect Outlook in Settings, when they have none', () => {
-    expect(emailOutlookButton('none')).toEqual({ disabled: true, tip: 'Connect Outlook in Settings first.' })
+  it('is on and looks normal when they have none, and a click offers Connect instead of the modal', () => {
+    expect(emailOutlookButton('none')).toEqual({ disabled: false, tip: 'Email with Outlook', click: 'offer-connect' })
+    expect(EMAIL_OUTLOOK_TEXT.notConnectedToast).toBe('Outlook isn’t connected.')
+    expect(EMAIL_OUTLOOK_TEXT.connect).toBe('Connect')
   })
   it('is off while the connection is read, and when it could not be read, never on by default', () => {
-    expect(emailOutlookButton('loading')).toEqual({ disabled: true, tip: EMAIL_OUTLOOK_TEXT.checking })
-    expect(emailOutlookButton('failed')).toEqual({ disabled: true, tip: EMAIL_OUTLOOK_TEXT.failed })
+    expect(emailOutlookButton('loading')).toMatchObject({ disabled: true, tip: EMAIL_OUTLOOK_TEXT.checking })
+    expect(emailOutlookButton('failed')).toMatchObject({ disabled: true, tip: EMAIL_OUTLOOK_TEXT.failed })
   })
 })
 

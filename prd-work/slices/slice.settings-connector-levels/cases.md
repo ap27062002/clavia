@@ -46,3 +46,13 @@ None new: the Draft created line is as before (legal-email.create.r.writes-the-d
 | c.07 | screen.repository-upload-menu.sharepoint | the same in the Repository |
 | c.08 | legal-email.create.r.off-without-an-own-outlook-connection | none, loading, failed, found |
 | c.09 | legal-email.create.r.the-draft-is-made-in-the-persons-own-mailbox | own mailbox; refused when the connection went away |
+
+## Follow-up, 2026-11-17 (chg.2026-11-17.outlook-not-connected-snackbar)
+
+| id | case | answer |
+|---|---|---|
+| c.10 | the lookup answered the person has no own Outlook; they click Email with Outlook | the button is on; no modal; one snackbar, Outlook isn't connected., with Connect (a fixed toast id, so repeat clicks never pile up) |
+| c.11 | Connect in the snackbar | Settings opens on Connectors with the Outlook row pointed at (settingsStore open('connectors', 'outlook')) |
+| c.12 | the person connects in Settings, closes it, and clicks again | the connection made in Settings is shared through the own-connection query, and kept until reload in case the lookup lags, so the click opens the modal with no reload |
+| c.13 | the connection is still being read, or could not be read | unchanged: greyed with its tooltip; a recommended default the PM did not speak to |
+| c.14 | the connection goes away after the button opened the modal | unchanged: Create refuses outlook-not-connected with Connect Outlook in Settings first. Nothing was sent. |

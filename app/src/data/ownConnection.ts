@@ -2,7 +2,8 @@
 // useConnection reads it, and the platform's connect page that makes one (LB-478).
 //
 // Since 2026-11-16 only Outlook is a person's own (dec.2026-11-16.connector-levels): Settings ›
-// Connectors offers Connect for it, and Email with Outlook is off until the person has one.
+// Connectors offers Connect for it. Since 2026-11-17 Email with Outlook stays on without one, and
+// a click offers Connect in a snackbar instead (dec.2026-11-17.outlook-not-connected-snackbar).
 // SharePoint and DocuSign are the organization's and are never connected from the app.
 //
 // Pure, so every rule is asserted in ./ownConnection.test.ts.
@@ -121,12 +122,14 @@ export function readConnectionCreated(data: unknown): { id: string; name: string
 
 // ─── Email with Outlook ───────────────────────────────────────────────────
 
-/** What the Email with Outlook button says while it is off (legal-email.create.r.off-without-an-own-outlook-connection). */
+/** What the Email with Outlook button and its snackbar say (legal-email.create.r.off-without-an-own-outlook-connection). */
 export const EMAIL_OUTLOOK_TEXT = {
   label: 'Email with Outlook',
   checking: 'Checking your Outlook connection…',
-  connectFirst: 'Connect Outlook in Settings first.',
   failed: 'Couldn’t check your Outlook connection. Try again later.',
+  /** the snackbar a click shows while the person has no Outlook connection of their own */
+  notConnectedToast: 'Outlook isn’t connected.',
+  connect: 'Connect',
   /** Create refused with outlook-not-connected: the connection went away after the button turned on */
   notConnected: 'Connect Outlook in Settings first. Nothing was sent.',
 } as const
@@ -140,13 +143,17 @@ export function emailRefusalText(res: { code?: string; error?: string } | undefi
   return res?.error || fallback
 }
 
+/** What a click on Email with Outlook does: open its modal, or offer Connect in a snackbar. */
+export type EmailOutlookClick = 'open' | 'offer-connect'
+
 /**
- * The Email with Outlook button: on only once the lookup found the person's own active Outlook
- * connection; off with a reason while it is read, when they have none, and when it could not be read.
+ * The Email with Outlook button: on, and opening its modal, once the lookup found the person's own
+ * active Outlook connection; on, and offering Connect, when the lookup answered they have none;
+ * off with a reason while it is read and when it could not be read.
  */
-export function emailOutlookButton(own: OwnConnectionState): { disabled: boolean; tip: string } {
-  if (own === 'found') return { disabled: false, tip: EMAIL_OUTLOOK_TEXT.label }
-  if (own === 'none') return { disabled: true, tip: EMAIL_OUTLOOK_TEXT.connectFirst }
-  if (own === 'loading') return { disabled: true, tip: EMAIL_OUTLOOK_TEXT.checking }
-  return { disabled: true, tip: EMAIL_OUTLOOK_TEXT.failed }
+export function emailOutlookButton(own: OwnConnectionState): { disabled: boolean; tip: string; click: EmailOutlookClick } {
+  if (own === 'found') return { disabled: false, tip: EMAIL_OUTLOOK_TEXT.label, click: 'open' }
+  if (own === 'none') return { disabled: false, tip: EMAIL_OUTLOOK_TEXT.label, click: 'offer-connect' }
+  if (own === 'loading') return { disabled: true, tip: EMAIL_OUTLOOK_TEXT.checking, click: 'open' }
+  return { disabled: true, tip: EMAIL_OUTLOOK_TEXT.failed, click: 'open' }
 }

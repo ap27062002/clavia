@@ -30,3 +30,12 @@ status: done
 | T6 | Unit and DOM tests: connectors, ownConnection, sharePoint row, settings store, ConnectorsTab, useSharePoint, Repository Upload | UI | all of the above | n/a: unit tests beside the proofs | 5 |
 
 T1 was done by the backend agent on UAT (exports and docs under backend/ in this PR). T2 to T6 are done in this PR.
+
+## 3. Follow-up, 2026-11-17 (chg.2026-11-17.outlook-not-connected-snackbar)
+| task | what | side | rows | proofs | order |
+|---|---|---|---|---|---|
+| T7 | emailOutlookButton: on with click 'offer-connect' for none; useEmailOutlookButton: the snackbar with Connect opening Settings › Connectors on Outlook; both Email with Outlook buttons use it; the tooltip-on-disabled goes for none | UI | c.10, c.11, c.13 | proof.email-outlook-is-off-until-roger-connects-his-own | 1 |
+| T8 | useOwnConnection shares a connection just made with every reader (query cache, kept until reload) | UI | c.12 | proof.email-outlook-is-off-until-roger-connects-his-own | 1 |
+| T9 | Unit and DOM tests: ownConnection, useEmailOutlookButton, useOwnConnection | UI | c.10 to c.13 | n/a: unit tests beside the proofs | 2 |
+
+T7 to T9 are done in the follow-up PR; no backend change.
