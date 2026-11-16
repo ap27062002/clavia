@@ -214,7 +214,8 @@ function AskLayout({
   useEffect(() => {
     const root = chatRoot.current
     if (!root) return
-    return watchClauseCitations(root, (text) => host.goto(text), () => host.available)
+    // strict: a chip whose clause is gone selects nothing, never a paragraph that only shares words (B5.5)
+    return watchClauseCitations(root, (text) => host.goto(text, { strict: true }), () => host.available)
   }, [host])
 
   // the "/" menu's description card shows for the row ↑/↓ highlights, not only on hover (LB-840)

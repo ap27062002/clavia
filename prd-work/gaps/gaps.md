@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**389 confirmed, 0 still to check, 457 dropped.**
+**393 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 384 |
+| normal | 388 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 241 |
+| rule-differs | 245 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -33,6 +33,9 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.apply-suggestion-late-comment | 1 |
 | slice.ask-clavia-clause-chip | 1 |
 | slice.ask-clavia-thoughts-summary | 1 |
+| slice.ask-stale-chip-and-stalled-tool | 2 |
+| slice.ask-web-host-clienttools-drops-pending-calls | 1 |
+| slice.ask-web-host-goto-ignores-strict | 1 |
 | slice.b1-11-a-changed-clause-is-refused | 1 |
 | slice.b4-1-one-run-at-a-time | 1 |
 | slice.canvas-building-card-layout | 1 |
@@ -261,7 +264,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 140 |
+| part-4-requests | 144 |
 | part-6-vault | 84 |
 | part-9-settings | 5 |
 | screens | 49 |
@@ -276,7 +279,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (384)
+## Confirmed: normal (388)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -437,7 +440,11 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.apply-suggestion.r.the-comment-is-a-thread.late-comment-not-added | rule-differs | legal-document.apply-suggestion.r.the-comment-is-a-thread | a comment on an applied card is a comment thread on the new words | Add comment on a card already applied ran the apply again in tracked+comment mode, which finds the clause by its old wording; after a big change of wording it answered low-match and after an untracked apply no-change, so no comment was written (LB-607) | fe:review/session/useWordActions.ts "mode: 'tracked+comment'," | slice.apply-suggestion-late-comment |
 | rule-differs:legal-document.apply-suggestion.r.where-a-missing-clause-goes.go-to-marks-wrong-text | rule-differs | legal-document.apply-suggestion.r.where-a-missing-clause-goes | the card shows the place the run named for the clause, which Go to is expected to land on | opening a missing clause's card called Go to with the clause's title (clauseText ?? title; a missing clause has no clauseText), so Word's fuzzy word search marked whatever paragraph most matched that title, not the place the card named (Atlas LB-895, QA, 16 Nov 2026) | fe:review/session/useReviewSession.ts "A missing clause has no words there: its title" | slice.lb-895-896-missing-clause-at-its-place |
 | rule-differs:legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls | rule-differs | legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls | a document tool that fails or does not answer within a fixed wait is asked once more; if it still fails or does not answer, Clavia answers from whatever it already read, or says plainly that the tool failed, and the turn is never left waiting | a client document tool (get_doc_overview, search_doc_text, read_doc_section) that word.js never answered left the copilot waiting with no time limit and no retry, so the Ask Clavia turn spun for 5+ minutes | fe:documentHost/web/clientTools.ts "page → copilot clientTools:result" | slice.lb-820-824-ask-chat |
+| rule-differs:legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls.watchdog-drops-calls-on-unmount | rule-differs | legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls | a document tool that fails or never answers is asked once more, then answered as a failure, so the turn never hangs | "And who are the parties?", the second of two quick questions, sat on "Getting help from the tool Search Doc Text" for 4m45s or more, with no retry and no failure shown; clientToolWatchdog.ts made a fresh pending/retryTimers/timeoutTimers map on every call and cleared them all on its own stop, so the Ask tab's own unmount (a pane switch to Playbook) dropped a call still waiting, and a copilot mounted again replaying the same call under a new id was a no-op, so the eventual answer still targeted the copilot that had gone away (Sujal Aggarwal, QA pass in real Word on the web, 16 Nov 2026; no Atlas ticket; best reading of the code, not reproduced live in real Word for this slice) | fe:word/bridge/clientToolWatchdog.ts "const pending = new Map<string, Pending>()" | slice.ask-stale-chip-and-stalled-tool |
+| rule-differs:legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls.web-host-clienttools-drops-pending-calls-on-remount | rule-differs | legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls | a document tool that fails or never answers is asked once more, then answered as a failure, so the turn never hangs, on no particular document host | the Word pane's own clientToolWatchdog.ts now keeps a call watched through an unmount (fixed by commit 4c642d99, slice.ask-stale-chip-and-stalled-tool), but the request document's own Ask Clavia tab (DocAsk.tsx, documentHost/web/clientTools.ts's startClientTools) still keeps pinned and answered local to one call of the effect that starts it; a tool call still in flight when that effect re-runs (deps callDoc, webDoc, pageRef) is answered, once it resolves, against the OLD pinned copilot id, the same shape clientToolWatchdog.ts just stopped doing | fe:documentHost/web/clientTools.ts "void reply.then((result) => send(CLIENT_TOOL_EVENTS.result, pinned, result))" | slice.ask-web-host-clienttools-drops-pending-calls |
 | rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.clause-is-plain-text | rule-differs | legal-document.ask-in-pane.r.a-named-clause-is-a-chip | a clause Clavia redrafts, analyses or flags in its answer is a blue chip ("Indemnification ↗") that selects the clause in the document when clicked | on main the Ask tab draws the agent's #clause: link as a plain same-page link; a click selects nothing in the document | fe:ask/AskScreen.tsx "const runtimeContext = useMemo" | slice.ask-clavia-clause-chip |
+| rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.stale-chip-matches-an-unrelated-paragraph | rule-differs | legal-document.ask-in-pane.r.a-named-clause-is-a-chip | a chip whose clause is no longer in the document shall say so when clicked and select nothing | on the Tyson copy, with 16.1 Jurisdiction deleted in Word, Clavia's earlier "Jurisdiction" chip selected the unrelated 22.1 General Provisions clause (161 words) instead of saying the clause was gone; the Word locator (word/bridge/locatorBody.ts) counted a paragraph holding about a third of the clause's words as found, and a chip's click used the same loose floor as the review card's own looser "Go to" (Sujal Aggarwal, QA pass in real Word on the web, 16 Nov 2026; no Atlas ticket) | fe:word/bridge/locatorBody.ts "var needed = Math.max(Math.min(5, Math.ceil(C.length * 0.3)), needle.minShare" | slice.ask-stale-chip-and-stalled-tool |
+| rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.web-host-goto-ignores-strict | rule-differs | legal-document.ask-in-pane.r.a-named-clause-is-a-chip | a chip whose clause is no longer in the document shall say so when clicked and select nothing, on no particular document host | the Word host's goto now reads a strict option (fixed by commit 4c642d99, slice.ask-stale-chip-and-stalled-tool), but the web document host's own goto (documentHost/web/goto.ts's webGoto) takes only text, no options parameter at all; a chip click on the request document's own Ask Clavia tab (DocAsk.tsx) silently drops { strict: true } before it reaches locateClause. documentHost/web/locate.ts's own loose-match share (0.6) happens to equal the new strict share by coincidence, not because the web host reads the flag | fe:documentHost/web/goto.ts "return async (text: string): Promise<HostResult> =>" | slice.ask-web-host-goto-ignores-strict |
 | rule-differs:legal-document.ask-in-pane.r.the-selection-rides-as-a-chip.stays-after-deselect | rule-differs | legal-document.ask-in-pane.r.the-selection-rides-as-a-chip | the selected-text chip in the Ask Clavia composer goes once nothing in the document is selected, and stays only while the person types in the composer | the chip stayed after a click outside the page that was not the composer (the grey margin, the pane), because the web host read any selection outside the page as the composer's and kept the chip (LB-541) | fe:documentHost/web/webHost.ts "outside the document (the chat's composer): the reader's selection there stands" | slice.legal-document-ask-selection-chip |
 | rule-differs:legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | rule-differs | legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | the reply's steps fold under one line that says how long Clavia thought and what it did, and stay folded until opened | WORD_COPILOT_SETTINGS turned on full thought detail (enableThoughtDetails: true) and the Word system prompt told the model to narrate its own steps in the reply text itself, so routing and tool-selection reasoning ("closest fit playbook is... but let me check...") showed in the visible answer and under the opened fold, not a plain step list | fe:ask/copilotSettings.ts "enableThoughtDetails: true" | slice.lb-820-824-ask-chat |
 | rule-differs:legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in.header-says-thoughts | rule-differs | legal-document.ask-in-pane.r.thoughts-summary-like-the-add-in | the reply's steps fold under one line that says how long Clavia thought and what it did ("Thought for 59s, ran a tool"), counting "Thinking… 5s" while it works, as the UnifyApps Word add-in shows it | the copilot of @unifyapps/app-builder-sdk 0.9.0 heads the steps with a plain "Thoughts" header, with no time and no count; the add-in's line ships in the SDK from 0.10.x | fe:ask/copilotSettings.ts "thoughtsVariant: 'inline'," | slice.ask-clavia-thoughts-summary |

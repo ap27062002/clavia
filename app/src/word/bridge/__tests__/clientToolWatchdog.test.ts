@@ -3,7 +3,7 @@
 // not have; happy-dom gives this test file one, as it does for the app's other DOM-event tests.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { RETRY_AFTER_MS, startClientToolWatchdog, TIMEOUT_MS } from '../clientToolWatchdog';
+import { RETRY_AFTER_MS, resetClientToolWatchdog, startClientToolWatchdog, TIMEOUT_MS } from '../clientToolWatchdog';
 
 interface Invoke {
   toolCallId: string;
@@ -44,6 +44,7 @@ describe('startClientToolWatchdog', () => {
 
   afterEach(() => {
     stop();
+    resetClientToolWatchdog();
     vi.useRealTimers();
   });
 
@@ -121,6 +122,33 @@ describe('startClientToolWatchdog', () => {
     vi.advanceTimersByTime(TIMEOUT_MS);
 
     expect(results.seen).toHaveLength(0);
+    results.stop();
+  });
+
+  // The tool hang on QA (16 Nov): "Search Doc Text" waited 4m45s with no retry and no failure. The
+  // Ask tab unmounts on a switch to Playbook; its stop dropped the waiting call, and a copilot
+  // mounted again replays a call under its own new id, which the failure never reached.
+  it('keeps watching a call through an unmount, and answers it to the copilot that asked last', () => {
+    const results = listenFor('clientTools:result');
+    invoke({ toolCallId: 't9', name: 'search_doc_text' }, 'c1');
+    stop();
+    // the chat mounts again: a new copilot replays the call still in flight
+    stop = startClientToolWatchdog();
+    invoke({ toolCallId: 't9', name: 'search_doc_text' }, 'c2');
+    vi.advanceTimersByTime(TIMEOUT_MS);
+    const failure = results.seen.find((event) => event.detail.data?.toolCallId === 't9');
+    results.stop();
+    expect(failure?.detail.copilotId).toBe('c2');
+    expect(failure?.detail.data.isError).toBe(true);
+  });
+
+  it('two chats mounted share one watch: a call is answered once, and a stop of one keeps the other listening', () => {
+    const results = listenFor('clientTools:result');
+    const stopOther = startClientToolWatchdog();
+    invoke({ toolCallId: 't10', name: 'read_doc_section' });
+    stopOther();
+    vi.advanceTimersByTime(TIMEOUT_MS);
+    expect(results.seen.filter((event) => event.detail.data?.toolCallId === 't10')).toHaveLength(1);
     results.stop();
   });
 });

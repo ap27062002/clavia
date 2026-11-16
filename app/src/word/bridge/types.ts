@@ -13,7 +13,7 @@ export interface PlaybookBridge {
   /** True only once the Word tool bundle has loaded in this window. */
   available: boolean;
   /** Puts the cursor on this text in the document and scrolls it into view. */
-  goto: (text: string) => Promise<BridgeResult>;
+  goto: (text: string, options?: GotoOptions) => Promise<BridgeResult>;
   /** The whole document as plain text, for anything that has to reason over it. */
   documentText: () => Promise<BridgeResult>;
   /** The document's pending revisions, for an analysis that weighs what the other side changed. */
@@ -22,4 +22,13 @@ export interface PlaybookBridge {
   paragraphs?: () => Promise<BridgeResult>;
   /** Selects the paragraph at this place (from 0, as `paragraphs` lists them) and scrolls to it. */
   selectParagraph?: (index: number) => Promise<BridgeResult>;
+}
+
+/** How strict `goto` is about what counts as the text found. */
+export interface GotoOptions {
+  /**
+   * Only a paragraph holding most of the words counts: for a clause chip, whose clause may be gone
+   * since Clavia named it, so that nothing is selected rather than something else (B5.5).
+   */
+  strict?: boolean;
 }
