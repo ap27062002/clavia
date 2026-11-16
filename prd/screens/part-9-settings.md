@@ -26,9 +26,9 @@ you? and Instructions for Clavia save on the person's own profile row when a box
 change (ai-agent-user-setting.save-profile-field), and Company name saves on the settings row for a
 legal admin only, greyed and disabled for everyone else (legal-intake-settings.save-company). Both go
 through `Legal Intake | Save Settings` (fe:data/saveSettings.ts "Saves one Settings › General field through `Legal Intake | Save Settings` (LB-629)."). Since 2026-11-16 a person adds skills on the Skills tab, and changes or deletes their own (skill). On Connectors each
-row tells its connection's real state, and Connect on SharePoint opens the platform's connect page. Every button
-of Get App & Extension is drawn and wired to nothing, so its rows say "no action" until the open
-question of feat.settings-app is answered.
+row tells its connection's real state, and Connect on SharePoint opens the platform's connect page. Since
+2026-11-16 Download, on the Add-In card of Get App & Extension, saves the Word add-in's file for this app
+(office-add-in.download-file); off https it is turned off and a line says why.
 
 **The Settings pages before LB-780 are gone from the code.** Settings was a page of its own at
 `/settings`, with a side list of General and Members (Workspace), Channels, Request details and Routing
@@ -192,6 +192,7 @@ feat.settings-intake that described them say they are gone.
 | screen.settings.general-company-name | Company name, a box holding the company name the environment's settings row holds; Enter company name when empty. Greyed and disabled, with a not-allowed pointer, for anyone who is not a legal admin | [answers/legal-intake-settings-save-company.md](../answers/legal-intake-settings-save-company.md) |
 | screen.settings.general-full-name | Full Name, a box holding the saved full name, or the platform username when none is saved; Enter  full name when empty | [answers/ai-agent-user-setting-save-profile-field.md](../answers/ai-agent-user-setting-save-profile-field.md) |
 | screen.settings.general-instructions | Instructions for Clavia, with Clavia will keep these instructions in mind across all chats under it, and a box holding the saved instructions | [answers/ai-agent-user-setting-save-profile-field.md](../answers/ai-agent-user-setting-save-profile-field.md) |
+| screen.settings.get-app-add-in | Download, on the Add-In card | [answers/office-add-in-download-file.md](../answers/office-add-in-download-file.md) |
 | screen.settings.skills-add-upload | Upload Skill, Add .md, .zip, or .skill file under it | [answers/skill-create-skill.md](../answers/skill-create-skill.md) |
 | screen.settings.skills-create-submit | Create a skill, Give your skill a name and help agents understand when to use it.; Skill name (with the hint `e.g. Lead Qualifier`), Description, Cancel and Create skill, off until both boxes hold text; Creating… while it saves; a refusal in red under the boxes | [answers/skill-create-skill.md](../answers/skill-create-skill.md) |
 | screen.settings.skills-delete-confirm | Delete Skill, Are you sure you want to delete this skill?, Cancel and Delete in red; Deleting… while it runs; a refusal in red | [answers/skill-delete-skill.md](../answers/skill-delete-skill.md) |
@@ -260,7 +261,8 @@ feat.settings-intake that described them say they are gone.
 | screen.settings.skills-editor-save | Cancel, and Save, off until the SKILL.md changed; Saving… while it saves; a refusal in red under SKILL.md. Save is not shown for someone else's skill | the foot of screen.settings.skills-editor | skill.edit-skill | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/settings/SkillsTab.tsx "{busy ? 'Saving…' : 'Save'}" |
 | screen.settings.get-app-chrome | Install, on the Chrome Extension card | Get App & Extension, the first card | no action: gone: Harshal Kotti took the card out on 2026-11-16 (Atlas LB-629) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/settings/SettingsTabs.tsx "// only the Office add-in: the Chrome extension and the desktop app were dropped (LB-629)" |
 | screen.settings.get-app-desktop | Download for MacOS, on the Desktop App card | Get App & Extension, the second card | no action: gone: Harshal Kotti took the card out on 2026-11-16 (Atlas LB-629) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/settings/SettingsTabs.tsx "// only the Office add-in: the Chrome extension and the desktop app were dropped (LB-629)" |
-| screen.settings.get-app-add-in | Install, on the Add-In card | Get App & Extension, the only card since Atlas LB-629 | no action: the button does nothing yet (q.settings-app-who-may-change-each-tab) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/settings/SettingsTabs.tsx "name: 'Add-In'," |
+| screen.settings.get-app-add-in | Download, on the Add-In card | Get App & Extension, the only card since Atlas LB-629. It saves clavia-word-add-in.xml, the Word add-in's Office manifest made for this app's own address; on a page that is not https it is turned off (screen.settings.get-app-add-in-not-https). Until 2026-11-16 it read Install and did nothing | office-add-in.download-file | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/settings/SettingsTabs.tsx "onClick={() => downloadAddInFile()}" · fe:clavia/settings/addInDownload.ts "download: 'Download'," |
+| screen.settings.get-app-add-in-not-https | The add-in file can only be made from the deployed app. | Get App & Extension, under Download on the Add-In card, only when the page is not served over https; Download is then turned off | no action: words only (office-add-in.download-file.r.not-https-makes-no-file) | actor.lawyer, actor.legal-admin, actor.requester | fe:clavia/settings/addInDownload.ts "notHttps: 'The add-in file can only be made from the deployed app.'," |
 
 ## Screen cases
 

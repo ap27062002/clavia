@@ -262,6 +262,9 @@ Actions of other things that change links this thing holds:
 |---|---|---|
 | obj-lb-request.delete~obj-lb-request-activity.l.request | cascade | obj-lb-request.delete.r.takes-the-thread |
 
+## office-add-in
+None.
+
 ## service-hub-message
 None.
 

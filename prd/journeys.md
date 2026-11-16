@@ -506,3 +506,13 @@ goal: add a skill Clavia loads, change it, and delete it, with nobody else able 
 | 3 | skill.create-skill | actor.lawyer (Ana) | refusal: the name is taken | Ana uploads a .md file whose front matter names "NDA-Term-Check". The tab says A skill named "NDA-Term-Check" already exists. Pick another name. Nothing was saved. (skill.r.no-two-clavia-skills-share-a-name) | none |
 | 4 | skill.edit-skill | actor.lawyer (Ben) | refusal: not the author | Ben opens Settings › Skills. nda-term-check shows Author Admin and no ⋮ menu; it opens read-only with no Save (skill.edit-skill.r.only-the-author-changes-it) | none |
 | 5 | skill.delete-skill | actor.lawyer (Ana) | build; end | Ana opens the ⋮ menu of nda-term-check, clicks Delete, then Delete in Delete Skill. The list shows No skills yet, and a new chat no longer offers the skill (skill.delete-skill.r.only-the-author-deletes-it, skill.delete-skill.r.asks-first) | none |
+
+## journey.nora-downloads-the-word-add-in · Nora downloads the Word add-in file from Settings, and a developer's laptop cannot make one
+
+actor: actor.requester
+goal: get the file that installs Clavia's Word add-in, made for the app she is in, with no file made where Word could not load it
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | office-add-in.download-file | actor.requester (Nora) | lead-in; build | Nora opens Settings › Get App & Extension on https://qa.unifyapps.com/c/app-7d0745e1e831 and presses Download on the Add-In card. Her browser saves one clavia-word-add-in.xml whose pane address is https://qa.unifyapps.com/c/app-7d0745e1e831/word (office-add-in.download-file.r.anyone-signed-in-downloads, office-add-in.download-file.r.the-file-points-at-this-app) | none |
+| 2 | office-add-in.download-file | actor.lawyer (Ana) | refusal: not https; end | Ana opens the same tab on a developer's laptop at http://localhost:5173. Download is turned off, and under it reads The add-in file can only be made from the deployed app.; nothing is saved (office-add-in.download-file.r.not-https-makes-no-file) | none |

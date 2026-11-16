@@ -1,0 +1,201 @@
+{
+ "slice": "slice.settings-add-in-download",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-16T16:02:29Z",
+ "seeds": [
+  "office-add-in.download-file",
+  "screen.settings.get-app-add-in-not-https"
+ ],
+ "rows": [
+  {
+   "id": "office-add-in",
+   "kind": "thing",
+   "page": "part-9-settings/office-add-in/00-about.md",
+   "why": [
+    "thing of a seed"
+   ]
+  },
+  {
+   "id": "office-add-in.c.made-over-https",
+   "kind": "condition",
+   "page": "part-9-settings/office-add-in/00-about.md",
+   "why": [
+    "row of office-add-in"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file",
+   "kind": "action",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "seed",
+    "seed action"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.k.bad-input",
+   "kind": "case",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.k.call-fails",
+   "kind": "case",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.k.changed-while-open",
+   "kind": "case",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.k.copy",
+   "kind": "case",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.k.deleted-link",
+   "kind": "case",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.k.empty-input",
+   "kind": "case",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.k.outside",
+   "kind": "case",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.k.same-time",
+   "kind": "case",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.k.server-check",
+   "kind": "case",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.k.time",
+   "kind": "case",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.k.who-may",
+   "kind": "case",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.r.anyone-signed-in-downloads",
+   "kind": "rule",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.r.not-https-makes-no-file",
+   "kind": "rule",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.r.the-file-points-at-this-app",
+   "kind": "rule",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.t.download",
+   "kind": "screen-text",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.download-file.t.not-https",
+   "kind": "screen-text",
+   "page": "part-9-settings/office-add-in/download-file.md",
+   "why": [
+    "row of office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "office-add-in.history.none",
+   "kind": "history",
+   "page": "part-9-settings/office-add-in/00-about.md",
+   "why": [
+    "history row written by office-add-in.download-file",
+    "history rule of office-add-in"
+   ]
+  },
+  {
+   "id": "office-add-in.keep.not-kept",
+   "kind": "keep",
+   "page": "part-9-settings/office-add-in/00-about.md",
+   "why": [
+    "keep rule of office-add-in"
+   ]
+  },
+  {
+   "id": "screen.settings.get-app-add-in",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "control calls office-add-in.download-file"
+   ]
+  },
+  {
+   "id": "screen.settings.get-app-add-in-not-https",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "control calls office-add-in.download-file",
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

@@ -231,13 +231,15 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 10 |
+| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 11 |
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [A person's profile (the enterprise chat app's user setting)](part-9-settings/ai-agent-user-setting/00-about.md) | ai-agent-user-setting | thing | draft | 3 | 1 | 3 |
 | [Save my full name, what Clavia calls me, or my instructions](part-9-settings/ai-agent-user-setting/save-profile-field.md) | ai-agent-user-setting.save-profile-field | action | draft | 5 | 1 | 1 |
 | [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 1 | 0 | 4 |
 | [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 22 | 1 | 7 |
 | [Change the company name in Settings › General](part-9-settings/legal-intake-settings/save-company.md) | legal-intake-settings.save-company | action | draft | 6 | 1 | 0 |
+| [The Word add-in file (its Office manifest)](part-9-settings/office-add-in/00-about.md) | office-add-in | thing | draft | 1 | 0 | 0 |
+| [Download the Word add-in file](part-9-settings/office-add-in/download-file.md) | office-add-in.download-file | action | draft | 3 | 0 | 0 |
 | [A skill (the enterprise chat's skill record, scoped to Clavia)](part-9-settings/skill/00-about.md) | skill | thing | draft | 4 | 1 | 3 |
 | [Add a skill](part-9-settings/skill/create-skill.md) | skill.create-skill | action | draft | 8 | 2 | 2 |
 | [Delete a skill I added](part-9-settings/skill/delete-skill.md) | skill.delete-skill | action | draft | 3 | 0 | 0 |
@@ -511,6 +513,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Intake list keeps its sort in the address, with the view, the filters and the search](decisions/dec.2026-11-16.intake-list-keeps-its-sort-in-the-address.md) | dec.2026-11-16.intake-list-keeps-its-sort-in-the-address | decision | agreed | 0 | 0 | 0 |
 | [Intake search finds a request by every word typed, in any order, in the number or the title](decisions/dec.2026-11-16.intake-search-every-word-any-order.md) | dec.2026-11-16.intake-search-every-word-any-order | decision | agreed | 0 | 0 | 0 |
 | [Clavia's skills are kept on the enterprise chat's skill object, scoped to Clavia](decisions/dec.2026-11-16.skills-are-kept-on-the-enterprise-chat-skill-object.md) | dec.2026-11-16.skills-are-kept-on-the-enterprise-chat-skill-object | decision | agreed | 0 | 0 | 0 |
+| [The Add-In card's Download saves the add-in file for this app, and anyone signed in may press it](decisions/dec.2026-11-16.the-add-in-card-downloads-the-add-in-file.md) | dec.2026-11-16.the-add-in-card-downloads-the-add-in-file | decision | agreed | 0 | 0 | 0 |
+| [The add-in file is made only from a page served over https](decisions/dec.2026-11-16.the-add-in-file-is-made-only-over-https.md) | dec.2026-11-16.the-add-in-file-is-made-only-over-https | decision | agreed | 0 | 0 | 0 |
 | [A person's profile is kept on the enterprise chat app's own record, one row per person](decisions/dec.2026-11-16.the-profile-is-kept-on-the-enterprise-chat-record.md) | dec.2026-11-16.the-profile-is-kept-on-the-enterprise-chat-record | decision | agreed | 0 | 0 | 0 |
 | [Settings › Skills copies the enterprise chat's Skills tab](decisions/dec.2026-11-16.the-skills-tab-copies-the-enterprise-chat.md) | dec.2026-11-16.the-skills-tab-copies-the-enterprise-chat | decision | agreed | 0 | 0 | 0 |
 | [On Update password, Submit names each password rule not met](decisions/dec.2026-11-16.update-password-names-unmet-rules.md) | dec.2026-11-16.update-password-names-unmet-rules | decision | agreed | 0 | 0 | 0 |

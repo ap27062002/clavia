@@ -161,6 +161,9 @@
 .sm-app-t { display: flex; flex-direction: column; gap: 4px; }
 .sm-app-t h3 { font-size: 13px; font-weight: 500; line-height: 16px; color: var(--sm-text); }
 .sm-app-t p { font-size: 12px; line-height: 16px; color: var(--sm-text-3); }
+.sm-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.sm-primary:disabled:hover { background: var(--sm-brand); }
+.sm-app-note { margin-top: -4px; font-size: 12px; line-height: 16px; color: var(--sm-text-3); }
 
 /* a phone: the nav becomes a row of tabs above the open one */
 @media (max-width: 760px) {

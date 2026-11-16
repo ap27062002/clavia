@@ -7,20 +7,20 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**410 confirmed, 0 still to check, 457 dropped.**
+**412 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 405 |
+| normal | 407 |
 
 | kind | rows |
 |---|---|
-| missing-action | 40 |
+| missing-action | 41 |
 | marked-not-built | 14 |
-| missing-screen-control | 62 |
+| missing-screen-control | 63 |
 | rule-differs | 261 |
 | privacy | 1 |
 | access | 17 |
@@ -268,6 +268,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.requester-portal-status-words | 1 |
 | slice.requester-portal-try-again | 1 |
 | slice.send-signature-failure-buttons | 1 |
+| slice.settings-add-in-download | 2 |
 | slice.settings-connectors-real-state | 2 |
 | slice.share-playbook-dialog-copy-link | 1 |
 | slice.split-clause-section-numbers | 1 |
@@ -279,7 +280,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-2-playbooks | 73 |
 | part-4-requests | 159 |
 | part-6-vault | 84 |
-| part-9-settings | 7 |
+| part-9-settings | 9 |
 | screens | 49 |
 
 ## Confirmed: privacy (5)
@@ -292,7 +293,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (405)
+## Confirmed: normal (407)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -646,6 +647,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:screen.repository-end-date-calendar.header-and-weekdays-differ-from-datepicker | rule-differs | screen.repository-end-date-calendar | built like Intake's own date picker (see screen.intake-list.due-button) in look and keys | the custom-range calendar's header was a plain, non-interactive span (never a button), with prev/next month arrows only, so clicking "November 2026" did nothing and reaching a date two years out took 24 arrow clicks; its weekday heads were its own one-letter row ("M T W T F S S") rather than the app's own two-letter row ("Mo Tu We Th Fr Sa Su") every other date field (Intake's due-date picker, the Repository document page's date fields) uses (Atlas LB-886) | fe:clavia/repository/RepositoryListScreen.tsx "onClick={() => setView(view === 'day' ? 'month' : 'year')}" | slice.lb-886-range-calendar-month-year |
 | rule-differs:screen.repository-list.how-records-open | rule-differs | screen.repository-list | The details page replaces the list, and closing it gives the list back as it was: When a Legal user opens a document (a row click, Enter on a row, or View details), the system shall show its details page in place of the list with the navigation kept, and on "← Repository", × or Escape shall bring the list back with its filters, search, grouping and sort as they were; Escape shall first close any open menu, editor, calendar or dialog. | the app has no Repository list, so no row opens a details page in place and nothing brings the list back; /vault opens the old Vault sample page, hidden this phase, and no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-list-table |
 | seed:legal-request-legal-intake-create-request | access | legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger | legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger (decided): the run works out who is calling and refuses a caller who files for somebody who is not themselves, unless that caller may file for others. | The gated wrapper checks only that someone is signed in (as dec.2026-10-31 allows), then passes the caller's submitterName and submitterEmail straight to Create Request, which writes them over the signed-in name and email. So any signed-in user can file a request under anybody's name and email, and nothing refuses it. | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "name: str(p.submitterName) ?: userName" | slice.legal-intake-settings-legal-intake-create-request |
+| missing-action:office-add-in.download-file | missing-action | office-add-in.download-file | Download, on the Add-In card of Settings › Get App & Extension, saves clavia-word-add-in.xml, the Word add-in's Office manifest made for the app's own address (origin plus base path); anyone signed in may press it | the card's button reads Install and has no click handler; the manifest is made only by app/scripts/word-manifest.mjs, by a developer, for an address typed by hand | fe:clavia/settings/SettingsTabs.tsx "action: 'Install'," | slice.settings-add-in-download |
+| missing-screen-control:screen.settings.get-app-add-in-not-https | missing-screen-control | screen.settings.get-app-add-in-not-https | on a page that is not https, Download is turned off and under it reads The add-in file can only be made from the deployed app.; no file is saved | the card shows the same Install button on every page and says nothing about https | fe:clavia/settings/SettingsTabs.tsx "action: 'Install'," | slice.settings-add-in-download |
 | rule-differs:ai-agent-user-setting.save-profile-field.r.a-failed-save-says-so | rule-differs | ai-agent-user-setting.save-profile-field.r.a-failed-save-says-so | If a profile save is refused or fails, then the system shall keep what the person typed in the box, and show the refusal's own sentence | A box has no pending state while its save runs: leaving it again sends a second save, and the first save's answer clears the draft with setDraft(null), so a change typed while the first save ran is wiped from the box; if that second save then fails, what the person typed is gone and the box shows the first value. Two saves in flight have no order, so the older one can land last. The Company name box uses the same useSavedBox hook and has the same fault. | fe:clavia/settings/SettingsTabs.tsx "() => setDraft(null)," | slice.lb-629-settings-general |
 | rule-differs:screen.settings.a-page-not-a-modal | rule-differs | screen.settings | Settings is a modal over the page the person was on, with six tabs, General, Usage, Memory, Connectors, Skills and Get App & Extension, laid out as the enterprise chat app lays out its Settings; every control is drawn, none does anything yet, and nothing is saved (Atlas LB-780) | Settings is its own page at /settings, with a side list of General and Members, Channels, Request details and Routing rules, and Connectors with a page per connector | fe:App.tsx "/settings/*" | slice.lb-780-settings-modal |
 | rule-differs:screen.settings.connectors-connect.does-nothing | rule-differs | screen.settings.connectors-connect | Connect shows only on SharePoint, when the person has no active SharePoint connection of their own, and opens the platform's connect page (as on the + menu, Atlas LB-478); Outlook and DocuSign have no button | Connect shows on Outlook, SharePoint and DocuSign and does nothing | fe:clavia/settings/SettingsTabs.tsx "{ name: 'DocuSign', icon: 'docusign' }," | slice.settings-connectors-real-state |

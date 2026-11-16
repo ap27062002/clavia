@@ -1,9 +1,10 @@
 // Three of the four tabs of the settings modal (LB-780, feat.settings-app), drawn as the enterprise
 // chat app draws them; Skills is in SkillsTab.tsx. General saves (LB-629): the profile on the
 // person's own row, the company name for a legal admin. Connectors shows each connection's real
-// state, and SharePoint's Connect opens the platform's connect page. Install has no backend in Legal
-// Brain and does nothing yet; the book's open questions (q.settings-app-*) decide what it does.
+// state, and SharePoint's Connect opens the platform's connect page. Download, on the Add-In card,
+// saves the Word add-in's manifest for this app's address (addInDownload.ts), with no backend.
 import { useState, type ReactNode } from 'react'
+import { ADD_IN_TEXT, canMakeAddInFile, downloadAddInFile } from './addInDownload'
 import { useCompanyName } from '@/data/intakeRecords'
 import { useSaveProfileField, useUserProfile } from '@/data/userProfile'
 import { useSaveSettingsField } from '@/data/saveSettings'
@@ -243,12 +244,14 @@ const APPS: { name: string; says: string; action: string; art: string }[] = [
   {
     name: 'Add-In',
     says: 'Analyze data, build presentations, and draft documents — right where you work',
-    action: 'Install',
+    action: ADD_IN_TEXT.download,
     art: 'addin-download-card',
   },
 ]
 
 export function GetAppTab() {
+  // Download saves the add-in's manifest for this app's address; off the deployed (https) app it cannot
+  const canDownload = canMakeAddInFile()
   return (
     <div className="sm-getapp">
       <div className="sm-head-t">
@@ -263,9 +266,20 @@ export function GetAppTab() {
                 <h3>{a.name}</h3>
                 <p>{a.says}</p>
               </div>
-              <button type="button" className="sm-primary sm-primary--sm">
+              <button
+                type="button"
+                className="sm-primary sm-primary--sm"
+                disabled={!canDownload}
+                aria-describedby={canDownload ? undefined : 'sm-app-note'}
+                onClick={() => downloadAddInFile()}
+              >
                 {a.action}
               </button>
+              {!canDownload && (
+                <p id="sm-app-note" className="sm-app-note">
+                  {ADD_IN_TEXT.notHttps}
+                </p>
+              )}
             </div>
           </article>
         ))}

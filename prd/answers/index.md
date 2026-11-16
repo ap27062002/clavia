@@ -216,6 +216,12 @@ Thing page: [part-9-settings/legal-intake-settings/00-about.md](../part-9-settin
 - [Submit a request](legal-intake-settings-legal-intake-create-request.md) (`legal-intake-settings.legal-intake-create-request`)
 - [Change the company name in Settings › General](legal-intake-settings-save-company.md) (`legal-intake-settings.save-company`)
 
+## office-add-in
+
+Thing page: [part-9-settings/office-add-in/00-about.md](../part-9-settings/office-add-in/00-about.md)
+
+- [Download the Word add-in file](office-add-in-download-file.md) (`office-add-in.download-file`)
+
 ## skill
 
 Thing page: [part-9-settings/skill/00-about.md](../part-9-settings/skill/00-about.md)
