@@ -79,3 +79,12 @@ thing id (it only connects an existing binding), and no automation this slice ch
 Not a book miss. The book correctly marked the action `ours: no-code-yet` while its data source did
 not exist; once the backend made the data source, connecting it is a plain follow-up with no new
 rule to write.
+
+## 16 Nov: the data source did not exist
+
+On QA and on Orbit the app answers `forbidden datasource: not found` for
+e_6af9fb9a557699707ff640b5, and the app's global page lists no Share data source. A code app's
+data sources are made only by Code Builder (`create_code_app_data_sources`), which refuses while
+`app/src/data/callables.ts` on main already binds automation 6af9b6f1a8d78841dab06c2b. So the
+hand-written binding is taken out first, Code Builder makes the data source, and its generated
+binding goes back in.

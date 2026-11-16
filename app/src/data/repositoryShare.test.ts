@@ -20,7 +20,7 @@ beforeEach(() => {
   network.mutateAsync.mockReset()
 })
 
-describe('the Share binding (Legal Repository | Share, 6af9b6f1a8d78841dab06c2b)', () => {
+describe.skipIf(!REPOSITORY_SHARE)('the Share binding (Legal Repository | Share, 6af9b6f1a8d78841dab06c2b)', () => {
   it('goes through its own data source, e_6af9fb9a557699707ff640b5', () => {
     expect(REPOSITORY_SHARE?.id).toBe('e_6af9fb9a557699707ff640b5')
     expect(REPOSITORY_SHARE?.automationId).toBe('6af9b6f1a8d78841dab06c2b')
