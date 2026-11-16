@@ -163,14 +163,28 @@ abstract class FakeRangeLike extends FakeObject {
     const anchor = where === 'Before' || where === 'Start' ? marks[0] : marks[marks.length - 1];
     const paragraph = doc.paragraphAt(anchor);
     const style = anchor.style;
+    // As Word on the web does (LB-895): with Track Changes on, only the new paragraph MARK is
+    // tracked; the words insertParagraph writes go in as plain text. insertText tracks them.
+    const words = String(text);
     let firstChar: number;
     if (where === 'Before' || where === 'Start') {
-      firstChar = doc.insertText(paragraph.start, `${String(text)}\r`, doc.writer(), style).start;
+      firstChar = doc.insertText(paragraph.start, '\r', doc.writer(), style).start;
+      if (words) doc.insertText(firstChar, words, undefined, style);
     } else if (paragraph.mark === doc.length - 1) {
-      // nothing may follow the last paragraph mark, so the new mark goes in front of it
-      firstChar = doc.insertText(paragraph.mark, `\r${String(text)}`, doc.writer(), style).start + 1;
+      // nothing may follow the last paragraph mark, so the new mark goes in front of it. In Word that
+      // new mark is the old last paragraph's own, shown as inserted, and the new paragraph keeps the
+      // document's last mark: the old paragraph stays the same paragraph (its handle does not move)
+      const at = doc.insertText(paragraph.mark, '\r', doc.writer(), style).start;
+      const inserted = doc.chars[at]!;
+      const last = doc.chars[doc.length - 1]!;
+      doc.chars[at] = last;
+      doc.chars[doc.length - 1] = inserted;
+      [last.ins, inserted.ins] = [inserted.ins, last.ins];
+      firstChar = at + 1;
+      if (words) doc.insertText(firstChar, words, undefined, style);
     } else {
-      firstChar = doc.insertText(paragraph.mark + 1, `${String(text)}\r`, doc.writer(), style).start;
+      firstChar = doc.insertText(paragraph.mark + 1, '\r', doc.writer(), style).start;
+      if (words) doc.insertText(firstChar, words, undefined, style);
     }
     return new FakeParagraph(this.context, doc.markAt(firstChar))._self;
   }
@@ -242,10 +256,17 @@ abstract class FakeRangeLike extends FakeObject {
 
 export class FakeRange extends FakeRangeLike {
   _span: Span;
+  /** A paragraph's 'Whole' range: Word on the web lists none of its tracked changes (LB-895). */
+  _listsNoChanges = false;
 
   constructor(context: FakeContext, span: Span) {
     super(context, 'Range');
     this._span = span;
+  }
+
+  override getTrackedChanges() {
+    if (!this._listsNoChanges) return super.getTrackedChanges();
+    return new FakeTrackedChangeCollection(this.context, () => [])._self;
   }
 
   _spanOf(): Span {
@@ -287,6 +308,19 @@ export class FakeParagraph extends FakeRangeLike {
   override delete() {
     const span = this._locate('Whole');
     this._doc.deleteChars(span.start, span.end, this._doc.writer());
+  }
+
+  // As Word on the web does (LB-895, probed in Script Lab): paragraph.getTrackedChanges() lists the
+  // paragraph's changes, its own mark included (a paragraph added after it marks that as inserted),
+  // but paragraph.getRange('Whole').getTrackedChanges() lists none
+  override getTrackedChanges() {
+    return new FakeTrackedChangeCollection(this.context, () => this._doc.changesIn(this._locate('Whole')))._self;
+  }
+
+  override getRange(location: Location = 'Whole') {
+    const range = super.getRange(location);
+    if (location === 'Whole') (range as unknown as FakeRange)._listsNoChanges = true;
+    return range;
   }
 
   override _scalars() {

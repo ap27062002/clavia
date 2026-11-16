@@ -25,6 +25,8 @@ export interface RunUndoArgs {
   title: string;
   record: ClauseRecord | undefined;
   commentKeys: string[];
+  /** where the apply started, when the pane knows it (LB-895, LB-896) */
+  place?: number;
 }
 
 /** STEP 5-10, inside one Word batch context. */
@@ -52,7 +54,7 @@ export async function runUndo(
         'This Word version cannot enumerate tracked changes (WordApi 1.6 missing); reject them manually.',
     };
   }
-  const located = await locateClause({ context, texts, title, canReview, trace });
+  const located = await locateClause({ context, texts, title, canReview, trace, place: args.place });
   if (!Array.isArray(located)) return located;
   const paragraphs = located;
 

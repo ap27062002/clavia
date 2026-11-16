@@ -49,6 +49,7 @@ export async function undoApply({ clause, records }: UndoArgs): Promise<UndoOutc
       title: clause.title,
       record,
       commentKeys: commentKeys(clause, record),
+      ...(clause.paragraphIndex === undefined ? {} : { place: clause.paragraphIndex }),
     };
     const result = await runWord(async (context) => {
       settled = await runUndo(context, runArgs, trace);

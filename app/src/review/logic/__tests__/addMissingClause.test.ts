@@ -56,16 +56,17 @@ describe('where a missing clause is added', () => {
   it('goes after the last paragraph of the section the run named, its subsections included', () => {
     expect(addPointFor(doc, { number: '3.2', title: 'Late Payment and Disputed Fees' })).toEqual({
       after: 'Disputes are raised in writing.',
+      index: 5,
     });
   });
 
   it('finds the section by its title when the number is not found', () => {
-    expect(addPointFor(doc, { number: '9.9', title: 'Confidentiality' })).toEqual({ after: 'Each party keeps it secret.' });
+    expect(addPointFor(doc, { number: '9.9', title: 'Confidentiality' })).toEqual({ after: 'Each party keeps it secret.', index: 7 });
   });
 
   it('goes at the end of the document with no place, or a place not found', () => {
-    expect(addPointFor(doc, {})).toEqual({ after: 'Each party keeps it secret.' });
-    expect(addPointFor(doc, { number: '12', title: 'Nothing like it' })).toEqual({ after: 'Each party keeps it secret.' });
+    expect(addPointFor(doc, {})).toEqual({ after: 'Each party keeps it secret.', index: 7 });
+    expect(addPointFor(doc, { number: '12', title: 'Nothing like it' })).toEqual({ after: 'Each party keeps it secret.', index: 7 });
   });
 
   it('takes the next number after the clause before it, inside the section, never the next section', () => {
@@ -81,11 +82,13 @@ describe('where a missing clause is added', () => {
     // after 2.3 as 2.4, never "3", which would repeat "3. Term and Survival" below it
     expect(addPointFor(nda, { number: '2', title: 'Obligations of the Receiving Party' })).toEqual({
       after: '2.3 The Receiving Party shall notify the Disclosing Party promptly.',
+      index: 4,
       prefix: '2.4 ',
     });
     // a section with no numbered clause yet gets its first one
     expect(addPointFor(nda, { number: '3', title: 'Term and Survival' })).toEqual({
       after: 'This Agreement remains in force for two years.',
+      index: 6,
       prefix: '3.1 ',
     });
     expect(nextNumber('3.2')).toBe('3.3');
@@ -110,7 +113,7 @@ describe('where a missing clause is added', () => {
       { text: '(b) keep it secret;' },
       { text: '3. Term' },
     ];
-    expect(addPointFor(letters, { number: '2' })).toEqual({ after: '(b) keep it secret;', prefix: '(c) ' });
+    expect(addPointFor(letters, { number: '2' })).toEqual({ after: '(b) keep it secret;', index: 2, prefix: '(c) ' });
     const roman: NumberedParagraph[] = [
       { text: '5. Remedies' },
       { text: '(i) injunction;' },
@@ -130,6 +133,7 @@ describe('where a missing clause is added', () => {
   it('leaves the number to Word where Word numbers the clauses', () => {
     expect(addPointFor(doc, { number: '3.2', title: 'Late Payment and Disputed Fees' })).toEqual({
       after: 'Disputes are raised in writing.',
+      index: 5,
     });
   });
 
@@ -214,6 +218,12 @@ describe('a clause added after another added clause, once that one is undone', (
     const taxes = record({ addAfter: 'Each party keeps it secret.', addText: '2.4 Customer pays taxes.' });
     const audit = record({ addAfter: '2.4 Customer pays taxes.', addText: '2.5 Supplier may audit.' });
     expect(afterAddUndone({ audit }, taxes)).toEqual({ audit: { ...audit, addAfter: 'Each party keeps it secret.' } });
+  });
+
+  it("takes the undone clause's place too, when its record has one (LB-895, LB-896)", () => {
+    const taxes = { ...record({ addAfter: 'Each party keeps it secret.', addText: 'Customer pays taxes.' }), addIndex: 7 };
+    const audit = { ...record({ addAfter: 'Customer pays taxes.', addText: 'Supplier may audit.' }), addIndex: 8 };
+    expect(afterAddUndone({ audit }, taxes).audit).toMatchObject({ addAfter: 'Each party keeps it secret.', addIndex: 7 });
   });
 
   it('reads the last paragraph of wording added over several', () => {

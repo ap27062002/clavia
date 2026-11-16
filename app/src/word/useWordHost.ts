@@ -34,11 +34,18 @@ export function wordHostFrom(bridge: PlaybookBridge): DocumentHost {
       const paragraphs = (answer?.ok ? (answer.data as { paragraphs?: NumberedParagraph[] } | null)?.paragraphs : undefined) ?? []
       return sectionNumbersFor(paragraphs, clauseTexts)
     },
-    addPoint: async (place) => {
-      const answer = bridge.available && bridge.paragraphs ? await bridge.paragraphs() : undefined
-      const paragraphs = (answer?.ok ? (answer.data as { paragraphs?: NumberedParagraph[] } | null)?.paragraphs : undefined) ?? []
-      return addPointFor(paragraphs, place)
+    addPoint: async (place) => addPointFor(await readParagraphs(), place),
+    // a missing clause has no words in the document: Go to marks the paragraph it would follow (LB-895)
+    gotoAddPoint: async (place) => {
+      const point = addPointFor(await readParagraphs(), place)
+      if (!point || !bridge.selectParagraph) return { ok: false, error: 'nowhere in the document to go to', data: null }
+      return bridge.selectParagraph(point.index)
     },
+  }
+
+  async function readParagraphs(): Promise<NumberedParagraph[]> {
+    const answer = bridge.available && bridge.paragraphs ? await bridge.paragraphs() : undefined
+    return (answer?.ok ? (answer.data as { paragraphs?: NumberedParagraph[] } | null)?.paragraphs : undefined) ?? []
   }
 }
 

@@ -89,7 +89,12 @@ export function queueWrites(target: WriteTarget, finalPlan: Piece[]): Queued {
     else replacePiece(target, piece, queued.fontJobs);
     if (piece.newParas?.length) {
       let after = paragraph;
-      for (const line of piece.newParas) after = after.insertParagraph(line, 'After');
+      // [LB-895] the paragraph goes in empty and its words after: Word on the web does not track the
+      // words insertParagraph writes, so an added clause went in as plain text Undo could not take out
+      for (const line of piece.newParas) {
+        after = after.insertParagraph('', 'After');
+        after.insertText(line, 'Start');
+      }
       queued.lastNew.set(piece.para, after);
     }
   }

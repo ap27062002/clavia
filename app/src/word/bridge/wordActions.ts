@@ -24,14 +24,22 @@ function documentText() {
 // Each paragraph's words and the number Word draws before it (LB-644): `body.text` leaves out
 // automatic numbering, so the review list reads it here. Two syncs, one for the paragraphs and
 // one for the list items; a host without lists (WordApi 1.3) answers every number as ''.
+// The words are the paragraph as it reads now, without pending deletions, as the apply engine reads
+// it (B2.10b): `p.text` keeps the other side's deleted words, and an add after such a paragraph
+// wrote them back in as insertions of ours. A host without getReviewedText (WordApi 1.4) reads p.text.
 export const PARAGRAPHS_CODE =
   'var paras = context.document.body.paragraphs;\nparas.load("items/text,items/isListItem");\nawait context.sync();\n' +
+  'var current = null;\n' +
+  'if (Office.context.requirements.isSetSupported("WordApi", "1.4")) {\n' +
+  '  try {\n    current = paras.items.map(function (p) { return p.getReviewedText("Current"); });\n    await context.sync();\n' +
+  '  } catch (error) { current = null; }\n}\n' +
   'var lists = paras.items.map(function (p) {\n' +
   '  if (!p.isListItem) return null;\n  var item = p.listItemOrNullObject;\n  item.load("listString");\n  return item;\n});\n' +
   'try { await context.sync(); } catch (error) { lists = []; }\n' +
   'return { paragraphs: paras.items.map(function (p, i) {\n' +
   '  var item = lists[i];\n' +
-  '  return { text: p.text || "", list: item && !item.isNullObject ? String(item.listString || "") : "" };\n' +
+  '  var text = current ? String(current[i].value || "").replace(/\\r$/, "") : p.text || "";\n' +
+  '  return { text: text, list: item && !item.isNullObject ? String(item.listString || "") : "" };\n' +
   '}) };';
 
 function paragraphs() {
@@ -81,9 +89,27 @@ async function goto(text: string) {
   };
 }
 
+// The paragraph at a place, as PARAGRAPHS_CODE lists them (LB-895): where a missing clause goes has
+// no words of its own to look for, so it is found by its place.
+export const selectParagraphCode = (index: number) =>
+  'var paras = context.document.body.paragraphs;\nparas.load("items");\nawait context.sync();\n' +
+  `var paragraph = paras.items[${String(Math.trunc(index))}];\n` +
+  'if (!paragraph) return { status: "not-found" };\n' +
+  'paragraph.select();\nawait context.sync();\nreturn { status: "located" };';
+
+async function selectParagraph(index: number) {
+  if (!Number.isInteger(index) || index < 0) return refused('no paragraph to go to');
+  const result = await runOfficeJs(selectParagraphCode(index));
+  if (!result.ok) return result;
+  const status = (result.data as { status?: string } | null)?.status;
+  if (status === 'located') return { ok: true, error: null, data: result.data };
+  return { ok: false, error: 'that paragraph is no longer in the document', data: result.data };
+}
+
 export const WORD_ACTIONS: Omit<PlaybookBridge, 'available'> = {
   documentText,
   paragraphs,
   trackedChanges,
   goto,
+  selectParagraph,
 };

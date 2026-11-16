@@ -16,6 +16,8 @@ export interface LocateArgs {
   title: string;
   canReview: boolean;
   trace: Trace;
+  /** where the apply started, when the pane knows it: breaks a tie between copies (LB-895, LB-896) */
+  place?: number;
 }
 
 const OUTSIDE_SELECTION = /^(Before|After|AdjacentBefore|AdjacentAfter|Unrelated)$/;
@@ -35,8 +37,14 @@ export async function locateClause(args: LocateArgs): Promise<Word.Paragraph[] |
 
   const pick = pickAnchor({ paras, texts, title, trace });
   if (!pick) return { status: 'not-found', reason: 'clause wording not found in the document' };
+  const atPlace = pick.tied.length > 1 ? pick.tied.filter((cand) => cand.index === args.place) : [];
+  if (atPlace.length === 1) traceStep(trace, 'place', atPlace[0].index);
   const tied =
-    pick.tied.length > 1 ? await breakTieBySelection(context, paragraphs, pick, trace) : pick.tied;
+    atPlace.length === 1
+      ? atPlace
+      : pick.tied.length > 1
+        ? await breakTieBySelection(context, paragraphs, pick, trace)
+        : pick.tied;
   if (tied.length > 1) {
     const where = tied.map((cand) => cand.index + 1).join(', ');
     return {

@@ -16,6 +16,17 @@ export interface EngineClause {
   clauseText?: string;
   /** The proposal: the chosen position's wording. */
   proposedText?: string;
+  /**
+   * Where the clause starts, as a paragraph's place in the document, when the pane knows it: the
+   * paragraph a missing clause is added after (LB-895, LB-896). A paragraph there that reads as the
+   * clause wins over a copy, or a look-alike, elsewhere.
+   */
+  paragraphIndex?: number;
+  /**
+   * The apply only adds paragraphs after the clause's paragraph and writes nothing into it: a
+   * missing clause's add (B2.10b). A plan that would change that paragraph is refused.
+   */
+  addsAfter?: boolean;
   /** The reader's own edit of the proposal; wins over it, and '' means delete the clause. */
   editedText?: string;
   /** The analysis's reason, the default comment for "Apply with comment". */

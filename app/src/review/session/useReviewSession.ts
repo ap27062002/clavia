@@ -29,6 +29,7 @@ import {
   subscribeToSessions,
 } from './store'
 import { useEventCallback } from './useEventCallback'
+import { goToClauseIn } from './goToClause'
 import { useWordActions } from './useWordActions'
 
 const NO_CLAUSES: ReviewClause[] = []
@@ -250,8 +251,15 @@ export function useReviewSession(sessionKey: string) {
     /** the document can find where a missing clause goes, so its card offers Add (LB-632) */
     canAdd: Boolean(host.addPoint),
     word,
-    goToClause: (text: string) => host.goto(text),
+    /**
+     * Brings a clause into view in the document. A missing clause has no words there: its title
+     * marked whatever text mentioned it (LB-895), so it goes to where it would be added, or nowhere
+     * (one the playbook wants left out has no place to go).
+     */
+    goToClause: (clauseId: string, text: string) =>
+      goToClauseIn(host, clauses?.find((candidate) => candidate.id === clauseId), text),
   }
 }
 
 export type ReviewSessionView = ReturnType<typeof useReviewSession>
+

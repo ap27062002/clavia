@@ -20,4 +20,6 @@ export interface PlaybookBridge {
   trackedChanges: () => Promise<BridgeResult>;
   /** Each paragraph's words and the number Word draws before it: `data` is `{ paragraphs }`. */
   paragraphs?: () => Promise<BridgeResult>;
+  /** Selects the paragraph at this place (from 0, as `paragraphs` lists them) and scrolls to it. */
+  selectParagraph?: (index: number) => Promise<BridgeResult>;
 }

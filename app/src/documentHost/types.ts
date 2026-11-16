@@ -100,4 +100,9 @@ export interface DocumentHost {
    * named or the end of the document. Only Word has it so far; a host without it offers no Add.
    */
   addPoint?: (place: { number?: string; title?: string }) => Promise<AddPoint | undefined>
+  /**
+   * Brings where a missing clause would be added into view and marks that paragraph (LB-895): the
+   * clause has no words of its own in the document, so looking for its title marked the wrong text.
+   */
+  gotoAddPoint?: (place: { number?: string; title?: string }) => Promise<HostResult>
 }
