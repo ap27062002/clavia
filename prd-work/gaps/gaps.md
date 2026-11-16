@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**375 confirmed, 0 still to check, 447 dropped.**
+**376 confirmed, 0 still to check, 447 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 370 |
+| normal | 371 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 228 |
+| rule-differs | 229 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -94,6 +94,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-886-range-calendar-month-year | 1 |
 | slice.lb-888-end-date-filter-options | 1 |
 | slice.lb-889-apply-leaves-their-changes-as-they-are | 1 |
+| slice.lb-892-divider-overlap-clamp | 1 |
 | slice.lb-893-counterparty-set-placeholder | 1 |
 | slice.lb-894-drop-renewal-document-field | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
@@ -250,7 +251,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 133 |
-| part-6-vault | 78 |
+| part-6-vault | 79 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -264,7 +265,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (370)
+## Confirmed: normal (371)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -571,6 +572,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.one-level-of-grouping.indent | rule-differs | legal-repository-document.r.one-level-of-grouping | each group header is followed by its documents indented under it (pm:request-2026-11-12-repository.md "each followed by its documents, indented under it."; Atlas LB-853) | a grouped list drew each document row flush left, its document icon under the group header's chevron, not indented under the group | fe:clavia/repository/RepositoryListScreen.tsx "inGroup = false," | slice.repository-list-group-indent |
 | rule-differs:legal-repository-document.r.status-and-source-show-their-icon.status-marks | rule-differs | legal-repository-document.r.status-and-source-show-their-icon | the Repository's status marks follow the design: Active a filled green circle with a white check, Expired a grey circle with a dash, Terminated a filled red circle with an ✕; the Intake list keeps its own (pm:answers.md "Yes, recommended option"; Atlas LB-854) | the list, the Status filter and the details page drew the Intake list's marks: Active an outlined, half filled green circle, Expired a filled grey circle with a check, Terminated a pale outlined circle with an × | fe:clavia/repository/marks.tsx "Active green with a tick, Expired grey with a dash, Terminated red with a cross (LB-854)." | slice.repository-list-status-marks |
 | rule-differs:legal-repository-document.r.the-counterparty-chip-offers-no-counterparty.option | rule-differs | legal-repository-document.r.the-counterparty-chip-offers-no-counterparty | the Counterparty chip offers No counterparty after the names, with its count, and a tick lists the documents with none (proto:src/repository.js "none: 'No counterparty', order: (v) => v ? 0 : 1"; Atlas LB-848; rule unknown, q.legal-repository-document-no-counterparty-in-the-chip open) | the Counterparty chip offered only names; a cp= with no value was dropped from the address, so a No counterparty tick could not be kept or sent | fe:data/repository.ts "tick, kept so a reload or a shared link keeps it" | slice.repository-list-no-counterparty |
+| rule-differs:legal-repository-document.r.the-divider-keeps-25-to-75-percent.no-pixel-floor-and-innerWidth-based | rule-differs | legal-repository-document.r.the-divider-keeps-25-to-75-percent | the divider moves between 25% and 75% of the width, drags with the pointer or the arrow keys/Home/End, resets to its opening split on a double-click, and never persists past a reload | on main, the drag handler computed the split as `e.clientX / innerWidth * 100` — the whole BROWSER WINDOW's width, not the divider's own host's — so on a host that does not start at the window's left edge the split never matched the pointer; and the 25%-75% bound is a PLAIN PERCENTAGE with no pixel floor under either side, so on a narrow window 25% (or 75%) can still be thinner than the fields pane's (or the preview's) own content needs, which then spills past the divider: the fields pane's own grid columns have no `min-width: 0`, so a CSS Grid item's default min-content floor forces it wider than its track, and the preview (FileViewer/DocxPreview)'s fixed-size pages are not clipped by any `overflow: hidden` on the left pane to stop them bleeding under it | pm:answers.md "On full stretch on the left side, the fields view messes up completely, with the preview side overlapping text" | slice.lb-892-divider-overlap-clamp |
 | rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.collapse-icon | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | Collapse all is two V marks pointing in to the middle and Expand all two V marks pointing out, with no filled square until the pointer is on it (pm:answers.md "Collapse all is two V marks pointing in to the middle"; Atlas LB-852) | Collapse all drew two V marks pointing up, and Expand all two pointing down | fe:clavia/repository/RepositoryListScreen.tsx "<path d={foldMarks(open)} />" | slice.repository-list-group-look |
 | rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.fold-tooltip | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | Collapse all and Expand all name themselves in the app's own tooltip a moment after the pointer rests (pm:answers.md "name themselves in the app's own tooltip, the dark bubble the other icon buttons use"; Atlas LB-852) | before this fix the fold button named itself only with a title attribute, the browser's own slow plain label; marks.tsx FoldButton now wraps it in Tip | fe:clavia/repository/marks.tsx "<Tip label={say}>" | slice.repository-list-group-look-2 |
 | rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.group-button | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | the Group button shows a small stack picture before its word and is a filled light button while grouped; the Group menu is a plain list with the current choice marked and its ×, no check boxes (pm:answers.md "a small stack picture before the word Group and a filled light button while grouped"; Atlas LB-851) | the Group button had no picture and only a heavier word while grouped; the Group menu drew a check box before each choice | fe:clavia/repository/RepositoryListScreen.tsx "<div key={k} className={`rp-gopt${on ? ' is-on' : ''}`}>" | slice.repository-list-group-look |

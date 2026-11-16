@@ -119,6 +119,37 @@ const CloseIc = () => (
 const MIN_SPLIT = 25
 const MAX_SPLIT = 75
 const DEFAULT_SPLIT = 48
+/** Pixel floors under each side, on top of the 25%-75% split (LB-892): on a plain percentage, a
+ * narrow window (or one with chrome to the left of the page) can still leave the fields panel,
+ * or the preview, too thin for its own content — the preview's fixed-size pages, or a field's
+ * value, then bleed across the divider and overlap the other side's text. */
+const LEFT_MIN_PX = 280
+const RIGHT_MIN_PX = 320
+
+/**
+ * Where the divider's own host actually starts and how wide it is — never `innerWidth`, which
+ * is the whole window and is wrong the moment the host doesn't start at the window's left edge.
+ * The percentage this returns is relative to the HOST, so a drag always matches the pointer.
+ */
+export function splitPercentFor(clientX: number, hostRect: { left: number; width: number }): number {
+  if (!hostRect.width) return DEFAULT_SPLIT
+  return ((clientX - hostRect.left) / hostRect.width) * 100
+}
+
+/**
+ * The split, held inside 25%-75% AND far enough from each edge that neither side's content can
+ * ever overlap the other's (LB-892): below `hostWidth`'s own two pixel floors, the floors win
+ * over the percentage, and if the host is so narrow both floors can't fit at once, the floors
+ * are kept from crossing so one side is never asked to go negative.
+ */
+export function clampSplit(pct: number, hostWidth: number): number {
+  if (!hostWidth) return Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, pct))
+  const minPct = Math.max(MIN_SPLIT, (LEFT_MIN_PX / hostWidth) * 100)
+  const maxPct = Math.min(MAX_SPLIT, 100 - (RIGHT_MIN_PX / hostWidth) * 100)
+  const lo = Math.min(minPct, maxPct)
+  const hi = Math.max(minPct, maxPct)
+  return Math.min(hi, Math.max(lo, pct))
+}
 
 /** A YYYY-MM-DD string's Date, at local midnight, for the shared `DatePicker`. */
 export function dayToDate(iso: string): Date | undefined {
@@ -496,12 +527,16 @@ function DocumentPage() {
     return () => removeEventListener('keydown', esc)
   }, [navigate, back])
 
-  // the divider: drag with the pointer, or the arrow keys, Home and End, clamped 25%-75%
+  // the divider: drag with the pointer, or the arrow keys, Home and End, clamped 25%-75% and
+  // never past either side's own pixel floor (LB-892) — measured against the HOST's own
+  // bounding box, never `innerWidth` (the host does not necessarily start at the window's left
+  // edge, and a window narrower than both floors must still pick a split that fits).
   useEffect(() => {
     if (!dragging) return
     const move = (e: PointerEvent) => {
-      const pct = (e.clientX / innerWidth) * 100
-      setSplit(Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, pct)))
+      const rect = hostRef.current?.getBoundingClientRect()
+      if (!rect) return
+      setSplit(clampSplit(splitPercentFor(e.clientX, rect), rect.width))
     }
     const up = () => {
       setDragging(false)
@@ -769,10 +804,13 @@ function DocumentPage() {
         }}
         onDoubleClick={() => setSplit(DEFAULT_SPLIT)}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowLeft') setSplit((s) => Math.max(MIN_SPLIT, s - 2))
-          else if (e.key === 'ArrowRight') setSplit((s) => Math.min(MAX_SPLIT, s + 2))
-          else if (e.key === 'Home') setSplit(MIN_SPLIT)
-          else if (e.key === 'End') setSplit(MAX_SPLIT)
+          // the same pixel floors as a pointer drag (LB-892): the keyboard can walk the split
+          // to either edge exactly as a drag can, so it must stop at the same place
+          const hostWidth = hostRef.current?.getBoundingClientRect().width ?? 0
+          if (e.key === 'ArrowLeft') setSplit((s) => clampSplit(s - 2, hostWidth))
+          else if (e.key === 'ArrowRight') setSplit((s) => clampSplit(s + 2, hostWidth))
+          else if (e.key === 'Home') setSplit(clampSplit(MIN_SPLIT, hostWidth))
+          else if (e.key === 'End') setSplit(clampSplit(MAX_SPLIT, hostWidth))
         }}
       />
 

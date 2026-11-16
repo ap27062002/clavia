@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.the-divider-keeps-25-to-75-percent.no-pixel-floor-and-innerWidth-based",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.the-divider-keeps-25-to-75-percent",
+  "part": "part-6-vault",
+  "target_says": "the divider moves between 25% and 75% of the width, drags with the pointer or the arrow keys/Home/End, resets to its opening split on a double-click, and never persists past a reload",
+  "code_does": "on main, the drag handler computed the split as `e.clientX / innerWidth * 100` — the whole BROWSER WINDOW's width, not the divider's own host's — so on a host that does not start at the window's left edge the split never matched the pointer; and the 25%-75% bound is a PLAIN PERCENTAGE with no pixel floor under either side, so on a narrow window 25% (or 75%) can still be thinner than the fields pane's (or the preview's) own content needs, which then spills past the divider: the fields pane's own grid columns have no `min-width: 0`, so a CSS Grid item's default min-content floor forces it wider than its track, and the preview (FileViewer/DocxPreview)'s fixed-size pages are not clipped by any `overflow: hidden` on the left pane to stop them bleeding under it",
+  "source": "pm:answers.md \"On full stretch on the left side, the fields view messes up completely, with the preview side overlapping text\"",
+  "severity": "normal",
+  "slice": "slice.lb-892-divider-overlap-clamp",
+  "feature": "feat.repository-details.scope.layout",
+  "level": "",
+  "status": "confirmed",
+  "reason": "Atlas LB-892: dragging the divider to either extreme, or just a narrow window, could leave the fields pane's own text overlapped by the preview. Fixed in RepositoryDocumentPage.tsx: the drag and keyboard handlers now measure the divider's own host (`getBoundingClientRect`), never `innerWidth`, and `clampSplit` adds a pixel floor under each side (280px fields, 320px preview) on top of the existing 25%-75% bound. repository.css adds `min-width: 0`/`overflow: hidden` to the fields pane so it can actually shrink to its track, and wraps/clips instead of overflowing. The already-agreed 25%-75% bound (`proof.repository-details-divider-stays-25-to-75-resets-and-is-not-stored`) is unchanged at ordinary widths; the new floors only engage below roughly 1280px/1152px of host width, where they ask for a split slightly inside 25%/75% instead of letting the overlap happen. The existing proof's own window should be re-checked at a width where this matters; no window-size change was made to it by this PR.",
+  "found_by": "dev-loop LB-892",
+  "hint": "Atlas LB-892",
+  "keep_near": ""
+ }
+]

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RepositoryDocument, RepositoryField } from '@/data/repository'
-import { dateToDay, dayToDate, fieldUpdateMessage, highlightTargetFor, subtitleParts, switcherAsk } from './RepositoryDocumentPage'
+import { clampSplit, dateToDay, dayToDate, fieldUpdateMessage, highlightTargetFor, splitPercentFor, subtitleParts, switcherAsk } from './RepositoryDocumentPage'
 
 const field = (sourceSentence: string, value: string): RepositoryField => ({
   key: 'Term',
@@ -120,5 +120,50 @@ describe('fieldUpdateMessage: one pattern for every field, with no "by <name>"',
   })
   it('a custom date field: formatted the same way a Document Field date is', () => {
     expect(fieldUpdateMessage({ op: 'field', value: '2026-03-06', key: 'Effective date', kind: 'date' })).toBe('Effective date set to 6 Mar 2026.')
+  })
+})
+
+// LB-892: the fields text must never be overlapped by the preview, however the divider is
+// dragged. The old code read `e.clientX / innerWidth` — the whole window, not the divider's own
+// host — so a host that doesn't start at the window's left edge got a split that never matched
+// the pointer; and a plain 25%-75% has no pixel floor, so a narrow window could still squeeze
+// one side below what its own content needs.
+describe('splitPercentFor: the percentage is relative to the HOST, never the window (LB-892)', () => {
+  it('a host flush with the window: the same answer `clientX / innerWidth` would have given', () => {
+    expect(splitPercentFor(500, { left: 0, width: 1000 })).toBe(50)
+  })
+  it('a host offset from the window\'s left edge: the pointer over the host\'s own middle is still 50%', () => {
+    // innerWidth-based math would have put this nowhere near 50 (500 of, say, 1600)
+    expect(splitPercentFor(700, { left: 400, width: 600 })).toBe(50)
+  })
+  it('a host with no width yet (not laid out): the default split, not NaN or Infinity', () => {
+    expect(splitPercentFor(500, { left: 0, width: 0 })).toBe(48)
+  })
+})
+
+describe('clampSplit: 25%-75%, and never past either side\'s own pixel floor (LB-892)', () => {
+  it('within both floors: the plain percentage, untouched', () => {
+    expect(clampSplit(48, 1400)).toBe(48)
+  })
+  it('the 25%/75% bounds still hold on a wide window (floors are not reached first)', () => {
+    expect(clampSplit(10, 2000)).toBe(25)
+    expect(clampSplit(95, 2000)).toBe(75)
+  })
+  it('a narrow window: the left pixel floor wins over a 25% that would be too thin for it', () => {
+    // 25% of 800 = 200px, under LEFT_MIN_PX (280) — the floor must win
+    expect(clampSplit(25, 800)).toBeCloseTo((280 / 800) * 100, 5)
+  })
+  it('a narrow window: the right pixel floor wins over a 75% that would be too thin for it', () => {
+    // 100%-75% of 800 = 200px, under RIGHT_MIN_PX (320) — the floor must win
+    expect(clampSplit(75, 800)).toBeCloseTo(100 - (320 / 800) * 100, 5)
+  })
+  it('a window too narrow for both floors at once: the two floors never cross, so the fields pane never goes negative', () => {
+    const narrow = clampSplit(50, 400)
+    expect(narrow).toBeGreaterThanOrEqual(0)
+    expect(narrow).toBeLessThanOrEqual(100)
+  })
+  it('no host width (not yet laid out): falls back to the plain 25%-75% clamp', () => {
+    expect(clampSplit(10, 0)).toBe(25)
+    expect(clampSplit(95, 0)).toBe(75)
   })
 })
