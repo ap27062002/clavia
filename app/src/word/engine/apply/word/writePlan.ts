@@ -16,6 +16,8 @@ export interface WriteTarget extends RegionRanges {
 export interface Queued {
   /** The last new paragraph inserted after each region paragraph. */
   lastNew: Map<number, Word.Paragraph>;
+  /** The first new paragraph inserted after each region paragraph: where an add's comment starts. */
+  firstNew: Map<number, Word.Paragraph>;
   fontJobs: FontJob[];
 }
 
@@ -71,7 +73,7 @@ function replacePiece(target: WriteTarget, piece: Piece, jobs: FontJob[]) {
 
 /** STEP 11: every edit queued right to left; nothing is committed until the caller syncs [C-03]. */
 export function queueWrites(target: WriteTarget, finalPlan: Piece[]): Queued {
-  const queued: Queued = { lastNew: new Map(), fontJobs: [] };
+  const queued: Queued = { lastNew: new Map(), firstNew: new Map(), fontJobs: [] };
   for (const piece of finalPlan) {
     const paragraph = target.paragraphs[piece.para];
     if (piece.kind === 'deletePara') {
@@ -94,6 +96,7 @@ export function queueWrites(target: WriteTarget, finalPlan: Piece[]): Queued {
       for (const line of piece.newParas) {
         after = after.insertParagraph('', 'After');
         after.insertText(line, 'Start');
+        if (!queued.firstNew.has(piece.para)) queued.firstNew.set(piece.para, after);
       }
       queued.lastNew.set(piece.para, after);
     }

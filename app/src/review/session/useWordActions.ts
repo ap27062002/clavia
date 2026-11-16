@@ -4,7 +4,7 @@ import type { ClauseRecords, EngineClause, EngineOutcome } from '@/word/engine/t
 import { clearsRecord } from '@/word/engine/undo/messages'
 import { applyCardStateFor, unappliedCodesIn } from '@/word/unapplied/unapplied'
 import type { ReviewClause } from '../logic/reviewClauses'
-import { afterAddUndone, selectedOption, toAddEngineClause, toEngineClause } from '../logic/reviewClauses'
+import { addedText, afterAddUndone, selectedOption, toAddEngineClause, toEngineClause } from '../logic/reviewClauses'
 import { type AcceptButtonState, acceptStateOf, appliedIn, appliedWithoutTracking, keepApplyTrace } from '../logic/wordRecords'
 import type { ApplyMode } from '../types'
 import { useEventCallback } from './useEventCallback'
@@ -56,7 +56,7 @@ export function useWordActions({ host, clauses, records, onRecordsSettled, docum
     const wording = selectedOption(clause)?.wording.trim()
     const point = wording && host.addPoint ? await host.addPoint(clause.addAt) : undefined
     if (!wording || !point) return undefined
-    const text = `${point.prefix ?? ''}${wording}`
+    const text = addedText(clause.title, wording, point)
     return {
       engine: toAddEngineClause(clause, point.after, text, point.index),
       // the place too: the words of the paragraph before may sit in more than one place (LB-895, LB-896)
