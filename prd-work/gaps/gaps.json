@@ -12817,6 +12817,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name.empty-state-is-a-link-not-a-set-placeholder",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name",
+   "part": "part-6-vault",
+   "target_says": "\"Add counterparty\" opens an empty box, and Save adds the name at the end — the same free-form box every custom text field opens; an editable field with no value yet reads as a greyed placeholder a person clicks to fill in, as every other Document Field does (Type, End date, Renewal)",
+   "code_does": "on main, a document with no counterparty names yet showed only the blue \"Add counterparty\" link (RepositoryCounterparties.tsx's AddName, unconditional) — not the greyed \"Set\" placeholder every other empty Document Field uses (FieldText's own default, FieldPicker's cell variant), so an empty Counterparty read differently from every other empty field on the same page",
+   "source": "pm:answers.md \"It should currently be like other fields -> Set placeholder (greyed out), on clicking a free form like how its currently can appear where they can edit and add counterparty\"",
+   "severity": "normal",
+   "slice": "slice.lb-893-counterparty-set-placeholder",
+   "feature": "feat.repository-details.scope.document-fields",
+   "level": "",
+   "status": "confirmed",
+   "reason": "Atlas LB-893 (Hitansh Chandra, PM): the no-counterparties view read wrong — it should look like every other empty field (a greyed \"Set\" placeholder), opening the same free-form box on click where a name is typed and saved. Fixed in RepositoryCounterparties.tsx: AddName now takes an `empty` flag; with no names yet it renders the same button look as FieldText's own empty state (`.rqv-none` \"Set\") instead of the \"Add counterparty\" link, which only appears once there is at least one name. The free-form box (TextMenu) and the save path (`addName`) are unchanged — only the empty state's own look changes.",
+   "found_by": "dev-loop LB-893",
+   "hint": "Atlas LB-893",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-repository-document.set-end-date.r.clear-empties-the-end-date.list-reads-again",
    "kind": "rule-differs",
    "book_id": "legal-repository-document.set-end-date.r.clear-empties-the-end-date",
