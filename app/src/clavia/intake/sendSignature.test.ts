@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { IntakeDocument } from '@/clavia/data/intake'
-import { canSendOn, deleteBlock, draftBlock, draftLabel, headerSendOn, firstPick, isSendable, newVersionBlock, openCommentsWarning, sendMenuBlock, pickedVersion, sendableVersion, sendableVersions, shownNumber, sentVersion, providerOf, signerProblem, docusignReturn } from './sendSignature'
+import { canSendOn, deleteBlock, draftBlock, draftLabel, headerSendOn, firstPick, isSendable, newVersionBlock, openCommentsWarning, sendMenuBlock, pickedVersion, sendableVersion, sendableVersions, shownNumber, sentVersion, providerOf, signerProblem, docusignReturn, readAgainDelay } from './sendSignature'
 
 const doc = (id: string, versions: number, signing?: string): IntakeDocument => ({
   id,
@@ -219,5 +219,18 @@ describe("DocuSign's send page returning to the request (LB-620)", () => {
   it('does nothing when the address carries no event', () => {
     expect(docusignReturn('')).toBeNull()
     expect(docusignReturn('  ')).toBeNull()
+  })
+})
+
+describe('readAgainDelay (LB-839): when a DocuSign change message makes the page read', () => {
+  it('waits 1.5 seconds of quiet, so two changes a second apart make one read', () => {
+    expect(readAgainDelay(0, 0)).toBe(1500)
+    expect(readAgainDelay(0, 1000)).toBe(1500)
+  })
+
+  it('never reads later than 3 seconds after the first message, however many follow', () => {
+    expect(readAgainDelay(0, 2000)).toBe(1000)
+    expect(readAgainDelay(0, 2900)).toBe(100)
+    expect(readAgainDelay(0, 3500)).toBe(0)
   })
 })

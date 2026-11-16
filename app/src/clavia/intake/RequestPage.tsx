@@ -25,6 +25,7 @@ import { ComparePendingRow, CompareWorkCard, PaneWorkCard } from '@/clavia/intak
 import { ReadingCard } from '@/clavia/intake/ReadingCard'
 import { WAIT, pickedFor, readWork, uploadDocWork, uploadWhy, type Work } from '@/clavia/shared/waitCards'
 import type { UploadedFile } from '@unifyapps/app-builder-sdk/hooks/upload'
+import { useMqttSubscribe } from '@unifyapps/app-builder-sdk'
 import { FINISH_HOLD_MS, failRun, finishRun, retryRun, startRun, type WorkRun } from '@/clavia/shared/workingSteps'
 import type { LiveDocHandle } from '@/clavia/intake/LiveDocEditor'
 // the editor's parts load only with DOCUMENT_EDITING on (./editorParts)
@@ -210,7 +211,7 @@ import SendForSignatureDialog, { showDocuSign } from './SendForSignatureDialog'
 import { safeFileName, saveFromUrl } from '@/lib/saveFile'
 import { ChangeSignerDialog, useRemindSigners, VoidDialog } from './SigningDialogs'
 import { docSigning, docSigningMenu, envelopeForDoc, liveEnvelopes, remindableEnvelopeFor, type DocSigning } from './envelopeCard'
-import { canSendOn, deleteBlock, docusignReturn, headerSendOn, firstPick, isSendable, newVersionBlock, sendMenuBlock, providerOf, type SignatureDoc } from './sendSignature'
+import { canSendOn, deleteBlock, docusignReturn, readAgainDelay, headerSendOn, firstPick, isSendable, newVersionBlock, sendMenuBlock, providerOf, type SignatureDoc } from './sendSignature'
 import { lookingAt } from './versionName'
 import { versionLocked, withVersionDoc } from './versionDoc'
 import { needsOwnDoc, ownDocLine, useVersionDocs } from './ownVersionDoc'
@@ -1500,23 +1501,63 @@ export default function RequestPage() {
   // nobody on the page. While an envelope here is a draft or out, a visible page re-reads our
   // records every 45 seconds and when it comes back into view; never DocuSign itself.
   const envelopePending = (r?.envelopes ?? []).some((e) => e.state === 'draft' || e.state === 'out')
+  const lastEnvelopeRead = useRef(0)
+  // a read skipped while the tab was hidden, made when it comes back into view (LB-839)
+  const envelopeReadMissed = useRef(false)
+  const readEnvelopesAgain = useCallback(() => {
+    if (document.visibilityState !== 'visible') {
+      envelopeReadMissed.current = true
+      return
+    }
+    if (Date.now() - lastEnvelopeRead.current < 1000) return
+    envelopeReadMissed.current = false
+    lastEnvelopeRead.current = Date.now()
+    refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
+  }, [refresh])
   useEffect(() => {
     if (!envelopePending) return
-    let last = 0
-    const again = () => {
-      if (document.visibilityState !== 'visible' || Date.now() - last < 1000) return
-      last = Date.now()
-      refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
-    }
-    const timer = setInterval(again, 45_000)
-    window.addEventListener('focus', again)
-    document.addEventListener('visibilitychange', again)
+    const timer = setInterval(readEnvelopesAgain, 45_000)
+    window.addEventListener('focus', readEnvelopesAgain)
+    document.addEventListener('visibilitychange', readEnvelopesAgain)
     return () => {
       clearInterval(timer)
-      window.removeEventListener('focus', again)
-      document.removeEventListener('visibilitychange', again)
+      window.removeEventListener('focus', readEnvelopesAgain)
+      document.removeEventListener('visibilitychange', readEnvelopesAgain)
     }
-  }, [envelopePending, refresh])
+  }, [envelopePending, readEnvelopesAgain])
+  // LB-839: once it has recorded a DocuSign change, DocuSign Event Apply sends
+  // `legal_request_changed_<requestId>` on this app's realtime channel. It is a hint, not the data:
+  // it says "read again", and the read keeps its own access. DocuSign often posts two changes about
+  // a second apart, so the page reads once they have been quiet for 1.5 seconds (one read with
+  // both), and never later than 3 seconds after the first, however many follow. A message is never
+  // sent again, so one that comes while the tab is hidden is read when it is back in view, even
+  // with no envelope pending yet; the 45-second read stays as the fallback for one that never comes.
+  const changedTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const changedSince = useRef(0)
+  useEffect(() => () => clearTimeout(changedTimer.current), [])
+  useEffect(() => {
+    const back = () => {
+      if (envelopeReadMissed.current) readEnvelopesAgain()
+    }
+    window.addEventListener('focus', back)
+    document.addEventListener('visibilitychange', back)
+    return () => {
+      window.removeEventListener('focus', back)
+      document.removeEventListener('visibilitychange', back)
+    }
+  }, [readEnvelopesAgain])
+  useMqttSubscribe(r?.id ? `legal_request_changed_${r.id}` : undefined, () => {
+    const now = Date.now()
+    if (!changedSince.current) changedSince.current = now
+    clearTimeout(changedTimer.current)
+    changedTimer.current = setTimeout(
+      () => {
+        changedSince.current = 0
+        readEnvelopesAgain()
+      },
+      readAgainDelay(changedSince.current, now),
+    )
+  })
   const { run: envelopeAction } = useEnvelopeAction()
   // Remind signers in a document's ⋯ menu (LB-521)
   const { remind: remindSigners, isPending: reminding } = useRemindSigners(r?.id ?? '', () => refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument))

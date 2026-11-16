@@ -216,3 +216,12 @@ export function sendMenuBlock(d: SendDoc): string | null {
   if (d.signing === 'expired') return EXPIRED
   return 'It has no version that can be sent.'
 }
+
+/**
+ * LB-839: how long the request page waits, after a `legal_request_changed_<id>` message, before it
+ * reads again: until the messages have been quiet for 1.5 seconds, so two changes a second apart
+ * make one read, and never later than 3 seconds after the first message of the run.
+ */
+export function readAgainDelay(firstAt: number, now: number): number {
+  return Math.min(1500, Math.max(0, firstAt + 3000 - now))
+}

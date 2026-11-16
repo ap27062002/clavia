@@ -14,6 +14,9 @@ LB-620. The handoff now opens DocuSign's send page, which returns its tab to the
 opens DocuSign in a new tab opened at the click, before the handoff is awaited, so no browser blocks it
 (the book leaves the tab to developers; Harshal Kotti chose the new tab on 2026-11-15, after a same-tab
 round on #610), and re-reads our records every 45 seconds while an envelope is a draft or out.
+LB-839: the page also re-reads our records when the backend's `legal_request_changed_<requestId>`
+realtime message comes (once the messages have been quiet for 1.5 seconds); the 45-second read stays as
+the fallback.
 The fix touches `fe:clavia/intake/RequestPage.tsx`, `fe:clavia/intake/SendForSignatureDialog.tsx`
 and `fe:clavia/intake/sendSignature.ts`.
 
