@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.nothing-matches-says-why.after-a-delete-with-no-reload",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.nothing-matches-says-why",
+  "part": "part-6-vault",
+  "target_says": "An empty result says whether filters or search caused it, the moment the list has no row left to show",
+  "code_does": "the empty-state's `shown` input was the server's last-read row count, never adjusted for rows this view had deleted since (`removedIds`); so after the last visible row was deleted, the table kept its live headers over a blank body until the next server read lowered the raw count itself, and only then did the right empty message appear (Atlas LB-875, Hitansh Chandra)",
+  "source": "fe:clavia/repository/RepositoryListScreen.tsx \"shown: group ? (heldView ? heldView.groups.length : groups.length) : rows.length,\"",
+  "severity": "normal",
+  "slice": "slice.lb-875-repository-delete-empty-count",
+  "feature": "feat.repository-list.scope.table",
+  "level": "",
+  "status": "confirmed",
+  "reason": "code error: the book already decided both halves of this (legal-repository-document.r.nothing-matches-says-why and legal-repository-document.delete.r.the-row-goes-and-undo-shows); the code simply never fed the first rule's `shown` input the second rule's own effect (removedIds). Fixed by computing `visibleRowCount` from `rows` minus `removedIds` in one pass, reused for the row render itself.",
+  "found_by": "dev-loop LB-875",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-repository-document.delete.r.the-row-goes-and-undo-shows.all-n-after-a-delete",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.delete.r.the-row-goes-and-undo-shows",
+  "part": "part-6-vault",
+  "target_says": "The row leaves the list at once; the chip that counts every document the person can see should not lag that",
+  "code_does": "the \"All N\" chip read the newest server answer's own count with no adjustment for rows this view had since deleted, so after deleting 4 of 14 it kept reading 14 until the next server read brought it to 10 (Atlas LB-875, Hitansh Chandra)",
+  "source": "fe:clavia/repository/RepositoryListScreen.tsx \"{allN}\"",
+  "severity": "normal",
+  "slice": "slice.lb-875-repository-delete-empty-count",
+  "feature": "feat.repository-list.scope.table",
+  "level": "",
+  "status": "confirmed",
+  "reason": "code error: fixed by a `displayAllN` that subtracts, from the newest \"All\" answer, however many of this view's `removedIds` are still present in the current `rows` read (so it stops subtracting on its own once a refetch has already caught up, matching the existing LB-850/LB-880 steadiness contract for this chip).",
+  "found_by": "dev-loop LB-875",
+  "hint": "",
+  "keep_near": ""
+ }
+]
