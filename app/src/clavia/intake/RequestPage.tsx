@@ -208,7 +208,7 @@ import EmailWithOutlook from './EmailWithOutlook'
 import SendForSignatureDialog, { showDocuSign } from './SendForSignatureDialog'
 import { safeFileName, saveFromUrl } from '@/lib/saveFile'
 import { ChangeSignerDialog, useRemindSigners, VoidDialog } from './SigningDialogs'
-import { docSigning, docSigningMenu, envelopeForDoc, liveEnvelopes, readyToComplete, remindableEnvelopeFor, type DocSigning } from './envelopeCard'
+import { docSigning, docSigningMenu, envelopeForDoc, liveEnvelopes, remindableEnvelopeFor, type DocSigning } from './envelopeCard'
 import { canSendOn, deleteBlock, docusignReturn, headerSendOn, firstPick, isSendable, newVersionBlock, sendMenuBlock, providerOf, type SignatureDoc } from './sendSignature'
 import { lookingAt } from './versionName'
 import { versionLocked, withVersionDoc } from './versionDoc'
@@ -838,7 +838,7 @@ export default function RequestPage() {
   )
   const onRemoteChange = useCallback(() => remote.current?.report(), [])
   const forgetFailed = useForgetFailed()
-  // the menu's Mark as Completed: the status control's own move, with its guards and toast
+  // the status control's own move, with its guards and toast
   const { move } = useStatusMove()
 
   // A key is read in any case, as Atlas reads lb-176 as LB-176 (LB-176): /intake/rq-1138 opens
@@ -3180,24 +3180,9 @@ export default function RequestPage() {
     </>
   )
 
-  // EVERYTHING SIGNED (S-30): the assignee or a legal admin is prompted to mark it completed, and
-  // nothing moves it to Done by itself (legal-request.r.legal-closes-a-signed-request-by-hand)
-  const mayWork = canWorkRequest(signedIn, r.assignee_user_id)
-  const readyBanner = readyToComplete(r.legal_status, docs) ? (
-    <div className="rqg-ready" role="status">
-      <span>Everything on this request is signed. {mayWork ? 'Mark it completed when you are ready.' : 'Its assignee marks it completed.'}</span>
-      {mayWork && (
-        <button className="pb-btn pb-btn--primary" type="button" onClick={() => void move(r, 'done')}>
-          Mark as completed
-        </button>
-      )}
-    </div>
-  ) : null
-
   const body: Record<Tab, ReactNode> = {
     summary: (
       <>
-        {readyBanner}
         {/* LB-559: the first read, as the working card in the summary's place, until it answers */}
         {!summary && !summaryRefused && (summaryFetching || summaryFailed) && (
           <section className="rqp-ai">
@@ -4228,8 +4213,7 @@ export default function RequestPage() {
         <PopMenu
           anchor={menu.anchor}
           onClose={() => setMenu(null)}
-          // The PM's menu, in the reference's order (pm:request-2026-10-28.md:90): Mark as
-          // Completed, Open Requester View, Share, Copy Link, then Delete Request below a rule,
+          // The PM's menu, in the reference's order (pm:request-2026-10-28.md:90): Open Requester View, Share, Copy Link, then Delete Request below a rule,
           // with the reference's "Message <first name>" above them, where it has it.
           items={[
             // MESSAGE THE REQUESTER (LB-177), first, as the reference has it
@@ -4242,10 +4226,8 @@ export default function RequestPage() {
             ...(mayMessage
               ? [{ label: `Message ${first}`, icon: 'ask' as const, run: () => setMsgOpen(true) }]
               : []),
-            // the assignee or a legal admin only (canWorkRequest)
-            ...(isOpen(r) && canWorkRequest(signedIn, r.assignee_user_id)
-              ? [{ label: 'Mark as Completed', icon: 'use' as const, run: () => void move(r, 'done') }]
-              : []),
+            // NO MARK AS COMPLETED (2026-11-14): "there is no mark as completed"; a fully signed
+            // request moves itself to Signed (legal-request.r.a-fully-signed-request-moves-itself)
             { label: 'Open Requester View', icon: 'open', run: () => navigate(`/intake/${r.request_key}/requester`, { state: wayBack }) },
             // Share is the link, said for legal: it grants nothing, anyone in legal can already open it
             { label: 'Share', icon: 'share', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied. Anyone in legal can open it.')) },

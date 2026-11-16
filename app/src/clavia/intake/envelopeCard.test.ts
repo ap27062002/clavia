@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { IntakeDocument } from '@/clavia/data/intake'
 import type { LegalEnvelope } from '@/data/intakeRecords'
-import { bounceLines, canChangeSigner, changeSignerBlock, docSigning, docSigningMenu, editedLine, endedLine, envelopeActions, envelopeChip, envelopeForDoc, envelopeState, envelopesACancelVoids, envelopesNewestFirst, liveEnvelopes, readyToComplete, remindableEnvelopeFor, requesterSigning, signedVersion, signerRow, voidBlock } from './envelopeCard'
+import { bounceLines, canChangeSigner, changeSignerBlock, docSigning, docSigningMenu, editedLine, endedLine, envelopeActions, envelopeChip, envelopeForDoc, envelopeState, envelopesACancelVoids, envelopesNewestFirst, liveEnvelopes, remindableEnvelopeFor, requesterSigning, signedVersion, signerRow, voidBlock } from './envelopeCard'
 
 const NOW = Date.UTC(2026, 10, 4, 12)
 const env = (over: Partial<LegalEnvelope> = {}): LegalEnvelope => ({
@@ -15,10 +14,6 @@ const env = (over: Partial<LegalEnvelope> = {}): LegalEnvelope => ({
     { who: 'Mei Tan', email: 'mei@us.com', side: 'us', level: 1, state: 'sent' },
   ],
   ...over,
-})
-const doc = (signing?: string, cmp = false): Pick<IntakeDocument, 'signing' | 'versions'> => ({
-  signing,
-  versions: [{ name: 'v1', by: 'Clavia', when: '', ...(cmp ? { cmp: {} } : {}) }],
 })
 
 describe('where an envelope stands (spec §10.4)', () => {
@@ -127,14 +122,6 @@ describe('the request as a whole', () => {
     expect(liveEnvelopes([a, b, env({ id: 'c', state: 'expired' })]).map((e) => e.id)).toEqual(['b'])
     // a cancel also voids an expired one, as Update Field does, so it asks first over it too
     expect(envelopesACancelVoids([a, b, env({ id: 'c', state: 'expired' })]).map((e) => e.id)).toEqual(['b', 'c'])
-  })
-  it('everything signed prompts completion; Done is never reached by itself (S-30)', () => {
-    expect(readyToComplete('signature', [doc('signed'), doc('signed')])).toBe(true)
-    expect(readyToComplete('signature', [doc('signed'), doc('out')])).toBe(false)
-    expect(readyToComplete('signature', [doc('signed'), doc(undefined, true)])).toBe(true)
-    expect(readyToComplete('signature', [])).toBe(false)
-    expect(readyToComplete('done', [doc('signed')])).toBe(false)
-    expect(readyToComplete('cancelled', [doc('signed')])).toBe(false)
   })
   it('a signed document opens on its newest version, the signed PDF with its certificate', () => {
     const d = { signing: 'signed', versions: [{ name: 'v1' }, { name: 'Signed in DocuSign', certificate: 'https://x/cert.pdf' }] }

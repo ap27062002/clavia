@@ -1,0 +1,18 @@
+{
+  "slice": "slice.legal-request-signed-moves-itself",
+  "decision": "full",
+  "reasons": [
+    "4 confirmed gap rows (max for short path is 3)",
+    "severity ['part-way'] is not all 'normal'",
+    "changes an automation with 2 or more callers: {'Legal Intake | Signing': 7}",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:feat.intake-list.scope.status-filter",
+    "rule-differs:legal-request.r.a-fully-signed-request-moves-itself",
+    "stale-code:feat.intake-list.scope.row-actions",
+    "stale-code:legal-request.r.legal-closes-a-signed-request-by-hand"
+  ],
+  "gap_row_count": 4
+}

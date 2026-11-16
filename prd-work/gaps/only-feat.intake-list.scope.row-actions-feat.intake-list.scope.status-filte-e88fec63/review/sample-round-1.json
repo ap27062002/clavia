@@ -1,0 +1,22 @@
+[
+ {
+  "id": "rule-differs:legal-request.r.a-fully-signed-request-moves-itself",
+  "kind": "rule-differs",
+  "book_id": "legal-request.r.a-fully-signed-request-moves-itself",
+  "part": "part-4-requests",
+  "target_says": "[decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything.",
+  "code_does": "The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR.",
+  "source": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json \"String k = outN == n ? 'signature'\"",
+  "severity": "part-way",
+  "slice": "slice.legal-request-signed-moves-itself",
+  "feature": "feat.intake-work.scope.status",
+  "level": "main",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "gap-confirmer-lb-838",
+  "hint": "LB-838 ticket says the backend move is deployed; no saved export holds it (v18 here, v21 in the main checkout, both S-30)",
+  "keep_near": [
+   "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json \"// Done and Cancelled are final: nothing here moves the request off them\""
+  ]
+ }
+]

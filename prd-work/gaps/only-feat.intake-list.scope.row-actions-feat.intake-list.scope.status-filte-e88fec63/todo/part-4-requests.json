@@ -1,0 +1,19 @@
+[
+ {
+  "id": "rule-differs:legal-request.r.a-fully-signed-request-moves-itself",
+  "kind": "rule-differs",
+  "book_id": "legal-request.r.a-fully-signed-request-moves-itself",
+  "part": "part-4-requests",
+  "target_says": "[decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything, and shall take it off the dashboard's default view and leave it in the list under the Signed filter, where legal finds it and finishes whatever is still open on it — so what is listed by default is the work in hand, and nothing is lost by moving. Which documents are out, and the Negotiation it waits at until they all are, do not change (legal-request.r.the-status-moves-when-all-documents-are-out): a request with some signed and some still out stays Out for signature until the last one lands.",
+  "code_does": "no as-built book, and no today rule says it, so the code does not do it",
+  "source": "",
+  "severity": "part-way",
+  "slice": "slice.legal-request-rules",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "candidate",
+  "reason": "",
+  "found_by": "find.py",
+  "hint": ""
+ }
+]

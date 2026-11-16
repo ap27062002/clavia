@@ -64,4 +64,7 @@ slice: gaps
 | write-prd | - | none |
 | write-prd | K24 | todo.665161 |
 | write-prd | K03, K85 | todo.117345 |
+| scan-gaps | Step 1 find.py | todo.671852 |
+| scan-gaps | Step 1 --only | todo.295006 |
+| scan-gaps | Time and the skill version | todo.733504 |
 | write-prd | - | none |

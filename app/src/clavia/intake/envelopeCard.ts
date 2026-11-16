@@ -13,10 +13,9 @@
 //   * a bounced email names the address (legal-request.r.a-bounce-tells-the-assignee-and-offers-change-signer);
 //   * an expired envelope stays locked and offers Send again (spec §10.4 "Out for signature, with Resend");
 //   * Void needs a reason the signers see (legal-request.r.void-needs-a-reason-signers-see);
-//   * the assignee and legal admins alone manage it (legal-request.r.the-assignee-and-legal-admins-send-and-manage);
-//   * everything signed prompts the assignee, and never moves the status itself
-//     (legal-request.r.legal-closes-a-signed-request-by-hand).
-import type { IntakeDocument } from '@/clavia/data/intake'
+//   * the assignee and legal admins alone manage it (legal-request.r.the-assignee-and-legal-admins-send-and-manage).
+// Everything signed moves the request to Signed in the signing run, not here
+// (legal-request.r.a-fully-signed-request-moves-itself).
 import type { LegalEnvelope, LegalEnvelopeSigner } from '@/data/intakeRecords'
 import { signerProblem } from './sendSignature'
 
@@ -179,20 +178,6 @@ export const liveEnvelopes = (envelopes: LegalEnvelope[] | undefined): LegalEnve
  *  Update Field counts them (legal-request.r.cancelling-asks-first-then-voids-every-live-envelope). */
 export const envelopesACancelVoids = (envelopes: LegalEnvelope[] | undefined): LegalEnvelope[] =>
   (envelopes ?? []).filter((e) => ['out', 'expired'].includes(e.state ?? 'out') && !!e.id)
-
-/** A document that is a comparison, never sent for signature. */
-const isComparison = (d: Pick<IntakeDocument, 'versions'>) => d.versions.length > 0 && d.versions.every((v) => !!v.cmp)
-
-/**
- * Every document that needs signing is signed: the moment the assignee is prompted to mark the
- * request completed. Comparisons don't count; at least one signed document must exist. Only
- * while the request is still open — Done and Cancelled are final.
- */
-export function readyToComplete(status: string | undefined, docs: Pick<IntakeDocument, 'signing' | 'versions'>[]): boolean {
-  if (status === 'done' || status === 'cancelled') return false
-  const toSign = docs.filter((d) => !isComparison(d))
-  return toSign.length > 0 && toSign.every((d) => d.signing === 'signed')
-}
 
 /** The newest version of a signed document: the signed PDF DocuSign gave back, with its certificate. */
 export function signedVersion<V extends { name?: string; certificate?: string }>(d: { signing?: string; versions: V[] }): V | null {

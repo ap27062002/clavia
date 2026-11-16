@@ -1,0 +1,11 @@
+---
+slice: feat.intake-work
+---
+
+# What went wrong in each skill's run
+
+| skill | step | todo |
+|---|---|---|
+| write-proofs | feature_proofs.py P29 presses() | todo.425121 |
+| write-proofs | feature_proofs.py P29 with --slice | todo.901434 |
+| write-proofs | Step 4 agree, round 3 hand-off | todo.227615 |

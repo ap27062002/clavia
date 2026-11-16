@@ -68,6 +68,7 @@ import {
   NOBODY_HAS_IT,
   UNASSIGNED,
   type LegalActivityRow,
+  requestWhere,
 } from '@/data/intakeRecords'
 import { SHARING } from '@/data/sharingConfig'
 
@@ -1065,6 +1066,30 @@ describe('mergeSharingConfig', () => {
   })
   it('falls back to the current defaults when the row holds no playbookSharing yet', () => {
     expect(mergeSharingConfig(undefined, false, null)).toEqual(SHARING)
+  })
+})
+
+// dec.2026-11-15.every-picked-status-replaces-the-open-test (LB-838)
+describe('requestWhere: a picked status replaces the view\'s open-status test', () => {
+  const me = { userId: 'u-1' }
+  const statusLeaves = (w: ReturnType<typeof requestWhere>) => w.filter((l) => l.property === 'properties.status').map((l) => l.filter)
+
+  it('Open with no status picked lists only open statuses', () => {
+    expect(statusLeaves(requestWhere({ view: 'open' }, me))).toEqual([{ operator: 'IN', value: OPEN_STATUSES }])
+  })
+  it('Signed picked in Open, Unassigned or Assigned to Me finds done, drafts still out', () => {
+    for (const view of ['open', 'unassigned', 'mine'] as const) {
+      expect(statusLeaves(requestWhere({ view, statuses: ['done'] }, me))).toEqual([
+        { operator: 'NOT_EQUAL', value: 'draft' },
+        { operator: 'IN', value: ['done'] },
+      ])
+    }
+  })
+  it('the view\'s own other test stays', () => {
+    const w = requestWhere({ view: 'unassigned', statuses: ['cancelled'] }, me)
+    expect(w.some((l) => l.property === 'properties.assigneeName')).toBe(true)
+    const m = requestWhere({ view: 'mine', statuses: ['done'] }, me)
+    expect(m.find((l) => l.property === 'properties.assignee')?.filter).toEqual({ operator: 'EQUAL', value: 'u-1' })
   })
 })
 

@@ -7,24 +7,25 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**415 confirmed, 0 still to check, 457 dropped.**
+**419 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 410 |
+| part-way | 1 |
+| normal | 413 |
 
 | kind | rows |
 |---|---|
 | missing-action | 41 |
 | marked-not-built | 14 |
 | missing-screen-control | 63 |
-| rule-differs | 264 |
+| rule-differs | 266 |
 | privacy | 1 |
 | access | 17 |
-| stale-code | 7 |
+| stale-code | 9 |
 | missing-automation-file | 1 |
 | sibling-differs | 7 |
 
@@ -182,6 +183,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.legal-request-legal-intake-update-draft | 1 |
 | slice.legal-request-read-gate | 1 |
 | slice.legal-request-send-hands-off-to-docusign | 2 |
+| slice.legal-request-signed-moves-itself | 4 |
 | slice.legal-request-signing | 2 |
 | slice.legal-request-working-card-every-wait | 7 |
 | slice.main-restore-automation-types | 1 |
@@ -280,7 +282,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 160 |
+| part-4-requests | 164 |
 | part-6-vault | 86 |
 | part-9-settings | 9 |
 | screens | 49 |
@@ -295,7 +297,13 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (410)
+## Confirmed: part-way (1)
+
+| id | kind | book id | target says | code does | source | slice |
+|---|---|---|---|---|---|---|
+| rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
+
+## Confirmed: normal (413)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -432,6 +440,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file.text-check-text-boxes | rule-differs | legal-document.edit-in-place.r.every-version-is-shown-as-its-word-file | every version is shown as its Word file, read only, drawn as Word draws it (pm:request-2026-11-14-word-view-fidelity.md: "the uploaded doc should look exactly same to same in the preview") | the may-not-match check counts each text box twice (mc:Choice and mc:Fallback) while docx-preview draws only the Fallback: a false "may not match" on every World Bank template | fe:clavia/shared/docxText.ts "function withFallbacksOnly(body: string): string {" | slice.legal-document-word-view-loop2-lists-tabs |
 | rule-differs:feat.intake-list.scope.filters.due-no-due-date | rule-differs | feat.intake-list.scope.filters | [decided] Due offers Overdue, Today, This week, Next week, Later and No due date, in that order, one at a time; No due date lists the requests with no due date, so the Due counts add up to the view's count (dec.2026-11-16.intake-due-filter-has-no-due-date-last) | the Due filter offered the five windows only, so a request with no due date fitted no option and the Due counts fell short of the Open view's count (Atlas LB-900) | fe:data/intakeRecords.ts "export const DUE_OPTIONS = [...DUE_WINDOWS, NO_DUE_DATE] as const" | slice.lb-900-intake-due-no-due-date |
 | rule-differs:feat.intake-list.scope.filters.other-people | rule-differs | feat.intake-list.scope.filters | the filters Status, Assigned to, Submitted by, Source and Due, each a closed list. The row was silent on requests held or submitted by someone who is not one of the app's users. | Assigned to and Submitted by offered only the app's users (and Unassigned in Assigned to), so a request held or submitted by a builder account, a sample person or a name with no user id fitted no choice; on UAT the Open view's Assigned to choices counted 147 and its Submitted by choices 84, against 157 (Atlas LB-900, QA follow-up) | fe:data/intakeRecords.ts "export const OTHER_PEOPLE = 'others'" | slice.lb-900-intake-other-people |
+| rule-differs:feat.intake-list.scope.status-filter | rule-differs | feat.intake-list.scope.status-filter | a Status filter offering Signed among the seven; a signed request leaves the dashboard's default view and stays in the list under the Signed filter (q.legal-request-where-a-signed-request-can-still-be-found: only from the default view: the Status filter still finds it) | In the default view Open, and in Unassigned and Assigned to Me, requestWhere pushes status IN OPEN_STATUSES and then ANDs the picked statuses on top, so picking Signed (done) or Cancelled lists nothing and its count is 0. Only Following and All can find a signed request. | fe:data/intakeRecords.ts "where.push(open)" | slice.legal-request-signed-moves-itself |
 | rule-differs:feat.intake-requester-view.scope.branding.hard-coded-name | rule-differs | feat.intake-requester-view.scope.branding | the requester view's header shows the company name read from the intake settings row (legal-intake-settings.f.company), set once per environment; with no name stored, the quill stands alone (Atlas LB-629) | the header shows "Lumen Legal" written into the screen, the same in every environment | fe:clavia/intake/RequesterPortal.tsx "{company && <span>{company}</span>}" | slice.lb-629-company-name |
 | rule-differs:legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note.source-type-gone | rule-differs | legal-activity.legal-intake-add-note.r.anything-that-is-not-a-reply-lands-as-a-note | a kind other than reply is stored as a note, as fe:data/automationTypes.ts documents on LegalAddNoteInput | bot commit b072240d regenerated app/src/data/automationTypes.ts from QA test copies; LegalAddNoteInput and about 40 other types the app imports are gone, so the app does not build and the book's quotes of that file are lost | fe:data/automationTypes.ts "silently becomes an internal note" | slice.main-restore-automation-types |
 | rule-differs:legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | rule-differs | legal-activity.legal-intake-add-note.t.or-reply-to-the-channel | screen text: "Or reply to the <channel>; it lands here too.". Real effect: nothing reads a channel on this layer, and nothing watches one, so a reply sent in the original thread lands nowhere | the requester view tells the person asked that a reply on the channel they first used lands on the request. Nothing in the app reads or watches a channel for replies, so such a reply is lost and legal never sees it. | fe:clavia/intake/RequesterPortal.tsx "Or reply to the {via}; it lands here too." | slice.legal-activity-legal-intake-add-note |
@@ -559,8 +568,10 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | sibling-differs:legal-document.ask-in-pane.r.clavia-answers-from-the-document.word-search-misses-other-case | sibling-differs | legal-document.ask-in-pane.r.clavia-answers-from-the-document | Clavia reads the document and answers quoting it | in the Word add-in, the hosted word.js search tool (search_doc_text) matches case exactly, so a section title in capitals is not found and Clavia says the section is not in the contract (Atlas LB-819, Cority UAT, 14 Nov) | fe:word/bridge/wordTools.ts "which publishes itself as" | slice.lb-819-word-search-any-case |
 | sibling-differs:legal-document.ask-in-pane.r.where-the-chat-is-kept.word-one-chat-per-tab | sibling-differs | legal-document.ask-in-pane.r.where-the-chat-is-kept | a chat in a document's Ask Clavia tab is kept for the person who had it, and reopens only in that document's Ask Clavia tab | the Word add-in's Ask Clavia tab keeps one chat for the whole browser tab with no tie to a document, so opening a second document in Word on the web reopens the first document's chat and Clavia answers about the wrong contract (Atlas LB-759, Cority case 654139) | fe:ask/AskScreen.tsx "const CHAT_ID_KEY = 'word-pane-chat-id'" | slice.word-ask-chat-per-document |
 | sibling-differs:screen.request-page.doc-switcher.press-in-preview | sibling-differs | screen.request-page.doc-switcher | opens the document list menu. The row is silent on how the menu closes. | the menu closed on a press outside it, read on the page, so a press inside the Word preview, a sandboxed iframe, never reached it and the menu stayed open (Atlas LB-901, QA) | fe:clavia/chat/menuOutside.ts "export function onPressInFrame(" | slice.lb-901-a-press-in-the-preview-closes-the-menu |
+| stale-code:feat.intake-list.scope.row-actions | stale-code | feat.intake-list.scope.row-actions | from a row: open it. Marking it completed went on 2026-11-14, when the PM ruled that a fully signed request moves itself to Signed | The Intake list row menu still offers Mark as Completed to the assignee or a legal admin on every open request, moving it to done. | fe:clavia/intake/IntakeListScreen.tsx "label: 'Mark as Completed', icon: 'use'" | slice.legal-request-signed-moves-itself |
 | stale-code:legal-activity.legal-intake-docusign-send | stale-code | legal-activity.legal-intake-docusign-send | the target book has no page for legal-activity.legal-intake-docusign-send. | Legal Intake \| DocuSign v5 is deployed and can send a real DocuSign envelope, sync it and remind, but no screen, no callable and no other run calls it, and the book has no page for it. The decided ruling makes DocuSign the default way to send for signature, so either this run is owed a start and a page, or it should go. | be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_5.json "Legal Intake \| DocuSign" | slice.legal-activity-legal-intake-docusign-send |
 | stale-code:legal-activity.legal-intake-mask-at-completion | stale-code | legal-activity.legal-intake-mask-at-completion | the target book has no page for legal-activity.legal-intake-mask-at-completion. | Legal Intake \| Mask at completion is still saved and replaces a Done request's detail and its note and reply words for good. Nothing calls it any more (Update Field v11 and Signing do not), and the book says nothing is masked, so it is code the target does not want and it is not deleted. | be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json "Legal Intake \| Mask at completion" | slice.legal-activity-legal-intake-mask-at-completion |
+| stale-code:legal-request.r.legal-closes-a-signed-request-by-hand | stale-code | legal-request.r.legal-closes-a-signed-request-by-hand | [removed] Nothing moves a request to Done on its own: when everything is signed, the assignee is prompted and closes it by hand. Overruled on 2026-11-14; what holds now is legal-request.r.a-fully-signed-request-moves-itself. | The request page still draws the ready banner 'Everything on this request is signed. Mark it completed when you are ready.' with a Mark as completed button (readyToComplete in envelopeCard.ts), the prompt of the removed rule. | fe:clavia/intake/RequestPage.tsx "const readyBanner = readyToComplete(r.legal_status, docs)" | slice.legal-request-signed-moves-itself |
 | stale-code:obj-lb-request-activity.lb-intake-post-activity | stale-code | obj-lb-request-activity.lb-intake-post-activity | the target book has no page for obj-lb-request-activity.lb-intake-post-activity. | LB \| intake.post_activity is still deployed and still writes rows on the retired request-activity record, but no screen calls it since the composer moved to Add Note, and its book page is removed. It waits for LB-74 to delete it. | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json "LB \| intake.post_activity" | slice.obj-lb-request-activity-lb-intake-post-activity |
 | stale-code:obj-lb-request.lb-intake-change-status | stale-code | obj-lb-request.lb-intake-change-status | the target book has no page for obj-lb-request.lb-intake-change-status. | LB \| intake.change_status is still saved and still writes OBJ_lb_request, but no screen, automation or agent calls it. The app calls Legal Intake \| Update Field instead (fe:data/intakeActions.ts "LB-72: Intake writes go to the agent team"). Whether to delete it is a person's call (LB-74), not this row's. | be:entities/WORKFLOW_DEFINITION/6ae1a2dedd4a2e2af4580aec_2.json "LB \| intake.change_status" | slice.obj-lb-request-lb-intake-change-status |
 | stale-code:obj-lb-request.lb-intake-check-details | stale-code | obj-lb-request.lb-intake-check-details | the target book has no page for obj-lb-request.lb-intake-check-details. | LB \| intake.check_details is still saved and still writes OBJ_lb_request, but only LB \| intake.create_request calls it, and nothing calls that. The app calls Legal Intake \| Check Details instead (fe:data/intakeActions.ts "LB-72: Intake writes go to the agent team"). Whether to delete it is a person's call (LB-74), not this row's. | be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json "LB \| intake.check_details" | slice.obj-lb-request-lb-intake-check-details |

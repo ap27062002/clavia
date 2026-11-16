@@ -2373,7 +2373,7 @@ export interface RequestFilters {
  * A session that names nobody narrows those two views to nothing rather than widening them
  * to everyone's.
  */
-function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>): LeafFilter[] {
+export function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>): LeafFilter[] {
   // never a deleted request, never an unsubmitted draft
   const where: LeafFilter[] = [
     { property: 'properties.removed', filter: { operator: 'NOT_EQUAL', value: true } },
@@ -2383,7 +2383,10 @@ function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>)
     filter: { operator: 'IN', value: OPEN_STATUSES },
   }
   const myId = followerId(me) ?? ''
-  if (filters.view === 'open' || filters.view === 'unassigned' || filters.view === 'mine') {
+  // A picked status replaces the view's open-status test, so Signed is found from Open
+  // (dec.2026-11-15.every-picked-status-replaces-the-open-test); drafts stay out either way.
+  const openView = filters.view === 'open' || filters.view === 'unassigned' || filters.view === 'mine'
+  if (openView && !filters.statuses?.length) {
     where.push(open)
   } else {
     where.push({ property: 'properties.status', filter: { operator: 'NOT_EQUAL', value: 'draft' } })

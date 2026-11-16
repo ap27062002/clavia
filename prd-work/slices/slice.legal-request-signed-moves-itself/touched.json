@@ -1,0 +1,70 @@
+{
+ "slice": "slice.legal-request-signed-moves-itself",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-15T07:25:52Z",
+ "seeds": [
+  "legal-request.r.a-fully-signed-request-moves-itself",
+  "feat.intake-list.scope.status-filter",
+  "feat.intake-list.scope.row-actions",
+  "legal-request.r.legal-closes-a-signed-request-by-hand",
+  "screen.intake-list.row-mark-completed",
+  "legal-request.r.a-fully-signed-request-moves-itself",
+  "feat.intake-list.scope.status-filter",
+  "feat.intake-list.scope.row-actions",
+  "legal-request.r.legal-closes-a-signed-request-by-hand"
+ ],
+ "rows": [
+  {
+   "id": "feat.intake-list.scope.row-actions",
+   "kind": "feature-row",
+   "page": "part-4-requests/feature-intake-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "feat.intake-list.scope.status-filter",
+   "kind": "feature-row",
+   "page": "part-4-requests/feature-intake-list.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-request",
+   "kind": "thing",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "thing of legal-request.r.a-fully-signed-request-moves-itself",
+    "thing of legal-request.r.legal-closes-a-signed-request-by-hand"
+   ]
+  },
+  {
+   "id": "legal-request.r.a-fully-signed-request-moves-itself",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-request.r.legal-closes-a-signed-request-by-hand",
+   "kind": "rule",
+   "page": "part-4-requests/legal-request/00-about.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.intake-list.row-mark-completed",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

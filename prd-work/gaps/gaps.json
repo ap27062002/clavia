@@ -154,6 +154,26 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-request.r.a-fully-signed-request-moves-itself",
+   "kind": "rule-differs",
+   "book_id": "legal-request.r.a-fully-signed-request-moves-itself",
+   "part": "part-4-requests",
+   "target_says": "[decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything.",
+   "code_does": "The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR.",
+   "source": "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json \"String k = outN == n ? 'signature'\"",
+   "severity": "part-way",
+   "slice": "slice.legal-request-signed-moves-itself",
+   "feature": "feat.intake-work.scope.status",
+   "level": "main",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "gap-confirmer-lb-838",
+   "hint": "LB-838 ticket says the backend move is deployed; no saved export holds it (v18 here, v21 in the main checkout, both S-30)",
+   "keep_near": [
+    "be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json \"// Done and Cancelled are final: nothing here moves the request off them\""
+   ]
+  },
+  {
    "id": "rule-differs:obj-lb-request.assign.t.list-picker",
    "kind": "rule-differs",
    "book_id": "obj-lb-request.assign.t.list-picker",
@@ -7589,6 +7609,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:feat.intake-list.scope.status-filter",
+   "kind": "rule-differs",
+   "book_id": "feat.intake-list.scope.status-filter",
+   "part": "part-4-requests",
+   "target_says": "a Status filter offering Signed among the seven; a signed request leaves the dashboard's default view and stays in the list under the Signed filter (q.legal-request-where-a-signed-request-can-still-be-found: only from the default view: the Status filter still finds it)",
+   "code_does": "In the default view Open, and in Unassigned and Assigned to Me, requestWhere pushes status IN OPEN_STATUSES and then ANDs the picked statuses on top, so picking Signed (done) or Cancelled lists nothing and its count is 0. Only Following and All can find a signed request.",
+   "source": "fe:data/intakeRecords.ts \"where.push(open)\"",
+   "severity": "normal",
+   "slice": "slice.legal-request-signed-moves-itself",
+   "feature": "feat.intake-work.scope.status",
+   "level": "main",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "gap-confirmer-lb-838",
+   "hint": "intakeRecords.ts OPEN_STATUSES and the statuses IN filter further down the same function",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:feat.intake-requester-view.scope.branding.hard-coded-name",
    "kind": "rule-differs",
    "book_id": "feat.intake-requester-view.scope.branding",
@@ -11405,6 +11443,26 @@
    "keep_near": ""
   },
   {
+   "id": "stale-code:feat.intake-list.scope.row-actions",
+   "kind": "stale-code",
+   "book_id": "feat.intake-list.scope.row-actions",
+   "part": "part-4-requests",
+   "target_says": "from a row: open it. Marking it completed went on 2026-11-14, when the PM ruled that a fully signed request moves itself to Signed",
+   "code_does": "The Intake list row menu still offers Mark as Completed to the assignee or a legal admin on every open request, moving it to done.",
+   "source": "fe:clavia/intake/IntakeListScreen.tsx \"label: 'Mark as Completed', icon: 'use'\"",
+   "severity": "normal",
+   "slice": "slice.legal-request-signed-moves-itself",
+   "feature": "feat.intake-work.scope.status",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "gap-confirmer-lb-838",
+   "hint": "book work: screens/part-4-requests.md still lists screen.intake-list.row-mark-completed as a live control",
+   "keep_near": [
+    "fe:clavia/intake/IntakeListScreen.tsx \"NO REOPEN. A request that is finished stays finished\""
+   ]
+  },
+  {
    "id": "stale-code:legal-activity.legal-intake-add-note",
    "kind": "stale-code",
    "book_id": "legal-activity.legal-intake-add-note",
@@ -11888,6 +11946,24 @@
    "reason": "code starts it: Open in Outlook calls useEmailCreate (fe:clavia/intake/RequestPage.tsx \"const { emailCreate } = useEmailCreate()\"). find.py did not follow the data hook.",
    "found_by": "find.py",
    "hint": "",
+   "keep_near": ""
+  },
+  {
+   "id": "stale-code:legal-request.r.legal-closes-a-signed-request-by-hand",
+   "kind": "stale-code",
+   "book_id": "legal-request.r.legal-closes-a-signed-request-by-hand",
+   "part": "part-4-requests",
+   "target_says": "[removed] Nothing moves a request to Done on its own: when everything is signed, the assignee is prompted and closes it by hand. Overruled on 2026-11-14; what holds now is legal-request.r.a-fully-signed-request-moves-itself.",
+   "code_does": "The request page still draws the ready banner 'Everything on this request is signed. Mark it completed when you are ready.' with a Mark as completed button (readyToComplete in envelopeCard.ts), the prompt of the removed rule.",
+   "source": "fe:clavia/intake/RequestPage.tsx \"const readyBanner = readyToComplete(r.legal_status, docs)\"",
+   "severity": "normal",
+   "slice": "slice.legal-request-signed-moves-itself",
+   "feature": "feat.intake-work.scope.status",
+   "level": "",
+   "status": "confirmed",
+   "reason": "",
+   "found_by": "gap-confirmer-lb-838",
+   "hint": "also envelopeCard.ts readyToComplete and its test, and .rqg-ready in clavia.css",
    "keep_near": ""
   },
   {

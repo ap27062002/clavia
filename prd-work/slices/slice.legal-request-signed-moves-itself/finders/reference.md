@@ -1,0 +1,20 @@
+---
+finder: reference
+slice: slice.legal-request-signed-moves-itself
+status: done
+---
+
+# Hard parts found by reading: reference
+
+The reference is the PM team (`reference.aliases = [pm]`, floor decision pm-is-the-reference); read
+prd-work/pm/answers.md, prd-work/pm/request-2026-11-14-signed-moves-itself.md and
+request-2026-11-03-signing-46-answers.md.
+
+| id | hard part | why it is hard for this change | evidence |
+|---|---|---|---|
+| reference.1 | A request that moves itself to Signed (`done`) by mistake has no agreed way back: one PM answer says Done is the end with no Reopen, another says the only way off Signed is to set the status again by hand, and the PM has not said which holds for a move nobody pressed | the change makes the one final move automatic; her 3 Nov reason for keeping it a person's press was exactly that it cannot be taken back, and q.legal-request-a-request-that-signs-itself-by-mistake is still open | pm:answers.md "no: Done is the end, and Reopen" · pm:answers.md "the only way back is to set" · pm:request-2026-11-14-signed-moves-itself.md "She has not said what happens" |
+| reference.2 | The S-30 answer that switched the auto-move off still reads as a PM answer, and this is the second reversal, so a build or a backend export taken from the old answer (or the saved run that writes the mark-it-completed line) puts the request back to waiting for a press nobody can make | the move must go back into the signing run while answers.md still holds the opposite answer word for word; the live run is said to have it and the repo export does not | pm:answers.md "the backend's auto-move to Done is switched off" · pm:request-2026-11-14-signed-moves-itself.md "Putting the move back is work" |
+| reference.3 | The "everyone signed" bell and email to the assignee and the requester must now tell them the request is Signed; any wording that asks the assignee to mark it completed sends real people to a control this change removes | S-33 makes everyone signed a message to real people, and the move now happens with nobody pressing, so the message is the only way the assignee learns the request left the default view | pm:answers.md "for sent, each signature, declined and everyone signed" · pm:request-2026-11-14-signed-moves-itself.md "there is no mark as completed follow" |
+| reference.4 | A request with a document that is never sent for signature (an attachment, a side letter) never moves itself: the PM said all documents inside the request, and "Keep today's rule unchanged" keeps it at Negotiation while any document is not out, so it stays on the default view for ever | the PM's trigger is every document on the request, not every document sent; the book says documents that need signing, and nothing marks a document as not needing it | pm:request-2026-11-14-signed-moves-itself.md "once all the documents inside the request is signed" · pm:answers.md "Keep today's rule unchanged" |
+| reference.5 | The PM named only Signed as findable from the default view; the change makes every picked status replace the view's open-status test, so Cancelled (and any other closed status) is listed from Open, Unassigned and Assigned to Me too, and their counts change | the filter rule is wider than the PM's words (o.01), and "hidden from the dashboard" versus "leaves the default view" are two readings of where a signed request may still show | pm:answers.md "keep the request under signed filter" · pm:answers.md "a signed request is hidden from the dashboard" |
+| reference.6 | After the change a person can still close a request by hand from the request page's ⋯ Mark as Completed and from Signed in the status menu, while the PM said there is no Mark as completed | the change removes two of the by-hand closes and leaves two; who may press them stays as the 2 Nov answer, so an unsigned request can still be moved to the final status by a person | pm:request-2026-11-14-signed-moves-itself.md "there is no mark as completed follow" · pm:answers.md "Status and Mark as Completed: legal admin" |
