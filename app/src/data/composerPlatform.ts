@@ -32,9 +32,9 @@ export async function lookup(body: unknown): Promise<Record<string, unknown>[]> 
 
 /** The platform automations the + menu depends on. */
 export const PLATFORM_AUTOMATION = {
-  // the enterprise chat asks CONNECTION_AUTH_MORE_DETAILS for SharePoint; this tenant has
-  // only CONNECTION_AUTH_DETAILS, whose answer readAccessToken also reads, and the app's
-  // GET_CONNECTION_TOKEN data source calls that one
+  // what the enterprise chat asks for SharePoint: it answers the token on top
+  // (`accessToken`); the older CONNECTION_AUTH_DETAILS answers none for SharePoint
+  connectionAuthMore: 'CONNECTION_AUTH_MORE_DETAILS',
   connectionAuth: 'CONNECTION_AUTH_DETAILS',
 } as const
 

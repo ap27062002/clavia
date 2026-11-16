@@ -4,8 +4,8 @@
 // (useHandleCreateConnection), on the app's own connect route (LB-478). sharePoint.ts has the rules.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useCallable } from '@/data/callable'
-import { GET_CONNECTION_TOKEN } from '@/data/callables'
+import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
+import { unwrap } from '@/data/callable'
 import { PLATFORM_AUTOMATION, lookupAnswer, usePlatformAutomation } from '@/data/composerPlatform'
 import { useSignedInUser } from '@/data/signedInUser'
 import { appBase } from '@/lib/appBase'
@@ -33,7 +33,12 @@ const appRoot = () => `${window.location.origin}${appBase()}`
  */
 export function useSharePoint(enabled: boolean, { token: withToken = true }: { token?: boolean } = {}) {
   const { userId } = useSignedInUser()
-  const auth = usePlatformAutomation(PLATFORM_AUTOMATION.connectionAuth, enabled && withToken)
+  // as the enterprise chat: the tenant's CONNECTION_AUTH_MORE_DETAILS, else the older one
+  const authMore = usePlatformAutomation(PLATFORM_AUTOMATION.connectionAuthMore, enabled && withToken)
+  const authOld = usePlatformAutomation(PLATFORM_AUTOMATION.connectionAuth, enabled && withToken && authMore.isFetched && !authMore.data)
+  const auth = authMore.data
+    ? authMore
+    : { data: authOld.data, isFetched: authMore.isFetched && authOld.isFetched, isLoading: authMore.isLoading || authOld.isLoading }
   // one just made in the connect popup, until the lookup finds it
   const [created, setCreated] = useState<{ id: string; name: string }>()
 
@@ -49,12 +54,29 @@ export function useSharePoint(enabled: boolean, { token: withToken = true }: { t
   })
   const connection = connections.data ?? created
 
-  const { call } = useCallable<ConnectionAuth & { success?: boolean }>(GET_CONNECTION_TOKEN, 'SharePoint could not be reached.')
+  // the platform's own automation, called by its id as the enterprise chat calls it
+  const { mutateAsync } = useExecuteWorkflowNodeMutation()
+  const automationId = auth.data?.automationId
   const creds = useQuery({
-    queryKey: ['sharepoint-creds', connection?.id],
+    queryKey: ['sharepoint-creds', connection?.id, automationId],
     enabled: enabled && withToken && !!connection?.id && !!auth.data,
     staleTime: 0,
-    queryFn: () => call({ appName: SHAREPOINT_APP_NAME, connectionId: connection!.id }),
+    queryFn: async () =>
+      unwrap<ConnectionAuth & { success?: boolean }>(
+        await mutateAsync({
+          data: {
+            id: 'getConnectionDetails',
+            context: { appName: 'callables', resourceName: 'callables_call_automation' },
+            inputs: {
+              automationId,
+              synchronous: true,
+              parameters: { appName: SHAREPOINT_APP_NAME, connectionId: connection!.id },
+            },
+            options: {},
+          },
+        }),
+        'SharePoint could not be reached.',
+      ),
   })
 
   const token = readAccessToken(creds.data)
