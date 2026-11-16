@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**426 confirmed, 0 still to check, 457 dropped.**
+**428 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
@@ -15,14 +15,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 5 |
 | part-way | 1 |
-| normal | 420 |
+| normal | 422 |
 
 | kind | rows |
 |---|---|
 | missing-action | 41 |
 | marked-not-built | 14 |
 | missing-screen-control | 64 |
-| rule-differs | 271 |
+| rule-differs | 273 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 9 |
@@ -105,6 +105,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-844-publish-after-live | 1 |
 | slice.lb-863-waiting-tab | 1 |
 | slice.lb-864-upload-corner-card-resume | 1 |
+| slice.lb-867-legal-raises-its-own | 2 |
 | slice.lb-868-sign-in-fixes | 2 |
 | slice.lb-872-clear-custom-date | 1 |
 | slice.lb-875-repository-delete-empty-count | 2 |
@@ -291,7 +292,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-2-playbooks | 73 |
 | part-4-requests | 169 |
 | part-6-vault | 88 |
-| part-9-settings | 9 |
+| part-9-settings | 11 |
 | screens | 49 |
 
 ## Confirmed: privacy (5)
@@ -310,7 +311,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (420)
+## Confirmed: normal (422)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -680,6 +681,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action:office-add-in.download-file | missing-action | office-add-in.download-file | Download, on the Add-In card of Settings › Get App & Extension, saves clavia-word-add-in.xml, the Word add-in's Office manifest made for the app's own address (origin plus base path); anyone signed in may press it | the card's button reads Install and has no click handler; the manifest is made only by app/scripts/word-manifest.mjs, by a developer, for an address typed by hand | fe:clavia/settings/SettingsTabs.tsx "action: 'Install'," | slice.settings-add-in-download |
 | missing-screen-control:screen.settings.get-app-add-in-not-https | missing-screen-control | screen.settings.get-app-add-in-not-https | on a page that is not https, Download is turned off and under it reads The add-in file can only be made from the deployed app.; no file is saved | the card shows the same Install button on every page and says nothing about https | fe:clavia/settings/SettingsTabs.tsx "action: 'Install'," | slice.settings-add-in-download |
 | rule-differs:ai-agent-user-setting.save-profile-field.r.a-failed-save-says-so | rule-differs | ai-agent-user-setting.save-profile-field.r.a-failed-save-says-so | If a profile save is refused or fails, then the system shall keep what the person typed in the box, and show the refusal's own sentence | A box has no pending state while its save runs: leaving it again sends a second save, and the first save's answer clears the draft with setDraft(null), so a change typed while the first save ran is wiped from the box; if that second save then fails, what the person typed is gone and the box shows the first value. Two saves in flight have no order, so the older one can land last. The Company name box uses the same useSavedBox hook and has the same fault. | fe:clavia/settings/SettingsTabs.tsx "() => setDraft(null)," | slice.lb-629-settings-general |
+| rule-differs:legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once | rule-differs | legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once | [decided] a request somebody on the Legal team raises is stored with them as its owner, whoever the submitter is, and no routing rule picks an owner for it (pm:answers.md, Atlas LB-867) | every request was routed: the gated Create Request always called Route Request, and the owner came only from a rule's assign_to, so a lawyer's own request could wait in Unassigned | be:6ae307518ca2527ac1dab5bb "Stored cleanly, so route it?" | slice.lb-867-legal-raises-its-own |
+| rule-differs:legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing | rule-differs | legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing | [decided] no routing rule runs over a request legal raised: no due date, handling or rule name from a rule, no routing line, no triaged mark (pm:answers.md, Atlas LB-867) | Route Request wrote the matched rule's handling, due date, rule name and triaged on every request | be:6ae3110f56c6807dc1e6dbdf "triaged && !onPurpose" | slice.lb-867-legal-raises-its-own |
 | rule-differs:screen.settings.a-page-not-a-modal | rule-differs | screen.settings | Settings is a modal over the page the person was on, with six tabs, General, Usage, Memory, Connectors, Skills and Get App & Extension, laid out as the enterprise chat app lays out its Settings; every control is drawn, none does anything yet, and nothing is saved (Atlas LB-780) | Settings is its own page at /settings, with a side list of General and Members, Channels, Request details and Routing rules, and Connectors with a page per connector | fe:App.tsx "/settings/*" | slice.lb-780-settings-modal |
 | rule-differs:screen.settings.connectors-connect.does-nothing | rule-differs | screen.settings.connectors-connect | Connect shows only on SharePoint, when the person has no active SharePoint connection of their own, and opens the platform's connect page (as on the + menu, Atlas LB-478); Outlook and DocuSign have no button | Connect shows on Outlook, SharePoint and DocuSign and does nothing | fe:clavia/settings/SettingsTabs.tsx "{ name: 'DocuSign', icon: 'docusign' }," | slice.settings-connectors-real-state |
 | rule-differs:screen.settings.connectors-connected.always-on | rule-differs | screen.settings.connectors-connected | Connectors has three rows, Outlook, SharePoint and DocuSign; a row shows Connected only when its connection is really there: the organization's Outlook or DocuSign connection the settings row names, active, or the person's own active SharePoint connection. Outlook and DocuSign not connected read Not connected with Ask your admin to set this up. | the first row, Microsoft SharePoint Graph, is drawn as connected whatever the workspace holds, and no other row reads any connection | fe:clavia/settings/SettingsTabs.tsx "Access SharePoint data via Microsoft Graph." | slice.settings-connectors-real-state |

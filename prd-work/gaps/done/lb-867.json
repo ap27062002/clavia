@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+  "kind": "rule-differs",
+  "book_id": "legal-intake-settings.legal-intake-create-request.r.a-request-legal-raises-is-theirs-at-once",
+  "part": "part-9-settings",
+  "target_says": "[decided] a request somebody on the Legal team raises is stored with them as its owner, whoever the submitter is, and no routing rule picks an owner for it (pm:answers.md, Atlas LB-867)",
+  "code_does": "every request was routed: the gated Create Request always called Route Request, and the owner came only from a rule's assign_to, so a lawyer's own request could wait in Unassigned",
+  "source": "be:6ae307518ca2527ac1dab5bb \"Stored cleanly, so route it?\"",
+  "severity": "normal",
+  "slice": "slice.lb-867-legal-raises-its-own",
+  "feature": "feat.intake-submit.scope.key-and-draft",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-867: a feature from the PM's request of 2026-11-15; the code had no such rule",
+  "found_by": "dev-loop LB-867",
+  "hint": "Atlas ticket LB-867",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing",
+  "kind": "rule-differs",
+  "book_id": "legal-intake-settings.legal-intake-create-request.r.what-else-a-legal-raised-request-gets-from-routing",
+  "part": "part-9-settings",
+  "target_says": "[decided] no routing rule runs over a request legal raised: no due date, handling or rule name from a rule, no routing line, no triaged mark (pm:answers.md, Atlas LB-867)",
+  "code_does": "Route Request wrote the matched rule's handling, due date, rule name and triaged on every request",
+  "source": "be:6ae3110f56c6807dc1e6dbdf \"triaged && !onPurpose\"",
+  "severity": "normal",
+  "slice": "slice.lb-867-legal-raises-its-own",
+  "feature": "feat.intake-submit.scope.key-and-draft",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-867: the PM answered 'leave the request alone' on LB-867",
+  "found_by": "dev-loop LB-867",
+  "hint": "Atlas ticket LB-867",
+  "keep_near": ""
+ }
+]

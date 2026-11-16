@@ -33,6 +33,7 @@ import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { uploadWhy } from '@/clavia/shared/waitCards'
 import { paperOf, papersNotAdded } from './requestPaper'
 import { pickerTop } from './requestFormPicker'
+import { submittedTo } from './submittedTo'
 
 const PLUS = (
   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -175,7 +176,8 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
    * Submit the request: create it (the server numbers and routes it), then add its documents.
    *
    * Create Request decides the number; Route Request, run by the gated wrapper, decides who
-   * has it, how it is handled and the due date, by Settings › Routing rules. The
+   * has it, how it is handled and the due date, by Settings › Routing rules — except for a
+   * request somebody on the legal team raises, which is theirs and is not routed (LB-867). The
    * counterparty goes by the name typed — the legal request keeps it as text, not as a lookup.
    */
   const submit = (close: () => void) => gate.run(() => submitOnce(close))
@@ -235,8 +237,10 @@ export default function RequestForm({ onClose }: { onClose: () => void }) {
     refresh(ENTITY.legalRequest, ENTITY.legalDocument, ENTITY.legalActivity)
     close()
     navigate(`/intake/${number}`)
+    // a request legal raised comes back with its raiser on the row, not from routing (LB-867)
+    const owner = submittedTo(created)
     toast.success(`${number} is submitted`, {
-      description: created.route?.assigneeName ? `${created.route.assigneeName} has it.` : 'It waits in Unassigned.',
+      description: owner ? `${owner} has it.` : 'It waits in Unassigned.',
     })
     if (failed.length) {
       toast.error(

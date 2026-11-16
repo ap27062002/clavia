@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 104. Rules: 1116 (decided 642, removed 159, today 251, unknown 64). Ripple rows: 122. Part-way rows: 23. Questions: 706.
+Things: 26. Actions: 104. Rules: 1116 (decided 643, removed 159, today 251, unknown 63). Ripple rows: 122. Part-way rows: 23. Questions: 706.
 
 ## Per part
 
@@ -22,7 +22,7 @@ Things: 26. Actions: 104. Rules: 1116 (decided 642, removed 159, today 251, unkn
 | part-4-requests | 492 | 18 | 386 |
 | part-6-vault | 210 | 16 | 120 |
 | part-7-contracts | 18 | 14 | 7 |
-| part-9-settings | 60 | 6 | 33 |
+| part-9-settings | 60 | 5 | 33 |
 | screens | 0 | 0 | 6 |
 | conventions | 13 | 0 | 4 |
 
@@ -162,7 +162,7 @@ Things: 26. Actions: 104. Rules: 1116 (decided 642, removed 159, today 251, unkn
 | part-9-settings/ai-agent-user-setting/00-about.md | 3 | 1 | 3 |
 | part-9-settings/ai-agent-user-setting/save-profile-field.md | 5 | 1 | 1 |
 | part-9-settings/legal-intake-settings/00-about.md | 1 | 0 | 4 |
-| part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 1 | 7 |
+| part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 0 | 7 |
 | part-9-settings/legal-intake-settings/save-company.md | 6 | 1 | 0 |
 | part-9-settings/office-add-in/00-about.md | 1 | 0 | 0 |
 | part-9-settings/office-add-in/download-file.md | 3 | 0 | 0 |
