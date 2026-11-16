@@ -65,6 +65,8 @@ import {
   dueWhere,
   requestSearch,
   requestReadWhere,
+  NOBODY_HAS_IT,
+  UNASSIGNED,
   type LegalActivityRow,
 } from '@/data/intakeRecords'
 import { SHARING } from '@/data/sharingConfig'
@@ -1114,5 +1116,34 @@ describe('the Due filter options', () => {
       expect(fits, `due ${due === undefined ? 'none' : new Date(due).toISOString()}`).toHaveLength(1)
     }
     expect(DUE_OPTIONS.filter((o) => keeps(o, undefined))).toEqual([NO_DUE_DATE])
+  })
+})
+
+// Atlas LB-900 (QA follow-up): Route Request stores `assigneeName: ''` when no rule fits, and the
+// row says Unassigned for it. MISSING matched only a name that was never stored, so those requests
+// fitted neither Unassigned nor any person, and the Assigned to counts fell short of the view.
+describe('nobody has it', () => {
+  const me = { userId: '116646' }
+  /** what NOT_REGEX '.+' keeps, as the store applies it: no name, or an empty one */
+  const keeps = (name: string | undefined) => {
+    const { operator, value } = NOBODY_HAS_IT.filter
+    expect(operator).toBe('NOT_REGEX')
+    return name === undefined || !new RegExp(`^(?:${value as string})$`).test(name)
+  }
+
+  it('keeps a request with no assignee name and one whose name is stored empty, never a named one', () => {
+    expect(NOBODY_HAS_IT.property).toBe('properties.assigneeName')
+    expect(keeps(undefined)).toBe(true)
+    expect(keeps('')).toBe(true)
+    expect(keeps('Apoorva Ankit')).toBe(false)
+  })
+
+  it('is what the Unassigned view and the Unassigned choice both send', () => {
+    const view = requestReadWhere({ view: 'unassigned' }, me, undefined)
+    expect(view).toContainEqual(NOBODY_HAS_IT)
+    expect(view.some((l) => l.filter.operator === 'MISSING')).toBe(false)
+    const choice = requestReadWhere({ view: 'open', assignees: [UNASSIGNED] }, me, undefined)
+    expect(choice).toContainEqual(NOBODY_HAS_IT)
+    expect(choice.some((l) => l.property === 'properties.assignee')).toBe(false)
   })
 })
