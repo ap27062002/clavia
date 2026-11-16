@@ -43,8 +43,10 @@ export function buildOutcome({ clause, records, result, state }: OutcomeArgs): E
     paragraph: typeof result.paragraphIndex === 'number' ? result.paragraphIndex : null,
     titleAtApply: clause.title,
     srcHash: typeof result.srcHash === 'string' ? result.srcHash : null,
-    // the clause's paragraphs as left, as keys: Undo refuses once they read otherwise (B1.11)
-    ...(result.afterKeys?.length ? { afterKeys: result.afterKeys } : {}),
+    // the clause's paragraphs as left, as keys: Undo refuses once they read otherwise (B1.11).
+    // `textKeys`, not the first `afterKeys`: those took comment anchors as words, so a late comment
+    // read as a change; an apply recorded with them is undone as before B1.11
+    ...(result.afterKeys?.length ? { textKeys: result.afterKeys } : {}),
     edits: state.edits ?? '',
     // nothing of the other side's is accepted since LB-889; an older apply's record says how many were
     accepted: 0,

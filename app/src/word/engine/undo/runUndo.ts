@@ -128,7 +128,7 @@ async function changedSinceApply(
   context: Word.RequestContext,
   record: ClauseRecord | undefined,
 ): Promise<boolean> {
-  const keys = record?.afterKeys;
+  const keys = record?.textKeys;
   if (!Array.isArray(keys) || !keys.length) return false;
   const all = context.document.body.paragraphs;
   all.load('items');

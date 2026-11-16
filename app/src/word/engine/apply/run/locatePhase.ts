@@ -11,7 +11,7 @@ import {
   regionFor,
 } from '../locate/ties';
 import type { ApplyResult, Candidate, DocParagraph, LineInfo } from '../types';
-import { invisible, squash } from '../../text/normalize';
+import { controls, invisible, squash } from '../../text/normalize';
 import { breakBySelection, hasPendingRedlines, readParagraphs } from '../word/readDocument';
 import { movedSinceLastApply, type RunContext } from './runContext';
 
@@ -181,9 +181,10 @@ function changedSinceRun(run: RunContext, region: DocParagraph[]): boolean {
   if (!documentAtRun || addsAfter) return false;
   const prior = run.records[id];
   if (prior && WROTE.has(prior.code)) return false;
-  const atRun = squash(invisible(documentAtRun));
+  // a comment added since changes no word: its anchor characters are left out on both sides
+  const atRun = squash(invisible(controls(documentAtRun)));
   return region.some((paragraph) => {
-    const now = squash(invisible(paragraph.current));
+    const now = squash(invisible(controls(paragraph.current)));
     return now.length > 0 && !atRun.includes(now);
   });
 }

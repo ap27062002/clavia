@@ -16,6 +16,17 @@ export function invisible(value: string): string {
   return String(value).replace(/[\xad​-‏⁠﻿]/g, '');
 }
 
+/**
+ * Control characters Word writes into a paragraph's text and not into its words: \u0005 where a
+ * comment is anchored, among others (the analysis drops them for the same reason, LB-247). A
+ * comment added to a clause changes no word of it (QA, 16 Nov: a late comment made Undo refuse).
+ * Tabs and line breaks are kept: they are spacing, which the callers fold themselves.
+ */
+export function controls(value: string): string {
+  // eslint-disable-next-line no-control-regex
+  return String(value).replace(/[\x00-\x08\x0E-\x1F\x7F]/g, '');
+}
+
 export function oneLine(value: unknown): string {
   return cleanSpaces(value).replace(/\n+/g, ' ').trim();
 }

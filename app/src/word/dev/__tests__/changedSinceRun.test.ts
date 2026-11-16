@@ -152,7 +152,7 @@ describe('Undo on a clause changed after the apply (B1.11, H7)', () => {
     const atRun = await runReading();
     const outcome = await applyClause({ clause: notices(atRun), records: {}, mode: 'tracked' });
     expect(outcome.code).toBe('done');
-    expect(outcome.records.notices?.afterKeys).toBeDefined();
+    expect(outcome.records.notices?.textKeys).toBeDefined();
     return { clause: notices(atRun), records: outcome.records, after: textOf(doc) };
   }
 
@@ -208,7 +208,7 @@ describe('Undo on a clause changed after the apply (B1.11, H7)', () => {
   it('an apply recorded before this guard (no keys) is undone as before', async () => {
     const doc = open();
     const { clause, records } = await applied(doc);
-    const { afterKeys: _keys, ...older } = records.notices!;
+    const { textKeys: _keys, ...older } = records.notices!;
     await type(doc, ' QAEDIT', true);
     expect((await undoApply({ clause, records: { notices: older } })).code).not.toBe('changed-since');
   });

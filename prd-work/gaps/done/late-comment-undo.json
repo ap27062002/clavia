@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-document.undo-suggestion.r.a-changed-clause-is-not-undone.comment-anchor-read-as-a-changed-word",
+  "kind": "rule-differs",
+  "book_id": "legal-document.undo-suggestion.r.a-changed-clause-is-not-undone",
+  "part": "part-4-requests",
+  "target_says": "if the applied words changed after the apply (someone typed in them, or accepted or rejected the tracked change), then the system shall refuse the undo with the Doc API's paragraph guard, overwrite nothing, and the card shall say the clause changed since and offer Re-run",
+  "code_does": "the Word add-in's own changed-since guard (built by slice.b1-11-a-changed-clause-is-refused, PR #721) normalised a paragraph's text with squash(invisible(...)) before comparing it, which did not strip the control character (\\u0005) Word writes at a comment's anchor point. Adding a second comment to an applied clause ('Add comment' on the applied card) wrote a second anchor character into the paragraph, so the paragraph's text no longer matched the apply's recorded keys, and Undo refused it as 'changed since' though no word had changed (QA, real Word on the web, 16 Nov 2026, v113, NDA copy C, clause 2.1, found by the Addin test session for Sujal). The same guard, used by Apply, would have refused a repeat Apply for the same reason",
+  "source": "fe:word/engine/apply/run/locatePhase.ts \"a comment added since changes no word: its anchor characters are left out on both sides\"",
+  "severity": "normal",
+  "slice": "slice.late-comment-undo",
+  "feature": "feat.request-doc-playbook-ask.scope.missing-clause-card",
+  "level": "",
+  "status": "confirmed",
+  "reason": "code error: the book already says a changed clause is refused only when the applied words really changed (legal-document.undo-suggestion.r.a-changed-clause-is-not-undone); the Word add-in's own changed-since guard, built by slice.b1-11-a-changed-clause-is-refused, read Word's own comment-anchor control character as a changed word, so a late comment alone made Undo refuse. Missed by dev-loop [build]: slice.b1-11-a-changed-clause-is-refused's own test suite never applied a comment after an apply with comment, and the shared fakeWord.ts test double never wrote a comment's anchor control character into the text it returned, so no test of that build could have caught this. Fixed by commit fcbd698a (normalize.ts's new controls(), locatePhase.ts, verify.ts, record.ts, runUndo.ts); stop-repeat todo.745208",
+  "found_by": "dev-loop late-comment-undo",
+  "hint": "",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-document.undo-suggestion.r.undo-takes-the-apply-back.only-the-latest-comment-undone",
+  "kind": "rule-differs",
+  "book_id": "legal-document.undo-suggestion.r.undo-takes-the-apply-back",
+  "part": "part-4-requests",
+  "target_says": "the system shall take that apply back out of the live doc ... (the tracked change, the plain words or the words and their comment, whichever it wrote), put the clause's words back as they were before it",
+  "code_does": "when 'Add comment' was used more than once on the same applied card (an apply-time comment, then a later Add comment), the record's keepApplyTrace merge let the later apply's commentText silently replace the earlier one, with nothing keeping the first comment's text anywhere. Undo (commentKeys in undo/inputs.ts) read only the single commentText field, so it removed only the most recently written comment and left the earlier comment thread behind in the document, instead of taking back every comment the card wrote",
+  "source": "fe:review/logic/wordRecords.ts \"every comment this card wrote, so Undo takes\"",
+  "severity": "normal",
+  "slice": "slice.late-comment-undo",
+  "feature": "feat.request-doc-playbook-ask.scope.missing-clause-card",
+  "level": "",
+  "status": "confirmed",
+  "reason": "code error: the book already says Undo takes back every comment the apply wrote ('the words and their comment, whichever it wrote'); the record kept only the most recent comment's text (commentText), so a second comment silently replaced the first with nothing left to undo it. Missed by write-proofs: no proof row, since 'Add comment' on an applied card shipped (LB-607/#530), ever wrote a second comment to the same clause and then undid it, so a record that keeps only the latest comment passed every check it faced. Fixed by commit fcbd698a (wordRecords.ts's new commentTextsOf()/commentTexts, undo/inputs.ts's commentKeys); stop-repeat todo.836928",
+  "found_by": "dev-loop late-comment-undo",
+  "hint": "",
+  "keep_near": ""
+ }
+]

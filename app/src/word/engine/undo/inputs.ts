@@ -40,5 +40,7 @@ function pickRawUpdated(clause: EngineClause, diffHasChange: boolean, fromDiffUp
  */
 export function commentKeys(clause: EngineClause, record: ClauseRecord | undefined): string[] {
   const builtText = (cleanValue(clause.rationale) || DEFAULT_COMMENT).slice(0, 2000);
-  return [cleanValue(builtText), cleanValue(record?.commentText)].filter(Boolean);
+  // a comment added later on the applied card is the card's too (QA, 16 Nov)
+  const later = Array.isArray(record?.commentTexts) ? record.commentTexts.map((text) => cleanValue(text)) : [];
+  return [cleanValue(builtText), cleanValue(record?.commentText), ...later].filter(Boolean);
 }

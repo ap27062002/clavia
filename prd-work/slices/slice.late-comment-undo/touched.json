@@ -1,0 +1,226 @@
+{
+ "slice": "slice.late-comment-undo",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-16T13:03:37Z",
+ "seeds": [
+  "legal-document.undo-suggestion.r.undo-takes-the-apply-back",
+  "legal-document.undo-suggestion.r.a-changed-clause-is-not-undone",
+  "legal-document.apply-suggestion.r.the-comment-is-a-thread"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-10.a-changed-clause-is-not-overwritten",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-10.a-changed-clause-is-not-overwritten.md",
+   "why": [
+    "named by legal-document.undo-suggestion.r.a-changed-clause-is-not-undone"
+   ]
+  },
+  {
+   "id": "dec.2026-11-10.apply-with-comment-starts-a-thread",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-10.apply-with-comment-starts-a-thread.md",
+   "why": [
+    "named by legal-document.apply-suggestion.r.the-comment-is-a-thread"
+   ]
+  },
+  {
+   "id": "dec.2026-11-10.apply-writes-into-the-live-document",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-10.apply-writes-into-the-live-document.md",
+   "why": [
+    "named by legal-document.undo-suggestion.r.undo-takes-the-apply-back"
+   ]
+  },
+  {
+   "id": "legal-document",
+   "kind": "thing",
+   "page": "part-4-requests/legal-document/00-about.md",
+   "why": [
+    "thing of legal-document.undo-suggestion.r.undo-takes-the-apply-back",
+    "thing of legal-document.undo-suggestion.r.a-changed-clause-is-not-undone",
+    "thing of legal-document.apply-suggestion.r.the-comment-is-a-thread"
+   ]
+  },
+  {
+   "id": "legal-document.apply-suggestion",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "action of legal-document.apply-suggestion.r.the-comment-is-a-thread"
+   ]
+  },
+  {
+   "id": "legal-document.apply-suggestion.k.part-done",
+   "kind": "case",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "names legal-document.apply-suggestion.r.the-comment-is-a-thread"
+   ]
+  },
+  {
+   "id": "legal-document.apply-suggestion.r.the-comment-is-a-thread",
+   "kind": "rule",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-document.apply-suggestion.x.a-comment-left-empty",
+   "kind": "example",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "named by legal-document.apply-suggestion.r.the-comment-is-a-thread"
+   ]
+  },
+  {
+   "id": "legal-document.apply-suggestion.x.ana-applies-with-a-comment",
+   "kind": "example",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "named by legal-document.apply-suggestion.r.the-comment-is-a-thread"
+   ]
+  },
+  {
+   "id": "legal-document.f.artifact-id",
+   "kind": "field",
+   "page": "part-4-requests/legal-document/00-about.md",
+   "why": [
+    "named by legal-document.undo-suggestion.r.undo-takes-the-apply-back",
+    "named by legal-document.undo-suggestion.r.a-changed-clause-is-not-undone"
+   ]
+  },
+  {
+   "id": "legal-document.s.live",
+   "kind": "state",
+   "page": "part-4-requests/legal-document/00-about.md",
+   "why": [
+    "named by legal-document.undo-suggestion.r.undo-takes-the-apply-back",
+    "named by legal-document.undo-suggestion.r.a-changed-clause-is-not-undone",
+    "named by legal-document.apply-suggestion.r.the-comment-is-a-thread"
+   ]
+  },
+  {
+   "id": "legal-document.undo-suggestion",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/undo-suggestion.md",
+   "why": [
+    "action of legal-document.undo-suggestion.r.undo-takes-the-apply-back",
+    "action of legal-document.undo-suggestion.r.a-changed-clause-is-not-undone"
+   ]
+  },
+  {
+   "id": "legal-document.undo-suggestion.k.changed-while-open",
+   "kind": "case",
+   "page": "part-4-requests/legal-document/undo-suggestion.md",
+   "why": [
+    "names legal-document.undo-suggestion.r.a-changed-clause-is-not-undone"
+   ]
+  },
+  {
+   "id": "legal-document.undo-suggestion.k.same-time",
+   "kind": "case",
+   "page": "part-4-requests/legal-document/undo-suggestion.md",
+   "why": [
+    "names legal-document.undo-suggestion.r.a-changed-clause-is-not-undone"
+   ]
+  },
+  {
+   "id": "legal-document.undo-suggestion.r.a-changed-clause-is-not-undone",
+   "kind": "rule",
+   "page": "part-4-requests/legal-document/undo-suggestion.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-document.undo-suggestion.r.undo-takes-the-apply-back",
+   "kind": "rule",
+   "page": "part-4-requests/legal-document/undo-suggestion.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-document.undo-suggestion.t.undo",
+   "kind": "screen-text",
+   "page": "part-4-requests/legal-document/undo-suggestion.md",
+   "why": [
+    "names legal-document.undo-suggestion.r.undo-takes-the-apply-back"
+   ]
+  },
+  {
+   "id": "legal-document.undo-suggestion.x.ana-undoes-fallback-1",
+   "kind": "example",
+   "page": "part-4-requests/legal-document/undo-suggestion.md",
+   "why": [
+    "named by legal-document.undo-suggestion.r.undo-takes-the-apply-back"
+   ]
+  },
+  {
+   "id": "legal-document.undo-suggestion.x.ben-accepted-it-first",
+   "kind": "example",
+   "page": "part-4-requests/legal-document/undo-suggestion.md",
+   "why": [
+    "named by legal-document.undo-suggestion.r.a-changed-clause-is-not-undone"
+   ]
+  },
+  {
+   "id": "legal-document.undo-suggestion~legal-document.l.artifact",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-document/undo-suggestion.md",
+   "why": [
+    "names legal-document.undo-suggestion.r.undo-takes-the-apply-back"
+   ]
+  },
+  {
+   "id": "q.legal-document-apply-suggestion-clause-changed-since",
+   "kind": "question",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "named by legal-document.undo-suggestion.r.a-changed-clause-is-not-undone"
+   ]
+  },
+  {
+   "id": "q.legal-document-apply-suggestion-comment-is-a-thread",
+   "kind": "question",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "named by legal-document.apply-suggestion.r.the-comment-is-a-thread"
+   ]
+  },
+  {
+   "id": "q.legal-document-apply-suggestion-writes-the-document",
+   "kind": "question",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "named by legal-document.undo-suggestion.r.undo-takes-the-apply-back"
+   ]
+  },
+  {
+   "id": "q.legal-document-run-playbook-same-as-word",
+   "kind": "question",
+   "page": "part-4-requests/legal-document/run-playbook.md",
+   "why": [
+    "named by legal-document.undo-suggestion.r.undo-takes-the-apply-back"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": [
+  {
+   "holder": "legal-document",
+   "path": "lastEdited.userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_document_5.json \"userId\""
+  },
+  {
+   "holder": "legal-document",
+   "path": "signing.envelopeId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_document_5.json \"envelopeId\""
+  }
+ ]
+}

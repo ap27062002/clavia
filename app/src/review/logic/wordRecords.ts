@@ -40,6 +40,12 @@ export function acceptStateOf(clause: ReviewClause, records: ClauseRecords): Acc
  * A comment added to an already-applied clause writes no edits of its own. Its undo still needs the
  * apply's trace, so that carries over and only the comment text is new.
  */
+/** The comments a record says its card wrote. */
+function commentTextsOf(record: ClauseRecords[string]): string[] {
+  const listed = Array.isArray(record.commentTexts) ? record.commentTexts.filter((text): text is string => typeof text === 'string') : []
+  return typeof record.commentText === 'string' && record.commentText ? [...listed, record.commentText] : listed
+}
+
 export function keepApplyTrace(
   outcome: EngineOutcome,
   previous: ClauseRecords,
@@ -52,7 +58,12 @@ export function keepApplyTrace(
     ...outcome,
     records: {
       ...outcome.records,
-      [run.clauseId]: { ...earlier, commentText: written.commentText ?? earlier.commentText },
+      [run.clauseId]: {
+        ...earlier,
+        commentText: written.commentText ?? earlier.commentText,
+        // every comment this card wrote, so Undo takes them all away, not only the latest (QA, 16 Nov)
+        commentTexts: [...commentTextsOf(earlier), ...commentTextsOf(written)].filter((text, at, all) => all.indexOf(text) === at),
+      },
     },
   }
 }

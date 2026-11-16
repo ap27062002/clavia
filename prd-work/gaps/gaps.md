@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**399 confirmed, 0 still to check, 457 dropped.**
+**401 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 394 |
+| normal | 396 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 250 |
+| rule-differs | 252 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -62,6 +62,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.intake-documents-show-changes-control-places | 1 |
 | slice.intake-work-status-control-places | 1 |
 | slice.intake-work-tabs-control-places | 1 |
+| slice.late-comment-undo | 2 |
 | slice.lb-608-card-opens-on-starting-position | 1 |
 | slice.lb-618-word-writes-fail-honestly | 3 |
 | slice.lb-621-commenter-chat | 2 |
@@ -269,7 +270,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 150 |
+| part-4-requests | 152 |
 | part-6-vault | 84 |
 | part-9-settings | 5 |
 | screens | 49 |
@@ -284,7 +285,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (394)
+## Confirmed: normal (396)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -487,8 +488,10 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.gateway-answer-with-a-body | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | while a run goes, the pane shows the list with a note at its foot that counts how many of the playbook's clauses have finished their run, never going down and never more than the total; after a run that failed, the pane shows 'Couldn't run the playbook' with the reason | on QA, a run longer than about 4 minutes (RUN_TIMEOUT_MS) hit a gateway that answered 502, 503 or 504 with its own HTML page; the pane took that answer as the run failing, so the whole list, Added cards and their Undo too, was replaced by "Couldn't run the playbook: <html><head><title>504 Gateway Time-out..." even though the analysis was still writing its review on the server; a 58-clause run took 6 to 7 minutes and the pane gave up at 4 while the run went on (Atlas LB-897, QA, 16 Nov 2026: 'We are facing timeout issues for a long playbook. When this issue occurs it take 2-3 reruns') | fe:review/session/run.ts "GATEWAY_STATUSES.has(failure.status)) return true" | slice.lb-897-a-lost-run-answer-keeps-the-list |
 | rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.sheet-over-page | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | the Playbook tab in a request document's side pane is the Word add-in's pane, its sheets included: in Word a sheet covers the pane | the review's sheets (View playbook clause, Run a playbook) opened across the whole browser window with the whole page dimmed, not inside the side pane (LB-541) | fe:review/parts/ReviewSheet.tsx "word-rv-sheet word-review-portal" | slice.legal-document-review-sheet-in-pane |
 | rule-differs:legal-document.track-changes.r.every-edit-is-marked.colour | rule-differs | legal-document.track-changes.r.every-edit-is-marked | each person's mark is drawn green when inserted and red, struck through, when deleted, naming the person and the moment | each person's mark was drawn in one blue, inserted and deleted alike, while Clavia's were green and red; a comparison's differences, written as people's marks, showed blue | fe:clavia/clavia.css ".rqp-live ins.tc { color: #1F6E46;" | slice.legal-document-people-marks-red-green |
+| rule-differs:legal-document.undo-suggestion.r.a-changed-clause-is-not-undone.comment-anchor-read-as-a-changed-word | rule-differs | legal-document.undo-suggestion.r.a-changed-clause-is-not-undone | if the applied words changed after the apply (someone typed in them, or accepted or rejected the tracked change), then the system shall refuse the undo with the Doc API's paragraph guard, overwrite nothing, and the card shall say the clause changed since and offer Re-run | the Word add-in's own changed-since guard (built by slice.b1-11-a-changed-clause-is-refused, PR #721) normalised a paragraph's text with squash(invisible(...)) before comparing it, which did not strip the control character (\u0005) Word writes at a comment's anchor point. Adding a second comment to an applied clause ('Add comment' on the applied card) wrote a second anchor character into the paragraph, so the paragraph's text no longer matched the apply's recorded keys, and Undo refused it as 'changed since' though no word had changed (QA, real Word on the web, 16 Nov 2026, v113, NDA copy C, clause 2.1, found by the Addin test session for Sujal). The same guard, used by Apply, would have refused a repeat Apply for the same reason | fe:word/engine/apply/run/locatePhase.ts "a comment added since changes no word: its anchor characters are left out on both sides" | slice.late-comment-undo |
 | rule-differs:legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo.undo-offered | rule-differs | legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo | a clause applied without tracking shows no Undo, also after the document is opened again | every applied card shows Undo, whatever the apply's mode | fe:review/parts/SuggestionCard.tsx "Undo" | slice.lb-636-apply-choice-notes |
 | rule-differs:legal-document.undo-suggestion.r.undo-takes-the-apply-back.missing-clause-added-at-the-end | rule-differs | legal-document.undo-suggestion.r.undo-takes-the-apply-back | Undo shall put the clause's words back as they were before the apply, with no exception for where the clause sits in the document | at the end of the document, where a clause the run gave no place goes (legal-document.apply-suggestion.r.where-a-missing-clause-goes), Word marks the last paragraph's own mark as inserted; the add's read-back started from the wrong paragraph and said 'mismatch', Undo read each paragraph without its mark and left an empty paragraph behind, and a second clause added right after the first lost its own place once the first was undone (Atlas LB-632, Nishtha Sharma, QA, 15 Nov 2026) | fe:word/engine/undo/readChanges.ts "each paragraph WITH its mark: a clause added after the document's last paragraph marks" | slice.lb-632-undo-of-a-clause-added-at-the-end |
+| rule-differs:legal-document.undo-suggestion.r.undo-takes-the-apply-back.only-the-latest-comment-undone | rule-differs | legal-document.undo-suggestion.r.undo-takes-the-apply-back | the system shall take that apply back out of the live doc ... (the tracked change, the plain words or the words and their comment, whichever it wrote), put the clause's words back as they were before it | when 'Add comment' was used more than once on the same applied card (an apply-time comment, then a later Add comment), the record's keepApplyTrace merge let the later apply's commentText silently replace the earlier one, with nothing keeping the first comment's text anywhere. Undo (commentKeys in undo/inputs.ts) read only the single commentText field, so it removed only the most recently written comment and left the earlier comment thread behind in the document, instead of taking back every comment the card wrote | fe:review/logic/wordRecords.ts "every comment this card wrote, so Undo takes" | slice.late-comment-undo |
 | rule-differs:legal-email.log-reply.r.a-docx-reply-offers-a-new-version | rule-differs | legal-email.log-reply.r.a-docx-reply-offers-a-new-version | When a logged reply carries a .docx attachment, the system shall offer Add as new version on the request. | The thread shows Add as new version under any reply that has any attachment, a PDF or an image too. Pressing it on a reply with no Word file then fails with The reply has no Word file. | fe:clavia/intake/RequestPage.tsx "replied && e.email?.has_attachments && e.email.message_id" | slice.legal-email-log-reply |
 | rule-differs:legal-email.log-reply.r.matches-by-conversation-id | rule-differs | legal-email.log-reply.r.matches-by-conversation-id | When a new message arrives whose conversationId matches a legal-email row the request already has, the system shall log it against the request with one activity line naming who replied and showing the reply text. | Check stops looking for replies 30 days after the email was sent. A reply on day 31 or later matches the conversation but is never logged, and nothing on the screen says the watch has ended. | be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json "replies are watched for 30 days after sending" | slice.legal-email-log-reply |
 | rule-differs:legal-email.mark-sent | rule-differs | legal-email.mark-sent | Mark an email sent, and log replies. Every sent copy and every reply of a known legal-email row is found and logged. | Legal Email \| Sync reads only the newest 200 legal-email rows whose status is draft or sent, and drafts never leave draft. Once there are more than 200 such rows, older emails inside their 30-day watch are never checked, so their Emailed and replied lines are never written. | be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_0.json "Emails still watched" | slice.legal-email-mark-sent |

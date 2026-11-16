@@ -1,5 +1,5 @@
 /// <reference types="office-js" />
-import { invisible, squash } from '../../text/normalize';
+import { controls, invisible, squash } from '../../text/normalize';
 import { textHash } from '../outcome/trace';
 import { cleanReviewed } from './readDocument';
 
@@ -44,10 +44,10 @@ export async function readThroughLines(
  * whitespace, quote and dash style aside, as a hash, so the record keeps no wording.
  */
 export function paragraphKeys(lines: string[]): string[] {
-  return lines.map((line) => squash(invisible(line))).filter(Boolean).map(textHash);
+  return lines.map((line) => squash(invisible(controls(line)))).filter(Boolean).map(textHash);
 }
 
-const same = (a: string, b: string) => squash(invisible(a)) === squash(invisible(b));
+const same = (a: string, b: string) => squash(invisible(controls(a))) === squash(invisible(controls(b)));
 
 /** Whether two texts read the same, whitespace, quote and dash style aside: STEP 12's test. */
 export const sameText = same;
