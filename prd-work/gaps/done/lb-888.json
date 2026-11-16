@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.end-date-windows-count-from-today.windows-ignore-status",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.end-date-windows-count-from-today",
+  "part": "part-6-vault",
+  "target_says": "the End date chip offers, in order, with Custom… last: Already ended (every Expired or Terminated document, whatever its End date), Next 30 days, Next 31–90 days, Later (all three only for a document neither Expired nor Terminated), and No end date (End date blank and not Terminated); every document falls into exactly one of the five, so their counts add to the total (dec.2026-11-16.end-date-filter-adds-status, Atlas LB-888)",
+  "code_does": "on main, END_WINDOWS/END_WINDOW_LABEL (fe:data/repository.ts) only look at the stored End date: next90 (0-90 days), later (beyond 90), passed (before today), none (blank), with no status check at all, so a Terminated or Expired document with a future End date is miscounted as due soon, and the same end date can read differently depending on status alone",
+  "source": "pm:request-2026-11-16-repository-qa.md \"Expected options, in this order: 1. Already ended: includes both Expired and Terminated documents, whatever their end date.\"",
+  "severity": "normal",
+  "slice": "slice.lb-888-end-date-filter-options",
+  "feature": "feat.repository-list.scope.end-date-range",
+  "level": "",
+  "status": "confirmed",
+  "reason": "Atlas LB-888 (Hitansh Chandra, PM; Pranshu, backend done on QA, Legal Repository | List v24). Pranshu's UI ask: show the five options in the new order and labels, send the new values (ended, next30, next31to90, later, none) in filters.endDate.windows and the URL's end=, read each option's count from facets.endDate by its value, leave Custom range unchanged, and keep an old URL value (next90/passed, a bookmark) from crashing. Fixed in fe:data/repository.ts (END_WINDOWS, END_WINDOW_LABEL, readRepositoryUrl's legacy mapping) and its tests; RepositoryListScreen.tsx's EndDateMenu already draws END_WINDOWS in order with no change needed.",
+  "found_by": "dev-loop LB-888",
+  "hint": "Atlas LB-888",
+  "keep_near": ""
+ }
+]

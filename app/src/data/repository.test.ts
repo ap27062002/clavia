@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_SORT,
+  END_WINDOW_LABEL,
+  END_WINDOWS,
   NO_COUNTERPARTY,
   NO_FILTERS,
   REPOSITORY_DELETE,
@@ -77,7 +79,7 @@ describe('the list in the address (legal-repository-document.r.the-list-loads-as
 
   it('reads every filter, the search, the sort and the grouping back', () => {
     const s = readRepositoryUrl(
-      url('cp=Acme%2C+Inc.&cp=Birch+Labs&type=msa&type=dpa&status=expired&source=sharepoint&end=next90&end=none&from=2026-01-01&to=2026-03-31&q=nda&sort=endDate&dir=asc&group=type'),
+      url('cp=Acme%2C+Inc.&cp=Birch+Labs&type=msa&type=dpa&status=expired&source=sharepoint&end=next30&end=none&from=2026-01-01&to=2026-03-31&q=nda&sort=endDate&dir=asc&group=type'),
     )
     expect(s).toEqual({
       filters: {
@@ -85,12 +87,19 @@ describe('the list in the address (legal-repository-document.r.the-list-loads-as
         type: ['msa', 'dpa'],
         status: ['expired'],
         source: ['sharepoint'],
-        endDate: { windows: ['next90', 'none'], from: '2026-01-01', to: '2026-03-31' },
+        endDate: { windows: ['next30', 'none'], from: '2026-01-01', to: '2026-03-31' },
       },
       q: 'nda',
       sort: { field: 'endDate', dir: 'asc' },
       group: 'type',
     })
+  })
+
+  it('a URL holding every LB-888 window round-trips through write then read, in order (LB-888)', () => {
+    const state: RepositoryUrlState = { filters: { ...NO_FILTERS, endDate: { windows: [...END_WINDOWS], from: '', to: '' } }, q: '', sort: DEFAULT_SORT, group: '' }
+    const out = writeRepositoryUrl(url(''), state)
+    expect(out.getAll('end')).toEqual(['ended', 'next30', 'next31to90', 'later', 'none'])
+    expect(readRepositoryUrl(out)).toEqual(state)
   })
 
   it('drops values outside the closed sets, a half range, and an unknown sort or group', () => {
@@ -100,13 +109,21 @@ describe('the list in the address (legal-repository-document.r.the-list-loads-as
     expect(s.group).toBe('')
   })
 
+  it('a bookmark from before LB-888 is not crashed by: "passed" maps to "ended", "next90" is dropped (no safe split)', () => {
+    expect(readRepositoryUrl(url('end=passed')).filters.endDate.windows).toEqual(['ended'])
+    expect(readRepositoryUrl(url('end=next90')).filters.endDate.windows).toEqual([])
+    expect(readRepositoryUrl(url('end=next90&end=later')).filters.endDate.windows).toEqual(['later'])
+    // "passed" and the real "ended" tick together still read back as one window, not two
+    expect(readRepositoryUrl(url('end=passed&end=ended')).filters.endDate.windows).toEqual(['ended'])
+  })
+
   it('a range given backwards is the same range', () => {
     expect(readRepositoryUrl(url('from=2026-05-01&to=2026-02-01')).filters.endDate).toEqual({ windows: [], from: '2026-02-01', to: '2026-05-01' })
   })
 
   it('writes what it reads, leaves defaults out, and keeps other params', () => {
     const state: RepositoryUrlState = {
-      filters: { ...NO_FILTERS, counterparty: ['Acme, Inc.'], endDate: { windows: ['passed'], from: '2026-01-01', to: '2026-02-01' } },
+      filters: { ...NO_FILTERS, counterparty: ['Acme, Inc.'], endDate: { windows: ['later'], from: '2026-01-01', to: '2026-02-01' } },
       q: ' nda ',
       sort: { field: 'name', dir: 'desc' },
       group: 'counterparty',
@@ -179,7 +196,22 @@ describe('a chip says its name, the first value and " +N" (legal-repository-docu
     expect(isNoCounterparty('Société Générale')).toBe(false)
   })
   it('the End date chip: windows, then the range', () => {
-    expect(endDateValues({ windows: ['next90'], from: '2025-01-02', to: '2025-02-05' })).toEqual(['In the next 90 days', '2 Jan 2025 – 5 Feb 2025'])
+    expect(endDateValues({ windows: ['next30'], from: '2025-01-02', to: '2025-02-05' })).toEqual(['Next 30 days', '2 Jan 2025 – 5 Feb 2025'])
+  })
+})
+
+describe('the End date windows, status first (legal-repository-document.r.end-date-windows-count-from-today, LB-888)', () => {
+  it('offers the five LB-888 gives, in this order, then Custom… (drawn separately, see RepositoryListScreen)', () => {
+    expect(END_WINDOWS).toEqual(['ended', 'next30', 'next31to90', 'later', 'none'])
+  })
+  it('labels each one exactly as the ticket gives it', () => {
+    expect(END_WINDOW_LABEL).toEqual({
+      ended: 'Already ended',
+      next30: 'Next 30 days',
+      next31to90: 'Next 31–90 days',
+      later: 'Later',
+      none: 'No end date',
+    })
   })
 })
 
@@ -195,7 +227,18 @@ describe("List's answer", () => {
       ],
       total: 2,
       all: 24,
-      facets: { status: [{ value: 'active', label: 'Active', count: 20 }], counterparty: [{ value: 'Birch Labs Inc.', count: 1 }] },
+      facets: {
+        status: [{ value: 'active', label: 'Active', count: 20 }],
+        counterparty: [{ value: 'Birch Labs Inc.', count: 1 }],
+        // the five LB-888 windows, each read back by its own value (legal-repository-document.r.end-date-windows-count-from-today)
+        endDate: [
+          { value: 'ended', label: 'Already ended', count: 2 },
+          { value: 'next30', label: 'Next 30 days', count: 1 },
+          { value: 'next31to90', label: 'Next 31–90 days', count: 1 },
+          { value: 'later', label: 'Later', count: 2 },
+          { value: 'none', label: 'No end date', count: 1 },
+        ],
+      },
       groups: [{ value: 'Birch Labs Inc.', name: 'Birch Labs Inc.', count: 1 }, { value: '', name: 'No counterparty', count: 1 }],
       inProcess: [{ importId: 'i1', fileName: 'Acme MSA.pdf', stepLabel: 'Checking signatures' }],
       hasMore: true,
@@ -217,6 +260,15 @@ describe("List's answer", () => {
     expect(p.groups[1]).toEqual({ value: '', name: 'No counterparty', count: 1 })
     expect(p.inProcess).toEqual([{ importId: 'i1', fileName: 'Acme MSA.pdf', stepLabel: 'Checking signatures' }])
     expect(p.hasMore).toBe(true)
+    // each End date window's count is read from facets.endDate by its LB-888 value, and the
+    // five counts add to "all" (24 here only because this fixture's facets are a trimmed sample)
+    expect(p.facets.endDate.map((f) => [f.value, f.count])).toEqual([
+      ['ended', 2],
+      ['next30', 1],
+      ['next31to90', 1],
+      ['later', 2],
+      ['none', 1],
+    ])
   })
 
   it('lists the Source chip A to Z by name, whatever order the server sends', () => {
