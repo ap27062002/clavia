@@ -7553,6 +7553,24 @@
    ]
   },
   {
+   "id": "rule-differs:feat.intake-list.scope.filters.due-no-due-date",
+   "kind": "rule-differs",
+   "book_id": "feat.intake-list.scope.filters",
+   "part": "part-4-requests",
+   "target_says": "[decided] Due offers Overdue, Today, This week, Next week, Later and No due date, in that order, one at a time; No due date lists the requests with no due date, so the Due counts add up to the view's count (dec.2026-11-16.intake-due-filter-has-no-due-date-last)",
+   "code_does": "the Due filter offered the five windows only, so a request with no due date fitted no option and the Due counts fell short of the Open view's count (Atlas LB-900)",
+   "source": "fe:data/intakeRecords.ts \"export const DUE_OPTIONS = [...DUE_WINDOWS, NO_DUE_DATE] as const\"",
+   "severity": "normal",
+   "slice": "slice.lb-900-intake-due-no-due-date",
+   "feature": "feat.intake-list.scope.filters",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-900: book missed: silent on a request with no due date; PM decided on LB-900 (option 1, No due date last)",
+   "found_by": "dev-loop LB-900",
+   "hint": "Atlas ticket LB-900",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:feat.intake-requester-view.scope.branding.hard-coded-name",
    "kind": "rule-differs",
    "book_id": "feat.intake-requester-view.scope.branding",

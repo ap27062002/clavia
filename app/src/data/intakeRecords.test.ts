@@ -58,6 +58,11 @@ import {
   namesUser,
   reachesViewer,
   mergeSharingConfig,
+  DUE_OPTIONS,
+  DUE_OPTION_LABEL,
+  DUE_WINDOWS,
+  NO_DUE_DATE,
+  dueWhere,
   type LegalActivityRow,
 } from '@/data/intakeRecords'
 import { SHARING } from '@/data/sharingConfig'
@@ -986,5 +991,56 @@ describe('mergeSharingConfig', () => {
   })
   it('falls back to the current defaults when the row holds no playbookSharing yet', () => {
     expect(mergeSharingConfig(undefined, false, null)).toEqual(SHARING)
+  })
+})
+
+// LB-900 (dec.2026-11-16.intake-due-filter-has-no-due-date-last): the Due filter ends with
+// No due date, so every request fits exactly one Due option and the counts add up to the view.
+describe('the Due filter options', () => {
+  // a Wednesday, so This week and Next week are both a real span
+  const now = new Date(2026, 10, 18, 15, 30)
+  const day = (n: number) => {
+    const d = new Date(2026, 10, 18)
+    d.setDate(d.getDate() + n)
+    return d.getTime()
+  }
+  /** what the read keeps for one option, as the store would apply its leaves (ANDed) */
+  const keeps = (option: (typeof DUE_OPTIONS)[number], due: number | undefined) =>
+    dueWhere(option, now).every(({ filter: { operator, value } }) => {
+      if (operator === 'MISSING') return due === undefined
+      if (due === undefined) return false
+      if (operator === 'GTE') return due >= (value as number)
+      if (operator === 'LT') return due < (value as number)
+      throw new Error(`unexpected operator ${operator}`)
+    })
+
+  it('lists the five windows in the order people know, then No due date last', () => {
+    expect(DUE_OPTIONS).toEqual(['overdue', 'today', 'week', 'next', 'later', 'none'])
+    expect(DUE_OPTIONS.slice(0, DUE_WINDOWS.length)).toEqual([...DUE_WINDOWS])
+    expect(DUE_OPTIONS.map((o) => DUE_OPTION_LABEL[o])).toEqual(['Overdue', 'Today', 'This week', 'Next week', 'Later', 'No due date'])
+  })
+
+  it('narrows No due date to requests whose due is missing, with no range', () => {
+    expect(dueWhere(NO_DUE_DATE, now)).toEqual([{ property: 'properties.due', filter: { operator: 'MISSING', value: true } }])
+  })
+
+  it('keeps each window a range on due, unchanged', () => {
+    expect(dueWhere('overdue', now)).toEqual([{ property: 'properties.due', filter: { operator: 'LT', value: day(0) } }])
+    expect(dueWhere('today', now)).toEqual([
+      { property: 'properties.due', filter: { operator: 'GTE', value: day(0) } },
+      { property: 'properties.due', filter: { operator: 'LT', value: day(1) } },
+    ])
+    expect(dueWhere('later', now)).toEqual([{ property: 'properties.due', filter: { operator: 'GTE', value: day(12) } }])
+    // a window never sends MISSING, so a request with no due date stays out of every window
+    for (const w of DUE_WINDOWS) expect(dueWhere(w, now).some((l) => l.filter.operator === 'MISSING')).toBe(false)
+  })
+
+  it('puts every request, with a due date or none, in exactly one option, so the counts add up', () => {
+    const dues: (number | undefined)[] = [undefined, day(-30), day(-1), day(0), day(0) + 1, day(1) - 1, day(1), day(4), day(5), day(11), day(12), day(400)]
+    for (const due of dues) {
+      const fits = DUE_OPTIONS.filter((o) => keeps(o, due))
+      expect(fits, `due ${due === undefined ? 'none' : new Date(due).toISOString()}`).toHaveLength(1)
+    }
+    expect(DUE_OPTIONS.filter((o) => keeps(o, undefined))).toEqual([NO_DUE_DATE])
   })
 })
