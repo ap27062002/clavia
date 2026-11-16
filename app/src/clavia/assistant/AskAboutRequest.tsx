@@ -14,7 +14,7 @@
 // and the row's `id` is what the agent needs — never the number.
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import {
   CopilotChat,
   CopilotProvider,
@@ -38,6 +38,7 @@ import { NEW_PLAYBOOK } from '@/clavia/playbooks/playbookChat'
 import EmptyState from '@/clavia/shared/EmptyState'
 import PageLoader from '@/clavia/shared/PageLoader'
 import { CLAVIA_AGENT_ID, CLAVIA_COPILOT } from '@/clavia/assistant/agent'
+import { keepFrom } from '@/clavia/intake/intakeUrl'
 
 /** Every state of this screen is drawn in the same frame, so it does not jump on submit. */
 const Frame = ({ children }: { children: ReactNode }) => (
@@ -120,6 +121,8 @@ export default function AskAboutRequest() {
   //   ?case=…  a conversation that already exists. Reload-safe: this is what the URL holds
   //            once the question has started one, so refreshing resumes the thread.
   const [searchParams, setSearchParams] = useSearchParams()
+  // the way back to the Intake list the request was opened from, passed on to it (LB-898)
+  const wayBack = keepFrom(useLocation().state)
   const handedOver = searchParams.get('q')?.trim() ?? ''
   const resuming = searchParams.get('case')?.trim() ?? ''
 
@@ -141,7 +144,7 @@ export default function AskAboutRequest() {
 
   const header = (
     <div className="flex items-center gap-2 px-6 pt-5">
-      <BackToRequest requestKey={r?.request_key ?? requestId ?? ''} />
+      <BackToRequest requestKey={r?.request_key ?? requestId ?? ''} state={wayBack} />
       {r && (
         <>
           <span className="mt-sep">·</span>
@@ -219,7 +222,7 @@ export default function AskAboutRequest() {
                 host={host}
                 onStarted={() => setStarted(true)}
                 onChat={(id) => {
-                  if (searchParams.get('case') !== id) setSearchParams({ case: id }, { replace: true })
+                  if (searchParams.get('case') !== id) setSearchParams({ case: id }, { replace: true, state: wayBack })
                 }}
               />
               {/* the copilot's own composer is hidden; ours, as every chat has it (CopilotDock) */}
@@ -278,7 +281,7 @@ export default function AskAboutRequest() {
   return (
     <Frame>
       <Column>
-        <BackToRequest requestKey={r.request_key} />
+        <BackToRequest requestKey={r.request_key} state={wayBack} />
         <h1 className="rqb-title mt-3">{r.title ?? 'Untitled request'}</h1>
         <p className="rqcv-note">
           Clavia answers from this request — what was asked for, its documents and its

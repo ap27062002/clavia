@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**393 confirmed, 0 still to check, 457 dropped.**
+**394 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 388 |
+| normal | 389 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 245 |
+| rule-differs | 246 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -105,6 +105,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-894-drop-renewal-document-field | 1 |
 | slice.lb-895-896-missing-clause-at-its-place | 2 |
 | slice.lb-897-a-lost-run-answer-keeps-the-list | 1 |
+| slice.lb-898-intake-back-keeps-filters | 1 |
 | slice.lb-899-intake-search-words-apart | 1 |
 | slice.lb-900-intake-due-no-due-date | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
@@ -264,7 +265,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 144 |
+| part-4-requests | 145 |
 | part-6-vault | 84 |
 | part-9-settings | 5 |
 | screens | 49 |
@@ -279,7 +280,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (388)
+## Confirmed: normal (389)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -491,6 +492,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-request.r.a-send-shows-the-working-card | rule-differs | legal-request.r.a-send-shows-the-working-card | a send for signature shows the working card in the dialog, red with Try again on a failure | the Send button said Sending…, and a failure was one line in the dialog's footer | fe:clavia/intake/SendForSignatureDialog.tsx "onRetry={() => void send(close, run)}" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.every-wait-shows-the-working-card | rule-differs | legal-request.r.every-wait-shows-the-working-card | every wait shows one working card, Still working after 8 s, a red step with Try again on a failure, and goes once the answer comes | only Compare used the working card, with no Still working line and no Try again | fe:clavia/shared/WorkingCard.tsx "export function RunCard({" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.the-first-read-shows-the-working-card | rule-differs | legal-request.r.the-first-read-shows-the-working-card | the AI summary's first read, an email into a request included, shows the working card in the AI Summary block, red with Try again on a failure | the AI Summary block was simply missing until the first read answered, and a failed read showed nothing | fe:clavia/intake/ReadingCard.tsx "export function ReadingCard({" | slice.legal-request-working-card-every-wait |
+| rule-differs:legal-request.r.the-intake-list-loads-in-three-reads.back-drops-the-address | rule-differs | legal-request.r.the-intake-list-loads-in-three-reads | the Intake list keeps the view, the filters and the search in the address, so a link opens the same list | a row opens the request with no state and every way back (← Intake, Back to Intake, after a delete) goes to plain /intake, so the view, filters and search are lost | fe:clavia/intake/RequestPage.tsx "onClick={() => navigate('/intake')}" | slice.lb-898-intake-back-keeps-filters |
 | rule-differs:legal-request.r.the-send-dialog-picks-documents-alone.collects-signers | rule-differs | legal-request.r.the-send-dialog-picks-documents-alone | the Send for signature dialog offers the documents and their versions and asks for no signer of any kind | the dialog drew a signer block, the other side editable and our side from Settings › Signing, and refused the send until every signer had a name and an email | fe:clavia/intake/SendForSignatureDialog.tsx "Nobody is set to sign for {company} yet." | slice.legal-request-send-hands-off-to-docusign |
 | rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.failure-buttons-left | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the system shall hand those documents to DocuSign, which makes a draft envelope for them, and shall take the person to DocuSign's own prepare-and-send page | when the handoff is refused (a picked version still has tracked changes), the dialog's working card shows the reason with Try again and Close at its bottom left, under the steps, not at the bottom right where the dialog's own Cancel and Open in DocuSign sit (Atlas LB-631); DocuSign is not opened before the check: since LB-616 the tab opens only once the draft exists | fe:clavia/clavia.css ".wc-actions { display: flex; gap: 8px; padding-left: 34px; }" | slice.send-signature-failure-buttons |
 | rule-differs:legal-request.r.the-send-hands-the-documents-to-docusign.opens-a-tab-before-the-draft | rule-differs | legal-request.r.the-send-hands-the-documents-to-docusign | the send hands the picked documents to DocuSign, which makes a draft envelope, and then takes the person to DocuSign's prepare page for that envelope | the press opened a blank tab at once, before any draft existed, and closed it again when the handoff failed, so the person was moved to an empty page and back to the request page before the error showed | fe:clavia/intake/SendForSignatureDialog.tsx "const tab = tabForDocuSign()" | slice.legal-request-docusign-opens-after-the-draft |

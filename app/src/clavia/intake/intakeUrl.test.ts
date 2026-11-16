@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readListUrl, readRequestUrl, writeListUrl, writeRequestUrl } from '@/clavia/intake/intakeUrl'
+import { readListSort, readListUrl, readRequestUrl, writeListSort, writeListUrl, writeRequestUrl } from '@/clavia/intake/intakeUrl'
 
 const VIEWS = ['open', 'unassigned', 'mine', 'following', 'all'] as const
 const none = { statuses: [], assignees: [], submitters: [], sources: [], due: [] }
@@ -47,5 +47,37 @@ describe('a request page in the address (LB-176)', () => {
   it('writes the default tab as nothing', () => {
     expect(writeRequestUrl(new URLSearchParams(''), { tab: 'summary' }, 'summary').toString()).toBe('')
     expect(writeRequestUrl(new URLSearchParams(''), { tab: 'docs', doc: 'e_1', v: 3 }, 'summary').toString()).toBe('tab=docs&doc=e_1&v=3')
+  })
+})
+
+describe('the Intake list keeps its sort in the address (LB-898)', () => {
+  const KEYS = ['id', 'title', 'due', 'created'] as const
+
+  it('reads no sort as the default, newest first', () => {
+    expect(readListSort(new URLSearchParams('view=mine'), KEYS)).toBeNull()
+  })
+
+  it('reads a column A to Z, and turned round with a minus', () => {
+    expect(readListSort(new URLSearchParams('sort=due'), KEYS)).toEqual({ key: 'due', dir: 1 })
+    expect(readListSort(new URLSearchParams('sort=-title'), KEYS)).toEqual({ key: 'title', dir: -1 })
+  })
+
+  it('ignores a column it does not sort by', () => {
+    expect(readListSort(new URLSearchParams('sort=-nope'), KEYS)).toBeNull()
+    expect(readListSort(new URLSearchParams('sort=-'), KEYS)).toBeNull()
+  })
+
+  it('writes the sort and keeps the view, filters and search; no sort takes it out', () => {
+    const base = new URLSearchParams('view=mine&due=none&q=acme&page=2')
+    const written = writeListSort(base, { key: 'due', dir: -1 })
+    expect(written.toString()).toBe('view=mine&due=none&q=acme&sort=-due')
+    expect(readListSort(written, KEYS)).toEqual({ key: 'due', dir: -1 })
+    expect(writeListSort(written, null).toString()).toBe('view=mine&due=none&q=acme')
+  })
+
+  it('a filter change keeps the sort', () => {
+    const withSort = new URLSearchParams('sort=title')
+    const state = { view: 'open' as const, picked: { ...none, statuses: ['new'] }, q: '' }
+    expect(writeListUrl(withSort, state, 'open').toString()).toBe('sort=title&status=new')
   })
 })

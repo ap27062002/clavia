@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-request.r.the-intake-list-loads-in-three-reads.back-drops-the-address",
+  "kind": "rule-differs",
+  "book_id": "legal-request.r.the-intake-list-loads-in-three-reads",
+  "part": "part-4-requests",
+  "target_says": "the Intake list keeps the view, the filters and the search in the address, so a link opens the same list",
+  "code_does": "a row opens the request with no state and every way back (← Intake, Back to Intake, after a delete) goes to plain /intake, so the view, filters and search are lost",
+  "source": "fe:clavia/intake/RequestPage.tsx \"onClick={() => navigate('/intake')}\"",
+  "severity": "normal",
+  "slice": "slice.lb-898-intake-back-keeps-filters",
+  "feature": "feat.intake-list.scope.filters",
+  "level": "",
+  "status": "confirmed",
+  "reason": "Atlas LB-898 (16 Nov): ← Intake drops the list's view, filters and search. A code error: the rule already asks for them to stay in the address",
+  "found_by": "check-today-lb-898",
+  "hint": "Atlas ticket LB-898",
+  "keep_near": ""
+ }
+]

@@ -9,9 +9,10 @@ import { useCopilotStatus } from '@unifyapps/app-builder-sdk/copilot'
 import { useLegalRequestById } from '@/data'
 import { useCaseRequestId } from '@/data/chatCase'
 
-export function BackToRequest({ requestKey }: { requestKey: string }) {
+/** `state` carries the request page's own way back to the Intake list it was opened from (LB-898). */
+export function BackToRequest({ requestKey, state }: { requestKey: string; state?: unknown }) {
   return (
-    <Link className="br-back shrink-0" to={`/intake/${requestKey}`}>
+    <Link className="br-back shrink-0" to={`/intake/${requestKey}`} state={state}>
       <span className="br-back-a">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M19 12H5M11 6l-6 6 6 6" />
