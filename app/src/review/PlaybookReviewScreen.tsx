@@ -146,7 +146,7 @@ function ReviewBody({
     setOpenClauseId(isOpening ? clauseId : undefined)
     // opening a clause also moves Word to it
     const clause = clauses.find((candidate) => candidate.id === clauseId)
-    if (isOpening && canWrite && clause) void session.goToClause(clause.clauseText ?? clause.title)
+    if (isOpening && canWrite && clause) void session.goToClause(clause.id, clause.clauseText ?? clause.title)
   }
 
   const actionsFor = (clause: ReviewedClause): SuggestionActions => {

@@ -75,6 +75,11 @@ export function sectionNumbersFor(paragraphs: NumberedParagraph[], clauseTexts: 
 export interface AddPoint {
   /** the words of the paragraph the clause goes after, as Word reads them */
   after: string
+  /**
+   * That paragraph's place in the document, counting every paragraph from 0 as Word lists them
+   * (LB-895, LB-896): the words alone can sit in more than one place, or read like another paragraph
+   */
+  index: number
   /** "3.3 " when the section numbers are typed into the text; Word numbers a list item itself */
   prefix?: string
 }
@@ -99,12 +104,12 @@ const isInside = (number: string, parent: string) => number.startsWith(`${parent
 export function addPointFor(paragraphs: NumberedParagraph[], place: { number?: string; title?: string }): AddPoint | undefined {
   const filled = paragraphs.map((paragraph, index) => ({ paragraph, index })).filter(({ paragraph }) => paragraph.text.trim())
   if (!filled.length) return undefined
-  const lastOfDoc = filled[filled.length - 1]!.paragraph
+  const lastOfDoc = filled[filled.length - 1]!
   const title = place.title ? squash(place.title) : ''
   const titled = (paragraph: NumberedParagraph) => Boolean(title) && squash(paragraph.text).replace(TYPED_NUMBER, '').trim().startsWith(title)
   const byNumber = place.number ? filled.filter(({ paragraph }) => paragraphNumber(paragraph) === place.number) : []
   const heading = byNumber.find(({ paragraph }) => titled(paragraph)) ?? byNumber[0] ?? filled.find(({ paragraph }) => titled(paragraph))
-  if (!heading) return { after: lastOfDoc.text.trim() }
+  if (!heading) return { after: lastOfDoc.paragraph.text.trim(), index: lastOfDoc.index }
   const sectionNumber = paragraphNumber(heading.paragraph)
   let last = heading
   // the section's own clauses, one level down (2.1, 2.2, 2.3 under 2): the new clause follows the last
@@ -135,7 +140,7 @@ export function addPointFor(paragraphs: NumberedParagraph[], place: { number?: s
   } else if (sectionNumber && typedBy(heading.paragraph)) {
     typed = `${sectionNumber}.1 `
   }
-  return { after: last.paragraph.text.trim(), ...(typed ? { prefix: typed } : {}) }
+  return { after: last.paragraph.text.trim(), index: last.index, ...(typed ? { prefix: typed } : {}) }
 }
 
 /**

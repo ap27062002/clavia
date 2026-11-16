@@ -55,11 +55,21 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
     const point = wording && host.addPoint ? await host.addPoint(clause.addAt) : undefined
     if (!wording || !point) return undefined
     const text = `${point.prefix ?? ''}${wording}`
-    return { engine: toAddEngineClause(clause, point.after, text), added: { addAfter: point.after, addText: text } }
+    return {
+      engine: toAddEngineClause(clause, point.after, text, point.index),
+      // the place too: the words of the paragraph before may sit in more than one place (LB-895, LB-896)
+      added: { addAfter: point.after, addText: text, addIndex: point.index },
+    }
   }
 
+  /** The engine clause of what an add wrote, from its record (LB-632); undefined for any other apply. */
+  const addedEngineClause = (clause: ReviewClause, record: ClauseRecords[string] | undefined) =>
+    typeof record?.addAfter === 'string' && typeof record.addText === 'string'
+      ? toAddEngineClause(clause, record.addAfter, record.addText, typeof record.addIndex === 'number' ? record.addIndex : undefined)
+      : undefined
+
   /** The records an add left, with what it added, for its Undo (LB-632). */
-  const withAdded = (outcome: EngineOutcome, clauseId: string, added: Record<string, string> | undefined): EngineOutcome => {
+  const withAdded = (outcome: EngineOutcome, clauseId: string, added: Record<string, string | number> | undefined): EngineOutcome => {
     const record = outcome.records[clauseId]
     return added && record ? { ...outcome, records: { ...outcome.records, [clauseId]: { ...record, ...added } } } : outcome
   }
@@ -83,11 +93,7 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
     if (!clause) return false
     const before = records
     // an added clause is undone from what its record says was added (LB-632)
-    const added = before[clauseId]
-    const engine =
-      typeof added?.addAfter === 'string' && typeof added.addText === 'string'
-        ? toAddEngineClause(clause, added.addAfter, added.addText)
-        : toEngineClause(clause)
+    const engine = addedEngineClause(clause, before[clauseId]) ?? toEngineClause(clause)
     const undone = await host.undo({ clause: engine, records: before })
     // a clause added straight after this one now follows what this one followed (LB-632)
     const outcome = clearsRecord(undone.code) ? { ...undone, records: afterAddUndone(undone.records, before[clauseId]) } : undone
@@ -101,12 +107,9 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
       const clause = findClause(clauseId)
       if (!clause || !text.trim()) return false
       const before = records
-      const added = before[clauseId]
+      const added = addedEngineClause(clause, before[clauseId])
       // a comment on an added clause goes on what was added; a first add with comment finds its place
-      const target =
-        typeof added?.addAfter === 'string' && typeof added.addText === 'string'
-          ? { engine: toAddEngineClause(clause, added.addAfter, added.addText), added: undefined }
-          : await engineClauseFor(clause)
+      const target = added ? { engine: added, added: undefined } : await engineClauseFor(clause)
       if (!target) return false
       const outcome = await host.apply({
         clause: target.engine,

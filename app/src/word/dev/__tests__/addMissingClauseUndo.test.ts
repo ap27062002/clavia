@@ -75,9 +75,15 @@ async function undo(records: ClauseRecords, id: string) {
   return clearsRecord(outcome.code) ? { ...outcome, records: afterAddUndone(outcome.records, records[id]) } : outcome;
 }
 
+// the clock starts at the real time: Undo leaves alone changes made before this pane's session, which
+// starts at the real time, so a fixed date passed every test only until the clock reached it
+let start = 0;
+const minutesIn = (minutes: number) => new Date(start + minutes * 60_000);
+
 beforeEach(() => {
+  start = Date.now();
   vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date('2026-11-16T09:00:00Z'));
+  vi.setSystemTime(minutesIn(0));
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -129,9 +135,9 @@ describe('Undo of a missing clause added at the end of the document', () => {
     const doc = plain();
     const before = looksOf(doc);
     let records = (await add({}, 'taxes', 'Each party keeps it secret.', TAXES)).records;
-    vi.setSystemTime(new Date('2026-11-16T09:01:00Z'));
+    vi.setSystemTime(minutesIn(1));
     records = (await add(records, 'audit', TAXES, AUDIT)).records;
-    vi.setSystemTime(new Date('2026-11-16T09:02:00Z'));
+    vi.setSystemTime(minutesIn(2));
 
     const first = await undo(records, order[0]);
     expect(first.code).toBe('reverted');

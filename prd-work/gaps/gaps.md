@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**380 confirmed, 0 still to check, 447 dropped.**
+**383 confirmed, 0 still to check, 447 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 375 |
+| normal | 378 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 233 |
+| rule-differs | 236 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -97,6 +97,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-892-divider-overlap-clamp | 1 |
 | slice.lb-893-counterparty-set-placeholder | 1 |
 | slice.lb-894-drop-renewal-document-field | 1 |
+| slice.lb-895-896-missing-clause-at-its-place | 2 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -254,8 +255,8 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 133 |
-| part-6-vault | 83 |
+| part-4-requests | 135 |
+| part-6-vault | 84 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -269,7 +270,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (375)
+## Confirmed: normal (378)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -423,8 +424,10 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.clause-with-no-wording-not-found | rule-differs | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | Apply puts the picked wording in place of the clause's words in the live doc | a clause the analysis sent with no clauseText, original or tracked-change segments had nothing for the list or Apply to use, so the list showed no section number for it and Apply had no words to replace (Atlas LB-841) | fe:review/logic/clauseWording.ts "The row then has no text, no original and no tracked changes" | slice.lb-841-clause-with-no-wording |
 | rule-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.duplicated-sentence | rule-differs | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | Apply puts the picked wording in place of the clause's words | the review kept one quoted sentence as the clause's original while its suggestion rewrote the whole paragraph, so Apply inserted the suggestion's copy of the next sentence and left the document's own (LB-586) | be:entities/WORKFLOW_DEFINITION/6ae6c2536c50a7193c1c20dc_15.json "Never add or repeat a sentence of the contract that is outside clauseText" | slice.legal-document-apply-replaces-the-clause-words |
 | rule-differs:legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone.no-note | rule-differs | legal-document.apply-suggestion.r.each-apply-choice-says-if-it-can-be-undone | each Apply choice says beside the menu, on hover, whether it can be undone | the Apply menu lists the three choices with no word on what each does | fe:review/parts/CardControls.tsx "Apply, with a menu for how: tracked, without tracking, or with a comment." | slice.lb-636-apply-choice-notes |
+| rule-differs:legal-document.apply-suggestion.r.how-a-missing-clause-is-inserted.ambiguous-wording-refused | rule-differs | legal-document.apply-suggestion.r.how-a-missing-clause-is-inserted | the picked wording shall go in as a new clause at the card's place, with no exception for the paragraph before it sharing its words with another paragraph | the insert located the card's place only by matching the words of the paragraph the clause goes after; when those words sat in more than one paragraph, it refused outright with 'This wording appears in more than one place, so nothing was changed. Go to the clause and apply it there.' instead of landing at the place the run had already named (Atlas LB-896, QA, 16 Nov 2026) | fe:word/engine/apply/run/locatePhase.ts "the place the pane named wins when the paragraph there reads as the clause" | slice.lb-895-896-missing-clause-at-its-place |
 | rule-differs:legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole.cut-at-160px | rule-differs | legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole | the Apply menu shows each choice whole, as wide as its longest choice and inside the pane | the Apply menu shares the card menus' fixed 160px width and cuts each label with an ellipsis, so Apply as tracked change reads Apply as tracked cha… | fe:word/word.css "the dropdown (common/menu MENU_SURFACE_CLASS): 160 wide" | slice.lb-628-apply-menu-shows-whole-labels |
 | rule-differs:legal-document.apply-suggestion.r.the-comment-is-a-thread.late-comment-not-added | rule-differs | legal-document.apply-suggestion.r.the-comment-is-a-thread | a comment on an applied card is a comment thread on the new words | Add comment on a card already applied ran the apply again in tracked+comment mode, which finds the clause by its old wording; after a big change of wording it answered low-match and after an untracked apply no-change, so no comment was written (LB-607) | fe:review/session/useWordActions.ts "mode: 'tracked+comment'," | slice.apply-suggestion-late-comment |
+| rule-differs:legal-document.apply-suggestion.r.where-a-missing-clause-goes.go-to-marks-wrong-text | rule-differs | legal-document.apply-suggestion.r.where-a-missing-clause-goes | the card shows the place the run named for the clause, which Go to is expected to land on | opening a missing clause's card called Go to with the clause's title (clauseText ?? title; a missing clause has no clauseText), so Word's fuzzy word search marked whatever paragraph most matched that title, not the place the card named (Atlas LB-895, QA, 16 Nov 2026) | fe:review/session/useReviewSession.ts "A missing clause has no words there: its title" | slice.lb-895-896-missing-clause-at-its-place |
 | rule-differs:legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls | rule-differs | legal-document.ask-in-pane.r.a-document-tool-that-fails-or-stalls | a document tool that fails or does not answer within a fixed wait is asked once more; if it still fails or does not answer, Clavia answers from whatever it already read, or says plainly that the tool failed, and the turn is never left waiting | a client document tool (get_doc_overview, search_doc_text, read_doc_section) that word.js never answered left the copilot waiting with no time limit and no retry, so the Ask Clavia turn spun for 5+ minutes | fe:documentHost/web/clientTools.ts "page → copilot clientTools:result" | slice.lb-820-824-ask-chat |
 | rule-differs:legal-document.ask-in-pane.r.a-named-clause-is-a-chip.clause-is-plain-text | rule-differs | legal-document.ask-in-pane.r.a-named-clause-is-a-chip | a clause Clavia redrafts, analyses or flags in its answer is a blue chip ("Indemnification ↗") that selects the clause in the document when clicked | on main the Ask tab draws the agent's #clause: link as a plain same-page link; a click selects nothing in the document | fe:ask/AskScreen.tsx "const runtimeContext = useMemo" | slice.ask-clavia-clause-chip |
 | rule-differs:legal-document.ask-in-pane.r.the-selection-rides-as-a-chip.stays-after-deselect | rule-differs | legal-document.ask-in-pane.r.the-selection-rides-as-a-chip | the selected-text chip in the Ask Clavia composer goes once nothing in the document is selected, and stays only while the person types in the composer | the chip stayed after a click outside the page that was not the composer (the grey margin, the pane), because the web host read any selection outside the page as the composer's and kept the chip (LB-541) | fe:documentHost/web/webHost.ts "outside the document (the chat's composer): the reader's selection there stands" | slice.legal-document-ask-selection-chip |

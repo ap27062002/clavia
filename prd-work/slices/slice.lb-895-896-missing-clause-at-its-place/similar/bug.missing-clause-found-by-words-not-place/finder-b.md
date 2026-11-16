@@ -1,0 +1,16 @@
+---
+slice: slice.lb-895-896-missing-clause-at-its-place
+bug: bug.missing-clause-found-by-words-not-place
+finder: finder-b
+angle: by thing
+kind_of_miss: "an action that must point at one specific clause does so by matching words (a title or clauseText), with no place to fall back on, so it mismatches when those words are not unique, or do not exist yet, in the document"
+---
+
+| place | why it may be the same miss |
+|---|---|
+| legal-document.apply-suggestion.r.where-a-missing-clause-goes | This is the rule the bug sits in: a missing clause's card is read by its words elsewhere on the review screen, not only at Apply/Go to time. Any other place that reads a missing clause's title as if it were its words in the document can mismatch the same way. |
+| legal-document.apply-suggestion.r.a-missing-clause-gets-a-card | The card is built from the run's analysis naming the clause missing; nothing on this page says the card's own identity (which playbook clause it is) is kept by id rather than by title once it is merged back onto the playbook's clause list for display (legal-document.apply-suggestion.r.how-a-missing-clause-is-inserted's "the card's place"). If that merge is by title, two clauses with the same title could show one card for the wrong clause. |
+| legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number | Numbering an inserted clause reads "that clause's level" from the heading nearest the add point; the add point is now found by place (this fix), but the number itself is still read from whatever paragraph Word's own numbering engine treats as nearest, which is a position-based read of a different kind, not yet covered by this fix. |
+| legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause | The run names a place "as the clause it goes after"; this fix reads that name's resulting paragraph place through `addPointFor`, which still starts from the run's own `number`/`title` strings. If the run itself ever names a title that matches two sections (the book does not rule this out), `addPointFor`'s own `heading` lookup (byNumber/titled) could already pick the wrong section before a place is even computed. |
+| legal-document.undo-suggestion.r.undo-takes-an-insert-out | Undo of an insert "leaves the clauses before and after it as they were"; this fix's own tie-break by place (`undo/locateClause.ts`) only runs when `pickAnchor` already tied more than one candidate by words. If a later change ever widens `pickAnchor`'s own matching (loosens `BEST_SHARE`/`cov`/`fit`, the way LB-896's bug happened), new ties could appear that `args.place` was never wired to break for every undo call site (only the apply's own undo passes `place`; `probes.ts`/`reject.ts`'s leftover sweeps, per LB-632's own similar-miss sm.18/sm.19, still read by paragraph with no place at all). |
+| legal-document.apply-suggestion.r.the-comment-is-a-thread | "Apply with comment" on a missing clause builds a fresh `EngineClause` from the record's `addAfter`/`addText` (now also `addIndex`, via `addedEngineClause`); the comment itself is anchored once the clause is located, which now uses the place when it reads as the anchor. A comment added with no stored record yet (the very first apply) still locates by words only, since no `addIndex` exists before the first add completes. |

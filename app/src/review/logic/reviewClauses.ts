@@ -158,15 +158,20 @@ export function addPlaceLabel(place: AddPlace): string {
 /**
  * The apply that adds a missing clause (LB-632): the paragraph it goes after stays as it reads, and
  * the clause's wording follows it as a new paragraph, so the engine writes, tracks, comments and
- * undoes it like any other apply. `wording` is what was added, kept on the record for the Undo.
+ * undoes it like any other apply. `wording` is what was added, kept on the record for the Undo;
+ * `index` is the place of the paragraph it goes after.
  */
-export function toAddEngineClause(clause: ReviewClause, after: string, wording: string): EngineClause {
+export function toAddEngineClause(clause: ReviewClause, after: string, wording: string, index?: number): EngineClause {
   return {
     id: clause.id,
     title: clause.title,
     diffHtml: '',
     clauseText: after,
     proposedText: `${after}\n${wording}`,
+    // the paragraph it goes after, by its place: its words may sit in more than one place (LB-895, LB-896)
+    ...(index === undefined ? {} : { paragraphIndex: index }),
+    // nothing is written into the paragraph it follows, only new paragraphs after it (B2.10b)
+    addsAfter: true,
     ...(clause.summary ? { rationale: clause.summary } : {}),
   }
 }
@@ -180,11 +185,11 @@ export function afterAddUndone(records: ClauseRecords, undone: ClauseRecord | un
   if (typeof undone?.addAfter !== 'string' || typeof undone.addText !== 'string') return records
   const lastLine = undone.addText.split('\n').map((line) => line.trim()).filter(Boolean).at(-1)
   if (!lastLine) return records
-  const { addAfter } = undone
+  const { addAfter, addIndex } = undone
   return Object.fromEntries(
     Object.entries(records).map(([id, record]) =>
       typeof record.addAfter === 'string' && record.addAfter.trim() === lastLine
-        ? [id, { ...record, addAfter }]
+        ? [id, { ...record, addAfter, ...(typeof addIndex === 'number' ? { addIndex } : {}) }]
         : [id, record],
     ),
   )

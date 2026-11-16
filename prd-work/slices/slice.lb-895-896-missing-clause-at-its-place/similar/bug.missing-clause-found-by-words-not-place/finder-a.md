@@ -1,0 +1,15 @@
+---
+slice: slice.lb-895-896-missing-clause-at-its-place
+bug: bug.missing-clause-found-by-words-not-place
+finder: finder-a
+angle: by code
+kind_of_miss: "an action that must point at one specific clause does so by matching words (a title or clauseText), with no place to fall back on, so it mismatches when those words are not unique, or do not exist yet, in the document"
+---
+
+| place | why it may be the same miss |
+|---|---|
+| legal-document.apply-suggestion.r.where-a-missing-clause-goes | `app/src/documentHost/web/goto.ts "const found = locateClause((read.data as WebText).blocks, text)"` — on the web request page, `useReviewSession.ts`'s `goToClause` still calls `host.goto(text)` for a missing clause with no named place (`addAt` undefined, the end-of-document case); `text` is `clause.clauseText ?? clause.title`, the clause's title, since a missing clause has no `clauseText`. `webHost.ts` defines no `gotoAddPoint`, so this path is unpatched for the web reviewer. |
+| legal-document.apply-suggestion.r.where-a-missing-clause-goes | `app/src/documentHost/web/locate.ts "closely(blocks, text) ?? { ok: false, reason: NOT_IN_DOCUMENT }"` — the fuzzy fallback that `goto.ts` calls into shares a block when it holds as little as `BEST_SHARE = 0.6` of the wanted text's words; a missing clause's title text searched this way can mark a block that merely resembles it, the same mis-locate LB-895 fixed for Word by going to a place instead of words. |
+| legal-document.apply-suggestion.r.how-a-missing-clause-is-inserted | `app/src/review/logic/storedPlaybook.ts "return clauses.find((clause) => clauseTitleKey(clause.title) === wanted)"` — `findPlaybookClause` matches an analysed clause to its playbook row by title text alone (case and spaces ignored), with no id fallback unless the row already carries a `playbookClauseKey`; two playbook clauses sharing a title would match the wrong one, the same "words are not unique" shape as LB-896's paragraph lookup. |
+| legal-document.apply-suggestion.r.how-a-missing-clause-is-inserted | `app/src/review/logic/reviewBag.ts "const byTitle = new Map(scored.map((clause) => [clauseTitleKey(clause.title), clause]))"` — `mergeOntoPlaybook` builds the same title-keyed map to lay a run's scored clauses back onto the playbook's own rows; a `Map` keyed by `clauseTitleKey` can hold only one entry per title, so a second scored clause with the same title as an earlier one silently overwrites it in the map before the merge even runs. |
+| legal-document.apply-suggestion.r.the-apply-menu-shows-each-choice-whole | `app/src/word/engine/apply/locate/ties.ts "const decisive = scored[0].score > 0 && scored[0].score - scored[1].score >= 0.34;"` — `breakByTitle`, the apply's own secondary tie-break (used only when `atPlace` in `locatePhase.ts` finds nothing), still resolves a tie between candidates by how well the nearest heading above each matches the clause's title; two sections with similarly-worded headings could still be decided wrongly, the same words-not-place risk LB-896 fixed only for the primary, paragraph-before path. |

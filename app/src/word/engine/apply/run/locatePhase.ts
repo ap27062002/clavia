@@ -10,7 +10,7 @@ import {
   type RegionArgs,
   regionFor,
 } from '../locate/ties';
-import type { ApplyResult, Candidate, DocParagraph } from '../types';
+import type { ApplyResult, Candidate, DocParagraph, LineInfo } from '../types';
 import { breakBySelection, hasPendingRedlines, readParagraphs } from '../word/readDocument';
 import { movedSinceLastApply, type RunContext } from './runContext';
 
@@ -48,6 +48,17 @@ async function resolveTies(
   return remaining;
 }
 
+// a paragraph reads as the clause when nearly all the clause's words are in it, and it holds little else
+const READS_AS = 0.95;
+
+/** The candidate at the paragraph the pane named, when that paragraph reads as the anchor line. */
+function atPlace(anchor: LineInfo, place: number | undefined): Candidate | undefined {
+  if (place === undefined) return undefined;
+  return anchor.all.find(
+    (candidate) => candidate.index === place && candidate.cov >= READS_AS && candidate.fit >= READS_AS,
+  );
+}
+
 /** STEPS 5-7: read the document, find the clause's paragraph(s), pin its exact span. */
 export async function locateClause(run: RunContext): Promise<LocatedClause | ApplyResult> {
   const { trace } = run.state;
@@ -78,8 +89,16 @@ export async function locateClause(run: RunContext): Promise<LocatedClause | App
     cov: Math.round(top.cov * 100),
     ties: tied.length,
   });
-  tied = breakByNeighbours(tied, regionArgs);
-  tied = await resolveTies(run, tied, paragraphs, docParagraphs);
+  // [LB-895, LB-896] the place the pane named wins when the paragraph there reads as the clause: the
+  // words of a missing clause's paragraph-before can sit in more than one place, or read like another
+  const placed = atPlace(anchor, run.clause.paragraphIndex);
+  if (placed) {
+    trace.add('place', placed.index);
+    tied = [placed];
+  } else {
+    tied = breakByNeighbours(tied, regionArgs);
+    tied = await resolveTies(run, tied, paragraphs, docParagraphs);
+  }
   if (tied.length > 1) {
     const where = tied.map((candidate) => candidate.index + 1).join(', ');
     return {

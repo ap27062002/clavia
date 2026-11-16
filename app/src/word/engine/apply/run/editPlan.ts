@@ -49,8 +49,20 @@ export async function planWordEdits(
   const finalPlan = buildFinalPlan(pieces, layout, before);
   run.state.edits = editsTrace(finalPlan);
   run.state.trace.add('edits', run.state.edits);
+  // [B2.10b] an add writes only its new paragraphs: a plan that changes the paragraph it follows
+  // read that paragraph differently from Word, and wrote the other side's deleted words back in
+  if (run.clause.addsAfter && !finalPlan.every(onlyAddsParagraphs)) {
+    run.state.trace.add('addsAfter', 'REFUSED');
+    return {
+      status: 'preflight-failed',
+      reason: 'The paragraph this clause goes after reads differently now, so nothing was written. Run the playbook again.',
+    };
+  }
   return { target: { paragraphs: located.region, words: ranges, map, hits }, finalPlan };
 }
+
+/** A piece that writes nothing into its paragraph, and adds paragraphs after it. */
+const onlyAddsParagraphs = (piece: Piece) => piece.from === piece.to && !piece.text && Boolean(piece.newParas?.length);
 
 export function isWordEdits(value: WordEdits | ApplyResult): value is WordEdits {
   return 'finalPlan' in value;
