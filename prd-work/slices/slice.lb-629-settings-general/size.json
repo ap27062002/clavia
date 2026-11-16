@@ -1,0 +1,15 @@
+{
+  "slice": "slice.lb-629-settings-general",
+  "decision": "full",
+  "reasons": [
+    "1 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits door word(s): [('law or privacy', 'personal'), ('permissions', 'role')]",
+    "chg.md's change block adds, changes or removes stored shape: ['ai-agent-user-setting', 'legal-intake-settings.f.company']"
+  ],
+  "gap_row_ids": [
+    "rule-differs:ai-agent-user-setting.save-profile-field.r.a-failed-save-says-so"
+  ],
+  "gap_row_count": 1
+}

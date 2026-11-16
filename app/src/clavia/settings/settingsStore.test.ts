@@ -4,8 +4,8 @@ import { SETTINGS_TABS, useSettingsModal } from './settingsStore'
 describe('the settings modal (LB-780)', () => {
   beforeEach(() => useSettingsModal.getState().close())
 
-  it('has the six tabs in the order the side nav shows them', () => {
-    expect(SETTINGS_TABS).toEqual(['general', 'usage', 'memory', 'connectors', 'skills', 'get-app'])
+  it('has the four tabs in the order the side nav shows them', () => {
+    expect(SETTINGS_TABS).toEqual(['general', 'connectors', 'skills', 'get-app'])
   })
 
   it('is closed until it is opened', () => {

@@ -6,8 +6,8 @@ part: part-9-settings
 depth: unknown
 status: draft
 actors: [actor.lawyer, actor.legal-admin]
-load: n/a: phase 1 is the screens only (Atlas LB-780): opening Settings makes no call of its own and saves nothing, so it adds no load until the three questions below are answered and a tab does something
-cost: n/a: no tab calls a model or a paid service yet; nothing on the page runs until the three questions below are answered
+load: n/a: opening Settings reads one profile row and the settings row the app has already read, and a save runs once when a person leaves a changed box on General (Atlas LB-629); nobody saves often, so no load target is set
+cost: n/a: no tab calls a model or a paid service; a save is one automation run that writes one field
 ---
 
 # The app's settings
@@ -22,34 +22,37 @@ page that holds all of it, so none of it is hunted for in six places.
 Opened on 2026-11-14, when the PM walked the Settings page and said what it holds: "this is the prd
 for settings for phase 1" (pm:request-2026-11-14-settings-phase-1.md). It is the app's own
 settings, and not Intake's: how the front door behaves is feat.settings-intake, on a record of its
-own. **She gave five of the six tabs.** The third she did not give, and nothing is written for it
-here — see q.settings-app-what-the-third-tab-is.
+own. **She gave five of the six tabs.** The third she did not give, and since Harshal Kotti took Usage
+out on 2026-11-16 there is none to write — see q.settings-app-what-the-third-tab-is. Since Atlas
+LB-629 General saves: the profile on each person's own row, and the company name for legal admins.
 
 | id | in or out | what | reason | source |
 |---|---|---|---|---|
-| feat.settings-app.scope.one-page-of-tabs | in | that the app's settings are one page of six tabs, and that phase 1 is what those tabs hold | the PM walked the page and named it the phase-1 PRD | pm:request-2026-11-14-settings-phase-1.md "The Settings page in your Unify app has 6 tabs" |
-| feat.settings-app.scope.general | in | General: the person's avatar, their full name and the name the app should call them; standing instructions that apply to every chat; the app's language; and a form for the workspace name and the company name | the first tab, as she gave it | pm:request-2026-11-14-settings-phase-1.md "Profile: your avatar, full name, and the name you want Unify to call you" |
-| feat.settings-app.scope.the-company-name-lands-here | in | that General's form is where the company name of her answer of 2026-11-03 lives, the one S-05 put in Settings › General for an admin to edit | it closes something already owed rather than opening it: legal-request.r.the-company-name-comes-from-settings-general was withdrawn with the DocuSign handoff, and the editor itself was always hers to place | pm:request-2026-11-14-settings-phase-1.md "a form to input workspace name and company name" |
-| feat.settings-app.scope.memory | in | Memory: a switch, on, that lets the app remember what is useful from chats and projects; a Start Import button that brings memory over from another assistant; the list of what is remembered, empty until something is; and a box to say what to change or remove | the second tab, as she gave it | pm:request-2026-11-14-settings-phase-1.md "Generate memory from chats: a switch, currently on" |
+| feat.settings-app.scope.one-page-of-tabs | in | that the app's settings are one page of tabs, and that phase 1 is what those tabs hold. Since Atlas LB-629 there are four: General, Connectors, Skills and Get App & Extension | the PM walked the page and named it the phase-1 PRD; Harshal Kotti took Usage and Memory out on 2026-11-16 (feat.settings-app.scope.what-is-ours-to-change) | pm:request-2026-11-14-settings-phase-1.md "The Settings page in your Unify app has 6 tabs" · pm:request-2026-11-16-settings-general.md "remove the usage and memory tab" |
+| feat.settings-app.scope.general | in | General: the person's avatar, their full name and the name the app should call them, and standing instructions for every chat, each saved per person on their own profile row when the box is left (ai-agent-user-setting.save-profile-field); and the company name (feat.settings-app.scope.the-company-name-lands-here). The app's language and the workspace name were taken out on 2026-11-16. That the chat reads the name and the instructions is not built yet (ai-agent-user-setting.r.the-chat-reads-the-profile) | the first tab, as she gave it, less what Harshal Kotti took out; the profile is kept as the enterprise chat app keeps it (dec.2026-11-16.the-profile-is-kept-on-the-enterprise-chat-record) | pm:request-2026-11-14-settings-phase-1.md "Profile: your avatar, full name, and the name you want Unify to call you" · pm:request-2026-11-16-settings-general.md "Check from the enterprise search app" |
+| feat.settings-app.scope.the-company-name-lands-here | in | that General is where the company name of her answer of 2026-11-03 lives, the one S-05 put in Settings › General for an admin to edit: a legal admin changes it there, and everyone else sees it disabled (legal-intake-settings.save-company) | it closes something already owed rather than opening it: legal-request.r.the-company-name-comes-from-settings-general was withdrawn with the DocuSign handoff, and the editor is now built (dec.2026-11-16.who-may-change-settings-general) | pm:request-2026-11-14-settings-phase-1.md "a form to input workspace name and company name" · pm:answers.md "the company name comes from Settings › General, editable by legal admins" |
+| feat.settings-app.scope.memory | out | Memory: a switch, on, that lets the app remember what is useful from chats and projects; a Start Import button that brings memory over from another assistant; the list of what is remembered; and a box to say what to change or remove | the second tab, as she gave it. Harshal Kotti took it out of Clavia on 2026-11-16; it never saved anything, so nothing is lost | pm:request-2026-11-16-settings-general.md "remove the usage and memory tab" |
 | feat.settings-app.scope.connectors | in | Connectors: the apps the workspace can connect to, twelve of them, each either connected or not; Microsoft SharePoint Graph is the one connected, and Outlook, SharePoint and DocuSign are three of the unconnected | the fourth tab. **Four of the twelve are named; the other eight she did not give**, so this row is what is known and not the whole list | pm:request-2026-11-14-settings-phase-1.md "There are 12 entries, and only Microsoft SharePoint Graph is connected" |
 | feat.settings-app.scope.skills | in | Skills: reusable instructions, a person's own or the ones their workspace shares, with a search and an Add Skill button; each skill says who wrote it and when it last changed | the fifth tab, as she gave it | pm:request-2026-11-14-settings-phase-1.md "Reusable instructions, either ones you add or ones your workspace shares" |
-| feat.settings-app.scope.get-the-app | in | Get App & Extension: the Chrome extension that opens beside a web page, the desktop app that runs outside the browser, and the Office add-in — each with the control that installs or downloads it | the sixth tab, as she gave it | pm:request-2026-11-14-settings-phase-1.md "Chrome Extension: opens beside any web page so you can ask about what's on it" |
-| feat.settings-app.scope.the-third-tab | out, until she says what it is | whatever the third tab holds. She says the page has six and gives five, numbered 1, 2, 4, 5, 6; her own narration names Usage, but she did not say that it is the third tab or what it holds | a tab nobody can describe cannot be written down, and guessing it would put words in her mouth | pm:request-2026-11-14-settings-phase-1.md "recheck Usage, which looked empty the first time" |
-| feat.settings-app.scope.who-may | out | who may see or change each tab | no tab was given an actor. The plain reading — the personal tabs are the person's own, the workspace ones an admin's — is a reading and not her word, so it is left for q.settings-app-who-may-change-each-tab rather than written as a rule | n/a: not said |
+| feat.settings-app.scope.get-the-app | in | Get App & Extension: the Office add-in, with the control that installs it. The Chrome extension and the desktop app were taken out on 2026-11-16 | the sixth tab, as she gave it, less the two cards Harshal Kotti took out | pm:request-2026-11-14-settings-phase-1.md "Chrome Extension: opens beside any web page so you can ask about what's on it" · pm:request-2026-11-16-settings-general.md "only add-in should be shown" |
+| feat.settings-app.scope.the-third-tab | out | whatever the third tab holds. Her own narration names Usage, which was drawn as a screen only; Harshal Kotti took Usage out on 2026-11-16, so Clavia has no third tab of hers | answered (q.settings-app-what-the-third-tab-is) | pm:request-2026-11-14-settings-phase-1.md "recheck Usage, which looked empty the first time" · pm:request-2026-11-16-settings-general.md "remove the usage and memory tab" |
+| feat.settings-app.scope.who-may | out | who may see or change Connectors, Skills and Get App & Extension. Who changes General is settled (dec.2026-11-16.who-may-change-settings-general) | no other tab was given an actor; it is left for q.settings-app-who-may-change-each-tab rather than written as a rule | n/a: not said |
 | feat.settings-app.scope.intake-settings | out | how the front door behaves: what each kind of request must carry, the working days, the due days, the routing rules | they are Intake's, on a record of their own, and already written: feat.settings-intake | n/a: a part of the book, not a source |
-| feat.settings-app.scope.what-is-ours-to-change | out | whether Clavia keeps each tab as the platform has it, drops one, or words it its own way | she gave the page as it stands and called it the phase-1 PRD; which of it is Clavia's own to change she did not open | n/a: not said |
+| feat.settings-app.scope.what-is-ours-to-change | in | that Clavia drops from the page as the PM gave it: the app's language row, the Usage and Memory tabs, the workspace name, and the Chrome extension and desktop app cards. None of them saved anything, so nothing is lost | Harshal Kotti chose on 2026-11-16 (q.settings-app-what-is-ours-to-change); the workspace name is used nowhere and the book holds nothing about it | pm:request-2026-11-16-settings-general.md "remove the preference that app language field also from the settings" · pm:request-2026-11-16-settings-general.md "If this is true, then remove the workspace name" · pm:request-2026-11-16-settings-general.md "remove the Chrome extension and desktop app" |
 
 ## 3. How a user does it
-One step for now: the tabs are what phase 1 holds. Since Atlas LB-780 they are drawn, as the Settings modal screen.settings, which the account menu's Settings opens; every control on them is in [screens/part-9-settings.md](../screens/part-9-settings.md) and says no action, because what each one does waits on the three questions below.
+The tabs are drawn as the Settings modal screen.settings, which the account menu's Settings opens (Atlas LB-780); every control on them is in [screens/part-9-settings.md](../screens/part-9-settings.md). Since Atlas LB-629 the boxes on General save; the controls on Connectors, Skills and Get App & Extension still do nothing, while q.settings-app-who-may-change-each-tab and q.settings-app-the-other-eight-connectors are open.
 
 | id | step | screen control | action |
 |---|---|---|---|
-| feat.settings-app.step.open-settings-and-set-the-app-up | open Settings and work through the tabs: who you are and what the app should call you, the standing instruction every chat carries, the workspace and company name, what the app remembers, what it is connected to, the skills it may draw on, and where to install it | screen.rail.account-settings | n/a: no action page is written yet; it opens screen.settings, whose controls all say no action until the three questions below are answered |
+| feat.settings-app.step.open-settings-and-set-the-app-up | open Settings and work through the tabs: what it is connected to, the skills it may draw on, and where to install the add-in | screen.rail.account-settings | n/a: it opens screen.settings; the controls of Connectors, Skills and Get App & Extension say no action until q.settings-app-who-may-change-each-tab and q.settings-app-the-other-eight-connectors are answered |
+| feat.settings-app.step.save-my-profile | on General, type your full name, what Clavia should call you, or your instructions, and leave the box; it saves on your own profile row | screen.settings.general-full-name | ai-agent-user-setting.save-profile-field |
+| feat.settings-app.step.change-the-company-name | as a legal admin, type the company name on General and leave the box; the requester view shows it at once | screen.settings.general-company-name | legal-intake-settings.save-company |
 
 ## 4. Work with no screen
 | id | what | actor | action |
 |---|---|---|---|
-| feat.settings-app.work.none-yet | none: nothing here runs without somebody opening the page. What each tab writes, and what reads it afterwards, is not written until the three questions below are answered | n/a: nobody runs it, so no actor holds it | n/a: not written yet |
+| feat.settings-app.work.none-yet | none: nothing here runs without somebody opening the page. What General saves is read later by the requester view and `Legal Intake \| DocuSign actions` (the company name) and by the rail (the full name); that the chat reads the name and the instructions is ai-agent-user-setting.r.the-chat-reads-the-profile, not built | n/a: nobody runs it, so no actor holds it | n/a: nothing runs on its own |
 
 ## 5. Targets
 None: no target on [goals-duties-cost.md](../part-0-front/goals-duties-cost.md) names the app's settings, and this page opens none.
@@ -58,7 +61,7 @@ None: no target on [goals-duties-cost.md](../part-0-front/goals-duties-cost.md) 
 None: no slice is written yet. The page is the shape of phase 1, not a plan to build it.
 
 ## 7. Questions about scope
-Depth: unknown. Three questions are open, and the first of them blocks the page itself — a sixth tab nobody can describe cannot be written down.
+Depth: unknown. Two of the first three questions are still open; the third tab is answered, since Usage was taken out. Who changes General and what Clavia drops were settled on 2026-11-16.
 
 ```question
 id: q.settings-app-what-the-third-tab-is
@@ -70,7 +73,8 @@ default_if_no_answer: Usage, and what it holds is still to be given
 door: two-way
 level: main
 who: the PM, Apoorva Ankit
-status: open
+status: answered
+answer: pm:answers.md "the third tab was Usage, and it is taken out"
 ```
 
 ```question
@@ -89,9 +93,9 @@ status: open
 ```question
 id: q.settings-app-who-may-change-each-tab
 blocks: [feat.settings-app]
-ask: Who may see and change each tab? None was given an actor. The personal ones (the profile, the standing instructions, Memory) read as the signed-in person's own, and the workspace ones (the workspace and company name, Connectors, Skills) as a legal admin's, in keeping with your answers of 2026-11-03 that put Settings › Signing and the company name with admins.
-options: [the personal tabs are each person's own and the workspace tabs are legal admins'; every tab is a legal admin's; every tab is open to anyone signed in]
-recommended: the personal tabs are each person's own and the workspace tabs are legal admins'
+ask: Who may see and change Connectors, Skills and Get App & Extension? None was given an actor. Who changes General was settled on 2026-11-16 (q.settings-app-who-may-change-general): each person their own profile, and a legal admin the company name. Connectors and Skills read as the workspace's, so a legal admin's, in keeping with your answers of 2026-11-03 that put Settings › Signing and the company name with admins.
+options: [Connectors and Skills are legal admins', and Get App & Extension is open to anyone signed in; every one of the three is a legal admin's; every one of the three is open to anyone signed in]
+recommended: Connectors and Skills are legal admins', and Get App & Extension is open to anyone signed in
 default_if_no_answer: wait
 door: one-way
 level: main
@@ -99,6 +103,34 @@ who: the PM, Apoorva Ankit
 status: open
 ```
 
-Nothing here is a rule. The page records what the tabs hold, as the PM gave them, so the work has a
-shape to be planned against; the rules, the screens and the store come once the questions above are
-answered — above all the third tab, which cannot be written at all until she says what it is.
+The rules of General live on the action pages that save it, legal-intake-settings.save-company and
+ai-agent-user-setting.save-profile-field, and on the profile's own page, ai-agent-user-setting. The
+other tabs have no rule yet: they wait on the two questions still open above.
+
+```question
+id: q.settings-app-who-may-change-general
+blocks: [legal-intake-settings.save-company.r.a-legal-admin-saves-the-company, legal-intake-settings.save-company.r.only-a-legal-admin, ai-agent-user-setting.save-profile-field.r.only-your-own-row]
+ask: Who may change each box on Settings › General? The PM said on 2026-11-03 that the company name comes from Settings › General, editable by legal admins. The profile boxes (full name, what Clavia calls you, instructions) read as each person's own, as in the enterprise chat app. What does everyone else see in the Company name box?
+options: [each person changes only their own profile; only a legal admin changes the company name, and for everyone else the box shows the name greyed and disabled | each person changes only their own profile; only a legal admin changes the company name, and everyone else does not see the box | anyone signed in changes the company name]
+recommended: each person changes only their own profile; only a legal admin changes the company name, and for everyone else the box shows the name greyed and disabled
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team, Harshal Kotti
+status: answered
+answer: pm:answers.md "each person changes only their own profile; only a legal admin changes the company name, and for everyone else the box shows the name greyed and disabled"
+```
+
+```question
+id: q.settings-app-what-is-ours-to-change
+blocks: [feat.settings-app.scope.what-is-ours-to-change]
+ask: The PM gave the Settings page as the platform has it. Which of it does Clavia drop? Today the app language row, the Usage and Memory tabs, the workspace name and the Chrome extension and desktop app cards are drawn and save nothing.
+options: [drop the app language row, the Usage and Memory tabs, the workspace name, and the Chrome extension and desktop app cards; keep every tab and row as the platform has it]
+recommended: drop the app language row, the Usage and Memory tabs, the workspace name, and the Chrome extension and desktop app cards
+default_if_no_answer: keep every tab and row as the platform has it
+door: two-way
+level: main
+who: the PM team, Harshal Kotti
+status: answered
+answer: pm:answers.md "drop the app language row, the Usage and Memory tabs, the workspace name, and the Chrome extension and desktop app cards"
+```

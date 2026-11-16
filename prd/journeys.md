@@ -480,3 +480,16 @@ goal: load the company's old signed agreements, keep what is still in force, and
 | 17 | legal-repository-document.erase-after-retention | actor.repository-retention-timer | a third night: after an edit's 24 hours | the run on the night of 15 Nov erases Orbit MSA 2015, Lena's edit being more than 24 hours old, with its custom fields, import and file. Alpen Bank AG NDA 2014 and Northwind NDA stay (legal-repository-document.erase-after-retention.r.a-newly-due-document-waits-a-day) | the night of 15 Nov 2026; look again on the morning of 16 Nov |
 
 also check: legal-repository-document.set-end-date~legal-repository-document.s.past-retention (step 4), legal-repository-document.set-terminated~legal-repository-document.s.past-retention (step 6), legal-repository-document.delete~legal-repository-document.s.past-retention (step 7), legal-repository-document.erase-after-retention~legal-repository-document.s.past-retention (step 15)
+
+## journey.lena-sets-up-settings-general · Lena names the company and Ana sets her own profile on Settings › General
+
+actor: actor.legal-admin
+goal: set the company name the requester view shows, and let each person set their own name and instructions, with nobody else able to change the company name
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | legal-intake-settings.save-company | actor.legal-admin (Lena) | lead-in; build | Lena opens Settings › General, types "Acme Corp" in Company name and leaves the box. The intake settings row holds "Acme Corp", and the requester view of RQ-1001 shows it beside the quill (legal-intake-settings.save-company.r.a-legal-admin-saves-the-company) | none |
+| 2 | legal-intake-settings.save-company | actor.lawyer (Ana) | refusal: not a legal admin | Ana opens Settings › General. Company name shows "Acme Corp", greyed, and she cannot type in it; nothing is saved (legal-intake-settings.save-company.r.only-a-legal-admin) | none |
+| 3 | ai-agent-user-setting.save-profile-field | actor.lawyer (Ana) | build | Ana has no profile row yet, so Full Name shows her platform username. She types "Ana Ruiz" and leaves the box. One row is made, its id her platform user id, and the rail now reads Ana Ruiz (ai-agent-user-setting.save-profile-field.r.a-changed-box-saves-on-leaving, ai-agent-user-setting.r.one-row-per-person) | none |
+| 4 | ai-agent-user-setting.save-profile-field | actor.lawyer (Ana) | twice: nothing changed | Ana clicks into Full Name and leaves it without a change. Nothing is saved (ai-agent-user-setting.save-profile-field.r.a-changed-box-saves-on-leaving) | none |
+| 5 | ai-agent-user-setting.save-profile-field | actor.lawyer (Ben) | seen: each person's own row | Ben opens Settings › General. His boxes show his own platform username, not Ana's name, and Ana's row is unchanged when he saves "Ben" as what Clavia calls him (ai-agent-user-setting.save-profile-field.r.only-your-own-row) | none |

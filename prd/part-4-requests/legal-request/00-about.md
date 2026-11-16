@@ -801,7 +801,7 @@ proof: none
 ```
 
 #### legal-request.r.the-requester-view-names-the-company · The requester view names the company stored for its environment, and no other
-**Where** the intake settings row holds a company name, **the system shall** show it at the top left of the requester view beside the quill; **if** that row holds no name, or its read has not answered or has failed, **then the system shall** show the quill alone, with no name written into the screen; a name too long for the bar ends in an ellipsis on one line, and Exit requester view stays whole and in view, as does the signed-in person where the bar shows it (wider than 640 pixels). No other screen shows or edits a company name of its own: Settings › General has no Workspace name and no Company field (dec.2026-11-14.the-company-name-is-set-per-environment-and-no-screen-edits-it).
+**Where** the intake settings row holds a company name, **the system shall** show it at the top left of the requester view beside the quill; **if** that row holds no name, or its read has not answered or has failed, **then the system shall** show the quill alone, with no name written into the screen; a name too long for the bar ends in an ellipsis on one line, and Exit requester view stays whole and in view, as does the signed-in person where the bar shows it (wider than 640 pixels). No other screen shows a company name of its own; Settings › General is where a legal admin changes this one, and it has no Workspace name (legal-intake-settings.save-company, dec.2026-11-16.who-may-change-settings-general).
 
 ```rule
 id: legal-request.r.the-requester-view-names-the-company

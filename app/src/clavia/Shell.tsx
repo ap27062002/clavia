@@ -10,6 +10,7 @@ import { navFor } from '@/clavia/railNav'
 import { RailUser } from '@/clavia/RailUser'
 import { isLegalUser, useSignedInUser } from '@/data'
 import { useSignedInName } from '@/data/signedInName'
+import { useUserProfile } from '@/data/userProfile'
 import ArtifactPanel from '@/clavia/artifact/ArtifactPanel'
 import { useChatStore } from '@/clavia/chat/chatStore'
 import { useArtifactStore } from '@/clavia/artifact/artifactStore'
@@ -104,7 +105,10 @@ export default function Shell() {
   // so the rail never disagrees with the rest of the app. Not a member row: people are platform
   // users (dec.2026-10-31.intake-people-are-platform-users), and a member row linked to the
   // wrong account would put somebody else's name here. Not guaranteed, so the fallback is honest.
-  const signedInName = me.name?.trim() || 'Signed in'
+  // The full name the person set on Settings › General comes first (LB-629); with none set,
+  // `profileOf` falls back to that platform name.
+  const { profile } = useUserProfile()
+  const signedInName = profile.fullName || me.name?.trim() || 'Signed in'
 
   return (
     <div className="cv-app app" data-rail={railHidden ? 'hidden' : collapsed ? 'collapsed' : undefined}>

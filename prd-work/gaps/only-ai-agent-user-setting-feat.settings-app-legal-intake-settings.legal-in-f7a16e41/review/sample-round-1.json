@@ -1,0 +1,22 @@
+[
+ {
+  "id": "rule-differs:ai-agent-user-setting.save-profile-field.r.a-failed-save-says-so",
+  "kind": "rule-differs",
+  "book_id": "ai-agent-user-setting.save-profile-field.r.a-failed-save-says-so",
+  "part": "part-9-settings",
+  "target_says": "If a profile save is refused or fails, then the system shall keep what the person typed in the box, and show the refusal's own sentence",
+  "code_does": "A box has no pending state while its save runs: leaving it again sends a second save, and the first save's answer clears the draft with setDraft(null), so a change typed while the first save ran is wiped from the box; if that second save then fails, what the person typed is gone and the box shows the first value. Two saves in flight have no order, so the older one can land last. The Company name box uses the same useSavedBox hook and has the same fault.",
+  "source": "fe:clavia/settings/SettingsTabs.tsx \"() => setDraft(null),\"",
+  "severity": "normal",
+  "slice": "slice.lb-629-settings-general",
+  "feature": "feat.settings-app.scope.general",
+  "level": "",
+  "status": "confirmed",
+  "reason": "",
+  "found_by": "confirmer-lb629-settings",
+  "hint": "",
+  "keep_near": [
+   "fe:clavia/settings/SettingsTabs.tsx \"if (draft === null || draft === stored) return setDraft(null)\""
+  ]
+ }
+]

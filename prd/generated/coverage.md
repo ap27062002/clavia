@@ -9,20 +9,20 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 23. Actions: 98. Rules: 1076 (decided 618, removed 159, today 242, unknown 57). Ripple rows: 122. Part-way rows: 23. Questions: 680.
+Things: 24. Actions: 100. Rules: 1090 (decided 624, removed 159, today 247, unknown 60). Ripple rows: 122. Part-way rows: 23. Questions: 687.
 
 ## Per part
 
 | part | rules | open | questions |
 |---|---|---|---|
-| part-0-front | 0 | 0 | 28 |
+| part-0-front | 0 | 0 | 29 |
 | part-1-chat | 122 | 2 | 24 |
 | part-2-playbooks | 189 | 9 | 88 |
 | part-3-templates | 12 | 0 | 9 |
 | part-4-requests | 491 | 16 | 382 |
 | part-6-vault | 208 | 16 | 118 |
 | part-7-contracts | 18 | 14 | 7 |
-| part-9-settings | 23 | 1 | 14 |
+| part-9-settings | 37 | 4 | 20 |
 | screens | 0 | 0 | 6 |
 | conventions | 13 | 0 | 4 |
 
@@ -30,7 +30,7 @@ Things: 23. Actions: 98. Rules: 1076 (decided 618, removed 159, today 242, unkno
 
 | page | rules | open | questions |
 |---|---|---|---|
-| part-0-front/features.md | 0 | 0 | 26 |
+| part-0-front/features.md | 0 | 0 | 27 |
 | part-0-front/goals-duties-cost.md | 0 | 0 | 2 |
 | part-1-chat/canvas/00-about.md | 11 | 1 | 4 |
 | part-1-chat/canvas/close.md | 5 | 0 | 0 |
@@ -158,9 +158,12 @@ Things: 23. Actions: 98. Rules: 1076 (decided 618, removed 159, today 242, unkno
 | part-7-contracts/obj-lb-contract-review-clause/restore-original.md | 1 | 1 | 1 |
 | part-7-contracts/obj-lb-document-version/00-about.md | 1 | 0 | 0 |
 | part-7-contracts/obj-lb-document-version/finish-review.md | 3 | 4 | 2 |
-| part-9-settings/feature-settings-app.md | 0 | 0 | 3 |
+| part-9-settings/feature-settings-app.md | 0 | 0 | 5 |
+| part-9-settings/ai-agent-user-setting/00-about.md | 3 | 1 | 3 |
+| part-9-settings/ai-agent-user-setting/save-profile-field.md | 5 | 1 | 1 |
 | part-9-settings/legal-intake-settings/00-about.md | 1 | 0 | 4 |
 | part-9-settings/legal-intake-settings/legal-intake-create-request.md | 22 | 1 | 7 |
+| part-9-settings/legal-intake-settings/save-company.md | 6 | 1 | 0 |
 | screens/part-1-chat.md | 0 | 0 | 6 |
 | conventions/deleted-link.md | 3 | 0 | 1 |
 | conventions/messages.md | 2 | 0 | 1 |
@@ -173,6 +176,7 @@ Things and actions the code has and this book leaves out on purpose. Each row co
 
 | id | what | reason | page |
 |---|---|---|---|
+| ai-agent-user-setting.legal-intake-save-profile | save the signed-in person's profile | not-written: `Legal Intake \| Save Profile` (`6afab75de73a62468def1807`) is exported but nothing calls it; `Legal Intake \| Save Settings` saves the profile instead (ai-agent-user-setting.save-profile-field). Finding F-2026-11-16-329320 asks to retire it or give it a use | part-0-front/features.md |
 | chargepoint-document-text | the text of a document, kept by the older ChargePoint legal app | not-written: no app code reads or writes it. Only the old `Chargepoint \| Legal Use Case \| Sending Agreement for Analysis` automation reads it, beside the agent's `e_playbook`, and no screen of this app starts that automation | part-0-front/features.md |
 | chargepoint-legal-playbook-final | an older playbook store from the ChargePoint app | not-written: it has no link to Legal Brain's playbooks, and no app code reads it. Only the saved, not deployed, Ask Clavia v3 did. The PM decided to remove it once the Word add-in's agent reads Legal Brain's playbooks, under obj-lb-playbook.r.the-old-chargepoint-store-goes-after-the-move | part-0-front/features.md |
 | e-ai-agent-conversation-state | the platform's record of which agent is answering in a chat | not-written: `Legal Intake \| Update Draft` and `Legal Document \| Save Version` read one field of it to ask whether the agent is in that chat, and nothing in the app writes the row. The master chat answers under a name with nothing behind it | part-0-front/features.md |
@@ -185,6 +189,7 @@ Things and actions the code has and this book leaves out on purpose. Each row co
 | legal-document.legal-intake-after-turn | after one of Clavia's turns, list on the request the versions it named and the documents it made during that turn | not-written: the page is owed under [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md). It is the Intake agent's own hook on the end of a turn, so the surface that would start it is the master chat, where nothing answers at all — which is the first row of feat.chat-ask | part-0-front/features.md |
 | legal-document.legal-intake-signing | send an envelope for signature, record a signature or a decline, void an envelope, remind, resend, or change a signer | not-written: the page is owed under [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md). It also writes the request — it moves the status to Negotiation, Out for signature or Signed, moves the stage with it, and keeps the request's signature requests and signed count — and those fields are not lost with this row: legal-request.f.signed-count and legal-request.f.envelopes name them on [legal-request/00-about.md](../part-4-requests/legal-request/00-about.md). Signature is one of the seven request types, so a request can be raised for exactly this and find nothing that does it | part-0-front/features.md |
 | legal-document.save-version | name the document's editable doc as it stands as the next version, and list that version on the request | not-written: the page is owed under [dec.2026-10-30.intake-documents-back-in](../decisions/dec.2026-10-30.intake-documents-back-in.md). It is the only way a version is ever cut, and both the things that would call it are outside this run too: the doc editor inside the platform's own chat, and the end of one of Clavia's turns | part-0-front/features.md |
+| legal-intake-settings.legal-intake-save-settings | save one Settings › General field: the company name, or the signed-in person's full name, alias or instructions | not-written: one automation, `Legal Intake \| Save Settings` (`6afa18a6e8190f4d6232ac95`), does two jobs on two records, so the book writes it as two pages: legal-intake-settings.save-company for the company name on the settings row, and ai-agent-user-setting.save-profile-field for the profile on the person's own `ai_agent_user_setting` row | part-0-front/features.md |
 | legal-intake-settings.update | save one named part of the settings window's `design` column | not-written: in scope, and out of reach twice over, re-read against the merged code on 2026-10-30. `Legal Intake \| Settings` is deployed and its id `6adde3a9fabd1f57db8a6177` is in no file of `app/src`, so no callable names it, and the two Settings screens that show these values carry no control that could write — every switch on them is disabled and every box read-only. Reached, it would still write `design.<part>` while the create run reads the row's own columns, so the save would look as though it had worked and nothing Intake does would change. The Actions table on [legal-intake-settings/00-about.md](../part-9-settings/legal-intake-settings/00-about.md) says so in place of a page, and legal-intake-settings.conflict.switches-reach-nothing is where the screens half of it sits | part-0-front/features.md |
 | ms-addin-contract-review | the Word add-in's own review record | not-written: its one writer belongs to the dead `playbookanalysis` page, which nothing links to, and it reads Enterprise Brain's `e_playbook`, not ours | part-0-front/features.md |
 | ms-addin-contract-review.playbook-analyse-document | analyse a document against a playbook in the Word add-in | not-written: it is started only by the dead `playbookanalysis` page, so no screen a customer can reach starts it | part-0-front/features.md |
