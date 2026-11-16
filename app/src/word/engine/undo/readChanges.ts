@@ -10,9 +10,11 @@ export interface ClauseChanges {
   comments: Word.CommentCollection | null;
 }
 
+// [LB-632] each paragraph WITH its mark: a clause added after the document's last paragraph marks
+// that paragraph's mark as inserted, and an Undo that left it out left an empty paragraph behind
 function loadChanges(paragraphs: Word.Paragraph[], fields: string) {
   return paragraphs.map((para) => {
-    const changes = para.getTrackedChanges();
+    const changes = para.getRange('Whole').getTrackedChanges();
     changes.load(fields);
     return changes;
   });

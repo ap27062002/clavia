@@ -107,6 +107,9 @@ async function commit(run: RunContext, args: WriteArgs): Promise<Queued | ApplyR
 export async function writeAndVerify(run: RunContext, args: WriteArgs): Promise<ApplyResult> {
   const { located, word, edits } = args;
   const { spanS, spanE } = located.span;
+  // [LB-632] the region's start, taken BEFORE writing: a paragraph added after the document's last
+  // one takes that paragraph's mark, and the read back must still start at the clause
+  const start = located.region[0].getRange('Start');
   // the comment's place, taken BEFORE writing so it is a real position Word keeps up to date
   const anchor = run.mode.wantComment
     ? pointRange(word.target, paragraphAt(located, spanS), spanS, 'start').expandTo(
@@ -142,7 +145,7 @@ export async function writeAndVerify(run: RunContext, args: WriteArgs): Promise<
   try {
     const matches = await readBackMatches(
       run.context,
-      located.region[0],
+      start,
       last,
       edits.expectedAfter,
     );

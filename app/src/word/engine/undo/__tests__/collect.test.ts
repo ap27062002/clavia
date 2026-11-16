@@ -130,3 +130,31 @@ describe('sessionStartOnWordClock', () => {
     expect(sessionStartOnWordClock(origin, at('14:07:00'), at('13:40:00'))).toBe(at('14:04:00'));
   });
 });
+
+// LB-632: a clause added after the document's last paragraph leaves that paragraph's own mark
+// inserted, a change with no words. Word desktop stamps to the minute, so only changes that read
+// like the apply's own may be swept: the new mark counts only when the proposal adds paragraphs.
+describe('a paragraph mark the apply added', () => {
+  const AFTER = 'Each party keeps it secret.';
+  const ADDED = 'Customer shall pay all applicable taxes.';
+  const addTexts = (updated: string): UndoTexts => ({
+    originalText: AFTER,
+    updatedText: updated,
+    origSq: squashKey(AFTER),
+    propSq: squashKey(updated),
+  });
+  const minute = at('14:20:00');
+  const run = [change('Added', '\r', minute), change('Added', ADDED, minute)];
+
+  it('is the apply’s own when the proposal adds a paragraph, also on a minute clock', () => {
+    const trace: Trace = [];
+    const collected = collectOurs({ changes: run, texts: addTexts(`${AFTER}\n${ADDED}`), me: ME, sessionStart: at('13:40:00') }, true, trace);
+    expect(collected.ours.toSorted()).toEqual([0, 1]);
+  });
+
+  it('is never swept on a minute clock when the proposal adds no paragraph', () => {
+    const trace: Trace = [];
+    const collected = collectOurs({ changes: run, texts: addTexts(`${AFTER} ${ADDED}`), me: ME, sessionStart: at('13:40:00') }, true, trace);
+    expect(collected.ours).toEqual([1]);
+  });
+});
