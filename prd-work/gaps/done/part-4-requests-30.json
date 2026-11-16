@@ -124,5 +124,23 @@
   "found_by": "dev-loop LB-900",
   "hint": "Atlas ticket LB-900",
   "keep_near": ""
+ },
+ {
+  "id": "sibling-differs:feat.intake-list.scope.search.words-apart",
+  "kind": "sibling-differs",
+  "book_id": "feat.intake-list.scope.search",
+  "part": "part-4-requests",
+  "target_says": "one search box over the request number and the title, which reads the server after a pause in the typing. The row is silent on how several words are matched.",
+  "code_does": "the whole box went to the gated read as one searchField expression, which the storage read matches as one ICONTAINS run of letters, so two words that are not next to each other in the title ('Master Acme' for 'Master Services Agreement Acme') found nothing (Atlas LB-899, QA)",
+  "source": "fe:data/intakeRecords.ts \"each word is its own `ICONTAINS`\"",
+  "severity": "normal",
+  "slice": "slice.lb-899-intake-search-words-apart",
+  "feature": "feat.intake-list.scope.search",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-899: book missed: silent on word order; two-way door decided in the PR (every word, any order, in title or number); PM asked on LB-899",
+  "found_by": "dev-loop LB-899",
+  "hint": "Atlas ticket LB-899",
+  "keep_near": ""
  }
 ]

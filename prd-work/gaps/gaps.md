@@ -7,14 +7,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**385 confirmed, 0 still to check, 447 dropped.**
+**386 confirmed, 0 still to check, 447 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 380 |
+| normal | 381 |
 
 | kind | rows |
 |---|---|
@@ -26,7 +26,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | access | 17 |
 | stale-code | 7 |
 | missing-automation-file | 1 |
-| sibling-differs | 5 |
+| sibling-differs | 6 |
 
 | slice | rows |
 |---|---|
@@ -99,6 +99,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-894-drop-renewal-document-field | 1 |
 | slice.lb-895-896-missing-clause-at-its-place | 2 |
 | slice.lb-897-a-lost-run-answer-keeps-the-list | 1 |
+| slice.lb-899-intake-search-words-apart | 1 |
 | slice.lb-900-intake-due-no-due-date | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
@@ -257,7 +258,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 137 |
+| part-4-requests | 138 |
 | part-6-vault | 84 |
 | part-9-settings | 4 |
 | screens | 49 |
@@ -272,7 +273,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (380)
+## Confirmed: normal (381)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -509,6 +510,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-document-legal-document-lastedited-is | rule-differs | legal-document.f.last-edited | q.legal-document-last-edited-by, answered: lastEdited holds the platform user, written whenever a person saves a version. | No automation and no screen writes lastEdited. The version writer in Document Add records who made the version on the version only, and never sets lastEdited on the document. | be:entities/WORKFLOW_DEFINITION/6add049cf14ba609d4f92000_7.json "Map version = [n: n, name: vname" | slice.legal-document-reclaim-as-version |
 | seed:legal-document-the-deployed-send-picks | rule-differs | legal-request.f.envelopes | q.legal-request-signing-service-default, answered: DocuSign is the default, and nobody may send for signature until DocuSign is connected. | Signing v9 sends with Clavia e-sign when the caller names no service, and never checks that any service is connected. It then locks the documents and writes a sent-for-signature line. Nothing in the app calls this run yet. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_9.json "provider: str(p.provider) ?: 'clavia'" | slice.legal-request-signing |
 | seed:legal-request-status-stayed-new-unassigned | rule-differs | screen.requester-portal | feat.intake-requester-view.scope.status-words: the plain-language status the requester page shows never disagrees with the timeline (pm:request-2026-10-28.md "The status contradicted the activity"). | The requester page reads only the assignee: with no assignee it says Waiting to be picked up by legal. It never reads handling or delegatedTo, so a request a routing rule handed to Clavia (handling ai) still reads as not picked up, and its status stays New, since routing does not set the status. | fe:clavia/intake/RequesterPortal.tsx "Waiting to be picked up by legal" | slice.requester-portal-status-words |
+| sibling-differs:feat.intake-list.scope.search.words-apart | sibling-differs | feat.intake-list.scope.search | one search box over the request number and the title, which reads the server after a pause in the typing. The row is silent on how several words are matched. | the whole box went to the gated read as one searchField expression, which the storage read matches as one ICONTAINS run of letters, so two words that are not next to each other in the title ('Master Acme' for 'Master Services Agreement Acme') found nothing (Atlas LB-899, QA) | fe:data/intakeRecords.ts "each word is its own `ICONTAINS`" | slice.lb-899-intake-search-words-apart |
 | sibling-differs:legal-document.apply-suggestion.r.an-ask-card-applies-the-same-way.ask-card-no-original-wording | sibling-differs | legal-document.apply-suggestion.r.an-ask-card-applies-the-same-way | an Ask Clavia clause card applies the same way as a review card | when the agent sends no original_clause_text, the Ask card draws the whole clause as new words and greys out Apply with no reason shown (found by the LB-841 hunt) | fe:ask/clauseCard/ClauseCard.tsx "Boolean(card.originalText)" | slice.lb-841-ask-card-no-wording |
 | sibling-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.word-add-in-landed-write-shown-failed | sibling-differs | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | Apply puts the picked wording in place of the clause's words in the live doc, and mark the card applied with Undo | in the Word add-in, when the edit's write had already landed in the document but a later step (the font fix-up, or putting the reader's Track Changes setting back) then failed, the card said Failed even though the words were written (Atlas LB-844); the Word add-in's apply has no book page of its own (f.2026-11-13-word-ask-tab-has-no-book-page) | fe:word/engine/apply/run/writePhase.ts "a closing failure never says 'unchanged'" | slice.lb-844-applied-card-after-landed-write |
 | sibling-differs:legal-document.ask-in-pane.r.clavia-answers-from-the-document.word-search-misses-other-case | sibling-differs | legal-document.ask-in-pane.r.clavia-answers-from-the-document | Clavia reads the document and answers quoting it | in the Word add-in, the hosted word.js search tool (search_doc_text) matches case exactly, so a section title in capitals is not found and Clavia says the section is not in the contract (Atlas LB-819, Cority UAT, 14 Nov) | fe:word/bridge/wordTools.ts "which publishes itself as" | slice.lb-819-word-search-any-case |

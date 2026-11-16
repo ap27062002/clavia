@@ -2426,11 +2426,69 @@ export function requestSortBinding(sort: RequestSort | null | undefined): Storag
   ]
 }
 
+/** The fields one word of the search box is looked for in. */
+const REQUEST_SEARCH_FIELDS = ['properties.title', 'properties.number', 'properties.detail']
+/** A word that is a request number (`RQ-1107`), looked for in the number, not the title. */
+const REQUEST_NUMBER_WORD = /^rq-\d+$/i
+/** Quotes and punctuation around a word; a hyphen inside it (`RQ-1107`) stays. */
+const WORD_EDGES = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu
+/**
+ * The most words one search sends. Each word is its own filter on the server, so a pasted
+ * paragraph would make one read with hundreds of them; past 8 words a search has already
+ * narrowed to the request, and the rest are left out.
+ */
+const MAX_SEARCH_WORDS = 8
+
+/**
+ * What the Intake search box sends (feat.intake-list.scope.search, LB-899).
+ *
+ * Each word is taken without the quotes and punctuation around it ("Acme", -> Acme).
+ *
+ * ONE WORD goes as the server search, as it always has: the backend ORs `ICONTAINS` of the
+ * whole text across title, number and detail.
+ *
+ * TWO OR MORE WORDS cannot go that way: the server looks for the whole text as one run of
+ * letters, so "Master Acme" never found "Master Services Agreement Acme". Every word must
+ * match, in any order (a two-way door: the book is silent on word order). The server search
+ * takes one text and cannot AND words, and the gated read's `where` takes only single
+ * `{property, filter}` leaves, ANDed, with no OR group, so each word is its own `ICONTAINS`
+ * leaf: on the number when it is a request number (`RQ-1107`), on the title otherwise — the
+ * two fields the book names. A bare number (`1107`) is looked for in the title only, for the
+ * same reason: "number OR title" needs an OR the read does not take.
+ */
+export function requestSearch(query: string | undefined): {
+  search?: { fields: string[]; expression: string }
+  where: LeafFilter[]
+} {
+  const words = (query ?? '')
+    .split(/\s+/)
+    .map((w) => w.replace(WORD_EDGES, ''))
+    .filter(Boolean)
+    .slice(0, MAX_SEARCH_WORDS)
+  if (words.length === 0) return { where: [] }
+  if (words.length === 1) return { search: { fields: REQUEST_SEARCH_FIELDS, expression: words[0]! }, where: [] }
+  return {
+    where: words.map((w) => ({
+      property: REQUEST_NUMBER_WORD.test(w) ? 'properties.number' : 'properties.title',
+      filter: { operator: 'ICONTAINS', value: w },
+    })),
+  }
+}
+
+/** The whole filter one Intake read sends: the view and its filters, then each searched word. */
+export function requestReadWhere(
+  filters: RequestFilters,
+  me: Pick<SignedInUser, 'userId'>,
+  query: string | undefined,
+): LeafFilter[] {
+  return [...requestWhere(filters, me), ...requestSearch(query).where]
+}
+
 /**
  * One batch of intake, newest first by when the row was made (the Created on column), with
  * `id` last so a tie never repeats or skips a row across batches (asked 2026-11-02).
  *
- * The search box is a SERVER search over title, number and detail.
+ * The search box is a SERVER search over title, number and detail; see `requestSearch`.
  */
 export function useRequestsPage(args: {
   filters: RequestFilters
@@ -2441,10 +2499,8 @@ export function useRequestsPage(args: {
 }): UseDataResult<RequestRow[]> {
   const { filters, page, query } = args
   const me = useSignedInUser()
-  const where = useMemo(() => requestWhere(filters, me), [filters, me])
-  const search = query?.trim()
-    ? { fields: ['properties.title', 'properties.number', 'properties.detail'], expression: query.trim() }
-    : undefined
+  const where = useMemo(() => requestReadWhere(filters, me, query), [filters, me, query])
+  const search = requestSearch(query).search
   const sort = requestSortBinding(args.sort)
   const result = useLegalRead<LegalRequestRow[]>(
     'intake-requests',
