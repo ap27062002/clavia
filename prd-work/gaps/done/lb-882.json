@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.a-failed-read-says-what-to-do.useful-line",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.nothing-matches-says-why",
+  "part": "part-6-vault",
+  "target_says": "a failed read of the list shows a title and a line on what to do, with Retry, never the server's own raw refusal text",
+  "code_does": "the error state's second line was `first?.reason`, which is only ever `parseListAnswer`'s own generic refusal fallback (\"The Repository could not be read.\") -- never a real, distinct reason from the server -- so the screen read \"The Repository could not be loaded\" and \"The Repository could not be read.\" together, a technical restatement rather than something useful to do (Atlas LB-882, Hitansh Chandra)",
+  "source": "fe:clavia/repository/RepositoryListScreen.tsx \"line={first?.reason || 'Try again in a moment.'}\"",
+  "severity": "normal",
+  "slice": "slice.lb-882-repository-error-state-wording",
+  "feature": "feat.repository-list.scope.table",
+  "level": "",
+  "status": "confirmed",
+  "reason": "book error: the book never named this screen's error-state wording (legal-repository-document.r.nothing-matches-says-why covers an empty RESULT, not a failed READ; proof.repository-a-failed-read-and-a-re-sort requires only an error line, no exact words). Hitansh Chandra decided it on the ticket: title 'Couldn't load the Repository', line 'Check your connection and try again. If it keeps happening, contact your admin.', Retry unchanged -- a two-way UI-copy door (no stored shape, no message to a real person, no money, law or privacy), carried into the book as a new rule in this same PR's chg.md.",
+  "found_by": "dev-loop LB-882",
+  "hint": "",
+  "keep_near": ""
+ }
+]
