@@ -522,12 +522,15 @@ function ConnectedList() {
   }
 
   const downloadGroup = async (g: RepositoryGroup) => {
+    // A group's .zip is built on the server and can take real time; say so at once, the same
+    // way a single document's download does, instead of showing nothing until it is ready
+    // (legal-repository-document.download-group, LB-883).
+    toast(`Downloading ${groupName(group, g)}.zip`)
     const res = await runDownload({ op: 'group', groupBy: group, group: g.value, filters, search: query, today })
     if (!res.ok) {
       toast.error(res.error)
       return
     }
-    toast(res.message || `Downloading ${res.fileName}`)
     await saveFromUrl(res.url, res.fileName)
   }
 
