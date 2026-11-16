@@ -4,7 +4,7 @@ import type { ReviewClauseRow } from '@/data/contracts';
 
 import { withAppliedPositions } from '../appliedPositions';
 import { withPlaybookOptions } from '../playbookOptions';
-import { addPlaceLabel, NO_WORDING_TO_ADD, toAddEngineClause, toReviewedClause } from '../reviewClauses';
+import { addPlaceLabel, afterAddUndone, NO_WORDING_TO_ADD, toAddEngineClause, toReviewedClause } from '../reviewClauses';
 import { toReviewClauseFromRow } from '../reviewClauseRows';
 import { addPointFor, nextNumber, type NumberedParagraph } from '../sectionNumbers';
 import { toPlaybookClause } from '../storedPlaybook';
@@ -204,5 +204,29 @@ describe('the apply that adds it', () => {
   it('names the place in the card', () => {
     expect(addPlaceLabel({})).toBe('Add at the end of the document');
     expect(addPlaceLabel({ number: '2', title: 'Services' })).toBe('Add after 2 Services');
+  });
+});
+
+describe('a clause added after another added clause, once that one is undone', () => {
+  const record = (over: Record<string, string>) => ({ status: 'verified', level: 'success' as const, code: 'done', reason: '', diag: '', ...over });
+
+  it('follows what the undone clause followed, so its own Undo still finds it', () => {
+    const taxes = record({ addAfter: 'Each party keeps it secret.', addText: '2.4 Customer pays taxes.' });
+    const audit = record({ addAfter: '2.4 Customer pays taxes.', addText: '2.5 Supplier may audit.' });
+    expect(afterAddUndone({ audit }, taxes)).toEqual({ audit: { ...audit, addAfter: 'Each party keeps it secret.' } });
+  });
+
+  it('reads the last paragraph of wording added over several', () => {
+    const ip = record({ addAfter: 'Fees are due monthly.', addText: 'Intellectual Property\nNo licence is granted.' });
+    const audit = record({ addAfter: 'No licence is granted.', addText: 'Supplier may audit.' });
+    expect(afterAddUndone({ audit }, ip).audit?.addAfter).toBe('Fees are due monthly.');
+  });
+
+  it('leaves every other record as it was', () => {
+    const taxes = record({ addAfter: 'A.', addText: 'B.' });
+    const term = record({ paragraph: '3' });
+    const other = record({ addAfter: 'Z.', addText: 'Y.' });
+    expect(afterAddUndone({ term, other }, taxes)).toEqual({ term, other });
+    expect(afterAddUndone({ term }, undefined)).toEqual({ term });
   });
 });

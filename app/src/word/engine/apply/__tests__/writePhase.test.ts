@@ -10,13 +10,17 @@ interface FakeDoc {
   paras: FakeParagraph[];
 }
 
+interface FakeRange {
+  at: number;
+  /** a range's own start, as Word's Range.getRange('Start'): the read back starts from it (LB-632) */
+  getRange: () => FakeRange;
+  expandTo: (other: { at: number }) => { paragraphs: { items: FakeParagraph[]; load: () => void } };
+}
+
 interface FakeParagraph {
   at: number;
   getReviewedText: () => { readonly value: string };
-  getRange: () => {
-    at: number;
-    expandTo: (other: { at: number }) => { paragraphs: { items: FakeParagraph[]; load: () => void } };
-  };
+  getRange: () => FakeRange;
 }
 
 function paragraph(doc: FakeDoc, at: number): FakeParagraph {
@@ -27,11 +31,16 @@ function paragraph(doc: FakeDoc, at: number): FakeParagraph {
         return doc.texts[at];
       },
     }),
-    getRange: () => ({
-      at,
-      expandTo: (other) => ({
-        paragraphs: { items: doc.paras.slice(at, other.at + 1), load: () => undefined },
-      }),
+    getRange: () => rangeAt(doc, at),
+  };
+}
+
+function rangeAt(doc: FakeDoc, at: number): FakeRange {
+  return {
+    at,
+    getRange: () => rangeAt(doc, at),
+    expandTo: (other) => ({
+      paragraphs: { items: doc.paras.slice(at, other.at + 1), load: () => undefined },
     }),
   };
 }

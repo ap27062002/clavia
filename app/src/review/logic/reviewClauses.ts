@@ -1,4 +1,4 @@
-import type { EngineClause } from '@/word/engine/types'
+import type { ClauseRecord, ClauseRecords, EngineClause } from '@/word/engine/types'
 import type {
   ClauseDetail,
   ClausePosition,
@@ -169,6 +169,25 @@ export function toAddEngineClause(clause: ReviewClause, after: string, wording: 
     proposedText: `${after}\n${wording}`,
     ...(clause.summary ? { rationale: clause.summary } : {}),
   }
+}
+
+/**
+ * The records once an added clause is undone (LB-632), `undone` being its record from before the
+ * Undo: another clause added straight after it now follows what it followed, so that clause's Undo
+ * still finds its place. Two missing clauses with no place both go at the end, the second after the first.
+ */
+export function afterAddUndone(records: ClauseRecords, undone: ClauseRecord | undefined): ClauseRecords {
+  if (typeof undone?.addAfter !== 'string' || typeof undone.addText !== 'string') return records
+  const lastLine = undone.addText.split('\n').map((line) => line.trim()).filter(Boolean).at(-1)
+  if (!lastLine) return records
+  const { addAfter } = undone
+  return Object.fromEntries(
+    Object.entries(records).map(([id, record]) =>
+      typeof record.addAfter === 'string' && record.addAfter.trim() === lastLine
+        ? [id, { ...record, addAfter }]
+        : [id, record],
+    ),
+  )
 }
 
 export function toEngineClause(clause: ReviewClause): EngineClause {

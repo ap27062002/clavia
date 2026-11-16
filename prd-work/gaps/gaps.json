@@ -8651,6 +8651,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.undo-suggestion.r.undo-takes-the-apply-back.missing-clause-added-at-the-end",
+   "kind": "rule-differs",
+   "book_id": "legal-document.undo-suggestion.r.undo-takes-the-apply-back",
+   "part": "part-4-requests",
+   "target_says": "Undo shall put the clause's words back as they were before the apply, with no exception for where the clause sits in the document",
+   "code_does": "at the end of the document, where a clause the run gave no place goes (legal-document.apply-suggestion.r.where-a-missing-clause-goes), Word marks the last paragraph's own mark as inserted; the add's read-back started from the wrong paragraph and said 'mismatch', Undo read each paragraph without its mark and left an empty paragraph behind, and a second clause added right after the first lost its own place once the first was undone (Atlas LB-632, Nishtha Sharma, QA, 15 Nov 2026)",
+   "source": "fe:word/engine/undo/readChanges.ts \"each paragraph WITH its mark: a clause added after the document's last paragraph marks\"",
+   "severity": "normal",
+   "slice": "slice.lb-632-undo-of-a-clause-added-at-the-end",
+   "feature": "feat.request-doc-playbook-ask.scope.missing-clause-card",
+   "level": "",
+   "status": "confirmed",
+   "reason": "code error: the book already says Undo puts the clause's words back as they were before the apply, with no exception for the document's end. The code did not follow it there: Apply's read-back, Undo's reject and Undo's classifier all assumed a tracked-change mark sits on the same paragraph as the content it belongs to, which Word breaks at the document's own last paragraph. Missed by write-proofs: its proof rows for legal-document.apply-suggestion.r.where-a-missing-clause-goes and legal-document.undo-suggestion.r.undo-takes-the-apply-back covered only a middle-of-document insert (x.ana-inserts-after-9-2), never the end-of-document example (x.no-place-found) pm:answers.md names. Fixed by commit b6db2b26 (writePhase.ts, verify.ts, readChanges.ts, collect.ts, reviewClauses.ts, useWordActions.ts); stop-repeat todo.276069",
+   "found_by": "dev-loop LB-632",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-email.log-reply.r.a-docx-reply-offers-a-new-version",
    "kind": "rule-differs",
    "book_id": "legal-email.log-reply.r.a-docx-reply-offers-a-new-version",

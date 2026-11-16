@@ -4,7 +4,7 @@ import type { ClauseRecords, EngineOutcome } from '@/word/engine/types'
 import { clearsRecord } from '@/word/engine/undo/messages'
 import { applyCardStateFor, unappliedCodesIn } from '@/word/unapplied/unapplied'
 import type { ReviewClause } from '../logic/reviewClauses'
-import { selectedOption, toAddEngineClause, toEngineClause } from '../logic/reviewClauses'
+import { afterAddUndone, selectedOption, toAddEngineClause, toEngineClause } from '../logic/reviewClauses'
 import { type AcceptButtonState, acceptStateOf, appliedIn, appliedWithoutTracking, keepApplyTrace } from '../logic/wordRecords'
 import type { ApplyMode } from '../types'
 import { useEventCallback } from './useEventCallback'
@@ -88,7 +88,9 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
       typeof added?.addAfter === 'string' && typeof added.addText === 'string'
         ? toAddEngineClause(clause, added.addAfter, added.addText)
         : toEngineClause(clause)
-    const outcome = await host.undo({ clause: engine, records: before })
+    const undone = await host.undo({ clause: engine, records: before })
+    // a clause added straight after this one now follows what this one followed (LB-632)
+    const outcome = clearsRecord(undone.code) ? { ...undone, records: afterAddUndone(undone.records, before[clauseId]) } : undone
     settle(outcome, before)
     // the same rule that keeps the record keeps the card saying "Applied"
     return clearsRecord(outcome.code)

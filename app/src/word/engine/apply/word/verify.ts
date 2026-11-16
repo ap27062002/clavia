@@ -10,10 +10,14 @@ async function readRegion(context: Word.RequestContext, region: Word.Paragraph[]
   return probe.map((result) => cleanReviewed(result.value)).join('\n');
 }
 
-/** The clean text from `first` to `last`, read the way STEP 12 reads it. */
+/**
+ * The clean text from `first` to `last`, read the way STEP 12 reads it. `first` may be the start of
+ * the region taken before the write: a clause added after the document's last paragraph moves that
+ * paragraph's mark onto the new one, and a read from the paragraph then starts at the new one (LB-632).
+ */
 async function readThrough(
   context: Word.RequestContext,
-  first: Word.Paragraph,
+  first: Word.Paragraph | Word.Range,
   last: Word.Paragraph,
 ) {
   const whole = first.getRange('Start').expandTo(last.getRange('End'));
@@ -67,7 +71,7 @@ export async function probeAfterFailure(
  */
 export async function readBackMatches(
   context: Word.RequestContext,
-  first: Word.Paragraph,
+  first: Word.Paragraph | Word.Range,
   last: Word.Paragraph,
   expectedAfter: string,
 ): Promise<boolean> {

@@ -52,6 +52,8 @@ export function sessionStartOnWordClock(origin: number, wordNow: number, browser
   return origin + (wordNow - browserNow) - SESSION_SLACK_MS;
 }
 
+const lineCount = (text: string) => String(text || '').split(/\r\n?|\n/).filter((line) => line.trim()).length;
+
 const isForeign = (author: string, me: string | null) => Boolean(me && author && author !== me);
 const ratio = (words: string[], reference: string[]) =>
   lcsLenCapped(words, reference) / words.length;
@@ -70,8 +72,13 @@ export function classifyChange(change: ChangeInfo, texts: UndoTexts, position: n
   const reference = isInsert ? propKeys : origKeys;
   const other = isInsert ? origKeys : propKeys;
   const hasText = Boolean(squashKey(collapse(change.text)));
+  // [LB-632] a paragraph mark alone, inserted where the proposal has more paragraphs than the
+  // original: the apply's own new paragraph, left to the timestamp like a change with no words
+  const newParagraph =
+    isInsert && !hasText && lineCount(texts.updatedText) > lineCount(texts.originalText);
   const fits =
-    hasText && (words.length === 0 || (reference.length > 0 && ratio(words, reference) >= 0.6));
+    newParagraph ||
+    (hasText && (words.length === 0 || (reference.length > 0 && ratio(words, reference) >= 0.6)));
   const strong = fits && words.length > 0 && (other.length === 0 || ratio(words, other) < 0.6);
   return { position, fits, strong, when: change.when };
 }
