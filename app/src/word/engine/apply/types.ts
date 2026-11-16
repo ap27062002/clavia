@@ -22,6 +22,8 @@ export interface ApplyResult {
   paragraphIndex?: number;
   srcHash?: string;
   tracked?: boolean;
+  /** The clause's paragraphs as the read-back found them, as keys: Undo refuses once they differ (B1.11). */
+  afterKeys?: string[];
 }
 
 /** One document paragraph as the locator reads it: displayed text (struck words fused in) and clean text. */

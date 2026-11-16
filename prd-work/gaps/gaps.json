@@ -7877,6 +7877,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-add-in-had-no-changed-since-check",
+   "kind": "rule-differs",
+   "book_id": "legal-document.apply-suggestion.r.a-changed-clause-is-refused",
+   "part": "part-4-requests",
+   "target_says": "if the clause's paragraph changed in the live doc after the run or Clavia read it (someone typed in it, accepted a change in it, or applied to it first), then the system shall refuse the apply with the Doc API's paragraph guard, overwrite nothing, and the card shall say the clause changed since and offer Re-run",
+   "code_does": "the Word add-in's own Apply located a clause by a fuzzy word match only, with no check against what the playbook run (or Clavia) actually read there; a few extra typed-in words still matched, so Apply wrote the proposal over them and the card said Applied (Atlas case B1.11/H7, Sujal Aggarwal, QA, real Word on the web, 16 Nov 2026: '9.2 Notices' typed in after the run, Apply wrote over it, the typed words left after the new wording, card said Applied). legal-document.undo-suggestion.r.a-changed-clause-is-not-undone broke the same way: Undo had no check that the applied paragraphs still read as the apply left them, so it could overwrite a change made after the apply too",
+   "source": "fe:word/engine/apply/run/locatePhase.ts \"the clause's paragraphs no longer read as they did then (typed in, a change accepted, applied to first) is refused with code changed-since: nothing is written\"",
+   "severity": "normal",
+   "slice": "slice.b1-11-a-changed-clause-is-refused",
+   "feature": "feat.request-doc-playbook-ask.scope.missing-clause-card",
+   "level": "",
+   "status": "confirmed",
+   "reason": "code error: the book already says a changed clause is refused by Apply (legal-document.apply-suggestion.r.a-changed-clause-is-refused) and by Undo (legal-document.undo-suggestion.r.a-changed-clause-is-not-undone), with the Doc API's paragraph guard named as the mechanism on the web request page; the Word add-in had no guard of its own at all for either rule, so a clause edited in real Word between the run and Apply (or between Apply and Undo) was silently overwritten. Missed by prove [card]: proof.a-changed-clause-is-not-overwritten, proof.a-clause-applied-to-first-is-not-overwritten, proof.undo-after-the-words-changed-is-refused and proof.undo-after-an-accept-is-refused are written and agreed in prd/proofs.md, but every one of their given/when/then steps runs through the request page's own screen.request-doc-playbook controls; none has ever been run against the Word add-in (dec.2026-11-10.the-word-add-in-is-the-reference names Word as the reference implementation for apply/undo), so the Word-side gap these same 4 proofs would have caught went unseen. Fixed by commit 5c72e05a (locatePhase.ts, writePhase.ts, verify.ts, runUndo.ts, types.ts, outcome/messages.ts, outcome/record.ts, undo/messages.ts, undo/types.ts, UnappliedCard.tsx, unapplied.ts, SuggestionCard.tsx, PlaybookReviewScreen.tsx, store.ts, useReviewSession.ts, useWordActions.ts); stop-repeat todo.866518",
+   "found_by": "dev-loop B1.11",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-track-changes-left-wrong",
    "kind": "rule-differs",
    "book_id": "legal-document.apply-suggestion.r.a-changed-clause-is-refused",

@@ -1,5 +1,6 @@
 /// <reference types="office-js" />
 import { invisible, squash } from '../../text/normalize';
+import { textHash } from '../outcome/trace';
 import { cleanReviewed } from './readDocument';
 
 export type Landed = true | false | 'partial' | null;
@@ -20,16 +21,36 @@ async function readThrough(
   first: Word.Paragraph | Word.Range,
   last: Word.Paragraph,
 ) {
+  return (await readThroughLines(context, first, last)).join('\n');
+}
+
+/** The same read, one clean text per paragraph. */
+export async function readThroughLines(
+  context: Word.RequestContext,
+  first: Word.Paragraph | Word.Range,
+  last: Word.Paragraph,
+): Promise<string[]> {
   const whole = first.getRange('Start').expandTo(last.getRange('End'));
   const now = whole.paragraphs;
   now.load('items');
   await context.sync();
   const texts = now.items.map((paragraph) => paragraph.getReviewedText('Current'));
   await context.sync();
-  return texts.map((result) => cleanReviewed(result.value)).join('\n');
+  return texts.map((result) => cleanReviewed(result.value));
+}
+
+/**
+ * [B1.11] One key per non-empty paragraph, for "does the clause still read as the apply left it?":
+ * whitespace, quote and dash style aside, as a hash, so the record keeps no wording.
+ */
+export function paragraphKeys(lines: string[]): string[] {
+  return lines.map((line) => squash(invisible(line))).filter(Boolean).map(textHash);
 }
 
 const same = (a: string, b: string) => squash(invisible(a)) === squash(invisible(b));
+
+/** Whether two texts read the same, whitespace, quote and dash style aside: STEP 12's test. */
+export const sameText = same;
 
 /**
  * [C-03b] After a rejected write, re-read the clause: did the edit land (true), was nothing written

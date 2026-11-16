@@ -11,6 +11,7 @@ import {
   regionFor,
 } from '../locate/ties';
 import type { ApplyResult, Candidate, DocParagraph, LineInfo } from '../types';
+import { invisible, squash } from '../../text/normalize';
 import { breakBySelection, hasPendingRedlines, readParagraphs } from '../word/readDocument';
 import { movedSinceLastApply, type RunContext } from './runContext';
 
@@ -146,6 +147,14 @@ async function checkSpan(
       reason: `already applied to paragraph ${String(moved + 1)}; this time the wording matched paragraph ${String(first + 1)}`,
     };
   }
+  if (changedSinceRun(run, span.region)) {
+    trace.add('changedSinceRun', 'REFUSED');
+    return {
+      status: 'preflight-failed',
+      code: 'changed-since',
+      reason: 'The clause changed in the document since the playbook ran',
+    };
+  }
   const region = span.region.map((paragraph) => paragraphs[paragraph.index]);
   if (!run.canReview && (await hasPendingRedlines(run.context, region))) {
     return {
@@ -156,6 +165,27 @@ async function checkSpan(
   }
   const lastAt = span.region.findIndex((paragraph) => paragraph.index === paragraphs.length - 1);
   return { lines, span, region, lastInDoc: lastAt < 0 ? undefined : lastAt };
+}
+
+// the codes of an apply that wrote into the document: the clause then reads as that apply left it
+const WROTE = new Set(['done', 'done-untracked', 'comment-only', 'mismatch']);
+
+/**
+ * [B1.11] The clause's paragraphs no longer read as the run read them: someone typed in one,
+ * accepted a change in it, or another apply wrote in it first. Only when the pane still holds the
+ * document the run read; never for a clause this pane already wrote (its own apply changed it), nor
+ * for an add, whose paragraph was read just now.
+ */
+function changedSinceRun(run: RunContext, region: DocParagraph[]): boolean {
+  const { documentAtRun, addsAfter, id } = run.clause;
+  if (!documentAtRun || addsAfter) return false;
+  const prior = run.records[id];
+  if (prior && WROTE.has(prior.code)) return false;
+  const atRun = squash(invisible(documentAtRun));
+  return region.some((paragraph) => {
+    const now = squash(invisible(paragraph.current));
+    return now.length > 0 && !atRun.includes(now);
+  });
 }
 
 export function isLocated(value: LocatedClause | ApplyResult): value is LocatedClause {

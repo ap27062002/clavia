@@ -5,7 +5,8 @@ export type UndoStatus =
   | 'untracked'
   | 'not-found'
   | 'unsafe'
-  | 'error';
+  | 'error'
+  | 'changed-since';
 
 /** What the Word part of the undo found and did, before it becomes an outcome. */
 export interface UndoResult {

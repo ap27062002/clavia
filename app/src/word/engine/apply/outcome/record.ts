@@ -43,6 +43,8 @@ export function buildOutcome({ clause, records, result, state }: OutcomeArgs): E
     paragraph: typeof result.paragraphIndex === 'number' ? result.paragraphIndex : null,
     titleAtApply: clause.title,
     srcHash: typeof result.srcHash === 'string' ? result.srcHash : null,
+    // the clause's paragraphs as left, as keys: Undo refuses once they read otherwise (B1.11)
+    ...(result.afterKeys?.length ? { afterKeys: result.afterKeys } : {}),
     edits: state.edits ?? '',
     // nothing of the other side's is accepted since LB-889; an older apply's record says how many were
     accepted: 0,

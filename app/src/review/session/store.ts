@@ -24,6 +24,11 @@ export interface ReviewSession {
   recordsByPlaybook: Record<string, ClauseRecords>
   /** Proposals the reader put away. Applied clauses are read from the records instead. */
   dismissedByPlaybook: Record<string, ReadonlySet<string>>
+  /**
+   * The document as each playbook's last run here read it: an apply to a clause whose paragraph
+   * no longer reads so is refused (B1.11). A review opened later, not run here, has none.
+   */
+  readingByPlaybook?: Record<string, string>
   watched?: RunWatch
   /** The playbook whose last run failed, and why, in words for the reader. */
   failedPlaybookId?: string
@@ -105,6 +110,12 @@ export function chooseSessionPlaybook(key: string, playbookId: string) {
   const session = getSession(key)
   if (session.playbookId === playbookId) return
   writeSession(key, { ...session, playbookId })
+}
+
+/** Keeps the document a run read, for the applies that follow it (B1.11). */
+export function keepSessionReading(key: string, playbookId: string, text: string) {
+  const session = getSession(key)
+  writeSession(key, { ...session, readingByPlaybook: { ...session.readingByPlaybook, [playbookId]: text } })
 }
 
 /** Puts a finished run's clauses into the session, whole, and ends the run. */
