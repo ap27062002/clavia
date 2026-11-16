@@ -49,6 +49,8 @@ export async function undoApply({ clause, records }: UndoArgs): Promise<UndoOutc
       title: clause.title,
       record,
       commentKeys: commentKeys(clause, record),
+      // an add's first line (LB-632): the paragraph after its anchor is its own (NEW 4)
+      ...(clause.addsAfter && clause.proposedText ? { addedFirstLine: clause.proposedText.split('\n')[1] ?? '' } : {}),
       ...(clause.paragraphIndex === undefined ? {} : { place: clause.paragraphIndex }),
     };
     const result = await runWord(async (context) => {

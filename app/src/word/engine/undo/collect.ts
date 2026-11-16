@@ -29,6 +29,12 @@ export interface Collected {
   ours: number[];
   formatOurs: number[];
   runWindow: TimeWindow | null;
+  /**
+   * Bare paragraph marks of mine from this session, where the proposal adds paragraphs: kept out
+   * of `ours`. Rejecting one joins its paragraph to the next, so it is rejected only where the next
+   * paragraph is left empty (NEW 3: rejecting it glued a clause added after to the one before).
+   */
+  bareMarks: number[];
 }
 
 interface Candidate {
@@ -36,6 +42,8 @@ interface Candidate {
   fits: boolean;
   strong: boolean;
   when: number;
+  /** a paragraph mark alone, inserted where the proposal adds paragraphs */
+  bare?: boolean;
 }
 
 interface TimeGroup extends TimeWindow {
@@ -80,7 +88,7 @@ export function classifyChange(change: ChangeInfo, texts: UndoTexts, position: n
     newParagraph ||
     (hasText && (words.length === 0 || (reference.length > 0 && ratio(words, reference) >= 0.6)));
   const strong = fits && words.length > 0 && (other.length === 0 || ratio(words, other) < 0.6);
-  return { position, fits, strong, when: change.when };
+  return { position, fits, strong, when: change.when, ...(newParagraph ? { bare: true } : {}) };
 }
 
 /** Changes sorted by time; one within SAME_RUN_MS of the previous joins its group. */
@@ -135,7 +143,10 @@ export function collectOurs(
   });
   const inSession = (cand: Candidate) =>
     sessionStart === null || Number.isNaN(cand.when) || cand.when >= sessionStart;
-  const fitAll = cands.filter((cand) => cand.fits);
+  const bareMarks = cands.filter((cand) => cand.bare && inSession(cand)).map((cand) => cand.position);
+  if (bareMarks.length) traceStep(trace, 'bareMarks', bareMarks.length);
+  const isBare = (cand: Candidate) => cand.bare === true;
+  const fitAll = cands.filter((cand) => cand.fits && !isBare(cand));
   // [P8][P13] never reject a redline made before this pane session, even if nothing else fits
   const fitting = fitAll.filter(inSession);
   if (!fitting.length && fitAll.length) traceStep(trace, 'session', 'stale-skipped');
@@ -145,7 +156,7 @@ export function collectOurs(
     // to reuse the proposal's words, so only the apply's own signature may be rejected
     const strong = fitting.filter((cand) => cand.strong);
     traceStep(trace, 'run', strong.length === fitting.length ? 'no-dates' : 'no-dates-strong');
-    return { ours: strong.map((cand) => cand.position), formatOurs: [], runWindow: null };
+    return { ours: strong.map((cand) => cand.position), formatOurs: [], runWindow: null, bareMarks };
   }
   const groups = groupByTime(fitting);
   const run = pickRun(groups);
@@ -162,7 +173,7 @@ export function collectOurs(
   // attorney typed in that minute too: only changes that read like the apply's work may be swept
   const coarse = isMinuteClock(fitting);
   if (coarse) traceStep(trace, 'clock', 'minute');
-  const sweep = coarse ? fitting : cands;
+  const sweep = coarse ? fitting : cands.filter((cand) => !isBare(cand));
   const ours = sweep.filter((cand) => within(cand, run)).map((cand) => cand.position);
   const runWindow = { t0: run.t0 - SAME_RUN_MS, t1: run.t1 + SAME_RUN_MS };
   const formatOurs = formats.filter((cand) => within(cand, runWindow)).map((cand) => cand.position);
@@ -175,5 +186,5 @@ export function collectOurs(
     '| in the apply run:',
     ours.length,
   );
-  return { ours, formatOurs, runWindow };
+  return { ours, formatOurs, runWindow, bareMarks };
 }

@@ -5,6 +5,8 @@ import { debugLog, errorText } from './trace';
 
 export interface ClauseChanges {
   proxies: Word.TrackedChange[];
+  /** Which of the clause's paragraphs each change is listed on, by position in `paragraphs`. */
+  paragraphOf: number[];
   changes: ChangeInfo[];
   hasDate: boolean;
   comments: Word.CommentCollection | null;
@@ -44,13 +46,14 @@ export async function readClauseChanges(
   const comments = canReview ? loadComments(regionRange) : null;
   await context.sync();
   const proxies = lists.flatMap((list) => list.items);
+  const paragraphOf = lists.flatMap((list, index) => list.items.map(() => index));
   const changes = proxies.map((change) => ({
     type: String(change.type || ''),
     text: change.text,
     author: change.author,
     when: hasDate ? changeTime(change) : NaN,
   }));
-  return { proxies, changes, hasDate, comments };
+  return { proxies, paragraphOf, changes, hasDate, comments };
 }
 
 // [P5] authorName is loaded so a counterparty comment carrying the same text is never deleted

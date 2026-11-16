@@ -146,15 +146,19 @@ describe('a paragraph mark the apply added', () => {
   const minute = at('14:20:00');
   const run = [change('Added', '\r', minute), change('Added', ADDED, minute)];
 
-  it('is the apply’s own when the proposal adds a paragraph, also on a minute clock', () => {
+  // NEW 3: rejecting a bare mark joins its paragraph to the next, so it is kept apart, for runUndo to
+  // reject only where the next paragraph is left empty
+  it('is the apply’s own when the proposal adds a paragraph, also on a minute clock, kept apart as a bare mark', () => {
     const trace: Trace = [];
     const collected = collectOurs({ changes: run, texts: addTexts(`${AFTER}\n${ADDED}`), me: ME, sessionStart: at('13:40:00') }, true, trace);
-    expect(collected.ours.toSorted()).toEqual([0, 1]);
+    expect(collected.ours).toEqual([1]);
+    expect(collected.bareMarks).toEqual([0]);
   });
 
   it('is never swept on a minute clock when the proposal adds no paragraph', () => {
     const trace: Trace = [];
     const collected = collectOurs({ changes: run, texts: addTexts(`${AFTER} ${ADDED}`), me: ME, sessionStart: at('13:40:00') }, true, trace);
     expect(collected.ours).toEqual([1]);
+    expect(collected.bareMarks).toEqual([]);
   });
 });

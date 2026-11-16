@@ -355,6 +355,26 @@ sources:
   - pm:answers.md "the next number after the clause it follows, in that clause's style"
 ```
 
+#### legal-document.apply-suggestion.r.a-second-add-goes-after-earlier-adds · A second missing clause named the same place as one already inserted
+**When** a run names the same place for two or more missing clauses (legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause), **the system shall** read the card's place as the run named it; whether an insert at that place, when another missing clause from the same run was already inserted there, goes in after the clause or clauses already there, with the next number, or some other way, is not decided.
+
+```rule
+id: legal-document.apply-suggestion.r.a-second-add-goes-after-earlier-adds
+ears: complex
+uses: []
+cases: []
+states: []
+level: main
+feature: feat.request-doc-playbook-ask.scope.missing-clause-card
+status: unknown
+decision: none
+questions: [q.legal-document-missing-clause-second-add-order]
+examples: [legal-document.apply-suggestion.x.a-second-add-after-the-first]
+proofs: []
+sources:
+  - pm:request-2026-11-16-second-add-order.md "two clauses sharing one number, with the second"
+```
+
 #### legal-document.apply-suggestion.r.a-missing-clause-with-no-drafted-wording · A missing clause the playbook drafted no wording for
 **If** the playbook drafted no wording for a missing clause (it holds only the positions in plain words), **then the system shall** show the row as today, its summary and View playbook clause, with the line "The playbook has no drafted wording for this clause.", and no Add.
 
@@ -699,6 +719,19 @@ then:
 proof: none
 ```
 
+```example
+id: legal-document.apply-suggestion.x.a-second-add-after-the-first
+rules: [legal-document.apply-suggestion.r.a-second-add-goes-after-earlier-adds]
+case: n/a: the happy path
+states: []
+given:
+  - a run named "Add after 3 Compelled Disclosure" for both "Term and Survival" and "Termination"; Ana already inserted "Term and Survival", which reads "4. Term and Survival"
+when: Ana inserts "Termination" too
+then:
+  - not decided: whether "Termination" goes after "4. Term and Survival" as "5. Termination" (Sujal Aggarwal's call, recommended) or some other way; q.legal-document-missing-clause-second-add-order is open
+proof: none
+```
+
 ## 4. Ripple
 | id | link | answer | what happens to the linked thing | rule | status | source |
 |---|---|---|---|---|---|---|
@@ -953,4 +986,17 @@ level: main
 who: the PM, Apoorva Ankit
 status: answered
 answer: option A — pm:answers.md "Apply never accepts the other side's changes: they stay marked, and Undo puts the document back exactly". Apoorva Ankit, Atlas LB-889, 16 Nov 2026, replying "A" to the question of the two options above. Recorded as dec.2026-11-16.apply-leaves-their-changes-as-they-are.
+```
+
+```question
+id: q.legal-document-missing-clause-second-add-order
+blocks: [legal-document.apply-suggestion.r.a-second-add-goes-after-earlier-adds]
+ask: QA, real Word on the web (NDA copy C, 16 Nov 2026): a run named one place, "Add after 3 Compelled Disclosure", for two missing clauses. Ana inserted "Term and Survival" first, as "4. Term and Survival"; inserting "Termination" next put it BEFORE "Term and Survival" and also as "4.", so two clauses shared one number and the later one landed ahead of the earlier. What should a second add at a place that already has an earlier add do?
+options: [it goes after the clause(s) already added there, with the next number, never before them and never reusing a number (recommended); it goes exactly where the run named, ahead of any clause already added there; the card refuses the add until the earlier one is accepted or rejected]
+recommended: it goes after the clause(s) already added there, with the next number, never before them and never reusing a number
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM, Apoorva Ankit
+status: open
 ```

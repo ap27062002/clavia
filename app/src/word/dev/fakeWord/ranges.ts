@@ -170,20 +170,21 @@ abstract class FakeRangeLike extends FakeObject {
     if (where === 'Before' || where === 'Start') {
       firstChar = doc.insertText(paragraph.start, '\r', doc.writer(), style).start;
       if (words) doc.insertText(firstChar, words, undefined, style);
-    } else if (paragraph.mark === doc.length - 1) {
-      // nothing may follow the last paragraph mark, so the new mark goes in front of it. In Word that
-      // new mark is the old last paragraph's own, shown as inserted, and the new paragraph keeps the
-      // document's last mark: the old paragraph stays the same paragraph (its handle does not move)
+    } else {
+      // As Word on the web does, anywhere in the document (probed in Script Lab, 16 Nov): the new
+      // mark is the paragraph's OWN, shown as inserted ("Added" with no text, listed on it), and the
+      // new paragraph keeps the paragraph's old mark; the paragraph keeps its handle. A paragraph
+      // that ends in an insertion of the same author takes the new mark into that insertion, as
+      // Word joins them: a second paragraph added after an added one lists no bare mark of its own.
       const at = doc.insertText(paragraph.mark, '\r', doc.writer(), style).start;
       const inserted = doc.chars[at]!;
-      const last = doc.chars[doc.length - 1]!;
-      doc.chars[at] = last;
-      doc.chars[doc.length - 1] = inserted;
-      [last.ins, inserted.ins] = [inserted.ins, last.ins];
+      const own = doc.chars[at + 1]!;
+      doc.chars[at] = own;
+      doc.chars[at + 1] = inserted;
+      const before = doc.chars[at - 1];
+      const joins = before && before.ch !== '\r' && before.ins && !before.del && before.ins.author === inserted.ins?.author;
+      [own.ins, inserted.ins] = [joins ? before.ins : inserted.ins, own.ins];
       firstChar = at + 1;
-      if (words) doc.insertText(firstChar, words, undefined, style);
-    } else {
-      firstChar = doc.insertText(paragraph.mark + 1, '\r', doc.writer(), style).start;
       if (words) doc.insertText(firstChar, words, undefined, style);
     }
     return new FakeParagraph(this.context, doc.markAt(firstChar))._self;
@@ -328,6 +329,8 @@ export class FakeParagraph extends FakeRangeLike {
     const style = () => this._mark.style ?? 'Normal';
     return {
       ...super._scalars(),
+      // a real paragraph answers false, as Word's does: getNextOrNullObject reads it (NEW 3)
+      isNullObject: () => false,
       text: () => {
         const span = this._spanOf();
         return doc.displayText(span.start, span.end);

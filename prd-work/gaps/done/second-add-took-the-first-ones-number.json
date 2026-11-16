@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number.second-add-at-the-same-place",
+  "kind": "rule-differs",
+  "book_id": "legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number",
+  "part": "part-4-requests",
+  "target_says": "an inserted clause takes the next number after the clause it follows, in that clause's style, with no exception for a second missing clause named at the same place as one already inserted",
+  "code_does": "before commit e184b9cb, a second missing clause named the same place as one already inserted went in exactly where the run named, ahead of the clause already there, with the same number (\"4. Termination\" before \"4. Term and Survival\", NDA copy C, 16 Nov 2026, Sujal Aggarwal, QA real Word on the web). The book never said what a second add at an already-used place should do, so this is a book gap, not a code gap: legal-document.apply-suggestion.r.a-second-add-goes-after-earlier-adds is now in the book, status unknown, with an open question for Apoorva Ankit (q.legal-document-missing-clause-second-add-order)",
+  "source": "fe:review/logic/sectionNumbers.ts \"export function afterEarlierAdds(\"",
+  "severity": "normal",
+  "slice": "slice.new3-4-undo-of-one-of-two-adds",
+  "feature": "feat.request-doc-playbook-ask.scope.missing-clause-card",
+  "level": "main",
+  "status": "confirmed",
+  "reason": "book error: the book was silent on a second missing clause named the same place as one already inserted. legal-document.apply-suggestion.r.where-a-missing-clause-goes and legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number only reasoned about one insert at a time, and legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause says nothing about two missing clauses from one run sharing a place -- the precondition both this slice's bugs share, already predicted as similar miss sm.14 of bug.undo-of-one-of-two-adds. Missed by write-prd's action-page-writer: it wrote the LB-632 rules for one insert at a time, from one round of PM answers, and never asked about a second add at an already-used place. Fixed through write-prd first (chg.2026-11-16.second-add-order): the new rule is unknown, with an open question for Apoorva Ankit, recommended option Sujal Aggarwal's call (a later add goes after the clauses already there, with the next number). The code (commit e184b9cb, afterEarlierAdds in app/src/review/logic/sectionNumbers.ts) already does the recommended thing, ahead of the PM's answer, because the bug was live; stop-repeat todo.921567",
+  "found_by": "QA Sujal Aggarwal, real Word on the web, NDA copy C, 16 Nov 2026",
+  "hint": "",
+  "keep_near": ""
+ }
+]

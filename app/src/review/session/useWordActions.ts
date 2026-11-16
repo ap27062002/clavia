@@ -5,6 +5,7 @@ import { clearsRecord } from '@/word/engine/undo/messages'
 import { applyCardStateFor, unappliedCodesIn } from '@/word/unapplied/unapplied'
 import type { ReviewClause } from '../logic/reviewClauses'
 import { addedText, afterAddUndone, selectedOption, toAddEngineClause, toEngineClause } from '../logic/reviewClauses'
+import { afterEarlierAdds } from '../logic/sectionNumbers'
 import { type AcceptButtonState, acceptStateOf, appliedIn, appliedWithoutTracking, keepApplyTrace } from '../logic/wordRecords'
 import type { ApplyMode } from '../types'
 import { useEventCallback } from './useEventCallback'
@@ -54,7 +55,9 @@ export function useWordActions({ host, clauses, records, onRecordsSettled, docum
   const engineClauseFor = async (clause: ReviewClause) => {
     if (!clause.addAt) return { engine: withReading(toEngineClause(clause)) }
     const wording = selectedOption(clause)?.wording.trim()
-    const point = wording && host.addPoint ? await host.addPoint(clause.addAt) : undefined
+    const found = wording && host.addPoint ? await host.addPoint(clause.addAt) : undefined
+    // after any clause already added at the same place, with the number after theirs (QA, 16 Nov)
+    const point = found ? afterEarlierAdds(found, records, clause.id) : undefined
     if (!wording || !point) return undefined
     const text = addedText(clause.title, wording, point)
     return {

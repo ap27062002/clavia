@@ -184,6 +184,42 @@ export function addPointFor(paragraphs: NumberedParagraph[], place: { number?: s
 }
 
 /**
+ * Where a missing clause goes when others were already added at its place (QA, 16 Nov: "Termination",
+ * placed after section 3 like "Term and Survival" added before it, went in before it and also took
+ * "4."): after the last of them, with the number after theirs ("5." after an added "4."). `records`
+ * are the pane's apply records; an added clause's record holds what it wrote (`addText`) and the
+ * paragraph it follows (`addAfter`). Undone adds have no record, so they count for nothing.
+ */
+export function afterEarlierAdds(
+  point: AddPoint,
+  records: Readonly<Record<string, object | undefined>>,
+  self: string,
+): AddPoint {
+  let at = point
+  const seen = new Set([self])
+  for (;;) {
+    const earlier = Object.entries(records)
+      .map(([id, record]) => [id, (record ?? {}) as { addAfter?: unknown; addText?: unknown }] as const)
+      .find(
+        ([id, record]) =>
+          !seen.has(id) &&
+          typeof record.addText === 'string' &&
+          typeof record.addAfter === 'string' &&
+          squash(record.addAfter) === squash(at.after),
+      )
+    if (!earlier) return at
+    const [id, record] = earlier
+    seen.add(id)
+    const lines = String(record.addText).split('\n').map((line) => line.trim()).filter(Boolean)
+    if (!lines.length) return at
+    // a number typed by hand follows theirs; a list number Word draws for the paragraph itself
+    const theirs = paragraphNumber({ text: lines[0]! })
+    const prefix = at.prefix && theirs ? restyle(lines[0]!, nextNumber(theirs)) : at.prefix
+    at = { ...at, after: lines.at(-1)!, index: at.index + lines.length, ...(prefix ? { prefix } : {}) }
+  }
+}
+
+/**
  * The next number written the way the clause before writes its own: "Section 4.2 " gives
  * "Section 4.3 ", "2.3. " gives "2.4. ", "2.3 " gives "2.4 " (LB-632).
  */

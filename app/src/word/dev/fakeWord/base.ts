@@ -170,6 +170,8 @@ export abstract class FakeObject {
   }
 
   _read(name: string): unknown {
+    // Word fills isNullObject in on any load: an object loaded for its text answers it too (NEW 3)
+    if (name === 'isNullObject' && !this._values.has(name) && this._values.size > 0) return false;
     if (!this._values.has(name)) throw notLoaded(name);
     return this._values.get(name);
   }

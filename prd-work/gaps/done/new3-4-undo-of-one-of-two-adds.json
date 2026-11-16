@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-document.undo-suggestion.r.undo-takes-an-insert-out.undo-of-one-of-two-adds-at-one-place",
+  "kind": "rule-differs",
+  "book_id": "legal-document.undo-suggestion.r.undo-takes-an-insert-out",
+  "part": "part-4-requests",
+  "target_says": "Undo of an inserted missing clause shall take the whole inserted clause back out and leave the clauses before and after it as they were, with no exception for a second clause added right after the first at the same place",
+  "code_does": "two missing clauses added at the same place (\"Add after 3 Compelled Disclosure\") as 3.1 then 3.2: undoing 3.1 alone glued 3.2 onto section 3's last paragraph (NEW 3); undoing 3.2 alone left an empty paragraph between 3.1 and section 4 (NEW 4), because a bare paragraph mark Word places on the paragraph before an added one was always rejected unconditionally, instead of only where doing so would not join or empty a paragraph that should stay (Sujal Aggarwal, QA, real Word on the web, 16 Nov 2026)",
+  "source": "fe:word/engine/undo/collect.ts \"fitAll = cands.filter((cand) => cand.fits && !isBare(cand))\"",
+  "severity": "normal",
+  "slice": "slice.new3-4-undo-of-one-of-two-adds",
+  "feature": "feat.request-doc-playbook-ask.scope.missing-clause-card",
+  "level": "",
+  "status": "confirmed",
+  "reason": "code error: the book already says Undo of an inserted missing clause leaves the clauses before and after it as they were, with no exception for a second clause added right after the first at the same place. The code did not follow it there: a bare paragraph mark Word places on the paragraph before a new one was always rejected, which joins the two paragraphs when the next one still holds words (NEW 3) and leaves an empty paragraph when it does not (NEW 4). Missed by dev-loop: LB-632's #706 fix (the earlier end-of-document undo fix) was built and tested against a fake Word that did not place tracked-change marks the way Word on the web does everywhere, and its tests, like this fix's own predecessor's, exercised only one added clause per place, never two back-to-back. Fixed by commit 19ee63bf (collect.ts, runUndo.ts, readChanges.ts, undoApply.ts, fakeWord/base.ts, fakeWord/ranges.ts); stop-repeat todo.249332",
+  "found_by": "QA Sujal Aggarwal, real Word on the web, 16 Nov 2026",
+  "hint": "",
+  "keep_near": ""
+ }
+]

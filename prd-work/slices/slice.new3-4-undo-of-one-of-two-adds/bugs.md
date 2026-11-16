@@ -1,0 +1,11 @@
+---
+slice: slice.new3-4-undo-of-one-of-two-adds
+kind: bugs
+---
+
+# Bugs: slice.new3-4-undo-of-one-of-two-adds
+
+| id | step | what | source | class | why missed | book change | stop repeat |
+|---|---|---|---|---|---|---|---|
+| bug.undo-of-one-of-two-adds | dev-loop | Two missing clauses added at the same place ("Add after 3 Compelled Disclosure") as 3.1 then 3.2. NEW 3: undoing 3.1 alone glued 3.2 onto section 3's last paragraph, because the bare paragraph mark Word left on the paragraph before the add was always rejected, which joins the two paragraphs. NEW 4: undoing 3.2 alone left an empty paragraph between 3.1 and section 4, because nothing removed the paragraph a rejected bare mark left behind | request | code | book is right: legal-document.undo-suggestion.r.undo-takes-an-insert-out; missed by dev-loop [card]: LB-632's #706 fix (the earlier end-of-document undo fix) was built and tested against a fake Word whose paragraph-insert placed the tracked-change mark only away from the document's last paragraph, never the way Word on the web actually places it everywhere (the mark on the paragraph BEFORE the new one, joined into an existing insertion when a second add follows one already added); its tests, and the tests of this fix's own predecessor, exercised only one added clause per place, never two of them back-to-back | n/a | todo.249332 |
+| bug.second-add-took-the-first-ones-number | dev-loop | A run named the same place ("Add after 3 Compelled Disclosure") for two missing clauses, "Term and Survival" and "Termination" (NDA copy C, 16 Nov 2026). Ana inserted "Term and Survival" first, as "4. Term and Survival". Inserting "Termination" next put it BEFORE "Term and Survival" and also as "4.": two clauses sharing one number, the second ahead of the first | request | book | write-prd action-page-writer: the action-page-writer wrote legal-document.apply-suggestion.r.where-a-missing-clause-goes and legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number for one insert at a time, from the PM's single round of answers on LB-632, and never asked what a second missing clause named at the same place as one already inserted does; legal-document.run-playbook.r.a-run-names-a-place-for-each-missing-clause is silent on two missing clauses from one run sharing a place too | chg.2026-11-16.second-add-order | todo.921567 |
