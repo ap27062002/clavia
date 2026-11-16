@@ -14,12 +14,15 @@
 .rp-bar-r .pb-find.pb-list-find { order: 0; margin: 0; }
 .rp-all .mx-dd-n { margin-left: 2px; }
 .rp-clear { margin-left: 6px; }
-/* Group: a stack picture before the word, a filled light button while grouped; Collapse all has
-   no filled square until the pointer is on it (legal-repository-document.r.the-group-button-shows-it-is-on) */
+/* Group: a stack picture before the word, bold text once a grouping is chosen — the same "on"
+   look a filter chip keeps (.mx-dd.is-on: no fill once its menu is closed, LB-851 16 Nov: "after
+   selecting group by option the Group Feature remains highlighted, it should not be. It should
+   behave like the filter options."); Collapse all has no filled square until the pointer is on it
+   (legal-repository-document.r.the-group-button-shows-it-is-on) */
 .rp-fold { width: 34px; height: 34px; display: grid; place-items: center; background: none; }
 .rp-group-ic { display: grid; width: 15px; height: 15px; color: var(--text-faint); }
 .rp-group-ic svg { width: 15px; height: 15px; }
-.rp-group.is-on { background: var(--bg-sunk); color: var(--text); font-weight: 500; box-shadow: none; }
+.rp-group.is-on { color: var(--text); font-weight: 500; }
 .rp-group.is-on .rp-group-ic { color: var(--text-soft); }
 .rp .btn[disabled] { opacity: .5; cursor: default; }
 
@@ -38,6 +41,14 @@
 /* ── the table ── */
 .rp-card .pb-td { min-width: 0; }
 .rp-card .pb-td > .pb-row-name, .rp-cut { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* One document with an unusually long name must not set the Name column's width for the whole
+   table: useFitColumns measures every row's intrinsic (max-content) width and takes the widest,
+   so one outlier otherwise stretches Name far past what any other row needs and crowds Type and
+   the columns after it into a cramped, uneven gap (LB-853 16 Nov: "the Name column is taking a
+   lot of space... lot of column gap between Name and Type"). The cap has to sit on the cell
+   itself (the grid item useFitColumns measures) — a max-width on the row-name span inside it is
+   not read back during `max-content` track sizing, so an over-long name still measured 400px+ wide. */
+.rp-card .rp-c-name.pb-td-name { max-width: 340px; }
 .rp-src-up { display: grid; place-items: center; width: 15px; height: 15px; color: var(--text-soft); }
 .rp-src-up svg { width: 15px; height: 15px; display: block; }
 .rp-fpop-src { display: grid; place-items: center; }

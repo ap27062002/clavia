@@ -82,19 +82,22 @@ export const GROUP_PICTURE_PATHS = {
 } as const
 
 /**
- * The Group button's picture, as the design draws it (LB-851, QA: "Wrong icon, please make it
- * similar to design"): two rounded boxes, one over the other, on a 16px grid. Not the three-layer
- * pile a type group's header keeps (legal-repository-document.r.the-group-button-shows-it-is-on).
+ * The Group button's picture, as the design draws it (LB-851, QA: "check the icons" 16 Nov): two
+ * rounded boxes, one over the other, on a 24px grid — the prototype's own numbers
+ * (repository.js RP_ROWS), not a rescale of them, so the stroke is exactly as bold as the design's
+ * (1.7 of 24, not a 16-grid approximation) and the gap between the boxes matches to the pixel.
+ * Not the three-layer pile a type group's header keeps (legal-repository-document.r.the-group-
+ * button-shows-it-is-on).
  */
 export const GROUP_BUTTON_BOXES = [
-  { x: 2.5, y: 2.75, width: 11, height: 4.5 },
-  { x: 2.5, y: 8.75, width: 11, height: 4.5 },
+  { x: 3.75, y: 4.1, width: 16.5, height: 6.75 },
+  { x: 3.75, y: 13.1, width: 16.5, height: 6.75 },
 ] as const
 
 export const GroupButtonIcon = () => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {GROUP_BUTTON_BOXES.map((b) => (
-      <rect key={b.y} {...b} rx="1.25" />
+      <rect key={b.y} {...b} rx="1.9" />
     ))}
   </svg>
 )

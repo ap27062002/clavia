@@ -48,6 +48,18 @@ describe('the Group toolbar (legal-repository-document.r.the-group-button-shows-
     expect(svg.match(/<rect /g)).toHaveLength(2)
     expect(svg).not.toContain('<path')
   })
+  // LB-851 again (Hitansh, 16 Nov: "Not resolved, check the icons"): the boxes' own numbers were
+  // a 16-grid rescale of the design's, which rounded the stroke about 15% bolder than the design's
+  // 1.7-of-24 (1.3 of 16 ≈ 1.95 of 24). Drawing the prototype's own 24-grid numbers verbatim
+  // (repository.js RP_ROWS) removes the rounding, in the geometry and the stroke alike.
+  it('draws the boxes on the design\'s own 24-grid, with its exact stroke (not a 16-grid rescale)', () => {
+    const svg = renderToStaticMarkup(createElement(GroupButtonIcon))
+    expect(svg).toContain('viewBox="0 0 24 24"')
+    expect(svg).toContain('stroke-width="1.7"')
+    const [top, bottom] = GROUP_BUTTON_BOXES
+    expect(top).toEqual({ x: 3.75, y: 4.1, width: 16.5, height: 6.75 })
+    expect(bottom).toEqual({ x: 3.75, y: 13.1, width: 16.5, height: 6.75 })
+  })
   it('names Collapse all and Expand all in the app tooltip, with no slow title', () => {
     const html = (anyShut: boolean) =>
       renderToStaticMarkup(createElement(TooltipProvider, null, createElement(FoldButton, { anyShut, onClick: () => {} })))
@@ -114,5 +126,39 @@ describe('a group header and its rows (legal-repository-document.r.a-group-heade
     expect(rule('.pb-tbody > .rp-grp:first-child::before')).toContain('display: none')
     // between two documents of one group, the line starts where they do (12px row inset + 46px)
     expect(rule('.pb-row.is-in-grp + .pb-row.is-in-grp::before')).toContain('left: 58px')
+  })
+})
+
+// LB-851 again (Hitansh, 16 Nov: "after selecting group by option the Group Feature remains
+// highlighted, it should not be. It should behave like the filter options."): a filter chip with
+// a value keeps bold text once its menu closes, never a filled background (.mx-dd.is-on in
+// clavia.css carries no `background`) — the Group button's own `.is-on` must match, not keep the
+// sunk fill it used to add on top.
+describe('the Group button once a grouping is chosen (legal-repository-document.r.the-group-button-shows-it-is-on)', () => {
+  const css = readFileSync(resolve(__dirname, 'repository.css'), 'utf8')
+  const rule = (sel: string) => css.split('\n').find((l) => l.startsWith(sel + ' {')) ?? ''
+
+  it('stays bold text with no background, the same "is-on" a filter chip keeps', () => {
+    const onRule = rule('.rp-group.is-on')
+    expect(onRule).toContain('color: var(--text)')
+    expect(onRule).toContain('font-weight: 500')
+    expect(onRule).not.toContain('background')
+    expect(onRule).not.toContain('box-shadow')
+  })
+})
+
+// LB-853 again (Hitansh, 16 Nov: "the Name column is taking a lot of space in the list view, and
+// there is lot of column gap between Name and Type"): useFitColumns measures every row's intrinsic
+// width and sizes the column to the widest one it finds (fitColumns.ts) — so a single document
+// with an unusually long name otherwise sets the Name column's width for the whole table, pushing
+// the other columns into a cramped, uneven gap. A cap on the cell itself (not a descendant: a
+// max-width on the row-name span inside it is not read back during `max-content` track sizing)
+// bounds what one outlier row can ask for.
+describe('the Name column does not balloon from one long document name (LB-853)', () => {
+  const css = readFileSync(resolve(__dirname, 'repository.css'), 'utf8')
+  const rule = (sel: string) => css.split('\n').find((l) => l.startsWith(sel + ' {')) ?? ''
+
+  it('caps the Name cell itself, the grid item useFitColumns measures', () => {
+    expect(rule('.rp-card .rp-c-name.pb-td-name')).toContain('max-width: 340px')
   })
 })
