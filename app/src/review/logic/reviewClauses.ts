@@ -156,6 +156,19 @@ export function addPlaceLabel(place: AddPlace): string {
 }
 
 /**
+ * The words an add writes (LB-632): the wording after its typed number; for a section of its own,
+ * the number and the clause's title on a line of their own first, unless the wording opens with the
+ * title already (G6, legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number).
+ */
+export function addedText(title: string, wording: string, point: { prefix?: string; heading?: boolean }): string {
+  const prefix = point.prefix ?? ''
+  if (!point.heading) return `${prefix}${wording}`
+  const firstLine = wording.split('\n')[0]!.trim()
+  const titled = firstLine.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() === title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  return titled ? `${prefix}${wording}` : `${prefix}${title.trim()}\n${wording}`
+}
+
+/**
  * The apply that adds a missing clause (LB-632): the paragraph it goes after stays as it reads, and
  * the clause's wording follows it as a new paragraph, so the engine writes, tracks, comments and
  * undoes it like any other apply. `wording` is what was added, kept on the record for the Undo;

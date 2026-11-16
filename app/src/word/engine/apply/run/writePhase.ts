@@ -111,7 +111,9 @@ export async function writeAndVerify(run: RunContext, args: WriteArgs): Promise<
   // one takes that paragraph's mark, and the read back must still start at the clause
   const start = located.region[0].getRange('Start');
   // the comment's place, taken BEFORE writing so it is a real position Word keeps up to date
-  const anchor = run.mode.wantComment
+  // an add's comment goes on its new paragraphs, taken after the write (NEW 1): the span is the
+  // paragraph it follows, and the thread landed there
+  const anchor = run.mode.wantComment && !run.clause.addsAfter
     ? pointRange(word.target, paragraphAt(located, spanS), spanS, 'start').expandTo(
         pointRange(word.target, paragraphAt(located, spanE), spanE, 'end'),
       )
@@ -120,7 +122,8 @@ export async function writeAndVerify(run: RunContext, args: WriteArgs): Promise<
   if (!('lastNew' in queued)) return queued;
   const lastPara = located.region.length - 1;
   const last = queued.lastNew.get(lastPara) ?? located.region[lastPara];
-  await commentIfWanted(run, located, { anchor, last });
+  const firstNew = run.clause.addsAfter ? queued.firstNew.get(lastPara) : undefined;
+  await commentIfWanted(run, located, { anchor, last, ...(firstNew ? { first: firstNew } : {}) });
   const base = {
     afterWrite: true,
     paragraphIndex: located.span.region[0].index,

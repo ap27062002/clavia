@@ -7949,6 +7949,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number.section-with-no-numbered-clause-and-stray-deeper-number",
+   "kind": "rule-differs",
+   "book_id": "legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number",
+   "part": "part-4-requests",
+   "target_says": "an inserted clause shall give it a heading with the next number at that clause's level, in that clause's style, with no exception for a section that has no numbered clause of its own, or for a deeper number typed somewhere else inside the section",
+   "code_does": "a missing clause added after a section with no numbered clause of its own got the typed prefix '<section>.1 ' with no heading, read as part of that section (the Mutual NDA's 'Add after 3 Compelled Disclosure' went in as '3.1 This Agreement…' instead of '4. Term and Survival'); and a typed number nested deeper inside the section but outside the old section-end test's reach ended the section early, so the next add duplicated the section's own first clause number (the MSA's 'Add after 5 Payment Terms' went in as a second '5.1', because a typed '8.1' inside section 5 was read as the section's end) (Sujal Aggarwal, QA, real Word on the web, 16 Nov 2026, case G6)",
+   "source": "fe:review/logic/sectionNumbers.ts \"no numbered clause in the section: the clause it follows is the section\"",
+   "severity": "normal",
+   "slice": "slice.g6-an-added-clause-takes-its-number",
+   "feature": "feat.request-doc-playbook-ask.scope.missing-clause-card",
+   "level": "",
+   "status": "confirmed",
+   "reason": "code error: the book already says an inserted clause takes a heading with the next number at that clause's level, in that clause's style, with no exception for a section with no numbered clause of its own or for a deeper number typed inside the section. The code did not follow it there: addPointFor wrote '<section>.1' with no heading for an empty section, and its section-end scan broke on any out-of-section number regardless of depth, so a stray deeper number inside the section ended it early. Missed by dev-loop: LB-632's own build wrote the empty-section case's expected result ('3.1 ') as a test assertion, against the book's own rule text, and no proof row in prd/proofs.md runs the rule against a typed-number document, so nothing but a person using real Word caught the gap. Fixed by commit 2604957f (sectionNumbers.ts, reviewClauses.ts, useWordActions.ts); stop-repeat todo.813544",
+   "found_by": "dev-loop G6",
+   "hint": "",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.apply-suggestion.r.apply-leaves-their-changes-as-they-are.accepted-the-other-sides-changes",
    "kind": "rule-differs",
    "book_id": "legal-document.apply-suggestion.r.apply-leaves-their-changes-as-they-are",

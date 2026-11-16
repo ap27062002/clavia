@@ -60,7 +60,7 @@ async function addPoint(): Promise<AddPoint> {
 describe('a missing clause whose paragraph-before reads the same in two places (LB-896)', () => {
   it('the add point names the paragraph by its place, the last of section 3', async () => {
     open();
-    expect(await addPoint()).toEqual({ after: SECRET, index: 6, prefix: '3.1 ' });
+    expect(await addPoint()).toEqual({ after: SECRET, index: 6, prefix: '4. ', heading: true });
   });
 
   it('was refused as "in more than one place" when the add knew only the words', async () => {

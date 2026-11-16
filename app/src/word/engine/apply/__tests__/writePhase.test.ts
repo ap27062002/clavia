@@ -60,7 +60,7 @@ const write = vi.hoisted(() => ({
 vi.mock('../word/writePlan', () => ({
   queueWrites: () => {
     const lastNew = write.apply(write.doc) as FakeParagraph | undefined;
-    return { lastNew: new Map(lastNew ? [[0, lastNew]] : []), fontJobs: [] };
+    return { lastNew: new Map(lastNew ? [[0, lastNew]] : []), firstNew: new Map(), fontJobs: [] };
   },
   fixFonts: () => Promise.resolve(0),
 }));

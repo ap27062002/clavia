@@ -4,7 +4,7 @@ import type { ReviewClauseRow } from '@/data/contracts';
 
 import { withAppliedPositions } from '../appliedPositions';
 import { withPlaybookOptions } from '../playbookOptions';
-import { addPlaceLabel, afterAddUndone, NO_WORDING_TO_ADD, toAddEngineClause, toReviewedClause } from '../reviewClauses';
+import { addedText, addPlaceLabel, afterAddUndone, NO_WORDING_TO_ADD, toAddEngineClause, toReviewedClause } from '../reviewClauses';
 import { toReviewClauseFromRow } from '../reviewClauseRows';
 import { addPointFor, nextNumber, type NumberedParagraph } from '../sectionNumbers';
 import { toPlaybookClause } from '../storedPlaybook';
@@ -85,11 +85,13 @@ describe('where a missing clause is added', () => {
       index: 4,
       prefix: '2.4 ',
     });
-    // a section with no numbered clause yet gets its first one
+    // a section with no numbered clause of its own: the clause follows the section itself, so it is
+    // the next section, with a heading (G6; the book's an-inserted-clause-takes-a-number), not "3.1"
     expect(addPointFor(nda, { number: '3', title: 'Term and Survival' })).toEqual({
       after: 'This Agreement remains in force for two years.',
       index: 6,
-      prefix: '3.1 ',
+      prefix: '4. ',
+      heading: true,
     });
     expect(nextNumber('3.2')).toBe('3.3');
   });
@@ -127,7 +129,7 @@ describe('where a missing clause is added', () => {
     expect(addPointFor(upper, { number: '7' })?.prefix).toBe('C. ');
     // a sentence that only starts like a letter is not one
     const notLettered: NumberedParagraph[] = [{ text: '9. Payment' }, { text: 'No. 5 invoices are due monthly.' }, { text: '10. Law' }];
-    expect(addPointFor(notLettered, { number: '9' })?.prefix).toBe('9.1 ');
+    expect(addPointFor(notLettered, { number: '9' })).toMatchObject({ prefix: '10. ', heading: true });
   });
 
   it('leaves the number to Word where Word numbers the clauses', () => {
@@ -238,5 +240,47 @@ describe('a clause added after another added clause, once that one is undone', (
     const other = record({ addAfter: 'Z.', addText: 'Y.' });
     expect(afterAddUndone({ term, other }, taxes)).toEqual({ term, other });
     expect(afterAddUndone({ term }, undefined)).toEqual({ term });
+  });
+});
+
+// G6 (QA, real Word on the web, 16 Nov): "Add after 3 Compelled Disclosure" went in as "3.1 This
+// Agreement…", a part of 3 with no heading; the book wants "4. Term and Survival". And "Add after
+// 5 Payment Terms" went in under the heading as a second 5.1: a typed "8.1" inside section 5 was read
+// as its end.
+describe('the number and heading an added clause takes (G6)', () => {
+  it('after a section with no numbered clauses: the next section, with its title on a line of its own', () => {
+    const nda: NumberedParagraph[] = [
+      { text: '3. Compelled Disclosure' },
+      { text: 'The Receiving Party may disclose information a court orders it to.' },
+      { text: '5. Remedies' },
+    ];
+    const point = addPointFor(nda, { number: '3', title: 'Compelled Disclosure' })!;
+    expect(point).toEqual({ after: 'The Receiving Party may disclose information a court orders it to.', index: 1, prefix: '4. ', heading: true });
+    expect(addedText('Term and Survival', 'This Agreement lasts two years.', point)).toBe('4. Term and Survival\nThis Agreement lasts two years.');
+  });
+
+  it('does not write the title twice when the wording opens with it', () => {
+    expect(addedText('Term and Survival', 'Term and Survival\nThis Agreement lasts two years.', { prefix: '4. ', heading: true })).toBe(
+      '4. Term and Survival\nThis Agreement lasts two years.',
+    );
+  });
+
+  it('a clause inside a section with numbered clauses keeps their style: number and wording on one line', () => {
+    expect(addedText('Taxes', 'Customer pays the taxes.', { prefix: '2.4 ' })).toBe('2.4 Customer pays the taxes.');
+  });
+
+  it("a deeper number from elsewhere inside a section is part of its text, not its end", () => {
+    const msa: NumberedParagraph[] = [
+      { text: '5 Payment Terms' },
+      { text: '5.1 Fees are invoiced monthly.' },
+      { text: '8.1 applies to any late payment.' },
+      { text: '5.2 Late payments bear interest.' },
+      { text: '6 Term' },
+    ];
+    expect(addPointFor(msa, { number: '5', title: 'Payment Terms' })).toEqual({
+      after: '5.2 Late payments bear interest.',
+      index: 3,
+      prefix: '5.3 ',
+    });
   });
 });

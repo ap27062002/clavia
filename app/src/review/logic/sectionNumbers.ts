@@ -80,6 +80,12 @@ export interface AddPoint {
    * (LB-895, LB-896): the words alone can sit in more than one place, or read like another paragraph
    */
   index: number
+  /**
+   * The clause is a section of its own, the next at the named clause's level ("4. " after a
+   * section 3 with no numbered clauses of its own): its title goes on a line of its own, after
+   * the number, and its wording below (legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number)
+   */
+  heading?: boolean
   /** "3.3 " when the section numbers are typed into the text; Word numbers a list item itself */
   prefix?: string
 }
@@ -119,8 +125,11 @@ export function addPointFor(paragraphs: NumberedParagraph[], place: { number?: s
   const depth = sectionNumber ? sectionNumber.split('.').length : 0
   for (const entry of filled.slice(filled.indexOf(heading) + 1)) {
     const number = paragraphNumber(entry.paragraph)
-    if (number && (!sectionNumber || !isInside(number, sectionNumber))) break
-    if (number && number.split('.').length === depth + 1) lastClause = { paragraph: entry.paragraph, number }
+    const inside = Boolean(number && sectionNumber && isInside(number, sectionNumber))
+    // the section ends at the next one at its level or above; a deeper number from elsewhere (a
+    // stray "8.1" inside section 5, G6) is part of its text, not its end
+    if (number && !inside && (!sectionNumber || number.split('.').length <= depth)) break
+    if (number && inside && number.split('.').length === depth + 1) lastClause = { paragraph: entry.paragraph, number }
     const mark = number ? undefined : letterMark(entry.paragraph)
     if (mark) lettered = { paragraph: entry.paragraph, marks: [...(lettered?.marks ?? []), mark] }
     last = entry
@@ -138,7 +147,14 @@ export function addPointFor(paragraphs: NumberedParagraph[], place: { number?: s
   } else if (lettered && typedBy(lettered.paragraph)) {
     typed = nextLetterPrefix(lettered.paragraph.text, lettered.marks)
   } else if (sectionNumber && typedBy(heading.paragraph)) {
-    typed = `${sectionNumber}.1 `
+    // no numbered clause in the section: the clause it follows is the section itself, so the new one
+    // is the next section, with a heading of its own (G6: "3.1" after "3." read as a part of 3)
+    return {
+      after: last.paragraph.text.trim(),
+      index: last.index,
+      prefix: restyle(heading.paragraph.text, nextNumber(sectionNumber)),
+      heading: true,
+    }
   }
   return { after: last.paragraph.text.trim(), index: last.index, ...(typed ? { prefix: typed } : {}) }
 }

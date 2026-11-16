@@ -31,6 +31,8 @@ async function ownRedlinesIn(run: RunContext, located: LocatedClause): Promise<b
 interface CommentPlace {
   anchor: Word.Range | null;
   last: Word.Paragraph;
+  /** Where the comment starts when not the region's first paragraph: an add's first new one. */
+  first?: Word.Paragraph;
 }
 
 /** STEP 11b when the mode asks for a comment; undefined when it does not. */
@@ -44,7 +46,7 @@ export async function commentIfWanted(
   const outcome = run.canReview
     ? await addComment({
         context: run.context,
-        first: located.region[0],
+        first: place.first ?? located.region[0],
         last: place.last,
         anchor: place.anchor,
         text: run.mode.commentText,
@@ -65,7 +67,9 @@ export async function commentOnClause(run: RunContext, located: LocatedClause): 
   await restoreUserTrackMode(run);
   const paragraphIndex = located.span.region[0].index;
   const lastParagraph = located.region[located.region.length - 1];
-  const outcome = await commentIfWanted(run, located, { anchor: null, last: lastParagraph });
+  // an added clause's comment goes on what was added, never on the paragraph it follows (NEW 1)
+  const first = run.clause.addsAfter && located.region.length > 1 ? located.region[1] : undefined;
+  const outcome = await commentIfWanted(run, located, { anchor: null, last: lastParagraph, ...(first ? { first } : {}) });
   if (outcome === true || outcome === 'exists') {
     return {
       status: 'verified',
