@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered.group-zip-feedback-while-preparing",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered",
+  "part": "part-6-vault",
+  "target_says": "the system shall ... show Downloading N documents from <group> as one .zip file, N being the documents in it (legal-repository-document.download-group.r.the-zip-holds-the-group-as-filtered); a single document's own Download shows Downloading <name>.pdf the same way (legal-repository-document.download.r.the-stored-file-under-the-documents-name)",
+  "code_does": "a group's .zip is built on the server and can take real time, but the message only showed once the server answered with the finished .zip -- the toast fired after the await, not before it -- so nothing showed on screen while it was prepared, unlike a single document's download; the book names the message's final text but is silent on when it must first appear",
+  "source": "fe:clavia/repository/RepositoryListScreen.tsx \"toast(res.message || `Downloading ${res.fileName}`)\"",
+  "severity": "normal",
+  "slice": "slice.repository-download-group-zip-feedback",
+  "feature": "feat.repository-download-and-delete.scope.download-zip",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-883: read on branch fix/lb-883-group-zip-feedback, off main; code error: the decided rule's own message text is right, but the code showed it only once the .zip was already built, instead of while it was being prepared, unlike the single-document download it must match",
+  "found_by": "dev-loop LB-883",
+  "hint": "",
+  "keep_near": ""
+ }
+]
