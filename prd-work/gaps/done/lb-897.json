@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.gateway-answer-with-a-body",
+  "kind": "rule-differs",
+  "book_id": "legal-document.run-playbook.r.the-pane-shows-words-states",
+  "part": "part-4-requests",
+  "target_says": "while a run goes, the pane shows the list with a note at its foot that counts how many of the playbook's clauses have finished their run, never going down and never more than the total; after a run that failed, the pane shows 'Couldn't run the playbook' with the reason",
+  "code_does": "on QA, a run longer than about 4 minutes (RUN_TIMEOUT_MS) hit a gateway that answered 502, 503 or 504 with its own HTML page; the pane took that answer as the run failing, so the whole list, Added cards and their Undo too, was replaced by \"Couldn't run the playbook: <html><head><title>504 Gateway Time-out...\" even though the analysis was still writing its review on the server; a 58-clause run took 6 to 7 minutes and the pane gave up at 4 while the run went on (Atlas LB-897, QA, 16 Nov 2026: 'We are facing timeout issues for a long playbook. When this issue occurs it take 2-3 reruns')",
+  "source": "fe:review/session/run.ts \"GATEWAY_STATUSES.has(failure.status)) return true\"",
+  "severity": "normal",
+  "slice": "slice.lb-897-a-lost-run-answer-keeps-the-list",
+  "feature": "feat.request-doc-playbook-ask.scope.playbook-tab",
+  "level": "",
+  "status": "confirmed",
+  "reason": "code error: the book already says the pane keeps showing the run going until it actually fails, and shows a reason in words when it does fail. The code did not follow it: a 502, 503 or 504 answer is a lost answer (the review is still running; the connection, not the run, was cut), whatever its body, and a gateway's own HTML page with no status is the same. The code instead took any answer with a body as the run failing, including a gateway's own HTML page, and failureMessage then showed that page's HTML as the reason. Missed by write-proofs [proof.a-run-that-fails]: that proof row turns the automation off (a definite error with a real reason in words); it never ran a gateway's own HTML page as the automation's answer, and never ran a playbook long enough to outlive the pane's own RUN_TIMEOUT_MS wait, so neither case had a proof before QA hit both. Fixed by commits 8b1132cc (isLostAnswer takes 502/503/504 and a gateway's own page as lost whatever the body; failureMessage never returns a web page as words) and ac50c98a (RUN_TIMEOUT_MS 4 -> 10 minutes, since a 58-clause run took 6 to 7); stop-repeat todo.818108. The backend side of LB-897 (why a run longer than 4 minutes reaches the gateway at all) is out of this slice: it belongs to the agent team (Naman Kumar is also assigned on LB-897).",
+  "found_by": "dev-loop LB-897",
+  "hint": "",
+  "keep_near": ""
+ }
+]

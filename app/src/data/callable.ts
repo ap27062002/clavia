@@ -141,13 +141,16 @@ export function failureMessage(failure: unknown, fallback: string): string {
       const refusal = [payload.rootCauseMessage, payload.output?.message].find((m) => m?.startsWith(REFUSED_PREFIX))
       return refusal || payload.message
     }
-    return payload.message || payload.errorMessage || fallback
+    return readable(payload.message) || readable(payload.errorMessage) || fallback
   }
   if (failure instanceof Error) {
-    return failure.message
+    return readable(failure.message) || fallback
   }
   return fallback
 }
+
+// a web page a server or gateway sent instead of an answer is never shown as words (LB-897)
+const readable = (text: string | undefined) => (text && /^\s*<(!doctype|html|head|body)\b/i.test(text) ? '' : text)
 
 /**
  * Call one callable automation.

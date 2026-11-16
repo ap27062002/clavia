@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ReviewClause } from '../../logic/reviewClauses'
-import { PROGRESS_INTERVAL_MS, RUN_TIMED_OUT, runPlaybook } from '../run'
+import { PROGRESS_INTERVAL_MS, RUN_TIMED_OUT, RUN_TIMEOUT_MS, runPlaybook } from '../run'
 import { getSession, resetSessions, showSessionProgress } from '../store'
 
 // The review writes its clauses batch by batch (LB-266). While a run is going, the pane shows
@@ -103,7 +103,7 @@ describe('a running review', () => {
     )
     await vi.advanceTimersByTimeAsync(PROGRESS_INTERVAL_MS)
     expect(titles()).toEqual(['Term'])
-    await vi.advanceTimersByTimeAsync(5 * 60 * 1000)
+    await vi.advanceTimersByTimeAsync(RUN_TIMEOUT_MS + 60 * 1000)
     await run
     expect(titles()).toEqual([])
     expect(getSession('k').failedMessage).toBe(RUN_TIMED_OUT)
