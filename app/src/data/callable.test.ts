@@ -128,3 +128,20 @@ describe('failureMessage', () => {
     expect(failureMessage(undefined, 'fb')).toBe('fb')
   })
 })
+
+// LB-897: a gateway's own HTML page reached the pane as the failure's words
+// ("Couldn't run the playbook: <html><head><title>504 Gateway Time-out…").
+describe('failureMessage never shows a web page', () => {
+  const PAGE = '<html><head><title>504 Gateway Time-out</title></head><body>504 Gateway Time-out</body></html>'
+
+  it('shows the fallback for a page in the payload or the error', () => {
+    expect(failureMessage({ payload: { message: PAGE } }, 'Something went wrong.')).toBe('Something went wrong.')
+    expect(failureMessage(new Error(PAGE), 'Something went wrong.')).toBe('Something went wrong.')
+    expect(failureMessage(new Error('<!DOCTYPE html><html></html>'), 'Something went wrong.')).toBe('Something went wrong.')
+  })
+
+  it('still shows words a server sent', () => {
+    expect(failureMessage({ payload: { message: 'Playbook not found.' } }, 'x')).toBe('Playbook not found.')
+    expect(failureMessage(new Error('Fees must be < 5% of the total.'), 'x')).toBe('Fees must be < 5% of the total.')
+  })
+})

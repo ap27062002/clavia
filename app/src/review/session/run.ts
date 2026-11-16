@@ -9,10 +9,11 @@ export const POLL_INTERVAL_MS = 5 * 1000
 export const PROGRESS_INTERVAL_MS = 3 * 1000
 
 /**
- * How long, from its start, a run waits for its review before it gives up. The analysis takes 80 to
- * 110 seconds on orbit, so this is more than twice its slowest run.
+ * How long, from its start, a run waits for its review before it gives up. A short playbook takes 80
+ * to 110 seconds on orbit, but a 58-clause one took 6 to 7 minutes on QA (LB-897), and the pane
+ * gave up at 4 while the run went on writing: this is half again its slowest run.
  */
-export const RUN_TIMEOUT_MS = 4 * 60 * 1000
+export const RUN_TIMEOUT_MS = 10 * 60 * 1000
 
 export const RUN_TIMED_OUT = 'The playbook analysis did not finish in time. Try again.'
 export const NO_CLAUSES_FOUND = 'The analysis found no clauses to review in this document.'
@@ -21,15 +22,25 @@ export const NOTHING_JUDGED = 'The analysis could not judge this document agains
 /**
  * True when the request never got an answer: the connection was cut, which happens to every
  * run longer than about a minute. The browser then rejects with a `TypeError` ("Failed to
- * fetch"), or a gateway answers 502, 503 or 504 with no body. A run the server failed or
- * refused answers with a body, and the app's own errors are plain `Error`s: neither is lost.
+ * fetch"), or a gateway answers 502, 503 or 504. A gateway's answer is lost whatever its body: QA's
+ * gateway sends its own HTML page with a 504, and that counted as the run failing, so the whole
+ * list was swapped for "Couldn't run the playbook: <html>…" (LB-897). A run the server failed or
+ * refused answers with another status and a body, and the app's own errors are plain `Error`s:
+ * neither is lost.
  */
 export function isLostAnswer(error: unknown): boolean {
-  const failure = error as { name?: string; status?: number; payload?: unknown } | null
-  if (!failure || failure.payload) return false
-  if (typeof failure.status === 'number') return GATEWAY_STATUSES.has(failure.status)
+  const failure = error as { name?: string; status?: number; payload?: unknown; message?: unknown } | null
+  if (!failure) return false
+  if (typeof failure.status === 'number' && GATEWAY_STATUSES.has(failure.status)) return true
+  // a gateway's own page with no status on the error: its words say which gateway answer it is
+  if (isGatewayPage(failure.payload) || isGatewayPage(failure.message)) return true
+  if (failure.payload) return false
+  if (typeof failure.status === 'number') return false
   return error instanceof TypeError || failure.name === 'TimeoutError'
 }
+
+const isGatewayPage = (text: unknown) =>
+  typeof text === 'string' && /^\s*</.test(text) && /\b50[234]\b|gateway/i.test(text)
 
 const GATEWAY_STATUSES = new Set([502, 503, 504])
 

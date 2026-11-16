@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**384 confirmed, 0 still to check, 447 dropped.**
+**385 confirmed, 0 still to check, 447 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 379 |
+| normal | 380 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 237 |
+| rule-differs | 238 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -98,6 +98,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-893-counterparty-set-placeholder | 1 |
 | slice.lb-894-drop-renewal-document-field | 1 |
 | slice.lb-895-896-missing-clause-at-its-place | 2 |
+| slice.lb-897-a-lost-run-answer-keeps-the-list | 1 |
 | slice.lb-900-intake-due-no-due-date | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
@@ -256,7 +257,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 136 |
+| part-4-requests | 137 |
 | part-6-vault | 84 |
 | part-9-settings | 4 |
 | screens | 49 |
@@ -271,7 +272,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (379)
+## Confirmed: normal (380)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -462,6 +463,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | rule-differs | legal-document.propose-edits-by-chat.r.the-request-editor-opens-beside-the-chat | when Clavia's proposal from New Chat or a request's Ask chat writes changes, the request's own document opens beside the chat in the request page's editor with Show changes, Download, Email with Outlook, Open in Word and Open <request number>; a refusal opens nothing and shows the tool's message | nothing reads the propose_edit answer: the canvas has no viewer for a request's document (its kinds are Playbook, RequestDraft and ChatRequest), so after Clavia proposes, no panel opens beside the chat; before propose_edit, edit_doc's generic doc card opened the platform's own viewer (Apoorva Ankit, LB-512) | fe:clavia/artifact/types.ts "ChatRequest: 'ChatRequest'," | slice.legal-document-propose-edits-by-chat |
 | rule-differs:legal-document.run-playbook.r.a-clause-shows-its-section-number.no-number | rule-differs | legal-document.run-playbook.r.a-clause-shows-its-section-number | each clause in the review list shows, before its title, the section number the document shows for it; a missing clause shows none | the review list shows each clause's title with no section number: the analysis reads the document as plain text (body.text or getReviewedText), which leaves out Word's automatic numbering, so its clauses carry no number | fe:word/bridge/wordActions.ts "var text = reviewed ? reviewed.value : body.text" | slice.lb-644-review-shows-section-numbers |
 | rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.clock-estimate-not-finished-count | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | a note at its foot that counts how many of the playbook's clauses have finished their run, never going down and never more than the total | the pill's N came from an estimate of the clock (about how long a typical run takes), not a count of the clauses the analysis had actually finished judging (Atlas LB-842) | fe:review/logic/runProgress.ts "Before LB-842, N was an estimate from the clock" | slice.lb-842-finished-clause-count |
+| rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.gateway-answer-with-a-body | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | while a run goes, the pane shows the list with a note at its foot that counts how many of the playbook's clauses have finished their run, never going down and never more than the total; after a run that failed, the pane shows 'Couldn't run the playbook' with the reason | on QA, a run longer than about 4 minutes (RUN_TIMEOUT_MS) hit a gateway that answered 502, 503 or 504 with its own HTML page; the pane took that answer as the run failing, so the whole list, Added cards and their Undo too, was replaced by "Couldn't run the playbook: <html><head><title>504 Gateway Time-out..." even though the analysis was still writing its review on the server; a 58-clause run took 6 to 7 minutes and the pane gave up at 4 while the run went on (Atlas LB-897, QA, 16 Nov 2026: 'We are facing timeout issues for a long playbook. When this issue occurs it take 2-3 reruns') | fe:review/session/run.ts "GATEWAY_STATUSES.has(failure.status)) return true" | slice.lb-897-a-lost-run-answer-keeps-the-list |
 | rule-differs:legal-document.run-playbook.r.the-pane-shows-words-states.sheet-over-page | rule-differs | legal-document.run-playbook.r.the-pane-shows-words-states | the Playbook tab in a request document's side pane is the Word add-in's pane, its sheets included: in Word a sheet covers the pane | the review's sheets (View playbook clause, Run a playbook) opened across the whole browser window with the whole page dimmed, not inside the side pane (LB-541) | fe:review/parts/ReviewSheet.tsx "word-rv-sheet word-review-portal" | slice.legal-document-review-sheet-in-pane |
 | rule-differs:legal-document.track-changes.r.every-edit-is-marked.colour | rule-differs | legal-document.track-changes.r.every-edit-is-marked | each person's mark is drawn green when inserted and red, struck through, when deleted, naming the person and the moment | each person's mark was drawn in one blue, inserted and deleted alike, while Clavia's were green and red; a comparison's differences, written as people's marks, showed blue | fe:clavia/clavia.css ".rqp-live ins.tc { color: #1F6E46;" | slice.legal-document-people-marks-red-green |
 | rule-differs:legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo.undo-offered | rule-differs | legal-document.undo-suggestion.r.an-apply-without-tracking-offers-no-undo | a clause applied without tracking shows no Undo, also after the document is opened again | every applied card shows Undo, whatever the apply's mode | fe:review/parts/SuggestionCard.tsx "Undo" | slice.lb-636-apply-choice-notes |

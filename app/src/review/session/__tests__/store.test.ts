@@ -146,6 +146,30 @@ describe('a run whose answer is lost', () => {
     expect(isLostAnswer(new Error('Playbook analysis is not set up on this workspace yet.'))).toBe(false)
   })
 
+  // LB-897: QA's gateway answers a long run with a 504 and its own HTML page
+  it('takes a gateway answer as lost whatever its body, never as the run failing', () => {
+    const page = '<html><head><title>504 Gateway Time-out</title></head><body><center><h1>504 Gateway Time-out</h1></center></body></html>'
+    expect(isLostAnswer({ status: 504, payload: page })).toBe(true)
+    expect(isLostAnswer({ status: 502, payload: { message: 'Bad gateway' } })).toBe(true)
+    expect(isLostAnswer({ status: 503, payload: page })).toBe(true)
+    expect(isLostAnswer(new Error(page))).toBe(true)
+    expect(isLostAnswer({ payload: page })).toBe(true)
+    // a page that is not a gateway's, or a refusal in words, is still a failure
+    expect(isLostAnswer({ status: 500, payload: '<html><body>Internal error</body></html>' })).toBe(false)
+  })
+
+  it('keeps the clauses shown and looks for the review after a gateway 504 with its HTML page', async () => {
+    const page = '<html><head><title>504 Gateway Time-out</title></head></html>'
+    const gateway = () => Promise.reject(Object.assign(new Error(page), { status: 504, payload: page }))
+    const findWritten = vi.fn<() => Promise<ReviewClause[] | undefined>>().mockResolvedValue([term])
+    const failed = vi.fn(() => 'failed')
+    const run = runPlaybook('k', watch, { analyse: gateway, findWritten }, failed)
+    await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS)
+    await run
+    expect(failed).not.toHaveBeenCalled()
+    expect(titles()).toEqual(['Term'])
+  })
+
   it('stays open and looks for the row every few seconds, then fills the review from it', async () => {
     const findWritten = vi.fn<() => Promise<ReviewClause[] | undefined>>().mockResolvedValue(undefined)
     const run = runPlaybook('k', watch, { analyse: cut, findWritten }, () => 'failed')
