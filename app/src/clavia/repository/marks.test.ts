@@ -48,17 +48,19 @@ describe('the Group toolbar (legal-repository-document.r.the-group-button-shows-
     expect(svg.match(/<rect /g)).toHaveLength(2)
     expect(svg).not.toContain('<path')
   })
-  // LB-851 again (Hitansh, 16 Nov: "Not resolved, check the icons"): the boxes' own numbers were
-  // a 16-grid rescale of the design's, which rounded the stroke about 15% bolder than the design's
-  // 1.7-of-24 (1.3 of 16 ≈ 1.95 of 24). Drawing the prototype's own 24-grid numbers verbatim
-  // (repository.js RP_ROWS) removes the rounding, in the geometry and the stroke alike.
-  it('draws the boxes on the design\'s own 24-grid, with its exact stroke (not a 16-grid rescale)', () => {
+  // LB-851 again (Hitansh, 16 Nov: "Not resolved, check the icons"; earlier: "there should be a
+  // bit more space between the rectangles"): the design the ticket links draws the Group picture as
+  // two 17x6 boxes 4 apart (rect x 3.5, y 4 and 14, rx 1.5, stroke 1.7 on a 24 grid). The repo's
+  // prototype drew them 16.5x6.75 and only 2.25 apart, which is what QA kept rejecting.
+  it('draws the boxes exactly as the linked design does, 4 apart on a 24-grid', () => {
     const svg = renderToStaticMarkup(createElement(GroupButtonIcon))
     expect(svg).toContain('viewBox="0 0 24 24"')
     expect(svg).toContain('stroke-width="1.7"')
+    expect(svg.match(/rx="1.5"/g)).toHaveLength(2)
     const [top, bottom] = GROUP_BUTTON_BOXES
-    expect(top).toEqual({ x: 3.75, y: 4.1, width: 16.5, height: 6.75 })
-    expect(bottom).toEqual({ x: 3.75, y: 13.1, width: 16.5, height: 6.75 })
+    expect(top).toEqual({ x: 3.5, y: 4, width: 17, height: 6 })
+    expect(bottom).toEqual({ x: 3.5, y: 14, width: 17, height: 6 })
+    expect(bottom.y - (top.y + top.height)).toBe(4)
   })
   it('names Collapse all and Expand all in the app tooltip, with no slow title', () => {
     const html = (anyShut: boolean) =>
@@ -102,22 +104,25 @@ describe('a group header and its rows (legal-repository-document.r.a-group-heade
   const css = readFileSync(resolve(__dirname, 'repository.css'), 'utf8')
   const rule = (sel: string) => css.split('\n').find((l) => l.startsWith(sel + ' {')) ?? ''
 
-  it('draws the building and the layers on a 20px grid, near the grid\'s full width', () => {
+  // LB-853 again (Hitansh, 16 Nov: "Group Head icon size and boldness does not match design"): the
+  // linked design draws both pictures 24px, on a 24 grid, stroke 1.25, in #BDB7AD.
+  it('draws the building and the layers as the linked design does: 24px, stroke 1.25, #BDB7AD', () => {
+    expect(GROUP_PICTURE_PATHS.building).toBe('M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3')
+    expect(GROUP_PICTURE_PATHS.layers).toBe('M12 4 4 8l8 4 8-4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4')
     const b = pathBox(GROUP_PICTURE_PATHS.building)
-    expect(b.minX).toBeGreaterThanOrEqual(0)
-    expect(b.maxX).toBeLessThanOrEqual(20)
-    expect(b.w).toBeGreaterThanOrEqual(17)
+    expect([b.minX, b.maxX]).toEqual([3, 21])
     const l = pathBox(GROUP_PICTURE_PATHS.layers)
-    expect(l.w).toBe(17)
-    expect(l.h).toBe(15.5)
-    expect(rule('.rp-grp-ic')).toContain('width: 20px; height: 20px; color: #B5B0A7')
+    expect([l.minX, l.maxX, l.w]).toEqual([4, 20, 16])
+    expect(rule('.rp-grp-ic')).toContain('width: 24px; height: 24px; color: #BDB7AD')
+    expect(rule('.rp-grp-ic svg')).toContain('width: 24px; height: 24px')
   })
   it('makes the header as tall as a document row, the chevron at the edge, the name semibold at 14px', () => {
     expect(rule('.rp-grp-in')).toContain('height: 60px; padding: 0;')
-    expect(rule('.rp-grp-in')).toContain('gap: 10px')
+    expect(rule('.rp-grp-in')).toContain('gap: 8px')
     expect(rule('.rp-grp-chev')).toContain('color: var(--text-soft)')
     expect(rule('.rp-grp-t')).toContain('font-size: 14px; font-weight: 600')
-    expect(rule('.rp-grp-n')).toContain('font-size: 12.5px; font-weight: 400; color: var(--text-faint)')
+    expect(rule('.rp-grp-n')).toContain('font-size: 12px; line-height: 18px; font-weight: 400; color: var(--text-faint)')
+    expect(rule('.rp-grp-n')).not.toContain('margin-left')
   })
   it('indents a document under its header 46px and draws the design\'s dividers', () => {
     expect(rule('.pb-row.is-in-grp .pb-td-name')).toContain('padding-left: 46px')

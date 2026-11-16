@@ -119,9 +119,10 @@ const Chev = () => (
     <path d="M4.5 6.5 8 10l3.5-3.5" />
   </svg>
 )
+// a group header's chevron, as the design draws it (24 grid, stroke 2); it turns down when open
 const GroupChev = () => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M6.5 4.5 10 8l-3.5 3.5" />
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m10 7 5 5-5 5" />
   </svg>
 )
 const X = () => (
@@ -132,16 +133,15 @@ const X = () => (
 /**
  * A group header's picture: a building for a counterparty, layers for a type
  * (legal-repository-document.r.a-group-header-says-its-name-and-count), drawn as the design draws
- * them on a 20px grid (LB-853): a tall block with three short lines and a lower wing on its right,
- * over a base line; a closed diamond over two V lines.
+ * them (LB-853): 24px on a 24 grid, a light 1.25 stroke.
  */
 const GroupKindIc = ({ by }: { by: RepositoryGroupBy | '' }) =>
   groupPicture(by) === 'building' ? (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={GROUP_PICTURE_PATHS.building} />
     </svg>
   ) : (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={GROUP_PICTURE_PATHS.layers} />
     </svg>
   )

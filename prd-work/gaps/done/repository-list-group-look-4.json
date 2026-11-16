@@ -1,0 +1,38 @@
+[
+ {
+  "id": "rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.design-numbers",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.the-group-button-shows-it-is-on",
+  "part": "part-6-vault",
+  "target_says": "the Group button's picture and menu look as the design the ticket links draws them (Atlas LB-851, Hitansh Chandra: \"Yes, match design\"; \"there should be a bit more space between the rectangles... please check the design and match it\"): two 17x6 boxes 4 apart, rx 1.5, in the soft text colour; the chosen menu option on a grey band at normal weight, its x 26px in the soft text colour",
+  "code_does": "GROUP_BUTTON_BOXES drew the repo prototype's 16.5x6.75 boxes only 2.25 apart (rx 1.9), the icon in the faint colour until grouped; the chosen menu option was bold and its x 28px in the faint colour. Now the design's own numbers",
+  "source": "fe:clavia/repository/marks.tsx \"export const GROUP_BUTTON_BOXES = [\"",
+  "severity": "normal",
+  "slice": "slice.repository-list-group-look-4",
+  "feature": "feat.repository-list.scope.group",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-851, QA rejected #711; #711 measured against prototype/src/repository.js, which differs from the linked design (claude.ai artifact GfeqU2oHL3dD9dk2T2Jesz project/Main.dc.html (the design LB-851 links)); code error: the book is right (match the design), the code copied the wrong source",
+  "found_by": "dev-loop LB-851 (QA)",
+  "hint": "Atlas LB-851",
+  "keep_near": ""
+ },
+ {
+  "id": "rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.design-numbers",
+  "kind": "rule-differs",
+  "book_id": "legal-repository-document.r.a-group-header-says-its-name-and-count",
+  "part": "part-6-vault",
+  "target_says": "a group header looks as the design the ticket links draws it (Atlas LB-853, Hitansh Chandra: \"yes recommended option\"; \"Group Head icon size and boldness does not match design\"): 24px building or layers picture on a 24 grid, stroke 1.25, #BDB7AD; chevron stroke 2 on a 24 grid; 8px gaps; count 12px",
+  "code_does": "GroupKindIc drew hand-made 20-grid pictures at 20px, stroke 1.4, #B5B0A7; chevron on a 16 grid, stroke 1.6; 10px gaps; count 12.5px pulled 3px in. Now the design's own numbers",
+  "source": "fe:clavia/repository/RepositoryListScreen.tsx \"const GroupKindIc = ({ by }: { by: RepositoryGroupBy | '' }) =>\"",
+  "severity": "normal",
+  "slice": "slice.repository-list-group-look-4",
+  "feature": "feat.repository-list.scope.group",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-853, QA rejected after #711, which reported the header as already matching the repo prototype; the linked design (claude.ai artifact GfeqU2oHL3dD9dk2T2Jesz project/Main.dc.html (the design LB-851 links)) differs; code error: the book is right, the code copied the wrong source",
+  "found_by": "dev-loop LB-853 (QA)",
+  "hint": "Atlas LB-853",
+  "keep_near": ""
+ }
+]

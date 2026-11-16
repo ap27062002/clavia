@@ -20,10 +20,9 @@
    behave like the filter options."); Collapse all has no filled square until the pointer is on it
    (legal-repository-document.r.the-group-button-shows-it-is-on) */
 .rp-fold { width: 34px; height: 34px; display: grid; place-items: center; background: none; }
-.rp-group-ic { display: grid; width: 15px; height: 15px; color: var(--text-faint); }
+.rp-group-ic { display: grid; width: 15px; height: 15px; color: var(--text-soft); }
 .rp-group-ic svg { width: 15px; height: 15px; }
 .rp-group.is-on { color: var(--text); font-weight: 500; }
-.rp-group.is-on .rp-group-ic { color: var(--text-soft); }
 .rp .btn[disabled] { opacity: .5; cursor: default; }
 
 /* the Group menu, and the custom range row: a choice, and × beside the one in use */
@@ -32,11 +31,13 @@
 .rp-gopt { border-radius: 8px; }
 .rp-gopt .mx-fpop-opt { flex: 1; min-width: 0; }
 .rp-gopt.is-on { background: var(--tint); }
-.rp-gopt.is-on .mx-fpop-opt { font-weight: 500; }
 .rp-gopt.is-on .mx-fpop-opt:hover { background: none; }
 .rp-gx { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--text-faint); cursor: pointer; }
 .rp-gx:hover, .rp-gx:focus-visible { background: var(--tint); color: var(--text); outline: 0; }
 .rp-gx svg { width: 12px; height: 12px; }
+/* the Group menu's × as the design draws it: 26px, the soft text colour, a line-grey square on hover */
+.rp-gpop .rp-gx { width: 26px; height: 26px; margin-right: 3px; border-radius: 6px; color: var(--text-soft); }
+.rp-gpop .rp-gx:hover, .rp-gpop .rp-gx:focus-visible { background: var(--line); color: var(--text); }
 
 /* ── the table ── */
 .rp-card .pb-td { min-width: 0; }
@@ -64,19 +65,19 @@
 .rp-proc-ic .wc-ic { width: 12px; height: 12px; margin: 0; }
 
 /* a group: one line across every column, as the design draws it (LB-853): as tall as a document
-   row, the chevron at the column's edge, a 20px building or layers picture in light grey, the name
-   semibold at 14px, the count smaller and faint after it */
+   row, the chevron at the column's edge, a 24px building or layers picture in light grey, the name
+   semibold at 14px, the count at 12px and faint after it, 8px apart */
 .rp-grp { position: relative; cursor: pointer; outline: 0; }
 .rp-grp:focus-visible .rp-grp-in { box-shadow: inset 0 0 0 2px var(--line-strong); }
-.rp-grp-in { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-width: 0; height: 60px; padding: 0; border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); }
+.rp-grp-in { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; height: 60px; padding: 0; border-radius: 6px; font-size: 13.5px; font-weight: 500; color: var(--text); }
 .rp-grp:hover .rp-grp-in { background: var(--tint); }
 .rp-grp-chev { display: grid; flex: none; width: 14px; height: 14px; color: var(--text-soft); transform: rotate(90deg); transition: transform var(--base) var(--ease-out); }
 .rp-grp-chev svg { width: 14px; height: 14px; }
 .rp-grp.is-shut .rp-grp-chev { transform: none; }
-.rp-grp-ic { display: grid; flex: none; width: 20px; height: 20px; color: #B5B0A7; }
-.rp-grp-ic svg { width: 20px; height: 20px; }
+.rp-grp-ic { display: grid; flex: none; width: 24px; height: 24px; color: #BDB7AD; }
+.rp-grp-ic svg { width: 24px; height: 24px; }
 .rp-grp-t { min-width: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rp-grp-n { margin-left: -3px; font-size: 12.5px; font-weight: 400; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.rp-grp-n { font-size: 12px; line-height: 18px; font-weight: 400; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .rp-grp-act { margin-left: auto; }
 /* the dividers (LB-853): a full-width line above every group header but the first (the column
    heads' line is already there) and under each header; between two documents of one group the

@@ -71,33 +71,31 @@ export function SourceCell({ source, label }: { source: string; label: string })
 }
 
 /**
- * A group header's pictures, as the design draws them on a 20px grid (LB-853,
- * legal-repository-document.r.a-group-header-says-its-name-and-count): the building is a tall
- * block (x 2.2 to 11.4) with three short lines, a lower wing out to x 17.6, over a base line from
- * 1 to 19; the layers are a closed diamond over two V lines, 17 wide and 16 high.
+ * A group header's pictures, exactly as the design linked from LB-853 draws them, on a 24px grid
+ * (legal-repository-document.r.a-group-header-says-its-name-and-count): the building is a tall
+ * block with three short lines and a lower wing, over a base line from 3 to 21; the layers are a
+ * closed diamond over two V lines.
  */
 export const GROUP_PICTURE_PATHS = {
-  building: 'M1 18.8h18M2.2 18.8V2.6a1 1 0 0 1 1-1h7.2a1 1 0 0 1 1 1v16.2M11.4 7.2h5.2a1 1 0 0 1 1 1v10.6M5.8 5.5h3M5.8 9.5h3M5.8 13.5h3',
-  layers: 'M10 2.5 18.5 6.25 10 10 1.5 6.25zM1.5 10.25 10 14l8.5-3.75M1.5 14.25 10 18l8.5-3.75',
+  building: 'M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3',
+  layers: 'M12 4 4 8l8 4 8-4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4',
 } as const
 
 /**
- * The Group button's picture, as the design draws it (LB-851, QA: "check the icons" 16 Nov): two
- * rounded boxes, one over the other, on a 24px grid — the prototype's own numbers
- * (repository.js RP_ROWS), not a rescale of them, so the stroke is exactly as bold as the design's
- * (1.7 of 24, not a 16-grid approximation) and the gap between the boxes matches to the pixel.
- * Not the three-layer pile a type group's header keeps (legal-repository-document.r.the-group-
- * button-shows-it-is-on).
+ * The Group button's picture, exactly as the design linked from LB-851 draws it (QA: "there should
+ * be a bit more space between the rectangles"): two 17x6 rounded boxes, 4 apart, on a 24px grid
+ * with a 1.7 stroke. Not the three-layer pile a type group's header keeps
+ * (legal-repository-document.r.the-group-button-shows-it-is-on).
  */
 export const GROUP_BUTTON_BOXES = [
-  { x: 3.75, y: 4.1, width: 16.5, height: 6.75 },
-  { x: 3.75, y: 13.1, width: 16.5, height: 6.75 },
+  { x: 3.5, y: 4, width: 17, height: 6 },
+  { x: 3.5, y: 14, width: 17, height: 6 },
 ] as const
 
 export const GroupButtonIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {GROUP_BUTTON_BOXES.map((b) => (
-      <rect key={b.y} {...b} rx="1.9" />
+      <rect key={b.y} {...b} rx="1.5" />
     ))}
   </svg>
 )
