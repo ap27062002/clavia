@@ -384,6 +384,26 @@ function ConnectedList() {
   const rows = stale ? held.current.rows : list.rows
   const answer = first?.answer ?? (stale ? held.current.answer : undefined)
 
+  // held back from the list at once on a successful delete, before the next read drops them for
+  // good (legal-repository-document.delete.r.the-row-goes-and-undo-shows). `rows` still carries
+  // them until a refetch, so the empty state and the "All N" count must look past `removedIds`
+  // too, or they only catch up after a reload (LB-875). Computed once here, and reused below for
+  // the ungrouped row list itself, rather than filtering `rows` a second time.
+  const [removedIds, setRemovedIds] = useState<Set<string>>(new Set())
+  // one pass over `rows`, not two: the rows kept for the ungrouped list below, and how many of
+  // the deletes removedIds holds were actually among them (so the "All N" chip, which counts
+  // every deleted row whether or not it is in this view, only subtracts the ones that are)
+  const { visibleRows, removedInView } = useMemo(() => {
+    const kept: RepositoryRow[] = []
+    let removed = 0
+    for (const r of rows) {
+      if (removedIds.has(r.id)) removed++
+      else kept.push(r)
+    }
+    return { visibleRows: kept, removedInView: removed }
+  }, [rows, removedIds])
+  const visibleRowCount = visibleRows.length
+
   const filtersOn = activeFilterCount(filters) > 0
   // Grouped, the groups come from THIS read alone — never from `held`, which may still carry
   // an older (possibly ungrouped, or grouped a different way) answer while this one is in
@@ -453,14 +473,20 @@ function ConnectedList() {
     lastAll = seenAll.current
   })
   const allN = seenAll.current.n
+  // the chip shows the newest answer's N minus whatever this view has deleted since, so it
+  // drops straight away instead of only after the next reload reads a smaller N (LB-875)
+  const displayAllN = allN === undefined ? allN : Math.max(0, allN - removedInView)
 
   const body = listBody({
     available: true,
     forbidden: !!first?.forbidden,
     error: list.failed && !first?.forbidden,
     loading: group ? waiting && !heldView : list.loading && !stale,
-    shown: group ? (heldView ? heldView.groups.length : groups.length) : rows.length,
-    all: allN ?? 0,
+    // every row read so far deleted, but the server says more match: not an empty result. The
+    // table stays (empty) so its scroll foot reads the next batch, rather than "Nothing matches"
+    // standing over documents that were never read yet (LB-875)
+    shown: group ? (heldView ? heldView.groups.length : groups.length) : visibleRowCount || (list.hasMore ? 1 : 0),
+    all: displayAllN ?? 0,
     filtersOn,
     query,
   })
@@ -473,9 +499,7 @@ function ConnectedList() {
   // ── Download and Delete (feat.repository-download-and-delete) ──
   const { run: runDownload } = useRepositoryDownload()
   const { run: runDelete } = useRepositoryDelete()
-  // held back from the list at once on a successful delete; the hold/undo window is the
-  // server's own (legal-repository-document.delete.r.when-the-delete-is-made)
-  const [removedIds, setRemovedIds] = useState<Set<string>>(new Set())
+  // (the hold/undo window is the server's own: legal-repository-document.delete.r.when-the-delete-is-made)
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null)
 
   const downloadOne = async (r: RepositoryRow) => {
@@ -555,7 +579,7 @@ function ConnectedList() {
               hold yet, so no number shows at all — "0" would read as a real, counted answer
               (LB-880). */}
           <span className={`mx-dd-n${allN !== undefined && first?.answer ? '' : ' is-reading'}`} aria-busy={!first?.answer}>
-            {allN}
+            {displayAllN}
           </span>
         </button>
         <span className="mx-drops-sep" />
@@ -861,11 +885,9 @@ function ConnectedList() {
                       />
                     )
                   })
-                : rows
-                    .filter((r) => !removedIds.has(r.id))
-                    .map((r) => (
-                      <RowLine key={r.id} r={r} cols={cols} onOpen={openRow} onDownload={downloadOne} onDeleteRequest={requestDelete} />
-                    )))}
+                : visibleRows.map((r) => (
+                    <RowLine key={r.id} r={r} cols={cols} onOpen={openRow} onDownload={downloadOne} onDeleteRequest={requestDelete} />
+                  )))}
           </div>
         </div>
         {/* the groups last shown, while this grouping's new read is out (LB-850) */}
@@ -887,7 +909,7 @@ function ConnectedList() {
           <ListBatch key={`${asked}:${i}`} at={i} state={state} today={today} onRead={onBatch} />
         ))}
         {!group && body === 'rows' && (
-          <ScrollMore hasMore={list.hasMore} loadingMore={list.loadingMore} failed={list.moreFailed} onMore={loadMore} onRetry={list.retry} count={rows.length} />
+          <ScrollMore hasMore={list.hasMore} loadingMore={list.loadingMore} failed={list.moreFailed} onMore={loadMore} onRetry={list.retry} count={visibleRowCount} />
         )}
       </div>
       {menu}
