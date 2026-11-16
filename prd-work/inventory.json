@@ -3,12 +3,12 @@
  "made_at": "2026-11-16T10:04:31Z",
  "sources": [
   {
-   "root": "../../../../../../../Users/harshalkotti/Desktop/Legal brain/lb-629-settings/backend",
+   "root": "../backend",
    "kind": "backend",
    "alias": "be"
   },
   {
-   "root": "../../../../../../../Users/harshalkotti/Desktop/Legal brain/lb-629-settings/app/src",
+   "root": "../app/src",
    "kind": "frontend",
    "alias": "fe"
   }

@@ -118,7 +118,7 @@ function ReviewBody({
 
   // each clause with the section number the document shows for it, before its title (LB-644)
   const host = useDocumentHost()
-  const numbered = useSectionNumbers(host, review.clauses, isRunning)
+  const numbered = useSectionNumbers(host, review.clauses, isRunning, word.addedTexts)
   const clauses = useMemo(
     () => withAppliedPositions(numbered, appliedClauseIds),
     [numbered, appliedClauseIds],

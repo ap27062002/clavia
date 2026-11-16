@@ -34,6 +34,12 @@ export interface EngineClause {
    * missing clause's add (B2.10b). A plan that would change that paragraph is refused.
    */
   addsAfter?: boolean;
+  /**
+   * With `addsAfter`, the place of the paragraph whose style and font the first added paragraph
+   * takes: the section heading a new section's heading follows. Unset, it reads as the paragraph
+   * it was added after.
+   */
+  headingFrom?: number;
   /** The reader's own edit of the proposal; wins over it, and '' means delete the clause. */
   editedText?: string;
   /** The analysis's reason, the default comment for "Apply with comment". */

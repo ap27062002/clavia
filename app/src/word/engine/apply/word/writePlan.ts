@@ -140,3 +140,41 @@ export async function fixFonts(
     await context.sync();
   }
 }
+
+/**
+ * An added section's heading takes the look of the section heading it follows (QA, 16 Nov: "8.
+ * Indemnification and Liability" went in as body text, styled like the wording before it). Set with
+ * tracking OFF, as the fonts are [P15]: a tracked format change inside the insertion stops Word on
+ * the web rejecting it on Undo. Answers whether the look was copied; it never fails the apply.
+ */
+export async function styleAsHeading(
+  context: Word.RequestContext,
+  added: Word.Paragraph,
+  headingAt: number,
+  writeMode: 'Off' | 'TrackAll',
+): Promise<boolean> {
+  const paragraphs = context.document.body.paragraphs;
+  paragraphs.load('items/style');
+  await context.sync();
+  const heading = paragraphs.items[headingAt];
+  if (!heading) return false;
+  const font = heading.getRange('Content').font;
+  font.load('name,size,bold,italic,color');
+  await context.sync();
+  try {
+    context.document.changeTrackingMode = 'Off';
+    await context.sync();
+    added.style = heading.style;
+    const look = added.getRange('Content').font;
+    if (font.name) look.name = font.name;
+    if (font.size) look.size = font.size;
+    if (typeof font.bold === 'boolean') look.bold = font.bold;
+    if (typeof font.italic === 'boolean') look.italic = font.italic;
+    if (font.color) look.color = font.color;
+    await context.sync();
+    return true;
+  } finally {
+    context.document.changeTrackingMode = writeMode;
+    await context.sync();
+  }
+}

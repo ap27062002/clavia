@@ -24,8 +24,21 @@ const NEEDLE_LENGTHS = [60, 25]
 /** A paragraph shorter than this is too short to say a clause starts with it. */
 const MIN_PREFIX = 20
 
-/** How far above an unnumbered paragraph its section's number is looked for. */
+/**
+ * How far above an unnumbered paragraph its section's number is looked for, in paragraphs that are
+ * not bullets: the items of a bulleted list under "1.3" all belong to 1.3, however many there are
+ * (QA, 16 Nov: a clause starting at the 4th bullet showed no number).
+ */
 const LOOK_BACK = 3
+
+/** The most bullets walked over on the way up: a list longer than this is read as no section's. */
+const MAX_BULLETS = 40
+
+/** A paragraph Word draws a bullet before: a list item whose mark holds no letter or digit. */
+const isBullet = (paragraph: NumberedParagraph) => {
+  const list = (paragraph.list ?? '').trim()
+  return Boolean(list) && !/[0-9a-z]/i.test(list)
+}
 
 /** A number typed at the start of a paragraph: "9.2 ", "12. ", "Section 4.1 ", "Article 7 ". */
 export const TYPED_NUMBER = /^\s*(?:(?:section|article|clause)\s+)?(\d+(?:\.\d+)*)[.)]?(?=\s|$)/i
@@ -63,9 +76,14 @@ export function sectionNumbersFor(paragraphs: NumberedParagraph[], clauseTexts: 
     if (!clauseText?.trim()) return undefined
     const at = findStart(texts, clauseText)
     if (at < 0) return undefined
-    for (let index = at; index >= Math.max(0, at - LOOK_BACK); index -= 1) {
-      const number = paragraphNumber(paragraphs[index]!)
+    let steps = 0
+    let bullets = 0
+    for (let index = at; index >= 0 && steps <= LOOK_BACK && bullets <= MAX_BULLETS; index -= 1) {
+      const paragraph = paragraphs[index]!
+      const number = paragraphNumber(paragraph)
       if (number) return number
+      if (isBullet(paragraph)) bullets += 1
+      else steps += 1
     }
     return undefined
   })
@@ -86,6 +104,11 @@ export interface AddPoint {
    * the number, and its wording below (legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number)
    */
   heading?: boolean
+  /**
+   * With `heading`, the place of the section heading the new one is the next of ("8. Remedies"):
+   * the added heading takes its look, not that of the wording it follows (QA, 16 Nov)
+   */
+  headingIndex?: number
   /** "3.3 " when the section numbers are typed into the text; Word numbers a list item itself */
   prefix?: string
 }
@@ -154,6 +177,7 @@ export function addPointFor(paragraphs: NumberedParagraph[], place: { number?: s
       index: last.index,
       prefix: restyle(heading.paragraph.text, nextNumber(sectionNumber)),
       heading: true,
+      headingIndex: heading.index,
     }
   }
   return { after: last.paragraph.text.trim(), index: last.index, ...(typed ? { prefix: typed } : {}) }

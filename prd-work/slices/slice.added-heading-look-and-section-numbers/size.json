@@ -1,0 +1,16 @@
+{
+  "slice": "slice.added-heading-look-and-section-numbers",
+  "decision": "short",
+  "reasons": [
+    "2 confirmed gap row(s), within 1 to 3",
+    "severity is normal",
+    "no changed automation has more than 1 caller",
+    "chg.md hits no door word",
+    "chg.md's change block names no field or thing"
+  ],
+  "gap_row_ids": [
+    "rule-differs:legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number.heading-takes-body-style",
+    "rule-differs:legal-document.run-playbook.r.a-clause-shows-its-section-number.doubled-numbers-missing-adds-and-bullets"
+  ],
+  "gap_row_count": 2
+}

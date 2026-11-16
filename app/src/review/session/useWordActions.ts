@@ -58,7 +58,7 @@ export function useWordActions({ host, clauses, records, onRecordsSettled, docum
     if (!wording || !point) return undefined
     const text = addedText(clause.title, wording, point)
     return {
-      engine: toAddEngineClause(clause, point.after, text, point.index),
+      engine: toAddEngineClause(clause, point.after, text, point.index, point.headingIndex),
       // the place too: the words of the paragraph before may sit in more than one place (LB-895, LB-896)
       added: { addAfter: point.after, addText: text, addIndex: point.index },
     }
@@ -157,11 +157,20 @@ export function useWordActions({ host, clauses, records, onRecordsSettled, docum
   const canUndo = (clauseId: string) => !appliedWithoutTracking(records, clauseId)
 
   const appliedClauseIds = useMemo(() => appliedIn(records), [records])
+  // what each added clause wrote (LB-632), so its card can show the number it now has in the document
+  const addedTexts = useMemo(
+    () =>
+      new Map(
+        Object.entries(records).flatMap(([id, record]) => (typeof record?.addText === 'string' && record.addText.trim() ? [[id, record.addText]] : [])),
+      ) as ReadonlyMap<string, string>,
+    [records],
+  )
   // the other side of the same records: applies that changed nothing, and why
   const unappliedCodes = useMemo(() => unappliedCodesIn(records), [records])
 
   return {
     appliedClauseIds,
+    addedTexts,
     undoRefusedIds,
     unappliedCodes,
     applySuggestion,

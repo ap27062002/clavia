@@ -174,7 +174,13 @@ export function addedText(title: string, wording: string, point: { prefix?: stri
  * undoes it like any other apply. `wording` is what was added, kept on the record for the Undo;
  * `index` is the place of the paragraph it goes after.
  */
-export function toAddEngineClause(clause: ReviewClause, after: string, wording: string, index?: number): EngineClause {
+export function toAddEngineClause(
+  clause: ReviewClause,
+  after: string,
+  wording: string,
+  index?: number,
+  headingFrom?: number,
+): EngineClause {
   return {
     id: clause.id,
     title: clause.title,
@@ -185,6 +191,8 @@ export function toAddEngineClause(clause: ReviewClause, after: string, wording: 
     ...(index === undefined ? {} : { paragraphIndex: index }),
     // nothing is written into the paragraph it follows, only new paragraphs after it (B2.10b)
     addsAfter: true,
+    // a new section's heading looks like the heading it follows, not like the wording above it
+    ...(headingFrom === undefined ? {} : { headingFrom }),
     ...(clause.summary ? { rationale: clause.summary } : {}),
   }
 }

@@ -78,3 +78,30 @@ describe('sectionNumbersFor', () => {
     expect(sectionNumbersFor(doc, ['Mutual Non-Disclosure Agreement'])).toEqual([undefined])
   })
 })
+
+// QA, 16 Nov (Mutual NDA): "Exceptions to Confidentiality" is 1.3's list of bullets; a clause read
+// from its 4th bullet looked back 3 paragraphs, all bullets, and showed no number.
+describe('a clause inside a bulleted list', () => {
+  const nda = [
+    { text: '1. Confidential Information', list: '' },
+    { text: '1.3 Confidential Information does not include information that the Receiving Party can show by written records:', list: '' },
+    { text: 'is or becomes publicly available through no breach of this Agreement;', list: '•' },
+    { text: 'was lawfully known to the Receiving Party before disclosure, free of any duty of confidentiality;', list: '•' },
+    { text: 'is lawfully received from a third party without restriction and without breach of any duty owed;', list: '•' },
+    { text: "is independently developed by the Receiving Party without use of or reference to the Disclosing Party's information; or", list: '•' },
+    { text: 'is approved for release by prior written authorisation of the Disclosing Party.', list: '•' },
+    { text: 'Plain words with no number above them for a while.', list: '' },
+    { text: 'More plain words, still in no numbered section.', list: '' },
+    { text: 'And more plain words after those.', list: '' },
+    { text: 'And yet more plain words here.', list: '' },
+    { text: 'A clause far from any number, past the look-back.', list: '' },
+  ]
+
+  it('takes the number above the list, however many bullets come first', () => {
+    expect(sectionNumbersFor(nda, ['is approved for release by prior written authorisation', 'is independently developed by the Receiving Party'])).toEqual(['1.3', '1.3'])
+  })
+
+  it('still looks back only 3 paragraphs that are not bullets', () => {
+    expect(sectionNumbersFor(nda, ['A clause far from any number, past the look-back.'])).toEqual([undefined])
+  })
+})

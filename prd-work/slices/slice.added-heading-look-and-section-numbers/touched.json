@@ -1,0 +1,117 @@
+{
+ "slice": "slice.added-heading-look-and-section-numbers",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-16T12:48:02Z",
+ "seeds": [
+  "legal-document.run-playbook.r.a-clause-shows-its-section-number",
+  "legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-10-27.pm-is-the-reference",
+   "kind": "decision",
+   "page": "decisions/dec.2026-10-27.pm-is-the-reference.md",
+   "why": [
+    "named by legal-document.run-playbook.r.a-clause-shows-its-section-number",
+    "named by legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number"
+   ]
+  },
+  {
+   "id": "feat.request-doc-playbook-ask.scope.missing-clause-card",
+   "kind": "feature-row",
+   "page": "part-4-requests/feature-request-doc-playbook-ask.md",
+   "why": [
+    "named by legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number"
+   ]
+  },
+  {
+   "id": "legal-document",
+   "kind": "thing",
+   "page": "part-4-requests/legal-document/00-about.md",
+   "why": [
+    "thing of legal-document.run-playbook.r.a-clause-shows-its-section-number",
+    "thing of legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number"
+   ]
+  },
+  {
+   "id": "legal-document.apply-suggestion",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "action of legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number"
+   ]
+  },
+  {
+   "id": "legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number",
+   "kind": "rule",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-document.apply-suggestion.x.the-clause-goes-in-as-9-3",
+   "kind": "example",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "named by legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number"
+   ]
+  },
+  {
+   "id": "legal-document.run-playbook",
+   "kind": "action",
+   "page": "part-4-requests/legal-document/run-playbook.md",
+   "why": [
+    "action of legal-document.run-playbook.r.a-clause-shows-its-section-number"
+   ]
+  },
+  {
+   "id": "legal-document.run-playbook.r.a-clause-shows-its-section-number",
+   "kind": "rule",
+   "page": "part-4-requests/legal-document/run-playbook.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-document.run-playbook.x.ana-sees-section-numbers",
+   "kind": "example",
+   "page": "part-4-requests/legal-document/run-playbook.md",
+   "why": [
+    "named by legal-document.run-playbook.r.a-clause-shows-its-section-number"
+   ]
+  },
+  {
+   "id": "q.legal-document-missing-clause-number",
+   "kind": "question",
+   "page": "part-4-requests/legal-document/apply-suggestion.md",
+   "why": [
+    "named by legal-document.apply-suggestion.r.an-inserted-clause-takes-a-number"
+   ]
+  },
+  {
+   "id": "q.legal-document-run-playbook-section-number",
+   "kind": "question",
+   "page": "part-4-requests/legal-document/run-playbook.md",
+   "why": [
+    "named by legal-document.run-playbook.r.a-clause-shows-its-section-number"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": [
+  {
+   "holder": "legal-document",
+   "path": "lastEdited.userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_document_5.json \"userId\""
+  },
+  {
+   "holder": "legal-document",
+   "path": "signing.envelopeId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_document_5.json \"envelopeId\""
+  }
+ ]
+}

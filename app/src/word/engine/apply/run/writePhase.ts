@@ -4,7 +4,7 @@ import type { ApplyResult } from '../types';
 import { errorMessage, errorWithCode } from '../word/errors';
 import { paragraphKeys, probeAfterFailure, readThroughLines, sameText } from '../word/verify';
 import { pointRange } from '../word/wordRanges';
-import { fixFonts, type Queued, queueWrites } from '../word/writePlan';
+import { fixFonts, type Queued, queueWrites, styleAsHeading } from '../word/writePlan';
 import { commentIfWanted } from './commentPhase';
 import { paragraphAt, type WordEdits } from './editPlan';
 import type { LocatedClause } from './locatePhase';
@@ -93,6 +93,15 @@ async function commit(run: RunContext, args: WriteArgs): Promise<Queued | ApplyR
     // font fix-up skipped: formatting never fails an apply
   }
   run.state.trace.add('fonts', fonts);
+  const added = run.clause.addsAfter ? [...queued.firstNew.values()][0] : undefined;
+  if (added && run.clause.headingFrom !== undefined) {
+    try {
+      run.state.trace.add('heading', await styleAsHeading(run.context, added, run.clause.headingFrom, writeMode));
+    } catch {
+      // the look is a help: a heading left in body style never fails an apply
+      run.state.trace.add('heading', 'SKIPPED');
+    }
+  }
   try {
     await restoreUserTrackMode(run);
   } catch {

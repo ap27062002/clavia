@@ -92,6 +92,8 @@ describe('where a missing clause is added', () => {
       index: 6,
       prefix: '4. ',
       heading: true,
+      // the new heading takes the look of "3. Term and Survival"
+      headingIndex: 5,
     });
     expect(nextNumber('3.2')).toBe('3.3');
   });
@@ -255,7 +257,7 @@ describe('the number and heading an added clause takes (G6)', () => {
       { text: '5. Remedies' },
     ];
     const point = addPointFor(nda, { number: '3', title: 'Compelled Disclosure' })!;
-    expect(point).toEqual({ after: 'The Receiving Party may disclose information a court orders it to.', index: 1, prefix: '4. ', heading: true });
+    expect(point).toEqual({ after: 'The Receiving Party may disclose information a court orders it to.', index: 1, prefix: '4. ', heading: true, headingIndex: 0 });
     expect(addedText('Term and Survival', 'This Agreement lasts two years.', point)).toBe('4. Term and Survival\nThis Agreement lasts two years.');
   });
 
