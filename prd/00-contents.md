@@ -231,13 +231,17 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 8 |
+| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 10 |
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [A person's profile (the enterprise chat app's user setting)](part-9-settings/ai-agent-user-setting/00-about.md) | ai-agent-user-setting | thing | draft | 3 | 1 | 3 |
 | [Save my full name, what Clavia calls me, or my instructions](part-9-settings/ai-agent-user-setting/save-profile-field.md) | ai-agent-user-setting.save-profile-field | action | draft | 5 | 1 | 1 |
 | [Intake settings](part-9-settings/legal-intake-settings/00-about.md) | legal-intake-settings | thing | draft | 1 | 0 | 4 |
 | [Submit a request](part-9-settings/legal-intake-settings/legal-intake-create-request.md) | legal-intake-settings.legal-intake-create-request | action | draft | 22 | 1 | 7 |
 | [Change the company name in Settings › General](part-9-settings/legal-intake-settings/save-company.md) | legal-intake-settings.save-company | action | draft | 6 | 1 | 0 |
+| [A skill (the enterprise chat's skill record, scoped to Clavia)](part-9-settings/skill/00-about.md) | skill | thing | draft | 4 | 1 | 3 |
+| [Add a skill](part-9-settings/skill/create-skill.md) | skill.create-skill | action | draft | 8 | 2 | 2 |
+| [Delete a skill I added](part-9-settings/skill/delete-skill.md) | skill.delete-skill | action | draft | 3 | 0 | 0 |
+| [Change a skill I added](part-9-settings/skill/edit-skill.md) | skill.edit-skill | action | draft | 3 | 0 | 0 |
 
 ## screens
 
@@ -499,11 +503,16 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Ask Clavia skill library shows the 14 legal skills, the same everywhere; Clavia's own 5 working skills stay hidden](decisions/dec.2026-11-15.the-skill-library-shows-the-14-legal-skills.md) | dec.2026-11-15.the-skill-library-shows-the-14-legal-skills | decision | agreed | 0 | 0 | 0 |
 | [An upload runs in a corner card, adds nothing until it ends, and its failed files are retried in Upload details](decisions/dec.2026-11-15.upload-in-the-corner-with-upload-details.md) | dec.2026-11-15.upload-in-the-corner-with-upload-details | decision | agreed | 0 | 0 | 0 |
 | [A Word tag of a lawyer off the deal team asks legal to add them, like anyone else's](decisions/dec.2026-11-15.word-tag-of-a-lawyer-is-listed.md) | dec.2026-11-15.word-tag-of-a-lawyer-is-listed | decision | agreed | 0 | 0 | 0 |
+| [A skill's name is unique among Clavia's skills, whatever the case](decisions/dec.2026-11-16.a-skill-name-is-unique-among-clavia-skills.md) | dec.2026-11-16.a-skill-name-is-unique-among-clavia-skills | decision | agreed | 0 | 0 | 0 |
+| [Anyone signed in adds a skill; only its author changes or deletes it](decisions/dec.2026-11-16.anyone-adds-a-skill-only-its-author-changes-it.md) | dec.2026-11-16.anyone-adds-a-skill-only-its-author-changes-it | decision | agreed | 0 | 0 | 0 |
 | [Apply never accepts another author's tracked changes; they stay marked, so Undo puts the clause back exactly](decisions/dec.2026-11-16.apply-leaves-their-changes-as-they-are.md) | dec.2026-11-16.apply-leaves-their-changes-as-they-are | decision | agreed | 0 | 0 | 0 |
+| [Clavia's built-in skills and hidden rows stay out of Settings › Skills](decisions/dec.2026-11-16.clavia-built-in-skills-stay-out-of-settings.md) | dec.2026-11-16.clavia-built-in-skills-stay-out-of-settings | decision | agreed | 0 | 0 | 0 |
 | [The Due filter has a No due date option, last](decisions/dec.2026-11-16.intake-due-filter-has-no-due-date-last.md) | dec.2026-11-16.intake-due-filter-has-no-due-date-last | decision | agreed | 0 | 0 | 0 |
 | [The Intake list keeps its sort in the address, with the view, the filters and the search](decisions/dec.2026-11-16.intake-list-keeps-its-sort-in-the-address.md) | dec.2026-11-16.intake-list-keeps-its-sort-in-the-address | decision | agreed | 0 | 0 | 0 |
 | [Intake search finds a request by every word typed, in any order, in the number or the title](decisions/dec.2026-11-16.intake-search-every-word-any-order.md) | dec.2026-11-16.intake-search-every-word-any-order | decision | agreed | 0 | 0 | 0 |
+| [Clavia's skills are kept on the enterprise chat's skill object, scoped to Clavia](decisions/dec.2026-11-16.skills-are-kept-on-the-enterprise-chat-skill-object.md) | dec.2026-11-16.skills-are-kept-on-the-enterprise-chat-skill-object | decision | agreed | 0 | 0 | 0 |
 | [A person's profile is kept on the enterprise chat app's own record, one row per person](decisions/dec.2026-11-16.the-profile-is-kept-on-the-enterprise-chat-record.md) | dec.2026-11-16.the-profile-is-kept-on-the-enterprise-chat-record | decision | agreed | 0 | 0 | 0 |
+| [Settings › Skills copies the enterprise chat's Skills tab](decisions/dec.2026-11-16.the-skills-tab-copies-the-enterprise-chat.md) | dec.2026-11-16.the-skills-tab-copies-the-enterprise-chat | decision | agreed | 0 | 0 | 0 |
 | [On Update password, Submit names each password rule not met](decisions/dec.2026-11-16.update-password-names-unmet-rules.md) | dec.2026-11-16.update-password-names-unmet-rules | decision | agreed | 0 | 0 | 0 |
 | [A document's ⋯ menu has one void, Void and Edit; Void signature request leaves it](decisions/dec.2026-11-16.void-and-edit-is-the-one-void.md) | dec.2026-11-16.void-and-edit-is-the-one-void | decision | agreed | 0 | 0 | 0 |
 | [Each person changes only their own profile, and only a legal admin changes the company name](decisions/dec.2026-11-16.who-may-change-settings-general.md) | dec.2026-11-16.who-may-change-settings-general | decision | agreed | 0 | 0 | 0 |

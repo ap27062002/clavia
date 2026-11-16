@@ -493,3 +493,16 @@ goal: set the company name the requester view shows, and let each person set the
 | 3 | ai-agent-user-setting.save-profile-field | actor.lawyer (Ana) | build | Ana has no profile row yet, so Full Name shows her platform username. She types "Ana Ruiz" and leaves the box. One row is made, its id her platform user id, and the rail now reads Ana Ruiz (ai-agent-user-setting.save-profile-field.r.a-changed-box-saves-on-leaving, ai-agent-user-setting.r.one-row-per-person) | none |
 | 4 | ai-agent-user-setting.save-profile-field | actor.lawyer (Ana) | twice: nothing changed | Ana clicks into Full Name and leaves it without a change. Nothing is saved (ai-agent-user-setting.save-profile-field.r.a-changed-box-saves-on-leaving) | none |
 | 5 | ai-agent-user-setting.save-profile-field | actor.lawyer (Ben) | seen: each person's own row | Ben opens Settings › General. His boxes show his own platform username, not Ana's name, and Ana's row is unchanged when he saves "Ben" as what Clavia calls him (ai-agent-user-setting.save-profile-field.r.only-your-own-row) | none |
+
+## journey.ana-keeps-her-own-skills · Ana adds, changes and deletes her own skills, and Ben cannot touch them
+
+actor: actor.lawyer
+goal: add a skill Clavia loads, change it, and delete it, with nobody else able to change or delete it and Clavia's own skills never shown
+
+| n | action | who | scene | must be seen | wait |
+|---|---|---|---|---|---|
+| 1 | skill.create-skill | actor.lawyer (Ana) | lead-in; build | Ana opens Settings › Skills, which shows No skills yet and a count of 0, though Clavia has five built-in skills (skill.r.built-in-skills-are-never-listed). She clicks Add Skill, then Create Skill Manually, types "nda-term-check" and "Use when asked how long an NDA lasts", and clicks Create skill. The editor opens on nda-term-check; the list shows it, just now, You (skill.create-skill.r.created-opens-the-editor) | none |
+| 2 | skill.edit-skill | actor.lawyer (Ana) | build | In the code view Ana writes "Answer: two years unless the NDA says otherwise." as the body and clicks Save. In a new chat, Clavia asked how long an NDA lasts loads nda-term-check and answers two years (skill.edit-skill.r.save-rewrites-the-skill, skill.r.kept-on-the-enterprise-chat-object-scoped-to-clavia) | none |
+| 3 | skill.create-skill | actor.lawyer (Ana) | refusal: the name is taken | Ana uploads a .md file whose front matter names "NDA-Term-Check". The tab says A skill named "NDA-Term-Check" already exists. Pick another name. Nothing was saved. (skill.r.no-two-clavia-skills-share-a-name) | none |
+| 4 | skill.edit-skill | actor.lawyer (Ben) | refusal: not the author | Ben opens Settings › Skills. nda-term-check shows Author Admin and no ⋮ menu; it opens read-only with no Save (skill.edit-skill.r.only-the-author-changes-it) | none |
+| 5 | skill.delete-skill | actor.lawyer (Ana) | build; end | Ana opens the ⋮ menu of nda-term-check, clicks Delete, then Delete in Delete Skill. The list shows No skills yet, and a new chat no longer offers the skill (skill.delete-skill.r.only-the-author-deletes-it, skill.delete-skill.r.asks-first) | none |

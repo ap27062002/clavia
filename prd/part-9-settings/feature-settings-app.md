@@ -33,21 +33,25 @@ LB-629 General saves: the profile on each person's own row, and the company name
 | feat.settings-app.scope.the-company-name-lands-here | in | that General is where the company name of her answer of 2026-11-03 lives, the one S-05 put in Settings › General for an admin to edit: a legal admin changes it there, and everyone else sees it disabled (legal-intake-settings.save-company) | it closes something already owed rather than opening it: legal-request.r.the-company-name-comes-from-settings-general was withdrawn with the DocuSign handoff, and the editor is now built (dec.2026-11-16.who-may-change-settings-general) | pm:request-2026-11-14-settings-phase-1.md "a form to input workspace name and company name" · pm:answers.md "the company name comes from Settings › General, editable by legal admins" |
 | feat.settings-app.scope.memory | out | Memory: a switch, on, that lets the app remember what is useful from chats and projects; a Start Import button that brings memory over from another assistant; the list of what is remembered; and a box to say what to change or remove | the second tab, as she gave it. Harshal Kotti took it out of Clavia on 2026-11-16; it never saved anything, so nothing is lost | pm:request-2026-11-16-settings-general.md "remove the usage and memory tab" |
 | feat.settings-app.scope.connectors | in | Connectors: three rows, Outlook, SharePoint and DocuSign, each showing its real state. Outlook and DocuSign are the organization's connections, the one each the settings row names: Connected when it exists and is active, or Not connected with Ask your admin to set this up. under it, and no button. SharePoint is the signed-in person's own: Connected, or a Connect button that opens the platform's connect page, the one Connect SharePoint opens from the + menu (Atlas LB-478). Microsoft SharePoint Graph, which the PM's walk drew as connected, and the eight entries never named are dropped | the fourth tab. The PM's walk named twelve entries and four of them; Harshal Kotti kept the three Clavia's own work uses and said what each shows on 2026-11-16 (q.settings-app-the-other-eight-connectors, q.settings-app-connectors-what-each-row-shows) | pm:request-2026-11-14-settings-phase-1.md "There are 12 entries, and only Microsoft SharePoint Graph is connected" · pm:request-2026-11-16-settings-connectors.md "remove the Microsoft SharePoint graph I think only SharePoint is required" · pm:answers.md "Outlook and DocuSign are the organization's connections" |
-| feat.settings-app.scope.skills | in | Skills: reusable instructions, a person's own or the ones their workspace shares, with a search and an Add Skill button; each skill says who wrote it and when it last changed | the fifth tab, as she gave it | pm:request-2026-11-14-settings-phase-1.md "Reusable instructions, either ones you add or ones your workspace shares" |
+| feat.settings-app.scope.skills | in | Skills: the skills people add for Clavia, kept on the enterprise chat's skill object scoped to Clavia (skill), with a search, Add Skill (Upload Skill takes a .md file; Create Skill Manually), the skill editor with SKILL.md, and Delete. Anyone signed in adds a skill; only its author changes or deletes it (skill.create-skill, skill.edit-skill, skill.delete-skill). Each skill says who wrote it and when it last changed. Clavia's own skills are never listed. Whose chats use a person's skill is open (q.skill-whose-chats-use-a-skill) | the fifth tab, as she gave it; Harshal Kotti asked on 2026-11-16 for it to work as the enterprise chat's Skills tab, on the same object (dec.2026-11-16.skills-are-kept-on-the-enterprise-chat-skill-object) | pm:request-2026-11-14-settings-phase-1.md "Reusable instructions, either ones you add or ones your workspace shares" · pm:request-2026-11-16-settings-skills.md "UI should be completely similar" |
+| feat.settings-app.scope.skill-files | out | a skill's extra files: adding a file to the assets, references or scripts folder, and uploading a .zip or .skill folder. The editor shows the folders, empty, and the + beside Files is off; a .zip or .skill upload says it is not available yet (q.skill-zip-upload) | phase 1 keeps a skill to its SKILL.md; the enterprise chat's zip import does not check who calls it or force Clavia's scope | pm:request-2026-11-16-settings-skills.md "UI should be completely similar" |
 | feat.settings-app.scope.get-the-app | in | Get App & Extension: the Office add-in, with the control that installs it. The Chrome extension and the desktop app were taken out on 2026-11-16 | the sixth tab, as she gave it, less the two cards Harshal Kotti took out | pm:request-2026-11-14-settings-phase-1.md "Chrome Extension: opens beside any web page so you can ask about what's on it" · pm:request-2026-11-16-settings-general.md "only add-in should be shown" |
 | feat.settings-app.scope.the-third-tab | out | whatever the third tab holds. Her own narration names Usage, which was drawn as a screen only; Harshal Kotti took Usage out on 2026-11-16, so Clavia has no third tab of hers | answered (q.settings-app-what-the-third-tab-is) | pm:request-2026-11-14-settings-phase-1.md "recheck Usage, which looked empty the first time" · pm:request-2026-11-16-settings-general.md "remove the usage and memory tab" |
-| feat.settings-app.scope.who-may | out | who may see or change Connectors, Skills and Get App & Extension. Who changes General is settled (dec.2026-11-16.who-may-change-settings-general) | no other tab was given an actor; it is left for q.settings-app-who-may-change-each-tab rather than written as a rule | n/a: not said |
+| feat.settings-app.scope.who-may | out | who may see or change Connectors, Skills and Get App & Extension. Who changes General is settled (dec.2026-11-16.who-may-change-settings-general), and who adds, changes and deletes a skill too (dec.2026-11-16.anyone-adds-a-skill-only-its-author-changes-it) | no other tab was given an actor; it is left for q.settings-app-who-may-change-each-tab rather than written as a rule | n/a: not said |
 | feat.settings-app.scope.intake-settings | out | how the front door behaves: what each kind of request must carry, the working days, the due days, the routing rules | they are Intake's, on a record of their own, and already written: feat.settings-intake | n/a: a part of the book, not a source |
 | feat.settings-app.scope.what-is-ours-to-change | in | that Clavia drops from the page as the PM gave it: the app's language row, the Usage and Memory tabs, the workspace name, and the Chrome extension and desktop app cards. None of them saved anything, so nothing is lost | Harshal Kotti chose on 2026-11-16 (q.settings-app-what-is-ours-to-change); the workspace name is used nowhere and the book holds nothing about it | pm:request-2026-11-16-settings-general.md "remove the preference that app language field also from the settings" · pm:request-2026-11-16-settings-general.md "If this is true, then remove the workspace name" · pm:request-2026-11-16-settings-general.md "remove the Chrome extension and desktop app" |
 
 ## 3. How a user does it
-The tabs are drawn as the Settings modal screen.settings, which the account menu's Settings opens (Atlas LB-780); every control on them is in [screens/part-9-settings.md](../screens/part-9-settings.md). Since Atlas LB-629 the boxes on General save. Since 2026-11-16 Connectors shows each connection's real state, and SharePoint's Connect opens the platform's connect page. The controls on Skills and Get App & Extension still do nothing, while q.settings-app-who-may-change-each-tab is open.
+The tabs are drawn as the Settings modal screen.settings, which the account menu's Settings opens (Atlas LB-780); every control on them is in [screens/part-9-settings.md](../screens/part-9-settings.md). Since Atlas LB-629 the boxes on General save. Since 2026-11-16 Connectors shows each connection's real state, with Connect for SharePoint, and a person adds skills on Skills and changes or deletes the ones they added. The controls on Get App & Extension still do nothing, while q.settings-app-who-may-change-each-tab is open.
 
 | id | step | screen control | action |
 |---|---|---|---|
-| feat.settings-app.step.open-settings-and-set-the-app-up | open Settings and work through the tabs: what it is connected to, the skills it may draw on, and where to install the add-in | screen.rail.account-settings | n/a: it opens screen.settings; the controls of Skills and Get App & Extension say no action until q.settings-app-who-may-change-each-tab is answered |
+| feat.settings-app.step.open-settings-and-set-the-app-up | open Settings and work through the tabs: what it is connected to, the skills it may draw on, and where to install the add-in | screen.rail.account-settings | n/a: it opens screen.settings; Connectors and Skills have their own steps below, and the controls of Get App & Extension say no action until q.settings-app-who-may-change-each-tab is answered |
 | feat.settings-app.step.connect-my-sharepoint | on Connectors, see whether Outlook, SharePoint and DocuSign are connected; with no SharePoint connection of your own, press Connect and connect it on the platform's connect page; the row then reads Connected | screen.settings.connectors-connect | n/a: the connect page makes the connection on the platform and writes nothing of this app's (as Connect SharePoint on the + menu, Atlas LB-478) |
 | feat.settings-app.step.save-my-profile | on General, type your full name, what Clavia should call you, or your instructions, and leave the box; it saves on your own profile row | screen.settings.general-full-name | ai-agent-user-setting.save-profile-field |
+| feat.settings-app.step.add-a-skill | on Skills, click Add Skill, then Create Skill Manually, name the skill and say when to use it, and click Create skill; or Upload Skill and pick a .md file. The skill opens in the editor | screen.settings.skills-add-create | skill.create-skill |
+| feat.settings-app.step.change-a-skill | on Skills, click a skill you added, change its SKILL.md in the code view and click Save | screen.settings.skills-editor-save | skill.edit-skill |
+| feat.settings-app.step.delete-a-skill | on Skills, open the ⋮ menu of a skill you added, click Delete, then Delete | screen.settings.skills-delete-confirm | skill.delete-skill |
 | feat.settings-app.step.change-the-company-name | as a legal admin, type the company name on General and leave the box; the requester view shows it at once | screen.settings.general-company-name | legal-intake-settings.save-company |
 
 ## 4. Work with no screen
@@ -148,7 +152,8 @@ status: open
 
 The rules of General live on the action pages that save it, legal-intake-settings.save-company and
 ai-agent-user-setting.save-profile-field, and on the profile's own page, ai-agent-user-setting. The
-other tabs have no rule yet: they wait on the question still open above. What each Connectors row shows is in feat.settings-app.scope.connectors and on its screen rows.
+rules of Skills live on the skill's page, skill, and its actions. Get App & Extension has no rule
+yet: it waits on the question still open above. What each Connectors row shows is in feat.settings-app.scope.connectors and on its screen rows.
 
 ```question
 id: q.settings-app-who-may-change-general
@@ -176,4 +181,32 @@ level: main
 who: the PM team, Harshal Kotti
 status: answered
 answer: pm:answers.md "drop the app language row, the Usage and Memory tabs, the workspace name, and the Chrome extension and desktop app cards"
+```
+
+```question
+id: q.skill-who-may-add-change-delete
+blocks: [skill.create-skill.r.anyone-signed-in-adds, skill.edit-skill.r.only-the-author-changes-it, skill.delete-skill.r.only-the-author-deletes-it]
+ask: Who may add a skill on Settings › Skills, and who may change or delete one? This asks for Skills only; Connectors and Get App & Extension stay with q.settings-app-who-may-change-each-tab.
+options: [anyone signed in adds a skill; each person changes and deletes only the skills they added; only a legal admin adds, changes and deletes skills; anyone signed in adds, changes and deletes any skill]
+recommended: anyone signed in adds a skill; each person changes and deletes only the skills they added
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team, Harshal Kotti
+status: answered
+answer: pm:answers.md "anyone signed in adds a skill; each person changes and deletes only the skills they added"
+```
+
+```question
+id: q.skill-the-screen-copies-the-enterprise-chat
+blocks: [skill.create-skill.r.a-name-and-a-description, skill.create-skill.r.created-opens-the-editor, skill.create-skill.r.upload-a-md-file, skill.delete-skill.r.asks-first]
+ask: What does Settings › Skills show and offer? The phase-1 walk named a list with a search and Add Skill, and nothing of what they do.
+options: [the enterprise chat's Skills tab: the list with Last Updated and Author, the search, Add Skill with Upload Skill and Create Skill Manually, the Create a skill dialog, the skill editor with SKILL.md, and Delete with a confirm; a simpler list with a name and a text box per skill]
+recommended: the enterprise chat's Skills tab: the list with Last Updated and Author, the search, Add Skill with Upload Skill and Create Skill Manually, the Create a skill dialog, the skill editor with SKILL.md, and Delete with a confirm
+default_if_no_answer: the enterprise chat's Skills tab: the list with Last Updated and Author, the search, Add Skill with Upload Skill and Create Skill Manually, the Create a skill dialog, the skill editor with SKILL.md, and Delete with a confirm
+door: two-way
+level: main
+who: the PM team, Harshal Kotti
+status: answered
+answer: pm:answers.md "the Skills tab copies the enterprise chat's Skills tab"
 ```

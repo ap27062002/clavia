@@ -216,3 +216,11 @@ Thing page: [part-9-settings/legal-intake-settings/00-about.md](../part-9-settin
 - [Submit a request](legal-intake-settings-legal-intake-create-request.md) (`legal-intake-settings.legal-intake-create-request`)
 - [Change the company name in Settings › General](legal-intake-settings-save-company.md) (`legal-intake-settings.save-company`)
 
+## skill
+
+Thing page: [part-9-settings/skill/00-about.md](../part-9-settings/skill/00-about.md)
+
+- [Add a skill](skill-create-skill.md) (`skill.create-skill`)
+- [Delete a skill I added](skill-delete-skill.md) (`skill.delete-skill`)
+- [Change a skill I added](skill-edit-skill.md) (`skill.edit-skill`)
+

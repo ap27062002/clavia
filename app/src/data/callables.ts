@@ -1291,6 +1291,27 @@ export const SAVE_SETTINGS = {
 } as const
 // <<< callable 6afa18a6e8190f4d6232ac95
 
+// >>> callable 6afb046bd2aaf318a5db7891
+export const SKILLS = {
+  id: "e_6afb052e28ac06493f1dd978",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3233},
+  automationId: "6afb046bd2aaf318a5db7891",
+  storedInputs: {
+  "automationId": "6afb046bd2aaf318a5db7891",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "op": "{{op}}",
+    "skillId": "{{skillId}}",
+    "name": "{{name}}",
+    "description": "{{description}}",
+    "body": "{{body}}"
+  },
+  "synchronous": true
+},
+  overridable: ["op", "skillId", "name", "description", "body"],
+} as const
+// <<< callable 6afb046bd2aaf318a5db7891
 // >>> callable 6afb01241a8e6965e9e8573d
 export const ORGANIZATION_CONNECTION_STATUS = {
   id: "e_6afb019428ac06493f1d47a8",

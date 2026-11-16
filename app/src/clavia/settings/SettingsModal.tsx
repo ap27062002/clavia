@@ -4,7 +4,8 @@
 import type { ReactNode } from 'react'
 import ClaviaDialog from '@/clavia/shared/ClaviaDialog'
 import { SETTINGS_TABS, useSettingsModal, type SettingsTab } from '@/clavia/settings/settingsStore'
-import { ConnectorsTab, GeneralTab, GetAppTab, SkillsTab } from '@/clavia/settings/SettingsTabs'
+import { ConnectorsTab, GeneralTab, GetAppTab } from '@/clavia/settings/SettingsTabs'
+import { SkillsTab } from '@/clavia/settings/SkillsTab'
 import './settings.css'
 
 const Icon = ({ d, box = 24 }: { d: string; box?: number }) => (

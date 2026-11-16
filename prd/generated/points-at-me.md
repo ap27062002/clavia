@@ -264,3 +264,6 @@ Actions of other things that change links this thing holds:
 
 ## service-hub-message
 None.
+
+## skill
+None.

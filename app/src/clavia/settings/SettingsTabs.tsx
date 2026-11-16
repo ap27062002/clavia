@@ -1,8 +1,8 @@
-// The four tabs of the settings modal (LB-780, feat.settings-app), drawn as the enterprise chat
-// app draws them. General saves (LB-629): the profile on the person's own row, the company name
-// for a legal admin. Connectors shows each connection's real state, and SharePoint's Connect opens
-// the platform's connect page. The buttons with no backend in Legal Brain (Add Skill, Install) do
-// nothing yet; the book's open questions (q.settings-app-*) decide what each one does.
+// Three of the four tabs of the settings modal (LB-780, feat.settings-app), drawn as the enterprise
+// chat app draws them; Skills is in SkillsTab.tsx. General saves (LB-629): the profile on the
+// person's own row, the company name for a legal admin. Connectors shows each connection's real
+// state, and SharePoint's Connect opens the platform's connect page. Install has no backend in Legal
+// Brain and does nothing yet; the book's open questions (q.settings-app-*) decide what it does.
 import { useState, type ReactNode } from 'react'
 import { useCompanyName } from '@/data/intakeRecords'
 import { useSaveProfileField, useUserProfile } from '@/data/userProfile'
@@ -234,49 +234,6 @@ export function ConnectorsTab() {
           )
         })}
       </ul>
-    </div>
-  )
-}
-
-export function SkillsTab() {
-  return (
-    <div className="sm-skills">
-      <div className="sm-skills-h">
-        <div className="sm-head-t">
-          <TabTitle title="Skills" help>
-            <span className="sm-count">0</span>
-          </TabTitle>
-          <p className="sm-sub">Reusable instructions that teach us how you work — added by you or shared by your workspace.</p>
-        </div>
-        <div className="sm-skills-acts">
-          <button type="button" className="sm-x" aria-label="Search skills">
-            <Svg box={20} d="m17.5 17.5-3.625-3.625m1.958-4.708a6.667 6.667 0 1 1-13.333 0 6.667 6.667 0 0 1 13.333 0" />
-          </button>
-          <button type="button" className="sm-primary">
-            <Svg d="M12 5v14m-7-7h14" />
-            Add Skill
-          </button>
-        </div>
-      </div>
-      <div className="sm-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Skill</th>
-              <th>Last Updated</th>
-              <th>Author</th>
-              <th aria-label="Actions" />
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colSpan={4} className="sm-table-empty">
-                No skills yet
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
     </div>
   )
 }
