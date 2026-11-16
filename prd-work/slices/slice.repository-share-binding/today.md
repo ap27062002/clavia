@@ -88,3 +88,6 @@ data sources are made only by Code Builder (`create_code_app_data_sources`), whi
 `app/src/data/callables.ts` on main already binds automation 6af9b6f1a8d78841dab06c2b. So the
 hand-written binding is taken out first, Code Builder makes the data source, and its generated
 binding goes back in.
+
+Code Builder made the data source e_6afabf7cb60d057e62769193 on the Orbit app's global page
+(16 Nov), and its generated binding is what callables.ts now holds.
