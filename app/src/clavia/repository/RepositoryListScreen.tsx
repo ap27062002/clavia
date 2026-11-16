@@ -442,10 +442,10 @@ function ConnectedList() {
     [asked],
   )
 
-  // ── grouped, a new filter, search or sort keeps the groups last shown, faded, until its own
-  // groups and first batches are back (as the plain list does above, and Intake's list does), so
-  // the table never blanks to a spinner on every click (LB-850). A new grouping still waits on
-  // its own loading state: the held groups are of another kind.
+  // ── grouped, a new filter, search, sort OR grouping keeps the groups last shown, faded, until
+  // its own groups and first batches are back (as the plain list does above, and Intake's list
+  // does), so the table never blanks to a spinner on every click, including a switch from one
+  // grouping to another (LB-850, LB-881).
   const groupRows = useRef<{ asked: string; byKey: Record<string, RepositoryRow[]> }>({ asked, byKey: {} })
   if (groupRows.current.asked !== asked) groupRows.current = { asked, byKey: {} }
   const onGroupRows = useCallback((key: string, got: RepositoryRow[]) => {
@@ -477,15 +477,23 @@ function ConnectedList() {
   // drops straight away instead of only after the next reload reads a smaller N (LB-875)
   const displayAllN = allN === undefined ? allN : Math.max(0, allN - removedInView)
 
+  // Grouped, with no groups held yet (the very first switch into grouping, from no grouping at
+  // all): the plain rows above (`stale`/`rows`) fall in for the groups, faded, the same way sort
+  // and filter already keep them, rather than this list's own spinner (LB-881). Folded into the
+  // one `loading`/`shown` pair below rather than a separate line, so this adds no new read of
+  // `heldView` for oxlint's react(refs) rule to count beyond what was already here.
   const body = listBody({
     available: true,
     forbidden: !!first?.forbidden,
     error: list.failed && !first?.forbidden,
-    loading: group ? waiting && !heldView : list.loading && !stale,
-    // every row read so far deleted, but the server says more match: not an empty result. The
-    // table stays (empty) so its scroll foot reads the next batch, rather than "Nothing matches"
-    // standing over documents that were never read yet (LB-875)
-    shown: group ? (heldView ? heldView.groups.length : groups.length) : visibleRowCount || (list.hasMore ? 1 : 0),
+    // grouped: the group switch fallback keeps the plain rows faded until the new grouping
+    // answers (LB-881) — `!stale` added to `loading` and the `stale ? rows.length : 0` fallback
+    // added to `shown` below. ungrouped: every row read so far deleted, but the server says more
+    // match, is not an empty result; the table stays (empty) so its scroll foot reads the next
+    // batch, rather than "Nothing matches" standing over documents that were never read yet
+    // (LB-875)
+    loading: group ? waiting && !heldView && !stale : list.loading && !stale,
+    shown: group ? (heldView ? heldView.groups.length : groups.length || (stale ? rows.length : 0)) : visibleRowCount || (list.hasMore ? 1 : 0),
     all: displayAllN ?? 0,
     filtersOn,
     query,
@@ -863,9 +871,11 @@ function ConnectedList() {
                 groups themselves answer — even while `body` still says "loading" because those
                 groups' own first batches are not back yet — so the page's loading state can
                 actually clear once they are (see firstScreenReady). Hidden, not unmounted,
-                while the table itself stays hidden (`showTable`). */}
-            {(group ? !!first?.answer : body === 'rows') &&
-              (group
+                while the table itself stays hidden (`showTable`). Switching into grouping with
+                nothing grouped held yet also opens this gate early, so the plain rows already on
+                screen fall through to the row branch below instead of nothing at all (LB-881). */}
+            {(group ? !!first?.answer || stale : body === 'rows') &&
+              (group && groups.length
                 ? groups.map((g) => {
                     const k = groupKey(g)
                     const open = !closed[k]

@@ -117,10 +117,14 @@ export function groupsLoading(
 }
 
 /**
- * Grouped, whether a new read (a filter, search or sort under the SAME grouping) keeps the
- * groups last shown on screen, faded and taking no clicks, until its own groups and first
- * batches are back — as the plain list and Intake's list keep their rows (feat.repository-list
- * .scope.same-as-intake, LB-850). A new grouping, a refusal or a failure still shows its own state.
+ * Grouped, whether a new read keeps the groups last shown on screen, faded and taking no
+ * clicks, until its own groups and first batches are back — as the plain list and Intake's list
+ * keep their rows (feat.repository-list.scope.same-as-intake, LB-850). This covers a filter,
+ * search or sort under the SAME grouping, and also a switch to a DIFFERENT grouping (Counterparty
+ * to Type, or back): whatever was on screen stays, faded, until the newly grouped list answers
+ * (LB-881 — grouping used to blank the table and show its own spinner, unlike every other change).
+ * Only a failure, a refusal, or nothing held yet (a first switch into grouping, with no groups
+ * shown before) falls back to the list's own state.
  */
 export function keepHeldGroups(s: {
   group: RepositoryGroupBy | ''
@@ -131,7 +135,7 @@ export function keepHeldGroups(s: {
   failed: boolean
   forbidden: boolean
 }): boolean {
-  return !!s.group && s.waiting && !s.failed && !s.forbidden && s.heldGroup === s.group
+  return !!s.group && !!s.heldGroup && s.waiting && !s.failed && !s.forbidden
 }
 
 /** The "All N" the toolbar shows, and when the answer it came from was read from the server. */
