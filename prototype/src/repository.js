@@ -102,7 +102,7 @@ const RP_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stro
 const RP_X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 const RP_TICK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8.3 2.6 2.6L12 5.4"/></svg>';
 /* the Group button's picture, as the design draws it: two rounded boxes, one over the other (LB-851) */
-const RP_ROWS = '<rect x="3.75" y="4.1" width="16.5" height="6.75" rx="1.9"/><rect x="3.75" y="13.1" width="16.5" height="6.75" rx="1.9"/>';
+const RP_GROUP_ROWS = '<rect x="3.75" y="4.1" width="16.5" height="6.75" rx="1.9"/><rect x="3.75" y="13.1" width="16.5" height="6.75" rx="1.9"/>';
 const RP_IC = (p, w = 16) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 /* a group header's chevron and pictures, as the design draws them (LB-853): a small V, a building or layers on a 20px grid */
 const RP_GRP_CHEV = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5 10 8l-3.5 3.5"/></svg>';
@@ -246,7 +246,7 @@ function rpList() {
   let groupsNow = [];
   const paintGroupBtn = () => {
     groupBtn.classList.toggle('is-on', !!st.group);
-    groupBtn.replaceChildren(h('span', { class: 'rp-group-ic', html: RP_IC(RP_ROWS, 15) }), st.group ? `Group: ${GROUPS[st.group]}` : 'Group', h('span', { class: 'mx-dd-c', html: RP_CHEV }));
+    groupBtn.replaceChildren(h('span', { class: 'rp-group-ic', html: RP_IC(RP_GROUP_ROWS, 15) }), st.group ? `Group: ${GROUPS[st.group]}` : 'Group', h('span', { class: 'mx-dd-c', html: RP_CHEV }));
     fold.hidden = !st.group;
     const anyShut = groupsNow.some(g => st.closed[g.key]), say = anyShut ? 'Expand all' : 'Collapse all';
     fold.setAttribute('aria-label', say); fold.dataset.tip = say;
