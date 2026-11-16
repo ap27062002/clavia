@@ -66,7 +66,7 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
   const ver: LiveVersion | null = doc && at >= 0 ? (doc.versions[at] as LiveVersion) : null
   // PM ruling 2: a version with no doc of its own is made one before its first edit (./ownVersionDoc)
   const versionDocs = useVersionDocs()
-  const { download, openWord, busy } = useDocumentFiles(versionDocs.ensure)
+  const { download, openWord, busy } = useDocumentFiles(versionDocs.ensure, requestNumber)
   const { emailCreate } = useEmailCreate()
   const [emailing, setEmailing] = useState(false)
   // opened for a proposal, so its changes are what the panel shows first (Accept and Reject)
@@ -256,6 +256,7 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
       </div>
       {emailing && doc && r && (
         <EmailWithOutlook
+          requestKey={requestNumber}
           docs={docs}
           docId={doc.id}
           at={at}

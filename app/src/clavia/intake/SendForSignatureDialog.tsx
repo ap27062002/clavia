@@ -77,6 +77,7 @@ export function showDocuSign(tab: DocuSignTab, url: string) {
 }
 
 export default function SendForSignatureDialog({
+  requestKey,
   docs,
   start,
   openComments,
@@ -97,6 +98,8 @@ export default function SendForSignatureDialog({
   /** hands the documents to DocuSign and answers its prepare page's address */
   onSend: (picked: SignatureDoc[]) => Promise<string>
   onClose: () => void
+  /** the request's key (RQ-1234): DocuSign's tab waits on its page until the draft exists (LB-863) */
+  requestKey: string
 }) {
   const [chosen, setPicked] = useState<SignatureDoc[]>(start)
   const [menu, setMenu] = useState<Menu>(null)
@@ -134,7 +137,7 @@ export default function SendForSignatureDialog({
     }
     // DocuSign's tab opens now, inside the click, and goes to DocuSign once the draft exists; this
     // page stays where it is and shows the steps, and a failed handoff closes the tab (LB-620)
-    const tab = openDocuSignTab()
+    const tab = openDocuSignTab(requestKey)
     let url = ''
     const end = await runWork(
       async () => {

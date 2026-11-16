@@ -1,0 +1,39 @@
+{
+ "slice": "slice.lb-863-waiting-tab",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-16T16:47:59Z",
+ "seeds": [
+  "screen.request-page.send-signature-send",
+  "screen.request-page.open-in-word",
+  "screen.request-page.email-review-open-in-outlook"
+ ],
+ "rows": [
+  {
+   "id": "screen.request-page.email-review-open-in-outlook",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.request-page.open-in-word",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.request-page.send-signature-send",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

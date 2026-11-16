@@ -15,6 +15,7 @@ import { pbWhen } from '@/clavia/data/pbFormat'
 import type { IntakeDocument } from '@/clavia/data/intake'
 import type { EmailAttachment, EmailCreateResult, EmailRecipient } from '@/data'
 import outlook from '@/clavia/icons/brand/outlook.svg'
+import { openWaitingTab } from '@/lib/waitingTab'
 
 const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
 
@@ -49,6 +50,7 @@ const CHEV = (
 const Logo = () => <img className="mx-em-ol" src={outlook} alt="" />
 
 export default function EmailWithOutlook({
+  requestKey,
   docs,
   docId,
   at,
@@ -56,6 +58,8 @@ export default function EmailWithOutlook({
   onDone,
   onClose,
 }: {
+  /** the request's key (RQ-1234): Outlook's tab waits on its page until the draft exists (LB-863) */
+  requestKey: string
   docs: IntakeDocument[]
   /** the document being read, and the version on screen: what goes first */
   docId: string
@@ -107,8 +111,7 @@ export default function EmailWithOutlook({
     if (asking) return
     setError('')
     // opened inside the click, or the browser blocks it; pointed at the draft once it exists
-    const win = window.open('about:blank', '_blank')
-    if (win) win.opener = null
+    const win = openWaitingTab('outlook', requestKey)
     setAsking(true)
     let res: EmailCreateResult | undefined
     try {
@@ -126,13 +129,13 @@ export default function EmailWithOutlook({
     if (res?.ok) {
       // the draft exists from here on: never offer to make it again
       onDone(res.toast || 'Opened in Outlook as a draft')
-      if (win && res.webLink) win.location.href = res.webLink
-      else win?.close()
+      const shown = !!res.webLink && win.go(res.webLink)
+      if (!shown) win.close()
       // a blocked tab cannot be opened after the call; keep the dialog open on a link instead
-      if (!win && res.webLink) setDraftLink(res.webLink)
+      if (!shown && res.webLink) setDraftLink(res.webLink)
       else onClose()
     } else {
-      win?.close()
+      win.close()
       setError(res?.error || 'Could not open it in Outlook. Try again.')
     }
   }

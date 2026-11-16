@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**420 confirmed, 0 still to check, 457 dropped.**
+**421 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
@@ -15,7 +15,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 5 |
 | part-way | 1 |
-| normal | 414 |
+| normal | 415 |
 
 | kind | rows |
 |---|---|
@@ -27,7 +27,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | access | 17 |
 | stale-code | 9 |
 | missing-automation-file | 1 |
-| sibling-differs | 7 |
+| sibling-differs | 8 |
 
 | slice | rows |
 |---|---|
@@ -100,6 +100,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-844-comment-history-after-save | 1 |
 | slice.lb-844-import-after-landed | 1 |
 | slice.lb-844-publish-after-live | 1 |
+| slice.lb-863-waiting-tab | 1 |
 | slice.lb-864-upload-corner-card-resume | 1 |
 | slice.lb-868-sign-in-fixes | 2 |
 | slice.lb-875-repository-delete-empty-count | 2 |
@@ -283,7 +284,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 164 |
+| part-4-requests | 165 |
 | part-6-vault | 87 |
 | part-9-settings | 9 |
 | screens | 49 |
@@ -304,7 +305,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (414)
+## Confirmed: normal (415)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -569,6 +570,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | sibling-differs:legal-document.ask-in-pane.r.clavia-answers-from-the-document.word-search-misses-other-case | sibling-differs | legal-document.ask-in-pane.r.clavia-answers-from-the-document | Clavia reads the document and answers quoting it | in the Word add-in, the hosted word.js search tool (search_doc_text) matches case exactly, so a section title in capitals is not found and Clavia says the section is not in the contract (Atlas LB-819, Cority UAT, 14 Nov) | fe:word/bridge/wordTools.ts "which publishes itself as" | slice.lb-819-word-search-any-case |
 | sibling-differs:legal-document.ask-in-pane.r.where-the-chat-is-kept.word-one-chat-per-tab | sibling-differs | legal-document.ask-in-pane.r.where-the-chat-is-kept | a chat in a document's Ask Clavia tab is kept for the person who had it, and reopens only in that document's Ask Clavia tab | the Word add-in's Ask Clavia tab keeps one chat for the whole browser tab with no tie to a document, so opening a second document in Word on the web reopens the first document's chat and Clavia answers about the wrong contract (Atlas LB-759, Cority case 654139) | fe:ask/AskScreen.tsx "const CHAT_ID_KEY = 'word-pane-chat-id'" | slice.word-ask-chat-per-document |
 | sibling-differs:screen.request-page.doc-switcher.press-in-preview | sibling-differs | screen.request-page.doc-switcher | opens the document list menu. The row is silent on how the menu closes. | the menu closed on a press outside it, read on the page, so a press inside the Word preview, a sandboxed iframe, never reached it and the menu stayed open (Atlas LB-901, QA) | fe:clavia/chat/menuOutside.ts "export function onPressInFrame(" | slice.lb-901-a-press-in-the-preview-closes-the-menu |
+| sibling-differs:screen.request-page.send-signature-send.waiting-tab | sibling-differs | screen.request-page.send-signature-send | opens DocuSign's prepare page for the draft in a new tab. The row is silent on what that tab shows while the draft is made; Open in Word and Open in Outlook open their new tab the same way and are silent too. | the tab opened at the press on about:blank and stayed there for the 9 to 40 s the handoff takes (Word and Outlook the same), so a person saw an empty page with about:blank in the address bar (Atlas LB-863, PM) | fe:lib/waitingTab.ts "export function openWaitingTab(" | slice.lb-863-waiting-tab |
 | stale-code:feat.intake-list.scope.row-actions | stale-code | feat.intake-list.scope.row-actions | from a row: open it. Marking it completed went on 2026-11-14, when the PM ruled that a fully signed request moves itself to Signed | The Intake list row menu still offers Mark as Completed to the assignee or a legal admin on every open request, moving it to done. | fe:clavia/intake/IntakeListScreen.tsx "label: 'Mark as Completed', icon: 'use'" | slice.legal-request-signed-moves-itself |
 | stale-code:legal-activity.legal-intake-docusign-send | stale-code | legal-activity.legal-intake-docusign-send | the target book has no page for legal-activity.legal-intake-docusign-send. | Legal Intake \| DocuSign v5 is deployed and can send a real DocuSign envelope, sync it and remind, but no screen, no callable and no other run calls it, and the book has no page for it. The decided ruling makes DocuSign the default way to send for signature, so either this run is owed a start and a page, or it should go. | be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_5.json "Legal Intake \| DocuSign" | slice.legal-activity-legal-intake-docusign-send |
 | stale-code:legal-activity.legal-intake-mask-at-completion | stale-code | legal-activity.legal-intake-mask-at-completion | the target book has no page for legal-activity.legal-intake-mask-at-completion. | Legal Intake \| Mask at completion is still saved and replaces a Done request's detail and its note and reply words for good. Nothing calls it any more (Update Field v11 and Signing do not), and the book says nothing is masked, so it is code the target does not want and it is not deleted. | be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json "Legal Intake \| Mask at completion" | slice.legal-activity-legal-intake-mask-at-completion |

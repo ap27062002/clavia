@@ -22,6 +22,7 @@ import {
   type RequestDocumentRow,
 } from '@/data'
 import { safeFileName, saveBlob, saveFromUrl } from '@/lib/saveFile'
+import { openWaitingTab, type WaitingTab } from '@/lib/waitingTab'
 import { versionName } from './versionName'
 import { readClashes } from '@/data/liveSync'
 import { versionDocOf, versionLocked } from './versionDoc'
@@ -45,11 +46,9 @@ export const wordLabel = (d: IntakeDocument, v?: LiveVersion) =>
 /** A comparison saved as a PDF, before comparisons were Word files (LB-194): no Word file behind it */
 export const pdfComparison = (v: DocVersion) => isRedlineVersion(v) && !/\.docx$/i.test(v.file ?? '')
 export const NO_WORD_FOR_REDLINE = 'Saved as a PDF before comparisons were Word files. Compare again to open it in Word.'
-/** Points a tab opened at the click to `url`, cut off from this page; a new tab when it was blocked. */
-const sendTab = (tab: Window | null, url: string) => {
-  if (!tab) return void window.open(url, '_blank', 'noopener,noreferrer')
-  tab.opener = null
-  tab.location.href = url
+/** Points the tab opened at the click to `url`; a new tab when it was blocked. */
+const sendTab = (tab: WaitingTab, url: string) => {
+  if (!tab.go(url)) window.open(url, '_blank', 'noopener,noreferrer')
 }
 export const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
 /* the counterparty's name leads a document's title; the rows say what it is */
@@ -183,6 +182,8 @@ export async function saveWordFile(
 export function useDocumentFiles(
   /** makes the version its own doc when it has none (./ownVersionDoc `useVersionDocs().ensure`), so the page and Word make it once */
   ensureDoc?: (d: IntakeDocument, index: number) => Promise<string>,
+  /** the request's key (RQ-1234): Word's tab waits on its page until the file answers (LB-863) */
+  requestKey = '',
 ) {
   const refresh = useRefresh()
   const { writeWordFile } = useWordFile()
@@ -247,14 +248,14 @@ export function useDocumentFiles(
       const place = index + 1
       const readOnly = versionLocked(d, index)
       // the tab is opened at the click, before any await, so no popup blocker stops it
-      const tab = window.open('', '_blank')
+      const tab = openWaitingTab('word', requestKey)
       if (!versionDocOf(d, index)) {
         const making = toast.loading(`Making v${place} editable…`)
         try {
           await makeDoc(d, index)
           toast.dismiss(making)
         } catch (failure) {
-          tab?.close()
+          tab.close()
           toast.dismiss(making)
           return void toast.error(`v${place} could not be made editable: ${failureMessage(failure, 'Try again.')}`)
         }
@@ -269,7 +270,7 @@ export function useDocumentFiles(
           refresh(ENTITY.legalDocument)
           return
         }
-        tab?.close()
+        tab.close()
         if (result.code === SHAREPOINT_NOT_SET_UP) {
           toast.info(
             isRedlineVersion(v)
@@ -280,7 +281,7 @@ export function useDocumentFiles(
         }
         toast.error(result.error || 'Could not open it in Word. Try again.')
       } catch (failure) {
-        tab?.close()
+        tab.close()
         toast.dismiss(toastId)
         toast.error(failureMessage(failure, 'Could not open it in Word. Try again.'))
       }

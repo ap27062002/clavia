@@ -936,7 +936,7 @@ export default function RequestPage() {
   // before its first edit or open for editing (`op: "ownDoc"`), once, however it is reached (./ownVersionDoc)
   const versionDocs = useVersionDocs()
   // Download and Open in Word, one Word file at a time (dec.2026-10-29.one-call-at-a-time-per-control)
-  const { download, openWord, busy: wordBusy } = useDocumentFiles(versionDocs.ensure)
+  const { download, openWord, busy: wordBusy } = useDocumentFiles(versionDocs.ensure, requestKey ?? '')
   const [confirmDeleteDoc, setConfirmDeleteDoc] = useState<IntakeDocument | null>(null)
   // THE ONE RENAME renames the version on show, never the document's title (LB-348): QA's
   // answer, and the prototype's renameVersion. Held here because the ⋯ menu that opened it has
@@ -1473,7 +1473,7 @@ export default function RequestPage() {
               label: 'Open DocuSign again',
               onClick: () => {
                 // the tab opens inside this click, before the handoff is awaited
-                const tab = openDocuSignTab()
+                const tab = openDocuSignTab(requestKey ?? '')
                 handToDocuSign({ requestId, documents })
                   .then(({ prepareUrl }) => showDocuSign(tab, prepareUrl))
                   .catch((e: unknown) => {
@@ -1485,7 +1485,7 @@ export default function RequestPage() {
           }
         : {}),
     })
-  }, [params, r?.id, r?.envelopes, setParams, syncEnvelope, handToDocuSign, refresh, wayBack])
+  }, [params, r?.id, r?.envelopes, requestKey, setParams, syncEnvelope, handToDocuSign, refresh, wayBack])
   // LB-620: signatures, declines and the signed copy reach our records from DocuSign's events with
   // nobody on the page. While an envelope here is a draft or out, a visible page re-reads our
   // records every 45 seconds and when it comes back into view; never DocuSign itself.
@@ -3884,6 +3884,7 @@ export default function RequestPage() {
       )}
       {sigOpen != null && (
         <SendForSignatureDialog
+          requestKey={requestKey ?? ''}
           docs={docs}
           // at the version on screen when it opens on the document shown, else at the latest
           start={firstPick(docs, sigOpen || doc?.id, (sigOpen || doc?.id) === doc?.id ? at : undefined)}
@@ -3962,6 +3963,7 @@ export default function RequestPage() {
 
       {emailing && doc && (
         <EmailWithOutlook
+          requestKey={requestKey ?? ''}
           docs={docs}
           docId={doc.id}
           at={at}

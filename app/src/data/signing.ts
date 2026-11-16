@@ -20,6 +20,7 @@ import { useCallback } from 'react'
 import { useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 import { internals, type CallableBinding } from './callable'
 import { LEGAL_INTAKE_DOCUSIGN, LEGAL_INTAKE_SIGNING } from './callables'
+import { openWaitingTab, type WaitingTab } from '@/lib/waitingTab'
 
 /** `Legal Intake | Signing` through its data source. */
 export const LEGAL_INTAKE_SIGNING_CALL: CallableBinding = LEGAL_INTAKE_SIGNING
@@ -161,49 +162,17 @@ export function useEnvelopeSync() {
 }
 
 /** LB-620: the tab DocuSign's send page opens in, opened at the click and pointed there once the draft exists. */
-export type DocuSignTab = {
-  /** points the tab at DocuSign; false when the browser refused the tab or it was closed since */
-  go: (url: string) => boolean
-  /** closes the tab: the handoff failed, and its reason is shown on the request page */
-  close: () => void
-}
+export type DocuSignTab = WaitingTab
 
 /**
  * LB-616, LB-620: opens DocuSign's tab at the click, before anything is awaited. The link only
  * comes once the handoff has made the draft, 9 to 40 seconds later, and a browser lets a click open
  * a tab for a few seconds at most (Safari only during the click), so a tab opened then is blocked.
- * Until the link comes the tab says it is preparing DocuSign; a handoff that fails closes it.
- * DocuSign brings that tab back to the request after Send, and that tab reads DocuSign; this one
- * only re-reads our records.
+ * Until the link comes the tab shows the request's "Preparing DocuSign…" page (LB-863); a handoff that
+ * fails closes it. DocuSign brings that tab back to the request after Send, and that tab reads
+ * DocuSign; this one only re-reads our records.
  */
-export function openDocuSignTab(): DocuSignTab {
-  const tab = typeof window !== 'undefined' ? window.open('', '_blank') : null
-  if (tab) {
-    try {
-      // DocuSign's page gets no handle back to this one
-      tab.opener = null
-      tab.document.title = 'Preparing DocuSign…'
-      tab.document.body.style.cssText = 'font: 15px system-ui, sans-serif; color: #555; display: grid; place-items: center; height: 100vh; margin: 0'
-      tab.document.body.textContent = 'Preparing DocuSign…'
-    } catch {
-      // a tab the browser keeps from this page still goes to DocuSign below
-    }
-  }
-  return {
-    go: (url) => {
-      if (!tab || tab.closed) return false
-      tab.location.href = url
-      return true
-    },
-    close: () => {
-      try {
-        tab?.close()
-      } catch {
-        // already gone
-      }
-    },
-  }
-}
+export const openDocuSignTab = (requestKey: string): DocuSignTab => openWaitingTab('docusign', requestKey)
 
 export function useSendForSignature() {
   const { mutateAsync, isPending } = useExecuteWorkflowNodeMutation()

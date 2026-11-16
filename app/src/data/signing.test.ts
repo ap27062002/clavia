@@ -71,37 +71,36 @@ describe('LB-616: the handoff to DocuSign', () => {
 describe('openDocuSignTab (LB-620): DocuSign opens in a tab opened at the click', () => {
   afterEach(() => vi.unstubAllGlobals())
   const url = 'https://account-d.docusign.com/managed_token/v1/redeem?x=1'
-  const blankTab = () => ({ opener: {} as unknown, closed: false, close: vi.fn(), location: { href: '' }, document: { title: '', body: { style: { cssText: '' }, textContent: '' } } })
+  const blankTab = () => ({ opener: {} as unknown, closed: false, close: vi.fn(), location: { href: '' } })
 
-  it('opens a tab at once that says DocuSign is being prepared, with no handle back', () => {
+  it("opens a tab at once on the request's Preparing DocuSign page, not about:blank, with no handle back (LB-863)", () => {
     const tab = blankTab()
     const open = vi.fn(() => tab)
     vi.stubGlobal('window', { open })
-    openDocuSignTab()
-    expect(open).toHaveBeenCalledWith('', '_blank')
+    openDocuSignTab('RQ-2088')
+    expect(open).toHaveBeenCalledWith('/intake/RQ-2088/docusign', '_blank')
     expect(tab.opener).toBeNull()
-    expect(tab.document.body.textContent).toBe('Preparing DocuSign…')
   })
 
   it('points that tab at the send page once the link comes', () => {
     const tab = blankTab()
     vi.stubGlobal('window', { open: vi.fn(() => tab) })
-    expect(openDocuSignTab().go(url)).toBe(true)
+    expect(openDocuSignTab('RQ-2088').go(url)).toBe(true)
     expect(tab.location.href).toBe(url)
   })
 
   it('closes the tab when the handoff fails', () => {
     const tab = blankTab()
     vi.stubGlobal('window', { open: vi.fn(() => tab) })
-    openDocuSignTab().close()
+    openDocuSignTab('RQ-2088').close()
     expect(tab.close).toHaveBeenCalled()
   })
 
   it('answers false when the browser refused the tab or it was closed, so the link is offered instead', () => {
     vi.stubGlobal('window', { open: vi.fn(() => null) })
-    expect(openDocuSignTab().go(url)).toBe(false)
+    expect(openDocuSignTab('RQ-2088').go(url)).toBe(false)
     const tab = { ...blankTab(), closed: true }
     vi.stubGlobal('window', { open: vi.fn(() => tab) })
-    expect(openDocuSignTab().go(url)).toBe(false)
+    expect(openDocuSignTab('RQ-2088').go(url)).toBe(false)
   })
 })

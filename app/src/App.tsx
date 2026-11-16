@@ -30,6 +30,8 @@ import PlannedPage from '@/clavia/shared/PlannedPage'
 import PageLoader from '@/clavia/shared/PageLoader'
 import WordPane from '@/word/WordPane'
 import SignedInPage from '@/word/SignedInPage'
+import OpeningPage from '@/routes/OpeningPage'
+import { WAITING_FOR } from '@/lib/waitingTab'
 import '@/clavia/theme.css'
 import '@/clavia/clavia.css'
 
@@ -126,6 +128,11 @@ export default function App() {
             }
           />
           <Route path="/word/signed-in" element={<SignedInPage />} />
+          {/* LB-863: a tab opened at a click on a request waits here, not on about:blank, until its
+              link is known (src/lib/waitingTab.ts). No rail: the tab leaves for DocuSign, Word or Outlook. */}
+          {WAITING_FOR.map((what) => (
+            <Route key={what} path={`/intake/:requestId/${what}`} element={<OpeningPage what={what} />} />
+          ))}
           {WordDevPage && (
             <Route
               path="/word/dev"

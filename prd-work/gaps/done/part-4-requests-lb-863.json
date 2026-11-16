@@ -1,0 +1,20 @@
+[
+ {
+  "id": "sibling-differs:screen.request-page.send-signature-send.waiting-tab",
+  "kind": "sibling-differs",
+  "book_id": "screen.request-page.send-signature-send",
+  "part": "part-4-requests",
+  "target_says": "opens DocuSign's prepare page for the draft in a new tab. The row is silent on what that tab shows while the draft is made; Open in Word and Open in Outlook open their new tab the same way and are silent too.",
+  "code_does": "the tab opened at the press on about:blank and stayed there for the 9 to 40 s the handoff takes (Word and Outlook the same), so a person saw an empty page with about:blank in the address bar (Atlas LB-863, PM)",
+  "source": "fe:lib/waitingTab.ts \"export function openWaitingTab(\"",
+  "severity": "normal",
+  "slice": "slice.lb-863-waiting-tab",
+  "feature": "feat.intake-work.scope.prototype-controls",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-863: book missed: the three rows say 'in a new tab' but never what the tab shows while its link is made; two-way door (nothing kept, nothing sent), the PM's ask taken: a waiting page instead of about:blank",
+  "found_by": "dev-loop LB-863",
+  "hint": "Atlas ticket LB-863",
+  "keep_near": ""
+ }
+]
