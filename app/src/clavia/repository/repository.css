@@ -144,6 +144,16 @@
    (clavia.css); this file only adds the draggable divider and the Repository-only bits:
    the Status row's Terminated/Undo, the custom-field highlight, and the switcher list. */
 .rqp.rp-doc { grid-template-columns: var(--rp-split, 48%) 6px minmax(0, 1fr); transition: none; }
+/* LB-892: a plain percentage column has no CAP — a CSS Grid item's default min-width is its own
+   content's min-content size, so without this the fields pane can be forced WIDER than the split
+   it was given (dragged to either extreme, or just a narrow window), spilling its own text past
+   the divider and under the preview, which paints over it. `min-width: 0` lets the column
+   actually shrink to the split; `overflow: hidden` on the pane and `overflow-x: hidden` on its
+   scroller then crop anything that still doesn't fit, so the worst case is a clipped line, never
+   an overlap — every value and label below already wraps or ellipses within that width. The
+   right pane already clips the same way (clavia.css's own unscoped `.rqp-right`). */
+.rqp.rp-doc .rqp-left { min-width: 0; overflow: hidden; }
+.rqp.rp-doc .rqp-left-in { overflow-x: hidden; }
 /* The Counterparty value is cut with an ellipsis when the pane is too narrow (its `title` gives
    the full text on hover). A label is never cut: a long custom-field key ("Subprocessor notice
    period") wraps inside the label column, as the prototype's own labels do (LB-857). */
