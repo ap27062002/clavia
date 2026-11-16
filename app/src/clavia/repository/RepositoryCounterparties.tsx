@@ -46,14 +46,28 @@ function NameLine({ name, busy, onSave, onRemove }: { name: string; busy?: boole
   )
 }
 
-/** "Add counterparty": an empty box; Save adds the name at the end. */
-function AddName({ busy, onAdd }: { busy?: boolean; onAdd: (next: string) => void }) {
+/**
+ * "Add counterparty": an empty box; Save adds the name at the end.
+ *
+ * With no name yet, this reads as a greyed "Set" placeholder, like every other empty Document
+ * Field (LB-893: "It should currently be like other fields -> Set placeholder (greyed out), on
+ * clicking a free form ... where they can edit and add counterparty") — the same button look as
+ * `FieldText`'s own empty state, not the blue "Add counterparty" link, which only makes sense
+ * once there is at least one name to add another one beside.
+ */
+function AddName({ empty, busy, onAdd }: { empty?: boolean; busy?: boolean; onAdd: (next: string) => void }) {
   const { anchor, toggle, close } = useMenuAnchor()
   return (
     <>
-      <button className="mx-link rp-cpn-add" type="button" disabled={busy} onClick={toggle}>
-        Add counterparty
-      </button>
+      {empty ? (
+        <button className="pb-st mx-st mx-st-btn mx-st-text" type="button" disabled={busy} onClick={toggle}>
+          <span className="rqv-none">Set</span>
+        </button>
+      ) : (
+        <button className="mx-link rp-cpn-add" type="button" disabled={busy} onClick={toggle}>
+          Add counterparty
+        </button>
+      )}
       {anchor && <TextMenu anchor={anchor} value="" label="Counterparty" placeholder="Type a name" busy={busy} onClose={close} onSave={onAdd} />}
     </>
   )
@@ -89,7 +103,7 @@ export function CounterpartyNames({
         // by place, not by name: one name may be typed twice on one document
         <NameLine key={i} name={n} busy={busy} onSave={(v) => onSave(replaceName(names, i, v))} onRemove={() => onSave(removeName(names, i))} />
       ))}
-      <AddName busy={busy} onAdd={(v) => onSave(addName(names, v))} />
+      <AddName empty={names.length === 0} busy={busy} onAdd={(v) => onSave(addName(names, v))} />
     </span>
   )
 }

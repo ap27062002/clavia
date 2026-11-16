@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**373 confirmed, 0 still to check, 447 dropped.**
+**374 confirmed, 0 still to check, 447 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 368 |
+| normal | 369 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 226 |
+| rule-differs | 227 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -94,6 +94,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-886-range-calendar-month-year | 1 |
 | slice.lb-888-end-date-filter-options | 1 |
 | slice.lb-889-apply-leaves-their-changes-as-they-are | 1 |
+| slice.lb-893-counterparty-set-placeholder | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -248,7 +249,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 133 |
-| part-6-vault | 76 |
+| part-6-vault | 77 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -262,7 +263,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (368)
+## Confirmed: normal (369)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -574,6 +575,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.the-group-button-shows-it-is-on.group-picture-two-boxes | rule-differs | legal-repository-document.r.the-group-button-shows-it-is-on | the Group button's stack picture is two rounded boxes of one size, one over the other (pm:answers.md "two rounded boxes of one size, one over the other, before the word Group"; Atlas LB-851) | before this fix the Group button drew a pile of three sheets (a diamond over two V lines), the same pile a type group header shows; marks.tsx GroupButtonIcon now draws the two boxes | fe:clavia/repository/marks.tsx "export const GroupButtonIcon = () => (" | slice.repository-list-group-look-2 |
 | rule-differs:legal-repository-document.r.the-list-loads-as-the-intake-list-does.chip-loading | rule-differs | legal-repository-document.r.the-list-loads-as-the-intake-list-does | the Repository list shows its loading and error states the way the Intake list does (legal-repository-document.r.the-list-loads-as-the-intake-list-does; feat.repository-list.scope.same-as-intake) | opened in the first second after the page loads, the Counterparty, Type, Status and Source chip menus showed "Loading…" and the shared empty-menu "Nothing matches" text at the same time, because the loading note was not wrapped in `.mx-fpop-sec` the way `.mx-fpop-secs:not(:has(.mx-fpop-sec))::after` checks for; the End date menu showed every window with a real 0 count instead of a loading state; and the "All" chip's count read 0 before its first answer had ever come back, not a faint, numberless loading state | fe:clavia/shared/Menus.tsx "{note}</div>" | slice.repository-list-loading-is-loading-only |
 | rule-differs:legal-repository-document.r.what-the-switcher-lists.open-document-tick | rule-differs | legal-repository-document.r.what-the-switcher-lists | the switcher keeps the open document in its list, with a tick at the end of its row (pm:answers.md "Option A, just a tick mark at the end of selected document would suffice."; Atlas LB-858) | the switcher listed the open document with no visible mark on its row | fe:clavia/repository/RepositoryDocumentPage.tsx "just a tick mark at the end of selected document would suffice" | slice.repository-details-switcher-tick |
+| rule-differs:legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name.empty-state-is-a-link-not-a-set-placeholder | rule-differs | legal-repository-document.set-counterparty.r.add-counterparty-adds-a-name | "Add counterparty" opens an empty box, and Save adds the name at the end — the same free-form box every custom text field opens; an editable field with no value yet reads as a greyed placeholder a person clicks to fill in, as every other Document Field does (Type, End date, Renewal) | on main, a document with no counterparty names yet showed only the blue "Add counterparty" link (RepositoryCounterparties.tsx's AddName, unconditional) — not the greyed "Set" placeholder every other empty Document Field uses (FieldText's own default, FieldPicker's cell variant), so an empty Counterparty read differently from every other empty field on the same page | pm:answers.md "It should currently be like other fields -> Set placeholder (greyed out), on clicking a free form like how its currently can appear where they can edit and add counterparty" | slice.lb-893-counterparty-set-placeholder |
 | rule-differs:legal-repository-document.set-end-date.r.clear-empties-the-end-date.list-reads-again | rule-differs | legal-repository-document.set-end-date.r.clear-empties-the-end-date | a cleared End date shows under No end date of its own; read back, the person goes back to the list and the row shows End date "—" and the End date chip counts it under No end date of its own (legal-repository-document.set-end-date.x.a-wrong-end-date-is-cleared); a picked day reads the same way back on the list (legal-repository-document.set-end-date.x.a-dpa-gets-its-end-date) | after a save the details page reads only its own document again; the list's answers stay in the query cache for 30 seconds (the SDK's staleTime), so going back within that time shows the old End date, status and End date chip counts until a new sort, filter or grouping asks again (Atlas LB-845, LB-846, LB-847) | fe:clavia/repository/RepositoryDocumentPage.tsx "void doc.refetch()" | slice.repository-end-date-list-and-menu |
 | rule-differs:legal-repository-import.add-from-connection.t.sharepoint.add-from-head | rule-differs | legal-repository-import.add-from-connection.t.sharepoint | legal-repository-import.add-from-connection.t.sharepoint / .t.google-drive: "SharePoint, under Add from" / "Google Drive, under Add from"; prd/screens/part-6-vault.md screen.repository-upload-menu.sharepoint / .google-drive: "the Upload menu, under the label Add from" | the Upload menu listed a connected drive under a plain rule separator, with the bare label ("SharePoint" or "Google Drive"), disabled, no "Add from" heading and no brand logo | fe:clavia/repository/RepositoryListScreen.tsx "items.push({ rule: true })" | slice.repository-look-matches-prototype |
 | rule-differs:legal-repository-import.add-from-device.r.leaving-while-files-are-sent | rule-differs | legal-repository-import.add-from-device.r.leaving-while-files-are-sent | the rule names no group size for add-files; each part sent through the uploader is imported (add-files) as soon as it is sent, so a person who leaves part way loses only the files not yet sent (Atlas LB-811) | on main, files are grouped into parts of SEND_PART (3) before each add-files call, so a part of up to 3 files is added in one call; the backend's 14 Nov fix (Atlas LB-811, backend PR unify-apps/uacode#61393) wants one add-files call per file, made as each file finishes uploading, the first call starting the batch and every later call joining it with `batch` | fe:data/repositoryImport.ts "export const SEND_PART = 3" | slice.repository-import-add-files-per-file |
