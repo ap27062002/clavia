@@ -14,7 +14,6 @@ import {
   listBody,
   monthTitle,
   newestCount,
-  RANGE_WEEKDAYS,
   nextSort,
   pickDay,
   rangeLine,
@@ -185,9 +184,16 @@ describe('LB-850: "All N" stays steady', () => {
 })
 
 describe('the range calendar looks as the design draws it (LB-855)', () => {
-  it('titles the month in full and heads the weeks with one letter, Monday first', () => {
+  it('titles the month in full', () => {
     expect(monthTitle(new Date(2026, 10, 1))).toBe('November 2026')
-    expect(RANGE_WEEKDAYS.join(' ')).toBe('M T W T F S S')
+  })
+  // LB-886: the range calendar used its own one-letter weekday heads ("M T W T F S S"); the book
+  // says it is built like the app's own date picker (screen.repository-end-date-calendar: "make
+  // sure this calendar picker and all is same as it is for the intake fields"), so it now reuses
+  // DatePicker.tsx's own WEEKDAYS rather than a row of its own.
+  it('heads the weeks with DatePicker.tsx\'s own two-letter weekdays, Monday first', async () => {
+    const { WEEKDAYS } = await import('@/clavia/shared/DatePicker')
+    expect(WEEKDAYS.join(' ')).toBe('Mo Tu We Th Fr Sa Su')
   })
 })
 

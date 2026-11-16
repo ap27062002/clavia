@@ -192,9 +192,6 @@ export function pickDay(now: RangePicks, day: string): RangePicks {
   return day < now.start ? { start: day, end: now.start } : { start: now.start, end: day }
 }
 
-/** The range calendar's weekday heads, Monday first, one letter each (proto:src/modules.js "['M', 'T', 'W', 'T', 'F', 'S', 'S']"). */
-export const RANGE_WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const
-
 /** The range calendar's title, the month in full: "November 2026" (proto:src/modules.js "month: 'long', year: 'numeric'"). */
 export const monthTitle = (d: Date) => d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
 

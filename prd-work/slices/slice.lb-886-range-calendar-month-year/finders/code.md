@@ -1,0 +1,13 @@
+---
+finder: code
+slice: slice.lb-886-range-calendar-month-year
+status: done
+---
+
+# Hard parts found by reading: code
+
+| id | hard part | why it is hard for this change | evidence | status |
+|---|---|---|---|---|
+| code.1 | `RangeCalendar`'s day grid needs both the usual "today"/"out of month" marks AND the range's own start/end/in-range marks on the same `.cv-cal-d` button; `DatePicker.tsx`'s own day view only has the first set. | Pulling in the month/year header and grids verbatim (as the book's "built like the app's own date picker" asks) could not also pull in the day grid itself, which still needs `pickDay`/`inRange`/`rangeLine`, none of which `DatePicker.tsx` has (it picks one day, not a range). | fe:clavia/repository/RepositoryListScreen.tsx "className={\`cv-cal-d${inMonth ? '' : ' is-out'}${end ? ' is-on' : inRange(picks, day) ? ' rp-in' : ''}...\`}" | answered in code: only the header (view state, step logic, heading text) and the month/year grids are shared via `DatePicker.tsx`'s exports (`WEEKDAYS`, `monthGrid`, `yearPage`, `YEAR_PAGE`, `MONTHS_SHORT`); the day grid itself stays `RangeCalendar`'s own, range-aware markup |
+| code.2 | The arrow-key day navigation (`arrows`, ArrowLeft/Right/Up/Down moving focus a week at a time) only makes sense in the day view; once a month or year grid is showing, the same keydown handler on `.cv-cal-grid` is not even mounted (month/year grids use `.cv-cal-mg`), but `gridRef`/`arrows` had to stay guarded against being called in a view with no day buttons. | A naive port could leave the arrow handler wired to the wrong view, moving focus through DOM nodes that are not the day grid's. | fe:clavia/repository/RepositoryListScreen.tsx "const arrows = (e: React.KeyboardEvent<HTMLDivElement>) => { if (view !== 'day') return ..." | answered in code: `arrows` returns immediately outside the day view, and the `onKeyDown` handler is only attached to the day grid's own `<div>`, which does not exist in the other two views |
+| code.3 | Removing `RANGE_WEEKDAYS` from `repositoryView.ts` breaks its own LB-855 unit test, which asserted the one-letter row by name. | A book-level fix (reuse DatePicker.tsx's WEEKDAYS) that leaves a now-wrong assertion in place would pass this ticket's own new test while failing an older one for the opposite reason. | src/clavia/repository/repositoryView.test.ts "expect(RANGE_WEEKDAYS.join(' ')).toBe('M T W T F S S')" (pre-fix) | answered in code: that assertion is replaced with one importing `DatePicker.tsx`'s `WEEKDAYS` directly and checking "Mo Tu We Th Fr Sa Su", so the LB-855 test now asserts the *current*, LB-886-decided row rather than the one it replaces |

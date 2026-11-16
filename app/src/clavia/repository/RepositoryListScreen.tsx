@@ -58,7 +58,7 @@ import { ScrollMore } from '@/clavia/shared/ScrollMore'
 import { saveFromUrl } from '@/lib/saveFile'
 import { mergeBatches, type BatchRead } from '@/clavia/shared/scrollBatches'
 import { Tile } from '@/clavia/shared/cells'
-import { monthGrid } from '@/clavia/shared/DatePicker'
+import { CalendarHead, CalendarWeekdays, CalendarZoomGrid, monthGrid, useCalendarView } from '@/clavia/shared/DatePicker'
 import { MoreDots, NavIcon, SearchGlyph, SortArrow } from '@/clavia/icons'
 import { FoldButton, GROUP_PICTURE_PATHS, GroupButtonIcon, SourceCell, SourceIcon, StatusCell, StatusIcon } from './marks'
 import { counterpartyCell } from '@/data/repository'
@@ -83,11 +83,9 @@ import {
   inRange,
   keepHeldGroups,
   listBody,
-  monthTitle,
   newestCount,
   nextSort,
   pickDay,
-  RANGE_WEEKDAYS,
   rangeLine,
   type GroupBatchState,
   type RangePicks,
@@ -1384,7 +1382,9 @@ function EndDateMenu({
   )
 }
 
-/** The range calendar, inside the End date menu: built like the app's own date picker, with no Today link. */
+/** The range calendar, inside the End date menu: built like the app's own date picker
+ *  (DatePicker.tsx — same header behaviour, day → month → year, and the same weekday labels),
+ *  with no Today link (screen.repository-end-date-calendar: "Back and Apply" only). */
 function RangeCalendar({
   today,
   start,
@@ -1399,12 +1399,16 @@ function RangeCalendar({
   // reopening a range starts from it
   const [picks, setPicks] = useState<RangePicks>(start)
   const first = start.start || today
-  const [shown, setShown] = useState(() => new Date(Number(first.slice(0, 4)), Number(first.slice(5, 7)) - 1, 1))
+  // the header, its three views (day → month → year) and the month/year grids are the app's
+  // own date picker's, shared from DatePicker.tsx (LB-886: reaching a date two years out took
+  // 24 arrow clicks with only a month-at-a-time header)
+  const nav = useCalendarView(new Date(Number(first.slice(0, 4)), Number(first.slice(5, 7)) - 1, 1))
+  const { shown, view } = nav
   const grid = monthGrid(shown.getFullYear(), shown.getMonth())
-  const step = (n: number) => setShown((d) => new Date(d.getFullYear(), d.getMonth() + n, 1))
   const gridRef = useRef<HTMLDivElement>(null)
   // arrow keys move between days, a week up or down (legal-repository-document.r.the-keys-the-request-does-not-give)
   const arrows = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (view !== 'day') return
     const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]
     if (!by) return
     const days = [...(gridRef.current?.querySelectorAll<HTMLButtonElement>('.cv-cal-d') ?? [])]
@@ -1415,44 +1419,32 @@ function RangeCalendar({
   }
   return (
     <div className="rp-cal">
-      <div className="cv-cal-head">
-        <button className="cv-cal-nav" type="button" aria-label="Previous month" onClick={() => step(-1)}>
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M10 3.5 5.5 8l4.5 4.5" />
-          </svg>
-        </button>
-        <span className="cv-cal-m" aria-live="polite">
-          {monthTitle(shown)}
-        </span>
-        <button className="cv-cal-nav" type="button" aria-label="Next month" onClick={() => step(1)}>
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 3.5 10.5 8 6 12.5" />
-          </svg>
-        </button>
-      </div>
-      <div className="cv-cal-wk" aria-hidden="true">
-        {RANGE_WEEKDAYS.map((d, i) => (
-          <span key={i}>{d}</span>
-        ))}
-      </div>
-      <div className="cv-cal-grid" role="grid" ref={gridRef} onKeyDown={arrows}>
-        {grid.map(({ date, inMonth }) => {
-          const day = iso(date)
-          const end = day === picks.start || day === picks.end
-          return (
-            <button
-              key={day}
-              className={`cv-cal-d${inMonth ? '' : ' is-out'}${end ? ' is-on' : inRange(picks, day) ? ' rp-in' : ''}${day === today ? ' is-today' : ''}`}
-              type="button"
-              aria-label={formatDay(day)}
-              aria-pressed={end}
-              onClick={() => setPicks((p) => pickDay(p, day))}
-            >
-              {date.getDate()}
-            </button>
-          )
-        })}
-      </div>
+      <CalendarHead nav={nav} />
+      {view === 'day' && (
+        <>
+          <CalendarWeekdays />
+          <div className="cv-cal-grid" role="grid" ref={gridRef} onKeyDown={arrows}>
+            {grid.map(({ date, inMonth }) => {
+              const day = iso(date)
+              const end = day === picks.start || day === picks.end
+              return (
+                <button
+                  key={day}
+                  className={`cv-cal-d${inMonth ? '' : ' is-out'}${end ? ' is-on' : inRange(picks, day) ? ' rp-in' : ''}${day === today ? ' is-today' : ''}`}
+                  type="button"
+                  role="gridcell"
+                  aria-label={formatDay(day)}
+                  aria-pressed={end}
+                  onClick={() => setPicks((p) => pickDay(p, day))}
+                >
+                  {date.getDate()}
+                </button>
+              )
+            })}
+          </div>
+        </>
+      )}
+      <CalendarZoomGrid nav={nav} />
       <p className="rp-cal-line" aria-live="polite">
         {rangeLine(picks)}
       </p>

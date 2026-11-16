@@ -81,6 +81,126 @@ const CHEV = (dir: 'l' | 'r') => (
   </svg>
 )
 
+export type CalendarView = 'day' | 'month' | 'year'
+
+/**
+ * THE THREE VIEWS, shared. Every calendar in the app (this picker, and Repository's
+ * custom-range calendar, LB-886) pages and zooms the same way, so the state and the stepper
+ * live here once: the header label is the way up (day → month → year), and picking in the
+ * month or year view narrows back down — the behaviour every operating-system date picker
+ * has trained people to expect.
+ */
+export function useCalendarView(open: Date) {
+  const [shown, setShown] = useState(() => new Date(open.getFullYear(), open.getMonth(), 1))
+  // THREE VIEWS, because paging a month at a time is not navigation. Reaching a date two
+  // years out took 24 presses; the month and year views make it three.
+  const [view, setView] = useState<CalendarView>('day')
+  const years = useMemo(() => yearPage(shown.getFullYear()), [shown])
+  // One stepper for all three views: a month, a year, or a page of years.
+  const step = (by: number) =>
+    setShown((m) =>
+      view === 'day'
+        ? new Date(m.getFullYear(), m.getMonth() + by, 1)
+        : view === 'month'
+          ? new Date(m.getFullYear() + by, m.getMonth(), 1)
+          : new Date(m.getFullYear() + by * YEAR_PAGE, m.getMonth(), 1),
+    )
+  return { shown, setShown, view, setView, years, step }
+}
+
+type CalendarNav = ReturnType<typeof useCalendarView>
+
+/** The header: previous, the zoom-out label, next. */
+export function CalendarHead({ nav }: { nav: CalendarNav }) {
+  const { shown, view, setView, years, step } = nav
+  const heading =
+    view === 'day' ? MONTH_YEAR(shown) : view === 'month' ? String(shown.getFullYear()) : `${years[0]}–${years[years.length - 1]}`
+  const stepLabel = view === 'day' ? 'month' : view === 'month' ? 'year' : 'years'
+  return (
+    <div className="cv-cal-head">
+      <button className="cv-cal-nav" type="button" aria-label={`Previous ${stepLabel}`} onClick={() => step(-1)}>
+        {CHEV('l')}
+      </button>
+      {/* THE WAY UP. A plain label here is what forced the month-at-a-time paging; as a
+          button it zooms out one level, and the year view is where a jump of years is one
+          press. Disabled at the top so it is not a button that does nothing. */}
+      <button
+        className="cv-cal-m"
+        type="button"
+        disabled={view === 'year'}
+        aria-label={view === 'year' ? heading : `${heading} — choose a ${view === 'day' ? 'month' : 'year'}`}
+        onClick={() => setView(view === 'day' ? 'month' : 'year')}
+      >
+        {/* aria-live so a screen reader hears the heading change when the arrows are used */}
+        <span aria-live="polite">{heading}</span>
+      </button>
+      <button className="cv-cal-nav" type="button" aria-label={`Next ${stepLabel}`} onClick={() => step(1)}>
+        {CHEV('r')}
+      </button>
+    </div>
+  )
+}
+
+/** The weekday row above a day grid. */
+export const CalendarWeekdays = () => (
+  <div className="cv-cal-wk" aria-hidden="true">
+    {WEEKDAYS.map((w) => (
+      <span key={w}>{w}</span>
+    ))}
+  </div>
+)
+
+/**
+ * The month grid (in the month view) or the year grid (in the year view); nothing in the day
+ * view. `marked` rings the month or year that holds the caller's chosen day.
+ */
+export function CalendarZoomGrid({ nav, marked }: { nav: CalendarNav; marked?: Date }) {
+  const { shown, setShown, view, setView, years } = nav
+  if (view === 'month')
+    return (
+      <div className="cv-cal-mg" role="grid">
+        {MONTHS_SHORT.map((label, m) => (
+          <button
+            key={label}
+            className={`cv-cal-d cv-cal-c${m === shown.getMonth() ? ' is-on' : ''}${marked && marked.getFullYear() === shown.getFullYear() && marked.getMonth() === m ? ' is-today' : ''}`}
+            type="button"
+            role="gridcell"
+            aria-label={`${label} ${shown.getFullYear()}`}
+            // NARROWS, never picks. Choosing a month here is still choosing a month, not a
+            // date — the day grid is where a date is chosen, so this only steps back down.
+            onClick={() => {
+              setShown(new Date(shown.getFullYear(), m, 1))
+              setView('day')
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    )
+  if (view === 'year')
+    return (
+      <div className="cv-cal-mg" role="grid">
+        {years.map((y) => (
+          <button
+            key={y}
+            className={`cv-cal-d cv-cal-c${y === shown.getFullYear() ? ' is-on' : ''}${marked?.getFullYear() === y ? ' is-today' : ''}`}
+            type="button"
+            role="gridcell"
+            aria-label={String(y)}
+            onClick={() => {
+              setShown(new Date(y, shown.getMonth(), 1))
+              setView('month')
+            }}
+          >
+            {y}
+          </button>
+        ))}
+      </div>
+    )
+  return null
+}
+
 /**
  * The calendar itself.
  *
@@ -112,27 +232,12 @@ export function DatePicker({
 }) {
   const today = new Date()
   // open on the chosen month, or on this one when nothing is chosen yet
-  const [shown, setShown] = useState(() => new Date((value ?? today).getFullYear(), (value ?? today).getMonth(), 1))
+  const nav = useCalendarView(value ?? today)
+  const { shown, view } = nav
   // the message from `validate`, for the day most recently clicked — cleared on a good pick,
   // and on Clear, so it never outlives the value it complained about
   const [err, setErr] = useState<string>()
-  // THREE VIEWS, because paging a month at a time is not navigation. Reaching a date two
-  // years out took 24 presses; the month and year views make it three. The label in the
-  // header is the way up — day → month → year — and picking narrows back down, which is the
-  // behaviour every operating-system date picker has trained people to expect.
-  const [view, setView] = useState<'day' | 'month' | 'year'>('day')
   const days = useMemo(() => monthGrid(shown.getFullYear(), shown.getMonth()), [shown])
-  const years = useMemo(() => yearPage(shown.getFullYear()), [shown])
-
-  // One stepper for all three views: a month, a year, or a page of years.
-  const step = (by: number) =>
-    setShown((m) =>
-      view === 'day'
-        ? new Date(m.getFullYear(), m.getMonth() + by, 1)
-        : view === 'month'
-          ? new Date(m.getFullYear() + by, m.getMonth(), 1)
-          : new Date(m.getFullYear() + by * YEAR_PAGE, m.getMonth(), 1),
-    )
 
   const choose = (d: Date) => {
     const msg = validate?.(d)
@@ -147,41 +252,13 @@ export function DatePicker({
     onClose()
   }
 
-  const heading =
-    view === 'day' ? MONTH_YEAR(shown) : view === 'month' ? String(shown.getFullYear()) : `${years[0]}–${years[years.length - 1]}`
-  const stepLabel = view === 'day' ? 'month' : view === 'month' ? 'year' : 'years'
-
   return (
     <Popover anchor={anchor} onClose={onClose} className="cv-cal" label="Choose a date">
-      <div className="cv-cal-head">
-        <button className="cv-cal-nav" type="button" aria-label={`Previous ${stepLabel}`} onClick={() => step(-1)}>
-          {CHEV('l')}
-        </button>
-        {/* THE WAY UP. A plain label here is what forced the month-at-a-time paging; as a
-            button it zooms out one level, and the year view is where a jump of years is one
-            press. Disabled at the top so it is not a button that does nothing. */}
-        <button
-          className="cv-cal-m"
-          type="button"
-          disabled={view === 'year'}
-          aria-label={view === 'year' ? heading : `${heading} — choose a ${view === 'day' ? 'month' : 'year'}`}
-          onClick={() => setView(view === 'day' ? 'month' : 'year')}
-        >
-          {/* aria-live so a screen reader hears the heading change when the arrows are used */}
-          <span aria-live="polite">{heading}</span>
-        </button>
-        <button className="cv-cal-nav" type="button" aria-label={`Next ${stepLabel}`} onClick={() => step(1)}>
-          {CHEV('r')}
-        </button>
-      </div>
+      <CalendarHead nav={nav} />
 
       {view === 'day' && (
         <>
-          <div className="cv-cal-wk" aria-hidden="true">
-            {WEEKDAYS.map((w) => (
-              <span key={w}>{w}</span>
-            ))}
-          </div>
+          <CalendarWeekdays />
           <div className="cv-cal-grid" role="grid">
             {days.map(({ date, inMonth }) => {
               const picked = sameDay(date, value)
@@ -204,47 +281,7 @@ export function DatePicker({
         </>
       )}
 
-      {view === 'month' && (
-        <div className="cv-cal-mg" role="grid">
-          {MONTHS_SHORT.map((label, m) => (
-            <button
-              key={label}
-              className={`cv-cal-d cv-cal-c${m === shown.getMonth() ? ' is-on' : ''}${value && value.getFullYear() === shown.getFullYear() && value.getMonth() === m ? ' is-today' : ''}`}
-              type="button"
-              role="gridcell"
-              aria-label={`${label} ${shown.getFullYear()}`}
-              // NARROWS, never picks. Choosing a month here is still choosing a month, not a
-              // date — the day grid is where a date is chosen, so this only steps back down.
-              onClick={() => {
-                setShown(new Date(shown.getFullYear(), m, 1))
-                setView('day')
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {view === 'year' && (
-        <div className="cv-cal-mg" role="grid">
-          {years.map((y) => (
-            <button
-              key={y}
-              className={`cv-cal-d cv-cal-c${y === shown.getFullYear() ? ' is-on' : ''}${value?.getFullYear() === y ? ' is-today' : ''}`}
-              type="button"
-              role="gridcell"
-              aria-label={String(y)}
-              onClick={() => {
-                setShown(new Date(y, shown.getMonth(), 1))
-                setView('month')
-              }}
-            >
-              {y}
-            </button>
-          ))}
-        </div>
-      )}
+      <CalendarZoomGrid nav={nav} marked={value} />
 
       {/* role="alert" so a screen reader announces it the moment the refused click sets it,
           with no need to move focus onto it */}

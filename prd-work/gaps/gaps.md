@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**370 confirmed, 0 still to check, 445 dropped.**
+**371 confirmed, 0 still to check, 445 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 365 |
+| normal | 366 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 223 |
+| rule-differs | 224 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -90,6 +90,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-844-publish-after-live | 1 |
 | slice.lb-864-upload-corner-card-resume | 1 |
 | slice.lb-868-sign-in-fixes | 2 |
+| slice.lb-886-range-calendar-month-year | 1 |
 | slice.lb-888-end-date-filter-options | 1 |
 | slice.lb-889-apply-leaves-their-changes-as-they-are | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
@@ -246,7 +247,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 134 |
-| part-6-vault | 72 |
+| part-6-vault | 73 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -260,7 +261,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (365)
+## Confirmed: normal (366)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -575,6 +576,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-import.add-from-device.r.leaving-while-files-are-sent | rule-differs | legal-repository-import.add-from-device.r.leaving-while-files-are-sent | the rule names no group size for add-files; each part sent through the uploader is imported (add-files) as soon as it is sent, so a person who leaves part way loses only the files not yet sent (Atlas LB-811) | on main, files are grouped into parts of SEND_PART (3) before each add-files call, so a part of up to 3 files is added in one call; the backend's 14 Nov fix (Atlas LB-811, backend PR unify-apps/uacode#61393) wants one add-files call per file, made as each file finishes uploading, the first call starting the batch and every later call joining it with `batch` | fe:data/repositoryImport.ts "export const SEND_PART = 3" | slice.repository-import-add-files-per-file |
 | rule-differs:legal-repository-import.r.the-card-shows-on-the-list-only.no-status-read-on-open | rule-differs | legal-repository-import.r.the-card-shows-on-the-list-only | while a batch is processing, the card shows on the Repository list only, and shows again, as it now stands, when the uploader comes back to the list (survives a reload) | on main, the corner card only ever came from a choice made in this tab: UploadEngine's mount effect called status with no batch only to read `sources` (the connected drives); a reload, or opening the list in a second tab, while the person's own upload kept running elsewhere showed no card at all, and add-files refused while that same upload ran with the ordinary 'could not be added' words, giving no way back to it | fe:clavia/repository/RepositoryUploads.tsx "which drives are connected: status answers `sources` (with no batch, only them)" | slice.lb-864-upload-corner-card-resume |
 | rule-differs:screen.repository-details.how-records-open | rule-differs | screen.repository-details | The switcher opens another document in place: When a Legal user picks a document in the switcher (opened from the document's name), the system shall open that document's details page in place; the switcher lists documents by name with "<Counterparty> · <Type>", narrows as its search is typed, and says "No documents match." when nothing does. | the app has no Repository details page and no switcher, so no record opens another document in place; the rail still holds the old Vault item, hidden this phase, and no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-details-switcher |
+| rule-differs:screen.repository-end-date-calendar.header-and-weekdays-differ-from-datepicker | rule-differs | screen.repository-end-date-calendar | built like Intake's own date picker (see screen.intake-list.due-button) in look and keys | the custom-range calendar's header was a plain, non-interactive span (never a button), with prev/next month arrows only, so clicking "November 2026" did nothing and reaching a date two years out took 24 arrow clicks; its weekday heads were its own one-letter row ("M T W T F S S") rather than the app's own two-letter row ("Mo Tu We Th Fr Sa Su") every other date field (Intake's due-date picker, the Repository document page's date fields) uses (Atlas LB-886) | fe:clavia/repository/RepositoryListScreen.tsx "onClick={() => setView(view === 'day' ? 'month' : 'year')}" | slice.lb-886-range-calendar-month-year |
 | rule-differs:screen.repository-list.how-records-open | rule-differs | screen.repository-list | The details page replaces the list, and closing it gives the list back as it was: When a Legal user opens a document (a row click, Enter on a row, or View details), the system shall show its details page in place of the list with the navigation kept, and on "← Repository", × or Escape shall bring the list back with its filters, search, grouping and sort as they were; Escape shall first close any open menu, editor, calendar or dialog. | the app has no Repository list, so no row opens a details page in place and nothing brings the list back; /vault opens the old Vault sample page, hidden this phase, and no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-list-table |
 | seed:legal-request-legal-intake-create-request | access | legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger | legal-intake-settings.legal-intake-create-request.r.the-run-resolves-who-is-calling-and-refuses-a-stranger (decided): the run works out who is calling and refuses a caller who files for somebody who is not themselves, unless that caller may file for others. | The gated wrapper checks only that someone is signed in (as dec.2026-10-31 allows), then passes the caller's submitterName and submitterEmail straight to Create Request, which writes them over the signed-in name and email. So any signed-in user can file a request under anybody's name and email, and nothing refuses it. | be:entities/WORKFLOW_DEFINITION/6adca356a9322f77ca4a336b_7.json "name: str(p.submitterName) ?: userName" | slice.legal-intake-settings-legal-intake-create-request |
 | rule-differs:screen.settings.a-page-not-a-modal | rule-differs | screen.settings | Settings is a modal over the page the person was on, with six tabs, General, Usage, Memory, Connectors, Skills and Get App & Extension, laid out as the enterprise chat app lays out its Settings; every control is drawn, none does anything yet, and nothing is saved (Atlas LB-780) | Settings is its own page at /settings, with a side list of General and Members, Channels, Request details and Routing rules, and Connectors with a page per connector | fe:App.tsx "/settings/*" | slice.lb-780-settings-modal |
