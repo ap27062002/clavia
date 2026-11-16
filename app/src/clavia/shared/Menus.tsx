@@ -688,6 +688,11 @@ export function Popover({
  * activity line, so saving an identical value would put "renamed X to X" on the thread.
  * An empty value is refused locally rather than sent, because the automations answer
  * `'the new title is empty'` and a round trip to learn that is a round trip wasted.
+ *
+ * `allowEmpty` opts out of that last rule for a caller whose own save DOES accept blank — the
+ * Repository's custom fields (LB-872), where an emptied box clears the field rather than only
+ * ever replacing a wrong value. Intake's own callers never pass it, so nothing here changes for
+ * them: Save stays off for a field that must never be blank.
  */
 export function TextMenu({
   anchor,
@@ -696,6 +701,7 @@ export function TextMenu({
   placeholder,
   multiline = false,
   busy = false,
+  allowEmpty = false,
   onSave,
   onClose,
 }: {
@@ -707,13 +713,15 @@ export function TextMenu({
   /** for a value that is genuinely long, like a registered office */
   multiline?: boolean
   busy?: boolean
-  /** called only with a non-empty value that differs from `value` */
+  /** Save may clear the value to blank (LB-872); see the doc comment above. */
+  allowEmpty?: boolean
+  /** called only with a value that differs from `value` — empty only when `allowEmpty` */
   onSave: (next: string) => void
   onClose: () => void
 }) {
   const [draft, setDraft] = useState(value ?? '')
   const trimmed = draft.trim()
-  const canSave = !!trimmed && trimmed !== (value ?? '').trim() && !busy
+  const canSave = (allowEmpty || !!trimmed) && trimmed !== (value ?? '').trim() && !busy
 
   const save = () => {
     if (!canSave) return

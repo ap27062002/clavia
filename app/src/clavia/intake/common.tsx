@@ -344,6 +344,7 @@ export function FieldText({
   placeholder = 'Set',
   multiline,
   busy,
+  allowEmpty,
   onSave,
 }: {
   value?: string
@@ -352,6 +353,9 @@ export function FieldText({
   placeholder?: string
   multiline?: boolean
   busy?: boolean
+  /** Intake's own fields never pass this (NO CLEAR, above): only an opt-in caller, such as the
+   * Repository's custom fields (LB-872), lets Save clear a value down to blank. */
+  allowEmpty?: boolean
   onSave: (next: string) => void
 }) {
   const { anchor, toggle, close } = useMenuAnchor()
@@ -368,6 +372,7 @@ export function FieldText({
           placeholder={placeholder}
           multiline={multiline}
           busy={busy}
+          allowEmpty={allowEmpty}
           onClose={close}
           onSave={onSave}
         />

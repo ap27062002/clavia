@@ -26,6 +26,7 @@ import { Tip } from '@/clavia/shared/Tip'
 import { Tile } from '@/clavia/shared/cells'
 import { StatusCell, SourceCell } from './marks'
 import {
+  BLANK,
   REPOSITORY_PAGE_SIZE,
   REPOSITORY_TYPES,
   TYPE_LABEL,
@@ -164,9 +165,12 @@ function DateField({
   onPick,
   onClear,
   validate,
+  placeholder = 'Set',
 }: {
   value: string
   busy?: boolean
+  /** what an empty value shows; a custom date field passes "—" (legal-repository-field.r.a-cleared-pair-still-shows) */
+  placeholder?: string
   onPick: (iso: string) => void
   onClear?: () => void
   /** OPT-IN (End date vs the Signed date, LB-877): given the YYYY-MM-DD a person just picked,
@@ -178,7 +182,7 @@ function DateField({
   return (
     <>
       <button className="pb-st mx-st mx-st-btn mx-st-text" type="button" disabled={busy} onClick={toggle}>
-        {value ? formatDay(value) : <span className="rqv-none">Set</span>}
+        {value ? formatDay(value) : <span className="rqv-none">{placeholder}</span>}
       </button>
       {anchor && (
         <DatePicker
@@ -257,7 +261,12 @@ function CustomTextField({ f, busy, readOnly, highlighted, onSave, onHighlight }
           words AND opens the editor, as the prototype's value does (proto:src/repository.js
           "highlight(f); if (f.kind === 'date')") */}
       <span className="rqd-v" title={f.value} onClickCapture={onHighlight}>
-        {readOnly ? <span>{f.value}</span> : <FieldText value={f.value} label={f.key} busy={busy} onSave={onSave} />}
+        {/* LB-872: a custom field, unlike Intake's own fields, saves an emptied box — it clears
+            the value rather than only ever replacing a wrong one */}
+        {/* a cleared value (`cleared`, value "") keeps its row with the same "—" placeholder an
+            empty field shows, and opens again to be filled
+            (legal-repository-field.r.a-cleared-pair-still-shows) */}
+        {readOnly ? <span>{orBlank(f.value)}</span> : <FieldText value={f.value} label={f.key} placeholder={BLANK} busy={busy} allowEmpty onSave={onSave} />}
       </span>
     </div>
   )
@@ -270,7 +279,8 @@ function CustomDateField({ f, busy, readOnly, highlighted, onSave, onHighlight }
       <span className="rqd-l" title={f.key}>{f.key}</span>
       {/* as the text field's value: the highlight first, then the calendar */}
       <span className="rqd-v" onClickCapture={onHighlight}>
-        {readOnly ? <span>{formatDay(f.value)}</span> : <DateField value={f.value} busy={busy} onPick={onSave} />}
+        {/* a cleared date (LB-872) shows "—" as a cleared text value does, and picks a day again */}
+        {readOnly ? <span>{formatDay(f.value)}</span> : <DateField value={f.value} busy={busy} placeholder={BLANK} onPick={onSave} />}
       </span>
     </div>
   )

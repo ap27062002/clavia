@@ -395,6 +395,25 @@ describe("Get's answer", () => {
     expect(p.deleted).toBe(false)
     expect(p.notFound).toBe(false)
   })
+  // LB-872: Get (v17) keeps a cleared field in `fields`, `value: ""` and `cleared: true`
+  it('reads a cleared field as cleared, and any other field as not', () => {
+    const p = parseGetAnswer({
+      response: {
+        ok: true,
+        document: { id: 'd1', name: 'MSA' },
+        fields: [
+          { key: 'Purpose', kind: 'text', value: '', read: 'Software', sourceSentence: 's', highlight: false, cleared: true },
+          { key: 'Term', kind: 'text', value: '4 years', read: '4 years', sourceSentence: 's', highlight: false },
+        ],
+      },
+    })
+    expect(p.ok).toBe(true)
+    if (!p.ok) return
+    expect(p.fields.map((f) => [f.key, f.value, f.cleared])).toEqual([
+      ['Purpose', '', true],
+      ['Term', '4 years', false],
+    ])
+  })
   it('a deleted document is an answer that says so', () => {
     expect(parseGetAnswer({ response: { ok: false, deleted: true, error: 'This document was deleted.' } })).toEqual({
       ok: true,
@@ -428,6 +447,11 @@ describe('what "Custom Fields" shows (shownFields)', () => {
 
   it('drops a blank value', () => {
     expect(shownFields([f('Term', '4 years'), f('Notice period', '')]).map((x) => x.key)).toEqual(['Term'])
+  })
+
+  it('keeps a value a Legal user cleared, blank, in its same place (LB-872)', () => {
+    const cleared: RepositoryField = { ...f('Purpose', ''), cleared: true }
+    expect(shownFields([f('Term', '4 years'), cleared, f('Notice period', ''), f('Governing law')]).map((x) => x.key)).toEqual(['Term', 'Purpose', 'Governing law'])
   })
 
   it('keeps a repeated key once, in its first (document) place', () => {
