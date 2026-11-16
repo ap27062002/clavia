@@ -164,7 +164,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 13 | 0 | 6 |
 | [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
-| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 59 | 2 | 65 |
+| [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 59 | 2 | 66 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 2 |
 | [Make and fill the assistant's draft request in a chat](part-4-requests/legal-request/legal-intake-update-draft.md) | legal-request.legal-intake-update-draft | action | draft | 16 | 0 | 8 |
 | [Request](part-4-requests/obj-lb-request/00-about.md) | obj-lb-request | thing | removed | 4 | 0 | 11 |
@@ -498,6 +498,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [A Word tag of a lawyer off the deal team asks legal to add them, like anyone else's](decisions/dec.2026-11-15.word-tag-of-a-lawyer-is-listed.md) | dec.2026-11-15.word-tag-of-a-lawyer-is-listed | decision | agreed | 0 | 0 | 0 |
 | [Apply never accepts another author's tracked changes; they stay marked, so Undo puts the clause back exactly](decisions/dec.2026-11-16.apply-leaves-their-changes-as-they-are.md) | dec.2026-11-16.apply-leaves-their-changes-as-they-are | decision | agreed | 0 | 0 | 0 |
 | [On Update password, Submit names each password rule not met](decisions/dec.2026-11-16.update-password-names-unmet-rules.md) | dec.2026-11-16.update-password-names-unmet-rules | decision | agreed | 0 | 0 | 0 |
+| [A document's ⋯ menu has one void, Void and Edit; Void signature request leaves it](decisions/dec.2026-11-16.void-and-edit-is-the-one-void.md) | dec.2026-11-16.void-and-edit-is-the-one-void | decision | agreed | 0 | 0 | 0 |
 
 ## conventions
 

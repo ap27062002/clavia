@@ -1,0 +1,31 @@
+{
+ "slice": "slice.request-page-doc-menu-one-void",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-16T08:10:38Z",
+ "seeds": [
+  "screen.request-page.doc-menu-void-signature",
+  "screen.request-page.doc-menu-void-and-edit",
+  "screen.request-page.doc-menu-void-signature"
+ ],
+ "rows": [
+  {
+   "id": "screen.request-page.doc-menu-void-and-edit",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.request-page.doc-menu-void-signature",
+   "kind": "control",
+   "page": "screens/part-4-requests.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

@@ -215,35 +215,34 @@ describe('a document row carries its signing (LB-540)', () => {
 
 describe("a document's ⋯ menu offers the rest of the Signatures tab (LB-540)", () => {
   const d = (signing?: string, certificate?: string) => ({ id: 'd1', signing, versions: [{}, { certificate }] })
-  it('out: Change signer… for everyone not signed, and Void; no Send again, no certificate', () => {
+  it('out: Change signer… for everyone not signed; no Send again, no certificate, and no void of its own (LB-890)', () => {
     const one = env({ signers: [{ who: 'Laura Chen', side: 'them', state: 'signed' }, { who: 'Mei Tan', side: 'us', state: 'sent' }] })
     const m = docSigningMenu([one], d('out'), true)!
     expect(m.envelope.id).toBe('env_1')
     expect(m.changeSigners).toEqual([1])
-    expect(m.void).toBe(true)
+    expect(m).not.toHaveProperty('void')
     expect(m.sendAgain).toBe(false)
     expect(m.certificate).toBeNull()
     expect(docSigningMenu([env()], d('out'), true)!.changeSigners).toEqual([0, 1])
   })
-  it('nobody but the assignee or a legal admin changes, voids or sends again', () => {
+  it('nobody but the assignee or a legal admin changes or sends again', () => {
     for (const state of ['out', 'expired']) {
       const m = docSigningMenu([env({ state })], d(state), false)!
       expect(m.changeSigners).toEqual([])
-      expect(m.void).toBe(false)
       expect(m.sendAgain).toBe(false)
     }
   })
   it('expired: Send again only', () => {
     const m = docSigningMenu([env({ state: 'expired' })], d('expired'), true)!
-    expect(m).toMatchObject({ changeSigners: [], void: false, sendAgain: true, certificate: null })
+    expect(m).toMatchObject({ changeSigners: [], sendAgain: true, certificate: null })
   })
   it('signed: Download certificate for anyone, off when none was kept', () => {
     expect(docSigningMenu([env({ state: 'signed' })], d('signed', 'https://x/cert.pdf'), false)!.certificate).toEqual({ url: 'https://x/cert.pdf' })
     expect(docSigningMenu([env({ state: 'signed' })], d('signed'), false)!.certificate).toEqual({ url: null })
-    expect(docSigningMenu([env({ state: 'signed' })], d('signed'), true)).toMatchObject({ changeSigners: [], void: false, sendAgain: false })
+    expect(docSigningMenu([env({ state: 'signed' })], d('signed'), true)).toMatchObject({ changeSigners: [], sendAgain: false })
   })
   it('declined or voided: nothing; no envelope: no menu', () => {
-    for (const state of ['declined', 'voided']) expect(docSigningMenu([env({ state })], d(state), true)).toMatchObject({ changeSigners: [], void: false, sendAgain: false, certificate: null })
+    for (const state of ['declined', 'voided']) expect(docSigningMenu([env({ state })], d(state), true)).toMatchObject({ changeSigners: [], sendAgain: false, certificate: null })
     expect(docSigningMenu([env()], { id: 'd2', versions: [] }, true)).toBeNull()
   })
 })

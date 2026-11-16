@@ -267,14 +267,13 @@ export interface DocSigningMenu {
   /** the signers Change signer… may pick, by their place in `envelope.signers` */
   changeSigners: number[]
   sendAgain: boolean
-  void: boolean
   /** Download certificate: drawn once the envelope is signed; `certificate` is its file, if kept */
   certificate: { url: string | null } | null
 }
 
 /**
  * The menu items a document's newest envelope offers (LB-540), with the same who-may as the old
- * Signatures tab: Change signer…, Send again and Void signature request for the assignee or a legal
+ * Signatures tab: Change signer… and Send again for the assignee or a legal
  * admin (legal-request.r.the-assignee-and-legal-admins-send-and-manage), Download certificate for
  * anyone who can see the request (legal-request.r.the-certificate-stays-beside-the-signed-copy).
  * Null when no envelope carries the document.
@@ -292,7 +291,6 @@ export function docSigningMenu(
     envelope: e,
     changeSigners: (e.signers ?? []).flatMap((s, i) => (canChangeSigner(e, s, may) ? [i] : [])),
     sendAgain: can.sendAgain,
-    void: can.void,
     certificate: sv ? { url: sv.certificate ?? null } : null,
   }
 }

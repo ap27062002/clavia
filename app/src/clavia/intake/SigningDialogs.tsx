@@ -32,8 +32,7 @@ export function useRemindSigners(requestId: string, onChanged: () => void) {
 
 /**
  * Void: a reason is required before it runs, and the signers are sent it (S-22). Used by a
- * document's Void signature request, and by its Void and Edit, which goes on to the new version
- * once it is voided.
+ * document's Void and Edit, which goes on to the new version once it is voided.
  */
 export function VoidDialog({
   envelope,
