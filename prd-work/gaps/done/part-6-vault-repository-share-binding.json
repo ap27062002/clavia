@@ -1,0 +1,20 @@
+[
+ {
+  "id": "marked-not-built:legal-repository-document.share.repository-share-binding",
+  "kind": "marked-not-built",
+  "book_id": "legal-repository-document.share",
+  "part": "part-6-vault",
+  "target_says": "Share is in a row's ⋯ menu, for the document's owner and Legal Admins only; it opens a dialog that copies Playbook Share (Invite, People with access, General access, Copy Link); the action is `ours: no-code-yet` until its data source exists (legal-repository-document.share, pm:request-2026-11-15-repository-share.md)",
+  "code_does": "the dialog, row menu and every rule (`afterChange`, `inviteIds`, `peopleCount`, `parseShareAnswer`) were already built, but `REPOSITORY_SHARE` in app/src/data/repository.ts was hand-set to `null` because `Legal Repository | Share` (6af9b6f1a8d78841dab06c2b) had no data source yet, so `useRepositoryShare` always ran the stand-in branch and the dialog said \"Share is not connected yet.\" to every owner and Legal Admin",
+  "source": "fe:data/repository.ts \"export const REPOSITORY_SHARE: CallableBinding | null = null\"",
+  "severity": "normal",
+  "slice": "slice.repository-share-binding",
+  "feature": "feat.repository-list.scope.share",
+  "level": "",
+  "status": "confirmed",
+  "reason": "LB-864: backend dev Pranshu made the data source (e_6af9fb9a557699707ff640b5) for Legal Repository | Share; this PR adds the data source's generated binding (LEGAL_REPOSITORY_SHARE, callables.ts) and points REPOSITORY_SHARE at it, so useRepositoryShare now runs its live branch and the dialog reads and writes who has access",
+  "found_by": "Pranshu (Atlas LB-864) + dev-loop LB-864",
+  "hint": "",
+  "keep_near": ""
+ }
+]

@@ -7,19 +7,19 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**366 confirmed, 0 still to check, 445 dropped.**
+**367 confirmed, 0 still to check, 445 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 361 |
+| normal | 362 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
-| marked-not-built | 13 |
+| marked-not-built | 14 |
 | missing-screen-control | 62 |
 | rule-differs | 220 |
 | privacy | 1 |
@@ -217,6 +217,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.repository-list-source-order | 1 |
 | slice.repository-list-status-marks | 1 |
 | slice.repository-look-matches-prototype | 1 |
+| slice.repository-share-binding | 1 |
 | slice.repository-upload-progress-close | 1 |
 | slice.request-doc-playbook-ask-apply-control-places | 1 |
 | slice.request-doc-playbook-ask-ask-tab-control-places | 2 |
@@ -242,7 +243,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 133 |
-| part-6-vault | 69 |
+| part-6-vault | 70 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -256,7 +257,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (361)
+## Confirmed: normal (362)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -500,6 +501,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | stale-code:obj-lb-request.lb-intake-check-details | stale-code | obj-lb-request.lb-intake-check-details | the target book has no page for obj-lb-request.lb-intake-check-details. | LB \| intake.check_details is still saved and still writes OBJ_lb_request, but only LB \| intake.create_request calls it, and nothing calls that. The app calls Legal Intake \| Check Details instead (fe:data/intakeActions.ts "LB-72: Intake writes go to the agent team"). Whether to delete it is a person's call (LB-74), not this row's. | be:entities/WORKFLOW_DEFINITION/6ae1a3c8e88be842a131fa90_2.json "LB \| intake.check_details" | slice.obj-lb-request-lb-intake-check-details |
 | stale-code:obj-lb-request.lb-intake-create-request | stale-code | obj-lb-request.lb-intake-create-request | the target book has no page for obj-lb-request.lb-intake-create-request. | LB \| intake.create_request is still saved and still writes OBJ_lb_request, but no screen, automation or agent calls it. The app calls Legal Intake \| Create Request (gated) instead (fe:data/intakeActions.ts "LB-72: Intake writes go to the agent team"). Whether to delete it is a person's call (LB-74), not this row's. | be:entities/WORKFLOW_DEFINITION/6ae1a4eee88be842a1321ac6_4.json "LB \| intake.create_request" | slice.obj-lb-request-lb-intake-create-request |
 | stale-code:obj-lb-request.lb-intake-route-request | stale-code | obj-lb-request.lb-intake-route-request | the target book has no page for obj-lb-request.lb-intake-route-request. | LB \| intake.route_request is still saved and still writes OBJ_lb_request, but only LB \| intake.create_request calls it, and nothing calls that. The app calls Legal Intake \| Route Request instead (fe:data/intakeActions.ts "LB-72: Intake writes go to the agent team"). Whether to delete it is a person's call (LB-74), not this row's. | be:entities/WORKFLOW_DEFINITION/6ae1a3f1dd4a2e2af4583dcf_3.json "LB \| intake.route_request" | slice.obj-lb-request-lb-intake-route-request |
+| marked-not-built:legal-repository-document.share.repository-share-binding | marked-not-built | legal-repository-document.share | Share is in a row's ⋯ menu, for the document's owner and Legal Admins only; it opens a dialog that copies Playbook Share (Invite, People with access, General access, Copy Link); the action is `ours: no-code-yet` until its data source exists (legal-repository-document.share, pm:request-2026-11-15-repository-share.md) | the dialog, row menu and every rule (`afterChange`, `inviteIds`, `peopleCount`, `parseShareAnswer`) were already built, but `REPOSITORY_SHARE` in app/src/data/repository.ts was hand-set to `null` because `Legal Repository \| Share` (6af9b6f1a8d78841dab06c2b) had no data source yet, so `useRepositoryShare` always ran the stand-in branch and the dialog said "Share is not connected yet." to every owner and Legal Admin | fe:data/repository.ts "export const REPOSITORY_SHARE: CallableBinding \| null = null" | slice.repository-share-binding |
 | missing-action:legal-counterparty-name.add | missing-action | legal-counterparty-name.add | Put a new counterparty name in the stored list. Four actions set a counterparty name that joins the list: on a Repository document, legal-repository-document.add and legal-repository-document.set-counterparty; on an Intake request, legal-activity.legal-intake-update-field and legal-intake-settings.legal-intake-create-request. A name on Clavia's chat draft joins only when the request is submitted, so legal-request.legal-intake-update-draft does not start it (legal-counterparty-name.add.r.a-drafts-name-joins-on-submit). Each hands this action every counterparty name it saves, matched or not, and this action is the one place that decides whether the name is new: it reads the stored names and compares (legal-repository-document.c.names-match, legal-counterparty-name.r.names-only-never-removed). No person starts it from a screen, and nothing on a screen tells anyone it ran; see legal-counterparty-name.r.only-the-counterparty-dropdown-shows-it for where the names are seen. Nothing of this is built yet. Started from: nothing named. | The inventory has no action legal-counterparty-name.add, no automation and no legal_counterparty_name table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Store names only" | slice.legal-counterparty-name-add |
 | missing-action:legal-counterparty-name.add.r.a-drafts-name-joins-on-submit | missing-action | legal-counterparty-name.add.r.a-drafts-name-joins-on-submit | [decided] A name on a chat draft request joins the list only when the request is submitted: When Clavia's draft request in a chat is given a counterparty name, the system shall add nothing to the list until the request is submitted; on submit (legal-intake-settings.legal-intake-create-request) the name joins as for any request, and a draft never submitted adds nothing. | Nothing follows this rule: legal-counterparty-name.add has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser. | pm:request-2026-11-12-repository.md "Only once the request is submitted" | slice.legal-counterparty-name-add |
 | missing-action:legal-counterparty-name.add.r.spaces-around-a-name | missing-action | legal-counterparty-name.add.r.spaces-around-a-name | [decided] Spaces around a name are trimmed before the match: If the saved name has spaces at its start or end, or is only spaces, then the system shall trim them before it matches and stores, so a name of only spaces is blank and adds nothing. | Nothing follows this rule: legal-counterparty-name.add has no automation, no object and no screen. The Repository is new in the book, and the only nearby code is the old Vault sample data in the browser. | pm:request-2026-11-12-repository.md "Trim both ends before matching; only spaces counts as blank and adds nothing" | slice.legal-counterparty-name-add |

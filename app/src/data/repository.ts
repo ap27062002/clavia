@@ -16,7 +16,7 @@ import { useQueryClient, type Query } from '@tanstack/react-query'
 import { useExecuteWorkflowNode, useExecuteWorkflowNodeMutation } from '@unifyapps/app-builder-sdk/hooks/workflow'
 
 import { internals, type CallableBinding } from './callable'
-import { LEGAL_REPOSITORY_DELETE, LEGAL_REPOSITORY_DOWNLOAD, LEGAL_REPOSITORY_GET, LEGAL_REPOSITORY_LIST, LEGAL_REPOSITORY_UPDATE } from './callables'
+import { LEGAL_REPOSITORY_DELETE, LEGAL_REPOSITORY_DOWNLOAD, LEGAL_REPOSITORY_GET, LEGAL_REPOSITORY_LIST, LEGAL_REPOSITORY_SHARE, LEGAL_REPOSITORY_UPDATE } from './callables'
 
 /** `Legal Repository | List` (6af6f0d52b51f02afcc9084b), through data source e_6af78154bba6107ebbf1bd88. */
 export const REPOSITORY_LIST: CallableBinding | null = LEGAL_REPOSITORY_LIST
@@ -1009,11 +1009,9 @@ export const useRepositoryDelete: () => { run: (params: RepositoryDeleteParams) 
 
 /**
  * `Legal Repository | Share` (6af9b6f1a8d78841dab06c2b): ops read, invite, remove and access, for
- * the document's owner and Legal Admins only. It has NO data source on the app's global page yet,
- * so it is switched off here: the dialog then says Share is not connected and asks nothing. Once
- * the data source is made, its generated binding (callables.ts) goes here.
+ * the document's owner and Legal Admins only, through data source e_6af9fb9a557699707ff640b5.
  */
-export const REPOSITORY_SHARE: CallableBinding | null = null
+export const REPOSITORY_SHARE: CallableBinding | null = LEGAL_REPOSITORY_SHARE
 
 export type RepositoryShareOp = 'read' | 'invite' | 'remove' | 'access'
 export type RepositoryGeneralAccess = 'restricted' | 'everyone'
