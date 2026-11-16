@@ -1251,3 +1251,24 @@ export const LEGAL_REPOSITORY_DELETE = {
 } as const
 // <<< callable 6af6f0ddf3a78544d06d13b3
 
+// >>> callable 6af9b6f1a8d78841dab06c2b
+export const LEGAL_REPOSITORY_SHARE = {
+  id: "e_6afabf7cb60d057e62769193",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3233},
+  automationId: "6af9b6f1a8d78841dab06c2b",
+  storedInputs: {
+  "automationId": "6af9b6f1a8d78841dab06c2b",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {
+    "documentId": "{{documentId}}",
+    "op": "{{op}}",
+    "userIds": "{{userIds}}",
+    "userId": "{{userId}}",
+    "access": "{{access}}"
+  },
+  "synchronous": true
+},
+  overridable: ["documentId", "op", "userIds", "userId", "access"],
+} as const
+// <<< callable 6af9b6f1a8d78841dab06c2b
