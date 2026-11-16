@@ -8,6 +8,7 @@ status: draft
 # Changes
 
 One line per merged change note, newest first.
+- 2026-11-16: chg.2026-11-16.lb-898-intake-list-keeps-its-sort — ← Intake from a request comes back to the same view, filters, search and sort, and a copied link carries the sort, as Apoorva Ankit answered on LB-898 (dec.2026-11-16.intake-list-keeps-its-sort-in-the-address); the view, filters and search were already in the rule (a code error), the sort was a book miss
 - 2026-11-16: chg.2026-11-16.lb-899-intake-search-words-apart — several words typed in the Intake search find a request when every word is found, in any order, in the number or the title, as Apoorva Ankit answered on LB-899 (dec.2026-11-16.intake-search-every-word-any-order)
 - 2026-11-16: chg.2026-11-16.lb-890-void-and-edit-only — a document's ⋯ menu offers one void while its envelope is out, Void and Edit; Void signature request leaves the menu, as Hitansh Chandra asked on LB-890 (dec.2026-11-16.void-and-edit-is-the-one-void)
 - 2026-11-16: chg.2026-11-16.lb-889-apply-leaves-their-changes — Apply never accepts another author's tracked change in a clause (a compared document's own differences included); they stay marked, so Undo can put the clause back exactly, as Apoorva Ankit answered on LB-889 (q.legal-document-apply-accepts-the-other-sides-changes, dec.2026-11-16.apply-leaves-their-changes-as-they-are). The book was silent on this (a book miss); the code (already merged) removed the accept step that turned the other side's changes black before Apply wrote its own.

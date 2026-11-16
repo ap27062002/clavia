@@ -44,7 +44,7 @@ import { requestDeleteLead, requestDeleteTitle } from '@/clavia/intake/requestDe
 import RoundReview from '@/clavia/intake/RoundReview'
 import { canReview, roundFromVersions, sideOf, type Decision, type Round } from '@/clavia/intake/reviewRound'
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import PopMenu, { type MenuEntry } from '@/clavia/chat/PopMenu'
 import {
@@ -93,7 +93,7 @@ import {
 import { gistToShow } from './summary'
 import { notePostedToast, noteReaches } from './noteReach'
 import { tidyLine } from './activityLine'
-import { readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeUrl'
+import { backToList as backAddress, keepFrom, listFrom, readRequestUrl, writeRequestUrl, type RequestUrlState } from './intakeUrl'
 import { ListFrom, PeopleMenu, useMenuAnchor } from '@/clavia/shared/Menus'
 import { captureAnchor, restoreAnchor, type ScrollAnchor } from '@/clavia/intake/scrollAnchor'
 import DocPlaybook from '@/clavia/intake/DocPlaybook'
@@ -800,6 +800,13 @@ const REMOTE_DOCS_WAIT_MS = 3000
 export default function RequestPage() {
   const { requestId } = useParams()
   const navigate = useNavigate()
+  // BACK TO THE LIST IT WAS OPENED FROM (LB-898): the Intake list hands over its address, so
+  // ← Intake keeps the view, filters and search (legal-request.r.the-intake-list-loads-in-three-reads).
+  // A request opened from a link, a new tab or a chat has none, and goes back to plain /intake.
+  // Every move that stays on the request carries it (`wayBack`): a move with no state wipes it.
+  const from = listFrom(useLocation().state)
+  const backToList = backAddress({ from })
+  const wayBack = useMemo(() => keepFrom({ from }), [from])
   const people = usePeople()
   // a platform user id's name, for the names on the paragraphs of an open document (LB-507)
   const nameOf = useCallback((userId: string) => personName(people, userId), [people])
@@ -839,8 +846,8 @@ export default function RequestPage() {
   const requestKey = requestId && /^[a-z]+-\d+$/i.test(requestId) ? requestId.toUpperCase() : requestId
   useEffect(() => {
     if (requestKey && requestKey !== requestId)
-      navigate({ pathname: `/intake/${requestKey}`, search: window.location.search }, { replace: true })
-  }, [requestKey, requestId, navigate])
+      navigate({ pathname: `/intake/${requestKey}`, search: window.location.search }, { replace: true, state: wayBack })
+  }, [requestKey, requestId, navigate, wayBack])
   const { data: found, loading, error } = useRequest(requestKey)
   const r = found?.[0]
 
@@ -854,8 +861,8 @@ export default function RequestPage() {
   const whoUnknown = view === 'unknown'
   const toRequesterView = view === 'requester' && !!requestKey
   useEffect(() => {
-    if (toRequesterView) navigate(`/intake/${requestKey}/requester`, { replace: true })
-  }, [toRequesterView, requestKey, navigate])
+    if (toRequesterView) navigate(`/intake/${requestKey}/requester`, { replace: true, state: wayBack })
+  }, [toRequesterView, requestKey, navigate, wayBack])
 
   // LB-342: the read's error is read too. A refused or failed documents read is not "No
   // documents yet" — see `docsView`.
@@ -1110,7 +1117,7 @@ export default function RequestPage() {
       // The request is GONE, so there is nothing on this screen left to show. Navigate before
       // refreshing: `useRequest` keys on the number alone, so staying would re-render a request
       // that no longer exists until the refetch failed. No Undo: the delete is permanent.
-      navigate('/intake')
+      navigate(backToList)
       refresh(ENTITY.legalRequest, ENTITY.legalActivity, ENTITY.legalDocument)
       toast.success(`${key} is deleted.`)
     } catch (failure) {
@@ -1315,7 +1322,7 @@ export default function RequestPage() {
           { ...readRequestUrl(p, TAB_KEYS, 'summary', TAB_ALIASES), ...('doc' in patch || 'v' in patch ? { edits: undefined } : {}), ...patch },
           'summary',
         ),
-      { replace },
+      { replace, state: wayBack },
     )
   // switching to another document or version leaves the one typed into: that may ask first
   const moveTo = (patch: Partial<RequestUrlState<Tab>>, replace = false) => {
@@ -1442,7 +1449,7 @@ export default function RequestPage() {
         for (const k of ['event', 'dsEnv', 'envelopeId']) next.delete(k)
         return next
       },
-      { replace: true },
+      { replace: true, state: wayBack },
     )
     if (back.read && dsEnv) {
       toast.success(back.said)
@@ -1478,7 +1485,7 @@ export default function RequestPage() {
           }
         : {}),
     })
-  }, [params, r?.id, r?.envelopes, setParams, syncEnvelope, handToDocuSign, refresh])
+  }, [params, r?.id, r?.envelopes, setParams, syncEnvelope, handToDocuSign, refresh, wayBack])
   // LB-620: signatures, declines and the signed copy reach our records from DocuSign's events with
   // nobody on the page. While an envelope here is a draft or out, a visible page re-reads our
   // records every 45 seconds and when it comes back into view; never DocuSign itself.
@@ -2066,14 +2073,14 @@ export default function RequestPage() {
   if (error || whoUnknown) {
     return (
       <div className="rqp-host">
-        <EmptyState size="page" tone="error" title="This request could not be loaded" line="Try again in a moment." actions={[{ label: 'Back to Intake', onClick: () => navigate('/intake') }]} />
+        <EmptyState size="page" tone="error" title="This request could not be loaded" line="Try again in a moment." actions={[{ label: 'Back to Intake', onClick: () => navigate(backToList) }]} />
       </div>
     )
   }
   if (!r) {
     return (
       <div className="rqp-host">
-        <EmptyState size="page" icon="search" title="Request not found" line={<>There is no request called “{requestId}”.</>} actions={[{ label: 'Back to Intake', onClick: () => navigate('/intake') }]} />
+        <EmptyState size="page" icon="search" title="Request not found" line={<>There is no request called “{requestId}”.</>} actions={[{ label: 'Back to Intake', onClick: () => navigate(backToList) }]} />
       </div>
     )
   }
@@ -2477,7 +2484,7 @@ export default function RequestPage() {
   const askClavia = () => {
     const t = ask.trim()
     if (!t) return
-    navigate(`/intake/${r.request_key}/ask?q=${encodeURIComponent(t)}`)
+    navigate(`/intake/${r.request_key}/ask?q=${encodeURIComponent(t)}`, { state: wayBack })
   }
 
   /* ── Details: every field, in groups ── */
@@ -2856,7 +2863,7 @@ export default function RequestPage() {
     me: followerId(people.me),
     first,
     here: r.request_key,
-    go: (key: string) => navigate(`/intake/${key}`),
+    go: (key: string) => navigate(`/intake/${key}`, { state: wayBack }),
     // "Add as new version" under an email reply: legal only (Legal Email | Reply To Version refuses the rest)
     addVersion: legal ? (e: Said, anchor: HTMLElement) => (e.email && e.email.doc_ids.length > 1 ? setReplyPick({ anchor, e }) : addReplyVersion(e)) : undefined,
     adding: replyGate.busy,
@@ -3465,7 +3472,7 @@ export default function RequestPage() {
             }}
           >
             <div className="br-top">
-              <button className="br-back" type="button" onClick={() => navigate('/intake')}>
+              <button className="br-back" type="button" onClick={() => navigate(backToList)}>
                 <span className="br-back-a">
                   <I d={BACK} size={15} />
                 </span>
@@ -4239,7 +4246,7 @@ export default function RequestPage() {
             ...(isOpen(r) && canWorkRequest(signedIn, r.assignee_user_id)
               ? [{ label: 'Mark as Completed', icon: 'use' as const, run: () => void move(r, 'done') }]
               : []),
-            { label: 'Open Requester View', icon: 'open', run: () => navigate(`/intake/${r.request_key}/requester`) },
+            { label: 'Open Requester View', icon: 'open', run: () => navigate(`/intake/${r.request_key}/requester`, { state: wayBack }) },
             // Share is the link, said for legal: it grants nothing, anyone in legal can already open it
             { label: 'Share', icon: 'share', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied. Anyone in legal can open it.')) },
             { label: 'Copy Link', icon: 'copy', run: () => navigator.clipboard?.writeText(location.href).then(() => toast.success('Link copied')) },

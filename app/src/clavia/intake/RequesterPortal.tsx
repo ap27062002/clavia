@@ -25,7 +25,7 @@
 // in one list with the lines (LB-523, legal-activity.r.the-messages-column-shows-a-non-legal-reader-their-tags):
 // there is no Comments section of its own.
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ClaviaQuill } from '@/clavia/Quill'
 import {
@@ -66,6 +66,7 @@ import { Tile } from '@/clavia/shared/cells'
 import { useOneAtATime } from '@/clavia/shared/oneAtATime'
 import { documentsState, sentAnswer } from './requesterAnswers'
 import { requesterSigning } from './envelopeCard'
+import { keepFrom } from './intakeUrl'
 
 /** How many older pages the requester view reads on its own, looking for a first message. */
 const AUTO_READS = 4
@@ -82,6 +83,8 @@ const when = (epoch?: number) =>
 export default function RequesterPortal() {
   const { requestId } = useParams()
   const navigate = useNavigate()
+  // the way back to the Intake list the request was opened from, passed on to it (LB-898)
+  const wayBack = keepFrom(useLocation().state)
   const refresh = useRefresh()
   const { data: found, loading, error } = useRequest(requestId)
   const r = found?.[0]
@@ -468,7 +471,7 @@ export default function RequesterPortal() {
         {/* Only Legal has a legal view to go back to (LB-442): anyone else would be sent straight
             back here, so they are not offered the way out */}
         {onLegalTeam(me) && (
-          <button className="rqo-exit" type="button" title="Back to the request in Clavia" onClick={() => navigate(`/intake/${r.request_key}`)}>
+          <button className="rqo-exit" type="button" title="Back to the request in Clavia" onClick={() => navigate(`/intake/${r.request_key}`, { state: wayBack })}>
             Exit requester view
           </button>
         )}

@@ -52,6 +52,29 @@ export function writeListUrl<V extends string>(
   return next
 }
 
+/**
+ * THE SORT A COLUMN'S HEAD PICKED, IN THE ADDRESS TOO (LB-898): the PM chose that the list comes
+ * back sorted as it was left, and a copied link carries the sort. `sort=due` is A to Z, `sort=-due`
+ * turned round. No sort, or a key the list does not sort by, is the default: newest first.
+ */
+export type ListSort<K extends string> = { key: K; dir: 1 | -1 }
+
+export function readListSort<K extends string>(params: URLSearchParams, keys: readonly K[]): ListSort<K> | null {
+  const raw = params.get('sort') ?? ''
+  const down = raw.startsWith('-')
+  const key = (down ? raw.slice(1) : raw) as K
+  return keys.includes(key) ? { key, dir: down ? -1 : 1 } : null
+}
+
+/** The address with this sort; anything else in it is kept, and an old link's `page` dropped. */
+export function writeListSort<K extends string>(base: URLSearchParams, sort: ListSort<K> | null): URLSearchParams {
+  const next = new URLSearchParams(base)
+  if (sort) next.set('sort', `${sort.dir === -1 ? '-' : ''}${sort.key}`)
+  else next.delete('sort')
+  next.delete('page')
+  return next
+}
+
 // ── A request page ─────────────────────────────────────────────────────────
 
 export interface RequestUrlState<T extends string> {
@@ -98,4 +121,28 @@ export function writeRequestUrl<T extends string>(
   set('doc', state.doc)
   set('v', state.v ? `${state.v}${state.edits ? 'e' : ''}` : undefined)
   return next
+}
+
+/**
+ * THE WAY BACK TO THE LIST A REQUEST WAS OPENED FROM (LB-898). The Intake list hands its own
+ * address to the request it opens, as router state `{ from: '?view=…' }`, and the request's
+ * ← Intake goes back to it (legal-request.r.the-intake-list-loads-in-three-reads). Only a query
+ * string is taken, and it always lands on /intake: router state can hold anything, and a link,
+ * a new tab or a chat brings none, so all of those go back to plain /intake.
+ */
+export function listFrom(state: unknown): string {
+  const from = (state as { from?: unknown } | null | undefined)?.from
+  return typeof from === 'string' && from.startsWith('?') ? from : ''
+}
+
+/** The address ← Intake goes to, for the router state the request page was opened with. */
+export const backToList = (state: unknown) => `/intake${listFrom(state)}`
+
+/**
+ * The state to carry on a move that stays on the request, or goes on to another one: a move
+ * with no state replaces the router's, and the way back would be lost.
+ */
+export function keepFrom(state: unknown): { from: string } | undefined {
+  const from = listFrom(state)
+  return from ? { from } : undefined
 }

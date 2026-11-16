@@ -75,6 +75,8 @@ export interface ListTableProps<T> {
   serverSort?: { key: string; dir: 1 | -1 } | null
   onSortChange?: (sort: { key: string; dir: 1 | -1 }) => void
   rowHref?: (row: T) => string
+  /** Router state the row's page opens with, such as the list's own address for its Back. */
+  rowState?: unknown
   /** Opens a row in place (a dialog), when it has no page of its own. */
   onOpen?: (row: T) => void
   rowMenu?: (row: T) => ListMenuItem<T>[]
@@ -275,6 +277,7 @@ export function ListTable<T>({
   serverSort,
   onSortChange,
   rowHref,
+  rowState,
   onOpen,
   rowMenu,
   cols,
@@ -448,7 +451,7 @@ export function ListTable<T>({
           <div className="pb-tbody" role="rowgroup">
             {shown.map((r) => {
               const href = rowHref?.(r)
-              const open = () => (onOpen ? onOpen(r) : href && navigate(href))
+              const open = () => (onOpen ? onOpen(r) : href && navigate(href, { state: rowState }))
               const menu = rowMenu?.(r)
               return (
                 <div

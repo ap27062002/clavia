@@ -9,8 +9,8 @@
 // on screen — which is what the seeded version did — would offer only the values that
 // happen to be on page one.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
-import { readListUrl, writeListUrl, type ListUrlState } from './intakeUrl'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { readListSort, readListUrl, writeListSort, writeListUrl, type ListUrlState } from './intakeUrl'
 import {
   DUE_OPTIONS,
   DUE_OPTION_LABEL,
@@ -20,6 +20,7 @@ import {
   isLegalAdmin,
   useSignedInUser,
   type RequestSort,
+  REQUEST_SORT_FIELD,
   isManualSource,
   sourceLabel,
   UNASSIGNED,
@@ -66,6 +67,7 @@ import {
 } from '@/clavia/intake/common'
 
 const VIEW_KEYS: readonly RequestView[] = ['open', 'unassigned', 'mine', 'following', 'all']
+const SORT_KEYS = Object.keys(REQUEST_SORT_FIELD) as RequestSort['key'][]
 const VIEWS: { k: RequestView; label: string }[] = [
   { k: 'open', label: 'Open' },
   { k: 'unassigned', label: 'Unassigned' },
@@ -150,6 +152,9 @@ export default function IntakeListScreen() {
   // shared link opens the same list. Defaults are left out of it. How far you scrolled is
   // not: the list loads as you scroll, and opens at the top.
   const [params, setParams] = useSearchParams()
+  // A request opened from here carries this address, so its ← Intake comes back to the same
+  // view, filters and search (LB-898); a link opened on its own has none and goes to /intake.
+  const from = useLocation().search
   const listState = readListUrl(params, VIEW_KEYS, 'open')
   // an old link's `page` (from when this list had Previous and Next) leaves the address
   const oldPage = params.has('page')
@@ -216,7 +221,12 @@ export default function IntakeListScreen() {
   // A COLUMN'S HEAD SORTS THE LIST ON THE SERVER (asked 2026-11-02, as the prototype's table
   // does): the rows on screen are only the batches read so far, so sorting them here would
   // order a part. No column claims the sort until one is pressed; till then, newest first.
-  const [sort, setSort] = useState<RequestSort | null>(null)
+  // The sort lives in the address with the view and filters (LB-898), so ← Intake and a link
+  // bring it back; a press adds a history entry, as a filter does.
+  const sortParam = params.get('sort')
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const sort = useMemo(() => readListSort(params, SORT_KEYS), [sortParam])
+  const setSort = (s: RequestSort) => setParams((p) => writeListSort(p, s))
   const asked = JSON.stringify([filters, query, sort])
   // ONE STATE, kept against what was asked: the last batch asked for and every batch read.
   // A new view, filter or search starts again at the first batch, with no rows, in the same
@@ -491,6 +501,7 @@ export default function IntakeListScreen() {
         searchValue={typed}
         searchText={(r) => `${r.request_key} ${r.title ?? ''}`}
         rowHref={(r) => `/intake/${r.request_key}`}
+        rowState={{ from }}
         loading={loading}
         errorLabel={list.failed ? 'Intake could not be loaded. Try again in a moment.' : undefined}
         // EMPTY (LB-185). A filter that leaves nothing is not an empty view: saying "everything
@@ -534,7 +545,7 @@ export default function IntakeListScreen() {
         }
         footer={pager}
         rowMenu={(r) => [
-          { label: 'Open', icon: 'files', onSelect: () => navigate(`/intake/${r.request_key}`) },
+          { label: 'Open', icon: 'files', onSelect: () => navigate(`/intake/${r.request_key}`, { state: { from } }) },
           // NO FOLLOW (LB-90). Following is being a stakeholder, so Add a stakeholder on the
           // request's Deal Team tab is the Follow control (pm:answers.md:89).
           // NO REOPEN. A request that is finished stays finished: product answered

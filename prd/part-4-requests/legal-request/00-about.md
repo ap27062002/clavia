@@ -648,7 +648,7 @@ proof: none
 ```
 
 #### legal-request.r.the-intake-list-loads-in-three-reads · The Intake list draws its rows, its counts and its people from separate reads, and its address holds what is asked for
-**The system shall** draw the Intake list's rows, the count of each view and filter choice, and the people its Assigned to and Submitted by menus offer from separate reads, showing Loading… in the table until the first batch of rows answers, each count still out showing its last number, or 0 before its first (see legal-request.r.the-intake-list-counts-what-the-server-counts), and Loading people… in a people menu still waiting; it **shall** keep the view, the filters and the search in the address, so a link opens the same list, and never how far the list was scrolled, so a link opens at the top; an old link's page number is dropped. It **shall** start again at the top of the view, with every request in it, when the filters are cleared.
+**The system shall** draw the Intake list's rows, the count of each view and filter choice, and the people its Assigned to and Submitted by menus offer from separate reads, showing Loading… in the table until the first batch of rows answers, each count still out showing its last number, or 0 before its first (see legal-request.r.the-intake-list-counts-what-the-server-counts), and Loading people… in a people menu still waiting; it **shall** keep the view, the filters, the search and the sort a column heading picked in the address, so a link, and ← Intake from a request opened from the list, opens the same list in the same order, and never how far the list was scrolled, so a link opens at the top; an old link's page number is dropped. It **shall** start again at the top of the view, with every request in it, when the filters are cleared, still in the sort it had.
 
 ```rule
 id: legal-request.r.the-intake-list-loads-in-three-reads
@@ -657,10 +657,10 @@ uses: [legal-request.f.status, legal-request.f.assignee, legal-request.f.submitt
 cases: []
 states: []
 status: today
-decision: none
-questions: []
+decision: dec.2026-11-16.intake-list-keeps-its-sort-in-the-address
+questions: [q.legal-request-intake-list-keeps-sort]
 examples: [legal-request.x.a-shared-link-opens-the-same-list]
-proofs: []
+proofs: [proof.intake-back-keeps-view-filters-search-and-sort, proof.intake-a-copied-link-carries-the-sort]
 sources:
   - fe:clavia/shared/ListPage.tsx ") : loading && rows.length === 0 ? ("
   - fe:clavia/intake/IntakeListScreen.tsx "'Loading people…'"
@@ -668,6 +668,8 @@ sources:
   - fe:clavia/intake/intakeUrl.ts "next.delete('page')"
   - pm:request-2026-11-02-infinite-scroll-lists.md "I think anywhere in infinite scroll based pagination, this does not happen"
   - fe:clavia/intake/IntakeListScreen.tsx "emptyAction={activeFilters > 0 ? { label: 'Clear filters', onClick: () => setPicked(NO_FILTERS) } : undefined}"
+  - pm:answers.md "Keep the sort too, in the address like the filters"
+  - fe:clavia/intake/intakeUrl.ts "THE SORT A COLUMN'S HEAD PICKED, IN THE ADDRESS TOO (LB-898)"
 ```
 
 ```example
@@ -676,12 +678,12 @@ rules: [legal-request.r.the-intake-list-loads-in-three-reads]
 case: outside
 states: []
 given:
-  - Priya is on the Following view, scrolled down past the first 25 requests, with Waiting ticked under Status
+  - Priya is on the Following view, scrolled down past the first 25 requests, with Waiting ticked under Status, and the list sorted by Due date turned round
 when: she sends the address to Tom, who opens it, and then presses Clear filters
 then:
-  - Tom's list opens on Following at the top, with Waiting ticked, and says Loading… until its rows answer
+  - Tom's list opens on Following at the top, with Waiting ticked and sorted by Due date turned round, and says Loading… until its rows answer
   - each count beside a view says 0 until its own read answers, never blank
-  - Clear filters takes the ticks off and starts again at the top of Following, with every request he follows
+  - Clear filters takes the ticks off and starts again at the top of Following, with every request he follows, still sorted by Due date turned round
 proof: none
 ```
 
@@ -3344,3 +3346,17 @@ door: two-way
 who: the PM, Apoorva Ankit
 status: open
 ```
+
+```question
+id: q.legal-request-intake-list-keeps-sort
+blocks: [legal-request.r.the-intake-list-loads-in-three-reads]
+ask: Should the Intake list keep its sort when you come back from a request? Atlas LB-898 (QA) found that ← Intake lost the filters and the sort. The rule kept the view, the filters and the search in the address, and did not name the sort, so a sort picked by a column heading went back to newest first.
+options: [Keep the sort too, in the address like the filters; Keep it only while you stay in the app, not in the link; Leave as is: sort goes back to newest first]
+recommended: Keep the sort too, in the address like the filters
+default_if_no_answer: Keep the sort too, in the address like the filters
+door: two-way
+who: the PM, Apoorva Ankit
+status: answered
+answer: Keep the sort too, in the address like the filters — pm:answers.md "Keep the sort too, in the address like the filters". Apoorva Ankit, Atlas LB-898, 16 Nov 2026, replying "1". dec.2026-11-16.intake-list-keeps-its-sort-in-the-address carries it
+```
+
