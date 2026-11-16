@@ -240,6 +240,9 @@ export interface RepositoryField {
   /** the sentence it was read from, searched for in the rendered document to highlight it */
   sourceSentence: string
   highlight: boolean
+  /** a Legal user saved this field down to blank (LB-872): Get keeps it in `fields` with
+   * `value: ""`, and the page keeps its row, blank (legal-repository-field.r.a-cleared-pair-still-shows) */
+  cleared?: boolean
 }
 
 export interface RepositoryDocument {
@@ -465,12 +468,15 @@ export const DOCUMENT_FIELD_NAMES = [
  * legal-repository-field.00-about.md "never one with a blank value, never one key twice, never
  * a key that repeats a Document Field, in the order of the document's list"): a value, its key
  * kept once (the first occurrence, document order), and never the name of a Document Field.
+ * A value a Legal user cleared still shows, blank, in its same place
+ * (legal-repository-field.r.a-cleared-pair-still-shows, LB-872); a blank the extractor left
+ * behind (not `cleared`) stays hidden (legal-repository-field.r.only-pairs-with-a-value-show).
  */
 export function shownFields(fields: RepositoryField[]): RepositoryField[] {
   const seen = new Set<string>()
   const out: RepositoryField[] = []
   for (const f of fields) {
-    if (!f.value) continue
+    if (!f.value && !f.cleared) continue
     if ((DOCUMENT_FIELD_NAMES as readonly string[]).includes(f.key)) continue
     if (seen.has(f.key)) continue
     seen.add(f.key)
@@ -747,6 +753,7 @@ export function parseGetAnswer(envelope: unknown): Parsed<RepositoryGetAnswer> {
         read: str(f.read),
         sourceSentence: str(f.sourceSentence),
         highlight: f.highlight === true,
+        cleared: f.cleared === true,
       },
     ]
   })
