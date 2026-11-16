@@ -2,7 +2,7 @@
 // app.js menu()): it flips up when there is no room below, keeps inside the
 // window, and closes on an outside click or Escape.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { isOutsideMenu } from '@/clavia/chat/menuOutside'
+import { isOutsideMenu, onPressInFrame } from '@/clavia/chat/menuOutside'
 import { createPortal } from 'react-dom'
 
 /** Line glyphs on a 24 grid, from the reference's GLYPHS. */
@@ -114,7 +114,12 @@ export default function PopMenu({
       if (isOutsideMenu(e.target as Node | null, [el.current, subEl.current, anchor])) onClose()
     }
     document.addEventListener('pointerdown', away, true)
-    return () => document.removeEventListener('pointerdown', away, true)
+    // a press in the Word preview's frame never reaches `away` (LB-901)
+    const offFrame = onPressInFrame(onClose, (n) => !isOutsideMenu(n, [el.current, subEl.current]))
+    return () => {
+      document.removeEventListener('pointerdown', away, true)
+      offFrame()
+    }
   }, [anchor, onClose])
 
   useLayoutEffect(() => {

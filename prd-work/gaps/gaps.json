@@ -11171,6 +11171,24 @@
    "keep_near": ""
   },
   {
+   "id": "sibling-differs:screen.request-page.doc-switcher.press-in-preview",
+   "kind": "sibling-differs",
+   "book_id": "screen.request-page.doc-switcher",
+   "part": "part-4-requests",
+   "target_says": "opens the document list menu. The row is silent on how the menu closes.",
+   "code_does": "the menu closed on a press outside it, read on the page, so a press inside the Word preview, a sandboxed iframe, never reached it and the menu stayed open (Atlas LB-901, QA)",
+   "source": "fe:clavia/chat/menuOutside.ts \"export function onPressInFrame(\"",
+   "severity": "normal",
+   "slice": "slice.lb-901-a-press-in-the-preview-closes-the-menu",
+   "feature": "feat.intake-documents.scope.first-draft",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-901: book missed: silent on how the menu closes; two-way door, QA's expected result taken (closes like any other outside press)",
+   "found_by": "dev-loop LB-901",
+   "hint": "Atlas ticket LB-901",
+   "keep_near": ""
+  },
+  {
    "id": "stale-code:legal-activity.legal-intake-add-note",
    "kind": "stale-code",
    "book_id": "legal-activity.legal-intake-add-note",

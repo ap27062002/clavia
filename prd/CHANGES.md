@@ -8,6 +8,7 @@ status: draft
 # Changes
 
 One line per merged change note, newest first.
+- 2026-11-16: chg.2026-11-16.lb-901-a-press-in-the-preview-closes-the-menu — the document and version list menus on a request page close on a press anywhere outside them, a press inside the document's Word preview included, as QA expected on LB-901 (a book miss: the rows were silent on how the menus close)
 - 2026-11-16: chg.2026-11-16.lb-898-intake-list-keeps-its-sort — ← Intake from a request comes back to the same view, filters, search and sort, and a copied link carries the sort, as Apoorva Ankit answered on LB-898 (dec.2026-11-16.intake-list-keeps-its-sort-in-the-address); the view, filters and search were already in the rule (a code error), the sort was a book miss
 - 2026-11-16: chg.2026-11-16.lb-899-intake-search-words-apart — several words typed in the Intake search find a request when every word is found, in any order, in the number or the title, as Apoorva Ankit answered on LB-899 (dec.2026-11-16.intake-search-every-word-any-order)
 - 2026-11-16: chg.2026-11-16.lb-890-void-and-edit-only — a document's ⋯ menu offers one void while its envelope is out, Void and Edit; Void signature request leaves the menu, as Hitansh Chandra asked on LB-890 (dec.2026-11-16.void-and-edit-is-the-one-void)
