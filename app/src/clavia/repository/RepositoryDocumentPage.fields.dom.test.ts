@@ -3,6 +3,10 @@
 // Renewal, Last renewal, Source, Last updated"). Signed date is dropped from the row list but
 // stays in the fetched data (legal-repository-document.r still reads and stores it); the
 // subtitle line, which can also show a signed date, is a separate "r" and is not touched here.
+// Renewal itself is dropped from this row list by LB-894 — not every document type has one, so
+// it is no longer a Document Field; a document that has it carries it as a custom field like
+// any other (Pranshu: "Renewal arrives in fields like any other custom field"). The order below
+// is LB-887's order with that one row removed.
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -91,9 +95,9 @@ afterEach(async () => {
 const fieldLabels = () => [...host.querySelectorAll<HTMLElement>('.rqv-rows > .rqd-c .rqd-l')].map((l) => l.textContent)
 const rowFor = (label: string) => [...host.querySelectorAll<HTMLElement>('.rqv-rows > .rqd-c')].find((r) => r.querySelector('.rqd-l')?.textContent === label)!
 
-describe('Document Fields order (LB-887)', () => {
-  it('lists the rows in the expected order, with no Signed date row', () => {
-    expect(fieldLabels()).toEqual(['Counterparty', 'Type', 'Status', 'End date', 'Renewal', 'Last renewal', 'Source', 'Last updated'])
+describe('Document Fields order (LB-887, minus Renewal per LB-894)', () => {
+  it('lists the rows in the expected order, with no Signed date row and no Renewal row', () => {
+    expect(fieldLabels()).toEqual(['Counterparty', 'Type', 'Status', 'End date', 'Last renewal', 'Source', 'Last updated'])
   })
 
   it('places Last updated after Source, at the bottom', () => {

@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**374 confirmed, 0 still to check, 447 dropped.**
+**375 confirmed, 0 still to check, 447 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 369 |
+| normal | 370 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 227 |
+| rule-differs | 228 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -95,6 +95,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-888-end-date-filter-options | 1 |
 | slice.lb-889-apply-leaves-their-changes-as-they-are | 1 |
 | slice.lb-893-counterparty-set-placeholder | 1 |
+| slice.lb-894-drop-renewal-document-field | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -249,7 +250,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 133 |
-| part-6-vault | 77 |
+| part-6-vault | 78 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -263,7 +264,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (369)
+## Confirmed: normal (370)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -564,6 +565,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.picture-and-weight | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | each group header shows a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type), the group's name in a heavier (semibold) weight (pm:answers.md "a building before each counterparty group and layers before each type group"; Atlas LB-853) | a group header showed the chevron, then the name at the row's medium weight, with no picture | fe:clavia/repository/RepositoryListScreen.tsx "<GroupKindIc by={state.group} />" | slice.repository-list-group-look |
 | rule-differs:legal-repository-document.r.a-value-not-found-stays-blank.dash | rule-differs | legal-repository-document.r.a-value-not-found-stays-blank | a counterparty the document does not support stays blank, and documents with none share one No counterparty group (pm:request-2026-11-12-repository.md "If a value is not found in the document, the field stays blank."; Atlas LB-848) | the Check automation stored "-" for a counterparty it did not find, and the list drew a "-" group beside the No counterparty group | fe:clavia/repository/repositoryView.ts "a Counterparty group with no letter or digit" | slice.repository-list-no-counterparty |
 | rule-differs:legal-repository-document.r.end-date-windows-count-from-today.windows-ignore-status | rule-differs | legal-repository-document.r.end-date-windows-count-from-today | the End date chip offers, in order, with Custom… last: Already ended (every Expired or Terminated document, whatever its End date), Next 30 days, Next 31–90 days, Later (all three only for a document neither Expired nor Terminated), and No end date (End date blank and not Terminated); every document falls into exactly one of the five, so their counts add to the total (dec.2026-11-16.end-date-filter-adds-status, Atlas LB-888) | on main, END_WINDOWS/END_WINDOW_LABEL (fe:data/repository.ts) only look at the stored End date: next90 (0-90 days), later (beyond 90), passed (before today), none (blank), with no status check at all, so a Terminated or Expired document with a future End date is miscounted as due soon, and the same end date can read differently depending on status alone | pm:request-2026-11-16-repository-qa.md "Expected options, in this order: 1. Already ended: includes both Expired and Terminated documents, whatever their end date." | slice.lb-888-end-date-filter-options |
+| rule-differs:legal-repository-document.r.nine-document-fields-in-order.renewal-is-no-longer-a-document-field-row | rule-differs | legal-repository-document.f.renewal | Renewal is one of the document's own fields, shown as a Document Field row (legal-repository-document.r.nine-document-fields-in-order: "Counterparty, Type, Status, End date, Renewal, Last renewal, Source, Last updated"), edited through a choice picker (auto, manual, none) | Renewal is dropped from the Document Fields row list — not every document type has one, so it is no longer shown or edited there; a document that has a Renewal value now carries it as a custom field (`legal-repository-field`) like any other, and `shownFields` no longer treats a field named "Renewal" as a duplicate of a Document Field row | pm:answers.md "We should remove Renewal Field from Document Fields (as not all document types would have it) - FE. If found in any document we should store it as custom field (... BE)" | slice.lb-894-drop-renewal-document-field |
 | rule-differs:legal-repository-document.r.nothing-matches-says-why.after-a-delete-with-no-reload | rule-differs | legal-repository-document.r.nothing-matches-says-why | An empty result says whether filters or search caused it, the moment the list has no row left to show | the empty-state's `shown` input was the server's last-read row count, never adjusted for rows this view had deleted since (`removedIds`); so after the last visible row was deleted, the table kept its live headers over a blank body until the next server read lowered the raw count itself, and only then did the right empty message appear (Atlas LB-875, Hitansh Chandra) | fe:clavia/repository/RepositoryListScreen.tsx "shown: group ? (heldView ? heldView.groups.length : groups.length) : rows.length," | slice.lb-875-repository-delete-empty-count |
 | rule-differs:legal-repository-document.r.one-level-of-grouping.design-indent-and-dividers-3 | rule-differs | legal-repository-document.r.one-level-of-grouping | each header is followed by its documents, indented under it (pm:request-2026-11-12-repository.md "each followed by its documents, indented under it."), as the design draws them: 46px in, a full-width line under the header, and the line between two documents of one group starting where they do (Atlas LB-853, QA: the indentation, the dividers) | after #654 a document under a header was 24px in, no line separated the header from its first document, and the lines between two documents of one group ran the full width | fe:clavia/repository/repository.css ".pb-row.is-in-grp .pb-td-name { padding-left: 46px; }" | slice.repository-list-group-rows-3 |
 | rule-differs:legal-repository-document.r.one-level-of-grouping.indent | rule-differs | legal-repository-document.r.one-level-of-grouping | each group header is followed by its documents indented under it (pm:request-2026-11-12-repository.md "each followed by its documents, indented under it."; Atlas LB-853) | a grouped list drew each document row flush left, its document icon under the group header's chevron, not indented under the group | fe:clavia/repository/RepositoryListScreen.tsx "inGroup = false," | slice.repository-list-group-indent |

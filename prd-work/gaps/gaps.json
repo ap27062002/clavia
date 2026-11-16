@@ -12619,6 +12619,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-repository-document.r.nine-document-fields-in-order.renewal-is-no-longer-a-document-field-row",
+   "kind": "rule-differs",
+   "book_id": "legal-repository-document.f.renewal",
+   "part": "part-6-vault",
+   "target_says": "Renewal is one of the document's own fields, shown as a Document Field row (legal-repository-document.r.nine-document-fields-in-order: \"Counterparty, Type, Status, End date, Renewal, Last renewal, Source, Last updated\"), edited through a choice picker (auto, manual, none)",
+   "code_does": "Renewal is dropped from the Document Fields row list — not every document type has one, so it is no longer shown or edited there; a document that has a Renewal value now carries it as a custom field (`legal-repository-field`) like any other, and `shownFields` no longer treats a field named \"Renewal\" as a duplicate of a Document Field row",
+   "source": "pm:answers.md \"We should remove Renewal Field from Document Fields (as not all document types would have it) - FE. If found in any document we should store it as custom field (... BE)\"",
+   "severity": "normal",
+   "slice": "slice.lb-894-drop-renewal-document-field",
+   "feature": "feat.repository-details.scope.document-fields",
+   "level": "",
+   "status": "confirmed",
+   "reason": "Atlas LB-894 (PM ask, backend dev Pranshu already on QA): \"UI ask: remove Renewal from Document Fields. Nothing else is needed: Renewal arrives in fields like any other custom field.\" The Renewal Document Field row (RepositoryDocumentPage.tsx) is removed; DOCUMENT_FIELD_NAMES (data/repository.ts) drops 'Renewal' so a custom field literally named Renewal shows in Custom Fields normally. Status/Expired's own use of the stored renewal value (legal-repository-document.c.is-expired, legal-repository-document.f.renewal) is NOT touched by this ticket — an open PM question to Nishtha about that is pending, and this PR decides nothing about it.",
+   "found_by": "dev-loop LB-894",
+   "hint": "Atlas LB-894",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-repository-document.r.nothing-matches-says-why.after-a-delete-with-no-reload",
    "kind": "rule-differs",
    "book_id": "legal-repository-document.r.nothing-matches-says-why",

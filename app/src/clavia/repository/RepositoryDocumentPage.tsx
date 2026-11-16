@@ -703,13 +703,6 @@ function DocumentPage() {
                   />
                 )}
               </Row>
-              <Row label="Renewal">
-                {ro ? (
-                  <span>{orBlank(d.renewalLabel || RENEWAL_OPTIONS.find((o) => o.code === d.renewal)?.label)}</span>
-                ) : (
-                  <FieldPicker cell value={d.renewal} options={RENEWAL_OPTIONS} disabled={saving} onPick={(v) => void run({ op: 'renewal', value: v })} />
-                )}
-              </Row>
               <Row label="Last renewal">
                 <span>{orBlank(d.lastRenewal)}</span>
               </Row>
