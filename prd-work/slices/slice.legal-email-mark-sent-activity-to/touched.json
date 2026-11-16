@@ -1,0 +1,175 @@
+{
+ "slice": "slice.legal-email-mark-sent-activity-to",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-16T17:04:20Z",
+ "seeds": [
+  "legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed"
+ ],
+ "rows": [
+  {
+   "id": "dec.2026-11-01.email-with-outlook-is-the-spec",
+   "kind": "decision",
+   "page": "decisions/dec.2026-11-01.email-with-outlook-is-the-spec.md",
+   "why": [
+    "named by legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed"
+   ]
+  },
+  {
+   "id": "legal-email",
+   "kind": "thing",
+   "page": "part-4-requests/legal-email/00-about.md",
+   "why": [
+    "thing of legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed"
+   ]
+  },
+  {
+   "id": "legal-email.f.external-id",
+   "kind": "field",
+   "page": "part-4-requests/legal-email/00-about.md",
+   "why": [
+    "named by legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed"
+   ]
+  },
+  {
+   "id": "legal-email.f.status",
+   "kind": "field",
+   "page": "part-4-requests/legal-email/00-about.md",
+   "why": [
+    "named by legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed"
+   ]
+  },
+  {
+   "id": "legal-email.mark-sent",
+   "kind": "action",
+   "page": "part-4-requests/legal-email/mark-sent.md",
+   "why": [
+    "action of legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed"
+   ]
+  },
+  {
+   "id": "legal-email.mark-sent.k.outside",
+   "kind": "case",
+   "page": "part-4-requests/legal-email/mark-sent.md",
+   "why": [
+    "names legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed"
+   ]
+  },
+  {
+   "id": "legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed",
+   "kind": "rule",
+   "page": "part-4-requests/legal-email/mark-sent.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "legal-email.mark-sent.x.sending-from-outlook-writes-the-line",
+   "kind": "example",
+   "page": "part-4-requests/legal-email/mark-sent.md",
+   "why": [
+    "named by legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed"
+   ]
+  },
+  {
+   "id": "legal-email.mark-sent~legal-email.l.request",
+   "kind": "ripple",
+   "page": "part-4-requests/legal-email/mark-sent.md",
+   "why": [
+    "names legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed"
+   ]
+  },
+  {
+   "id": "legal-email.s.sent",
+   "kind": "state",
+   "page": "part-4-requests/legal-email/00-about.md",
+   "why": [
+    "named by legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed"
+   ]
+  }
+ ],
+ "code": [
+  {
+   "file": "be:entities/ENTITY_TYPE/legal_email_0.json",
+   "why": [
+    "names table legal_email"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e1659a54485df3983a_3.json",
+   "why": [
+    "names table legal_email"
+   ],
+   "version": 3,
+   "highest": 3
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e16db84f2d754854ee_4.json",
+   "why": [
+    "names table legal_email"
+   ],
+   "version": 4,
+   "highest": 4
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json",
+   "why": [
+    "names table legal_email"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f0_0.json",
+   "why": [
+    "names table legal_email"
+   ],
+   "version": 0,
+   "highest": 0
+  },
+  {
+   "file": "be:entities/WORKFLOW_DEFINITION/6ae729e36db84f2d754854f6_1.json",
+   "why": [
+    "names table legal_email"
+   ],
+   "version": 1,
+   "highest": 1
+  },
+  {
+   "file": "pm:request-2026-11-01-email-with-outlook.md",
+   "why": [
+    "source of legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed"
+   ],
+   "version": null,
+   "highest": null
+  }
+ ],
+ "json_paths": [
+  {
+   "holder": "legal-email",
+   "path": "attachments[].docId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_email_0.json \"docId\""
+  },
+  {
+   "holder": "legal-email",
+   "path": "createdBy.userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_email_0.json \"userId\""
+  },
+  {
+   "holder": "legal-email",
+   "path": "replyIds[]",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_email_0.json \"replyIds\""
+  },
+  {
+   "holder": "legal-email",
+   "path": "to[].userId",
+   "points_to": "unknown",
+   "source": "be:entities/ENTITY_TYPE/legal_email_0.json \"userId\""
+  }
+ ]
+}

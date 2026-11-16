@@ -7771,6 +7771,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line.field-date-drops-year",
+   "kind": "rule-differs",
+   "book_id": "legal-activity.legal-intake-update-field.r.most-changes-write-their-own-activity-line",
+   "part": "part-4-requests",
+   "target_says": "the line says what changed in the words that change has",
+   "code_does": "a field set to a date is stored as \"changed Due to 2027-11-07\"; the Activity tab reads the date with fmtDay, which says day and month only, so a date in another year reads \"7 Nov\" with its year lost (similar miss of LB-630, sm.05)",
+   "source": "fe:clavia/intake/activityLine.ts \"if (set) w = set[1] + fmtDay(\"",
+   "severity": "normal",
+   "slice": "slice.activity-field-date-keeps-year",
+   "feature": "feat.intake-work.scope.status",
+   "level": "",
+   "status": "confirmed",
+   "reason": "similar miss of LB-630 (sm.05), confirmed by fresh-judge-lb630; not fixed in the LB-630 PR",
+   "found_by": "dev-loop LB-630 similar-miss hunt",
+   "hint": "similar miss of Atlas LB-630",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-activity.legal-intake-update-field.t.row-mark-completed",
    "kind": "rule-differs",
    "book_id": "legal-activity.legal-intake-update-field.t.row-mark-completed",
@@ -8635,6 +8653,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval.withdraw-line-drops-who-was-told",
+   "kind": "rule-differs",
+   "book_id": "legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval",
+   "part": "part-4-requests",
+   "target_says": "Restart approval withdraws the waiting ask, which tells the approvers it was withdrawn",
+   "code_does": "Legal Document | Approval stores \"withdrew the approval asked for v2 of Northwind NDA and told Asha and Bo\" with a version ref; the Activity tab's tidier drops \" and told Asha and Bo\", so the line reads \"withdrew the approval asked for\" beside the chip (similar miss of LB-630, sm.06)",
+   "source": "fe:clavia/intake/activityLine.ts \"(?: of (?:(?!: ).)+)?\"",
+   "severity": "normal",
+   "slice": "slice.activity-approval-withdraw-line-names-who",
+   "feature": "feat.intake-documents.scope.edit-in-place",
+   "level": "",
+   "status": "confirmed",
+   "reason": "similar miss of LB-630 (sm.06), confirmed by fresh-judge-lb630; not fixed in the LB-630 PR",
+   "found_by": "dev-loop LB-630 similar-miss hunt",
+   "hint": "similar miss of Atlas LB-630",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-document.edit-in-place.r.others-saved-words-reach-the-page.upload-echo-rereads",
    "kind": "rule-differs",
    "book_id": "legal-document.edit-in-place.r.others-saved-words-reach-the-page",
@@ -9195,6 +9231,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed.activity-drops-recipient",
+   "kind": "rule-differs",
+   "book_id": "legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed",
+   "part": "part-4-requests",
+   "target_says": "the system shall write one activity line per attachment naming the document, its version and the recipient",
+   "code_does": "Legal Email | Check stores \"emailed v1 of Mutual NDA to Apoorva Ankit\", but the Activity tab's line tidier read \" of Mutual NDA to Apoorva Ankit\" as the document title and dropped it, so the line read only \"emailed\" beside the version chip (Atlas LB-630, QA)",
+   "source": "fe:clavia/intake/activityLine.ts \"const sent = new RegExp(`^(emailed) v${ref.v} of .+ (to .+?)$`).exec(w)\"",
+   "severity": "normal",
+   "slice": "slice.legal-email-mark-sent-activity-to",
+   "feature": "feat.intake-documents.scope.send-by-outlook",
+   "level": "",
+   "status": "confirmed",
+   "reason": "code error: the book already says the line names the recipient; the tidier from 488faef6 dropped it. Missed by write-proofs: the rule has no proof row. Fixed in activityLine.ts and RequestPage.tsx (the recipient is drawn after the chip); stop-repeat todo.141215",
+   "found_by": "dev-loop LB-630",
+   "hint": "Atlas ticket LB-630",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-intake-settings.f.company.general-page-seed",
    "kind": "rule-differs",
    "book_id": "legal-intake-settings.f.company",
@@ -9300,6 +9354,24 @@
    "reason": "LB-559, LB-520: Apoorva Ankit answered the four working-card questions on Atlas LB-559 (2026-11-10, comment e_6af36f6f2a78505607d4db65, \"1> all\"); the book had no row for these waits until this PR, so the book missed them, and the code drew the old wait",
    "found_by": "dev-loop LB-559",
    "hint": "",
+   "keep_near": ""
+  },
+  {
+   "id": "rule-differs:legal-request.r.signing-writes-every-activity-line.send-line-drops-signers",
+   "kind": "rule-differs",
+   "book_id": "legal-request.r.signing-writes-every-activity-line",
+   "part": "part-4-requests",
+   "target_says": "every envelope event writes an activity line, the send first; the signing surface the book points at reads \"sent v<n> of <document> for signature to <signers>\"",
+   "code_does": "the signing run stores \"sent v2 of Northwind NDA for signature to Asha and Bo\" with a version ref; the Activity tab's tidier reads everything after \" of \" as the document title, so the line reads only \"sent\" beside the chip (similar miss of LB-630, sm.10)",
+   "source": "fe:clavia/intake/activityLine.ts \"(?: of (?:(?!: ).)+)?\"",
+   "severity": "normal",
+   "slice": "slice.activity-signing-sent-line-names-signers",
+   "feature": "feat.every-version-editable.scope.signing",
+   "level": "",
+   "status": "confirmed",
+   "reason": "similar miss of LB-630 (sm.10), confirmed by fresh-judge-lb630; not fixed in the LB-630 PR, which keeps every other line as it was",
+   "found_by": "dev-loop LB-630 similar-miss hunt",
+   "hint": "similar miss of Atlas LB-630",
    "keep_near": ""
   },
   {

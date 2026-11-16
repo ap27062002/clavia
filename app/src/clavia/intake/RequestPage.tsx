@@ -327,6 +327,8 @@ interface Said {
   email?: RequestActivityRow['email']
   /** the document version the line is about: drawn as "on v2", a click opens it on the right */
   ref?: { docId: string; v: number }
+  /** words read after the chip: who an email went to, "to Apoorva Ankit" (LB-630) */
+  after?: string
 }
 
 const SAID_KINDS = ['reply', 'note']
@@ -375,6 +377,7 @@ function readActivity(rows: RequestActivityRow[], r: RequestRow | undefined, doc
       external: external || undefined,
       email: row.email,
       ref,
+      after: line.after,
     }
   })
 }
@@ -506,6 +509,7 @@ function Event({
               <span className="rqp-ref-t">{refTitle}</span>
             </button>
           )}
+          {e.after && <span className="rqx-what">{e.after}</span>}
           {e.links && (
             <span className="rqx-links">
               {e.links.map((id, i) => (

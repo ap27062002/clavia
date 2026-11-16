@@ -1,0 +1,14 @@
+---
+slice: slice.legal-email-mark-sent-activity-to
+bug: bug.emailed-line-drops-recipient
+finder: finder-b
+angle: by step kind
+kind_of_miss: "a screen that rewrites a stored history or activity sentence for display drops words the book says the line must show"
+---
+
+| place | why it may be the same miss |
+|---|---|
+| legal-request.r.signing-writes-every-activity-line | The rule says every envelope event writes a line, sent first, and legal-request.r.the-app-carries-the-prototypes-signing-surface points at spec section 10, which says Clavia logs "sent v{n} of {doc} for signature to {signers}". The signing run stores exactly that with a doc ref (be 6addd56ffabd1f57db884308_18.json "'sent v' + it.v + ' of ' + docName(d) + ' for signature to ' + names(e.signers), [docId: d.id, v: it.v]"). In tidyLine only "emailed" has its own branch; the general match "(?: of (?:(?!: ).)+)?" swallows "Mutual NDA for signature to Omar Haddad", so the line reads only "sent" plus the v1 chip, dropping that it went for signature and to whom. Same shape as LB-630. |
+| legal-document.edit-in-place.r.leaving-after-edits-asks-to-restart-an-approval | The rule says Restart approval withdraws the waiting ask, which tells the approvers it was withdrawn, and quotes the approval run "withdrew the approval asked for". That run stores "withdrew the approval asked for v2 of <doc> and told <names>" with ref [docId, v] (be 6addd575fabd1f57db8843f2_0.json "'withdrew the approval asked for ' + vn + ' and told ' + namesOf(asList(ap.levels))"). tidyLine's " of (...)+" part eats " <doc> and told <names>", so the line reads "withdrew the approval asked for" plus the chip and loses who was told. |
+| legal-document.save-version.r.asks-to-restart-a-waiting-approval | Restart approval asks the same approvers again through Legal Document Approval. The same run also writes a reassign line "asked <new> to approve v2 of <doc> in place of <old>" with the version ref (be 6addd575fabd1f57db8843f2_0.json "'asked ' + str(p.to) + ' to approve ' + vn + ' in place of ' + was"). tidyLine drops " in place of <old>" the same way, so the thread no longer says whom the new approver replaced. The book example legal-document.save-version.x.an-approval-is-asked-again reads approval lines whole, e.g. "asked Asha to approve v4 of Northwind NDA". Weaker: no book line quotes the reassign words. |
+| legal-activity.legal-intake-change-deal-team.r.records-the-person-their-title-and-side | The book examples say "one line says Priya added Raj to the deal team" for each person. RequestPage.tsx gather() folds same-day adds by one person into one line, and Event writes "added 2 people to the deal team" (`${e.team.names.length} people`); the names survive only as face initials and a title tooltip, so the words no longer name who was added. A display rewrite dropping the names the book says the line shows. |

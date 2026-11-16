@@ -5,6 +5,8 @@
 // so the line says each thing once, as the prototype does:
 //   * "(on) v2 (of <document>)" when the line has a document chip, which says "on v2" itself;
 //     what was said after the colon (a comment, a version's name) becomes the line's body.
+//     An email line ("emailed v1 of Mutual NDA to Apoorva Ankit", Legal Email | Check) keeps who
+//     it went to: " to <names>" becomes `after`, read after the chip (LB-630).
 //   * a date set on a field ("changed Due to 2026-11-07"), which reads as "7 Nov", the way the
 //     request's own due date reads in its header. Only the value of a field change: a date
 //     inside words someone typed (a title, a name) is theirs and is left alone.
@@ -14,10 +16,14 @@ export function tidyLine(
   what: string,
   body: string | undefined,
   ref: { v: number } | undefined,
-): { what: string; body: string | undefined } {
+): { what: string; body: string | undefined; after?: string } {
   let w = what
   let b = body
   if (ref) {
+    // "emailed v1 of <document> to <names>": the names are the last " to " part, since a
+    // document's title may say " to " itself ("Amendment to MSA") and the names never do
+    const sent = new RegExp(`^(emailed) v${ref.v} of .+ (to .+?)$`).exec(w)
+    if (sent) return { what: sent[1]!, body: b, after: sent[2]! }
     // "<verb> (on) v2", then an optional " of <document>", then an optional ": <words>"
     const m = new RegExp(`^(.*?) (?:on )?v${ref.v}(?: of (?:(?!: ).)+)?(?:: ([\\s\\S]*))?$`).exec(w)
     if (m) {

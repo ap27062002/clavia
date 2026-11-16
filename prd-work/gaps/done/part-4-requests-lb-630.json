@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed.activity-drops-recipient",
+  "kind": "rule-differs",
+  "book_id": "legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed",
+  "part": "part-4-requests",
+  "target_says": "the system shall write one activity line per attachment naming the document, its version and the recipient",
+  "code_does": "Legal Email | Check stores \"emailed v1 of Mutual NDA to Apoorva Ankit\", but the Activity tab's line tidier read \" of Mutual NDA to Apoorva Ankit\" as the document title and dropped it, so the line read only \"emailed\" beside the version chip (Atlas LB-630, QA)",
+  "source": "fe:clavia/intake/activityLine.ts \"const sent = new RegExp(`^(emailed) v${ref.v} of .+ (to .+?)$`).exec(w)\"",
+  "severity": "normal",
+  "slice": "slice.legal-email-mark-sent-activity-to",
+  "feature": "feat.intake-documents.scope.send-by-outlook",
+  "level": "",
+  "status": "confirmed",
+  "reason": "code error: the book already says the line names the recipient; the tidier from 488faef6 dropped it. Missed by write-proofs: the rule has no proof row. Fixed in activityLine.ts and RequestPage.tsx (the recipient is drawn after the chip); stop-repeat todo.141215",
+  "found_by": "dev-loop LB-630",
+  "hint": "Atlas ticket LB-630",
+  "keep_near": ""
+ }
+]
