@@ -780,12 +780,16 @@ function ConnectedList() {
       case 'forbidden':
         return <EmptyState size="page" icon="lock" title="The Repository is not available" line="It is open to the legal team only." className="mx-alt" />
       case 'error':
+        // LB-882: "The Repository could not be loaded" / "The Repository could not be read."
+        // (the second line was `first?.reason`, which is only ever this same generic refusal
+        // text — parseListAnswer's own fallback, not a real reason from the server) said nothing
+        // useful. Now a plain line says what to do about it; Retry is unchanged.
         return (
           <EmptyState
             size="page"
             tone="error"
-            title="The Repository could not be loaded"
-            line={first?.reason || 'Try again in a moment.'}
+            title="Couldn't load the Repository"
+            line="Check your connection and try again. If it keeps happening, contact your admin."
             actions={[{ label: 'Retry', onClick: list.retry }]}
             className="mx-alt"
           />

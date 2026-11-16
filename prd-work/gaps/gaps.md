@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**372 confirmed, 0 still to check, 447 dropped.**
+**373 confirmed, 0 still to check, 447 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 367 |
+| normal | 368 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 225 |
+| rule-differs | 226 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -90,6 +90,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-864-upload-corner-card-resume | 1 |
 | slice.lb-868-sign-in-fixes | 2 |
 | slice.lb-875-repository-delete-empty-count | 2 |
+| slice.lb-882-repository-error-state-wording | 1 |
 | slice.lb-886-range-calendar-month-year | 1 |
 | slice.lb-888-end-date-filter-options | 1 |
 | slice.lb-889-apply-leaves-their-changes-as-they-are | 1 |
@@ -247,7 +248,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 133 |
-| part-6-vault | 75 |
+| part-6-vault | 76 |
 | part-9-settings | 4 |
 | screens | 49 |
 
@@ -261,7 +262,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (367)
+## Confirmed: normal (368)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -557,6 +558,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-repository-document.delete.r.the-row-goes-and-undo-shows.all-n-after-a-delete | rule-differs | legal-repository-document.delete.r.the-row-goes-and-undo-shows | The row leaves the list at once; the chip that counts every document the person can see should not lag that | the "All N" chip read the newest server answer's own count with no adjustment for rows this view had since deleted, so after deleting 4 of 14 it kept reading 14 until the next server read brought it to 10 (Atlas LB-875, Hitansh Chandra) | fe:clavia/repository/RepositoryListScreen.tsx "{allN}" | slice.lb-875-repository-delete-empty-count |
 | rule-differs:legal-repository-document.r.a-chip-offers-only-values-in-use.source-order | rule-differs | legal-repository-document.r.a-chip-offers-only-values-in-use | the Source chip lists its sources A to Z by name: Clavia, Device upload, Google Drive, SharePoint (pm:request-2026-11-12-repository.md "The sources that appear on at least one document (Clavia, Device upload, Google Drive, SharePoint)"; Atlas LB-856) | the Source chip listed the sources in the order the List automation sent them, Device upload before Clavia | fe:data/repository.ts "the Source chip lists its sources A to Z by name" | slice.repository-list-source-order |
 | rule-differs:legal-repository-document.r.a-custom-range-includes-both-ends.menu-look | rule-differs | legal-repository-document.r.a-custom-range-includes-both-ends | the Custom range… row and its calendar as the design draws them: a calendar icon, the words and a › on the row (proto:src/modules.js "mx-fpop-cal-go"); the month title in full (proto:src/modules.js "month: 'long', year: 'numeric'"); one-letter weekdays from Monday (proto:src/modules.js "['M', 'T', 'W', 'T', 'F', 'S', 'S']"); Back a text link, as Intake's picker's Today and Clear are | the Custom range… row showed a checkbox, the title read "Nov 2026", the weekdays "Mo Tu We", Back was a bordered button, and Apply left the menu open (Atlas LB-855) | fe:clavia/repository/RepositoryListScreen.tsx "const [view, setView] = useState<'list' \| 'calendar'>('list')" | slice.repository-end-date-list-and-menu |
+| rule-differs:legal-repository-document.r.a-failed-read-says-what-to-do.useful-line | rule-differs | legal-repository-document.r.nothing-matches-says-why | a failed read of the list shows a title and a line on what to do, with Retry, never the server's own raw refusal text | the error state's second line was `first?.reason`, which is only ever `parseListAnswer`'s own generic refusal fallback ("The Repository could not be read.") -- never a real, distinct reason from the server -- so the screen read "The Repository could not be loaded" and "The Repository could not be read." together, a technical restatement rather than something useful to do (Atlas LB-882, Hitansh Chandra) | fe:clavia/repository/RepositoryListScreen.tsx "line={first?.reason \|\| 'Try again in a moment.'}" | slice.lb-882-repository-error-state-wording |
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.design-header-3 | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | each group header shows a chevron, a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type) and the group's name in a heavier (semibold) weight, as the design draws them (pm:answers.md "a building before each counterparty group and layers before each type group"; Atlas LB-853, QA: the group header icons, the bolding) | after #664 the header was 42px tall against the design's 60px row, its chevron faint and its picture 14px in the darker grey where the design has a dark chevron and a 20px light grey picture, its name 13.5px where the design's is 14px, its count as big as the name, and a second line sat on the column heads' line above the first header | fe:clavia/repository/RepositoryListScreen.tsx "<path d={GROUP_PICTURE_PATHS.building} />" | slice.repository-list-group-rows-3 |
 | rule-differs:legal-repository-document.r.a-group-header-says-its-name-and-count.picture-and-weight | rule-differs | legal-repository-document.r.a-group-header-says-its-name-and-count | each group header shows a picture for the kind of group (a building when grouped by Counterparty, layers when grouped by Type), the group's name in a heavier (semibold) weight (pm:answers.md "a building before each counterparty group and layers before each type group"; Atlas LB-853) | a group header showed the chevron, then the name at the row's medium weight, with no picture | fe:clavia/repository/RepositoryListScreen.tsx "<GroupKindIc by={state.group} />" | slice.repository-list-group-look |
 | rule-differs:legal-repository-document.r.a-value-not-found-stays-blank.dash | rule-differs | legal-repository-document.r.a-value-not-found-stays-blank | a counterparty the document does not support stays blank, and documents with none share one No counterparty group (pm:request-2026-11-12-repository.md "If a value is not found in the document, the field stays blank."; Atlas LB-848) | the Check automation stored "-" for a counterparty it did not find, and the list drew a "-" group beside the No counterparty group | fe:clavia/repository/repositoryView.ts "a Counterparty group with no letter or digit" | slice.repository-list-no-counterparty |
