@@ -25,6 +25,7 @@ import {
   claimSession,
   editSessionClause,
   getSession,
+  keepSessionReading,
   setSessionDismissed,
   settleSessionRecords,
   subscribeToSessions,
@@ -98,6 +99,8 @@ export function useReviewSession(sessionKey: string) {
     host,
     clauses: clauses ?? NO_CLAUSES,
     records,
+    // the document as this playbook's run read it: a clause changed since is not written over (B1.11)
+    documentAtRun: playbookId ? session.readingByPlaybook?.[playbookId] : undefined,
     onRecordsSettled: useEventCallback((before: ClauseRecords, after: ClauseRecords) => {
       if (playbookId) settleSessionRecords(sessionKey, playbookId, before, after)
     }),
@@ -119,6 +122,7 @@ export function useReviewSession(sessionKey: string) {
         analyse: async () => {
           const documentText = await readDocumentText(host)
           readText = documentText
+          keepSessionReading(sessionKey, row.id, documentText)
           const document = host.source()
           const identity = await documentIdentity(documentText, document)
           documentHash = identity.document_hash

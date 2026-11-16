@@ -17,7 +17,7 @@ import Placeholder from './parts/Placeholder'
 import PlaybookClauseSheet from './parts/PlaybookClauseSheet'
 import ReviewHead from './parts/ReviewHead'
 import RunStatusBar from './parts/RunStatusBar'
-import type { SuggestionActions } from './parts/SuggestionCard'
+import { type SuggestionActions, UNDO_CHANGED_SINCE } from './parts/SuggestionCard'
 import { useAppliedClauses, useDismissedClauses } from './session/useAppliedAndDismissed'
 import { useFinishedProgress } from './session/useFinishedProgress'
 import { type ReviewSessionView, useReviewSession } from './session/useReviewSession'
@@ -173,6 +173,8 @@ function ReviewBody({
       onEditWithAi: (instruction) => session.onEditWithAi(id, instruction),
       onViewPlaybookClause: hasPlaybookClause(id) ? () => { onViewPlaybookClause(id) } : undefined,
       cannotApplyWhy: canWrite ? undefined : session.cannotWriteWhy,
+      onRerun: session.onRerun,
+      undoRefusedWhy: word.undoRefusedIds.has(id) ? UNDO_CHANGED_SINCE : undefined,
     }
   }
 

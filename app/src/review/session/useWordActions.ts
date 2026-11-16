@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { DocumentHost } from '@/documentHost/types'
-import type { ClauseRecords, EngineOutcome } from '@/word/engine/types'
+import type { ClauseRecords, EngineClause, EngineOutcome } from '@/word/engine/types'
 import { clearsRecord } from '@/word/engine/undo/messages'
 import { applyCardStateFor, unappliedCodesIn } from '@/word/unapplied/unapplied'
 import type { ReviewClause } from '../logic/reviewClauses'
@@ -17,6 +17,8 @@ interface Options {
   records: ClauseRecords
   /** Hands the store what one action started from and what it answered. */
   onRecordsSettled: (before: ClauseRecords, after: ClauseRecords) => void
+  /** The document as the playbook's run read it, when this pane ran it (B1.11). */
+  documentAtRun?: string
 }
 
 /** What an accept or its undo answered, in words, when it did not simply work. */
@@ -29,7 +31,7 @@ export interface AcceptResult {
  * Everything the pane writes into the document, through its host (the Word engine in the add-in).
  * The records are the only place an applied clause is written down: the applied set is read from them.
  */
-export function useWordActions({ host, clauses, records, onRecordsSettled }: Options) {
+export function useWordActions({ host, clauses, records, onRecordsSettled, documentAtRun }: Options) {
   const settle = useEventCallback((outcome: EngineOutcome, before: ClauseRecords) => {
     onRecordsSettled(before, outcome.records)
     return outcome.level !== 'error'
@@ -50,7 +52,7 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
    * add it. `added` is kept on the record, so the Undo finds the same paragraphs after a reload.
    */
   const engineClauseFor = async (clause: ReviewClause) => {
-    if (!clause.addAt) return { engine: toEngineClause(clause) }
+    if (!clause.addAt) return { engine: withReading(toEngineClause(clause)) }
     const wording = selectedOption(clause)?.wording.trim()
     const point = wording && host.addPoint ? await host.addPoint(clause.addAt) : undefined
     if (!wording || !point) return undefined
@@ -61,6 +63,9 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
       added: { addAfter: point.after, addText: text, addIndex: point.index },
     }
   }
+
+  // a clause whose paragraph changed since the run is refused, not written over (B1.11)
+  const withReading = (engine: EngineClause): EngineClause => (documentAtRun ? { ...engine, documentAtRun } : engine)
 
   /** The engine clause of what an add wrote, from its record (LB-632); undefined for any other apply. */
   const addedEngineClause = (clause: ReviewClause, record: ClauseRecords[string] | undefined) =>
@@ -74,9 +79,13 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
     return added && record ? { ...outcome, records: { ...outcome.records, [clauseId]: { ...record, ...added } } } : outcome
   }
 
+  // clauses whose Undo was refused because the applied words changed since (B1.11)
+  const [undoRefusedIds, setUndoRefused] = useState<ReadonlySet<string>>(NO_IDS)
+
   const applySuggestion = useEventCallback(async (clauseId: string, mode: ApplyMode) => {
     const clause = findClause(clauseId)
     if (!clause) return false
+    setUndoRefused((ids) => withOrWithout(ids, clauseId, false))
     const target = await engineClauseFor(clause)
     if (!target) return false
     const before = records
@@ -95,6 +104,8 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
     // an added clause is undone from what its record says was added (LB-632)
     const engine = addedEngineClause(clause, before[clauseId]) ?? toEngineClause(clause)
     const undone = await host.undo({ clause: engine, records: before })
+    // the applied words changed since: Undo wrote nothing, and the card says so (B1.11)
+    setUndoRefused((ids) => withOrWithout(ids, clauseId, undone.code === 'changed-since'))
     // a clause added straight after this one now follows what this one followed (LB-632)
     const outcome = clearsRecord(undone.code) ? { ...undone, records: afterAddUndone(undone.records, before[clauseId]) } : undone
     settle(outcome, before)
@@ -151,6 +162,7 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
 
   return {
     appliedClauseIds,
+    undoRefusedIds,
     unappliedCodes,
     applySuggestion,
     undoSuggestion,
@@ -159,6 +171,16 @@ export function useWordActions({ host, clauses, records, onRecordsSettled }: Opt
     acceptOrUndo,
     getAcceptState,
   }
+}
+
+const NO_IDS: ReadonlySet<string> = new Set()
+
+function withOrWithout(ids: ReadonlySet<string>, id: string, isIn: boolean): ReadonlySet<string> {
+  if (ids.has(id) === isIn) return ids
+  const next = new Set(ids)
+  if (isIn) next.add(id)
+  else next.delete(id)
+  return next
 }
 
 function resultOf(level: EngineOutcome['level'], what: 'accept' | 'undo'): AcceptResult {

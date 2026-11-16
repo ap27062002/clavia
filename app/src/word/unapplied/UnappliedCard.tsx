@@ -13,6 +13,11 @@ export interface UnappliedCardProps {
   message: string
   /** Repeats the apply as it was asked. Never shown where the write may already have landed. */
   onRetry?: () => void
+  /**
+   * Runs the playbook again, in place of Try again: the clause changed since the run, so the same
+   * apply would only be refused again (legal-document.apply-suggestion.r.a-changed-clause-is-refused).
+   */
+  onRerun?: () => void
   /** Takes back whatever a half-finished write left in the clause. */
   onUndo?: () => void
   /** Puts the proposal away. */
@@ -41,13 +46,14 @@ export function UnappliedCard({
   state,
   message,
   onRetry,
+  onRerun,
   onUndo,
   onDismiss,
   isBusy = false,
 }: UnappliedCardProps) {
   const mayHaveChanged = state === 'may-have-changed'
   const status = STATUS[state]
-  const retry = mayHaveChanged ? undefined : onRetry
+  const retry = mayHaveChanged || onRerun ? undefined : onRetry
   const undo = mayHaveChanged ? onUndo : undefined
   const busyIcon = <Loader2 aria-hidden className="animate-spin" />
 
@@ -75,6 +81,12 @@ export function UnappliedCard({
             <button className="word-cp-soft-button" data-role="primary" disabled={isBusy} onClick={undo} type="button">
               {isBusy ? busyIcon : <Undo2 aria-hidden />}
               Undo
+            </button>
+          ) : null}
+          {onRerun && !mayHaveChanged ? (
+            <button className="word-cp-soft-button" data-role="primary" disabled={isBusy} onClick={onRerun} type="button">
+              <RefreshCw aria-hidden />
+              Re-run
             </button>
           ) : null}
           {retry ? (

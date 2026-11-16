@@ -2,7 +2,7 @@
 import { textHash } from '../outcome/trace';
 import type { ApplyResult } from '../types';
 import { errorMessage, errorWithCode } from '../word/errors';
-import { probeAfterFailure, readBackMatches } from '../word/verify';
+import { paragraphKeys, probeAfterFailure, readThroughLines, sameText } from '../word/verify';
 import { pointRange } from '../word/wordRanges';
 import { fixFonts, type Queued, queueWrites } from '../word/writePlan';
 import { commentIfWanted } from './commentPhase';
@@ -143,21 +143,21 @@ export async function writeAndVerify(run: RunContext, args: WriteArgs): Promise<
     };
   }
   try {
-    const matches = await readBackMatches(
-      run.context,
-      start,
-      last,
-      edits.expectedAfter,
-    );
+    const lines = await readThroughLines(run.context, start, last);
+    const matches = sameText(lines.join('\n'), edits.expectedAfter);
     run.state.trace.add('verify', matches ? 'match' : 'MISMATCH');
+    // [B1.11] how the clause reads now, so Undo can tell when it was changed after this apply. An
+    // add guards only what it added: the paragraph it follows may go (an Undo of the clause before)
+    const afterKeys = paragraphKeys(run.clause.addsAfter ? lines.slice(1) : lines);
     if (!matches) {
       return {
         ...base,
+        afterKeys,
         status: 'verification-failed',
         reason: 'Document text after apply differs from the proposal.',
       };
     }
-    return { ...base, afterWrite: undefined, status: 'verified' };
+    return { ...base, afterKeys, afterWrite: undefined, status: 'verified' };
   } catch (error) {
     // [LB-618] written, but not checked: not shown as done
     return {

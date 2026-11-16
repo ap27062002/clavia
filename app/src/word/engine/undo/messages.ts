@@ -11,6 +11,7 @@ export const UNDO_CODES = [
   'not-found',
   'unsafe',
   'error',
+  'changed-since',
 ] as const;
 
 export type UndoCode = (typeof UNDO_CODES)[number];
@@ -38,6 +39,7 @@ export const UNDO_LEVELS: Record<UndoCode, EngineLevel> = {
   'not-found': 'warning',
   unsafe: 'error',
   error: 'error',
+  'changed-since': 'warning',
 };
 
 export function undoCode(result: UndoResult): UndoCode {

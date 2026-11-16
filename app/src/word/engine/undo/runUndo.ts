@@ -1,4 +1,6 @@
 /// <reference types="office-js" />
+import { cleanReviewed } from '../apply/word/readDocument';
+import { paragraphKeys } from '../apply/word/verify';
 import { isApiSupported } from '../office';
 import type { ClauseRecord } from '../types';
 import { readApplyTrace } from './applyTrace';
@@ -57,6 +59,10 @@ export async function runUndo(
   const located = await locateClause({ context, texts, title, canReview, trace, place: args.place });
   if (!Array.isArray(located)) return located;
   const paragraphs = located;
+  if (canReview && (await changedSinceApply(context, record))) {
+    traceStep(trace, 'changedSinceApply', 'REFUSED');
+    return { status: 'changed-since', reason: 'the applied words changed since the apply' };
+  }
 
   const hasPending = await hasPendingChanges(context, paragraphs);
   traceStep(trace, 'pending', hasPending ? 'yes' : 'none');
@@ -109,4 +115,26 @@ export async function runUndo(
     ? await readBackNeedsReview({ context, paragraphs, texts, priorReview }, trace)
     : priorReview;
   return { status: 'reverted', rejected, removed, review, acceptedGone: applyTrace.acceptedGone };
+}
+
+/**
+ * [B1.11] The applied words changed after the apply (typed in, or the tracked change accepted or
+ * rejected by hand): a paragraph the apply left is no longer anywhere in the document, so Undo
+ * would write over someone's edit (legal-document.undo-suggestion.r.a-changed-clause-is-not-undone).
+ * Every paragraph is read, not only the clause's region, so a region found narrower never refuses.
+ * An apply from before B1.11 has no keys, and is undone as before.
+ */
+async function changedSinceApply(
+  context: Word.RequestContext,
+  record: ClauseRecord | undefined,
+): Promise<boolean> {
+  const keys = record?.afterKeys;
+  if (!Array.isArray(keys) || !keys.length) return false;
+  const all = context.document.body.paragraphs;
+  all.load('items');
+  await context.sync();
+  const texts = all.items.map((paragraph) => paragraph.getReviewedText('Current'));
+  await context.sync();
+  const now = new Set(paragraphKeys(texts.map((text) => cleanReviewed(text.value))));
+  return keys.some((key) => typeof key === 'string' && !now.has(key));
 }

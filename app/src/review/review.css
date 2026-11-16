@@ -1185,6 +1185,24 @@ button.word-rv-chip:disabled { opacity: 0.7; pointer-events: none; }
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* an Undo refused because the applied words changed since (B1.11): the unapplied card's red note */
+.word-rv-applied-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 12px 0;
+  padding: 12px 12px 13px;
+  border-radius: 8px;
+  background: #fffbfa;
+  font-size: 13px;
+  line-height: 22px;
+  color: #201f1e;
+}
+.word-rv-applied-note p {
+  flex: 1 1 180px;
+  margin: 0;
+}
 .word-rv-applied-foot {
   display: flex;
   flex-wrap: wrap;

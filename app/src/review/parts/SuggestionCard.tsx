@@ -1,4 +1,4 @@
-import { Check, Loader2, MessageSquare, Undo2, X } from 'lucide-react'
+import { Check, Loader2, MessageSquare, RefreshCw, Undo2, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { ClaviaQuill } from '@/clavia/Quill'
@@ -12,6 +12,9 @@ import type { ApplyMode, ClauseSuggestion } from '../types'
 import { ApplyMenu, PositionChip, Redline, SuggestionTitle } from './CardControls'
 import CommentComposer from './CommentComposer'
 import RefinePrompt from './RefinePrompt'
+
+/** The apply code of a clause that changed since the run (B1.11). */
+const CHANGED_SINCE = 'changed-since'
 
 export interface SuggestionActions {
   onChangePosition?: (optionId: string) => void
@@ -28,7 +31,14 @@ export interface SuggestionActions {
   onViewPlaybookClause?: () => void
   /** Why Apply is off, in words, drawn where Apply would be (the version out for signature or signed; LB-542 0B). */
   cannotApplyWhy?: string
+  /** Runs the playbook again: offered when an apply was refused because the clause changed since (B1.11). */
+  onRerun?: () => void
+  /** Why the last Undo wrote nothing, on the applied card: the applied words changed since (B1.11). */
+  undoRefusedWhy?: string
 }
+
+/** What an applied card says when its Undo was refused (legal-document.undo-suggestion.r.a-changed-clause-is-not-undone). */
+export const UNDO_CHANGED_SINCE = 'This clause changed in the document since it was applied, so Undo changed nothing. Run the playbook again.'
 
 /**
  * The proposal for one clause, in whichever state it is in: proposed, applied, put away, or an
@@ -69,6 +79,8 @@ export default function SuggestionCard({
         message={applyOutcomeMessage(unappliedCode)}
         onDismiss={actions.onDismiss}
         onRetry={actions.onApply ? () => { apply(lastMode.current) } : undefined}
+        // the clause changed since the run: the same apply would be refused again, a new run reads it
+        onRerun={unappliedCode === CHANGED_SINCE ? actions.onRerun : undefined}
         onUndo={actions.onUndo}
         state={unappliedState}
         title={<SuggestionTitle suggestion={suggestion} />}
@@ -81,8 +93,10 @@ export default function SuggestionCard({
       <AppliedCard
         isPending={isPending}
         onComment={actions.onComment}
+        onRerun={actions.undoRefusedWhy ? actions.onRerun : undefined}
         onUndo={actions.onUndo}
         suggestion={suggestion}
+        undoRefusedWhy={actions.undoRefusedWhy}
       />
     )
   }
@@ -225,17 +239,33 @@ function AppliedCard({
   isPending,
   onComment,
   onUndo,
+  onRerun,
+  undoRefusedWhy,
 }: {
   suggestion: ClauseSuggestion
   isPending: boolean
   onComment?: (text: string) => Promise<boolean>
   onUndo?: () => void
+  onRerun?: () => void
+  undoRefusedWhy?: string
 }) {
   const [isCommenting, setIsCommenting] = useState(false)
 
   return (
     <div className="word-rv-card">
       <CardHead suggestion={suggestion} />
+
+      {undoRefusedWhy ? (
+        <div className="word-rv-applied-note" role="status">
+          <p>{undoRefusedWhy}</p>
+          {onRerun ? (
+            <button className="word-cp-soft-button" data-shape="square" disabled={isPending} onClick={onRerun} type="button">
+              <RefreshCw aria-hidden />
+              Re-run
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="word-rv-applied-foot">
         {isPending ? (

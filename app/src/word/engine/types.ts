@@ -17,6 +17,13 @@ export interface EngineClause {
   /** The proposal: the chosen position's wording. */
   proposedText?: string;
   /**
+   * The whole document as the playbook run read it, when the pane still holds it. A clause whose
+   * paragraph no longer reads as it did then changed since the run (typed in, a change accepted, or
+   * applied to first), and the apply is refused rather than writing over it
+   * (legal-document.apply-suggestion.r.a-changed-clause-is-refused).
+   */
+  documentAtRun?: string;
+  /**
    * Where the clause starts, as a paragraph's place in the document, when the pane knows it: the
    * paragraph a missing clause is added after (LB-895, LB-896). A paragraph there that reads as the
    * clause wins over a copy, or a look-alike, elsewhere.

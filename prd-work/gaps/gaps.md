@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**388 confirmed, 0 still to check, 457 dropped.**
+**389 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 383 |
+| normal | 384 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 240 |
+| rule-differs | 241 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -33,6 +33,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.apply-suggestion-late-comment | 1 |
 | slice.ask-clavia-clause-chip | 1 |
 | slice.ask-clavia-thoughts-summary | 1 |
+| slice.b1-11-a-changed-clause-is-refused | 1 |
 | slice.b4-1-one-run-at-a-time | 1 |
 | slice.canvas-building-card-layout | 1 |
 | slice.canvas-open-request-card | 1 |
@@ -260,7 +261,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 139 |
+| part-4-requests | 140 |
 | part-6-vault | 84 |
 | part-9-settings | 5 |
 | screens | 49 |
@@ -275,7 +276,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (383)
+## Confirmed: normal (384)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -423,6 +424,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-document.add.r.a-comparison-takes-new-versions | rule-differs | legal-document.add.r.a-comparison-takes-new-versions | A comparison takes new versions like any document, is edited like any document and is compared again (decided, the PM's 2026-11-04 ruling). | The backend takes them since #372, but the request page still shows a comparison read only ("A comparison is not edited. Edit one of the documents it compares."), offers no Upload a New Version on a comparison document, and the Compare dialog leaves every comparison version out. | fe:data/liveDoc.ts "A comparison is not edited. Edit one of the documents it compares." | slice.legal-document-comparison-editable |
 | rule-differs:legal-document.add.r.an-upload-shows-the-working-card | rule-differs | legal-document.add.r.an-upload-shows-the-working-card | a new document's upload shows the working card in the open pane, a new version's in the Upload v<n> dialog, red with Try again on a failure | the Upload a document control and the Upload button said Uploading… and Adding…, and a failure was a toast | fe:clavia/intake/UploadVersionDialog.tsx "onRetry={() => void go(run)}" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position.opens-on-the-suggestion | rule-differs | legal-document.apply-suggestion.r.a-card-opens-on-the-starting-position | a suggestion card opens on the playbook's Starting Position; the wording Clavia suggested stays in the list, and a person's pick is kept | the card opens on the analysis's first wording, a Fallback 1 or 2 at times, so Apply with nothing picked puts in a fallback | fe:review/logic/reviewClauseRows.ts "...(options[0] ? { optionId: options[0].id } : {})," | slice.lb-608-card-opens-on-starting-position |
+| rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-add-in-had-no-changed-since-check | rule-differs | legal-document.apply-suggestion.r.a-changed-clause-is-refused | if the clause's paragraph changed in the live doc after the run or Clavia read it (someone typed in it, accepted a change in it, or applied to it first), then the system shall refuse the apply with the Doc API's paragraph guard, overwrite nothing, and the card shall say the clause changed since and offer Re-run | the Word add-in's own Apply located a clause by a fuzzy word match only, with no check against what the playbook run (or Clavia) actually read there; a few extra typed-in words still matched, so Apply wrote the proposal over them and the card said Applied (Atlas case B1.11/H7, Sujal Aggarwal, QA, real Word on the web, 16 Nov 2026: '9.2 Notices' typed in after the run, Apply wrote over it, the typed words left after the new wording, card said Applied). legal-document.undo-suggestion.r.a-changed-clause-is-not-undone broke the same way: Undo had no check that the applied paragraphs still read as the apply left them, so it could overwrite a change made after the apply too | fe:word/engine/apply/run/locatePhase.ts "the clause's paragraphs no longer read as they did then (typed in, a change accepted, applied to first) is refused with code changed-since: nothing is written" | slice.b1-11-a-changed-clause-is-refused |
 | rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-track-changes-left-wrong | rule-differs | legal-document.apply-suggestion.r.a-changed-clause-is-refused | a write that fails shall leave the card open with the reason, and the card's Apply menu shall be off while its write runs | when Word does not report the reader's Track Changes setting, an Apply writes anyway and leaves Track Changes as its write left it: on for everyone after a tracked Apply, off after an untracked one (LB-618 #6) | fe:word/engine/apply/run/trackMode.ts "if (run.userTrackMode === null) return;" | slice.lb-618-word-writes-fail-honestly |
 | rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-write-has-no-time-limit | rule-differs | legal-document.apply-suggestion.r.a-changed-clause-is-refused | a write that fails shall leave the card open with the reason, and the card's Apply menu shall be off while its write runs | a Word batch that never answers leaves Apply and Undo waiting forever with the card spinning, and a write that stops after accepting the other side's changes, or whose read-back fails, says the document is unchanged or done (LB-618 #7, #13, #15) | fe:word/engine/apply/outcome/codeFor.ts "return 'save-problem';" | slice.lb-618-word-writes-fail-honestly |
 | rule-differs:legal-document.apply-suggestion.r.a-changed-clause-is-refused.word-writes-run-side-by-side | rule-differs | legal-document.apply-suggestion.r.a-changed-clause-is-refused | a write that fails shall leave the card open with the reason, and the card's Apply menu shall be off while its write runs | the Word add-in runs each Apply, Undo and live-sync write in its own Word batch with no lock, so two writes interleave and one can write in the other's Track Changes mode (LB-618 #4) | fe:word/engine/office.ts "return word.run(batch);" | slice.lb-618-word-writes-fail-honestly |
