@@ -7,7 +7,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**421 confirmed, 0 still to check, 457 dropped.**
+**422 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
@@ -15,13 +15,13 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | privacy | 5 |
 | part-way | 1 |
-| normal | 415 |
+| normal | 416 |
 
 | kind | rows |
 |---|---|
 | missing-action | 41 |
 | marked-not-built | 14 |
-| missing-screen-control | 63 |
+| missing-screen-control | 64 |
 | rule-differs | 267 |
 | privacy | 1 |
 | access | 17 |
@@ -103,6 +103,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-863-waiting-tab | 1 |
 | slice.lb-864-upload-corner-card-resume | 1 |
 | slice.lb-868-sign-in-fixes | 2 |
+| slice.lb-872-clear-custom-date | 1 |
 | slice.lb-875-repository-delete-empty-count | 2 |
 | slice.lb-882-repository-error-state-wording | 1 |
 | slice.lb-884-switcher-search | 1 |
@@ -285,7 +286,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
 | part-4-requests | 165 |
-| part-6-vault | 87 |
+| part-6-vault | 88 |
 | part-9-settings | 9 |
 | screens | 49 |
 
@@ -305,7 +306,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|---|---|---|---|---|
 | rule-differs:legal-request.r.a-fully-signed-request-moves-itself | rule-differs | legal-request.r.a-fully-signed-request-moves-itself | [decided] When every document is signed, the request moves itself to Signed and leaves the dashboard: When the last document on a request that needs signing is signed, the system shall move the request to Signed itself, with nobody pressing anything. | The highest saved signing run (Signing v18) never moves the status to done: on the last signature it keeps the S-30 branch (status picks only signature, waiting or negotiation) and writes the Activity line 'everything on this request is signed: mark it completed when you are ready'. LB-838 says the live tenant already moves it; if so, the repo export of that version is missing and is owed in the slice's PR. | be:entities/WORKFLOW_DEFINITION/6addd56ffabd1f57db884308_18.json "String k = outN == n ? 'signature'" | slice.legal-request-signed-moves-itself |
 
-## Confirmed: normal (415)
+## Confirmed: normal (416)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -617,6 +618,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | missing-action:legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file | missing-action | legal-repository-import.add-from-device.r.one-file-reads-uploading-1-file | [decided] One file reads "Uploading 1 file": When only one file is chosen or picked, the system shall word the start message "Uploading 1 file. It shows as In process until done." and title the progress card "Uploading 1 file", in the singular, and use the plural for any other number. | The Vault upload shows no start message at all, so one file never reads Uploading 1 file. | fe:clavia/vault/VaultPage.tsx "const addFiles = (names: string[]) => {" | slice.legal-repository-import-add-from-device |
 | missing-action:legal-repository-import.add-signed-in-clavia | missing-action | legal-repository-import.add-signed-in-clavia | A document every signer signed in DocuSign lands in the Repository, exactly once. Clavia learns that an envelope Intake sent out for signature is complete the way Intake does (legal-repository-import.r.signed-documents-are-fetched-like-intake): two ways in. DocuSign's Connect event (actor.docusign-connect), received by Intake's `Legal Intake \| DocuSign Event \| everyone signed` (6aeb754d03b6cd105ecc1f74), drives it, and a fetch of the envelope's status every 20 minutes, Intake's `Legal Intake \| DocuSign Sync` (6ae5ad503687116aeda74a8d), is the backstop for an event that never came. When either finds every signer has signed, each signed document of the envelope is brought in as one import, with source Clavia, named as the request's document and with no link to the request (legal-repository-import.r.one-import-per-signed-document). Each import then goes through legal-repository-import.check like any other file. An envelope adds its documents once only, however often an event or a fetch reports it. No person starts this action, and no person sees its In process row (legal-repository-import.r.a-clavia-import-shows-no-in-process-row). Nothing of this is built yet. Started from: actor.docusign-connect, 6aeb754d03b6cd105ecc1f74, 6ae5ad503687116aeda74a8d. | Intake's DocuSign everyone-signed automation only calls Intake's own read-back. Nothing brings each signed document into the Repository as an import, once per envelope. | be:entities/WORKFLOW_DEFINITION/6aeb754d03b6cd105ecc1f74_1.json "Clavia reads it back" | slice.legal-repository-import-add-signed-in-clavia |
 | missing-action:legal-repository-import.check | missing-action | legal-repository-import.check | Check an incoming file, and add it only if it is signed by all and readable. Every import the three adds make runs through the checks, one step after another, while it is In process: reading the file, recognising text in scans, checking signatures, checking for duplicates, matching type and counterparty, and extracting fields. A file that is not signed by all its parties, or cannot be read, is Not added, with its reason in the uploader's progress card, and nothing of it is kept (legal-repository-import.r.a-file-not-added-keeps-nothing). A file that passes starts legal-repository-document.add, which makes the document, and the import is Added. A duplicate is never a reason to refuse: it is added under a numbered name by legal-repository-document.add. Nothing of this is built yet. Started from: nothing named. | The old Vault adds every file at once and fakes a page count after a timer. No check reads the file, checks signatures, finds duplicates or extracts fields, and no file is ever refused. | fe:clavia/vault/VaultPage.tsx "new files arrive at the top, are read" | slice.legal-repository-import-check |
+| missing-screen-control:legal-repository-field.edit.r.a-date-clears-like-end-date.no-clear-on-a-custom-date | missing-screen-control | legal-repository-field.edit.r.a-date-clears-like-end-date | A custom date value holding a day has a Clear link beside Today in its calendar, as End date has; Clear empties it, shows "<Field> cleared.", and the row keeps showing "—" | the custom date calendar showed only Today: `CustomDateField` rendered `DateField` with no `onClear`, and `DatePicker` shows Clear only when `onClear` is given, so a custom date could never be emptied (Atlas LB-872, Hitansh Chandra: "Custom date fields still don't have any clear option.") | fe:clavia/repository/RepositoryDocumentPage.tsx "<DateField value={f.value} busy={busy} placeholder={BLANK} onPick={onSave} />" | slice.lb-872-clear-custom-date |
 | missing-screen-control:screen.repository-details.back | missing-screen-control | screen.repository-details.back | control "← Repository" on ours: the top left of the details pane calls no action: brings the list back as it was (legal-repository-document.r.the-details-page-opens-in-place) | the app has no Repository details page, so there is no ← Repository link; the rail still has the old Vault item, hidden this phase, and no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-details-layout |
 | missing-screen-control:screen.repository-details.custom-field | missing-screen-control | screen.repository-details.custom-field | control "a custom field's label and value" on ours: Custom Fields, one line each, in document order calls no action: view only; highlights where the value was read (legal-repository-field.r.a-click-highlights-the-source-passage) | the app has no Repository details page, so no custom field line is drawn and nothing highlights its passage; no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-field-highlight |
 | missing-screen-control:screen.repository-details.divider | missing-screen-control | screen.repository-details.divider | control "the divider between the panes, no tooltip" on ours: between the details pane and the document pane calls no action: resizes the panes, screen state only (legal-repository-document.r.the-divider-keeps-25-to-75-percent) | the app has no Repository details page, so there is no divider between a details pane and a document pane; no code in app/src names the Repository | fe:clavia/railNav.ts "{ to: '/vault', label: 'Vault', icon: 'vault' }," | slice.legal-repository-details-layout |

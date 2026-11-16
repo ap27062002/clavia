@@ -6,7 +6,7 @@ verb: update
 title: Correct the value of one custom field
 feature: feat.repository-details.scope.custom-fields
 who_may: [actor.lawyer, actor.legal-admin]
-started_from: [screen.repository-details.custom-text-save, screen.repository-details.custom-text-input, screen.repository-details.custom-date-day, screen.repository-details.custom-date-today]
+started_from: [screen.repository-details.custom-text-save, screen.repository-details.custom-text-input, screen.repository-details.custom-date-day, screen.repository-details.custom-date-today, screen.repository-details.custom-date-clear]
 started_by: []
 touches: []
 writes_fields: [legal-repository-field.f.value, legal-repository-document.f.custom-fields, legal-repository-document.f.last-updated]
@@ -15,7 +15,7 @@ edits_kinds: []
 reads: [legal-repository-document]
 ours: no-code-yet
 status: draft
-old_ids: [legal-repository-field.edit.r.the-today-link-saves-today -> legal-repository-field.edit.r.the-today-link-saves-today-as-intake-does, legal-repository-field.edit.r.the-today-link-moves-to-this-month -> legal-repository-field.edit.r.the-today-link-saves-today-as-intake-does]
+old_ids: [legal-repository-field.edit.r.the-today-link-saves-today -> legal-repository-field.edit.r.the-today-link-saves-today-as-intake-does, legal-repository-field.edit.r.the-today-link-moves-to-this-month -> legal-repository-field.edit.r.the-today-link-saves-today-as-intake-does, legal-repository-field.edit.r.save-is-off-until-the-text-changes -> legal-repository-field.edit.r.save-is-off-only-when-unchanged]
 ---
 
 # Correct the value of one custom field
@@ -32,7 +32,9 @@ legal-repository-field.r.custom-fields-are-a-list-in-the-document), so the edit 
 document's row: the new value in that one item, and the document's Last updated, which moves
 (legal-repository-document.r.last-updated-moves-on-every-change), and a short message confirms it.
 Only the value changes: the key, its kind, its place in the list and the passage it was read from
-stay. No one may add or remove a custom field
+stay. A Legal user may also clear a value: a text value by saving an emptied box, a date value by
+its calendar's Clear, as End date's calendar has; the field then keeps showing, blank
+(legal-repository-field.r.a-cleared-pair-still-shows). No one may add or remove a custom field
 (legal-repository-field.r.values-are-edited-never-added-or-removed), and only one editor is open
 at a time (legal-repository-field.r.only-one-editor-is-open). Nothing of this is built yet.
 
@@ -58,24 +60,29 @@ sources:
   - pm:request-2026-11-12-repository.md "Values can be edited (11.6)."
 ```
 
-#### legal-repository-field.edit.r.save-is-off-until-the-text-changes · Save is off until the text has changed and is not empty
-**If** the text in the box is the same as the saved value, or is empty, **then the system shall** keep Save off and let Enter save nothing; a blank value sent without the screen shall be refused at the server too, since a custom field never holds a blank value (legal-repository-field.r.only-pairs-with-a-value-show).
+#### legal-repository-field.edit.r.save-is-off-only-when-unchanged · Save is off only while the text matches the saved value; an emptied box clears it
+**If** the text in the box is the same as the saved value, **then the system shall** keep Save off and let Enter save nothing; **if** the box is emptied and the saved value was not already blank, **then the system shall** turn Save on, and saving it shall clear the custom field, show "<Field> cleared.", and keep the field showing with the same blank placeholder as any other empty field (legal-repository-field.r.a-cleared-pair-still-shows); a blank value sent to the server without the screen shall clear the field the same way.
 
 ```rule
-id: legal-repository-field.edit.r.save-is-off-until-the-text-changes
+id: legal-repository-field.edit.r.save-is-off-only-when-unchanged
 ears: unwanted
 uses: [legal-repository-field.f.value]
-cases: [empty-input, bad-input]
+cases: [empty-input]
 states: []
 status: decided
-decision: dec.2026-10-27.pm-is-the-reference
-questions: []
-examples: [legal-repository-field.edit.x.the-value-is-emptied]
+decision: dec.2026-11-16.a-cleared-custom-field-shows-blank
+questions: [q.legal-repository-field-clear-a-text-value]
+examples: [legal-repository-field.edit.x.a-value-is-cleared, legal-repository-field.edit.x.enter-on-an-already-empty-value]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "Save is off until the text has changed and is not empty."
-  - pm:request-2026-11-12-repository.md "Only pairs with a value are shown."
+  - pm:answers.md "Save turns on for an emptied box, saving it clears the value, and the field keeps showing with the same blank placeholder as other empty fields."
 ```
+
+Before Atlas LB-872, an empty box always kept Save off, and a blank value was refused at the server.
+Hitansh Chandra changed that on LB-872: a value a Legal user clears is kept, blank, so the row still
+shows. It is a value a person held and removed, unlike a key the extractor never found one for,
+which is never added to the list at all (legal-repository-field.r.only-pairs-with-a-value-show).
 
 #### legal-repository-field.edit.r.spaces-around-a-value · Spaces around a text value are trimmed
 **If** a typed text value has spaces at its start or end, **then the system shall** trim them before it compares and saves, so a value of only spaces counts as empty and a value that differs only by those spaces counts as unchanged.
@@ -138,6 +145,26 @@ sources:
 The calendar is Intake's own date picker, the one behind screen.intake-list.due-button, in look and
 keys (pm:request-2026-11-12-repository.md "but make sure this calendar picker and all is same as it is for the intake fields").
 Its Today link saves today too, as Intake's does (legal-repository-field.edit.r.the-today-link-saves-today-as-intake-does).
+
+#### legal-repository-field.edit.r.a-date-clears-like-end-date · A custom date value is cleared by its calendar's Clear, as End date is
+**While** a custom date value holds a day, **the system shall** show a "Clear" link beside "Today" in its calendar, the same link End date's calendar has; **when** a Legal user clicks it, **the system shall** close the calendar, clear the value with the same blank value a cleared text field sends, show "<Field> cleared.", move the document's Last updated, and keep the field showing with the same blank placeholder (legal-repository-field.r.a-cleared-pair-still-shows), from which a day can be picked again. While the value is already blank, no Clear shows. A viewer sees the value only, with no calendar and no Clear (legal-repository-document.r.viewer-and-editor). A failed clear leaves the day on screen, with the reason (legal-repository-field.edit.r.the-value-and-last-updated-save-together).
+
+```rule
+id: legal-repository-field.edit.r.a-date-clears-like-end-date
+ears: state
+uses: [legal-repository-field.f.value, legal-repository-field.f.kind, legal-repository-document.f.last-updated]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-11-16.a-cleared-custom-field-shows-blank
+questions: [q.legal-repository-field-clear-a-date-value]
+examples: [legal-repository-field.edit.x.a-date-is-cleared]
+proofs: []
+sources:
+  - pm:answers.md "Custom date fields still don't have any clear option."
+  - pm:answers.md "the calendar's Clear link beside Today, as End date's calendar has, shown only while the field holds a day"
+  - fe:clavia/shared/DatePicker.tsx "{onClear && value && ("
+```
 
 #### legal-repository-field.edit.r.picking-the-same-day · Picking the day already saved changes nothing
 **If** the person picks the day the value already holds, **then the system shall** close the calendar with no save, no message and no move of Last updated.
@@ -237,16 +264,44 @@ proof: none
 ```
 
 ```example
-id: legal-repository-field.edit.x.the-value-is-emptied
-rules: [legal-repository-field.edit.r.save-is-off-until-the-text-changes]
+id: legal-repository-field.edit.x.a-value-is-cleared
+rules: [legal-repository-field.edit.r.save-is-off-only-when-unchanged]
 case: empty-input
 states: []
 given:
   - Governing law reads "England and Wales"
-when: Ravi opens its box, deletes all the text, then presses Enter
+when: Ravi opens its box, deletes all the text, and presses Enter
 then:
-  - Save stays off and Enter saves nothing
-  - the value is still "England and Wales"
+  - Save turns on once the box is empty, since the saved value was not already blank
+  - the box closes, the message reads "Governing law cleared.", and the field's value is blank
+  - read back: after a reload, Governing law still shows, with "—" like any other empty field
+proof: none
+```
+
+```example
+id: legal-repository-field.edit.x.enter-on-an-already-empty-value
+rules: [legal-repository-field.edit.r.save-is-off-only-when-unchanged]
+case: empty-input
+states: []
+given:
+  - Governing law was cleared earlier and reads "—"
+when: Ravi opens its box, which is already empty, and presses Enter
+then:
+  - Save stays off, since the text matches the saved (blank) value, and nothing is saved
+proof: none
+```
+
+```example
+id: legal-repository-field.edit.x.a-date-is-cleared
+rules: [legal-repository-field.edit.r.a-date-clears-like-end-date]
+case: empty-input
+states: []
+given:
+  - a DPA's custom field First payment date reads 15 Jan 2027
+when: Priya clicks it and, in its calendar, clicks Clear
+then:
+  - the calendar closes and the message reads "First payment date cleared."
+  - read back: after a reload, First payment date still shows, with "—"; its calendar now shows Today but no Clear, and picking 31 Jan 2027 saves that day
 proof: none
 ```
 
@@ -366,7 +421,7 @@ None: a custom field has no part-way state, and no reach row names one.
 | legal-repository-field.edit.k.call-fails | call-fails | legal-repository-field.edit.x.the-write-fails |
 | legal-repository-field.edit.k.changed-while-open | changed-while-open | legal-repository-document.r.two-people-change-one-document |
 | legal-repository-field.edit.k.input-while-busy | input-while-busy | legal-repository-field.edit.r.a-text-edit-is-dropped |
-| legal-repository-field.edit.k.empty-input | empty-input | legal-repository-field.edit.r.save-is-off-until-the-text-changes |
+| legal-repository-field.edit.k.empty-input | empty-input | legal-repository-field.edit.r.save-is-off-only-when-unchanged |
 | legal-repository-field.edit.k.deleted-link | deleted-link | legal-repository-field.edit.r.a-save-on-a-document-that-is-gone |
 | legal-repository-field.edit.k.read-cap | read-cap | n/a: it reads the one document row whose list holds the custom field, to check it is still there and unchanged; one row |
 
@@ -375,7 +430,8 @@ None: a custom field has no part-way state, and no reach row names one.
 |---|---|---|---|---|---|
 | legal-repository-field.edit.t.text-saved | screen.repository-details.custom-text-save | <Field> updated. | not built yet, so nothing shows today; once built, the value is saved and the document's Last updated moves | legal-repository-field.edit.r.a-text-value-saves-on-enter-or-save | no |
 | legal-repository-field.edit.t.date-saved | screen.repository-details.custom-date-day | <Field> set to <date>. | not built yet, so nothing shows today; once built, the date is saved and the document's Last updated moves | legal-repository-field.edit.r.a-date-saves-when-a-day-is-picked | no |
-| legal-repository-field.edit.t.save-off | screen.repository-details.custom-text-save | Save, off | not built yet, so nothing shows today; once built, nothing can be saved until the text has changed and is not empty | legal-repository-field.edit.r.save-is-off-until-the-text-changes | no |
+| legal-repository-field.edit.t.save-off | screen.repository-details.custom-text-save | Save, off | not built yet, so nothing shows today; once built, nothing can be saved while the text matches the saved value; an emptied box turns Save on | legal-repository-field.edit.r.save-is-off-only-when-unchanged | no |
+| legal-repository-field.edit.t.date-cleared | screen.repository-details.custom-date-clear | <Field> cleared. | not built yet, so nothing shows today; once built, the date is cleared, the row shows "—" and the document's Last updated moves | legal-repository-field.edit.r.a-date-clears-like-end-date | no |
 
 ## 8. Open questions
 
@@ -447,4 +503,32 @@ level: edge
 who: [product]
 status: answered
 answer: the save is refused, nothing is written, and the page shows the document as deleted — decided by Hitansh Chandra, pm:request-2026-11-12-repository.md "The save is refused, nothing is written, and the page shows the document as deleted"
+```
+
+```question
+id: q.legal-repository-field-clear-a-text-value
+blocks: [legal-repository-field.edit.r.save-is-off-only-when-unchanged, legal-repository-field.r.a-cleared-pair-still-shows]
+ask: A Legal user empties a custom text value's box. Does Save turn on, so saving clears the value, and does the field still show once cleared?
+options: [Save turns on for an emptied box when the saved value was not already blank; saving clears the value, and the field keeps showing with the same blank placeholder as other empty fields; Save stays off for an empty box, so a value can only be replaced]
+recommended: Save turns on for an emptied box when the saved value was not already blank; saving clears the value, and the field keeps showing with the same blank placeholder as other empty fields
+default_if_no_answer: Save turns on for an emptied box when the saved value was not already blank; saving clears the value, and the field keeps showing with the same blank placeholder as other empty fields
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: Save turns on for an emptied box, saving it clears the value, and the field keeps showing with the same blank placeholder as other empty fields — decided by Hitansh Chandra, pm:answers.md "Save turns on for an emptied box, saving it clears the value, and the field keeps showing with the same blank placeholder as other empty fields."
+```
+
+```question
+id: q.legal-repository-field-clear-a-date-value
+blocks: [legal-repository-field.edit.r.a-date-clears-like-end-date]
+ask: A custom date value opens a calendar with no box to empty. How does a Legal user clear it?
+options: [the calendar has a Clear link beside Today, as End date's calendar has, shown only while the field holds a day; Clear empties the value, and the field keeps showing with the same blank placeholder; a custom date value cannot be cleared]
+recommended: the calendar has a Clear link beside Today, as End date's calendar has, shown only while the field holds a day; Clear empties the value, and the field keeps showing with the same blank placeholder
+default_if_no_answer: the calendar has a Clear link beside Today, as End date's calendar has, shown only while the field holds a day; Clear empties the value, and the field keeps showing with the same blank placeholder
+door: two-way
+level: edge
+who: [product]
+status: answered
+answer: the calendar has a Clear link beside Today, as End date's calendar has, shown only while the field holds a day — decided by Hitansh Chandra, pm:answers.md "Custom date fields still don't have any clear option."
 ```

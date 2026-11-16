@@ -203,8 +203,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Mark a document terminated, or undo it](part-6-vault/legal-repository-document/set-terminated.md) | legal-repository-document.set-terminated | action | draft | 2 | 0 | 1 |
 | [Change a document's type](part-6-vault/legal-repository-document/set-type.md) | legal-repository-document.set-type | action | draft | 2 | 0 | 0 |
 | [Share a document: add or remove Viewers, set General access, copy its link](part-6-vault/legal-repository-document/share.md) | legal-repository-document.share | action | draft | 6 | 0 | 0 |
-| [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 7 | 0 | 3 |
-| [Correct the value of one custom field](part-6-vault/legal-repository-field/edit.md) | legal-repository-field.edit | action | draft | 9 | 0 | 5 |
+| [Repository custom field](part-6-vault/legal-repository-field/00-about.md) | legal-repository-field | thing | draft | 8 | 0 | 3 |
+| [Correct the value of one custom field](part-6-vault/legal-repository-field/edit.md) | legal-repository-field.edit | action | draft | 10 | 0 | 7 |
 | [Repository import](part-6-vault/legal-repository-import/00-about.md) | legal-repository-import | thing | draft | 21 | 1 | 9 |
 | [Add signed files from SharePoint or Google Drive through the company connection](part-6-vault/legal-repository-import/add-from-connection.md) | legal-repository-import.add-from-connection | action | draft | 5 | 0 | 3 |
 | [Upload signed files from the computer into the Repository](part-6-vault/legal-repository-import/add-from-device.md) | legal-repository-import.add-from-device | action | draft | 5 | 0 | 3 |
@@ -506,6 +506,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Ask Clavia skill library shows the 14 legal skills, the same everywhere; Clavia's own 5 working skills stay hidden](decisions/dec.2026-11-15.the-skill-library-shows-the-14-legal-skills.md) | dec.2026-11-15.the-skill-library-shows-the-14-legal-skills | decision | agreed | 0 | 0 | 0 |
 | [An upload runs in a corner card, adds nothing until it ends, and its failed files are retried in Upload details](decisions/dec.2026-11-15.upload-in-the-corner-with-upload-details.md) | dec.2026-11-15.upload-in-the-corner-with-upload-details | decision | agreed | 0 | 0 | 0 |
 | [A Word tag of a lawyer off the deal team asks legal to add them, like anyone else's](decisions/dec.2026-11-15.word-tag-of-a-lawyer-is-listed.md) | dec.2026-11-15.word-tag-of-a-lawyer-is-listed | decision | agreed | 0 | 0 | 0 |
+| [A custom field's value can be cleared, text or date, and the field keeps showing, blank](decisions/dec.2026-11-16.a-cleared-custom-field-shows-blank.md) | dec.2026-11-16.a-cleared-custom-field-shows-blank | decision | agreed | 0 | 0 | 0 |
 | [A skill one person adds is offered in every Clavia chat, as in the enterprise chat](decisions/dec.2026-11-16.a-skill-is-offered-in-every-clavia-chat.md) | dec.2026-11-16.a-skill-is-offered-in-every-clavia-chat | decision | agreed | 0 | 0 | 0 |
 | [A skill's name is unique among Clavia's skills, whatever the case](decisions/dec.2026-11-16.a-skill-name-is-unique-among-clavia-skills.md) | dec.2026-11-16.a-skill-name-is-unique-among-clavia-skills | decision | agreed | 0 | 0 | 0 |
 | [Anyone signed in adds a skill; only its author changes or deletes it](decisions/dec.2026-11-16.anyone-adds-a-skill-only-its-author-changes-it.md) | dec.2026-11-16.anyone-adds-a-skill-only-its-author-changes-it | decision | agreed | 0 | 0 | 0 |

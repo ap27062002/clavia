@@ -311,8 +311,11 @@ function CustomDateField({ f, busy, readOnly, highlighted, onSave, onHighlight }
       <span className="rqd-l" title={f.key}>{f.key}</span>
       {/* as the text field's value: the highlight first, then the calendar */}
       <span className="rqd-v" onClickCapture={onHighlight}>
-        {/* a cleared date (LB-872) shows "—" as a cleared text value does, and picks a day again */}
-        {readOnly ? <span>{formatDay(f.value)}</span> : <DateField value={f.value} busy={busy} placeholder={BLANK} onPick={onSave} />}
+        {/* a cleared date (LB-872) shows "—" as a cleared text value does, and picks a day again.
+            Its calendar has the same Clear End date has (hidden while empty), sending the same
+            empty-value `field` op a text field's emptied box sends
+            (legal-repository-field.edit.r.a-date-clears-like-end-date) */}
+        {readOnly ? <span>{formatDay(f.value)}</span> : <DateField value={f.value} busy={busy} placeholder={BLANK} onPick={onSave} onClear={() => onSave('')} />}
       </span>
     </div>
   )

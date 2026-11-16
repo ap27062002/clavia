@@ -1,0 +1,20 @@
+[
+ {
+  "id": "missing-screen-control:legal-repository-field.edit.r.a-date-clears-like-end-date.no-clear-on-a-custom-date",
+  "kind": "missing-screen-control",
+  "book_id": "legal-repository-field.edit.r.a-date-clears-like-end-date",
+  "part": "part-6-vault",
+  "target_says": "A custom date value holding a day has a Clear link beside Today in its calendar, as End date has; Clear empties it, shows \"<Field> cleared.\", and the row keeps showing \"—\"",
+  "code_does": "the custom date calendar showed only Today: `CustomDateField` rendered `DateField` with no `onClear`, and `DatePicker` shows Clear only when `onClear` is given, so a custom date could never be emptied (Atlas LB-872, Hitansh Chandra: \"Custom date fields still don't have any clear option.\")",
+  "source": "fe:clavia/repository/RepositoryDocumentPage.tsx \"<DateField value={f.value} busy={busy} placeholder={BLANK} onPick={onSave} />\"",
+  "severity": "normal",
+  "slice": "slice.lb-872-clear-custom-date",
+  "feature": "feat.repository-details.scope.custom-fields",
+  "level": "",
+  "status": "confirmed",
+  "reason": "book error: the book gave only End date a Clear (screen.repository-details.end-date-clear) and said a custom field is never blank, so the first LB-872 fix cleared text only. The rule is now in the book (legal-repository-field.edit.r.a-date-clears-like-end-date, from pm:answers.md) and the code passes the same empty-value `field` op to the calendar's Clear.",
+  "found_by": "dev-loop LB-872 (QA reopen by Hitansh Chandra)",
+  "hint": "",
+  "keep_near": ""
+ }
+]

@@ -31,14 +31,15 @@ nine of those (legal-repository-document.r.nine-document-fields-in-order).
 | id | name | stored as | type | required | personal | holds ids of | meaning | source |
 |---|---|---|---|---|---|---|---|---|
 | legal-repository-field.f.key | key | `key` | text | yes | no | n/a: the field's own label, not a pointer | the label the AI gave the value, like "Notice period". One key appears once on a document, and is never the name of a Document Field (legal-repository-field.c.shown) | pm:request-2026-11-12-repository.md "and never repeats a Document Field" |
-| legal-repository-field.f.value | value | `value` | text | yes | yes | n/a: words or a date, not an id | the value as found, or as a Legal user last saved it. Never blank: a key with no value is not kept (legal-repository-field.r.only-pairs-with-a-value-show). A date value is held as a date and shown "D Mon YYYY". Marked personal: the AI decides what to pull out, so a value may name a person, such as a signatory or a notice contact | pm:request-2026-11-12-repository.md "Only pairs with a value are shown." |
+| legal-repository-field.f.value | value | `value` | text | yes | yes | n/a: words or a date, not an id | the value as found, or as a Legal user last saved it. At extraction a key with no value is not kept (legal-repository-field.r.only-pairs-with-a-value-show); since Atlas LB-872 a Legal user may clear a value, which stays blank rather than removing the field (legal-repository-field.r.a-cleared-pair-still-shows). A date value is held as a date and shown "D Mon YYYY". Marked personal: the AI decides what to pull out, so a value may name a person, such as a signatory or a notice contact | pm:request-2026-11-12-repository.md "Only pairs with a value are shown." · pm:answers.md "saving it clears the value" |
 | legal-repository-field.f.read-value | value as read | `read` | text | yes | yes | n/a: words or a date, not an id | the value exactly as the field extractor read it from the document, kept when a Legal user changes legal-repository-field.f.value, so a click can tell whether the value is still close to what the passage says (legal-repository-field.r.an-edited-value-highlights-only-while-close). Not shown. Marked personal for the same reason as the value | pm:request-2026-11-12-repository.md "If the value does not change by much then we can show in the highlighted passage, basically more or less the same, but if it changes a lot then don't highlight. We would be tracking these field edits using the activity feature being built later" |
 | legal-repository-field.f.kind | kind | `kind` | choice: text, date | yes | no | n/a: a choice, not an id | the kind of value the AI decided it is. It picks the editor: a text box for text, a calendar for a date | pm:request-2026-11-12-repository.md "reads it with legal knowledge and decides which key-value pairs are important, pulls them out, and decides each value's kind (text or date)." |
 | legal-repository-field.f.source-passage | source sentence | `sourceSentence` | text | yes | yes | n/a: words, not an id | the sentence of the signed file the value was read from, as words, so the viewer can find and highlight it. Set once, by the add; an edit to the value does not change it. Marked personal: a sentence of a contract may name a person | pm:request-2026-11-12-repository.md "the passage the value was read from, and scrolls it into view." · proto:src/repository-data.js "return { key, kind, value, read: value, quote:" |
 
 ## 3. States
-None: a custom field has no status. It exists while its document does, and has a value from the
-moment it is written (pm:request-2026-11-12-repository.md "Nothing is shown blank.").
+None: a custom field has no status. It exists while its document does, with a value from the
+extractor until a Legal user clears it; a cleared one still exists, blank
+(legal-repository-field.r.a-cleared-pair-still-shows, since Atlas LB-872).
 
 ## 4. Part-way states
 None: nobody moves through a custom field over time, and nothing about it runs on a clock.
@@ -66,7 +67,7 @@ Nothing on another thing reaches it.
 ## 8. Conditions
 | id | name | test, in plain words | source |
 |---|---|---|---|
-| legal-repository-field.c.shown | is shown | the custom field has a value, its key appears once on its document, and its key is not one of the nine Document Fields (no second "Counterparty" or "End date") | pm:request-2026-11-12-repository.md "Only pairs with a value are shown." · pm:request-2026-11-12-repository.md "and never repeats a Document Field" |
+| legal-repository-field.c.shown | is shown | the custom field was found with a value at extraction (a value a Legal user cleared since still holds its key, blank, legal-repository-field.r.a-cleared-pair-still-shows), its key appears once on its document, and its key is not one of the nine Document Fields (no second "Counterparty" or "End date") | pm:request-2026-11-12-repository.md "Only pairs with a value are shown." · pm:request-2026-11-12-repository.md "and never repeats a Document Field" |
 
 ## 9. Always-true rules
 
@@ -152,7 +153,7 @@ proof: none
 ```
 
 #### legal-repository-field.r.only-pairs-with-a-value-show · Only pairs with a value show, each key once, in document order
-**The system shall** show under "Custom Fields" only the custom fields for which legal-repository-field.c.shown holds, never one with a blank value, never one key twice, never a key that repeats a Document Field, in the order of the document's list, which is the order they appear in the document.
+**The system shall** show under "Custom Fields" only the custom fields for which legal-repository-field.c.shown holds, never one the extractor found blank, never one key twice, never a key that repeats a Document Field, in the order of the document's list, which is the order they appear in the document.
 
 ```rule
 id: legal-repository-field.r.only-pairs-with-a-value-show
@@ -183,6 +184,38 @@ when: it is added and a Legal user opens it
 then:
   - Custom Fields shows Governing law once, in its page-2 place
   - no custom field is called End date, and no Contract value line shows
+proof: none
+```
+
+#### legal-repository-field.r.a-cleared-pair-still-shows · A custom field a Legal user clears still shows, blank
+**While** a custom field's value was cleared by a Legal user (legal-repository-field.edit), **the system shall** keep showing its key under "Custom Fields", in its same place, with the same "—" placeholder any other empty field shows, and let an Editor fill it in again; this never applies to a pair the extractor found with no value, which legal-repository-field.r.only-pairs-with-a-value-show never adds in the first place.
+
+```rule
+id: legal-repository-field.r.a-cleared-pair-still-shows
+ears: state
+uses: [legal-repository-field.c.shown]
+cases: [empty-input]
+states: []
+status: decided
+decision: dec.2026-11-16.a-cleared-custom-field-shows-blank
+questions: [q.legal-repository-field-clear-a-text-value]
+examples: [legal-repository-field.x.a-cleared-field-still-shows]
+proofs: []
+sources:
+  - pm:answers.md "the field keeps showing with the same blank placeholder as other empty fields"
+```
+
+```example
+id: legal-repository-field.x.a-cleared-field-still-shows
+rules: [legal-repository-field.r.a-cleared-pair-still-shows]
+case: empty-input
+states: []
+given:
+  - a DPA's custom field Purpose reads "Data processing services", and its Payment date reads 1 Mar 2026
+when: Ravi clears Purpose's box and saves, then clears Payment date with its calendar's Clear
+then:
+  - Purpose and Payment date still show under Custom Fields, in their same places, each with "—"
+  - a key the extractor never found a value for still never appears at all
 proof: none
 ```
 
