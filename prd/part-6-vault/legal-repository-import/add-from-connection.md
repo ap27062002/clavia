@@ -247,7 +247,7 @@ legal-repository-import.s.mid-check here, and legal-repository-import.check move
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
-| legal-repository-import.add-from-connection.t.sharepoint | screen.repository-upload-menu.sharepoint | SharePoint, under Add from | not built yet, so nothing shows today; once built, Microsoft's picker opens on the company connection; shown only while the platform has SharePoint connected | legal-repository-import.r.files-come-through-the-one-company-connection | no |
+| legal-repository-import.add-from-connection.t.sharepoint | screen.repository-upload-menu.sharepoint | SharePoint, under Add from | Microsoft's picker opens on the organization's one SharePoint connection; while it is not connected, Settings › Connectors opens on the SharePoint row instead | legal-repository-import.r.files-come-through-the-one-company-connection | yes |
 | legal-repository-import.add-from-connection.t.google-drive | screen.repository-upload-menu.google-drive | Google Drive, under Add from | not built yet, so nothing shows today; once built, Google's picker opens on the company connection; shown only while the platform has Google Drive connected | legal-repository-import.r.files-come-through-the-one-company-connection | no |
 | legal-repository-import.add-from-connection.t.started | screen.repository-sharepoint-picker.confirm | Importing N files from <source>, the corner card's title | not built yet, so nothing shows today; once built, N counts the accepted files copied in, not the folders or other files picked | legal-repository-import.add-from-connection.r.what-a-folders-other-files-show | no |
 

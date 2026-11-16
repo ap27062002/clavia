@@ -31,6 +31,8 @@ import { versionLocked } from '@/clavia/intake/versionDoc'
 import { needsOwnDoc, ownDocLine, useVersionDocs } from '@/clavia/intake/ownVersionDoc'
 import EmptyState from '@/clavia/shared/EmptyState'
 import { Tip } from '@/clavia/shared/Tip'
+import { useOwnConnection } from '@/clavia/shared/useOwnConnection'
+import { OUTLOOK_APP_NAME, emailOutlookButton } from '@/data/ownConnection'
 import word from '@/clavia/icons/brand/word.svg'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import {
@@ -70,6 +72,9 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
   const { download, openWord, busy } = useDocumentFiles(versionDocs.ensure, requestNumber)
   const { emailCreate } = useEmailCreate()
   const [emailing, setEmailing] = useState(false)
+  // off until the person has an Outlook connection of their own (legal-email.create.r.off-without-an-own-outlook-connection)
+  const ownOutlook = useOwnConnection(OUTLOOK_APP_NAME, !!r && canEmail(signedIn, r.assignee_user_id))
+  const emailButton = emailOutlookButton(ownOutlook.own)
   // opened for a proposal, so its changes are what the panel shows first (Accept and Reject)
   const [changes, setChanges] = useState(true)
   const [saveLine, setSaveLine] = useState('')
@@ -227,8 +232,8 @@ export default function RequestDocumentArtifact({ documentId, requestNumber }: {
               </Tip>
               {/* the request's assignee or a legal admin only (legal-email.create.r.who-may) */}
               {r && canEmail(signedIn, r.assignee_user_id) && (
-                <Tip label="Email with Outlook">
-                  <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" onClick={() => setEmailing(true)}>
+                <Tip label={emailButton.tip}>
+                  <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" disabled={emailButton.disabled} onClick={() => setEmailing(true)}>
                     <img src={outlook} alt="" />
                   </button>
                 </Tip>

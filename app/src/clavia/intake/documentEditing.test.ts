@@ -24,6 +24,8 @@ vi.mock('@/clavia/intake/VersionDocxView', () => ({
 }))
 vi.mock('@/clavia/intake/EmailWithOutlook', () => ({ default: () => null }))
 vi.mock('@/clavia/shared/Tip', () => ({ Tip: ({ children }: { children: unknown }) => children }))
+// the person's own Outlook connection (legal-email.create.r.off-without-an-own-outlook-connection) is not what this tests
+vi.mock('@/clavia/shared/useOwnConnection', () => ({ useOwnConnection: () => ({ own: 'found', connect: () => undefined }) }))
 vi.mock('@/clavia/intake/CompareDialog', () => ({ isComparisonDoc: () => false, isRedlineVersion: () => false }))
 
 // one request with one document, whose newest version is a Word file with a live doc

@@ -219,6 +219,8 @@ import { remoteDocs, type RemoteDocs } from './remoteDocs'
 import { LEGAL_INTAKE_DOCUSIGN_CALL, openDocuSignTab, sendBindingFor, useDocuSignHandoff, useEnvelopeAction, useEnvelopeSync, useSendForSignature } from '@/data/signing'
 import type { LegalEnvelope } from '@/data/intakeRecords'
 import { Tip } from '@/clavia/shared/Tip'
+import { useOwnConnection } from '@/clavia/shared/useOwnConnection'
+import { OUTLOOK_APP_NAME, emailOutlookButton } from '@/data/ownConnection'
 
 type Tab = 'summary' | 'docs' | 'comments' | 'details' | 'team' | 'activity'
 
@@ -1412,6 +1414,11 @@ export default function RequestPage() {
   const [ask, setAsk] = useState('')
   // the Email with Outlook dialog (prd-work/pm/request-2026-10-31-email-with-outlook.md)
   const [emailing, setEmailing] = useState(false)
+  // Email with Outlook is off until the person has an Outlook connection of their own, with a tip
+  // saying why (legal-email.create.r.off-without-an-own-outlook-connection); read only for those
+  // who may email
+  const ownOutlook = useOwnConnection(OUTLOOK_APP_NAME, !!r && canEmail(signedIn, r.assignee_user_id))
+  const emailButton = emailOutlookButton(ownOutlook.own)
   // Email with Outlook's calls (legal-email.create) and the mailbox drafts go to (settings.outlook)
   const { emailCreate } = useEmailCreate()
   const { replyToVersion } = useEmailReplyToVersion()
@@ -3653,8 +3660,8 @@ export default function RequestPage() {
                 </Tip>
                 {/* the request's assignee or a legal admin only (legal-email.create.r.who-may); Create refuses the rest */}
                 {canEmail(signedIn, r.assignee_user_id) && (
-                  <Tip label="Email with Outlook">
-                    <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" onClick={() => setEmailing(true)}>
+                  <Tip label={emailButton.tip}>
+                    <button className="rqp-tool rqp-tool--icon" type="button" aria-label="Email with Outlook" disabled={emailButton.disabled} onClick={() => setEmailing(true)}>
                       <img src={outlook} alt="" />
                       <span className="rqp-tool-t">Email with Outlook</span>
                     </button>

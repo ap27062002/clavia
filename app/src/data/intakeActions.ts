@@ -1411,6 +1411,8 @@ export interface EmailRecipient {
 export interface EmailCreateResult {
   ok?: boolean
   error?: string
+  /** why it was refused: outlook-not-connected, outlook-wrong-account, outlook-reconnect, outlook-consent, … */
+  code?: string
   emailId?: string
   /** opens the draft in Outlook on the web */
   webLink?: string

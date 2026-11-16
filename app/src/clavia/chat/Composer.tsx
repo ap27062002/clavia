@@ -7,7 +7,7 @@
 // Given `copilot` (an agent answers here), the + menu is the enterprise chat's instead
 // (request-2026-10-31-composer-plus-menu): Add photos & files and Upload folder, which go
 // up at once and ride on the message; Deep Research, which stays on as a pill beside + until
-// taken off; and Add from SharePoint. Each row shows as there: only when the
+// taken off; and Add from SharePoint, on the organization's connection. Each row shows as there: only when the
 // agent offers it, or the tenant has what it needs. Only those four of its rows are wanted here
 // (Harshal Kotti, 2026-10-31).
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -841,23 +841,22 @@ export default function Composer({
                   disabled: files.slotsLeft <= 0,
                   onClick: pickFolder,
                 })}
-                {sp.row !== 'hidden' && (
-                  <button
-                    type="button"
-                    disabled={sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)}
-                    onClick={() => {
-                      setPlusOpen(false)
-                      if (sp.row === 'connect') sp.connect()
-                      else if (sp.row === 'add') setSpOpen(true)
-                    }}
-                  >
-                    <MsLogo />
-                    <span className="lbl">
-                      <span className="nmm">{SHAREPOINT_ROW_TEXT[sp.row]}</span>
-                    </span>
-                    {sp.row === 'loading' && <span className="cpa-spin sp-row-spin" aria-hidden="true" />}
-                  </button>
-                )}
+                {/* the organization's SharePoint (dec.2026-11-16.connector-levels): Connect SharePoint opens Settings › Connectors */}
+                <button
+                  type="button"
+                  disabled={sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured' || (sp.row === 'add' && files.slotsLeft <= 0)}
+                  onClick={() => {
+                    setPlusOpen(false)
+                    if (sp.row === 'connect') sp.connect()
+                    else if (sp.row === 'add') setSpOpen(true)
+                  }}
+                >
+                  <MsLogo />
+                  <span className="lbl">
+                    <span className="nmm">{SHAREPOINT_ROW_TEXT[sp.row]}</span>
+                  </span>
+                  {sp.row === 'loading' && <span className="cpa-spin sp-row-spin" aria-hidden="true" />}
+                </button>
                 {offered.length > 0 && <div className="cpa-rule" />}
                 {offered.map((k) =>
                   row(TOOL_ICON[k], TOOL_LABEL[k].menu, <Tick />, {

@@ -1,20 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  CONNECTION_CREATED_EVENT_TYPE,
-  CONNECTION_MAX_PAGES,
   SHAREPOINT_ROW_TEXT,
-  connectUrl,
   fetchFolderChildren,
   fetchPickedItem,
-  findOwnConnection,
   getSharePointBaseUrl,
   normalizeSharePointTenant,
-  ownConnection,
-  ownConnectionsQuery,
   pickerUrl,
   readAccessToken,
-  readConnectionCreated,
-  readConnectionRows,
   readDomain,
   readDriveItem,
   sharePointRow,
@@ -28,110 +20,6 @@ const pickedItem: PickedItem = {
   parentReference: { driveId: 'drive-1' },
   '@sharePoint.endpoint': 'https://contoso.sharepoint.com',
 }
-
-describe('ownConnection', () => {
-  const rows = [
-    { id: 'theirs', name: 'T', appName: 'microsoft_sharepoint', active: true, ownerUserId: 9 },
-    { id: 'off', name: 'O', appName: 'microsoft_sharepoint', active: false, ownerUserId: 7 },
-    { id: 'drive', name: 'D', appName: 'google_drive', active: true, ownerUserId: 7 },
-    { id: 'mine', name: 'M', appName: 'microsoft_sharepoint', active: true, ownerUserId: 7 },
-  ]
-  it('picks the active SharePoint connection the signed-in person owns', () => {
-    expect(ownConnection(rows, '7')).toEqual({ id: 'mine', name: 'M' })
-  })
-  it('never one someone else owns', () => {
-    expect(ownConnection(rows, '8')).toBeUndefined()
-  })
-  it('none while nobody is signed in', () => {
-    expect(ownConnection(rows, undefined)).toBeUndefined()
-  })
-})
-
-describe('the CONNECTION lookup (LB-478)', () => {
-  it('reads each connection from the top of the object, not from properties', () => {
-    const answer = {
-      response: {
-        objects: [
-          { id: 'mine', name: 'M', appName: 'microsoft_sharepoint', active: true, ownerUserId: 7 },
-          { properties: { id: 'nested', appName: 'microsoft_sharepoint', active: true, ownerUserId: 7 } },
-          'not a row',
-        ],
-      },
-    }
-    const rows = readConnectionRows(answer)
-    expect(rows).toHaveLength(2)
-    expect(ownConnection(rows, '7')).toEqual({ id: 'mine', name: 'M' })
-    expect(ownConnection([rows[1]], '7')).toBeUndefined()
-    expect(readConnectionRows(undefined)).toEqual([])
-    expect(readConnectionRows({ response: {} })).toEqual([])
-  })
-  it('asks only for the signed-in person\'s own active SharePoint connections, a page at a time', () => {
-    expect(ownConnectionsQuery('7', 100)).toEqual({
-      type: 'ByQuery',
-      lookupType: 'CONNECTION',
-      options: {},
-      filter: {
-        op: 'AND',
-        values: [
-          { field: 'oUId', op: 'EQUAL', values: [7] },
-          { field: 'appName', op: 'EQUAL', values: ['microsoft_sharepoint'] },
-          { field: 'active', op: 'EQUAL', values: [true] },
-        ],
-      },
-      page: { limit: 50, offset: 100 },
-    })
-  })
-  it('sends a numeric user id as a number, which is the only way the lookup matches it', () => {
-    expect(ownConnectionsQuery('116396', 0).filter.values[0].values).toEqual([116396])
-    expect(ownConnectionsQuery('u-7', 0).filter.values[0].values).toEqual(['u-7'])
-  })
-})
-
-describe('findOwnConnection', () => {
-  const someone = (i: number) => ({ id: `c${i}`, name: `C${i}`, appName: 'microsoft_sharepoint', active: true, ownerUserId: 9 })
-  const pager = (rows: object[]) => {
-    const asked: number[] = []
-    const readPage = async (offset: number, limit: number) => {
-      asked.push(offset)
-      return rows.slice(offset, offset + limit)
-    }
-    return { readPage, asked }
-  }
-
-  it('finds the person\'s own connection past the first 50', async () => {
-    const rows = [...Array.from({ length: 51 }, (_, i) => someone(i)), { id: 'mine', name: 'M', appName: 'microsoft_sharepoint', active: true, ownerUserId: 7 }]
-    const { readPage, asked } = pager(rows)
-    expect(await findOwnConnection(readPage, '7')).toEqual({ id: 'mine', name: 'M' })
-    expect(asked).toEqual([0, 50])
-  })
-  it('stops at the first page that has it', async () => {
-    const { readPage, asked } = pager([{ id: 'mine', name: 'M', appName: 'microsoft_sharepoint', active: true, ownerUserId: 7 }, ...Array.from({ length: 60 }, (_, i) => someone(i))])
-    expect(await findOwnConnection(readPage, '7')).toEqual({ id: 'mine', name: 'M' })
-    expect(asked).toEqual([0])
-  })
-  it('never hands back someone else\'s, even when the lookup ignores the owner filter', async () => {
-    const { readPage, asked } = pager(Array.from({ length: 52 }, (_, i) => someone(i)))
-    expect(await findOwnConnection(readPage, '7')).toBeUndefined()
-    expect(asked).toEqual([0, 50])
-  })
-  it('none on an empty answer, and nothing is read while nobody is signed in', async () => {
-    const { readPage, asked } = pager([])
-    expect(await findOwnConnection(readPage, '7')).toBeUndefined()
-    expect(asked).toEqual([0])
-    const unsigned = pager([someone(1)])
-    expect(await findOwnConnection(unsigned.readPage, undefined)).toBeUndefined()
-    expect(unsigned.asked).toEqual([])
-  })
-  it('stops after a bounded number of full pages', async () => {
-    let calls = 0
-    const always = async (_: number, limit: number) => {
-      calls++
-      return Array.from({ length: limit }, (_, i) => someone(i))
-    }
-    expect(await findOwnConnection(always, '7')).toBeUndefined()
-    expect(calls).toBe(CONNECTION_MAX_PAGES)
-  })
-})
 
 describe('the token and domain', () => {
   it('prefers the top-level token, else the stored one', () => {
@@ -158,39 +46,21 @@ describe('the tenant', () => {
   })
 })
 
-describe('the menu row', () => {
-  const base = { authMissing: false, loading: false, connection: 'found', token: 't', baseUrl: 'https://c.sharepoint.com' } as const
-  it('follows the connection state in the enterprise chat order', () => {
-    expect(sharePointRow({ ...base, authMissing: true, loading: true })).toBe('hidden')
+describe('the menu row, on the organization\'s connection (dec.2026-11-16.connector-levels)', () => {
+  const base = { loading: false, organization: 'connected', token: 't', baseUrl: 'https://c.sharepoint.com' } as const
+  it('follows the organization connection in the enterprise chat order', () => {
     expect(sharePointRow({ ...base, loading: true })).toBe('loading')
-    expect(sharePointRow({ ...base, connection: 'none', token: undefined, baseUrl: undefined })).toBe('connect')
+    expect(sharePointRow({ ...base, organization: 'not-connected', token: undefined, baseUrl: undefined })).toBe('connect')
     expect(sharePointRow({ ...base, baseUrl: undefined })).toBe('misconfigured')
     expect(sharePointRow(base)).toBe('add')
   })
-  it('offers Connect SharePoint only when the person has no connection (LB-478)', () => {
-    // a connection exists but the platform gives no token: no new connection is offered
+  it('offers Connect SharePoint only when the organization has none', () => {
+    // connected but the token automation gives no token: never Connect
     expect(sharePointRow({ ...base, token: undefined, baseUrl: undefined })).toBe('unavailable')
-    // the lookup failed: we do not know they have none
-    expect(sharePointRow({ ...base, connection: 'failed', token: undefined, baseUrl: undefined })).toBe('unavailable')
+    // the status could not be read: we do not know the organization has none
+    expect(sharePointRow({ ...base, organization: 'failed', token: undefined, baseUrl: undefined })).toBe('unavailable')
     expect(SHAREPOINT_ROW_TEXT.unavailable).toBe('SharePoint isn’t available')
     expect(SHAREPOINT_ROW_TEXT.connect).toBe('Connect SharePoint')
-  })
-})
-
-describe('connecting', () => {
-  it('opens the connect page on the app\'s own host, under its mount path (LB-478)', () => {
-    const u = new URL(connectUrl('https://legal.example.com', 'microsoft_sharepoint'))
-    expect(u.origin).toBe('https://legal.example.com')
-    expect(u.pathname).toBe('/runtime-auth/new/microsoft_sharepoint')
-    expect(JSON.parse(u.searchParams.get('runTimeConnection')!)).toEqual({ name: 'microsoft_sharepoint', authType: 'OAUTH' })
-    expect(new URL(connectUrl('https://host.example.com/c/legal', 'microsoft_sharepoint')).pathname).toBe(
-      '/c/legal/runtime-auth/new/microsoft_sharepoint',
-    )
-  })
-  it('reads only the connection-created message', () => {
-    expect(readConnectionCreated({ type: CONNECTION_CREATED_EVENT_TYPE, connection: { id: 'c1', name: 'SP' } })).toEqual({ id: 'c1', name: 'SP' })
-    expect(readConnectionCreated({ type: 'other', connection: { id: 'c1' } })).toBeUndefined()
-    expect(readConnectionCreated(null)).toBeUndefined()
   })
 })
 

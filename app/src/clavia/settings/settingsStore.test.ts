@@ -24,3 +24,17 @@ describe('the settings modal (LB-780)', () => {
     expect(useSettingsModal.getState().tab).toBeNull()
   })
 })
+
+describe('Connect SharePoint elsewhere opens Settings on its row (dec.2026-11-16.connector-levels)', () => {
+  beforeEach(() => useSettingsModal.getState().close())
+
+  it('opens Connectors pointing at SharePoint, and forgets the row on close or on another tab', () => {
+    useSettingsModal.getState().open('connectors', 'sharepoint')
+    expect(useSettingsModal.getState()).toMatchObject({ tab: 'connectors', row: 'sharepoint' })
+    useSettingsModal.getState().open('skills')
+    expect(useSettingsModal.getState().row).toBeNull()
+    useSettingsModal.getState().open('connectors', 'sharepoint')
+    useSettingsModal.getState().close()
+    expect(useSettingsModal.getState()).toMatchObject({ tab: null, row: null })
+  })
+})

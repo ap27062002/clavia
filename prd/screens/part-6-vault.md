@@ -292,7 +292,7 @@ What a row or a control does in a state the cell cannot hold is on its rule:
 | id | control (words shown) | where | action | who sees it | source |
 |---|---|---|---|---|---|
 | screen.repository-upload-menu.upload-files | Upload Files | ours: the Upload menu, first item | legal-repository-import.add-from-device | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "opens the computer's own file chooser straight away." |
-| screen.repository-upload-menu.sharepoint | SharePoint | ours: the Upload menu, under the label Add from, only while the platform has SharePoint connected | no action: opens screen.repository-sharepoint-picker | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "then one item per connected source:" |
+| screen.repository-upload-menu.sharepoint | SharePoint; greyed SharePoint isn’t available when the organization's connection gives no token or its state could not be read | ours: the Upload menu, under the label Add from | no action: with the organization's SharePoint connected, opens screen.repository-sharepoint-picker on that one connection; with none, opens Settings › Connectors on the SharePoint row (screen.settings.connectors-not-connected) and never a connect page (dec.2026-11-16.connector-levels) | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "then one item per connected source:" · pm:request-2026-11-16-connector-levels.md "Whenever I click on connect SharePoint, I should be instead navigated to that settings page" · fe:clavia/repository/RepositoryListScreen.tsx "if (sp.row === 'connect') sp.connect()" |
 | screen.repository-upload-menu.google-drive | Google Drive | ours: the Upload menu, under the label Add from, only while the platform has Google Drive connected | no action: opens screen.repository-google-drive-picker | actor.lawyer, actor.legal-admin | pm:request-2026-11-12-repository.md "then one item per connected source:" |
 
 ### SharePoint and Google Drive pickers
@@ -436,9 +436,9 @@ row names.
 | screen.repository-list.k.how-records-open | how-records-open | legal-repository-document.r.the-details-page-opens-in-place |
 | screen.repository-list.k.keyboard | keyboard | legal-repository-document.r.the-keyboard-way |
 | screen.repository-upload-menu.k.figures | figures | n/a: the menu shows no number or total |
-| screen.repository-upload-menu.k.before-first-answer | before-first-answer | n/a: the menu draws Upload Files at once; which sources sit under Add from comes from the platform's connections, read with the list page before the menu can be opened |
+| screen.repository-upload-menu.k.before-first-answer | before-first-answer | n/a: the menu draws Upload Files at once; the SharePoint row under Add from shows greyed while the organization's SharePoint connection is read, which starts when the menu opens |
 | screen.repository-upload-menu.k.loads-in-pieces | loads-in-pieces | n/a: the menu holds at most three items and nothing in it comes in pieces |
-| screen.repository-upload-menu.k.speed | speed | n/a: the menu makes no read of its own when it opens |
+| screen.repository-upload-menu.k.speed | speed | n/a: no load target is set; opening the menu reads the organization's connection status once, and its SharePoint token only when it is connected |
 | screen.repository-upload-menu.k.how-records-open | how-records-open | n/a: the menu names no record |
 | screen.repository-upload-menu.k.keyboard | keyboard | legal-repository-document.r.the-keys-the-request-does-not-give |
 | screen.repository-sharepoint-picker.k.figures | figures | n/a: Microsoft's own screen; the app draws nothing in it |

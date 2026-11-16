@@ -1,9 +1,10 @@
 // Three of the four tabs of the settings modal (LB-780, feat.settings-app), drawn as the enterprise
 // chat app draws them; Skills is in SkillsTab.tsx. General saves (LB-629): the profile on the
 // person's own row, the company name for a legal admin. Connectors shows each connection's real
-// state, and SharePoint's Connect opens the platform's connect page. Download, on the Add-In card,
+// state: SharePoint and DocuSign are the organization's, Outlook each person's own, whose Connect
+// opens the platform's connect page (dec.2026-11-16.connector-levels). Download, on the Add-In card,
 // saves the Word add-in's manifest for this app's address (addInDownload.ts), with no backend.
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ADD_IN_TEXT, canMakeAddInFile, downloadAddInFile } from './addInDownload'
 import { useCompanyName } from '@/data/intakeRecords'
 import { useSaveProfileField, useUserProfile } from '@/data/userProfile'
@@ -11,9 +12,11 @@ import { useSaveSettingsField } from '@/data/saveSettings'
 import { isLegalAdmin } from '@/data/members'
 import { useSignedInUser } from '@/data/signedInUser'
 import { SIGNED_IN_UNKNOWN } from '@/data/signedInName'
-import { CONNECTORS, CONNECTOR_TEXT, organizationState, sharePointState, type ConnectorKey, type ConnectorState } from '@/data/connectors'
+import { CONNECTORS, CONNECTOR_TEXT, organizationState, personState, type ConnectorKey, type ConnectorState } from '@/data/connectors'
 import { useOrganizationConnections } from '@/data/organizationConnections'
-import { useSharePoint } from '@/clavia/chat/useSharePoint'
+import { OUTLOOK_APP_NAME } from '@/data/ownConnection'
+import { useOwnConnection } from '@/clavia/shared/useOwnConnection'
+import { useSettingsModal } from '@/clavia/settings/settingsStore'
 
 const CDN = 'https://assets.unifyapps.com/images'
 
@@ -178,8 +181,9 @@ export function GeneralTab({ name }: { name: string }) {
   )
 }
 
-// Outlook and DocuSign are the organization's connections, SharePoint each person's own
-// (feat.settings-app.scope.connectors); the rules are in data/connectors.ts
+// SharePoint and DocuSign are the organization's connections, Outlook each person's own
+// (feat.settings-app.scope.connectors, dec.2026-11-16.connector-levels); the rules are in
+// data/connectors.ts
 function ConnectorStatus({ state, onConnect }: { state: ConnectorState; onConnect?: () => void }) {
   if (state === 'connected')
     return (
@@ -205,9 +209,14 @@ const CONNECTOR_LINE: Partial<Record<ConnectorState, string>> = {
 
 export function ConnectorsTab() {
   const organization = useOrganizationConnections(true)
-  const sp = useSharePoint(true, { token: false })
-  const stateOf = (key: ConnectorKey): ConnectorState =>
-    key === 'sharepoint' ? sharePointState({ loading: sp.ownLoading, connection: sp.own }) : organizationState(key, organization)
+  const outlook = useOwnConnection(OUTLOOK_APP_NAME, true)
+  const stateOf = (key: ConnectorKey): ConnectorState => (key === 'outlook' ? personState(outlook.own) : organizationState(key, organization))
+  // Connect SharePoint elsewhere in the app opens this tab on SharePoint's row
+  const pointAt = useSettingsModal((s) => s.row)
+  const pointed = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    pointed.current?.scrollIntoView?.({ block: 'nearest' })
+  }, [pointAt])
 
   return (
     <div className="sm-connectors">
@@ -219,8 +228,15 @@ export function ConnectorsTab() {
         {CONNECTORS.map((c) => {
           const state = stateOf(c.key)
           const line = CONNECTOR_LINE[state]
+          const isPointed = pointAt === c.key
           return (
-            <li key={c.key} className="sm-conn" data-state={state}>
+            <li
+              key={c.key}
+              ref={isPointed ? pointed : undefined}
+              className={`sm-conn${isPointed ? ' is-pointed' : ''}`}
+              data-state={state}
+              aria-current={isPointed ? 'true' : undefined}
+            >
               <img src={`${CDN}/app-icons/${c.icon}.svg`} alt="" width={20} height={20} />
               <div className="sm-conn-t">
                 <p className="sm-conn-n">{c.name}</p>
@@ -230,7 +246,7 @@ export function ConnectorsTab() {
                   </p>
                 )}
               </div>
-              <ConnectorStatus state={state} onConnect={c.key === 'sharepoint' ? sp.connect : undefined} />
+              <ConnectorStatus state={state} onConnect={c.key === 'outlook' ? outlook.connect : undefined} />
             </li>
           )
         })}

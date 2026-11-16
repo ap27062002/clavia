@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 26. Actions: 104. Rules: 1116 (decided 643, removed 159, today 251, unknown 63). Ripple rows: 122. Part-way rows: 23. Questions: 708.
+Things: 26. Actions: 104. Rules: 1118 (decided 645, removed 159, today 251, unknown 63). Ripple rows: 122. Part-way rows: 23. Questions: 716.
 
 ## Per part
 
@@ -19,10 +19,10 @@ Things: 26. Actions: 104. Rules: 1116 (decided 643, removed 159, today 251, unkn
 | part-1-chat | 122 | 2 | 24 |
 | part-2-playbooks | 189 | 9 | 88 |
 | part-3-templates | 12 | 0 | 9 |
-| part-4-requests | 492 | 18 | 388 |
+| part-4-requests | 494 | 18 | 393 |
 | part-6-vault | 210 | 16 | 120 |
 | part-7-contracts | 18 | 14 | 7 |
-| part-9-settings | 60 | 5 | 33 |
+| part-9-settings | 60 | 5 | 36 |
 | screens | 0 | 0 | 6 |
 | conventions | 13 | 0 | 4 |
 
@@ -106,8 +106,8 @@ Things: 26. Actions: 104. Rules: 1116 (decided 643, removed 159, today 251, unkn
 | part-4-requests/legal-document/undo-suggestion.md | 5 | 0 | 0 |
 | part-4-requests/legal-document/update.md | 5 | 0 | 3 |
 | part-4-requests/legal-email/00-about.md | 3 | 0 | 5 |
-| part-4-requests/legal-email/create.md | 13 | 0 | 7 |
-| part-4-requests/legal-email/log-reply.md | 3 | 0 | 2 |
+| part-4-requests/legal-email/create.md | 15 | 0 | 11 |
+| part-4-requests/legal-email/log-reply.md | 3 | 0 | 3 |
 | part-4-requests/legal-email/mark-sent.md | 3 | 0 | 3 |
 | part-4-requests/legal-request/00-about.md | 59 | 2 | 67 |
 | part-4-requests/legal-request/delete.md | 7 | 0 | 2 |
@@ -158,7 +158,7 @@ Things: 26. Actions: 104. Rules: 1116 (decided 643, removed 159, today 251, unkn
 | part-7-contracts/obj-lb-contract-review-clause/restore-original.md | 1 | 1 | 1 |
 | part-7-contracts/obj-lb-document-version/00-about.md | 1 | 0 | 0 |
 | part-7-contracts/obj-lb-document-version/finish-review.md | 3 | 4 | 2 |
-| part-9-settings/feature-settings-app.md | 0 | 0 | 11 |
+| part-9-settings/feature-settings-app.md | 0 | 0 | 14 |
 | part-9-settings/ai-agent-user-setting/00-about.md | 3 | 1 | 3 |
 | part-9-settings/ai-agent-user-setting/save-profile-field.md | 5 | 1 | 1 |
 | part-9-settings/legal-intake-settings/00-about.md | 1 | 0 | 4 |

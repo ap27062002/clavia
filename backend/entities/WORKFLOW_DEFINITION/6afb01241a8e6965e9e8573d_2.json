@@ -3,8 +3,8 @@
   "key": "WORKFLOW_DEFINITION:6afb01241a8e6965e9e8573d",
   "entityType": "WORKFLOW_DEFINITION",
   "id": "6afb01241a8e6965e9e8573d",
-  "version": 1,
-  "cachedAt": "2026-11-16T13:24:37.449Z",
+  "version": 2,
+  "cachedAt": "2026-11-16T17:27:43.999Z",
   "source": "read",
   "ref": {
     "kind": "automation",
@@ -14,17 +14,17 @@
     "appsUsed": [],
     "createdTime": 1794834724308,
     "deleted": false,
-    "deployedVersion": 1,
+    "deployedVersion": 2,
     "deploymentState": {
-      "deployedAt": 1794834767453,
+      "deployedAt": 1794849804829,
       "deployedBy": 51870,
-      "deployedDefinitionId": "6afb014ff903903b5608f034",
-      "deploymentNotes": "Settings > Connectors: DocuSign and Outlook organization connection state, yes or no only",
+      "deployedDefinitionId": "6afb3c0cebf4345f3dcd5ff9",
+      "deploymentNotes": "Answers sharepoint (org connection at legal_intake_settings.repository.connections.sharepoint), PM 2026-11-16",
       "status": "DEPLOYED",
-      "version": 1,
-      "workflowVersion": 1
+      "version": 2,
+      "workflowVersion": 2
     },
-    "description": "Legal Brain's Settings > Connectors: whether the organization's DocuSign and Outlook connections, the ones the settings row legal_intake_settings (key default) names at signing.docusign.connectionId and outlook.connectionId, exist and are active. It reads each connection on orbit's own admin API (tenant 147) and answers only true or false for each; it never returns a token, a connection id or any detail of the connection. It refuses an anonymous caller. Variable and node logging are off so the admin API's answer is not kept in run logs.",
+    "description": "Legal Brain's Settings > Connectors: whether the organization's DocuSign, SharePoint and Outlook connections, the ones the settings row legal_intake_settings (key default) names at signing.docusign.connectionId, repository.connections.sharepoint and outlook.connectionId, exist and are active. SharePoint and DocuSign are organization connections an admin sets (PM 2026-11-16); outlook is still answered for older callers, though Email with Outlook now uses each person's own connection. It reads each connection on orbit's own admin API (tenant 147) and answers only true or false for each; it never returns a token, a connection id or any detail of the connection. It refuses an anonymous caller. Variable and node logging are off so the admin API's answer is not kept in run logs.",
     "edges": [
       {
         "fromNodeId": "n_yjuy0",
@@ -56,6 +56,13 @@
       },
       {
         "fromNodeId": "n_omaj3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_v0k1s",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_v0k1s",
         "priority": 0,
         "skip": false,
         "toNodeId": "n_ax8g2",
@@ -95,9 +102,9 @@
     "id": "6afb01241a8e6965e9e8573d",
     "lastModifiedBy": 51870,
     "lastPlatformUpdateBy": 51870,
-    "lastPlatformUpdateOn": 1794834767454,
+    "lastPlatformUpdateOn": 1794849804830,
     "lcName": "lb | organization connection status",
-    "modifiedTime": 1794834767454,
+    "modifiedTime": 1794849804830,
     "name": "LB | Organization connection status",
     "nodes": [
       {
@@ -131,6 +138,10 @@
               },
               "outlook": {
                 "title": "Outlook connected",
+                "type": "boolean"
+              },
+              "sharepoint": {
+                "title": "SharePoint connected",
                 "type": "boolean"
               }
             }
@@ -225,6 +236,10 @@
               "outlookId": {
                 "title": "Outlook connection id",
                 "type": "string"
+              },
+              "sharepointId": {
+                "title": "SharePoint connection id",
+                "type": "string"
               }
             },
             "required": [],
@@ -243,7 +258,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef ok = { String s -> s ==~ /^[A-Za-z0-9_-]{6,64}$/ ? s : 'none' }\ndef row = v('row')\ndef p = (row instanceof Map) ? (row.properties instanceof Map ? row.properties : row) : [:]\ndef signing = (p.signing instanceof Map) ? p.signing : [:]\ndef ds = (signing.docusign instanceof Map) ? signing.docusign : [:]\ndef ol = (p.outlook instanceof Map) ? p.outlook : [:]\nreturn [docusignId: ok(str(ds.connectionId)), outlookId: ok(str(ol.connectionId))]\n",
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef ok = { String s -> s ==~ /^[A-Za-z0-9_-]{6,64}$/ ? s : 'none' }\ndef row = v('row')\ndef p = (row instanceof Map) ? (row.properties instanceof Map ? row.properties : row) : [:]\ndef signing = (p.signing instanceof Map) ? p.signing : [:]\ndef ds = (signing.docusign instanceof Map) ? signing.docusign : [:]\ndef ol = (p.outlook instanceof Map) ? p.outlook : [:]\ndef repo = (p.repository instanceof Map) ? p.repository : [:]\ndef conns = (repo.connections instanceof Map) ? repo.connections : [:]\nreturn [docusignId: ok(str(ds.connectionId)), outlookId: ok(str(ol.connectionId)), sharepointId: ok(str(conns.sharepoint))]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -354,6 +369,52 @@
       },
       {
         "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ud88t-1",
+        "id": "n_v0k1s",
+        "index": 6,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/api-endpoint/admin/connection/147/{{ n_33sgb.outputs.result.sharepointId }}",
+          "baseUrl": "https://orbit.uat.unifyapps.com",
+          "httpVersion": "HTTP_2",
+          "responseContentType": "HEADER_BASED",
+          "followRedirects": "NORMAL",
+          "headersList": [
+            {
+              "key": "x-admin-authorization",
+              "value": "{{ __ENV__.outputs.current_environment_admin_token }}"
+            }
+          ],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The SharePoint connection, from orbit's own admin API",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
           "appName": "code_by_unifyapps",
           "resourceName": "code_by_unifyapps_groovy",
           "type": "APPLICATION"
@@ -363,7 +424,7 @@
         "fallbackMode": "STOP",
         "groupId": "ud88t-1",
         "id": "n_ax8g2",
-        "index": 6,
+        "index": 7,
         "inputs": {
           "output": {
             "additionalProperties": false,
@@ -382,6 +443,10 @@
               },
               "outlook": {
                 "title": "Outlook",
+                "type": "boolean"
+              },
+              "sharepoint": {
+                "title": "SharePoint",
                 "type": "boolean"
               }
             },
@@ -411,6 +476,16 @@
                 "title": "Outlook id",
                 "type": "string"
               },
+              "sp": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "SharePoint answer",
+                "type": "object"
+              },
+              "spId": {
+                "title": "SharePoint id",
+                "type": "string"
+              },
               "runCaller": {
                 "title": "Run caller",
                 "type": "string"
@@ -423,7 +498,7 @@
             "required": [],
             "type": "object"
           },
-          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\nString me = str(v('runCaller'))\nif (str(v('isAnonymous')).toLowerCase() == 'true' || !me || me == '0' || me == '-1') {\n  return [ok: 'no', message: 'Only a signed-in person can see the connections.', docusign: false, outlook: false]\n}\ndef active = { Object answer, String id ->\n  if (id == 'none' || !(answer instanceof Map)) return false\n  if (answer.deleted == true || str(answer.deleted).toLowerCase() == 'true') return false\n  def c = answer\n  if (c.connection instanceof Map) c = c.connection\n  if (str(c.id) && str(c.id) != id) return false\n  return c.active == true || str(c.active).toLowerCase() == 'true'\n}\nreturn [ok: 'yes', message: '', docusign: active(v('ds'), str(v('dsId'))), outlook: active(v('ol'), str(v('olId')))]\n",
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\nString me = str(v('runCaller'))\nif (str(v('isAnonymous')).toLowerCase() == 'true' || !me || me == '0' || me == '-1') {\n  return [ok: 'no', message: 'Only a signed-in person can see the connections.', docusign: false, outlook: false, sharepoint: false]\n}\ndef active = { Object answer, String id ->\n  if (id == 'none' || !(answer instanceof Map)) return false\n  if (answer.deleted == true || str(answer.deleted).toLowerCase() == 'true') return false\n  def c = answer\n  if (c.connection instanceof Map) c = c.connection\n  if (str(c.id) && str(c.id) != id) return false\n  return c.active == true || str(c.active).toLowerCase() == 'true'\n}\nreturn [ok: 'yes', message: '', docusign: active(v('ds'), str(v('dsId'))), outlook: active(v('ol'), str(v('olId'))), sharepoint: active(v('sp'), str(v('spId')))]\n",
           "compile_static": false,
           "captureStdOutput": false,
           "parameters": {
@@ -431,6 +506,8 @@
             "ol": "{{ n_omaj3.outputs.result }}",
             "dsId": "{{ n_33sgb.outputs.result.docusignId }}",
             "olId": "{{ n_33sgb.outputs.result.outlookId }}",
+            "sp": "{{ n_v0k1s.outputs.result }}",
+            "spId": "{{ n_33sgb.outputs.result.sharepointId }}",
             "runCaller": "{{ __RUN__.outputs.userId }}",
             "isAnonymous": "{{ __RUN__.outputs.isAnonymousUser }}"
           }
@@ -456,7 +533,7 @@
         "fallbackMode": "STOP",
         "groupId": "ud88t-1",
         "id": "n_n2ooh",
-        "index": 7,
+        "index": 8,
         "inputs": {
           "filters": [
             {
@@ -490,7 +567,7 @@
         "fallbackMode": "STOP",
         "groupId": "n_n2ooh@ud88t-1@y",
         "id": "n_hkmpf",
-        "index": 8,
+        "index": 9,
         "inputs": {
           "result": {
             "success": false,
@@ -518,13 +595,14 @@
         "fallbackMode": "STOP",
         "groupId": "ud88t-1",
         "id": "n_xcaxc",
-        "index": 9,
+        "index": 10,
         "inputs": {
           "result": {
             "success": true,
             "message": "=\"\"",
             "docusign": "{{ n_ax8g2.outputs.result.docusign }}",
-            "outlook": "{{ n_ax8g2.outputs.result.outlook }}"
+            "outlook": "{{ n_ax8g2.outputs.result.outlook }}",
+            "sharepoint": "{{ n_ax8g2.outputs.result.sharepoint }}"
           }
         },
         "options": {
@@ -553,7 +631,7 @@
       "AI Generated",
       "UnifyApps Headless"
     ],
-    "version": 1,
+    "version": 2,
     "entityType": "WORKFLOW_DEFINITION"
   }
 }

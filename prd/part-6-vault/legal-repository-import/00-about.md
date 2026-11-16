@@ -259,7 +259,7 @@ proof: none
 ```
 
 #### legal-repository-import.r.files-come-through-the-one-company-connection · SharePoint and Google Drive are reached through one company connection
-**The system shall** reach SharePoint and Google Drive only through the one company connection the platform team sets up; no person connects a source in the app; the Upload menu offers only the sources that are connected, and Upload Files alone when none is; and every Legal user picks files through the company account, in Microsoft's or Google's own picker.
+**The system shall** reach SharePoint and Google Drive only through the one company connection the platform team sets up; no person connects a source in the app; the Upload menu offers Google Drive only while it is connected, and always offers SharePoint, which, while the organization's SharePoint is not connected, opens Settings › Connectors on the SharePoint row instead of a picker or a connect page; and every Legal user picks files through the company account, in Microsoft's or Google's own picker.
 
 ```rule
 id: legal-repository-import.r.files-come-through-the-one-company-connection
@@ -270,15 +270,16 @@ states: []
 status: decided
 decision: dec.2026-11-12.one-company-connection
 questions: []
-examples: [legal-repository-import.x.google-drive-not-connected]
+examples: [legal-repository-import.x.google-drive-not-connected, legal-repository-import.x.sharepoint-not-connected-opens-settings]
 proofs: []
 sources:
   - pm:request-2026-11-12-repository.md "One company connection"
   - pm:request-2026-11-12-repository.md "This would be handled by us from the platform"
   - pm:request-2026-11-12-repository.md "then one item per connected source:"
+  - pm:request-2026-11-16-connector-levels.md "Whenever I click on connect SharePoint, I should be instead navigated to that settings page"
 ```
 
-dec.2026-11-12.one-company-connection records it. So every Legal user can pick any file the company account can open; what that account reaches is
+dec.2026-11-12.one-company-connection records it, and dec.2026-11-16.connector-levels makes the same organization connection the chat's too, with SharePoint always on the menu. So every Legal user can pick any file the company account can open; what that account reaches is
 the platform team's choice. The request's own connect dialog is gone.
 
 ```example
@@ -292,6 +293,20 @@ when: a Legal user opens Upload
 then:
   - the menu offers Upload Files and, under Add from, SharePoint only
   - nothing asks the person to connect anything
+proof: none
+```
+
+```example
+id: legal-repository-import.x.sharepoint-not-connected-opens-settings
+rules: [legal-repository-import.r.files-come-through-the-one-company-connection]
+case: outside
+states: []
+given:
+  - no admin has set up the organization's SharePoint connection
+when: Ravi, a Legal Junior, opens Upload and picks SharePoint under Add from
+then:
+  - no picker and no connect page opens; Settings opens on Connectors with the SharePoint row shaded, reading Not connected and Ask your admin to set this up.
+  - read back: no import is made and the Repository list is unchanged
 proof: none
 ```
 

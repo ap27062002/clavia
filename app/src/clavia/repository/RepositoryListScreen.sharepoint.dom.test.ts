@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
 // LB-731 (parent LB-727): the Repository's Upload menu brings in files from SharePoint, on the
-// signed-in person's own connection, exactly as the chat composer's "+" menu does
-// (useSharePoint.ts, LB-478). The row is shown with no gate on Import status (legal-repository-
-// import.add-from-connection.r.the-picker-opens-on-the-company-connection is carried here by the
-// person's own connection instead; see the PR's "Book rows to carry in"): Connect SharePoint,
-// greyed "SharePoint isn't available", or the picker, SHAREPOINT_ROW_TEXT's three states.
+// organization's connection, exactly as the chat composer's "+" menu does (useSharePoint.ts,
+// legal-repository-import.add-from-connection.r.the-picker-opens-on-the-company-connection,
+// dec.2026-11-16.connector-levels): Settings › Connectors when the organization has none,
+// greyed "SharePoint isn't available", or the picker.
 //
 // Proved through the real Upload menu and the real uploader (RepositoryUploadsProvider), with
 // only the backend calls, the file transport and the picker's own protocol mocked: a mocked pick
@@ -84,7 +83,7 @@ vi.mock('@unifyapps/app-builder-sdk/hooks/upload', () => ({
   }),
 }))
 
-// the person's own SharePoint connection (useSharePoint.ts): each test drives its own row
+// the organization's SharePoint connection (useSharePoint.ts): each test drives its own row
 vi.mock('@/clavia/chat/useSharePoint', () => ({
   useSharePoint: () => sharePointRowMock(),
 }))
@@ -160,9 +159,9 @@ const uploadButton = () => [...host.querySelectorAll<HTMLButtonElement>('button'
 // PopMenu's items render through a portal straight onto document.body, outside `host`
 const menuItem = (label: string) => [...document.body.querySelectorAll<HTMLButtonElement>('.menu-item')].find((b) => b.textContent?.trim() === label)
 
-describe("the Repository's Upload menu, SharePoint on the person's own connection (LB-731)", () => {
+describe("the Repository's Upload menu, SharePoint on the organization's connection (LB-731)", () => {
   it('connected: the item is enabled, and a confirmed pick reaches add-files with source "sharepoint"', async () => {
-    sharePointRowMock.mockReturnValue({ row: 'add', baseUrl: 'https://contoso.sharepoint.com', refetchToken: async () => 'token', connect: vi.fn(), own: 'found', ownLoading: false })
+    sharePointRowMock.mockReturnValue({ row: 'add', baseUrl: 'https://contoso.sharepoint.com', refetchToken: async () => 'token', connect: vi.fn() })
     addFilesMock.mockResolvedValue({ ok: true, batch: 'b-sp', imports: [], count: 1 })
     await mount()
 
@@ -182,9 +181,9 @@ describe("the Repository's Upload menu, SharePoint on the person's own connectio
     expect(host.textContent).toContain('Importing 1 file from SharePoint')
   })
 
-  it('not connected: the row still reads SharePoint, and clicking it connects rather than opening a picker', async () => {
+  it('the organization has none: the row still reads SharePoint, and clicking it opens Settings rather than a picker', async () => {
     const connect = vi.fn()
-    sharePointRowMock.mockReturnValue({ row: 'connect', baseUrl: undefined, refetchToken: async () => undefined, connect, own: 'none', ownLoading: false })
+    sharePointRowMock.mockReturnValue({ row: 'connect', baseUrl: undefined, refetchToken: async () => undefined, connect })
     await mount()
 
     await act(async () => uploadButton().click())
@@ -197,19 +196,19 @@ describe("the Repository's Upload menu, SharePoint on the person's own connectio
     expect(addFilesMock).not.toHaveBeenCalled()
   })
 
-  it('the connection-auth automation itself is not deployed: no SharePoint row at all', async () => {
-    sharePointRowMock.mockReturnValue({ row: 'hidden', baseUrl: undefined, refetchToken: async () => undefined, connect: vi.fn(), own: 'none', ownLoading: false })
+  it('while the organization connection is read: a greyed SharePoint row, never Connect SharePoint', async () => {
+    sharePointRowMock.mockReturnValue({ row: 'loading', baseUrl: undefined, refetchToken: async () => undefined, connect: vi.fn() })
     await mount()
 
     await act(async () => uploadButton().click())
     expect(menuItem('Connect SharePoint')).toBeUndefined()
-    expect(menuItem('Add from SharePoint')).toBeUndefined()
-    expect(menuItem('SharePoint')).toBeUndefined()
-    expect(menuItem("SharePoint isn’t available")).toBeUndefined()
+    const item = menuItem('Add from SharePoint')
+    expect(item).toBeTruthy()
+    expect(item!.getAttribute('aria-disabled')).toBe('true')
   })
 
   it('a connection with no usable token: greyed "SharePoint isn’t available"', async () => {
-    sharePointRowMock.mockReturnValue({ row: 'unavailable', baseUrl: undefined, refetchToken: async () => undefined, connect: vi.fn(), own: 'found', ownLoading: false })
+    sharePointRowMock.mockReturnValue({ row: 'unavailable', baseUrl: undefined, refetchToken: async () => undefined, connect: vi.fn() })
     await mount()
 
     await act(async () => uploadButton().click())

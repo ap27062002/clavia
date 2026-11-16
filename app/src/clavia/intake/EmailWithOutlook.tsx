@@ -16,6 +16,7 @@ import type { IntakeDocument } from '@/clavia/data/intake'
 import type { EmailAttachment, EmailCreateResult, EmailRecipient } from '@/data'
 import outlook from '@/clavia/icons/brand/outlook.svg'
 import { openWaitingTab } from '@/lib/waitingTab'
+import { emailRefusalText } from '@/data/ownConnection'
 
 const titleOf = (d: IntakeDocument) => d.title.replace(/\.(docx?|pdf|txt|md)$/i, '')
 
@@ -136,7 +137,7 @@ export default function EmailWithOutlook({
       else onClose()
     } else {
       win.close()
-      setError(res?.error || 'Could not open it in Outlook. Try again.')
+      setError(emailRefusalText(res, 'Could not open it in Outlook. Try again.'))
     }
   }
 

@@ -30,33 +30,6 @@ export async function lookup(body: unknown): Promise<Record<string, unknown>[]> 
   return (answer.response?.objects ?? []).map((o) => o.properties ?? {})
 }
 
-/** The platform automations the + menu depends on. */
-export const PLATFORM_AUTOMATION = {
-  // what the enterprise chat asks for SharePoint: it answers the token on top
-  // (`accessToken`); the older CONNECTION_AUTH_DETAILS answers none for SharePoint
-  connectionAuthMore: 'CONNECTION_AUTH_MORE_DETAILS',
-  connectionAuth: 'CONNECTION_AUTH_DETAILS',
-} as const
-
-/** A platform automation deployed on this tenant, or null when there is none. */
-export function usePlatformAutomation(type: string, enabled = true) {
-  return useQuery({
-    queryKey: ['platform-automation', type],
-    enabled,
-    staleTime: Infinity,
-    queryFn: async () => {
-      const [found] = await lookup({
-        type: 'ByQuery',
-        lookupType: 'ENTITY',
-        options: { entity_type: 'platform_automation' },
-        filter: { op: 'EQUAL', field: 'properties_type', values: [type] },
-      })
-      const id = found?.automationId
-      return typeof id === 'string' && id ? { automationId: id } : null
-    },
-  })
-}
-
 /** The agent's standard-action records, name → enabled; undefined while being read. */
 export function useAgentStandardTools(agentId: string | undefined) {
   const { data } = useQuery({

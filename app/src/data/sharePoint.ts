@@ -1,15 +1,15 @@
 // Add from SharePoint, as the enterprise chat's composer does it
 // (request-2026-10-31-composer-plus-menu; www carbon MessageInput AddAttachment:
-// useConnection, SharePointMenuItem, SharePointPickerModal, sharePointFiles,
-// normalizeSharePointTenant):
+// SharePointMenuItem, SharePointPickerModal, sharePointFiles, normalizeSharePointTenant), on the
+// ORGANIZATION's SharePoint connection (dec.2026-11-16.connector-levels):
 //
-// - the signed-in person's own active `microsoft_sharepoint` connection is found, and its
-//   token read through the platform's connection-auth automation;
-// - no connection: the row reads "Connect SharePoint" and opens the platform's connect
-//   page in a popup, served on the app's own routes (LB-478); a connection whose domain is
-//   not a SharePoint tenant: the row is greyed;
-// - a connection the platform gives no token for: the row is greyed "SharePoint isn’t
-//   available", never "Connect SharePoint", so no click makes another connection (LB-478);
+// - whether the organization's connection exists and is active is read by
+//   `LB | Organization connection status`, and its token by `LB | SharePoint connection token`;
+//   no person has, or makes, a SharePoint connection of their own;
+// - not connected: the row reads "Connect SharePoint" and opens Settings › Connectors on the
+//   SharePoint row, which says to ask the admin; no connect page is offered anywhere;
+// - a connection the platform gives no token for, or a status that could not be read: the row
+//   is greyed "SharePoint isn’t available"; a domain that is not a SharePoint tenant: greyed;
 // - otherwise Microsoft's file picker (v8) opens on that tenant, and each picked file's
 //   details are read, checked like a local pick, downloaded and attached.
 //
@@ -31,91 +31,9 @@ export const SHAREPOINT_TEXT = {
   uploadFailed: 'Upload failed, please try again',
 } as const
 
-// ─── the connection ───────────────────────────────────────────────────────
+// ─── the token ────────────────────────────────────────────────────────────
 
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
-
-/**
- * One row of the platform's CONNECTION lookup. Its fields sit at the top of each object,
- * not under `properties` as an ENTITY lookup's do (LB-478).
- */
-export interface ConnectionRow {
-  id?: unknown
-  name?: unknown
-  appName?: unknown
-  active?: unknown
-  ownerUserId?: unknown
-}
-
-/** The rows of a CONNECTION lookup's answer, read where the platform puts them. */
-export function readConnectionRows(answer: unknown): ConnectionRow[] {
-  const objects = (answer as { response?: { objects?: unknown } } | null)?.response?.objects
-  return Array.isArray(objects) ? objects.filter(isRecord) : []
-}
-
-export const CONNECTION_PAGE_SIZE = 50
-/** A stop for a lookup that keeps answering full pages: 1,000 rows. */
-export const CONNECTION_MAX_PAGES = 20
-
-/**
- * One page of the signed-in person's own active SharePoint connections, as useConnection's
- * filter asks for them (oUId = the user, appName, active). The lookup matches `oUId` only
- * as a number: the user id as text finds nothing, so a numeric id is sent as a number.
- */
-export function ownConnectionsQuery(userId: string, offset: number, limit = CONNECTION_PAGE_SIZE) {
-  return {
-    type: 'ByQuery',
-    lookupType: 'CONNECTION',
-    options: {},
-    filter: {
-      op: 'AND',
-      values: [
-        { field: 'oUId', op: 'EQUAL', values: [/^\d+$/.test(userId) ? Number(userId) : userId] },
-        { field: 'appName', op: 'EQUAL', values: [SHAREPOINT_APP_NAME] },
-        { field: 'active', op: 'EQUAL', values: [true] },
-      ],
-    },
-    page: { limit, offset },
-  }
-}
-
-/**
- * The signed-in person's own active SharePoint connection, as useConnection's filter picks
- * it (oUId = the user, appName, active). A connection someone else owns is never theirs,
- * even when it is shared with them.
- */
-export function ownConnection(rows: readonly ConnectionRow[], userId: string | undefined) {
-  if (!userId) return undefined
-  const row = rows.find(
-    (r) =>
-      r.appName === SHAREPOINT_APP_NAME &&
-      r.active === true &&
-      r.ownerUserId != null &&
-      String(r.ownerUserId) === userId &&
-      typeof r.id === 'string',
-  )
-  return row ? { id: row.id as string, name: typeof row.name === 'string' ? row.name : '' } : undefined
-}
-
-/**
- * Reads page after page until the person's own connection turns up or a page comes back
- * short, so it is found however many connections the tenant holds. Each row is checked
- * again here, so a lookup that ignored the owner filter still never hands back someone
- * else's connection.
- */
-export async function findOwnConnection(
-  readPage: (offset: number, limit: number) => Promise<readonly ConnectionRow[]>,
-  userId: string | undefined,
-  limit = CONNECTION_PAGE_SIZE,
-) {
-  if (!userId) return undefined
-  for (let page = 0; page < CONNECTION_MAX_PAGES; page++) {
-    const rows = await readPage(page * limit, limit)
-    const found = ownConnection(rows, userId)
-    if (found || rows.length < limit) return found
-  }
-  return undefined
-}
 
 export type ConnectionAuth = {
   accessToken?: string
@@ -151,59 +69,34 @@ export const getSharePointBaseUrl = (domain: string | undefined) => {
 }
 
 /** The menu row the connection's state calls for (SharePointMenuItem). */
-export type SharePointRow = 'hidden' | 'loading' | 'connect' | 'unavailable' | 'misconfigured' | 'add'
+export type SharePointRow = 'loading' | 'connect' | 'unavailable' | 'misconfigured' | 'add'
 
 /**
- * `connection`: 'none' only when the lookup answered that the person has none; a lookup
- * that failed is 'failed'. Only 'none' offers Connect SharePoint: a connection that exists
- * but yields no token (the platform's auth step answering without credentials), or one we
- * could not look for, is "SharePoint isn’t available", so a click never makes another one.
+ * `organization`: what `LB | Organization connection status` answered for SharePoint;
+ * 'not-connected' only when it answered no. Only then is Connect SharePoint offered, and it
+ * opens Settings › Connectors, never a connect page. A connection that yields no token, or a
+ * status we could not read, is "SharePoint isn’t available".
  */
 export function sharePointRow(s: {
-  authMissing: boolean
   loading: boolean
-  connection: 'none' | 'found' | 'failed'
+  organization: 'connected' | 'not-connected' | 'failed'
   token: string | undefined
   baseUrl: string | undefined
 }): SharePointRow {
-  if (s.authMissing) return 'hidden'
   if (s.loading) return 'loading'
-  if (s.connection === 'none') return 'connect'
-  if (s.connection === 'failed' || !s.token) return 'unavailable'
+  if (s.organization === 'not-connected') return 'connect'
+  if (s.organization === 'failed' || !s.token) return 'unavailable'
   if (!s.baseUrl) return 'misconfigured'
   return 'add'
 }
 
 /** The words each drawn row reads. */
-export const SHAREPOINT_ROW_TEXT: Record<Exclude<SharePointRow, 'hidden'>, string> = {
+export const SHAREPOINT_ROW_TEXT: Record<SharePointRow, string> = {
   loading: SHAREPOINT_TEXT.add,
   connect: SHAREPOINT_TEXT.connect,
   unavailable: SHAREPOINT_TEXT.unavailable,
   misconfigured: SHAREPOINT_TEXT.misconfigured,
   add: SHAREPOINT_TEXT.add,
-}
-
-// ─── connecting ───────────────────────────────────────────────────────────
-
-/** What the platform's connect popup posts to its opener once a connection exists. */
-export const CONNECTION_CREATED_EVENT_TYPE = 'UAEvent:ConnectionCreated'
-export const OAUTH_CHANNEL = 'ua-oauth'
-
-/**
- * The connect popup for an app: the platform's connect page, which the app serves itself from
- * the SDK at /runtime-auth/new/:appName (App.tsx), so it runs on the app's own host under the
- * person's app session. `appRoot` is the app's origin and mount path, with no trailing slash.
- */
-export function connectUrl(appRoot: string, appName: string): string {
-  const url = new URL(`${appRoot}/runtime-auth/new/${appName}`)
-  url.searchParams.append('runTimeConnection', JSON.stringify({ name: appName, authType: 'OAUTH' }))
-  return url.toString()
-}
-
-export function readConnectionCreated(data: unknown): { id: string; name: string } | undefined {
-  const d = data as { type?: unknown; connection?: { id?: unknown; name?: unknown } } | null
-  if (!d || d.type !== CONNECTION_CREATED_EVENT_TYPE || typeof d.connection?.id !== 'string') return undefined
-  return { id: d.connection.id, name: typeof d.connection.name === 'string' ? d.connection.name : '' }
 }
 
 // ─── the picker (Microsoft file picker v8) ────────────────────────────────

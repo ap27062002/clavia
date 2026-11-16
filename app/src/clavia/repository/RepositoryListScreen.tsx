@@ -263,21 +263,21 @@ function Head({
   const input = useRef<HTMLInputElement>(null)
   const busy = isProcessing(uploads?.card)
   const ready = !!uploads?.ready && !busy
-  // the signed-in person's own SharePoint connection, exactly as the chat composer's "+" menu
-  // reads it (useSharePoint.ts, LB-478); read only while the Upload menu is open. Dev direction
-  // (Sujal, 16 Nov): the Repository picks on the person's own connection, not the company one
-  // (see the PR's "Book rows to carry in").
+  // the organization's SharePoint connection, exactly as the chat composer's "+" menu reads it
+  // (useSharePoint.ts; legal-repository-import.r.files-come-through-the-one-company-connection,
+  // dec.2026-11-16.connector-levels); read only while the Upload menu is open
   const sp = useSharePoint(!!anchor)
   const items: MenuEntry[] = [
     // the computer's own file chooser, straight away (screen.repository-upload-menu.upload-files)
     { label: 'Upload Files', icon: 'upload', run: () => input.current?.click() },
   ]
-  // "Add from": SharePoint, on the person's own connection (connect, greyed unavailable, or the
-  // picker, the chat's own three states); Google Drive is not built in this slice (LB-730). Under
-  // the "Add from" head the row reads just "SharePoint" whether it connects or picks (Sujal, 16 Nov);
-  // a greyed row keeps the chat's words, so the reason shows.
+  // "Add from": SharePoint, on the organization's connection: the picker, greyed unavailable, or,
+  // with no organization connection, Settings › Connectors on the SharePoint row (never a connect
+  // page). Google Drive is not built in this slice (LB-730). Under the "Add from" head the row
+  // reads just "SharePoint" whether it picks or opens Settings (Sujal, 16 Nov); a greyed row keeps
+  // the chat's words, so the reason shows.
   const drives = [
-    sp.row !== 'hidden' && {
+    {
       label: sp.row === 'add' || sp.row === 'connect' ? 'SharePoint' : SHAREPOINT_ROW_TEXT[sp.row],
       img: sharepointLogo,
       disabled: sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured',

@@ -161,8 +161,8 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Undo an applied suggestion on a request's document](part-4-requests/legal-document/undo-suggestion.md) | legal-document.undo-suggestion | action | draft | 5 | 0 | 0 |
 | [Rename a document or one of its versions](part-4-requests/legal-document/update.md) | legal-document.update | action | today | 5 | 0 | 3 |
 | [Legal email](part-4-requests/legal-email/00-about.md) | legal-email | thing | draft | 3 | 0 | 5 |
-| [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 13 | 0 | 7 |
-| [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 2 |
+| [Draft and hand a document email to Outlook](part-4-requests/legal-email/create.md) | legal-email.create | action | draft | 15 | 0 | 11 |
+| [Log a counterparty's reply on the request's thread](part-4-requests/legal-email/log-reply.md) | legal-email.log-reply | action | draft | 3 | 0 | 3 |
 | [Mark an email sent once Outlook's own Sent Items shows it went](part-4-requests/legal-email/mark-sent.md) | legal-email.mark-sent | action | draft | 3 | 0 | 3 |
 | [Legal request](part-4-requests/legal-request/00-about.md) | legal-request | thing | draft | 59 | 2 | 67 |
 | [Delete a request for good](part-4-requests/legal-request/delete.md) | legal-request.delete | action | draft | 7 | 0 | 2 |
@@ -231,7 +231,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 11 |
+| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 14 |
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [A person's profile (the enterprise chat app's user setting)](part-9-settings/ai-agent-user-setting/00-about.md) | ai-agent-user-setting | thing | draft | 3 | 1 | 3 |
 | [Save my full name, what Clavia calls me, or my instructions](part-9-settings/ai-agent-user-setting/save-profile-field.md) | ai-agent-user-setting.save-profile-field | action | draft | 5 | 1 | 1 |
@@ -512,6 +512,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Anyone signed in adds a skill; only its author changes or deletes it](decisions/dec.2026-11-16.anyone-adds-a-skill-only-its-author-changes-it.md) | dec.2026-11-16.anyone-adds-a-skill-only-its-author-changes-it | decision | agreed | 0 | 0 | 0 |
 | [Apply never accepts another author's tracked changes; they stay marked, so Undo puts the clause back exactly](decisions/dec.2026-11-16.apply-leaves-their-changes-as-they-are.md) | dec.2026-11-16.apply-leaves-their-changes-as-they-are | decision | agreed | 0 | 0 | 0 |
 | [Clavia's built-in skills and hidden rows stay out of Settings › Skills](decisions/dec.2026-11-16.clavia-built-in-skills-stay-out-of-settings.md) | dec.2026-11-16.clavia-built-in-skills-stay-out-of-settings | decision | agreed | 0 | 0 | 0 |
+| [SharePoint and DocuSign are the organization's connections, and Outlook is each person's own](decisions/dec.2026-11-16.connector-levels.md) | dec.2026-11-16.connector-levels | decision | agreed | 0 | 0 | 0 |
 | [The Due filter has a No due date option, last](decisions/dec.2026-11-16.intake-due-filter-has-no-due-date-last.md) | dec.2026-11-16.intake-due-filter-has-no-due-date-last | decision | agreed | 0 | 0 | 0 |
 | [The Intake list keeps its sort in the address, with the view, the filters and the search](decisions/dec.2026-11-16.intake-list-keeps-its-sort-in-the-address.md) | dec.2026-11-16.intake-list-keeps-its-sort-in-the-address | decision | agreed | 0 | 0 | 0 |
 | [Assigned to and Submitted by end with Other people, for people who are not app users](decisions/dec.2026-11-16.intake-people-filters-end-with-other-people.md) | dec.2026-11-16.intake-people-filters-end-with-other-people | decision | agreed | 0 | 0 | 0 |

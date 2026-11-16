@@ -104,7 +104,6 @@ Kinds that run this action:
 
 ## 8. Where the screen says something else
 
-- screen.repository-upload-menu.sharepoint shows: SharePoint, under Add from. What really happens: not built yet, so nothing shows today; once built, Microsoft's picker opens on the company connection; shown only while the platform has SharePoint connected (rule [legal-repository-import.r.files-come-through-the-one-company-connection](../part-6-vault/legal-repository-import/00-about.md)).
 - screen.repository-upload-menu.google-drive shows: Google Drive, under Add from. What really happens: not built yet, so nothing shows today; once built, Google's picker opens on the company connection; shown only while the platform has Google Drive connected (rule [legal-repository-import.r.files-come-through-the-one-company-connection](../part-6-vault/legal-repository-import/00-about.md)).
 - screen.repository-sharepoint-picker.confirm shows: Importing N files from <source>, the corner card's title. What really happens: not built yet, so nothing shows today; once built, N counts the accepted files copied in, not the folders or other files picked (rule [legal-repository-import.add-from-connection.r.what-a-folders-other-files-show](../part-6-vault/legal-repository-import/add-from-connection.md)).
 

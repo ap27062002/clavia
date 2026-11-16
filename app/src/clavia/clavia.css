@@ -3469,6 +3469,10 @@ body[data-bare] .br-pane { display: none; }
 /* off (an old PDF comparison, or a run in progress): it reads as off (LB-194) */
 .rqp-tool--word:disabled { opacity: .45; cursor: default; }
 .rqp-tool--word:disabled:hover { background: var(--surface); border-color: var(--line); }
+/* an icon tool that is off (Email with Outlook with no Outlook connection): the coloured icon greys out so it reads as off */
+.rqp-tool--icon:disabled { cursor: not-allowed; }
+.rqp-tool--icon:disabled:hover { background: var(--surface); border-color: var(--line); color: var(--text-soft); }
+.rqp-tool--icon:disabled img, .rqp-tool--icon:disabled svg { opacity: .4; filter: grayscale(1); }
 .rqp-bar-t--one { flex-direction: row; align-items: center; gap: 8px; }
 .rqp-bar-t--one .rqp-docsw { margin: 0 0 0 -5px; }
 .rqp-bar-t--one .rqp-ver { margin: 0; height: 24px; padding: 0 4px 0 2px; align-self: center; }

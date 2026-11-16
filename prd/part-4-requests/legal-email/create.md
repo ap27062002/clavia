@@ -26,9 +26,10 @@ old_ids: []
 ## 1. What it does
 Built 2026-11-01: the dialog is the app's
 (fe:clavia/intake/EmailWithOutlook.tsx), and Open in Outlook calls `Legal Email | Create`
-(be:6ae729e16db84f2d754854ee). For now every draft goes to one test mailbox named in
-`legal_intake_settings.outlook`, not the signed-in person's own: each lawyer connecting their own
-Outlook is a later scope. The request's assignee or a legal admin opens the Email with Outlook modal
+(be:6ae729e16db84f2d754854ee). Since 2026-11-16 the draft is made through the signed-in person's
+own Outlook connection, in their own mailbox, and the button is off until they have one
+(dec.2026-11-16.connector-levels); until then every draft went to one test mailbox named in
+`legal_intake_settings.outlook`. The request's assignee or a legal admin opens the Email with Outlook modal
 from a document's viewer toolbar, ticks which documents to attach and the version of each, and
 presses Open in Outlook on that one page. This writes one `legal-email` row, creates a draft in the
 mailbox over Microsoft Graph with only those files attached, opens it in a new tab, and logs a
@@ -675,6 +676,86 @@ each a client-side fix with no write of its own; they are decided build items un
 owed by this page the same way the toast and the banner above are, and are not repeated here as
 their own EARS blocks because none of them changes what this book's rules say is stored.
 
+#### legal-email.create.r.off-without-an-own-outlook-connection · Email with Outlook is off until the person has an Outlook connection of their own
+**While** the signed-in person has no active Outlook connection of their own, **the system shall** show the Email with Outlook button greyed and doing nothing, with the tooltip Connect Outlook in Settings first. on hover; **while** that connection is being read, or could not be read, it **shall** keep the button off with a tooltip saying so, and **shall** turn it on when the person's own active connection is found.
+
+```rule
+id: legal-email.create.r.off-without-an-own-outlook-connection
+ears: state
+uses: []
+cases: [not-found, call-fails]
+states: []
+status: decided
+decision: dec.2026-11-16.connector-levels
+questions: [q.legal-email-no-own-outlook-connection]
+examples: [legal-email.create.x.no-outlook-connection-greys-the-button]
+proofs: []
+sources:
+  - pm:request-2026-11-16-connector-levels.md "disable email with Outlook button if connection is not connected"
+  - pm:answers.md "Disable + tooltip: with no active Outlook connection of the person's own, Email with Outlook is greyed and does nothing"
+  - fe:data/ownConnection.ts "connectFirst: 'Connect Outlook in Settings first.',"
+```
+
+The person connects Outlook on Settings › Connectors (feat.settings-app.step.connect-my-outlook,
+screen.settings.connectors-connect). Only the person's own connection counts: a connection someone
+else owns, even one shared with them, never turns the button on
+(fe:data/ownConnection.ts "A connection someone else owns").
+
+```example
+id: legal-email.create.x.no-outlook-connection-greys-the-button
+rules: [legal-email.create.r.off-without-an-own-outlook-connection]
+case: not-found
+states: []
+given:
+  - Roger is RQ-1050's assignee and has never connected Outlook
+when: Roger opens the Mutual NDA on RQ-1050 and points at Email with Outlook
+then:
+  - the button is greyed, and a tooltip reads Connect Outlook in Settings first.
+  - a click opens nothing and writes nothing
+  - Roger opens Settings › Connectors, presses Connect on Outlook and connects his mailbox; back on RQ-1050 Email with Outlook is on
+  - read back: RQ-1050's Activity tab has no new line until he presses Open in Outlook
+proof: none
+```
+
+#### legal-email.create.r.the-draft-is-made-in-the-persons-own-mailbox · The draft is made through the person's own Outlook connection
+**When** a person presses Open in Outlook, **the system shall** make, read and attach the draft through that person's own active Outlook connection, in their own mailbox, and never through the organization's or anyone else's; **if** the person has no such connection at that moment, **then the system shall** refuse with Connect Outlook in Settings first. Nothing was sent. and write nothing.
+
+```rule
+id: legal-email.create.r.the-draft-is-made-in-the-persons-own-mailbox
+ears: event
+uses: [legal-email.f.created-by]
+cases: [who-may, outside, changed-while-open]
+states: []
+status: decided
+decision: dec.2026-11-16.connector-levels
+questions: [q.legal-email-whose-mailbox]
+examples: [legal-email.create.x.the-connection-went-away]
+proofs: []
+sources:
+  - pm:answers.md "Own mailbox: a draft is made, read and attached through the signed-in person's own Outlook connection"
+  - pm:request-2026-11-16-connector-levels.md "Outlook will be user level"
+  - fe:data/ownConnection.ts "notConnected: 'Connect Outlook in Settings first. Nothing was sent.',"
+```
+
+`Legal Email | Create` answers the refusal with the code `outlook-not-connected`; the modal shows
+the words above for that code and the server's own words for its other refusals
+(`outlook-wrong-account`, `outlook-reconnect`, `outlook-consent`).
+
+```example
+id: legal-email.create.x.the-connection-went-away
+rules: [legal-email.create.r.the-draft-is-made-in-the-persons-own-mailbox]
+case: changed-while-open
+states: []
+given:
+  - Roger has Email with Outlook open on RQ-1050 with the Mutual NDA ticked; meanwhile his Outlook connection is removed on the platform
+when: Roger presses Open in Outlook
+then:
+  - the modal says Connect Outlook in Settings first. Nothing was sent.
+  - no draft is made in any mailbox
+  - read back: RQ-1050's Activity tab has no Draft created line
+proof: none
+```
+
 ## 3. Examples
 <!-- examples are declared inline with each rule above -->
 
@@ -693,6 +774,7 @@ None: this action reaches no part-way state.
 | id | case | rule, example or reason |
 |---|---|---|
 | legal-email.create.k.empty | empty | legal-email.create.r.the-modal-picks-documents |
+| legal-email.create.k.not-found | not-found | legal-email.create.r.off-without-an-own-outlook-connection |
 | legal-email.create.k.bad-input | bad-input | n/a: the modal takes no typed input since 2026-11-14; it offers only ticks and version picks from the request's own documents |
 | legal-email.create.k.same-time | same-time | legal-email.create.r.a-second-handoff-at-once-is-refused |
 | legal-email.create.k.copy | copy | n/a: an email is never copied; a second handoff from the same request and documents is a second, separate row |
@@ -701,12 +783,13 @@ None: this action reaches no part-way state.
 | legal-email.create.k.time | time | n/a: the draft is created at once; nothing about this action waits on a clock |
 | legal-email.create.k.part-done | part-done | legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft |
 | legal-email.create.k.call-fails | call-fails | legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft |
-| legal-email.create.k.changed-while-open | changed-while-open | n/a: every open is a fresh draft that discards earlier edits (legal-email.create.k's own modal-state rule, 1.3), so there is no open session to go stale under a write elsewhere |
+| legal-email.create.k.changed-while-open | changed-while-open | legal-email.create.r.the-draft-is-made-in-the-persons-own-mailbox |
 | legal-email.create.k.input-while-busy | input-while-busy | n/a: Open in Outlook turns off once pressed, the same as every other document control's single-flight guard |
 
 ## 7. Screen text that must match
 | id | screen control | text shown | what really happens | rule | match |
 |---|---|---|---|---|---|
+| legal-email.create.t.connect-outlook-first | screen.request-page.email-outlook | Connect Outlook in Settings first., the tooltip of the greyed button | the button does nothing until the person connects their own Outlook on Settings › Connectors | legal-email.create.r.off-without-an-own-outlook-connection | yes |
 | legal-email.create.t.open-in-outlook | screen.request-page.email-review-open-in-outlook | Open in Outlook | puts a draft in Outlook with the chosen versions attached, opens it in a new tab, and writes "Draft created" on the thread; nothing is sent | legal-email.create.r.writes-the-draft-created-line | yes |
 
 ## 8. Open questions
@@ -761,4 +844,58 @@ door: one-way
 who: the PM, Apoorva Ankit
 status: answered
 answer: yes, without a reply-by line, pm:answers.md "all these are fine but the changes need to be in bullet points and the tone needs to be formal". She took the "by <date>" line out of the message and said no to the needed-by date as the reply date. Carried by legal-email.create.r.the-draft-wording
+```
+
+```question
+id: q.legal-email-whose-mailbox
+blocks: [legal-email.create.r.the-draft-is-made-in-the-persons-own-mailbox]
+ask: Whose Outlook does Email with Outlook make, read and attach the draft through: the person's own connection, or one organization connection?
+options: [own mailbox, through the signed-in person's own Outlook connection | one organization connection, as the test mailbox today]
+recommended: own mailbox, through the signed-in person's own Outlook connection
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team, Harshal Kotti
+status: answered
+answer: own mailbox, pm:answers.md "Own mailbox: a draft is made, read and attached through the signed-in person's own Outlook connection". Carried by dec.2026-11-16.connector-levels
+```
+
+```question
+id: q.legal-email-no-own-outlook-connection
+blocks: [legal-email.create.r.off-without-an-own-outlook-connection]
+ask: What does Email with Outlook do for a person with no active Outlook connection of their own?
+options: [disable the button, with a tooltip to connect Outlook in Settings first | keep it on and open Settings › Connectors when pressed]
+recommended: disable the button, with a tooltip to connect Outlook in Settings first
+default_if_no_answer: disable the button, with a tooltip to connect Outlook in Settings first
+door: two-way
+level: main
+who: the PM team, Harshal Kotti
+status: answered
+answer: disable + tooltip, pm:answers.md "Disable + tooltip: with no active Outlook connection of the person's own, Email with Outlook is greyed and does nothing". Carried by legal-email.create.r.off-without-an-own-outlook-connection
+```
+
+```question
+id: q.legal-email-wrong-account
+blocks: [legal-email.create.r.the-draft-is-made-in-the-persons-own-mailbox]
+ask: `Legal Email | Create` refuses (outlook-wrong-account) when the Microsoft account of the person's own Outlook connection is not their platform email. Should it refuse, or make the draft in whatever mailbox they connected?
+options: [refuse, and say the connected Outlook is not their work account | allow it: the draft goes to the mailbox they connected]
+recommended: refuse, and say the connected Outlook is not their work account
+default_if_no_answer: refuse, and say the connected Outlook is not their work account
+door: one-way
+level: edge
+who: the PM team, Harshal Kotti
+status: open
+```
+
+```question
+id: q.legal-email-old-drafts-watch-through-the-org-connection
+blocks: [legal-email.create.r.the-draft-is-made-in-the-persons-own-mailbox]
+ask: Emails drafted before 2026-11-16 went to the organization's test mailbox, and their rows are still watched for sends and replies through the organization's Outlook connection for 30 days. Keep watching them that way until the 30 days end, or stop now?
+options: [keep watching them through the organization's connection until their 30 days end | stop watching them now; they stay on the thread as drafted]
+recommended: keep watching them through the organization's connection until their 30 days end
+default_if_no_answer: keep watching them through the organization's connection until their 30 days end
+door: one-way
+level: edge
+who: the PM team, Harshal Kotti
+status: open
 ```

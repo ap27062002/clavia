@@ -115,6 +115,8 @@
   margin: 0 -6px; padding: 8px 16px 8px 6px; border-radius: 12px;
 }
 .sm-conn:hover { background: #FBFAF9; }
+/* the row Connect SharePoint elsewhere points at (dec.2026-11-16.connector-levels) */
+.sm-conn.is-pointed { background: #F5F3F1; }
 .sm-conn img { flex: none; box-sizing: border-box; width: 20px; height: 22px; padding-top: 2px; }
 .sm-conn-t { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; min-height: 36px; }
 .sm-conn-n { padding: 2px 0; font-size: 13px; font-weight: 500; line-height: 16px; color: var(--sm-text); }

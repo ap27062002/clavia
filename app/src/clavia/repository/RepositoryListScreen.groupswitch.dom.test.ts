@@ -130,7 +130,7 @@ vi.mock('sonner', () => {
 // (useSharePoint.ts, which calls useSignedInUser -> a live query client this narrow screen test
 // has none of); not what this ticket tests, so it stands in as always hidden.
 vi.mock('@/clavia/chat/useSharePoint', () => ({
-  useSharePoint: () => ({ row: 'hidden' as const, baseUrl: undefined, refetchToken: async () => undefined, connect: () => undefined, own: 'none' as const, ownLoading: false }),
+  useSharePoint: () => ({ row: 'loading' as const, baseUrl: undefined, refetchToken: async () => undefined, connect: () => undefined }),
 }))
 
 const { default: RepositoryListScreen } = await import('./RepositoryListScreen')

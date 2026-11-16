@@ -203,3 +203,16 @@ who: the PM, Apoorva Ankit
 status: answered
 answer: ask the person which of the attached documents the reply's file is a new version of, rather than guessing, pm:answers.md "ask the person which of the attached documents the reply's file is a new version of, rather than guessing". The recommended option. Carried by legal-email.log-reply.r.a-docx-reply-offers-a-new-version
 ```
+
+```question
+id: q.legal-email-reply-read-through-the-senders-connection
+blocks: [legal-email.log-reply.r.matches-by-conversation-id]
+ask: Since 2026-11-16 a draft is made in the sender's own mailbox (dec.2026-11-16.connector-levels). Adding a counterparty's reply as a new version (`Legal Email | Reply To Version`) then reads that reply through the sender's own Outlook connection, for any Legal user who presses it, not only the sender. Is that allowed, or may only the sender add their own reply?
+options: [only the person who drafted the email may add its reply as a version; anyone who may act on the request may, through the sender's connection; anyone may, but the reply is read through the organization's connection]
+recommended: only the person who drafted the email may add its reply as a version
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team, Harshal Kotti
+status: open
+```

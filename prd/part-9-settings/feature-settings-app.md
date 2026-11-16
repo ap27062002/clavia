@@ -32,7 +32,7 @@ LB-629 General saves: the profile on each person's own row, and the company name
 | feat.settings-app.scope.general | in | General: the person's avatar, their full name and the name the app should call them, and standing instructions for every chat, each saved per person on their own profile row when the box is left (ai-agent-user-setting.save-profile-field); and the company name (feat.settings-app.scope.the-company-name-lands-here). The app's language and the workspace name were taken out on 2026-11-16. That the chat reads the name and the instructions is not built yet (ai-agent-user-setting.r.the-chat-reads-the-profile) | the first tab, as she gave it, less what Harshal Kotti took out; the profile is kept as the enterprise chat app keeps it (dec.2026-11-16.the-profile-is-kept-on-the-enterprise-chat-record) | pm:request-2026-11-14-settings-phase-1.md "Profile: your avatar, full name, and the name you want Unify to call you" · pm:request-2026-11-16-settings-general.md "Check from the enterprise search app" |
 | feat.settings-app.scope.the-company-name-lands-here | in | that General is where the company name of her answer of 2026-11-03 lives, the one S-05 put in Settings › General for an admin to edit: a legal admin changes it there, and everyone else sees it disabled (legal-intake-settings.save-company) | it closes something already owed rather than opening it: legal-request.r.the-company-name-comes-from-settings-general was withdrawn with the DocuSign handoff, and the editor is now built (dec.2026-11-16.who-may-change-settings-general) | pm:request-2026-11-14-settings-phase-1.md "a form to input workspace name and company name" · pm:answers.md "the company name comes from Settings › General, editable by legal admins" |
 | feat.settings-app.scope.memory | out | Memory: a switch, on, that lets the app remember what is useful from chats and projects; a Start Import button that brings memory over from another assistant; the list of what is remembered; and a box to say what to change or remove | the second tab, as she gave it. Harshal Kotti took it out of Clavia on 2026-11-16; it never saved anything, so nothing is lost | pm:request-2026-11-16-settings-general.md "remove the usage and memory tab" |
-| feat.settings-app.scope.connectors | in | Connectors: three rows, Outlook, SharePoint and DocuSign, each showing its real state. Outlook and DocuSign are the organization's connections, the one each the settings row names: Connected when it exists and is active, or Not connected with Ask your admin to set this up. under it, and no button. SharePoint is the signed-in person's own: Connected, or a Connect button that opens the platform's connect page, the one Connect SharePoint opens from the + menu (Atlas LB-478). Microsoft SharePoint Graph, which the PM's walk drew as connected, and the eight entries never named are dropped | the fourth tab. The PM's walk named twelve entries and four of them; Harshal Kotti kept the three Clavia's own work uses and said what each shows on 2026-11-16 (q.settings-app-the-other-eight-connectors, q.settings-app-connectors-what-each-row-shows) | pm:request-2026-11-14-settings-phase-1.md "There are 12 entries, and only Microsoft SharePoint Graph is connected" · pm:request-2026-11-16-settings-connectors.md "remove the Microsoft SharePoint graph I think only SharePoint is required" · pm:answers.md "Outlook and DocuSign are the organization's connections" |
+| feat.settings-app.scope.connectors | in | Connectors: three rows, Outlook, SharePoint and DocuSign, each showing its real state. SharePoint and DocuSign are the organization's connections, one each, set up by an admin on the platform: Connected when it exists and is active, or Not connected with Ask your admin to set this up. under it, the same for a legal admin, and no button; nothing in the app opens a connect page for them, and every Connect SharePoint elsewhere opens this tab on the SharePoint row. Outlook is the signed-in person's own: Connected, or a Connect button that opens the platform's connect page for Outlook. Microsoft SharePoint Graph, which the PM's walk drew as connected, and the eight entries never named are dropped | the fourth tab. The PM's walk named twelve entries and four of them; Harshal Kotti kept the three Clavia's own work uses on 2026-11-16, and later that day turned the levels round: SharePoint and DocuSign the organization's, Outlook each person's (dec.2026-11-16.connector-levels) | pm:request-2026-11-14-settings-phase-1.md "There are 12 entries, and only Microsoft SharePoint Graph is connected" · pm:request-2026-11-16-settings-connectors.md "remove the Microsoft SharePoint graph I think only SharePoint is required" · pm:request-2026-11-16-connector-levels.md "the SharePoint and DocuSign connector will be orged over" · pm:answers.md "SharePoint and DocuSign are the organization's connections and Outlook is each person's own" |
 | feat.settings-app.scope.skills | in | Skills: the skills people add for Clavia, kept on the enterprise chat's skill object scoped to Clavia (skill), with a search, Add Skill (Upload Skill takes a .md file; Create Skill Manually), the skill editor with SKILL.md, and Delete. Anyone signed in adds a skill; only its author changes or deletes it (skill.create-skill, skill.edit-skill, skill.delete-skill). Each skill says who wrote it and when it last changed. Clavia's own skills are never listed. A skill one person adds is offered in every Clavia chat, as in the enterprise chat (skill.r.whose-chats-use-a-skill); the skills the workspace shares with Clavia are listed with Author Admin, read-only (skill.r.workspace-skills-are-listed-read-only) | the fifth tab, as she gave it; Harshal Kotti asked on 2026-11-16 for it to work as the enterprise chat's Skills tab, on the same object (dec.2026-11-16.skills-are-kept-on-the-enterprise-chat-skill-object) | pm:request-2026-11-14-settings-phase-1.md "Reusable instructions, either ones you add or ones your workspace shares" · pm:request-2026-11-16-settings-skills.md "UI should be completely similar" |
 | feat.settings-app.scope.skill-files | out | a skill's extra files: adding a file to the assets, references or scripts folder, and uploading a .zip or .skill folder. The editor shows the folders, empty, and the + beside Files is off; a .zip or .skill upload says it is not available yet (q.skill-zip-upload) | phase 1 keeps a skill to its SKILL.md; the enterprise chat's zip import does not check who calls it or force Clavia's scope | pm:request-2026-11-16-settings-skills.md "UI should be completely similar" |
 | feat.settings-app.scope.get-the-app | in | Get App & Extension: the Office add-in card, whose Download saves the Word add-in's file, clavia-word-add-in.xml, made for this app's own address; anyone signed in may press it, and off https it is turned off with a line saying why (office-add-in.download-file). The Chrome extension and the desktop app were taken out on 2026-11-16 | the sixth tab, as she gave it, less the two cards Harshal Kotti took out; he asked on 2026-11-16 that Install become Download and get the add-in's XML file (dec.2026-11-16.the-add-in-card-downloads-the-add-in-file) | pm:request-2026-11-14-settings-phase-1.md "Chrome Extension: opens beside any web page so you can ask about what's on it" · pm:request-2026-11-16-settings-general.md "only add-in should be shown" · pm:request-2026-11-16-addin-download.md "Instead of install button, make it download button" |
@@ -42,12 +42,13 @@ LB-629 General saves: the profile on each person's own row, and the company name
 | feat.settings-app.scope.what-is-ours-to-change | in | that Clavia drops from the page as the PM gave it: the app's language row, the Usage and Memory tabs, the workspace name, and the Chrome extension and desktop app cards. None of them saved anything, so nothing is lost | Harshal Kotti chose on 2026-11-16 (q.settings-app-what-is-ours-to-change); the workspace name is used nowhere and the book holds nothing about it | pm:request-2026-11-16-settings-general.md "remove the preference that app language field also from the settings" · pm:request-2026-11-16-settings-general.md "If this is true, then remove the workspace name" · pm:request-2026-11-16-settings-general.md "remove the Chrome extension and desktop app" |
 
 ## 3. How a user does it
-The tabs are drawn as the Settings modal screen.settings, which the account menu's Settings opens (Atlas LB-780); every control on them is in [screens/part-9-settings.md](../screens/part-9-settings.md). Since Atlas LB-629 the boxes on General save. Since 2026-11-16 Connectors shows each connection's real state, with Connect for SharePoint, and a person adds skills on Skills and changes or deletes the ones they added. And since 2026-11-16 the Add-In card's Download hands the person the Word add-in's file, made for the address they are on.
+The tabs are drawn as the Settings modal screen.settings, which the account menu's Settings opens (Atlas LB-780); every control on them is in [screens/part-9-settings.md](../screens/part-9-settings.md). Since Atlas LB-629 the boxes on General save. Since 2026-11-16 Connectors shows each connection's real state, with Connect for the person's own Outlook only (dec.2026-11-16.connector-levels), and a person adds skills on Skills and changes or deletes the ones they added. And since 2026-11-16 the Add-In card's Download hands the person the Word add-in's file, made for the address they are on.
 
 | id | step | screen control | action |
 |---|---|---|---|
 | feat.settings-app.step.open-settings-and-set-the-app-up | open Settings and work through the tabs: what it is connected to, the skills it may draw on, and where to install the add-in | screen.rail.account-settings | n/a: it opens screen.settings; Connectors, Skills and Get App & Extension have their own steps below |
-| feat.settings-app.step.connect-my-sharepoint | on Connectors, see whether Outlook, SharePoint and DocuSign are connected; with no SharePoint connection of your own, press Connect and connect it on the platform's connect page; the row then reads Connected | screen.settings.connectors-connect | n/a: the connect page makes the connection on the platform and writes nothing of this app's (as Connect SharePoint on the + menu, Atlas LB-478) |
+| feat.settings-app.step.connect-my-sharepoint | gone since 2026-11-16: nobody connects SharePoint from the app; a Connect SharePoint elsewhere opens Connectors on the SharePoint row, which asks the person to have their admin set it up (dec.2026-11-16.connector-levels) | screen.settings.connectors-not-connected | n/a: nothing is connected or written; Settings only shows the organization's state |
+| feat.settings-app.step.connect-my-outlook | on Connectors, see whether Outlook, SharePoint and DocuSign are connected; with no Outlook connection of your own, press Connect on the Outlook row and connect it on the platform's connect page; the row then reads Connected, and Email with Outlook turns on | screen.settings.connectors-connect | n/a: the connect page makes the connection on the platform and writes nothing of this app's (the connect page Atlas LB-478 built, now for Outlook) |
 | feat.settings-app.step.download-the-add-in | on Get App & Extension, press Download on the Add-In card; the browser saves clavia-word-add-in.xml, which installs the add-in in Word | screen.settings.get-app-add-in | office-add-in.download-file |
 | feat.settings-app.step.save-my-profile | on General, type your full name, what Clavia should call you, or your instructions, and leave the box; it saves on your own profile row | screen.settings.general-full-name | ai-agent-user-setting.save-profile-field |
 | feat.settings-app.step.add-a-skill | on Skills, click Add Skill, then Create Skill Manually, name the skill and say when to use it, and click Create skill; or Upload Skill and pick a .md file. The skill opens in the editor | screen.settings.skills-add-create | skill.create-skill |
@@ -108,7 +109,7 @@ door: two-way
 level: main
 who: the PM team, Harshal Kotti
 status: answered
-answer: pm:answers.md "Outlook and DocuSign are the organization's connections: connected shows Connected, not connected shows Not connected"
+answer: pm:answers.md "Outlook and DocuSign are the organization's connections: connected shows Connected, not connected shows Not connected". What each row shows still holds; which rows are the organization's was turned round later the same day by q.settings-app-connector-levels
 ```
 
 ```question
@@ -122,7 +123,51 @@ door: one-way
 level: main
 who: the PM team, Harshal Kotti
 status: answered
-answer: pm:answers.md "each signed-in person connects only their own SharePoint from Connectors"
+answer: pm:answers.md "each signed-in person connects only their own SharePoint from Connectors". Replaced later the same day by q.settings-app-connector-levels: each person connects only their own Outlook, and nobody connects SharePoint or DocuSign from the app
+```
+
+```question
+id: q.settings-app-connector-levels
+blocks: [feat.settings-app.scope.connectors]
+ask: Which connectors are the organization's, and which each person's own? Earlier on 2026-11-16 Outlook and DocuSign were the organization's and SharePoint each person's, with Connect on SharePoint.
+options: [SharePoint and DocuSign are the organization's, with no Connect in the app and every Connect SharePoint opening Settings › Connectors; Outlook is each person's own, with Connect on Settings › Connectors | keep Outlook and DocuSign the organization's and SharePoint each person's]
+recommended: SharePoint and DocuSign are the organization's, with no Connect in the app and every Connect SharePoint opening Settings › Connectors; Outlook is each person's own, with Connect on Settings › Connectors
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team, Harshal Kotti
+status: answered
+answer: pm:answers.md "SharePoint and DocuSign are the organization's connections and Outlook is each person's own". Carried by dec.2026-11-16.connector-levels
+```
+
+```question
+id: q.settings-app-sharepoint-whose-connection
+blocks: [feat.settings-app.scope.connectors]
+ask: With SharePoint the organization's, whose connection do the chat's Add from SharePoint and the Repository's Upload › SharePoint pick through?
+options: [one org connection, set by an admin, for everyone | each person's own, as before]
+recommended: one org connection, set by an admin, for everyone
+default_if_no_answer: wait
+door: one-way
+level: main
+who: the PM team, Harshal Kotti
+status: answered
+answer: pm:answers.md "One org connection: everyone browses and imports from SharePoint". Carried by dec.2026-11-16.connector-levels
+```
+
+```question
+id: q.settings-app-which-sharepoint-is-the-organizations
+blocks: [feat.settings-app.scope.connectors]
+ask: The organization's SharePoint connection is the one the settings row names (`repository.connections.sharepoint`). Which connection is it on each environment? On UAT the candidate is the connection named sharepoint_INT. Whatever that account can open, every Legal user can pick from.
+options: [the candidate on UAT, and the platform team names one for QA and production | another connection, to be named by the platform team]
+recommended: the candidate on UAT, and the platform team names one for QA and production
+default_if_no_answer: wait
+door: one-way
+level: edge
+who: the PM team, Harshal Kotti
+status: answered
+answer: none for now. No environment names an organization SharePoint connection yet, so SharePoint shows Not connected and Ask your admin to set this up. until an admin sets one on the settings row.
+decided_by: Harshal Kotti
+source: pm:answers.md "I am fine currently if the SharePoint connection doesn't show"
 ```
 
 ```question
@@ -135,7 +180,8 @@ default_if_no_answer: the same words for everyone
 door: two-way
 level: edge
 who: the PM team, Harshal Kotti
-status: open
+status: answered
+answer: pm:answers.md "Same for everyone: an organization row shows the same Not connected and Ask your admin to set this up. to a legal admin as to everyone". Since dec.2026-11-16.connector-levels the organization's rows are SharePoint and DocuSign
 ```
 
 ```question

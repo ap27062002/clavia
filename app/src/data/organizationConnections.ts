@@ -1,6 +1,8 @@
-// Whether the organization's Outlook and DocuSign connections exist and are active, through
+// Whether the organization's SharePoint and DocuSign connections exist and are active
+// (dec.2026-11-16.connector-levels), through
 // `LB | Organization connection status` (6afb01241a8e6965e9e8573d). It answers yes or no only:
-// no token and no connection id reach the browser. Read each time Settings › Connectors opens.
+// no token and no connection id reach the browser. Read each time Settings › Connectors opens,
+// and when the chat's + menu or the Repository's Upload menu opens (useSharePoint).
 import { useQuery } from '@tanstack/react-query'
 import { useCallable } from './callable'
 import { ORGANIZATION_CONNECTION_STATUS } from './callables'

@@ -13,9 +13,9 @@ Each line names where its words come from. The action's own page is [part-4-requ
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`).
-- **Started from:** "Email with Outlook (aria-label)" on A request's document beside a chat (the panel's header, drawn only for the request's assignee or a legal admin (the Admin app role)); "Open in Outlook, with the Outlook mark" on Request page (the footer of the modal's one page, beside Cancel; off while no document is ticked and while the draft is being made (Opening…). The id keeps "review" from the old second step).
+- **Started from:** "Email with Outlook (aria-label)" on A request's document beside a chat (the panel's header, drawn only for the request's assignee or a legal admin (the Admin app role); greyed, with the tooltip Connect Outlook in Settings first., while the signed-in person has no active Outlook connection of their own (legal-email.create.r.off-without-an-own-outlook-connection)); "Open in Outlook, with the Outlook mark" on Request page (the footer of the modal's one page, beside Cancel; off while no document is ticked and while the draft is being made (Opening…). The id keeps "review" from the old second step).
 - **Where the code starts it:** `screen.request-page.email-review-open-in-outlook`.
-- **Its own rules:** 13 (8 decided, 5 removed).
+- **Its own rules:** 15 (10 decided, 5 removed).
 - **Linked things it reaches:** 4 rows. **People part way through:** 0 rows.
 - **At a glance:** legal-email.l.attachment-document → keep; legal-email.l.created-by → keep; legal-email.l.document → keep; legal-email.l.request → keep. Each answer word is from the fixed list in the README; sections 3 and 4 give the rule behind it.
 
@@ -23,9 +23,10 @@ Each line names where its words come from. The action's own page is [part-4-requ
 
 Built 2026-11-01: the dialog is the app's
 (fe:clavia/intake/EmailWithOutlook.tsx), and Open in Outlook calls `Legal Email | Create`
-(be:6ae729e16db84f2d754854ee). For now every draft goes to one test mailbox named in
-`legal_intake_settings.outlook`, not the signed-in person's own: each lawyer connecting their own
-Outlook is a later scope. The request's assignee or a legal admin opens the Email with Outlook modal
+(be:6ae729e16db84f2d754854ee). Since 2026-11-16 the draft is made through the signed-in person's
+own Outlook connection, in their own mailbox, and the button is off until they have one
+(dec.2026-11-16.connector-levels); until then every draft went to one test mailbox named in
+`legal_intake_settings.outlook`. The request's assignee or a legal admin opens the Email with Outlook modal
 from a document's viewer toolbar, ticks which documents to attach and the version of each, and
 presses Open in Outlook on that one page. This writes one `legal-email` row, creates a draft in the
 mailbox over Microsoft Graph with only those files attached, opens it in a new tab, and logs a
@@ -107,6 +108,16 @@ anything itself — see legal-email.r.never-sends-only-drafts on [00-about.md](.
 - Status: decided.
 - Example legal-email.create.x.a-second-handoff-at-once-is-refused: Given Roger presses Open in Outlook on the Mutual NDA for RQ-1050, and the handoff is still running. When Roger (or anyone else with access) presses Open in Outlook again for the same request and document before the first finishes. Then the second call is refused; no second draft is created and no second legal-email row is written; read back: RQ-1050's Documents and Activity tabs show only the one handoff's result once it finishes.
 
+#### legal-email.create.r.off-without-an-own-outlook-connection · Email with Outlook is off until the person has an Outlook connection of their own
+**While** the signed-in person has no active Outlook connection of their own, **the system shall** show the Email with Outlook button greyed and doing nothing, with the tooltip Connect Outlook in Settings first. on hover; **while** that connection is being read, or could not be read, it **shall** keep the button off with a tooltip saying so, and **shall** turn it on when the person's own active connection is found.
+- Status: decided; answered: q.legal-email-no-own-outlook-connection.
+- Example legal-email.create.x.no-outlook-connection-greys-the-button: Given Roger is RQ-1050's assignee and has never connected Outlook. When Roger opens the Mutual NDA on RQ-1050 and points at Email with Outlook. Then the button is greyed, and a tooltip reads Connect Outlook in Settings first.; a click opens nothing and writes nothing; Roger opens Settings › Connectors, presses Connect on Outlook and connects his mailbox; back on RQ-1050 Email with Outlook is on; read back: RQ-1050's Activity tab has no new line until he presses Open in Outlook.
+
+#### legal-email.create.r.the-draft-is-made-in-the-persons-own-mailbox · The draft is made through the person's own Outlook connection
+**When** a person presses Open in Outlook, **the system shall** make, read and attach the draft through that person's own active Outlook connection, in their own mailbox, and never through the organization's or anyone else's; **if** the person has no such connection at that moment, **then the system shall** refuse with Connect Outlook in Settings first. Nothing was sent. and write nothing.
+- Status: decided; answered: q.legal-email-whose-mailbox.
+- Example legal-email.create.x.the-connection-went-away: Given Roger has Email with Outlook open on RQ-1050 with the Mutual NDA ticked; meanwhile his Outlook connection is removed on the platform. When Roger presses Open in Outlook. Then the modal says Connect Outlook in Settings first. Nothing was sent.; no draft is made in any mailbox; read back: RQ-1050's Activity tab has no Draft created line.
+
 ## 3. What happens to linked things
 
 ### Links this action changes
@@ -140,10 +151,11 @@ History types it writes, and the triggers that listen to them:
 
 - **bad-input**: n/a, the modal takes no typed input since 2026-11-14; it offers only ticks and version picks from the request's own documents.
 - **call-fails**: [legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft](../part-4-requests/legal-email/create.md) · A failure after the draft is created deletes it rather than leaving it half-built (decided).
-- **changed-while-open**: n/a, every open is a fresh draft that discards earlier edits (legal-email.create.k's own modal-state rule, 1.3), so there is no open session to go stale under a write elsewhere.
+- **changed-while-open**: [legal-email.create.r.the-draft-is-made-in-the-persons-own-mailbox](../part-4-requests/legal-email/create.md) · The draft is made through the person's own Outlook connection (decided; answered: q.legal-email-whose-mailbox).
 - **copy**: n/a, an email is never copied; a second handoff from the same request and documents is a second, separate row.
 - **empty**: [legal-email.create.r.the-modal-picks-documents](../part-4-requests/legal-email/create.md) · The modal picks documents and their versions, and asks for nothing else (decided; answered: q.legal-email-the-modal-offers-a-summary).
 - **input-while-busy**: n/a, Open in Outlook turns off once pressed, the same as every other document control's single-flight guard.
+- **not-found**: [legal-email.create.r.off-without-an-own-outlook-connection](../part-4-requests/legal-email/create.md) · Email with Outlook is off until the person has an Outlook connection of their own (decided; answered: q.legal-email-no-own-outlook-connection).
 - **outside**: [legal-email.create.r.writes-the-draft-created-line](../part-4-requests/legal-email/create.md) · A successful handoff writes one row and one activity line, never a sent line (decided).
 - **part-done**: [legal-email.create.r.a-failed-handoff-leaves-no-orphan-draft](../part-4-requests/legal-email/create.md) · A failure after the draft is created deletes it rather than leaving it half-built (decided).
 - **same-time**: [legal-email.create.r.a-second-handoff-at-once-is-refused](../part-4-requests/legal-email/create.md) · A second Open in Outlook for the same request and document, pressed while the first is still in flight, is refused (decided).
@@ -162,11 +174,15 @@ None.
 ## 10. Open questions on the way
 
 - [q.app-role-ids-are-the-apps-own](../part-4-requests/legal-email/create.md) (one-way door, answered): The screens and the server told a legal admin by two tenant-wide UAT "Admin" roles (66f6619ee1b7374cd11869e1, 69d62dc61f85b1915f7de6fd), taken from what the UAT test user held. They are not roles of the app, so they do not move by changeset and nobody on QA holds them. Should every role and team id a who-may check reads be the app's own? If no answer: wait.
+- [q.legal-email-old-drafts-watch-through-the-org-connection](../part-4-requests/legal-email/create.md) (one-way door, open): Emails drafted before 2026-11-16 went to the organization's test mailbox, and their rows are still watched for sends and replies through the organization's Outlook connection for 30 days. Keep watching them that way until the 30 days end, or stop now? If no answer: keep watching them through the organization's connection until their 30 days end.
 - [q.legal-email-outlook-prepares-and-sends](../part-4-requests/legal-email/create.md) (one-way door, answered): Does the app still compose and address the mail — a drafted subject and message, and a To typed on a Review step — or does the modal pick documents and an AI summary and hand a draft to Outlook for the person to address and send? If no answer: wait.
 - [q.legal-email-the-draft-wording](../part-4-requests/legal-email/create.md) (one-way door, answered): The draft's subject is "<first word of the counterparty>: <Doc> v<n>" and its message "Hi, Please find attached v<n> of <Doc>. In short: <bullets>. Happy to take any of these on a call. <first name>" (LB-519 asks to improve them). Is the proposed wording the one you want: the subject "<full counterparty>: <Doc> v<n> for review [RQ-n]", the message with "(our ref RQ-n)", "What changed since v<k>:" and its bullets, a reply-by line, "Happy to discuss any of this on a call." and "Best,"? And should the reply date be the request's needed-by date? If no answer: keep today's wording.
 - [q.legal-email-the-modal-offers-a-summary](../part-4-requests/legal-email/create.md) (one-way door, answered): The modal lets the person choose an AI summary to carry in the body as text. Does it keep that choice, or does it offer only the documents and their versions, with Cancel and Open in Outlook on the one page? If no answer: wait.
 - [q.legal-email-what-the-handed-off-body-carries](../part-4-requests/legal-email/create.md) (one-way door, answered): The body carries the AI summary the person chose. Does it also open with the wording the app used to draft — "Hi," and the please-find-attached line with the documents in bullets — or is the body the summary alone? If no answer: wait.
+- [q.legal-email-whose-mailbox](../part-4-requests/legal-email/create.md) (one-way door, answered): Whose Outlook does Email with Outlook make, read and attach the draft through: the person's own connection, or one organization connection? If no answer: wait.
+- [q.legal-email-wrong-account](../part-4-requests/legal-email/create.md) (one-way door, open): `Legal Email | Create` refuses (outlook-wrong-account) when the Microsoft account of the person's own Outlook connection is not their platform email. Should it refuse, or make the draft in whatever mailbox they connected? If no answer: refuse, and say the connected Outlook is not their work account.
 - [q.legal-email-create-two-drafts-at-once](../part-4-requests/legal-email/create.md) (two-way door, answered): Two people with access to the same request could each open Email with Outlook on the same document at the same moment and both press Open in Outlook. Nothing in the spec says whether that is refused, allowed as two separate drafts, or guarded some other way. What should happen? If no answer: allowed: two separate legal-email rows and two separate Outlook drafts, one in each person's own mailbox, since each draft is created in the pressing person's own mailbox and the two can never collide.
+- [q.legal-email-no-own-outlook-connection](../part-4-requests/legal-email/create.md) (two-way door, answered): What does Email with Outlook do for a person with no active Outlook connection of their own? If no answer: disable the button, with a tooltip to connect Outlook in Settings first.
 - [q.legal-email-who-may](../part-4-requests/legal-email/create.md) (two-way door, answered): Email with Outlook is not named in the spec's own who-may-ask question; it is carried here from the same answer every other document control on this screen reads. Should it be the same two roles, or does sending a document out to a counterparty warrant a narrower one (for example, only the person assigned the request)? If no answer: the same two roles every document control is gated to: a lawyer or a legal admin.
 
 See also: [the legal-email page](../part-4-requests/legal-email/00-about.md), [points at me](../generated/points-at-me.md), [all answer pages](index.md).
