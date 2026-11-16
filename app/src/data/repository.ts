@@ -449,14 +449,19 @@ export function mergeRowsPage(prev: RepositoryRow[], page: RepositoryRow[]): Rep
   return extra.length ? [...prev, ...extra] : prev
 }
 
-/** The nine Document Fields (legal-repository-field.00-about.md "never a key that repeats a
- * Document Field"), as RepositoryDocumentPage's own Row labels name them. */
+/** The eight Document Fields (legal-repository-field.00-about.md "never a key that repeats a
+ * Document Field"), as RepositoryDocumentPage's own Row labels name them.
+ *
+ * LB-894: Renewal is dropped — not every document type has one, so it is no longer a Document
+ * Field row; a document that has it gets it as a custom field like any other (Pranshu: "Renewal
+ * arrives in fields like any other custom field"). It is left OUT of this list on purpose, so a
+ * custom field literally named "Renewal" shows in Custom Fields normally rather than being
+ * swallowed as a duplicate of a row that no longer exists. */
 export const DOCUMENT_FIELD_NAMES = [
   'Counterparty',
   'Type',
   'Status',
   'End date',
-  'Renewal',
   'Signed date',
   'Last renewal',
   'Last updated',

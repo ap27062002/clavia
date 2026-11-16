@@ -440,7 +440,7 @@ describe("Get's answer", () => {
 })
 
 // legal-repository-field.c.shown: a value, its key kept once (document order), never the name
-// of one of the nine Document Fields (legal-repository-field.00-about.md "never one with a
+// of one of the eight Document Fields (legal-repository-field.00-about.md "never one with a
 // blank value, never one key twice, never a key that repeats a Document Field").
 describe('what "Custom Fields" shows (shownFields)', () => {
   const f = (key: string, value = 'x'): RepositoryField => ({ key, kind: 'text', value, read: value, sourceSentence: '', highlight: false })
@@ -460,12 +460,20 @@ describe('what "Custom Fields" shows (shownFields)', () => {
     expect(shownFields([f('Term', '4 years'), governing1, governing2]).map((x) => x.key)).toEqual(['Term', 'Governing law'])
   })
 
-  it('never shows a key that names one of the nine Document Fields', () => {
+  it('never shows a key that names one of the eight Document Fields', () => {
     expect(shownFields([f('Term', '4 years'), f('End date', '2030-01-01'), f('Counterparty', 'Acme')]).map((x) => x.key)).toEqual(['Term'])
   })
 
   it('keeps the document\'s own order', () => {
     expect(shownFields([f('Payment terms'), f('Liability cap'), f('Governing law')]).map((x) => x.key)).toEqual(['Payment terms', 'Liability cap', 'Governing law'])
+  })
+
+  // LB-894: Renewal is dropped as a Document Field (not every document type has one); a
+  // document that has it carries it as a custom field like any other, so a field literally
+  // named "Renewal" must show in Custom Fields rather than being swallowed as a duplicate of a
+  // Document Field row that no longer exists.
+  it('shows a custom field named "Renewal" normally (LB-894)', () => {
+    expect(shownFields([f('Term', '4 years'), f('Renewal', 'Auto')]).map((x) => x.key)).toEqual(['Term', 'Renewal'])
   })
 })
 
