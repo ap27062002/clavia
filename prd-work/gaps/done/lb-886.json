@@ -1,0 +1,20 @@
+[
+ {
+  "id": "rule-differs:screen.repository-end-date-calendar.header-and-weekdays-differ-from-datepicker",
+  "kind": "rule-differs",
+  "book_id": "screen.repository-end-date-calendar",
+  "part": "part-6-vault",
+  "target_says": "built like Intake's own date picker (see screen.intake-list.due-button) in look and keys",
+  "code_does": "the custom-range calendar's header was a plain, non-interactive span (never a button), with prev/next month arrows only, so clicking \"November 2026\" did nothing and reaching a date two years out took 24 arrow clicks; its weekday heads were its own one-letter row (\"M T W T F S S\") rather than the app's own two-letter row (\"Mo Tu We Th Fr Sa Su\") every other date field (Intake's due-date picker, the Repository document page's date fields) uses (Atlas LB-886)",
+  "source": "fe:clavia/repository/RepositoryListScreen.tsx \"onClick={() => setView(view === 'day' ? 'month' : 'year')}\"",
+  "severity": "normal",
+  "slice": "slice.lb-886-range-calendar-month-year",
+  "feature": "feat.repository-list.scope.end-date-range",
+  "level": "",
+  "status": "confirmed",
+  "reason": "code error: the book already says this calendar is built like the app's own date picker, in look and keys, quoting the PM request's own words. Fixed by reusing DatePicker.tsx's day/month/year header behaviour and its WEEKDAYS row wholesale, keeping the range-specific day grid, hint, Back and Apply as they were.",
+  "found_by": "dev-loop LB-886",
+  "hint": "",
+  "keep_near": ""
+ }
+]
