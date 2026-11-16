@@ -32,3 +32,7 @@ composer's "+" menu does (useSharePoint.ts, LB-478) — a developer direction fr
 that changes feat.repository-add.scope.connect's decided text ("one company connection; no person
 connects a source in the app"); see the PR's "Book rows to carry in" for the question this leaves
 open for the PM.
+
+## 16 Nov: the row reads "SharePoint"
+
+Under the Upload menu's "Add from" head, the SharePoint row reads just "SharePoint" both when it connects and when it opens the picker (Sujal, 16 Nov). A greyed row keeps the chat's words ("SharePoint isn't available") so the reason shows. The chat composer keeps its own "Add from SharePoint" and "Connect SharePoint".

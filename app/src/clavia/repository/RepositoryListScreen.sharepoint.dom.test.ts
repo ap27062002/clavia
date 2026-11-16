@@ -167,7 +167,7 @@ describe("the Repository's Upload menu, SharePoint on the person's own connectio
     await mount()
 
     await act(async () => uploadButton().click())
-    const item = menuItem('Add from SharePoint')
+    const item = menuItem('SharePoint')
     expect(item).toBeTruthy()
     expect(item!.getAttribute('aria-disabled')).toBeNull()
 
@@ -182,13 +182,14 @@ describe("the Repository's Upload menu, SharePoint on the person's own connectio
     expect(host.textContent).toContain('Importing 1 file from SharePoint')
   })
 
-  it('not connected: Connect SharePoint shows, and clicking it connects rather than opening a picker', async () => {
+  it('not connected: the row still reads SharePoint, and clicking it connects rather than opening a picker', async () => {
     const connect = vi.fn()
     sharePointRowMock.mockReturnValue({ row: 'connect', baseUrl: undefined, refetchToken: async () => undefined, connect, own: 'none', ownLoading: false })
     await mount()
 
     await act(async () => uploadButton().click())
-    const item = menuItem('Connect SharePoint')
+    const item = menuItem('SharePoint')
+    expect(menuItem('Connect SharePoint')).toBeUndefined()
     expect(item).toBeTruthy()
     expect(item!.getAttribute('aria-disabled')).toBeNull()
     await act(async () => item!.click())
@@ -203,6 +204,7 @@ describe("the Repository's Upload menu, SharePoint on the person's own connectio
     await act(async () => uploadButton().click())
     expect(menuItem('Connect SharePoint')).toBeUndefined()
     expect(menuItem('Add from SharePoint')).toBeUndefined()
+    expect(menuItem('SharePoint')).toBeUndefined()
     expect(menuItem("SharePoint isn’t available")).toBeUndefined()
   })
 

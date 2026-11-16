@@ -272,12 +272,13 @@ function Head({
     // the computer's own file chooser, straight away (screen.repository-upload-menu.upload-files)
     { label: 'Upload Files', icon: 'upload', run: () => input.current?.click() },
   ]
-  // "Add from": SharePoint, on the person's own connection (Connect SharePoint, greyed
-  // unavailable, or the picker, the chat's own three states); Google Drive is not built in this
-  // slice (LB-730).
+  // "Add from": SharePoint, on the person's own connection (connect, greyed unavailable, or the
+  // picker, the chat's own three states); Google Drive is not built in this slice (LB-730). Under
+  // the "Add from" head the row reads just "SharePoint" whether it connects or picks (Sujal, 16 Nov);
+  // a greyed row keeps the chat's words, so the reason shows.
   const drives = [
     sp.row !== 'hidden' && {
-      label: SHAREPOINT_ROW_TEXT[sp.row],
+      label: sp.row === 'add' || sp.row === 'connect' ? 'SharePoint' : SHAREPOINT_ROW_TEXT[sp.row],
       img: sharepointLogo,
       disabled: sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured',
       why: sp.row === 'unavailable' || sp.row === 'misconfigured' ? SHAREPOINT_ROW_TEXT[sp.row] : undefined,
