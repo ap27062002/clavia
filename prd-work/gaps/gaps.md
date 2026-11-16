@@ -7,14 +7,14 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**396 confirmed, 0 still to check, 457 dropped.**
+**397 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 391 |
+| normal | 392 |
 
 | kind | rows |
 |---|---|
@@ -26,7 +26,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | access | 17 |
 | stale-code | 7 |
 | missing-automation-file | 1 |
-| sibling-differs | 6 |
+| sibling-differs | 7 |
 
 | slice | rows |
 |---|---|
@@ -110,6 +110,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-899-intake-search-words-apart | 1 |
 | slice.lb-900-intake-due-no-due-date | 1 |
 | slice.lb-900-intake-unassigned-empty-name | 1 |
+| slice.lb-901-a-press-in-the-preview-closes-the-menu | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -267,7 +268,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 147 |
+| part-4-requests | 148 |
 | part-6-vault | 84 |
 | part-9-settings | 5 |
 | screens | 49 |
@@ -282,7 +283,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (391)
+## Confirmed: normal (392)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -533,6 +534,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | sibling-differs:legal-document.apply-suggestion.r.apply-writes-into-the-live-document.word-add-in-landed-write-shown-failed | sibling-differs | legal-document.apply-suggestion.r.apply-writes-into-the-live-document | Apply puts the picked wording in place of the clause's words in the live doc, and mark the card applied with Undo | in the Word add-in, when the edit's write had already landed in the document but a later step (the font fix-up, or putting the reader's Track Changes setting back) then failed, the card said Failed even though the words were written (Atlas LB-844); the Word add-in's apply has no book page of its own (f.2026-11-13-word-ask-tab-has-no-book-page) | fe:word/engine/apply/run/writePhase.ts "a closing failure never says 'unchanged'" | slice.lb-844-applied-card-after-landed-write |
 | sibling-differs:legal-document.ask-in-pane.r.clavia-answers-from-the-document.word-search-misses-other-case | sibling-differs | legal-document.ask-in-pane.r.clavia-answers-from-the-document | Clavia reads the document and answers quoting it | in the Word add-in, the hosted word.js search tool (search_doc_text) matches case exactly, so a section title in capitals is not found and Clavia says the section is not in the contract (Atlas LB-819, Cority UAT, 14 Nov) | fe:word/bridge/wordTools.ts "which publishes itself as" | slice.lb-819-word-search-any-case |
 | sibling-differs:legal-document.ask-in-pane.r.where-the-chat-is-kept.word-one-chat-per-tab | sibling-differs | legal-document.ask-in-pane.r.where-the-chat-is-kept | a chat in a document's Ask Clavia tab is kept for the person who had it, and reopens only in that document's Ask Clavia tab | the Word add-in's Ask Clavia tab keeps one chat for the whole browser tab with no tie to a document, so opening a second document in Word on the web reopens the first document's chat and Clavia answers about the wrong contract (Atlas LB-759, Cority case 654139) | fe:ask/AskScreen.tsx "const CHAT_ID_KEY = 'word-pane-chat-id'" | slice.word-ask-chat-per-document |
+| sibling-differs:screen.request-page.doc-switcher.press-in-preview | sibling-differs | screen.request-page.doc-switcher | opens the document list menu. The row is silent on how the menu closes. | the menu closed on a press outside it, read on the page, so a press inside the Word preview, a sandboxed iframe, never reached it and the menu stayed open (Atlas LB-901, QA) | fe:clavia/chat/menuOutside.ts "export function onPressInFrame(" | slice.lb-901-a-press-in-the-preview-closes-the-menu |
 | stale-code:legal-activity.legal-intake-docusign-send | stale-code | legal-activity.legal-intake-docusign-send | the target book has no page for legal-activity.legal-intake-docusign-send. | Legal Intake \| DocuSign v5 is deployed and can send a real DocuSign envelope, sync it and remind, but no screen, no callable and no other run calls it, and the book has no page for it. The decided ruling makes DocuSign the default way to send for signature, so either this run is owed a start and a page, or it should go. | be:entities/WORKFLOW_DEFINITION/6ae5ad4f6db84f2d75f8c4c9_5.json "Legal Intake \| DocuSign" | slice.legal-activity-legal-intake-docusign-send |
 | stale-code:legal-activity.legal-intake-mask-at-completion | stale-code | legal-activity.legal-intake-mask-at-completion | the target book has no page for legal-activity.legal-intake-mask-at-completion. | Legal Intake \| Mask at completion is still saved and replaces a Done request's detail and its note and reply words for good. Nothing calls it any more (Update Field v11 and Signing do not), and the book says nothing is masked, so it is code the target does not want and it is not deleted. | be:entities/WORKFLOW_DEFINITION/6ae378a375c9f421854882ed_1.json "Legal Intake \| Mask at completion" | slice.legal-activity-legal-intake-mask-at-completion |
 | stale-code:obj-lb-request-activity.lb-intake-post-activity | stale-code | obj-lb-request-activity.lb-intake-post-activity | the target book has no page for obj-lb-request-activity.lb-intake-post-activity. | LB \| intake.post_activity is still deployed and still writes rows on the retired request-activity record, but no screen calls it since the composer moved to Add Note, and its book page is removed. It waits for LB-74 to delete it. | be:entities/WORKFLOW_DEFINITION/6ae1a2d3ee6a624e0e15fa3d_2.json "LB \| intake.post_activity" | slice.obj-lb-request-activity-lb-intake-post-activity |

@@ -7,6 +7,7 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { DialogEscapeOwner } from './ClaviaDialog'
+import { onPressInFrame } from '@/clavia/chat/menuOutside'
 
 /** Which control a menu is open under, as state a button can own. */
 export function useMenuAnchor() {
@@ -93,9 +94,12 @@ function usePopover(anchor: HTMLElement, onClose: (how: PopoverClose) => void, a
     }
     addEventListener('mousedown', out, true)
     addEventListener('keydown', esc, true)
+    // a press in the Word preview's frame never reaches `out` (LB-901)
+    const offFrame = onPressInFrame(() => onClose('outside'), (n) => !!el.current?.contains(n))
     return () => {
       removeEventListener('mousedown', out, true)
       removeEventListener('keydown', esc, true)
+      offFrame()
     }
   }, [anchor, onClose])
 
