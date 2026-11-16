@@ -1291,3 +1291,18 @@ export const SAVE_SETTINGS = {
 } as const
 // <<< callable 6afa18a6e8190f4d6232ac95
 
+// >>> callable 6afb01241a8e6965e9e8573d
+export const ORGANIZATION_CONNECTION_STATUS = {
+  id: "e_6afb019428ac06493f1d47a8",
+  context: {"appName": "callables", "resourceName": "callables_call_automation", "resourceVersion": 3233},
+  automationId: "6afb01241a8e6965e9e8573d",
+  storedInputs: {
+  "automationId": "6afb01241a8e6965e9e8573d",
+  "version": "-1",
+  "runtimeConnections": {},
+  "parameters": {},
+  "synchronous": true
+},
+  overridable: [],
+} as const
+// <<< callable 6afb01241a8e6965e9e8573d

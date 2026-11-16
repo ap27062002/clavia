@@ -34,5 +34,41 @@
   "found_by": "check-today-lb-780",
   "hint": "Atlas ticket LB-780",
   "keep_near": ""
+ },
+ {
+  "kind": "rule-differs",
+  "part": "part-9-settings",
+  "severity": "normal",
+  "slice": "slice.settings-connectors-real-state",
+  "feature": "feat.settings-app.scope.connectors",
+  "level": "",
+  "status": "confirmed",
+  "found_by": "check-today-settings-connectors",
+  "hint": "Harshal Kotti's request of 2026-11-16 (prd-work/pm/request-2026-11-16-settings-connectors.md)",
+  "keep_near": "",
+  "id": "rule-differs:screen.settings.connectors-connected.always-on",
+  "book_id": "screen.settings.connectors-connected",
+  "target_says": "Connectors has three rows, Outlook, SharePoint and DocuSign; a row shows Connected only when its connection is really there: the organization's Outlook or DocuSign connection the settings row names, active, or the person's own active SharePoint connection. Outlook and DocuSign not connected read Not connected with Ask your admin to set this up.",
+  "code_does": "the first row, Microsoft SharePoint Graph, is drawn as connected whatever the workspace holds, and no other row reads any connection",
+  "source": "fe:clavia/settings/SettingsTabs.tsx \"Access SharePoint data via Microsoft Graph.\"",
+  "reason": "Harshal Kotti (16 Nov): Connectors shows each connection's real state, and Microsoft SharePoint Graph goes"
+ },
+ {
+  "kind": "rule-differs",
+  "part": "part-9-settings",
+  "severity": "normal",
+  "slice": "slice.settings-connectors-real-state",
+  "feature": "feat.settings-app.scope.connectors",
+  "level": "",
+  "status": "confirmed",
+  "found_by": "check-today-settings-connectors",
+  "hint": "Harshal Kotti's request of 2026-11-16 (prd-work/pm/request-2026-11-16-settings-connectors.md)",
+  "keep_near": "",
+  "id": "rule-differs:screen.settings.connectors-connect.does-nothing",
+  "book_id": "screen.settings.connectors-connect",
+  "target_says": "Connect shows only on SharePoint, when the person has no active SharePoint connection of their own, and opens the platform's connect page (as on the + menu, Atlas LB-478); Outlook and DocuSign have no button",
+  "code_does": "Connect shows on Outlook, SharePoint and DocuSign and does nothing",
+  "source": "fe:clavia/settings/SettingsTabs.tsx \"{ name: 'DocuSign', icon: 'docusign' },\"",
+  "reason": "Harshal Kotti (16 Nov): SharePoint is the person's own and gets a Connect button; Outlook and DocuSign are the organization's"
  }
 ]

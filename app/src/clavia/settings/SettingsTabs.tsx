@@ -1,6 +1,7 @@
 // The four tabs of the settings modal (LB-780, feat.settings-app), drawn as the enterprise chat
 // app draws them. General saves (LB-629): the profile on the person's own row, the company name
-// for a legal admin. The buttons with no backend in Legal Brain (Connect, Add Skill, Install) do
+// for a legal admin. Connectors shows each connection's real state, and SharePoint's Connect opens
+// the platform's connect page. The buttons with no backend in Legal Brain (Add Skill, Install) do
 // nothing yet; the book's open questions (q.settings-app-*) decide what each one does.
 import { useState, type ReactNode } from 'react'
 import { useCompanyName } from '@/data/intakeRecords'
@@ -9,6 +10,9 @@ import { useSaveSettingsField } from '@/data/saveSettings'
 import { isLegalAdmin } from '@/data/members'
 import { useSignedInUser } from '@/data/signedInUser'
 import { SIGNED_IN_UNKNOWN } from '@/data/signedInName'
+import { CONNECTORS, CONNECTOR_TEXT, organizationState, sharePointState, type ConnectorKey, type ConnectorState } from '@/data/connectors'
+import { useOrganizationConnections } from '@/data/organizationConnections'
+import { useSharePoint } from '@/clavia/chat/useSharePoint'
 
 const CDN = 'https://assets.unifyapps.com/images'
 
@@ -173,15 +177,37 @@ export function GeneralTab({ name }: { name: string }) {
   )
 }
 
-// the four the PM named (feat.settings-app.scope.connectors); the other eight are q.settings-app-the-other-eight-connectors
-const CONNECTORS: { name: string; icon: string; says?: string; on?: boolean }[] = [
-  { name: 'Microsoft SharePoint Graph', icon: 'microsoft-sharepoint', says: 'Access SharePoint data via Microsoft Graph.', on: true },
-  { name: 'Outlook', icon: 'microsoft-outlook' },
-  { name: 'SharePoint', icon: 'microsoft-sharepoint' },
-  { name: 'DocuSign', icon: 'docusign' },
-]
+// Outlook and DocuSign are the organization's connections, SharePoint each person's own
+// (feat.settings-app.scope.connectors); the rules are in data/connectors.ts
+function ConnectorStatus({ state, onConnect }: { state: ConnectorState; onConnect?: () => void }) {
+  if (state === 'connected')
+    return (
+      <span className="sm-conn-on" role="img" aria-label={CONNECTOR_TEXT.connected}>
+        <Svg d="M20 6 9 17l-5-5" />
+      </span>
+    )
+  if (state === 'connect')
+    return (
+      <button type="button" className="sm-btn sm-btn--sm" onClick={onConnect}>
+        {CONNECTOR_TEXT.connect}
+      </button>
+    )
+  if (state === 'ask-admin') return <span className="sm-conn-state">{CONNECTOR_TEXT.notConnected}</span>
+  if (state === 'loading') return <span className="sm-conn-spin" role="status" aria-label={CONNECTOR_TEXT.checking} />
+  return null
+}
+
+const CONNECTOR_LINE: Partial<Record<ConnectorState, string>> = {
+  'ask-admin': CONNECTOR_TEXT.askAdmin,
+  failed: CONNECTOR_TEXT.failed,
+}
 
 export function ConnectorsTab() {
+  const organization = useOrganizationConnections(true)
+  const sp = useSharePoint(true, { token: false })
+  const stateOf = (key: ConnectorKey): ConnectorState =>
+    key === 'sharepoint' ? sharePointState({ loading: sp.ownLoading, connection: sp.own }) : organizationState(key, organization)
+
   return (
     <div className="sm-connectors">
       <div className="sm-head-t">
@@ -189,24 +215,24 @@ export function ConnectorsTab() {
         <p className="sm-sub">Allow Clavia to reference other apps and services for more context and take actions with tools</p>
       </div>
       <ul className="sm-conn-list">
-        {CONNECTORS.map((c) => (
-          <li key={c.name} className="sm-conn">
-            <img src={`${CDN}/app-icons/${c.icon}.svg`} alt="" width={20} height={20} />
-            <div className="sm-conn-t">
-              <p className="sm-conn-n">{c.name}</p>
-              {c.says && <p className="sm-sub">{c.says}</p>}
-            </div>
-            {c.on ? (
-              <span className="sm-conn-on" role="img" aria-label="Connected">
-                <Svg d="M20 6 9 17l-5-5" />
-              </span>
-            ) : (
-              <button type="button" className="sm-btn sm-btn--sm">
-                Connect
-              </button>
-            )}
-          </li>
-        ))}
+        {CONNECTORS.map((c) => {
+          const state = stateOf(c.key)
+          const line = CONNECTOR_LINE[state]
+          return (
+            <li key={c.key} className="sm-conn" data-state={state}>
+              <img src={`${CDN}/app-icons/${c.icon}.svg`} alt="" width={20} height={20} />
+              <div className="sm-conn-t">
+                <p className="sm-conn-n">{c.name}</p>
+                {line && (
+                  <p className={state === 'failed' ? 'sm-error' : 'sm-sub'} role={state === 'failed' ? 'alert' : undefined}>
+                    {line}
+                  </p>
+                )}
+              </div>
+              <ConnectorStatus state={state} onConnect={c.key === 'sharepoint' ? sp.connect : undefined} />
+            </li>
+          )
+        })}
       </ul>
     </div>
   )

@@ -1,0 +1,559 @@
+{
+  "schemaVersion": 1,
+  "key": "WORKFLOW_DEFINITION:6afb01241a8e6965e9e8573d",
+  "entityType": "WORKFLOW_DEFINITION",
+  "id": "6afb01241a8e6965e9e8573d",
+  "version": 1,
+  "cachedAt": "2026-11-16T13:24:37.449Z",
+  "source": "read",
+  "ref": {
+    "kind": "automation",
+    "id": "6afb01241a8e6965e9e8573d"
+  },
+  "entity": {
+    "appsUsed": [],
+    "createdTime": 1794834724308,
+    "deleted": false,
+    "deployedVersion": 1,
+    "deploymentState": {
+      "deployedAt": 1794834767453,
+      "deployedBy": 51870,
+      "deployedDefinitionId": "6afb014ff903903b5608f034",
+      "deploymentNotes": "Settings > Connectors: DocuSign and Outlook organization connection state, yes or no only",
+      "status": "DEPLOYED",
+      "version": 1,
+      "workflowVersion": 1
+    },
+    "description": "Legal Brain's Settings > Connectors: whether the organization's DocuSign and Outlook connections, the ones the settings row legal_intake_settings (key default) names at signing.docusign.connectionId and outlook.connectionId, exist and are active. It reads each connection on orbit's own admin API (tenant 147) and answers only true or false for each; it never returns a token, a connection id or any detail of the connection. It refuses an anonymous caller. Variable and node logging are off so the admin API's answer is not kept in run logs.",
+    "edges": [
+      {
+        "fromNodeId": "n_yjuy0",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_3913u",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_3913u",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_33sgb",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_33sgb",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_iyzhp",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_iyzhp",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_omaj3",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_omaj3",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_ax8g2",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_ax8g2",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_n2ooh",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_n2ooh",
+        "name": "yes",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_hkmpf",
+        "type": "if"
+      },
+      {
+        "fromNodeId": "n_n2ooh",
+        "name": "no",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xcaxc",
+        "type": "next"
+      },
+      {
+        "fromNodeId": "n_hkmpf",
+        "priority": 0,
+        "skip": false,
+        "toNodeId": "n_xcaxc",
+        "type": "next"
+      }
+    ],
+    "id": "6afb01241a8e6965e9e8573d",
+    "lastModifiedBy": 51870,
+    "lastPlatformUpdateBy": 51870,
+    "lastPlatformUpdateOn": 1794834767454,
+    "lcName": "lb | organization connection status",
+    "modifiedTime": 1794834767454,
+    "name": "LB | Organization connection status",
+    "nodes": [
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_from_automation"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ud88t-1",
+        "id": "n_yjuy0",
+        "index": 1,
+        "inputs": {
+          "result": {
+            "additionalProperties": false,
+            "type": "object",
+            "required": [],
+            "properties": {
+              "success": {
+                "title": "Success",
+                "type": "boolean"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "docusign": {
+                "title": "DocuSign connected",
+                "type": "boolean"
+              },
+              "outlook": {
+                "title": "Outlook connected",
+                "type": "boolean"
+              }
+            }
+          },
+          "setup": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {}
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Trigger from automation",
+        "trigger": {
+          "type": "CALLABLE"
+        },
+        "type": "START"
+      },
+      {
+        "context": {
+          "appName": "storage_by_unifyapps",
+          "resourceName": "storage_by_unifyapps_fetch_records",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ud88t-1",
+        "id": "n_3913u",
+        "index": 2,
+        "inputs": {
+          "triggerInputCondition": {
+            "operator": "AND",
+            "filters": [
+              {
+                "property": "properties_key",
+                "filter": {
+                  "operator": "EQUAL",
+                  "value": "default"
+                }
+              }
+            ]
+          },
+          "shouldSearchInAnalyticsStore": false,
+          "object_type": "legal_intake_settings",
+          "includeRoleMappings": false,
+          "includeCurrentUserPermissions": false,
+          "translationsOption": "DEFAULT",
+          "page": {
+            "limit": 1,
+            "paginateBy": "OFFSET"
+          },
+          "numberOfRecordsToFetch": "SINGLE",
+          "readThroughSessionVariables": false,
+          "includeTotalCount": false
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The settings row: the ids of the organization's connections",
+        "title": "Fetch records",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ud88t-1",
+        "id": "n_33sgb",
+        "index": 3,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "docusignId": {
+                "title": "DocuSign connection id",
+                "type": "string"
+              },
+              "outlookId": {
+                "title": "Outlook connection id",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "row": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "Row",
+                "type": "object"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\ndef ok = { String s -> s ==~ /^[A-Za-z0-9_-]{6,64}$/ ? s : 'none' }\ndef row = v('row')\ndef p = (row instanceof Map) ? (row.properties instanceof Map ? row.properties : row) : [:]\ndef signing = (p.signing instanceof Map) ? p.signing : [:]\ndef ds = (signing.docusign instanceof Map) ? signing.docusign : [:]\ndef ol = (p.outlook instanceof Map) ? p.outlook : [:]\nreturn [docusignId: ok(str(ds.connectionId)), outlookId: ok(str(ol.connectionId))]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "row": "{{ n_3913u.outputs.properties }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "The two connection ids, or none",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ud88t-1",
+        "id": "n_iyzhp",
+        "index": 4,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/api-endpoint/admin/connection/147/{{ n_33sgb.outputs.result.docusignId }}",
+          "baseUrl": "https://orbit.uat.unifyapps.com",
+          "httpVersion": "HTTP_2",
+          "responseContentType": "HEADER_BASED",
+          "followRedirects": "NORMAL",
+          "headersList": [
+            {
+              "key": "x-admin-authorization",
+              "value": "{{ __ENV__.outputs.current_environment_admin_token }}"
+            }
+          ],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The DocuSign connection, from orbit's own admin API",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "custom_http_endpoint",
+          "resourceName": "custom_http_endpoint_execute",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "CONTINUE",
+        "groupId": "ud88t-1",
+        "id": "n_omaj3",
+        "index": 5,
+        "inputs": {
+          "isAsync": false,
+          "enableProxy": false,
+          "requestTimeoutInSecs": -1,
+          "httpMethod": "POST",
+          "connectionType": "DIRECT",
+          "sslVerify": true,
+          "path": "/api-endpoint/admin/connection/147/{{ n_33sgb.outputs.result.outlookId }}",
+          "baseUrl": "https://orbit.uat.unifyapps.com",
+          "httpVersion": "HTTP_2",
+          "responseContentType": "HEADER_BASED",
+          "followRedirects": "NORMAL",
+          "headersList": [
+            {
+              "key": "x-admin-authorization",
+              "value": "{{ __ENV__.outputs.current_environment_admin_token }}"
+            }
+          ],
+          "usePfxFileDetails": true,
+          "authType": "CUSTOM",
+          "requestContentType": "application/json",
+          "ignoreTrailingSlashes": false,
+          "certificateType": "CERT_STRING"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "CONTINUE"
+        },
+        "skip": false,
+        "subTitle": "The Outlook connection, from orbit's own admin API",
+        "title": "Execute REST request",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "code_by_unifyapps",
+          "resourceName": "code_by_unifyapps_groovy",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ud88t-1",
+        "id": "n_ax8g2",
+        "index": 6,
+        "inputs": {
+          "output": {
+            "additionalProperties": false,
+            "properties": {
+              "ok": {
+                "title": "Ok",
+                "type": "string"
+              },
+              "message": {
+                "title": "Message",
+                "type": "string"
+              },
+              "docusign": {
+                "title": "DocuSign",
+                "type": "boolean"
+              },
+              "outlook": {
+                "title": "Outlook",
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "ds": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "DocuSign answer",
+                "type": "object"
+              },
+              "ol": {
+                "additionalProperties": false,
+                "properties": {},
+                "title": "Outlook answer",
+                "type": "object"
+              },
+              "dsId": {
+                "title": "DocuSign id",
+                "type": "string"
+              },
+              "olId": {
+                "title": "Outlook id",
+                "type": "string"
+              },
+              "runCaller": {
+                "title": "Run caller",
+                "type": "string"
+              },
+              "isAnonymous": {
+                "title": "Is anonymous",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
+          "code": "def v = { String n -> binding.hasVariable(n) ? binding.getVariable(n) : null }\ndef str = { Object o -> o == null ? '' : o.toString().trim() }\nString me = str(v('runCaller'))\nif (str(v('isAnonymous')).toLowerCase() == 'true' || !me || me == '0' || me == '-1') {\n  return [ok: 'no', message: 'Only a signed-in person can see the connections.', docusign: false, outlook: false]\n}\ndef active = { Object answer, String id ->\n  if (id == 'none' || !(answer instanceof Map)) return false\n  if (answer.deleted == true || str(answer.deleted).toLowerCase() == 'true') return false\n  def c = answer\n  if (c.connection instanceof Map) c = c.connection\n  if (str(c.id) && str(c.id) != id) return false\n  return c.active == true || str(c.active).toLowerCase() == 'true'\n}\nreturn [ok: 'yes', message: '', docusign: active(v('ds'), str(v('dsId'))), outlook: active(v('ol'), str(v('olId')))]\n",
+          "compile_static": false,
+          "captureStdOutput": false,
+          "parameters": {
+            "ds": "{{ n_iyzhp.outputs.result }}",
+            "ol": "{{ n_omaj3.outputs.result }}",
+            "dsId": "{{ n_33sgb.outputs.result.docusignId }}",
+            "olId": "{{ n_33sgb.outputs.result.outlookId }}",
+            "runCaller": "{{ __RUN__.outputs.userId }}",
+            "isAnonymous": "{{ __RUN__.outputs.isAnonymousUser }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Only yes or no for each, and only for a signed-in caller",
+        "title": "Execute Groovy code",
+        "type": "ACTION"
+      },
+      {
+        "context": {
+          "appName": "if_else",
+          "resourceName": "if_else_condition",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ud88t-1",
+        "id": "n_n2ooh",
+        "index": 7,
+        "inputs": {
+          "filters": [
+            {
+              "property": "{{ n_ax8g2.outputs.result.ok }}",
+              "filter": {
+                "operator": "EQUAL",
+                "value": "no"
+              }
+            }
+          ],
+          "operator": "AND"
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Not signed in",
+        "title": "Condition",
+        "type": "IF_ELSE"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "n_n2ooh@ud88t-1@y",
+        "id": "n_hkmpf",
+        "index": 8,
+        "inputs": {
+          "result": {
+            "success": false,
+            "message": "{{ n_ax8g2.outputs.result.message }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      },
+      {
+        "context": {
+          "appName": "callables",
+          "resourceName": "callables_return_to_automation",
+          "type": "APPLICATION"
+        },
+        "debug": false,
+        "dirty": false,
+        "fallbackMode": "STOP",
+        "groupId": "ud88t-1",
+        "id": "n_xcaxc",
+        "index": 9,
+        "inputs": {
+          "result": {
+            "success": true,
+            "message": "=\"\"",
+            "docusign": "{{ n_ax8g2.outputs.result.docusign }}",
+            "outlook": "{{ n_ax8g2.outputs.result.outlook }}"
+          }
+        },
+        "options": {
+          "disableLogging": false,
+          "enabledForReExecution": false,
+          "stepError": "STOP"
+        },
+        "skip": false,
+        "subTitle": "Callable",
+        "title": "Respond to automation",
+        "type": "STOP"
+      }
+    ],
+    "ownerUserId": 51870,
+    "settings": {
+      "enableNodeLevelLogging": false,
+      "enableRunLogging": true,
+      "enableVariableLogging": false,
+      "route": {
+        "default": false,
+        "tierName": "global"
+      }
+    },
+    "standard": false,
+    "tags": [
+      "AI Generated",
+      "UnifyApps Headless"
+    ],
+    "version": 1,
+    "entityType": "WORKFLOW_DEFINITION"
+  }
+}

@@ -1,0 +1,30 @@
+{
+ "slice": "slice.settings-connectors-real-state",
+ "book": "prd",
+ "inventory": "prd-work/inventory.json",
+ "made_at": "2026-11-16T13:22:28Z",
+ "seeds": [
+  "screen.settings.connectors-connect",
+  "screen.settings.connectors-connected"
+ ],
+ "rows": [
+  {
+   "id": "screen.settings.connectors-connect",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  },
+  {
+   "id": "screen.settings.connectors-connected",
+   "kind": "control",
+   "page": "screens/part-9-settings.md",
+   "why": [
+    "seed"
+   ]
+  }
+ ],
+ "code": [],
+ "json_paths": []
+}

@@ -231,7 +231,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 
 | page | id | kind | status | rules | open | questions |
 |---|---|---|---|---|---|---|
-| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 5 |
+| [The app's settings](part-9-settings/feature-settings-app.md) | feat.settings-app | feature | draft | 0 | 0 | 8 |
 | [Intake settings](part-9-settings/feature-settings-intake.md) | feat.settings-intake | feature | draft | 0 | 0 | 0 |
 | [A person's profile (the enterprise chat app's user setting)](part-9-settings/ai-agent-user-setting/00-about.md) | ai-agent-user-setting | thing | draft | 3 | 1 | 3 |
 | [Save my full name, what Clavia calls me, or my instructions](part-9-settings/ai-agent-user-setting/save-profile-field.md) | ai-agent-user-setting.save-profile-field | action | draft | 5 | 1 | 1 |

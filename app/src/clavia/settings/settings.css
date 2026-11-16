@@ -177,3 +177,11 @@
   .sm-skills-h { flex-wrap: wrap; }
   .sm-getapp { padding-right: 0; }
 }
+.sm-conn-state { flex: none; font-size: 12px; line-height: 16px; color: var(--sm-text-4); }
+.sm-conn-spin {
+  width: 16px; height: 16px; flex: none; border-radius: 50%; box-sizing: border-box;
+  border: 2px solid var(--sm-line, #F2F0EE); border-top-color: var(--sm-text, #0C2011);
+  animation: sm-conn-spin .8s linear infinite;
+}
+@keyframes sm-conn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sm-conn-spin { animation-duration: 2s; } }

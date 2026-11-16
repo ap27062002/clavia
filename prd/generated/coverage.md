@@ -9,7 +9,7 @@ status: generated
 
 Made by `build.py`. Do not edit by hand.
 
-Things: 24. Actions: 100. Rules: 1090 (decided 624, removed 159, today 247, unknown 60). Ripple rows: 122. Part-way rows: 23. Questions: 688.
+Things: 24. Actions: 100. Rules: 1090 (decided 624, removed 159, today 247, unknown 60). Ripple rows: 122. Part-way rows: 23. Questions: 691.
 
 ## Per part
 
@@ -22,7 +22,7 @@ Things: 24. Actions: 100. Rules: 1090 (decided 624, removed 159, today 247, unkn
 | part-4-requests | 491 | 16 | 383 |
 | part-6-vault | 208 | 16 | 118 |
 | part-7-contracts | 18 | 14 | 7 |
-| part-9-settings | 37 | 4 | 20 |
+| part-9-settings | 37 | 4 | 23 |
 | screens | 0 | 0 | 6 |
 | conventions | 13 | 0 | 4 |
 
@@ -158,7 +158,7 @@ Things: 24. Actions: 100. Rules: 1090 (decided 624, removed 159, today 247, unkn
 | part-7-contracts/obj-lb-contract-review-clause/restore-original.md | 1 | 1 | 1 |
 | part-7-contracts/obj-lb-document-version/00-about.md | 1 | 0 | 0 |
 | part-7-contracts/obj-lb-document-version/finish-review.md | 3 | 4 | 2 |
-| part-9-settings/feature-settings-app.md | 0 | 0 | 5 |
+| part-9-settings/feature-settings-app.md | 0 | 0 | 8 |
 | part-9-settings/ai-agent-user-setting/00-about.md | 3 | 1 | 3 |
 | part-9-settings/ai-agent-user-setting/save-profile-field.md | 5 | 1 | 1 |
 | part-9-settings/legal-intake-settings/00-about.md | 1 | 0 | 4 |

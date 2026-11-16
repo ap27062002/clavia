@@ -27,10 +27,13 @@ import {
 // the connect page is the app's own route, so the popup shares the app's host and its session
 const appRoot = () => `${window.location.origin}${appBase()}`
 
-/** `enabled`: the menu is open; nothing is read before it opens, as there. */
-export function useSharePoint(enabled: boolean) {
+/**
+ * `enabled`: the menu is open; nothing is read before it opens, as there. `token: false` reads
+ * only whether the person has a connection, never its token (Settings › Connectors).
+ */
+export function useSharePoint(enabled: boolean, { token: withToken = true }: { token?: boolean } = {}) {
   const { userId } = useSignedInUser()
-  const auth = usePlatformAutomation(PLATFORM_AUTOMATION.connectionAuth, enabled)
+  const auth = usePlatformAutomation(PLATFORM_AUTOMATION.connectionAuth, enabled && withToken)
   // one just made in the connect popup, until the lookup finds it
   const [created, setCreated] = useState<{ id: string; name: string }>()
 
@@ -49,7 +52,7 @@ export function useSharePoint(enabled: boolean) {
   const { call } = useCallable<ConnectionAuth & { success?: boolean }>(GET_CONNECTION_TOKEN, 'SharePoint could not be reached.')
   const creds = useQuery({
     queryKey: ['sharepoint-creds', connection?.id],
-    enabled: enabled && !!connection?.id && !!auth.data,
+    enabled: enabled && withToken && !!connection?.id && !!auth.data,
     staleTime: 0,
     queryFn: () => call({ appName: SHAREPOINT_APP_NAME, connectionId: connection!.id }),
   })
@@ -110,5 +113,9 @@ export function useSharePoint(enabled: boolean) {
     baseUrl,
   })
 
-  return { row, baseUrl, refetchToken, connect }
+  // whether the person has a connection of their own, read without its token
+  const own: 'none' | 'found' | 'failed' = connection ? 'found' : connections.isError ? 'failed' : 'none'
+  const ownLoading = !connection && connections.isPending && connections.fetchStatus !== 'idle'
+
+  return { row, baseUrl, refetchToken, connect, own, ownLoading }
 }
