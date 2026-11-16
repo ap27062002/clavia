@@ -78,6 +78,7 @@
   box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid var(--sm-line-2); border-radius: 8px; outline: 0; background: #fff;
   font: inherit; font-weight: 400; font-size: 13px; line-height: 20px; color: var(--sm-text); resize: vertical;
 }
+.sk-req { margin-left: 2px; color: var(--destructive); }
 .sk-field input:focus, .sk-field textarea:focus { border-color: var(--sm-text-5); }
 .sk-field input::placeholder, .sk-field textarea::placeholder { color: var(--sm-text-4); }
 

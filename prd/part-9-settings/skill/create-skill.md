@@ -55,7 +55,7 @@ sources:
 ```
 
 #### skill.create-skill.r.a-name-and-a-description · A skill needs a name and a description
-**If** the name or the description is empty once spaces at its ends are taken off, or the name holds a line break, **then the system shall** refuse with "A skill needs a name. Nothing was saved.", "A skill needs a description. Nothing was saved." or "A skill name cannot hold a line break. Nothing was saved." and write nothing; on the screen, Create skill stays off until both boxes hold text.
+**If** the name or the description is empty once spaces at its ends are taken off, or the name holds a line break, **then the system shall** refuse with "A skill needs a name. Nothing was saved.", "A skill needs a description. Nothing was saved." or "A skill name cannot hold a line break. Nothing was saved." and write nothing; on the screen, the labels Skill name and Description each end in a red required mark, *, and Create skill stays off until both boxes hold text.
 
 ```rule
 id: skill.create-skill.r.a-name-and-a-description
@@ -65,12 +65,13 @@ cases: [empty-input, bad-input]
 states: []
 status: decided
 decision: dec.2026-11-16.the-skills-tab-copies-the-enterprise-chat
-questions: [q.skill-the-screen-copies-the-enterprise-chat]
+questions: [q.skill-the-screen-copies-the-enterprise-chat, q.skill-create-required-mark]
 examples: [skill.create-skill.x.an-empty-name]
 proofs: []
 sources:
   - be:entities/WORKFLOW_DEFINITION/6afb046bd2aaf318a5db7891_4.json "A skill needs a name."
   - fe:clavia/settings/SkillsTab.tsx "const ready = name.trim() !== '' && description.trim() !== '' && !busy"
+  - pm:answers.md "they should surely have the asterisk mark"
 ```
 
 #### skill.create-skill.r.length-limits · A name is at most 100 characters, a description 1024, the whole skill 100,000
@@ -230,6 +231,7 @@ given:
   - Ana has "Create a skill" open
 when: Ana types only spaces as the name and a description
 then:
+  - the labels read Skill name * and Description *, each * in red
   - Create skill stays off
   - a call that sends the blank name anyway answers "A skill needs a name. Nothing was saved."
 proof: none
@@ -333,4 +335,18 @@ level: edge
 who: the PM team, Harshal Kotti
 status: open
 answer: none
+```
+
+```question
+id: q.skill-create-required-mark
+blocks: [skill.create-skill.r.a-name-and-a-description]
+ask: Skill name and Description must both hold text before Create skill turns on. Should their labels show a required mark?
+options: [yes: a red * right after each label; no mark: Create skill staying off is enough]
+recommended: yes: a red * right after each label
+default_if_no_answer: yes: a red * right after each label
+door: two-way
+level: edge
+who: the PM team, Harshal Kotti
+status: answered
+answer: pm:answers.md "they should surely have the asterisk mark"
 ```

@@ -13,7 +13,7 @@ Each line names where its words come from. The action's own page is [part-9-sett
 ## In short
 
 - **Who may:** Lawyer (`actor.lawyer`), Legal admin (`actor.legal-admin`), Requester (`actor.requester`).
-- **Started from:** "Upload Skill, Add .md, .zip, or .skill file under it" on Settings (the first item of screen.settings.skills-add's menu); "Create a skill, Give your skill a name and help agents understand when to use it.; Skill name (with the hint `e.g. Lead Qualifier`), Description, Cancel and Create skill, off until both boxes hold text; Creating… while it saves; a refusal in red under the boxes" on Settings (a dialog over Settings).
+- **Started from:** "Upload Skill, Add .md, .zip, or .skill file under it" on Settings (the first item of screen.settings.skills-add's menu); "Create a skill, Give your skill a name and help agents understand when to use it.; Skill name (with the hint `e.g. Lead Qualifier`) and Description, each label followed by a red required mark *, Cancel and Create skill, off until both boxes hold text; Creating… while it saves; a refusal in red under the boxes" on Settings (a dialog over Settings).
 - **Where the code starts it:** `screen.settings.skills-add-create`, `screen.settings.skills-create-submit`, `screen.settings.skills-add-upload`.
 - **Its own rules:** 8 (5 decided, 1 today, 2 unknown).
 - **Linked things it reaches:** 0 rows. **People part way through:** 0 rows.
@@ -40,9 +40,9 @@ through `Legal Intake | Skills` (6afb046bd2aaf318a5db7891) with `op` create, whi
 - Example skill.create-skill.x.a-guest-is-refused: Given a call to `Legal Intake | Skills` arrives with no signed-in user, op create and name "x". When the call runs. Then it answers "Not signed in. Nothing was saved."; no skill row is made.
 
 #### skill.create-skill.r.a-name-and-a-description · A skill needs a name and a description
-**If** the name or the description is empty once spaces at its ends are taken off, or the name holds a line break, **then the system shall** refuse with "A skill needs a name. Nothing was saved.", "A skill needs a description. Nothing was saved." or "A skill name cannot hold a line break. Nothing was saved." and write nothing; on the screen, Create skill stays off until both boxes hold text.
-- Status: decided; answered: q.skill-the-screen-copies-the-enterprise-chat.
-- Example skill.create-skill.x.an-empty-name: Given Ana has "Create a skill" open. When Ana types only spaces as the name and a description. Then Create skill stays off; a call that sends the blank name anyway answers "A skill needs a name. Nothing was saved.".
+**If** the name or the description is empty once spaces at its ends are taken off, or the name holds a line break, **then the system shall** refuse with "A skill needs a name. Nothing was saved.", "A skill needs a description. Nothing was saved." or "A skill name cannot hold a line break. Nothing was saved." and write nothing; on the screen, the labels Skill name and Description each end in a red required mark, *, and Create skill stays off until both boxes hold text.
+- Status: decided; answered: q.skill-the-screen-copies-the-enterprise-chat, q.skill-create-required-mark.
+- Example skill.create-skill.x.an-empty-name: Given Ana has "Create a skill" open. When Ana types only spaces as the name and a description. Then the labels read Skill name * and Description *, each * in red; Create skill stays off; a call that sends the blank name anyway answers "A skill needs a name. Nothing was saved.".
 
 #### skill.create-skill.r.length-limits · A name is at most 100 characters, a description 1024, the whole skill 100,000
 **If** the name is longer than 100 characters, the description longer than 1024, or the body longer than 100,000, **then the system shall** refuse with a sentence that names the limit and ends "Nothing was saved.", and write nothing.
@@ -72,7 +72,7 @@ through `Legal Intake | Skills` (6afb046bd2aaf318a5db7891) with `op` create, whi
 #### skill.create-skill.r.a-failed-save-says-so · A create that fails says why and keeps what was typed
 **If** a create is refused or fails, **then the system shall** keep "Create a skill" open with what was typed and show the refusal's own sentence, or "The skill was not saved. Try again." when there is none, in red under the boxes; an upload's refusal shows in red under the tab's title.
 - Status: today.
-- Example skill.create-skill.x.an-empty-name: Given Ana has "Create a skill" open. When Ana types only spaces as the name and a description. Then Create skill stays off; a call that sends the blank name anyway answers "A skill needs a name. Nothing was saved.".
+- Example skill.create-skill.x.an-empty-name: Given Ana has "Create a skill" open. When Ana types only spaces as the name and a description. Then the labels read Skill name * and Description *, each * in red; Create skill stays off; a call that sends the blank name anyway answers "A skill needs a name. Nothing was saved.".
 
 ## 3. What happens to linked things
 
@@ -97,7 +97,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 - **changed-while-open**: [skill.r.no-two-clavia-skills-share-a-name](../part-9-settings/skill/00-about.md) · No two of Clavia's skills share a name (decided).
 - **copy**: n/a, no control copies a skill.
 - **deleted-link**: n/a, a new skill links to nothing.
-- **empty-input**: [skill.create-skill.r.a-name-and-a-description](../part-9-settings/skill/create-skill.md) · A skill needs a name and a description (decided; answered: q.skill-the-screen-copies-the-enterprise-chat).
+- **empty-input**: [skill.create-skill.r.a-name-and-a-description](../part-9-settings/skill/create-skill.md) · A skill needs a name and a description (decided; answered: q.skill-the-screen-copies-the-enterprise-chat, q.skill-create-required-mark).
 - **input-while-busy**: n/a, while a create runs the dialog cannot be closed and Create skill says Creating… and is off, so it is not sent twice.
 - **outside**: n/a, nothing leaves the platform and no message is sent; the skill is read by Clavia on the same platform.
 - **same-time**: [skill.r.no-two-clavia-skills-share-a-name](../part-9-settings/skill/00-about.md) · No two of Clavia's skills share a name (decided).
@@ -118,6 +118,7 @@ None: no kind runs it, it edits no kind list, it writes no history type, and no 
 
 - [q.skill-length-limits](../part-9-settings/skill/create-skill.md) (one-way door, open): A skill's name is refused over 100 characters, its description over 1024, and the whole skill over 100,000. The developer set these limits; nobody decided them. Do they stand? If no answer: wait.
 - [q.skill-who-may-add-change-delete](../part-9-settings/feature-settings-app.md) (one-way door, answered): Who may add a skill on Settings › Skills, and who may change or delete one? This asks for Skills only; Connectors and Get App & Extension stay with q.settings-app-who-may-change-each-tab. If no answer: wait.
+- [q.skill-create-required-mark](../part-9-settings/skill/create-skill.md) (two-way door, answered): Skill name and Description must both hold text before Create skill turns on. Should their labels show a required mark? If no answer: yes: a red * right after each label.
 - [q.skill-the-screen-copies-the-enterprise-chat](../part-9-settings/feature-settings-app.md) (two-way door, answered): What does Settings › Skills show and offer? The phase-1 walk named a list with a search and Add Skill, and nothing of what they do. If no answer: the enterprise chat's Skills tab: the list with Last Updated and Author, the search, Add Skill with Upload Skill and Create Skill Manually, the Create a skill dialog, the skill editor with SKILL.md, and Delete with a confirm.
 - [q.skill-zip-upload](../part-9-settings/skill/create-skill.md) (two-way door, open): The enterprise chat's Upload Skill also takes a .zip or .skill file, a folder with SKILL.md and files in assets, references and scripts. Clavia's tab takes only a .md file for now and says a .zip or .skill is not available yet. Should it take them? If no answer: not now: a .md file only, and the menu says so.
 

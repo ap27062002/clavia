@@ -241,7 +241,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [The Word add-in file (its Office manifest)](part-9-settings/office-add-in/00-about.md) | office-add-in | thing | draft | 1 | 0 | 0 |
 | [Download the Word add-in file](part-9-settings/office-add-in/download-file.md) | office-add-in.download-file | action | draft | 3 | 0 | 0 |
 | [A skill (the enterprise chat's skill record, scoped to Clavia)](part-9-settings/skill/00-about.md) | skill | thing | draft | 5 | 0 | 4 |
-| [Add a skill](part-9-settings/skill/create-skill.md) | skill.create-skill | action | draft | 8 | 2 | 2 |
+| [Add a skill](part-9-settings/skill/create-skill.md) | skill.create-skill | action | draft | 8 | 2 | 3 |
 | [Delete a skill I added](part-9-settings/skill/delete-skill.md) | skill.delete-skill | action | draft | 3 | 0 | 0 |
 | [Change a skill I added](part-9-settings/skill/edit-skill.md) | skill.edit-skill | action | draft | 3 | 0 | 0 |
 

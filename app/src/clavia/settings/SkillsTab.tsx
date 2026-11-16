@@ -152,14 +152,18 @@ function CreateSkillDialog({
           </header>
           <div className="sk-create-b">
             <label className="sk-field">
-              <span>Skill name</span>
+              <span>
+                Skill name<span className="sk-req" aria-hidden="true">*</span>
+              </span>
               {/* the dialog opens to name the skill, so the first box takes the focus */}
               {/* eslint-disable-next-line jsx-a11y/no-autofocus */}
-              <input autoFocus value={name} maxLength={100} placeholder={NAME_PLACEHOLDER} onChange={(e) => setName(e.target.value)} />
+              <input autoFocus required aria-required="true" value={name} maxLength={100} placeholder={NAME_PLACEHOLDER} onChange={(e) => setName(e.target.value)} />
             </label>
             <label className="sk-field">
-              <span>Description</span>
-              <textarea value={description} maxLength={1024} rows={7} placeholder={DESCRIPTION_PLACEHOLDER} onChange={(e) => setDescription(e.target.value)} />
+              <span>
+                Description<span className="sk-req" aria-hidden="true">*</span>
+              </span>
+              <textarea required aria-required="true" value={description} maxLength={1024} rows={7} placeholder={DESCRIPTION_PLACEHOLDER} onChange={(e) => setDescription(e.target.value)} />
             </label>
             {failed && (
               <p className="sm-error" role="alert">

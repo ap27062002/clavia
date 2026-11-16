@@ -61,3 +61,26 @@ added: [skill.r.workspace-skills-are-listed-read-only]
 changed: [skill.r.whose-chats-use-a-skill, skill.create-skill.t.subtitle, feat.settings-app.scope.skills]
 removed: []
 ```
+
+## 5. Follow-up, 2026-11-16: the required mark on Create a skill
+
+Harshal Kotti asked on 2026-11-16 that Skill name and Description, both required, show the
+asterisk (prd-work/pm/request-2026-11-16-skill-required-mark.md). Each label now ends in a red
+required mark, *, and both boxes are marked required for screen readers. Screen only: the rule
+that both must hold text is unchanged.
+
+| id | added, changed or removed | page | what |
+|---|---|---|---|
+| skill.create-skill.r.a-name-and-a-description | changed | part-9-settings/skill/create-skill.md | the screen part names the red * after each label |
+| skill.create-skill.x.an-empty-name | changed | part-9-settings/skill/create-skill.md | the labels read Skill name * and Description * |
+| screen.settings.skills-create-submit | changed | screens/part-9-settings.md | each label followed by a red required mark * |
+| proof.skill-create-labels-show-a-required-mark | added | proofs.md | draft proof row |
+
+```change
+id: chg.2026-11-16.settings-skills-required-mark
+why: the PM asked that the two required boxes of Create a skill show the asterisk mark
+decisions: []
+added: []
+changed: [skill.create-skill.r.a-name-and-a-description, screen.settings.skills-create-submit]
+removed: []
+```
