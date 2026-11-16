@@ -5235,6 +5235,8 @@ body[data-bare] .br-pane { display: none; }
 /* a count still being read keeps its place, faint, so it never reads as the answer */
 :is(.mx-fpop-n, .mx-dd-n).is-reading { opacity: .45; }
 .mx-fpop-none { border-radius: 50%; box-shadow: inset 0 0 0 1.25px #CFCAC2; }
+/* Other people (LB-900): the same empty ring, dashed, so it does not read as Unassigned */
+.mx-fpop-others { box-shadow: none; border: 1.25px dashed #CFCAC2; box-sizing: border-box; }
 .mx-fpop-head { flex: none; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-bottom: 1px solid var(--line); }
 .mx-fpop-q { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 13.5px; color: var(--text); padding: 0; }
 .mx-fpop-q::placeholder { color: var(--text-faint); }

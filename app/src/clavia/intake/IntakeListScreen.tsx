@@ -24,6 +24,7 @@ import {
   isManualSource,
   sourceLabel,
   UNASSIGNED,
+  OTHER_PEOPLE,
   followerId,
   labelOf,
   personName,
@@ -51,6 +52,7 @@ import { FilterPop, WaysMenu } from '@/clavia/shared/Menus'
 import { ClaviaQuill } from '@/clavia/Quill'
 import { Face } from '@/clavia/shared/Face'
 import RequestForm from '@/clavia/intake/RequestForm'
+import { peopleChoices, togglePeople, withAppUsers } from '@/clavia/intake/peopleFilter'
 import {
   AssigneeButton,
   Due,
@@ -93,15 +95,19 @@ const NO_FILTERS: Record<FilterKey, string[]> = { statuses: [], assignees: [], s
 /** The filter's status choices, from the one list the menu uses, so the two never drift. */
 const STATUS_CHOICES = REQUEST_STATUSES.map((k) => ({ key: k, label: REQUEST_STATUS_LABEL[k] }))
 
-/** What a filter set asks the server for. */
-const toFilters = (view: RequestView, p: Record<FilterKey, string[]>): RequestFilters => ({
-  view,
-  statuses: p.statuses,
-  sources: p.sources,
-  assignees: p.assignees,
-  submitters: p.submitters,
-  due: p.due[0] as DueOption | undefined,
-})
+/** What a filter set asks the server for. `appUserIds` is what Other people leaves out. */
+const toFilters = (view: RequestView, p: Record<FilterKey, string[]>, appUserIds: readonly string[]): RequestFilters =>
+  withAppUsers(
+    {
+      view,
+      statuses: p.statuses,
+      sources: p.sources,
+      assignees: p.assignees,
+      submitters: p.submitters,
+      due: p.due[0] as DueOption | undefined,
+    },
+    appUserIds,
+  )
 
 /**
  * How many rows a filter set lists, as the reference's faint number beside a choice.
@@ -213,7 +219,8 @@ export default function IntakeListScreen() {
 
   const people = usePeople()
   const meId = followerId(people.me)
-  const filters = useMemo<RequestFilters>(() => toFilters(view, picked), [view, picked])
+  const appUserIds = useMemo(() => people.users.map((u) => u.id), [people.users])
+  const filters = useMemo<RequestFilters>(() => toFilters(view, picked, appUserIds), [view, picked, appUserIds])
   // ONE READ PER BATCH, each a <RequestBatch> of its own: a hook cannot be called in a loop,
   // and each batch has to stay a live query so a refresh after a delete or a status move
   // re-reads every batch on screen, not only the last one. Batches are kept against what
@@ -287,15 +294,14 @@ export default function IntakeListScreen() {
     })
 
   // Any change to what is being asked for starts at the first batch again (see `last`).
-  // Due is one option (a window, or No due date), and Unassigned stands alone among the people: the read's filters
-  // only AND, so neither "Overdue or Later" nor "nobody or Grace" can be asked for.
+  // Due is one option (a window, or No due date), and Unassigned and Other people each stand alone among the
+  // people: the read's filters only AND, so neither "Overdue or Later" nor "nobody or Grace" can be asked for.
   const narrow = <K extends FilterKey>(key: K, value: string) =>
     setPicked((p) => {
       const on = p[key]
       if (on.includes(value)) return { ...p, [key]: on.filter((x) => x !== value) }
       if (key === 'due') return { ...p, due: [value] }
-      if (key === 'assignees')
-        return { ...p, assignees: value === UNASSIGNED ? [UNASSIGNED] : [...on.filter((x) => x !== UNASSIGNED), value] }
+      if (key === 'assignees' || key === 'submitters') return { ...p, [key]: togglePeople(key, on, value) }
       return { ...p, [key]: [...on, value] }
     })
   // a timer is an external system, which is what an effect is for
@@ -338,6 +344,7 @@ export default function IntakeListScreen() {
     if (key === 'sources') return sourceLabel(v) || v
     if (key === 'due') return DUE_OPTION_LABEL[v as DueOption] ?? v
     if (v === UNASSIGNED) return 'Unassigned'
+    if (v === OTHER_PEOPLE) return 'Other people'
     return people.byId.get(v)?.name ?? v
   }
   const toolbar = (
@@ -396,7 +403,7 @@ export default function IntakeListScreen() {
           anchor={pop.anchor}
           onClose={closePop}
           label="View"
-          options={VIEWS.map((x) => ({ key: x.k, label: x.label, on: x.k === view, n: <Count filters={toFilters(x.k, picked)} /> }))}
+          options={VIEWS.map((x) => ({ key: x.k, label: x.label, on: x.k === view, n: <Count filters={toFilters(x.k, picked, appUserIds)} /> }))}
           onToggle={(k) => setView(k as RequestView)}
         />
       )
@@ -405,8 +412,7 @@ export default function IntakeListScreen() {
     if (!f) return null
     const on = picked[key]
     // each choice's count is the list as it stands, with this filter set to that one choice
-    const countOf = (value: string) => <Count filters={toFilters(view, { ...picked, [key]: [value] })} />
-    const choosable = key === 'assignees' || key === 'submitters' ? people.users : []
+    const countOf = (value: string) => <Count filters={toFilters(view, { ...picked, [key]: [value] }, appUserIds)} />
     const choices: { key: string; label: string; mark?: ReactNode }[] =
       key === 'statuses'
         ? STATUS_CHOICES.map((c) => ({
@@ -421,13 +427,17 @@ export default function IntakeListScreen() {
             })
           : key === 'due'
             ? DUE_OPTIONS.map((w) => ({ key: w, label: DUE_OPTION_LABEL[w] }))
-            : [
-                ...(key === 'assignees' ? [{ key: UNASSIGNED, label: 'Unassigned', mark: <span className="mx-fpop-none mx-fpop-av" aria-hidden="true" /> }] : []),
-                // you first, then everyone else, as the reference orders its people
-                ...[...choosable]
-                  .sort((a, b) => Number(b.id === meId) - Number(a.id === meId))
-                  .map((u) => ({ key: u.id, label: u.id === meId ? `${u.name} (You)` : u.name, mark: <Face name={u.name} className="pb-av mx-fpop-av" /> })),
-              ]
+            : // Unassigned, you first, everyone else, then Other people last (once the app's users are in)
+              peopleChoices(key, people.users, meId, !people.loading).map((c) => ({
+                key: c.key,
+                label: c.label,
+                mark:
+                  c.kind === 'person' ? (
+                    <Face name={people.byId.get(c.key)?.name ?? c.label} className="pb-av mx-fpop-av" />
+                  ) : (
+                    <span className={`mx-fpop-none mx-fpop-av${c.kind === 'others' ? ' mx-fpop-others' : ''}`} aria-hidden="true" />
+                  ),
+              }))
     return (
       <FilterPop
         anchor={pop.anchor}

@@ -1128,13 +1128,15 @@ describe('nobody has it', () => {
   const keeps = (name: string | undefined) => {
     const { operator, value } = NOBODY_HAS_IT.filter
     expect(operator).toBe('NOT_REGEX')
-    return name === undefined || !new RegExp(`^(?:${value as string})$`).test(name)
+    // the store looks for the pattern anywhere in the name (UAT: REGEX '\\S' kept 44 full names)
+    return name === undefined || !new RegExp(value as string).test(name)
   }
 
-  it('keeps a request with no assignee name and one whose name is stored empty, never a named one', () => {
+  it('keeps a request with no assignee name and one whose name is stored empty or blank, never a named one', () => {
     expect(NOBODY_HAS_IT.property).toBe('properties.assigneeName')
     expect(keeps(undefined)).toBe(true)
     expect(keeps('')).toBe(true)
+    expect(keeps('   ')).toBe(true)
     expect(keeps('Apoorva Ankit')).toBe(false)
   })
 

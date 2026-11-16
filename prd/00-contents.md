@@ -116,7 +116,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 |---|---|---|---|---|---|---|
 | [Every version of a document is editable](part-4-requests/feature-every-version-editable.md) | feat.every-version-editable | feature | draft | 0 | 0 | 0 |
 | [A request's documents](part-4-requests/feature-intake-documents.md) | feat.intake-documents | feature | draft | 0 | 0 | 0 |
-| [Find a request](part-4-requests/feature-intake-list.md) | feat.intake-list | feature | draft | 0 | 0 | 2 |
+| [Find a request](part-4-requests/feature-intake-list.md) | feat.intake-list | feature | draft | 0 | 0 | 3 |
 | [Requester view](part-4-requests/feature-intake-requester-view.md) | feat.intake-requester-view | feature | draft | 0 | 0 | 1 |
 | [Submit a request](part-4-requests/feature-intake-submit.md) | feat.intake-submit | feature | draft | 0 | 0 | 0 |
 | [Route it and chase what is missing](part-4-requests/feature-intake-triage.md) | feat.intake-triage | feature | draft | 0 | 0 | 0 |
@@ -512,6 +512,7 @@ For any "what happens when someone does X" question, start at [answers/index.md]
 | [Clavia's built-in skills and hidden rows stay out of Settings › Skills](decisions/dec.2026-11-16.clavia-built-in-skills-stay-out-of-settings.md) | dec.2026-11-16.clavia-built-in-skills-stay-out-of-settings | decision | agreed | 0 | 0 | 0 |
 | [The Due filter has a No due date option, last](decisions/dec.2026-11-16.intake-due-filter-has-no-due-date-last.md) | dec.2026-11-16.intake-due-filter-has-no-due-date-last | decision | agreed | 0 | 0 | 0 |
 | [The Intake list keeps its sort in the address, with the view, the filters and the search](decisions/dec.2026-11-16.intake-list-keeps-its-sort-in-the-address.md) | dec.2026-11-16.intake-list-keeps-its-sort-in-the-address | decision | agreed | 0 | 0 | 0 |
+| [Assigned to and Submitted by end with Other people, for people who are not app users](decisions/dec.2026-11-16.intake-people-filters-end-with-other-people.md) | dec.2026-11-16.intake-people-filters-end-with-other-people | decision | agreed | 0 | 0 | 0 |
 | [Intake search finds a request by every word typed, in any order, in the number or the title](decisions/dec.2026-11-16.intake-search-every-word-any-order.md) | dec.2026-11-16.intake-search-every-word-any-order | decision | agreed | 0 | 0 | 0 |
 | [Clavia's skills are kept on the enterprise chat's skill object, scoped to Clavia](decisions/dec.2026-11-16.skills-are-kept-on-the-enterprise-chat-skill-object.md) | dec.2026-11-16.skills-are-kept-on-the-enterprise-chat-skill-object | decision | agreed | 0 | 0 | 0 |
 | [The Add-In card's Download saves the add-in file for this app, and anyone signed in may press it](decisions/dec.2026-11-16.the-add-in-card-downloads-the-add-in-file.md) | dec.2026-11-16.the-add-in-card-downloads-the-add-in-file | decision | agreed | 0 | 0 | 0 |

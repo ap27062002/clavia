@@ -2297,15 +2297,55 @@ export function dueWhere(due: DueOption, now = new Date()): LeafFilter[] {
 export const UNASSIGNED = 'unassigned'
 
 /**
+ * A name with something in it besides spaces: the store looks for the pattern anywhere in the
+ * value, so `\S` passes "Ana" and fails "", "   " and no name at all. The row trims the stored name (`personName`),
+ * so a blank one names nobody there either; the filters test the name the same way (on UAT, 2026-11-16,
+ * `\S` and `.+` split the 157 open requests the same: 44 and 113, the 20 with no name included).
+ */
+const NAME_HAS_A_CHARACTER = '\\S'
+
+/**
  * The leaf for "nobody has it": the Unassigned view and the Assigned to filter's Unassigned
  * choice. A request nobody has carries no assignee name at all (Update Field unsets it) OR an
  * empty one: Route Request stores `assigneeName: ''` when no rule fits
  * (obj-lb-request.lb-intake-route-request.r.no-rule-fits-waits-for-a-lawyer), and the row says
  * Unassigned for both. `MISSING` matched only the first, so on UAT 93 of 157 open requests fitted
  * neither Unassigned nor any person (Atlas LB-900). The read's leaves only AND, so the two cases
- * are one `NOT_REGEX '.+'`: no name, or a name with no letters.
+ * are one `NOT_REGEX '\S'`: no name, or a blank one.
  */
-export const NOBODY_HAS_IT: LeafFilter = { property: 'properties.assigneeName', filter: { operator: 'NOT_REGEX', value: '.+' } }
+export const NOBODY_HAS_IT: LeafFilter = { property: 'properties.assigneeName', filter: { operator: 'NOT_REGEX', value: NAME_HAS_A_CHARACTER } }
+
+/**
+ * The Assigned to and Submitted by filters' last choice: the requests held or submitted by someone
+ * who is NOT one of the app's users (dec.2026-11-16.intake-people-filters-end-with-other-people,
+ * Atlas LB-900) — a builder account saved with an email for a name, a sample person, a name with
+ * no user id. The menus offer only the app's users, so before it those requests fitted no choice
+ * and the counts fell short of the view. With it every request in a view fits exactly one choice
+ * of each filter. It is a value in the address like a person's id (`assignee=others`).
+ */
+export const OTHER_PEOPLE = 'others'
+
+/** Someone holds it: the opposite of NOBODY_HAS_IT, so the two never overlap. */
+export const SOMEONE_HAS_IT: LeafFilter = { property: 'properties.assigneeName', filter: { operator: 'REGEX', value: NAME_HAS_A_CHARACTER } }
+
+/** A leaf no request passes (`where` already sends `removed NOT_EQUAL true`): a filter that cannot be asked yet lists nothing. */
+const NO_REQUEST: LeafFilter = { property: 'properties.removed', filter: { operator: 'EQUAL', value: true } }
+
+/**
+ * The leaves for Other people on one person field: its id is none of the app's users' ids. The
+ * read's leaves only AND, so it is one `NOT_IN` (which a missing id also passes), and in Assigned
+ * to it is ANDed with SOMEONE_HAS_IT, which keeps out the requests nobody has (Unassigned's).
+ *
+ * NEVER `NOT_IN []`, which every request passes: until the app's users have loaded there is no
+ * list to leave out, so it asks for nothing rather than for everything. The screen does not offer
+ * the choice until then; this guards a link that opens with it ticked.
+ */
+export function otherPeopleWhere(field: 'assignee' | 'submitter', appUserIds: readonly string[] | undefined): LeafFilter[] {
+  const ids = [...new Set((appUserIds ?? []).map((id) => id.trim()).filter(Boolean))]
+  if (ids.length === 0) return [NO_REQUEST]
+  if (field === 'submitter') return [{ property: 'properties.submitter.userId', filter: { operator: 'NOT_IN', value: ids } }]
+  return [SOMEONE_HAS_IT, { property: 'properties.assignee', filter: { operator: 'NOT_IN', value: ids } }]
+}
 
 export interface RequestFilters {
   view: RequestView
@@ -2317,10 +2357,12 @@ export interface RequestFilters {
   types?: string[]
   /** source codes */
   sources?: string[]
-  /** platform user ids, or UNASSIGNED on its own */
+  /** platform user ids, or UNASSIGNED or OTHER_PEOPLE on its own */
   assignees?: string[]
-  /** platform user ids */
+  /** platform user ids, or OTHER_PEOPLE on its own */
   submitters?: string[]
+  /** the app's users' ids, which OTHER_PEOPLE leaves out; sent only when a filter picks it */
+  appUserIds?: string[]
 }
 
 /**
@@ -2378,10 +2420,17 @@ function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>)
     // Nobody, on its own: the screen clears the people when it is picked, and the other way
     // round, since "nobody or Grace" would need an OR the read cannot send.
     where.push(NOBODY_HAS_IT)
+  } else if (filters.assignees?.includes(OTHER_PEOPLE)) {
+    // on its own too, for the same reason: "not an app user or Grace" would need an OR
+    where.push(...otherPeopleWhere('assignee', filters.appUserIds))
   } else if (filters.assignees?.length) {
-    where.push({ property: 'properties.assignee', filter: { operator: 'IN', value: filters.assignees } })
+    // and someone holds it by name: Unassigned tests the name, so a request stored with a person's
+    // id and no name (UAT RQ-1391) is Unassigned's alone and every Assigned to choice is disjoint
+    where.push(SOMEONE_HAS_IT, { property: 'properties.assignee', filter: { operator: 'IN', value: filters.assignees } })
   }
-  if (filters.submitters?.length) {
+  if (filters.submitters?.includes(OTHER_PEOPLE)) {
+    where.push(...otherPeopleWhere('submitter', filters.appUserIds))
+  } else if (filters.submitters?.length) {
     where.push({ property: 'properties.submitter.userId', filter: { operator: 'IN', value: filters.submitters } })
   }
   return where
