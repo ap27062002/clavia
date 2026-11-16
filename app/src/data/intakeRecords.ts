@@ -2280,8 +2280,8 @@ export const DUE_OPTION_LABEL: Record<DueOption, string> = { ...DUE_WINDOW_LABEL
 /**
  * The `where` leaves one Due option narrows to. A window is a range on `due`, which a request
  * with no due date never falls in; No due date is `due` MISSING, an operator the gated read
- * (`Legal Intake | List Requests (gated)`, its `OPS` list) accepts and the Unassigned view
- * already sends. One option at a time: the read's leaves only AND, so "Overdue or No due date"
+ * (`Legal Intake | List Requests (gated)`, its `OPS` list) accepts. One option at a time: the
+ * read's leaves only AND, so "Overdue or No due date"
  * cannot be asked for, and the screen ticks one Due option at a time.
  */
 export function dueWhere(due: DueOption, now = new Date()): LeafFilter[] {
@@ -2295,6 +2295,17 @@ export function dueWhere(due: DueOption, now = new Date()): LeafFilter[] {
 
 /** The assignee filter's "nobody has it" choice, beside the platform user ids. */
 export const UNASSIGNED = 'unassigned'
+
+/**
+ * The leaf for "nobody has it": the Unassigned view and the Assigned to filter's Unassigned
+ * choice. A request nobody has carries no assignee name at all (Update Field unsets it) OR an
+ * empty one: Route Request stores `assigneeName: ''` when no rule fits
+ * (obj-lb-request.lb-intake-route-request.r.no-rule-fits-waits-for-a-lawyer), and the row says
+ * Unassigned for both. `MISSING` matched only the first, so on UAT 93 of 157 open requests fitted
+ * neither Unassigned nor any person (Atlas LB-900). The read's leaves only AND, so the two cases
+ * are one `NOT_REGEX '.+'`: no name, or a name with no letters.
+ */
+export const NOBODY_HAS_IT: LeafFilter = { property: 'properties.assigneeName', filter: { operator: 'NOT_REGEX', value: '.+' } }
 
 export interface RequestFilters {
   view: RequestView
@@ -2336,7 +2347,7 @@ function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>)
     where.push({ property: 'properties.status', filter: { operator: 'NOT_EQUAL', value: 'draft' } })
   }
   if (filters.view === 'unassigned') {
-    where.push({ property: 'properties.assigneeName', filter: { operator: 'MISSING', value: true } })
+    where.push(NOBODY_HAS_IT)
   }
   if (filters.view === 'mine') {
     where.push({ property: 'properties.assignee', filter: { operator: 'EQUAL', value: myId } })
@@ -2366,7 +2377,7 @@ function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>)
   if (filters.assignees?.includes(UNASSIGNED)) {
     // Nobody, on its own: the screen clears the people when it is picked, and the other way
     // round, since "nobody or Grace" would need an OR the read cannot send.
-    where.push({ property: 'properties.assigneeName', filter: { operator: 'MISSING', value: true } })
+    where.push(NOBODY_HAS_IT)
   } else if (filters.assignees?.length) {
     where.push({ property: 'properties.assignee', filter: { operator: 'IN', value: filters.assignees } })
   }

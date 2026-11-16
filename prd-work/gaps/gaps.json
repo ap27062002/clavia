@@ -8959,6 +8959,24 @@
    "keep_near": ""
   },
   {
+   "id": "rule-differs:legal-request.f.assignee.unassigned-misses-empty-name",
+   "kind": "rule-differs",
+   "book_id": "legal-request.f.assignee",
+   "part": "part-4-requests",
+   "target_says": "the platform user key of the lawyer it sits with; empty means nobody has it",
+   "code_does": "the Unassigned view and the Assigned to filter's Unassigned choice sent assigneeName MISSING, but Route Request stores assigneeName '' when no rule fits; those requests say Unassigned on the row yet fitted neither Unassigned nor any person, so on UAT 93 of 157 open requests were left out of the Unassigned view and the Assigned to counts (Atlas LB-900, QA follow-up)",
+   "source": "fe:data/intakeRecords.ts \"export const NOBODY_HAS_IT: LeafFilter = { property: 'properties.assigneeName', filter: { operator: 'NOT_REGEX', value: '.+' } }\"",
+   "severity": "normal",
+   "slice": "slice.lb-900-intake-unassigned-empty-name",
+   "feature": "feat.intake-list.scope.views",
+   "level": "",
+   "status": "confirmed",
+   "reason": "LB-900: code error: the book says empty means nobody has it (legal-request.f.assignee) and a request no rule fits waits unassigned; the read matched only a name never stored",
+   "found_by": "dev-loop LB-900",
+   "hint": "Atlas ticket LB-900",
+   "keep_near": ""
+  },
+  {
    "id": "rule-differs:legal-request.f.summary.summary-points-not-guarded",
    "kind": "rule-differs",
    "book_id": "legal-request.f.summary",

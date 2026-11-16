@@ -7,21 +7,21 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 - Inventory: `prd-work/inventory.json`
 - Made: 2026-11-02T21:26:38Z
 
-**394 confirmed, 0 still to check, 457 dropped.**
+**395 confirmed, 0 still to check, 457 dropped.**
 
 ## Counts
 
 | severity | rows |
 |---|---|
 | privacy | 5 |
-| normal | 389 |
+| normal | 390 |
 
 | kind | rows |
 |---|---|
 | missing-action | 40 |
 | marked-not-built | 14 |
 | missing-screen-control | 62 |
-| rule-differs | 246 |
+| rule-differs | 247 |
 | privacy | 1 |
 | access | 17 |
 | stale-code | 7 |
@@ -108,6 +108,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | slice.lb-898-intake-back-keeps-filters | 1 |
 | slice.lb-899-intake-search-words-apart | 1 |
 | slice.lb-900-intake-due-no-due-date | 1 |
+| slice.lb-900-intake-unassigned-empty-name | 1 |
 | slice.legal-activity-legal-intake-add-note | 3 |
 | slice.legal-activity-legal-intake-change-deal-team | 2 |
 | slice.legal-activity-legal-intake-docusign-send | 1 |
@@ -265,7 +266,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 |---|---|
 | part-1-chat | 38 |
 | part-2-playbooks | 73 |
-| part-4-requests | 145 |
+| part-4-requests | 146 |
 | part-6-vault | 84 |
 | part-9-settings | 5 |
 | screens | 49 |
@@ -280,7 +281,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | seed:legal-activity-legal-activity-mentions-is | rule-differs | legal-activity.conflict.mentions-is-a-list-of-people | dec.2026-10-31.a-mention-is-an-id-and-a-name: a mention is stored as an id and a name together, declared that way on the store and marked personal. | Half fixed under LB-325 (2026-11-05): legal_activity v5 declares mentions as a list of {userId, name}, and the 34 old rows that held the tag as text were converted, so the shape and the old rows now match the decision. Still open: the store's piiFields list is empty, so mentions is not marked personal on the store and no erase can find it. No builder tool can set piiFields, and nothing says what it does to reads (f.2026-11-04-pii-fields-cannot-be-written). | be:entities/ENTITY_TYPE/legal_activity_5.json "piiFields" | slice.legal-activity-mentions |
 | missing-action:legal-repository-document.erase-after-retention | missing-action | legal-repository-document.erase-after-retention | Erase a document when its 7 years of keeping end. No person starts this. The retention timer runs, finds every document whose 7 years of keeping have ended, and erases each one for good: the document, its custom fields, its import and its stored file. Nothing records that it existed. Nothing of this is built yet (`ours: no-code-yet`). Started from: actor.repository-retention-timer. | The inventory has no action legal-repository-document.erase-after-retention, no automation and no legal_repository_document table. The old Vault (app/src/clavia/vault, vaultStore.ts) holds browser sample vaults only and does none of this. | pm:request-2026-11-12-repository.md "Yes, plus a retention erase" | slice.legal-repository-document-erase-after-retention |
 
-## Confirmed: normal (389)
+## Confirmed: normal (390)
 
 | id | kind | book id | target says | code does | source | slice |
 |---|---|---|---|---|---|---|
@@ -488,6 +489,7 @@ Made by `join.py`. Do not edit by hand: change `done/<part>.json` and run it aga
 | rule-differs:legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed | rule-differs | legal-email.mark-sent.r.the-sent-item-is-what-writes-emailed | When Outlook reports a sent message that matches a known legal-email row, the system shall move that row to sent and write one activity line per attachment naming the document, its version and the recipient. | Check stops looking for the sent copy 30 days after the draft was made. A draft sent from Outlook on day 31 or later stays draft, and no Emailed line is ever written for it. | be:entities/WORKFLOW_DEFINITION/6ae729e2bd879d1920d2a8e5_0.json "a draft older than 30 days is no longer watched" | slice.legal-email-mark-sent |
 | rule-differs:legal-intake-settings.f.company.general-page-seed | rule-differs | legal-intake-settings.f.company | the company name lives only on the intake settings row, set per environment, and no screen edits it (q.intake-requester-view-company-name) | Settings › General shows a workspace name "Lumen Legal" and a company "Lumen Analytics Ltd" from a seed compiled into the browser, editable in place and saved nowhere | fe:clavia/settings/GeneralPage.tsx "const [ws, setWs] = useState(WORKSPACE_DEFAULT)" | slice.lb-629-company-name |
 | rule-differs:legal-request.delete.t.menu-item.dialog-words | rule-differs | legal-request.delete.t.menu-item | the Delete Request dialog matches the prototype: title "Delete {key}?" and "“{title}”, its documents and its history are deleted. {first name} is not told." | the dialog was titled "Delete Request" and used a longer sentence about the thread, the requester's replies and every version, plus a document count | proto:src/modules-work.js "its documents and its history are deleted" | slice.legal-request-delete-dialog-words |
+| rule-differs:legal-request.f.assignee.unassigned-misses-empty-name | rule-differs | legal-request.f.assignee | the platform user key of the lawyer it sits with; empty means nobody has it | the Unassigned view and the Assigned to filter's Unassigned choice sent assigneeName MISSING, but Route Request stores assigneeName '' when no rule fits; those requests say Unassigned on the row yet fitted neither Unassigned nor any person, so on UAT 93 of 157 open requests were left out of the Unassigned view and the Assigned to counts (Atlas LB-900, QA follow-up) | fe:data/intakeRecords.ts "export const NOBODY_HAS_IT: LeafFilter = { property: 'properties.assigneeName', filter: { operator: 'NOT_REGEX', value: '.+' } }" | slice.lb-900-intake-unassigned-empty-name |
 | rule-differs:legal-request.f.summary.summary-points-not-guarded | rule-differs | legal-request.f.summary | the request page shows the AI summary the automation sends | an answer with an intro but no points array makes the AI Summary box throw while rendering (found by the LB-841 hunt) | fe:clavia/intake/RequestPage.tsx "summary.points.map(" | slice.lb-841-request-summary-no-points |
 | rule-differs:legal-request.r.a-send-shows-the-working-card | rule-differs | legal-request.r.a-send-shows-the-working-card | a send for signature shows the working card in the dialog, red with Try again on a failure | the Send button said Sending…, and a failure was one line in the dialog's footer | fe:clavia/intake/SendForSignatureDialog.tsx "onRetry={() => void send(close, run)}" | slice.legal-request-working-card-every-wait |
 | rule-differs:legal-request.r.every-wait-shows-the-working-card | rule-differs | legal-request.r.every-wait-shows-the-working-card | every wait shows one working card, Still working after 8 s, a red step with Try again on a failure, and goes once the answer comes | only Compare used the working card, with no Still working line and no Try again | fe:clavia/shared/WorkingCard.tsx "export function RunCard({" | slice.legal-request-working-card-every-wait |
