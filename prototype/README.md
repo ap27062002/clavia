@@ -222,7 +222,7 @@ gold `#847347`. Single light theme. Icons are a generated sprite. Run
 Every signed document the company keeps, in one list. It took the Vault's place in the rail
 (12 Nov); `#vault` and `#vault/<id>` open it. What it does is the book's, `prd/part-6-vault`
 (feat.repository-list, -add, -details, -download-and-delete); the flow follows the PM's
-Repository board (claude.ai/artifact/GfeqU2oHL3dD9dk2T2Jesz, version of 15 Nov). It is drawn with parts the app
+Repository board (claude.ai/artifact/GfeqU2oHL3dD9dk2T2Jesz, version of 16 Nov). It is drawn with parts the app
 already has, so it looks like the rest of Clavia:
 
 - **The list** is Intake's table: All N, the Counterparty · Type · Status · End date · Source
@@ -230,13 +230,16 @@ already has, so it looks like the rest of Clavia:
   Counterparty or Type with Collapse all, and "Search documents". Rows: Name, Counterparty,
   Type, Status, End date, Source, and a ⋯ menu with View details, Download, Delete.
 - **Upload** opens Upload Files (this computer) or, under Add from, SharePoint and Google
-  Drive. The upload shows in the bottom-right corner: its step ("Step 3 of 6") and Cancel while
-  it runs, then "Processing completed" with what was added and what failed. View details opens
-  Upload details: the failed files grouped by reason, a Retry on each file that could not be
-  read (never on one not signed by every party), and Retry all, which runs them again in the
-  corner. Your own files show as In process rows at the top until the batch is done. Sample
-  names show each path: "draft" is not signed by all parties, "damaged" cannot be read but
-  comes in on Retry, "corrupt" fails again.
+  Drive. The upload shows in the bottom-right corner: Cancel, the time left ("Less than a minute
+  left · We'll notify you when it's done"), the step, and Show progress. Files finish a few at a
+  time; each added one is a row at once, and nothing shows in the list while it is in process.
+  Cancel takes back what the upload already added. At the end the corner says "Processing
+  completed" with what was added and what failed. Show progress or View details opens Upload
+  details: the files still in process, then the failed ones grouped by reason, a retry on each
+  file that could not be read, and Retry, which runs them all again in the corner (off while
+  uploading; pointing at it says documents with signing errors cannot be retried). Sample names
+  show each path: "draft" is not signed by all parties, "damaged" cannot be read but comes in on
+  a retry, "corrupt" fails again.
 - **A document** opens in place, on Intake's request page layout: the nine Document Fields
   and the Custom Fields on the left (Counterparty, Type, Status, End date and Renewal change
   where you see them), the signed file on the right with the switcher, Download and ×.

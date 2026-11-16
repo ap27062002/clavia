@@ -103,6 +103,11 @@
 .rp-up-fill { display: block; height: 100%; border-radius: inherit; background: var(--rail-bg); transition: width var(--slow) var(--ease-out); }
 .rp-up-step { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 12.5px; color: var(--text-soft); }
 .rp-up-n { flex: none; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.rp-up-link { flex: none; font-size: 12.5px; }
+.rp-ud-queue { margin-bottom: 4px; }
+.rp-ud-queue + .rp-ud-grp { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 4px; }
+.rp-ud-all { display: inline-flex; }
+.rp-ud-all .btn:disabled { pointer-events: none; }   /* so pointing at a disabled Retry still shows why */
 .rp-up-sum, .rp-up-warn { margin: 0; font-size: 12.5px; color: var(--text-soft); }
 .rp-up-acts { display: flex; justify-content: flex-end; gap: 6px; }
 

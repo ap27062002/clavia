@@ -346,7 +346,7 @@ function rpList() {
       for (const d of list) { const k = (st.group === 'counterparty' ? d.counterparty : d.type) || ''; (by.get(k) || by.set(k, []).get(k)).push(d); }
       groupsNow = [...by.keys()].sort((a, b) => (!a) - (!b) || a.localeCompare(b)).map(k => ({ key: k || '~none', label: k || 'No counterparty', list: by.get(k) }));
       body = groupsNow.flatMap(g => [groupEl(g, g.list), ...(st.closed[g.key] ? [] : g.list.map(d => rowEl(d, true)))]);
-    } else body = list.map(rowEl);
+    } else body = list.map(d => rowEl(d));   // map passes the index too, which read as "in a group"
     rows.replaceChildren(...mine, ...body);
     paintGroupBtn();
     empty.hidden = list.length > 0;
@@ -461,7 +461,8 @@ function rpPicker(src) {
   requestAnimationFrame(() => rows[0]?.focus());
 }
 
-/* ── every file is checked in six steps; the batch moves through them together, and what failed shows at the end ── */
+/* ── every file is checked in six steps; files finish a few at a time, an added one is a row at once,
+   a failed one waits in Upload details. Nothing shows in the list while it is still in process. ── */
 const RP_STEPS = ['Reading files', 'Recognising text in scans', 'Checking signatures', 'Checking for duplicates', 'Matching type and counterparty', 'Extracting fields'];
 const RP_WHY = [['unsigned', 'Not signed by all parties'], ['unread', 'Could not be read']];
 /* the sample's way of failing: "draft" is not signed by every party; "damaged" or "corrupt" cannot be read, and only "corrupt" fails again */
@@ -470,38 +471,35 @@ const rpWhy = (x, again) => again ? (/corrupt/i.test(x.file) ? 'unread' : null)
 function rpStartBatch(files, source, { skipped = 0, again = false } = {}) {
   const n = files.length;
   if (!n) { if (skipped) pbToast(`Nothing to upload: ${mxPlural(skipped, 'file')} skipped as ${skipped === 1 ? 'it was' : 'they were'} not PDF, DOC or DOCX.`); return; }
-  pbToast(n === 1 ? 'Uploading 1 file. It shows as In process until done.' : `Uploading ${n} files. They show as In process until done.`);
-  const batch = { n, source, skipped, again, step: 0, items: [], fails: null, retry: {}, grp: {} };
+  const batch = { n, source, skipped, again, step: 0, done: 0, items: [], fails: [], retry: {} };
   for (const f of files) {
     const ext = (/\.(pdf|docx?)$/i.exec(f.name)?.[1] || 'pdf').toLowerCase();
-    const x = { id: pbUid('imp'), file: f.name, name: f.name.replace(/\.(pdf|docx?)$/i, ''), ext, source, raw: f.raw || null, state: 'process', reason: null, batch };
-    batch.items.push(x); RP.imports.unshift(x);
+    batch.items.push({ id: pbUid('imp'), file: f.name, name: f.name.replace(/\.(pdf|docx?)$/i, ''), ext, source, raw: f.raw || null, state: 'process', reason: null, batch });
   }
   RP.up = batch;   // the corner shows the newest upload
-  RP.paint?.(); rpUpPaint();
-  const tick = () => {
+  rpUpPaint();
+  const tick = (i) => {
     if (batch.cancelled) return;
-    if (batch.step < RP_STEPS.length - 1) { batch.step++; if (RP.up === batch) rpUpPaint(); setTimeout(tick, 700); return; }
-    rpBatchEnd(batch);
+    const upTo = Math.min(n, Math.round(n * i / RP_STEPS.length));
+    for (const x of batch.items.slice(batch.done, upTo)) {
+      const why = rpWhy(x, again);
+      if (why) { x.state = 'failed'; x.reason = why; batch.fails.push(x); }   // kept while the corner shows it, so it can be tried again
+      else { x.state = 'added'; x.doc = rpAddFrom(x); x.raw = null; }
+    }
+    batch.done = upTo; batch.step = Math.min(i, RP_STEPS.length - 1);
+    if (i >= RP_STEPS.length) batch.over = true;
+    RP.paint?.(); rpUpPaint(); batch.detPaint?.();
+    if (!batch.over) setTimeout(() => tick(i + 1), 900);
   };
-  setTimeout(tick, 700);
+  setTimeout(() => tick(1), 700);
 }
-function rpBatchEnd(b) {
-  b.done = true;
-  for (const x of b.items) {
-    const why = rpWhy(x, b.again);
-    if (why) { x.state = 'failed'; x.reason = why; }   // kept only while the corner shows it, so it can be tried again
-    else { x.state = 'added'; x.doc = rpAddFrom(x); x.raw = null; }
-  }
-  b.fails = b.items.filter(x => x.state === 'failed');
-  RP.imports = RP.imports.filter(i => i.batch !== b);
-  RP.paint?.(); if (RP.up === b) rpUpPaint();
-}
-/* Cancel stops the upload; nothing of it is added */
+/* Cancel stops the upload and takes back what it already added, so nothing of it is added */
 function rpCancel(b) {
   b.cancelled = true;
-  RP.imports = RP.imports.filter(i => i.batch !== b);
+  const gone = new Set(b.items.map(x => x.doc?.id).filter(Boolean));
+  const data = rpData(); data.docs = data.docs.filter(d => !gone.has(d.id)); gone.forEach(id => RP.files.delete(id)); save();
   if (RP.up === b) RP.up = null;
+  b.detClose?.();
   rpUpPaint(); RP.paint?.();
   pbToast('Upload cancelled. Nothing was added.');
 }
@@ -532,21 +530,26 @@ function rpAddFrom(x) {
   return doc;
 }
 
-/* the upload, in the corner: its step while it runs, then what came of it */
+/* the upload, in the corner: how long is left while it runs, then what came of it */
 function rpUpPaint() {
   const b = RP.up, el = (RP.upEl ||= h('section', { class: 'rp-up', 'aria-label': 'Upload' }));
   el.hidden = !b;
   if (!b) { el.replaceChildren(); return; }
   const title = b.source === 'device-upload' ? `Uploading ${mxPlural(b.n, 'file')}` : `Importing ${mxPlural(b.n, 'file')} from ${RP_SOURCES[b.source]}`;
   const skipped = b.skipped ? h('p', { class: 'rp-up-warn' }, `${mxPlural(b.skipped, 'file')} ${b.skipped === 1 ? 'was' : 'were'} skipped because ${b.skipped === 1 ? 'it was' : 'they were'} not PDF, DOC or DOCX.`) : '';
-  if (!b.done) {
+  if (!b.over) {
+    /* a rough time left, from the files still in process */
+    const left = b.n - b.done, secs = left * 15;
+    const eta = (secs < 60 ? 'Less than a minute left' : `About ${Math.ceil(secs / 60)} min left`) + ' · We’ll notify you when it’s done';
     b.mark ||= quillEl('work', { cls: 'rp-up-mark' });
     el.replaceChildren(h('div', { class: 'rp-up-row', role: 'status', 'aria-live': 'polite' }, b.mark,
       h('div', { class: 'rp-up-main' },
         h('div', { class: 'rp-up-top' }, h('span', { class: 'rp-up-t', title }, title),
           h('button', { class: 'pb-btn rp-up-btn', type: 'button', onclick: () => rpCancel(b) }, 'Cancel')),
-        h('span', { class: 'rp-up-bar', 'aria-hidden': 'true' }, h('span', { class: 'rp-up-fill', style: `width:${Math.round(b.step / RP_STEPS.length * 100)}%` })),
-        h('div', { class: 'rp-up-step' }, h('span', {}, RP_STEPS[b.step]), h('span', { class: 'rp-up-n' }, `Step ${b.step + 1} of ${RP_STEPS.length}`)),
+        h('span', { class: 'rp-up-sum' }, eta),
+        h('span', { class: 'rp-up-bar', 'aria-hidden': 'true' }, h('span', { class: 'rp-up-fill', style: `width:${Math.round(b.done / b.n * 100)}%` })),
+        h('div', { class: 'rp-up-step' }, h('span', {}, RP_STEPS[b.step]),
+          h('button', { class: 'mx-link rp-up-link', type: 'button', onclick: () => rpUpDetails(b) }, 'Show progress')),
         skipped)));
     return;
   }
@@ -563,20 +566,23 @@ function rpUpPaint() {
       h('button', { class: 'pb-btn rp-up-btn', type: 'button', onclick: () => { if (RP.up === b) RP.up = null; b.fails.forEach(x => { x.raw = null; }); rpUpPaint(); } }, 'Close')));
 }
 
-/* Upload details: the files that failed, by reason; one that could not be read can be tried again, one not signed by every party cannot */
+/* Upload details: while it runs, the files still in process; then the files that failed, by reason.
+   One that could not be read can be tried again; one not signed by every party cannot. */
 function rpUpDetails(b) {
+  b.detClose?.();
   const open = {};
   const dim = h('div', { class: 'pb-dim', onclick: (e) => { if (e.target === dim) close(); } });
   const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-  const close = () => { removeEventListener('keydown', onKey, true); dim.classList.add('is-closing'); setTimeout(() => dim.remove(), 150); };
+  const close = () => { removeEventListener('keydown', onKey, true); b.detPaint = b.detClose = null; dim.classList.add('is-closing'); setTimeout(() => dim.remove(), 150); };
   const idleOf = () => b.fails.filter(x => !b.retry[x.id] && x.reason !== 'unsigned');
   const sub = h('p', { class: 'rp-ud-sub' });
   const body = h('div', { class: 'rp-ud-body' });
-  /* Retry all closes the window and runs those files through the upload again, in the corner */
+  /* Retry closes the window and runs every file that can be tried again through the upload, in the corner */
   const all = h('button', { class: 'btn btn--primary', type: 'button', onclick: () => {
-    const idle = idleOf(); if (!idle.length) return;
+    const idle = idleOf(); if (!b.over || !idle.length) return;
     close(); rpStartBatch(idle.map(x => ({ name: x.file, raw: x.raw })), b.source, { again: true });
-  } }, 'Retry all');
+  } }, 'Retry');
+  const allWrap = h('span', { class: 'rp-ud-all' }, all);
   const run = (list) => {
     list.forEach(x => { b.retry[x.id] = 'busy'; }); paint();
     setTimeout(() => {
@@ -588,37 +594,45 @@ function rpUpDetails(b) {
   };
   const RETRY = RP_IC('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>', 15);
   const paint = () => {
-    const left = b.fails.filter(x => b.retry[x.id] !== 'ok').length;
-    sub.textContent = left ? `${left} of ${mxPlural(b.n, 'file')} could not be added.` : 'Every file that failed has now been added.';
-    body.replaceChildren(...RP_WHY.map(([k, label]) => {
-      const list = b.fails.filter(x => x.reason === k);
-      if (!list.length) return '';
-      const isOpen = !!open[k], off = !!b.grp[k] || !list.some(x => !b.retry[x.id]);
-      return h('div', { class: 'rp-ud-grp' },
-        h('div', { class: 'rp-ud-h' },
-          h('button', { class: 'rp-ud-tog', type: 'button', 'aria-expanded': String(isOpen), onclick: () => { open[k] = !isOpen; paint(); } },
-            h('span', {}, `${label} · ${mxPlural(list.length, 'document')} failed`), h('span', { class: 'rp-ud-chev', html: RP_CHEV })),
-          k !== 'unsigned' ? h('button', { class: 'pb-btn rp-up-btn', type: 'button', disabled: off,
-            onclick: () => { if (off) return; open[k] = true; b.grp[k] = true; run(list.filter(x => !b.retry[x.id])); } }, 'Retry') : null),
-        isOpen ? h('ul', { class: 'rp-ud-list' }, ...list.map(x => {
-          const r = b.retry[x.id];
-          return h('li', { class: 'rp-ud-row' }, rpTile(x.ext), h('span', { class: 'rp-ud-n', title: x.file }, x.file),
-            !r && k !== 'unsigned' ? h('button', { class: 'pbv-icon', type: 'button', 'aria-label': `Retry ${x.file}`, 'data-tip': 'Retry', html: RETRY, onclick: () => run([x]) })
-            : r === 'busy' ? h('span', { class: 'rp-ud-st', role: 'img', 'aria-label': 'Refreshing', html: WC_ICON.active })
-            : r === 'ok' ? h('span', { class: 'rp-ud-st is-ok', role: 'img', 'aria-label': 'Added', title: 'Added', html: WC_ICON.done })
-            : r === 'fail' ? h('span', { class: 'rp-ud-st is-bad', role: 'img', 'aria-label': 'Failed again', title: 'Failed again', html: WC_ICON.failed }) : h('span', {}));
-        })) : '');
-    }));
-    all.disabled = !idleOf().length;
+    const queue = b.over ? [] : b.items.slice(b.done), left = b.fails.filter(x => b.retry[x.id] !== 'ok').length;
+    sub.textContent = !b.over ? `${mxPlural(b.n - b.done, 'file')} upload in process`
+      : left ? `${left} of ${mxPlural(b.n, 'file')} could not be added.` : 'Every file that failed has now been added.';
+    body.replaceChildren(
+      queue.length ? h('ul', { class: 'rp-ud-list rp-ud-queue', 'aria-label': 'Files in process' }, ...queue.map(x =>
+        h('li', { class: 'rp-ud-row' }, rpTile(x.ext), h('span', { class: 'rp-ud-n', title: x.file }, x.file),
+          h('span', { class: 'rp-ud-st', role: 'img', 'aria-label': 'Uploading', title: 'Uploading', html: WC_ICON.active })))) : '',
+      ...RP_WHY.map(([k, label]) => {
+        const list = b.fails.filter(x => x.reason === k);
+        if (!list.length) return '';
+        const isOpen = !!open[k];
+        return h('div', { class: 'rp-ud-grp' },
+          h('div', { class: 'rp-ud-h' },
+            h('button', { class: 'rp-ud-tog', type: 'button', 'aria-expanded': String(isOpen), onclick: () => { open[k] = !isOpen; paint(); } },
+              h('span', {}, `${label} · ${mxPlural(list.length, 'document')} failed`), h('span', { class: 'rp-ud-chev', html: RP_CHEV }))),
+          isOpen ? h('ul', { class: 'rp-ud-list' }, ...list.map(x => {
+            const r = b.retry[x.id];
+            return h('li', { class: 'rp-ud-row' }, rpTile(x.ext), h('span', { class: 'rp-ud-n', title: x.file }, x.file),
+              !r && k !== 'unsigned' ? h('button', { class: 'pbv-icon', type: 'button', 'aria-label': `Retry ${x.file}`, 'data-tip': 'Retry', html: RETRY, onclick: () => run([x]) })
+              : r === 'busy' ? h('span', { class: 'rp-ud-st', role: 'img', 'aria-label': 'Refreshing', html: WC_ICON.active })
+              : r === 'ok' ? h('span', { class: 'rp-ud-st is-ok', role: 'img', 'aria-label': 'Added', title: 'Added', html: WC_ICON.done })
+              : r === 'fail' ? h('span', { class: 'rp-ud-st is-bad', role: 'img', 'aria-label': 'Failed again', title: 'Failed again', html: WC_ICON.failed }) : h('span', {}));
+          })) : '');
+      }));
+    all.disabled = !b.over || !idleOf().length;
+    /* a file not signed by every party is not tried again; the button says why when pointed at */
+    if (b.fails.some(x => x.reason === 'unsigned')) allWrap.dataset.tip = 'Documents with signing errors cannot be retried. Re-upload with all signs.';
+    else delete allWrap.dataset.tip;
   };
+  b.detPaint = () => { if (dim.isConnected) paint(); };
+  b.detClose = close;
   paint();
   dim.append(h('div', { class: 'pb-dlg rp-ud', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Upload details' },
     h('header', { class: 'rp-ud-head' }, h('h2', { class: 'pb-dlg-t' }, 'Upload details'), sub),
     body,
-    h('footer', { class: 'pb-src-foot' }, h('button', { class: 'btn btn-quiet', type: 'button', onclick: close }, 'Close'), all)));
+    h('footer', { class: 'pb-src-foot' }, h('button', { class: 'btn btn-quiet', type: 'button', onclick: close }, 'Close'), allWrap)));
   document.body.append(dim);
   addEventListener('keydown', onKey, true);
-  requestAnimationFrame(() => dim.querySelector('.rp-ud-tog')?.focus());
+  requestAnimationFrame(() => dim.querySelector('.rp-ud-tog, .btn-quiet')?.focus());
 }
 
 /* Share: the Playbooks share, for one document — invite people, who has access, general access, Copy Link */
