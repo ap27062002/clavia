@@ -68,6 +68,9 @@ import { REPOSITORY_ACCEPT, REPOSITORY_IMPORT } from '@/data/repositoryImport'
 // the default order an upload puts the list back in (r.choosing-files-shows-the-card-at-once)
 import { DEFAULT_SORT } from '@/data/repository'
 import { UploadCornerCard } from './UploadCornerCard'
+import { RepositorySharePointPicker } from './RepositorySharePointPicker'
+import { useSharePoint } from '@/clavia/chat/useSharePoint'
+import { SHAREPOINT_ROW_TEXT } from '@/data/sharePoint'
 import { useFitColumns } from '@/clavia/shared/ListPage'
 import { isProcessing, useRepositoryUploads, type UploadsApi } from './uploadsContext'
 import {
@@ -256,26 +259,39 @@ function Head({
   onChosen?: () => void
 }) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const [spOpen, setSpOpen] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const busy = isProcessing(uploads?.card)
   const ready = !!uploads?.ready && !busy
+  // the signed-in person's own SharePoint connection, exactly as the chat composer's "+" menu
+  // reads it (useSharePoint.ts, LB-478); read only while the Upload menu is open. Dev direction
+  // (Sujal, 16 Nov): the Repository picks on the person's own connection, not the company one
+  // (see the PR's "Book rows to carry in").
+  const sp = useSharePoint(!!anchor)
   const items: MenuEntry[] = [
     // the computer's own file chooser, straight away (screen.repository-upload-menu.upload-files)
     { label: 'Upload Files', icon: 'upload', run: () => input.current?.click() },
   ]
-  // only the sources the platform has connected for the company, under "Add from"
-  // (legal-repository-import.r.files-come-through-the-one-company-connection)
-  // TODO(LB-803, LB-730): open Microsoft's or Google's picker on the company connection
-  // (`sources.*.connectionId`), copy the picked files (a folder's PDF, DOC and DOCX) through the
-  // uploader, and call add-files with source "sharepoint" / "google-drive" and `skipped`.
+  // "Add from": SharePoint, on the person's own connection (Connect SharePoint, greyed
+  // unavailable, or the picker, the chat's own three states); Google Drive is not built in this
+  // slice (LB-730).
   const drives = [
-    uploads?.sources.sharepoint.connected && { label: 'SharePoint', img: sharepointLogo },
-    uploads?.sources.googleDrive.connected && { label: 'Google Drive', img: driveLogo },
-  ].filter((d): d is { label: string; img: string } => !!d)
+    sp.row !== 'hidden' && {
+      label: SHAREPOINT_ROW_TEXT[sp.row],
+      img: sharepointLogo,
+      disabled: sp.row === 'loading' || sp.row === 'unavailable' || sp.row === 'misconfigured',
+      why: sp.row === 'unavailable' || sp.row === 'misconfigured' ? SHAREPOINT_ROW_TEXT[sp.row] : undefined,
+      run: () => {
+        if (sp.row === 'connect') sp.connect()
+        else if (sp.row === 'add') setSpOpen(true)
+      },
+    },
+    uploads?.sources.googleDrive.connected && { label: 'Google Drive', img: driveLogo, disabled: true, why: NEXT, run: () => {} },
+  ].filter((d): d is { label: string; img: string; disabled: boolean; why: string | undefined; run: () => void } => !!d)
   if (drives.length) {
     // the prototype's "Add from" label in place of a plain rule (proto:src/repository.js "Add from")
     items.push({ head: 'Add from' })
-    for (const d of drives) items.push({ label: d.label, img: d.img, disabled: true, why: NEXT, run: () => {} })
+    for (const d of drives) items.push(d)
   }
   return (
     <header className="lib-head pb-head">
@@ -315,6 +331,17 @@ function Head({
           }}
         />
         {anchor && <PopMenu anchor={anchor} items={items} onClose={() => setAnchor(null)} />}
+        {spOpen && sp.baseUrl && (
+          <RepositorySharePointPicker
+            baseUrl={sp.baseUrl}
+            getAccessToken={sp.refetchToken}
+            onPicked={(files, skipped, failed) => {
+              setSpOpen(false)
+              if (uploads?.importFrom('sharepoint', files, skipped, failed)) onChosen?.()
+            }}
+            onClose={() => setSpOpen(false)}
+          />
+        )}
       </div>
     </header>
   )

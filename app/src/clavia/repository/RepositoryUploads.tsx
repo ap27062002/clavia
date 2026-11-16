@@ -52,6 +52,7 @@ import {
   type ImportLine,
   type ImportSources,
   type PartSent,
+  type RepositoryImportSource,
 } from '@/data/repositoryImport'
 import { pickedFor } from '@/clavia/shared/waitCards'
 import { UploadsContext, type UploadBatch, type UploadsApi, type UploadsHub } from './uploadsContext'
@@ -145,10 +146,16 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
     return run
   }, [])
 
-  const choose = useCallback(
-    (picked: File[]): boolean => {
-      const { take, skipped } = splitAccepted(picked)
-      if (!take.length) {
+  /**
+   * One choice, from a device pick (`choose`) or an already-downloaded SharePoint or Google
+   * Drive pick (`importFrom`): `take` goes through the uploader as a device pick does; `preFailed`
+   * are names that passed the type filter at the source but could not be copied in, shown as
+   * Not added · Could not be read from the start, with no part of their own
+   * (add-from-connection.r.a-file-that-cannot-be-copied). `skipped` is never sent, only shown.
+   */
+  const start = useCallback(
+    (source: RepositoryImportSource, take: File[], skipped: number, preFailed: string[]): boolean => {
+      if (!take.length && !preFailed.length) {
         if (skipped) toast(nothingToUpload(skipped))
         return false
       }
@@ -158,32 +165,41 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
       for (const b of now.current) drop(b.key, b.batch)
       const key = `up-${++seq.current}`
       const parts = partsOf(take)
+      const preLines = preFailed.map((n) => localLine(n, 'not-added', SEND_FAILED))
       // each part's lines, in the order chosen; the card's local lines are all of them
       const lines = parts.map((part) => part.map((f) => localLine(f.name, 'sending')))
       const setPart = (i: number, next: ImportLine[]) => {
         lines[i] = next
-        patch(key, (b) => ({ ...b, local: lines.flat() }))
+        patch(key, (b) => ({ ...b, local: [...preLines, ...lines.flat()] }))
       }
       const card: UploadBatch = {
         key,
-        source: 'device-upload',
-        n: take.length,
+        source,
+        n: take.length + preFailed.length,
         skipped,
         batch: '',
         phase: 'sending',
         sending: true,
-        local: lines.flat(),
+        local: [...preLines, ...lines.flat()],
         pending: [],
       }
       // the card at once, and no message (r.choosing-files-shows-the-card-at-once)
       setBatches([card])
       const byName = new Map<string, File[]>()
       kept.current.set(key, byName)
+      if (!take.length) {
+        // every file that passed the type filter still failed before it reached the uploader
+        // (e.g. none of the pick could be copied in): nothing to send, so the card is already
+        // finished, its lines all Not added
+        sending.current.set(key, Promise.resolve(''))
+        patch(key, (b) => ({ ...b, sending: false, phase: 'done' }))
+        return true
+      }
       const run = sendInParts<File>({
         parts,
         send,
         stopped: () => stopped.current.has(key),
-        addFiles: (files, batch) => calls.addFiles(files, 'device-upload', batch),
+        addFiles: (files, batch) => calls.addFiles(files, source, batch),
         onSent: (i, { sent, failed }) => {
           // each File sent is kept, by the name it went under, until its card closes (for a retry)
           for (const s of sent) byName.set(s.legal.name, [...(byName.get(s.legal.name) ?? []), s.file])
@@ -218,6 +234,21 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
       return true
     },
     [calls, drop, patch, send],
+  )
+
+  const choose = useCallback(
+    (picked: File[]): boolean => {
+      const { take, skipped } = splitAccepted(picked)
+      return start('device-upload', take, skipped, [])
+    },
+    [start],
+  )
+
+  /** A SharePoint or Google Drive pick, already downloaded and filtered by its own source
+   *  (repositorySharePoint.ts): the files go through the same uploader a device pick does. */
+  const importFrom = useCallback(
+    (source: RepositoryImportSource, files: File[], skipped: number, failed: string[]): boolean => start(source, files, skipped, failed),
+    [start],
   )
 
   /** One read of a batch's progress, and what follows from it. */
@@ -429,8 +460,8 @@ function UploadEngine({ publish }: { publish: (api: UploadsApi | null) => void }
   const card = batches[0] ?? null
   const ready = uppy.isReady && !uppy.error
   const api = useMemo<UploadsApi>(
-    () => ({ ready, card, sources, choose, cancel, close, retry, retryAll }),
-    [ready, card, sources, choose, cancel, close, retry, retryAll],
+    () => ({ ready, card, sources, choose, importFrom, cancel, close, retry, retryAll }),
+    [ready, card, sources, choose, importFrom, cancel, close, retry, retryAll],
   )
   useEffect(() => publish(api), [api, publish])
   useEffect(() => () => publish(null), [publish])

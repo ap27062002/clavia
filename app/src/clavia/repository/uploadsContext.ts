@@ -44,6 +44,9 @@ export interface UploadsApi {
   sources: ImportSources
   /** answers whether an upload started (some chosen file is PDF, DOC or DOCX) */
   choose: (files: File[]) => boolean
+  /** a SharePoint or Google Drive pick, already downloaded and filtered by its own source
+   *  (repositorySharePoint.ts): answers whether an upload started */
+  importFrom: (source: RepositoryImportSource, files: File[], skipped: number, failed: string[]) => boolean
   cancel: (key: string) => void
   /** Close on the finished card */
   close: (key: string) => void

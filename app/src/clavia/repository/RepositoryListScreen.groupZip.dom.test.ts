@@ -61,6 +61,13 @@ const toastFn = vi.fn()
 const toastError = vi.fn()
 vi.mock('sonner', () => ({ toast: Object.assign(toastFn, { error: toastError, success: vi.fn(), info: vi.fn() }) }))
 
+// LB-731: Head now reads the person's own SharePoint connection the way the chat composer does
+// (useSharePoint.ts, which calls useSignedInUser -> a live query client this narrow screen test
+// has none of); not what this ticket tests, so it stands in as always hidden.
+vi.mock('@/clavia/chat/useSharePoint', () => ({
+  useSharePoint: () => ({ row: 'hidden' as const, baseUrl: undefined, refetchToken: async () => undefined, connect: () => undefined, own: 'none' as const, ownLoading: false }),
+}))
+
 const { default: RepositoryListScreen } = await import('./RepositoryListScreen')
 
 let root: Root

@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   CONNECTION_CREATED_EVENT_TYPE,
   CONNECTION_MAX_PAGES,
   SHAREPOINT_ROW_TEXT,
   connectUrl,
+  fetchFolderChildren,
+  fetchPickedItem,
   findOwnConnection,
   getSharePointBaseUrl,
   normalizeSharePointTenant,
@@ -17,7 +19,15 @@ import {
   readDriveItem,
   sharePointRow,
   tokenFor,
+  type PickedItem,
 } from './sharePoint'
+
+const pickedItem: PickedItem = {
+  id: 'item-1',
+  name: 'Kestrel',
+  parentReference: { driveId: 'drive-1' },
+  '@sharePoint.endpoint': 'https://contoso.sharepoint.com',
+}
 
 describe('ownConnection', () => {
   const rows = [
@@ -199,6 +209,51 @@ describe('the picker', () => {
     expect(tokenFor('https://c-my.sharepoint.com/', b, 't')).toBe('t')
     expect(tokenFor('https://graph.microsoft.com', b, 't')).toBe('')
     expect(tokenFor('not a url', b, 't')).toBe('')
+  })
+  it('opens on files and folders together for the Repository (add-from-connection, LB-731)', () => {
+    const u = new URL(pickerUrl('https://c.sharepoint.com', 'http://localhost', true, 500, 'all'))
+    const o = JSON.parse(u.searchParams.get('filePicker')!)
+    expect(o.typesAndSources).toEqual({ mode: 'all', pivots: { oneDrive: false, recent: false } })
+  })
+})
+
+describe('fetchPickedItem / fetchFolderChildren (the Repository add-from-connection, LB-731)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('tells a file apart from a folder', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ name: 'a.pdf', size: 3, file: {}, '@content.downloadUrl': 'https://d', lastModifiedDateTime: '2026-01-01T00:00:00Z' }) }),
+    )
+    const got = await fetchPickedItem(pickedItem, 'token', new AbortController().signal)
+    expect(got).toEqual({ kind: 'file', meta: { name: 'a.pdf', size: 3, mimeType: undefined, downloadUrl: 'https://d', lastModified: Date.parse('2026-01-01T00:00:00Z') } })
+  })
+
+  it('a folder facet answers kind folder, not a file', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ name: 'Kestrel', folder: { childCount: 4 } }) }))
+    expect(await fetchPickedItem(pickedItem, 'token', new AbortController().signal)).toEqual({ kind: 'folder' })
+  })
+
+  it('something with neither a file nor a folder facet is other', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ name: 'deleted' }) }))
+    expect(await fetchPickedItem(pickedItem, 'token', new AbortController().signal)).toEqual({ kind: 'other' })
+  })
+
+  it('a failed read throws, named for the item', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false }))
+    await expect(fetchPickedItem(pickedItem, 'token', new AbortController().signal)).rejects.toMatchObject({ failure: 'downloadFailed', fileName: 'Kestrel' })
+  })
+
+  it("reads a folder's immediate children", async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ value: [{ name: 'a.pdf' }, { name: 'b.docx' }] }) }))
+    expect(await fetchFolderChildren(pickedItem, 'token', new AbortController().signal)).toEqual([{ name: 'a.pdf' }, { name: 'b.docx' }])
+  })
+
+  it('no children array: an empty list, not a throw', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({}) }))
+    expect(await fetchFolderChildren(pickedItem, 'token', new AbortController().signal)).toEqual([])
   })
 })
 

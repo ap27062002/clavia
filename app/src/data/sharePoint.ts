@@ -212,8 +212,10 @@ export const PICKER_CHANNEL_ID = 'ua-sharepoint-picker'
 export const PICKER_FRAME_NAME = 'ua-sharepoint-picker-frame'
 export const PICKER_LOAD_TIMEOUT_MS = 30_000
 
-/** The picker's address on a tenant, with the options it opens with. */
-export function pickerUrl(baseUrl: string, origin: string, multiple: boolean, maximumCount: number): string {
+/** The picker's address on a tenant, with the options it opens with. `mode`: 'files' (the chat
+ *  composer, LB-478) or 'all', files and folders together (the Repository's add-from-connection,
+ *  LB-731: a picked folder's own PDF, DOC and DOCX are taken, one level in). */
+export function pickerUrl(baseUrl: string, origin: string, multiple: boolean, maximumCount: number, mode: 'files' | 'all' = 'files'): string {
   const options = {
     sdk: '8.0',
     entry: { sharePoint: {} },
@@ -221,7 +223,7 @@ export function pickerUrl(baseUrl: string, origin: string, multiple: boolean, ma
     messaging: { origin, channelId: PICKER_CHANNEL_ID },
     selection: multiple ? { mode: 'multiple', maximumCount } : { mode: 'single' },
     // hide the OneDrive tabs (My files, Recent)
-    typesAndSources: { mode: 'files', pivots: { oneDrive: false, recent: false } },
+    typesAndSources: { mode, pivots: { oneDrive: false, recent: false } },
   }
   return `${baseUrl}/_layouts/15/FilePicker.aspx?${new URLSearchParams({ filePicker: JSON.stringify(options) })}`
 }
@@ -314,3 +316,37 @@ export async function downloadFile(metadata: PickedFileMetadata, signal: AbortSi
 
 export const fulfilled = <T,>(results: PromiseSettledResult<T>[]) =>
   results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
+
+/**
+ * One picked item, read the same way as `fetchPickedItemMetadata`, but telling a folder apart
+ * from a file instead of treating it as unusable (the Repository's add-from-connection, LB-731:
+ * a picked folder is opened one level in, `fetchFolderChildren`, rather than refused).
+ */
+export async function fetchPickedItem(
+  item: PickedItem,
+  accessToken: string,
+  signal: AbortSignal,
+): Promise<{ kind: 'file'; meta: PickedFileMetadata } | { kind: 'folder' } | { kind: 'other' }> {
+  const fileName = item.name ?? item.id
+  const response = await fetch(driveItemUrl(item), { headers: { authorization: `Bearer ${accessToken}` }, signal })
+  if (!response.ok) throw new SharePointImportError('downloadFailed', fileName)
+  const data = await response.json()
+  if (isRecord(data) && isRecord(data.folder)) return { kind: 'folder' }
+  const meta = readDriveItem(data)
+  return meta ? { kind: 'file', meta } : { kind: 'other' }
+}
+
+/**
+ * A picked folder's immediate children, one level only: a folder inside it is not entered
+ * (legal-repository-import.add-from-connection.r.what-a-folders-other-files-show). Each child
+ * comes back in the same shape `readDriveItem` reads, so a nested folder or any other
+ * unreadable child simply fails that read and is counted apart by the caller.
+ */
+export async function fetchFolderChildren(item: PickedItem, accessToken: string, signal: AbortSignal): Promise<unknown[]> {
+  const fileName = item.name ?? item.id
+  const response = await fetch(`${driveItemUrl(item)}/children`, { headers: { authorization: `Bearer ${accessToken}` }, signal })
+  if (!response.ok) throw new SharePointImportError('downloadFailed', fileName)
+  const data = await response.json()
+  const value = isRecord(data) ? data.value : undefined
+  return Array.isArray(value) ? value : []
+}

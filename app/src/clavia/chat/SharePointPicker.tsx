@@ -51,6 +51,8 @@ export function SharePointPicker({
   baseUrl,
   maximumCount,
   attachedCount,
+  mode = 'files',
+  pickItems,
   getAccessToken,
   onFiles,
   onClose,
@@ -58,9 +60,18 @@ export function SharePointPicker({
   baseUrl: string
   maximumCount: number
   attachedCount: number
+  /** the picker's own selection scope: files only (the chat composer), or files and folders
+   *  together (the Repository's add-from-connection, LB-731) */
+  mode?: 'files' | 'all'
+  /**
+   * In place of the chat's own checkFiles + download below, a caller's own reading of the
+   * picked items (the Repository's folder rule and file types, repositorySharePoint.ts).
+   * `skipped`/`failed` on `onFiles` are only ever non-empty when this is given.
+   */
+  pickItems?: (items: PickedItem[], token: string, signal: AbortSignal) => Promise<{ files: File[]; skipped: number; failed: string[] }>
   getAccessToken: () => Promise<string | undefined>
   /** the downloaded files, already checked like a local pick */
-  onFiles: (files: File[]) => void
+  onFiles: (files: File[], skipped: number, failed: string[]) => void
   onClose: () => void
 }) {
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null)
@@ -70,8 +81,8 @@ export function SharePointPicker({
   const portRef = useRef<MessagePort | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   // the latest props, read from the port's listener without re-subscribing
-  const live = useRef({ onClose, onFiles, attachedCount })
-  live.current = { onClose, onFiles, attachedCount }
+  const live = useRef({ onClose, onFiles, attachedCount, pickItems })
+  live.current = { onClose, onFiles, attachedCount, pickItems }
 
   const close = () => {
     abortRef.current?.abort()
@@ -84,6 +95,11 @@ export function SharePointPicker({
 
   // settled per file, so one failed file does not drop the ones that worked
   const importItems = async (items: PickedItem[], token: string, signal: AbortSignal) => {
+    if (live.current.pickItems) {
+      const { files, skipped, failed } = await live.current.pickItems(items, token, signal)
+      if (!signal.aborted && (files.length || skipped || failed.length)) live.current.onFiles(files, skipped, failed)
+      return
+    }
     const metaResults = await Promise.allSettled(items.map((i) => fetchPickedItemMetadata(i, token, signal)))
     const metas = fulfilled(metaResults)
     // checked before anything is downloaded, with the composer's own rules and words
@@ -96,7 +112,7 @@ export function SharePointPicker({
     for (const r of refused) toast.error(r.reason)
     for (const r of [...metaResults, ...downloads]) if (r.status === 'rejected') showImportError(r.reason)
     const got = fulfilled(downloads)
-    if (got.length) live.current.onFiles(got)
+    if (got.length) live.current.onFiles(got, 0, [])
   }
 
   // v8 protocol: acknowledge each command, then answer it with a result of the same id
@@ -162,7 +178,7 @@ export function SharePointPicker({
       if (!active) return
       if (!token) return failRef.current(SHAREPOINT_TEXT.signInFailed)
       tokenRef.current = token
-      postPickerForm(pickerUrl(baseUrl, window.location.origin, true, maximumCount), token)
+      postPickerForm(pickerUrl(baseUrl, window.location.origin, true, maximumCount, mode), token)
     })
     return () => {
       active = false
