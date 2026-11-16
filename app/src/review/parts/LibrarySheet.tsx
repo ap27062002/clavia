@@ -11,8 +11,11 @@ export default function LibrarySheet({
   onRun,
   onOpen,
   onRerun,
+  runOffWhy,
 }: {
   isOpen: boolean
+  /** Why Run and Re-run are off: a run is going in this pane (B4.1). */
+  runOffWhy?: string
   onClose: () => void
   playbooks: PlaybookSummary[]
   currentPlaybookId?: string
@@ -23,7 +26,7 @@ export default function LibrarySheet({
   return (
     <ReviewSheet
       bodyClassName="overflow-hidden"
-      description="Pick a playbook to run on this document, or open one already run."
+      description={runOffWhy ?? 'Pick a playbook to run on this document, or open one already run.'}
       isOpen={isOpen}
       onClose={onClose}
       title="Run a playbook"
@@ -36,6 +39,7 @@ export default function LibrarySheet({
         onRerun={onRerun && (() => { onClose(); onRerun() })}
         onRun={onRun && ((id) => { onClose(); onRun(id) })}
         playbooks={playbooks}
+        runOffWhy={runOffWhy}
       />
     </ReviewSheet>
   )

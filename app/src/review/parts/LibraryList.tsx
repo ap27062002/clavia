@@ -26,12 +26,15 @@ export function PlaybookPicker({
   onRun,
   onOpen,
   onRerun,
+  runOffWhy,
 }: {
   playbooks: PlaybookSummary[]
   currentPlaybookId?: string
   onRun?: (playbookId: string) => void
   onOpen?: (playbookId: string) => void
   onRerun?: () => void
+  /** Why Run and Re-run are off: a run is going in this pane (B4.1). */
+  runOffWhy?: string
 }) {
   const [query, setQuery] = useState('')
   const visible = useMemo(() => filterPlaybooks(playbooks, query), [playbooks, query])
@@ -53,6 +56,7 @@ export function PlaybookPicker({
               onRerun={onRerun}
               onRun={onRun}
               playbook={playbook}
+              runOffWhy={runOffWhy}
             />
           ))
         )}
@@ -138,7 +142,14 @@ export default function LibraryList({
             <NoMatch onClear={() => { setQuery('') }} />
           ) : (
             visible.map((playbook) => (
-              <PlaybookRow key={playbook.id} onOpen={onOpen} onRun={onRun} playbook={playbook} variant="library" />
+              <PlaybookRow
+                key={playbook.id}
+                onOpen={onOpen}
+                onRun={onRun}
+                playbook={playbook}
+                runOffWhy={canRun ? undefined : cannotRunWhy}
+                variant="library"
+              />
             ))
           )}
         </div>

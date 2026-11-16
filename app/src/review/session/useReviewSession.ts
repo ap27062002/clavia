@@ -18,6 +18,7 @@ import { withPlaybookOptions, withPlaybookOptionsAll } from '../logic/playbookOp
 import { matchPlaybookClause } from '../logic/storedPlaybook'
 import { useChosenPlaybookClauses, usePlaybookLibrary } from './usePlaybookLibrary'
 import { runPlaybook } from './run'
+import { mayRerun, onRunPressed } from './runGate'
 import {
   EMPTY_SESSION,
   chooseSessionPlaybook,
@@ -72,6 +73,9 @@ export interface RefineResult {
  * Everything the pane shows and does: the library, the chosen playbook, the run, and the writes
  * into Word. The state lives in the session store, so leaving the tab keeps it.
  */
+/** Why Run and Re-run are off while a run goes in the pane (legal-document.run-playbook.r.one-run-at-a-time). */
+export const RUN_GOING = 'A playbook is running in this pane. Run another when it finishes.'
+
 export function useReviewSession(sessionKey: string) {
   const host = useDocumentHost()
   const library = usePlaybookLibrary()
@@ -144,18 +148,21 @@ export function useReviewSession(sessionKey: string) {
   }
 
   // a playbook already reviewed, or being reviewed now, is shown rather than run again
+  // one run at a time in a pane (legal-document.run-playbook.r.one-run-at-a-time): a second Run
+  // while one goes started a new run and dropped the first, which went on on the server (B4.1)
   const runPlaybookById = useEventCallback((nextPlaybookId: string) => {
     const row = rows.find((candidate) => candidate.id === nextPlaybookId)
+    const pressed = onRunPressed(getSession(sessionKey).watched, nextPlaybookId, Boolean(reviews[nextPlaybookId]?.length))
+    if (pressed === 'refuse') return
     chooseSessionPlaybook(sessionKey, nextPlaybookId)
-    const isRunning = getSession(sessionKey).watched?.playbookId === nextPlaybookId
-    if (row && !isRunning && !reviews[nextPlaybookId]?.length) beginRun(row)
+    if (row && pressed === 'start') beginRun(row)
   })
   // opening is not running: the playbook's own clauses are worth reading on their own
   const openPlaybook = useEventCallback((nextPlaybookId: string) => {
     chooseSessionPlaybook(sessionKey, nextPlaybookId)
   })
   const rerun = useEventCallback(() => {
-    if (chosenRow) beginRun(chosenRow)
+    if (chosenRow && mayRerun(getSession(sessionKey).watched)) beginRun(chosenRow)
   })
   const setDismissed = useEventCallback((ids: ReadonlySet<string>) => {
     if (playbookId) setSessionDismissed(sessionKey, playbookId, ids)
@@ -235,6 +242,8 @@ export function useReviewSession(sessionKey: string) {
     // a run only reads the document: on the web it runs while writing is off (a version out for
     // signature or signed); in Word the two are the same test (LB-542 0B)
     onRunPlaybook: host.available ? runPlaybookById : undefined,
+    /** Why Run and Re-run are off: a run is going in this pane (B4.1); undefined when they are on. */
+    runGoingWhy: watched ? RUN_GOING : undefined,
     /** why a run cannot start here, in words; the Word pane's own line when absent */
     cannotRunWhy: host.kind === 'web' && !host.available ? "Can't read this document. Upload it again as a new version to review it here." : undefined,
     onOpenPlaybook: openPlaybook,
