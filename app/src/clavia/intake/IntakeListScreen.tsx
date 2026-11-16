@@ -12,8 +12,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { readListUrl, writeListUrl, type ListUrlState } from './intakeUrl'
 import {
-  DUE_WINDOWS,
-  DUE_WINDOW_LABEL,
+  DUE_OPTIONS,
+  DUE_OPTION_LABEL,
   REQUEST_STATUS_LABEL,
   SOURCE_LABEL,
   canWorkRequest,
@@ -33,7 +33,7 @@ import {
   useRefresh,
   failureMessage,
   ENTITY,
-  type DueWindow,
+  type DueOption,
   type RequestFilters,
   type RequestRow,
   type RequestView,
@@ -98,7 +98,7 @@ const toFilters = (view: RequestView, p: Record<FilterKey, string[]>): RequestFi
   sources: p.sources,
   assignees: p.assignees,
   submitters: p.submitters,
-  due: p.due[0] as DueWindow | undefined,
+  due: p.due[0] as DueOption | undefined,
 })
 
 /**
@@ -277,7 +277,7 @@ export default function IntakeListScreen() {
     })
 
   // Any change to what is being asked for starts at the first batch again (see `last`).
-  // Due is one window, and Unassigned stands alone among the people: the read's filters
+  // Due is one option (a window, or No due date), and Unassigned stands alone among the people: the read's filters
   // only AND, so neither "Overdue or Later" nor "nobody or Grace" can be asked for.
   const narrow = <K extends FilterKey>(key: K, value: string) =>
     setPicked((p) => {
@@ -326,7 +326,7 @@ export default function IntakeListScreen() {
   const nameOf = (key: FilterKey, v: string): string => {
     if (key === 'statuses') return labelOf(REQUEST_STATUS_LABEL, v) || v
     if (key === 'sources') return sourceLabel(v) || v
-    if (key === 'due') return DUE_WINDOW_LABEL[v as DueWindow] ?? v
+    if (key === 'due') return DUE_OPTION_LABEL[v as DueOption] ?? v
     if (v === UNASSIGNED) return 'Unassigned'
     return people.byId.get(v)?.name ?? v
   }
@@ -410,7 +410,7 @@ export default function IntakeListScreen() {
               return { key: code, label, mark: ch ? <img className="mx-fpop-av mx-fpop-logo" src={ch.logo} alt="" /> : code === 'manual' ? <ManualMark className="mx-fpop-av" /> : undefined }
             })
           : key === 'due'
-            ? DUE_WINDOWS.map((w) => ({ key: w, label: DUE_WINDOW_LABEL[w] }))
+            ? DUE_OPTIONS.map((w) => ({ key: w, label: DUE_OPTION_LABEL[w] }))
             : [
                 ...(key === 'assignees' ? [{ key: UNASSIGNED, label: 'Unassigned', mark: <span className="mx-fpop-none mx-fpop-av" aria-hidden="true" /> }] : []),
                 // you first, then everyone else, as the reference orders its people

@@ -2265,6 +2265,34 @@ export function dueWindowRange(w: DueWindow, now = new Date()): [number | undefi
   }
 }
 
+/**
+ * The Due filter's choice for a request with NO due date, offered last, after the windows
+ * (dec.2026-11-16.intake-due-filter-has-no-due-date-last, Atlas LB-900). The five windows have
+ * no gaps and no overlaps, so with this one every request in a view fits exactly one Due option
+ * and the Due counts add up to the view's own count.
+ */
+export const NO_DUE_DATE = 'none'
+/** The Due filter's options, in the order the menu lists them: the windows, then No due date. */
+export const DUE_OPTIONS = [...DUE_WINDOWS, NO_DUE_DATE] as const
+export type DueOption = (typeof DUE_OPTIONS)[number]
+export const DUE_OPTION_LABEL: Record<DueOption, string> = { ...DUE_WINDOW_LABEL, [NO_DUE_DATE]: 'No due date' }
+
+/**
+ * The `where` leaves one Due option narrows to. A window is a range on `due`, which a request
+ * with no due date never falls in; No due date is `due` MISSING, an operator the gated read
+ * (`Legal Intake | List Requests (gated)`, its `OPS` list) accepts and the Unassigned view
+ * already sends. One option at a time: the read's leaves only AND, so "Overdue or No due date"
+ * cannot be asked for, and the screen ticks one Due option at a time.
+ */
+export function dueWhere(due: DueOption, now = new Date()): LeafFilter[] {
+  if (due === NO_DUE_DATE) return [{ property: 'properties.due', filter: { operator: 'MISSING', value: true } }]
+  const [from, to] = dueWindowRange(due, now)
+  const where: LeafFilter[] = []
+  if (from !== undefined) where.push(gte('properties.due', from))
+  if (to !== undefined) where.push(lt('properties.due', to))
+  return where
+}
+
 /** The assignee filter's "nobody has it" choice, beside the platform user ids. */
 export const UNASSIGNED = 'unassigned'
 
@@ -2272,8 +2300,8 @@ export interface RequestFilters {
   view: RequestView
   /** UI status codes (new, progress, waiting, done, cancelled) */
   statuses?: string[]
-  /** one due window; windows do not combine, because a read's filters only AND */
-  due?: DueWindow
+  /** one Due option, a window or NO_DUE_DATE; they do not combine, because a read's filters only AND */
+  due?: DueOption
   /** request type CODES */
   types?: string[]
   /** source codes */
@@ -2334,11 +2362,7 @@ function requestWhere(filters: RequestFilters, me: Pick<SignedInUser, 'userId'>)
       filter: { operator: 'IN', value: filters.statuses.flatMap(legalStatusesFor) },
     })
   }
-  if (filters.due) {
-    const [from, to] = dueWindowRange(filters.due)
-    if (from !== undefined) where.push(gte('properties.due', from))
-    if (to !== undefined) where.push(lt('properties.due', to))
-  }
+  if (filters.due) where.push(...dueWhere(filters.due))
   if (filters.assignees?.includes(UNASSIGNED)) {
     // Nobody, on its own: the screen clears the people when it is picked, and the other way
     // round, since "nobody or Grace" would need an OR the read cannot send.
